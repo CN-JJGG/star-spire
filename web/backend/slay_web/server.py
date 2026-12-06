@@ -18,14 +18,17 @@ from aiohttp import WSMsgType, web
 from . import fixtures, installation, session_proc
 from .actions import journey
 from .hub import Hub, read_actions
-from .paths import ASSETS, DIST, FONTS, MUSIC, ROOT, RUNTIME, STAGE
+from .paths import ASSETS, DIST, EXTRA_ASSETS, FONTS, MUSIC, ROOT, RUNTIME, STAGE
 
 INDEX = DIST / "index.html"
 STATE_ROOT = ROOT
 LOG_ACTIONS = "--log-actions" in sys.argv          # e2e：见 web/docs/e2e.md
 
 # 前缀 -> 目录；/assets 留给 SC2 贴图，前端自身的产物走 /static（见 vite.config.ts 的 assetsDir）。
+# /assets/extra/<slug> 是 slay_assets 之外的贴图目录（paths.EXTRA_ASSETS），必须排在 /assets 前面：
+# aiohttp 的静态路由按注册顺序取第一个前缀匹配，倒过来的话 /assets 会先接住它、再去 slay_assets 里找文件。
 RESOURCES = (
+    *((f"/assets/extra/{slug}", folder) for slug, folder in EXTRA_ASSETS),
     ("/assets", ASSETS),
     ("/fonts", FONTS),
     ("/stage", STAGE),
@@ -186,8 +189,19 @@ def build_app(hub: Hub, queue: asyncio.Queue[dict], dist: Path | None = None,
         app.router.add_get("/", missing)
 
     for prefix, folder in RESOURCES:
-        if folder.is_dir():
-            app.router.add_static(prefix, folder, follow_symlinks=False)
+        if not folder.is_dir():
+            continue
+        if prefix == "/wiki":
+            # 静态资源不接目录（aiohttp 对 /wiki、/wiki/ 回 403）；Wiki 首页用相对路径引样式与数据，
+            # 所以 /wiki 先跳到 /wiki/，再把目录交给 index.html（前端 home 菜单开的是 /wiki/index.html）。
+            async def wiki_index(request: web.Request, folder: Path = folder) -> web.StreamResponse:
+                if not request.path.endswith("/"):
+                    raise web.HTTPFound(request.path + "/")
+                return web.FileResponse(folder / "index.html")
+
+            app.router.add_get("/wiki", wiki_index)
+            app.router.add_get("/wiki/", wiki_index)
+        app.router.add_static(prefix, folder, follow_symlinks=False)
     return app
 
 

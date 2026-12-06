@@ -1,7 +1,7 @@
 """物资：背包页、使用/丢弃，以及待领取物资。"""
 from secrets import token_hex
 
-from ..paths import asset_relative
+from ..assets_url import asset_url, icons
 
 # 装备档案的槽位 = slay_adventure_gear.gear() 账本里的四个列表（slay_adventure_gear.py:133-139 的初始
 # dict：relics/potions/support 都在，pending 由 use_potion 追加）。前缀同 Kivy 的 split()（:11）。
@@ -43,7 +43,7 @@ def archive(env):
             entries.append(dict(
                 key=name, storage=storage, token=token,
                 title=gear.title(s, name), description=gear.description(s, name),
-                icon=asset_relative(gear.icon_path(name)), quality=quality,
+                icon=asset_url(gear.icon_path(name)), quality=quality,
                 color="#" + QUALITIES[quality][2],
                 counter=relic_counter(s, ctx, effect) if storage == "relics" else None,
                 unitRelic=bool(catalog.get("unit_relic")), initialOnly=bool(catalog.get("initial_only")),
@@ -118,7 +118,7 @@ def snapshot(env):
     inventory.py 的行带 canonical 是为了让档案/装备行也能对上同一份条目。
     """
     names = salvage_names(env)
-    page = env.inventory.snapshot()
+    page = icons(env.inventory.snapshot())
     rows = page.get("rows", ())
     canonicals = [(row, row.pop("canonical", None)) for row in rows]
     if any(canonical for _row, canonical in canonicals):

@@ -3,6 +3,7 @@
 unavailable_reason 原本在 session() 里逐字重复了两份（事件选项不可用原因），
 这里合并成一份；这是本次拆分里唯一的语义中性重构。
 """
+from ..assets_url import asset_url, icons
 
 
 def unavailable_reason(env, option):
@@ -22,7 +23,7 @@ def unavailable_reason(env, option):
 
 def event_detail(env, payload):
     from event_copy import detail
-    env.emit("event_detail",**detail(env.rules,env.ctx,payload["key"]))
+    env.emit("event_detail",**icons(detail(env.rules,env.ctx,payload["key"])))
 
 
 def effects(env, payload):
@@ -45,7 +46,7 @@ def gift_scene(env, mid, options):
         relic=option.get("relic")
         choices.append(dict(id=option["id"],title=env.tr(option["title"]),
             description=env.gear.effect_description(env.rules,env.gear.RELIC+relic) if relic else "、".join(env.tr(env.rules.shop_entry_display_name(n)) for n in option.get("items",[])),
-            icon=env.gear.catalog_entry(env.gear.RELIC+relic).get("icon","") if relic else ""))
+            icon=asset_url(env.gear.catalog_entry(env.gear.RELIC+relic).get("icon","")) if relic else ""))
     overmind=any(o['id'].startswith('overmind_') for o in options)
     if overmind:
         from slay_overmind import EVOLUTION

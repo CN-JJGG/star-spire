@@ -1,0 +1,192 @@
+trigger g_aprgRoyalGuardConfig;
+
+bool APRG_RoyalGuardConfig_Func(bool testConds, bool runActions) {
+    int player;
+    int level;
+    bool infantry = false;
+    bool vehicle = false;
+    bool aircraft = false;
+    string message;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        infantry = false;
+        vehicle = false;
+        aircraft = false;
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 2))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockFirebatMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockFirebatMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_FirebatMengsk", level > 0);
+        if (level > 0) { infantry = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 3))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockHERCMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockHERCMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_HERCMengsk", level > 0);
+        if (level > 0) { infantry = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 4))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockDiamondbackMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockDiamondbackMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_DiamondbackMengsk", level > 0);
+        if (level > 0) { vehicle = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 5))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockWarhoundMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockWarhoundMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_WarhoundMengsk", level > 0);
+        if (level > 0) { vehicle = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 6))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockMedivacMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockMedivacMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_MedivacMengsk", level > 0);
+        if (level > 0) { aircraft = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 7))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockReaperMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockReaperMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_ReaperMengsk", level > 0);
+        TechTreeUnitAllow(player, "AP_RG_ReaperFlying", level > 0);
+        if (level > 0) { infantry = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 8))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockHellionMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockHellionMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_HellionMengsk", level > 0);
+        TechTreeUnitAllow(player, "AP_RG_HellionMengskTank", level > 0);
+        if (level > 0) { vehicle = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 9))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_UnlockPredatorMengsk", level - TechTreeUpgradeCount(player, "AP_RG_UnlockPredatorMengsk", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_RG_PredatorMengsk", level > 0);
+        if (level > 0) { vehicle = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 10))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MarineMengskHighVelocityRounds", level - TechTreeUpgradeCount(player, "AP_RG_MarineMengskHighVelocityRounds", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 11))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MedicMengskEnergy", level - TechTreeUpgradeCount(player, "AP_RG_MedicMengskEnergy", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 12))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_WraithMengskGravitationalTugUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_WraithMengskGravitationalTugUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 13))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_WraithVeteranRange", level - TechTreeUpgradeCount(player, "AP_RG_WraithVeteranRange", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 14))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_ThorFireSuppression", level - TechTreeUpgradeCount(player, "AP_RG_ThorFireSuppression", c_techCountCompleteOnly));
+        level = MinI(2, MaxI(0, StringToInt(StringWord(message, 15))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_BulwarkCompanyBatten", level - TechTreeUpgradeCount(player, "AP_RG_BulwarkCompanyBatten", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 16))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_WraithMengskAttackDamageIncrease", level - TechTreeUpgradeCount(player, "AP_RG_WraithMengskAttackDamageIncrease", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 17))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_HolyStimpacksUnlock", level - TechTreeUpgradeCount(player, "AP_RG_HolyStimpacksUnlock", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 18))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_PyrokineticShadowRifleUnlock", level - TechTreeUpgradeCount(player, "AP_RG_PyrokineticShadowRifleUnlock", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 19))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MarineMengskHeavyAmmoCanister", level - TechTreeUpgradeCount(player, "AP_RG_MarineMengskHeavyAmmoCanister", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 20))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_BansheeMengsSuperCloakUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_BansheeMengsSuperCloakUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 21))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_BansheeMengsCrossMissileNestUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_BansheeMengsCrossMissileNestUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 22))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_ImperialInspirationUnlock", level - TechTreeUpgradeCount(player, "AP_RG_ImperialInspirationUnlock", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 23))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MengskHERCDreadnoughtSuit", level - TechTreeUpgradeCount(player, "AP_RG_MengskHERCDreadnoughtSuit", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 24))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_HERCMengskGrappleCooldown", level - TechTreeUpgradeCount(player, "AP_RG_HERCMengskGrappleCooldown", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 25))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_FirebatMengskHellstormShotgunUnlock", level - TechTreeUpgradeCount(player, "AP_RG_FirebatMengskHellstormShotgunUnlock", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 26))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_FirebatMengskReviveImprove", level - TechTreeUpgradeCount(player, "AP_RG_FirebatMengskReviveImprove", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 27))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_DiamondbackMengskSecondAgeElectromagneticGunUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_DiamondbackMengskSecondAgeElectromagneticGunUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 28))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_FirebatMengskBearclawNozzlesUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_FirebatMengskBearclawNozzlesUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 29))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_FirebatMengskJuggernautPlatingUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_FirebatMengskJuggernautPlatingUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 30))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_GoliathMengskCliffJumper", level - TechTreeUpgradeCount(player, "AP_RG_GoliathMengskCliffJumper", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 31))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_DiamondbackMengskHighEfficiencyCapacitanceCycleUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_DiamondbackMengskHighEfficiencyCapacitanceCycleUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 32))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_WarhoundMengskSuperShieldGeneratorUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_WarhoundMengskSuperShieldGeneratorUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 33))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_WarhoundMengskSmartMissileUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_WarhoundMengskSmartMissileUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 34))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_WarhoundMengskShieldGenerator", level - TechTreeUpgradeCount(player, "AP_RG_WarhoundMengskShieldGenerator", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 35))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_HellionMengskAdhesiveWhitePhosphorusBombUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_HellionMengskAdhesiveWhitePhosphorusBombUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 36))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_HellionMengskAntiPsionicArmorUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_HellionMengskAntiPsionicArmorUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 37))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_HellionMengskPyroAugmentors", level - TechTreeUpgradeCount(player, "AP_RG_HellionMengskPyroAugmentors", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 38))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MedivacMengskDoubleHealBeam", level - TechTreeUpgradeCount(player, "AP_RG_MedivacMengskDoubleHealBeam", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 39))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MedivacMengskFieldCabinUpgrade", level - TechTreeUpgradeCount(player, "AP_RG_MedivacMengskFieldCabinUpgrade", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 40))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_MedivacMengskPermanentCloak", level - TechTreeUpgradeCount(player, "AP_RG_MedivacMengskPermanentCloak", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 41))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_PredatorMengskMapWideCoordination", level - TechTreeUpgradeCount(player, "AP_RG_PredatorMengskMapWideCoordination", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 42))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_PredatorMengskRelentlessPredator", level - TechTreeUpgradeCount(player, "AP_RG_PredatorMengskRelentlessPredator", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 43))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_ReaperMengskAdvancedStimpack", level - TechTreeUpgradeCount(player, "AP_RG_ReaperMengskAdvancedStimpack", c_techCountCompleteOnly));
+        level = MinI(2, MaxI(0, StringToInt(StringWord(message, 44))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_RoyalAcademy", level - TechTreeUpgradeCount(player, "AP_RG_RoyalAcademy", c_techCountCompleteOnly));
+        level = MinI(2, MaxI(0, StringToInt(StringWord(message, 45))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_RoyalRetraining", level - TechTreeUpgradeCount(player, "AP_RG_RoyalRetraining", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 46))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_RoyalSubsidy", level - TechTreeUpgradeCount(player, "AP_RG_RoyalSubsidy", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 47))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_ImperialDecoration", level - TechTreeUpgradeCount(player, "AP_RG_ImperialDecoration", c_techCountCompleteOnly));
+        level = MinI(2, MaxI(0, StringToInt(StringWord(message, 48))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_EmergencyMobilization", level - TechTreeUpgradeCount(player, "AP_RG_EmergencyMobilization", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 49))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_OverloadStabilizer", level - TechTreeUpgradeCount(player, "AP_RG_OverloadStabilizer", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 50))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_HoundProtocol", level - TechTreeUpgradeCount(player, "AP_RG_HoundProtocol", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 51))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_PropagandaNetwork", level - TechTreeUpgradeCount(player, "AP_RG_PropagandaNetwork", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 52))));
+        TechTreeUpgradeAddLevel(player, "AP_RG_ContaminantPotency", level - TechTreeUpgradeCount(player, "AP_RG_ContaminantPotency", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 53))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_trooper_stim", level - TechTreeUpgradeCount(player, "AP_RGX_trooper_stim", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 54))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_trooper_tungsten", level - TechTreeUpgradeCount(player, "AP_RGX_trooper_tungsten", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 55))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_trooper_white_phosphorus", level - TechTreeUpgradeCount(player, "AP_RGX_trooper_white_phosphorus", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 56))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_trooper_hailstorm_guidance", level - TechTreeUpgradeCount(player, "AP_RGX_trooper_hailstorm_guidance", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 57))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_trooper_sonic_disruption", level - TechTreeUpgradeCount(player, "AP_RGX_trooper_sonic_disruption", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 58))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_trooper_combat_suit", level - TechTreeUpgradeCount(player, "AP_RGX_trooper_combat_suit", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 59))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_imperial_munitions", level - TechTreeUpgradeCount(player, "AP_RGX_imperial_munitions", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 60))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_aegis_zeus", level - TechTreeUpgradeCount(player, "AP_RGX_aegis_zeus", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 61))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_aegis_athena", level - TechTreeUpgradeCount(player, "AP_RGX_aegis_athena", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 62))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_korhal_imperial_honor", level - TechTreeUpgradeCount(player, "AP_RGX_korhal_imperial_honor", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 63))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_shadow_biohazard", level - TechTreeUpgradeCount(player, "AP_RGX_shadow_biohazard", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 64))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_shadow_psionic_suit", level - TechTreeUpgradeCount(player, "AP_RGX_shadow_psionic_suit", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 65))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_theta_dawn_restorative", level - TechTreeUpgradeCount(player, "AP_RGX_theta_dawn_restorative", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 66))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_reaper_nitro", level - TechTreeUpgradeCount(player, "AP_RGX_reaper_nitro", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 67))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_wraith_energy_cell", level - TechTreeUpgradeCount(player, "AP_RGX_wraith_energy_cell", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 68))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_viking_tactical_optimization", level - TechTreeUpgradeCount(player, "AP_RGX_viking_tactical_optimization", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 69))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_viking_deathless", level - TechTreeUpgradeCount(player, "AP_RGX_viking_deathless", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 70))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_tank_orbital", level - TechTreeUpgradeCount(player, "AP_RGX_tank_orbital", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 71))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_tank_napalm", level - TechTreeUpgradeCount(player, "AP_RGX_tank_napalm", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 72))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_blackhammer_fort", level - TechTreeUpgradeCount(player, "AP_RGX_blackhammer_fort", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 73))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_augustgrad_hurricane", level - TechTreeUpgradeCount(player, "AP_RGX_augustgrad_hurricane", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 74))));
+        TechTreeUpgradeAddLevel(player, "AP_RGX_bulwark_core_overload", level - TechTreeUpgradeCount(player, "AP_RGX_bulwark_core_overload", c_techCountCompleteOnly));
+        if (infantry) { TechTreeUnitAllow(player, "AP_BarracksMengsk", true); }
+        if (vehicle) { TechTreeUnitAllow(player, "AP_FactoryMengsk", true); }
+        if (aircraft) { TechTreeUnitAllow(player, "AP_StarportMengsk", true); }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+void APRG_RoyalGuardInit() {
+    g_aprgRoyalGuardConfig = TriggerCreate("APRG_RoyalGuardConfig_Func");
+    TriggerAddEventChatMessage(g_aprgRoyalGuardConfig, c_playerAny, "?SlayRoyalGuard", false);
+}

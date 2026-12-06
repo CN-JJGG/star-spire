@@ -1,5 +1,5 @@
 """指挥官设施：进化腔、蒙斯克政务、设施页与雷诺悬赏。"""
-from ..paths import asset_relative
+from ..assets_url import asset_url, icons
 from .battle import battle_committed
 
 # 指挥官配色与背景贴图档名：slay_commander_ui.build_page 里的函数内常量（:92 accents / :93 backgrounds），
@@ -8,6 +8,19 @@ ACCENTS = {"raynor": (.32, .77, 1), "kerrigan": (.8, .59, .96), "artanis": (.98,
            "stukov": (.66, .82, .36), "mengsk": (.95, .46, .27), "dehaka": (.63, .82, .57)}
 BACKGROUNDS = {"raynor": "nebula", "kerrigan": "swarm", "artanis": "void",
                "stukov": "swarm", "mengsk": "nebula", "dehaka": "swarm"}
+
+
+class _Page:
+    """snapshot() 的图标先过 icons()；变量必须叫 page，check-fixtures.py 才按 SOURCES 解析得到键。"""
+
+    def __init__(self, page):
+        self._page = page
+
+    def __getattr__(self, name):
+        return getattr(self._page, name)
+
+    def snapshot(self):
+        return icons(self._page.snapshot())
 
 
 def _hex(rgb):
@@ -89,7 +102,7 @@ def commander_detail(env):
         from slay_adventure_gear import catalog_entry
         from slay_assets_resolver import local_item_icon
         authored = catalog_entry(name).get("icon") if str(name).startswith(("potion::", "relic::")) else None
-        return asset_relative(local_item_icon(name, str(authored or s.shop_entry_icon(name) or "")))
+        return asset_url(local_item_icon(name, str(authored or s.shop_entry_icon(name) or "")))
 
     def supply(name):
         # SupplyIcon 的 tooltip 正文（:170-172）：显示名 + 说明；链接键是 open_link 的 item:<名>。
@@ -110,7 +123,7 @@ def commander_detail(env):
         startingUnit=dict(key="item:" + unit, label=label, icon=icon(unit),
                           markup="[ref=starting-unit][u]" + escape_markup(label) + "[/u][/ref]"),
         startingRelic=dict(key=relic, title=env.gear.title(s, relic),
-                           icon=asset_relative(env.gear.icon_path(relic)),
+                           icon=asset_url(env.gear.icon_path(relic)),
                            description=env.gear.effect_description(s, relic), quality=quality,
                            color="#" + QUALITIES[quality][2], qualityLine=quality_line(s, relic)),
         forbidden=dict(title=lang("Disabled Supplies", "禁用军需品"), count=len(blocked),
@@ -200,7 +213,7 @@ def mengsk(env, payload):
 def facility(env, payload):
     command = payload
     action = command.get("action")
-    page = env.facility
+    page = _Page(env.facility)
     if page.commander:
         try:
             if action!="facility" and (env.running() or not (page.buy(command.get("token")) if action=="facility_buy" else page.allocate(command.get("key"),command.get("step")))):
@@ -216,7 +229,8 @@ def facility(env, payload):
 def bounty(env, payload):
     command = payload
     action = command.get("action")
-    if env.facility.commander == "raynor":
+    page = _Page(env.facility)
+    if page.commander == "raynor":
         try:
             rb = __import__("slay_raynor_bounty")
             if env.running():
@@ -229,7 +243,7 @@ def bounty(env, payload):
                 ok = rb.refresh_board(env.rules, env.ctx)
             if not ok:
                 env.emit("notice", message="当前无法执行该悬赏操作。")
-            env.emit("facility", **env.facility.snapshot(), running=env.running() or battle_committed(env.rules, env.ctx),
+            env.emit("facility", **page.snapshot(), running=env.running() or battle_committed(env.rules, env.ctx),
                      detail=facility_detail(env))
         except Exception as exc:
             import logging

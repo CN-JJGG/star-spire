@@ -10,10 +10,12 @@ from aiohttp.test_utils import TestClient, TestServer
 
 import _support  # noqa: F401
 from slay_web.hub import Hub
+from slay_web.paths import EXTRA_ASSETS
 from slay_web.server import RESOURCES, build_app
 
+# /assets/extra/<slug>：slay_assets 之外的贴图目录（paths.EXTRA_ASSETS），由 RESOURCES 挂出来。
 EXPECTED_ROUTES = {"/ws", "/", "/static", "/assets", "/fonts", "/stage", "/theme", "/model-preview", "/wiki",
-                   "/commanders"}
+                   "/wiki/", "/commanders"} | {f"/assets/extra/{slug}" for slug, _folder in EXTRA_ASSETS}
 
 
 def _registered_paths(app) -> set[str]:
@@ -95,5 +97,33 @@ class ThemeRouteTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(escape.status, 404, "越界路径必须 404")
         except asyncio.TimeoutError:
             self.fail("请求 /theme 超过等待时间无响应")
+        finally:
+            await client.close()
+
+
+class WikiRouteTest(unittest.IsolatedAsyncioTestCase):
+    """Wiki：静态路由不接目录，/wiki 与 /wiki/ 都得能开；首页靠相对路径取样式、数据与图。"""
+
+    async def test_wiki_home_and_data_assets(self) -> None:
+        client = TestClient(TestServer(build_app(Hub(), asyncio.Queue())))
+        await client.start_server()
+        try:
+            async with client.get("/wiki", allow_redirects=False) as home:
+                self.assertEqual(home.status, 302, "GET /wiki 应跳到 /wiki/，否则相对路径会落到根")
+                self.assertEqual(home.headers.get("Location"), "/wiki/")
+            async with client.get("/wiki/") as page:
+                self.assertEqual(page.status, 200, "GET /wiki/ 应返回 200")
+                self.assertIn("text/html", page.headers.get("Content-Type", ""))
+                self.assertIn("data/wiki-bundle.js", await page.text(), "首页应引 data/wiki-bundle.js")
+            async with client.get("/wiki/data/wiki-data.json") as data:
+                self.assertEqual(data.status, 200, "GET /wiki/data/wiki-data.json 应返回 200")
+                self.assertEqual(data.headers.get("Content-Type"), "application/json",
+                                 "wiki 数据的 Content-Type 应是 application/json")
+            async with client.get("/wiki/assets/icons/AP_PE_Reaffirmer.png") as icon:
+                self.assertEqual(icon.status, 200, "GET /wiki/assets/icons/*.png 应返回 200")
+                self.assertEqual(icon.headers.get("Content-Type"), "image/png",
+                                 "图标的 Content-Type 应是 image/png")
+        except asyncio.TimeoutError:
+            self.fail("请求 /wiki 超过等待时间无响应")
         finally:
             await client.close()

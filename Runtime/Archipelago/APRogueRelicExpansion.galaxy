@@ -1,0 +1,2406 @@
+// Relic expansion: one idempotent configuration, gameplay effects isolated from AP init.
+int g_aprgRelicMask = 0;
+bool g_aprgTeaConfigured = false;
+bool g_aprgGuideConfigured = false;
+bool g_aprgSnakeConfigured = false;
+bool g_aprgSnakeBite = false;
+int g_aprgSnakeEnemyCount = 0;
+trigger g_aprgSnakeTrigger;
+trigger g_aprgSnakeSelectTrigger;
+trigger g_aprgSnakeButtonTrigger;
+int g_aprgSnakeArmyButton = 0;
+trigger g_aprgGuideTrigger;
+bool g_aprgTeaArmsApplied = false;
+bool g_aprgTeaBitter = false;
+bool g_aprgRelicConfigured = false;
+int g_aprgRelicDeck = 0;
+int g_aprgRelicHelm = 0;
+int g_aprgRelicAnchor = 0;
+int g_aprgRelicDeaths = 0;
+bool g_aprgRelicBlocks = false;
+int g_aprgRelicFlower = 0;
+bool g_aprgRelicFive = false;
+bool g_aprgRelicTen = false;
+bool g_aprgRelicEnemyExpired = false;
+trigger g_aprgRelicConfigTrigger;
+trigger g_aprgRelicFullTrigger;
+trigger g_aprgRelicTickTrigger;
+trigger g_aprgRelicCreatedTrigger;
+trigger g_aprgRelicTrainedTrigger;
+trigger g_aprgRelicDamageTrigger;
+trigger g_aprgRelicDeathTrigger;
+trigger g_aprgRelicBuildTrigger;
+int g_aprgRelicMask2 = 0;
+int g_aprgRelicEmptySlots = 0;
+int g_aprgRelicAnvilCount = 0;
+int g_aprgRelicMutSev = 0;
+bool g_aprgRelicCompassApplied = false;
+bool g_aprgRelicTicketBuff = false;
+bool g_aprgRelicTicketCapApplied = false;
+bool g_aprgRelicPreBottleApplied = false;
+bool[6] g_aprgRelicBottleSeen;
+fixed g_aprgRelicWhistleEnd = -1.0;
+fixed g_aprgRelicWhistleCooldown = -1.0;
+bool g_aprgRelicStopwatchOverlord = false;
+trigger g_aprgRelicConfig2Trigger;
+int g_aprgRelicMask3 = 0;
+trigger g_aprgRelicConfig3Trigger;
+fixed g_aprgRelicNextOil = 10.0;
+int g_aprgRelicPacemaker = 0;
+fixed g_aprgRelicFlareEnd = -1.0;
+bool g_aprgRelicHourglassPaid = false;
+bool g_aprgRelicScaleWorkers = false;
+bool g_aprgRelicFrogSpawned = false;
+bool g_aprgRelicPaperclipUsed = false;
+bool g_aprgRelicBrokenWatchFired = false;
+bool g_aprgRelicBombFired = false;
+bool g_aprgRelicLunchboxFired = false;
+bool g_aprgRelicCombatDmgGuard = false;
+int g_aprgRelicMin4000State = -1;
+int g_aprgRelicMask4 = 0;
+int g_aprgRelic4RGCount = 0;
+int g_aprgRelic4DehakaOrgans = 0;
+bool g_aprgRelic4BonusPaid = false;
+bool g_aprgRelic4RustySpawned = false;
+bool g_aprgRelic4TinBucketFired = false;
+bool g_aprgRelic4CombatLost = false;
+bool g_aprgRelic4PencilFired = false;
+bool g_aprgRelic4EpauletFired = false;
+int g_aprgRelic4MarbleDeaths = 0;
+int g_aprgRelic4MarbleTriggers = 0;
+fixed g_aprgRelic4BellCooldown = -1.0;
+fixed g_aprgRelic4LampEnd = -1.0;
+fixed g_aprgRelic4NextLens = 5.0;
+trigger g_aprgRelicConfig4Trigger;
+trigger g_aprgRelicBuildDoneTrigger;
+bool APRG_RelicIsMainBase(string link);
+void APRG_RelicBuff(unit u, string behavior);
+bool APRG_RelicTick_Func(bool testConds, bool runActions);
+bool APRG_Relic4Has(int bit);
+bool APRG_Relic4IsInfested(string link);
+bool APRG_Relic4IsTrooper(string link);
+bool APRG_Relic4IsRoyalGuard(string link);
+bool APRG_Relic4IsDehaka(string link);
+bool APRG_Relic4IsPrimal(string link);
+bool APRG_Relic4FanActive(fixed now);
+void APRG_Relic4Apply(unit u, bool born);
+void APRG_Relic4Damage(unit u, unit attacker, fixed dmgAmt);
+void APRG_Relic4Death(unit u, unit killer);
+void APRG_Relic4Tick(int player, fixed now);
+bool APRG_RelicBuildDone_Func(bool testConds, bool runActions);
+bool APRG_RelicConfig4_Func(bool testConds, bool runActions);
+bool[3] g_aprgBountyActive;
+int[3] g_aprgBountyKind;
+int[3] g_aprgBountyTarget;
+int[3] g_aprgBountyTier;
+int[3] g_aprgBountyBossIdx;
+int[3] g_aprgBountyAct;
+bool[3] g_aprgBountyPhased;
+int g_aprgBountyResearchReserve = -1;
+string[3] g_aprgBountyUnit;
+int[3] g_aprgBountyObj;
+bool[3] g_aprgBountyObjReg;
+int[3] g_aprgBountyReceipt;
+int[3] g_aprgBountySavedState;
+int[3] g_aprgBountyState;
+int[3] g_aprgBountyLastDisplay;
+int[3] g_aprgBountyRowLabel;
+int[3] g_aprgBountyLastState;
+unit[3] g_aprgBountyBossUnit;
+bool[3] g_aprgBountySpawned;
+int[3] g_aprgBountyPing;
+int g_aprgBountyKillsAny = 0;
+int g_aprgBountyKillsArmored = 0;
+int g_aprgBountyKillsStruct = 0;
+int g_aprgBountyLosses = 0;
+int g_aprgBountyMinCollected = 0;
+int g_aprgBountyLastMin = -1;
+bool g_aprgBountyAnyActive = false;
+trigger g_aprgBountyConfigTrigger;
+text APRG_BountyBossName(int idx);
+string APRG_BountyBossUnitLink(int idx);
+void APRG_BountySaveDone(int slot, bool done);
+point APRG_BountyFindSpawnPoint(int player);
+int APRG_BountyFindEnemyPlayer(int player);
+void APRG_BountySpawnBoss(int slot, int player);
+void APRG_BountyUpdateObj(int slot, fixed now);
+void APRG_BountyOnDeath(unit u, int player);
+void APRG_BountyTick(int player, fixed now);
+bool APRG_BountyConfig_Func(bool testConds, bool runActions);
+
+// AP_Core_* are hidden protocol/supply units, not gameplay units. Controller
+// life encodes the AP state and its exact maximum is the Python reader's ID.
+bool APRG_RelicGameplayUnit(unit u) {
+    if (u == null) { return false; }
+    return !StringContains(UnitGetType(u),"AP_Core_",c_stringAnywhere,c_stringNoCase);
+}
+
+bool APRG_RelicHas(int bit) { return (g_aprgRelicMask & (1 << bit)) != 0; }
+bool APRG_Relic2Has(int bit) { return (g_aprgRelicMask2 & (1 << bit)) != 0; }
+bool APRG_Relic3Has(int bit) { return (g_aprgRelicMask3 & (1 << bit)) != 0; }
+bool APRG_Relic4Has(int bit) { return (g_aprgRelicMask4 & (1 << bit)) != 0; }
+
+bool APRG_RelicBellActive(fixed now) {
+    fixed rem;
+    if (now < 180.0) { return false; }
+    rem = now - IntToFixed(FixedToInt(now / 180.0)) * 180.0;
+    return rem < 15.0;
+}
+
+point APRG_RelicBasePoint(int player) {
+    unitgroup bases;
+    unit b;
+    int i;
+    bases = UnitGroup(null, player, RegionEntireMap(), UnitFilter(1 << c_targetFilterStructure, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+    i = 1;
+    while (i <= UnitGroupCount(bases, c_unitCountAlive)) {
+        b = UnitGroupUnit(bases, i);
+        if (APRG_RelicIsMainBase(UnitGetType(b))) { return UnitGetPosition(b); }
+        i += 1;
+    }
+    return PlayerStartLocation(player);
+}
+
+string APRG_RelicWorkerType(int player) {
+    string r;
+    r = PlayerRace(player);
+    if (TechTreeUpgradeCount(player, "APRogueStukovEnabled", c_techCountCompleteOnly) > 0 &&
+        CatalogEntryIsValid(c_gameCatalogUnit, "AP_SH_InfestedSCV")) { return "AP_SH_InfestedSCV"; }
+    if (r == "Zerg") {
+        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalDrone") && UnitGroupCount(UnitGroup("AP_PrimalHive", player, RegionEntireMap(), null, 1), c_unitCountAlive) > 0) {
+            return "AP_PrimalDrone";
+        }
+        return "AP_Drone";
+    }
+    if (r == "Prot") { return "AP_Probe"; }
+    return "AP_SCV";
+}
+
+string APRG_RelicFrogUnitType(int player) {
+    string r;
+    r = PlayerRace(player);
+    if (r == "Zerg") {
+        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_Zergling")) { return "AP_Zergling"; }
+        return "Zergling";
+    }
+    if (r == "Prot") {
+        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_ZealotAiur")) { return "AP_ZealotAiur"; }
+        return "Zealot";
+    }
+    if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_Marine")) { return "AP_Marine"; }
+    return "Marine";
+}
+
+bool APRG_RelicIsMeleeUnit(unit u) {
+    int count;
+    int i;
+    string w;
+    fixed rng;
+    fixed maxRng;
+    if (u == null) { return false; }
+    if (UnitFilterMatch(u, UnitGetOwner(u), UnitFilter(1 << c_targetFilterWorker, 0, 0, 0))) { return false; }
+    count = UnitWeaponCount(u);
+    if (count <= 0) { return false; }
+    maxRng = 0.0;
+    i = 1;
+    while (i <= count) {
+        w = UnitWeaponGet(u, i);
+        if (w != "" && CatalogEntryIsValid(c_gameCatalogWeapon, w)) {
+            rng = StringToFixed(CatalogFieldValueGet(c_gameCatalogWeapon, w, "Range", UnitGetOwner(u)));
+            if (rng > maxRng) { maxRng = rng; }
+        }
+        i += 1;
+    }
+    return maxRng > 0.0 && maxRng <= 2.0;
+}
+
+void APRG_RelicApplyTelescope(unit u, int player) {
+    int count;
+    int i;
+    string w;
+    string wKey;
+    fixed rng;
+    bool boosted;
+    count = UnitWeaponCount(u);
+    boosted = false;
+    i = 1;
+    while (i <= count) {
+        w = UnitWeaponGet(u, i);
+        if (w != "" && CatalogEntryIsValid(c_gameCatalogWeapon, w)) {
+            wKey = "APRG_TelescopeWep_" + w;
+            if (DataTableGetBool(true, wKey)) {
+                boosted = true;
+            } else {
+                rng = StringToFixed(CatalogFieldValueGet(c_gameCatalogWeapon, w, "Range", player));
+                if (rng > 2.5 && rng <= 10.0) {
+                    CatalogFieldValueModify(c_gameCatalogWeapon, w, "Range", player, "1", c_upgradeOperationAdd);
+                    DataTableSetBool(true, wKey, true);
+                    boosted = true;
+                }
+            }
+        }
+        i += 1;
+    }
+    if (boosted) { APRG_RelicBuff(u, "APRogueRelicTelescope"); }
+}
+
+void APRG_RelicApplyScaleType(string link, int player) {
+    string sKey;
+    sKey = "APRG_ScaleType_" + link;
+    if (DataTableGetBool(true, sKey)) { return; }
+    DataTableSetBool(true, sKey, true);
+    if (CatalogEntryIsValid(c_gameCatalogUnit, link)) {
+        if (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, link, "CostResource[Minerals]", player)) > 0) {
+            CatalogFieldValueModify(c_gameCatalogUnit, link, "CostResource[Minerals]", player, "0.85", c_upgradeOperationMultiply);
+        }
+        if (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, link, "CostResource[Vespene]", player)) > 0) {
+            CatalogFieldValueModify(c_gameCatalogUnit, link, "CostResource[Vespene]", player, "1.15", c_upgradeOperationMultiply);
+        }
+    }
+}
+
+void APRG_RelicApplyRivetsType(string link, int player) {
+    string rKey;
+    rKey = "APRG_RivetsType_" + link;
+    if (DataTableGetBool(true, rKey)) { return; }
+    DataTableSetBool(true, rKey, true);
+    if (CatalogEntryIsValid(c_gameCatalogUnit, link)) {
+        if (StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, link, "LifeArmor", player)) > 0.0) {
+            CatalogFieldValueModify(c_gameCatalogUnit, link, "LifeArmor", player, "1.15", c_upgradeOperationMultiply);
+        }
+    }
+}
+
+bool APRG_RelicIsSupplyBuilding(string link) {
+    return StringContains(link, "SupplyDepot", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Pylon", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "SupplyBunker", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Overlord", c_stringAnywhere, c_stringNoCase);
+}
+
+bool APRG_RelicIsMainBase(string link) {
+    return StringContains(link, "CommandCenter", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "OrbitalCommand", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "PlanetaryFortress", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Hatchery", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Lair", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Hive", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Nexus", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "IronNest", c_stringAnywhere, c_stringNoCase);
+}
+
+bool APRG_RelicNearMainBase(unit u, int player) {
+    unitgroup bases;
+    unit b;
+    int i;
+    point pos;
+    pos = UnitGetPosition(u);
+    bases = UnitGroup(null, player, RegionCircle(pos, 8.0), UnitFilter(1 << c_targetFilterStructure, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+    i = 1;
+    while (i <= UnitGroupCount(bases, c_unitCountAlive)) {
+        b = UnitGroupUnit(bases, i);
+        if (APRG_RelicIsMainBase(UnitGetType(b))) { return true; }
+        i += 1;
+    }
+    return false;
+}
+
+bool APRG_RelicWatchActive(fixed now) {
+    fixed rem;
+    if (now < 240.0) { return false; }
+    rem = now - IntToFixed(FixedToInt(now / 300.0)) * 300.0;
+    return rem >= 240.0;
+}
+
+void APRG_RelicSetBuffRatio(unit u, string behavior, bool want, bool keepLife) {
+    bool has;
+    fixed life;
+    fixed maximum;
+    has = UnitHasBehavior(u, behavior);
+    if (want == has) { return; }
+    life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+    maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
+    if (want) { UnitBehaviorAdd(u, behavior, u, 1); }
+    else { UnitBehaviorRemove(u, behavior, 1); }
+    if (keepLife && maximum > 0.0) {
+        UnitSetPropertyFixed(u, c_unitPropLife, life / maximum * UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent));
+    }
+}
+
+void APRG_RelicStopwatchLarva(int player, bool enable) {
+    string abil;
+    string path;
+    string unitLink;
+    fixed factor;
+    int pass;
+    int j;
+    int count;
+    if (enable == g_aprgRelicStopwatchOverlord) { return; }
+    g_aprgRelicStopwatchOverlord = enable;
+    factor = 2.0;
+    if (enable) { factor = 0.5; }
+    pass = 0;
+    while (pass < 2) {
+        abil = "LarvaTrain";
+        if (pass == 1) { abil = "AP_LarvaTrain"; }
+        if (CatalogEntryIsValid(c_gameCatalogAbil, abil)) {
+            count = CatalogFieldValueCount(c_gameCatalogAbil, abil, "InfoArray", player);
+            j = 0;
+            while (j < count) {
+                unitLink = CatalogFieldValueGet(c_gameCatalogAbil, abil, "InfoArray[" + IntToString(j) + "].Unit[0]", player);
+                if (StringContains(unitLink, "Overlord", c_stringAnywhere, c_stringNoCase)) {
+                    path = "InfoArray[" + IntToString(j) + "].Time";
+                    if (StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil, abil, path, player)) > 0.0) {
+                        CatalogFieldValueModify(c_gameCatalogAbil, abil, path, player, FixedToString(factor, 4), c_upgradeOperationMultiply);
+                    }
+                }
+                j += 1;
+            }
+        }
+        pass += 1;
+    }
+}
+
+string APRG_RelicKey(unit u) { return "APRG_Relic_" + IntToString(UnitGetTag(u)); }
+
+void APRG_RelicResources(int minerals, int gas) {
+    int player;
+    player = APRG_GetPrimaryPlayer();
+    PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperAdd, minerals);
+    PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperAdd, gas);
+}
+
+void APRG_RelicBuff(unit u, string behavior) {
+    if (!APRG_RelicGameplayUnit(u)) { return; }
+    if (!UnitHasBehavior(u, behavior)) { UnitBehaviorAdd(u, behavior, u, 1); }
+}
+
+void APRG_RelicShield(unit u, fixed amount, bool consumable) {
+    string key;
+    fixed current;
+    if (!APRG_RelicGameplayUnit(u)) { return; }
+    key = APRG_RelicKey(u);
+    current = UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent);
+    UnitSetPropertyFixed(u, c_unitPropShieldsMax, UnitGetPropertyFixed(u, c_unitPropShieldsMax, c_unitPropCurrent) + amount);
+    UnitSetPropertyFixed(u, c_unitPropShields, current + amount);
+    if (consumable) {
+        DataTableSetFixed(true, key + "Consumable", DataTableGetFixed(true, key + "Consumable") + amount);
+    }
+    DataTableSetFixed(true, key + "Shield", current + amount);
+}
+
+bool APRG_RelicDefense(string link) {
+    return APRG_IsDefensiveStructureType(link);
+}
+
+// Native stim buttons depend on both player research and a permitted command.
+bool APRG_RelicNativeStim(unit u, string ability, string research) {
+    int p = UnitGetOwner(u);
+    if (!UnitAbilityExists(u,ability)) { return false; }
+    if (CatalogFieldValueGet(c_gameCatalogAbil,ability,"Effect[0]",p)=="") { return false; }
+    if (TechTreeUpgradeCount(p,research,c_techCountCompleteOnly)==0) {
+        libNtve_gf_SetUpgradeLevelForPlayer(p,research,1);
+    }
+    TechTreeAbilityAllow(p,AbilityCommand(ability,0),true);
+    UnitAbilityEnable(u,ability,true);
+    UnitAbilityShow(u,ability,true);
+    return true;
+}
+
+bool APRG_RelicIce(unit u) {
+    string link;
+    string key;
+    string path;
+    string face;
+    string kind;
+    string ability;
+    int row;
+    int column;
+    int selectedRow;
+    int selectedColumn;
+    int reserved;
+    int count;
+    int i;
+    int scanPass;
+    int player;
+    bool occupied;
+    bool passiveOnly;
+    bool nativeStim;
+    link = UnitGetType(u);
+    player = UnitGetOwner(u);
+    if (APRG_IsSpearCasterType(link) || link=="AP_SoAAutonomousCaster") { return false; }
+    nativeStim = APRG_RelicNativeStim(u,"AP_Stimpack","AP_MarineStimpack") ||
+        APRG_RelicNativeStim(u,"AP_StimpackMarauder","AP_MarauderStimpack") ||
+        APRG_RelicNativeStim(u,"AP_StimpackFirebat","AP_FirebatStimpack") ||
+        APRG_RelicNativeStim(u,"AP_StimpackReaper","AP_ReaperStimpack") ||
+        APRG_RelicNativeStim(u,"AP_StimpackHellbat","AP_HellbatStimpack") ||
+        APRG_RelicNativeStim(u,"AP_StimpackPygalisk","AP_PygaliskStim") ||
+        APRG_RelicNativeStim(u,"AP_SuperStimpackNova","AP_SuperStimpackNova") ||
+        APRG_RelicNativeStim(u,"Stimpack","MarineStimpack") ||
+        APRG_RelicNativeStim(u,"StimpackMarauder","MarineStimpack") ||
+        APRG_RelicNativeStim(u,"AP_SuperStimpackMarine","AP_SuperStimpackMarine") ||
+        APRG_RelicNativeStim(u,"AP_SuperStimpackMarauder","AP_SuperStimpackMarauder") ||
+        APRG_RelicNativeStim(u,"AP_SuperStimpackFirebat","AP_SuperStimpackFirebat") ||
+        APRG_RelicNativeStim(u,"AP_SuperStimpackReaper","AP_SuperStimpackReaper") ||
+        APRG_RelicNativeStim(u,"AP_SuperStimpackHellbat","AP_SuperStimpackHellbat");
+    // Original stim (including super stim/redirects) keeps its existing button.
+    if (nativeStim) {
+        UnitAbilityShow(u,"APRogueRelicIceStim",false);
+        UnitAbilityEnable(u,"APRogueRelicIceStim",false);
+        return true;
+    }
+    if (TechTreeUpgradeCount(player,"APRogueRelicIceEnabled",c_techCountCompleteOnly) < 1) {
+        TechTreeUpgradeAddLevel(player,"APRogueRelicIceEnabled",1);
+    }
+    TechTreeAbilityAllow(player,AbilityCommand("APRogueRelicIceStim",0),true);
+    // Some catalog instances retain a disabled command even after its upgrade is granted.
+    if (UnitAbilityExists(u,"APRogueRelicIceStim") && !UnitAbilityCheck(u,"APRogueRelicIceStim",true)) {
+        UnitAbilityRemove(u,"APRogueRelicIceStim");
+    }
+    if (!UnitAbilityExists(u,"APRogueRelicIceStim")) { UnitAbilityAdd(u,"APRogueRelicIceStim"); }
+    UnitAbilityShow(u,"APRogueRelicIceStim",true);
+    UnitAbilityEnable(u,"APRogueRelicIceStim",true);
+    if (!UnitAbilityCheck(u,"APRogueRelicIceStim",true)) { return false; }
+    key = "APRG_RelicIceCard_" + IntToString(player) + "_" + link;
+    if (DataTableGetBool(true,key)) { return true; }
+    // The array element exists in XML. Catalog writes never append a new row.
+    count = CatalogFieldValueCount(c_gameCatalogUnit,link,"CardLayouts[0].LayoutButtons",player);
+    reserved = -1;
+    i = 0;
+    while (i < count) {
+        path = "CardLayouts[0].LayoutButtons[" + IntToString(i) + "]";
+        if (CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Face",player) == "APRogueRelicIceStim") { reserved = i; }
+        i += 1;
+    }
+    // Added abilities on non-catalog units use the engine-created default button.
+    if (reserved < 0) { return true; }
+    selectedRow = -1;
+    selectedColumn = -1;
+    scanPass = 0;
+    while (scanPass < 2 && selectedRow < 0) {
+        row = 2;
+        while (row >= 0 && selectedRow < 0) {
+            column = 0;
+            while (column < 5 && selectedRow < 0) {
+                occupied = false;
+                passiveOnly = true;
+                i = 0;
+                while (i < count) {
+                    path = "CardLayouts[0].LayoutButtons[" + IntToString(i) + "]";
+                    face = CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Face",player);
+                    if (i != reserved && face != "" && StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Row",player)) == row &&
+                        StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Column",player)) == column) {
+                        occupied = true;
+                        kind = CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Type",player);
+                        if (kind != "Passive" && kind != "Behavior") { passiveOnly = false; }
+                    }
+                    i += 1;
+                }
+                if ((scanPass == 0 && !occupied) || (scanPass == 1 && occupied && passiveOnly)) { selectedRow = row; selectedColumn = column; }
+                column += 1;
+            }
+            row -= 1;
+        }
+        scanPass += 1;
+    }
+    if (selectedRow < 0) { return false; }
+    path = "CardLayouts[0].LayoutButtons[" + IntToString(reserved) + "]";
+    if (!CatalogFieldValueSet(c_gameCatalogUnit,link,path+".Row",player,IntToString(selectedRow))) { return false; }
+    if (!CatalogFieldValueSet(c_gameCatalogUnit,link,path+".Column",player,IntToString(selectedColumn))) { return false; }
+    // Hide only passive faces sharing the chosen cell, never their behaviors.
+    i = 0;
+    while (i < count) {
+        path = "CardLayouts[0].LayoutButtons[" + IntToString(i) + "]";
+        face = CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Face",player);
+        kind = CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Type",player);
+        if (i != reserved && face != "" && (kind == "Passive" || kind == "Behavior") &&
+            StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Row",player)) == selectedRow &&
+            StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,link,path+".Column",player)) == selectedColumn) {
+            if (!CatalogFieldValueSet(c_gameCatalogUnit,link,path+".Face",player,"")) { return false; }
+        }
+        i += 1;
+    }
+    DataTableSetBool(true,key,true);
+    return true;
+}
+
+// Permanent event bonuses are keyed by exact unit type and replayed per mission.
+void APRG_GuideApply(unit u) {
+    int stat;
+    int wanted;
+    int present;
+    string behavior;
+    string link;
+    fixed life;
+    fixed maximum;
+    bool eligible;
+    if (!APRG_RelicGameplayUnit(u) || !UnitIsAlive(u)) { return; }
+    link = UnitGetType(u);
+    eligible = UnitGetOwner(u) == APRG_GetPrimaryPlayer() && !UnitTypeTestAttribute(link,c_unitAttributeStructure);
+    stat = 1;
+    while (stat <= 7) {
+        behavior = "APRogueGuideDamage";
+        if (stat == 2) { behavior = "APRogueGuideHealth"; }
+        if (stat == 3) { behavior = "APRogueGuideSpeed"; }
+        if (stat == 4) { behavior = "APRogueUnityHealth"; }
+        if (stat == 5) { behavior = "APRogueUnitySpeed"; }
+        if (stat == 6) { behavior = "APRogueUnityDamage"; }
+        if (stat == 7) { behavior = "APRogueUnityArmor"; }
+        wanted = 0;
+        if (eligible) { wanted = DataTableGetInt(true,"APRG_Guide_"+IntToString(stat)+"_"+link); }
+        if (eligible && stat >= 4) { wanted = MinI(1,DataTableGetInt(true,"APRG_Guide_"+IntToString(stat)+"_*")); }
+        present = UnitBehaviorCount(u,behavior);
+        if (wanted != present) {
+            life = UnitGetPropertyFixed(u,c_unitPropLife,c_unitPropCurrent);
+            maximum = UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent);
+            if (wanted > present) { UnitBehaviorAdd(u,behavior,u,wanted-present); }
+            else { UnitBehaviorRemove(u,behavior,present-wanted); }
+            if ((stat == 2 || stat == 4) && maximum > 0.0) {
+                UnitSetPropertyFixed(u,c_unitPropLife,life/maximum*UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent));
+            }
+        }
+        stat += 1;
+    }
+}
+
+// Adapted from Rogue's SCVArmySelect gate: never remove the Worker flag.
+void APRG_SnakeApply(unit u) {
+    string link;
+    int count;
+    fixed life;
+    fixed maximum;
+    if (u == null || !UnitIsAlive(u)) { return; }
+    link = UnitGetType(u);
+    if (UnitGetOwner(u) == APRG_GetPrimaryPlayer()) {
+        if (g_aprgSnakeBite && !UnitTypeTestAttribute(link,c_unitAttributeStructure)) {
+            APRG_RelicBuff(u,"APRogueSnakeBite");
+            if (UnitFilterMatch(u,APRG_GetPrimaryPlayer(),UnitFilter((1 << c_targetFilterWorker),0,0,0))) {
+                // Explicitly remove the birth-time suppression on live workers.
+                // Do not rely on a requirement change to refresh army membership.
+                count = UnitBehaviorCount(u,"APRogueSnakeWorkerSuppressed");
+                if (count > 0) { UnitBehaviorRemove(u,"APRogueSnakeWorkerSuppressed",count); }
+                // ArmySelect is pre-authored, matching Pull The Boys!.
+                // Selection events cover additional map worker types without
+                // rewriting catalog flags or changing the Worker role.
+            }
+        }
+    }
+    else if (g_aprgSnakeEnemyCount > 0 && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),APRG_GetPrimaryPlayer(),libNtve_ge_PlayerRelation_Enemy)) {
+        count = UnitBehaviorCount(u,"APRogueSnakeCurse");
+        if (count < g_aprgSnakeEnemyCount) {
+            life = UnitGetPropertyFixed(u,c_unitPropLife,c_unitPropCurrent);
+            maximum = UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent);
+            UnitBehaviorAdd(u,"APRogueSnakeCurse",u,g_aprgSnakeEnemyCount-count);
+            if (maximum > 0.0) { UnitSetPropertyFixed(u,c_unitPropLife,life/maximum*UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent)); }
+        }
+    }
+}
+
+void APRG_RelicApply(unit u, bool born) {
+    string key;
+    string link;
+    string countKey;
+    int count;
+    bool structure;
+    bool friendly;
+    fixed now;
+    if (!APRG_RelicGameplayUnit(u) || !UnitIsAlive(u) || !UnitFilterMatch(u,APRG_GetPrimaryPlayer(),UnitFilter(0,0,(1 << c_targetFilterMissile),0))) { return; }
+    if (g_aprgSnakeConfigured) { APRG_SnakeApply(u); }
+    key = APRG_RelicKey(u);
+    link = UnitGetType(u);
+    structure = UnitTypeTestAttribute(link,c_unitAttributeStructure);
+    friendly = UnitGetOwner(u) == APRG_GetPrimaryPlayer();
+    now = GameGetMissionTime();
+    if (!friendly) {
+        if (!libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),APRG_GetPrimaryPlayer(),libNtve_ge_PlayerRelation_Enemy)) { return; }
+        if (now < 300.0) {
+            if (APRG_RelicHas(18)) { APRG_RelicBuff(u,"APRogueRelicRedMask"); }
+            if (APRG_RelicHas(19)) { APRG_RelicBuff(u,"APRogueRelicMarbles"); }
+        }
+        else {
+            if (UnitHasBehavior(u,"APRogueRelicRedMask")) { UnitBehaviorRemove(u,"APRogueRelicRedMask",1); }
+            if (UnitHasBehavior(u,"APRogueRelicMarbles")) { UnitBehaviorRemove(u,"APRogueRelicMarbles",1); }
+        }
+        if (APRG_Relic2Has(8)) {
+            APRG_RelicSetBuffRatio(u, "APRogueRelicGildedWatch", APRG_RelicWatchActive(now), false);
+        }
+        if (APRG_Relic3Has(20)) {
+            APRG_RelicSetBuffRatio(u, "APRogueRelicRedBlueTarget",
+                UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent) > UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent), false);
+        }
+        return;
+    }
+    if (g_aprgGuideConfigured) { APRG_GuideApply(u); }
+    if (APRG_RelicHas(2)) { APRG_RelicBuff(u,"APRogueRelicArmguard"); }
+    if (structure) {
+        if (APRG_RelicHas(10) && !APRG_RelicDefense(link)) { APRG_RelicBuff(u,"APRogueRelicPermafrost"); }
+        if (APRG_Relic2Has(1) && g_aprgRelicEmptySlots > 0) { APRG_RelicBuff(u,"APRogueRelicLightPackProd"); }
+        if (APRG_Relic2Has(2)) {
+            APRG_RelicSetBuffRatio(u, "APRogueRelicStopwatchSupply", now < 180.0 && APRG_RelicIsSupplyBuilding(link) && libNtve_gf_UnitIsUnderConstruction(u), false);
+        }
+        if (APRG_Relic2Has(3)) {
+            APRG_RelicSetBuffRatio(u, "APRogueRelicWhistleProd", now < g_aprgRelicWhistleEnd, false);
+        }
+        if (APRG_Relic3Has(0)) { APRG_RelicBuff(u, "APRogueRelicOilCan"); }
+        if (APRG_Relic3Has(2)) {
+            if (APRG_RelicDefense(link)) { APRG_RelicBuff(u, "APRogueRelicSearchlightDetect"); }
+            else { APRG_RelicBuff(u, "APRogueRelicSearchlightSight"); }
+        }
+        if (APRG_Relic3Has(3) && APRG_RelicDefense(link)) {
+            APRG_RelicApplyRivetsType(link, APRG_GetPrimaryPlayer());
+            APRG_RelicBuff(u, "APRogueRelicRivets");
+        }
+        if (APRG_Relic3Has(13)) {
+            APRG_RelicApplyScaleType(link, APRG_GetPrimaryPlayer());
+            APRG_RelicBuff(u, "APRogueRelicScale");
+        }
+        if (g_aprgRelicMask4 != 0) { APRG_Relic4Apply(u, born); }
+        return;
+    }
+    if (g_aprgTeaBitter) { APRG_RelicBuff(u,"APRogueTeaMasterBitter"); }
+    if (APRG_RelicHas(12)) { APRG_RelicBuff(u,"APRogueRelicOrichalcum"); }
+    if (APRG_RelicHas(7) && DataTableGetBool(true,"APRG_RelicFull_"+link)) { APRG_RelicBuff(u,"APRogueRelicMiniCannon"); }
+    if (APRG_RelicHas(20) && (link == "Marine" || link == "AP_Marine" ||
+        link == "Zergling" || link == "AP_Zergling" || link == "PrimalZergling" || link == "AP_PrimalZergling" ||
+        link == "Zealot" || link == "AP_Zealot" || link == "ZealotAiur" || link == "AP_ZealotAiur" ||
+        link == "AP_ZealotSentinel" || link == "AP_ZealotCenturion" || link == "AP_ZealotShakuras")) { APRG_RelicBuff(u,"APRogueRelicDummy"); }
+    if (APRG_RelicHas(11) && DataTableGetString(true,key+"IceType")!=link) {
+        if (APRG_RelicIce(u)) { DataTableSetString(true,key+"IceType",link); }
+    }
+    if (!DataTableGetBool(true,key+"Spawn")) {
+        DataTableSetBool(true,key+"Spawn",true);
+        if (APRG_RelicHas(13) && g_aprgRelicAnchor < 50) { g_aprgRelicAnchor += 1; APRG_RelicShield(u,10.0,true); APRG_RelicBuff(u,"APRogueRelicAnchor"); }
+    }
+    if (born && APRG_RelicHas(5) && !DataTableGetBool(true,key+"Pen")) {
+        DataTableSetBool(true,key+"Pen",true);
+        countKey = "APRG_RelicPen_"+link;
+        count = DataTableGetInt(true,countKey)+1;
+        DataTableSetInt(true,countKey,count);
+        if (count % 10 == 0) { APRG_RelicBuff(u,"APRogueRelicPen"); }
+    }
+    if (APRG_Relic2Has(1) && g_aprgRelicEmptySlots > 0) { APRG_RelicBuff(u,"APRogueRelicLightPack"); }
+    if (APRG_Relic2Has(2)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicStopwatchWorker", now < 180.0 && UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(1 << c_targetFilterWorker, 0, 0, 0)), false);
+    }
+    if (APRG_Relic2Has(3)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicWhistleAura", now < g_aprgRelicWhistleEnd && APRG_RelicNearMainBase(u, APRG_GetPrimaryPlayer()), false);
+    }
+    if (APRG_Relic2Has(4)) {
+        count = DataTableGetInt(true, "APRG_BlackBoxStack_" + link);
+        if (count > UnitBehaviorCount(u, "APRogueRelicBlackBox")) {
+            UnitBehaviorAdd(u, "APRogueRelicBlackBox", u, count - UnitBehaviorCount(u, "APRogueRelicBlackBox"));
+        }
+    }
+    if (APRG_Relic2Has(5) && g_aprgRelicAnvilCount > 0) { APRG_RelicSetBuffRatio(u, "APRogueRelicAnvil", true, true); }
+    if (APRG_Relic2Has(7) && g_aprgRelicMutSev > 0) { APRG_RelicSetBuffRatio(u, "APRogueRelicLightningRod", true, true); }
+    if (APRG_Relic2Has(9) && g_aprgRelicTicketBuff) { APRG_RelicSetBuffRatio(u, "APRogueRelicSingleTicket", true, true); }
+    if (APRG_Relic3Has(0) && UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(1 << c_targetFilterMechanical, 0, 0, 0))) { APRG_RelicBuff(u, "APRogueRelicOilCan"); }
+    if (APRG_Relic3Has(4) && UnitGetPropertyFixed(u, c_unitPropEnergyMax, c_unitPropCurrent) > 0.0) {
+        APRG_RelicBuff(u, "APRogueRelicBattery");
+        if (!DataTableGetBool(true, key + "Battery")) {
+            DataTableSetBool(true, key + "Battery", true);
+            UnitSetPropertyFixed(u, c_unitPropEnergy, UnitGetPropertyFixed(u, c_unitPropEnergy, c_unitPropCurrent) + 35.0);
+        }
+    }
+    if (APRG_Relic3Has(6)) { APRG_RelicSetBuffRatio(u, "APRogueRelicBronzeBell", APRG_RelicBellActive(now), false); }
+    if (APRG_Relic3Has(7) && APRG_RelicIsMeleeUnit(u)) { APRG_RelicBuff(u, "APRogueRelicTwinDagger"); }
+    if (APRG_Relic3Has(8)) { APRG_RelicApplyTelescope(u, APRG_GetPrimaryPlayer()); }
+    if (APRG_Relic3Has(9)) { APRG_RelicBuff(u, "APRogueRelicGoggles"); }
+    if (APRG_Relic3Has(10)) { APRG_RelicSetBuffRatio(u, "APRogueRelicFlare", now < g_aprgRelicFlareEnd, false); }
+    if (APRG_Relic3Has(11)) { APRG_RelicBuff(u, "APRogueRelicGoldMedal"); }
+    if (APRG_Relic3Has(12)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicHourglassBoost", now < 300.0, false);
+        APRG_RelicSetBuffRatio(u, "APRogueRelicHourglassPenalty", now >= 720.0, false);
+        if (UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(1 << c_targetFilterWorker, 0, 0, 0))) {
+            APRG_RelicSetBuffRatio(u, "APRogueRelicHourglassWorker", now >= 720.0, false);
+        }
+    }
+    if (APRG_Relic3Has(13)) {
+        APRG_RelicApplyScaleType(link, APRG_GetPrimaryPlayer());
+        APRG_RelicBuff(u, "APRogueRelicScale");
+    }
+    if (APRG_Relic3Has(15)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicWornOar", UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent) > 40.0, false);
+    }
+    if (APRG_Relic3Has(16)) { APRG_RelicBuff(u, "APRogueRelicBoot"); }
+    if (APRG_Relic3Has(22)) { APRG_RelicSetBuffRatio(u, "APRogueRelicShoelace", now < 60.0, false); }
+    if (APRG_Relic3Has(23)) { APRG_RelicBuff(u, "APRogueRelicClover"); }
+    if (g_aprgRelicMask4 != 0) { APRG_Relic4Apply(u, born); }
+    DataTableSetFixed(true,key+"Shield",UnitGetPropertyFixed(u,c_unitPropShields,c_unitPropCurrent));
+}
+
+void APRG_RelicConstruction(unit building) {
+    // Reuse the original Conch's start event, completion cleanup and 0.125s scan.
+    APRG_CompleteNewConstruction(building);
+}
+
+// Initialize only this newly created or completed unit, once per birth phase.
+// The periodic relic scan keeps wounded units at their existing life ratio.
+void APRG_UnityBirthHealth(unit u, bool complete) {
+    string key;
+    if (!g_aprgGuideConfigured || DataTableGetInt(true,"APRG_Guide_4_*") <= 0) { return; }
+    if (!APRG_RelicGameplayUnit(u) || !UnitIsAlive(u) || UnitGetOwner(u) != APRG_GetPrimaryPlayer()) { return; }
+    if (UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure) ||
+        !UnitFilterMatch(u,APRG_GetPrimaryPlayer(),UnitFilter(0,0,(1 << c_targetFilterMissile),0))) { return; }
+    key = "APRG_UnityBirth_"+IntToString(UnitGetTag(u));
+    if (complete) { key = key+"_Complete"; }
+    else { key = key+"_Created"; }
+    if (DataTableGetBool(true,key)) { return; }
+    APRG_GuideApply(u);
+    if (!UnitHasBehavior(u,"APRogueUnityHealth")) { return; }
+    DataTableSetBool(true,key,true);
+    UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+}
+
+bool APRG_RelicCreated_Func(bool testConds, bool runActions) {
+    unit u;
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
+    u = EventUnitCreatedUnit();
+    if (u == null) { u = EventUnitProgressUnit(); }
+    if (u == null) { u = EventUnit(); }
+    APRG_RelicApply(u,GameGetMissionTime() > 2.0);
+    APRG_UnityBirthHealth(u,false);
+    APRG_RelicConstruction(u);
+    return true;
+}
+
+bool APRG_RelicTrained_Func(bool testConds, bool runActions) {
+    unit u;
+    if (!runActions || !g_aprgStarted) { return true; }
+    u = EventUnitProgressUnit();
+    if (g_aprgRelicConfigured && APRG_RelicHas(5)) { APRG_RelicApply(u,true); }
+    APRG_UnityBirthHealth(u,true);
+    return true;
+}
+
+bool APRG_RelicBuild_Func(bool testConds, bool runActions) {
+    unit b;
+    string bLink;
+    int player;
+    if (runActions && g_aprgStarted && g_aprgRelicConfigured) {
+        b = EventUnitProgressUnit();
+        APRG_RelicConstruction(b);
+        if (b != null && APRG_Relic3Has(17) && !g_aprgRelicPaperclipUsed && UnitGetOwner(b) == APRG_GetPrimaryPlayer()) {
+            bLink = UnitGetType(b);
+            if (APRG_RelicDefense(bLink)) {
+                g_aprgRelicPaperclipUsed = true;
+                player = APRG_GetPrimaryPlayer();
+                APRG_RelicResources(
+                    StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, bLink, "CostResource[Minerals]", player)),
+                    StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, bLink, "CostResource[Vespene]", player))
+                );
+            }
+        }
+    }
+    return true;
+}
+
+bool APRG_RelicDamage_Func(bool testConds, bool runActions) {
+    unit u;
+    unit attacker;
+    string key;
+    fixed remaining;
+    fixed current;
+    fixed spent;
+    fixed dmgAmt;
+    fixed effDmg;
+    fixed lifeCur;
+    fixed lifeMax;
+    int hits;
+    int roll;
+    if (!runActions || !g_aprgStarted || !g_aprgRelicConfigured || EventUnitDamageAmount() <= 0.0) { return true; }
+    if (!APRG_RelicHas(0) && !APRG_RelicHas(1) && !APRG_RelicHas(13) && !APRG_Relic2Has(3) &&
+        !APRG_Relic3Has(0) && !APRG_Relic3Has(1) && !APRG_Relic3Has(5) && !APRG_Relic3Has(16) && !APRG_Relic3Has(23) && g_aprgRelicMask4 == 0) { return true; }
+    u = EventUnit();
+    if (u == null) { return true; }
+    if (g_aprgRelicMask4 != 0) { APRG_Relic4Damage(u, EventUnitDamageSourceUnit(), EventUnitDamageAmount()); }
+    // Lucky Clover & The Boot: outgoing player damage adjustments (with re-entrancy guard)
+    if (!g_aprgRelicCombatDmgGuard && (APRG_Relic3Has(16) || APRG_Relic3Has(23)) && UnitGetOwner(u) != APRG_GetPrimaryPlayer()) {
+        attacker = EventUnitDamageSourceUnit();
+        if (attacker != null && UnitGetOwner(attacker) == APRG_GetPrimaryPlayer() && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy)) {
+            dmgAmt = EventUnitDamageAmount();
+            effDmg = dmgAmt;
+            g_aprgRelicCombatDmgGuard = true;
+            if (APRG_Relic3Has(23) && UnitIsAlive(u)) {
+                roll = RandomInt(1, 100);
+                if (roll <= 5) {
+                    lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+                    UnitSetPropertyFixed(u, c_unitPropLife, MaxF(0.0, lifeCur - dmgAmt * 2.0));
+                    effDmg = dmgAmt * 3.0;
+                } else if (roll <= 10 && dmgAmt > 1.0) {
+                    lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+                    UnitSetPropertyFixed(u, c_unitPropLife, lifeCur + (dmgAmt - 1.0));
+                    effDmg = 1.0;
+                }
+            }
+            if (APRG_Relic3Has(16) && UnitIsAlive(u) && effDmg > 0.0 && effDmg < 5.0) {
+                lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+                UnitSetPropertyFixed(u, c_unitPropLife, MaxF(0.0, lifeCur - (5.0 - effDmg)));
+            }
+            g_aprgRelicCombatDmgGuard = false;
+        }
+    }
+    if (UnitGetOwner(u) != APRG_GetPrimaryPlayer()) { return true; }
+    key = APRG_RelicKey(u);
+    if (APRG_Relic3Has(0) || APRG_Relic3Has(1)) {
+        DataTableSetFixed(true, key + "LastDmg", GameGetMissionTime());
+        if (APRG_Relic3Has(1) && DataTableGetInt(true, key + "BandageRem") > 0) {
+            DataTableSetInt(true, key + "BandageRem", 0);
+            if (UnitHasBehavior(u, "APRogueRelicBandage")) { UnitBehaviorRemove(u, "APRogueRelicBandage", 1); }
+        }
+    }
+    if (APRG_Relic3Has(5) && g_aprgRelicPacemaker < 40 && UnitIsAlive(u) && !UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure)) {
+        if (!DataTableGetBool(true, key + "Pacemaker")) {
+            lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+            lifeMax = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
+            if (lifeMax > 0.0 && lifeCur / lifeMax < 0.30) {
+                DataTableSetBool(true, key + "Pacemaker", true);
+                g_aprgRelicPacemaker += 1;
+                APRG_RelicShield(u, lifeMax * 0.25, true);
+                APRG_RelicBuff(u, "APRogueRelicPacemaker");
+            }
+        }
+    }
+    if (APRG_Relic2Has(3) && GameGetMissionTime() >= g_aprgRelicWhistleCooldown) {
+        if (APRG_RelicIsMainBase(UnitGetType(u)) || UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(1 << c_targetFilterWorker, 0, 0, 0))) {
+            g_aprgRelicWhistleEnd = GameGetMissionTime() + 20.0;
+            g_aprgRelicWhistleCooldown = GameGetMissionTime() + 120.0;
+            APRG_RelicTick_Func(false, true);
+        }
+    }
+    if ((!APRG_RelicHas(0) && !APRG_RelicHas(1) && !APRG_RelicHas(13)) || UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure) ||
+        !UnitFilterMatch(u,APRG_GetPrimaryPlayer(),UnitFilter(0,0,(1 << c_targetFilterMissile),0))) { return true; }
+    key = APRG_RelicKey(u);
+    current = UnitGetPropertyFixed(u,c_unitPropShields,c_unitPropCurrent);
+    remaining = DataTableGetFixed(true,key+"Consumable");
+    spent = MinF(remaining,MaxF(0.0,DataTableGetFixed(true,key+"Shield")-current));
+    if (spent > 0.0) {
+        DataTableSetFixed(true,key+"Consumable",remaining-spent);
+        UnitSetPropertyFixed(u,c_unitPropShieldsMax,MaxF(0.0,UnitGetPropertyFixed(u,c_unitPropShieldsMax,c_unitPropCurrent)-spent));
+    }
+    DataTableSetFixed(true,key+"Shield",current);
+    if (!UnitIsAlive(u)) { return true; }
+    hits = DataTableGetInt(true,key+"Hits")+1;
+    DataTableSetInt(true,key+"Hits",hits);
+    if (APRG_RelicHas(0) && hits == 1 && g_aprgRelicDeck < 50) { g_aprgRelicDeck += 1; APRG_RelicShield(u,20.0,false); APRG_RelicBuff(u,"APRogueRelicShipDeck"); }
+    if (APRG_RelicHas(1) && hits == 2 && g_aprgRelicHelm < 50) { g_aprgRelicHelm += 1; APRG_RelicShield(u,30.0,true); APRG_RelicBuff(u,"APRogueRelicHelm"); }
+    return true;
+}
+
+bool APRG_RelicDeath_Func(bool testConds, bool runActions) {
+    unit u;
+    int player;
+    string deadType;
+    int typeDeaths;
+    unitgroup nearby;
+    unit victim;
+    int j;
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgBountyAnyActive) || (!APRG_RelicHas(3) && !APRG_RelicHas(4) && !APRG_RelicHas(17) && !APRG_Relic2Has(4) && !APRG_Relic3Has(21) && g_aprgRelicMask4 == 0 && !g_aprgBountyAnyActive)) { return true; }
+    u = EventUnit();
+    if (!APRG_GameplayDeathAllowed(u)) { return true; }
+    player = APRG_GetPrimaryPlayer();
+    if (!UnitFilterMatch(u,player,UnitFilter(0,0,(1 << c_targetFilterMissile),0))) { return true; }
+    if (UnitGetOwner(u) == player && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure)) {
+        g_aprgRelicDeaths += 1;
+        if (APRG_RelicHas(4) && g_aprgRelicDeaths % 5 == 0) { APRG_RelicResources(40,10); }
+        if (APRG_RelicHas(17) && g_aprgRelicDeaths >= 3 && !g_aprgRelicBlocks) {
+            g_aprgRelicBlocks = true;
+            g_aprgRelicBuilds += 5;
+        }
+        if (APRG_Relic2Has(4)) {
+            deadType = UnitGetType(u);
+            typeDeaths = DataTableGetInt(true, "APRG_BlackBox_" + deadType) + 1;
+            DataTableSetInt(true, "APRG_BlackBox_" + deadType, typeDeaths);
+            if (typeDeaths == 50 || typeDeaths == 100) {
+                CatalogFieldValueModify(c_gameCatalogUnit, deadType, "CostResource[Minerals]", player, "0.9", c_upgradeOperationMultiply);
+                CatalogFieldValueModify(c_gameCatalogUnit, deadType, "CostResource[Vespene]", player, "0.9", c_upgradeOperationMultiply);
+                DataTableSetInt(true, "APRG_BlackBoxStack_" + deadType, typeDeaths / 50);
+            }
+        }
+    }
+    if (APRG_Relic3Has(21) && UnitGetOwner(u) == player && UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure) && !APRG_RelicDefense(UnitGetType(u))) {
+        if (libNtve_gf_PlayerIsEnemy(libNtve_gf_KillingPlayer(), player, libNtve_ge_PlayerRelation_Enemy)) {
+            deadType = UnitGetType(u);
+            APRG_RelicResources(
+                (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, deadType, "CostResource[Minerals]", player)) * 3) / 4,
+                (StringToInt(CatalogFieldValueGet(c_gameCatalogUnit, deadType, "CostResource[Vespene]", player)) * 3) / 4
+            );
+            nearby = UnitGroup(null, c_playerAny, RegionCircle(UnitGetPosition(u), 5.0), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+            j = 1;
+            while (j <= UnitGroupCount(nearby, c_unitCountAlive)) {
+                victim = UnitGroupUnit(nearby, j);
+                if (libNtve_gf_PlayerIsEnemy(UnitGetOwner(victim), player, libNtve_ge_PlayerRelation_Enemy)) {
+                    PlayerCreateEffectUnit(player, "APRogueRelicHardHatDamage", victim);
+                }
+                j += 1;
+            }
+        }
+    }
+    if (APRG_RelicHas(3) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),player,libNtve_ge_PlayerRelation_Enemy) && libNtve_gf_KillingPlayer() == player) { APRG_RelicResources(2,1); }
+    if (g_aprgRelicMask4 != 0) { APRG_Relic4Death(u, EventUnitDamageSourceUnit()); }
+    if (g_aprgBountyAnyActive) { APRG_BountyOnDeath(u, player); }
+    return true;
+}
+
+void APRG_RelicUpgrade(string link) {
+    int player;
+    player = APRG_GetPrimaryPlayer();
+    if (CatalogEntryIsValid(c_gameCatalogUpgrade,link)) { TechTreeUpgradeAddLevel(player,link,1); }
+}
+
+void APRG_RelicLipstick() {
+    APRG_RelicUpgrade("APRogueRelicLipstick");
+}
+
+// ArmySelect hotkey is the engine action, so remapped keys work too.
+// Only this explicit army-selection operation appends workers; never a timer.
+bool APRG_SnakeSelectWorkers_Func(bool testConds, bool runActions) {
+    int player;
+    unitgroup workers;
+    if (!runActions || !g_aprgStarted || !g_aprgSnakeBite) { return true; }
+    player = EventPlayer();
+    if (player != APRG_GetPrimaryPlayer()) { return true; }
+    // Let the built-in army selection finish before appending, otherwise it
+    // can replace the selection we just made during the same input event.
+    Wait(0.0625,c_timeGame);
+    if (!g_aprgSnakeBite) { return true; }
+    workers = UnitGroup(null,player,RegionEntireMap(),UnitFilter((1 << c_targetFilterWorker),0,0,(1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))),0);
+    UnitGroupSelect(workers,player,true);
+    return true;
+}
+
+void APRG_SnakeHookArmyButton() {
+    if (!g_aprgSnakeBite || g_aprgSnakeArmyButton > 0) { return; }
+    // Verified against Core GameUI.SC2Layout: the original button is a direct
+    // child of ConsoleUIContainer. Hook it without replacing or disabling it.
+    g_aprgSnakeArmyButton = DialogControlHookupStandard(c_triggerControlTypeButton,"UIContainer/ConsoleUIContainer/ArmyButton");
+    if (g_aprgSnakeArmyButton > 0) {
+        TriggerAddEventDialogControl(g_aprgSnakeButtonTrigger,c_playerAny,g_aprgSnakeArmyButton,c_triggerControlEventTypeClick);
+    }
+}
+
+bool APRG_RelicTick_Func(bool testConds, bool runActions) {
+    unitgroup group;
+    unit u;
+    int player;
+    int i;
+    fixed now;
+    int flowers;
+    if (runActions && g_aprgStarted && g_aprgBountyAnyActive) { APRG_BountyTick(APRG_GetPrimaryPlayer(), GameGetMissionTime()); }
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
+    if (g_aprgSnakeBite) { APRG_SnakeHookArmyButton(); }
+    now = GameGetMissionTime();
+    if (!g_aprgRelicFive && now >= 300.0) {
+        g_aprgRelicFive = true;
+        if (APRG_RelicHas(6)) { APRG_RelicLipstick(); }
+        if (APRG_RelicHas(8)) { APRG_RelicResources(400,200); }
+    }
+    if (!g_aprgRelicTen && now >= 600.0) {
+        g_aprgRelicTen = true;
+        if (APRG_RelicHas(9)) { APRG_RelicResources(600,400); }
+    }
+    flowers = FixedToInt(now / 300.0);
+    if (APRG_RelicHas(16) && flowers > g_aprgRelicFlower) {
+        APRG_RelicResources(200*(flowers-g_aprgRelicFlower),100*(flowers-g_aprgRelicFlower));
+        g_aprgRelicFlower = flowers;
+    }
+    if (APRG_Relic2Has(0) || APRG_Relic3Has(10) || APRG_Relic4Has(14)) {
+        i = 0;
+        while (i < 6) {
+            if (g_aprgPotionUsed[i] && !g_aprgRelicBottleSeen[i]) {
+                g_aprgRelicBottleSeen[i] = true;
+                if (APRG_Relic2Has(0)) { APRG_RelicResources(100, 50); }
+                if (APRG_Relic3Has(10)) { g_aprgRelicFlareEnd = now + 12.0; }
+                if (APRG_Relic4Has(14)) { g_aprgRelic4LampEnd = now + 30.0; }
+            }
+            i += 1;
+        }
+    }
+    if (g_aprgRelicMask4 != 0) { APRG_Relic4Tick(APRG_GetPrimaryPlayer(), now); }
+    if (APRG_Relic3Has(14) && !g_aprgRelicFrogSpawned && now >= 10.0) {
+        g_aprgRelicFrogSpawned = true;
+        group = UnitCreate(3, APRG_RelicFrogUnitType(APRG_GetPrimaryPlayer()), c_unitCreateIgnorePlacement, APRG_GetPrimaryPlayer(), APRG_RelicBasePoint(APRG_GetPrimaryPlayer()), 0.0);
+        i = 1;
+        while (i <= UnitGroupCount(group, c_unitCountAlive)) {
+            u = UnitGroupUnit(group, i);
+            UnitSetPropertyFixed(u, c_unitPropLifeMax, 1.0);
+            UnitSetPropertyFixed(u, c_unitPropLife, 1.0);
+            UnitSetPropertyFixed(u, c_unitPropShieldsMax, 0.0);
+            UnitSetPropertyFixed(u, c_unitPropShields, 0.0);
+            APRG_RelicBuff(u, "APRogueRelicFrogUnit");
+            i += 1;
+        }
+    }
+    if (APRG_Relic3Has(25) && !g_aprgRelicLunchboxFired && now >= 30.0) {
+        g_aprgRelicLunchboxFired = true;
+        UnitCreate(4, APRG_RelicWorkerType(APRG_GetPrimaryPlayer()), c_unitCreateIgnorePlacement, APRG_GetPrimaryPlayer(), APRG_RelicBasePoint(APRG_GetPrimaryPlayer()), 0.0);
+        APRG_RelicResources(300, 150);
+    }
+    if (APRG_Relic3Has(18) && !g_aprgRelicBrokenWatchFired && now >= 420.0) {
+        g_aprgRelicBrokenWatchFired = true;
+        APRG_RelicResources(200, 0);
+        group = UnitGroup(null, APRG_GetPrimaryPlayer(), RegionEntireMap(), UnitFilter(1 << c_targetFilterStructure, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+        i = 1;
+        while (i <= UnitGroupCount(group, c_unitCountAlive)) {
+            u = UnitGroupUnit(group, i);
+            if (libNtve_gf_UnitIsUnderConstruction(u)) { UnitSetProgressComplete(u, 1, 100); }
+            else { UnitBehaviorAdd(u, "APRogueRelicInstantQueue", u, 1); }
+            i += 1;
+        }
+    }
+    if (APRG_Relic3Has(19) && !g_aprgRelicBombFired && PlayerGetPropertyInt(APRG_GetPrimaryPlayer(), c_playerPropSuppliesUsed) >= 100) {
+        g_aprgRelicBombFired = true;
+        player = 1;
+        while (player <= 15) {
+            if (libNtve_gf_PlayerIsEnemy(player, APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy)) {
+                group = UnitGroup(null, player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterStructure), (1 << (c_targetFilterDead - 32))), 0);
+                i = 1;
+                while (i <= UnitGroupCount(group, c_unitCountAlive)) {
+                    u = UnitGroupUnit(group, i);
+                    if (!UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeHeroic)) {
+                        PlayerCreateEffectUnit(APRG_GetPrimaryPlayer(), "APRogueRelicBombDamage", u);
+                        if (UnitIsAlive(u)) { UnitBehaviorAdd(u, "APRogueRelicBombStun", u, 1); }
+                    }
+                    i += 1;
+                }
+            }
+            player += 1;
+        }
+    }
+    if (APRG_Relic3Has(24) && g_aprgTestPotionBank != null && g_aprgTestPotionRunToken > 0) {
+        if (PlayerGetPropertyInt(APRG_GetPrimaryPlayer(), c_playerPropMinerals) > 4000) {
+            if (g_aprgRelicMin4000State != 1) {
+                g_aprgRelicMin4000State = 1;
+                BankValueSetFromInt(g_aprgTestPotionBank, "RelicStats", "MineralsOver4000", g_aprgTestPotionRunToken);
+                BankSave(g_aprgTestPotionBank);
+            }
+        } else if (g_aprgRelicMin4000State != 0) {
+            g_aprgRelicMin4000State = 0;
+            BankValueSetFromInt(g_aprgTestPotionBank, "RelicStats", "MineralsOver4000", 0);
+            BankSave(g_aprgTestPotionBank);
+        }
+    }
+    if (APRG_Relic3Has(0) && now >= g_aprgRelicNextOil) {
+        g_aprgRelicNextOil = now + 10.0;
+        group = UnitGroup(null, APRG_GetPrimaryPlayer(), RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+        i = 1;
+        while (i <= UnitGroupCount(group, c_unitCountAlive)) {
+            u = UnitGroupUnit(group, i);
+            if (UnitFilterMatch(u, APRG_GetPrimaryPlayer(), UnitFilter(1 << c_targetFilterMechanical, 0, 0, 0)) || UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure)) {
+                if (now - DataTableGetFixed(true, APRG_RelicKey(u) + "LastDmg") >= 5.0) {
+                    UnitSetPropertyFixed(u, c_unitPropLife, UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) + 4.0);
+                } else {
+                    UnitSetPropertyFixed(u, c_unitPropLife, UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) + 2.0);
+                }
+            }
+            i += 1;
+        }
+    }
+    if (APRG_Relic3Has(1)) {
+        group = UnitGroup(null, APRG_GetPrimaryPlayer(), RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterStructure), (1 << (c_targetFilterDead - 32))), 0);
+        i = 1;
+        while (i <= UnitGroupCount(group, c_unitCountAlive)) {
+            u = UnitGroupUnit(group, i);
+            if (UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeBiological)) {
+                if (DataTableGetInt(true, APRG_RelicKey(u) + "BandageRem") > 0) {
+                    UnitSetPropertyFixed(u, c_unitPropLife, UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) + UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent) * 0.03);
+                    DataTableSetInt(true, APRG_RelicKey(u) + "BandageRem", DataTableGetInt(true, APRG_RelicKey(u) + "BandageRem") - 1);
+                    if (DataTableGetInt(true, APRG_RelicKey(u) + "BandageRem") <= 0 && UnitHasBehavior(u, "APRogueRelicBandage")) {
+                        UnitBehaviorRemove(u, "APRogueRelicBandage", 1);
+                    }
+                } else if (UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) < UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent) &&
+                           now - DataTableGetFixed(true, APRG_RelicKey(u) + "LastDmg") >= 5.0 &&
+                           DataTableGetInt(true, APRG_RelicKey(u) + "BandageProcs") < 10) {
+                    DataTableSetInt(true, APRG_RelicKey(u) + "BandageProcs", DataTableGetInt(true, APRG_RelicKey(u) + "BandageProcs") + 1);
+                    DataTableSetInt(true, APRG_RelicKey(u) + "BandageRem", 3);
+                    APRG_RelicBuff(u, "APRogueRelicBandage");
+                }
+            }
+            i += 1;
+        }
+    }
+    if (APRG_Relic2Has(2)) {
+        APRG_RelicStopwatchLarva(APRG_GetPrimaryPlayer(), now < 180.0);
+    }
+    player = 1;
+    while (player <= 15) {
+        if (player == APRG_GetPrimaryPlayer() || libNtve_gf_PlayerIsEnemy(player,APRG_GetPrimaryPlayer(),libNtve_ge_PlayerRelation_Enemy) && (g_aprgSnakeEnemyCount > 0 || APRG_Relic2Has(8) || APRG_Relic3Has(20) || !g_aprgRelicEnemyExpired && (APRG_RelicHas(18) || APRG_RelicHas(19)))) {
+            group = UnitGroup(null,player,RegionEntireMap(),UnitFilter(0,0,(1 << c_targetFilterMissile),(1 << (c_targetFilterDead - 32))),0);
+            i = 1;
+            while (i <= UnitGroupCount(group,c_unitCountAlive)) {
+                u = UnitGroupUnit(group,i);
+                APRG_RelicApply(u,false);
+                if (player == APRG_GetPrimaryPlayer()) { APRG_RelicConstruction(u); }
+                i += 1;
+            }
+        }
+        player += 1;
+    }
+    if (now >= 300.0) { g_aprgRelicEnemyExpired = true; }
+    return true;
+}
+
+void APRG_ConfigureRelicMask(int mask) {
+    int previous;
+    previous = g_aprgRelicMask;
+    // An early empty packet cannot permanently lock out the real configuration.
+    g_aprgRelicMask = g_aprgRelicMask | mask;
+    g_aprgRelicConfigured = true;
+    if (APRG_RelicHas(11)) {
+        TechTreeUpgradeAllow(APRG_GetPrimaryPlayer(),"APRogueRelicIceEnabled",true);
+        if (TechTreeUpgradeCount(APRG_GetPrimaryPlayer(),"APRogueRelicIceEnabled",c_techCountCompleteOnly) < 1) {
+            TechTreeUpgradeAddLevel(APRG_GetPrimaryPlayer(),"APRogueRelicIceEnabled",1);
+        }
+    }
+    if (APRG_RelicHas(15) && (previous & (1 << 15)) == 0) { g_aprgRelicBuilds += 3; }
+    if (APRG_RelicHas(14) && (previous & (1 << 14)) == 0) { APRG_RelicResources(200,100); }
+    APRG_RelicTick_Func(false,true);
+}
+
+void APRG_ConfigureTeaMaster(bool arms, bool bitter) {
+    int player;
+    player = APRG_GetPrimaryPlayer();
+    g_aprgTeaConfigured = true;
+    g_aprgTeaBitter = bitter;
+    if (arms && !g_aprgTeaArmsApplied) {
+        TechTreeUpgradeAllow(player,"APRogueTeaMasterArms",true);
+        TechTreeUpgradeAddLevel(player,"APRogueTeaMasterArms",1);
+        g_aprgTeaArmsApplied = true;
+    }
+    APRG_RelicTick_Func(false,true);
+}
+
+bool APRG_RelicConfig_Func(bool testConds, bool runActions) {
+    string msg;
+    if (!runActions) { return true; }
+    msg = EventChatMessage(false);
+    if (StringWord(msg, 1) != "?SlayRelics") { return true; }
+    APRG_ConfigureRelicMask(StringToInt(StringWord(msg, 2)));
+    return true;
+}
+
+bool APRG_RelicConfig2_Func(bool testConds, bool runActions) {
+    string msg;
+    int mask2;
+    int emptySlots;
+    int anvilCount;
+    int mutSev;
+    int compass;
+    int ticketBuff;
+    int preBottles;
+    int player;
+    fixed val;
+    fixed curCap;
+    if (!runActions) { return true; }
+    msg = EventChatMessage(false);
+    if (StringWord(msg, 1) != "?SlayRelics2") { return true; }
+    mask2 = StringToInt(StringWord(msg, 2));
+    emptySlots = StringToInt(StringWord(msg, 3));
+    anvilCount = StringToInt(StringWord(msg, 4));
+    mutSev = StringToInt(StringWord(msg, 5));
+    compass = StringToInt(StringWord(msg, 6));
+    ticketBuff = StringToInt(StringWord(msg, 7));
+    preBottles = StringToInt(StringWord(msg, 8));
+    g_aprgRelicMask2 = g_aprgRelicMask2 | mask2;
+    g_aprgRelicConfigured = true;
+    player = APRG_GetPrimaryPlayer();
+    if (emptySlots > 0) {
+        g_aprgRelicEmptySlots = emptySlots;
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPack", "Modification.MoveSpeedMultiplier", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.02, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPackProd", "Modification.RateMultiplierArray[Progress]", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.03, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightPackProd", "Modification.RateMultiplierArray[Queueable]", player, FixedToString(1.0 + IntToFixed(emptySlots) * 0.03, 4));
+    }
+    if (anvilCount > 0) {
+        g_aprgRelicAnvilCount = anvilCount;
+        val = IntToFixed(anvilCount) * 0.5;
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicAnvil", "Modification.LifeArmorBonus", player, FixedToString(val, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicAnvil", "Modification.ShieldArmorBonus", player, FixedToString(val, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicAnvil", "Modification.VitalMaxFractionArray[Life]", player, FixedToString(IntToFixed(anvilCount) * 0.04, 4));
+    }
+    if (mutSev > 0) {
+        g_aprgRelicMutSev = mutSev;
+        val = IntToFixed(mutSev) * 0.02;
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightningRod", "Modification.DamageDealtFraction[Melee]", player, FixedToString(val, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightningRod", "Modification.DamageDealtFraction[Ranged]", player, FixedToString(val, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightningRod", "Modification.DamageDealtFraction[Spell]", player, FixedToString(val, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightningRod", "Modification.DamageDealtFraction[Splash]", player, FixedToString(val, 4));
+        CatalogFieldValueSet(c_gameCatalogBehavior, "APRogueRelicLightningRod", "Modification.VitalMaxFractionArray[Life]", player, FixedToString(val, 4));
+    }
+    if (APRG_Relic2Has(6) && compass > 0 && !g_aprgRelicCompassApplied) {
+        g_aprgRelicCompassApplied = true;
+        APRG_RelicResources(500, 250);
+    }
+    if (APRG_Relic2Has(0) && preBottles > 0 && !g_aprgRelicPreBottleApplied) {
+        g_aprgRelicPreBottleApplied = true;
+        APRG_RelicResources(100 * preBottles, 50 * preBottles);
+    }
+    if (APRG_Relic2Has(9)) {
+        g_aprgRelicTicketBuff = ticketBuff > 0;
+        if (!g_aprgRelicTicketCapApplied) {
+            g_aprgRelicTicketCapApplied = true;
+            curCap = IntToFixed(PlayerGetPropertyInt(player, c_playerPropSuppliesLimit));
+            PlayerModifyPropertyFixed(player, c_playerPropSuppliesLimit, c_playerPropOperSetTo, MaxF(120.0, curCap - 40.0));
+        }
+    }
+    APRG_RelicTick_Func(false, true);
+    return true;
+}
+
+bool APRG_RelicConfig3_Func(bool testConds, bool runActions) {
+    string msg;
+    int mask3;
+    int player;
+    if (!runActions) { return true; }
+    msg = EventChatMessage(false);
+    if (StringWord(msg, 1) != "?SlayRelics3") { return true; }
+    mask3 = StringToInt(StringWord(msg, 2));
+    g_aprgRelicMask3 = g_aprgRelicMask3 | mask3;
+    g_aprgRelicConfigured = true;
+    player = APRG_GetPrimaryPlayer();
+    if (APRG_Relic3Has(12) && !g_aprgRelicHourglassPaid) {
+        g_aprgRelicHourglassPaid = true;
+        APRG_RelicResources(600, 300);
+    }
+    if (APRG_Relic3Has(13) && !g_aprgRelicScaleWorkers) {
+        g_aprgRelicScaleWorkers = true;
+        UnitCreate(2, APRG_RelicWorkerType(player), c_unitCreateIgnorePlacement, player, APRG_RelicBasePoint(player), 0.0);
+    }
+    APRG_RelicTick_Func(false, true);
+    return true;
+}
+
+bool APRG_RelicFull_Func(bool testConds, bool runActions) {
+    string link;
+    int index;
+    if (!runActions) { return true; }
+    index = 2;
+    link = StringWord(EventChatMessage(false),index);
+    while (link != "" && index < 48) {
+        if (CatalogEntryIsValid(c_gameCatalogUnit,link)) { DataTableSetBool(true,"APRG_RelicFull_"+link,true); }
+        index += 1;
+        link = StringWord(EventChatMessage(false),index);
+    }
+    return true;
+}
+
+bool APRG_GuideConfig_Func(bool testConds, bool runActions) {
+    string message;
+    string link;
+    string key;
+    int stat;
+    int count;
+    int index;
+    int player;
+    string behavior;
+    fixed fraction;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message,1) != "?SlayGuide") { return true; }
+    stat = StringToInt(StringWord(message,2));
+    count = StringToInt(StringWord(message,3));
+    if (stat < 1 || stat > 7 || count < 0 || count > 65535 || (stat <= 3 && count == 0)) { return true; }
+    if (stat >= 4) {
+        player = APRG_GetPrimaryPlayer();
+        fraction = IntToFixed(count) * 0.02;
+        if (stat == 4) {
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityHealth","Modification.VitalMaxFractionArray[Life]",player,FixedToString(fraction,4));
+        }
+        if (stat == 5) {
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnitySpeed","Modification.AttackSpeedMultiplier",player,FixedToString(1.0+fraction,4));
+        }
+        if (stat == 6) {
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityDamage","Modification.DamageDealtFraction[Melee]",player,FixedToString(fraction,4));
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityDamage","Modification.DamageDealtFraction[Ranged]",player,FixedToString(fraction,4));
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityDamage","Modification.DamageDealtFraction[Spell]",player,FixedToString(fraction,4));
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityDamage","Modification.DamageDealtFraction[Splash]",player,FixedToString(fraction,4));
+        }
+        if (stat == 7) {
+            fraction = IntToFixed(count) * 0.2;
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityArmor","Modification.LifeArmorBonus",player,FixedToString(fraction,4));
+            CatalogFieldValueSet(c_gameCatalogBehavior,"APRogueUnityArmor","Modification.ShieldArmorBonus",player,FixedToString(fraction,4));
+        }
+    }
+    index = 4;
+    link = StringWord(message,index);
+    while (link != "" && index < 48) {
+        if ((stat >= 4 && link == "*") || CatalogEntryIsValid(c_gameCatalogUnit,link)) {
+            key = "APRG_Guide_"+IntToString(stat)+"_"+link;
+            if (stat >= 4 || DataTableGetInt(true,key) < count) { DataTableSetInt(true,key,count); }
+            g_aprgGuideConfigured = true;
+        }
+        index += 1;
+        link = StringWord(message,index);
+    }
+    APRG_RelicTick_Func(false,true);
+    return true;
+}
+
+bool APRG_SnakeConfig_Func(bool testConds, bool runActions) {
+    string message;
+    int count;
+    int player;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message,1) != "?SlaySnake") { return true; }
+    count = StringToInt(StringWord(message,2));
+    if (count < 0 || count > 65535) { return true; }
+    if (count > g_aprgSnakeEnemyCount) { g_aprgSnakeEnemyCount = count; }
+    if (StringToInt(StringWord(message,3)) > 0) {
+        g_aprgSnakeBite = true;
+        player = APRG_GetPrimaryPlayer();
+        TechTreeUpgradeAllow(player,"APRogueSnakeArmySelect",true);
+        if (TechTreeUpgradeCount(player,"APRogueSnakeArmySelect",c_techCountCompleteOnly) < 1) { TechTreeUpgradeAddLevel(player,"APRogueSnakeArmySelect",1); }
+    }
+    g_aprgSnakeConfigured = g_aprgSnakeBite || g_aprgSnakeEnemyCount > 0;
+    APRG_RelicTick_Func(false,true);
+    return true;
+}
+
+
+bool APRG_Relic4IsInfested(string link) {
+    if (StringContains(link, "Infested", c_stringAnywhere, c_stringNoCase)) { return true; }
+    if (StringContains(link, "AP_Stukov", c_stringAnywhere, c_stringNoCase)) { return true; }
+    if (StringContains(link, "AP_SI", c_stringAnywhere, c_stringNoCase)) { return true; }
+    return false;
+}
+
+bool APRG_Relic4IsTrooper(string link) {
+    if (link == "AP_TrooperMengsk" || link == "AP_TrooperMengskImproved" ||
+        link == "AP_TrooperMengskAA" || link == "AP_TrooperMengskFlamethrower" ||
+        link == "APRogueIM_DominionSonicTrooper" || link == "APRogueIM_DominionVanguardTrooper" ||
+        link == "APRogueIM_DominionSniperTrooper" || link == "APRogueIG_TrooperMengskSonicGun") { return true; }
+    return false;
+}
+
+bool APRG_Relic4IsRoyalGuard(string link) {
+    if (link == "APRogueIronNest") { return true; }
+    if (StringContains(link, "Mengsk", c_stringAnywhere, c_stringNoCase) && !APRG_Relic4IsTrooper(link) &&
+        !UnitTypeTestAttribute(link, c_unitAttributeStructure)) { return true; }
+    if (StringContains(link, "RoyalGuard", c_stringAnywhere, c_stringNoCase)) { return true; }
+    if (StringContains(link, "APRogueRG", c_stringAnywhere, c_stringNoCase)) { return true; }
+    if (StringContains(link, "AegisGuard", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "EmperorsShadow", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "ShockDivision", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "Blackhammer", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "SkyFury", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(link, "PrideOfAugustgrad", c_stringAnywhere, c_stringNoCase)) { return true; }
+    return false;
+}
+
+bool APRG_Relic4IsDehaka(string link) {
+    return link == "AP_DH_DehakaCoop" || link == "AP_Dehaka" || link == "Dehaka";
+}
+
+bool APRG_Relic4IsPrimal(string link) {
+    if (UnitTypeTestAttribute(link, c_unitAttributeStructure)) { return false; }
+    if (StringContains(link, "Egg", c_stringAnywhere, c_stringNoCase) || StringContains(link, "Cocoon", c_stringAnywhere, c_stringNoCase)) { return false; }
+    if (StringContains(link, "AP_Primal", c_stringAnywhere, c_stringNoCase)) { return true; }
+    if (StringContains(link, "AP_DH_", c_stringAnywhere, c_stringNoCase)) { return true; }
+    return false;
+}
+
+bool APRG_Relic4FanActive(fixed now) {
+    int cycle;
+    fixed rem;
+    if (now < 120.0) { return false; }
+    cycle = FixedToInt(now) / 120;
+    rem = now - IntToFixed(cycle * 120);
+    return rem >= 0.0 && rem <= 15.0;
+}
+
+void APRG_Relic4Apply(unit u, bool born) {
+    int player;
+    int owner;
+    string link;
+    string race;
+    fixed now;
+    bool isStruct;
+    bool isWorker;
+    bool isAir;
+    bool onCreep;
+    bool nearBase;
+    bool nearNest;
+    unitgroup nests;
+    unit hq;
+    int k;
+    int stacks;
+    int cur;
+    string hwKey;
+    fixed hwEnd;
+    fixed hwAmt;
+    if (u == null || !UnitIsAlive(u) || !APRG_RelicGameplayUnit(u)) { return; }
+    player = APRG_GetPrimaryPlayer();
+    owner = UnitGetOwner(u);
+    if (owner != player) { return; }
+    link = UnitGetType(u);
+    race = CatalogFieldValueGet(c_gameCatalogUnit, link, "Race", player);
+    now = GameGetMissionTime();
+    isStruct = UnitTypeTestAttribute(link, c_unitAttributeStructure);
+    isWorker = UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterWorker, 0, 0, 0));
+    isAir = UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterAir, 0, 0, 0));
+    onCreep = CreepIsPresent(UnitGetPosition(u));
+
+    // 0: Heat Pack - first 2 min +2 life regen/s for all friendly units & structures
+    if (APRG_Relic4Has(0)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicHeatPack", now < 120.0, false);
+    }
+    // 1: Old Gloves - workers +25 HP, +2 armor, +15% MS
+    if (APRG_Relic4Has(1) && isWorker) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicOldGloves", true, true);
+    }
+    // 2: Knee Pad - Armored units -8% damage taken
+    if (APRG_Relic4Has(2) && !isStruct && CatalogFieldValueGet(c_gameCatalogUnit, link, "Attributes[Armored]", player) == "1") {
+        APRG_RelicBuff(u, "APRogueRelicKneePad");
+    }
+    // 5: Storm Lantern - within range 14 of main base: +2 armor, +15% AS
+    if (APRG_Relic4Has(5) && !isStruct) {
+        nearBase = DistanceBetweenPoints(UnitGetPosition(u), APRG_RelicBasePoint(player)) <= 14.0;
+        APRG_RelicSetBuffRatio(u, "APRogueRelicStormLantern", nearBase, false);
+    }
+    // 7: Hand Warmer - expire temporary shield after 4s
+    if (APRG_Relic4Has(7)) {
+        hwKey = "APRG_R4HW_" + IntToString(UnitGetTag(u));
+        hwEnd = DataTableGetFixed(true, hwKey + "End");
+        if (hwEnd > 0.0 && now >= hwEnd) {
+            hwAmt = DataTableGetFixed(true, hwKey + "Amt");
+            DataTableSetFixed(true, hwKey + "End", 0.0);
+            if (hwAmt > 0.0) {
+                UnitSetPropertyFixed(u, c_unitPropShieldsMax, MaxF(0.0, UnitGetPropertyFixed(u, c_unitPropShieldsMax, c_unitPropCurrent) - hwAmt));
+            }
+        }
+    }
+    // 8: Folding Fan - units born during the 15s window every 120s gain +15% AS & MS for 45s
+    if (APRG_Relic4Has(8) && born && !isStruct && !isWorker && APRG_Relic4FanActive(now)) {
+        UnitBehaviorAdd(u, "APRogueRelicFoldingFan", u, 1);
+    }
+    // 10: Copper Weight - when support slots full (6/6), +12% max life
+    if (APRG_Relic4Has(10) && !isStruct) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicCopperWeight", true, true);
+    }
+    // 12: Empty Birdcage - air +20% MS, ground -5% MS
+    if (APRG_Relic4Has(12) && !isStruct) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicBirdcageAir", isAir, false);
+        APRG_RelicSetBuffRatio(u, "APRogueRelicBirdcageGround", !isAir, false);
+    }
+    // 13: Old Dog Tag - biological +10% max life, +8% MS
+    if (APRG_Relic4Has(13) && !isStruct && UnitTypeTestAttribute(link, c_unitAttributeBiological)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicOldDogTag", true, true);
+    }
+    // 14: Signal Lamp - Terran +20% AS, +15% MS for 30s after support use
+    if (APRG_Relic4Has(14) && !isStruct && race == "Terr") {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicSignalLamp", g_aprgRelic4LampEnd > now, false);
+    }
+    // 15: Old Molt - Zerg biological +10% MS on creep
+    if (APRG_Relic4Has(15) && !isStruct && race == "Zerg" && UnitTypeTestAttribute(link, c_unitAttributeBiological)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicOldMolt", onCreep, false);
+    }
+    // 17: Refractor Lens - Protoss +30% shield regen
+    if (APRG_Relic4Has(17) && !isStruct && race == "Prot") {
+        APRG_RelicBuff(u, "APRogueRelicRefractorLens");
+    }
+    // 19: Old Canteen - Infested units on creep +2 regen/s, +10% AS
+    if (APRG_Relic4Has(19) && !isStruct && APRG_Relic4IsInfested(link)) {
+        APRG_RelicSetBuffRatio(u, "APRogueRelicOldCanteen", onCreep, false);
+    }
+    // 22: Megaphone - Troopers +10% MS, +2 armor within range 15 of Iron Nest
+    if (APRG_Relic4Has(22) && APRG_Relic4IsTrooper(link)) {
+        APRG_RelicBuff(u, "APRogueRelicMegaphoneSpeed");
+        nearNest = false;
+        nests = UnitGroup("APRogueIronNest", player, RegionEntireMap(), UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+        k = 1;
+        while (k <= UnitGroupCount(nests, c_unitCountAlive)) {
+            hq = UnitGroupUnit(nests, k);
+            if (DistanceBetweenPoints(UnitGetPosition(u), UnitGetPosition(hq)) <= 15.0) { nearNest = true; }
+            k += 1;
+        }
+        APRG_RelicSetBuffRatio(u, "APRogueRelicMegaphoneArmor", nearNest, false);
+    }
+    // 24: Artillery Rule - Royal Guard & Iron Nest +12% dmg; Troopers +5% HP per unique RG (up to 5)
+    if (APRG_Relic4Has(24)) {
+        if (APRG_Relic4IsRoyalGuard(link)) {
+            APRG_RelicBuff(u, "APRogueRelicArtilleryDmg");
+        }
+        if (APRG_Relic4IsTrooper(link) && g_aprgRelic4RGCount > 0) {
+            stacks = MinI(5, g_aprgRelic4RGCount);
+            cur = UnitBehaviorCount(u, "APRogueRelicArtilleryHP");
+            if (cur < stacks) { UnitBehaviorAdd(u, "APRogueRelicArtilleryHP", u, stacks - cur); }
+        }
+    }
+    // 25: Broken Fang - Dehaka +15% AS
+    if (APRG_Relic4Has(25) && APRG_Relic4IsDehaka(link)) {
+        APRG_RelicBuff(u, "APRogueRelicBrokenFang");
+    }
+    // 26: Amber Chunk - Primal units +12% HP; Dehaka +0.5 armor & +3% dmg per equipped organ (up to 10)
+    if (APRG_Relic4Has(26)) {
+        if (APRG_Relic4IsPrimal(link)) {
+            APRG_RelicSetBuffRatio(u, "APRogueRelicAmberPrimal", true, true);
+        }
+        if (APRG_Relic4IsDehaka(link) && g_aprgRelic4DehakaOrgans > 0) {
+            stacks = MinI(10, g_aprgRelic4DehakaOrgans);
+            cur = UnitBehaviorCount(u, "APRogueRelicAmberDehaka");
+            if (cur < stacks) { UnitBehaviorAdd(u, "APRogueRelicAmberDehaka", u, stacks - cur); }
+        }
+    }
+}
+
+void APRG_Relic4Damage(unit u, unit attacker, fixed dmgAmt) {
+    int player;
+    string link;
+    string atkLink;
+    fixed now;
+    fixed lifeCur;
+    fixed lifeMax;
+    fixed shCur;
+    fixed shPrev;
+    fixed amt;
+    string key;
+    string cdKey;
+    unitgroup nearby;
+    unit ally;
+    int i;
+    player = APRG_GetPrimaryPlayer();
+    now = GameGetMissionTime();
+    link = UnitGetType(u);
+
+    // 6: Iron Chain - player Heroic or supply >= 4 slows enemy hit by 25% for 2s
+    if (APRG_Relic4Has(6) && attacker != null && UnitGetOwner(attacker) == player &&
+        libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), player, libNtve_ge_PlayerRelation_Enemy) &&
+        !UnitTypeTestAttribute(link, c_unitAttributeStructure)) {
+        atkLink = UnitGetType(attacker);
+        if (UnitTypeTestAttribute(atkLink, c_unitAttributeHeroic) ||
+            UnitGetPropertyFixed(attacker, c_unitPropSuppliesUsed, c_unitPropCurrent) >= 4.0) {
+            UnitBehaviorAdd(u, "APRogueRelicIronChain", attacker, 1);
+        }
+    }
+
+    if (UnitGetOwner(u) != player) { return; }
+
+    // 3: Copper Bell - friendly structure attacked -> allies within range 8 get +20% AS & +15% MS for 5s (12s CD)
+    if (APRG_Relic4Has(3) && UnitTypeTestAttribute(link, c_unitAttributeStructure) && now >= g_aprgRelic4BellCooldown) {
+        if (attacker == null || libNtve_gf_PlayerIsEnemy(UnitGetOwner(attacker), player, libNtve_ge_PlayerRelation_Enemy)) {
+            g_aprgRelic4BellCooldown = now + 12.0;
+            nearby = UnitGroup(null, player, RegionCircle(UnitGetPosition(u), 8.0), UnitFilter(0, 0, (1 << c_targetFilterStructure) | (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+            i = 1;
+            while (i <= UnitGroupCount(nearby, c_unitCountAlive)) {
+                ally = UnitGroupUnit(nearby, i);
+                UnitBehaviorAdd(ally, "APRogueRelicCopperBell", ally, 1);
+                i += 1;
+            }
+        }
+    }
+
+    if (!UnitIsAlive(u) || UnitTypeTestAttribute(link, c_unitAttributeStructure)) { return; }
+
+    // 7: Hand Warmer - first time combat unit drops below 35% HP, grant temp shield = max(30, 30% max life) for 4s
+    if (APRG_Relic4Has(7) && !UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterWorker, 0, 0, 0))) {
+        key = "APRG_R4HW_" + IntToString(UnitGetTag(u));
+        if (!DataTableGetBool(true, key + "Used")) {
+            lifeMax = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
+            lifeCur = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+            if (lifeMax > 0.0 && lifeCur > 0.0 && lifeCur / lifeMax < 0.35) {
+                DataTableSetBool(true, key + "Used", true);
+                amt = MaxF(30.0, lifeMax * 0.30);
+                UnitSetPropertyFixed(u, c_unitPropShieldsMax, UnitGetPropertyFixed(u, c_unitPropShieldsMax, c_unitPropCurrent) + amt);
+                UnitSetPropertyFixed(u, c_unitPropShields, UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent) + amt);
+                DataTableSetFixed(true, key + "Amt", amt);
+                DataTableSetFixed(true, key + "End", now + 4.0);
+                UnitBehaviorAdd(u, "APRogueRelicHandWarmer", u, 1);
+            }
+        }
+    }
+
+    // 18: Psi Hilt - Protoss unit shields break -> 20% DR + 20% AS for 4s (15s CD per unit)
+    if (APRG_Relic4Has(18) && CatalogFieldValueGet(c_gameCatalogUnit, link, "Race", player) == "Prot") {
+        shCur = UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent);
+        shPrev = DataTableGetFixed(true, "APRG_Relic_" + IntToString(UnitGetTag(u)) + "Shield");
+        if (shPrev > 0.0 && shCur <= 0.5) {
+            cdKey = "APRG_R4PsiCD_" + IntToString(UnitGetTag(u));
+            if (now >= DataTableGetFixed(true, cdKey)) {
+                DataTableSetFixed(true, cdKey, now + 15.0);
+                UnitBehaviorAdd(u, "APRogueRelicPsiHilt", u, 1);
+            }
+        }
+    }
+}
+
+void APRG_Relic4Death(unit u, unit killer) {
+    int player;
+    string link;
+    string race;
+    fixed sup;
+    fixed now;
+    unitgroup nearby;
+    unit target;
+    int i;
+    string icdKey;
+    player = APRG_GetPrimaryPlayer();
+    now = GameGetMissionTime();
+    link = UnitGetType(u);
+
+    // 25: Broken Fang - Dehaka heals 12 life on kill
+    if (APRG_Relic4Has(25) && killer != null && UnitGetOwner(killer) == player &&
+        libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), player, libNtve_ge_PlayerRelation_Enemy) &&
+        APRG_Relic4IsDehaka(UnitGetType(killer)) && UnitIsAlive(killer)) {
+        UnitSetPropertyFixed(killer, c_unitPropLife, MinF(UnitGetPropertyFixed(killer, c_unitPropLifeMax, c_unitPropCurrent), UnitGetPropertyFixed(killer, c_unitPropLife, c_unitPropCurrent) + 12.0));
+    }
+
+    if (UnitGetOwner(u) != player || UnitTypeTestAttribute(link, c_unitAttributeStructure)) { return; }
+
+    sup = UnitGetPropertyFixed(u, c_unitPropSuppliesUsed, c_unitPropCurrent);
+    if (!UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterWorker, 0, 0, 0))) {
+        g_aprgRelic4CombatLost = true;
+    }
+
+    // 4: Glass Marble - every 15 non-summoned friendly combat units lost -> +100M, +25G (max 10 times)
+    if (APRG_Relic4Has(4) && sup > 0.0 && !UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterWorker, 0, 0, 0)) && g_aprgRelic4MarbleTriggers < 10) {
+        g_aprgRelic4MarbleDeaths += 1;
+        if (g_aprgRelic4MarbleDeaths % 15 == 0) {
+            g_aprgRelic4MarbleTriggers += 1;
+            APRG_RelicResources(100, 25);
+        }
+    }
+
+    // 16: Spore Sac - Zerg unit supply <= 2 dies -> 25% chance heal nearby Zerg (range 4) 15 HP + 15% AS for 5s
+    race = CatalogFieldValueGet(c_gameCatalogUnit, link, "Race", player);
+    if (APRG_Relic4Has(16) && race == "Zerg" && sup <= 2.0 && RandomInt(1, 100) <= 25) {
+        nearby = UnitGroup(null, player, RegionCircle(UnitGetPosition(u), 4.0), UnitFilter(0, 0, (1 << c_targetFilterStructure) | (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+        i = 1;
+        while (i <= UnitGroupCount(nearby, c_unitCountAlive)) {
+            target = UnitGroupUnit(nearby, i);
+            if (CatalogFieldValueGet(c_gameCatalogUnit, UnitGetType(target), "Race", player) == "Zerg") {
+                UnitSetPropertyFixed(target, c_unitPropLife, MinF(UnitGetPropertyFixed(target, c_unitPropLifeMax, c_unitPropCurrent), UnitGetPropertyFixed(target, c_unitPropLife, c_unitPropCurrent) + 15.0));
+                UnitBehaviorAdd(target, "APRogueRelicSporeSac", target, 1);
+            }
+            i += 1;
+        }
+    }
+
+    // 21: Mycelium Jar - Infested unit dies -> enemy ground within range 3 take 10 dmg + 20% slow for 3s (2s ICD per enemy)
+    if (APRG_Relic4Has(21) && APRG_Relic4IsInfested(link)) {
+        nearby = UnitGroup(null, c_playerAny, RegionCircle(UnitGetPosition(u), 3.0), UnitFilter(0, 0, (1 << c_targetFilterAir) | (1 << c_targetFilterMissile) | (1 << c_targetFilterStructure), (1 << (c_targetFilterDead - 32))), 0);
+        i = 1;
+        while (i <= UnitGroupCount(nearby, c_unitCountAlive)) {
+            target = UnitGroupUnit(nearby, i);
+            if (libNtve_gf_PlayerIsEnemy(UnitGetOwner(target), player, libNtve_ge_PlayerRelation_Enemy)) {
+                icdKey = "APRG_R4MycICD_" + IntToString(UnitGetTag(target));
+                if (now >= DataTableGetFixed(true, icdKey)) {
+                    DataTableSetFixed(true, icdKey, now + 2.0);
+                    PlayerCreateEffectUnit(player, "APRogueRelicMyceliumDamage", target);
+                    UnitBehaviorAdd(target, "APRogueRelicMyceliumSlow", target, 1);
+                }
+            }
+            i += 1;
+        }
+    }
+}
+
+void APRG_Relic4Tick(int player, fixed now) {
+    unitgroup grp;
+    unit u;
+    int i;
+    point pt;
+    fixed shCur;
+    fixed shMax;
+    string scvType;
+
+    // 9: Tin Bucket - at 90s if no combat units lost -> +700M, +300G
+    if (APRG_Relic4Has(9) && !g_aprgRelic4TinBucketFired && now >= 90.0) {
+        g_aprgRelic4TinBucketFired = true;
+        if (!g_aprgRelic4CombatLost) {
+            APRG_RelicResources(700, 300);
+        }
+    }
+
+    // 17: Refractor Lens - every 5s restore 6 shields to all friendly Protoss units
+    if (APRG_Relic4Has(17) && now >= g_aprgRelic4NextLens) {
+        g_aprgRelic4NextLens = now + 5.0;
+        grp = UnitGroup(null, player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterStructure) | (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+        i = 1;
+        while (i <= UnitGroupCount(grp, c_unitCountAlive)) {
+            u = UnitGroupUnit(grp, i);
+            if (CatalogFieldValueGet(c_gameCatalogUnit, UnitGetType(u), "Race", player) == "Prot") {
+                shMax = UnitGetPropertyFixed(u, c_unitPropShieldsMax, c_unitPropCurrent);
+                shCur = UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent);
+                if (shMax > 0.0 && shCur < shMax) {
+                    UnitSetPropertyFixed(u, c_unitPropShields, MinF(shMax, shCur + 6.0));
+                }
+            }
+            i += 1;
+        }
+    }
+
+    // 20: Rusty Badge - start with 2 extra Infested SCVs at main base
+    if (APRG_Relic4Has(20) && !g_aprgRelic4RustySpawned && now >= 1.0) {
+        g_aprgRelic4RustySpawned = true;
+        scvType = "AP_SH_InfestedSCV";
+        if (!CatalogEntryIsValid(c_gameCatalogUnit, scvType)) { scvType = "AP_SCV"; }
+        UnitCreate(2, scvType, c_unitCreateIgnorePlacement, player, APRG_RelicBasePoint(player), 0.0);
+    }
+
+    // 23: Brass Epaulet - at 60s deploy 3 free Dominion Troopers at Iron Nest + grant XP
+    if (APRG_Relic4Has(23) && !g_aprgRelic4EpauletFired && now >= 60.0) {
+        g_aprgRelic4EpauletFired = true;
+        pt = APRG_RelicBasePoint(player);
+        grp = UnitGroup("APRogueIronNest", player, RegionEntireMap(), UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+        if (UnitGroupCount(grp, c_unitCountAlive) > 0) {
+            u = UnitGroupUnit(grp, 1);
+            pt = UnitGetPosition(u);
+            UnitXPAddXP(u, "APRogueIronNestVeterancy", 150.0);
+        }
+        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_TrooperMengsk")) {
+            UnitCreate(3, "AP_TrooperMengsk", c_unitCreateIgnorePlacement, player, pt, 0.0);
+        }
+    }
+}
+
+bool APRG_RelicBuildDone_Func(bool testConds, bool runActions) {
+    unit b;
+    int player;
+    if (!runActions || !g_aprgStarted || !g_aprgRelicConfigured) { return true; }
+    if (!APRG_Relic4Has(11) || g_aprgRelic4PencilFired) { return true; }
+    b = EventUnit();
+    player = APRG_GetPrimaryPlayer();
+    if (b != null && UnitGetOwner(b) == player && UnitTypeTestAttribute(UnitGetType(b), c_unitAttributeStructure)) {
+        g_aprgRelic4PencilFired = true;
+        APRG_RelicResources(50, 0);
+    }
+    return true;
+}
+
+bool APRG_RelicConfig4_Func(bool testConds, bool runActions) {
+    string msg;
+    int mask4;
+    int bonusMin;
+    int bonusGas;
+    int rgCnt;
+    int dhOrg;
+    if (!runActions) { return true; }
+    msg = EventChatMessage(false);
+    if (StringWord(msg, 1) != "?SlayRelics4") { return true; }
+    mask4 = StringToInt(StringWord(msg, 2));
+    bonusMin = StringToInt(StringWord(msg, 3));
+    bonusGas = StringToInt(StringWord(msg, 4));
+    rgCnt = StringToInt(StringWord(msg, 5));
+    dhOrg = StringToInt(StringWord(msg, 6));
+    g_aprgRelicMask4 = g_aprgRelicMask4 | mask4;
+    if (rgCnt > g_aprgRelic4RGCount) { g_aprgRelic4RGCount = rgCnt; }
+    if (dhOrg > g_aprgRelic4DehakaOrgans) { g_aprgRelic4DehakaOrgans = dhOrg; }
+    g_aprgRelicConfigured = true;
+    if (!g_aprgRelic4BonusPaid && (bonusMin > 0 || bonusGas > 0)) {
+        g_aprgRelic4BonusPaid = true;
+        APRG_RelicResources(bonusMin, bonusGas);
+    }
+    APRG_RelicTick_Func(false, true);
+    return true;
+}
+
+
+text APRG_BountyBossName(int idx) {
+    if (idx >= 0 && idx <= 20) {
+        return StringExternal("Unit/Name/APRogueBountyBoss" + IntToString(idx));
+    }
+    return StringExternal("Slay/Bounty/Prefix");
+}
+
+string APRG_BountyBossUnitLink(int idx) {
+    if (idx == 0) { return "AP_HammerSecurity"; }
+    if (idx == 1) { return "AP_DevilDog"; }
+    if (idx == 2) { return "AP_Hydralisk"; }
+    if (idx == 3) { return "AP_SpartanCompany"; }
+    if (idx == 4) { return "APRogueMercRI13"; }
+    if (idx == 5) { return "AP_DuskWing"; }
+    if (idx == 6) { return "AP_RG_HERCMengsk"; }
+    if (idx == 7) { return "AP_RG_WarhoundMengsk"; }
+    if (idx == 8) { return "AP_ColossusTaldarim"; }
+    if (idx == 9) { return "AP_ThorMengsk"; }
+    if (idx == 10) { return "AP_Ultralisk"; }
+    if (idx == 11) { return "AP_SiegeBreaker"; }
+    if (idx == 12) { return "AP_ThorMengsk"; }
+    if (idx == 13) { return "AP_Ultralisk"; }
+    if (idx == 14) { return "AP_ImmortalTaldarim"; }
+    if (idx == 15) { return "AP_ColossusTaldarim"; }
+    if (idx == 16) { return "AP_Battlecruiser"; }
+    if (idx == 17) { return "AP_Battlecruiser"; }
+    if (idx == 18) { return "AP_CarrierTaldarim"; }
+    if (idx == 19) { return "AP_HotSLeviathan"; }
+    if (idx == 20) { return "AP_SOAMothershipv4"; }
+    return "AP_Marauder";
+}
+
+void APRG_BountySaveDone(int slot, bool done) {
+    string key;
+    int value;
+    if (g_aprgTestPotionBank == null || g_aprgTestPotionRunToken <= 0) { return; }
+    key = "BountyContract" + IntToString(slot);
+    value = g_aprgBountyReceipt[slot];
+    if (!done) { value = -value; }
+    if (g_aprgBountyReceipt[slot] <= 0) {
+        key = "BountySlot" + IntToString(slot);
+        value = 0;
+        if (done) { value = g_aprgTestPotionRunToken; }
+    }
+    if (g_aprgBountySavedState[slot] == 1 && done) { return; }
+    if (g_aprgBountySavedState[slot] == 2 && !done) { return; }
+    if (done) { g_aprgBountySavedState[slot] = 1; }
+    else { g_aprgBountySavedState[slot] = 2; }
+    if (BankKeyExists(g_aprgTestPotionBank, "RelicStats", key) && BankValueGetAsInt(g_aprgTestPotionBank, "RelicStats", key) == value) { return; }
+    BankValueSetFromInt(g_aprgTestPotionBank, "RelicStats", key, value);
+    BankSave(g_aprgTestPotionBank);
+}
+
+int APRG_BountyFindEnemyPlayer(int player) {
+    int p;
+    unitgroup grp;
+    p = 1;
+    while (p <= 14) {
+        if (p != player && libNtve_gf_PlayerIsEnemy(p, player, libNtve_ge_PlayerRelation_Enemy)) {
+            grp = UnitGroup(null, p, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 1);
+            if (UnitGroupCount(grp, c_unitCountAlive) > 0) { return p; }
+        }
+        p += 1;
+    }
+    return 2;
+}
+
+// A bounty's researched catalog belongs to its own force, never the human player.
+int APRG_BountyResearchOwner(int enemy) {
+    int p = 15;
+    int other;
+    bool passive;
+    while (p >= 1) {
+        if (!DataTableGetBool(true, "APRG_MSReserved_" + IntToString(p)) && PlayerStatus(p) == c_playerStatusUnused && UnitGroupCount(UnitGroup(null, p, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 1), c_unitCountAll) == 0) {
+            other = 0;
+            while (other < c_playerAny) {
+                if (other != p) {
+                    passive = other == enemy || PlayerGetAlliance(enemy, c_allianceIdPassive, other);
+                    PlayerSetAlliance(p, c_allianceIdPassive, other, passive);
+                    passive = other == enemy || PlayerGetAlliance(other, c_allianceIdPassive, enemy);
+                    PlayerSetAlliance(other, c_allianceIdPassive, p, passive);
+                }
+                other += 1;
+            }
+            DataTableSetBool(true, "APRG_ReservedResearch_" + IntToString(p), true);
+            g_aprgBountyResearchReserve = p;
+            PlayerSetColorIndex(p, PlayerGetColorIndex(enemy, false), true);
+            return p;
+        }
+        p -= 1;
+    }
+    return g_aprgBountyResearchReserve;
+}
+
+void APRG_BountyResearch(int owner, string list) {
+    int index = 1;
+    string upgrade = StringWord(list, index);
+    int levels;
+    while (upgrade != "") {
+        if (CatalogEntryIsValid(c_gameCatalogUpgrade, upgrade)) {
+            levels = MaxI(1, CatalogFieldValueGetAsInt(c_gameCatalogUpgrade, upgrade, "MaxLevel", owner));
+            if (TechTreeUpgradeCount(owner, upgrade, c_techCountCompleteOnly) < levels) {
+                libNtve_gf_SetUpgradeLevelForPlayer(owner, upgrade, levels);
+            }
+        }
+        index += 1;
+        upgrade = StringWord(list, index);
+    }
+}
+
+void APRG_BountyApplyResearch(int owner, string link) {
+    if (link == "AP_HammerSecurity") {
+        APRG_BountyResearch(owner, "AP_MarauderStimpack AP_SuperStimpackMarauder AP_MagrailMunitionsMarauder AP_PunisherGrenades");
+        APRG_BountyResearch(owner, "AP_JackhammerConcussionGrenades AP_JuggernautPlating AP_LaserTargetingSystemMarauder AP_MarauderLifeBoost");
+        return;
+    }
+    if (link == "AP_DevilDog") {
+        APRG_BountyResearch(owner, "AP_FirebatInfernalPreIgniter");
+        APRG_BountyResearch(owner, "AP_BearclawNozzles AP_FirebatJuggernautPlating AP_FirebatLifeBoost AP_FirebatStimpack");
+        APRG_BountyResearch(owner, "AP_SuperStimpackFirebat AP_RaynorFirebatRange AP_OptimizedLogisticsFirebat");
+        return;
+    }
+    if (link == "AP_SpartanCompany") {
+        APRG_BountyResearch(owner, "AP_ScavengingSystems");
+        APRG_BountyResearch(owner, "AP_AresClassWeaponsSystem AP_MultilockTargetingSystems AP_GoliathJumpJet AP_GoliathShapedHull");
+        APRG_BountyResearch(owner, "AP_ResourceEfficiencyGoliath AP_MechanicalKnowHow AP_RegenerativeBioSteel AP_RegenerativeBioSteelLevel2");
+        APRG_BountyResearch(owner, "AP_RegenerativeBioSteelLevel3");
+        return;
+    }
+    if (link == "AP_Hydralisk") {
+        APRG_BountyResearch(owner, "AP_HotSHydraliskFrenzy AP_HotSHydraliskHealth AP_HotSGroovedSpines AP_MuscularAugments");
+        APRG_BountyResearch(owner, "AP_ResourceEfficiencyHydralisk AP_HotSExplosiveSpines AP_HotSParalyticSpines");
+        return;
+    }
+    if (link == "APRogueMercRI13") {
+        APRG_BountyResearch(owner, "AP_HotSHardenedCarapace AP_HotSRoachHealth AP_HotSRoachSpeed AP_HotSRoachDamage");
+        APRG_BountyResearch(owner, "AP_HotSTunnelingClaws AP_RoachCorpser AP_RoachVile");
+        return;
+    }
+    if (link == "AP_DuskWing") {
+        APRG_BountyResearch(owner, "AP_BansheeCloakedDamage AP_ClusterWarheads AP_ScavengingSystems");
+        APRG_BountyResearch(owner, "AP_PermanentCloakBanshee AP_CrossSpectrumDampeners AP_BansheeAdvancedOptics AP_BansheeAirstrike");
+        APRG_BountyResearch(owner, "AP_BansheeShapedHull AP_BansheeSpeed AP_LaserTargetingSystemBanshee AP_BansheeRocketBarrageRemoveNerf");
+        APRG_BountyResearch(owner, "AP_CellularReactors AP_MechanicalKnowHow AP_RegenerativeBioSteel AP_RegenerativeBioSteelLevel2");
+        APRG_BountyResearch(owner, "AP_RegenerativeBioSteelLevel3");
+        return;
+    }
+    if (link == "AP_RG_HERCMengsk") {
+        APRG_BountyResearch(owner, "AP_HERCJuggernautPlating AP_HERCLifeBoost AP_HERCGrapplePull AP_ResourceEfficiencyHERC");
+        APRG_BountyResearch(owner, "AP_RG_HERCMengskGrappleCooldown AP_RG_MengskHERCDreadnoughtSuit AP_RG_ImperialDecoration AP_RG_RoyalAcademy");
+        APRG_BountyResearch(owner, "AP_RG_RoyalRetraining");
+        return;
+    }
+    if (link == "AP_RG_WarhoundMengsk") {
+        APRG_BountyResearch(owner, "AP_WarhoundReinforcedPlating AP_ResourceEfficiencyWarhound AP_MechanicalKnowHow AP_RG_GoliathMengskCliffJumper");
+        APRG_BountyResearch(owner, "AP_RG_WarhoundMengskShieldGenerator AP_RG_WarhoundMengskSmartMissileUpgrade AP_RG_WarhoundMengskSuperShieldGeneratorUpgrade AP_RG_ImperialDecoration");
+        APRG_BountyResearch(owner, "AP_RG_RoyalAcademy AP_RG_RoyalRetraining AP_RegenerativeBioSteel AP_RegenerativeBioSteelLevel2");
+        APRG_BountyResearch(owner, "AP_RegenerativeBioSteelLevel3");
+        return;
+    }
+    if (link == "AP_ColossusTaldarim") {
+        APRG_BountyResearch(owner, "AP_AlarakColossusChargedBlastChargeTime AP_WrathwalkerAerialTracking AP_WrathwalkerLongRangeChargedBlast AP_SOAHeroicShield");
+        return;
+    }
+    if (link == "AP_ThorMengsk") {
+        APRG_BountyResearch(owner, "AP_ThorMorph AP_ScavengingSystems");
+        APRG_BountyResearch(owner, "AP_CellularReactors AP_LaserTargetingSystemThor AP_MechanicalKnowHow AP_ThorRapidReload");
+        APRG_BountyResearch(owner, "AP_ThorNuke AP_330mmBarrageCannons AP_MultiTaskMAFServosThor AP_RG_ImperialDecoration");
+        APRG_BountyResearch(owner, "AP_RG_RoyalAcademy AP_RG_RoyalRetraining AP_RG_ThorFireSuppression AP_ThorMengskArmorAura");
+        APRG_BountyResearch(owner, "AP_ThorMengskArmorAuraL2 AP_RGX_blackhammer_fort AP_RegenerativeBioSteel AP_RegenerativeBioSteelLevel2");
+        APRG_BountyResearch(owner, "AP_RegenerativeBioSteelLevel3");
+        return;
+    }
+    if (link == "AP_Ultralisk") {
+        APRG_BountyResearch(owner, "AP_HotSTissueAssimilation");
+        APRG_BountyResearch(owner, "AP_AnabolicSynthesis AP_ChitinousPlating AP_HotSMonarchBlades AP_HotSNoxious");
+        APRG_BountyResearch(owner, "AP_HotSUltraliskBurrowCharge AP_UltraliskBurrowChargeUpgrade AP_ResourceEfficiencyUltralisk AP_UltraliskOrganicCarapace");
+        return;
+    }
+    if (link == "AP_SiegeBreaker") {
+        APRG_BountyResearch(owner, "AP_ScavengingSystems");
+        APRG_BountyResearch(owner, "AP_HoverSiegeTank AP_LaserTargetingSystemSiegeTank AP_MechanicalKnowHow AP_ResourceEfficiencySiegeTank");
+        APRG_BountyResearch(owner, "AP_SiegeSpiderMines AP_SiegeTankEnhancedCombustionEngines AP_SiegeTankShapedHull AP_SiegeTankShapedBlast");
+        APRG_BountyResearch(owner, "AP_MaelstromRounds AP_MultiTaskMAFServosSiegeTank AP_RaynorImprovedSiegeMode AP_SiegeTankSiegeModeProgressiveRangeIncease");
+        APRG_BountyResearch(owner, "AP_RegenerativeBioSteel AP_RegenerativeBioSteelLevel2 AP_RegenerativeBioSteelLevel3");
+        return;
+    }
+    if (link == "AP_ImmortalTaldarim") {
+        APRG_BountyResearch(owner, "AP_AlarakVanguardIncreaseSplashArea AP_AlarakVanguardLongshot AP_AlarakVanguardMovingShot AP_SOAShieldRegen");
+        APRG_BountyResearch(owner, "AP_SOAHeroicShield AP_VanguardFusionMortars AP_VanguardRapidfireCannon");
+        return;
+    }
+    if (link == "AP_Battlecruiser") {
+        APRG_BountyResearch(owner, "AP_HurricaneMissiles AP_TacticalJump AP_YamatoCannon AP_ScavengingSystems");
+        APRG_BountyResearch(owner, "AP_AdvancedWeaponryBattlecruiser AP_BattlecruiserAdvancedDefensiveMatrix AP_BattlecruiserAdvancedMissilePods AP_BattlecruiserBehemothPlating");
+        APRG_BountyResearch(owner, "AP_BattlecruiserCovertOpsEngines AP_BattlecruiserEnableSpecializations AP_BattlecruiserRangeAura AP_CellularReactors");
+        APRG_BountyResearch(owner, "AP_CloakingTechnologyBattlecruiser AP_DefensiveMatrix AP_MechanicalKnowHow AP_BattlecruiserBehemothReactor");
+        APRG_BountyResearch(owner, "AP_HailstormMissilePods AP_RegenerativeBioSteel AP_RegenerativeBioSteelLevel2 AP_RegenerativeBioSteelLevel3");
+        return;
+    }
+    if (link == "AP_CarrierTaldarim") {
+        APRG_BountyResearch(owner, "AP_CarrierAiurLaunchSpeedUpgrade AP_CarrierStructuralIntegrityReinforcements AP_SOAShieldRegen AP_SOAHeroicShield");
+        APRG_BountyResearch(owner, "AP_SkylordHyperjump");
+        return;
+    }
+    if (link == "AP_SOAMothershipv4") {
+        APRG_BountyResearch(owner, "AP_MothershipTaldarimIntegratedPower AP_SOAHeroicShield");
+        return;
+    }
+}
+
+point APRG_BountyFindSpawnPoint(int player) {
+    point basePt;
+    point bestPt;
+    fixed bestDist;
+    int p;
+    unitgroup grp;
+    int i;
+    unit u;
+    point cand;
+    fixed d;
+    int tries;
+    basePt = APRG_RelicBasePoint(player);
+    bestPt = null;
+    bestDist = 0.0;
+    p = 1;
+    while (p <= 14) {
+        if (p != player && libNtve_gf_PlayerIsEnemy(p, player, libNtve_ge_PlayerRelation_Enemy)) {
+            grp = UnitGroup(null, p, RegionEntireMap(), UnitFilter((1 << c_targetFilterStructure), 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+            i = 1;
+            while (i <= UnitGroupCount(grp, c_unitCountAlive)) {
+                u = UnitGroupUnit(grp, i);
+                cand = PointWithOffsetPolar(UnitGetPosition(u), 4.0, RandomFixed(0.0, 360.0));
+                d = DistanceBetweenPoints(basePt, cand);
+                if (d >= 36.0 && RegionContainsPoint(RegionPlayableMap(), cand) && PathingType(cand) == c_pathingGround && PointPathingPassable(cand)) {
+                    if (bestPt == null || (d >= 42.0 && d < bestDist) || bestDist < 42.0) {
+                        bestPt = cand;
+                        bestDist = d;
+                    }
+                }
+                i += 1;
+            }
+        }
+        p += 1;
+    }
+    if (bestPt != null) { return bestPt; }
+    tries = 0;
+    while (tries < 30) {
+        cand = RegionRandomPoint(RegionPlayableMap());
+        d = DistanceBetweenPoints(basePt, cand);
+        if (d >= 38.0 && PathingType(cand) == c_pathingGround && PointPathingPassable(cand)) {
+            return cand;
+        }
+        tries += 1;
+    }
+    return RegionRandomPoint(RegionPlayableMap());
+}
+
+void APRG_BountySpawnBoss(int slot, int player) {
+    int enemyP;
+    int researchOwner;
+    string veterancy;
+    point pt;
+    string uLink;
+    unitgroup created;
+    unit boss;
+    string buffId;
+    fixed scale;
+    int bossIdx;
+    int trait;
+    int index;
+    string guard;
+    if (g_aprgBountySpawned[slot]) { return; }
+    enemyP = APRG_BountyFindEnemyPlayer(player);
+    pt = APRG_BountyFindSpawnPoint(player);
+    bossIdx = g_aprgBountyBossIdx[slot];
+    uLink = APRG_BountyBossUnitLink(bossIdx);
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, uLink)) { uLink = "AP_Marauder"; }
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, uLink)) { uLink = "Marauder"; }
+    researchOwner = APRG_BountyResearchOwner(enemyP);
+    if (researchOwner < 0) { researchOwner = enemyP; }
+    APRG_BountyApplyResearch(researchOwner, uLink);
+    created = UnitCreate(1, uLink, c_unitCreateIgnorePlacement, researchOwner, pt, 270.0);
+    if (UnitGroupCount(created, c_unitCountAlive) <= 0) {
+        created = UnitCreate(1, "Marauder", c_unitCreateIgnorePlacement, enemyP, pt, 270.0);
+    }
+    if (UnitGroupCount(created, c_unitCountAlive) <= 0) { return; }
+    g_aprgBountySpawned[slot] = true;
+    boss = UnitGroupUnit(created, 1);
+    g_aprgBountyBossUnit[slot] = boss;
+    buffId = "APRogueBountyBossT" + IntToString(MaxI(1, MinI(5, g_aprgBountyTier[slot])));
+    if (CatalogEntryIsValid(c_gameCatalogBehavior, buffId)) {
+        UnitBehaviorAdd(boss, buffId, boss, 1);
+        UnitSetPropertyFixed(boss, c_unitPropLife, UnitGetPropertyFixed(boss, c_unitPropLifeMax, c_unitPropCurrent));
+    }
+    veterancy = "";
+    if (uLink == "AP_RG_HERCMengsk") { veterancy = "AP_RG_MengskVeterancyHERCMengsk"; }
+    else if (uLink == "AP_RG_WarhoundMengsk") { veterancy = "AP_RG_MengskVeterancyWarhoundMengsk"; }
+    else if (uLink == "AP_ThorMengsk") { veterancy = "AP_MengskVeterancyThorMengsk"; }
+    if (veterancy != "" && UnitHasBehavior(boss, veterancy)) {
+        UnitXPSetCurrentLevel(boss, veterancy, UnitXPGetNumLevels(boss, veterancy));
+    }
+    UnitSetInfoText2(boss, APRG_BountyBossName(bossIdx));
+    trait = (g_aprgBountyReceipt[slot] % 4 + bossIdx) % 4;
+    index = 0;
+    while (index < (g_aprgBountyTier[slot] + 1) / 2) {
+        if (trait == 0) { buffId = "APRogueBountyFrenzy"; }
+        else if (trait == 1) { buffId = "APRogueBountyArmor"; }
+        else if (trait == 2) { buffId = "APRogueBountyRegen"; }
+        else { buffId = "APRogueBountyMobility"; }
+        UnitBehaviorAdd(boss, buffId, boss, 1);
+        trait = (trait + 1) % 4;
+        index += 1;
+    }
+    if (g_aprgBountyAct[slot] > 1) { UnitBehaviorAdd(boss, "APRogueBountyVeteran", boss, g_aprgBountyAct[slot] - 1); }
+    // Enforce a spawn-life floor after the tier and act bonuses.
+    scale = 400.0;
+    if (g_aprgBountyTier[slot] == 2) { scale = 600.0; }
+    else if (g_aprgBountyTier[slot] == 3) { scale = 900.0; }
+    else if (g_aprgBountyTier[slot] == 4) { scale = 1300.0; }
+    else if (g_aprgBountyTier[slot] >= 5) { scale = 1800.0; }
+    if (UnitGetPropertyFixed(boss, c_unitPropLifeMax, c_unitPropCurrent) < scale) {
+        UnitSetPropertyFixed(boss, c_unitPropLifeMax, scale);
+    }
+    UnitSetPropertyFixed(boss, c_unitPropLife, UnitGetPropertyFixed(boss, c_unitPropLifeMax, c_unitPropCurrent));
+    UnitSetPropertyFixed(boss, c_unitPropShields, UnitGetPropertyFixed(boss, c_unitPropShieldsMax, c_unitPropCurrent));
+    guard = "AP_Marine";
+    if (bossIdx == 2 || bossIdx == 4 || bossIdx == 10 || bossIdx == 13 || bossIdx == 19) { guard = "AP_Hydralisk"; }
+    if (bossIdx == 8 || bossIdx == 14 || bossIdx == 15 || bossIdx == 18 || bossIdx == 20) { guard = "AP_Stalker"; }
+    if (CatalogEntryIsValid(c_gameCatalogUnit, guard)) {
+        UnitCreate((g_aprgBountyTier[slot] + 1) / 2, guard, 0, enemyP, pt, 270.0);
+    }
+    scale = 105.0 + IntToFixed(g_aprgBountyTier[slot]) * 6.0;
+    UnitSetScale(boss, scale, scale, scale);
+    UnitIssueOrder(boss, OrderTargetingPoint(AbilityCommand("move", 0), pt), c_orderQueueReplace);
+    libNtve_gf_ShareVisionofUnit(boss, true, player);
+    g_aprgBountyPing[slot] = PingCreate(PlayerGroupSingle(player), "PingObjective", pt, Color(100.0, 20.0, 0.0), 0.0);
+    PingSetUnit(g_aprgBountyPing[slot], boss);
+    PingSetScale(g_aprgBountyPing[slot], 1.5);
+    PingSetTooltip(g_aprgBountyPing[slot], StringExternal("Slay/Bounty/PingPrefix") + APRG_BountyBossName(bossIdx));
+    PingSetUseUnitVisibility(g_aprgBountyPing[slot], false);
+    UIDisplayMessage(PlayerGroupAll(), c_messageAreaSubtitle, StringExternal("Slay/Bounty/BossSpawn1") + APRG_BountyBossName(bossIdx) + StringExternal("Slay/Bounty/BossSpawn2"));
+}
+
+void APRG_BountyUpdateObj(int slot, fixed now) {
+    int kind;
+    int tgt;
+    int cur;
+    int rem;
+    int mm;
+    int ss;
+    text label;
+    string ssStr;
+    int category;
+    int attempts;
+    int objIdx;
+    int rowLabel;
+    if (!g_aprgBountyActive[slot] || g_aprgBountyObj[slot] == c_invalidObjectiveId) { return; }
+    kind = g_aprgBountyKind[slot];
+    tgt = g_aprgBountyTarget[slot];
+    cur = 0;
+    if (kind == 1) { cur = MaxI(0, tgt - FixedToInt(now)); }
+    else if (kind == 2) { cur = MinI(tgt, g_aprgBountyKillsAny); }
+    else if (kind == 3) { cur = MinI(tgt, g_aprgBountyKillsArmored); }
+    else if (kind == 4) { cur = MinI(tgt, g_aprgBountyKillsStruct); }
+    else if (kind == 5) { cur = MinI(tgt, g_aprgBountyMinCollected); }
+    else if (kind == 6) { cur = g_aprgBountyLosses; }
+    if (g_aprgBountyObjReg[slot] && (g_aprgBountyLastDisplay[slot] == cur || g_aprgBountyState[slot] != 0) && g_aprgBountyLastState[slot] == g_aprgBountyState[slot]) { return; }
+    g_aprgBountyLastDisplay[slot] = cur;
+    g_aprgBountyLastState[slot] = g_aprgBountyState[slot];
+    if (kind == 1) {
+        rem = tgt - FixedToInt(now);
+        if (rem < 0) { rem = 0; }
+        mm = rem / 60;
+        ss = rem - mm * 60;
+        ssStr = IntToString(ss);
+        if (ss < 10) { ssStr = "0" + ssStr; }
+        label = StringExternal("Slay/Bounty/Speedrun") + StringToText("(" + IntToString(mm) + ":" + ssStr + ")");
+    } else if (kind == 7) {
+        label = StringExternal("Slay/Bounty/Prefix") + APRG_BountyBossName(g_aprgBountyBossIdx[slot]) + StringToText(" (" + IntToString(g_aprgBountyState[slot]) + "/1)");
+    } else {
+        if (kind == 2) { label = StringExternal("Slay/Bounty/KillsAny"); }
+        else if (kind == 3) { label = StringExternal("Slay/Bounty/KillsArmored"); }
+        else if (kind == 4) { label = StringExternal("Slay/Bounty/KillsStruct"); }
+        else if (kind == 5) { label = StringExternal("Slay/Bounty/CollectMin"); }
+        else { label = StringExternal("Slay/Bounty/MaxLosses"); }
+        label = label + StringToText("(" + IntToString(cur) + "/" + IntToString(tgt) + ")");
+    }
+    ObjectiveSetName(g_aprgBountyObj[slot], label);
+    ObjectiveShow(g_aprgBountyObj[slot], PlayerGroupAll(), true);
+    if (!g_aprgBountyObjReg[slot] && lib5BD4895D_gv_aP_Core_objectivePanel.lv_dialogPanel != c_invalidDialogControlId) {
+        category = lib5BD4895D_gv_aP_Core_objectiveUsedCategories - 1;
+        if (category < 1) { category = 1; }
+        attempts = 0;
+        while (attempts < 4 && !g_aprgBountyObjReg[slot]) {
+            if (category < lib5BD4895D_gv_aP_Core_objectiveUsedCategories &&
+                lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_rollingIndex < 9) {
+                lib5BD4895D_gf_AP_Core_addCategoryObjectiveSimple(g_aprgBountyObj[slot], lib5BD4895D_gf_AP_Core_objectiveIntegerToCategory(category), false);
+                g_aprgBountyObjReg[slot] = true;
+                lib5BD4895D_gf_AP_Core_resizeObjectivePanel();
+            }
+            category = (category + 1) % 4;
+            attempts += 1;
+        }
+    }
+    if (g_aprgBountyObjReg[slot]) {
+        category = lib5BD4895D_gf_AP_Core_objectiveCategoryIndex(g_aprgBountyObj[slot]);
+        if (category >= 0) {
+            objIdx = lib5BD4895D_gf_AP_Core_objectiveIndex(g_aprgBountyObj[slot], category);
+            if (objIdx >= 0) {
+                rowLabel = g_aprgBountyRowLabel[slot];
+                if (rowLabel == c_invalidDialogControlId) {
+                    DialogControlCreateInPanel(lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_objectives[objIdx].lv_panel, c_triggerControlTypeLabel);
+                    rowLabel = DialogControlLastCreated();
+                    g_aprgBountyRowLabel[slot] = rowLabel;
+                    DialogControlSetSize(rowLabel, PlayerGroupAll(), 650, 30);
+                    DialogControlSetPosition(rowLabel, PlayerGroupAll(), c_anchorTopLeft, 40, 4);
+                    libNtve_gf_SetDialogItemStyle(rowLabel, "ObjectivePanelActive", PlayerGroupAll());
+                    DialogControlSetVisible(lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_objectives[objIdx].lv_label, PlayerGroupAll(), false);
+                }
+                if (g_aprgBountyState[slot] == 1) { libNtve_gf_SetDialogItemStyle(rowLabel, "ObjectivePanelCompleted", PlayerGroupAll()); }
+                if (g_aprgBountyState[slot] == 2) { libNtve_gf_SetDialogItemStyle(rowLabel, "ObjectivePanelFailed", PlayerGroupAll()); }
+                libNtve_gf_SetDialogItemText(rowLabel, label, PlayerGroupAll());
+                libNtve_gf_SetDialogItemTooltip(rowLabel, label, PlayerGroupAll());
+                if (g_aprgBountyState[slot] == 1) { lib5BD4895D_gf_AP_Core_setObjectiveCompleted(g_aprgBountyObj[slot]); }
+                if (g_aprgBountyState[slot] == 2) { lib5BD4895D_gf_AP_Core_setObjectiveFailed(g_aprgBountyObj[slot]); }
+            }
+        }
+    }
+}
+
+void APRG_BountyOnDeath(unit u, int player) {
+    string link;
+    int slot;
+    if (u == null) { return; }
+    link = UnitGetType(u);
+    if (UnitGetOwner(u) == player) {
+        if (!UnitTypeTestAttribute(link, c_unitAttributeStructure) && !UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterWorker, 0, 0, 0))) {
+            g_aprgBountyLosses += 1;
+        }
+        return;
+    }
+    if (libNtve_gf_PlayerIsEnemy(UnitGetOwner(u), player, libNtve_ge_PlayerRelation_Enemy)) {
+        if (UnitTypeTestAttribute(link, c_unitAttributeStructure)) {
+            g_aprgBountyKillsStruct += 1;
+        } else {
+            g_aprgBountyKillsAny += 1;
+            if (UnitTypeTestAttribute(link, c_unitAttributeArmored)) {
+                g_aprgBountyKillsArmored += 1;
+            }
+        }
+    }
+    slot = 0;
+    while (slot < 3) {
+        if (g_aprgBountyActive[slot] && g_aprgBountyKind[slot] == 7 && g_aprgBountyState[slot] == 0 && g_aprgBountyBossUnit[slot] == u) {
+            g_aprgBountyState[slot] = 1;
+            APRG_BountySaveDone(slot, true);
+            if (g_aprgBountyPing[slot] != c_invalidPingId) {
+                PingDestroy(g_aprgBountyPing[slot]);
+                g_aprgBountyPing[slot] = c_invalidPingId;
+            }
+            UIDisplayMessage(PlayerGroupAll(), c_messageAreaSubtitle, StringExternal("Slay/Bounty/BossDone") + APRG_BountyBossName(g_aprgBountyBossIdx[slot]));
+        }
+        slot += 1;
+    }
+}
+
+void APRG_BountyTick(int player, fixed now) {
+    int curMin;
+    int slot;
+    int kind;
+    int tgt;
+    bool done;
+    bool failed;
+    curMin = PlayerGetPropertyInt(player, c_playerPropMineralsCollected);
+    if (g_aprgBountyLastMin < 0) {
+        g_aprgBountyLastMin = curMin;
+    } else {
+        if (curMin > g_aprgBountyLastMin) {
+            g_aprgBountyMinCollected += (curMin - g_aprgBountyLastMin);
+        }
+        g_aprgBountyLastMin = curMin;
+    }
+    slot = 0;
+    while (slot < 3) {
+        if (g_aprgBountyActive[slot]) {
+            kind = g_aprgBountyKind[slot];
+            tgt = g_aprgBountyTarget[slot];
+            if (kind == 7 && !g_aprgBountySpawned[slot] && now >= 8.0) {
+                APRG_BountySpawnBoss(slot, player);
+            }
+            if (kind == 7 && g_aprgBountyState[slot] == 0 && g_aprgBountyTier[slot] >= 3 && !g_aprgBountyPhased[slot] && g_aprgBountyBossUnit[slot] != null) {
+                if (UnitGetPropertyFixed(g_aprgBountyBossUnit[slot], c_unitPropLifePercent, c_unitPropCurrent) <= 50.0) {
+                    g_aprgBountyPhased[slot] = true;
+                    UnitBehaviorAdd(g_aprgBountyBossUnit[slot], "APRogueBountyLastStand", g_aprgBountyBossUnit[slot], 1);
+                }
+            }
+            if (g_aprgBountyState[slot] == 0) {
+                done = false;
+                failed = false;
+                if (kind == 1) {
+                    if (FixedToInt(now) > tgt) { failed = true; }
+                    else { APRG_BountySaveDone(slot, true); }
+                } else if (kind == 2 && g_aprgBountyKillsAny >= tgt) { done = true; }
+                else if (kind == 3 && g_aprgBountyKillsArmored >= tgt) { done = true; }
+                else if (kind == 4 && g_aprgBountyKillsStruct >= tgt) { done = true; }
+                else if (kind == 5 && g_aprgBountyMinCollected >= tgt) { done = true; }
+                else if (kind == 6) {
+                    if (g_aprgBountyLosses > tgt) { failed = true; }
+                    else { APRG_BountySaveDone(slot, true); }
+                }
+                if (done) {
+                    g_aprgBountyState[slot] = 1;
+                    APRG_BountySaveDone(slot, true);
+                    UIDisplayMessage(PlayerGroupAll(), c_messageAreaSubtitle, StringExternal("Slay/Bounty/DoneMsg"));
+                } else if (failed) {
+                    g_aprgBountyState[slot] = 2;
+                    APRG_BountySaveDone(slot, false);
+                    UIDisplayMessage(PlayerGroupAll(), c_messageAreaSubtitle, StringExternal("Slay/Bounty/FailMsg"));
+                }
+            }
+            if (g_aprgBountySavedState[slot] == 0) {
+                APRG_BountySaveDone(slot, g_aprgBountyState[slot] == 1 || (g_aprgBountyState[slot] == 0 && (kind == 1 || kind == 6)));
+            }
+            APRG_BountyUpdateObj(slot, now);
+        }
+        slot += 1;
+    }
+}
+
+bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
+    string msg;
+    int slot;
+    int kind;
+    int tgt;
+    int tier;
+    string uLink;
+    int bossIdx;
+    if (!runActions) { return true; }
+    msg = EventChatMessage(false);
+    if (StringWord(msg, 1) != "?SlayBounty") { return true; }
+    slot = StringToInt(StringWord(msg, 2));
+    if (slot < 0 || slot >= 3) { return true; }
+    kind = StringToInt(StringWord(msg, 3));
+    tgt = StringToInt(StringWord(msg, 4));
+    tier = StringToInt(StringWord(msg, 5));
+    uLink = StringWord(msg, 6);
+    bossIdx = StringToInt(StringWord(msg, 7));
+    if (g_aprgBountyActive[slot]) { return true; }
+    g_aprgBountyReceipt[slot] = StringToInt(StringWord(msg, 8));
+    g_aprgBountyAct[slot] = MaxI(1, MinI(4, StringToInt(StringWord(msg, 9))));
+    g_aprgBountyActive[slot] = true;
+    g_aprgBountyKind[slot] = kind;
+    g_aprgBountyTarget[slot] = tgt;
+    g_aprgBountyTier[slot] = tier;
+    g_aprgBountyUnit[slot] = uLink;
+    g_aprgBountyBossIdx[slot] = bossIdx;
+    g_aprgBountyState[slot] = 0;
+    g_aprgBountyObjReg[slot] = false;
+    g_aprgBountyRowLabel[slot] = c_invalidDialogControlId;
+    g_aprgBountySpawned[slot] = false;
+    g_aprgBountyBossUnit[slot] = null;
+    g_aprgBountyPing[slot] = c_invalidPingId;
+    g_aprgBountyAnyActive = true;
+    APRG_BountySaveDone(slot, kind == 1 || kind == 6);
+    g_aprgBountyObj[slot] = ObjectiveCreateForPlayers(StringExternal("Slay/Bounty/Loading"), StringExternal("Slay/Bounty/Desc"), c_objectiveStateActive, false, PlayerGroupAll());
+    APRG_BountyUpdateObj(slot, GameGetMissionTime());
+    return true;
+}
+
+void APRG_RelicExpansionInit() {
+    g_aprgSnakeSelectTrigger = TriggerCreate("APRG_SnakeSelectWorkers_Func");
+    TriggerAddEventHotkeyPressed(g_aprgSnakeSelectTrigger,c_playerAny,c_hotkeyArmySelect,true);
+    g_aprgSnakeButtonTrigger = TriggerCreate("APRG_SnakeSelectWorkers_Func");
+    g_aprgSnakeTrigger = TriggerCreate("APRG_SnakeConfig_Func");
+    TriggerAddEventChatMessage(g_aprgSnakeTrigger,c_playerAny,"?SlaySnake",false);
+    g_aprgGuideTrigger = TriggerCreate("APRG_GuideConfig_Func");
+    TriggerAddEventChatMessage(g_aprgGuideTrigger,c_playerAny,"?SlayGuide",false);
+    g_aprgRelicConfigTrigger = TriggerCreate("APRG_RelicConfig_Func");
+    TriggerAddEventChatMessage(g_aprgRelicConfigTrigger,c_playerAny,"?SlayRelics",false);
+    g_aprgRelicConfig2Trigger = TriggerCreate("APRG_RelicConfig2_Func");
+    TriggerAddEventChatMessage(g_aprgRelicConfig2Trigger,c_playerAny,"?SlayRelics2",false);
+    g_aprgRelicConfig3Trigger = TriggerCreate("APRG_RelicConfig3_Func");
+    TriggerAddEventChatMessage(g_aprgRelicConfig3Trigger,c_playerAny,"?SlayRelics3",false);
+    g_aprgRelicFullTrigger = TriggerCreate("APRG_RelicFull_Func");
+    TriggerAddEventChatMessage(g_aprgRelicFullTrigger,c_playerAny,"?SlayRelicFull",false);
+    g_aprgRelicTickTrigger = TriggerCreate("APRG_RelicTick_Func");
+    TriggerAddEventTimePeriodic(g_aprgRelicTickTrigger,1.0,c_timeGame);
+    g_aprgRelicCreatedTrigger = TriggerCreate("APRG_RelicCreated_Func");
+    TriggerAddEventUnitCreated(g_aprgRelicCreatedTrigger,null,null,null);
+    g_aprgRelicTrainedTrigger = TriggerCreate("APRG_RelicTrained_Func");
+    TriggerAddEventUnitTrainProgress(g_aprgRelicTrainedTrigger,null,c_unitProgressStageComplete);
+    g_aprgRelicDamageTrigger = TriggerCreate("APRG_RelicDamage_Func");
+    TriggerAddEventUnitDamaged(g_aprgRelicDamageTrigger,null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    g_aprgRelicDeathTrigger = TriggerCreate("APRG_RelicDeath_Func");
+    TriggerAddEventUnitDied(g_aprgRelicDeathTrigger,null);
+    g_aprgRelicBuildTrigger = TriggerCreate("APRG_RelicBuild_Func");
+    TriggerAddEventUnitConstructProgress(g_aprgRelicBuildTrigger,null,c_unitProgressStageStart);
+    g_aprgRelicConfig4Trigger = TriggerCreate("APRG_RelicConfig4_Func");
+    TriggerAddEventChatMessage(g_aprgRelicConfig4Trigger,c_playerAny,"?SlayRelics4",false);
+    g_aprgRelicBuildDoneTrigger = TriggerCreate("APRG_RelicBuildDone_Func");
+    TriggerAddEventUnitConstructProgress(g_aprgRelicBuildDoneTrigger,null,c_unitProgressStageComplete);
+    g_aprgBountyConfigTrigger = TriggerCreate("APRG_BountyConfig_Func");
+    TriggerAddEventChatMessage(g_aprgBountyConfigTrigger,c_playerAny,"?SlayBounty",false);
+}
+
+
+
+

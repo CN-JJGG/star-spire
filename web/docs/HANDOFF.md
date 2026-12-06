@@ -47,4 +47,21 @@ PYTHONUTF8=1 ../Runtime/Python/python.exe -X utf8 -m unittest discover -s tests
 ../Runtime/Python/python.exe -X utf8 scripts/baseline.py --check
 ```
 
-拿到真存档后：`dev.py --run "<存档>" --record web/_captures/x`，用真帧替换手写 fixture（今天已出现 6 次 fixture 与真机不符的教训）。
+拿到真存档后：`dev.py --run "<存档>" --record web/_captures/x`，用真帧替换手写 fixture（今天已出现 6 次 fixture 与真机不符的教训）。## 5. 作者 1.3.0 移植（2026-12-06 晚）
+
+| 项 | 结果 |
+|---|---|
+| 作者新增文件（不含 logs） | 447 → 已进 **446**，剩下 1 个 `slay_primal_desktop.py` 是主动退役的 Kivy 入口 |
+| 作者改过的 32 个文件 | 全部合并；`slay_imperial.py` 是唯一“两边都改”的文件，作者 4 个修改块逐块在位 |
+| 漏合审计 | **0**（三方 sha256 + 行级块校验，见审计报告） |
+| 帝国阵营 | 133 个资产（90 MB）+ 10 件物品进商店帧 |
+| boss 变异 Omen | 15 个文件；`native_files` 打 13 个（含 `APLastBastion.galaxy`）；组扫描改为白名单+目录 |
+| 虚空诅咒 | 新参数 `act/adaptive` 随 `SpireVoidCurse.galaxy` 一起同步；无 UI 面（Kivy 也没有） |
+| Wiki | 1095 文件与作者逐字节相同；`/wiki` 的 403 修好 |
+| 图标 404 | 归一抽成 `assets_url.py`，覆盖 shop/inventory/facility/route/briefing/event_detail/赠礼/primal；fixture 洗值 |
+
+**仍无法显示**：`/assets` 只挂 `slay_assets`，`slay_stukov_heart`、`slay_protoss_expansion` 的 62 个图标需要新静态路由；
+`briefing.events` 里两个写死的图标名在 `slay_assets` 下不存在（内容 bug）。
+
+**下一步**：前端美化（此时移植已封版，基线 10/10 是干净起点）。SLAYEOF
+echo appended

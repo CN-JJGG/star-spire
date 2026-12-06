@@ -291,8 +291,8 @@ class CommanderDetail(unittest.TestCase):
         self.assertEqual(relic["title"], "休伯利安已抵达")
         self.assertEqual((relic["quality"], relic["color"]), (8, "#FFE29A"))
         self.assertEqual(relic["qualityLine"], "独特 · 指挥官遗物", "Kivy :240 的那一行")
-        self.assertEqual(relic["icon"], "icons/btn-unit-terran-battlecruiser.png",
-                         "帧里发 slay_assets 相对路径（前端 assetUrl 拼 /assets/）")
+        self.assertEqual(relic["icon"], "/assets/icons/btn-unit-terran-battlecruiser.png",
+                         "帧里的图标一律 /assets/…（Icon.tsx:12-13 只认 /、http 或裸名）")
 
     def test_starting_unit_keeps_the_kivy_ref_key(self):
         env, _, _ = detail_env("raynor")
