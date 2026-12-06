@@ -137,9 +137,15 @@ def install_native(source,player_mod,trigger_mod):
  source,player_mod,trigger_mod=map(Path,(source,player_mod,trigger_mod))
  shutil.copy2(source/'SpireOdinLanding.xml',trigger_mod/'Base.SC2Data/GameData/SpireOdinLanding.xml')
  for name,rel in [('SpireVoidCurse.galaxy','Base.SC2Data/Scripts/SpireVoidCurse.galaxy'),('SpireVoidCurse.xml','Base.SC2Data/GameData/SpireVoidCurse.xml'),('SpireVoidLegion.xml','Base.SC2Data/GameData/SpireVoidLegion.xml'),('SpireOvermindRequirements.xml','Base.SC2Data/GameData/SpireOvermindRequirements.xml'),('SpireEconomy.galaxy','Base.SC2Data/Scripts/SpireEconomy.galaxy'),('SpireEconomyBehaviorData.xml','Base.SC2Data/GameData/SpireEconomyBehaviorData.xml'),('SlayImperial.xml','Base.SC2Data/GameData/SlayImperial.xml'),('SlayImperialSniper.xml','Base.SC2Data/GameData/SlayImperialSniper.xml'),('SlayImperialContaminated.xml','Base.SC2Data/GameData/SlayImperialContaminated.xml'),('SlayImperialDogs.xml','Base.SC2Data/GameData/SlayImperialDogs.xml'),('APRogueImperial.galaxy','Base.SC2Data/Scripts/APRogueImperial.galaxy'),('APRogueMengskStatecraft.galaxy','Base.SC2Data/Scripts/APRogueMengskStatecraft.galaxy'),('SlayMengskStatecraft.xml','Base.SC2Data/GameData/SlayMengskStatecraft.xml'),('APRogueFleetStatus.SC2Layout','Base.SC2Data/UI/Layout/APRogueFleetStatus.SC2Layout')]:
+  # 清单里的 SlayImperialContaminated/SlayImperialDogs 在发布包里只存在于编译后的
+  # ArchipelagoTriggers.SC2Mod；缺文件不该让整次安装崩掉（原先直接 copy2 会 FileNotFoundError）。
+  src=source/name
+  if not src.exists():
+   print(f"[slay_imperial] 缺少原生文件 {name}，已跳过")
+   continue
   dest=trigger_mod/rel
   if dest.exists():dest.unlink()
-  shutil.copy2(source/name,dest)
+  shutil.copy2(src,dest)
  layout_index=trigger_mod/'Base.SC2Data/UI/Layout/DescIndex.SC2Layout'
  layout_text=layout_index.read_text('utf-8-sig')
  if 'UI/Layout/APRogueFleetStatus.SC2Layout' not in layout_text:
