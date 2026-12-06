@@ -221,3 +221,12 @@
 /* 表单留在左侧（Kivy 左栏 .55/.61）；右栏给立绘。窄窗口保底 720px。 */
 .setup--stage .setup__stack { width: min(100%, max(64%, 720px)); }
 .setup__stack, .setup__footer { position: relative; z-index: 1; }
+
+/* 窄屏（Kivy 的 narrow 断点：slay_commander_ui.py:278 root.width < dp(1050) 时收窄内边距、
+ * 左栏 61%；窗口再窄就没有可用的第三块地方）。900px 以下把立绘收掉、表单满宽，
+ * 否则 720px 保底会把右侧立绘挤成一条。 */
+@media (max-width: 899px) {
+  .setup__stage { display: none; }
+  .setup--stage .setup__stack { width: 100%; }
+}
+

@@ -100,6 +100,14 @@ export interface GearSlot {
 export interface RouteFrame {
   commander: string;
   running: boolean;
+  /**
+   * 启动窗口还在不在：Kivy 的 manager.launching（worlds/sc2/client_gui.py:153 声明、:1695
+   * play_mission 成功后置位；任务结束或本关 bot 连上（setup_done）后由 finish_launching 看门狗清掉，
+   * slay_command_ui.py:1479-1488，slay_launch.py:380 的 finally 再兜底）。后端是 session.py 的
+   * launching()：任务还活着且本关 bot 尚未 setup_done。启动遮罩靠它收起（screens/home/LaunchOverlay.tsx）；
+   * 旧帧没有此键。
+   */
+  launching?: boolean;
   credits: number;
   creditFloor: number;
   mengskPending: number;

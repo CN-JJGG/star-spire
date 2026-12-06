@@ -14,7 +14,7 @@
 `web/tests/final_cdp.py`、`web/tests/practice_probe.py`）。指挥官详情六项与装备档案 / 遗物详情已补（2026-12-06：
 `screens/facility/CommanderPanel.tsx`、`screens/inventory/GearArchive.tsx`，帧字段 `facility.detail` /
 inventory 的 `archive`）。BGM 与「纯前端杂项」那一批也已补；冒险完成总结与启动中遮罩的**面板**也补了；
-总结的正文已接后端（route 帧 `summary`，2026-12-06），启动遮罩仍只剩后端帧（见 §3）。
+总结的正文已接后端（route 帧 `summary`），启动遮罩的收起帧也已接 route 帧 `launching`（均 2026-12-06，见 §3）。
 所以「完全移植」的剩余工作主要是**打通协议与后端出口**，而不是补界面。
 
 ## 2. 剩余项（数量 + 分类）
@@ -27,7 +27,7 @@ inventory 的 `archive`）。BGM 与「纯前端杂项」那一批也已补；�
 | A. 旅程创建字段 | 0 | ✅ 已补（2026-12-06，见 parity-gaps §1.12）： 战争迷雾、游戏速度、固定三族工人祝福、扩展商店栏位 / 开局亚顿之矛 / 开局凯瑞甘 | `Runtime/Archipelago/generate.py`、`slay_launcher.py`、`web/frontend/src/screens/setup/` |
 | B. 商店 / 仓库信息层 | 0 | ✅ 已补（2026-12-06）：持有 ×N / 等级 / 来源在商店与仓库卡都显示（同一份 `holding_text` / `origin_text`，即 `slay_command_ui.py:219-230` 的原文，仓库行见 `actions/inventory.py` 的 `snapshot()`）；分解已补（`actions/inventory.py` 的 `salvage` + 仓库卡片「分解」，见 parity-gaps §1.6）；装备档案与遗物详情已补（`screens/inventory/GearArchive.tsx`），Esc 三层也已接 | `screens/inventory/index.tsx` |
 | C. 指挥官选择页 | 0 | ✅ 已补（2026-12-06）：头像/背景、初始遗物、禁用军需品、特色军需品、特色消耗品、起始单位链接 —— 详情卡挂在设施页的 `facility.detail`；旅程创建页另画指挥官卡片（头像/种族/一句说明/选中态）与「确认 · 开始旅程」页脚 | `screens/facility/CommanderPanel.tsx`、`screens/setup/index.tsx`、`actions/facility.py` 的 `commander_detail()` / `commander_roster()`、`server.py` 的 `GET /commanders` |
-| D. 流程反馈 | 0 | ✅ 总结已闭环（route 帧 `summary`，2026-12-06）；面板两条都已补（`screens/home/AdventureSummary.tsx`、`LaunchOverlay.tsx`），缺的只剩 launch 阶段/收起帧（改判 ⚠️） | `session.py` |
+| D. 流程反馈 | 0 | ✅ 总结与遮罩收起帧都已闭环（route 帧 `summary` / `launching`，2026-12-06）；面板两条都已补（`screens/home/AdventureSummary.tsx`、`LaunchOverlay.tsx`），遮罩仍缺关卡名与阶段文案 | `session.py` |
 | E. 音频 | 0 | BGM 播放/暂停 —— 已补：`server.py` 的 `/theme` + `session/useBgm.ts`（见 parity-gaps §1.3） | `web/tests/bgm_cdp.py`（CDP 证据） |
 | F. 主菜单 / 设置小件 | 1 | 设置页「感谢参与方」入口；有存档禁用「开始冒险」与应用/取消 + 15 秒确认已补（`screens/home/index.tsx`、`screens/settings/index.tsx`），「随机命名」此前已补 | `screens/settings/index.tsx` |
 
@@ -48,15 +48,19 @@ inventory 的 `archive`）。BGM 与「纯前端杂项」那一批也已补；�
 | 协议帧 | 0 | ✅ 已补（2026-12-06）：`accepted=false` 由 `actions/battle.py` 发 notice（简报留在原地，`session/store.ts`）；`practice_done` 由 `actions/practice.py` 的 pump 翻成 notice |
 | 键盘 | 2 | F2/F3 热键没接 `merchant_open` 门槛（按钮已接） |
 | 其它 | 2 | 保存旅程无回读校验、旋转星球缩略图仍是 CSS（非 GLSL） |
-| 流程反馈 | 1 | 启动中遮罩（面板已补，缺 launch 阶段/收起帧）；冒险完成总结已闭环 |
+| 流程反馈 | 1 | 启动中遮罩（收起帧已补 2026-12-06，仍缺关卡名/阶段文案）；冒险完成总结已闭环 |
 
 ## 3. 每类的阻塞原因
 
 **技术（协议 / 后端没有入口）** —— 共 0 条（2026-12-06：最后一条 B 类「分解」已补 —— `actions/inventory.py` 的
 `salvage` 直接调 `slay_dehaka_genetics.salvage`，返回的文案原样进 notice）。
 - A 类与「随机命名」已闭环（2026-12-06）：`generate.py` 收六个键，名字池改为前端本地副本（`screens/setup/names.json`，测试比对），见 parity-gaps §1.12。
-- D 类剩下的启动遮罩改判 ⚠️：前端面板已补（`screens/home/LaunchOverlay.tsx`），缺的仍是 launch 的
-  关卡名/阶段/「游戏已连上」帧（`session.py` 里没有 emit 点）；`expedition.summary` 已接（route 帧 `summary`，2026-12-06，见 parity-gaps §1.5）。
+- D 类剩下的启动遮罩仍判 ⚠️（收起帧已补）：route 帧 `launching` 来自 `session.py` 的 `launching()`
+  （任务还活着且本关 bot 尚未 `setup_done`，与 Kivy `manager.launching` 同一条件：`worlds/sc2/client_gui.py:153/:1695` 置位、
+  `slay_command_ui.py:1479-1488` 的 `finish_launching` 看门狗与 `slay_launch.py:380` 的 finally 清掉；翻转由
+  `watch_victories` 补发 route 帧），前端 `screens/home/LaunchOverlay.tsx` 从 `launch.accepted` 挂到它变 false；
+  仍缺 launch 的关卡名与 `ctx.slay_launch_stage` 阶段文案（`session.py` 里没有 emit 点）。
+  `expedition.summary` 已接（route 帧 `summary`，2026-12-06，见 parity-gaps §1.5）。
 - F 类的「有存档禁用」已用既有 `/journeys` 端点 + route `stateReady` 补上，不再需要 `hasRun`。
 
 **需要后端数据出口** —— 0 条：C 类六项已闭环（2026-12-06）——`actions/facility.py` 的 `commander_detail()`
@@ -108,10 +112,19 @@ B 类的列表视图、商店房间图标、F 类的应用/取消草稿态与有
 
 ### B. 仍然缺（可做，只是没做）
 
-1. **launch 遮罩的阶段帧**：后端没有「游戏已连上」的帧，遮罩最长挂到本关结束那次 route 快照。
-2. **英文单复数**（「1 items」）；TIP_STATUS 只有中英两套映射。
+1. ✅ **launch 遮罩的收起帧**（2026-12-06）：route 帧加 `launching`（`session.py` 的 `launching()`：任务还活着且本关 bot 尚未 `setup_done`；
+   Kivy `manager.launching` 的同一条件：`worlds/sc2/client_gui.py:153/:1695` 置位、`slay_command_ui.py:1479-1488`
+   的 `finish_launching` 看门狗与 `slay_launch.py:380` 清掉；翻转由 `watch_victories` 补发 route 帧），
+   `screens/home/LaunchOverlay.tsx` 从 `launch.accepted` 挂到它变 false。
+   仍缺：关卡名与 `ctx.slay_launch_stage` 阶段行（launch 帧/route 帧都没有这两个字段）。
+2. ✅ **英文单复数**（2026-12-06，按 Kivy 无 plural 机制的最小做法）：`i18n/en.json` 里「数字 + 复数名词」
+   的词条改成 `item(s)` / `point(s)` 这类写法（`facility.*` 与 `inventory.countSuffix`），需要 1/多两套语序的
+   机制没有引入。证据：`web/tests/polish_cdp.py`（词条代入 1 的静态扫描 + n=1 的设施帧）。TIP_STATUS 只有
+   中英两套映射仍未动。
 3. **选择页专长 specialty** 未上卡（英文枚举、雷诺为 None，无本地化名）。
-4. **窄屏布局**：Kivy 有另一套排布，我们表单保底 720px。
+4. ✅ **窄屏布局**（2026-12-06）：Kivy 的 narrow 断点是 `slay_commander_ui.py:278` 的 `root.width < dp(1050)`
+   （收窄内边距、左栏 61%）；Web 在 `setup.css` 加 900px 断点：立绘 `display:none`、表单满宽，
+   宽屏仍保 720px 底。证据：`web/tests/polish_cdp.py`（1100×800 表单 720px + 立绘可见；800×700 满宽 + 立绘收起）。
 5. **background_<theme>.png** 未用（立绘已盖满右侧，背景只会藏在表单后）。
 
 ### C. 无硬件验证（不是代码缺失）
