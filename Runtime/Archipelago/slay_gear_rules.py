@@ -396,9 +396,9 @@ def mission_native_commands(s,ctx,mid):
     from slay_meta_tech import active_level, economy_config
     feeding = active_level(s, ctx, "Progressive Feeding Rooms")
     economy, tier = economy_config(s,ctx)
-    from slay_void_curse import void_factions
-    factions=void_factions(s,ctx,mid)
-    curse=["?SlayHelp voidcurse "+factions] if factions else []
+    from slay_void_curse import void_curse_command
+    command = void_curse_command(s, ctx, mid)
+    curse = [command] if command else []
     return [f"?SlayRomance {level} {int(aiur)} {int(glory)} {int(death)} {relic_mask} {tea_arms} {tea_bitter} 0 {economy} {tier} {feeding}"] + [__import__("slay_zerg_research").command(s, ctx)] + relic_commands + __import__("slay_self_help").native_commands(s,ctx,mid) + __import__("slay_snake").native_commands(s,ctx,mid) + __import__("slay_raynor_bounty").native_commands(s,ctx,mid) + curse
 
 def mission_help_commands(s,ctx,mid,*,include_native=True):

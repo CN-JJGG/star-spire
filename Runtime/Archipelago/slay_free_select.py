@@ -55,6 +55,8 @@ def catalog_node(ctx, rules, mid, mission):
     data = dict(mission_id=mid, mission_name=mission.mission_name, race=mission.race.get_title(),
                 mission_pool=int(mission.pool), campaign=mission.campaign.campaign_name,
                 layer=0, lane=0, next=[], mutators=[], blessings=[], credit_reward=0)
+    if mission.id != mid:
+        data['launch_mission_id'] = mission.id
     if ctx.slay_config.get("game_mode") != "expedition" or mission.campaign != SC2Campaign.EPILOGUE:
         return data
     from slay_boss_factors import FACTORS, apply_node, is_expedition_finale

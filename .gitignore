@@ -1,28 +1,43 @@
-# 资产一律不入库（Blizzard 版权内容，且体积以 GB 计）
-*.dds
-*.m3
-*.m3a
-*.fx*
-*.SC2Map
-*.SC2Mod
-*.SC2Data
-*.SC2Assets
-*.wav
-*.ogg
-*.mp3
-Maps/
-Mods/
-Runtime/Archipelago/slay_assets/
-Runtime/Archipelago/slay_fonts/
-Runtime/Archipelago/*.SC2Mod/
-Theme/*.png
-Theme/*.jpg
-Wiki/assets/
-Runtime/Python/
-node_modules/
-dist/
-dist-*/
-_shots/
-_build/
+# 允许清单：只跟踪本次迁移的源码。上游同目录 870 MB（主题/百科/运行时/资源）与用户配置一律不入库。
+/*
+!/.gitignore
+!/*.py
+!/Runtime/
+!/web/
+# 进化腔 3D 页面（我们改过：宿主桥 / postMessage / cycle_clip / cycle_stage）
+!/Theme/
+/Theme/*
+!/Theme/Commanders/
+/Theme/Commanders/*
+!/Theme/Commanders/primal/
+
+#!/Runtime/Archipelago/ 只留我们改过的 slay_*.py 与退役目录
+/Runtime/*
+!/Runtime/Archipelago/
+/Runtime/Archipelago/*
+!/Runtime/Archipelago/slay_*.py
+!/Runtime/Archipelago/_kivy_legacy/
+!/Runtime/Archipelago/*.galaxy
+# 我们改过的 AP 侧文件（作者 1.3.0 也改过，必须可追溯）
+!/Runtime/Archipelago/worlds/
+/Runtime/Archipelago/worlds/*
+!/Runtime/Archipelago/worlds/sc2/
+/Runtime/Archipelago/worlds/sc2/*
+!/Runtime/Archipelago/worlds/sc2/client.py
+!/Runtime/Archipelago/worlds/sc2/slay_boss_factors.py
+!/Runtime/Archipelago/worlds/_sc2common/
+/Runtime/Archipelago/worlds/_sc2common/*
+!/Runtime/Archipelago/worlds/_sc2common/bot/
+/Runtime/Archipelago/worlds/_sc2common/bot/*
+!/Runtime/Archipelago/worlds/_sc2common/bot/main.py
+
+# 构建产物、截图、依赖
+web/frontend/node_modules/
+web/frontend/dist/
+web/frontend/dist-*/
+web/_build/
+web/_shots/
+web/_captures/
+web/.tmp-*/
 __pycache__/
 *.pyc

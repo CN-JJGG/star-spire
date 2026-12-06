@@ -21,6 +21,9 @@ EQUIPMENT_DESCRIPTIONS={'B-2 High-Cal LMG (Dominion Trooper)': ('Allows Dominion
  'Sniper Rifle (Dominion Trooper)': ('Allows Dominion Troopers to equip Imperial Sniper Rifles, which attack ground and air units at long '
                                      'range and are especially effective against light targets.',
                                      '允许帝国冲锋队装备帝国狙击步枪，远程攻击地面和空中单位，尤其擅长对抗轻甲目标。')}
+# Permanent trooper technology follows the current journey inventory.
+TROOPER_EQUIPMENT = frozenset(('Sonic Cannon (Dominion Trooper)', 'Flash Welder (Dominion Trooper)',
+                              'Sniper Rifle (Dominion Trooper)'))
 NATIVE_EQUIPMENT_KEYS={'B-2 High-Cal LMG (Dominion Trooper)': 'DOMINION_TROOPER_B2_HIGH_CAL_LMG', 'CPO-7 Salamander Flamethrower (Dominion Trooper)': 'DOMINION_TROOPER_CPO7_SALAMANDER_FLAMETHROWER', 'Hailstorm Launcher (Dominion Trooper)': 'DOMINION_TROOPER_HAILSTORM_LAUNCHER'}
 
 SPECS={
@@ -95,7 +98,8 @@ def native_command(s,c,mid):
  if snapshot is not None:
   frozen=snapshot.setdefault('imperial_support_v1',values)
   if len(frozen)<len(values):frozen.extend(values[len(frozen):])
-  values=frozen[:len(values)]
+  values=[current if name in TROOPER_EQUIPMENT else saved
+          for name,current,saved in zip(SPECS,values,frozen)]
  return '?SlayImperial '+' '.join(map(str,values))
 
 def install(s):
@@ -132,7 +136,7 @@ def install_native(source,player_mod,trigger_mod):
  import xml.etree.ElementTree as E
  source,player_mod,trigger_mod=map(Path,(source,player_mod,trigger_mod))
  shutil.copy2(source/'SpireOdinLanding.xml',trigger_mod/'Base.SC2Data/GameData/SpireOdinLanding.xml')
- for name,rel in [('SpireVoidCurse.galaxy','Base.SC2Data/Scripts/SpireVoidCurse.galaxy'),('SpireVoidCurse.xml','Base.SC2Data/GameData/SpireVoidCurse.xml'),('SpireOvermindRequirements.xml','Base.SC2Data/GameData/SpireOvermindRequirements.xml'),('SpireEconomy.galaxy','Base.SC2Data/Scripts/SpireEconomy.galaxy'),('SpireEconomyBehaviorData.xml','Base.SC2Data/GameData/SpireEconomyBehaviorData.xml'),('SlayImperial.xml','Base.SC2Data/GameData/SlayImperial.xml'),('SlayImperialSniper.xml','Base.SC2Data/GameData/SlayImperialSniper.xml'),('SlayImperialContaminated.xml','Base.SC2Data/GameData/SlayImperialContaminated.xml'),('SlayImperialDogs.xml','Base.SC2Data/GameData/SlayImperialDogs.xml'),('APRogueImperial.galaxy','Base.SC2Data/Scripts/APRogueImperial.galaxy'),('APRogueMengskStatecraft.galaxy','Base.SC2Data/Scripts/APRogueMengskStatecraft.galaxy'),('SlayMengskStatecraft.xml','Base.SC2Data/GameData/SlayMengskStatecraft.xml'),('APRogueFleetStatus.SC2Layout','Base.SC2Data/UI/Layout/APRogueFleetStatus.SC2Layout')]:
+ for name,rel in [('SpireVoidCurse.galaxy','Base.SC2Data/Scripts/SpireVoidCurse.galaxy'),('SpireVoidCurse.xml','Base.SC2Data/GameData/SpireVoidCurse.xml'),('SpireVoidLegion.xml','Base.SC2Data/GameData/SpireVoidLegion.xml'),('SpireOvermindRequirements.xml','Base.SC2Data/GameData/SpireOvermindRequirements.xml'),('SpireEconomy.galaxy','Base.SC2Data/Scripts/SpireEconomy.galaxy'),('SpireEconomyBehaviorData.xml','Base.SC2Data/GameData/SpireEconomyBehaviorData.xml'),('SlayImperial.xml','Base.SC2Data/GameData/SlayImperial.xml'),('SlayImperialSniper.xml','Base.SC2Data/GameData/SlayImperialSniper.xml'),('SlayImperialContaminated.xml','Base.SC2Data/GameData/SlayImperialContaminated.xml'),('SlayImperialDogs.xml','Base.SC2Data/GameData/SlayImperialDogs.xml'),('APRogueImperial.galaxy','Base.SC2Data/Scripts/APRogueImperial.galaxy'),('APRogueMengskStatecraft.galaxy','Base.SC2Data/Scripts/APRogueMengskStatecraft.galaxy'),('SlayMengskStatecraft.xml','Base.SC2Data/GameData/SlayMengskStatecraft.xml'),('APRogueFleetStatus.SC2Layout','Base.SC2Data/UI/Layout/APRogueFleetStatus.SC2Layout')]:
   dest=trigger_mod/rel
   if dest.exists():dest.unlink()
   shutil.copy2(source/name,dest)
@@ -149,7 +153,7 @@ def install_native(source,player_mod,trigger_mod):
   E.indent(doc,space='    ')
   _write(index,E.tostring(doc.getroot(),encoding='unicode'))
  index=trigger_mod/'Base.SC2Data/GameData.xml';text=index.read_text('utf-8-sig')
- for name in ('SpireVoidCurse.xml','SpireOvermindRequirements.xml','SpireEconomyBehaviorData.xml','SlayImperial.xml','SlayImperialSniper.xml','SlayImperialContaminated.xml','SlayImperialDogs.xml','SlayMengskStatecraft.xml','SpireOdinLanding.xml'):
+ for name in ('SpireVoidCurse.xml','SpireVoidLegion.xml','SpireOvermindRequirements.xml','SpireEconomyBehaviorData.xml','SlayImperial.xml','SlayImperialSniper.xml','SlayImperialContaminated.xml','SlayImperialDogs.xml','SlayMengskStatecraft.xml','SpireOdinLanding.xml'):
   if 'GameData/'+name not in text:text=text.replace('</Includes>','    <Catalog path="GameData/'+name+'"/>\n</Includes>')
  _write(index,text)
  # Merge by real field identity; do not append full duplicate command cards.

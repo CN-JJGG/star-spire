@@ -248,12 +248,56 @@ def _harvest_spire_victory(data):
 
 def _infested_victory(data):
     eol = b'\r\r\n' if b'\r\r\n' in data else (b'\r\n' if b'\r\n' in data else b'\n')
-    hide = b'    auto63CD3108_g = gv_cinematicHiddenUnits;'
+    sequence = b'bool gt_VictorySequence_Func ('
+    init = b'void InitTriggers () {'
+    cinematic = b'    libSwaC_gf_RunMissionVictorySequence(gt_VictoryQ);'
     finish = b'    GameOver(gv_pLAYER_01_USER, c_gameOverVictory, false, false);'
     signal = b'    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
     preserve = [b'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller);',
                 b'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller2);']
-    for marker, lines in ((hide, preserve), (finish, [signal])):
+    if b'void InfestedWaitForCards ()' in data:
+        return data
+    helper = b'''bool infestedCardsReady;
+bool infestedCardsDone;
+
+bool InfestedVictoryCardsSignal (bool testConds, bool runActions) {
+    if (runActions) {
+        if (EventChatMessage(false) == "?InfestedCardsReady") {
+            infestedCardsReady = true;
+        } else if (EventChatMessage(false) == "?InfestedCardsDone") {
+            infestedCardsDone = true;
+        }
+    }
+    return true;
+}
+
+void InfestedVictoryCardsInit () {
+    trigger signal = TriggerCreate("InfestedVictoryCardsSignal");
+    TriggerAddEventChatMessage(signal, 1, "?InfestedCardsReady", true);
+    TriggerAddEventChatMessage(signal, 1, "?InfestedCardsDone", true);
+}
+
+void InfestedWaitForCards () {
+    if (infestedCardsDone) { return; }
+    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);
+    while (infestedCardsReady && !infestedCardsDone) {
+        Wait(0.25, c_timeReal);
+    }
+    infestedCardsDone = true;
+}
+
+'''
+    if data.count(sequence) != 1 or data.count(init) != 1 or data.count(signal) not in (1, 2):
+        raise ValueError('Unexpected Infested victory sequence')
+    data = data.replace(signal + eol, b'')
+    data = data.replace(sequence, helper.replace(b'\n', eol) + sequence)
+    data = data.replace(init, init + eol + b'    InfestedVictoryCardsInit();')
+    for marker, lines in (
+        (b'    auto1C164BA2_g = gv_cinematicHiddenUnits;', preserve),
+        (b'    auto63CD3108_g = gv_cinematicHiddenUnits;', preserve),
+        (cinematic, [b'    InfestedWaitForCards();']),
+        (finish, [b'    InfestedWaitForCards();']),
+    ):
         if data.count(marker) != 1:
             raise ValueError('Unexpected Infested victory triggers')
         block = eol.join([*lines, marker])
@@ -412,7 +456,7 @@ def _source_signature(source):
     if source.name.lower() == 'ap_harvest_of_screams.sc2map':
         signature['MapScript.galaxy'].append('harvest-spire-victory-1')
     if source.name.lower() == 'ap_infested.sc2map':
-        signature['MapScript.galaxy'].append('infested-victory-controllers-1')
+        signature['MapScript.galaxy'].append('infested-victory-cards-2')
     if source.name.lower() == 'ap_safe_haven.sc2map':
         signature['MapScript.galaxy'].append('purifier-objective-shield-1')
     if source.name.lower() == 'ap_domination.sc2map':

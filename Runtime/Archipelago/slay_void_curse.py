@@ -31,10 +31,39 @@ VOID_FACTIONS = {
     "ap_welcome_to_the_jungle": "ATTTAAAAAAAAAAA",
 }
 
-def void_factions(s, ctx, mid):
+VOID_ADAPTIVE_WAVE_MAPS = frozenset({
+    "ap_the_crucible",
+    "ap_in_utter_darkness",
+    "ap_last_stand",
+    "ap_into_the_void",
+    "ap_the_essence_of_eternity",
+    "ap_amon_s_fall",
+})
+
+
+def _void_curse_config(s, ctx, mid):
     node = s.node(ctx, mid) or {}
-    if int(node.get("act", 0)) < 2:
+    act = int(node.get("act", 0))
+    if act < 2:
         return None
     from worlds.sc2.mission_tables import lookup_id_to_mission
+
     mission = lookup_id_to_mission.get(int(node.get("launch_mission_id", mid)))
-    return VOID_FACTIONS.get(mission.map_file if mission else "", "A" * 15)
+    map_file = mission.map_file if mission else ""
+    factions = VOID_FACTIONS.get(map_file, "A" * 15)
+    adaptive = act >= 3 and map_file in VOID_ADAPTIVE_WAVE_MAPS
+    return factions, act, adaptive
+
+
+def void_factions(s, ctx, mid):
+    """Keep the faction lookup available to older launcher modules."""
+    config = _void_curse_config(s, ctx, mid)
+    return config[0] if config else None
+
+
+def void_curse_command(s, ctx, mid):
+    config = _void_curse_config(s, ctx, mid)
+    if config is None:
+        return None
+    factions, act, adaptive = config
+    return f"?SlayHelp voidcurse {factions} {act} {int(adaptive)}"

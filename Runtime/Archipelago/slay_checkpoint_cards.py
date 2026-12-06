@@ -114,12 +114,13 @@ def victory_location(mid,loc):
     from worlds.sc2.client import get_location_id
     return loc==get_location_id(mid,0)
 
-def active(s,ctx,in_battle=False,victory_mid=None):
+def active(s,ctx,in_battle=False,victory_mid=None,mission_id=None):
     from slay_hero_level_caps import available
     from slay_mengsk import SUPPLY_BUNKER
     for candidate in list(rows(s,ctx).values()):
         loc=candidate["loc"]
         if candidate.get("picked"):continue
+        if mission_id is not None and candidate.get("mid") != mission_id:continue
         if in_battle and (candidate.get("postbattle") or (candidate.get("victory") and candidate.get("mid") != victory_mid)):continue
         cards=candidate.get("cards",())
         capped=bool(cards) and not primal(ctx) and len(available(s,ctx,cards)) != len(cards)
@@ -269,15 +270,18 @@ def resolve(s,ctx,offered,choice):
     return transaction(s,ctx,act)
 
 
-async def tick(bot,s,controller,victory_mid=None):
+async def tick(bot,s,controller,victory_mid=None,mission_id=None):
     ctx=bot.ctx
     if not primal(ctx) and not recruitment_id(getattr(ctx,"slay_config",{})):return
     reconcile(s,ctx)
-    row=active(s,ctx,in_battle=True,victory_mid=victory_mid)
+    row=active(s,ctx,in_battle=True,victory_mid=victory_mid,mission_id=mission_id)
     sent=getattr(bot,"slay_card_sent",0)
     if row and controller and int(controller.energy)==row["token"] and 1<=int(controller.shield)<=5:
-        resolve(s,ctx,row,int(controller.shield))
-        row=active(s,ctx,in_battle=True,victory_mid=victory_mid)
+        if not resolve(s,ctx,row,int(controller.shield)):
+            # The map disables its buttons after sending the choice. Redisplay
+            # any still-valid offer so a rejected click can be retried.
+            sent=-1
+        row=active(s,ctx,in_battle=True,victory_mid=victory_mid,mission_id=mission_id)
     token=row["token"] if row else 0
     if sent==token:return bool(token)
     if not row:

@@ -15,11 +15,17 @@ from pathlib import Path
 MAD = 'AP_BM_MADZERG'
 TARRASQUE = 'AP_BM_Tarrasque'
 LAST_BASTION = 'AP_BM_LastBastion'
+_RETIRED_OMEN = 'AP_BM_OmenLeviathan'  # Migrate existing journey rows.
+OMEN_REBUILD = 'AP_BM_OmenLeviathanV2'
 DEHAKAS_PACK = 'dehakas_pack'
-FACTORS = (MAD, TARRASQUE, LAST_BASTION, DEHAKAS_PACK)
-NATIVE_MODES = {MAD: 1, TARRASQUE: 2, LAST_BASTION: 3}
+FACTORS = (MAD, TARRASQUE, LAST_BASTION, DEHAKAS_PACK, OMEN_REBUILD)
+NATIVE_MODES = {MAD: 1, TARRASQUE: 2, LAST_BASTION: 3, OMEN_REBUILD: 5}
 SEVERITY = {factor: 10 for factor in FACTORS}
 FACTOR_DEFINITIONS = {
+    OMEN_REBUILD: dict(name='Omen Leviathan', zh_name='噩兆利维坦', severity=10,
+        icon_asset='slay_assets/icons/AP_BM_OmenLeviathan.png',
+        description='After 6 minutes, a Leviathan arrives with interceptors and a mobile Void Rift. Its attacks restore shields, and it can sacrifice nearby allies once to survive a fatal hit.',
+        zh_description='6分钟后，噩兆利维坦携拦截机和移动虚空裂隙来袭。造成伤害可恢复护盾，濒死时可献祭一次附近友军续命。'),
     DEHAKAS_PACK: dict(name="Dehaka's Pack", zh_name='德哈卡的族群', severity=10, icon_asset='slay_assets/icons/btn-hero-dehaka.png',
         description='Dehaka and swarms of primal zerg constantly attack your base',
         zh_description='德哈卡与原始异虫族群会不断进攻你的基地。'),
@@ -68,10 +74,21 @@ def is_expedition_finale(row, run):
 def is_boss(row, run=None):
     return is_expedition_finale(row, run) or (bool(row.get('boss')) and row.get('room_type', '') in ('', 'boss'))
 
+def last_bastion_allowed(row):
+    from worlds.sc2.mission_tables import lookup_id_to_mission
+
+    mid = row.get('launch_mission_id') or row.get('mission_id') or row.get('id') or 0
+    mission = lookup_id_to_mission.get(int(mid))
+    return mission is None or mission.map_file not in ('ap_salvation', 'ap_the_essence_of_eternity')
+
+
 def boss_pool(row, run):
-    if run.get('game_mode') == 'expedition' and row.get('act') not in (3, 4):
-        return tuple(effect for effect in FACTORS if effect != TARRASQUE)
-    return FACTORS
+    factors = FACTORS if last_bastion_allowed(row) else tuple(e for e in FACTORS if e != LAST_BASTION)
+    if is_expedition_finale(row, run):
+        return factors
+    early_expedition = run.get('game_mode') == 'expedition' and row.get('act') not in (3, 4)
+    return tuple(effect for effect in factors if effect != OMEN_REBUILD
+                 and (not early_expedition or effect != TARRASQUE))
 
 
 def node_seed(run, row, nonce=0):
@@ -84,9 +101,9 @@ def apply_node(row, catalog, run=None, nonce=0, reroll=False):
     result = dict(row)
     original = list(row.get('mutators', ()))
     current = list(original)
-    old_factors = [i for i, effect in enumerate(current) if effect in FACTORS]
+    old_factors = [i for i, effect in enumerate(current) if effect in FACTORS or effect == _RETIRED_OMEN]
     if not is_boss(row, run):
-        current = [e for e in current if e not in FACTORS]
+        current = [e for e in current if e not in FACTORS and e != _RETIRED_OMEN]
     elif current or is_expedition_finale(row, run):
         rng = random.Random(node_seed(run, row, nonce))
         eligible = boss_pool(row, run)
@@ -274,23 +291,28 @@ def patch_generator_source(text):
     return text.replace(anchor, hook + '\n' + anchor, 1) + hook
 
 
-def developer_override(s, ctx):
+def developer_override(s, ctx, mid=None):
     if not getattr(ctx, 'slay_config', {}).get('developer_mode', False):
         return ''
     if not s.state_ready(ctx):
         return ''
     effect = s.state(ctx).get('developer_boss_factor', '')
+    if effect == LAST_BASTION and mid is not None:
+        row = s.node(ctx, mid) or {'mission_id': mid}
+        if not last_bastion_allowed(row):
+            return ''
     return effect if effect in FACTORS else ''
 
 
 def native_command(s, ctx, mid):
     row = s.node(ctx, mid) or {}
     mode = 0
-    forced = developer_override(s, ctx)
+    forced = developer_override(s, ctx, mid)
     if s.enabled(ctx) and (is_boss(row, ctx.slay_config) or forced):
         effects = s._effective_mutations(ctx, mid) if hasattr(s, '_effective_mutations') else row.get('mutators', ())
         active = forced or next((factor for factor in FACTORS if factor in effects), '')
-        mode = NATIVE_MODES.get(active, 0)
+        if active != LAST_BASTION or last_bastion_allowed(row or {'mission_id': mid}):
+            mode = NATIVE_MODES.get(active, 0)
     return f'?SlayBossFactors 1 {mode}'
 
 
@@ -375,7 +397,7 @@ def install(s):
             keys = ('mutators', 'mutation_value', 'credit_reward', 'boss_factor_version')
             if getattr(ctx, 'slay_config', {}).get('game_mode') == 'endless':
                 for row in state.get('endless', {}).get('choices', ()):
-                    if is_boss(row) and not any(e in FACTORS for e in row.get('mutators', ())):
+                    if is_boss(row) and not any(e in boss_pool(row, ctx.slay_config) for e in row.get('mutators', ())):
                         updated = apply_node(row, s.GOLDEN_GOOSE_MUTATIONS, ctx.slay_config)
                         if updated != row:
                             row.update(updated)
@@ -386,7 +408,7 @@ def install(s):
                         continue
                     existing = [e for e in row.get('mutators', ()) if e in FACTORS]
                     eligible = boss_pool(row, ctx.slay_config)
-                    if any(e in eligible for e in existing) and (len(existing) == 1 or not is_expedition_finale(row, ctx.slay_config)):
+                    if _RETIRED_OMEN not in row.get('mutators', ()) and any(e in eligible for e in existing) and (len(existing) == 1 or not is_expedition_finale(row, ctx.slay_config)):
                         continue
                     updated = apply_node(row, s.GOLDEN_GOOSE_MUTATIONS, ctx.slay_config)
                     if updated != row:
@@ -400,8 +422,10 @@ def install(s):
     old_allowed = s._mutation_allowed_for_mission
     @functools.wraps(old_allowed)
     def allowed(ctx, mid, effect):
+        if effect == _RETIRED_OMEN:
+            return False
         if effect in FACTORS:
-            if developer_override(s, ctx) == effect:
+            if developer_override(s, ctx, mid) == effect:
                 return True
             row = s.node(ctx, mid) or {}
             return is_boss(row, ctx.slay_config) and effect in boss_pool(row, ctx.slay_config) and effect in row.get('mutators', ())
@@ -410,8 +434,8 @@ def install(s):
     old_effective = s._effective_mutations
     @functools.wraps(old_effective)
     def effective(ctx, mid):
-        effects = old_effective(ctx, mid)
-        forced = developer_override(s, ctx)
+        effects = [e for e in old_effective(ctx, mid) if e != _RETIRED_OMEN]
+        forced = developer_override(s, ctx, mid)
         return [e for e in effects if e not in FACTORS] + [forced] if forced else effects
     s._effective_mutations = effective
     old_generator = s._generator_module

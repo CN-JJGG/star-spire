@@ -16,6 +16,61 @@ from worlds._sc2common.bot.protocol import ConnectionAlreadyClosed, ProtocolErro
 LOG = logging.getLogger("Starcraft2")
 TEMPORARY = ("A game has not been started yet", "Not in a game", "Game is loading")
 FRAME_RESPONSE_TIMEOUT = 4
+OMEN_TYPES = {
+    "AP_BM_OmenLeviathanV2": "Nemesis Enforcer",
+    "AP_BM_OmenV2NativeHullUnit": "native Thrasher",
+}
+
+
+class OmenObservationTrace:
+    """Record boss death and engine progress from observations already being read."""
+    def __init__(self, game_data):
+        self.models = {unit_id: OMEN_TYPES[unit.name] for unit_id, unit in game_data.units.items()
+                       if unit.name in OMEN_TYPES}
+        self.tag = None
+        self.dead_at = None
+        self.sample = None
+        self.next_scan = 0.0
+        self.missing_since = None
+
+    def observe(self, observation):
+        frame = observation.observation
+        if not self.models or not frame.HasField("raw_data"):
+            return
+        now = time.monotonic()
+        if self.tag is None:
+            if now < self.next_scan:
+                return
+            self.next_scan = now + 0.75
+            for unit in frame.raw_data.units:
+                if unit.unit_type in self.models:
+                    self.tag = unit.tag
+                    self.sample = (now, frame.game_loop)
+                    LOG.info("[OmenTrace] observed hull=%s loop=%d", self.models[unit.unit_type], frame.game_loop)
+                    break
+            return
+        if self.dead_at is None and self.tag in frame.raw_data.event.dead_units:
+            self.dead_at = now
+            self.sample = (now, frame.game_loop)
+            LOG.info("[OmenTrace] boss died loop=%d", frame.game_loop)
+        elif self.dead_at is None and now >= self.next_scan:
+            self.next_scan = now + 0.75
+            if any(unit.tag == self.tag for unit in frame.raw_data.units):
+                self.missing_since = None
+            elif self.missing_since is None:
+                self.missing_since = (now, frame.game_loop)
+            else:
+                self.dead_at, loop = self.missing_since
+                self.sample = self.missing_since
+                LOG.info("[OmenTrace] boss absent from consecutive observations since loop=%d", loop)
+        if self.dead_at is None or now > self.dead_at + 20:
+            return
+        stamp, loop = self.sample
+        elapsed = now - stamp
+        if elapsed >= 2 or observation.player_result:
+            LOG.info("[OmenTrace] after death wall=%.2fs loops=%d battle_result=%s",
+                     elapsed, frame.game_loop - loop, bool(observation.player_result))
+            self.sample = (now, frame.game_loop)
 
 
 class NativeProcessExited(ConnectionAlreadyClosed):
@@ -84,7 +139,7 @@ async def reconnect(client, owner):
     client._ws = owner._ws = socket
 
 
-async def read_frame(client, owner, target_loop, previous_loop):
+async def read_frame(client, owner, target_loop, previous_loop, omen_trace=None):
     """Retry only read operations. A loading response is not a completed match."""
     deadline = asyncio.get_running_loop().time() + 35
     reconnect_needed = False
@@ -103,6 +158,8 @@ async def read_frame(client, owner, target_loop, previous_loop):
             state = await client._execute(
                 observation=pb.RequestObservation(), _response_timeout=FRAME_RESPONSE_TIMEOUT
             )
+            if omen_trace is not None and state.HasField("observation"):
+                omen_trace.observe(state.observation)
             if state.HasField("observation") and state.observation.player_result:
                 client._game_result = {entry.player_id: Result(entry.result) for entry in state.observation.player_result}
                 return state, None, False
