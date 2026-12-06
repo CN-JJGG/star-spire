@@ -1,0 +1,98 @@
+/* 屏幕级区块。度量对照 slay_command_ui.CardConsole：网格最小宽 220、行高 205、内边距 10 / 间距 5。 */
+.block-grid {
+  flex: 1; min-height: 0; overflow: auto; padding: 4px;
+  display: grid; gap: 10px; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-auto-rows: 205px;
+}
+
+.block-card {
+  display: grid; grid-template-rows: 42px minmax(0, 1fr) 24px 35px; gap: 5px; padding: 10px;
+  text-align: left; color: inherit; font: inherit;
+  background: linear-gradient(180deg, rgb(9 24 36 / 96%), rgb(4 10 16 / 96%));
+  border: 1px solid var(--edge);
+}
+.block-card--pick { cursor: pointer; }
+.block-card--pick:hover { border-color: var(--accent); }
+.block-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.block-card--rare { border-color: color-mix(in srgb, var(--accent) 65%, var(--edge)); }
+.block-card--epic { border-color: color-mix(in srgb, var(--gold) 70%, var(--edge)); }
+.block-card--legendary { border-color: color-mix(in srgb, var(--danger) 70%, var(--edge)); }
+
+.block-card__head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.block-card__name { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block-card__desc { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); overflow: hidden; line-break: strict; word-break: keep-all; }
+.block-card__meta { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--accent); }
+.block-card__status { margin-left: auto; font-style: normal; color: var(--warn); }
+.block-card__actions { display: flex; gap: 5px; }
+.block-card__actions .btn { flex: 1; min-height: 0; height: 35px; font-size: 13px; padding: 0 6px; }
+/* 卡片在可滚动网格里，外扩的焦点环会被裁掉；改成内收。 */
+.block-card .btn:focus-visible { outline-offset: -2px; }
+
+.block-search {
+  flex: none; height: 40px; padding: 0 12px; color: var(--text); background: var(--base);
+  border: 1px solid var(--edge); font: 14px var(--font-body); letter-spacing: .02em;
+}
+.block-search::placeholder { color: var(--muted); }
+.block-search:focus { outline: none; border-color: var(--accent); }
+
+.block-pages { flex: none; display: flex; align-items: center; gap: 10px; }
+.block-pages .btn { flex: 1; min-height: 0; height: 32px; font-size: 13px; }
+.block-pages__counter { font-family: var(--font-display); font-size: 12px; color: var(--muted); }
+
+.block-tabs { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.block-tabs--v { flex: none; }
+.block-tab { justify-content: space-between; height: 42px; font-size: 13px; }
+.block-tab__meta { color: var(--muted); font-size: 12px; }
+/* 页签在可滚动的 tablist 里，默认外扩的焦点环会被裁掉，改成内收。 */
+.block-tab:focus-visible { outline-offset: -2px; }
+
+.block-lock {
+  flex: none; margin: 0; padding: 8px 12px; font-size: 13px; color: var(--warn);
+  background: rgb(0 0 0 / 35%); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--edge));
+}
+
+.block-empty { grid-column: 1 / -1; margin: 0; padding: 18px 4px; color: var(--muted); font-size: 13px; }
+
+/* ---------- 表单原语（追加） ----------
+ * slay_display.open_settings 的 field()：标签在上；输入行高 32、1px edge 边框、focus 转 accent。
+ * CheckBox 行走 slay_setup_layout 的宽度 44。
+ */
+.block-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.block-field__label {
+  height: 20px; line-height: 20px; font-size: 13px; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.block-field__control {
+  width: 100%; height: 32px; padding: 0 12px;
+  color: var(--text); background: var(--base); border: 1px solid var(--edge);
+  font: 14px var(--font-body); letter-spacing: .02em;
+}
+.block-field__control:focus { outline: none; border-color: var(--accent); }
+.block-field__control:disabled { opacity: .38; }
+select.block-field__control { padding: 0 8px; }
+input.block-field__control[type="range"] { height: 32px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+.block-field__hint { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+.block-toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+.block-toggle__input { flex: none; width: 44px; height: 44px; margin: 0; accent-color: var(--accent); }
+.block-toggle__label { color: var(--text); }
+.block-toggle__hint { font-size: 12px; color: var(--muted); }
+.block-toggle.is-disabled { opacity: .5; }
+
+/* 纵向堆叠卡片（奖励 / 事件选项）：头部 50、正文弹性、操作行由调用方给。 */
+.block-card--stack { display: flex; flex-direction: column; gap: 8px; }
+/* 奖励卡（馈赠 / 战利品三选一）：slay_room_ui.reward_card 的 12 内边距与底纹。 */
+.block-card--reward {
+  gap: 8px; padding: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--text) 8%), var(--surface));
+}
+
+/* Card 的徽章行 / 可选项：只在传了 badge 或 onSelect 时出现，旧卡片 DOM 不变。 */
+.block-card__titles { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.block-card__badge { font-size: 11px; line-height: 1.2; color: var(--muted); }
+.block-card--pick:disabled { cursor: default; }
+
+/* 横向页签（任务简报）：默认 block-tabs 是侧栏的纵向列表。 */
+.block-tabs--h { flex-direction: row; align-items: center; gap: 14px; overflow: visible; }
+

@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--text);
+  font: 400 14px/1.55 var(--font-body);
+  overflow: hidden;
+  user-select: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent); }
+select { background: var(--base); color: var(--text); border: 1px solid var(--edge); padding: 6px 10px; }
+
+/* 滚动条一律隐藏：移动内容靠拖拽（见 ui/pan.ts），缩放靠滚轮。 */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.slay-scroll { overflow: auto; }
+.is-panning { cursor: grabbing; user-select: none; }

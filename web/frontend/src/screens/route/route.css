@@ -1,0 +1,353 @@
+/*
+ * 星图尺寸照抄 slay_command_ui.build_chart()：图例条高 52、事件效果按钮宽 94、
+ * 缩放区 390（滑杆 + 百分比 62 + 适应窗口 104），节点 205×165，缩放 0.05–1.5。
+ * 这里与 Kivy 不等价：节点光环/轨道/高危弧是 canvas 指令，改用 CSS 渐变与边框近似，
+ * 勾/叉（marker.points）与航线（draw_edges 的贝塞尔）用 SVG；
+ * 名称牌着色（accent .6/.2）用 box-shadow 近似，BorderImage 仍用同一张贴图（边 8）。
+ */
+.route {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.route--empty {
+  grid-template-rows: 1fr;
+  place-items: center;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+
+/* 顶部 HUD：军费徽章 + 指挥官，下面接 96dp 的物资/遗物条。 */
+.route-hud {
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border-bottom: 1px solid var(--edge);
+}
+.route-hud__row {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 8px;
+}
+.route-hud__credits { display: flex; align-items: center; gap: 7px; width: 172px; padding: 4px 10px; }
+.route-hud__credits b { font-family: var(--font-display); font-size: 15px; color: var(--gold); }
+.route-hud__stat { display: flex; align-items: baseline; gap: 8px; }
+.route-hud__stat b { font-size: 15px; }
+.route-hud__label { font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+/* 顶栏旅程名 = manager.slay_run_name（slay_command_ui.py:1583-1592 的 header 标题，超长省略）。 */
+.route-hud__run {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text);
+}
+.route-hud__gear { height: 66px; display: flex; gap: 10px; padding: 0 8px 8px; }
+
+/* attach_route_hud：物资 60% / 遗物 40%，格子 44×44、间距 5、内边距 8/4。 */
+.route-gear {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--edge);
+}
+.route-gear:first-child { flex: 0 0 60%; }
+.route-gear:last-child { flex: 1 1 0; min-width: 0; }
+.route-gear__label { flex: none; width: 52px; font-size: 11px; line-height: 1.25; color: var(--muted); }
+/* attach_route_hud：物资标签 52 宽、遗物标签 45 宽。 */
+.route-gear__label--relics { width: 45px; }
+.route-gear__note {
+  flex: none;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--edge);
+}
+.route-gear__bank { display: flex; align-items: center; gap: 5px; height: 44px; overflow-x: auto; }
+.route-gear__slot {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--base);
+  border: 1px solid var(--edge);
+}
+.route-gear__slot--empty { opacity: 0.55; }
+.route-gear__slot em { position: absolute; right: 2px; bottom: 0; font: 10px var(--font-display); color: var(--gold); }
+.route-gear__empty { font-size: 11px; color: var(--muted); }
+
+/* 星区页签：attach_route_hud 的 pages 行高 30。 */
+.route__sectors { height: 30px; display: flex; align-items: stretch; gap: 6px; padding: 0 8px; }
+.route__sector {
+  min-width: 96px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--edge);
+  border-bottom-color: transparent;
+  cursor: pointer;
+}
+.route__sector:hover:not(:disabled) { border-color: var(--accent); }
+.route__sector--on { color: var(--accent); border-color: var(--accent); }
+.route__sector:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+
+/* build_chart 图例条：高 52，padding [14, 4]，字号 15。
+ * 窗口默认 1280×800（web/host/launcher.py:50），多出面板入口后一行放不下：允许换行，
+ * 宽屏仍是一行 52 高（min-height 撑住），窄屏换成两行而不是把右侧控件挤出条外。 */
+.route__legend {
+  min-height: 52px;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 14px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border-top: 1px solid var(--edge);
+  border-bottom: 1px solid var(--edge);
+  font-size: 15px;
+}
+.route__legend-title { font-family: var(--font-display); white-space: nowrap; }
+.route__legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.route__legend-item::before { content: "◉"; }
+.route__legend-item--open::before { color: var(--accent); }
+.route__legend-item--done::before { color: var(--ok); }
+.route__legend-item--risk::before { color: var(--danger); }
+.route__legend-warn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--warn);
+  font-size: 12px;
+}
+.route__effects { flex: none; min-height: 30px; width: 94px; padding: 0 8px; font-size: 13px; margin-left: auto; }
+/* 工具条的面板入口（商店/仓库/设施）：与 .route__effects 同档（control() 高 30、字号 13），宽随文案。 */
+.route__entry { flex: none; min-height: 30px; padding: 0 9px; font-size: 13px; }
+/* 图例条里的存档入口与自由选关开关（actions/saves.py、actions/route.py）。 */
+.route__save { flex: none; min-height: 30px; width: 94px; padding: 0 8px; font-size: 13px; }
+.route__free { flex: none; }
+.route__free .block-toggle__label { white-space: nowrap; }
+.route__free .block-toggle__hint { max-width: 210px; line-height: 1.25; }
+
+/* 存档对话框（SaveDialog）：遮罩里居中，表单宽 360。 */
+.save { margin: auto; width: min(360px, 88vw); display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--edge); }
+.save__title { margin: 0; font-size: 20px; font-weight: 600; }
+.save__note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.save__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.route__zoom { flex: 0 1 390px; min-width: 220px; display: flex; align-items: center; gap: 8px; }
+.route__zoom { flex: 0 0 auto; margin-left: 8px; }
+.route__zoom-hint { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.route__zoom output { width: 48px; text-align: right; font: 12px var(--font-display); color: var(--gold); }
+.route__fit { min-height: 30px; width: 104px; padding: 0 8px; font-size: 13px; }
+/* build_chart：无尽模式才有历史分页，条宽 194，页码 42 宽。 */
+.route__history { flex: none; width: 194px; display: flex; align-items: center; gap: 4px; }
+.route__history .btn { flex: 1; min-height: 30px; padding: 0 4px; font-size: 13px; }
+.route__history-page { flex: none; width: 42px; text-align: center; font: 12px var(--font-display); }
+
+/* 星图视口：build_chart 给星图套了一层星空贴图。 */
+.route__viewport {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  background: url("/assets/ui_screens_zeratul_prologue_starfield_generic_diff.png") center / cover, var(--base);
+}
+.route__empty { margin: 0; padding: 40px; color: var(--muted); letter-spacing: 0.2em; }
+.route__canvas { position: relative; margin: 0 auto; }
+.route__stage { position: absolute; left: 0; top: 0; transform-origin: top left; }
+
+/* build_chart :1101-1107 的 floor_labels：95×35、字号 14、x=8、与节点同层；
+   Kivy 的 Label 默认 valign='bottom'，这里用 flex-end 对齐，颜色 .4,.8,1 是 Kivy 常量（不在 tokens.css 里）。
+   画在节点之后，名称牌挡不住它。 */
+.route__floor {
+  position: absolute;
+  width: 95px;
+  height: 35px;
+  display: flex;
+  align-items: flex-end;
+  font-size: 14px;
+  color: rgb(102 204 255);
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* draw_edges：连线画在 chart 的 canvas.before 里 —— 在节点下面，名称牌不透明会挡住线。
+   rank 2 绿 .9/3.8、rank 1 主题色 .75/3.1、rank 0 压暗 .48/2.4（abandoned 再降到 .15）。 */
+.route__wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.route-wire__line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 62%, #000);
+  stroke-width: 2.4;
+  stroke-opacity: 0.48;
+}
+.route-wire--r1 .route-wire__line { stroke: var(--accent); stroke-width: 3.1; stroke-opacity: 0.75; }
+.route-wire--r2 .route-wire__line { stroke: rgb(87 219 161); stroke-width: 3.8; stroke-opacity: 0.9; }
+.route-wire__halo { fill: none; stroke: var(--accent); stroke-width: 7; stroke-opacity: 0.06; }
+.route-wire--r2 .route-wire__halo { stroke: rgb(87 219 161); }
+.route-wire--r0.route-wire--abandoned .route-wire__line { stroke-opacity: 0.15; }
+
+/* 节点 205×165；星球中心在 y+107（离顶部 58），半径 39。 */
+.route-node {
+  --na: var(--accent);
+  position: absolute;
+  width: 205px;
+  height: 165px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+/* slay_command_ui.STATUS 的状态色（Kivy 常量，不在 tokens.css 里）：
+   selected .3,1,.64 / completed .3,.85,.52 / future .3,.47,.61 / abandoned .48,.38,.43。 */
+.route-node--selected { --na: rgb(77 255 163); }
+.route-node--done { --na: rgb(77 217 133); }
+.route-node--locked { --na: rgb(77 120 156); }
+.route-node--abandoned { --na: rgb(122 97 110); }
+.route-node[aria-disabled="true"] { cursor: default; }
+.route-node__halo {
+  position: absolute;
+  left: calc(50% - 45px);
+  top: 13px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 70%);
+}
+.route-node__art {
+  position: absolute;
+  left: calc(50% - 44px);
+  top: 14px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.route-node__ring {
+  position: absolute;
+  left: calc(50% - 44px);
+  top: 14px;
+  width: 88px;
+  height: 88px;
+  border: 1.2px solid var(--na);
+  border-radius: 50%;
+}
+.route-node__orbit {
+  position: absolute;
+  left: calc(50% - 50px);
+  top: 8px;
+  width: 100px;
+  height: 100px;
+  border: 0.7px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 50%;
+}
+.route-node__danger {
+  position: absolute;
+  left: calc(50% - 50px);
+  top: 8px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: conic-gradient(from 25deg, var(--danger) 0 130deg, transparent 130deg 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+}
+/* decorate_node 的 marker.points：宽 dp(2)，已完成画勾、不可达画叉、事件房不画。 */
+.route-node__marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 205px;
+  height: 165px;
+  fill: none;
+  stroke: var(--na);
+  stroke-width: 2;
+  pointer-events: none;
+}
+/* decorate_node：不可达节点的星球图片透明到 42%。 */
+.route-node--abandoned .route-node__art { opacity: 0.42; }
+.route-node__bridge {
+  position: absolute;
+  left: calc(50% - 0.5px);
+  top: 102px;
+  width: 1px;
+  height: 5px;
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* 名称牌：nameframe x+3、宽 w-6、高 58，BorderImage 边 8；plate 内缩 3。 */
+.route-node__plaque {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 0;
+  height: 58px;
+}
+/* BorderImage 边 8：用 8px 边框叠一层贴图，不改变内部坐标（名字牌 x+6、高 53）。 */
+.route-node__plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 8px solid transparent;
+  border-image: url("/assets/command/ui_battlenet_glue_campaign_subselectionbutton_normal.png") 8 / 8px stretch;
+  pointer-events: none;
+}
+.route-node__plaque::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
+  height: 53px;
+  background: color-mix(in srgb, var(--surface) 98%, transparent);
+}
+.route-node__caption {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
+  height: 34px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.15;
+  text-align: center;
+}
+.route-node__status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 38px;
+  height: 16px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--na);
+}
+/* paint_node：只有 available 用 .6 边框，其余状态一律 .2；光环只有 available/completed 不淡。 */
+.route-node--open .route-node__plaque { box-shadow: 0 0 0 1px color-mix(in srgb, var(--na) 60%, transparent); }
+.route-node--selected .route-node__plaque,
+.route-node--done .route-node__plaque,
+.route-node--locked .route-node__plaque,
+.route-node--abandoned .route-node__plaque { box-shadow: 0 0 0 1px color-mix(in srgb, var(--na) 20%, transparent); }
+.route-node--selected .route-node__ring,
+.route-node--locked .route-node__ring,
+.route-node--abandoned .route-node__ring { border-color: color-mix(in srgb, var(--na) 55%, transparent); }
+.route-node:hover:not(:disabled) .route-node__ring { border-width: 2.1px; border-color: var(--na); }
+.route-node:hover:not(:disabled) .route-node__plaque { box-shadow: 0 0 0 1px color-mix(in srgb, var(--na) 95%, transparent); }
+.route-node:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }

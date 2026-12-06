@@ -1,0 +1,51 @@
+.console { height: 100%; padding: 12px; display: grid; grid-template-rows: 36px minmax(0, 1fr) 36px; gap: 8px; }
+.console__header { display: flex; align-items: center; gap: 12px; height: 36px; }
+.console__title { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); }
+.console__helpBtn { width: 130px; min-height: 0; height: 30px; font-size: 13px; }
+.console__collapse { margin-left: auto; min-height: 0; height: 30px; font-size: 12px; }
+
+.console__log {
+  overflow: auto; padding: 8px; color: var(--text); background: var(--base);
+  border: 1px solid var(--edge); font: 13px/1.6 var(--font-body);
+  white-space: pre-wrap; word-break: break-word;
+}
+.console__line { min-height: 1.6em; }
+.console__empty { color: var(--muted); }
+
+.console__input .block-field__control {
+  height: 36px; padding: 0 12px; color: var(--text); background: var(--base);
+  border: 1px solid var(--edge); font: 14px var(--font-body); letter-spacing: .02em;
+}
+.console__input .block-field__control::placeholder { color: var(--muted); }
+.console__input .block-field__control:focus { outline: none; border-color: var(--accent); }
+
+.console__collapsed {
+  margin: 12px; padding: 8px 14px; font: 13px var(--font-body); color: var(--muted);
+  background: var(--base); border: 1px dashed var(--edge); cursor: pointer;
+}
+
+/* 帮助弹窗：min(1000,90%宽) × min(720,90%高)，内边距 16、间距 12 */
+.console__overlay {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+  background: rgb(0 0 0 / 58%);
+}
+.console__help {
+  width: min(1000px, 90vw); height: min(720px, 90vh); padding: 16px;
+  display: grid; grid-template-rows: 34px minmax(0, 1fr) 34px; gap: 12px;
+}
+.console__helpSearch {
+  height: 34px; padding: 0 10px; color: var(--text); background: var(--base);
+  border: 1px solid var(--edge); font: 13px var(--font-body);
+}
+.console__helpSearch::placeholder { color: var(--muted); }
+.console__helpSearch:focus { outline: none; border-color: var(--accent); }
+.console__helpBody { overflow: auto; font-size: 13px; line-height: 1.55; color: var(--text); }
+.console__helpHead { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.console__helpIntro { margin: 0 0 10px; color: var(--muted); }
+.console__helpItem { margin-bottom: 10px; }
+.console__helpCmd { font-family: var(--font-display); color: var(--accent); }
+.console__helpText { padding-left: 16px; color: var(--text); line-break: strict; word-break: keep-all; }
+.console__helpClose { min-height: 0; height: 34px; font-size: 13px; }
+
+/* 参数写法（后端 inspect.signature 现取）：命令名保持强调色，参数退到次要色 */
+.console__helpArgs { margin-left: 6px; color: var(--muted); }

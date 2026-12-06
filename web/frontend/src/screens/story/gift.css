@@ -1,0 +1,64 @@
+/*
+ * 阶层馈赠目录（GiftCatalog）—— 尺寸照抄 slay_adventure_gear.open_supply 的 any_choice 分支
+ * 与 slay_room_ui.reward_card / choices（dp 数字 1:1 抄成 px），颜色只用 tokens.css 的 var(--x)。
+ * 这里与 Kivy 不等价：面板 / 描边 / 卡片底色是 canvas 指令，这里用 CSS 渐变 + border。
+ */
+
+/* Popup size_hint (.94,.8)：Sheet 已扣掉边距，高度取可用区域的 80% */
+.gift-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(80vh, 100%);
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--base) 80%, transparent);
+}
+
+/* 外壳：padding dp(18)、spacing dp(10) */
+.gift { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 18px; }
+
+/* heading('gift')：height dp(70)、padding dp(8)、spacing dp(14)、图标宽 dp(52)、标题 20、副标题 12 */
+.gift__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 70px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border: 1px solid var(--edge);
+}
+.gift__head-ico { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.gift__head-title { font-size: 20px; }
+/* ROOMS['gift'] 的强调色 (.93,.75,.37) → --gold */
+.gift__head-sub { font-size: 12px; color: color-mix(in srgb, var(--gold) 82%, var(--muted)); }
+
+/* 网格：Kivy choices(root, minimum=280, height=180) → CardGrid 覆盖，骨架在 ui/blocks。 */
+.block-grid.gift__grid {
+  gap: 12px;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-auto-rows: 180px;
+}
+
+/* reward_card：padding dp(12)、spacing dp(8)、height dp(180)（底纹/行高由 Card 与网格给）。 */
+.gift__card .block-card__head { flex: none; height: 50px; }
+.gift__ico { flex: none; width: 46px; height: 46px; object-fit: contain; }
+.gift__card .block-card__badge { color: var(--accent); }
+.gift__card .block-card__name {
+  font-size: 15px; font-weight: 500; line-height: 1.3;
+  white-space: normal; overflow: visible; overflow-wrap: anywhere;
+}
+.gift__card .block-card__desc {
+  flex: 1; min-height: 36px; overflow: auto;
+  font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere;
+}
+.gift__card .block-card__actions .btn { flex: 1; height: 34px; }
+
+/* 翻页行：height dp(34)、spacing dp(10)（Kivy 三项等宽：上一页 / 计数 / 下一页） */
+.gift__nav { flex: none; display: flex; align-items: center; gap: 10px; height: 34px; }
+.gift__nav .btn { flex: 1; height: 34px; min-height: 0; }
+.gift__count { flex: 1; text-align: center; font: 12px var(--font-display); color: var(--muted); }

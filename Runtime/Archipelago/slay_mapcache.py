@@ -1,0 +1,811 @@
+"""Compile editable components into separate API-compatible MPQ map files."""
+from pathlib import Path
+import ctypes as C
+import json
+import os
+import re
+import struct
+import hashlib
+import logging
+import shutil
+import tempfile
+from functools import lru_cache
+
+_EQUIPMENT_FILE = 'Base.SC2Data/GameData/AbilData.xml'
+_EQUIPMENT = (
+    ('AP_TrooperMengskSpecializeImproved', 75), ('AP_TrooperMengskSpecializeAA', 75),
+    ('AP_TrooperMengskSpecializeFlamethrower', 75), ('APRogueIM_EquipSonic', 100),
+    ('APRogueIM_EquipSniper', 100), ('APRogueIM_EquipVanguard', 100),
+)
+_BUDGET_PERCENT = {1:200, 2:150, 3:125, 7:75, 8:50, 9:35}
+
+def _equipment_prices(data, percent):
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
+    for ability, base in _EQUIPMENT:
+        node = root.find(f"CAbilMorph[@id='{ability}']")
+        if node is None:
+            node = ET.SubElement(root, 'CAbilMorph', id=ability)
+        cost = node.find('Cost')
+        if cost is None:
+            cost = ET.SubElement(node, 'Cost')
+        minerals = cost.find("Resource[@index='Minerals']")
+        if minerals is None:
+            minerals = ET.SubElement(cost, 'Resource', index='Minerals')
+        minerals.set('value', str((base * percent + 50) // 100))
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+def priced_mission_map(game_map, budget):
+    """Keep the exact budget variant available for native save and restart."""
+    from worlds._sc2common.bot.maps import Map
+    percent = _BUDGET_PERCENT.get(budget)
+    if percent is None:
+        return game_map
+
+    source = Path(game_map.path)
+    with source.open("rb") as original_map:
+        digest = hashlib.file_digest(original_map, "sha256").hexdigest()[:20]
+        # A distinct filename keeps normal mission lookup from finding this variant.
+        target = source.with_name(f"{source.stem}_budget_v1_{percent}_{digest}.SC2Map")
+        if target.is_file():
+            return Map(target)
+        with tempfile.TemporaryDirectory(prefix=".mengsk-", dir=source.parent) as work:
+            staged_map = Path(work) / source.name
+            original_map.seek(0)
+            with staged_map.open("wb") as output:
+                shutil.copyfileobj(original_map, output)
+            _write_equipment_prices(staged_map, percent)
+            try:
+                # Never replace a published map that a native save may already reference.
+                os.link(staged_map, target)
+            except FileExistsError:
+                pass
+    return Map(target)
+
+
+def _write_equipment_prices(staged_map, percent):
+    import mpyq
+
+    member = _member_name(_EQUIPMENT_FILE)
+    with staged_map.open("rb") as stream:
+        archive = mpyq.MPQArchive(stream, listfile=False)
+        original = archive.read_file(member)
+    xml = _equipment_prices(original if original is not None else b"<Catalog/>", percent)
+    catalog = staged_map.with_name("AbilData.xml")
+    catalog.write_bytes(xml)
+    lib = _stormlib()
+    handle = C.c_void_p()
+    if not lib.SFileOpenArchive(str(staged_map), 0, 0, C.byref(handle)):
+        raise OSError("Cannot open mission map for trooper equipment prices")
+    try:
+        if not lib.SFileAddFileEx(handle, str(catalog), member, 0x80000200, 2, 2):
+            raise OSError("Cannot write trooper equipment prices")
+    finally:
+        if not lib.SFileCloseArchive(handle):
+            raise OSError("Cannot finalize trooper equipment prices")
+    with staged_map.open("rb") as stream:
+        if mpyq.MPQArchive(stream, listfile=False).read_file(member) != xml:
+            raise OSError("Mission map equipment prices failed verification")
+
+
+def _runtime_dependencies(data):
+    return re.sub(rb'Mods[\\/]((?:Archipelago)[A-Za-z0-9_]*\.SC2Mod)', rb'Mods\\SlayZhCNRuntime\\\1', data)
+
+
+# Version 8 component headers store localized loading metadata separately from GameStrings.
+# Preserve every existing locale and append/update zhCN entries in the derived package only.
+_HEADER_LOCALES = {x[::-1].encode('ascii') for x in ('enUS','zhCN','zhTW','koKR','deDE','enGB','esES','esMX','frFR','itIT','plPL','ptBR','ruRU')}
+def _parse_header_locales(blob):
+    if blob[:8] != b'H2CS\x08\x00\x00\x00':
+        raise ValueError('unsupported DocumentHeader version')
+    count = struct.unpack_from('<I', blob, 44)[0]
+    if count > 64:
+        raise ValueError('invalid dependency count')
+    cursor = 48
+    for _ in range(count):
+        end = blob.index(b'\x00', cursor)
+        if not blob[cursor:end].startswith((b'file:', b'bnet:')):
+            raise ValueError('invalid dependency')
+        cursor = end + 1
+    if blob[cursor:] == b'\x00\x00\x00\x00':
+        return (cursor, [])
+    candidates = []
+    for key in (b'DocInfo/Name', b'DocInfo/Author', b'DocInfo/DescLong', b'DocInfo/DescShort', b'LoadingScreen/Tip', *(f'MapInfo/Player{i:02}/Name'.encode('ascii') for i in range(32))):
+        pos = 0
+        while True:
+            i = blob.find(key, pos)
+            if i < 0:
+                break
+            pos = i + 1
+            start = i - 6
+            if start < 0 or blob[i - 2:i] != struct.pack('<H', len(key)):
+                continue
+            count = int.from_bytes(blob[start:start + 4], 'little')
+            if not 0 < count < 10000:
+                continue
+            cursor = start + 4
+            rows = []
+            try:
+                for _ in range(count):
+                    keysize = struct.unpack_from('<H', blob, cursor)[0]
+                    cursor += 2
+                    if not 1 <= keysize <= 256:
+                        raise ValueError()
+                    name = blob[cursor:cursor + keysize].decode('utf-8')
+                    cursor += keysize
+                    if '/' not in name:
+                        raise ValueError()
+                    locale = blob[cursor:cursor + 4]
+                    cursor += 4
+                    if locale not in _HEADER_LOCALES:
+                        raise ValueError()
+                    size = struct.unpack_from('<H', blob, cursor)[0]
+                    cursor += 2
+                    value = blob[cursor:cursor + size].decode('utf-8')
+                    cursor += size
+                    rows.append((name, locale.decode('ascii')[::-1], value))
+                if cursor == len(blob):
+                    candidates.append((start, rows))
+            except (ValueError, UnicodeError, struct.error):
+                continue
+    unique = {start: rows for start, rows in candidates}
+    if len(unique) != 1:
+        raise ValueError(f'localized header block: {len(unique)} candidates')
+    return next(iter(unique.items()))
+
+def _runtime_header(blob, source):
+    p = Path(source) / 'zhCN.SC2Data/LocalizedData/GameStrings.txt'
+    if not p.is_file():
+        return _runtime_dependencies(blob)
+    translations = dict(line.split('=', 1) for line in p.read_text(encoding='utf-8-sig').splitlines() if '=' in line)
+    offset, entries = _parse_header_locales(blob)
+    # Add only fields which the original document caches; do not turn all strings into metadata.
+    keys = dict.fromkeys(key for key, locale, value in entries)
+    entries = [(key, locale, translations.get(key, value) if locale == 'zhCN' else value) for key, locale, value in entries]
+    existing = {(key, locale) for key, locale, value in entries}
+    for key in keys:
+        if key in translations and (key, 'zhCN') not in existing:
+            entries.append((key, 'zhCN', translations[key]))
+    data = bytearray(struct.pack('<I', len(entries)))
+    for key, locale, value in entries:
+        key, value = key.encode('utf-8'), value.encode('utf-8')
+        if len(key) > 65535 or len(value) > 65535:
+            raise ValueError('DocumentHeader localized entry exceeds format limits')
+        data.extend(struct.pack('<H', len(key)) + key + locale[::-1].encode('ascii') + struct.pack('<H', len(value)) + value)
+    return _runtime_dependencies(blob[:offset] + data)
+
+def _fix_side_objective_script(text, map_name):
+    if map_name == 'ap_outbreak.sc2map':
+        start = text.index('bool gt_ResearchObjectiveKilltheInfestorsUpdate_Func')
+        end = text.index('void gt_ResearchObjectiveKilltheInfestorsUpdate_Init', start)
+        block = text[start:end]
+        old = '((UnitGetType(EventUnit()) == "Infestor") || (UnitGetType(EventUnit()) == "InfestorBurrowed"))'
+        if block.count(old) != 1:
+            raise ValueError('Outbreak infestor objective anchor changed')
+        block = block.replace(old, '((EventUnit() == gv_infestor1) || (EventUnit() == gv_aP_Infestor))')
+        text = text[:start] + block + text[end:]
+        return text.replace('EventUnit() == UnitFromId(1110)', 'EventUnit() == gv_infestor1').replace(
+            'EventUnit() == UnitFromId(927)', 'EventUnit() == gv_aP_Infestor')
+    start = text.index('bool gt_WarpGatePowered_Func')
+    end = text.index('void gt_WarpGatePowered_Init', start)
+    block = text[start:end]
+    old = '    }\n    else {\n        if ((lv_localWarpGatePoweredBool == true)) {'
+    if block.count(old) != 1:
+        raise ValueError('Spear of Adun warp gate objective anchor changed')
+    block = block.replace(old, '    }\n    {\n        if ((lv_localWarpGatePoweredBool == true)) {')
+    return text[:start] + block + text[end:]
+
+
+def compiled_map(source, maps_root):
+    source, maps_root = Path(source).resolve(), Path(maps_root).resolve()
+    assert source.is_relative_to(maps_root / 'ArchipelagoCampaign')
+    relative = source.relative_to(maps_root / 'ArchipelagoCampaign')
+    target = maps_root / 'SlayZhCNRuntime' / relative
+    assert target.is_relative_to(maps_root / 'SlayZhCNRuntime')
+    mods = maps_root.parent / 'Mods'
+    for mod in sorted(mods.glob('Archipelago*.SC2Mod')):
+        if mod.is_dir():
+            _compiled_document(mod, mods / 'SlayZhCNRuntime' / mod.name)
+    return _compiled_document(source, target)
+
+_PLAYER_UNITS = 'Base.SC2Data/GameData/UnitData.xml'
+_IRON_NEST_CARD = b'<LayoutButtons Face="SpireBuildIronNest" Type="AbilCmd" AbilCmd="SpireIronNestConstruction,Build1" Row="0" Column="4"/>'
+_IMPERIAL_STRINGS = {f'{locale}.SC2Data/LocalizedData/GameStrings.txt': f'IronNest.{locale}.txt' for locale in ('zhCN', 'enUS')}
+_MERC_SCV = 'Base.SC2Data/GameData/HTXLMercUnitData.xml'
+_SUPPLY_CATALOG = 'Base.SC2Data/GameData/SlayIronNestGuard.xml'
+_ROGUE_CATALOG = 'Base.SC2Data/GameData/APRogueData.xml'
+_COMBAT_FIXES = 'Base.SC2Data/GameData/SlayCombatCorrections.xml'
+_PLAYER_LIB = 'Base.SC2Data/Lib15EF4C78.galaxy'
+
+def _opening_base_overlay(source):
+    if source.name.lower() == 'archipelagoplayer.sc2mod':
+        return Path(__file__).resolve().parents[2] / 'BattleUI/Imperial/StartingTownHall.galaxy'
+
+def _lab_rat_objects(data):
+    from xml.etree import ElementTree as ET
+    document = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    zones = document.findall('./ObjectPoint[@Type="NoFlyZone"]')
+    if not zones:
+        return data
+    for zone in zones:
+        document.remove(zone)
+    return ET.tostring(document, encoding='utf-8', xml_declaration=True)
+
+def _harvest_spire_victory(data):
+    data = data.replace(b'\r\n', b'\n')
+    start = data.index(b'bool gt_PsiLinkSpireDestroyed_Func (')
+    end = data.index(b'void gt_PsiLinkSpireDestroyed_Init', start)
+    handler = data[start:end]
+    guard = b'        if (!((gv_inCinematic == false))) {\n            return false;\n        }'
+    win = b'        TriggerExecute(gt_VictoryPsiLinkSpiresDestroyed, true, false);'
+    if handler.count(guard) != 1 or handler.count(win) != 1:
+        raise ValueError('Unexpected Harvest of Screams spire triggers')
+    # Death events do not replay after the cutscene. Record them immediately,
+    # then let the last spire wait for the current cinematic before ending play.
+    handler = handler.replace(guard, b'').replace(win,
+        b'        while (gv_inCinematic && !gv_gameOver) { Wait(0.25, c_timeGame); }\n' + win)
+    return data[:start] + handler + data[end:]
+
+def _infested_victory(data):
+    eol = b'\r\r\n' if b'\r\r\n' in data else (b'\r\n' if b'\r\n' in data else b'\n')
+    hide = b'    auto63CD3108_g = gv_cinematicHiddenUnits;'
+    finish = b'    GameOver(gv_pLAYER_01_USER, c_gameOverVictory, false, false);'
+    signal = b'    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
+    preserve = [b'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller);',
+                b'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller2);']
+    for marker, lines in ((hide, preserve), (finish, [signal])):
+        if data.count(marker) != 1:
+            raise ValueError('Unexpected Infested victory triggers')
+        block = eol.join([*lines, marker])
+        if block not in data:
+            data = data.replace(marker, block)
+    return data
+
+def _safe_haven_shield(data):
+    data = data.replace(b'\r\n', b'\n')
+    counter = b'    gv_nexusDestroyed += 1;'
+    grant = b'UnitBehaviorAdd(gv_purifier, "InvulnerabilityShield", gv_purifier, 1);'
+    release = b'        UnitBehaviorRemove(gv_purifier, "InvulnerabilityShield", 1);'
+    if data.count(counter) != 1 or data.count(grant) != 1 or data.count(release) != 2:
+        raise ValueError('Unexpected Safe Haven shield triggers')
+    # Release the mission ship immediately, before waits and boss-bar calls.
+    clear = (b'        UnitBehaviorRemove(gv_purifier, "InvulnerabilityShield", c_unitBehaviorCountAll);\n'
+             b'        UnitBehaviorRemove(gv_purifier, "AP_PS_InvulnerabilityShield", c_unitBehaviorCountAll);')
+    return (data.replace(release, clear)
+            .replace(counter, counter + b'\n    if (gv_nexusDestroyed >= 3) {\n' + clear
+                     + b'\n        UnitSetState(gv_purifier, c_unitStateInvulnerable, false);\n    }')
+            .replace(grant, b'if (gv_nexusDestroyed < 3) { ' + grant + b' }'))
+
+def _domination_timers(data):
+    old = (b'    if ((lib15EF4C78_gf_AP_Player_isSoaEnabledForPlayer(gv_pLAYER_01_USER) == true)) {\n'
+           b'        TimerWindowSetAnchor(TimerWindowLastCreated(), c_anchorTopLeft, 320, 0);\n    }')
+    anchor = b'    TimerWindowSetAnchor(TimerWindowLastCreated(), c_anchorTopLeft, 320, 156);'
+    data = data.replace(b'\r\n', b'\n')
+    if data.count(old) + data.count(anchor) != 2:
+        raise ValueError('Unexpected Zagara respawn timer layout')
+    return data.replace(old, anchor)
+
+def _commander_starting_halls(data):
+    # Morph in place so the campaign's objective and rally handles stay valid.
+    start = b'bool APRG_DehakaHQType(string unitType) {'
+    guard = b'DataTableGetBool(true, "SpirePrimalCommander" + IntToString(player))'
+    companion = b'== 0 && !APRG_IsZergTownHallType(UnitGetType(home)))'
+    if data.count(start) != 1 or data.count(companion) != 2:
+        raise ValueError('Unexpected Dehaka starting hall implementation')
+    data = data.replace(start, b'bool APRG_DehakaHQType(int player, string unitType) {\n'
+        b'    if (' + guard + b' && (unitType == "CommandCenter" || unitType == "AP_CommandCenter" || '
+        b'unitType == "OrbitalCommand" || unitType == "AP_OrbitalCommand" || unitType == "PlanetaryFortress" || '
+        b'unitType == "AP_PlanetaryFortress" || unitType == "Nexus" || unitType == "AP_Nexus")) { return true; }')
+    data = data.replace(b'APRG_DehakaHQType(UnitGetType', b'APRG_DehakaHQType(player, UnitGetType')
+    data = data.replace(b'if (APRG_DehakaHQType(unitType))', b'if (APRG_DehakaHQType(player, unitType))')
+    return data.replace(companion, b'== 0 && !' + guard + b' && !APRG_IsZergTownHallType(UnitGetType(home)))')
+
+def _campaign_dialogue(script):
+    """Keep the campaign's own voice, portrait, waits and skip handling."""
+    if b'fixed SpireDialogueExtra(' in script:
+        return script
+    timing = b'''
+fixed SpireDialogueExtra(soundlink soundToPlay, int timing, fixed extra) {
+    fixed length = 0.0;
+    if (timing != c_transmissionDurationAdd || extra < 0.0) { return extra; }
+    if (soundToPlay != null) { length = SoundLengthSync(soundToPlay); }
+    if (length <= 0.0) { return MaxF(extra, 5.0); }
+    return extra;
+}
+'''
+    wrappers = []
+    def wrap(name, parameters, arguments):
+        nonlocal script
+        original = name.encode()
+        if original + b'(' not in script:
+            return
+        wrapper = b'SpireDialogue_' + original
+        script = script.replace(original + b'(', wrapper + b'(')
+        wrappers.append(b'void ' + wrapper + b'(' + parameters.encode() + b') {\n    ' +
+                        original + b'(' + arguments.encode() + b');\n}\n')
+
+    for library in ('libSwaC', 'libVCMI', 'libNCMI', 'libA3DDD02B'):
+        wrap(library + '_gf_SendTransmissionCampaign',
+             'unit speaker, string line, int timing, fixed extra, bool wait, int portraitOption, int cue',
+             'speaker, line, timing, SpireDialogueExtra(SoundLink(ConversationDataGetSound(line, true), c_soundIndexAny), timing, extra), wait, portraitOption, cue')
+    wrap('libCamp_gf_SendTransmissionCampaign',
+         'unit speaker, soundlink voice, int timing, fixed extra, bool wait',
+         'speaker, voice, timing, SpireDialogueExtra(voice, timing, extra), wait')
+    wrap('libNtve_gf_SendTransmissionSimple',
+         'transmissionsource source, int portrait, soundlink voice, fixed extra, int timing, bool wait',
+         'source, portrait, voice, SpireDialogueExtra(voice, timing, extra), timing, wait')
+    wrap('TransmissionSendForPlayerSelect',
+         'playergroup players, transmissionsource source, int portrait, string actorName, string animation, soundlink voice, text speaker, text subtitle, fixed extra, int timing, bool wait, int player, bool selected',
+         'players, source, portrait, actorName, animation, voice, speaker, subtitle, SpireDialogueExtra(voice, timing, extra), timing, wait, player, selected')
+    if wrappers:
+        include = list(re.finditer(rb'^include "[^"\r\n]+"', script, re.M))[-1]
+        script = script[:include.end()] + b'\n' + timing + b''.join(wrappers) + script[include.end():]
+    return script
+
+_ROOTED_TUNNEL_UNIT_DATA = 'Base.SC2Data/GameData/UnitData.xml'
+
+
+def _has_rooted_tunnel_overlay(source):
+    info = source / 'DocumentInfo'
+    return source.suffix.lower() == '.sc2map' and info.is_file() and b'ArchipelagoTriggers.SC2Mod' in info.read_bytes()
+
+
+def _rooted_tunnel_map_catalog(path):
+    raw = path.read_bytes() if path.is_file() else b'<Catalog/>'
+    # The engine resolves the stationary command in the map's catalog layer.
+    # Keep its effect and the corresponding unit command bindings together.
+    parts = [b'''
+  <CEffectCreatePersistent id="SpireRootedDeepTunnelDelay">
+    <Location Value="TargetPoint" />
+    <ValidatorArray value="SpireCrawlerDeepTunnelReady" />
+    <ValidatorArray value="TargetPointIsCreep" />
+    <ValidatorArray value="SpireKRD26DaggothDeepTunnelTargetVisible" />
+    <PeriodCount value="1" />
+    <PeriodicPeriodArray value="2" />
+    <PeriodicEffectArray value="SpireKRD26DaggothDeepTunnelTeleport" />
+  </CEffectCreatePersistent>
+  <CAbilEffectTarget id="SpireRootedDeepTunnel" parent="SpireSummonMagMine">
+    <Effect index="0" value="SpireRootedDeepTunnelDelay" />
+    <Flags index="AutoCast" value="0" />
+    <Flags index="AutoCastOn" value="0" />
+    <Range value="500" />
+    <TargetFilters value="-;-" />
+    <Cost><Cooldown Link="Abil/SpireKRD26DaggothDeepTunnel" Location="Unit" TimeUse="2.0625" /></Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="SpireKRD26DaggothDeepTunnelButton" Requirements="SpireKRD26DaggothDeepTunnelUnlockOwned" />
+  </CAbilEffectTarget>
+''']
+    for unit in ('AP_SpineCrawler', 'AP_SporeCrawler', 'AP_SpineCrawlerRootableAnywhere', 'AP_SporeCrawlerRootableAnywhere'):
+        parts.append(f'''  <CUnit id="{unit}">
+    <AbilArray Link="SpireRootedDeepTunnel" />
+    <CardLayouts index="0">
+      <LayoutButtons Face="SpireKRD26DaggothDeepTunnelButton" Type="AbilCmd" AbilCmd="SpireRootedDeepTunnel,Execute" Row="2" Column="1" />
+    </CardLayouts>
+  </CUnit>
+'''.encode('ascii'))
+    if b'</Catalog>' in raw:
+        return raw.replace(b'</Catalog>', b''.join(parts) + b'</Catalog>', 1)
+    return raw.replace(b'<Catalog/>', b'<Catalog>' + b''.join(parts) + b'</Catalog>', 1)
+
+
+def _source_signature(source):
+    signature = {}
+    directories = [source]
+    while directories:
+        with os.scandir(directories.pop()) as entries:
+            for entry in entries:
+                if entry.is_dir(follow_symlinks=False):
+                    if not entry.is_symlink() and not (hasattr(entry, 'is_junction') and entry.is_junction()):
+                        directories.append(entry.path)
+                elif entry.is_file():
+                    stat = entry.stat()
+                    name = os.path.relpath(entry.path, source).replace(os.sep, '/')
+                    signature[name] = [stat.st_size, stat.st_mtime_ns]
+    files = [source / name for name in sorted(signature)]
+    if _has_rooted_tunnel_overlay(source):
+        signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).append('rooted-crawler-tunnel-3')
+    if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
+        signature['MapScript.galaxy'].append('campaign-subtitle-duration-1')
+    if source.name.lower() == 'ap_lab_rat.sc2map':
+        signature['Objects'].append('lab-rat-free-flight-1')
+    if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map'}:
+        signature['MapScript.galaxy'].append('side-objective-progress-1')
+    if source.name.lower() == 'ap_harvest_of_screams.sc2map':
+        signature['MapScript.galaxy'].append('harvest-spire-victory-1')
+    if source.name.lower() == 'ap_infested.sc2map':
+        signature['MapScript.galaxy'].append('infested-victory-controllers-1')
+    if source.name.lower() == 'ap_safe_haven.sc2map':
+        signature['MapScript.galaxy'].append('purifier-objective-shield-1')
+    if source.name.lower() == 'ap_domination.sc2map':
+        signature['MapScript.galaxy'].append('zagara-timer-below-hud-1')
+    if _hud_assets(source):
+        ui = _hud_assets(source)
+        for name, extra in _IMPERIAL_STRINGS.items():
+            signature[name].append(_file_digest(ui / 'Imperial' / extra).hex())
+        signature[_SUPPLY_CATALOG].append(_file_digest(ui / 'Imperial/SupplyBunkerCard.xml').hex())
+        signature[_ROGUE_CATALOG].extend(['worker-merge-3', _file_digest(source / _COMBAT_FIXES).hex()])
+        signature[_COMBAT_FIXES].append('worker-merge-1')
+        signature[_MERC_SCV].append('spire-basic-shortcut-2')
+        script = 'Base.SC2Data/APRogue.galaxy'
+        signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-5-primal-halls"])
+        signature['Base.SC2Data/UI/Layout/DescIndex.SC2Layout'].append('spire-coop-notice')
+        signature['Base.SC2Data/UI/FontStyles.SC2Style'].append(_file_digest(ui / 'NoticeStyle.xml').hex())
+        for name, path in _hud_members(ui):
+            signature[name] = [path.stat().st_size, path.stat().st_mtime_ns]
+    opening = _opening_base_overlay(source)
+    if opening:
+        signature[_PLAYER_UNITS].append('spire-worker-merge-2')
+        signature[_PLAYER_LIB].append(_file_digest(opening).hex())
+    signature['__runtime_format'] = 3
+    return files, signature
+
+def _hud_assets(source):
+    if source.name.lower() == 'archipelagotriggers.sc2mod':
+        return Path(__file__).resolve().parents[2] / 'BattleUI'
+
+def _hud_members(ui):
+    native = Path(__file__).with_name('slay_stukov_heart') / 'runtime'
+    for member in ('Base.SC2Data/GameData/SlayStukovHeartRuntime.xml', 'Base.SC2Data/Scripts/SlayStukovHeart.galaxy'):
+        yield member, native / member
+    for name in ('APRogueMengsk.galaxy','APRogueImperial.galaxy','SlayMengsk.xml'):
+        folder = 'Scripts' if name.endswith('.galaxy') else 'GameData'
+        yield f'Base.SC2Data/{folder}/{name}', ui / 'Imperial' / name
+    for name in ('Assets.txt', 'AssetsProduct.txt'):
+        yield 'Base.SC2Data/GameData/' + name, ui / 'Imperial' / name
+    for path in sorted((ui / 'Imperial/Cards').glob('*.dds')):
+        yield 'Base.SC2Assets/Assets/Textures/SpireCards/' + path.name, path
+    yield 'Base.SC2Data/UI/Layout/SpireCoopEffects.SC2Layout' , ui / 'SpireCoopEffects.SC2Layout'
+    for path in sorted((ui / 'Icons').glob('*.dds')):
+        yield 'Base.SC2Assets/Assets/Textures/SpireEffects/' + path.name, path
+
+
+@lru_cache(maxsize=1)
+def _stormlib():
+    lib = C.WinDLL(str(Path(__file__).with_name('slay_native') / 'StormLib.dll'))
+    bindings = {
+        'SFileCreateArchive': ([C.c_wchar_p, C.c_uint32, C.c_uint32, C.POINTER(C.c_void_p)], C.c_bool),
+        'SFileOpenArchive': ([C.c_wchar_p, C.c_uint32, C.c_uint32, C.POINTER(C.c_void_p)], C.c_bool),
+        'SFileAddFileEx': ([C.c_void_p, C.c_wchar_p, C.c_char_p, C.c_uint32, C.c_uint32, C.c_uint32], C.c_bool),
+        'SFileRemoveFile': ([C.c_void_p, C.c_char_p, C.c_uint32], C.c_bool),
+        'SFileSetMaxFileCount': ([C.c_void_p, C.c_uint32], C.c_bool),
+        'SFileOpenFileEx': ([C.c_void_p, C.c_char_p, C.c_uint32, C.POINTER(C.c_void_p)], C.c_bool),
+        'SFileGetFileSize': ([C.c_void_p, C.POINTER(C.c_uint32)], C.c_uint32),
+        'SFileReadFile': ([C.c_void_p, C.c_void_p, C.c_uint32, C.POINTER(C.c_uint32), C.c_void_p], C.c_bool),
+        'SFileHasFile': ([C.c_void_p, C.c_char_p], C.c_bool),
+        'SFileCloseFile': ([C.c_void_p], C.c_bool),
+        'SFileCloseArchive': ([C.c_void_p], C.c_bool),
+    }
+    for name, (args, result) in bindings.items():
+        function = getattr(lib, name)
+        function.argtypes, function.restype = args, result
+    return lib
+
+
+def _member_name(name):
+    return name.replace('/', '\\').encode('utf-8')
+
+
+def _file_digest(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.digest()
+
+
+def _archive_digest(lib, archive, name):
+    handle = C.c_void_p()
+    if not lib.SFileOpenFileEx(archive, _member_name(name), 0, C.byref(handle)):
+        raise OSError('Cannot read packaged member: ' + name)
+    try:
+        high = C.c_uint32()
+        remaining = lib.SFileGetFileSize(handle, C.byref(high)) + (high.value << 32)
+        digest = hashlib.sha256()
+        buffer = C.create_string_buffer(1024 * 1024)
+        while remaining:
+            count = min(remaining, len(buffer))
+            actual = C.c_uint32()
+            if not lib.SFileReadFile(handle, buffer, count, C.byref(actual), None) or actual.value != count:
+                raise OSError('Cannot read complete packaged member: ' + name)
+            digest.update(buffer.raw[:count])
+            remaining -= count
+        return digest.digest()
+    finally:
+        if not lib.SFileCloseFile(handle):
+            raise OSError('Cannot close packaged member: ' + name)
+
+
+def _supply_bunker_card(data, card_path):
+    # Replace only this unit's imported labor/equipment controls in the generated MPQ.
+    from xml.etree import ElementTree as ET
+    header = b'<CUnit id="APRogueIG_BunkerDepotMengsk">'
+    start = data.index(header)
+    end = data.index(b'</CUnit>', start) + len(b'</CUnit>')
+    unit = ET.fromstring(data[start:end])
+    template = ET.parse(card_path).getroot()
+    if template.get('id') != unit.get('id'):
+        raise ValueError("Supply Bunker command card targets a different unit")
+    removed = {'APRogueIG_SCVMengskEnlistNearby', 'APRogueIG_TrooperMengskEnlistNearby',
+               'APRogueIG_B2LMGMorphRedirect', 'APRogueIG_FlamethrowerMorphRedirect',
+               'APRogueIG_HailstormMorphRedirect', 'APRogueIG_SonicMorphRedirect'}
+    for child in list(unit):
+        if child.tag == 'CardLayouts' or (child.tag == 'AbilArray' and child.get('Link') in removed):
+            unit.remove(child)
+    unit.extend(template)
+    return data[:start] + ET.tostring(unit, encoding='utf-8') + data[end:]
+
+
+def _worker_merge_catalog(data, fixes, original):
+    # Install the merge definition alongside the worker cards that expose it.
+    # The old cards invoked the templar command without granting a worker ability.
+    from xml.etree import ElementTree as ET
+    first = fixes.index(b'<CUpgrade id="APRogueWorkerArchonEnabled"')
+    last = fixes.index(b'<CAbilEffectTarget id="AP_DH_DehakaConsume"', first)
+    if not original:
+        return fixes[:first] + fixes[last:]
+    group = ET.fromstring(b'<Catalog>' + fixes[first:last] + b'</Catalog>')
+    root = ET.fromstring(data)
+    for unit in group.findall('CUnit'):
+        name = unit.get('id')
+        # Boss construction crews have their own unit definitions and build cards.
+        if name.startswith('AP_BM_LB_'):
+            group.remove(unit)
+            continue
+        if name == 'AP_SCV':
+            card = unit.find('CardLayouts')
+            card.attrib = {'index':'0'}
+            button = card.find('LayoutButtons')
+            button.attrib.update(Row='2', Column='3')
+            button.attrib.pop('index', None)
+        built_in = root.find(f"CUnit[@id='{name}']")
+        if built_in is not None:
+            for card in built_in.findall('CardLayouts'):
+                for button in card.findall('LayoutButtons'):
+                    if button.get('AbilCmd') == 'ArchonWarp,SelectedUnits':
+                        card.remove(button)
+        for button in unit.iter('LayoutButtons'):
+            button.set('Requirements','APRogueWorkerArchonRequired')
+        if built_in is not None:
+            built_in.extend(unit)
+            group.remove(unit)
+    for unit in root.findall('CUnit'):
+        for button in unit.iter('LayoutButtons'):
+            if button.get('AbilCmd') == 'ArchonWarp,SelectedUnits':
+                button.set('AbilCmd','APRogueWorkerArchonWarp,SelectedUnits')
+                button.set('Requirements','APRogueWorkerArchonRequired')
+                ET.SubElement(unit,'AbilArray',Link='APRogueWorkerArchonWarp')
+    root.extend(group)
+    return ET.tostring(root,encoding='utf-8',xml_declaration=True)
+
+
+def _compiled_document(source, target):
+    source, target = Path(source), Path(target)
+    files, signature = _source_signature(source)
+    manifest = target.with_suffix('.source.json')
+    previous = None
+    if target.is_file() and manifest.is_file():
+        try:
+            previous = json.loads(manifest.read_text(encoding='utf-8'))
+        except (ValueError, OSError):
+            logging.getLogger('Starcraft2').exception('Invalid runtime package manifest; rebuilding %s', target)
+        if previous == signature:
+            return target
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lib = _stormlib()
+    ignored = {'(listfile)', '(attributes)', '(signature)'}
+    members = {p.relative_to(source).as_posix(): p for p in files if p.relative_to(source).as_posix() not in ignored}
+    rooted_tunnel_overlay = _has_rooted_tunnel_overlay(source)
+    if rooted_tunnel_overlay:
+        members.setdefault(_ROOTED_TUNNEL_UNIT_DATA, source / _ROOTED_TUNNEL_UNIT_DATA)
+    ui = _hud_assets(source)
+    if ui:
+        members.update(_hud_members(ui))
+    incremental = isinstance(previous, dict) and previous.get('__runtime_format') == 3 and target.is_file()
+    old_members = {n for n in previous if not n.startswith('__') and n not in ignored} if isinstance(previous, dict) else set()
+    changed = {n for n in members if not incremental or previous.get(n) != signature[n]}
+    removed = old_members - members.keys() if incremental else set()
+    # Header localization also depends on the zhCN table, not just its own mtime.
+    if 'zhCN.SC2Data/LocalizedData/GameStrings.txt' in changed | removed and 'DocumentHeader' in members:
+        changed.add('DocumentHeader')
+    with tempfile.TemporaryDirectory(prefix=target.name + '.build-', dir=target.parent) as work:
+        work = Path(work)
+        stage = work / target.name
+        prepared = {}
+        expected = {}
+        def prepare(names):
+            for name in names:
+                if name in prepared:
+                    continue
+                local_source = members[name]
+                if rooted_tunnel_overlay and name == _ROOTED_TUNNEL_UNIT_DATA:
+                    catalog = _rooted_tunnel_map_catalog(local_source)
+                    local_source = work / 'CrawlerUnitData.xml'
+                    local_source.write_bytes(catalog)
+                if source.name.lower() == 'ap_lab_rat.sc2map' and name == 'Objects':
+                    objects = _lab_rat_objects(local_source.read_bytes())
+                    local_source = work / 'LabRatObjects'
+                    local_source.write_bytes(objects)
+                if source.name.lower() == 'ap_harvest_of_screams.sc2map' and name == 'MapScript.galaxy':
+                    script = _harvest_spire_victory(local_source.read_bytes())
+                    local_source = work / 'Harvest.galaxy'
+                    local_source.write_bytes(script)
+                if source.name.lower() == 'ap_infested.sc2map' and name == 'MapScript.galaxy':
+                    script = _infested_victory(local_source.read_bytes())
+                    local_source = work / 'Infested.galaxy'
+                    local_source.write_bytes(script)
+                if source.name.lower() == 'ap_safe_haven.sc2map' and name == 'MapScript.galaxy':
+                    script = _safe_haven_shield(local_source.read_bytes())
+                    local_source = work / 'SafeHaven.galaxy'
+                    local_source.write_bytes(script)
+                if source.name.lower() == 'ap_domination.sc2map' and name == 'MapScript.galaxy':
+                    timer_script = _domination_timers(local_source.read_bytes())
+                    local_source = work / 'Domination.galaxy'
+                    local_source.write_bytes(timer_script)
+                if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map'} and name == 'MapScript.galaxy':
+                    script = _fix_side_objective_script(local_source.read_text('utf-8'), source.name.lower())
+                    local_source = work / 'SideObjectives.galaxy'
+                    local_source.write_text(script, encoding='utf-8')
+                if source.suffix.lower() == '.sc2map' and name == 'MapScript.galaxy':
+                    script = _campaign_dialogue(local_source.read_bytes())
+                    local_source = work / 'CampaignDialogue.galaxy'
+                    local_source.write_bytes(script)
+                if ui and name in _IMPERIAL_STRINGS:
+                    extra = ui / 'Imperial' / _IMPERIAL_STRINGS[name]
+                    data = local_source.read_bytes().rstrip(b'\r\n') + b'\n' + extra.read_bytes()
+                    local_source = work / extra.name
+                    local_source.write_bytes(data)
+                if ui and name in (_ROGUE_CATALOG,_COMBAT_FIXES):
+                    data = _worker_merge_catalog(local_source.read_bytes(), (source / _COMBAT_FIXES).read_bytes(), name == _ROGUE_CATALOG)
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data)
+                if ui and name == _SUPPLY_CATALOG:
+                    data = _supply_bunker_card(local_source.read_bytes(), ui / 'Imperial/SupplyBunkerCard.xml')
+                    local_source = work / 'SupplyBunkerCatalog.xml'
+                    local_source.write_bytes(data)
+                if ui and name == _MERC_SCV:
+                    data = local_source.read_bytes()
+                    anchor = b'AbilCmd="APRogueBuildMercenaryContracts,Build1" Row="0" Column="4"'
+                    if data.count(anchor) != 1:
+                        raise ValueError('Unexpected mercenary building shortcut layout')
+                    local_source = work / 'MercenaryStructures.xml'
+                    start = data.index(anchor)
+                    end = data.index(b'/>', start) + 2
+                    data = data[:end] + b'\n            ' + _IRON_NEST_CARD + data[end:]
+                    local_source.write_bytes(data.replace(anchor, anchor + b' Requirements="SpireBasicMercShortcut"'))
+                if name == _PLAYER_UNITS and _opening_base_overlay(source):
+                    data = local_source.read_bytes()
+                    start = data.index(b'<CUnit id="AP_SCV">')
+                    end = data.index(b'</CUnit>', start)
+                    unit = data[start:end]
+                    ability = b'<AbilArray Link="AP_TerranBuild"'
+                    cards = b'<CardLayouts CardId="TBl1">'
+                    if unit.count(ability) != 1 or unit.count(cards) != 1:
+                        raise ValueError('Unexpected SCV command card in player data')
+                    unit = unit.replace(b'<AbilArray Link="AP_Repair" />', b'<AbilArray Link="APRogueWorkerArchonWarp" /><AbilArray Link="AP_Repair" />')
+                    # Keep the passive jump-jet indicator on the advanced card.
+                    passive = b'<LayoutButtons Face="AP_SCVCliffJump" Type="Passive" Requirements="AP_HaveSCVCliffJump" Row="2" Column="3" />'
+                    if unit.count(passive)!=1:raise ValueError('SCV main card changed')
+                    merge = b'<LayoutButtons Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Requirements="APRogueWorkerArchonRequired" Row="2" Column="3" />'
+                    unit = unit.replace(passive, merge).replace(b'<CardLayouts CardId="TBl2">', b'<CardLayouts CardId="TBl2">' + passive.replace(b'Row="2" Column="3"',b'Row="1" Column="4"'))
+                    unit = unit.replace(ability, b'<AbilArray Link="SpireIronNestConstruction"/>\n        ' + ability)
+                    unit = unit.replace(cards, cards + b'\n            ' + _IRON_NEST_CARD)
+                    local_source = work / 'ImperialWorker.xml'
+                    local_source.write_bytes(data[:start] + unit + data[end:])
+                if name == _PLAYER_LIB and _opening_base_overlay(source):
+                    data = local_source.read_bytes()
+                    anchor = b'        if ((lp_desiredFaction == "Terr") && (UnitGetType(lp_townHall) != "AP_CommandCenter")) {'
+                    if data.count(anchor) != 1:
+                        raise ValueError('Unexpected starting town hall implementation: ' + name)
+                    opening = _opening_base_overlay(source).read_bytes().rstrip()
+                    local_source = work / 'ImperialPlayer.galaxy'
+                    local_source.write_bytes(data.replace(anchor, opening + b' else ' + anchor.lstrip()))
+                if ui and name == 'Base.SC2Data/APRogue.galaxy':
+                    data = _commander_starting_halls(local_source.read_bytes())
+                    if '选择器官'.encode() not in data:
+                        button='libNtve_gf_CreateDialogItemButton(d,225,60,c_anchorBottom,0,78,StringToText(stFields[i][1]),StringToText("选择科技"),"");'
+                        data=data.replace(button.encode(),('if (stFields[i][3] == "器官") { '+button.replace('选择科技','选择器官')+' } else { '+button+' }').encode())
+                    # The macro-base timer used to emit two English chat lines
+                    # after the localized HUD was already on screen.
+                    data = data.replace(b'APRG_DisplayActiveEffects(player);', b'')
+                    anchor = b'bool APRG_Help_Func('
+                    dispatch = b'operation = StringWord(message, 2);'
+                    start = data.index(anchor)
+                    pos = data.index(dispatch, start) + len(dispatch)
+                    data = data[:pos] + b'\n    if (SpireHudCommand(operation, message, player)) { return true; }' + data[pos:]
+                    local_source = work / 'HUD-APRogue.galaxy'
+                    local_source.write_bytes(data[:start] + (ui / 'Hud.galaxy').read_bytes() + b'\n' + data[start:])
+                if ui and name in {'Base.SC2Data/UI/Layout/DescIndex.SC2Layout', 'Base.SC2Data/UI/FontStyles.SC2Style'}:
+                    if name.endswith('.SC2Layout'):
+                        closing, extra = b'</Desc>', b'<Include path="UI/Layout/SpireCoopEffects.SC2Layout"/>'
+                    else:
+                        closing, extra = b'</StyleFile>', (ui / 'NoticeStyle.xml').read_bytes()
+                    data = local_source.read_bytes()
+                    if data.count(closing) != 1:
+                        raise ValueError('Invalid UI document: ' + name)
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data.replace(closing, extra + b'\n' + closing))
+                if name in {'DocumentInfo', 'DocumentHeader'}:
+                    data = local_source.read_bytes()
+                    local_source = work / (name + '.runtime')
+                    local_source.write_bytes(_runtime_header(data, source) if name == 'DocumentHeader' else _runtime_dependencies(data))
+                prepared[name] = local_source
+                expected[name] = _file_digest(local_source)
+        def open_archive(path, flags=0):
+            handle = C.c_void_p()
+            if not lib.SFileOpenArchive(str(path), 0, flags, C.byref(handle)):
+                raise OSError('Cannot open runtime package: ' + str(path))
+            return handle
+        def close_archive(handle):
+            if not lib.SFileCloseArchive(handle):
+                raise OSError('Cannot finalize runtime package: ' + str(stage))
+        def update(in_place, names):
+            if in_place:
+                shutil.copyfile(target, stage)
+                handle = open_archive(stage)
+            else:
+                handle = C.c_void_p()
+                if stage.exists():
+                    stage.unlink()
+                if not lib.SFileCreateArchive(str(stage), 0x00300000, len(members) + 16, C.byref(handle)):
+                    raise OSError('Cannot create runtime package: ' + str(stage))
+            try:
+                if in_place and members.keys() - old_members:
+                    if not lib.SFileSetMaxFileCount(handle, len(members) + 16):
+                        raise OSError('Cannot expand runtime package file table')
+                for name in sorted(removed if in_place else ()):
+                    if lib.SFileHasFile(handle, _member_name(name)) and not lib.SFileRemoveFile(handle, _member_name(name), 0):
+                        raise OSError('Cannot remove runtime member: ' + name)
+                for name in sorted(names):
+                    if not lib.SFileAddFileEx(handle, str(prepared[name]), _member_name(name), 0x80000200, 2, 2):
+                        raise OSError('Cannot package runtime member: ' + name)
+            finally:
+                close_archive(handle)
+            handle = open_archive(stage, 0x100)
+            try:
+                for name in names:
+                    if _archive_digest(lib, handle, name) != expected[name]:
+                        raise OSError('Runtime member verification failed: ' + name)
+                for name in removed:
+                    if lib.SFileHasFile(handle, _member_name(name)):
+                        raise OSError('Removed runtime member is still present: ' + name)
+            finally:
+                close_archive(handle)
+        prepare(changed)
+        if incremental:
+            try:
+                handle = open_archive(target, 0x100)
+                try:
+                    changed = {n for n in changed if not lib.SFileHasFile(handle, _member_name(n)) or _archive_digest(lib, handle, n) != expected[n]}
+                finally:
+                    close_archive(handle)
+                if changed or removed:
+                    update(True, changed)
+            except (OSError, ValueError):
+                # The existing package is untouched until a verified stage is ready.
+                logging.getLogger('Starcraft2').exception('Incremental runtime package update failed; rebuilding %s', target)
+                incremental = False
+        if not incremental:
+            prepare(members)
+            update(False, members)
+        current = _source_signature(source)[1]
+        if current != signature:
+            raise OSError('Component source changed during runtime packaging: ' + str(source))
+        staged_manifest = work / 'source.json'
+        staged_manifest.write_text(json.dumps(signature, ensure_ascii=False), encoding='utf-8')
+        if stage.is_file():
+            os.replace(stage, target)
+        os.replace(staged_manifest, manifest)
+    return target
+
+def install():
+    from worlds._sc2common.bot import maps
+    from worlds._sc2common.bot.paths import Paths
+    original = maps.get
+    def get(name):
+        wanted = (name + '.SC2Map').casefold()
+        for folder, directories, _ in os.walk(Paths.MAPS / 'ArchipelagoCampaign'):
+            for directory in directories:
+                if directory.casefold() == wanted:
+                    return maps.Map(compiled_map(Path(folder) / directory, Paths.MAPS))
+            directories[:] = [d for d in directories if not d.lower().endswith('.sc2map')]
+        return original(name)
+    maps.get = get

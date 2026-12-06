@@ -1,0 +1,223 @@
+/*
+ * 旅程创建（setup）。数值照抄 slay_setup_layout.build_setup_modules：
+ * 栈间距 12 / 内边距 3，模块内边距 12、间距 8，标题 18/高 30；
+ * 模式行间距 10、模块高 148；种族模块高 112（行高 44、复选框宽 44、间距 10）；
+ * 关卡数量模块高 128；指挥官模块高 110；旅程信息网格间距 12、字段高 60。
+ * 颜色全走 tokens.css；Kivy 的 canvas 画法换成 CSS 渐变/描边（docs/parity.md）。
+ */
+
+.setup {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px;
+}
+
+.setup__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 3px;
+  overflow: auto;
+}
+
+.setup__module {
+  flex: none;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup__module--mode { height: 148px; }
+.setup__module--races { height: 112px; }
+.setup__module--counts { height: 128px; }
+.setup__module--commander { min-height: 110px; }
+.setup__module--identity { container-type: inline-size; }
+
+.setup__heading {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+
+/* 游戏模式：三个按钮平分，标题 14 + 说明 12 */
+.setup__modes { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.setup__mode { flex: 1; flex-direction: column; gap: 2px; font-size: 14px; padding: 4px 8px; }
+.setup__mode small { font-size: 12px; color: var(--muted); }
+.setup__mode.is-active { border-color: var(--accent); color: var(--text); }
+
+/* 旅程信息：列数按模块宽度 3 / 2 / 1（Kivy reflow 用 1000、660 两个断点） */
+.setup__identity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 999px) { .setup__identity { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 659px) { .setup__identity { grid-template-columns: minmax(0, 1fr); } }
+
+.setup__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.setup__label {
+  height: 22px;
+  line-height: 22px;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Field 的输入行：Kivy 的 TextInput 在这一页高 34。 */
+.setup__field .block-field__label {
+  height: 22px; line-height: 22px; font-size: 13px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.setup__field .block-field__control { height: 34px; }
+
+/* 旅程难度面板（Kivy 高 220、内边距 12、间距 5） */
+.setup__diff { flex: none; display: flex; flex-direction: column; gap: 5px; padding: 12px; }
+.setup__diff-head { display: flex; align-items: center; height: 32px; }
+.setup__diff-title { font-size: 16px; color: var(--accent); }
+.setup__check { margin-left: auto; width: 160px; font-size: 13px; }
+.setup__check .block-toggle__input { width: 28px; height: 28px; }
+.setup__slider { margin: 0 56px; }
+.setup__slider .block-field__control { height: 32px; }
+
+.setup__stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 70px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.setup__stop {
+  width: 96px;
+  height: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+.setup__stop.is-active { border-color: var(--accent); }
+.setup__stop:disabled { opacity: .38; cursor: default; }
+.setup__badge { width: 34px; height: 34px; object-fit: contain; }
+
+.setup__desc { margin: 0; min-height: 80px; font-size: 13px; line-height: 1.2; white-space: pre-line; }
+
+.setup__custom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+/* 可用种族：复选框 44、标签 14、行距 10 */
+.setup__races { display: flex; gap: 10px; height: 44px; align-items: center; }
+.setup__race { gap: 6px; font-size: 14px; }
+.setup__race .block-toggle__input { width: 44px; height: 44px; }
+
+/* 关卡数量：按钮平分 + 输入框 78 + 范围提示 110 */
+.setup__count { display: flex; align-items: center; gap: 8px; height: 36px; }
+.setup__count .btn { flex: 1; height: 36px; padding: 0 6px; }
+.setup__num { flex: none; flex-direction: row; align-items: center; gap: 8px; }
+.setup__num .block-field__control { width: 78px; height: 36px; padding: 0 10px; }
+.setup__num .block-field__hint { flex: none; width: 110px; }
+
+/* 指挥官模式：勾选框 44 + 标题 17 + 说明 12 */
+.setup__commander { display: flex; gap: 8px; height: 32px; }
+.setup__commander .block-toggle__input { width: 44px; height: 44px; }
+.setup__commander .block-toggle__label { font-family: var(--font-display); font-size: 17px; }
+
+/* 指挥官卡片：头像 + 名字 + 种族 + 一句说明（Kivy 选择页的信息区压成一张卡）。 */
+.setup__commanders { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.setup__commander-btn {
+  flex: 1 1 232px;
+  height: auto;
+  min-height: 96px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  align-items: start;
+  gap: 2px 10px;
+  text-align: left;
+}
+.setup__commander-art { grid-row: 1 / span 3; width: 54px; height: 65px; object-fit: contain; }
+.setup__commander-name { font-family: var(--font-display); font-size: 16px; }
+.setup__commander-race { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.setup__commander-race img { width: 16px; height: 17px; }
+.setup__commander-line { font-size: 12px; line-height: 1.4; color: var(--muted); }
+/* 选中态：边框与名字跟指挥官的 accent 走（后端 commander_identity 的 accent）。 */
+.setup__commander-btn.is-active { border-color: var(--accent); }
+.setup__preview { font-size: 11px; color: var(--warn); }
+.setup__note { margin: 0; font-size: 12px; color: var(--muted); }
+
+/* 底部动作行（Kivy 按钮行高 52） */
+.setup__footer { display: flex; align-items: center; gap: 12px; }
+.setup__footer .btn { height: 52px; padding: 0 22px; }
+.setup__error { margin: 0; font-size: 13px; color: var(--danger); }
+
+/* 存档名称 + 「随机命名」：Kivy 的行是输入框 + 宽 100 的按钮（slay_launcher.py:1254-1263） */
+.setup__nameRow { display: flex; gap: 8px; align-items: flex-end; min-width: 0; }
+.setup__nameRow .setup__field { flex: 1; min-width: 0; }
+.setup__nameRow .btn { flex: none; height: 34px; padding: 0 14px; }
+
+/* 额外设置：Kivy 的「额外设置」分页（slay_theme.py:507）折叠成三列栅格 */
+.setup__module--extra { flex: none; }
+.setup__extra {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: center;
+}
+.setup__extra .block-toggle { font-size: 13px; }
+.setup__extra .block-toggle__input { width: 30px; height: 30px; }
+/* 带说明的两个开关横跨整行，说明跟在勾选框后面 */
+.setup__extraWide { grid-column: 1 / -1; }
+
+/* 立绘舞台 —— 复刻 Kivy slay_commander_ui.py:281-287 的裁切：
+ *   立绘高 = 屏高 x 1.65，宽由图片自身宽高比（ratio）得到；
+ *   art.center_x = 屏宽 x .76，art.top = 屏高 x (1.65 x face - .19)（top 向上量，
+ *   等价于图顶在舞台上沿之上 (19 - 165 x face)% 处，脸落在舞台 19% 高）。
+ * 同一组数写成 background-size / background-position（容器查询单位 = 舞台自身尺寸），
+ * --ratio 只决定横向中心，--face 是 face_from_top。 */
+.setup__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  animation: setup-stage-in .28s ease-out;
+}
+.setup__stage--out { animation: setup-stage-out .28s ease-out forwards; }
+.setup__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--portrait);
+  background-repeat: no-repeat;
+  background-size: auto calc(165 * 1cqh);
+  background-position:
+    calc(76cqw - 82.5 * var(--ratio) * 1cqh)
+    calc((19 - 165 * var(--face)) * 1cqh);
+}
+/* 左暗右透的压幕（Kivy 的 shade 渐变，:85-88）：表单可读，右侧露脸。 */
+.setup__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--base) 26%, rgb(4 6 10 / 72%) 48%,
+    rgb(4 6 10 / 12%) 76%, transparent);
+}
+@keyframes setup-stage-in { from { opacity: 0; } }
+@keyframes setup-stage-out { to { opacity: 0; } }
+
+/* 表单留在左侧（Kivy 左栏 .55/.61）；右栏给立绘。窄窗口保底 720px。 */
+.setup--stage .setup__stack { width: min(100%, max(64%, 720px)); }
+.setup__stack, .setup__footer { position: relative; z-index: 1; }

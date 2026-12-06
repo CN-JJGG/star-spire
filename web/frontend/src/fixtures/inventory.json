@@ -1,0 +1,245 @@
+{
+  "event": "inventory",
+  "rows": [
+    {
+      "name": "战斗补给",
+      "title": "战斗补给",
+      "description": "本关开局提供补给。",
+      "icon": "btn-ability-hornerhan-salvagebonus.png",
+      "quality": "epic",
+      "token": "630cb40c71c0f2f130246322",
+      "holding": "持有 ×2",
+      "origin": "来源：商店 2",
+      "eligible": true
+    },
+    {
+      "name": "跳虫",
+      "title": "跳虫",
+      "description": "普通异虫单位，可在仓库里分解为基因材料。",
+      "icon": "btn-unit-zerg-zergling.png",
+      "quality": "rare",
+      "token": "a1b2c3d4e5f60718293a4b5c",
+      "holding": "已获得",
+      "origin": "来源：军需品 1",
+      "eligible": true,
+      "salvage": true
+    },
+    {
+      "name": "陆战队员",
+      "title": "陆战队员",
+      "description": "基础人类单位。",
+      "icon": "btn-unit-terran-marine.png",
+      "quality": "common",
+      "token": "b1b2c3d4e5f60718293a4b5c",
+      "eligible": true,
+      "holding": "等级：2",
+      "origin": "来源：军需品 · 商店"
+    }
+  ],
+  "primal": null,
+  "summary": "消耗品 1",
+  "running": false,
+  "archive": {
+    "title": "装备档案",
+    "tabs": [
+      {
+        "id": "relics",
+        "label": "永久遗物"
+      },
+      {
+        "id": "potions",
+        "label": "消耗品"
+      },
+      {
+        "id": "pending",
+        "label": "已准备 · 下一场兼容战斗生效"
+      },
+      {
+        "id": "support",
+        "label": "战斗支援"
+      }
+    ],
+    "filters": [
+      {
+        "id": "all",
+        "label": "全部"
+      },
+      {
+        "id": "general",
+        "label": "普通遗物"
+      },
+      {
+        "id": "unit",
+        "label": "单位遗物"
+      },
+      {
+        "id": "initial",
+        "label": "初始遗物"
+      }
+    ],
+    "labels": {
+      "close": "关闭",
+      "use": "为下一战准备",
+      "finale": "终章不可使用",
+      "disable": "临时禁用（下关生效）",
+      "restore": "下关恢复启用",
+      "discard": "丢弃1份"
+    },
+    "empty": "当前分类暂无物品。",
+    "entries": [
+      {
+        "key": "relic::commander_hyperion",
+        "storage": "relics",
+        "token": "03aa62be1b974caf1d153bdc",
+        "title": "休伯利安已抵达",
+        "description": "解锁佣兵事务所，旅程开始时获得一个休伯利安呼叫器。此后每完成5场战斗，获得一个休伯利安呼叫器；支援栏已满时暂存待领取。\n\n独特 · 指挥官遗物",
+        "icon": "icons/btn-unit-terran-battlecruiser.png",
+        "quality": 8,
+        "color": "#FFE29A",
+        "counter": "0/5",
+        "unitRelic": false,
+        "initialOnly": true,
+        "disabled": false,
+        "blocked": false,
+        "action": "toggle",
+        "canDiscard": false
+      },
+      {
+        "key": "relic::air_support",
+        "storage": "relics",
+        "token": "ac805c6cca1b29c138a77d11",
+        "title": "隼翼航戒",
+        "description": "随机生成盟军飞行器进攻敌人，但你无法控制它们。\n\n获得后，在本次旅程中永久生效。\n\n品质：普通",
+        "icon": "events/war3_btnringjadefalcon.png",
+        "quality": 1,
+        "color": "#DCE3EB",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "toggle",
+        "canDiscard": false
+      },
+      {
+        "key": "relic::boon_heavy_armor",
+        "storage": "relics",
+        "token": "a4cc8098a7c6f446b3f3c670",
+        "title": "重型装甲",
+        "description": "你的雷神、雷兽和执政官护甲增加10。\n\n获得后，在本次旅程中永久生效。\n\n单位遗物\n种族遗物：人类 / 异虫",
+        "icon": "icons/btn-tips-armory.png",
+        "quality": 6,
+        "color": "#54DAD1",
+        "counter": null,
+        "unitRelic": true,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "toggle",
+        "canDiscard": false
+      },
+      {
+        "key": "relic::initial_roaring_conch",
+        "storage": "relics",
+        "token": "b21a4ea750d0d2de5307ec25",
+        "title": "轰鸣海螺",
+        "description": "进入高危战斗时，开局额外获得500晶体矿和500高能瓦斯，前三座建筑瞬间建造。\n\n品质：初始",
+        "icon": "events/war3_btnhornofcenarius.png",
+        "quality": 0,
+        "color": "#FFD166",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": true,
+        "disabled": false,
+        "blocked": false,
+        "action": "toggle",
+        "canDiscard": false
+      },
+      {
+        "key": "potion::air_support",
+        "storage": "potions",
+        "token": "0e5d0e7cd5f16c8fe4ff129b",
+        "title": "舰队支援终端",
+        "description": "随机生成盟军飞行器进攻敌人，但你无法控制它们。\n\n在航线中使用：仅在下一场兼容的战斗中生效。\n\n品质：精良",
+        "icon": "icons/btn-ability-terran-scannersweep.png",
+        "quality": 2,
+        "color": "#63D58B",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "use",
+        "canDiscard": true
+      },
+      {
+        "key": "potion::assembly_line",
+        "storage": "potions",
+        "token": "670fe7099ddfee9e8e122b5f",
+        "title": "自动装配模块",
+        "description": "所有生产速度提高50%。\n\n在航线中使用：仅在下一场兼容的战斗中生效。\n\n品质：精良",
+        "icon": "icons/btn-upgrade-increasedupgraderesearchspeed.png",
+        "quality": 2,
+        "color": "#63D58B",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "use",
+        "canDiscard": true
+      },
+      {
+        "key": "potion::blink_blessing",
+        "storage": "pending",
+        "token": "3578adf6e4bcf6061197cb9c",
+        "title": "相位跃迁模块",
+        "description": "你的所有单位都拥有闪现技能。\n\n在航线中使用：仅在下一场兼容的战斗中生效。\n\n品质：精良",
+        "icon": "icons/btn-upgrade-nova-blink.png",
+        "quality": 2,
+        "color": "#63D58B",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "",
+        "canDiscard": false
+      },
+      {
+        "key": "potion::combat_1",
+        "storage": "support",
+        "token": "4e93504407242fe8a265effc",
+        "title": "晶体矿储备剂",
+        "description": "品质：普通\n\n立即获得1000晶体矿。",
+        "icon": "icons/icon-mineral-nobg.png",
+        "quality": 1,
+        "color": "#DCE3EB",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "",
+        "canDiscard": true
+      },
+      {
+        "key": "potion::combat_5",
+        "storage": "support",
+        "token": "b5164b662e959eaf31a2cdaa",
+        "title": "休伯利安呼叫器",
+        "description": "品质：史诗\n\n在指定位置召唤一艘可控制的休伯利安，采用自由之翼版本；移除其传奇抗性，能力按本模组的休伯利安规则结算。",
+        "icon": "icons/btn-unit-terran-battlecruiser.png",
+        "quality": 4,
+        "color": "#BA80F5",
+        "counter": null,
+        "unitRelic": false,
+        "initialOnly": false,
+        "disabled": false,
+        "blocked": false,
+        "action": "",
+        "canDiscard": true
+      }
+    ]
+  }
+}

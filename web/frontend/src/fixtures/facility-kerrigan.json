@@ -1,0 +1,281 @@
+{
+  "event": "facility",
+  "commander": "kerrigan",
+  "credits": 720,
+  "creditFloor": 0,
+  "permissions": [],
+  "offers": [],
+  "level": 6,
+  "levelCap": 100,
+  "remaining": 2,
+  "traits": [
+    {
+      "key": "life",
+      "name": "生命值",
+      "points": 3,
+      "delta": 60,
+      "step": 20,
+      "add": true
+    },
+    {
+      "key": "damage",
+      "name": "伤害",
+      "points": 1,
+      "delta": 2,
+      "step": 2,
+      "add": true
+    },
+    {
+      "key": "armor",
+      "name": "护甲",
+      "points": 0,
+      "delta": 0,
+      "step": 1,
+      "add": true
+    },
+    {
+      "key": "energy",
+      "name": "能量恢复",
+      "points": 0,
+      "delta": 0,
+      "step": 0.15,
+      "add": true
+    },
+    {
+      "key": "regen",
+      "name": "生命恢复",
+      "points": 0,
+      "delta": 0,
+      "step": 0.2,
+      "add": true
+    },
+    {
+      "key": "speed",
+      "name": "攻击间隔",
+      "points": 0,
+      "delta": 0,
+      "step": -0.1,
+      "add": true
+    }
+  ],
+  "running": false,
+  "detail": {
+    "id": "kerrigan",
+    "name": "凯瑞甘",
+    "races": [
+      "zerg"
+    ],
+    "raceLabel": "种族",
+    "portrait": "/assets/commanders/kerrigan.png",
+    "icon": "/assets/commanders/kerrigan_icon.png",
+    "background": "/assets/commanders/background_swarm.png",
+    "accent": "#CC96F5",
+    "raceIcons": [
+      "/assets/commanders/race_zerg.png"
+    ],
+    "unitLabel": "初始兵种",
+    "startingUnit": {
+      "key": "item:Swarm Queen",
+      "label": "虫后",
+      "icon": "icons/btn-unit-zerg-broodqueen.png",
+      "markup": "[ref=starting-unit][u]虫后[/u][/ref]"
+    },
+    "startingRelic": {
+      "key": "relic::commander_swarm_fury",
+      "title": "虫群之怒",
+      "icon": "icons/btn-ability-kerrigan-fury.png",
+      "description": "每次获得生物单位时，无论来自奖励还是购买，随机获得该单位的一项尚未满级的单位科技；所有专属单位科技已满时不生效。",
+      "quality": 8,
+      "color": "#FFE29A",
+      "qualityLine": "独特 · 指挥官遗物"
+    },
+    "forbidden": {
+      "title": "禁用军需品",
+      "count": 0,
+      "items": []
+    },
+    "supplies": {
+      "title": "特色军需品",
+      "count": 25,
+      "empty": "无",
+      "groups": [
+        {
+          "id": "units",
+          "label": "单位与建筑",
+          "count": 4,
+          "items": [
+            {
+              "key": "item:Devouring Ones",
+              "name": "噬兽",
+              "description": "传奇精英跳虫变种，攻速与护甲远超常规跳虫，在掠食者巢穴中召唤。\n“别拿普通跳虫的眼光看它们，这帮家伙连重甲坦克都敢直接啃。”\n定位：精英佣兵近战 / 高攻速破甲前排",
+              "icon": "icons/btn-unit-zerg-zergling-scr.png"
+            },
+            {
+              "key": "item:Hunter Killers",
+              "name": "屠猎者",
+              "description": "臭名昭著的精英刺蛇族群，火力猛烈、身板厚实，是虫群远程输出的王牌。\n“老兵们对‘屠猎者’三个字的PTSD，至今没一个心理医生能治好。”\n定位：精英佣兵远程 / 王牌对地对空火力",
+              "icon": "icons/btn-unit-zerg-hydralisk-remastered.png"
+            },
+            {
+              "key": "item:Wise Old Torrasque",
+              "name": "睿智的老暴龙兽",
+              "description": "身经百战的传奇老暴龙兽，体魄惊人、破坏力无双，宛如不可阻挡的活体城墙。\n“活了这么久还没被虫群淘汰，靠的不是运气，是真没人打得动它。”\n定位：精英佣兵终极巨兽 / 顶级前排破阵核心",
+              "icon": "icons/btn-unit-zerg-ultralisk-remastered.png"
+            },
+            {
+              "key": "item:Yggdrasil",
+              "name": "尤克特拉希尔",
+              "description": "巨型传奇王虫变种，不仅视野开阔、身板硬朗，还能同时装载地面部队甚至虫群建筑。\n“别人空投士兵，它直接把一整座基地打包空投到你家后院。”\n定位：精英佣兵巨型运输 / 战略级兵力与建筑空投",
+              "icon": "icons/btn-unit-zerg-overlord@scbw.png"
+            }
+          ]
+        },
+        {
+          "id": "technology",
+          "label": "科技",
+          "count": 21,
+          "items": [
+            {
+              "key": "item:5 Kerrigan Levels",
+              "name": "凯瑞甘等级 +5",
+              "description": "凯瑞甘的等级提高 5。\n基础等级上限为100。",
+              "icon": "icons/btn-ability-kerrigan-revive.png"
+            },
+            {
+              "key": "item:Ability Efficiency (Kerrigan Passive)",
+              "name": "技能专精（凯瑞甘被动）",
+              "description": "凯瑞甘的技能冷却时间和能量消耗降低20%。",
+              "icon": "icons/btn-ability-kerrigan-abilityefficiency.png"
+            },
+            {
+              "key": "item:Apocalypse (Kerrigan Ability)",
+              "name": "天启（凯瑞甘技能）",
+              "description": "凯瑞甘对大范围内的敌人造成 300 点伤害，对建筑额外造成 400 点伤害。",
+              "icon": "icons/btn-ability-kerrigan-apocalypse.png"
+            },
+            {
+              "key": "item:Assimilation Aura (Kerrigan Ability)",
+              "name": "同化光环（凯瑞甘技能）",
+              "description": "附近所有敌人被击杀时掉落资源。",
+              "icon": "icons/btn-upgrade-kerrigan-assimilationaura.png"
+            },
+            {
+              "key": "item:Chain Reaction (Kerrigan Passive)",
+              "name": "连锁反应（凯瑞甘被动）",
+              "description": "凯瑞甘的攻击对主目标造成正常伤害后，弹射到附近其他敌人。",
+              "icon": "icons/btn-ability-swarm-kerrigan-chainreaction.png"
+            },
+            {
+              "key": "item:Crushing Grip (Kerrigan Ability)",
+              "name": "粉碎勒握（凯瑞甘技能）",
+              "description": "凯瑞甘使目标区域内的敌人昏迷 3 秒，并持续造成共 30 点伤害。英雄单位不会昏迷。",
+              "icon": "icons/btn-ability-swarm-kerrigan-crushinggrip.png"
+            },
+            {
+              "key": "item:Drop-Pods (Kerrigan Ability)",
+              "name": "空投囊（凯瑞甘技能）",
+              "description": "凯瑞甘将具有持续时间的原始异虫部队空投到战场。",
+              "icon": "icons/btn-ability-kerrigan-droppods.png"
+            },
+            {
+              "key": "item:Fury (Kerrigan Passive)",
+              "name": "狂怒（凯瑞甘被动）",
+              "description": "凯瑞甘每次攻击暂时使攻击速度提高 15%，最多叠加至 75%。",
+              "icon": "icons/btn-ability-kerrigan-fury.png"
+            },
+            {
+              "key": "item:Heroic Fortitude (Kerrigan Passive)",
+              "name": "英勇刚毅（凯瑞甘被动）",
+              "description": "凯瑞甘的最大生命值增加 200，生命恢复速度翻倍。",
+              "icon": "icons/btn-ability-kerrigan-heroicfortitude.png"
+            },
+            {
+              "key": "item:Immobilization Wave (Kerrigan Ability)",
+              "name": "定身波（凯瑞甘技能）",
+              "description": "对大范围内的敌人造成 100 点伤害，并使其昏迷 10 秒。",
+              "icon": "icons/btn-upgrade-kerrigan-crushinggripwave.png"
+            },
+            {
+              "key": "item:Infest Broodlings (Kerrigan Passive)",
+              "name": "感染巢虫（凯瑞甘被动）",
+              "description": "凯瑞甘伤害的敌人会受到感染，若迅速死亡则生成具有持续时间的巢虫。",
+              "icon": "icons/abilityicon_spawnbroodlings_square.png"
+            },
+            {
+              "key": "item:Kinetic Blast (Kerrigan Ability)",
+              "name": "动能冲击（凯瑞甘技能）",
+              "description": "凯瑞甘从远距离对目标单位或建筑造成 300 点伤害。",
+              "icon": "icons/btn-ability-kerrigan-kineticblast.png"
+            },
+            {
+              "key": "item:Leaping Strike (Kerrigan Ability)",
+              "name": "跳击（凯瑞甘技能）",
+              "description": "凯瑞甘跳向目标，造成 150 点伤害。",
+              "icon": "icons/btn-ability-kerrigan-leapingstrike.png"
+            },
+            {
+              "key": "item:Mend (Kerrigan Ability)",
+              "name": "愈合（凯瑞甘技能）",
+              "description": "凯瑞甘恢复 150 点生命值，附近友方单位恢复 50 点生命值。随后在 15 秒内额外恢复上述数值的 50%。",
+              "icon": "icons/btn-ability-zerg-transfusion-color.png"
+            },
+            {
+              "key": "item:PROGRESSION::kerrigan_reckless_power",
+              "name": "狂放之力",
+              "description": "凯瑞甘的伤害和能量上限提高 50%，但死亡后的复活时间加倍。",
+              "icon": "icons/btn-integrated-power.png"
+            },
+            {
+              "key": "item:PROGRESSION::kerrigan_reckless_speed",
+              "name": "狂放之速",
+              "description": "凯瑞甘的移动速度和攻击速度提高 50%，但复活时间加倍。",
+              "icon": "icons/btn-ability-mengsk-viking-speed.png"
+            },
+            {
+              "key": "item:Primal Form (Kerrigan)",
+              "name": "原始形态（凯瑞甘）",
+              "description": "凯瑞甘化身为原始异虫形态，能量恢复速度大幅提高。",
+              "icon": "icons/btn-unit-zerg-kerriganascended.png"
+            },
+            {
+              "key": "item:Psionic Shift (Kerrigan Ability)",
+              "name": "灵能位移（凯瑞甘技能）",
+              "description": "凯瑞甘冲刺穿过敌人，对路径上的所有敌人造成 50 点伤害。",
+              "icon": "icons/btn-ability-kerrigan-psychicshift.png"
+            },
+            {
+              "key": "item:Spawn Banelings (Kerrigan Ability)",
+              "name": "孵化爆虫（凯瑞甘技能）",
+              "description": "凯瑞甘召唤出6只限时生命的爆虫。",
+              "icon": "icons/abilityicon_spawnbanelings_square.png"
+            },
+            {
+              "key": "item:Spawn Leviathan (Kerrigan Ability)",
+              "name": "召唤利维坦（凯瑞甘技能）",
+              "description": "凯瑞甘召唤强大的飞行利维坦，具有持续时间，可造成巨额伤害，并拥有消耗能量的技能。",
+              "icon": "icons/btn-unit-zerg-leviathan.png"
+            },
+            {
+              "key": "item:Wild Mutation (Kerrigan Ability)",
+              "name": "野性突变（凯瑞甘技能）",
+              "description": "凯瑞甘使区域内所有单位的最大生命值增加 200，攻击速度翻倍，持续 10 秒。",
+              "icon": "icons/btn-ability-kerrigan-wildmutation.png"
+            }
+          ]
+        }
+      ]
+    },
+    "consumables": {
+      "title": "特色消耗品",
+      "count": 1,
+      "items": [
+        {
+          "key": "item:potion::combat_13",
+          "name": "凯瑞甘复制样本",
+          "description": "品质：精良\n\n在基地附近召唤第二个凯瑞甘；这个副本死亡后不会复活。需要已解锁凯瑞甘，且本关有可用的基地。",
+          "icon": "icons/btn-commander-kerrigan.png"
+        }
+      ]
+    }
+  }
+}

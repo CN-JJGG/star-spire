@@ -1,0 +1,430 @@
+/*
+ * 工作流 D：任务简报 / 事件场景（馈赠·宝箱） / 战斗胜利奖励。
+ * 尺寸一律照抄 Kivy 的 dp 数字（默认密度 1dp = 1px），颜色只用 tokens.css 的 var(--x) 合成
+ * —— Kivy 的原始 rgba 写在每条后面，方便对照。
+ * 这里与 Kivy 不等价：Kivy 的面板 / 描边 / 色条 / 扫描线是 canvas 指令绘制，
+ * 这里换成 CSS 渐变 + border + box-shadow 与 repeating-linear-gradient（docs/parity.md）。
+ */
+
+/* ---------- 共用外壳 ----------
+ * 遮罩与 Esc 关闭由集成方的 ui/Sheet 提供（Kivy 的 Popup/ModalView overlay 已由它代劳）；
+ * 这里只把面板按 Kivy 的弹窗尺寸居中，不再画第二层遮罩。
+ * 这里与 Kivy 不等价：briefing / reward 的 auto_dismiss=False（点遮罩不关）在 Sheet 里是关闭的。
+ */
+.story-frame { height: 100%; min-height: 0; display: grid; place-items: center; }
+
+.story-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--base) 80%, transparent);
+}
+/* min(dp(1320), 96%w) × min(dp(900), 94%h)：Sheet 已扣掉边距，这里取可用区域的上下限 */
+.story-modal--brief { width: min(1320px, 100%); height: min(900px, 100%); }
+/* min(dp(670), 92%w) × min(dp(820), 92%h) */
+.story-modal--scene { width: min(670px, 100%); height: min(820px, 100%); }
+/* Popup size_hint=(.92,.78) */
+.story-modal--reward { width: 100%; height: min(78vh, 100%); }
+
+/* rule()：dp(1) 高的分隔线 —— Kivy (.18,.31,.39,1) */
+.story-rule {
+  flex: none;
+  height: 1px;
+  background: color-mix(in srgb, var(--edge) 88%, var(--accent));
+}
+
+/* ---------- 任务简报 ---------- */
+/* header dp(62)，padding [dp(26),dp(10)] —— Kivy fill (.027,.065,.10,.98) */
+.brief__header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 62px;
+  padding: 0 26px;
+  background: color-mix(in srgb, var(--base) 70%, var(--surface));
+}
+.brief__brand { font-size: 19px; letter-spacing: .04em; }
+.brief__brand-en { font: 10px var(--font-display); letter-spacing: .2em; color: var(--muted); }
+
+.brief__body { flex: 1; min-height: 0; display: flex; }
+/* left：padding [dp(28),dp(24)]、spacing dp(9)、size_hint_x=.45 */
+.brief__left {
+  flex: 0 0 45%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 24px 28px;
+}
+/* right：padding [dp(25),dp(24)]、spacing dp(10)、fill (.025,.065,.10,.97)、rail (.16,.28,.36,1) */
+.brief__right {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 25px;
+  border-left: 2px solid color-mix(in srgb, var(--edge) 72%, var(--accent));
+  background: color-mix(in srgb, var(--base) 45%, var(--surface));
+}
+
+.brief__location { margin: 0; height: 24px; font-size: 12px; color: var(--muted); }
+.brief__mission {
+  margin: 0;
+  height: 45px;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 45px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brief__english { margin: 0; height: 20px; font: 12px var(--font-display); color: var(--muted); }
+/* english 为空时 Kivy 把高度也压成 0 */
+.brief__english:empty { display: none; }
+
+/* chips：height dp(58)、spacing dp(10)；chip fill (.035,.09,.14,.9) edge (.19,.32,.40,1) */
+.brief__chips { display: flex; gap: 10px; height: 58px; }
+.brief__chip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 9px;
+  background: color-mix(in srgb, var(--base) 62%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--edge) 78%, var(--accent));
+}
+.brief__chip b { font-size: 14px; font-weight: 500; }
+.brief__chip span { font-size: 11px; color: var(--muted); }
+
+.brief__difficulty { margin: 0; height: 24px; font-size: 12px; color: var(--muted); }
+
+/* reward：height dp(48)，有「其他调整」时 dp(66) */
+.brief__reward { flex: none; display: flex; gap: 14px; height: 48px; }
+.brief__reward--tall { height: 66px; }
+.brief__money { flex: 0 0 55%; display: flex; flex-direction: column; justify-content: center; }
+.brief__money b { font: 25px var(--font-display); line-height: 1.1; color: var(--gold); } /* (.96,.86,.63) */
+.brief__money span { font-size: 11px; color: var(--muted); }
+.brief__breakdown {
+  margin: 0;
+  flex: 1;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: right;
+  white-space: pre-line;
+}
+
+/* tabs：height dp(44)、spacing dp(14)；选中 cyan + 2dp 下划线（action 的 tab 变体）。
+ * 页签骨架走 ui/blocks 的 Tabs（horizontal），这里还原简报的纯文字下划线样式。 */
+.brief__tabs { flex: none; gap: 14px; height: 44px; }
+.brief__tabs .block-tab {
+  flex: none;
+  height: 44px;
+  min-height: 0;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: .03em;
+}
+.brief__tabs .block-tab:hover:not(:disabled) { color: var(--text); border-color: transparent; box-shadow: none; }
+.brief__tabs .block-tab.btn--primary { color: var(--accent); border-bottom-color: var(--accent); }
+
+.brief__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 4px;
+}
+.brief__content section { display: flex; flex-direction: column; gap: 9px; }
+/* heading：dp(16)、height dp(30)、accent */
+.brief__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  height: 30px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.brief__count { font-size: 12px; color: var(--muted); }
+
+/* row()：padding dp(11)、spacing dp(10)、fill (.065,.15,.215,.56)、左侧色条 */
+.brief__row {
+  display: flex;
+  gap: 10px;
+  padding: 11px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border-left: 2px solid color-mix(in srgb, var(--edge) 82%, var(--accent));
+}
+.brief__row--danger { border-left-color: var(--danger); } /* 因子 (.96,.60,.50) */
+.brief__row--ok { border-left-color: var(--ok); }         /* 祝福 (.54,.86,.68) */
+.brief__ico { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.brief__lines { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.brief__rowtitle { margin: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.brief__rowstatus { margin: 0; font-size: 13px; color: color-mix(in srgb, var(--accent) 35%, var(--muted)); } /* 86B3C9 */
+.brief__rowdesc { margin: 0; font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--muted) 72%, var(--text)); overflow-wrap: anywhere; }
+/* 任务简介（briefingText）：与 row 同底纹，无图标无内部间距，按正文段落换行。 */
+.brief__intro {
+  margin: 0;
+  padding: 11px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border-left: 2px solid color-mix(in srgb, var(--edge) 82%, var(--accent));
+  font-size: 12px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--muted) 72%, var(--text));
+  overflow-wrap: anywhere;
+}
+
+/* footer：height dp(44)、spacing dp(10) */
+.brief__footer { flex: none; display: flex; gap: 10px; height: 44px; }
+.brief__footer .btn { height: 44px; }
+.brief__back { flex: 0 0 30%; }
+.brief__skip { flex: 0 0 auto; }
+.brief__start { flex: 1; }
+/* preview 帧（先知视野）：只读简报，页脚没有「开始任务」 */
+.brief__preview { margin: 0; font-size: 12px; color: var(--accent); }
+
+/* rotating_planet 的替身：disc 直径 min((w-48)*.82, h-55, 310)，这里 height 160 定死 → 约 105px */
+.planet {
+  position: relative;
+  flex: none;
+  height: 160px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.planet__disc {
+  position: relative;
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 38% 32%,
+    color-mix(in srgb, var(--accent) 34%, var(--surface)),
+    var(--base) 74%
+  );
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--accent) 20%, transparent),
+    inset -8px -6px 22px color-mix(in srgb, var(--base) 75%, transparent);
+  /* 帧里的 world → planets.ts 的真贴图铺满球面；图取不到时只剩底色。 */
+  background-color: var(--base);
+  background-position: center;
+  background-size: cover;
+}
+/* 球面明暗：贴图之上压一层暗边，替 Kivy GLSL 里那道 rim */
+.planet__disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, transparent 42%, rgb(0 0 0 / .45) 100%);
+  pointer-events: none;
+}
+/* spinAngle = 秒 / 22（弧度），绕一圈 2π×22 ≈ 138s */
+.planet__rock {
+  position: absolute;
+  inset: -35%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--accent) 22%, transparent) 90deg,
+    transparent 190deg
+  );
+  animation: story-spin 138s linear infinite;
+}
+/* 两条轨道：scale 1.12 / 1.25，竖轴压到 .68，整体转 25° */
+.planet__orbit {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--edge));
+  border-radius: 50%;
+  transform: rotate(25deg);
+  pointer-events: none;
+}
+.planet__orbit--inner { width: 118px; height: 80px; opacity: .4; }
+.planet__orbit--outer { width: 131px; height: 89px; opacity: .18; }
+
+@keyframes story-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 事件场景 ---------- */
+/* event_shell：padding dp(14)、spacing dp(9) */
+.event { display: flex; flex-direction: column; gap: 9px; height: 100%; padding: 14px; }
+/* header：height dp(34)、spacing dp(8) */
+.event__head { flex: none; display: flex; align-items: center; gap: 8px; height: 34px; }
+.event__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event__status { flex: none; width: 145px; text-align: right; font-size: 11px; color: var(--muted); }
+
+/* illustration：height min(dp(155), max(dp(80), 15%h))、padding dp(8) */
+.event__illus {
+  position: relative;
+  flex: none;
+  height: clamp(80px, 15vh, 155px);
+  padding: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--base) 55%, var(--surface));
+  border: 1px solid var(--edge);
+}
+.event__img { width: 100%; height: 100%; object-fit: contain; }
+.event__placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 42px;
+  color: var(--accent);
+}
+
+/*
+ * display_filter：每 dp(4) 一条 dp(1) 的暗线（黑 .19），
+ * 外加 32px 宽的亮带（(.35,.75,.8,.025) / (.55,.85,.88,.08) 的细边），
+ * 按 phase -= dt*.10 从下往上/从上往下扫，约 10 秒一轮。
+ */
+.event__crt {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--base) 40%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+}
+.event__crt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 32px;
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    color-mix(in srgb, var(--accent) 7%, transparent) 45%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 51%,
+    transparent 100%
+  );
+  animation: story-crt 10s linear infinite;
+}
+@keyframes story-crt {
+  from { top: -32px; }
+  to { top: 100%; }
+}
+
+/* 内容区：spacing dp(8)、padding (dp(3),dp(4))；正文 15 */
+.event__body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 4px 3px; }
+.event__prose { margin: 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+/* [ref=] 链接：Kivy 是 [u] 下划线 + 颜色（event_copy.py:9-10），点开 event_detail 详情弹窗。 */
+.rich-link { text-decoration: underline; cursor: pointer; }
+.rich-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+
+/* event_option：行高 dp(90)（Kivy 允许压到 dp(60)）、内边距 dp(10)、间距 dp(10)、图标宽 dp(45)。
+ * 骨架走 Card（与馈赠/补给同一份），这里只改纵向排布与配色。 */
+.event__option {
+  gap: 4px;
+  min-height: 90px;
+  padding: 10px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 90%, var(--base));
+  border: 1px solid var(--edge);
+  transition: border-color .12s, background .12s;
+}
+.event__option:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  box-shadow: none; /* .btn:hover 的描边不套在整行卡片上 */
+}
+/* 不可用（available:false）：底纹压暗、标题转灰，说明照原文留着 */
+.event__option.is-off {
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--base) 68%, var(--surface));
+  border-color: color-mix(in srgb, var(--edge) 55%, var(--base));
+}
+.event__option .block-card__head { flex: none; height: auto; align-items: flex-start; gap: 10px; }
+.event__option .block-card__name {
+  font-size: 14px; font-weight: 700; line-height: 1.35;
+  white-space: normal; overflow: visible; overflow-wrap: anywhere;
+}
+.event__option .block-card__desc {
+  overflow: visible;
+  font-size: 14px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere;
+}
+.event__option.is-off .block-card__name { color: var(--muted); }
+.event__opt-ico { flex: none; width: 45px; height: 45px; object-fit: contain; }
+.event__badge { font-weight: 400; color: var(--gold); } /* event_option 徽章 #EBC477 */
+
+.event__footer { flex: none; display: flex; }
+.event__footer .btn { height: 34px; }
+
+/* ---------- 战斗胜利奖励 ---------- */
+/* open_reward：padding dp(14)、spacing dp(10) */
+.supply { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 14px; }
+/* heading('chest')：height dp(70)、padding dp(8)、spacing dp(14)，图标宽 dp(52) */
+.supply__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 70px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border: 1px solid var(--edge);
+}
+.supply__head-ico { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.supply__head-title { font-size: 20px; }
+.supply__head-sub { font-size: 12px; color: color-mix(in srgb, var(--ok) 80%, var(--muted)); } /* ROOMS['chest'] 是 (.36,.84,.66) */
+
+.supply__drop { margin: 0; height: 30px; font-size: 13px; line-height: 30px; color: var(--muted); }
+.supply__reroll { align-self: flex-start; height: 36px; }
+
+/* 网格：Kivy choices(root, minimum=220, height=260, max_columns=3) → CardGrid 覆盖。 */
+.block-grid.supply__grid {
+  gap: 12px;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 260px;
+}
+/* reward_card：padding dp(12)、spacing dp(8)、height dp(260)（底纹/行高由 Card 与网格给）。 */
+.supply__card .block-card__head { flex: none; height: 50px; }
+.supply__ico { flex: none; width: 46px; height: 46px; object-fit: contain; }
+/* reward_card 的 badge 行：dp(11) 常规色，在标题上方（slay_room_ui.py:133）。 */
+.supply__card .block-card__badge { color: color-mix(in srgb, var(--accent) 35%, var(--muted)); }
+.supply__card .block-card__name {
+  font-size: 15px; font-weight: 500; white-space: normal; overflow: visible; overflow-wrap: anywhere;
+}
+.supply__card .block-card__desc {
+  flex: 1; min-height: 36px; overflow: auto;
+  font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere;
+}
+.supply__card .block-card__actions .btn { flex: 1; height: 34px; }
+
+@media (max-width: 900px) {
+  .block-grid.supply__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .block-grid.supply__grid { grid-template-columns: minmax(0, 1fr); }
+}

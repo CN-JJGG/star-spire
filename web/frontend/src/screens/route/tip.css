@@ -1,0 +1,31 @@
+/*
+ * ServerToolTip 的皮：暗底 + 细描边，内边距 [8,5,8,5]（slay_commander_ui.py:174 的
+ * self._tooltip.padding），宽度上限见 Tip.tsx 的 MAX_WIDTH。markup 用 <b>/<em> 表达，
+ * 换行靠 white-space: pre-line（正文里的 \n 就是 Kivy 的换行）。
+ */
+.tip {
+  position: fixed;
+  z-index: 80;
+  transform: translate(-50%, -100%);
+  padding: 5px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  background: rgb(4 10 15 / 98%);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 55%);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.tip b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tip em {
+  color: var(--muted);
+  font-style: normal;
+}

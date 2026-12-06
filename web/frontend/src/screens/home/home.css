@@ -1,0 +1,275 @@
+/*
+ * 主菜单尺寸照抄 slay_home.build_home()：菜单项高 48/36/44，字号 20/16，
+ * 前言框 padding 22 / spacing 12，标题图占 40%×28%（中心 x = 左栏 + 18%）。
+ * 这里与 Kivy 不等价：GLSL 球体换成 CSS 渐变 + 旋转 conic（docs/parity.md）。
+ */
+.home {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.home__stars,
+.home__haze {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.home__stars { background-image: url("/assets/mainmenustars.png"); opacity: 0.9; }
+.home__haze { background-image: url("/assets/mainmenustardust.png"); opacity: 0.32; }
+
+/* 直径 max(h*1.25, w*.62)，原点偏移 (-26%, +57%)，与 layout() 一致。 */
+.home__globe {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max(125vh, 62vw);
+  aspect-ratio: 1;
+  transform: translate(-26%, 57%);
+  border-radius: 50%;
+  overflow: hidden;
+  background: url("/assets/planets/ui_screens_multiplayer_bg_planet_diff.png") center / cover;
+  box-shadow: 0 0 90px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.home__globe::before,
+.home__planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 58%, color-mix(in srgb, var(--text) 14%, transparent) 72%, transparent 86%);
+  animation: home-spin var(--spin, 166.7s) linear infinite;
+  filter: blur(6px);
+  pointer-events: none;
+}
+.home__globe::before { --spin: 166.7s; }
+.home__globe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, transparent 24%, color-mix(in srgb, var(--base) 82%, transparent) 78%);
+}
+@keyframes home-spin { to { transform: rotate(1turn); } }
+
+.home__planet {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home__planet img { width: 100%; height: 100%; object-fit: cover; }
+.home__planet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, transparent 50%, color-mix(in srgb, var(--atmosphere) 55%, transparent) 100%);
+}
+
+/* orbit Lines：(x+w*.27, y+h*.19, w*.72, h*.65) 与 (.38, .11, .58, .81)，width dp(.6)。 */
+.home__orbit {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.home__orbit--inner { left: 27%; bottom: 19%; width: 72%; height: 65%; }
+.home__orbit--outer { left: 38%; bottom: 11%; width: 58%; height: 81%; }
+
+/* 标题图 40%×28%，中心 x = left + w*.18 + 4px，底边 70%；副标题底边 66.5%。 */
+.home__brand {
+  position: absolute;
+  left: calc(max(28px, 9%) + 18% + 4px);
+  bottom: 70%;
+  width: 40%;
+  height: 28%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.home__brand img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.home__subtitle {
+  position: absolute;
+  left: calc(max(28px, 9%) + 18% + 4px);
+  bottom: 66.5%; /* slay_home.py:258 subtitle.y=y+h*.665 */
+  text-shadow: 0 1px 6px rgb(0 0 0 / 90%);
+  width: 36%;
+  height: 26px;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  text-align: center;
+  color: var(--text);
+}
+
+.home__menu { position: absolute; inset: 0; pointer-events: none; }
+.home__item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 20px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.home__item--major { left: max(28px, 9%); width: 36%; height: 48px; font-size: 20px; }
+.home__item--new { bottom: 60%; }
+/* slay_home.py:214 font_size=dp(20 if key in ('new','exit') else 16) —— load 是 16。 */
+.home__item--load { bottom: 51%; font-size: 16px; }
+.home__item--exit { left: 67%; bottom: 10%; width: 26%; height: 44px; }
+.home__item--minor { left: max(28px, 9%); width: 36%; height: 36px; font-size: 16px; }
+
+/* MenuCommand：5px 方点指示灯 + 1px 细横线，hover/按下才亮。 */
+.home__item::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateY(-50%);
+  background: var(--accent);
+  opacity: 0.22;
+}
+.home__item::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 12px;
+  bottom: 3px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.22;
+}
+.home__item:hover,
+.home__item:focus-visible,
+.home__item:active { color: var(--text); }
+.home__item:hover::before,
+.home__item:hover::after,
+.home__item:focus-visible::before,
+.home__item:focus-visible::after,
+.home__item:active::before,
+.home__item:active::after { opacity: 0.85; }
+.home__item:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* 禁用态：有存档时的「开始冒险」（Kivy 的 Button.disabled，slay_theme.py:603）。 */
+.home__item:disabled,
+.home__item:disabled:hover,
+.home__item:disabled:focus-visible,
+.home__item:disabled:active { color: var(--muted); cursor: not-allowed; text-shadow: none; }
+.home__item:disabled::before,
+.home__item:disabled::after { opacity: 0.1; }
+
+/* 菜单列压在明亮的地球贴图上，Kivy 侧靠 UI 层本身的暗色渐变；这里补一层左侧压暗 + 文字投影。 */
+.home__menu::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 46%;
+  background: linear-gradient(90deg, rgb(2 6 10 / 72%), rgb(2 6 10 / 34%) 62%, transparent);
+  pointer-events: none;
+}
+.home__item { text-shadow: 0 1px 5px rgb(0 0 0 / 85%); }
+.home__item:hover, .home__item:focus-visible, .home__item:active { text-shadow: 0 1px 6px rgb(0 0 0 / 95%); }
+
+/* 前言框：pos (57%, 23%)，size (37%, 64%)，padding 22，spacing 12。 */
+.home__frame {
+  position: absolute;
+  left: 57%;
+  bottom: 23%;
+  width: 37%;
+  height: 64%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: color-mix(in srgb, var(--base) 94%, transparent);
+  border: 1px solid var(--edge);
+}
+/* BorderImage 20/24 九宫格边框（Kivy 的 mechanical 层）。 */
+.home__frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 20px solid transparent;
+  border-image: url("/assets/ui_battlenet_glues_pageassets_dialogstandardborder_noglow.png") 20 24 20 24 fill stretch;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.home__heading {
+  position: relative;
+  margin: 0;
+  height: 28px;
+  font-size: 19px;
+  font-weight: normal;
+  text-align: left;
+  color: var(--accent);
+}
+.home__preface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.22;
+  color: var(--text);
+  line-break: strict;
+  word-break: keep-all;
+  white-space: pre-wrap;
+}
+.home__preface::-webkit-scrollbar { width: 3px; }
+.home__preface::-webkit-scrollbar-thumb { background: var(--accent); }
+.home__preface::-webkit-scrollbar-track { background: transparent; }
+/* 制作名单（slay_theme.py:395-432）：标题/名字 20，说明 16，可滚动列表 + 「关闭」。 */
+.home__credits {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 22px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.home__credits-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--accent);
+}
+.home__credits-list { overflow-y: auto; display: grid; gap: 16px; align-content: start; }
+.home__credits-list::-webkit-scrollbar { width: 3px; }
+.home__credits-list::-webkit-scrollbar-thumb { background: var(--accent); }
+.home__credits-row { display: grid; gap: 4px; }
+.home__credits-name { margin: 0; font-size: 18px; font-weight: normal; color: var(--accent); }
+.home__credits-desc { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.home__credits-close { justify-self: start; }
+
+/* 退出确认 / 已断开（slay_home.py:211 manager.stop() 的两态提示）。 */
+.home__exit {
+  height: 100%;
+  padding: 22px;
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.home__exit-title { margin: 0; font-size: 20px; font-weight: normal; color: var(--accent); }
+.home__exit-note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text); }
+.home__exit-actions { display: flex; gap: 10px; }
+

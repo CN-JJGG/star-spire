@@ -1,0 +1,54 @@
+/*
+ * 装备档案（slay_room_ui.gear_collection :238-266）与详情（gear_details :192-236）。
+ * 度量照 Kivy：档案 Popup 86%×78%（由 ui/Sheet 的全屏遮罩承担）、卡片 220 高、图标 46、
+ * 计数徽章 24×16（:152-163）；详情图标 76、内边距 16、间距 12。颜色只用 styles/tokens.css 的令牌。
+ */
+.gear {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px;
+  overflow: hidden;
+}
+.gear__head { display: flex; align-items: center; gap: 14px; }
+.gear__head h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
+.gear__count { font-size: 13px; color: var(--muted); }
+.gear__head .btn { margin-left: auto; min-height: 30px; padding: 0 12px; font-size: 13px; }
+
+.gear__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.gear__tab { height: 34px; min-height: 0; padding: 0 12px; font-size: 13px; }
+.gear__tab-count { color: var(--muted); font-size: 12px; }
+.gear__filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.gear__filter { height: 30px; min-height: 0; padding: 0 10px; font-size: 12px; }
+
+/* 卡片高照 reward_card 的 220；说明放不下的部分由详情补全。 */
+.gear__grid { grid-auto-rows: 220px; }
+.gear__desc { display: block; max-height: 110px; overflow: hidden; }
+.gear__ico { position: relative; display: block; width: 46px; height: 46px; flex: none; }
+.gear__ico img { width: 100%; height: 100%; object-fit: contain; }
+.gear__ico--lg { width: 76px; height: 76px; }
+.gear__badge {
+  position: absolute; right: 0; bottom: 0; min-width: 24px; height: 16px; padding: 0 2px;
+  line-height: 16px; text-align: center; font-size: 11px; font-style: normal; color: #fff;
+  background: rgb(5 10 13 / 90%); border-radius: 3px;
+}
+
+.gear__veil {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
+  padding: 24px; background: rgb(2 5 9 / 72%);
+}
+.gear__detail {
+  width: min(720px, 100%); max-height: 100%;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 18px;
+  background: color-mix(in srgb, var(--surface) 96%, black 4%);
+  border: 1px solid var(--edge); box-shadow: 0 18px 60px rgb(0 0 0 / 65%);
+}
+.gear__detail-head { display: flex; align-items: center; gap: 16px; }
+.gear__detail-head h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.gear__detail-head .btn { margin-left: auto; min-height: 30px; padding: 0 12px; font-size: 13px; }
+.gear__detail-desc {
+  min-height: 0; overflow: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--text);
+}
+.gear__detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }

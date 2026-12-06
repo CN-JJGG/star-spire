@@ -1,0 +1,14 @@
+.inv { height: 100%; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.inv--waiting { display: grid; place-items: center; color: var(--muted); letter-spacing: .12em; }
+
+.inv__top { flex: none; display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 10px; }
+.inv__title { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
+.inv__count { font-size: 13px; color: var(--muted); }
+.inv__summary { font-size: 13px; color: var(--accent); }
+.inv__credits { margin-left: auto; font-family: var(--font-display); font-size: 16px; color: var(--gold); }
+.inv__stored { flex: none; height: 30px; min-height: 0; padding: 0 10px; font-size: 13px; }
+.inv__gear { flex: none; height: 30px; min-height: 0; padding: 0 10px; font-size: 13px; }
+
+/* 卡片信息行：holding_text / origin_text 的后端原文，与商店卡同色（shop.css 的同名规则）。 */
+.inv__holding { font-style: normal; color: var(--ok); }
+.inv__origin { color: var(--muted); }

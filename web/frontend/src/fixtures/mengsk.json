@@ -1,0 +1,260 @@
+{
+  "event": "mengsk_fiscal",
+  "credits": 840,
+  "overdraftLimit": 300,
+  "creditFloor": -300,
+  "stability": 62,
+  "band": {
+    "code": 2,
+    "name": "社会平稳",
+    "color": "98CAE4",
+    "summary": "帝国社会秩序正常，无额外民间空投或动乱惩罚。",
+    "people_buffs": 0,
+    "drop_interval": 0,
+    "drop_count": 0,
+    "penalty_mutators": 0,
+    "rebel_interval": 0
+  },
+  "sliders": [
+    {
+      "key": "royal",
+      "title": "皇家卫队预算",
+      "subtitle": "在编皇家卫队：2 / 20 种（基础维护费 30/种）",
+      "active": true,
+      "level": 6,
+      "tierName": "足额拨款",
+      "delta": -84,
+      "effect": "生命/护盾 +10%，经验获取 +25%",
+      "mutinyWarning": false,
+      "ownedList": "克哈之子、壁垒卫士"
+    },
+    {
+      "key": "trooper",
+      "title": "帝国冲锋队预算",
+      "subtitle": "冲锋队科技 3 项，每项使拨款与削减金额增加 10%",
+      "active": true,
+      "level": 6,
+      "tierName": "足额军饷",
+      "delta": -46,
+      "effect": "生命 +15%，训练速度 +15%，天命皇权产出 +20%",
+      "mutinyWarning": false,
+      "ownedList": "基础步枪、B-2 大口径轻机枪、CPO-7 蝾螈火焰喷射器、冰雹发射器"
+    },
+    {
+      "key": "security",
+      "title": "帝国治安预算",
+      "subtitle": "计费兵种 6 种，治安支出按 160% 计算（皇家卫队除外）。每关稳定度 +5",
+      "active": true,
+      "level": 7,
+      "tierName": "重点布控",
+      "delta": -90,
+      "effect": "每关稳定度 +5",
+      "mutinyWarning": false,
+      "ownedList": ""
+    },
+    {
+      "key": "tax",
+      "title": "帝国税收等级",
+      "subtitle": "税款与补贴按基础金额的 120% 结算，每胜一关增加 5 个百分点，无上限（稳定度 +2/关）",
+      "active": true,
+      "level": 4,
+      "tierName": "轻度征税",
+      "delta": -48,
+      "effect": "稳定度 +2；造价 -7%，生产/研发速度 +10%；普通常规部队伤害 +6%、生命 +6%",
+      "mutinyWarning": false,
+      "ownedList": ""
+    }
+  ],
+  "breakdown": {
+    "rgDelta": -84,
+    "trDelta": -46,
+    "secDelta": -90,
+    "taxDelta": -48,
+    "govPolDelta": 35,
+    "interest": 0,
+    "deficitLabel": "国库盈余（无赤字）",
+    "netCredits": -233,
+    "netStability": 7
+  },
+  "modifiers": [
+    {
+      "label": "【军需招标议价】商店刷新价格降低 50%（降至125军费），帝国指挥所军需品价格降低 20%。",
+      "battles": 0
+    },
+    {
+      "label": "【防弹陶瓷插板】帝国冲锋队与普通陆战队员最大生命值 +15。",
+      "battles": 0
+    }
+  ],
+  "history": [
+    "颁布政策法案：防弹陶瓷插板"
+  ],
+  "government": {
+    "id": "act1_junta",
+    "act": 1,
+    "zh": "克哈战时军管会",
+    "icon": "im_hq.png",
+    "desc": "每关额外获得 +35 行政军费；治安预算军费消耗降低 20%；铁巢指挥所与主基地护甲 +2。",
+    "slotCount": 3
+  },
+  "slots": [
+    {
+      "index": 0,
+      "slotType": "military",
+      "slotName": "军事槽",
+      "slotColor": "E05A52",
+      "equipped": {
+        "id": "mil_ceramic_plates",
+        "zh": "防弹陶瓷插板",
+        "desc": "帝国冲锋队与普通陆战队员最大生命值 +15。",
+        "icon": "btn-techupgrade-terran-combatshield-color.png",
+        "quality": 1,
+        "rarity": "普通",
+        "color": "DCE3EB",
+        "slotLabel": "军事槽"
+      }
+    },
+    {
+      "index": 1,
+      "slotType": "economic",
+      "slotName": "经济槽",
+      "slotColor": "E5B84B",
+      "equipped": {
+        "id": "econ_procurement_bid",
+        "zh": "军需招标议价",
+        "desc": "商店刷新价格降低 50%（降至125军费），帝国指挥所军需品价格降低 20%。",
+        "icon": "btn-ability-terran-scannersweep.png",
+        "quality": 2,
+        "rarity": "精良",
+        "color": "63D58B",
+        "slotLabel": "经济槽"
+      }
+    },
+    {
+      "index": 2,
+      "slotType": "wildcard",
+      "slotName": "通配槽",
+      "slotColor": "5EC8F2",
+      "equipped": null
+    }
+  ],
+  "topbarSkills": [
+    {
+      "id": "top_emp_barrage",
+      "zh": "电子战：广域电磁弹幕",
+      "desc": "解锁顶部面板技能（35皇权 / 冷却75秒）：对目标大范围敌军释放轨道EMP，清空护盾与能量并使敌军减速瘫痪10秒。",
+      "icon": "btn-ability-mengsk-ghost-staticempblast.png",
+      "quality": 3,
+      "rarity": "稀有",
+      "color": "64B5FF",
+      "slotLabel": "顶部支援"
+    }
+  ],
+  "ownedPolicies": [
+    {
+      "id": "econ_procurement_bid",
+      "zh": "军需招标议价",
+      "desc": "商店刷新价格降低 50%（降至125军费），帝国指挥所军需品价格降低 20%。",
+      "icon": "btn-ability-terran-scannersweep.png",
+      "slot": "economic",
+      "slotName": "经济槽",
+      "slotColor": "E5B84B",
+      "quality": 2,
+      "rarity": "精良",
+      "color": "63D58B",
+      "equipped": true,
+      "compatibleSlots": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "mil_ceramic_plates",
+      "zh": "防弹陶瓷插板",
+      "desc": "帝国冲锋队与普通陆战队员最大生命值 +15。",
+      "icon": "btn-techupgrade-terran-combatshield-color.png",
+      "slot": "military",
+      "slotName": "军事槽",
+      "slotColor": "E05A52",
+      "quality": 1,
+      "rarity": "普通",
+      "color": "DCE3EB",
+      "equipped": true,
+      "compatibleSlots": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wild_joint_cabinet",
+      "zh": "战时内阁联席授权",
+      "desc": "当前每插有 1 张军事/顶部卡则全军伤害 +3%；每插 1 张经济卡则每关 +20 军费；每插 1 张内政卡则每关稳定度 +2。",
+      "icon": "btn-commander-nova.png",
+      "slot": "wildcard",
+      "slotName": "通配槽",
+      "slotColor": "5EC8F2",
+      "quality": 3,
+      "rarity": "稀有",
+      "color": "64B5FF",
+      "equipped": false,
+      "compatibleSlots": [
+        2
+      ]
+    },
+    {
+      "id": "top_rapid_drop",
+      "zh": "轨道空投：快速反应班",
+      "desc": "解锁顶部面板技能（25皇权 / 冷却90秒）：向目标点投下空投舱，部署5名携带已解锁随机武器的帝国冲锋队。",
+      "icon": "btn-ability-terran-calldownextrasupplies-color.png",
+      "slot": "topbar",
+      "slotName": "顶部支援",
+      "slotColor": "F28C38",
+      "quality": 2,
+      "rarity": "精良",
+      "color": "63D58B",
+      "equipped": false,
+      "compatibleSlots": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "mil_infantry_optics",
+      "zh": "制式步兵瞄准镜",
+      "desc": "基础冲锋队、普通陆战队员与劫掠者远程武器射程 +1。",
+      "icon": "btn-techupgrade-terran-ocularimplants.png",
+      "slot": "military",
+      "slotName": "军事槽",
+      "slotColor": "E05A52",
+      "quality": 1,
+      "rarity": "普通",
+      "color": "DCE3EB",
+      "equipped": false,
+      "compatibleSlots": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "sta_neighborhood_watch",
+      "zh": "社区治安联防条例",
+      "desc": "每关稳定度固定额外 +5，治安预算每关军费支出降低 25%。",
+      "icon": "btn-building-nova-bunker.png",
+      "slot": "statecraft",
+      "slotName": "内政槽",
+      "slotColor": "A674E8",
+      "quality": 1,
+      "rarity": "普通",
+      "color": "DCE3EB",
+      "equipped": false,
+      "compatibleSlots": [
+        2
+      ]
+    }
+  ],
+  "totalCatalogCount": 72,
+  "floorsDone": 4,
+  "nextDraftIn": 2,
+  "pendingCount": 1,
+  "running": false
+}
