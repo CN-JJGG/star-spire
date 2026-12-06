@@ -7,11 +7,18 @@ import xml.etree.ElementTree as E
 GROUPS = ('madzerg', 'tarrasque', 'last_bastion', 'integration')
 
 
+def groups(source):
+    """白名单 + 目录扫描（原先是纯硬编码：作者新增组目录会被静默跳过）。"""
+    root = Path(source) / 'slay_boss_mutations'
+    found = sorted(p.name for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    return tuple(dict.fromkeys(GROUPS + tuple(found)))
+
+
 def native_files(source):
     source = Path(source)
     result, names, objects = {}, {}, {}
     from slay_scavengers import _catalog_family
-    for group in GROUPS:
+    for group in groups(source):
         root = source / 'slay_boss_mutations' / group
         for file in sorted(root.rglob('*')):
             if not file.is_file():
@@ -107,7 +114,7 @@ def install_native(source, player_mod, trigger_mod):
     _write(path, E.tostring(doc.getroot(), encoding='utf-8', xml_declaration=True))
     for locale in ('enUS', 'zhCN'):
         strings, editor = {}, {}
-        for group in GROUPS:
+        for group in groups(source):
             root = bundle / group
             path = root / 'strings.json'
             if path.is_file():
