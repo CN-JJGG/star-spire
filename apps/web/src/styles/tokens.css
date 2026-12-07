@@ -1,0 +1,150 @@
+/* 设计令牌：全部取自 BridgeWindow.xaml:1 与 MenuStyles.xaml / PrimalChamber.xaml 的字面量。
+   改风格先改这里，不要在组件里散写颜色（SOURCE-GUIDE §4.3）。 */
+:root {
+  /* BridgeWindow.xaml:1 —— 窗口字色 / 底色 / 字体 / 根字号 13.5 */
+  --ss-font: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --ss-font-size: 13.5px;
+  --ss-window-bg: #101d2d;
+  --ss-window-fg: #edf4ff;
+
+  /* BridgeWindow.xaml:11-15 默认 Button：Foreground #E6F5FF，禁用 #8999A4，禁用时皮肤 opacity .55 */
+  --ss-button-fg: #e6f5ff;
+  --ss-button-fg-disabled: #8999a4;
+  --ss-disabled-opacity: 0.55;
+
+  /* BridgeWindow.xaml:3-10 ToolTip：Foreground #D6EBF5，字号 14，MaxWidth 390，Padding 17,12 */
+  --ss-tooltip-fg: #d6ebf5;
+  --ss-tooltip-font-size: 14px;
+  --ss-tooltip-max-width: 390px;
+  --ss-tooltip-padding: 12px 17px;
+
+  /* BridgeWindow.xaml:44 TextBox */
+  --ss-input-bg: #080f19;
+  --ss-input-fg: #e6f5ff;
+  --ss-input-border: #406279;
+
+  /* BridgeWindow.xaml:45 CheckBox */
+  --ss-checkbox-fg: #e3f1fa;
+
+  /* BridgeWindow.xaml:46 Caption / 面包屑 */
+  --ss-caption-fg: #a8c8da;
+  --ss-breadcrumb-fg: #98cae4;
+
+  /* BridgeWindow.xaml:46-48 Strip / Tile */
+  --ss-tile-bg: #07111b;
+  --ss-tile-fg: #d6e8f5;
+  --ss-tile-rim: #375065;
+  --ss-tile-rim-hover: #8dd5f9;
+  --ss-tile-rim-selected: #63caff;
+  --ss-tile-indicator: #55c8ff;
+  --ss-tile-fg-selected: #ffffff;
+
+  /* BridgeWindow.xaml:49 NodeButton / OverlayFrame */
+  --ss-node-fg: #ccdfea;
+  --ss-node-rim-hover: #508ea6;
+  --ss-node-rim-focus: #9de5ff;
+  --ss-overlay-bg: #071522;
+  --ss-overlay-title-fg: #bcdff4;
+
+  /* BridgeWindow.xaml:51 主视图背景 */
+  --ss-main-bg: #06101a;
+
+  /* BridgeWindow.xaml:54 54 顶栏 */
+  --ss-hud-height: 54px;
+  --ss-hud-bg: #081622;
+  --ss-hud-border: #2e5470;
+  --ss-hud-padding: 0 12px;
+
+  /* BridgeWindow.xaml:78 军费胶囊 */
+  --ss-credit-bg: #a80a1c2a;
+  --ss-credit-border: #678ba3;
+  --ss-credit-fg: #f6d892;
+  --ss-credit-fg-negative: #ff8e82; /* RouteHud.cs:69 */
+  --ss-status-fg: #8cccf0;          /* BridgeWindow.xaml:84 */
+
+  /* BridgeWindow.xaml:18-30 SectorTab */
+  --ss-sector-bg: #101f30;
+  --ss-sector-border: #253d50;
+  --ss-sector-bg-hover: #203c4c;
+  --ss-sector-bg-selected: #183745;
+  --ss-sector-fg: #b9d3e1;
+  --ss-sector-fg-disabled: #788e9d;
+  --ss-sector-fg-selected: #bef2ff;
+  --ss-sector-rail: #77dcf2;
+
+  /* BridgeWindow.xaml:37 RouteDestination 文字底 */
+  --ss-route-label-bg: rgba(7, 24, 32, 0.68);
+
+  /* BridgeWindow.xaml:42-43 SettingsTab */
+  --ss-settings-fg: #c9e2f3;
+  --ss-settings-fg-selected: #f1faff;
+
+  /* BridgeWindow.xaml:352-362 ItemAction */
+  --ss-item-action-bg: rgba(8, 22, 38, 0.51);
+  --ss-item-action-border: #395f80;
+  --ss-item-action-border-hover: #7ad7ff;
+  --ss-item-action-bg-hover: rgba(14, 37, 58, 0.73);
+  --ss-item-action-border-focus: #9ee6ff;
+
+  /* BridgeWindow.xaml:364-379 UnitCardAction */
+  --ss-unit-card-bg: rgba(6, 17, 29, 0.67);
+  --ss-unit-card-border: #355a7a;
+  --ss-unit-card-border-hover: #8ae3ff;
+  --ss-unit-card-bg-hover: rgba(12, 36, 56, 0.86);
+  --ss-unit-card-gloss-hover: rgba(168, 236, 255, 0.38);
+  --ss-unit-card-border-focus: #a5ecff;
+  --ss-unit-card-bg-down: rgba(6, 20, 34, 0.93);
+
+  /* BridgeWindow.xaml:345-349 MiniAction / 三角页签 */
+  --ss-miniaction-fg: #e3f4ff;
+  --ss-miniaction-font-size: 12.5px;
+  --ss-tab-fg: #c4dced;
+  --ss-tab-fg-lit: #07192d;
+
+  /* BridgeWindow.xaml:350 LobbyListItem */
+  --ss-lobby-fg: #cce2f2;
+  --ss-lobby-opacity-disabled: 0.45;
+
+  /* BridgeWindow.xaml:318-341 面板容器：让出 54 顶栏 */
+  --ss-panel-offset: 54px;
+  /* BridgeWindow.xaml:466-467 RaceDock：底部 51（由 shell/SessionChrome 统一提供） */
+  --ss-dock-offset: 51px;
+
+  /* MenuStyles.xaml:2-7 MenuLink */
+  --ss-link-fg: #a9c8de;
+  --ss-link-fg-hover: #e7f9ff;
+  --ss-link-fg-focus: #ffffff;
+  --ss-link-fg-pressed: #5ec8f4;
+  --ss-link-focus-bar: #79dbff;
+  --ss-link-font-size: 15px;
+
+  /* MenuStyles.xaml:8-25 HomeCommand（DynamicResource FactionAccent，取值见 ui/HomeCommand.tsx） */
+  --ss-home-command-fg: #a9c8de;
+  --ss-home-command-fg-hover: #f2fbff;
+  --ss-home-command-fg-focus: #ffffff;
+  --ss-home-command-marker: #36bceb;
+  --ss-home-command-rule: #49a6c4;
+
+  /* 浮窗 OverlayPanel.cs:16-24 —— Background #06121F，Margin 18 */
+  --ss-overlay-backdrop: rgba(3, 9, 17, 0.62);
+  --ss-overlay-surface: #06121f;
+  --ss-overlay-margin: 18px;
+
+  /* SettingsStyles.xaml 设置页行 */
+  --ss-settings-row-height: 30px;
+  --ss-settings-row-padding: 0 14px;
+
+  /* 原始进化腔 PrimalChamber.xaml:4-8 */
+  --ss-primal-mint: #ecc882;
+  --ss-primal-jade: #7ae8b8;
+  --ss-primal-quiet: #a7bfb1;
+  --ss-primal-card-border: #3e5e4b;
+  --ss-primal-panel-dark: #101b16;
+
+  /* 星图 RouteChart.cs:10 连线 */
+  --ss-route-line: #275063;
+
+  /* AssetImage 兜底（PORT-CONTRACT §7.1） */
+  --ss-asset-placeholder-bg: #0b1c2e;
+  --ss-asset-placeholder-border: #395f80;
+}

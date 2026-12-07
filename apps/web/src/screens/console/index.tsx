@@ -1,0 +1,203 @@
+import { Input, makeStyles } from "@fluentui/react-components";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../../session/http";
+import { useSession } from "../../session/client";
+import { useConsole } from "../../session/store";
+import { DefaultAction } from "../../ui";
+import { overlay, type OverlayHandle } from "../../ui/overlay";
+import { gesture } from "../settings/display";
+import { openCommandHelp } from "./help";
+
+/**
+ * OptionsDialog.cs:157-174 —— 控制台与运行日志。
+ * 基线是叠在主视图上的 ToolWindow("控制台与运行日志",820,520)（OverlayPanel.cs:26-35），不是整屏路由，
+ * 所以这里只有 openConsole()：标题 / 面板皮肤 / 17px 内边距都由 OverlayFrame 出（BridgeWindow.xaml:49）。
+ * /session/:run/console 仍登记在 PORT-CONTRACT；路由挂上时把浮窗弹出来再把主视图还回去（见下方默认导出）。
+ */
+
+/** OptionsDialog.cs:160 —— 日志最多留 650 行 */
+const MAX_LINES = 650;
+
+/** OptionsDialog.cs:157-162 —— 逐条拆 \n、逐行 trimEnd、按行封顶 650（空行不进队列）。 */
+function appendLines(previous: string[], incoming: string[]): string[] {
+  const rows = previous.slice();
+  for (const message of incoming) {
+    if (!message.trim()) continue;
+    for (const row of message.split("\n")) rows.push(row.trimEnd());
+  }
+  return rows.length > MAX_LINES ? rows.slice(rows.length - MAX_LINES) : rows;
+}
+
+const useStyles = makeStyles({
+  /**
+   * 浮窗的 body（overlay.tsx 的 OverlayFrame）是 auto 高度的弹性盒：不先把它撑满，
+   * 下面 flex:1 的日志只会让出标题那一点高度。
+   */
+  /**
+   * 浮窗的 DialogBody 是 Grid「auto auto」、OverlayFrame 的 body 是 auto 高，
+   * 所以 100% 没有可参照的高度。浮窗高度由调用方给死（OptionsDialog.cs:165：520），
+   * 这里改用视口高度反推：浮窗外边距 36 + 标题（4+9）与 DockPanel 内边距 34。
+   */
+  body: { display: "flex", flexDirection: "column", height: "calc(min(100vh - 36px, 520px) - 72px)", minHeight: 0 },
+  /** OptionsDialog.cs:165 —— 窗口内容只有一层 DockPanel Margin 15 */
+  root: { display: "flex", flexDirection: "column", flex: 1, minHeight: 0, padding: "15px" },
+  /** OptionsDialog.cs:171 logView：普通只读 TextBox（BridgeWindow.xaml:44 的 TextBox 皮肤），不是等宽终端 */
+  log: {
+    flex: 1,
+    minHeight: 0,
+    boxSizing: "border-box",
+    overflowY: "auto",
+    overflowX: "hidden",
+    whiteSpace: "pre-wrap",
+    overflowWrap: "anywhere",
+    background: "var(--ss-input-bg)",
+    color: "var(--ss-input-fg)",
+    border: "1px solid var(--ss-input-border)",
+    padding: "6px 9px",
+  },
+  /** OptionsDialog.cs:166 —— 底部 DockPanel Height 35 · Margin 0,7,0,0 */
+  bottom: { display: "flex", alignItems: "center", height: "35px", marginTop: "7px" },
+  input: { flex: 1, minWidth: 0 },
+  /** OptionsDialog.cs:15 ActionButton：Height 34 · Padding 12,3 · Margin 3 */
+  send: { height: "34px", padding: "3px 12px", margin: "3px", flex: "none" },
+});
+
+function ConsoleBody({ handle }: { handle: OverlayHandle }) {
+  const s = useStyles();
+  const session = useSession();
+  const storeLines = useConsole();
+  const [lines, setLines] = useState<string[]>([]);
+  const [input, setInput] = useState("");
+  const [hotkey, setHotkey] = useState("f10");
+  const seen = useRef(0);
+  const log = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  /** 浮窗句柄每次渲染都是新对象：挂进 ref，键监听才不用反复解绑。 */
+  const close = useRef(handle);
+  close.current = handle;
+
+  /** OptionsDialog.cs:173 input.Focus() */
+  useEffect(() => {
+    field.current?.focus();
+  }, []);
+
+  /** OptionsDialog.cs:172 要按当前绑定判 console_hotkey（DisplayOptions.cs:17 默认为 f10） */
+  useEffect(() => {
+    let alive = true;
+    void api
+      .config("slay_display")
+      .then((config) => {
+        const value = config.console_hotkey;
+        if (alive && typeof value === "string") setHotkey(value.toLowerCase());
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  /** OptionsDialog.cs:172 —— Esc（浮窗栈负责，OverlayPanel.cs:61-66）或控制台快捷键关窗。 */
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || gesture(event) !== hotkey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close.current.close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hotkey]);
+
+  /** 帧循环里的 console 帧接到本屏（BridgeWindow.xaml.cs:99 AppendConsole） */
+  useEffect(() => {
+    if (storeLines.length < seen.current) seen.current = 0; // frames.reset()
+    const fresh = storeLines.slice(seen.current);
+    seen.current = storeLines.length;
+    if (fresh.length) setLines((prev) => appendLines(prev, fresh));
+  }, [storeLines]);
+
+  /** OptionsDialog.cs:161 logView.ScrollToEnd() */
+  useLayoutEffect(() => {
+    const element = log.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [lines]);
+
+  /**
+   * OptionsDialog.cs:167-168 —— /help 本地开帮助；有会话才发 console 动作。
+   * 判据是「会话在」而不是「帧循环连上了」：session.send 在没有 sid 时只排队不报错，
+   * 用 connected 会把命令悄悄吞掉（审计 #06 严重 9）。
+   */
+  const submit = () => {
+    const command = input.trim();
+    if (!command) return;
+    setInput("");
+    setLines((prev) => appendLines(prev, ["> " + command]));
+    if (command === "/help") {
+      openCommandHelp();
+      return;
+    }
+    const status = session.status;
+    if (status === "live" || status === "fixtures") session.send({ action: "console", text: command });
+    else setLines((prev) => appendLines(prev, ["读取或开始旅程后可执行战役命令。"]));
+  };
+
+  return (
+    <div className={s.body}>
+      <div className={s.root} data-screen="console">
+      <div className={s.log} ref={log} role="log" aria-live="polite">
+        {lines.join("\n")}
+      </div>
+      <div className={s.bottom}>
+        <Input
+          ref={field}
+          className={s.input}
+          value={input}
+          placeholder="输入命令，/help 查看全部"
+          onChange={(_, data) => setInput(data.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            submit();
+          }}
+        />
+        <DefaultAction className={s.send} onClick={submit}>
+          发送
+        </DefaultAction>
+      </div>
+    </div>
+    </div>
+  );
+}
+
+let consoleId: string | null = null;
+
+const isOpen = (id: string | null) => !!id && overlay.getSnapshot().stack.some((entry) => entry.id === id);
+
+/** OptionsDialog.cs:163-165 —— 打开与关闭是同一个入口（再点一次关窗）。 */
+export function openConsole(): void {
+  if (isOpen(consoleId)) {
+    overlay.close(consoleId ?? undefined);
+    return;
+  }
+  consoleId = overlay.push({
+    title: "控制台与运行日志",
+    width: 820,
+    height: 520,
+    render: (handle) => <ConsoleBody handle={handle} />,
+  });
+}
+
+/**
+ * PORT-CONTRACT §8.1 把 /session/:run/console 登记成屏幕路由，而基线里它是浮窗。
+ * 路由挂上时弹出浮窗，再把路由换回星图 —— 主视图就留在浮窗下面，和 OverlayPanel 的层次一致。
+ */
+export default function ConsoleScreen() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    openConsole();
+    const run = /^\/session\/([^/]+)/.exec(window.location.pathname)?.[1];
+    navigate(run ? `/session/${run}/route` : "/home", { replace: true });
+  }, [navigate]);
+  return null;
+}

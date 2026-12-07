@@ -1,0 +1,47 @@
+name: 前端质量
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: frontend-ci
+  cancel-in-progress: true
+
+jobs:
+  # 与启动器仓库 .github/workflows/ci.yml 的 frontend 作业同一套步骤
+  frontend:
+    name: 类型检查 + 打包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: 安装依赖
+        run: pnpm -C apps/web install --frozen-lockfile
+      - name: 类型检查 + 打包
+        run: pnpm -C apps/web build
+      - name: 文件行数门禁（告警）
+        run: python3 scripts/check-file-size.py
+
+  # 协议契约：前端动作/帧 与 Archipelago/session.py
+  protocol:
+    name: 协议契约
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 契约检查（基线不在 CI 上下文时跳过）
+        run: |
+          if [ -f "../基线源代码/Archipelago/session.py" ]; then
+            python3 scripts/check-protocol.py
+          else
+            echo "跳过：本地基线不在 CI 上下文里"
+          fi

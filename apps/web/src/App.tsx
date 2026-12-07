@@ -1,0 +1,129 @@
+import { FluentProvider, webDarkTheme, makeStyles } from "@fluentui/react-components";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { FIXTURE_JOURNEYS, isFixturesEnabled } from "./fixtures";
+import { api, type JourneySummary } from "./session/http";
+import { SessionProvider } from "./session/client";
+import { renderScreen } from "./screens/routes";
+import { FrameRouter } from "./shell/FrameRouter";
+import { SessionChrome } from "./shell/SessionChrome";
+import { GapOverlay } from "./shell/GapOverlay";
+import { ManualSaveBridge } from "./shell/ManualSave";
+import { readPendingSlot } from "./shell/pendingSlot";
+import { ErrorBoundary } from "./shell/ErrorBoundary";
+import { AudioHost } from "./audio";
+import { NoticeBridge } from "./ui/notify";
+import { OverlayHost } from "./ui/overlay";
+import { useEffect, useMemo, useState } from "react";
+import "./styles/tokens.css";
+import "./styles/base.css";
+
+/**
+ * 路由壳 —— 只做三件事：会话、浮窗宿主、屏幕挂载点。
+ * 屏幕内容由各自的代理填（PORT-CONTRACT §5），这里**不写任何屏幕**。
+ *
+ * home  → screens/home    (Landing.cs / HomeMenu.cs / MenuPlate.cs)
+ * setup → screens/setup   (CommanderLobby.cs …)
+ * route → screens/route   (RouteChart.cs / RouteNode.cs / RouteHud.cs)
+ * 其余屏幕是 /session/:run/* 下的占位，由后续代理补。
+ */
+const useStyles = makeStyles({
+  app: {
+    position: "relative",
+    width: "100%",
+    height: "100%",
+    background: "var(--ss-window-bg)",
+    color: "var(--ss-window-fg)",
+    fontFamily: "var(--ss-font)",
+    fontSize: "var(--ss-font-size)",
+  },
+  /** main 在浮窗栈非空时禁用（OverlayPanel.cs:35） */
+  main: { position: "absolute", inset: 0, overflow: "hidden" },
+});
+
+/** 旅程列表：/api/journeys，离线时用 fixtures。 */
+function useJourneys(): JourneySummary[] {
+  const [items, setItems] = useState<JourneySummary[]>(isFixturesEnabled() ? FIXTURE_JOURNEYS.items : []);
+  useEffect(() => {
+    if (isFixturesEnabled()) return;
+    const ctl = new AbortController();
+    api
+      .journeys(ctl.signal)
+      .then((r) => setItems(r.items))
+      .catch(() => setItems([]));
+    return () => ctl.abort();
+  }, []);
+  return items;
+}
+
+function HomeRoute() {
+  const journeys = useJourneys();
+  const navigate = useNavigate();
+  return <Outlet context={{ journeys, navigate }} />;
+}
+
+function SessionLayout() {
+  return (
+    <>
+      <Outlet />
+      {/* 局内全局外框：54 顶栏 + 51 RaceDock（除星图/事件屏外都由它提供） */}
+      <SessionChrome />
+    </>
+  );
+}
+
+export default function App() {
+  const s = useStyles();
+  const location = useLocation();
+  const sessionRun = location.pathname.startsWith("/session/")
+    ? decodeURIComponent(location.pathname.split("/")[2] ?? "")
+    : "";
+  // /saves 选完槽位后写的一次性键（saves/index.tsx:383）；建会话时作为第二个参数交给后端
+  const sessionSlot = useMemo(() => (sessionRun ? readPendingSlot() : undefined), [sessionRun]);
+  return (
+    <FluentProvider theme={webDarkTheme} style={{ height: "100%", lineHeight: 1.321 }}>
+      <SessionProvider run={sessionRun} slot={sessionSlot}>
+        <div className={s.app}>
+          <div className={s.main} data-main>
+            {/* 崩溃要现形：先有边界，才允许把回退改成抛错 */}
+            <ErrorBoundary where="路由">
+            <Routes>
+              <Route path="/" element={<HomeRoute />}>
+                <Route index element={<Navigate to="home" replace />} />
+                <Route path="home" element={renderScreen("home")} />
+                <Route path="*" element={<Outlet />} />
+              </Route>
+              <Route path="/setup" element={renderScreen("setup")} />
+              <Route path="/saves" element={renderScreen("saves")} />
+              <Route path="/settings" element={renderScreen("settings")} />
+              <Route path="/session/:run" element={<SessionLayout />}>
+                <Route index element={<Navigate to="route" replace />} />
+                <Route path="setup" element={renderScreen("setup")} />
+                <Route path="route" element={renderScreen("route")} />
+                <Route path="story" element={renderScreen("story")} />
+                <Route path="shop" element={renderScreen("shop")} />
+                <Route path="inventory" element={renderScreen("inventory")} />
+                <Route path="facility" element={renderScreen("facility")} />
+                <Route path="mengsk" element={renderScreen("mengsk")} />
+                <Route path="primal" element={renderScreen("primal")} />
+                <Route path="saves" element={renderScreen("saves")} />
+                <Route path="console" element={renderScreen("console")} />
+              </Route>
+              <Route path="*" element={<Navigate to="/home" replace />} />
+            </Routes>
+            </ErrorBoundary>
+          </div>
+          {/* 帧 → 屏：只有 /session/* 路径会被帧驱动（FrameRouter 内部判定） */}
+          <FrameRouter />
+          {/* 音频层：第一次 mousedown 才 resume（浏览器自动播放策略） */}
+          <AudioHost />
+          {/* 迁移缺口：有缺口就画出来，截图里没有它才算迁完 */}
+          <GapOverlay />
+          <OverlayHost />
+          <NoticeBridge />
+          {/* 手动存档浮窗：save_prompt 帧到了就弹（SaveBrowser.cs:29-42） */}
+          <ManualSaveBridge />
+        </div>
+      </SessionProvider>
+    </FluentProvider>
+  );
+}

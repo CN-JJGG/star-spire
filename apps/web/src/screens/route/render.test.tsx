@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { act } from "react-dom/test-utils";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import fixture from "../../fixtures/json/01-route.json";
+import { SessionProvider } from "../../session/client";
+import { frames } from "../../session/store";
+import type { Frame, RouteFrame } from "../../protocol/frames";
+import RouteScreen from "./index";
+
+/**
+ * 冒烟：星图屏必须能「无帧（连接中）」和「有 route 帧」两种状态各挂载一遍而不抛。
+ * 只验结构与 props 接线：ResizeObserver / matchMedia 在 jsdom 里没有，这里补最小桩。
+ */
+beforeAll(() => {
+  (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+});
+
+let root: Root | null = null;
+let host: HTMLDivElement;
+
+beforeEach(() => {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host.remove();
+  root = null;
+});
+
+function mount() {
+  act(() => {
+    root!.render(
+      <MemoryRouter initialEntries={["/session/2026-12-05T21-42-10_raynor_4471/route"]}>
+        <SessionProvider run="2026-12-05T21-42-10_raynor_4471">
+          <RouteScreen />
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+  });
+  return host.textContent ?? "";
+}
+
+describe("星图屏冒烟", () => {
+  it("没有 route 帧时显示连接中，不抛", () => {
+    frames.reset();
+    expect(mount()).toContain("正在连接本局群岛服务器");
+  });
+
+  it("有 route 帧时把顶栏、节点、连线、RaceDock 都挂出来", () => {
+    // SessionProvider 挂载时会 frames.reset()（client.tsx:35），所以帧要在挂载之后再推
+    mount();
+    act(() => frames.push({ ...(fixture as unknown as RouteFrame), seq: 1 } as Frame));
+    const text = host.textContent ?? "";
+    // 顶栏（RouteHud.cs）
+    expect(text).toContain("菜单");
+    expect(text).toContain("支援 2/6");
+    expect(text).toContain("350");
+    // 节点（RouteNode.cs）：状态列 + 名字
+    expect(text).toContain("可选");
+    expect(text).toContain("未解锁");
+    expect(text).toContain("初始馈赠");
+    expect(text).toContain("自由之翼：解放日");
+    // 连线（RouteChart.cs:193-205 的 SVG path）+ 扇区条 + RaceDock（xaml:470）
+    expect(host.querySelectorAll("svg path").length).toBeGreaterThan(0);
+    expect(text).toContain("帝国领地");
+    expect(text).toContain("星图");
+    expect(text).toContain("军备库");
+    expect(text).toContain("佣兵事务所");
+  });
+});

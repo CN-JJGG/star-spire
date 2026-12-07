@@ -1,0 +1,197 @@
+/* 全局基线：窗口、字体、滚动条、浮窗。只放跨组件的东西（AGENTS.md §15.3 教训）。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ss-window-bg);
+  color: var(--ss-window-fg);
+  font-family: var(--ss-font);
+  font-size: var(--ss-font-size);
+  font-weight: 400;
+  /* 必须是**无单位**的倍数：Fluent 的 body1 会把 line-height 以绝对长度（20px）继承下去，
+     23px 标题就会被压成 20 高、两行撞在一起。无单位值按各自 font-size 重算，
+     算下来 13.5px → 17.8、23px → 30.4（Microsoft YaHei UI 的 1.321 来自字体 hhea 度量）。 */
+  line-height: 1.321;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* 兜底：漏掉控件库的原生 <button> 不保留浏览器的浅灰外观（正式做法是用 src/ui 的控件；
+   这里只防止一处遗漏把整屏配色带成浅色。Fluent 自己的按钮带 fui-* 类，不受影响）。 */
+button:not([class*="fui-"]) {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 滚动条 = WPF 默认 ScrollBar 的配色：透明轨道、LinearGradientBrush(#FFB2B2B2 → #FF818181) 的滑块。
+   宽度取 16px —— WPF 那条跟系统主题走（16 或 17），基线没有一处设过宽度，这里按 16 对齐，未在真机量过。
+   XAML 里一个字都没给滚动条写样式，
+   所以基线全站用的就是这一条；我们以前自造的 10px 暗蓝细条没有任何来源（还比 WPF 细一半）。
+   与 WPF 一样是**全局默认**：ScrollBarVisibility="Auto" 的地方露出这一条。
+   基线的 "Hidden"（BridgeWindow.xaml:46 ShelfScroll、:120 SceneColumn、:296 BriefScroll …）对应
+   .ss-scroll-no —— 关掉条但不关滚动（WPF 的 Hidden 也是这样，Disabled 才是不可滚）。 */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-thumb {
+  background: #818181;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #b2b2b2;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* 老 Edge/WebView2 与 Firefox 的等价写法（Chromium 会忽略它，两者不会打架） */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: #818181 transparent;
+  }
+}
+.ss-scroll-no {
+  scrollbar-width: none;
+}
+.ss-scroll-no::-webkit-scrollbar {
+  display: none;
+}
+
+/* 浮窗栈：主视图在栈非空时由 ui/overlay.tsx 打上原生 inert（OverlayPanel.cs:33/:41 的MainViews.IsEnabled），
+   不再需要类选择器；栈顶那扇用 :has 顶掉下层 Dialog 的遮罩（下层的身体是 visibility:hidden，
+   但 Fluent 的遮罩是兄弟节点、照样画）。 */
+body:has(.ss-overlay-top) dialog:not(.ss-overlay-top)::backdrop {
+  background: transparent;
+}
+
+/* 基线只对「有皮肤能给 focus 态」的控件去掉 WPF 焦点框（MenuStyles.xaml:11 的 FocusVisualStyle={x:Null}），
+   没有皮肤的 Fluent 原生控件（复选框、下拉、输入框）必须留可见焦点环，否则键盘用户完全看不到焦点。
+   所以这里收窄到 .ss-skin —— 它靠 over 层表达焦点（CommandSkin 的 :focus-visible 规则在下面）。 */
+.ss-skin:focus-visible,
+.ss-skin *:focus-visible {
+  outline: none;
+}
+/* Fluent v9 的字体类（fui-Text / fui-FluentProvider）把行高写成**绝对长度**（20px），
+   会把 24px 的标题压进 20px 行盒（实测表头矮 12px）。WPF 的行高 = 字号 × 1.321，
+   所以这里让它们回到继承，无单位的 1.321 才能按各自字号重算。 */
+[class*="fui-Text"],
+[class*="fui-FluentProvider"] {
+  line-height: inherit;
+}
+
+/* 皮肤的状态层：WPF 的 IsMouseOver/IsPressed/IsKeyboardFocused 触发器在浏览器里由
+   :hover / :active / :focus-visible 承担。每个控件把 up/over/down 三层皮肤叠在一起，
+   这里负责显示哪一层 —— 控件的 children 因此永远是普通节点，不需要 render-prop。 */
+/* ── 皮肤层定位语义（唯一一份，别再各屏各写）────────────────────────────────────
+   基线模板：BridgeWindow.xaml:11-17 / :345-362 —— <Grid><Skin/><ContentPresenter Margin="{TemplateBinding Padding}"/></Grid>。
+   Grid 里两层同格叠放：皮肤铺满模板根（按钮的 padding box），ContentPresenter 在它上面、按 Padding 让出内缩。
+   对到 CSS：
+     · 皮肤层（.ss-skin-layer / PlateStack 的每个 <span>）：absolute + inset:0 + z-index:0，铺满 padding box；
+     · 标签层（.ss-skin-label）：relative + z-index:1，盒子铺满 padding box，内缩交给控件自己的 padding 顶（只此一份）。
+   两个推论：皮肤层必须是「有定位盒」的父节点的直接子元素 —— 控件根带 .ss-skin（position:relative，
+   本身是 Grid 根），浮窗内容框同理（如 .ss-overlay-frame）；子按钮不外包 .ss-skin，否则外壳的规则会挂到内层。
+   WPF 的按钮没有最小宽度，尺寸 = 内容 + Padding；Fluent 的 Button 自带 96px 下限，贴皮控件必须打掉，
+   否则两字页签会被撑到 96（MengskStatecraft 的筛选页签实测如此）。 */
+.ss-skin {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+  min-width: 0;
+  /* 按钮本身不把父级撑宽（WPF 的 Button 量出来就是内容 + Padding，浏览器里 inline-flex 会按内容把
+     flex 行 / Grid 格撑到整行）。按钮自己仍按 WPF 的 HorizontalAlignment=Stretch 沾满给它的格子，
+     要按内容收窄的调用方自己给 width（stukov/raynor 的 tabButton 已经是 width:100%）。 */
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
+  align-self: center;
+}
+
+.ss-skin-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  /* 水平对齐跟随外壳的 justify-content（页签左对齐、按钮居中各不相同，控件自己写） */
+  justify-content: inherit;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  /* 对齐交给控件自己（页签左对齐、按钮居中各不相同）；这里写死 center 会盖掉
+     选中页签的粗体+左边框那一套（CommanderLobby.cs:167-169），导致看不出哪个是选中态。 */
+  text-align: inherit;
+  padding: 0;
+}
+/* 没有 disabled 贴图的控件（medium/minibutton 两个贴图族）只管整体压暗：XAML:16-17 的 Opacity .55 */
+.ss-skin-faded {
+  opacity: var(--ss-disabled-opacity);
+}
+/* 皮肤层永远在标签下面（见上面「皮肤层定位语义」）；.ss-skin 的 isolation 把 z-index:0 圈在控件里。 */
+.ss-skin-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.ss-skin > .ss-skin-layer {
+  opacity: 0;
+  /* 多层叠在同一格：不参与 flex/grid 的尺寸谈判，免得撑宽外壳 */
+  isolation: isolate;
+}
+.ss-skin > .ss-skin-layer[data-state="up"] {
+  opacity: 1;
+}
+.ss-skin:not([data-disabled]):hover > .ss-skin-layer[data-state="over"],
+.ss-skin:not([data-disabled]):focus-visible > .ss-skin-layer[data-state="over"] {
+  opacity: 1;
+}
+.ss-skin:not([data-disabled]):hover > .ss-skin-layer[data-state="up"],
+.ss-skin:not([data-disabled]):focus-visible > .ss-skin-layer[data-state="up"] {
+  opacity: 0;
+}
+.ss-skin:not([data-disabled]):active:has(> .ss-skin-layer[data-state="down"]) > .ss-skin-layer[data-state="down"] {
+  opacity: 1;
+}
+/* 只有真有 down 层才压掉 up/over；没有的控件（页签、设置行、选角行…）按下保持原样，不会闪白 */
+.ss-skin:not([data-disabled]):active:has(> .ss-skin-layer[data-state="down"]) > .ss-skin-layer[data-state="up"],
+.ss-skin:not([data-disabled]):active:has(> .ss-skin-layer[data-state="down"]) > .ss-skin-layer[data-state="over"] {
+  opacity: 0;
+}
+/* 禁用：只认 disabled 层并压掉其余（BridgeWindow.xaml:11-15 IsEnabled=False → Skin.State=disabled）；
+   没有 disabled 层的控件保持 up 层 + 整体压暗。 */
+.ss-skin[data-disabled] > .ss-skin-layer[data-state="disabled"] {
+  opacity: 1;
+}
+.ss-skin[data-disabled] > .ss-skin-layer:not([data-state="disabled"]) {
+  opacity: 0;
+}
+/* OfficerTile：悬停露出 hover 框，选中时整格换成 selected 框（BridgeWindow.xaml:351） */
+.ss-officer-hover {
+  opacity: 0;
+}
+.ss-skin:not([data-disabled]):hover .ss-officer-hover,
+.ss-skin:not([data-disabled]):focus-visible .ss-officer-hover {
+  opacity: 1;
+}
+.ss-skin:not([data-disabled]):hover .ss-officer-normal,
+.ss-skin:not([data-disabled]):focus-visible .ss-officer-normal {
+  opacity: 0;
+}
+

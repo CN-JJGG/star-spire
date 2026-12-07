@@ -1,0 +1,177 @@
+/**
+ * DisplayOptions.cs:9-59 —— 画面选项（分辨率 / 显示模式 / 主题 / 帧率 / 音量 / 快捷键）。
+ * 字段名、默认值与校验逐条照抄；落盘走 /api/config/slay_display（DisplayOptions.cs:39-45、117）。
+ */
+
+/** DisplayOptions.cs:11 */
+export const RESOLUTIONS = [
+  "1024x768",
+  "1280x720",
+  "1280x800",
+  "1366x768",
+  "1600x900",
+  "1920x1080",
+  "2560x1440",
+  "3840x2160",
+];
+
+/** DisplayOptions.cs:12 —— 帧率上限可选值 */
+export const RATES = [30, 60, 90, 120, 144, 165, 240];
+
+/** DisplayOptions.cs:13 —— 字段顺序即 OptionsDialog.cs:78-79 的行序 */
+export const BINDINGS = ["menu_hotkey", "inventory_hotkey", "shop_hotkey", "console_hotkey"] as const;
+export type Binding = (typeof BINDINGS)[number];
+
+export type Mode = "windowed" | "borderless" | "fullscreen";
+export type Theme = "terran" | "zerg" | "protoss";
+
+const MODES: readonly Mode[] = ["windowed", "borderless", "fullscreen"];
+const THEMES: readonly Theme[] = ["terran", "zerg", "protoss"];
+
+export interface DisplayOptions {
+  resolution: string;
+  mode: Mode;
+  theme: Theme;
+  fps: number;
+  volume: number;
+  music: number;
+  effects: boolean;
+  sound: boolean;
+  gameWindowed: boolean;
+  keys: Record<Binding, string>;
+}
+
+/** DisplayOptions.cs:17 —— 快捷键默认值 */
+export const DEFAULT_KEYS: Record<Binding, string> = {
+  menu_hotkey: "escape",
+  inventory_hotkey: "f2",
+  shop_hotkey: "f3",
+  console_hotkey: "f10",
+};
+
+/** DisplayOptions.cs:14-16 —— 其余字段的初始值 */
+export const DEFAULT_DISPLAY: DisplayOptions = {
+  resolution: "1280x800",
+  mode: "windowed",
+  theme: "terran",
+  fps: 60,
+  volume: 32,
+  music: 20,
+  effects: true,
+  sound: true,
+  gameWindowed: false,
+  keys: { ...DEFAULT_KEYS },
+};
+
+/** DisplayOptions.cs:35 —— 接受的手势形状；menu_hotkey 另有 escape 特例 */
+const KEY_PATTERN =
+  /^(?:(?:ctrl|alt|shift)\+)*f(?:[1-9]|1[0-2])$|^(?=.*(?:ctrl|alt)\+)(?:(?:ctrl|alt|shift)\+)+(?:[a-z0-9]|backquote)$/;
+
+/** DisplayOptions.cs:35 */
+export function acceptedKey(field: Binding, key: string): boolean {
+  return (field === "menu_hotkey" && key === "escape") || KEY_PATTERN.test(key);
+}
+
+/** DisplayOptions.cs:19-38 —— 读 slay_display.json；认不出的值一律回落到默认。 */
+export function readDisplay(json: Record<string, unknown>): DisplayOptions {
+  const pick = <T extends string>(key: string, fallback: T, choices: readonly T[]): T => {
+    const raw = json[key];
+    const text = raw == null ? "" : String(raw);
+    return (choices as readonly string[]).includes(text) ? (text as T) : fallback;
+  };
+  const number = (key: string, fallback: number) => {
+    const raw = json[key];
+    const value =
+      typeof raw === "number" ? Math.trunc(raw) : typeof raw === "string" ? Number.parseInt(raw, 10) : Number.NaN;
+    return Number.isFinite(value) ? value : fallback;
+  };
+  /** DisplayOptions.cs:25 —— bool.TryParse 成功且为 false 才是 false，其余（含缺失、认不出）都是 true。 */
+  const flag = (key: string) => !(json[key] === false || String(json[key] ?? "").toLowerCase() === "false");
+  const clamp = (value: number) => Math.min(100, Math.max(0, value));
+
+  const keys = { ...DEFAULT_KEYS };
+  for (const field of BINDINGS) {
+    const key = String(json[field] ?? "").toLowerCase();
+    if (acceptedKey(field, key)) keys[field] = key;
+  }
+  const fps = number("fps", 60);
+  return {
+    resolution: pick("resolution", DEFAULT_DISPLAY.resolution, RESOLUTIONS),
+    mode: pick("window_mode", "windowed", MODES),
+    theme: pick("theme", "terran", THEMES),
+    fps: RATES.includes(fps) ? fps : 60,
+    volume: clamp(number("volume", 32)),
+    music: clamp(number("bgm_volume", 20)),
+    gameWindowed: json["game_windowed"] === true || String(json["game_windowed"] ?? "").toLowerCase() === "true",
+    sound: flag("sound"),
+    effects: flag("effects"),
+    keys,
+  };
+}
+
+/** DisplayOptions.cs:39-45 —— 写回 slay_display.json（base 保留文件里已有的其它键）。 */
+export function writeDisplay(value: DisplayOptions, base: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    ...base,
+    resolution: value.resolution,
+    window_mode: value.mode,
+    theme: value.theme,
+    fps: value.fps,
+    game_windowed: value.gameWindowed,
+    volume: value.volume,
+    bgm_volume: value.music,
+    sound: value.sound,
+    effects: value.effects,
+    ...value.keys,
+  };
+}
+
+/**
+ * DisplayOptions.cs:47-58 —— 把一次按键转成手势字符串。
+ * WPF 的 Key.System 与 Keyboard.Modifiers 在浏览器里对应 event.key / ctrlKey / altKey / shiftKey。
+ */
+export function gesture(event: {
+  key: string;
+  code?: string;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+}): string | null {
+  if (event.key === "Escape") return "escape"; // :49
+  const parts: string[] = [];
+  if (event.ctrlKey) parts.push("ctrl"); // :51
+  if (event.altKey) parts.push("alt");
+  const fn = /^F([1-9]|1[0-2])$/.test(event.key); // :53
+  if (!fn && parts.length === 0) return null; // :54
+  if (event.shiftKey) parts.push("shift"); // :55
+  const key = fn
+    ? event.key.toLowerCase()
+    : /^[a-zA-Z]$/.test(event.key)
+      ? event.key.toLowerCase()
+      : /^[0-9]$/.test(event.key)
+        ? event.key
+        : event.code === "Backquote" || event.key === "`"
+          ? "backquote"
+          : null; // :56
+  if (!key) return null;
+  parts.push(key);
+  return parts.join("+");
+}
+
+/** DisplayOptions.cs:81-82 —— Resources["FactionAccent"] 的等价物 */
+export const ACCENT: Record<Theme, string> = {
+  terran: "#45C2FF",
+  zerg: "#C77BEF",
+  protoss: "#F5C45C",
+};
+
+/**
+ * DisplayOptions.cs:81-85 的可移植部分：Resources["FactionAccent"]。
+ * 主菜单的 HomeCommand 前景色取的正是它（MenuStyles.xaml:8 DynamicResource FactionAccent），
+ * 所以两处都写；窗口几何与帧率由宿主接管，音频由调用方走 useAudio().setTheme/setLevels。
+ */
+export function applyDisplay(value: DisplayOptions): void {
+  const accent = ACCENT[value.theme];
+  document.documentElement.style.setProperty("--ss-faction-accent", accent);
+  document.documentElement.style.setProperty("--ss-home-command-fg", accent);
+}

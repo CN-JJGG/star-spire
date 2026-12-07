@@ -1,32 +1,67 @@
-# star-spire
+# star-spire · 星际尖塔移植版
 
-星际尖塔移植项目。**新开发从零开始，仓库只保留指引；素材与游戏内容按需从 `../_素材库/` 取。**
+把 `../基线源代码/Desktop/`（C# / net7.0-windows / WPF，33 个 `.cs` + 4 个 `.xaml`）移植成
+**React + WebView2** 客户端，前端与后端的连接由 **WebSocket 改为 HTTP**。游戏逻辑（`Archipelago/*.py`）一行未改。
 
-## 先读这两份
+> 移植口径见 [`docs/PORT-CONTRACT.md`](docs/PORT-CONTRACT.md)；源码的权威是 `../基线源代码/Desktop`（界面）与
+> `../基线源代码/Archipelago`（协议）。改造记录见 [`docs/parity/`](docs/parity/)。
 
-| 文件 | 作用 |
-|---|---|
-| [`SOURCE-GUIDE.md`](SOURCE-GUIDE.md) | 哪份源码是权威、哪些目录不是这个客户端的界面、8 条移植硬规则 |
-| [`AGENTS.md`](AGENTS.md) | 最短入口：三条规则 + 四条硬规则 |
-
-## 源码在哪（不在本仓库里）
+## 结构
 
 ```
-../基线源代码/Desktop/         启动器源码：33 个 .cs + 4 个 .xaml（C# / net7.0-windows / WPF）
-../基线源代码/Archipelago/     协议与数据：session.py / shop.py / facility.py / route_view.py …
-../基线源代码/Maps/            游戏内容：地图、mod、galaxy
-../_素材库/                    贴图、运行时、SC2 侧内容（按需取，不进仓库）
+apps/web/        React 18 + TS + Vite + Fluent UI v9
+  src/ui/        控件库：一个源码控件 = 一个导出组件（24 个 + CommandSkin 九宫格）
+  src/screens/   home / setup / route / story / shop / inventory / facility / mengsk / primal / saves / settings / console
+  src/session/   长轮询客户端 + 帧 store
+  src/protocol/  帧与动作类型（照 session.py 抄）
+  src/shell/     帧 → 屏 的路由（FrameRoutes / panels / status / dock）
+  src/audio/     CommandDeck.cs 的音效与 BGM
+  src/stage3d/   3D 舞台 iframe 桥（原版是 WebView2 + postMessage）
+server/slay_web/ aiohttp：HTTP API + 静态托管（替代 WebSocket）
+apps/host/       WPF net8 + WebView2 外壳（只开窗，不做业务）
+scripts/         sync-assets / check-protocol / check-fields / check-frames / check-file-size / shots
 ```
 
-## 仓库里有什么
+## 跑起来
 
-```
-star-spire/
-├── SOURCE-GUIDE.md
-├── AGENTS.md
-├── README.md
-└── LICENSE
+```bash
+# 0) 素材（Desktop/Theme + 发布包里的 slay_assets 同步到 public/，不入库）
+python scripts/sync-assets.py
+
+# 1) 前端构建
+cd apps/web && pnpm install && pnpm build
+
+# 2) 后端（--fixtures 离线回放，不需要 SC2；真会话去掉这个参数）
+cd server && python -m slay_web --fixtures --port 8770
+
+# 3) 浏览器打开 http://127.0.0.1:8770/
+#    或跑 WPF 外壳：dotnet run --project apps/host
 ```
 
-其余目录（`assets/`、`Runtime/`、`Theme/`、`BattleUI/`、`scripts/`、`payload/`、`app/`、`Slay.*`、`metadata.json`）
-已移到 `../_素材库/`。需要哪一份就搬回来，不要整批复制。
+开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
+
+## 门禁
+
+```bash
+cd apps/web && pnpm typecheck          # tsc --noEmit（strict + verbatimModuleSyntax）
+cd apps/web && pnpm build              # 类型检查 + vite build
+python scripts/check-protocol.py       # 前端动作/帧 ↔ Archipelago/session.py
+python scripts/check-fields.py         # 帧字段读写 ↔ emit(...) 的关键字（嵌套字段查不到，见脚本注释）
+python scripts/check-frames.py         # docs/frames/*.jsonl 的形状
+python scripts/check-file-size.py      # 行数告警（不拦路）
+```
+
+## 出图验收（headless，不开窗口）
+
+```bash
+cd apps/web && BASE_URL=http://127.0.0.1:8770 node scripts/shots.mjs   # → .shots/<screen>.png
+cd apps/web && node scripts/probe.mjs                                  # DOM/样式体检 + console 错误
+```
+
+## 已知缺口
+
+- 本机缺 `slay_assets/{commanders,sounds}` 与 `Theme/Music`：指挥官头像、点击音效、BGM 走占位/静默，
+  与源码 `File.Exists` 判断的行为一致，不报错。
+- 3D 场景页（`Theme/Commanders/primal/scene.html`）只认 `window.chrome.webview`；
+  React 侧已有 iframe 桥与兜底图，页面侧还需加 3 行 shim（见 `src/stage3d/README.md`）。
+- 设置页的原生目录框、窗口几何、全局热键在浏览器里没有对应能力，已按最接近的方式降级（见 `docs/parity/home-saves-console.md`）。

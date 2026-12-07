@@ -1,0 +1,704 @@
+/**
+ * 帧类型 —— 照 基线源代码/Archipelago/session.py 的 emit() 抄（PORT-CONTRACT §3）。
+ *
+ * 必填判定口径（逐帧证据见 docs/parity/FRAMES-REQUIRED.md）：
+ * - 必填 = 后端每个发射点都无条件带这个键。emit(**snapshot()) 的展开同样无条件，
+ *   少一个键后端自己先 KeyError。
+ * - 可选 = 只在某个分支 / 某个 commander 才带。读之前先判判别键（commander / scene / command），
+ *   不许用 ?? 默认值兜底：那会把「后端没发」伪装成「军费 0」「背包为空」。
+ */
+
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+export type Dict = { [key: string]: Json };
+
+/**
+ * session.py:11-12 —— emit() 固定带 event。
+ * seq 不是后端字段：服务端帧里没有，由 session/connect.ts:68,114 收到后补（:20 同源注释）。
+ */
+interface FrameBase {
+  event: string;
+  seq: number;
+}
+
+/** route_view.py:45-52 —— 星图节点，键名逐个照 chart.append(dict(...)) 抄。 */
+export interface ChartNode {
+  id: number;
+  layer: number;
+  lane: number;
+  /** route_view.py:46 —— node.get("route_x")：地图数据没有这个键时是 null。 */
+  x: number | null;
+  next: number[];
+  name: string;
+  world: string;
+  preview: boolean;
+  kind: "battle" | "gift" | "mystery" | "event" | "chest" | "merchant" | string;
+  boss: boolean;
+  risk: boolean;
+  free: boolean;
+  frontier: boolean;
+  state: "open" | "done" | "locked";
+}
+
+/** session.py:394-407 —— report_snapshot() 的整帧；这些键全在同一个 dict(...) 里，无一可选。 */
+export interface RouteFrame extends FrameBase {
+  event: "route";
+  /** facility.py:19-21 —— "dehaka"，否则 recruitment_id(...)（六指挥官之一）。 */
+  commander: string;
+  running: boolean;
+  credits: number;
+  creditFloor: number;
+  mengskPending: number;
+  /** session.py:373-374 —— 三个键总是齐（:374 的初始馈赠硬写 name）。 */
+  missions: { id: number; kind: string; name: string }[];
+  chart: ChartNode[];
+  developerEvents: Dict[];
+  developerBattles: Dict[];
+  freeSelect: boolean;
+  /** session.py:399 —— 指挥官定义里的 race，否则 races 配置的第一项。 */
+  race: "terran" | "zerg" | "protoss";
+  mode: string;
+  /** session.py:378-380 —— 非远征（adventure 关闭）时 act 就是 None，null 照样发。 */
+  activeAct: number | null;
+  viewAct: number | null;
+  sectors: { id: number; name: string; enabled: boolean }[];
+  sector: string;
+  support: GearSlot[];
+  pending: GearSlot[];
+  unclaimed: number;
+  gearEnabled: boolean;
+  outdated: boolean;
+  /** session.py:404 —— getattr(ctx, "slay_data_issue", "")。 */
+  dataIssue: string;
+  floor: number;
+  supplies: GearSlot[];
+  relics: GearSlot[];
+  capacity: number;
+  prepared: number;
+}
+
+/** session.py:388-391 —— 支援 / 待领取 / 军需 / 遗物条目；四个键都无条件。 */
+export interface GearSlot {
+  name: string;
+  /** gear.catalog_entry(...).get("icon")：没有图标就是 null，不是缺键。 */
+  icon: Json;
+  detail: string;
+  /** 只有 relics 组算计数器，其余固定 null。 */
+  counter: number | null;
+}
+
+export interface NoticeFrame extends FrameBase {
+  event: "notice";
+  message: string;
+}
+
+export interface ConsoleFrame extends FrameBase {
+  event: "console";
+  message: string;
+}
+
+export interface ErrorFrame extends FrameBase {
+  event: "error";
+  message: string;
+}
+
+export interface LaunchFrame extends FrameBase {
+  event: "launch";
+  accepted: boolean;
+}
+
+/** 传输层追加：会话进程退出（server/slay_web/session.py:84），之后 /frames 返回 410。 */
+export interface ClosedFrame extends FrameBase {
+  event: "closed";
+  code: number;
+}
+
+export interface SavePromptFrame extends FrameBase {
+  event: "save_prompt";
+  name: string;
+}
+
+export interface RefreshToken {
+  id: string;
+  count: number;
+}
+
+/** rewards.py:53-56 —— 抽取帧的「军需掉落」条目（键比选项卡多一个 kind）。 */
+export interface DropOption {
+  id: string;
+  title: string;
+  /** 消耗品 / 遗物（rewards.py:50）。 */
+  kind: string;
+  description: string;
+  quality: number;
+  icon: string | null;
+}
+
+/**
+ * 选项卡。三种发射器装饰不同，可选字段各自标了出处：
+ * - 卡面（quality / rarity / color / group / icon）：rewards.py:8-14 card_fields()、
+ *   supply_cache.py:14、session.py:355-357（阶层馈赠）
+ * - available：只有事件场景带（session.py:727、:772）
+ * 事件场景（session.py:737/785）的 option 没有卡面字段，读之前先判帧的 scene。
+ */
+export interface ChoiceOption {
+  id: string;
+  title: string;
+  description: string;
+  quality?: number;
+  rarity?: string;
+  color?: string;
+  group?: string;
+  icon?: string;
+  /** session.py:356 —— 只有「阶层馈赠」抽取卡带 unit(rules, name)。 */
+  unit?: Json;
+  /** session.py:727 / :772 —— 只有事件场景带「当前是否可选」。 */
+  available?: boolean;
+}
+
+/** session.py:346/360/474/737/785 都带 mission；rewards/supply_cache 发 0 或 mid。 */
+interface ChoicesBase extends FrameBase {
+  event: "choices";
+  mission: number;
+  title: string;
+  options: ChoiceOption[];
+}
+
+/**
+ * 战后奖励 / 抽取（session.py:320、:481 → rewards.snapshot()）。
+ * 判别键 command="reward"。
+ */
+export interface RewardChoicesFrame extends ChoicesBase {
+  command: "reward";
+  /** rewards.py:63 恒为 cards；:110 按 card_picker 给 cards|list。 */
+  layout: "cards" | "list";
+  unit: boolean;
+  /** rewards.py:63-64 有 checkpoint 行时是 dict（count 可以是 0）；:110 可能显式 null。 */
+  refresh: RefreshToken | null;
+  /** rewards.py:46-64 —— 只有「科技/器官抽取」那一支带 drops；常规战后补给帧（:110）没有这个键。 */
+  drops?: DropOption[];
+  scene?: undefined;
+  preview?: undefined;
+  art?: undefined;
+  story?: undefined;
+  ancient?: undefined;
+  navigation?: undefined;
+}
+
+/** 待领取物资（session.py:474）。判别键 command="collect"。 */
+export interface CollectChoicesFrame extends ChoicesBase {
+  command: "collect";
+  layout?: undefined;
+  scene?: undefined;
+  preview?: undefined;
+  art?: undefined;
+  story?: undefined;
+  ancient?: undefined;
+  navigation?: undefined;
+  refresh?: undefined;
+  drops?: undefined;
+}
+
+/** 阶层馈赠抽取（session.py:360-361）。判别键 command="choose"。 */
+export interface GiftCatalogChoicesFrame extends ChoicesBase {
+  command: "choose";
+  layout: "cards";
+  /** session.py:361 硬写 unit=False。 */
+  unit: false;
+  /** session.py:358-359 —— 仅当有上一页/下一页时非空。 */
+  navigation: { id: string; title: string }[];
+  scene?: undefined;
+  preview?: undefined;
+  art?: undefined;
+  story?: undefined;
+  ancient?: undefined;
+  refresh?: undefined;
+  drops?: undefined;
+}
+
+/** 军需补给点（supply_cache.py:21-23、session.py:700/707）。既无 scene 也无 command。 */
+export interface SupplyChoicesFrame extends ChoicesBase {
+  layout: "cards";
+  preview: boolean;
+  /** supply_cache.py:21 硬写 unit=False。 */
+  unit: false;
+  /** supply_cache.py:22 —— 无可选卡时给一条「完成补给」。 */
+  navigation: { id: string; title: string }[];
+  /** supply_cache.py:23 —— preview 打开或未启用装备系统时显式 null。 */
+  refresh: RefreshToken | null;
+  scene?: undefined;
+  command?: undefined;
+  art?: undefined;
+  story?: undefined;
+  ancient?: undefined;
+  drops?: undefined;
+}
+
+/** 初始馈赠场景（session.py:346）。判别键 scene="gift"。 */
+export interface GiftSceneChoicesFrame extends ChoicesBase {
+  scene: "gift";
+  /** session.py:339-345 —— "ouros" / "overmind" / "tassadar"，总是有值。 */
+  ancient: string;
+  story: string;
+  layout?: undefined;
+  command?: undefined;
+  preview?: undefined;
+  art?: undefined;
+  navigation?: undefined;
+  refresh?: undefined;
+  drops?: undefined;
+}
+
+/** 事件场景（session.py:737、:779）。判别键 scene="event"。 */
+export interface EventSceneChoicesFrame extends ChoicesBase {
+  scene: "event";
+  preview: boolean;
+  /** definition.get("scene_art") or get("illustration", "")，可能是空串。 */
+  art: string;
+  story: string;
+  layout?: undefined;
+  command?: undefined;
+  ancient?: undefined;
+  navigation?: undefined;
+  refresh?: undefined;
+  drops?: undefined;
+}
+
+/** 事件结算（session.py:785）。判别键 scene="outcome"；options 恒为空数组。 */
+export interface OutcomeSceneChoicesFrame extends ChoicesBase {
+  scene: "outcome";
+  art: string;
+  story: string;
+  layout?: undefined;
+  command?: undefined;
+  preview?: undefined;
+  ancient?: undefined;
+  navigation?: undefined;
+  refresh?: undefined;
+  drops?: undefined;
+}
+
+export type ChoicesFrame =
+  | RewardChoicesFrame
+  | CollectChoicesFrame
+  | GiftCatalogChoicesFrame
+  | SupplyChoicesFrame
+  | GiftSceneChoicesFrame
+  | EventSceneChoicesFrame
+  | OutcomeSceneChoicesFrame;
+
+/**
+ * 战前军费分解 —— 不是数字。基线算法在
+ * _素材库/Runtime/Archipelago/slay_mission_briefing.py:85-90，形状见 scripts/frames_scene.py:64
+ * 与 docs/frames/briefing.jsonl（base / severity / factor / adjustment）。
+ * 前端目前不读它（docs/PARITY-FIELDS.md），但缺这个键后端会 KeyError。
+ */
+export type BriefingCredits = Dict;
+
+/**
+ * session.py:220-226 —— 战前简报。factors / equipment / events 来自 battle_rows()（恒为 list），
+ * checkpoints 与 credits 来自 mission_model()；字段名一个都不许改（WPF 侧按名字读）。
+ */
+export interface BriefingFrame extends FrameBase {
+  event: "briefing";
+  preview: boolean;
+  mission: number;
+  title: string;
+  english: string;
+  world: string;
+  /** developer_skip_battles 且该关在 frontier 上时才可跳过 */
+  canSkip: boolean;
+  /** 无尽模式的楼层 token，非无尽为 -1 */
+  floorToken: number;
+  race: string;
+  sector: string;
+  floor: number;
+  difficulty: string;
+  /** 「已通关 · 试玩」/「首领战斗」/「高危战斗」/「普通战斗」 */
+  kind: string;
+  reward: number;
+  credits: BriefingCredits;
+  factors: Json[];
+  equipment: Json[];
+  events: Json[];
+  checkpoints: Json[];
+}
+
+/** facility.py:82-87 —— 一行报价；inventory.py:6-10 无条件补 quality / icon。 */
+export interface FacilityQuote {
+  token: string;
+  name: string;
+  description: string;
+  price: number;
+  eligible: boolean;
+  status: string;
+  quality: number;
+  /** local_item_icon(...) 取不到时是 null。 */
+  icon: string | null;
+}
+
+/** facility.py:131-133 —— 凯瑞甘 / 斯托科夫的属性点行。 */
+export interface TraitRow {
+  key: string;
+  name: string;
+  points: number;
+  delta: number;
+  step: number;
+  add: boolean;
+}
+
+/** facility.py:135-137 —— 阿塔尼斯四议席。 */
+export interface FactionRow {
+  key: string;
+  name: string;
+  count: number;
+  bonus: number;
+}
+
+/**
+ * facility.py:89-143 的 snapshot —— 六指挥官共用同一个外壳（下面这层），
+ * 按 commander 各自带字段，这正是判别联合存在的理由：
+ * 雷诺带 bounty，德哈卡带 services，斯托科夫带 used/capacity/fee/bonuses/cultures，
+ * 凯瑞甘/斯托科夫带 level/levelCap/remaining/traits，阿塔尼斯带 factions。
+ */
+interface FacilityBase extends FrameBase {
+  event: "facility";
+  /** facility.py:19-21 —— "dehaka"，否则 recruitment_id(...)；session.py:542 只在真值时才发帧。 */
+  commander: string;
+  credits: number;
+  creditFloor: number;
+  /** session.py:546/566 —— 本关开打后（battle_committed）同样是 true。 */
+  running: boolean;
+  /** facility.py:98/110/120 —— 只有雷诺与蒙斯克有内容，其余恒为空数组（键照样在）。 */
+  permissions: FacilityQuote[];
+  /** facility.py:138-142 —— 恒在，可能是空数组。 */
+  offers: FacilityQuote[];
+}
+
+/** facility.py:99-103 —— 只有德哈卡带 services（原始进化腔的入口）。 */
+export interface DehakaFacilityFrame extends FacilityBase {
+  commander: "dehaka";
+  services: FacilityQuote[];
+}
+
+/** facility.py:104-114 —— 雷诺：permissions + 悬赏板；抓取失败时显式发 None（:113-114），键仍在。 */
+export interface RaynorFacilityFrame extends FacilityBase {
+  commander: "raynor";
+  bounty: Json | null;
+}
+
+/** facility.py:115-120 —— 蒙斯克只有 permissions，其余字段一概不发。 */
+export interface MengskFacilityFrame extends FacilityBase {
+  commander: "mengsk";
+}
+
+/** facility.py:121-128 —— 斯托科夫：感染点数 + 文化 + 等级（:129-133）。 */
+export interface StukovFacilityFrame extends FacilityBase {
+  commander: "stukov";
+  used: number;
+  capacity: number;
+  fee: number;
+  bonuses: Json;
+  cultures: FacilityQuote[];
+  level: number;
+  levelCap: number;
+  remaining: number;
+  traits: TraitRow[];
+}
+
+/** facility.py:129-133 —— 凯瑞甘：只有等级与属性点。 */
+export interface KerriganFacilityFrame extends FacilityBase {
+  commander: "kerrigan";
+  level: number;
+  levelCap: number;
+  remaining: number;
+  traits: TraitRow[];
+}
+
+/** facility.py:134-137 —— 阿塔尼斯：四议席。 */
+export interface ArtanisFacilityFrame extends FacilityBase {
+  commander: "artanis";
+  factions: FactionRow[];
+}
+
+export type FacilityFrame =
+  | DehakaFacilityFrame
+  | RaynorFacilityFrame
+  | MengskFacilityFrame
+  | StukovFacilityFrame
+  | KerriganFacilityFrame
+  | ArtanisFacilityFrame;
+
+/* ───── shop / inventory / mengsk / primal / event_detail：判定见 docs/parity/FRAMES-REQUIRED.md §5 ───── */
+
+/** shop.py:99-105 一行货架商品；quality / icon 来自 **item_visuals(...)（inventory.py:6-10），同一个 dict 里，无条件。 */
+export interface ShopRow {
+  itemId: string;
+  name: string;
+  group: string;
+  category: string;
+  price: number;
+  locked: boolean;
+  lockUsed: boolean;
+  canLock: boolean;
+  eligible: boolean;
+  bought: boolean;
+  description: string;
+  token: string;
+  quality: number;
+  icon: string | null;
+}
+
+/** shop.py:113 / :124 —— 移除单位、丢弃物品的候选项。 */
+export interface ShopOption {
+  token: string;
+  name: string;
+}
+
+/** shop.py:128-133 同一个 return dict + session.py:588 补 running。 */
+export interface ShopFrame extends FrameBase {
+  event: "shop";
+  running: boolean;
+  credits: number;
+  creditFloor: number;
+  refreshPrice: number;
+  rows: ShopRow[];
+  refreshToken: string;
+  commander: string;
+  removeOptions: ShopOption[];
+  discardOptions: ShopOption[];
+  removePrice: number;
+  canRefresh: boolean;
+  developerShop: boolean;
+}
+
+/** shop.py:167-169 一行 + session.py:580 回显 request（客户端不传时是 None）。 */
+export interface DeveloperRow {
+  name: string;
+  category: string;
+  token: string;
+  eligible: boolean;
+  price: number;
+  description: string;
+  quality: number;
+  icon: string | null;
+}
+
+export interface DeveloperShopFrame extends FrameBase {
+  event: "developer_shop";
+  request: number | null;
+  rows: DeveloperRow[];
+  page: number;
+  pages: number;
+  total: number;
+}
+
+/** inventory.py:84-86 —— 单位卡下方的关联科技徽标。 */
+export interface RelatedTech {
+  name: string;
+  description: string;
+  owned: boolean;
+  quality: number;
+  icon: string | null;
+}
+
+/** inventory.py:45-47 / :74-75 的一行；counter 只有遗物/消耗品行给（其余行没有这个键）。 */
+export interface InventoryRow {
+  counter?: number | string;
+  name: string;
+  group: string;
+  category: string;
+  description: string;
+  token: string;
+  action: "" | "arm" | "toggle";
+  discard: boolean;
+  disabled: boolean;
+  related: RelatedTech[];
+  count: number | string;
+  quality: number;
+  icon: string | null;
+}
+
+/** inventory.py:92 + session.py:593。 */
+export interface InventoryFrame extends FrameBase {
+  event: "inventory";
+  running: boolean;
+  rows: InventoryRow[];
+  primal: boolean;
+  summary: string;
+}
+
+/**
+ * Backend/slay_mengsk_statecraft.py:1670-1711 ui_snapshot()：两个事件共用同一份快照
+ * （session.py:533-535 只换事件名），键全在同一份返回 dict 里 → 全必发。
+ */
+export interface MengskFrame extends FrameBase {
+  event: "mengsk_fiscal" | "mengsk_policy";
+  running: boolean;
+  credits: number;
+  overdraftLimit: number;
+  creditFloor: number;
+  stability: number;
+  band: Dict;
+  sliders: Dict[];
+  breakdown: Dict;
+  modifiers: Dict[];
+  history: Json[];
+  government: Dict;
+  slots: Dict[];
+  topbarSkills: Dict[];
+  ownedPolicies: Dict[];
+  totalCatalogCount: number;
+  floorsDone: number;
+  nextDraftIn: number;
+  pendingCount: number;
+}
+
+/** primal_chamber.py:83-124 —— 模块词典的一项。 */
+export interface PrimalModule {
+  name: string;
+  description: string;
+  half: string;
+  details: string;
+  kind: string;
+  dominantCost: CostDelta;
+  recessiveCost: CostDelta;
+  icon: string;
+  quality: number;
+  count: number;
+  spare: number;
+  cost: number;
+}
+
+/** genetics.unit_cost_delta / module_cost_delta 的形状（PrimalChamber.xaml.cs:296 读 minerals/gas）。 */
+export interface CostDelta {
+  minerals: number | string;
+  gas: number | string;
+}
+
+/** PrimalChamber.xaml.cs:425-427 —— 特性既可能是字符串，也可能是 {name, description}。 */
+export type CoreTrait = string | { name: string; description: string };
+
+/** PrimalChamber.xaml.cs:430 —— 进化潜能（未解锁的固有特性）。 */
+export interface UnlockableTrait {
+  name: string;
+  requirement: string;
+}
+
+/** primal_chamber.py:108/115 —— special / recessive 加成的一行。 */
+export interface PrimalBonus {
+  name: string;
+  text: string;
+}
+
+/** primal_chamber.py:96-103 / 118-124 的槽位与基因条目。 */
+export interface PrimalSlot {
+  id: string;
+  name: string;
+  zone: string;
+  anchor: string;
+  module: string;
+  choices: string[];
+}
+
+export interface PrimalGene {
+  module: string;
+  expression: string;
+}
+
+/** primal_chamber.py:118-124 —— 一个单位。 */
+export interface PrimalUnit {
+  id: string;
+  name: string;
+  icon: string;
+  kind: string;
+  unlocked: boolean;
+  /** 单位核心：name / description / traits（PrimalChamber.xaml.cs:425-430）。 */
+  core: { name: string; description: string; traits: CoreTrait[]; unlockable_traits?: UnlockableTrait[] };
+  slots: PrimalSlot[];
+  expressions: string[];
+  genes: PrimalGene[];
+  choices: string[];
+  used: number;
+  cost: CostDelta;
+  bonuses: string;
+  special_bonuses: PrimalBonus[];
+  recessive_bonuses: PrimalBonus[];
+}
+
+/** primal_chamber.py:125-126 + session.py:508。 */
+export interface PrimalFrame extends FrameBase {
+  event: "primal";
+  visit: string;
+  message: string;
+  units: PrimalUnit[];
+  inventory: Record<string, PrimalModule>;
+  capacity: number;
+  used: number;
+  limit: number;
+  dirty: boolean;
+}
+
+/** session.py:512 —— 只有 visit / message 两个键。 */
+export interface PrimalErrorFrame extends FrameBase {
+  event: "primal_error";
+  visit: string;
+  message: string;
+}
+
+/** event_copy.py:126-140 —— related[] = key/title/owned + quality/icon。 */
+export interface EventDetailFrame extends FrameBase {
+  event: "event_detail";
+  title: string;
+  description: string;
+  quality: number;
+  icon: string | null;
+  related: { key: string; title: string; owned: boolean; quality: number; icon: string | null }[];
+}
+
+/** 其余帧（effects / ready 等）还没收编 —— 屏幕不读的就留在宽松形状里。 */
+export interface GenericFrame extends FrameBase {
+  event:
+    | "effects" | "ready" | (string & {});
+  [key: string]: Json;
+}
+
+/** 未知帧：保底类型，所有屏幕都应当能忽略它。 */
+export type UnknownFrame = FrameBase & Dict;
+
+export type Frame =
+  | RouteFrame
+  | ChoicesFrame
+  | BriefingFrame
+  | FacilityFrame
+  | NoticeFrame
+  | ConsoleFrame
+  | ErrorFrame
+  | LaunchFrame
+  | SavePromptFrame
+  | ClosedFrame
+  | ShopFrame
+  | DeveloperShopFrame
+  | InventoryFrame
+  | MengskFrame
+  | PrimalFrame
+  | PrimalErrorFrame
+  | EventDetailFrame
+  | GenericFrame
+  | UnknownFrame;
+
+/** 旧名保留：选项帧就是 ChoicesFrame 的联合。 */
+export type OptionsFrame = ChoicesFrame;
+
+export type FrameEvent = Frame["event"];
+
+/**
+ * 帧表：按 event 取具体类型，屏幕里 useFrames().latest("route") 就能拿到 RouteFrame。
+ *
+ * 没有专型的 event（effects / ready / 未知帧）落到 GenericFrame；event 是普通 string 时也是它。
+ */
+export type FrameOf<E extends string> = [Extract<Frame, { event: E }>] extends [never]
+  ? GenericFrame
+  : Extract<Frame, { event: E }>;
+
+/** 按事件名归档的帧表（session/store.ts 的 latest）。 */
+export type FrameMap = { [K in FrameEvent]?: Extract<Frame, { event: K }> };

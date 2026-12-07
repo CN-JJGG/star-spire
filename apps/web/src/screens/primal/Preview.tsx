@@ -1,0 +1,112 @@
+/**
+ * 3D 预览 —— 照 基线源代码/Desktop/PrimalPreview.cs 移植。
+ *
+ * 页面与宿主的握手、chrome.webview shim、失败兜底都在 `stage3d/WebViewHost`；
+ * 这里只把 React 的 props 翻译成页面消息（PrimalPreview.cs:28-44），消息体一字不改。
+ * 页面缺失 / 3 秒不握手 → 静态背景 + 提示，不白屏。
+ */
+import { useEffect, useRef, useState } from "react";
+import { pub } from "../../ui/paths";
+import { WebViewHost } from "../../stage3d/WebViewHost";
+import type { PrimalScene } from "../../stage3d/messages";
+
+/** PrimalPreview.cs:11-12 —— Page = .../Theme/Commanders/primal/scene.html */
+const SCENE = "theme/Commanders/primal/scene.html";
+
+export interface PreviewCommand {
+  op: string;
+  value?: string | null;
+  /** 递增序号，保证同一 op 连发两次也能触发。 */
+  seq: number;
+}
+
+export interface PreviewHover {
+  slot: string;
+  index: number;
+  seq: number;
+}
+
+export function Preview({
+  config,
+  visible,
+  command,
+  hover,
+  onModel,
+  onPick,
+  onHover,
+  onError,
+}: {
+  config: PrimalScene | null;
+  /** PrimalPreview.cs:28-30 —— 场景只在「激活 + 可见」时 resume。 */
+  visible: boolean;
+  command: PreviewCommand | null;
+  hover: PreviewHover | null;
+  onModel: (clips: string[]) => void;
+  onPick: (slot: string, index: number) => void;
+  onHover: (slot: string, index: number) => void;
+  onError: (message: string) => void;
+}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+
+  const post = (message: object) => frame.current?.contentWindow?.postMessage(message, window.location.origin);
+
+  // PrimalPreview.cs:78-89 —— 只处理页面发来的那几种 type（ready 由宿主处理）。
+  const onMessage = (data: unknown) => {
+    const m = (data ?? {}) as { type?: string; slot?: string; index?: number; clips?: string[]; message?: string };
+    switch (m.type) {
+      case "model":
+        onModel(m.clips ?? []);
+        break;
+      case "pick":
+        onPick(m.slot ?? "", m.index ?? -1);
+        break;
+      case "hover":
+        onHover(m.slot ?? "", m.index ?? -1);
+        break;
+      case "error":
+        onError("模型预览：" + (m.message ?? ""));
+        break;
+      default:
+        break;
+    }
+  };
+
+  // 行 83 —— ready 时补发场景配置，再同步一次可见性。
+  useEffect(() => {
+    if (ready && config) post({ op: "scene", value: config });
+  }, [ready, config]);
+
+  // 行 28-30 SendVisibility
+  useEffect(() => {
+    if (ready) post({ op: visible ? "resume" : "pause" });
+  }, [ready, visible]);
+
+  // 行 38-40 Command(op, value)
+  useEffect(() => {
+    if (ready && command) post({ op: command.op, value: command.value ?? null });
+  }, [ready, command]);
+
+  // 行 42-44 Hover(slot, index)
+  useEffect(() => {
+    if (ready && hover) post({ op: "hover", value: { slot: hover.slot, index: hover.index } });
+  }, [ready, hover]);
+
+  return (
+    <WebViewHost
+      page={SCENE}
+      title="原始进化腔 3D 预览"
+      style={{ position: "absolute", inset: 0, background: "#0d1d20" }} // PrimalPreview.cs:49 DefaultBackgroundColor(13,29,32)
+      // 页面背景是这同一张图的 radial-gradient 衬底（scene.html:5），兜底让它铺满整块，别丢给浏览器去放大一个半透明的 <img>
+      fallback={<div style={{ position: "absolute", inset: 0, background: "url(" + pub("theme/Blizzard/sc2_ui_coop_detail_background_dehaka.png") + ") center/cover no-repeat" }} />}
+      note={
+        <span style={{ position: "absolute", left: 12, bottom: 10, padding: "2px 6px", fontSize: 12, color: "#a8c8da", background: "rgba(7,17,27,0.55)" }}>
+          模型预览无法打开，已显示静态背景。
+        </span>
+      }
+      onReady={() => setReady(true)}
+      onMessage={onMessage}
+      onFail={(reason) => onError("模型预览：" + reason)}
+    />
+  );
+}

@@ -1,0 +1,108 @@
+import type { Action } from "../protocol/actions";
+import type { Frame } from "../protocol/frames";
+
+/**
+ * PORT-CONTRACT §2 的 HTTP 表。全部返回 Promise，失败抛 ApiError（带 status）。
+ * 后端用 application/json; charset=utf-8 + no-store，浏览器侧无需额外处理。
+ */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function json<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new ApiError(res.status, text || res.statusText);
+  }
+  return (await res.json()) as T;
+}
+
+const post = <T>(url: string, body: unknown, signal?: AbortSignal) =>
+  fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  }).then((r) => json<T>(r));
+
+const get = <T>(url: string, signal?: AbortSignal) => fetch(url, { signal }).then((r) => json<T>(r));
+
+export interface JourneySummary {
+  id: string;
+  name: string;
+  mode: string;
+  player: string;
+  seed: number | null;
+  lastPlayed: string;
+  created: string;
+  commander: string;
+}
+
+export interface SessionOpen {
+  sid: string;
+  port: number;
+}
+
+export interface FramesResponse {
+  next: number;
+  frames: Frame[];
+}
+
+export interface InstallInfo {
+  ok: boolean;
+  path: string;
+  version: string;
+  branch: string;
+  [key: string]: unknown;
+}
+
+export const api = {
+  health: (signal?: AbortSignal) => get<{ ok: boolean; version: string }>("/api/health", signal),
+
+  openSession: (body: { run: string; slot?: string; fixtures?: boolean }) =>
+    post<SessionOpen>("/api/sessions", body),
+
+  /** 长轮询：timeout 由后端钳到 25000（PORT-CONTRACT §2）。 */
+  frames: (sid: string, after: number, timeout = 20000, signal?: AbortSignal) =>
+    get<FramesResponse>(
+      `/api/sessions/${encodeURIComponent(sid)}/frames?after=${after}&timeout=${timeout}`,
+      signal,
+    ),
+
+  actions: (sid: string, action: Action) =>
+    post<{ ok: true }>(`/api/sessions/${encodeURIComponent(sid)}/actions`, action),
+
+  closeSession: (sid: string) =>
+    fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" }).then((r) => {
+      if (!r.ok && r.status !== 404) throw new ApiError(r.status, r.statusText);
+    }),
+
+  journeys: (signal?: AbortSignal) => get<{ items: JourneySummary[] }>("/api/journeys", signal),
+
+  createJourney: (request: unknown) => post<{ id: string }>("/api/journeys", request),
+
+  slots: (id: string, signal?: AbortSignal) =>
+    get<{ items: { id: string; name: string; [k: string]: unknown }[] }>(
+      `/api/journeys/${encodeURIComponent(id)}/slots`,
+      signal,
+    ),
+
+  config: (file: string, signal?: AbortSignal) => get<Record<string, unknown>>(`/api/config/${file}`, signal),
+
+  saveConfig: (file: string, value: Record<string, unknown>) =>
+    fetch(`/api/config/${file}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(value),
+    }).then((r) => {
+      if (!r.ok) throw new ApiError(r.status, r.statusText);
+    }),
+
+  install: (signal?: AbortSignal) => get<InstallInfo>("/api/install", signal),
+};

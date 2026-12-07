@@ -1,0 +1,142 @@
+import commandersJson from "../../../public/theme/commanders.json";
+import presetsJson from "./presets.json";
+
+/**
+ * 选角页的静态数据。
+ *
+ * officers —— Theme/commanders.json，排位照 Landing.cs:35 的 order（不在表里的 Id 会被 Join 丢掉）。
+ * preset  —— generate.py:7-10 presets() 的 _baseline 形状：id/name/difficulty/mutation_frequency/
+ *            blessing_frequency/victory_credit_reward_multiplier/starting_credits/item_credit_reward。
+ *            真源是 generate.py stdin 的 `--presets` 输出（经 CampaignRuntime 子进程拿），HTTP 表里没有这一项，
+ *            所以这里只放一份与 Archipelago/slay_run_options.py:11-17 PRESETS 同值的快照：
+ *            shortcut: 换了版本要重跑 `generate.py --presets` 覆盖 presets.json；/api/setup/presets 上线后删掉它。
+ */
+export interface Officer {
+  Id: string;
+  Name: string;
+  Unit: string;
+  Relic: string;
+  Description: string;
+  Race: string;
+  RelicIcon: string;
+}
+
+export interface Preset {
+  id: string;
+  name: string;
+  difficulty: "easy" | "medium" | "hard" | "brutal";
+  mutation_frequency: number;
+  blessing_frequency: number;
+  victory_credit_reward_multiplier: number;
+  starting_credits: number;
+  item_credit_reward: number;
+}
+
+/**
+ * CommanderLobby.cs:390 「随机命名」→ JourneySetup.cs:46 SetupQuery("--name") → slay_run_names.random_name()。
+ * shortcut: 生成器那条 --name 通道没有对应的 HTTP 端点，先在本机表里挑；端点上线后换成请求
+ * （真源 _素材库/Runtime/Archipelago/slay_run_names.json 的 zhCN 池）。
+ */
+export const RANDOM_NAMES = [
+  "休伯利安的余烬", "刀锋上的黎明", "虚空回响", "帝国铁潮", "菌毯之下", "达尔姆的誓约",
+  "黑暗中的信标", "星海残响", "破碎的王座", "深空猎场", "最后的轨道", "群星的裂隙",
+];
+
+export const randomJourneyName = () => RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+
+/** Landing.cs:35 —— 选角页的固定排位。 */
+const ORDER = ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"];
+
+export const OFFICERS = ORDER.map((id) => (commandersJson as Officer[]).find((o) => o.Id === id)).filter(
+  (o): o is Officer => !!o,
+);
+
+/** Landing.cs:11 —— Dehaka / Stukov 仅供预览。 */
+export const isPreviewOnly = (id: string) => id === "dehaka" || id === "stukov";
+
+/** Landing.cs:12 —— 列表里的选择标签带「（仅供预览）」。 */
+export const selectionLabel = (o: Officer) => (isPreviewOnly(o.Id) ? `${o.Name}（仅供预览）` : o.Name);
+
+/** Landing.cs:18 / OfficerImage —— slay_assets/commanders/<id>_icon.png（本机只有 2 张，其余走占位）。 */
+export const officerIcon = (id: string) => `assets/commanders/${id}_icon.png`;
+
+export const PRESETS = presetsJson as Preset[];
+
+/** JourneySetup.cs:32 —— 五档徽标的贴图后缀，与 PRESETS 下标一一对应。 */
+export const PRESET_BADGES = ["veryeasy", "easy", "medium", "hard", "veryhard"];
+
+/** JourneySetup.cs:40-44 —— 游戏模式。endless 在 OpenPicker 里标「（暂未开放）」（CommanderLobby.cs:273）。 */
+export const MODES = [
+  {
+    id: "expedition",
+    name: "冒险模式",
+    detail: "加入了事件系统！从帝国领地开始，闯过战争迷雾，进入黑暗的虚空，并在最后击败堕落的萨尔那加——埃蒙",
+    art: "ui_screen_mainmenunovalow.jpg",
+    available: true,
+  },
+  {
+    id: "adventure",
+    name: "标准模式",
+    detail: "在没有事件的情况下，单纯的一路战斗下去！直到最后的终点。",
+    art: "ui_screens_mainmenuvoidlow.jpg",
+    available: true,
+  },
+  {
+    id: "endless",
+    name: "无尽模式",
+    detail: "持续推进你的构筑",
+    art: "mainmenuswarmlow.jpg",
+    available: false,
+  },
+] as const;
+
+/** CommanderLobby.cs:18 / JourneySetup.cs:55 —— SetupRequest 的 layers，恒定 `"30"`。 */
+export const LAYER_COUNT = 30;
+
+/** CommanderLobby.cs:105-111 —— 信息页三块文案（BioTitle / Bio / OfficerMechanics），按 Id 取。 */
+export const BIO: Record<string, [string, string, string]> = {
+  raynor: [
+    "游骑兵指挥官",
+    "雷诺率领游骑兵与佣兵并肩作战，以休伯利安号支援前线。",
+    "•  以步兵和重型机械协同推进。\n•  派出精锐佣兵补强火力。\n•  使用呼叫器让休伯利安号跃迁至战场。",
+  ],
+  kerrigan: [
+    "刀锋女王",
+    "凯瑞甘亲率虫群冲锋，将母巢的进化力量带到前线。",
+    "•  操控凯瑞甘，以灵能和利爪突破敌阵。\n•  在进化腔分配属性点，强化英雄技能。\n•  新加入的生物兵种可带来专属科技。",
+  ],
+  artanis: [
+    "达拉姆大主教",
+    "阿塔尼斯统率来自四大派系的星灵部队，在亚顿之矛的掩护下作战。",
+    "•  汇集四大派系，以团结之力强化全军。\n•  在光影议会研究亚顿之矛。\n•  通过顶部面板从轨道支援地面部队。",
+  ],
+  mengsk: [
+    "泰伦帝国元首",
+    "蒙斯克坐镇铁巢指挥所，以帝国冲锋队和皇家卫队征战。",
+    "•  为冲锋队配发重武器，以皇家卫队突破防线。\n•  消耗天命皇权呼叫战场支援。\n•  颁布政策、分配预算，平衡军费与稳定度。",
+  ],
+  stukov: [
+    "被感染的将领",
+    "斯托科夫把人类军工与异虫母巢结合，让感染大军沿着菌毯推进。",
+    "•  从基地向外铺展无尽菌毯。\n•  搭配人类、异虫和感染兵种，强化彼此。\n•  在感染培养处培育感染部队。",
+  ],
+  dehaka: [
+    "原始族群首领",
+    "德哈卡率领原始族群狩猎强敌，从猎物身上汲取精华。",
+    "•  操控德哈卡吞食猎物，收集精华成长。\n•  召唤巢穴首领支援战斗。\n•  装配器官、调整基因，改变原始部队的能力。",
+  ],
+};
+
+/** CommanderLobby.cs:68-75 —— 六套取色，缺省 #5CB8FF。 */
+export const ACCENT: Record<string, [number, number, number]> = {
+  mengsk: [232, 108, 84],
+  stukov: [80, 221, 168],
+  kerrigan: [202, 122, 245],
+  dehaka: [142, 224, 90],
+  artanis: [104, 212, 255],
+  raynor: [92, 184, 255],
+};
+
+/** CommanderLobby.cs:79 —— 头像格与阵营栏用的单族；stukov 是双族（CommanderLobby.cs:95-98）。 */
+export const raceOf = (id: string) =>
+  ["raynor", "mengsk", "stukov"].includes(id) ? "terran" : ["kerrigan", "dehaka"].includes(id) ? "zerg" : "protoss";

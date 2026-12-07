@@ -1,0 +1,94 @@
+import { useSyncExternalStore } from "react";
+import type { Dict, Frame, FrameMap, FrameOf } from "../protocol/frames";
+
+/**
+ * 帧 store：useSyncExternalStore 单一事实来源，不引状态库。
+ *
+ * 语义照 BridgeWindow.xaml.cs:66-116 的分发表 —— WPF 版是收到什么就立刻刷哪块面板；
+ * 这里保存「每个 event 的最新一帧」，屏幕各自订阅自己那一份。
+ * 新增在场帧会让快照对象换新，订阅者才会重渲染。
+ */
+export interface FrameState {
+  /** 最新路由帧：没有它就没有星图（BridgeWindow.xaml.cs:92 切到 Route）。 */
+  route: Frame | null;
+  /** 最近 200 条控制台输出（BridgeWindow.xaml.cs:99 AppendConsole）。 */
+  console: string[];
+  /** 最近一条提示框内容（BridgeWindow.xaml.cs:111-113 ShowNotice）。 */
+  notice: { message: string; seq: number } | null;
+  /** 浮窗/场景类帧：按 event 归档的最近一帧。 */
+  latest: FrameMap;
+  /** 最近收到的那一帧（帧路由用）：latest 的键序是首次出现顺序，
+   *  `Object.values(latest).at(-1)` 在 route→choices→route 之后会取到旧的 choices。 */
+  last: Frame | null;
+  /** 已收到的全部帧（调试用，屏幕别拿它做渲染依赖）。 */
+  count: number;
+  connected: boolean;
+}
+
+const initial: FrameState = { route: null, console: [], notice: null, latest: {}, last: null, count: 0, connected: false };
+
+let state: FrameState = initial;
+const listeners = new Set<() => void>();
+
+const emit = () => {
+  for (const l of listeners) l();
+};
+
+export const frames = {
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  },
+  getSnapshot(): FrameState {
+    return state;
+  },
+  reset() {
+    state = initial;
+    emit();
+  },
+  setConnected(connected: boolean) {
+    state = { ...state, connected };
+    emit();
+  },
+  push(frame: Frame) {
+    const latest = { ...state.latest, [frame.event]: frame };
+    const consoleLines =
+      frame.event === "console"
+        // OptionsDialog.cs:160 —— 控制台上限 650 行（原来截 200，日志比原版短）
+        ? [...state.console, String((frame as Dict).message ?? "")].slice(-650)
+        : state.console;
+    const notice =
+      frame.event === "notice" ? { message: String((frame as Dict).message ?? ""), seq: frame.seq } : state.notice;
+    state = {
+      ...state,
+      latest,
+      console: consoleLines,
+      notice,
+      route: frame.event === "route" ? frame : state.route,
+      last: frame,
+      count: state.count + 1,
+    };
+    emit();
+  },
+};
+
+/** 订阅读取：组件里直接 `useFrames()` 拿整份状态。 */
+export function useFrames(): FrameState {
+  return useSyncExternalStore(frames.subscribe, frames.getSnapshot, frames.getSnapshot);
+}
+
+/** 只拿某一种帧的最新一份；没有返回 null。类型按 event 取（FrameOf），屏幕不再自己写断言。 */
+export function useLatest<E extends string>(event: E): FrameOf<E> | null {
+  const state = useFrames();
+  return (state.latest[event] as FrameOf<E> | undefined) ?? null;
+}
+
+/** 同上，但取的是调用方已经订阅到的那份快照里的帧（不必再订阅一次）。 */
+export function latestOf<E extends string>(state: FrameState, event: E): FrameOf<E> | null {
+  return (state.latest[event] as FrameOf<E> | undefined) ?? null;
+}
+
+/** 只拿控制台行。 */
+export function useConsole(): string[] {
+  return useFrames().console;
+}

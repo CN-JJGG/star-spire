@@ -1,0 +1,44 @@
+import { act } from "react-dom/test-utils";
+import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import HomeScreen from "./index";
+
+/** 用 1600×900 的假视口把 Landing 挂起来：断言渲染没崩、菜单齐、home 页不显示右侧控制台。 */
+describe("HomeScreen", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+  });
+
+  it("1600×900：主菜单五行都在，右侧控制台在 home 页隐藏", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 1600,
+      height: 900,
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 1600,
+      bottom: 900,
+      toJSON: () => ({}),
+    } as DOMRect);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <HomeScreen />
+        </MemoryRouter>,
+      );
+    });
+    const text = host.textContent ?? "";
+    for (const label of ["向新的星区进发", "开始冒险", "读取旅程", "更新日志", "语言 / Language", "制作", "设置 / 选项", "Wiki", "退出"]) {
+      expect(text).toContain(label);
+    }
+    // HomeMenu.cs:112 —— home 页 HomeConsole 是 Collapsed
+    expect(text).not.toContain("返回主菜单");
+    await act(async () => root.unmount());
+  });
+});

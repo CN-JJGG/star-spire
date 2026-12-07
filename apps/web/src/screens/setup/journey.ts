@@ -1,0 +1,116 @@
+import { LAYER_COUNT, isPreviewOnly, MODES, raceOf, type Preset } from "./data";
+
+/**
+ * 旅程设置 —— 照 JourneySetup.cs:51-57 的 SetupRequest 与 CustomDifficulty.cs 的预设结构。
+ * 字段名一律照 generation_options()（Archipelago/generate.py:13-74）读的键，不许自造。
+ */
+export type ModeId = (typeof MODES)[number]["id"];
+
+/** CustomDifficulty.cs:9 —— desktop-difficulties.json 里一条自定义预设。 */
+export interface CustomPreset {
+  Name: string;
+  Index: number;
+  Data: Record<string, unknown>;
+  Mode?: ModeId;
+}
+
+export const DIFFICULTIES = ["easy", "medium", "hard", "brutal"] as const;
+
+/** CustomDifficulty.cs:34 —— 四档战斗难度的中文名。 */
+export const difficultyLabel = (key: string) =>
+  key === "easy" ? "简单" : key === "medium" ? "普通" : key === "hard" ? "困难" : "残酷";
+
+/** CustomDifficulty.cs:13 —— 没写 Mode 时按有没有 act_* 猜（有就是冒险模式）。 */
+export const presetMode = (p: CustomPreset): ModeId =>
+  p.Mode ?? (Object.keys(p.Data).some((k) => k.startsWith("act_")) ? "expedition" : "adventure");
+
+/** CustomDifficulty.cs:14-22 —— 难度浮窗右侧的摘要。 */
+export function difficultySummary(data: Record<string, unknown>, expedition: boolean): string {
+  const rows = [`战斗难度　${difficultyLabel(String(data.difficulty ?? ""))}`];
+  if (!expedition) {
+    rows.push(`因子倍率　×${data.mutation_frequency}`, `祝福倍率　×${data.blessing_frequency}`);
+  }
+  rows.push(
+    `胜利军费　×${data.victory_credit_reward_multiplier}`,
+    `初始军费　${data.starting_credits}`,
+    `检查点军费　${data.item_credit_reward}`,
+  );
+  return rows.join("\n");
+}
+
+/** CustomDifficulty.cs:15-20 —— 内置档的摘要（因子/祝福倍率按当前模式决定是否出现）。 */
+export const builtinSummary = (p: Preset, mode: ModeId) => difficultySummary({ ...p }, mode === "expedition");
+
+/** CustomDifficulty.cs:28-32 —— 自定义档 = 内置档打底再覆盖 Data。 */
+export const customSummary = (p: CustomPreset, defaults: Preset[], mode: ModeId) =>
+  difficultySummary({ ...defaults[p.Index], ...p.Data }, mode === "expedition");
+
+/** CustomDifficulty.cs:63 —— 编辑浮窗读的是「内置档打底 + 这条的覆盖」。 */
+export const customData = (p: CustomPreset, defaults: Preset[]) => ({ ...defaults[p.Index], ...p.Data });
+
+/** 难度列表里选中项的下标：前 defaults.length 个是内置档，之后是当前模式的自定义档。 */
+export interface DifficultyEntry {
+  name: string;
+  summary: string;
+  /** 内置档的 PRESETS 下标；自定义档指向它继承的那一档。 */
+  index: number;
+  preset?: Preset;
+  custom?: CustomPreset;
+}
+
+export function difficultyList(defaults: Preset[], customs: CustomPreset[], mode: ModeId): DifficultyEntry[] {
+  const visible = customs.filter((p) => presetMode(p) === mode && p.Index >= 0 && p.Index < defaults.length);
+  return [
+    ...defaults.map((p, i) => ({ name: p.name, summary: builtinSummary(p, mode), index: i, preset: p })),
+    ...visible.map((p) => ({ name: p.Name, summary: customSummary(p, defaults, mode), index: p.Index, custom: p })),
+  ];
+}
+
+export interface JourneyForm {
+  name: string;
+  seed: string;
+  mode: ModeId;
+  /** 难度列表下标（内置档 + 自定义档拼在一起）。 */
+  preset: number;
+  player: string;
+  customs: CustomPreset[];
+}
+
+/**
+ * JourneySetup.cs:51-57 —— SetupRequest。custom 只在选中自定义档时给（presetIndex < defaults.Length 时 null）。
+ */
+export function setupRequest(commander: string, form: JourneyForm, defaults: Preset[]) {
+  const entry = difficultyList(defaults, form.customs, form.mode)[form.preset] ?? difficultyList(defaults, form.customs, form.mode)[0];
+  const race = raceOf(commander);
+  return {
+    version: 1,
+    mode: MODES.find((m) => m.id === form.mode)?.id ?? "adventure",
+    preset: entry.index,
+    custom: entry.custom ? entry.custom.Data : null,
+    commander,
+    races: commander === "stukov" ? ["terran", "zerg"] : [race],
+    layers: String(LAYER_COUNT),
+    choices: "4",
+    name: form.name.trim(),
+    player: form.player,
+    seed: form.seed.trim(),
+  };
+}
+
+/** CommanderLobby.cs:65 —— 种子须为非负整数，留空则随机。 */
+export const seedValid = (seed: string) => /^[0-9]*$/.test(seed.trim());
+
+/**
+ * CommanderLobby.cs:62-67 ValidateLobby + generate.py:36-41 validate_new_commander：
+ * 预览指挥官 / 非法种子 / 没选模式都不能开始。
+ */
+export function validateLobby(commander: string | undefined, seed: string, ready: boolean): string | null {
+  if (!ready) return "正在读取旅程预设…";
+  if (!commander || isPreviewOnly(commander)) return "此指挥官仅供预览，可查看单位池与初始军备。";
+  if (!seedValid(seed)) return "种子须为非负整数，留空则随机。";
+  return null;
+}
+
+/** JourneySetup.cs:36 —— 列表摘要里的难度名（easy/medium/hard/brutal → 简/普/难/残）。 */
+export const sc2Difficulty = (key: string) =>
+  key === "easy" ? "简单" : key === "medium" ? "普通" : key === "hard" ? "困难" : key === "brutal" ? "残酷" : key;

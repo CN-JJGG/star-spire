@@ -1,0 +1,122 @@
+"""旅程列表（CampaignRuntime.Saves 的移植）与存档槽列表。"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import layout
+
+
+def _text(data: dict, key: str) -> str:
+    value = data.get(key)
+    return "" if value is None else str(value)
+
+
+def saves() -> list[dict]:
+    runs = layout.runs_dir()
+    if not runs.is_dir():
+        return []
+    folders = sorted((d for d in runs.iterdir() if d.is_dir()),
+                     key=lambda d: (d / "manifest.json").stat().st_mtime if (d / "manifest.json").is_file() else 0,
+                     reverse=True)
+    items = []
+    for folder in folders:
+        try:
+            data = json.loads((folder / "manifest.json").read_bytes())
+            commander = _text(data, "commander_id")
+            run_file = folder / "run.json"
+            if not commander and run_file.is_file():
+                try:
+                    commander = str(json.loads(run_file.read_bytes()).get("commander_id") or "")
+                except ValueError:
+                    pass
+            items.append({
+                "id": folder.name,
+                "name": data["save_name"],
+                "mode": data["game_mode"],
+                "player": _text(data, "player_name"),
+                "seed": _text(data, "run_seed"),
+                "lastPlayed": _text(data, "last_played_utc"),
+                "created": _text(data, "created_utc"),
+                "commander": commander,
+            })
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return items
+
+
+def slots(run_id: str) -> list[dict]:
+    folder = layout.runs_dir() / run_id
+    # 旅程不存在/没有存档目录时返回空列表：前端槽位列表本来就按「只有继续当前进度」渲染
+    if not run_id or "/" in run_id or "\\" in run_id or not (folder / "manifest.json").is_file():
+        return []
+    found = []
+    for meta in (folder / "checkpoints").glob("*/slot.json"):
+        try:
+            data = json.loads(meta.read_text("utf-8"))
+            found.append({k: data.get(k) for k in ("id", "name", "kind", "time", "battle_mission")})
+        except (OSError, ValueError):
+            continue
+    found.sort(key=lambda row: row.get("time") or "", reverse=True)
+    return found
+
+
+def read_config(name: str) -> dict:
+    if name not in layout.CONFIG_FILES:
+        raise LookupError(name)
+    path = layout.config_dir() / f"{name}.json"
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text("utf-8"))
+
+
+def write_config(name: str, data) -> None:
+    if name not in layout.CONFIG_FILES:
+        raise LookupError(name)
+    if not isinstance(data, dict):
+        raise ValueError("配置文件必须是 JSON 对象。")
+    folder = layout.config_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    temp: Path = folder / f".{name}.json.tmp"
+    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), "utf-8")
+    temp.replace(folder / f"{name}.json")
+
+
+def install(candidate: str | None = None) -> dict:
+    """不带 candidate：探测已保存/自动发现的安装目录。
+    带 candidate：只校验那个目录（OptionsDialog.cs:66-72 的「请选择含有 Versions 和 SC2_x64.exe 的游戏目录」），
+    不写盘、不改变已保存路径。"""
+    from . import process
+
+    if candidate:
+        path = Path(candidate)
+        found = path.is_dir()
+        sc2 = found and any((path / "Versions").glob("Base*/SC2_x64.exe"))
+        return {"ok": bool(sc2), "path": str(path), "gameDirectory": str(path),
+                "found": bool(found), "sc2X64": bool(sc2), "version": "", "branch": "",
+                "validated": True}
+
+    root = layout.portable_root()
+    game = process.game_directory(root)
+    # path / version 是前端（screens/settings）与 PORT-CONTRACT §2 用的名字，和 gameDirectory 同值。
+    version = ""
+    try:
+        info = game / ".build.info"
+        if info.is_file():
+            for line in info.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("Version|") or line.startswith("Version="):
+                    version = line.split("|")[-1] if "|" in line else line.split("=", 1)[-1]
+                    break
+    except OSError:
+        version = ""
+    return {
+        "ok": True,
+        "path": str(game),
+        "root": str(root),
+        "gameDirectory": str(game),
+        "found": (game / "Versions").is_dir(),
+        "version": version,
+        "branch": "",
+        "archipelago": str(layout.ap_dir()),
+        "session": str(layout.ap_dir() / "session.py"),
+    }

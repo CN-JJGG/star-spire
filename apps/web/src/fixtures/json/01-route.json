@@ -1,0 +1,55 @@
+{
+  "event": "route",
+  "commander": "raynor",
+  "running": false,
+  "credits": 350,
+  "creditFloor": 0,
+  "mengskPending": 0,
+  "missions": [
+    { "id": 1, "kind": "gift", "name": "初始馈赠" },
+    { "id": 2, "kind": "chest", "name": "军需补给点" },
+    { "id": 11, "kind": "battle", "name": "自由之翼：解放日" },
+    { "id": 12, "kind": "battle", "name": "自由之翼：亡者之港" },
+    { "id": 13, "kind": "merchant", "name": "神秘小贩" },
+    { "id": 14, "kind": "battle", "name": "自由之翼：恶魔游乐场" },
+    { "id": 21, "kind": "battle", "name": "自由之翼：大撤离" }
+  ],
+  "chart": [
+    { "id": 1, "layer": 0, "lane": 1, "x": null, "next": [11, 12], "name": "初始馈赠", "world": "", "preview": false, "kind": "gift", "boss": false, "risk": false, "free": false, "frontier": true, "state": "open" },
+    { "id": 11, "layer": 1, "lane": 0, "x": null, "next": [2, 13], "name": "自由之翼：解放日", "world": "解放日", "preview": false, "kind": "battle", "boss": false, "risk": false, "free": false, "frontier": true, "state": "open" },
+    { "id": 12, "layer": 1, "lane": 2, "x": null, "next": [13], "name": "自由之翼：亡者之港", "world": "亡者之港", "preview": true, "kind": "battle", "boss": false, "risk": true, "free": false, "frontier": false, "state": "locked" },
+    { "id": 2, "layer": 2, "lane": 0, "x": null, "next": [14], "name": "军需补给点", "world": "", "preview": false, "kind": "chest", "boss": false, "risk": false, "free": false, "frontier": false, "free2": false, "state": "locked" },
+    { "id": 13, "layer": 2, "lane": 1, "x": null, "next": [14], "name": "神秘小贩", "world": "", "preview": false, "kind": "merchant", "boss": false, "risk": false, "free": false, "frontier": false, "state": "locked" },
+    { "id": 14, "layer": 3, "lane": 1, "x": null, "next": [21], "name": "自由之翼：恶魔游乐场", "world": "恶魔游乐场", "preview": false, "kind": "battle", "boss": false, "risk": false, "free": false, "frontier": false, "state": "locked" },
+    { "id": 21, "layer": 4, "lane": 1, "x": null, "next": [], "name": "自由之翼：大撤离", "world": "大撤离", "preview": false, "kind": "battle", "boss": true, "risk": false, "free": false, "frontier": false, "state": "locked" }
+  ],
+  "developerEvents": [],
+  "developerBattles": [],
+  "freeSelect": false,
+  "race": "terran",
+  "mode": "expedition",
+  "activeAct": 1,
+  "viewAct": 1,
+  "sectors": [
+    { "id": 1, "name": "帝国领地", "enabled": true },
+    { "id": 2, "name": "战争迷雾", "enabled": false },
+    { "id": 3, "name": "黑暗虚空", "enabled": false }
+  ],
+  "sector": "帝国领地",
+  "support": [
+    { "name": "休伯利安呼叫器", "icon": "icons/btn-unit-terran-battlecruiser.png", "detail": "让休伯利安号跃迁至战场。", "counter": null },
+    { "name": "医疗包", "icon": "icons/btn-ability-terran-heal.png", "detail": "立即治疗全体单位 30% 生命。", "counter": null }
+  ],
+  "pending": [],
+  "unclaimed": 0,
+  "gearEnabled": true,
+  "outdated": false,
+  "dataIssue": "",
+  "floor": 1,
+  "supplies": [
+    { "name": "机枪兵", "icon": "icons/btn-unit-terran-marine.png", "detail": "基础步兵。", "counter": null }
+  ],
+  "relics": [],
+  "capacity": 6,
+  "prepared": 1
+}

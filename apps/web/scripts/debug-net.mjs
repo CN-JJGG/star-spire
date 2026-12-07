@@ -1,0 +1,13 @@
+import { chromium } from "playwright-core";
+const BASE = process.env.BASE_URL ?? "http://127.0.0.1:8772";
+const b = await chromium.launch({ headless: true, executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" });
+const ctx = await b.newContext({ viewport: { width: 1400, height: 800 } });
+const p = await ctx.newPage();
+p.on("request", (r) => r.url().includes("/api") && console.log("REQ ", r.method(), r.url().replace(BASE, ""), r.postData() ?? ""));
+p.on("response", (r) => r.url().includes("/api") && console.log("RES ", r.status(), r.url().replace(BASE, "")));
+p.on("pageerror", (e) => console.log("ERR ", String(e.message).slice(0, 200)));
+p.on("console", (m) => m.type() === "error" && console.log("CON ", m.text().slice(0, 160)));
+await p.goto(BASE + "/session/demo/route", { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(7000);
+console.log("CAPTION:", await p.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 160)));
+await b.close();

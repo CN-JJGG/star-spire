@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <StartupObject>StarSpire.Host.Program</StartupObject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>星际尖塔</AssemblyName>
+    <RootNamespace>StarSpire.Host</RootNamespace>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WebView2 走基线自带的 DLL，不引 NuGet（离线可构建）。来源：基线源代码/Desktop/Vendor/WebView2 -->
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>Vendor/WebView2/lib_manual/netcoreapp3.0/Microsoft.Web.WebView2.Core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf">
+      <HintPath>Vendor/WebView2/lib_manual/netcoreapp3.0/Microsoft.Web.WebView2.Wpf.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <None Update="Vendor/WebView2/runtimes/win-x64/native/WebView2Loader.dll"
+          Link="runtimes/win-x64/native/WebView2Loader.dll"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <None Update="Vendor/WebView2/LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 后端源码与前端产物随外壳一起产出，方便绿色拷贝。 -->
+    <None Include="../../server/slay_web/**/*.py"
+          Link="server/slay_web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="../../server/slay_web/fixtures/*.jsonl"
+          Link="server/slay_web/fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="../../server/../apps/web/dist/**/*" LinkBase="apps/web/dist"
+          CopyToOutputDirectory="PreserveNewest" Condition="Exists('../../apps/web/dist')"/>
+  </ItemGroup>
+</Project>
