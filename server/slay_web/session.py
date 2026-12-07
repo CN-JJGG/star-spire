@@ -102,13 +102,55 @@ class Session:
             proc.stdin.flush()
 
     def _fixture_action(self, action: dict) -> None:
+        """fixture 模式下用一个最小模拟器应答动作。
+
+        之前只认 close/refresh，于是「点星图节点 → 什么都不发生」「买完不回星图」——
+        开发时看着像功能坏了，其实只是回放脚本不会对动作作出反应。
+        这里按 event 建索引，把每个动作映射到脚本里对应的那一帧。
+        """
         kind = action.get("action")
         if kind == "close":
             asyncio.ensure_future(self._finish())
+            return
+        by_event: dict[str, list[dict]] = {}
+        for frame in self._replay:
+            by_event.setdefault(str(frame.get("event")), []).append(frame)
+
+        def first(event: str) -> dict | None:
+            frames = by_event.get(event) or []
+            return frames[0] if frames else None
+
+        if kind in ("select", "preview"):
+            frame = first("choices")
+        elif kind in ("choose", "reward", "collect", "bounty_accept"):
+            frame = first("route")
+        elif kind == "inventory":
+            frame = first("inventory")
+        elif kind == "shop":
+            frame = first("shop")
+        elif kind == "facility":
+            frame = first("facility")
+        elif kind == "mengsk_fiscal":
+            frame = first("mengsk_fiscal")
+        elif kind == "mengsk_policy":
+            frame = first("mengsk_policy")
+        elif kind == "primal":
+            frame = first("primal")
+        elif kind == "launch":
+            frame = first("briefing")
         elif kind == "refresh":
-            for frame in self._replay:
-                if frame.get("event") == "route":
-                    self.push(frame)
+            frame = first("route")
+        elif kind == "save_prompt":
+            frame = {"event": "save_prompt", "name": "第 4 层 · 玛萨拉"}
+        elif kind == "save_slot":
+            frame = {"event": "notice", "message": "已保存旅程进度　" + str(action.get("name") or "")}
+        elif kind == "console":
+            text = str(action.get("text") or "").strip()
+            frame = {"event": "console", "message": f"> {text}" if text else "> "}
+        else:
+            frame = None
+        if frame is not None:
+            self.push(dict(frame))
 
     async def kill(self) -> None:
         """关会话：先发 close 让 session.py 自己收尾（等价 DELETE 语义），两秒不走就终止。"""

@@ -6,10 +6,10 @@ import { useSession } from "../../session/client";
 import { useLatest } from "../../session/store";
 import {
   AssetImage,
+  CommandSkin,
   DefaultAction,
   FactionButton,
   PanelFrame,
-  SkinBox,
   Tile,
   overlay,
   pub,
@@ -312,7 +312,7 @@ function MarketCard({
         onFocus={() => setFocus(true)}
         onBlur={() => setFocus(false)}
       >
-        <SkinBox state={faction + "-card" + (hover || focus ? "-hover" : "")} stretch style={{ position: "absolute", inset: 0 }} />
+        <CommandSkin state={faction + "-card" + (hover || focus ? "-hover" : "")} />
         <span className={s.bar} style={{ background: rankColor(quality) }} />
         <div className={s.cardBody}>
           <div className={tech ? s.head : s.headCenter}>
@@ -532,7 +532,7 @@ export default function ShopScreen() {
         <div className={s.grid}>
           {/* 左栏：军需官 */}
           <div className={s.left}>
-            <SkinBox state={faction + "-panel"} stretch style={{ position: "absolute", inset: 0 }} />
+            <CommandSkin state={faction + "-panel"} />
             <div className={s.leftDock}>
               <Portrait commander={frame.commander} alt={officer}>
                 <span className={s.portraitShade} />
@@ -591,7 +591,7 @@ export default function ShopScreen() {
 
           {/* 右栏：三段货架 */}
           <div className={s.right}>
-            <SkinBox state={faction + "-panel"} stretch style={{ position: "absolute", inset: 0 }} />
+            <CommandSkin state={faction + "-panel"} />
             <div className={s.shelf} ref={setShelf}>
               <div className={s.stack}>
                 <div className={s.heading}>{dehaka ? "器官" : "科技"}</div>
