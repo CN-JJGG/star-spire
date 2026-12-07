@@ -1,0 +1,75 @@
+/*
+ * 额外设置（slay_theme.py:504-516）。尺寸全部是 dp 原值，颜色只走 tokens.css。
+ *
+ * Kivy 的层级：combined(vertical, spacing 14)
+ *   → section_heading（高 30，slay_theme.py:50-58）
+ *   → panel(GridLayout)：padding 14、spacing 14、row_default_height 76、
+ *       cols = 3（页宽 >= 1400）/ 2（>= 720）/ 1（slay_theme.py:511-514）。
+ * 列数阈值在 Kivy 量的是 page.width；这里用容器查询量本段宽度——
+ * 差的只是 page 的左右内边距 18，只在阈值临界点上看得出。
+ */
+
+.extra-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  container-type: inline-size;
+}
+
+.extra-step__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+  grid-auto-rows: 76px;
+}
+@container (min-width: 720px) {
+  .extra-step__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 1400px) {
+  .extra-step__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* add_field（slay_launcher.py:1244-1254）：竖排、spacing 4；field_label 高 22（Kivy Label 默认 15px）。 */
+.extra-step__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.extra-step__label {
+  height: 22px;
+  line-height: 22px;
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 控件高 34：compact_text_input（slay_launcher.py:1225）与 make_spinner（:1332）都是 dp(34)；
+ * 底色/边框/内边距 [12, 8] 由 sc2-field 提供（slay_theme.py:60-78），这里只补 34 高与行高。 */
+.extra-step__control {
+  width: 100%;
+  height: 34px;
+  line-height: 16px;   /* 34 - 2×8 内边距 - 2×1 边框 = 16；Kivy 的 1px 边线画在控件边上，不占内容（slay_theme.py:68-78） */
+}
+
+/* CheckBox 行（slay_launcher.py:1412-1421）：行高 34、spacing 6、勾选框宽 30、说明 13px。 */
+.extra-step__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 0;
+}
+.extra-step__check input {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+.extra-step__checkLabel {
+  font-size: 13px;
+  color: var(--text);
+}

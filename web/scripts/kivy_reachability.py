@@ -36,7 +36,7 @@ LEGACY = RUNTIME / "_kivy_legacy"
 
 ROOTS = (BACKEND, RUNTIME, ROOT)
 # 不是我们的代码：便携运行时、打包中间产物、字节码缓存、已经退役的目录
-SKIP_NAMES = {".git", "__pycache__", "site-packages", "_build", "node_modules", "_kivy_legacy"}
+SKIP_NAMES = {".git", "__pycache__", "site-packages", "build", "node_modules", "_kivy_legacy"}
 SKIP_PREFIX = (ROOT / "Runtime" / "Python",)
 KIVY_PKGS = {"kivy", "kivymd"}
 

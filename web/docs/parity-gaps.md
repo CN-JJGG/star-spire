@@ -58,18 +58,18 @@
 
 | 条目 | Kivy 位置 | 它的作用 | React 位置 | 判定 |
 |---|---|---|---|---|
-| 顶部导航条（菜单按钮 / 运行日志 / 难度设置 / 页面名 / 设置） | `slay_theme.py:558-570` | 非主菜单页顶部条 | `App.tsx:343-351` `BackBar` 只有「返回星图 / 主菜单」 | ⚠️ 仍部分：没有运行日志 / 难度设置 / 页面名 / 菜单按钮 |
-| 「菜单」按钮 → 导航弹窗 | `slay_theme.py:561, 638-642` | 见下一条 | 入口只有 Esc / `menu_hotkey`（`App.tsx:148-152`）；顶栏没有按钮 | ⚠️ 已部分：弹窗能开，顶栏「菜单」按钮仍缺 |
-| 导航弹窗整组（主菜单/旅程设置/难度设置/当前航线/运行日志/关闭当前存档/保存旅程/读取存档/启动器设置/简报/关闭） | `slay_theme.py:638-667` | Esc 或热键呼出的全局导航 | `App.tsx:257-270`：关闭当前存档 / 读取存档 / 简报 / 难度设置 / 运行日志 | ⚠️ 已部分：五项接线；缺主菜单、旅程设置、当前航线、保存旅程、启动器设置 |
+| 顶部导航条（菜单按钮 / 运行日志 / 难度设置 / 页面名 / 设置） | `slay_theme.py:558-570` | 非主菜单页顶部条 | `ui/NavBar.tsx`（`App.tsx:240-247` 挂载）：crest 30 / 菜单 88 / 目的地 112×N / 页名（吃剩余）/ 设置 80，高 46 / 间距 10 / 内边距 14；目的地 = 旅程设置 + 当前航线（`App.tsx:167-170`），主菜单页整条不显示 | ⚠️ 仍部分（2026-12-06 晚复核）：结构与尺寸已 1:1；条上仍缺「运行日志」「难度设置」两个链接（菜单里有） |
+| 「菜单」按钮 → 导航弹窗 | `slay_theme.py:561, 638-642` | 见下一条 | `ui/NavBar.tsx` 的「菜单」按钮 → `App.tsx:242` 的 `onMenu` → `setMenuOpen(true)`；Esc / `menu_hotkey` 也可开（`App.tsx:193-196`） | ✅ 已补（2026-12-06 晚复核） |
+| 导航弹窗整组（主菜单/旅程设置/难度设置/当前航线/运行日志/关闭当前存档/保存旅程/读取存档/启动器设置/简报/关闭） | `slay_theme.py:638-667` | Esc 或热键呼出的全局导航 | `App.tsx:315-330` 的 `<Menu>`：主菜单或关闭当前存档 / 旅程设置 / 难度设置 / 当前航线 / 运行日志 / 保存旅程 / 读取存档 / 启动器设置 / 简报 + 关闭 | ✅ 已补（2026-12-06 复核）：十项控件全接（十一个标签：主菜单与关闭当前存档同一槽位）；无会话时置灰、有会话时首项换「关闭当前存档」（`items` 的 `disabled` 与 `closeRun`），同 `slay_theme.py:642-647` |
 | 「关闭当前存档」 | `slay_theme.py:644` `manager.slay_close_run()` | 结束本局回到主菜单 | `App.tsx:111-115` → `server.py:60-65` 软关会话并回主菜单 | ✅ 已补（`close_run` 由后端拦下，Runner 回到 idle） |
 | 「保存旅程」 | `slay_theme.py:649-660` | 落盘 + 回读校验 + 按钮文案三态 | `Route.tsx:217-224` → `SaveDialog.tsx:25-28` → `saves.py:13-17`；结果只走 notice | ⚠️ 仍部分：没有落盘回读校验，也没有按钮文案三态 |
 | 「读取存档」 | `slay_theme.py:661` `manager.slay_load_run()` | 换存档 | `App.tsx:82-107` 与主菜单共用同一对话框 | ✅ 已补 |
 | 「简报」 | `slay_theme.py:663-666` | 任意时刻看战役简介 | `App.tsx:265` 发 `briefing` → `saves.py:20-26` 回 `event_detail` 帧 | ✅ 已补（复用事件详情面板显示简报正文） |
 | 屏幕切换淡入（`effects` 开关） | `slay_theme.py:634-636` | 页面 opacity 动画 | `App.css:1-11` 与 `styles/base.css` 没有页面过渡动画 | ⚠️ 仍缺：`effects` 开关只管画布替身，页面切换没有淡入 |
-| 页面可达性（`settings_accessible`） | `slay_theme.py:521-524, 598-609` | 有 slot 时禁「旅程设置」等 | `App.tsx:283-292`、`BackBar` 都不判断会话状态 | ⚠️ 仍缺：有 slot 时仍能进旅程设置等页面 |
-| 按钮音效 / 悬停皮肤 / 禁用态 | `slay_theme.py:168-207, 325-362` | 点击声 + 三态贴图 | 全仓无音频模块（grep Audio/bgm 只命中设置字段）；`settings/types.ts:48-50` 的 sound/volume 无人消费 | ⚠️ 仍缺：按钮音效、悬停皮肤贴图、禁用态贴图 |
-| 「感谢参与方」入口（设置页侧栏上方） | `slay_theme.py:395-432, 449` | 与主菜单同一弹窗 | 设置页无入口（`settings/index.tsx:24-33` 七个页签里没有 credits） | ❌ 仍缺：名单组件已有（`home/Credits.tsx`），只差设置页侧栏入口 |
-| 设置页「指挥官简报」栏 | `slay_theme.py:447-466` | 旅程创建页右侧简报 | `setup/index.tsx:90-213` 无简报栏；简报只在战斗前由 `Briefing.tsx` 出 | ⚠️ 仍缺：旅程创建页右侧「指挥官简报」栏 |
+| 页面可达性（`settings_accessible`） | `slay_theme.py:521-524, 598-609` | 有 slot 时禁「旅程设置」等 | `App.tsx:315-330` 的菜单项与 `ui/NavBar.tsx` 的 `disabled`（`!!s.route`）都会置灰 | ⚠️ 仍部分（2026-12-06 复核）：界面入口已拦；`ui/nav.ts` 的 `go()` 与 URL 深链不判断会话，仍可绕过 |
+| 按钮音效 / 悬停皮肤 / 禁用态 | `slay_theme.py:168-207, 325-362` | 点击声 + 三态贴图 | `screens/settings/sfx.ts`：点击音 `/assets/sounds/ui_pushbuttonselect.wav`，音量接 `sound` / `volume`，75 ms 去抖（`main.tsx` 副作用 import）；`styles/sc2.css:118-140` 的 `.sc2-btn::before` 四态 9-slice（up / over / down / disabled）+ 底部发光条 | ✅ 已补（2026-12-06 晚复核） |
+| 「感谢参与方」入口（旅程创建页右栏上方） | `slay_theme.py:395-432, 449` | 与主菜单同一弹窗 | `screens/setup/index.tsx:371-379` 右栏顶部按钮 → `Sheet` + `home/Credits.tsx`（`:400-404`）；位置同 `slay_theme.py:449` 把按钮放进 guide | ✅ 已补（2026-12-06 复核） |
+| 旅程创建页「指挥官简报」栏 | `slay_theme.py:447-466` | 旅程创建页右侧简报 | `screens/setup/index.tsx:377-380` 的「指挥官简报」+ `Rich text={briefing}`；正文取 route 帧 `prefaceText`（`setup/index.tsx:69`） | ✅ 已补（2026-12-06 复核） |
 
 ### 1.3 `slay_display.py` —— 启动器设置
 
@@ -82,8 +82,8 @@
 | 界面主题 | `slay_display.py:180` | 三套调色板 | `settings/index.tsx:155-161` + `data-theme` | ✅ |
 | **星际2 安装目录**（路径标签 + 「选择星际2安装目录」+ 目录选择器） | `slay_display.py:182-185`、`slay_theme.py:252-283` | 选目录、校验 `Versions`/`SC2_x64.exe`、回报缺 Mod/地图 | `settings/InstallDir.tsx`：只读展示 + 手动输入，后端 `GET/POST /config/install`（`backend/slay_web/installation.py`）校验并原子写 `Config/slay_install.json`；无目录浏览/扫描 | ✅（无目录选择器；缺 Mod/地图回报未做） |
 | 界面动画开关 | `slay_display.py:186-188` | `effects` | `settings/index.tsx:162-167` | ✅（落盘） |
-| 界面音效开关 | `slay_display.py:186-188` | `sound` | `settings/index.tsx:187-192` | ⚠️ 仍缺：没有可关的声音 |
-| 界面音量滑杆 | `slay_display.py:189-190` | 0–100 | `settings/index.tsx:193-202` | ⚠️ 仍缺：无人消费 |
+| 界面音效开关 | `slay_display.py:186-188` | `sound` | `settings/index.tsx:187-192` → `screens/settings/sfx.ts` 的 `volume`（关掉即 0） | ✅ 已补（2026-12-06 晚复核） |
+| 界面音量滑杆 | `slay_display.py:189-190` | 0–100 | `settings/index.tsx:193-202` → `sfx.ts` 的 Gain 值（`volume/100`） | ✅ 已补（2026-12-06 晚复核） |
 | 背景音乐音量 + 战场音乐说明 | `slay_display.py:191-194` | 0–100 + 提示 | `settings/index.tsx:203-216` → 滑杆即 `session/useBgm.ts` 的播放音量 | ✅ |
 | BGM 播放/暂停（游戏运行时静音） | `slay_display.py:41-75` | `refresh_music`/`attach_music` | `session/useBgm.ts`（`/theme/<theme>.mp3`，`server.py:32` 的静态路由） | ⚠️ 部分：播放/循环/音量/自动播放策略已接；「游戏运行时暂停」等 launch 帧 |
 | 四个热键捕获按钮（菜单/背包/商店/控制台） | `slay_display.py:196-215` | 捕获、去重、Esc 特例 | `settings/index.tsx:206-215` + `types.ts:125-139` | ✅（UI 层） |
@@ -107,7 +107,7 @@
 | 运行时命令表（遍历 `self.commands`，随模块注册变化） | `slay_console.py:56` | 帮助永远等于真实命令集 | `help.ts` 静态 28 条 | ✅ 名字与顺序随帧；静态 28 条只作无帧时的兜底 |
 | 键名归一 `key_name` | `slay_console.py:97-103` | 热键捕获 | `settings/types.ts:125-139` | ✅ |
 | F10 切换 + 有弹窗时不响应 | `slay_console.py:124-133` | —— | `App.tsx:63-72`（`panelOpen` 时 return） | ✅ |
-| 切换后聚焦输入框 | `slay_console.py:130` | `textinput.focus=True` | `console/index.tsx:54-61` 的 `Field` 无 `autoFocus` | ⚠️ 仍缺：F10 打开后焦点仍在页面上 |
+| 切换后聚焦输入框 | `slay_console.py:130` | `textinput.focus=True` | `console/index.tsx:82` 的 `Field` 带 `autoFocus` | ✅ 已补（2026-12-06 晚复核） |
 | 记住上一页、关闭时返回 | `slay_console.py:122-129` | —— | `console/index.tsx:19-66`（底部抽屉，页面不变） | ⚠️ 仍缺：没有「打开前的页」可回 |
 | 输入框 hint 文案 | `slay_console.py:121` | —— | `i18n` `console.inputPlaceholder` | ✅ |
 
@@ -122,11 +122,11 @@
 | 点击 gift / merchant → 房间 | `slay_command_ui.py:1651-1653` | `open_room`（已退役） | 后端 `launch` 帧（gift_scene / shop 帧） | ✅ |
 | 点击 chest → 宝箱弹窗 | `slay_command_ui.py:171-176, 1652` | 三选一 + 重抽 | choices 帧 `supply_cache.cards` → `Choices.tsx` | ✅ |
 | 锁定/隐藏节点 → 「航线状态」弹窗 | `slay_command_ui.py:1396-1425`，触发 `1651-1655` | 说清为什么不能进 | `route/RouteNode.tsx:226-247`（`blocked` 时 `tip.show` 弹「航线状态」，不发动作） | ✅ 锁定 / 迷雾节点都用 `aria-disabled`：hover 出 tooltip，点击弹「航线状态」原因且不发动作。文案按 route 帧 `status`（`node_status` 原值）走 :1416-1417（future/loading）/ :1418-1419（其余状态），completed/abandoned 见 :1404-1407；迷雾门用 route 帧 `hidden`（`slay_expedition.hidden` :991-1001 → Kivy :1641-1642）。先知视野的 `preview` 仍可只读查看 |
-| 冒险完成总结弹窗 | `slay_command_ui.py:1610-1627` `expedition.summary` | 一局结束的战绩 | `screens/home/AdventureSummary.tsx`（挂载 `App.tsx:283-284`）：正文 = route 帧 `summary`，面板只按 `runName` 去重 | ✅ 已补（2026-12-06）：`summary` 就是 `slay_expedition.summary(s, ctx)`（`slay_expedition.py:1004-1015`）的原文 —— 累计军费、六种房间计数、三项获得品全在里面；发帧条件由后端按 Kivy 同一组事实判（`slay_command_ui.py:1619` → `session.py` 的 route emit）。证据 `web/tests/test_summary_l2.py`、`_shots/summary.png` |
-| 启动中「正在启动游戏：<关卡>」遮罩 | `slay_command_ui.py:1501-1516` | 启动阶段文案 | `screens/home/LaunchOverlay.tsx` + `session/store.ts:91-97` 的 `launch` 字段（挂载 `App.tsx:283-284`） | ⚠️ 仍部分（2026-12-06 收起帧已补）：route 帧加 `launching`（`session.py` 的 `launching()`：任务还活着且本关 bot 尚未 `setup_done`；Kivy 的 `manager.launching` 是同一条件 —— `worlds/sc2/client_gui.py:153/:1695` 置位、`slay_command_ui.py:1479-1488` 的 `finish_launching` 看门狗与 `slay_launch.py:380` 的 finally 清掉；状态翻转时由 `watch_victories` 补发 route 帧），遮罩从 `launch.accepted` 挂到某帧 `launching===false`（`screens/home/LaunchOverlay.tsx`）。仍缺：关卡名（launch 帧不带）与 `ctx.slay_launch_stage` 阶段行。证据 `web/tests/polish_cdp.py`、`_shots/polish-launch.png` |
+| 冒险完成总结弹窗 | `slay_command_ui.py:1610-1627` `expedition.summary` | 一局结束的战绩 | `screens/home/AdventureSummary.tsx`（挂载 `App.tsx:283-284`）：正文 = route 帧 `summary`，面板只按 `runName` 去重 | ✅ 已补（2026-12-06）：`summary` 就是 `slay_expedition.summary(s, ctx)`（`slay_expedition.py:1004-1015`）的原文 —— 累计军费、六种房间计数、三项获得品全在里面；发帧条件由后端按 Kivy 同一组事实判（`slay_command_ui.py:1619` → `session.py` 的 route emit）。证据 `web/tests/test_summary_l2.py`、`dev/shots/summary.png` |
+| 启动中「正在启动游戏：<关卡>」遮罩 | `slay_command_ui.py:1501-1516` | 启动阶段文案 | `screens/home/LaunchOverlay.tsx` + `session/store.ts:91-97` 的 `launch` 字段（挂载 `App.tsx:283-284`） | ⚠️ 仍部分（2026-12-06 收起帧已补）：route 帧加 `launching`（`session.py` 的 `launching()`：任务还活着且本关 bot 尚未 `setup_done`；Kivy 的 `manager.launching` 是同一条件 —— `worlds/sc2/client_gui.py:153/:1695` 置位、`slay_command_ui.py:1479-1488` 的 `finish_launching` 看门狗与 `slay_launch.py:380` 的 finally 清掉；状态翻转时由 `watch_victories` 补发 route 帧），遮罩从 `launch.accepted` 挂到某帧 `launching===false`（`screens/home/LaunchOverlay.tsx`）。仍缺：关卡名（launch 帧不带）与 `ctx.slay_launch_stage` 阶段行。证据 `web/tests/polish_cdp.py`、`dev/shots/polish-launch.png` |
 | 图例条（模式/星区/层 + 可选/已完成/高危） | `slay_command_ui.py:1010-1017` | —— | `Route.tsx:147-155` | ✅ |
 | 「事件效果」按钮 | `slay_command_ui.py:1026-1027` → `slay_events.open_effects`（已删） | 开事件效果历史 | `Route.tsx:185` 发 `effects`；`App.tsx:254-256` + `ui/Effects.tsx` 渲染；`store.ts:73-77` 收行 | ✅ 已补 |
-| 缩放滑杆 + 百分比 | `slay_command_ui.py:1035-1043` | 0.05–1.5 | `Route.tsx:235-239` 只有百分比 + 适应窗口 | ⚠️ 仍部分：没有 Kivy 的 0.05–1.5 滑杆（滚轮缩放已对齐） |
+| 缩放滑杆 + 百分比 | `slay_command_ui.py:1035-1043` | 0.05–1.5 | `Route.tsx:157-169`：`<input type="range">` 208 + 百分比 62 + 适应窗口 104，范围 0.05–1.5；滚轮缩放同 `:1107-1120` | ✅ 已补（2026-12-06 晚复核） |
 | 「适应窗口」 | `slay_command_ui.py:1044` | —— | `Route.tsx:194` `fit()` | ✅ |
 | 无尽历史「较早航线/较新航线 + x/y」 | `slay_command_ui.py:1045-1060` | 24 节点/页 | `Route.tsx:196-202` | ✅ |
 | 星区（act）页签 | `slay_command_ui.py:1151-1166` 区域分页 | 切 act | `Route.tsx:131-145` `sector` | ✅ |
@@ -145,20 +145,20 @@
 | 面板外壳 + 标题（星际尖塔商店/背包；冒险模式「商店」） | `slay_command_ui.py:327-339` | —— | `shop/index.tsx:166-171`、`inventory/index.tsx:50-55` | ✅ |
 | 冒险模式商店房间图标 | `slay_command_ui.py:332-335` | 38px 小贩图标 | `shop/index.tsx:227-233`：`adventure` 时标题左侧 38px `Icon`（`btn-tips-mercenary.png`，即 `slay_room_ui.ROOMS['merchant'][2]`） | ✅ 已补 |
 | 军费标签 | `slay_command_ui.py:336` | `军费：N` | `shop/index.tsx:170` | ✅ |
-| **卡牌 / 列表视图切换** | `slay_command_ui.py:337, 480-486`；页大小 8 / 16（`:326`） | 列表 36 条/页 + 分类分组总览 `render_overview` `:619-658` | `shop/index.tsx:124-146, 227-236, 264-300`：视图按钮（文案照 :591）、列表 36 条/页、按分类分组、列表态撤掉分类页签与检视栏 | ✅ 已补（不等价：分组按分类单列，不是 Kivy 的按种族分列；服务区在列表态保留） |
+| **卡牌 / 列表视图切换** | `slay_command_ui.py:337, 480-486`；页大小 8 / 16（`:326`） | 列表 36 条/页 + 分类分组总览 `render_overview` `:619-658` | 商店：`shop/index.tsx:124-146, 227-236, 264-300`（视图按钮、列表 36 条/页、按分类分组、列表态撤分类页签与检视栏）；仓库：`inventory/index.tsx:43` 仍固定 `PAGE = 8`，没有 `view_button`（`slay_command_ui.py:337`），列表态的 16 条/页（`:326`）无处切 | ⚠️ 仍部分（2026-12-06 晚复核）：商店已补（分组按分类单列，不是 Kivy 的按种族分列；服务区在列表态保留）；仓库缺视图切换（检视栏本轮已补） |
 | 搜索框（名称或效果） | `slay_command_ui.py:341, 388-396` | 命中名称/描述/规范名 | `shop/index.tsx:173-177`、`inventory/index.tsx:68` | ✅ |
-| 分类侧栏（含计数、高亮） | `slay_command_ui.py:346-353, 600-601` | —— | `shop/index.tsx:182-188`（Tabs + count） | ✅ |
+| 分类侧栏（含计数、高亮） | `slay_command_ui.py:346-353, 600-601` | —— | 商店：`shop/index.tsx:182-188`（Tabs + count）；仓库：`inventory/index.tsx` 的 `inv__body` 只有网格 + 检视栏，没有 170px 侧栏（`slay_command_ui.py:346` 的 `width=dp(170)`）与分类计数 | ⚠️ 仍部分（2026-12-06 晚复核）：商店有；仓库缺 |
 | 分类标题 / 页码 / 上一页 / 下一页 | `slay_command_ui.py:355, 360-363` | —— | `shop/index.tsx:191, 246`；`inventory:104` | ✅ |
-| 右侧检视栏（图标/标题/描述/品质行/相关科技/操作） | `slay_command_ui.py:365-374, 494-514` | —— | `shop/index.tsx:267-301`：相关科技已补，品质行仍无 | ⚠️ 仍部分：`quality_line` 未渲染；相关科技已接（`shop/index.tsx:285-300`） |
+| 右侧检视栏（图标/标题/描述/品质行/相关科技/操作） | `slay_command_ui.py:365-374, 494-514` | —— | 商店：`shop/index.tsx:267-301`（品质行仍无）；仓库：`inventory/index.tsx:227-256` 的 `inv__side`（`inv__inspect`，240px / 内边距 14 / 间距 10；标题 48、正文下限 100、相关科技 46px 格、动作行）；品质行仍未渲染（`quality_line` 需后端字段，`app/shop.py:170` 只发 description） | ⚠️ 仍部分（2026-12-06 晚复核）：仓库整栏已补；品质行仍缺 |
 | 底部「返回航线」 | `slay_command_ui.py:378` | 关面板 | `Sheet` 关闭 | ✅ |
 | 卡片：品质色 / 「限时折扣」 / 价格划线 | `slay_command_ui.py:233-317` | —— | `shop/index.tsx:70-76, 196-241` | ✅ |
 | 卡片：持有 ×N / 等级：N / 来源：xxx | `slay_command_ui.py:219-230` | 背包卡信息 | `inventory/index.tsx:98-104` 显示帧里的 `holding` / `origin` | ✅ 已补（2026-12-06）：`actions/inventory.py` 的 `snapshot()` 直接调 `shop.py` 的 `holding_text` / `origin_text`（同一份函数），`inventory.py` 的行只加 `canonical`；证据 `web/tests/test_fields_l2.py` 的 `InventoryHoldingText` 与 `web/tests/gear_hud_cdp.py` |
 | 购买（普通/服务） | `slay_command_ui.py:398-400, 1711-1740` | token 报价 | `shop/index.tsx:226-239, 295-301` | ✅ |
-| **移除单位**（`shop::remove_unit` 卡片 → 弹窗） | `slay_command_ui.py:399, 661-699` | 逐个兵种列价、按 `spending_power` 禁用、总费用行 | `shop/index.tsx:179-182, 316-339`（`removeOptions`/`discardOptions` 侧栏） | ⚠️ 仍部分：无总费用行、无按 `spending_power` 的逐项禁用，入口仍在侧栏 |
+| **移除单位**（`shop::remove_unit` 卡片 → 弹窗） | `slay_command_ui.py:399, 661-699` | 逐个兵种列价、按 `spending_power` 禁用、总费用行 | `shop/index.tsx:568-600`：标题「军费：N · 移除费用 M」+ 逐兵种按钮，`credits < removeCost` 时禁用；入口在侧栏的「移除与丢弃」段 | ✅ 已补（2026-12-06 晚复核）：总费用行与禁用都有；Kivy 用 `spending_power`，这里用 `credits`（同一门槛） |
 | **出售视图（原价 50%）** | `slay_command_ui.py:703-709, 780, 398-420, 749-763` | `open_console(..., sale=True)` 半价回收 | 无 | ⛔ Kivy 入口已删（`slay_expedition.py:1146 open_sale` 退役；`slay_adventure_shop.py:142 footer()` 空实现），后端 `sell()`/`sellable()` 无可达触发点 |
 | 科技锁定/解锁（`lock_tech`） | `slay_command_ui.py:421-423` → `shop.py:227-249` | 保留栏 | `shop/index.tsx:216-225` | ✅ |
-| 消耗品：立即使用 / 为下关准备 / 丢弃 | `slay_command_ui.py:516-545`；`slay_consumable_ui.py:11-26` | 分 combat/普通、丢弃 1 份 | `inventory/index.tsx:84-97` 只有「使用 / 丢弃」 | ⚠️ 仍部分：没有 combat 分支，也没有「为下关准备」文案 |
-| 临时禁用 / 下关恢复（科技、遗物） | `slay_command_ui.py:549-555`；`slay_room_ui.py:227-228` | `toggle_disabled` | `inventory/index.tsx:84-90` 的「使用」→ `actions/inventory.py:7` → `inventory.py:100-108` 的 `toggle_disabled` | ⚠️ 已部分：科技/遗物行可用同一个按钮禁用与恢复，但没有对应文案与状态位（帧里的 `action` / `disabled` 未用） |
+| 消耗品：立即使用 / 为下关准备 / 丢弃 | `slay_command_ui.py:516-545`；`slay_consumable_ui.py:11-26` | 分 combat/普通、丢弃 1 份 | `inventory/index.tsx:117-140` 按帧里的 `action` 分流：`use` →「使用」、`arm` →「为下一战准备」、`discard` →「丢弃」 | ⚠️ 仍部分（2026-12-06 晚复核）：「为下一战准备」已补；combat 单独文案仍与普通共用 |
+| 临时禁用 / 下关恢复（科技、遗物） | `slay_command_ui.py:549-555`；`slay_room_ui.py:227-228` | `toggle_disabled` | `inventory/index.tsx:117-124` 的 `action==="toggle"`：`disabled` →「下关恢复启用」/ 否则「临时禁用（下关生效）」→ `use_material`；`actions/inventory.py:7` → `inventory.py:100-108` 的 `toggle_disabled` | ✅ 已补（2026-12-06 晚复核） |
 | 分解（德哈卡，1 器官 + 20% 基因） | `slay_command_ui.py:546-548, 558-584` | 确认弹窗 | `screens/inventory/index.tsx`（卡片「分解」→ 确认框照 :565 的两段文案）+ 后端 `actions/inventory.py` 的 `salvage`：行上的 `salvage` 标记来自 `slay_dehaka_genetics.salvage_choices`，`genetics.salvage` 的 `text` 原样走 notice | ✅ 已补（2026-12-06）：证据 `web/tests/test_salvage_practice.py`、`web/tests/final_cdp.py` |
 | 单位卡「Technology」→ 相关科技弹窗 | `slay_command_ui.py:92-169` | 46px 图标网格 + tooltip | 无 | ✅ 检视栏按 related[] 渲染图标 + tooltip（`shop/index.tsx`）；点词条发 `event_detail`，字段由 `shop.py:110-113` 的 `display_related_tech` 发出 |
 | 仓库「待领取物资」入口 | `slay_battle_supplies.open_stored`（已删） | —— | `inventory/index.tsx:45-65`（stored 按钮） | ✅ |
@@ -184,7 +184,7 @@
 | 键盘 1/2/3 选、Esc 关 | `slay_event_scene.py:327-336` | —— | `Choices.tsx:36-50` | ✅ |
 | 结论页「继续航行」 | `slay_event_scene.py:308` | —— | `Choices.tsx:99-101` | ✅ |
 | **[ref=...] 可点链接**（`link`/`_item_link`，正文与选项描述里） | `slay_event_scene.py:22-27`、根 `event_copy.py:9-16`，后端 `actions/battle.py:207,239,252` 已把 `[ref=item:…]` 写进 description | 点名称 → 物品详情 | `story/parts.tsx:45-121` 解析 `[ref=]` 并发送 `event_detail` | ✅ 已补（正文与选项描述都走 `Rich`） |
-| **`open_link` 物品详情弹窗**（描述 + 关联科技网格 + 消耗品丢弃） | `slay_event_scene.py:179-234` | `item:<key>` → 弹窗 | `App.tsx:320-341` 的 `EventDetail`：纯文本 + `related[]` 按钮 | ⚠️ 仍部分：无相关科技图标网格，也无消耗品丢弃 |
+| **`open_link` 物品详情弹窗**（描述 + 关联科技网格 + 消耗品丢弃） | `slay_event_scene.py:179-234` | `item:<key>` → 弹窗 | `screens/story/EventDetail.tsx`（`App.tsx:303` 挂载）：76px 图标 + 品质色标题 + 描述 + 46px 相关科技网格（未拥有去色）+ 关闭 | ⚠️ 仍部分（2026-12-06 晚复核）：相关科技网格已补；消耗品丢弃入口仍无（Kivy `:216-234` 带） |
 | Kivy 标记（[b][u][color][ref]）整体渲染 | Kivy Label markup | —— | `parts.tsx:45-81`：`[ref]/[color]/[u]/[b]/[shake]` 都吃掉标记，并还原 `&bl;/&br;/&amp;` | ⚠️ 仅 `[b]` 不加粗（`parts.tsx:77`）；`[u]`/颜色/链接已 1:1 |
 
 
@@ -211,7 +211,7 @@
 | 条目 | Kivy 位置 | 它的作用 | React 位置 | 判定 |
 |---|---|---|---|---|
 | 「指挥官模式」开关（折在旅程创建页） | `slay_commander_ui.py:6-38` | 开启后隐藏种族面板 | `setup/index.tsx:146-152` | ✅ |
-| **独立指挥官选择页**（全屏：头像/背景/六头像/详情栏/确认） | `slay_commander_ui.py:40-294` | 选人 → 确认开始 | `setup/index.tsx` 的指挥官卡片行：头像/名字/种族/一句说明 + 选中态（全屏页与背景大图没做） | ✅ 已补（2026-12-06）：卡片数据走 `GET /commanders`（`server.py` → `actions/facility.py` 的 `commander_roster()`） |
+| **独立指挥官选择页**（全屏：头像/背景/六头像/详情栏/确认） | `slay_commander_ui.py:40-294` | 选人 → 确认开始 | `screens/setup/CommanderScreen.tsx`（`?screen=commander`，`App.tsx:353` 路由；入口在旅程创建页底栏「下一步 · 选择指挥官」）：存档名/种子/玩家 → 六头像行 → 名字 + 三个页签 → 整屏立绘/背景 → 底栏开始；旅程创建页仍保留指挥官卡片行 | ✅ 已补（2026-12-06 复核）：身份数据走 `GET /commanders`（`server.py` → `actions/facility.py` 的 `commander_roster()`），页签数据是 `setup/commanderData.ts` 里 `commander_detail()` 的快照 |
 | 详情：种族 / 初始兵种（德哈卡为军团） | `slay_commander_ui.py:213-235` | —— | `facility/index.tsx:61-65` + `facility/parts.tsx:27-35` 显示种族与初始兵种/军团；选择页卡片显示种族（图标+名称）与「初始兵种 X，初始遗物 Y」一句说明 | ✅ 已补（2026-12-06）：一句说明由 `commander_roster()` 拼；游戏数据没有逐指挥官的介绍文案 |
 | 详情：初始遗物（独特 · 指挥官遗物） | `slay_commander_ui.py:236-243` | 图标 + 名称 + 说明 | `screens/facility/CommanderPanel.tsx` 的「初始遗物」块：catalog_entry 的图标/名称/说明 + `quality_line` 的「独特 · 指挥官遗物」 | ✅ 已补：帧字段 `facility.detail.startingRelic`（`actions/facility.py` 的 `commander_detail()`） |
 | 详情：禁用军需品清单 | `slay_commander_ui.py:244-249` | 46px 图标网格 | `CommanderPanel.tsx` 的 46px 图标网格 + hover tooltip；清单来自 `forbidden_items`（凯瑞甘为空，照 :245 的例外） | ✅ 已补：`detail.forbidden` |
@@ -255,9 +255,10 @@
 | **扩展商店栏位 / 开局带亚顿之矛 / 开局带凯瑞甘** | `slay_launcher.py:1490-1496` | 三项 | `setup/index.tsx`「额外设置」下拉/开关 → `generate.py` 收 `extra_shop_slots` / `start_with_spear` / `start_with_kerrigan` → `run.json` 同名字段 | ✅ 已补（带指挥官时后两项由 `slay_launcher.py:421` 强制关） |
 | 五档预设（含徽章贴图） | `slay_run_options.py:12-18` + `PresetPanel` | —— | `setup/PresetPanel.tsx` + `types.ts:57-72` | ✅ |
 | Generate Run / Reset to Default | `slay_launcher.py:1495-1499` | —— | `setup/index.tsx:275-284`（提交/重置） | ✅ |
+| **创建/读档的在途阻断**（`set_busy`） | `slay_launcher.py:1519-1565`（`set_busy(True,'正在准备旅程…')` 在 `:1664`） | 置忙时禁用生成/读档/重置、种族/指挥官与全部数值输入等控件，并弹 `auto_dismiss=False` 的「正在准备旅程」模态框，完成或失败才 `set_busy(False)` | `screens/setup/BusyModal.tsx`（`App.tsx:340` 挂载）+ `App.tsx` 的 `busy`：生成 `:128`、读档 `:136` 置忙；新帧 `:87`、后端回话 `:96`、120 s 兜底 `:104` 收起。弹窗是 Sheet 模态，遮罩挡住底下控件 | ✅ 已补（2026-12-06 晚复核）：控件不另置灰，由模态遮罩等效达成 |
 | **Load Existing Run（存档列表弹窗）** | `slay_launcher.py:1943-2000` | 列出 launcher 创建的存档 | `App.tsx:82-107`（主菜单 / 导航菜单的读取存档） | ✅ 等价（入口不在 setup 页，但功能可达） |
 | 状态栏文案（建新/读档提示） | `slay_launcher.py:1502-1511` | —— | `App.tsx:76-79, 98, 105` 的 notice | ⚠️ 仍部分：只有 toast，没有常驻状态栏 |
-| 「难度设定 / 额外设置 / 开发者选项」分组页 | `slay_theme.py:500-520` + `slay_launcher.py:1223-1226` | 三组字段分页 | `setup/index.tsx:90-213` 折叠成一页 | ⚠️ 仍部分：没有「难度设定 / 额外设置 / 开发者选项」分组页 |
+| 「难度设定 / 额外设置 / 开发者选项」分组页 | `slay_theme.py:500-520` + `slay_launcher.py:1223-1226` | 三组字段分页 | `screens/setup/DifficultyStep.tsx` / `ExtraStep.tsx` / `DeveloperStep.tsx`，由 `setup/index.tsx:229-233` 按 Kivy 顺序排在同一滚动页 | ✅ 已补（2026-12-06 晚复核）：字段与顺序照 `slay_launcher.py:1417-1429` / `:1223-1226` |
 | **四个开发者开关** | `developer_mode` / `developer_events_enabled` / `developer_skip_battles` / `developer_free_select` 的 Kivy 控件原在 `setup_controls`（`slay_run_options.py:26` **已删**） | 开开发者商店/事件/跳关/自由选关 | `settings/index.tsx`「开发者」页三个开关（`developer_mode` / `developer_events_enabled` / `developer_skip_battles`）；自由选关在 `Route.tsx:182-190` | ✅ |
 
 
@@ -315,7 +316,7 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 | `notice` | 各处 `env.emit("notice",…)` | `App.tsx:213-222` | ✅ |
 | `console` | `session.py:126` | `console/index.tsx` | ✅ |
 | `save_prompt` | `saves.py:10` | `SaveDialog.tsx` | ✅ |
-| `launch` | `battle.py:178` | `store.ts:91-99` 只清 `launch` 遮罩，被拒时简报留在原地；`actions/battle.py:178-182` 紧跟一帧 notice | ✅ 已补（2026-12-06）：证据 `web/tests/test_salvage_practice.py` 的 `LaunchFeedback`、`_shots/final-launch-rejected.png` |
+| `launch` | `battle.py:178` | `store.ts:91-99` 只清 `launch` 遮罩，被拒时简报留在原地；`actions/battle.py:178-182` 紧跟一帧 notice | ✅ 已补（2026-12-06）：证据 `web/tests/test_salvage_practice.py` 的 `LaunchFeedback`、`dev/shots/final-launch-rejected.png` |
 | `ready` | `server.py` | `store.ts:76` | ✅ |
 | `practice_done`（试玩结束） | `slay_free_select.py:129` | `actions/practice.py` 的 `pump()` 把它翻成 notice「练习结束，已返回旅程。」（`EVENTS` 不变） | ✅ 已补（2026-12-06） |
 
@@ -354,8 +355,7 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 
 **P0**
 
-1. **导航菜单**（Esc / `menu_hotkey`）—— ⚠️ 已接五项（`App.tsx:257-270`：关闭当前存档 / 读取存档 / 简报 / 难度设置 / 运行日志）；缺主菜单、旅程设置、当前航线、保存旅程、启动器设置，顶栏也没有「菜单」按钮（`App.tsx:343-351`）。
-   → 补：`web/frontend/src/App.tsx`（菜单项 + `BackBar` 按钮）；`screens/setup/index.tsx` 已有页面，只差 `go("setup")`。
+1. **导航菜单**（Esc / `menu_hotkey`）—— ✅ 已补（2026-12-06 晚复核）：`App.tsx:315-330` 的 `<Menu>` 九项 + 关闭，对应 Kivy 的十一项标签；`ui/NavBar.tsx` 也有顶栏「菜单」「设置」按钮、旅程设置 / 当前航线两个链接与页名。仍缺的只是顶栏「运行日志」「难度设置」两个链接（`NavBar` 的 `items` 加两项即可，页面都已有）。
 2. **事件正文 `[ref=item:…]` 链接与 Kivy 标记** —— ✅ 已补：`story/parts.tsx:45-121` 解析 `[ref]/[color]/[u]/[b]/[shake]` 与 `&bl;/&br;/&amp;`，点链接发 `event_detail`。
 3. **「事件效果」按钮** —— ✅ 已补：`Route.tsx:185` → `App.tsx:254-256` + `ui/Effects.tsx`。
 4. **后端 `error` 帧正文** —— ✅ 已补：`App.tsx:184-190` → `ui/ErrorReport.tsx`（正文 + 复制）。
@@ -364,12 +364,11 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 7. **设置页热键生效** —— ✅ 已补：`App.tsx:143-156` 每键读 `loadSettings()`。
 8. **星际2 安装目录** —— ✅ 已补（只读展示 + 手动输入 + `GET/POST /config/install`，`installation.py:59-97`）；目录选择器与缺 Mod/地图回报未做。
 9. **主菜单前言** —— ✅ 已补：route 帧 `prefaceText`（`session.py:334`）→ `home/index.tsx:155-157`。
-10. **卡牌↔列表视图切换** —— ✅ 已补（2026-12-06）：`screens/shop/index.tsx`（视图按钮、36 条/页、分类分组、列表态撤页签与检视栏）。仓库页的同一视图仍由 inventory 那一批负责。
-11. **仓库条目按 `action` 分流** —— ❌ 缺。帧里有 `action/discard/related/count/disabled`（`inventory.py:45-47, 74-91`），`inventory/index.tsx:73-100` 只画「使用 / 丢弃」。
-    → 补：`screens/inventory/index.tsx`、`protocol/events.ts`（`ShopRow` 补字段）。
+10. **卡牌↔列表视图切换** —— ⚠️ 仍部分（2026-12-06 晚复核）：商店侧已补（`screens/shop/index.tsx`：视图按钮、36 条/页、分类分组、列表态撤页签与检视栏）；仓库侧没有 —— `inventory/index.tsx:43` 固定 8 条/页，无视图按钮、无 170px 分类侧栏；检视栏（240px）本轮已补（`inv__side`），见 §1.6。
+11. **仓库条目按 `action` 分流** —— ✅ 已补（2026-12-06 晚复核）：`inventory/index.tsx:117-140` 按帧里的 `action`（toggle/use/arm/discard）与 `discard`/`disabled` 出按钮与文案；`protocol/events.ts` 的 `ShopRow` 已带这些字段。
 12. **右键直启 / 航线状态 / 启动遮罩** —— 三项 ✅/⚠️（`RouteNode.tsx:243-247`、`Route.tsx:238-241`）；启动遮罩 ⚠️ 已补前端面板（`screens/home/LaunchOverlay.tsx` + store 的 `launch` 字段），关卡名/阶段与收起信号仍要后端帧。
 13. **冒险结束总结弹窗** —— ✅ 已补（2026-12-06）：正文走 route 帧 `summary`（后端原样转发 `slay_expedition.summary`），触发条件也在后端按 Kivy 同一组事实判（`slay_command_ui.py:1619`）；前端只排版 + 按 `runName` 去重。
-14. **指挥官选择页** —— ✅ 已补（2026-12-06）：`screens/setup/index.tsx` 画出指挥官卡片（头像/种族/一句说明）与选中态，页脚提交即「确认 · 开始旅程」；详情栏仍在设施页（`screens/facility/CommanderPanel.tsx`，帧字段 `facility.detail`）。
+14. **指挥官选择页** —— ✅ 已补（2026-12-06 复核）：独立的 `screens/setup/CommanderScreen.tsx`（`?screen=commander`，入口是旅程创建页底栏「下一步 · 选择指挥官」，`setup/index.tsx:161-165`）照 `slay_commander_ui.py:40-294` 做了全屏页（六头像行 + 三个页签 + 整屏立绘/背景 + 底栏开始）；旅程创建页仍保留指挥官卡片行；详情卡另在设施页（`screens/facility/CommanderPanel.tsx`，帧字段 `facility.detail`）。
     → 卡片数据走只读端点 `GET /commanders`（`server.py` → `actions/facility.py` 的 `commander_roster()`，与 `commander_detail()` 共用 `commander_identity()`）；没有改协议事件，也没有开 setup 帧。
 15. **进化腔交互** —— ✅ 已补：拖拽、右键清槽、基因拖放、表达切换、分层与 3D 动画都已接（`PrimalChamber.tsx` + `Theme/Commanders/primal/scene.js` 的 layer / cycle_clip / cycle_stage / pick / move）；只剩模块详情面板（§1.11 的 234）。
 
@@ -381,14 +380,13 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 19. **命令帮助参数签名** —— ✅ 已补（`actions/console.py:13-28` → 帧 → `help.ts:47-53`）。
 20. **有存档时禁用「开始冒险」** —— ✅ 已补：`home/index.tsx:85-101, 143-157`（`/journeys` 有存档或 route `stateReady` → `disabled`；不用新加 `hasRun` 字段）。
 21. **应用/取消 + 15 秒回滚** —— ✅ 已补：`settings/index.tsx:51-121, 334-368`（草稿态、应用落盘、15 秒保留确认，超时回滚）。
-22. **界面音效** —— ❌ 缺（BGM 已补：`server.py` 的 `/theme` 静态路由 + `session/useBgm.ts`；`Theme/Audio` 的点击/悬停音仍无人消费）。
-    → 补：新增 `web/frontend/src/audio/index.ts` + 在 `ui/Button.tsx` 挂 sound/volume。
+22. **界面音效** —— ✅ 已补（2026-12-06 晚复核）：`screens/settings/sfx.ts`（点击音 + 音量，`main.tsx` 副作用 import；见 §1.2 的按钮音效行）。
 23. **旅程创建缺 multi_class / fog_of_war / game_speed / 扩展商店栏位 / 开局亚顿之矛 / 开局凯瑞甘** —— ✅ 已补（2026-12-06）：`generate.py` 收这六个键（校验 + 归一），控件在 `screens/setup/index.tsx`「额外设置」，落 `run.json` 同名字段（`always_multi_class` / `fog_of_war` / `game_speed` / `extra_shop_slots` / `start_with_spear` / `start_with_kerrigan`）。
     证据：`web/tests/test_setup_options.py`（合法值落 run.json、非法值有人话拒绝）。
-24. **顶部导航条** —— ❌ 缺（`App.tsx:343-351` 只有返回/主菜单）。
+24. **顶部导航条** —— ⚠️ 仍部分（2026-12-06 晚复核）：`ui/NavBar.tsx` 有 crest / 菜单 / 旅程设置 / 当前航线 / 页名 / 设置（`App.tsx:240-247`）；仍缺「运行日志」「难度设置」两个链接（菜单里有，页面都已就位）。
 25. **文本框聚焦时热键失效** —— ✅ 已补（`App.tsx:144-145, 153`）。
 26. **F2/F3 的 `merchant_open` 门槛** —— ⚠️ 门槛已写成 `panels.ts:30-33`，`App.tsx` 未用。
-27. **控制台聚焦 / 返回上一屏** —— ⚠️ 缺（`console/index.tsx:54-61` 无 `autoFocus`；底部抽屉没有「上一屏」概念）。
+27. **控制台聚焦 / 返回上一屏** —— ⚠️ 部分（2026-12-06 晚复核）：「打开后聚焦」已补（`console/index.tsx:82` 的 `autoFocus`）；「记住上一页、关闭返回」仍缺（底部抽屉，页面不变）。
 
 **P2（开发者）**
 
@@ -396,7 +394,7 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 29. **开发者商店分类过滤** —— ❌ 缺（`developer/index.tsx:40-46` 固定 `group:"全部"`）。
 30. **`launch` 帧 `accepted=false`** —— ✅ 已补（2026-12-06）：后端 notice + 简报不关（`actions/battle.py`、`session/store.ts`）。
 31. **`practice_done` 帧** —— ✅ 已补（2026-12-06）：`actions/practice.py` 的 pump 翻成 notice，事件表不变。
-32. **检视栏品质行** —— ⚠️ 相关科技已补（`shop/index.tsx:285-300`），品质行仍缺。
+32. **检视栏品质行** —— ⚠️ 部分（2026-12-06 晚复核）：商店与仓库的相关科技都已接（仓库检视栏本轮补上）；`quality_line` 仍缺后端字段（`app/shop.py:170`）。
 
 ---
 
@@ -407,14 +405,19 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 
 | 判定 | 行数 | 说明 |
 |---|---|---|
-| ✅ 已移植 | 154 | —— |
-| ⚠️ 部分 | 35 | 能用，但有字段或行为差 |
-| ❌ 缺失 | 2 | 全部列在第 3 节（其余条目已在本轮或前一轮改判） |
+| ✅ 已移植 | 163 | 本轮（2026-12-06 晚）又改判 9 行 §1 数据行：8 条 ⚠️→✅ + 在途阻断 ❌→✅ |
+| ⚠️ 部分 | 27 | 能用，但有字段或行为差 |
+| ❌ 缺失 | 1 | 只剩 §2 #29 开发者商店分类过滤（§1 表内 0 行） |
 | ⛔ 不适用 | 8 | 已退役的 Kivy 入口、宿主窗口、性能优化、上游适配器 |
 | ➕ React 超前 | 1 | 简报里的「跳过战斗」 |
 
-本批（纯前端杂项）改判 6 行：卡牌/列表视图切换、商店房间图标、有存档禁用「开始冒险」、应用/取消 + 15 秒确认 → ✅；
-冒险完成总结弹窗 → ✅（2026-12-06：route 帧 `summary`）、启动中遮罩 → ⚠️（面板已补，缺后端帧）。第 2 节的「缺失清单」仍是**可执行口径：32 条**（P0 15 / P1 12 / P2 5）：重判后 19 条已闭环、13 条仍有工作，与上表 2 行 ❌ 是聚合关系
+上一批（纯前端杂项）改判 6 行：卡牌/列表视图切换、商店房间图标、有存档禁用「开始冒险」、应用/取消 + 15 秒确认 → ✅；
+冒险完成总结弹窗 → ✅（route 帧 `summary`）、启动中遮罩 → ⚠️（面板已补，缺后端帧）。
+2026-12-06 晚本批改判：顶栏结构、按钮音效 / 四态贴图、界面音效开关与音量、控制台聚焦、星图缩放滑杆、
+仓库检视栏、移除单位的总费用与禁用、消耗品「为下一战准备」、临时禁用的文案与状态位、事件详情相关科技网格、
+旅程创建三组页 → ✅；在途阻断 ❌→✅。第 2 节的「缺失清单」仍是**可执行口径：32 条**（P0 15 / P1 12 / P2 5）：
+重判后 24 条已闭环、8 条仍有工作（#10 视图切换、#12 遮罩字段、#16 F2/F3 门槛、#24 两个顶栏链接、
+#26 热键门槛、#27 控制台返回、#29 开发者商店过滤、#32 品质行）；与上表的 1 行 ❌ 是聚合关系
 ——清单把同一功能的多处表现合成一条（例如「事件富文本」同时含 [ref] 链接、标记渲染与详情弹窗）。
 
 
@@ -422,7 +425,7 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 
 ## 3. 仍未补齐（只列 ❌ 与 ⚠️，按玩家可见性排序）
 
-> 仍缺 2 条 + 部分 2 条（其余改判见各行）；编号是 §1 的行号；「补它要动」只列文件，不写实现。
+> 24 条里 21 条已闭环，剩 3 条 ⚠️（#7 视图切换、#14 启动遮罩字段、#15 BGM 运行时暂停）；2026-12-06 晚复核；编号是 §1 的行号；「补它要动」只列文件，不写实现。
 > 顺序按「玩家进游戏就会撞上」→「要点开两层才看见」→「开发者边角」排。
 
 1. **1.12 战争迷雾（`fog_of_war`）** —— ✅ 已补（2026-12-06）：`generate.py` 收键（非法值给人话拒绝），控件在 `screens/setup/index.tsx`「额外设置」（切冒险默认开、无尽不显示），落 `run.json.fog_of_war` / `show_future_acts`（`slay_launcher.py:539-540`）。证据：`web/tests/test_setup_options.py`。
@@ -431,21 +434,22 @@ Kivy 用 `ServerToolTip(markup=True)` 的地方已统一换成 `screens/route/Ti
 4. **1.12 固定三族工人祝福（`multi_class`）** —— ✅ 已补（2026-12-06）：`generate.py` 收 `always_multi_class`（兼容 Kivy 的 `multi_class` 键名），落 `run.json.always_multi_class`；带指挥官时强制关。证据：`web/tests/test_setup_options.py`。
 5. **1.7 装备档案（`gear_collection`）** —— ✅ 已补（2026-12-06）：`screens/inventory/GearArchive.tsx`（仓库页「装备档案」按钮）+ inventory 帧的 `archive`（`actions/inventory.py` 的 `archive()`：`slay_adventure_gear.gear()` 的四个槽、`title/description/icon_path`、`relic_counter`、`item_color` 的色表）。四槽页签与遗物的四档筛选照 `slay_room_ui.py:242-262`。证据：`web/tests/test_gear_l2.py` 的 `GearArchiveFields` / `GearArchiveActions`。
 6. **1.7 遗物/消耗品详情（`gear_details`）** —— ✅ 已补（2026-12-06）：`screens/inventory/GearArchive.tsx` 的详情层（76 图标 + 计数徽章 + 品质色标题 + 正文 + 准备/禁用恢复/丢弃，三个动作走 `use_material` / `discard_material` 的档案令牌）。`RouteHud.tsx` 的 tooltip 保持只读。证据同上。
-7. **1.6 卡牌 / 列表视图切换** —— ✅ 已补（商店侧）：`screens/shop/index.tsx` 的视图按钮 + 36 条/页 + 分类分组；仓库侧仍缺（inventory 批次）。证据：`web/tests/misc_cdp.py`（截图 `_shots/misc-shop-list.png`）。
-8. **1.5 冒险完成总结弹窗** —— ✅ 已补（2026-12-06）：面板 `screens/home/AdventureSummary.tsx`（挂载 `App.tsx:283-284`），正文 = route 帧 `summary`（`session.py` 的 route emit 原样转发 `slay_expedition.summary`，条件同 `slay_command_ui.py:1619`）。证据：`web/tests/test_summary_l2.py`、`_shots/summary.png`。
-9. **1.10 指挥官头像 / 背景贴图** —— ✅ 已补（2026-12-06）：`screens/facility/CommanderPanel.tsx` 的头图（立绘 + `background_<档>.png` + 种族图标），字段 `facility.detail.portrait/background/raceIcons/accent`（`/assets/commanders/*` 走 `server.py` 的 `/assets`）。选择页本身仍是按钮排（见 §1.10 的独立选择页一行）。
+7. **1.6 卡牌 / 列表视图切换** —— ⚠️ 仍部分（2026-12-06 晚复核）：商店侧已补（视图按钮 + 36 条/页 + 分类分组，证据 `web/tests/misc_cdp.py`）；仓库侧没有 —— `inventory/index.tsx:43` 固定 8 条/页、无视图按钮、无 170px 分类侧栏；**检视栏已补**（`inventory/index.tsx:227-256`）。
+8. **1.5 冒险完成总结弹窗** —— ✅ 已补（2026-12-06）：面板 `screens/home/AdventureSummary.tsx`（挂载 `App.tsx:283-284`），正文 = route 帧 `summary`（`session.py` 的 route emit 原样转发 `slay_expedition.summary`，条件同 `slay_command_ui.py:1619`）。证据：`web/tests/test_summary_l2.py`、`dev/shots/summary.png`。
+9. **1.10 指挥官头像 / 背景贴图** —— ✅ 已补（2026-12-06）：`screens/facility/CommanderPanel.tsx` 的头图（立绘 + `background_<档>.png` + 种族图标），字段 `facility.detail.portrait/background/raceIcons/accent`（`/assets/commanders/*` 走 `server.py` 的 `/assets`）。选择页另有独立全屏页 `screens/setup/CommanderScreen.tsx`（见 §1.10 的独立选择页一行，2026-12-06 复核）。
 10. **1.10 初始遗物（独特 · 指挥官遗物）** —— ✅ 已补（2026-12-06）：`detail.startingRelic`（`actions/facility.py` 的 `commander_detail()`：`catalog_entry` 的图标 + `title` + `effect_description` + `quality_line` 的「独特 · 指挥官遗物」）。
 11. **1.10 禁用军需品清单** —— ✅ 已补（2026-12-06）：`detail.forbidden`（`slay_commanders.forbidden_items`；凯瑞甘为空，照 `slay_commander_ui.py:245`）。
 12. **1.10 特色军需品（单位/科技分组 + 计数）** —— ✅ 已补（2026-12-06）：`detail.supplies`（`slay_commanders.supply_groups` 的 units / technology 两组，各自带计数与 46px 图标网格）。
 13. **1.10 特色消耗品** —— ✅ 已补（2026-12-06）：`detail.consumables`（同一份 `supply_groups` 的 consumables）。
-14. **1.5 启动中「正在启动游戏：<关卡>」遮罩** —— ⚠️ 收起帧已补（2026-12-06，仍缺阶段行）：route 帧 `launching`（`session.py` 的 `launching()`：任务还活着且本关 bot 尚未 `setup_done`；Kivy `manager.launching` 的同一条件：`worlds/sc2/client_gui.py:153/:1695` 置位、`slay_command_ui.py:1479-1488` 的 `finish_launching` 看门狗与 `slay_launch.py:380` 清掉；翻转时由 `watch_victories` 补发 route 帧），`screens/home/LaunchOverlay.tsx` 从 `launch.accepted` 挂到 `launching===false`（`session/store.ts:91-97` 仍负责 launch 帧本身；挂载 `App.tsx:283-284`）。仍缺后端字段：关卡名、`slay_launch_stage` 阶段文案。证据：`web/tests/polish_cdp.py`（`_shots/polish-launch.png`）。
+14. **1.5 启动中「正在启动游戏：<关卡>」遮罩** —— ⚠️ 收起帧已补（2026-12-06，仍缺阶段行）：route 帧 `launching`（`session.py` 的 `launching()`：任务还活着且本关 bot 尚未 `setup_done`；Kivy `manager.launching` 的同一条件：`worlds/sc2/client_gui.py:153/:1695` 置位、`slay_command_ui.py:1479-1488` 的 `finish_launching` 看门狗与 `slay_launch.py:380` 清掉；翻转时由 `watch_victories` 补发 route 帧），`screens/home/LaunchOverlay.tsx` 从 `launch.accepted` 挂到 `launching===false`（`session/store.ts:91-97` 仍负责 launch 帧本身；挂载 `App.tsx:283-284`）。仍缺后端字段：关卡名、`slay_launch_stage` 阶段文案。证据：`web/tests/polish_cdp.py`（`dev/shots/polish-launch.png`）。
 15. **1.3 BGM 播放 / 暂停（游戏运行时静音）** —— ✅ 已补：`server.py` 的 `/theme` 静态路由（只挂 `Theme/Music`）+ `session/useBgm.ts`（`App.tsx` 挂一次，音量接 `bgm_volume`；交互前不 play）。仍差「游戏运行时暂停」—— 要等 launch 帧。证据：`web/tests/bgm_cdp.py`。
 16. **1.6 卡片：持有 ×N / 等级 / 来源** —— ✅ 商店与仓库都已补（2026-12-06）：`shop.py` 的 snapshot 用 `inventory_rows`（`slay_the_starcraft.py:5913-5935` 的 canonical_name / ap_count / shop_count / total）算出 Kivy `holding_text` / `origin_text`（`slay_command_ui.py:219-230`）的原文，行上发 `holding` / `origin`，卡片与列表行原样显示（`screens/shop/index.tsx`）。仓库卡的同一行由 `actions/inventory.py` 的 `snapshot()` 补上（调的仍是 `shop.py` 同一份函数；`inventory.py` 的行只加 `canonical`），`screens/inventory/index.tsx` 原样显示。Esc 三层（仓库 → 档案 → 详情）由 `GearArchive.tsx` 的捕获闸保证：详情关完才关档案，档案关完才轮到仓库。证据：`web/tests/test_fields_l2.py` 的 `ShopHoldingText` / `InventoryHoldingText`（从 `slay_command_ui.py` 源码里取真函数逐字比对）、`web/tests/gear_hud_cdp.py`（三下 Esc + 卡片信息行）。
-17. **1.3 应用 / 取消 + 15 秒保留确认** —— ✅ 已补：`screens/settings/index.tsx:51-121, 334-368`。证据：`web/tests/misc_cdp.py`（`_shots/misc-settings-confirm.png`；15 秒超时回滚也在里面断言）。
-18. **1.1 有存档时禁用「开始冒险」** —— ✅ 已补：`screens/home/index.tsx:85-101, 143-157`，用已有 `/journeys` 端点 + route 帧 `stateReady`，不必加 `hasRun`。证据：`web/tests/misc_cdp.py`（`_shots/misc-home-disabled.png`）。
-19. **1.2 设置页「感谢参与方」入口** —— 组件已有，只差入口。补它要动：`screens/settings/index.tsx`。
+17. **1.3 应用 / 取消 + 15 秒保留确认** —— ✅ 已补：`screens/settings/index.tsx:51-121, 334-368`。证据：`web/tests/misc_cdp.py`（`dev/shots/misc-settings-confirm.png`；15 秒超时回滚也在里面断言）。
+18. **1.1 有存档时禁用「开始冒险」** —— ✅ 已补：`screens/home/index.tsx:85-101, 143-157`，用已有 `/journeys` 端点 + route 帧 `stateReady`，不必加 `hasRun`。证据：`web/tests/misc_cdp.py`（`dev/shots/misc-home-disabled.png`）。
+19. **1.2 「感谢参与方」入口 / 「指挥官简报」栏** —— ✅ 已补（2026-12-06 复核）：`screens/setup/index.tsx:371-380` 右栏照 `slay_theme.py:447-466` 放了参与方按钮（开 `Sheet` + `home/Credits.tsx`）与「指挥官简报」，正文取 route 帧 `prefaceText`。
 20. **1.12「随机命名」按钮** —— ✅ 已补（2026-12-06）：`screens/setup/index.tsx` 存档名称旁；名字池是 `Runtime/Archipelago/slay_run_names.json` 的副本（`setup/names.json` + `names.ts`，按语言取），`web/tests/test_setup_options.py` 比对两份池子，池子漂了会红。不必新增 action。
-21. **1.6 冒险模式商店房间图标** —— ✅ 已补：`screens/shop/index.tsx:227-233`（`btn-tips-mercenary.png`，38px）。证据：`web/tests/misc_cdp.py`（`_shots/misc-shop-icon.png`）。
+21. **1.6 冒险模式商店房间图标** —— ✅ 已补：`screens/shop/index.tsx:227-233`（`btn-tips-mercenary.png`，38px）。证据：`web/tests/misc_cdp.py`（`dev/shots/misc-shop-icon.png`）。
 22. **1.6 分解（德哈卡）** —— ✅ 已补（2026-12-06）：动作 `salvage`（`actions/inventory.py`，调 `slay_dehaka_genetics.salvage`）+ 仓库卡片「分解」→ 确认框；显示条件由后端算成行的 `salvage`（`slay_command_ui.py:546-548` 的同一处 `salvage_choices`）。证据：`web/tests/test_salvage_practice.py`、`web/tests/final_cdp.py`。
 23. **1.10 初始单位 `[ref=starting-unit]` 链接** —— ✅ 已补（2026-12-06）：`detail.startingUnit.markup` 就是 Kivy 的 `[ref=starting-unit][u]名称[/u][/ref]`；`story/parts.tsx` 的 `Rich` 新增可选 `onRef`，指挥官卡把键映到 `item:<unit>`，与 `[ref=item:…]` 同一条 `event_detail` 通道（Kivy 的 `on_ref_press → show_unit`）。
+24. **1.12 旅程创建的在途阻断（`set_busy`）** —— ✅ 已补（2026-12-06 晚复核）：`screens/setup/BusyModal.tsx` + `App.tsx` 的 `busy`（生成 `:128`、读档 `:136` 置忙；新帧 `:87`、后端回话 `:96`、120 s 兜底 `:104` 收起）。连点被模态遮罩挡住，与 Kivy 的 `auto_dismiss=False` 同效。
 

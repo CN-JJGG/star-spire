@@ -34,6 +34,18 @@ const ACT_FIELDS = [
   "act_blessings_4",
 ] as const;
 
+/** 逐层参数：草稿的驼峰键 → generate.py:83 收的 custom 键。 */
+const ACT_DRAFT_KEY: Record<(typeof ACT_FIELDS)[number], keyof SetupDraft> = {
+  act_mutations_1: "actMutations1",
+  act_mutations_2: "actMutations2",
+  act_mutations_3: "actMutations3",
+  act_mutations_4: "actMutations4",
+  act_blessings_1: "actBlessings1",
+  act_blessings_2: "actBlessings2",
+  act_blessings_3: "actBlessings3",
+  act_blessings_4: "actBlessings4",
+};
+
 /** 空文本 = 未填，交给 generate.py 回落到预设值。 */
 function parse(text: string): number | undefined {
   const trimmed = text.trim();
@@ -57,6 +69,20 @@ function customFromDraft(d: SetupDraft): RunCustom {
   if (minMutators !== undefined) custom.minimum_mutators = minMutators;
   const minBlessings = parse(d.minBlessings);
   if (minBlessings !== undefined) custom.minimum_blessings = minBlessings;
+  // 冒险模式的逐层参数：generate.py:86 用 isinstance(int) 校验，所以一律向零截断。
+  const quality = parse(d.mutationQuality);
+  if (quality !== undefined) custom.mutation_quality = Math.trunc(quality);
+  const blessingQuality = parse(d.blessingQuality);
+  if (blessingQuality !== undefined) custom.blessing_quality = Math.trunc(blessingQuality);
+  for (const key of ACT_FIELDS) {
+    const value = parse(String(d[ACT_DRAFT_KEY[key]] ?? ""));
+    if (value !== undefined) custom[key] = Math.trunc(value);
+  }
+  // 四个开发者开关：键名照 generate.py:73 与 actions/settings.py。
+  custom.developer_mode = d.developerMode;
+  custom.developer_events_enabled = d.developerEvents;
+  custom.developer_skip_battles = d.developerSkipBattles;
+  custom.developer_free_select = d.developerFreeSelect;
   return custom;
 }
 
@@ -65,10 +91,13 @@ export function requestFromDraft(d: SetupDraft): RunRequest {
   const commander = COMMANDERS.find((c) => c.key === d.commander);
   // Kivy 在「冒险模式 + 指挥官模式」下按指挥官重写种族勾选（slay_launcher.py:1899）。
   const officerRaces = d.mode === "expedition" && d.commanderMode && commander ? commander.races : null;
-  // 设置页的「开发者」开关跟着 request 走：generate.py 只在 custom 分支里读这四个开关
-  // （generate.py:50-53），所以开关打开时没勾「自定义难度」也要带 custom；关着仍传 null。
-  const developer = loadSettings().developer_mode;
-  const custom = d.custom || developer ? { ...customFromDraft(d), developer_mode: developer } : null;
+  // 开发者开关只落 custom 分支（generate.py:73-76）：设置页的开关或 DeveloperStep 的四个开关
+  // 任一打开，没勾「自定义难度」也要带 custom，否则后端收不到；全关时仍传 null。
+  const settingsDev = loadSettings().developer_mode;
+  const stepDev = d.developerMode || d.developerEvents || d.developerSkipBattles || d.developerFreeSelect;
+  const custom = d.custom || settingsDev || stepDev
+    ? { ...customFromDraft(d), developer_mode: d.developerMode || settingsDev }
+    : null;
   return {
     version: 1,
     mode: d.mode,

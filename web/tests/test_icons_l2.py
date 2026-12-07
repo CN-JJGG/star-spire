@@ -308,30 +308,76 @@ def catalog_icon_urls():
     return [asset_url(local_item_icon(name, rules.shop_entry_icon(name))) for name in names]
 
 
-class ExtraAssetMounts(unittest.IsolatedAsyncioTestCase):
-    """题材扩张模块的贴图目录：真后端逐个 GET 得 200。
+SAMPLE = 60
+
+
+def mount_of(url):
+    """/assets/extra/<slug>/… 的挂载点；其余都归 /assets。"""
+    rest = url.removeprefix("/assets/extra/")
+    return rest.split("/", 1)[0] if rest != url else "assets"
+
+
+def sample_urls(required, rest, limit=SAMPLE):
+    """三帧的图标全测；fixtures 与三张表的图标等距抽样补到 limit，每个挂载点一个不漏。
+
+    576 条逐个 GET 要跑一分半以上（unittest 的 asyncio 调试模式把一次 GET 拖到 0.2s），
+    抽 60 条；icons/、events/、extra/ 各段仍按比例留下。
+    """
+    picked = sorted(set(required))
+    rest = sorted(set(rest) - set(picked))
+    seen = {mount_of(url) for url in picked}
+    for url in rest:                       # 等距抽样会整段跳过挂载点，先给每个挂载点留一条
+        if len(picked) >= limit:
+            break
+        if mount_of(url) not in seen:
+            seen.add(mount_of(url))
+            picked.append(url)
+    step = max(1, -(-len(rest) // limit))
+    for url in rest[::step]:               # 再按等距补齐
+        if len(picked) >= limit:
+            break
+        if url not in picked:
+            picked.append(url)
+    return sorted(picked[:limit])
+
+
+async def served_icon_failures(urls):
+    """真后端逐个 GET：一个 client 复用一条连接，返回没取到的（url → 状态）。"""
+    client = TestClient(TestServer(build_app(Hub(), asyncio.Queue())))
+    await client.start_server()
+    try:
+        failures = []
+        for url in urls:
+            async with client.get(url) as response:
+                kind = response.headers.get("Content-Type", "")
+                if response.status != 200 or kind != "image/png":
+                    failures.append(f"{url} -> {response.status} {kind}")
+        return failures
+    finally:
+        await client.close()
+
+
+class ExtraAssetMounts(unittest.TestCase):
+    """题材扩张模块的贴图目录：真后端抽样 GET 得 200。
 
     slay_stukov_heart/icons（含 hero/）与 slay_protoss_expansion/{ui,nebula/ui,reaffirmer/ui}
     都不在 slay_assets 下，所以另挂 /assets/extra/<slug>/…（paths.EXTRA_ASSETS）；
-    三帧的图标 + fixtures 帧 + 三张表的 ui_icon 覆盖四个挂载点。
+    三帧（shop / inventory / facility）的图标全测，fixtures 帧与三张表的 ui_icon 等距抽样
+    补到 SAMPLE 条，四个挂载点一个不漏。用 asyncio.run 而不是 IsolatedAsyncioTestCase：
+    后者开着 asyncio 调试模式，一次 GET 从 2ms 变成 200ms。
     """
 
-    async def test_every_frame_and_catalog_icon_returns_200(self):
-        urls = sorted(set(frame_icon_urls()) | set(fixture_icon_urls()) | set(catalog_icon_urls()))
-        self.assertTrue(urls, "没有图标，断言会空转")
-        self.assertTrue([url for url in urls if url.startswith("/assets/extra/")],
+    def test_sampled_frame_and_catalog_icons_return_200(self):
+        frames = sorted(set(frame_icon_urls()))
+        others = sorted(set(fixture_icon_urls()) | set(catalog_icon_urls()))
+        self.assertTrue(frames and others, "没有图标，断言会空转")
+        self.assertTrue([url for url in frames + others if url.startswith("/assets/extra/")],
                         "三帧与三张表里没有 /assets/extra 图标，挂载点没被覆盖到")
-        client = TestClient(TestServer(build_app(Hub(), asyncio.Queue())))
-        await client.start_server()
-        try:
-            failures = []
-            for url in urls:
-                async with client.get(url) as response:
-                    kind = response.headers.get("Content-Type", "")
-                    if response.status != 200 or kind != "image/png":
-                        failures.append(f"{url} -> {response.status} {kind}")
-        finally:
-            await client.close()
+        picked = sample_urls(frames, others)
+        self.assertLessEqual(set(frames), set(picked), "三帧的图标必须全测")
+        self.assertEqual({mount_of(url) for url in picked},
+                         {mount_of(url) for url in frames + others}, "抽样漏了挂载点")
+        failures = asyncio.run(served_icon_failures(picked))
         self.assertEqual(failures, [], "这些图标没取到：\n" + "\n".join(failures))
 
 

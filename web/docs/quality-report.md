@@ -137,7 +137,7 @@
 | `web/_shots/_check` | 10 个 PNG / 2 228 391 B | **已删** |
 | 合计 | **37 个文件 / 4 729 962 B（4.73 MB）** | 空目录随后 `rmdir` |
 
-保留 `web/frontend/dist`（288 KB，`vite.config.ts:22` 的正式 `outDir`）与 `web/_shots/baseline`（10 张视觉基线）。清理完成后再看，`web/frontend/dist-comp` 又出现了 —— 那是别人正在跑的构建，未动。
+保留 `web/frontend/dist`（288 KB，`vite.config.ts:22` 的正式 `outDir`）与 `dev/shots/baseline`（10 张视觉基线）。清理完成后再看，`web/frontend/dist-comp` 又出现了 —— 那是别人正在跑的构建，未动。
 
 ## 6. 可访问性
 

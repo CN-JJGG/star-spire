@@ -31,8 +31,8 @@ def _runtime_on_path():
     """slay_*.py 在 Runtime/Archipelago：会话进程由 entry.py 摆好，HTTP 进程要自己加（同 actions/journey.py:51-54）。"""
     import sys
 
-    from ..paths import ROOT, RUNTIME
-    for path in (RUNTIME, ROOT):
+    from ..paths import APP, ROOT, RUNTIME
+    for path in (RUNTIME, ROOT, APP):
         if str(path) not in sys.path:
             sys.path.insert(0, str(path))
 
@@ -150,16 +150,24 @@ def facility_detail(env):
 
 
 def primal_close(env, payload):
+    # 我们加的防护：这段原先只改状态、一个字节都不回，客户端永远等不到回应。
+    # 前端还没发送这个动作，删掉它要同时改协议与前端类型（不在本次范围），所以保留动作名、
+    # 末尾补一帧 notice 作为确认（dev/build/state-actions.md §4.2）。
     if payload.get("visit") == env.chamber_visit:
         env.chamber_visit = None
         if env.chamber is not None and not env.chamber.dirty:
             env.chamber = None
+        env.emit("notice", message="进化腔已关闭。")
+    else:
+        env.emit("notice", message="进化腔已经关闭。")
 
 
 def primal(env, payload):
     command = payload
     action = command.get("action")
     if env.facility.commander != "dehaka":
+        # 我们加的防护：前置不满足也回一帧，免得客户端分不清「没有这个面板」和「请求丢了」。
+        env.emit("notice", message="当前指挥官没有进化腔。")
         return
     visit = command.get("visit")
     try:
@@ -169,6 +177,7 @@ def primal(env, payload):
                 env.chamber = PrimalChamber(env.rules, env.ctx)
             env.chamber_visit = visit
         if env.chamber is None or visit != env.chamber_visit:
+            env.emit("notice", message="进化腔尚未打开或已刷新，请重新打开。")
             return
         message = ""
         if action == "primal_edit":
@@ -185,6 +194,7 @@ def mengsk(env, payload):
     action = command.get("action")
     ms_mod = __import__("slay_mengsk_statecraft")
     if not ms_mod.enabled(env.ctx):
+        env.emit("notice", message="当前旅程未启用帝国政务。")
         return
     try:
         if action == "mengsk_slider":
@@ -224,6 +234,9 @@ def facility(env, payload):
                 env.emit("primal",visit=env.chamber_visit,message="",**env.chamber.snapshot())
         except (ValueError, KeyError) as exc:
             env.emit("notice", message=str(exc))
+    else:
+        # 我们加的防护：没有指挥官时原先直接跳过（原第 217 行 if），客户端拿不到帧。
+        env.emit("notice", message="本次旅程尚未选择指挥官，设施与采购不可用。")
 
 
 def bounty(env, payload):
@@ -249,3 +262,5 @@ def bounty(env, payload):
             import logging
             logging.exception("Raynor bounty action failed")
             env.emit("notice", message=f"悬赏操作失败：{exc}")
+    else:
+        env.emit("notice", message="当前指挥官没有悬赏任务。")

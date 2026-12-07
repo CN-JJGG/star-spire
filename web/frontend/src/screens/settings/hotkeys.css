@@ -1,0 +1,41 @@
+/*
+ * 快捷键页签。Kivy 的 hotkeys 页是 GridLayout 里一行一个 field()（slay_display.py:157,168-171,196-198）：
+ * 标签 13/高 20 在上，按钮占满整行、高 48；行高 72、间距 12 由 .settings__page / .settings__field 给出。
+ * 按钮外观走 slay_theme.button()（:325-362）的复刻 .sc2-btn，这里只把 settings.css 里旧的
+ * 220×34 自绘按钮让位给 sc2-btn —— 用复合选择器取胜，不动 settings.css（共享文件）。
+ */
+.settings .settings__hotkey.hotkeys__key {
+  width: 100%;
+  height: 48px;
+  padding: 0 6px;             /* Kivy text_size 扣 dp(12)（:334） */
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  text-align: center;
+}
+/* 焦点框交给 .sc2-btn:focus-visible::after 的 accent 边（:354）。 */
+.settings .settings__hotkey.hotkeys__key:focus { border-color: transparent; }
+
+/* 标签行仍是 20 高（不改变 Kivy 的 72 行高）：左标签 13，右作用域 12/muted。 */
+.hotkeys__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 20px;
+}
+.hotkeys__caption .settings__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hotkeys__scope {
+  flex: none;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/* 恢复默认：Kivy 的 actions 行高 36，单个按钮默认 size_hint_x=1 占满整行（slay_display.py:228,233-234）。 */
+.hotkeys__actions { display: flex; height: 36px; }
+.hotkeys__reset { flex: 1; }

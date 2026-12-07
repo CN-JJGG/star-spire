@@ -26,6 +26,8 @@ CHILD = (
     "    action = json.loads(line).get('action')\n"
     "    if action == 'quit':\n"
     "        break\n"
+    "    if action == 'crash':\n"
+    "        sys.exit(3)\n"
     "    print(json.dumps({'event': 'echo', 'action': action}), flush=True)\n"
 )
 
@@ -105,11 +107,22 @@ class SoftCloseTest(unittest.IsolatedAsyncioTestCase):
                          ["run-a", "run-b"], "关闭后换代必须起的是第二个会话")
         self.assertEqual(self.errors(), [])
 
-    async def test_a_session_that_ends_by_itself_still_reports_it(self) -> None:
-        """反证：不经过 stop() 的退出仍要报「会话已结束」——上面那条不是空断言。"""
+    async def test_a_session_that_ends_by_itself_reports_a_notice(self) -> None:
+        """正常退出（退出码 0）回 notice，不再打成错误页（sm-frontend 的 E2）。"""
         await self.runner.switch(Path("run-c"))
         await self.wait_frame("route", "run-c")
-        await self.queue.put({"action": "quit"})       # 让会话自己退出（模拟崩溃/自然结束）
+        await self.queue.put({"action": "quit"})       # 让会话自己退出（close 动作走这条路）
+        frame = await self.wait_frame("notice")
+        self.assertIn("旅程已结束", frame["message"])
+        self.assertEqual(self.errors(), [], "退出码 0 不该发 error")
+        await self.wait_idle()
+
+    async def test_a_crashed_session_is_reported_as_an_error(self) -> None:
+        """反证：非零退出仍要报错，上面那条不是空断言。"""
+        await self.runner.switch(Path("run-d"))
+        await self.wait_frame("route", "run-d")
+        await self.queue.put({"action": "crash"})
         frame = await self.wait_frame("error")
-        self.assertIn("会话已结束", frame["message"])
+        self.assertIn("会话异常结束", frame["message"])
+        self.assertIn("3", frame["message"])
         await self.wait_idle()

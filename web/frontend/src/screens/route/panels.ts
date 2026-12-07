@@ -1,18 +1,17 @@
 import type { RouteFrame } from "../../protocol/events";
-import { useSession } from "../../session/store";
 
 /**
- * 「商店/仓库现在能不能开」——slay_expedition.merchant_open（slay_expedition.py:827）的直译。
+ * 「商店能不能开」——slay_expedition.merchant_open（slay_expedition.py:827）的直译。
  *
  * 三支原文（同一函数）：
- *   if enabled(ctx): return s.state_ready(ctx)                  # enabled = game_mode == MODE，MODE='expedition'（slay_expedition.py:11/:268-269）
- *   if ctx.slay_config.get('developer_mode'): return True       # 开发者旁路（:829）
+ *   if enabled(ctx): return s.state_ready(ctx)                  # enabled = game_mode == MODE，MODE=expedition（slay_expedition.py:11/:268-269）
+ *   if ctx.slay_config.get(developer_mode): return True         # 开发者旁路（:829）
  *   return 当前节点是未完成的商贩
  * 调用点：热键 slay_theme.py:580-587（只查商店，且只在冒险模式下查 —— :585 的 enabled(ctx)）；
  * 顶栏按钮 slay_command_ui.py:1554-1557（无尽模式被 endless_mode 兜底放行）与 :1570-1577。
  *
  * 帧里的 stateReady 是 ctx.slay_state_loaded，adventureMode 是 enabled(ctx)，developerMode 是
- * ctx.slay_config['developer_mode']（session.py 的 route emit 注明来源），所以三支都能严格等价。
+ * ctx.slay_config[developer_mode]（session.py 的 route emit 注明来源），所以三支都能严格等价。
  */
 export function merchantOpen(route: RouteFrame | null): boolean {
   if (!route) return false;
@@ -23,16 +22,16 @@ export function merchantOpen(route: RouteFrame | null): boolean {
 }
 
 /**
- * slay_theme.py:580-587 的热键门槛：state_ready 且（非冒险模式或 merchant_open）。
- * 帧里的 stateReady 就是 ctx.slay_state_loaded（state_ready 的「未启用 slay 时恒真」那一支不在帧里，
- * 本仓库的会话都是启用了 slay 的，所以按加载完成判定）。
+ * 顶栏商店按钮显不显示。两支原文（slay_command_ui.py 的 build_mission_table）：
+ *   动态星图（endless / expedition，:1551-1557）：
+ *     available = developer_mode or merchant_open；opacity = available or endless_mode
+ *   旧表格（标准模式，:1570-1577）：
+ *     available = developer_mode or not adventure_mode or merchant_open
+ * 标准模式的 not adventure_mode 恒真，所以那一支一直显示；不可用时宽度归零、藏起来
+ * （:1556 的 width=dp(0)），不是置灰 —— 所以这里返回的是「显不显示」。
  */
-export function panelsOpen(route: RouteFrame | null): boolean {
-  if (!route || route.stateReady !== true) return false;
-  return route.adventureMode !== true || merchantOpen(route);
-}
-
-/** App.tsx 的 F2/F3 接线点用这个（面板一挂上就能读）。 */
-export function usePanelsOpen(): boolean {
-  return panelsOpen(useSession().route);
+export function shopAvailable(route: RouteFrame | null): boolean {
+  if (!route) return false;
+  if (route.adventureMode === true) return route.developerMode === true || merchantOpen(route);
+  return true;   // 标准模式（:1574 的 not adventure_mode）与无尽模式（:1553 的 endless 兜底）
 }

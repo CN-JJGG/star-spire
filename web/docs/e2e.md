@@ -71,7 +71,7 @@ Runtime/Python/python.exe web/scripts/dev.py --run "<存档目录>" --port 0
   （SC2 要起来，这条不受「场景 ≤20s」约束）。
 - 断言：`.route-node > 0`；打印 `.route-node` 个数、`route.chart` 节点数、军费、指挥官。
 - 这一模式**不带** `--log-actions`（dev.py 不转发它），所以不看 action —— 它验的是「协议通道 + 渲染」。
-- 失败：截图 `_shots/e2e-run.png` + 后端 stderr 尾 20 行。
+- 失败：截图 `dev/shots/e2e-run.png` + 后端 stderr 尾 20 行。
 
 > 状态：本篇写的时候手边没有存档目录，`--run` 这条**只在代码层面接好、未实测**（见「不覆盖什么」）。
 > 只实测了两条拒绝路径：`--run C:/nope/not-a-run` → `存档目录不存在`（退出 2）；
@@ -93,7 +93,7 @@ fixture 模式 15 条，全部真点击（`Runtime/Python/python.exe web/scripts
 | f | `?panel=choices` → 先点 disabled 选项 → 再点第一个可用选项 | 点 disabled：**0 个 action**；点可用：`{"action":"choose","option":<id>}`，id 取自页面收到的 choices 帧 | disabled 选项渲染成 `disabled` 卡片且面板不动；可用选项发出后应用 1 个新 choices 快照；Escape 关掉 | `点第一个可用选项 → action = {"action": "choose", "option": "chest"}（option 取自页面收到的 choices 帧）` |
 | g | `?panel=briefing` → 点「开始任务」 | `{"action":"launch","mission":<id>,"windowed":false}` | 点完等 1.5s：`[role=dialog]` **仍在**、按钮已置灰（一份简报只放行一次）—— 面板等后端 launch 帧，不自己关（修过的缺陷） | `1.5s 后 [role=dialog] 仍在、按钮已置灰：面板等后端 launch 帧，不自己关（修过的缺陷）` |
 | h | `?panel=reward` → 点「领取」 | `{"action":"reward","option":<24 位小写 hex>}`，id 取自页面收到的 reward 帧 | 领按钮在第一张奖励卡里（`[role=dialog]` 内按可见文字找） | `option = 9f2c1a7b4e0d3c5a8b6e1f20（24 位小写 hex，取自页面收到的 reward 帧）` |
-| i | 星图点「保存进度」→ 对话框 → 点「保存」 | `{"action":"save_prompt"}`；`{"action":"save_slot","name":<save_prompt 帧的 name>}`，name 来自页面收到的帧（不写死） | 对话框出现，输入框预填帧里的 name、提示「留空则使用「…」」；保存后对话框关闭、后端 notice「已保存旅程进度」渲染到 `.app__notices` | `点「保存」→ action = {"action": "save_slot", "name": "第1层 · 序章"}（name 取自帧，不写死）；对话框关闭` |
+| i | 顶栏「菜单」→「保存旅程」→ 对话框 → 点「保存」（航线页没有「保存进度」按钮，Kivy 的入口在导航菜单 slay_theme.py:660） | `{"action":"save_prompt"}`；`{"action":"save_slot","name":<save_prompt 帧的 name>}`，name 来自页面收到的帧（不写死） | 对话框出现，输入框预填帧里的 name、提示「留空则使用「…」」；保存后对话框关闭、后端 notice「已保存旅程进度」渲染到 `.app__notices` | `点「保存」→ action = {"action": "save_slot", "name": "第1层 · 序章"}（name 取自帧，不写死）；对话框关闭` |
 | j | 星图点「自由选关」开关 | `{"action":"set_free_select","enabled":true}`（初始 checked=false） | 后端回 `freeSelect=true` 的 route 帧（`fixtures/route_free.json`），开关变开；应用 1 个新快照 | `点「自由选关」开关（初始 checked=false）→ action = {"action": "set_free_select", "enabled": true}` |
 | k | `?panel=shop` → 点「人类升级」页签 → 点「锁定」 | `{"action":"lock_tech","token":<shop 帧 canLock 行的 token>}` | 后端回 `locked=true` 的 shop 帧（`fixtures/shop_locked.json`），按钮变「解锁」；应用 1 个新快照 | `点页签「人类升级」→ 点「锁定」→ action = {"action": "lock_tech", "token": "tok-2"}（token 取自页面收到的 shop 帧里 canLock 的那一行）` |
 | l | `?panel=shop` → 服务区点「移除单位」「丢弃」 | 两次 `{"action":"shop_service","token":<removeOptions/discardOptions 的 token>}` | 服务区按帧渲染「陆战队员」「遗物 · 金晶矿脉」；每次动作后应用 1 个新 shop 快照，面板仍在 | `点「移除单位」→ action = {"action": "shop_service", "token": "tok-svc-unit"}（token 取自帧，不写死）` |
@@ -188,7 +188,7 @@ E2E_FAILED 13/14        # 只有 n 红，其余 13 条仍绿
 E2E_FAILED 14/15        # 退出码 1；只有 o 红，其余 14 条仍绿
 ```
 
-- 截图：`Page.captureScreenshot` → `_shots/e2e-<a..o|run>.png`；
+- 截图：`Page.captureScreenshot` → `dev/shots/e2e-<a..o|run>.png`；
 - 后端 stderr 最后 20 行（含 ACTION 行，能一眼看出「到底发没发」）；
 - 每轮开始会清掉旧的 `e2e-*.png`，上一轮的红图不会留到这一轮的绿。
 
@@ -220,7 +220,7 @@ python web/scripts/e2e.py --dist web/frontend/dist-actions
 ```
 
 实测（Chrome 158 / 2026-12-06，15 条场景）：把 o 的英文标题断言改成 `Launcher display, appearance and controls WRONG`
-→ `E2E_FAILED 14/15`（只有 o 红；截图 `web/_shots/e2e-o.png`，后端 stderr 里有
+→ `E2E_FAILED 14/15`（只有 o 红；截图 `dev/shots/e2e-o.png`，后端 stderr 里有
 `ACTION {"action":"set_language","lang":"enUS"}`）；改回来 → `E2E_OK 15/15`。
 
 更早的负向证明（14 条场景时代）：改坏 `start_developer_event` → `E2E_FAILED 13/14`（只有 n 红，报错见上一节）；

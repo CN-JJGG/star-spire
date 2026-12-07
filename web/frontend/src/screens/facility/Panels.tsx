@@ -34,9 +34,13 @@ export function CommanderPanels({ frame, locked }: Props) {
 export function Services({ frame, locked, includeOffers }: Props & { includeOffers: boolean }) {
   const rows = includeOffers ? [...(frame.services ?? []), ...(frame.offers ?? [])] : (frame.services ?? []);
   if (!quoteRows(rows).length) return null;
+  // 德哈卡这一栏就是退场设施页的简易串（_kivy_legacy/slay_primal_desktop.py:95「德哈卡科技 · 军费 N」）。
+  const dehaka = includeOffers && frame.commander === "dehaka";
   return (
     <SectionCard
-      title={includeOffers ? t("facility.suppliesAndServices") : t("facility.services")}
+      title={dehaka
+        ? fill(t("facility.dehakaTech"), frame.credits)
+        : includeOffers ? t("facility.suppliesAndServices") : t("facility.services")}
       note={fill(t("facility.itemsNote"), quoteRows(rows).length)}
       actions={null}
     >

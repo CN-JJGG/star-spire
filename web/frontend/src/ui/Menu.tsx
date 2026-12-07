@@ -7,6 +7,8 @@ export interface MenuItem {
   id: string;
   label: string;
   onSelect?: () => void;
+  /** Kivy 的 item.disabled：没有会话时「旅程设置/难度设置」与「当前航线」是灰的（slay_theme.py:647）。 */
+  disabled?: boolean;
 }
 
 /** Esc / 菜单热键呼出的全局导航（slay_theme.py:638-667）。只管渲染与关闭，动作由外壳传入。 */
@@ -25,6 +27,7 @@ export function Menu({ items, onClose, title, closeLabel }: {
             <div className="menu__row" key={item.id}>
               <Button
                 className="menu__item"
+                disabled={item.disabled === true}
                 onClick={() => { onClose(); item.onSelect?.(); }}
               >
                 {item.label}

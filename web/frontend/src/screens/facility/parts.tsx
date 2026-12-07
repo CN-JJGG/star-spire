@@ -109,8 +109,8 @@ export function SectionCard({ title, note, actions, children }: {
   return (
     <Panel className="facility__card">
       <div className="facility__head">
-        <h2>{title}</h2>
-        {note ? <em>{note}</em> : null}
+        <h2 className="sc2-heading">{title}</h2>
+        {note ? <em className="facility__head-note">{note}</em> : null}
         {actions}
       </div>
       <div className="facility__body slay-scroll">{children}</div>

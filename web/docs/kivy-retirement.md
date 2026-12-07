@@ -35,7 +35,7 @@
 | 搜索根 | 项目根、`Runtime/Archipelago`（含 `worlds/**`）、`web/backend`。第三个不是拍脑袋：`session.py:71-72` 自己把 `web/backend` 插进 `sys.path`，生产子进程同样如此 |
 | 边 | `import X` / `from X import y`（**任意位置，含函数内惰性导入**）、`__import__("x")`、`importlib.import_module("x")`（含 `__import__(a if c else b)` 两支）、`runpy.run_path(<常量路径>)` |
 | 常量折叠 | 只认 `Path(__file__).resolve().parents[N]` / `str(...)` / `with_name` / `joinpath` 这类写法；折不出来就放弃，不猜 |
-| 排除 | `site-packages`、`web/_build`、`Runtime/Python`、`__pycache__`、`_kivy_legacy`（自己的产物不进分析） |
+| 排除 | `site-packages`、`dev/build`、`Runtime/Python`、`__pycache__`、`_kivy_legacy`（自己的产物不进分析） |
 | 判定 | 模块的 AST 里有 `import kivy*` / `from kivy*` / `from kivymd*` 才算“含 Kivy”（`install_slay.py` 里那些 `"from kivy.uix…" in text` 是字符串比较，不算导入） |
 
 **方向为什么是“宁可多算”**：多算一条边 = 少搬一个模块 = 保守；少算一条边 = 搬走活代码。所以函数内

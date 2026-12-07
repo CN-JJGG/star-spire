@@ -4,6 +4,7 @@ import { useSession } from "../../session/store";
 import type {
   MengskBand, MengskBreakdown, MengskPolicyCard, MengskSlider, MengskSlot, ShellFrame,
 } from "../../protocol/events";
+import { Button } from "../../ui/Button";
 import { Empty } from "../../ui/blocks";
 import { t } from "../../i18n";
 import { useTip } from "../route/Tip";
@@ -343,13 +344,13 @@ function Policy({ view, locked }: { view: MengskView; locked: boolean }) {
       <ul className="facility__policy-slots">
         {view.slots.map((slot) => {
           const ready = picked ? accepts(slot, picked) : Boolean(slot.equipped);
-          const state = picked ? (ready ? " facility__policy-slot--ok" : " facility__policy-slot--off") : "";
+          const state = picked && !ready ? " facility__policy-slot--off" : ready ? " is-active" : "";
           return (
             <li key={slot.index}>
-              <button
-                type="button"
+              {/* 槽位是按钮：套 sc2-btn 的 9-slice 贴图 + 1px 边 + 底部发光条（slay_theme.button :325-362）。 */}
+              <Button
                 className={`facility__policy-slot${state}`}
-                style={{ borderColor: swatch(slot.slotColor) }}
+                style={{ ["--slot" as string]: swatch(slot.slotColor) }}
                 disabled={locked || !ready}
                 onClick={() => slotAction(slot)}
                 title={picked
@@ -366,7 +367,7 @@ function Policy({ view, locked }: { view: MengskView; locked: boolean }) {
                     <small>{slot.equipped.desc}</small>
                   </span>
                 ) : <span className="facility__policy-empty">{t("facility.emptySlot")}</span>}
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -391,10 +392,9 @@ function Policy({ view, locked }: { view: MengskView; locked: boolean }) {
       <ul className="facility__policy-owned">
         {view.ownedPolicies.map((card) => (
           <li key={card.id}>
-            <button
-              type="button"
-              className={`facility__policy-owned-card${card.equipped ? " facility__policy-owned-card--on" : ""}${card.id === pending ? " facility__policy-owned-card--pick" : ""}`}
-              style={{ borderColor: swatch(card.color) }}
+            <Button
+              className={`facility__policy-owned-card${card.equipped || card.id === pending ? " is-active" : ""}`}
+              style={{ ["--slot" as string]: swatch(card.color) }}
               disabled={locked}
               aria-pressed={card.id === pending}
               title={card.desc}
@@ -402,7 +402,7 @@ function Policy({ view, locked }: { view: MengskView; locked: boolean }) {
             >
               <b>{card.zh}</b>
               <em>{card.rarity} · {card.slotName ?? ""}{card.id === pending ? t("facility.mengsk.draftPending") : card.equipped ? t("facility.mengsk.draftEquipped") : ""}</em>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

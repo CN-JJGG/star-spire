@@ -9,7 +9,7 @@
   3. 选德哈卡：出现「阶段 · 幼体」；点击 → 回执 stage=mammoth，按钮变「阶段 · 巨兽」（:835-842）。
   4. 点基因链段名 → 3D 进 gene 模式（body.gene-mode）；在画布上点到 DNA 条 = pick_dna（:699-706）；
      把一条链段拖到另一条上 = op=move（:498-505 drag_dna_band → finish_drop → move_equipped）。
-产物：web/_shots/primal-3d-{anim,stage,pick}.png
+产物：dev/shots/primal-3d-{anim,stage,pick}.png
 用法（项目根）：
   Runtime/Python/python.exe -X utf8 web/tests/primal_3d_e2e.py --dist web/frontend/dist-3d
 """
@@ -37,7 +37,7 @@ from slay_web.paths import DIST              # noqa: E402
 import e2e                                   # noqa: E402  (Chrome / CDP / Failure / HOOK)
 
 PANEL = "?panel=facility-dehaka"
-SHOTS = WEB / "_shots"
+SHOTS = ROOT / "dev" / "shots"
 STAGE_JS = "document.querySelector('iframe.facility__stage-frame')"
 DEHAKA = "AP_DH_DehakaCoop"
 
@@ -152,8 +152,12 @@ def run(dist: Path, exe: str) -> int:
     try:
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source=e2e.HOOK)
         cdp.call("Page.navigate", url=url + PANEL)
+        # 进化腔现在是独立全屏页（slay_dehaka_ui.py:174-270）：先点入口卡进入，再等槽位挂载。
+        wait_js(cdp, "document.querySelector('[data-primal-open]') !== null", 15,
+                "进化腔入口卡（facility-dehaka）")
+        cdp.js("document.querySelector('[data-primal-open]').click()")
         wait_js(cdp, "document.querySelectorAll('.facility__slots button[data-slot]').length > 0", 15,
-                "进化腔槽位挂载（facility-dehaka → primal_open 帧）")
+                "进化腔槽位挂载（进入全屏页 → primal_open 帧）")
 
         # 1) scene.js → 页面：ready + model（clips/stages 来自 GLB 与 asset-manifest）→ 按钮长出来。
         wait_js(cdp, "document.querySelector('button[data-clip]') !== null", 20,

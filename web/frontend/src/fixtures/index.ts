@@ -14,6 +14,7 @@ import saveDone from "./save_done.json";
 import eventDetail from "./event_detail.json";
 import effects from "./effects.json";
 import consoleHelp from "./console_help.json";
+import { t } from "../i18n";
 import type { Action } from "../protocol/actions";
 
 /**
@@ -72,7 +73,7 @@ export function responses(a: Action): Record<string, unknown> | null {
       return { event: "launch", accepted: true };
     // 练习真的会起一个子会话；离线壳只回后端那句起始提示（actions/practice.py）。
     case "practice":
-      return { event: "notice", message: "正在启动练习：不推进旅程，胜利也不计入航线。" };
+      return { event: "notice", message: t("fixture.practiceNotice") };
     case "save_prompt":
       return savePrompt;
     case "save_slot":

@@ -1,11 +1,8 @@
 .app { height: 100%; display: flex; flex-direction: column; }
 .app__body { position: relative; flex: 1; min-height: 0; }
-.app__console { flex: none; height: 260px; border-top: 1px solid var(--edge); background: var(--surface); }
-.app__bar {
-  flex: none; display: flex; align-items: center; gap: 12px; padding: 6px 12px;
-  border-bottom: 1px solid var(--edge); background: var(--surface);
-}
-.app__bar-label { color: var(--muted); font-size: 12px; letter-spacing: .12em; }
+/* 控制台是一整页（slay_console.py:113 的独立页签），不是 260px 抽屉：顶栏以下全给它。
+   面板底色/贴图来自 screens/console 的 .console.sc2-panel，这里不再画分隔线。 */
+.app__console { flex: 1; min-height: 0; }
 .app__boot { display: grid; place-items: center; height: 100%; color: var(--muted); letter-spacing: .2em; }
 /* toast 不可交互，必须穿透，否则会挡住右栏底部的商店/设施控件（wire-actions 实测踩到）。 */
 .app__notices { position: fixed; right: 18px; bottom: 18px; display: grid; gap: 8px; max-width: 460px; z-index: 60; pointer-events: none; }

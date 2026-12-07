@@ -1,6 +1,6 @@
 """测冷启动：解释器起、四个包 import、后端就绪（fixtures）各要多久。方案表里的数字由它产出。
 
-  python -X utf8 web/packaging/bench_startup.py --python web/_build/release/Runtime/Python/python.exe
+  python -X utf8 web/packaging/bench_startup.py --python dev/build/release/Runtime/Python/python.exe
   python -X utf8 web/packaging/bench_startup.py --python Runtime/Python/python.exe   # 对比瘦身前
 """
 from __future__ import annotations

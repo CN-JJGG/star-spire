@@ -3,11 +3,11 @@
 拍照方式与启动器一致：本地服务 + headless Chrome。
 
 ```bash
-python web/scripts/shot.py --screen home     --out _shots/home.png
-python web/scripts/shot.py --panel shop      --out _shots/shop.png
-python web/scripts/shot.py --panel facility  --out _shots/facility.png
-python web/scripts/shot.py --panel console   --out _shots/console.png   # 底部抽屉
-python web/scripts/shot.py --screen settings --out _shots/settings.png
+python web/scripts/shot.py --screen home     --out dev/shots/home.png
+python web/scripts/shot.py --panel shop      --out dev/shots/shop.png
+python web/scripts/shot.py --panel facility  --out dev/shots/facility.png
+python web/scripts/shot.py --panel console   --out dev/shots/console.png   # 底部抽屉
+python web/scripts/shot.py --screen settings --out dev/shots/settings.png
 ```
 
 `shot.py` 起后端（fixture 模式）→ 打印实际端口 → Chrome headless 截图 → 关服务。
@@ -43,16 +43,16 @@ python web/scripts/shot.py --screen settings --out _shots/settings.png
 - 奖励帧（`choices.command === "reward"`）没有 fixture，未单独截图。
 - 逐像素 diff：没有 Kivy 侧同步截图做对比，本轮是"同一素材 + 同一套令牌 + 同组 dp 数值"的结构对齐。
 
-## 视觉回归基线（`web/_shots/baseline/`）
+## 视觉回归基线（`dev/shots/baseline/`）
 
-`shot.py --check` 截图后与 `web/_shots/baseline/<panel|screen>.png` 逐像素比较：
+`shot.py --check` 截图后与 `dev/shots/baseline/<panel|screen>.png` 逐像素比较：
 任一 RGB 通道不同的像素数 ÷ 总像素；两图尺寸不同按 100% 计；**默认阈值 0.2%**，超过即非零退出。
 比较用 PIL（项目 `Runtime/Python` 自带 Pillow），未新增依赖。
 
 ```bash
 python web/scripts/baseline.py --update      # 重截并写入 10 张基线（dist 变更后必跑）
 python web/scripts/baseline.py --check       # 重截 10 张并逐张比对
-python web/scripts/shot.py --check --panel shop --out _shots/_tmp.png   # 单屏
+python web/scripts/shot.py --check --panel shop --out dev/shots/_tmp.png   # 单屏
 ```
 
 `home` 与 story 屏（briefing / choices）带无限旋转 / CRT 动画，截图相位随机会让像素差飘到 0.65%；
@@ -71,5 +71,5 @@ python web/scripts/shot.py --check --panel shop --out _shots/_tmp.png   # 单屏
 | briefing | `?panel=briefing` | 1600×900 | 0.2% | 0.0000% |
 | choices | `?panel=choices` | 1600×900 | 0.2% | 0.0000% |
 
-基线图在 `_shots/` 下（已 gitignore），不入库；CI 的「视觉基线」步骤 `continue-on-error`，主要供本机跑，见 `.github/workflows/frontend.yml`。
+基线图在 `dev/shots/` 下（已 gitignore），不入库；CI 的「视觉基线」步骤 `continue-on-error`，主要供本机跑，见 `.github/workflows/frontend.yml`。
 

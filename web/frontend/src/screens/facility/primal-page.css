@@ -1,0 +1,141 @@
+/*
+ * 原始进化腔 —— 独立全屏页的三栏版面。
+ * 依据 slay_dehaka_ui.EvolutionEditor（数字全是 Kivy 的 dp 原值，1dp = 1px）：
+ * - 根 BoxLayout padding 8、spacing 5（:174）；六行：头 26（:180）/ 预算 50（:184）/ 说明 14（:186）/
+ *   三栏（:188）/ 状态 20（:262）/ 页脚 32（:264）。
+ * - 三栏 size_hint_x = .20 / .48 / .32（:190 / :216 / :247），列距 10（:188）；
+ *   各栏 padding 8 / 6 / 10、spacing 6 / 3 / 7（同上三行）。
+ *   CSS 的 fr 也是「扣掉 gap 之后按比例分」，与 Kivy BoxLayout 的 size_hint 同算法，所以列宽比例一致。
+ * - 中栏自上而下：身份 32（:218）、舞台（:220 size_hint_y=.82，网页里换成上一轮锁定的 16:9，
+ *   见 primal-detail.css 的 .primal-stage）、说明 14（:229）、分层 20（:231）、
+ *   槽位 / 基因区 52 / 112（:929）、分页 28（:924）。
+ * - 右栏：页签 42（:249）、背包标题 30（:256）、背包 + 详情（:258-260）。
+ * - 左栏：标题 16 / 高 30（:192）、分组标题 12 / 高 26（:204）、单位行 50（:206）。
+ * 颜色只用 styles/tokens.css 的变量；面板底纹与按钮走 styles/sc2.css 的基元。
+ *
+ * 与 Kivy 不等价：
+ * - Kivy 的弹窗是 97% × 96%、上限 1440 × 940（:626）；这一页是 viewport 整页（任务要求独立全屏），
+ *   比例与内边距照抄，所以 1600×900 下中列比 Kivy 同窗宽的中列更宽（见下方实测）。
+ * - 「返回」是本页新增：Kivy 是 Popup，取消即关窗；网页要回到设施页。
+ * - 舞台锁 16:9（scene.js 的取景距离按画布比例修正），Kivy 是 82% 高的自由比例。
+ */
+
+.primal-page {
+  position: fixed;
+  inset: 0;
+  z-index: 45;                 /* .sheet 是 40（ui.css:20）：这一层要盖住设施页与顶栏 */
+  display: grid;
+  grid-template-rows: 26px 50px 14px minmax(0, 1fr) 20px 32px;
+  gap: 5px;
+  padding: 8px;
+  background: var(--base);
+}
+
+/* 头行 26（:180）：标题 18 accent、重置视角 110 宽（:181-182），返回靠右。 */
+.primal-page__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* 双类名压过 sc2.css 的 .sc2-heading（height/line-height 30）：sc2.css 在 bundle 里排在本屏之后，
+   同权重谁后加载谁赢，加载顺序不归本屏管（与 .facility__stage.primal-stage 同一写法）。 */
+.primal-page__title { margin: 0; font: 400 18px/1 var(--font-body); color: var(--accent); white-space: nowrap; }
+.primal-page__head .primal-page__title { height: 26px; font-size: 18px; line-height: 26px; }
+.primal-page__sub, .primal-page__dirty { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.primal-page__sub { color: var(--muted); }
+.primal-page__dirty { color: var(--warn); }
+.primal-page__head .btn { flex: none; height: 24px; min-height: 24px; padding: 0 8px; font-size: 12px; }
+.primal-page__reset { width: 110px; }
+.primal-page__back { margin-left: auto; }
+
+/* 预算 50 / 说明 14（:184-187）。 */
+.primal-page__budget { margin: 0; font-size: 11px; line-height: 16px; color: var(--muted); white-space: pre-line; overflow: hidden; }
+.primal-page__note { margin: 0; font-size: 11px; line-height: 14px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 三栏 20 / 48 / 32（:190、:216、:247），列距 10（:188）。 */
+.primal-page__cols { display: grid; grid-template-columns: 20fr 48fr 32fr; gap: 10px; min-height: 0; }
+.primal-page__col { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.primal-page__left { padding: 8px; gap: 6px; }
+.primal-page__middle { padding: 6px; gap: 3px; }
+.primal-page__right { padding: 10px; gap: 7px; }
+.primal-page__colTitle { margin: 0; font-size: 13px; font-weight: 400; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.primal-page__left .primal-page__colTitle { font-size: 16px; height: 30px; line-height: 30px; }
+
+/* 左栏名册（:193-215）：分组标题 12 / 26、单位行 50、行距 5（:206）。 */
+.primal-page__roster { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.primal-page__groupTitle { margin: 0; font-size: 12px; line-height: 26px; color: var(--accent); }
+.primal-page__unit { width: 100%; height: 50px; min-height: 50px; padding: 0 8px; justify-content: flex-start; text-align: left; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 固定高的行不许被 flex 压缩：左栏名册很长时默认 shrink 会把标题挤扁（1280×720 实测标题被切）。 */
+.primal-page__col > .primal-page__colTitle,
+.primal-page__col > .primal-page__identity,
+.primal-page__col > .primal-page__caption,
+.primal-page__col > .facility__layers,
+.primal-page__col > .primal-page__pager,
+.primal-page__col > .primal-page__tabs { flex: none; }
+
+/* 中栏：身份 32（:218-219）、预览按钮列 62 宽（:892）、说明 14（:229）、分层 20（:231-234）。 */
+.primal-page__identity { display: flex; align-items: center; gap: 9px; height: 32px; min-height: 32px; }
+.primal-page__identityText { display: grid; gap: 4px; min-width: 0; }
+.primal-page__identityText b { font-size: 17px; font-weight: 400; line-height: 17px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.primal-page__identityText span { font-size: 10px; line-height: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.primal-page__previewControls { display: flex; flex-direction: column; gap: 2px; margin-left: auto; flex: none; }
+.primal-page__previewControls .btn { width: 62px; height: 15px; min-height: 15px; padding: 0 4px; font-size: 11px; }
+.primal-page__caption { margin: 0; height: 14px; min-height: 14px; font-size: 11px; line-height: 14px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.primal-page__middle .facility__layers { margin: 0; height: 20px; min-height: 20px; }
+.primal-page__middle .facility__layer { height: 20px; min-height: 20px; padding: 0 8px; font-size: 11px; }
+
+/* 槽位 / 基因区：器官 52、基因 112（:929）；列宽 62（:903-905 的 cols = w / 62）。 */
+.primal-page__center { flex: none; height: 52px; min-height: 0; }
+.primal-page__center--gene { height: 112px; }
+.primal-page__center .facility__slots { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+
+/* 分页 28（:924）：上一页 / 计数 / 下一页，按钮 70 宽（:241、:243）。 */
+.primal-page__pager { display: flex; align-items: center; gap: 6px; height: 28px; min-height: 28px; }
+.primal-page__pager .btn { flex: none; width: 70px; height: 28px; min-height: 28px; padding: 0 6px; font-size: 11px; }
+.primal-page__pageLabel { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 11px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 右栏：页签 42 / 字号 16（:249-255）、背包标题 30（:256）。 */
+.primal-page__tabs { display: flex; gap: 8px; height: 42px; min-height: 42px; }
+.primal-page__tabs .btn { flex: 1 1 0; height: 42px; min-height: 42px; font-size: 16px; }
+.primal-page__right .primal-page__colTitle { height: 30px; line-height: 30px; }
+.primal-page__bag { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.primal-page .facility__mods { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
+
+/* 状态 20（:262）、页脚 32 / 按钮字号 14 与 16（:265-266）。 */
+.primal-page__status { margin: 0; height: 20px; font-size: 12px; line-height: 20px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.primal-page__status.is-warn { color: var(--warn); }
+.primal-page__foot { display: flex; gap: 10px; height: 32px; min-height: 32px; }
+.primal-page__foot .btn { flex: 1 1 0; height: 32px; min-height: 32px; font-size: 14px; }
+.primal-page__foot .btn--primary { font-size: 16px; }
+
+/* 3D 没起来时的备用网格：页面里不让 min-height 撑破中栏（Kivy 的 frame 高度由父级定死）。 */
+.primal-page .facility__stage.primal-stage:has(.facility__stage-fallback) { min-height: 0; }
+
+/*
+ * 16:9 的框按中列宽定高；窗口一矮，它就比中列的可伸缩带还高，最后一行（基因页的分页 28）会被 overflow:hidden 整条切掉。
+ * Kivy 的舞台是那一行里唯一可伸缩的格子（:220），永远不会被切；这里用「宽度上界」等价收窄，比例仍是 16:9。
+ * 上界 = 可伸缩带 × 16/9；带高 = 100vh − 页面固定行 183（8×2 + 26+50+14+20+32 + 5×5 spacing）
+ *   − 中列固定行（器官 142 = 12 + 32+14+20+52 + 4×3；基因 210 = 12 + 32+14+112+28 + 4×3）。
+ * 实测（headless Chrome + CDP）：1366×657 基因页带 264、框原本 626×352 → 分页 y 641 落到栏底 587 之外被切；
+ * 收窄后基因框 469×264、器官框 590×332，分页 y 581 贴住栏底。1280×720 只基因页收 3.8px，1600/1920 完全不变。
+ */
+.primal-page__middle .facility__stage.primal-stage:not(:has(.facility__stage-fallback)) {
+  width: min(100%, calc((100vh - 325px) * 16 / 9));
+  align-self: center;
+}
+.primal-page__middle:has(.primal-page__center--gene) .facility__stage.primal-stage:not(:has(.facility__stage-fallback)) {
+  width: min(100%, calc((100vh - 393px) * 16 / 9));
+}
+
+/*
+ * 设施网格里的入口卡：德哈卡子页原来铺着三张卡，现在只留这一张，占满指挥官卡右边的列。
+ * 列数由 facility/index.tsx 的 gridClass 定（primal-cmdr 4 列 / primal 3 列），这里只补跨列。
+ */
+.primal-entry { display: grid; min-height: 0; align-self: start; }
+/* 4 列（--primal-cmdr）跨 3、3 列（--primal）跨 2：gridClass 会同时挂上两个类，
+   所以 --primal-cmdr 这条必须写在后面，否则 4 列时只跨 2 列、右边留空。 */
+.facility__grid--primal > .primal-entry { grid-column: span 2; }
+.facility__grid--primal-cmdr > .primal-entry { grid-column: span 3; }
+.primal-entry > .facility__card { height: 100%; }
+
+@media (max-width: 1050px) {                     /* facility.css:124 在这里把网格压成一列 */
+  .facility__grid--primal-cmdr > .primal-entry,
+  .facility__grid--primal > .primal-entry { grid-column: auto; }
+}

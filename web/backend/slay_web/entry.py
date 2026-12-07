@@ -13,11 +13,13 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve()          # web/backend/slay_web/entry.py
 ROOT = BACKEND.parents[3]                   # 星际尖塔重构版/
 RUNTIME = ROOT / "Runtime" / "Archipelago"
-SESSION = ROOT / "session.py"
+APP = ROOT / "app"
+ASSETS = ROOT / "assets"
+SESSION = APP / "session.py"
 
 
 def main() -> None:
-    for path in (str(RUNTIME), str(ROOT)):
+    for path in (str(RUNTIME), str(ROOT), str(APP), str(ASSETS)):
         if path not in sys.path:
             sys.path.insert(0, path)
     runpy.run_path(str(SESSION), run_name="__main__")

@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "./Button";
+import { t } from "../i18n";
 import "./blocks.css";
 
 /**
@@ -39,42 +40,57 @@ export function Card({ icon, title, badge, desc, meta, status, actions, quality,
   /** 屏内特有的尺寸/底纹覆盖（只写布局，不改骨架）。 */
   className?: string;
 }) {
-  const cls = ["block-card",
+  // sc2-panel：皮肤来自 slay_theme.panel()（reward_card 走 panel()、RelicCard 走 frame()），
+  // 品质与选中态改的是它那条切角边线，所以在 blocks.css 里覆盖 ::before。
+  const cls = ["block-card", "sc2-panel",
     layout === "stack" || layout === "reward" ? "block-card--stack" : "",
     layout === "reward" ? "block-card--reward" : "",
     quality ? `block-card--${quality}` : "", selected ? "is-selected" : "", className].filter(Boolean).join(" ");
-  // 可点卡片是一个 <button>：内部只能用行内元素，否则 p/h3/div 嵌进 button 是无效 HTML。
-  const Head = onSelect ? "span" : "header";
-  const Name = onSelect ? "span" : "h3";
-  const Text = onSelect ? "span" : "p";
-  const Body = onSelect ? "span" : "div";
-  const Titles = onSelect ? "span" : "div";
   const body = (
     <>
-      <Head className="block-card__head">
+      <header className="block-card__head">
         {icon}
         {badge ? (
-          <Titles className="block-card__titles">
+          <div className="block-card__titles">
             <span className="block-card__badge">{badge}</span>
-            <Name className="block-card__name">{title}</Name>
-          </Titles>
-        ) : <Name className="block-card__name">{title}</Name>}
-      </Head>
-      {desc == null ? null : <Text className="block-card__desc">{desc}</Text>}
+            <h3 className="block-card__name">{title}</h3>
+          </div>
+        ) : <h3 className="block-card__name">{title}</h3>}
+      </header>
+      {desc == null ? null : <p className="block-card__desc">{desc}</p>}
       {meta == null && status == null ? null : (
-        <Text className="block-card__meta">
+        <p className="block-card__meta">
           {meta}
           {status ? <em className="block-card__status">{status}</em> : null}
-        </Text>
+        </p>
       )}
-      {actions ? <Body className="block-card__actions">{actions}</Body> : null}
+      {actions ? <div className="block-card__actions">{actions}</div> : null}
     </>
   );
   if (!onSelect) return <article className={cls}>{body}</article>;
+  // 卡内 actions 还有按钮，<button> 套 <button> 是非法 HTML，改 article + role/tabIndex 自己补键盘激活。
   return (
-    <button type="button" className={cls + " block-card--pick"} onClick={onSelect} disabled={disabled} aria-pressed={selected}>
+    <article
+      className={cls + " block-card--pick"}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-pressed={selected}
+      aria-disabled={disabled || undefined}
+      onClick={(event) => {
+        // 子按钮吃掉点击就不选卡片（Kivy RelicCard.on_touch_up 同样先交给子控件，slay_command_ui.py:275-279）。
+        if (disabled || (event.target as HTMLElement).closest(".block-card__actions")) return;
+        onSelect();
+      }}
+      onKeyDown={(event) => {
+        // 卡内按钮自己处理 Enter/Space；冒泡上来的不算卡片激活。
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!disabled) onSelect();
+      }}
+    >
       {body}
-    </button>
+    </article>
   );
 }
 
@@ -84,7 +100,7 @@ export function SearchField({ value, onChange, placeholder, className = "", aria
 }) {
   return (
     <input
-      className={`block-search ${className}`.trim()}
+      className={`block-search sc2-field ${className}`.trim()}
       value={value}
       placeholder={placeholder}
       aria-label={ariaLabel ?? placeholder}
@@ -94,7 +110,7 @@ export function SearchField({ value, onChange, placeholder, className = "", aria
   );
 }
 
-export function Pagination({ page, pages, onChange, labels = { prev: "上一页", next: "下一页" } }: {
+export function Pagination({ page, pages, onChange, labels = { prev: t("block.prev"), next: t("block.next") } }: {
   page: number; pages: number; onChange: (next: number) => void;
   /** 翻页按钮文案（调用方传 t() 结果）；不传保持中文默认，未迁的屏还吃默认值。 */
   labels?: { prev: string; next: string };
@@ -111,7 +127,7 @@ export function Pagination({ page, pages, onChange, labels = { prev: "上一页"
 /** 两轴都收：默认 .block-tabs 是纵排、--h 是横排，用户按哪个方向都该动。 */
 const TAB_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-export function Tabs({ items, active, onChange, vertical = false, horizontal = false, className = "", label = "分类", panelId }: {
+export function Tabs({ items, active, onChange, vertical = false, horizontal = false, className = "", label = t("block.label"), panelId }: {
   items: { id: string; label: string; meta?: string }[];
   active: string;
   onChange: (id: string) => void;
@@ -199,7 +215,8 @@ export function Field({ label, hint, value, onChange, type = "text", disabled = 
   const hintId = hint ? `${id}-hint` : undefined;
   const shared = {
     id,
-    className: "block-field__control",
+    // 皮肤（底色/边线/focus/禁用）走 .sc2-field（slay_theme.py:60-78 的 text_field），这里只留几何。
+    className: "block-field__control sc2-field",
     disabled,
     "aria-describedby": hintId,
     "aria-label": label ? undefined : ariaLabel,

@@ -1,0 +1,218 @@
+/*
+ * SC2 视觉基元 —— 逐条复刻 slay_theme.panel() / slay_theme.button() 的 canvas 画法。
+ *
+ * Kivy 不是"CSS 描边 + 纯色底"：面板是「surface 填充 + 颗粒贴图 + 切角 1px 边 + 顶部 accent 短亮线」，
+ * 按钮是「圆角填充 + SC2 按钮贴图(9-slice) + 圆角 1px 边 + 底部发光条」，四态各一张贴图。
+ * 所有颜色取 tokens.css（= PALETTES 原值），尺寸取 dp() 原值（1dp = 1px）。
+ *
+ *   .sc2-panel            面板（slay_theme.py:287-322）
+ *   .sc2-panel--thin      无颗粒（组件自带底色时用）
+ *   .sc2-panel--borderless  panel(widget, border=False)：边线与顶部亮线 alpha 归 0（:319-320）
+ *   .sc2-panel--image     panel(widget, image=...)：贴图 tint .65 + base@.48 罩层 + 无颗粒（:316-318），图走 --panel-image
+ *   .sc2-btn              按钮（slay_theme.py:325-362）
+ *   .sc2-btn--link        链接变体（:357-358）
+ *   .sc2-heading          区段标题（:50-58，accent 色，18/16px）
+ *   .sc2-field            输入框（:60-78）
+ */
+
+:root {
+  --cut: 5px;             /* panel 切角：terran/zerg 5dp，protoss 10dp（slay_theme.py:306） */
+  --btn-radius: 4px;      /* 按钮圆角：terran/protoss 4dp，zerg 10dp（:344-345） */
+  --panel-fill-alpha: 0.98;   /* panel 默认 color[3]（:287） */
+  --grain-alpha: 0.18;        /* grain 贴图不透明度：:318 paint() 的生效值 .18（:294 的 .12 被它覆盖），.sc2-panel 按它压暗颗粒层 */
+  --edge-alpha: 0.8;          /* 面板边线不透明度（:319；border=False 归 0） */
+  --topline-alpha: 0.5;       /* 顶部亮线不透明度（:320；border=False 归 0） */
+  /* 颗粒层的 CSS 等效：图片背景层不能单独设 alpha，改成在颗粒上盖一层同色底罩 ——
+     surface 以 (1 - --grain-alpha) = 82% 覆盖，合成结果与「颗粒 .18 叠在底色上」等价。改 alpha 时同步这里的 82%。 */
+  --grain-veil: color-mix(in srgb, var(--surface) 82%, transparent);
+  /* 顶部 accent 短亮线（:320）：min(100dp, w-cut) 宽、1px 高 */
+  --panel-topline: linear-gradient(to right, color-mix(in srgb, var(--accent) 100%, transparent) 0 100px, transparent 100px);
+}
+:root[data-theme="protoss"] { --cut: 10px; }
+:root[data-theme="zerg"] { --btn-radius: 10px; }
+
+/* ── 面板 ───────────────────────────────────────────────────────────── */
+.sc2-panel {
+  position: relative;
+  isolation: isolate;
+  /* 内容在两层描边之上 */
+}
+.sc2-panel > * { position: relative; z-index: 2; }
+.sc2-panel::before {                 /* 1px 切角边线（:298-307 的 Line 多边形） */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in srgb, var(--edge) 100%, transparent);
+  opacity: var(--edge-alpha);
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0,
+    100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%,
+    0 calc(100% - var(--cut)), 0 var(--cut)
+  );
+}
+.sc2-panel::after {                  /* 填充 + 颗粒 + 顶部亮线（:316-320） */
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  background-color: color-mix(in srgb, var(--surface) 100%, transparent);
+  opacity: var(--panel-fill-alpha);
+  background-image:
+    var(--panel-topline),
+    linear-gradient(var(--grain-veil), var(--grain-veil)),   /* 颗粒遮罩：把颗粒压到 --grain-alpha（见 :root） */
+    url("/assets/command/ui_battlenet_glue_campaign_panelbg.png");
+  background-size: min(100px, calc(100% - var(--cut))) 1px, 100% 100%, 100% 100%;
+  background-position: var(--cut) 0, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat;   /* Kivy 把 4×620 的颗粒拉伸铺满（:295、:305），不重复 */
+  background-blend-mode: normal, normal, normal;
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0,
+    100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%,
+    0 calc(100% - var(--cut)), 0 var(--cut)
+  );
+}
+.sc2-panel--thin::after { background-image: none; }
+
+/* panel(widget, border=False)（slay_theme.py:287、319-320）：边线与顶部亮线的 alpha 都归 0，
+   填充与颗粒照旧；Kivy 的填充/颗粒是普通矩形（只有边线 Line 才切角），所以这里也去掉 inset/clip-path。 */
+.sc2-panel--borderless { --panel-topline: none; }
+.sc2-panel--borderless::before { opacity: 0; }
+.sc2-panel--borderless::after { inset: 0; clip-path: none; }
+
+/* panel(widget, image=...)（:309-318）：贴图 tint .65、base@.48 罩层、颗粒 alpha 0；
+   贴图居中裁剪铺满（:309-313 改 tex_coords）。
+   组件不需要改 DOM，传图即可：style={{ "--panel-image": 'url("/assets/…")' }}。 */
+.sc2-panel--image::after {
+  background-color: transparent;
+  background-image:
+    var(--panel-topline),
+    linear-gradient(color-mix(in srgb, var(--base) 48%, transparent)),   /* 罩层（:317） */
+    linear-gradient(color-mix(in srgb, var(--base) 35%, transparent)),   /* tint .65（:316）：压黑 35% 等价于乘 .65；不能改用 filter，那会连罩层一起压暗 */
+    var(--panel-image, none);
+  background-size: min(100px, calc(100% - var(--cut))) 1px, 100% 100%, 100% 100%, cover;
+  background-position: var(--cut) 0, 0 0, 0 0, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* ── 按钮 ───────────────────────────────────────────────────────────── */
+.sc2-btn {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--btn-radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  padding: 0 6px;                    /* Kivy text_size 扣 dp(12)（:334） */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sc2-btn::before, .btn::before {                    /* SC2 按钮贴图 9-slice（:337-338），四态换图 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-width: 12px;
+  border-image-source: url("/assets/command/sc2_ui_glues_bluebuttons_taskbarsmallup.png");
+  border-image-slice: 12 fill;
+  border-image-repeat: stretch;
+  opacity: 0.92;
+  border-radius: var(--btn-radius);
+  background: color-mix(in srgb, var(--surface) 100%, transparent);  /* 填充层（:351） */
+}
+.sc2-btn:hover::before, .btn:hover::before { border-image-source: url("/assets/command/sc2_ui_glues_bluebuttons_taskbarsmallover.png"); }
+.sc2-btn:focus-visible::before, .btn:focus-visible::before { border-image-source: url("/assets/command/sc2_ui_glues_bluebuttons_taskbarsmallover.png"); }
+/* Kivy :349 把 slay_active 与 slay_primary 视为同一个 active：换 down 贴图 + accent 边 + 填充提亮 ×1.4 */
+.sc2-btn.is-active::before, .btn.is-active::before,
+.sc2-btn.slay-primary::before, .btn.slay-primary::before,
+.sc2-btn:active::before, .btn:active::before {
+  border-image-source: url("/assets/command/sc2_ui_glues_bluebuttons_taskbarsmalldown.png");
+  background: color-mix(in srgb, var(--surface) 100%, white 12%);
+}
+.sc2-btn:hover::before, .btn:hover::before { background: color-mix(in srgb, var(--surface) 100%, white 12%); }
+.sc2-btn:disabled::before, .btn:disabled::before { border-image-source: url("/assets/command/sc2_ui_glues_bluebuttons_taskbarsmalldisabled.png"); opacity: 0.5; }
+.sc2-btn:disabled, .btn:disabled { color: color-mix(in srgb, var(--text) 42%, transparent); cursor: default; }
+
+.sc2-btn::after, .btn::after {                     /* 圆角 1px 边（:339,354） */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--btn-radius);
+  pointer-events: none;
+}
+.sc2-btn:hover::after, .btn:hover::after,
+.sc2-btn:focus-visible::after, .btn:focus-visible::after,
+.sc2-btn.is-active::after, .btn.is-active::after,
+.sc2-btn.slay-primary::after, .btn.slay-primary::after,
+.sc2-btn:active::after, .btn:active::after { border-color: var(--accent); }
+
+/* 底部发光条（:340,346,355）：x+8、宽 w-16、高 2 */
+.sc2-btn glow { display: none; }
+.sc2-btn::part(glow) { display: none; }
+.sc2-btn, .btn {
+  --glow: transparent;
+}
+.sc2-btn > .sc2-btn__glow, .btn > .sc2-btn__glow {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--glow);
+  pointer-events: none;
+}
+.sc2-btn.is-active, .btn.is-active, .sc2-btn.slay-primary, .btn.slay-primary { --glow: color-mix(in srgb, var(--accent) 90%, transparent); }
+/* 阵营染色（:353：terran 用白色，zerg/protoss 用 accent 染贴图）。CSS 没法按色相乘，用滤镜近似。
+   shortcut: 非 terran 的按钮贴图染色是近似，需要精确时改用 accent 叠加层 + mix-blend-mode。 */
+:root[data-theme="zerg"] .sc2-btn::before, :root[data-theme="zerg"] .btn::before { filter: hue-rotate(250deg) saturate(1.15); }
+:root[data-theme="protoss"] .sc2-btn::before, :root[data-theme="protoss"] .btn::before { filter: hue-rotate(165deg) saturate(1.05) brightness(1.05); }
+.sc2-btn:hover, .btn:hover, .sc2-btn:active, .btn:active { --glow: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* 链接变体（:357-358）：无填充无贴图，字用 accent。四态都要把 9-slice 的 12px 边宽归 0 ——
+   只设 border-image-source:none 会退回 border-color 实线（缺省 = currentColor = --accent），整块变蓝条。 */
+.sc2-btn--link::before,
+.sc2-btn--link:hover::before,
+.sc2-btn--link:focus-visible::before,
+.sc2-btn--link:active::before { border-width: 0; background: none; }
+.sc2-btn--link::after { border-color: transparent; }
+.sc2-btn--link:hover::after,
+.sc2-btn--link:focus-visible::after { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+.sc2-btn--link { color: var(--accent); }
+.sc2-btn--link { --glow: transparent; }
+
+/* ── 区段标题（:50-58）────────────────────────────────────────────── */
+.sc2-heading {
+  height: 30px;
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+.sc2-heading--ascii { font-family: var(--font-display); font-size: 16px; }
+.sc2-heading-row { display: flex; flex-direction: column; gap: 2px; }
+.sc2-heading-row[data-sub] { height: 52px; }
+.sc2-heading-sub { font-size: 12px; color: var(--muted); }
+
+/* ── 输入框（:60-78）────────────────────────────────────────────────── */
+.sc2-field {
+  background: var(--base);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  caret-color: var(--accent);
+  outline: none;
+}
+.sc2-field:focus { border-color: var(--accent); }
+.sc2-field:disabled { color: var(--muted); border-color: color-mix(in srgb, var(--edge) 50%, transparent); }
+.sc2-field::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }

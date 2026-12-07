@@ -1,0 +1,36 @@
+/*
+ * 「正在准备旅程」阻断弹窗（BusyModal）—— 对照 slay_launcher.py:1552-1565：
+ * Popup(title='', size_hint=(.60,.28), auto_dismiss=False)，content 是
+ * BoxLayout(padding=dp(24), spacing=dp(12)) 包着两个 Label（22 / 14），
+ * 背景由 panel(content) 画（slay_theme.py:287-322）→ 这里直接用 .sc2-panel。
+ * 颜色一律走 tokens.css，面板/按钮的皮在 styles/sc2.css，本文件只补 Popup 的尺寸与居中。
+ */
+
+/* Kivy 的 Popup 是浮在遮罩上的一小块；Sheet 的 body 本身是一整块面板，这里让位。 */
+.sheet:has(.busy) .sheet__body { background: none; border: 0; box-shadow: none; }
+
+.busy {
+  place-self: center;                 /* Popup 居中 */
+  width: 60%;                         /* size_hint_x = .60（:1562）*/
+  height: 28%;                        /* size_hint_y = .28（:1562）*/
+  padding: 24px;                      /* padding = dp(24)（:1559） */
+  gap: 12px;                          /* spacing = dp(12)（:1559） */
+  display: grid;
+  /* 两个 Label 默认 size_hint_y=1，在 BoxLayout 里平分剩余高度 → 1fr / 1fr，按钮另占一行 */
+  grid-template-rows: 1fr 1fr auto;
+}
+
+.busy__title,
+.busy__message {
+  display: flex;
+  align-items: center;                /* Label 默认 valign='middle' */
+  justify-content: center;            /* Label 默认 halign='center' */
+  margin: 0;
+  text-align: center;
+  color: var(--text);
+}
+.busy__title { font-size: 22px; }     /* :1560 font_size=dp(22) */
+.busy__message { font-size: 14px; }   /* :1561 font_size=dp(14) */
+
+/* 只占一行高；禁用时是 Kivy 的 taskbarsmalldisabled 贴图（slay_theme.py:352）。 */
+.busy__close { justify-self: end; height: 34px; min-width: 88px; }

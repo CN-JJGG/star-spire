@@ -6,18 +6,21 @@
   grid-auto-rows: 205px;
 }
 
+/* 底色与边线交给 .sc2-panel（slay_theme.py:287-322），这里只留 BoxLayout 的几何：行高 42 / 正文 / 24 / 35，内边距 10、间距 5。 */
 .block-card {
   display: grid; grid-template-rows: 42px minmax(0, 1fr) 24px 35px; gap: 5px; padding: 10px;
   text-align: left; color: inherit; font: inherit;
-  background: linear-gradient(180deg, rgb(9 24 36 / 96%), rgb(4 10 16 / 96%));
-  border: 1px solid var(--edge);
 }
 .block-card--pick { cursor: pointer; }
-.block-card--pick:hover { border-color: var(--accent); }
-.block-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
-.block-card--rare { border-color: color-mix(in srgb, var(--accent) 65%, var(--edge)); }
-.block-card--epic { border-color: color-mix(in srgb, var(--gold) 70%, var(--edge)); }
-.block-card--legendary { border-color: color-mix(in srgb, var(--danger) 70%, var(--edge)); }
+/* 品质与选中态改的是 panel 那条 1px 切角边线，所以覆盖 ::before，不写 border-color。
+   .block-card 前缀是为了盖过 sc2.css 的 .sc2-panel::before，不依赖两份 CSS 的加载顺序。 */
+.block-card.block-card--pick:hover::before { background: var(--accent); }
+/* 品质档取 slay_item_quality.QUALITIES 的原色（quality.css 的 --quality-N = slay_item_quality.py:4-14），
+   不再用 accent/gold/danger 做近似：rare=3 稀有 / epic=4 史诗 / legendary=5 传说。 */
+.block-card.block-card--rare::before { background: var(--quality-3); }
+.block-card.block-card--epic::before { background: var(--quality-4); }
+.block-card.block-card--legendary::before { background: var(--quality-5); }
+.block-card.is-selected::before { background: var(--accent); opacity: 1; }
 
 .block-card__head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .block-card__name { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -26,15 +29,12 @@
 .block-card__status { margin-left: auto; font-style: normal; color: var(--warn); }
 .block-card__actions { display: flex; gap: 5px; }
 .block-card__actions .btn { flex: 1; min-height: 0; height: 35px; font-size: 13px; padding: 0 6px; }
-/* 卡片在可滚动网格里，外扩的焦点环会被裁掉；改成内收。 */
-.block-card .btn:focus-visible { outline-offset: -2px; }
+/* 卡片与页签都在可滚动的容器里，外扩的焦点环会被裁掉；统一改成内收。 */
+.block-card .btn:focus-visible, .block-card--pick:focus-visible, .block-tab:focus-visible { outline-offset: -2px; }
 
-.block-search {
-  flex: none; height: 40px; padding: 0 12px; color: var(--text); background: var(--base);
-  border: 1px solid var(--edge); font: 14px var(--font-body); letter-spacing: .02em;
-}
+/* 底色 / 边线 / focus 转 accent 都来自 .sc2-field（slay_theme.py:60-78 的 text_field），这里只留长度与字。 */
+.block-search { flex: none; height: 40px; font: 14px var(--font-body); letter-spacing: .02em; }
 .block-search::placeholder { color: var(--muted); }
-.block-search:focus { outline: none; border-color: var(--accent); }
 
 .block-pages { flex: none; display: flex; align-items: center; gap: 10px; }
 .block-pages .btn { flex: 1; min-height: 0; height: 32px; font-size: 13px; }
@@ -44,12 +44,10 @@
 .block-tabs--v { flex: none; }
 .block-tab { justify-content: space-between; height: 42px; font-size: 13px; }
 .block-tab__meta { color: var(--muted); font-size: 12px; }
-/* 页签在可滚动的 tablist 里，默认外扩的焦点环会被裁掉，改成内收。 */
-.block-tab:focus-visible { outline-offset: -2px; }
 
 .block-lock {
   flex: none; margin: 0; padding: 8px 12px; font-size: 13px; color: var(--warn);
-  background: rgb(0 0 0 / 35%); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--edge));
+  background: color-mix(in srgb, var(--base) 35%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--edge));
 }
 
 .block-empty { grid-column: 1 / -1; margin: 0; padding: 18px 4px; color: var(--muted); font-size: 13px; }
@@ -63,15 +61,11 @@
   height: 20px; line-height: 20px; font-size: 13px; color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.block-field__control {
-  width: 100%; height: 32px; padding: 0 12px;
-  color: var(--text); background: var(--base); border: 1px solid var(--edge);
-  font: 14px var(--font-body); letter-spacing: .02em;
-}
-.block-field__control:focus { outline: none; border-color: var(--accent); }
-.block-field__control:disabled { opacity: .38; }
-select.block-field__control { padding: 0 8px; }
-input.block-field__control[type="range"] { height: 32px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+/* 底色 / 边线 / focus / 禁用都来自 .sc2-field，这里只留 Field 的几何：整行宽、32 高。
+   两段选择器是为了压过 .sc2-field 的 8px 内边距（blocks.css 先于 sc2.css 注入，单类选择器会被它盖掉）。 */
+.block-field > .block-field__control { width: 100%; height: 32px; padding: 0 12px; font: 14px var(--font-body); letter-spacing: .02em; }
+.block-field > select.block-field__control { padding: 0 8px; }
+.block-field > input.block-field__control[type="range"] { height: 32px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
 .block-field__hint { font-size: 12px; line-height: 1.5; color: var(--muted); }
 
 .block-toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
@@ -82,16 +76,13 @@ input.block-field__control[type="range"] { height: 32px; margin: 0; padding: 0; 
 
 /* 纵向堆叠卡片（奖励 / 事件选项）：头部 50、正文弹性、操作行由调用方给。 */
 .block-card--stack { display: flex; flex-direction: column; gap: 8px; }
-/* 奖励卡（馈赠 / 战利品三选一）：slay_room_ui.reward_card 的 12 内边距与底纹。 */
-.block-card--reward {
-  gap: 8px; padding: 12px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--text) 8%), var(--surface));
-}
+/* 奖励卡（馈赠 / 战利品三选一）：slay_room_ui.reward_card 的 12 内边距（底纹就是 panel 的）。 */
+.block-card--reward { gap: 8px; padding: 12px; }
 
-/* Card 的徽章行 / 可选项：只在传了 badge 或 onSelect 时出现，旧卡片 DOM 不变。 */
+/* Card 的徽章行 / 可选项：只在传了 badge 或 onSelect 时出现。 */
 .block-card__titles { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .block-card__badge { font-size: 11px; line-height: 1.2; color: var(--muted); }
-.block-card--pick:disabled { cursor: default; }
+.block-card--pick[aria-disabled="true"] { cursor: default; }
 
 /* 横向页签（任务简报）：默认 block-tabs 是侧栏的纵向列表。 */
 .block-tabs--h { flex-direction: row; align-items: center; gap: 14px; overflow: visible; }

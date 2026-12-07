@@ -3,12 +3,10 @@ import { useSession } from "../../session/store";
 import { send } from "../../session/connect";
 import type { RouteFrame } from "../../protocol/events";
 import { Button } from "../../ui/Button";
-import { Toggle } from "../../ui/blocks";
-import { t, useLang, type Key } from "../../i18n";
+import { t, useLang } from "../../i18n";
 import { RouteHud } from "./RouteHud";
 import { RouteNodeView } from "./RouteNode";
 import { layoutChart } from "./routeLayout";
-import { usePanelsOpen } from "./panels";
 import "./route.css";
 
 /**
@@ -19,7 +17,8 @@ import "./route.css";
  * 无尽模式按 resolve_endless_positions 的三列排布，负数 id 的历史节点按 24 个一页分页
  * （endless_chart_nodes），图例条末尾出现「较早航线 / 较新航线」。
  * 层标：每层左侧「第 N 层」（build_chart 的 floor_labels），画在节点之后，与 Kivy 同层序。
- * 缩放：滚轮（×1.12，对齐 Kivy 的 on_scroll），以指针为锚点，范围 0.05–1.5；不再有滑杆。
+ * 缩放：滚轮（×1.12，对齐 Kivy 的 on_scroll）与图例条里的滑杆（slay_command_ui.py:1029-1038）
+ * 同改一个值，范围 0.05–1.5，百分比是 62 宽那一格。
  * 平移：滚动条已全局隐藏（ui/pan.ts），按住左键拖动即可移动画布。
  */
 
@@ -28,53 +27,40 @@ const MAX_ZOOM = 1.5;
 /** endless_chart_nodes：每页 24 个历史节点。 */
 const HISTORY_PAGE = 24;
 const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
-/**
- * 工具条的面板入口（发送的 action 走 App.tsx 的帧推导：shop > inventory > facility）。
- * 文案只有「商店」有 Kivy 原文（slay_command_ui.py:335 的 lang('Shop','商店')）；仓库在 Kivy 叫
- * 「军需品档案」（同处）与热键「背包」（slay_display.py:196），设施整页是 slay_commander_ui.py 的
- * 指挥官页、Kivy 没有这个词 —— 这两个按功能名。尺寸同本条的 control()：高 30、字号 13
- * （slay_command_ui.py:1021-1044 的图例条）。
- */
-const PANEL_ENTRIES: [Key, "shop" | "inventory" | "facility"][] = [
-  ["route.entryShop", "shop"],
-  ["route.entryInventory", "inventory"],
-  ["route.entryFacility", "facility"],
-];
-
-/**
- * 商店/仓库关着时的屏内提示。Kivy 的做法是把顶栏按钮藏起来（slay_command_ui.py:1554-1557
- * 的 width=0），没有文案；浏览器里藏起来只剩「按钮没了」，所以给一句话。
- * i18n 词条表不在本次可改范围（App/设置屏在并行改），先按 App.tsx 的 L(zh, en) 写法就地给双语。
- * TODO(i18n): 合并后挪进 i18n 表。
- */
-const panelsClosed = (lang: string) =>
-  lang === "enUS"
-    ? "No merchant is open here: shop and inventory stay closed."
-    : "本层没有开启的商贩：商店与仓库暂不可开。";
-
-/** 顶栏「原始进化腔」入口（slay_command_ui.py:1447-1448 的按钮与 tooltip）；词条表不归本屏改。 */
-const primalEntry = (lang: string) => (lang === "enUS" ? "Primal Evolution Chamber" : "原始进化腔");
-const primalHint = (lang: string) =>
-  lang === "enUS" ? "Primal Evolution Chamber · primal organs and gene editing" : "原始进化腔 · 原始器官与基因改造";
-
-/** 受 merchant_open 限制的两个入口（slay_theme.py:585 只查商店；仓库按同一门槛一并拦，见 panels.ts）。 */
-const GATED = new Set(["shop", "inventory"]);
-
 /** 层数文案按 Kivy 的前后缀拼法（slay_command_ui.py:1017）：中文「第 N 层」/ 英文「Floor N」。 */
 function floorText(floor: number): string {
   return `${t("route.floor.prefix")}${floor}${t("route.floor.suffix")}`;
 }
 
-function legendTitle(route: RouteFrame): string {
-  if (route.mode === "endless") return `${t("route.legend.endless")} · ${floorText(route.floor)}`;
-  if (route.mode === "adventure") return `${t("route.legend.adventure")} · ${route.sector} · ${floorText(route.floor)}`;
-  return t("route.legend.sector");
+/**
+ * 图例正文 = build_chart 的 legend_text（slay_command_ui.py:1010-1022）：
+ *   星区航线   [b]星区航线[/b]    ◉ 可选    ◉ 已完成    ◉ 高危   ← 三个色标只在这一支出现
+ *   无尽航线   [b]无尽航线[/b] · 第 N 层
+ *   冒险航线   [b]冒险航线[/b] · {当前幕名} · 第 N 层               ← 取 frontier 节点的 act，不是正在浏览的幕
+ * 幕名按帧里的 activeAct 去 sectors（= act_titles）里查；floor 已是 act_floor+1（session.py 的 route emit）。
+ * 旧写法拿 mode === "adventure" 认冒险 —— 那是标准模式的 game_mode，这一支整支判反了。
+ */
+function LegendText({ route }: { route: RouteFrame }) {
+  if (route.mode === "endless") {
+    return <><b>{t("route.legend.endless")}</b> · {floorText(route.floor)}</>;
+  }
+  if (route.adventureMode === true) {
+    const act = (route.sectors ?? []).find((sector) => sector.id === route.activeAct)?.name ?? route.sector;
+    return <><b>{t("route.legend.adventure")}</b> · {act} · {floorText(route.floor)}</>;
+  }
+  return (
+    <>
+      <b>{t("route.legend.sector")}</b>
+      <span className="route__mark route__mark--open">{t("route.legend.open")}</span>
+      <span className="route__mark route__mark--done">{t("route.legend.done")}</span>
+      <span className="route__mark route__mark--risk">{t("route.legend.risk")}</span>
+    </>
+  );
 }
 
 export function Route() {
-  const lang = useLang(); // 订阅语言：setLang 之后本屏重渲染。
+  useLang(); // 订阅语言：setLang 之后本屏重渲染。
   const { route } = useSession();
-  const panels = usePanelsOpen();
   const [zoom, setZoom] = useState(1);
   const [historyPage, setHistoryPage] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
@@ -155,86 +141,32 @@ export function Route() {
     <div className="route">
       <RouteHud route={route} />
 
-      <div className="route__sectors" role="tablist" aria-label={t("route.sectors")}>
-        {(route.sectors ?? []).map((sector) => (
-          <button
-            key={sector.id}
-            type="button"
-            role="tab"
-            aria-selected={sector.id === route.viewAct}
-            className={`route__sector${sector.id === route.viewAct ? " route__sector--on" : ""}`}
-            disabled={!sector.enabled}
-            onClick={() => send({ action: "sector", sector: sector.id })}
-          >
-            {sector.name}
-          </button>
-        ))}
-      </div>
-
-      <div className="route__legend">
-        <span className="route__legend-title">{legendTitle(route)}</span>
-        <span className="route__legend-item route__legend-item--open">{t("route.legend.open")}</span>
-        <span className="route__legend-item route__legend-item--done">{t("route.legend.done")}</span>
-        <span className="route__legend-item route__legend-item--risk">{t("route.legend.risk")}</span>
-        {route.outdated && (
-          <span className="route__legend-warn">{t("route.legend.outdated")}</span>
-        )}
-        {!panels && (
-          <span className="route__legend-warn" role="status">{panelsClosed(lang)}</span>
-        )}
+      {/* build_chart 的图例条：52 高、padding [14,4]、字号 15；右起 事件效果 94 / 缩放区 390 / 翻页 194。 */}
+      <div className="route__legend sc2-panel">
+        <p className="route__legendText">
+          <LegendText route={route} />
+          {/* 数据过期那句是 legend_text 的第二行（:1013 的 \n + FFAA66）。 */}
+          {route.outdated && (
+            <>
+              <br />
+              <span className="route__legendWarn">{t("route.legend.outdated")}</span>
+            </>
+          )}
+        </p>
         <Button className="route__effects" onClick={() => send({ action: "effects" })}>{t("route.effects")}</Button>
-        {/* 面板入口自成一组：组名取三个入口名（不新增 i18n 键），inline flex 保持图例条原间距。 */}
-        <div
-          role="group"
-          aria-label={PANEL_ENTRIES.map(([label]) => t(label)).join(" / ")}
-          style={{ display: "flex", gap: 14, alignItems: "center" }}
-        >
-          {PANEL_ENTRIES.map(([label, action]) => (
-            <Button
-              key={action}
-              className="route__entry"
-              disabled={GATED.has(action) && !panels}
-              title={route.running ? t("route.entryRunning") : !panels && GATED.has(action) ? panelsClosed(lang) : undefined}
-              onClick={() => send({ action })}
-            >
-              {t(label)}
-            </Button>
-          ))}
-        </div>
-        {/* 德哈卡顶栏入口：slay_command_ui.py:1435-1456 的 refresh_dehaka_header —— 只有德哈卡旅程有，
-            state_ready 且未在关卡中才可点。Kivy 点它直接开进化腔；React 的进化腔挂在设施页，
-            所以发 facility 帧，面板挂上后 PrimalPanels 自己发 primal_open。 */}
-        {route.commander === "dehaka" ? (
-          <Button
-            className="route__entry route__entry--primal"
-            disabled={route.stateReady !== true || route.running}
-            title={route.running ? t("route.entryRunning") : primalHint(lang)}
-            onClick={() => send({ action: "facility" })}
-          >
-            {primalEntry(lang)}
-          </Button>
-        ) : null}
-        <Button
-          className="route__save"
-          disabled={route.running}
-          title={route.running ? t("route.saveBlocked") : undefined}
-          onClick={() => send({ action: "save_prompt" })}
-        >
-          {t("route.save")}
-        </Button>
-        {/* 自由选关只在冒险模式、且后端接受该动作时（未在关卡中）出现；见 actions/route.py:8。 */}
-        {route.mode === "adventure" && !route.running && (
-          <Toggle
-            className="route__free"
-            checked={route.freeSelect}
-            label={t("route.freeSelect")}
-            hint={t("route.freeSelectHint")}
-            onChange={(enabled) => send({ action: "set_free_select", enabled })}
-          />
-        )}
+        {/* 缩放区 390 = 滑杆 208 + 百分比 62 + 适应窗口 104（:1023-1035）。 */}
         <div className="route__zoom">
-          <span className="route__zoom-hint">{t("route.zoomHint")}</span>
-          <output aria-live="polite">{Math.round(zoom * 100)}%</output>
+          <input
+            className="route__slider"
+            type="range"
+            min={MIN_ZOOM}
+            max={MAX_ZOOM}
+            step={0.01}
+            value={zoom}
+            aria-label={t("route.fit")}
+            onChange={(event) => setZoom(clampZoom(Number(event.target.value)))}
+          />
+          <output className="route__percent" aria-live="polite">{Math.round(zoom * 100)}%</output>
           <Button className="route__fit" onClick={fit}>{t("route.fit")}</Button>
         </div>
         {endless && pages > 1 && (

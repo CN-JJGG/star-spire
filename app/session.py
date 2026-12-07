@@ -2,6 +2,7 @@
 import asyncio
 import inspect
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -69,7 +70,9 @@ def create_mission_context():
 async def session(run, practice=False):
     # Embedded Python uses an isolated ._pth and omits the entry script directory.
     sys.path.insert(0,str(Path(__file__).resolve().parent))
-    sys.path.insert(0,str(Path(__file__).resolve().parent/"web"/"backend"))
+    # 本文件在 app/ 下，backend 在它的上一级；旧写法拼成 app/web/backend，
+    # 会话子进程一 import slay_web 就 No module named（真实会话与 close_run_cdp.py 全被挡）。
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"web"/"backend"))
     import journey_saves
     import supply_cache
     import route_view
@@ -84,6 +87,7 @@ async def session(run, practice=False):
     from CommonClient import server_loop
     from slay_web.actions import dispatch
     from slay_web.actions.battle import BATTLE_LOCK_NOTICE, battle_committed
+    from slay_web.assets_url import icons
     manifest = ap.load_manifest(run)
     os.environ[ap.RUN_DIR_ENV] = str(run)
     server = ap.ServerProcess()
@@ -178,6 +182,21 @@ async def session(run, practice=False):
         def running():
             return ctx.sc2_run_task is not None and not ctx.sc2_run_task.done()
 
+        launch_mark=[None,None]
+        def launching():
+            # Kivy 的 manager.launching（worlds/sc2/client_gui.py:153）：play_mission 成功后置位
+            # （:1695），任务结束或 bot 连上（setup_done）后由 finish_launching 看门狗清掉
+            # （slay_command_ui.py:1479-1488），launch 协程的 finally 再兜一次（slay_launch.py:380）。
+            # 上一关的 bot 还挂在 ctx.last_bot 上时不算「已连上」：任务刚出现（≤1s）就 setup_done 的
+            # 只可能是旧 bot —— 新 bot 要等 slay_launch.py 把文件准备完才创建。
+            task=ctx.sc2_run_task
+            if task is None or task.done():return False
+            bot=getattr(ctx,"last_bot",None)
+            if launch_mark[0] is not task:
+                launch_mark[0]=task
+                launch_mark[1]=bot if bot is not None and getattr(bot,"setup_done",False) else None
+            return bot is None or bot is launch_mark[1] or not getattr(bot,"setup_done",False)
+
         practice_task = None
         def start_practice(mid, windowed, physical_id=None):
             nonlocal practice_task
@@ -254,8 +273,16 @@ async def session(run, practice=False):
             return slot_name(node or {},int(rules.state(ctx)["endless"]["floor"])+1 if rules.endless_mode(ctx) else None)
 
         async def watch_victories():
+            shown_launch=launching()
             while not ctx.exit_event.is_set():
                 await asyncio.sleep(1)
+                state=launching()
+                if state!=shown_launch:
+                    # 启动遮罩的收起帧：不发这一帧，遮罩就一直挂到本关结束那次 route 快照
+                    # （battle.py 只在 launch 任务 done 时补一帧）。
+                    shown_launch=state
+                    with read_scope(ctx):
+                        report_snapshot()
                 if running() or last_failure:autosave()
 
         watcher=asyncio.create_task(watch_victories())
@@ -297,9 +324,9 @@ async def session(run, practice=False):
             chart=route_view.chart_snapshot(rules,ctx,nodes,{m["id"] for m in missions},tr,env.view_act)
             gear_data = gear.gear(rules, ctx) if gear.enabled(ctx) else {}
             def slots(key, prefix):
-                return [dict(name=gear.title(rules, prefix+item), icon=gear.catalog_entry(prefix+item).get("icon"),
+                return icons([dict(name=gear.title(rules, prefix+item), icon=gear.catalog_entry(prefix+item).get("icon"),
                              detail=gear.effect_description(rules,prefix+item),counter=relic_counter(rules,ctx,item) if key=="relics" else None)
-                        for item in gear_data.get(key, [])]
+                        for item in gear_data.get(key, [])])
             ms_mod = __import__("slay_mengsk_statecraft")
             ms_snap = ms_mod.ui_snapshot(rules, ctx) if ms_mod.enabled(ctx) else None
             # 冒险完成总结的正文：Kivy 在 build_mission_table 末尾按同一组条件弹一次
@@ -325,7 +352,8 @@ async def session(run, practice=False):
             # 前端 screens/shop/index.tsx 的商店标题用它。
             # developerMode 来源：slay_expedition.py:829 merchant_open 的开发者旁路，
             # 与 slay_command_ui.py:1554/:1574 的商店按钮同一条件；前端 screens/route/panels.ts 用它。
-            emit("route", commander=facility.commander, running=running(), credits=rules.credits(ctx),
+            # 启动遮罩的收起帧：Kivy 的 manager.launching，见 launching() 的注释。
+            emit("route", commander=facility.commander, running=running(), launching=launching(), credits=rules.credits(ctx),
                  creditFloor=ms_mod.credit_floor(rules, ctx),
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
                  missions=missions, chart=chart,
@@ -359,9 +387,19 @@ async def session(run, practice=False):
             if action in _FACILITY_AND_SHOP_ACTIONS and (running() or battle_committed(rules, ctx)):
                 emit("notice", message=BATTLE_LOCK_NOTICE)
                 continue
-            frames = dispatch(action, command)(env, command)
-            if inspect.isawaitable(frames):
-                frames = await frames
+            try:
+                frames = dispatch(action, command)(env, command)
+                if inspect.isawaitable(frames):
+                    frames = await frames
+            except Exception as exc:
+                # 我们加的防护：单个动作失败只回一条 notice，会话继续跑。
+                # 原实现让异常穿到文件末尾的顶层 except：emit(error) 后 re-raise，
+                # 子进程退出，后端再补一条「会话已结束。」—— 一个缺字段的 payload
+                # 就能结束整局（dev/build/state-actions.md §5）。范式同 actions/facility.py
+                # 各处理器的兜底（日志 + 一帧 notice，不把异常放出去）。
+                logging.exception("action %s failed", action)
+                emit("notice", message=f"动作执行失败（{action}）：{exc}")
+                continue
             for frame in frames or ():
                 event = frame["event"]
                 emit(event, **{key: value for key, value in frame.items() if key != "event"})

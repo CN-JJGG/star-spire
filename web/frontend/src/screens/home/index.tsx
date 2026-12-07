@@ -3,10 +3,13 @@ import type { CSSProperties } from "react";
 import { t, useLang, type Key } from "../../i18n";
 import { send } from "../../session/connect";
 import { useSession } from "../../session/store";
+import { SETTINGS_EVENT, load } from "../settings/types";
 import { Rich } from "../story/parts";
 import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
+import { Changelog } from "./Changelog";
 import { Credits } from "./Credits";
+import { Language } from "./Language";
 import "./home.css";
 
 /**
@@ -56,7 +59,7 @@ const SECONDARY: { id: string; label: Key }[] = [
   { id: "wiki", label: "home.wiki" },
 ];
 
-type Panel = "credits" | "exit" | null;
+type Panel = "credits" | "exit" | "changelog" | "language" | null;
 
 /** ?panel=credits|exit：截图与 e2e 的直达入口，与 App 的 ?panel=console 同一约定。 */
 function initialPanel(): Panel {
@@ -83,6 +86,17 @@ export function Home({ onAction }: { onAction?: (id: string) => void }) {
   const [panel, setPanel] = useState<Panel>(initialPanel);
   const [exiting, setExiting] = useState(false);
   const [saved, setSaved] = useState(false);
+  // 标题图不存在时退回文字标题（slay_home.py:189-197）；不另造一套 logo。
+  const [logoMissing, setLogoMissing] = useState(false);
+  // 自转 = 设置页「特效」（slay_home.py:294-299 的 PREFERENCES['effects']）：与背景音乐读同一份
+  // localStorage，靠 SETTINGS_EVENT 广播刷新。
+  const [effects, setEffects] = useState(() => load().effects);
+
+  useEffect(() => {
+    const sync = () => setEffects(load().effects);
+    window.addEventListener(SETTINGS_EVENT, sync);
+    return () => window.removeEventListener(SETTINGS_EVENT, sync);
+  }, []);
 
   // 有旅程存档时禁用「开始冒险」（Kivy：slay_theme.py:603
   // slay_home_commands['new'].disabled = bool(ctx.slot)）。两个来源都不编造：
@@ -101,8 +115,9 @@ export function Home({ onAction }: { onAction?: (id: string) => void }) {
   }, [session.port]);
 
   const open = (id: string) => {
-    // 「制作」「退出」原来落到 App 的 default「未接线」分支；面板在本屏内闭环，不依赖外壳。
-    if (id === "credits" || id === "exit") {
+    // 「制作」「退出」「更新日志」「语言」原来落到 App 的 default「未接线」分支；
+    // 面板在本屏内闭环，不依赖外壳（Kivy 也是本屏的 Popup，slay_home.py:21/84）。
+    if (id === "credits" || id === "exit" || id === "changelog" || id === "language") {
       setExiting(false);
       setPanel(id);
       return;
@@ -120,7 +135,7 @@ export function Home({ onAction }: { onAction?: (id: string) => void }) {
   };
 
   return (
-    <div className="home">
+    <div className={`home${effects ? " home--effects" : ""}`}>
       <div className="home__stars" aria-hidden />
       <div className="home__haze" aria-hidden />
       <div className="home__globe" aria-hidden />
@@ -133,7 +148,17 @@ export function Home({ onAction }: { onAction?: (id: string) => void }) {
       <div className="home__orbit home__orbit--outer" aria-hidden />
 
       <header className="home__brand">
-        <img src="/assets/slay-starcraft-title-v1.png" alt={t("home.title")} draggable={false} />
+        {logoMissing ? (
+          // Kivy 同款兜底：Label(26dp, 居中)，文案就是 home.title。
+          <span className="home__brand-title">{t("home.title")}</span>
+        ) : (
+          <img
+            src="/assets/slay-starcraft-title-v1.png"
+            alt={t("home.title")}
+            draggable={false}
+            onError={() => setLogoMissing(true)}
+          />
+        )}
       </header>
       <p className="home__subtitle">{t("home.subtitle")}</p>
 
@@ -186,6 +211,16 @@ export function Home({ onAction }: { onAction?: (id: string) => void }) {
       {panel === "credits" ? (
         <Sheet onClose={() => setPanel(null)} label={t("home.credits")}>
           <Credits onClose={() => setPanel(null)} />
+        </Sheet>
+      ) : null}
+      {panel === "changelog" ? (
+        <Sheet onClose={() => setPanel(null)} label={t("home.changelog")}>
+          <Changelog onClose={() => setPanel(null)} />
+        </Sheet>
+      ) : null}
+      {panel === "language" ? (
+        <Sheet onClose={() => setPanel(null)} label={t("home.language")}>
+          <Language onClose={() => setPanel(null)} />
         </Sheet>
       ) : null}
       {panel === "exit" ? (

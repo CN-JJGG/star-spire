@@ -11,7 +11,8 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[1]
 ROOT = WEB.parent
 # 协议名可能住在 session.py，也可能已拆到 web/backend/slay_web/actions/*.py —— 两处都扫。
-SESSION = ROOT / "session.py"
+APP = ROOT / "app"
+SESSION = APP / "session.py"
 ACTIONS_DIR = WEB / "backend" / "slay_web" / "actions"
 EVENTS_TS = WEB / "frontend" / "src" / "protocol" / "events.ts"
 ACTIONS_TS = WEB / "frontend" / "src" / "protocol" / "actions.ts"

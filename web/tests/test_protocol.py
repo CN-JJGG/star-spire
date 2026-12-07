@@ -23,6 +23,11 @@ class ProtocolContractTest(unittest.TestCase):
         self.assertEqual(set(protocol.ACTIONS), ts,
                          "protocol.ACTIONS 与 web/frontend/src/protocol/actions.ts 的 Action 不一致")
 
+    def test_silent_by_design_is_a_subset_of_actions(self) -> None:
+        self.assertTrue(protocol.SILENT_BY_DESIGN, "幂等静默表不能为空")
+        self.assertLessEqual(set(protocol.SILENT_BY_DESIGN), set(protocol.ACTIONS),
+                             "SILENT_BY_DESIGN 里只能是协议里真有的动作")
+
     def test_snapshot_sets_agree(self) -> None:
         text = self.cp.EVENTS_TS.read_text("utf-8")
         block = re.search(r"export const SNAPSHOT_EVENTS\s*=\s*\[(.*?)\]\s*as const", text, re.S)

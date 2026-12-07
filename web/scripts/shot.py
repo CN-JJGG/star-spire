@@ -2,7 +2,7 @@
 
 与启动器 docs/design/wheel.md 的验证方式一致（dev/静态站 + headless Chrome）。
 用法：
-  python web/scripts/shot.py --panel route --out _shots/route.png
+  python web/scripts/shot.py --panel route --out dev/shots/route.png
   python web/scripts/shot.py --panel shop --size 1440x900
 """
 from __future__ import annotations
@@ -25,7 +25,8 @@ from slay_web import fixtures, server  # noqa: E402
 from slay_web.hub import Hub  # noqa: E402
 from slay_web.paths import DIST  # noqa: E402
 
-BASELINE = Path(__file__).resolve().parents[1] / "_shots" / "baseline"
+ROOT = Path(__file__).resolve().parents[2]
+BASELINE = ROOT / "dev" / "shots" / "baseline"
 
 
 def diff_ratio(got: Path, want: Path) -> float:
@@ -144,12 +145,12 @@ def main() -> int:
     parser.add_argument("--panel", default="", help="route/shop/inventory/facility/choices/briefing/console")
     parser.add_argument("--screen", default="", help="home/setup/settings")
     parser.add_argument("--dist", default="", help="换一个前端构建目录（多代理并行时避免抢 dist）")
-    parser.add_argument("--out", default="_shots/shot.png")
+    parser.add_argument("--out", default=str(ROOT / "dev" / "shots" / "shot.png"))
     parser.add_argument("--size", default="1600,900")
     parser.add_argument("--settle", type=int, default=4000, help="虚拟时间预算（毫秒）")
     parser.add_argument("--browser", default=os.environ.get("SLAY_BROWSER") or browser())
     parser.add_argument("--check", action="store_true",
-                        help="与 _shots/baseline/<panel|screen>.png 比像素差，超过阈值非零退出")
+                        help="与 dev/shots/baseline/<panel|screen>.png 比像素差，超过阈值非零退出")
     parser.add_argument("--threshold", type=float, default=0.2, help="允许的像素差比例（百分比，默认 0.2）")
     parser.add_argument("--freeze", action="store_true",
                         help="截图前停掉 CSS 动画/过渡（含动画的屏才需要，基线必须同样冻结）")

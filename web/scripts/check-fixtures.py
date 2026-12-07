@@ -19,7 +19,8 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parents[1]
 ROOT = WEB.parent
-SESSION = ROOT / "session.py"
+APP = ROOT / "app"
+SESSION = APP / "session.py"
 ACTIONS = WEB / "backend" / "slay_web" / "actions"
 FIXTURES = WEB / "frontend" / "src" / "fixtures"
 RUNTIME = ROOT / "Runtime" / "Archipelago"
@@ -27,13 +28,13 @@ MISSION_TABLES = RUNTIME / "worlds" / "sc2" / "mission_tables.py"
 
 # emit 里 **接收者.snapshot() 的键在哪个函数取；page 见 actions/facility.py:69。
 SOURCES = {
-    "shop": (ROOT / "shop.py", "Shop"),
-    "facility": (ROOT / "facility.py", "Facility"),
-    "page": (ROOT / "facility.py", "Facility"),
-    "inventory": (ROOT / "inventory.py", "Inventory"),
-    "rewards": (ROOT / "rewards.py", "RewardQueue"),
-    "chamber": (ROOT / "primal_chamber.py", "PrimalChamber"),
-    "supply_cache": (ROOT / "supply_cache.py", None),
+    "shop": (APP / "shop.py", "Shop"),
+    "facility": (APP / "facility.py", "Facility"),
+    "page": (APP / "facility.py", "Facility"),
+    "inventory": (APP / "inventory.py", "Inventory"),
+    "rewards": (APP / "rewards.py", "RewardQueue"),
+    "chamber": (APP / "primal_chamber.py", "PrimalChamber"),
+    "supply_cache": (APP / "supply_cache.py", None),
     "ms_mod": (RUNTIME / "slay_mengsk_statecraft.py", None),
 }
 

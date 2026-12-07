@@ -127,3 +127,33 @@ class WikiRouteTest(unittest.IsolatedAsyncioTestCase):
             self.fail("请求 /wiki 超过等待时间无响应")
         finally:
             await client.close()
+
+class MimeGuardTest(unittest.IsolatedAsyncioTestCase):
+    """注册表把 .js 记成 text/plain 时，静态产物仍必须按 JavaScript 发（否则白屏）。"""
+
+    async def test_static_js_is_javascript_even_when_mimetypes_is_wrong(self) -> None:
+        import mimetypes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            (dist / "static" / "assets").mkdir(parents=True)
+            (dist / "index.html").write_text("<html></html>", encoding="utf-8")
+            (dist / "static" / "assets" / "index-abc.js").write_text("export {};", encoding="utf-8")
+            (dist / "static" / "assets" / "index-abc.css").write_text("body{}", encoding="utf-8")
+            saved_js = mimetypes.types_map.get(".js")
+            saved_css = mimetypes.types_map.get(".css")
+            mimetypes.types_map[".js"] = "text/plain"   # 模拟被写坏的注册表
+            mimetypes.types_map[".css"] = "text/plain"
+            try:
+                client = TestClient(TestServer(build_app(Hub(), asyncio.Queue(), dist=dist)))
+                await client.start_server()
+                try:
+                    js = await client.get("/static/assets/index-abc.js")
+                    css = await client.get("/static/assets/index-abc.css")
+                    self.assertEqual(js.headers["Content-Type"], "text/javascript")
+                    self.assertEqual(css.headers["Content-Type"], "text/css")
+                finally:
+                    await client.close()
+            finally:
+                mimetypes.types_map[".js"] = saved_js if saved_js is not None else "application/javascript"
+                mimetypes.types_map[".css"] = saved_css if saved_css is not None else "text/css"

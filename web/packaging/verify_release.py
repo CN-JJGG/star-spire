@@ -18,7 +18,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[2]            # web/packaging/verify_release.py -> 星际尖塔重构版/
-RELEASE = ROOT / "web" / "_build" / "release"
+RELEASE = ROOT / "dev" / "build" / "release"
 PYTHON = RELEASE / "Runtime" / "Python" / "python.exe"
 BACKEND = RELEASE / "web" / "backend"
 RUNTIME = ROOT / "Runtime" / "Archipelago"            # 发行物不带资源，用安装根里的

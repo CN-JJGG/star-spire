@@ -1,0 +1,31 @@
+/*
+ * 品质 / 状态色 —— Kivy 的权威色值，替换各屏 color-mix 近似的唯一来源。
+ *
+ * 必须在 web/frontend/src/main.tsx 里 import 本文件（main.tsx 不归本任务，由汇总方加一行）：
+ *   import "./styles/quality.css";
+ *
+ * 品质：slay_item_quality.py:4-14 的 QUALITIES；item_color(:49-51) 直接取表里的 hex，
+ * 不查 slay_theme.PALETTES(:26-30 只有 accent/surface/base/text/edge)，所以三套阵营下
+ * 九个色值不变 —— 这里不做 [data-theme] 覆盖。
+ * 状态：slay_command_ui.py:1004 航线图例 [color=...] 的 64CAFF / 65DB8A / EF6E61；
+ * 其中 --status-done / --status-danger 与 tokens.css 的 --ok / --danger 同值，
+ * --status-available 是新值（#64CAFF，与 --accent #45C2FF 不是一个色）。
+ *
+ * 组件只准用 var(--quality-N) / var(--status-*)，除本文件外不要再写这 12 个字面量。
+ */
+
+:root {
+  --quality-0: #FFD166; /* 初始 Initial */
+  --quality-1: #DCE3EB; /* 普通 Common */
+  --quality-2: #63D58B; /* 精良 Uncommon */
+  --quality-3: #64B5FF; /* 稀有 Rare */
+  --quality-4: #BA80F5; /* 史诗 Epic */
+  --quality-5: #FFAD50; /* 传说 Legendary */
+  --quality-6: #54DAD1; /* 单位遗物 Unit Relic */
+  --quality-7: #C4D96C; /* 事件遗物 Event Relic */
+  --quality-8: #FFE29A; /* 指挥官遗物 Commander Relic */
+
+  --status-available: #64CAFF; /* 可选（航线图例） */
+  --status-done: #65DB8A;      /* 已完成 */
+  --status-danger: #EF6E61;    /* 高危 */
+}

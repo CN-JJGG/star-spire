@@ -1,7 +1,7 @@
 """真点击 E2E：fixtures 后端 + 无头 Chrome/CDP，验证「点了按钮到底发了什么」。
 
 每个场景断言两件事：后端收到的 action JSON 与预期一致；界面有对应的可见变化。
-失败时截图到 _shots/e2e-<场景>.png，并打印后端 stderr 最后 20 行。说明见 web/docs/e2e.md。
+失败时截图到 dev/shots/e2e-<场景>.png，并打印后端 stderr 最后 20 行。说明见 web/docs/e2e.md。
 
 用法：
   python web/scripts/e2e.py                                    # 15 条 fixture 场景，真点击
@@ -51,7 +51,7 @@ CHROME = (
     Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
 )
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
-SHOTS = WEB / "_shots"
+SHOTS = ROOT / "dev" / "shots"
 SCENARIO_TIMEOUT = 20.0
 TOTAL_TIMEOUT = 180.0
 ACTION_TIMEOUT = 8.0
@@ -127,17 +127,48 @@ def button_js(label: str, exact: bool = False) -> str:
     return BUTTON_JS % test
 
 
-# 事件选项卡片按帧顺序渲染成 Card(onSelect) → <button>，Choices 没给它 role，只能按容器
-# .event__body 取（screens/story/Choices.tsx:76-94 就是在它里面按 options 顺序 map）。
-OPTION_JS = r"""((index) => {
-  const el = document.querySelectorAll('.event__body button')[index];
+# 按可访问名找按钮：开发者商店的购买按钮可见文字是价格（免费 / N 军费），语义名才是「购买：<商品名>」。
+ARIA_BUTTON_JS = r"""(() => {
+  const scope = document.querySelector('[role=dialog]') || document;
+  const el = [...scope.querySelectorAll('button')].find((b) => !b.disabled && %s);
   if (!el) return null;
   el.scrollIntoView({ block: 'center', inline: 'center' });
   const rect = el.getBoundingClientRect();
   const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
   const hit = document.elementFromPoint(x, y);
-  return { text: (el.textContent || '').trim(), disabled: !!el.disabled, x, y,
+  return { text: (el.textContent || '').trim(), aria: el.getAttribute('aria-label'), x, y,
            hit: !!hit && hit.closest('button') === el };
+})()"""
+
+
+def aria_js(label: str, exact: bool = False) -> str:
+    name = "(b.getAttribute('aria-label') || '').trim()"
+    test = "%s === %s" % (name, json.dumps(label, ensure_ascii=False)) if exact \
+        else "%s.startsWith(%s)" % (name, json.dumps(label, ensure_ascii=False))
+    return ARIA_BUTTON_JS % test
+
+
+# 星图顶栏的「自由选关」按下按钮：返回 aria-pressed 的字符串（没有该按钮时 null）。
+FREE_SELECT_JS = r"""(() => {
+  const el = [...document.querySelectorAll('.route-hud__bar button')]
+    .find((b) => (b.textContent || '').trim() === '自由选关');
+  return el ? el.getAttribute('aria-pressed') : null;
+})()"""
+
+
+# 事件选项卡片按帧顺序渲染成 Card(onSelect) → <article role=button aria-disabled>（ui/blocks 的块控件
+# 没有原生 disabled），所以按容器 .event__body 里的 .event__option 取；不可用项 aria-disabled=true 且
+# tabIndex=-1（screens/story/Choices.tsx 在 .event__body 里按 options 顺序 map）。
+OPTION_JS = r"""((index) => {
+  const el = document.querySelectorAll('.event__body .event__option')[index];
+  if (!el) return null;
+  el.scrollIntoView({ block: 'center', inline: 'center' });
+  const rect = el.getBoundingClientRect();
+  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  const hit = document.elementFromPoint(x, y);
+  return { text: (el.textContent || '').trim(),
+           disabled: !!el.disabled || el.getAttribute('aria-disabled') === 'true', x, y,
+           hit: !!hit && hit.closest('.event__option') === el };
 })"""
 
 # 按选择器取一个控件的中心点（输入框 / 开关这类不是按钮的控件）；点之前同样确认命中。
@@ -158,7 +189,9 @@ def element_js(selector: str) -> str:
 
 
 DIALOG = "document.querySelector('[role=dialog]')"
-CONSOLE = "document.querySelector('.app__console')"
+# 控制台是整页（slay_console.py:106-121）：收起后节点仍可能留在 DOM 里，统一按「可见」判。
+CONSOLE = ("(() => { const el = document.querySelector('.app__console');"
+           " return el && el.offsetParent !== null ? el : null; })()")
 
 
 class Failure(Exception):
@@ -587,6 +620,9 @@ class E2E:
                      "设施面板里出现「指挥官设施」")
         self.wait_frames(frames, 1, "打开设施后收到新 facility 快照")
         button = self.wait_js(button_js("刷新", exact=True), 5, "设施页的「刷新」按钮")
+        # 帧数要在「刷新」之后重新取：沿用点击「设施」前那个计数，这次广播还没到就算满足，
+        # Escape 之后那条 facility 帧又会把面板重新挂上（下一个场景 reset 就清不掉）。
+        frames = self.frames()
         mark = self.backend.mark()
         self.click(button, "刷新按钮")
         action = self.backend.wait_action(mark, ACTION_TIMEOUT)
@@ -707,14 +743,18 @@ class E2E:
 
     # ---- 新接线动作（.tmp-wire 的一次性脚本验证过，这里固化成常驻场景） ----------------
     def scenario_i(self) -> list[str]:
-        button = self.wait_js(button_js("保存进度", exact=True), 5, "星图「保存进度」按钮")
+        # 「保存进度」按钮已按 Kivy 删掉：航线页没有它，保存入口在导航菜单的「保存旅程」
+        # （slay_theme.py:660 的 save_run）。这里从顶栏「菜单」进去，动作与帧都照旧。
+        menu = self.wait_js(element_js(".navbar__menu"), 5, "顶栏「菜单」按钮")
+        self.click(menu, "菜单")
+        button = self.wait_js(button_js("保存旅程", exact=True), 5, "导航菜单的「保存旅程」")
         frames = self.frames()
         mark = self.backend.mark()
-        self.click(button, "保存进度")
+        self.click(button, "保存旅程")
         prompt_expect = {"action": "save_prompt"}
         action = self.wait_action(mark)
         if action != prompt_expect:
-            raise Failure("点「保存进度」发出的不是 %s：收到 %s"
+            raise Failure("点「保存旅程」发出的不是 %s：收到 %s"
                           % (json.dumps(prompt_expect, ensure_ascii=False), json.dumps(action, ensure_ascii=False)))
         self.wait_js("document.querySelector('.save') !== null", 5, "存档对话框出现")
         frame = json.loads(self.wait_js(frame_js("save_prompt"), 5, "页面收到 save_prompt 帧"))
@@ -743,35 +783,37 @@ class E2E:
                      5, "后端回执 notice 出现在页面")
         self.wait_frames(frames, 1, "save_slot 后的 notice 帧被应用")
         return [
-            "点「保存进度」→ action = %s；对话框出现，输入框预填 save_prompt 帧的 name「%s」，提示「%s」"
+            "点顶栏「菜单」→「保存旅程」→ action = %s；对话框出现，输入框预填 save_prompt 帧的 name「%s」，提示「%s」"
             % (json.dumps(prompt_expect, ensure_ascii=False), name, hint),
             "点「保存」→ action = %s（name 取自帧，不写死）；对话框关闭" % json.dumps(slot_expect, ensure_ascii=False),
             "后端 notice「已保存旅程进度」渲染到 .app__notices；收到并应用 1 个新帧",
         ]
 
     def scenario_j(self) -> list[str]:
-        switch = self.wait_js(element_js(".route__free input[role=switch]"), 5, "星图「自由选关」开关")
+        # Kivy 那边这个设置只在旅程设置里写；Web 的星图顶栏把它做成 slay_active 样式的按下按钮
+        # （screens/route/RouteHud.tsx），开关语义在 aria-pressed 上，不是 input[role=switch]。
+        button = self.wait_js(button_js("自由选关"), 5, "星图「自由选关」按钮")
         frame = json.loads(self.wait_js(frame_js("route"), 5, "页面收到 route 帧"))
         if frame.get("freeSelect") is not False:
             raise Failure("route 帧的 freeSelect 不是 false：%r" % frame.get("freeSelect"))
-        if switch.get("checked"):
-            raise Failure("自由选关初始就是开的：%r" % switch)
+        pressed = self.cdp.js(FREE_SELECT_JS)
+        if pressed != "false":
+            raise Failure("自由选关初始不是关着（aria-pressed=%r）：%r" % (pressed, button))
         frames = self.frames()
         mark = self.backend.mark()
-        self.click(switch, "自由选关开关")
+        self.click(button, "自由选关按钮")
         expect = {"action": "set_free_select", "enabled": True}
         action = self.wait_action(mark)
         if action != expect:
-            raise Failure("点自由选关开关发出的不是 %s：收到 %s"
+            raise Failure("点「自由选关」发出的不是 %s：收到 %s"
                           % (json.dumps(expect, ensure_ascii=False), json.dumps(action, ensure_ascii=False)))
-        self.wait_js("document.querySelector('.route__free input[role=switch]')?.checked === true", 5,
-                     "开关随新的 route 帧变为开")
+        self.wait_js("(%s) === 'true'" % FREE_SELECT_JS, 5, "按钮随新的 route 帧变成按下")
         self.wait_frames(frames, 1, "set_free_select 后的 route 帧被应用")
         if self.cdp.js("window.__e2e.last.route?.freeSelect") is not True:
             raise Failure("回放的 route 帧不是 freeSelect=true：%r" % self.cdp.js("window.__e2e.last.route?.freeSelect"))
         return [
-            "点「自由选关」开关（初始 checked=false）→ action = %s" % json.dumps(expect, ensure_ascii=False),
-            "后端回 freeSelect=true 的 route 帧（fixtures/route_free.json）：开关变开；收到并应用 1 个新快照",
+            "星图「自由选关」按钮初始 aria-pressed=false；点它 → action = %s" % json.dumps(expect, ensure_ascii=False),
+            "后端回 freeSelect=true 的 route 帧（fixtures/route_free.json）：按钮变 aria-pressed=true；收到并应用 1 个新快照",
         ]
 
     def scenario_k(self) -> list[str]:
@@ -820,23 +862,48 @@ class E2E:
             raise Failure("shop 帧缺 removeOptions / discardOptions（token）：%r"
                           % {"removeOptions": remove, "discardOptions": discard})
         sell = self.cdp.js("document.querySelector('.shop__sell')?.textContent || ''")
-        if remove[0].get("name") not in sell or discard[0].get("name") not in sell:
-            raise Failure("服务区没渲染帧里的移除/丢弃名称（%r / %r）：%r"
-                          % (remove[0].get("name"), discard[0].get("name"), sell[:200]))
-        notes = ["服务区按 shop 帧渲染：「%s」「%s」" % (remove[0]["name"], discard[0]["name"])]
-        for label, quote, what in (("移除单位", remove[0], "移除单位"), ("丢弃", discard[0], "丢弃遗物")):
-            button = self.wait_js(button_js(label, exact=True), 5, "「%s」按钮" % label)
-            frames = self.frames()
-            mark = self.backend.mark()
-            self.click(button, what)
-            expect = {"action": "shop_service", "token": quote["token"]}
-            action = self.wait_action(mark)
-            if action != expect:
-                raise Failure("点「%s」发出的不是 %s：收到 %s"
-                              % (label, json.dumps(expect, ensure_ascii=False), json.dumps(action, ensure_ascii=False)))
-            self.wait_frames(frames, 1, "%s后的 shop 帧被应用" % what)
-            notes.append("点「%s」→ action = %s（token 取自帧，不写死）"
-                         % (label, json.dumps(expect, ensure_ascii=False)))
+        if discard[0].get("name") not in sell:
+            raise Failure("服务区没渲染帧里的丢弃名称（%r）：%r" % (discard[0].get("name"), sell[:200]))
+        notes = ["服务区按 shop 帧渲染丢弃项：「%s」" % discard[0]["name"]]
+
+        # 移除走 Kivy 的 open_unit_removal 弹窗（slay_command_ui.py:661-699）：服务区只是一件
+        # 「移除单位」，点开才列出兵种；每行的按钮是「移除 · N」。
+        entry = self.wait_js(button_js("移除单位", exact=True), 5, "「移除单位」按钮")
+        self.click(entry, "移除单位")
+        names = self.wait_js("""(() => {
+  const rows = [...document.querySelectorAll('[role=dialog] .shop__removalName')];
+  return rows.length ? rows.map((el) => (el.textContent || '').trim()) : null;
+})()""", 5, "移除兵种弹窗")
+        if names[0] != remove[0]["name"]:
+            raise Failure("移除弹窗第一行不是帧里第一个兵种 %r：界面 %r" % (remove[0]["name"], names))
+        if self.cdp.js("document.querySelector('.shop__removalRow .shop__removeBtn')?.disabled === true"):
+            raise Failure("「移除 · N」按钮是灰的：军费 %r / 移除费用 %r"
+                          % (frame.get("credits"), frame.get("removePrice")))
+        row = self.wait_js(element_js(".shop__removalRow .shop__removeBtn"), 5, "移除兵种的「移除 · N」")
+        frames = self.frames()
+        mark = self.backend.mark()
+        self.click(row, "移除兵种")
+        expect = {"action": "shop_service", "token": remove[0]["token"]}
+        action = self.wait_action(mark)
+        if action != expect:
+            raise Failure("点「移除 · N」发出的不是 %s：收到 %s"
+                          % (json.dumps(expect, ensure_ascii=False), json.dumps(action, ensure_ascii=False)))
+        self.wait_frames(frames, 1, "移除兵种后的 shop 帧被应用")
+        notes.append("移除弹窗按 shop 帧列出兵种「%s」" % names[0])
+        notes.append("点「%s」→ action = %s（token 取自帧，不写死）"
+                     % (row.get("text"), json.dumps(expect, ensure_ascii=False)))
+
+        button = self.wait_js(button_js("丢弃", exact=True), 5, "「丢弃」按钮")
+        frames = self.frames()
+        mark = self.backend.mark()
+        self.click(button, "丢弃遗物")
+        expect = {"action": "shop_service", "token": discard[0]["token"]}
+        action = self.wait_action(mark)
+        if action != expect:
+            raise Failure("点「丢弃」发出的不是 %s：收到 %s"
+                          % (json.dumps(expect, ensure_ascii=False), json.dumps(action, ensure_ascii=False)))
+        self.wait_frames(frames, 1, "丢弃后的 shop 帧被应用")
+        notes.append("点「丢弃」→ action = %s（token 取自帧，不写死）" % json.dumps(expect, ensure_ascii=False))
         if not self.cdp.js("%s && %s.querySelector('.shop') !== null" % (DIALOG, DIALOG)):
             raise Failure("服务动作后商店面板消失了")
         self.press("Escape")
@@ -882,9 +949,15 @@ class E2E:
         if not events or not isinstance(events[0].get("id"), str) or not events[0]["id"]:
             raise Failure("route 帧没有可点的 developerEvents（id）：%r" % events)
         event = events[0]
-        names = self.cdp.js("""(() => [...document.querySelectorAll(
-  '[role=dialog] [aria-labelledby="dev-events"] .block-card__name')].map((el) => (el.textContent || '').trim()))()""")
-        if not names or names[0] != event.get("title"):
+        # 开发者房间这轮改成三页（开发者商店 / 开发者事件 / 试玩，screens/developer/index.tsx），
+        # 事件卡在「开发者事件」页签里，默认落在商店页 —— 先点页签再取卡。
+        tab = self.wait_js(button_js("开发者事件"), 5, "「开发者事件」页签")
+        self.click(tab, "开发者事件页签")
+        names = self.wait_js("""(() => {
+  const rows = [...document.querySelectorAll('[role=dialog] .dev__list .block-card__name')];
+  return rows.length ? rows.map((el) => (el.textContent || '').trim()) : null;
+})()""", 5, "开发者事件卡")
+        if names[0] != event.get("title"):
             raise Failure("开发者事件卡不是帧里的第一个事件 %r：界面 %r" % (event.get("title"), names))
 
         button = self.wait_js(button_js("开始事件", exact=True), 5, "开发者事件的「开始事件」按钮")
@@ -907,12 +980,17 @@ class E2E:
         if not buyable:
             raise Failure("developer_shop 帧没有可购买的行（eligible + token）：%r" % rows)
         row = buyable[0]
-        names = self.cdp.js("""(() => [...document.querySelectorAll(
-  '[role=dialog] .dev__grid .block-card__name')].map((el) => (el.textContent || '').trim()))()""")
-        if not names or names[0] != row.get("name"):
+        tab = self.wait_js(button_js("开发者商店"), 5, "「开发者商店」页签")
+        self.click(tab, "开发者商店页签")
+        names = self.wait_js("""(() => {
+  const rows = [...document.querySelectorAll('[role=dialog] .dev__grid .block-card__name')];
+  return rows.length ? rows.map((el) => (el.textContent || '').trim()) : null;
+})()""", 5, "开发者商店的商品卡")
+        if names[0] != row.get("name"):
             raise Failure("开发者商店第一张卡不是帧里第一件可购买商品 %r：界面 %r" % (row.get("name"), names))
 
-        button = self.wait_js(button_js("购买", exact=True), 5, "开发者商店的「购买」按钮")
+        # 卡片的购买按钮可见文字是价格（免费 / N 军费），语义名是「购买：<商品名>」（开发者页的 aria-label）。
+        button = self.wait_js(aria_js("购买：" + row["name"], exact=True), 5, "开发者商店的「购买」按钮")
         # Developer.tsx 的 buy() 原样发四个后端参数：token/query/group/page（request=buy）。
         query = self.cdp.js("document.querySelector('[role=dialog] .dev__search input')?.value ?? ''")
         frames = self.frames()
@@ -932,7 +1010,7 @@ class E2E:
         return [
             "点「开始事件」（%s）→ action = %s（option 取自页面收到的 route 帧 developerEvents[0]）"
             % (event.get("title"), json.dumps(event_expect, ensure_ascii=False)),
-            "点「购买」（%s）→ action = %s（token / page 取自页面收到的 developer_shop 帧，query 是界面搜索框原值）"
+            "点「购买：%s」→ action = %s（token / page 取自页面收到的 developer_shop 帧，query 是界面搜索框原值）"
             % (row.get("name"), json.dumps(buy_expect, ensure_ascii=False)),
             "两次动作后开发者房间都在；每次回执帧都被界面应用；Escape 关掉 [role=dialog]",
         ]
@@ -964,8 +1042,9 @@ class E2E:
         tabs = self.cdp.js("[...document.querySelectorAll('[role=tab]')].map((el) => (el.textContent || '').trim())")
         if "Language" not in tabs:
             raise Failure("切到英文后页签标题不是「Language」：%r" % tabs)
-        if not self.cdp.js("(document.body.innerText || '').includes('← Back to star map')"):
-            raise Failure("切到英文后返回栏没有变成「← Back to star map」")
+        # 顶栏是 ui/NavBar 的 Kivy 导航条（NavBar.tsx 的 .navbar__menu ← t("menu.menu")），不是旧的外壳横条。
+        if not self.cdp.js("(document.querySelector('.navbar__menu')?.textContent || '').trim() === 'Menu'"):
+            raise Failure("切到英文后顶栏「菜单」没有变成 Menu")
         stored = self.cdp.js("localStorage.getItem('slay.language.v1')")
         if stored != "enUS":
             raise Failure("localStorage[slay.language.v1] 不是 enUS：%r" % stored)
@@ -986,7 +1065,7 @@ class E2E:
         tabs = self.cdp.js("[...document.querySelectorAll('[role=tab]')].map((el) => (el.textContent || '').trim())")
         if "语言" not in tabs:
             raise Failure("切回中文后页签标题不是「语言」：%r" % tabs)
-        if self.cdp.js("(document.body.innerText || '').includes('← Back to star map')"):
+        if self.cdp.js("(document.querySelector('.navbar__menu')?.textContent || '').trim() === 'Menu'"):
             raise Failure("切回中文后返回栏仍是英文")
         stored = self.cdp.js("localStorage.getItem('slay.language.v1')")
         if stored != "zhCN":
@@ -995,7 +1074,7 @@ class E2E:
         return [
             "点「语言」页签 → 点 English → action = %s；html lang=zh-CN → en，"
             "标题变「Launcher display, appearance and controls」、页签变「Language」、"
-            "返回栏变「← Back to star map」，localStorage= enUS" % json.dumps(en_expect, ensure_ascii=False),
+            "顶栏「菜单」变 Menu，localStorage= enUS" % json.dumps(en_expect, ensure_ascii=False),
             "点「简体中文」→ action = %s；html lang=en → zh-CN、标题/页签/返回栏复原、"
             "localStorage= zhCN（三项可逆）" % json.dumps(zh_expect, ensure_ascii=False),
         ]
@@ -1048,8 +1127,8 @@ SCENARIOS = (
     ("f", "事件选择 → 点第一个可用选项 → choose", "scenario_f"),
     ("g", "简报 → 点「开始任务」→ launch（面板不立即关闭）", "scenario_g"),
     ("h", "奖励 → 点「领取」→ reward（24 位 hex option）", "scenario_h"),
-    ("i", "星图「保存进度」→ 对话框 → save_slot", "scenario_i"),
-    ("j", "星图自由选关开关 → set_free_select", "scenario_j"),
+    ("i", "导航菜单「保存旅程」→ 对话框 → save_slot", "scenario_i"),
+    ("j", "星图「自由选关」按下按钮 → set_free_select", "scenario_j"),
     ("k", "商店「锁定」→ lock_tech", "scenario_k"),
     ("l", "商店服务区「移除单位 / 丢弃」→ shop_service", "scenario_l"),
     ("m", "星图「商店」/「仓库」入口 → shop / inventory", "scenario_m"),

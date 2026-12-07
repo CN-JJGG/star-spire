@@ -1,6 +1,6 @@
 """运行时瘦身：按排除清单把 Runtime/Python 复制成一份小的，**源目录一个字节都不动**。
 
-  python -X utf8 web/packaging/slim_runtime.py                  # -> web/_build/python
+  python -X utf8 web/packaging/slim_runtime.py                  # -> dev/build/python
   python -X utf8 web/packaging/slim_runtime.py --dst <目录>      # build_release.py 就这么用
   python -X utf8 web/packaging/slim_runtime.py --no-check       # 只复制，不跑 import 自检
 
@@ -22,7 +22,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[2]          # web/packaging/slim_runtime.py -> 星际尖塔重构版/
-BUILD = ROOT / "web" / "_build"
+BUILD = ROOT / "dev" / "build"
 SRC = ROOT / "Runtime" / "Python"
 BACKEND = ROOT / "web" / "backend"
 PROBE = Path(__file__).with_name("_import_probe.py")
@@ -84,10 +84,10 @@ def snapshot(src: Path) -> dict[str, tuple[int, int]]:
 
 
 def _guard(dst: Path) -> None:
-    """只允许删/写 web/_build 之下的目录 —— --dst 写错别把别处删了。"""
+    """只允许删/写 dev/build 之下的目录 —— --dst 写错别把别处删了。"""
     resolved = dst.resolve()
     if resolved != BUILD.resolve() and BUILD.resolve() not in resolved.parents:
-        raise SystemExit(f"拒绝操作 web/_build 之外的目录：{resolved}")
+        raise SystemExit(f"拒绝操作 dev/build 之外的目录：{resolved}")
 
 
 def copy_runtime(dst: Path, quiet: bool = False) -> dict:
@@ -160,7 +160,7 @@ def check(dst: Path) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Runtime/Python 瘦身复制（只读源）")
-    parser.add_argument("--dst", type=Path, default=BUILD / "python", help="目标目录（须在 web/_build 下）")
+    parser.add_argument("--dst", type=Path, default=BUILD / "python", help="目标目录（须在 dev/build 下）")
     parser.add_argument("--no-check", action="store_true", help="跳过 import 自检")
     args = parser.parse_args(argv)
     stats = copy_runtime(args.dst)

@@ -1,0 +1,251 @@
+/*
+ * 选择指挥官（?screen=commander）。
+ *
+ * 视觉基元全部来自 styles/sc2.css：
+ *   面板 .sc2-panel    ← slay_theme.py:287-322（surface 填充 + 颗粒 + 切角 + 顶部 accent 线）
+ *   按钮 .sc2-btn      ← slay_theme.py:325-362（SC2 按钮贴图 9-slice + 四态 + 底部发光条）
+ *   标题 .sc2-heading  ← slay_theme.py:50-58
+ *   输入 .sc2-field    ← slay_theme.py:60-78
+ * 本文件只写布局：Kivy slay_commander_ui.build_page 的 dp 数字（1dp = 1px）。
+ * 颜色只取 tokens.css 的变量与 /commanders 给的指挥官主色。
+ */
+
+.cmdr {
+  --cmdr-accent: var(--accent);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--base);
+}
+
+/* shell：build_page :94 的 BoxLayout（padding [32,18,32,20]、spacing 12）。 */
+.cmdr__shell {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 32px 20px;
+}
+
+/* 背景图 / 立绘 / shade / 径向光晕（build_page :96-115、:298-308）。 */
+.cmdr__bg,
+.cmdr__veil,
+.cmdr__glow,
+.cmdr__stage { position: absolute; inset: 0; pointer-events: none; }
+/* 背景：Kivy 的真图（:78 铺满 + :207 background_<nebula|swarm|void>.png，后端经 /commanders 给出）。
+   满不透明地铺一层，压暗只交给下面的 shade —— 原来的 opacity .32 把星野与大行星洗掉了。 */
+.cmdr__bg { z-index: 0; background: center / cover no-repeat; }
+.cmdr__veil {
+  /* Kivy :85-88 的 128x1 shade：alpha 222→12 走 ^1.8 曲线（左边 87% 压暗，右边 5%）。
+     shade 在 build_page 里排在立绘之后加入，所以挡在舞台上面。 */
+  z-index: 2;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--base) 87%, transparent) 0%,
+    color-mix(in srgb, var(--base) 28%, transparent) 50%,
+    color-mix(in srgb, var(--base) 13%, transparent) 75%,
+    color-mix(in srgb, var(--base) 5%, transparent) 100%);
+}
+.cmdr__glow {
+  /* Kivy :298-308 在 77%/61% 画 26 层 accent 椭圆；这里用同心的径向渐变近似。
+     它在 Kivy 里画在 stage 上、立绘之下，所以留在舞台下层。 */
+  z-index: 1;
+  background: radial-gradient(circle at 77% 61%,
+    color-mix(in srgb, var(--cmdr-accent) 12%, transparent), transparent 58%);
+}
+.cmdr__stage { overflow: hidden; container-type: size; z-index: 1; }
+/* 3D 舞台（Theme/Commanders/stage.js）：画布锁死 16:9。
+   stage.js:171 把作者给的 fov 按 9/16 换成 three 的垂直 fov，这个换算只对 16:9 画布成立；
+   比例一变，同一段代码算出来的横向取景就跟着变（人物被拉宽/裁掉两侧）。
+   纵向照 Kivy 立绘的摆法（slay_commander_ui.py:282-287）：立绘 1.65×屏高、art.top 在屏顶之上，
+   多出来的部分由窗口裁掉。这里同样底边锚定（bottom: 0），高度按窗高取。
+   推导：p = 人物轮廓顶占画布高的比例（实测 raynor = .1484），画布高 C、底边贴窗底 →
+     头顶占窗高 = 1 - (C/H)·(1-p)
+   目标是 Kivy 真图的 11%（dev/shots/kivy/60-commander.png，88px / 800）：
+     1 - (C/H)·(1-.1484) = .11 → C = 0.89/0.8516·H = 1.045H
+   用 vh 而不是 % 是因为 .cmdr 只是 NavBar 之下那一块（固定少 46px，占窗高 5.1…6.0% 不稳）；
+   同一份 % 在这三档会漂成 10.7…11.5%，按窗高取才同源 —— Kivy 的 1.65 本来就乘 root.height。
+   三档实测（raynor）：1280×800 88.0px = 11.00% / 1600×900 99.5px = 11.06% / 1024×768 84.5px = 11.00%。
+   宽由 aspect-ratio 推 16:9，多出来的横向部分由 .cmdr 的 overflow: hidden 裁掉。
+   横向照 Kivy 的 art.center_x = root.x + root.width*0.76（:283）：left: 76vw 定下中线，
+   再用 translateX(-中线比例 × 自身宽) 把每个指挥官自己的 --stage-cx 拉回 76%。
+   三档实测与逐指挥官数值见 commander-stage.ts。 */
+.cmdr__stage3d {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  height: 104.5vh;
+  aspect-ratio: 16 / 9;
+  left: 76vw;
+  transform: translateX(calc(-1 * var(--stage-cx) * 100%));
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  /* 画布顶已经伸到窗顶之上，可见的只剩画布顶那一小条；12% 淡出留着把这道边化开。 */
+  mask-image: linear-gradient(180deg, transparent, #000 12%);
+}
+.cmdr__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--portrait);
+  background-repeat: no-repeat;
+  /* :281-287：高 = 屏高 x 1.65，中心 76%，脸落在 19% 高。 */
+  background-size: auto calc(165 * 1cqh);
+  background-position:
+    calc(76cqw - 82.5 * var(--ratio) * 1cqh)
+    calc((19 - 165 * var(--face)) * 1cqh);
+}
+
+.cmdr__head,
+.cmdr__roster,
+.cmdr__left,
+.cmdr__footer { position: relative; }
+
+/* 标题行（heading_row，:92-94）：高 34、标题 25 heavy、右侧「冒险模式」13 muted。
+   它是左栏的第一项，不是 shell 的子项。 */
+.cmdr__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 34px; flex: none; }
+.cmdr__title {
+  margin: 0; line-height: 34px;
+  font-family: var(--font-body); font-size: 25px; font-weight: 700; color: var(--text);
+}
+.cmdr__mode { font-size: 13px; line-height: 34px; color: var(--muted); text-align: right; white-space: nowrap; }
+
+/* 头像行：roster 高 82、间距 12；CommanderChoice 宽 68、padding 3、图标 contain（:95-113）。
+   每一项的 --pick-accent 来自 /commanders 的 accent —— 即 slay_commander_ui.py:68 的 accents[cid]
+   （后端 facility.py:7 照抄同一组 RGB），选框颜色跟着各自的指挥官，不是当前选中者的。 */
+.cmdr__roster { display: flex; gap: 12px; height: 82px; flex: none; }
+.cmdr__pick {
+  position: relative; width: 68px; height: 82px; padding: 3px;
+  display: grid; place-items: center;
+  border: 0;
+  /* paint（:102-107）：底 (.025,.055,.09,.9)，用 token 的深色调和（颜色只取 tokens）。 */
+  background: color-mix(in srgb, var(--surface) 92%, var(--base));
+  /* 边框是 Line 画在控件边上，宽 .8 / 2 切换不能让图标跟着缩放，所以用 inset 阴影而不是 border。 */
+  box-shadow: inset 0 0 0 .8px color-mix(in srgb, var(--pick-accent, var(--cmdr-accent)) 37%, transparent);
+  cursor: pointer;
+}
+.cmdr__pick img { width: 100%; height: 100%; object-fit: contain; }
+.cmdr__pick:hover,
+.cmdr__pick:focus-visible,
+.cmdr__pick.is-selected {
+  box-shadow: inset 0 0 0 2px var(--pick-accent, var(--cmdr-accent));
+}
+.cmdr__pick.is-selected::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--pick-accent, var(--cmdr-accent));
+}
+.cmdr__pick.is-locked img { opacity: .5; }
+.cmdr__lock {
+  position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; padding: 2px;
+  color: var(--warn); background: color-mix(in srgb, var(--base) 86%, transparent);
+}
+
+/* main：build_page :95 的横向两栏（left + 空 Widget），左栏宽 .55 / 窄屏 .61（:276）。 */
+.cmdr__main { flex: 1; min-height: 0; display: flex; }
+.cmdr__left {
+  flex: none; min-height: 0; width: 55%;
+  display: flex; flex-direction: column; gap: 10px;   /* left spacing dp(10)（:104） */
+}
+.cmdr__spacer { flex: 1 1 auto; min-width: 0; }
+.cmdr__name {
+  margin: 0; height: 58px; line-height: 58px;
+  font-family: var(--font-body); font-size: 40px; font-weight: 700;
+  color: var(--cmdr-accent);
+}
+
+
+/* info（:116-122）：padding 16；底 (.018,.047,.078,.9) 与边 (.24,.43,.56,.5)/.8 由 sc2-panel
+   用 --surface / --edge 画（颜色只取 tokens，不抄 RGB）。 */
+.cmdr__panel { flex: 1; min-height: 0; overflow: auto; padding: 16px; }
+/* 里面的 scroll 是 bar_width 3（:123）；base.css:19-21 全局把滚动条归零，这里按 Kivy 恢复。 */
+.cmdr__panel::-webkit-scrollbar { width: 3px; }
+.cmdr__panel::-webkit-scrollbar-thumb { background: var(--accent); }
+.cmdr__panel::-webkit-scrollbar-track { background: transparent; }
+/* details（:124）：一整块连续滚动，间距 9、padding [左 0, 上 0, 右 5, 下 5]（Kivy 的 padding 是 左/上/右/下）。 */
+.cmdr__details { min-height: 100%; display: flex; flex-direction: column; gap: 9px; padding: 0 5px 5px 0; }
+
+/* 详情区 = select()（:213-264）的顺序：种族与初始兵种 → 初始遗物 → 军需品 → 消耗品。 */
+
+/* top（:213-226）：种族列与初始兵种列同一行，高 88、列间距 20。 */
+.cmdr__topRow { display: flex; gap: 20px; height: 88px; flex: none; }
+.cmdr__raceCol,
+.cmdr__unitCol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cmdr__raceCol { flex: 0 0 30%; }                          /* :215 的 .3（双种族 .4） */
+.cmdr__topRow[data-dual] .cmdr__raceCol { flex-basis: 40%; }
+.cmdr__unitCol { flex: 0 0 70%; }                          /* :223 的 .7（双种族 .6） */
+.cmdr__topRow[data-dual] .cmdr__unitCol { flex-basis: 60%; }
+.cmdr__raceRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cmdr__race { display: flex; align-items: center; gap: 8px; }
+.cmdr__raceArt { flex: none; width: 32px; height: 60px; object-fit: contain; }   /* :220 首个图标 32，其余 27 */
+.cmdr__race + .cmdr__race .cmdr__raceArt { width: 27px; }
+.cmdr__raceName { font-size: 17px; line-height: 22px; }                          /* :222 单种族 17、双种族 15 */
+.cmdr__topRow[data-dual] .cmdr__raceName { font-size: 15px; }
+
+/* UnitTile（:226-235）：宽 248（双种族 258）、间距 12、padding [6,0,10,0]；图标 52、名字 17 带下划线。 */
+.cmdr__unitTile {
+  display: flex; align-items: center; gap: 12px;
+  width: 248px; height: 60px; padding: 0 10px 0 6px;
+  /* 底 (.025,.062,.10,.8)：同 .cmdr__pick 的调和法（颜色只取 tokens）。 */
+  background: color-mix(in srgb, var(--surface) 92%, var(--base));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cmdr-accent) 40%, transparent);
+}
+.cmdr__topRow[data-dual] .cmdr__unitTile { width: 258px; }
+.cmdr__unitTile img { flex: none; width: 52px; height: 100%; object-fit: contain; }
+.cmdr__unitName { font-size: 17px; line-height: 22px; text-decoration: underline; }
+
+/* Kivy 的 text(...,14,color=muted,size_hint_y=None,height=22) 小标签。 */
+.cmdr__eyebrow { font-size: 14px; line-height: 22px; color: var(--muted); }
+
+/* section()（:134-140）：行高 22、间距 14；标签宽 124、14 muted，后面一条 1px 分隔线。 */
+.cmdr__section {
+  display: flex; align-items: center; gap: 14px; height: 22px; flex: none;
+  font-size: 14px; line-height: 22px; color: var(--muted);
+}
+.cmdr__section > span { flex: none; width: 124px; white-space: nowrap; }
+.cmdr__section em { margin-left: 7px; font-style: normal; }
+.cmdr__section::after {
+  content: ""; flex: 1 1 auto; height: 1px;
+  background: color-mix(in srgb, var(--muted) 27%, transparent);
+}
+
+/* paragraph()（:141-143）：16、行高 1.25、白色（分组标题与「无」都走它）。 */
+.cmdr__para { margin: 0; font-size: 16px; line-height: 1.25; color: var(--text); }
+.cmdr__para em { margin-left: 7px; font-style: normal; }
+
+/* 遗物行（:239-242）：高 42、间距 12；图标 42、名 19 heavy accent、稀有度 12。 */
+.cmdr__relicRow { display: flex; align-items: center; gap: 12px; height: 42px; min-width: 0; }
+.cmdr__relicIcon { flex: none; width: 42px; height: 42px; object-fit: contain; }
+.cmdr__relicName { font-size: 19px; line-height: 24px; color: var(--cmdr-accent); }
+.cmdr__relicQuality { display: block; font-size: 12px; line-height: 18px; color: var(--gold); }
+
+.cmdr__text { min-width: 0; }
+.cmdr__headline { margin: 0 0 10px; font-size: 22px; line-height: 28px; font-weight: 600; color: var(--cmdr-accent); }
+.cmdr__blurb { margin: 0; font-size: 16px; line-height: 1.25; color: var(--text); }  /* :206-208 */
+.cmdr__subhead { margin: 0 0 8px; }
+.cmdr__points { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
+.cmdr__lockNote { margin: 14px 0 0; font-size: 12px; line-height: 18px; color: var(--warn); }
+
+/* 军需品图标格（:187-196）：SupplyIcon 是 46x46 的 CommandButton，格间距 6。 */
+.cmdr__group { display: flex; flex-direction: column; gap: 9px; }
+.cmdr__tiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cmdr__tile { width: 46px; height: 46px; min-height: 0; padding: 3px; cursor: default; }
+.cmdr__tile img { width: 40px; height: 40px; object-fit: contain; }
+
+/* 页脚（:125-133）：高 50、间距 20；返回设置 150/16 → 弹性空白 → 确认 286/17 靠右。 */
+.cmdr__footer { display: flex; align-items: center; gap: 20px; height: 50px; flex: none; }
+.cmdr__back { width: 150px; height: 50px; font-size: 16px; flex: none; }
+.cmdr__start { width: 286px; height: 50px; font-size: 17px; flex: none; margin-left: auto; }
+.cmdr__error { margin: 0; font-size: 13px; color: var(--warn); }
+
+/* Kivy reflow 的窄断点：root.width < dp(1050) 时 pad 20、左栏 61%、名字 36（:274-287）。 */
+@media (max-width: 1050px) {
+  .cmdr__shell { padding: 18px 20px 20px; }
+  .cmdr__left { width: 61%; }
+  .cmdr__name { font-size: 36px; }
+}
+@media (max-width: 860px) {
+  .cmdr__stage, .cmdr__stage3d, .cmdr__glow { display: none; }
+  .cmdr__left { width: 100%; }
+}

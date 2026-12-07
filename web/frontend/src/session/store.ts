@@ -26,6 +26,8 @@ export interface SessionState {
   savePrompt: { name: string } | null;
   /** 启动遮罩：launch 帧 accepted 为真时挂上，下一次 route 快照（或重连的 ready）收起。 */
   launch: LaunchFrame | null;
+  /** launch 帧到达次数（放行与拒绝都算）：简报的「开始任务」据此在收到回话后解除置灰。 */
+  launchSeq: number;
   error: string | null;
 }
 
@@ -33,7 +35,7 @@ const initial: SessionState = {
   conn: "idle", port: null, route: null, shop: null, inventory: null, facility: null,
   choices: null, briefing: null, primal: null, mengsk: null, eventDetail: null, developerShop: null,
   effects: null, notices: [], consoleLines: [], consoleCommands: null,
-  savePrompt: null, launch: null, error: null,
+  savePrompt: null, launch: null, launchSeq: 0, error: null,
 };
 
 let state: SessionState = initial;
@@ -95,10 +97,10 @@ export function applyFrame(raw: Record<string, unknown>) {
       // 被拒时简报留在原地（Kivy slay_mission_briefing.py:342-350 等 launch 回调才 dismiss），
       // 失败原因由后端随帧发的 notice 给（actions/battle.py）。
       if (raw.accepted !== true) {
-        setState({ launch: null });
+        setState((s) => ({ launch: null, launchSeq: s.launchSeq + 1 }));
         return;
       }
-      setState({ launch: { accepted: true, title }, choices: null, briefing: null });
+      setState((s) => ({ launch: { accepted: true, title }, choices: null, briefing: null, launchSeq: s.launchSeq + 1 }));
       return;
     }
     case "error": setState({ error: String(raw.message ?? ""), conn: "closed", launch: null }); return;

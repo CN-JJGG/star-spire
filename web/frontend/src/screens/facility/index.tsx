@@ -69,7 +69,7 @@ function gridClass(primal: boolean, detail: boolean) {
 function Hud({ frame }: { frame: ShellFrame }) {
   const who = identity(frame.commander);
   return (
-    <Panel variant="flat" className="facility__hud">
+    <Panel className="facility__hud">
       <h1 className="facility__title">{t("facility.title")}</h1>
       <span className="facility__sub">{t("facility.subtitle")}</span>
       <span className="facility__identity">

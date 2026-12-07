@@ -331,7 +331,8 @@ class CommanderDetail(unittest.TestCase):
 
 
 class CommanderDetailMissing(unittest.TestCase):
-    def test_no_commander_means_no_detail(self):
+    def test_no_commander_still_answers(self):
         env = make_env(facility=SimpleNamespace(commander=None))
         call("facility", env, {"action": "facility"})
-        self.assertEqual(env.emit.names(), [], "没有指挥官连设施帧都不发（原行为）")
+        self.assertEqual(env.emit.names(), ["notice"], "没有指挥官只少了详情，请求仍必须有回声")
+        self.assertEqual(env.emit.one("notice")["message"], "本次旅程尚未选择指挥官，设施与采购不可用。")

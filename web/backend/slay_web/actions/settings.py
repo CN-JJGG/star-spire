@@ -47,6 +47,7 @@ def set_developer_mode(env, payload):
         env.emit("notice", message=f"无法保存开发者模式：{exc}")
         return
     # 每次进设置页前端都会推一次开关，所以值没变就不发帧、不写盘（省得每次看设置都弹一句）。
+    # 幂等静默是协议显式允许的：见 slay_web/protocol.py 的 SILENT_BY_DESIGN。
     if env.ctx.slay_config.get("developer_mode") is not value:
         env.ctx.slay_config["developer_mode"] = value
         env.emit("notice", message="开发者模式已开启。" if value else "开发者模式已关闭。")
@@ -54,7 +55,8 @@ def set_developer_mode(env, payload):
 def _developer_switch(env, payload, key, label):
     """开发者分组里的单个开关：run.json 是下次会话的真源，ctx 是本局那份。
 
-    与 set_developer_mode 同构：值没变就不写盘、不发帧（设置页每次进页都会推一遍）。
+    与 set_developer_mode 同构：值没变就不写盘、不发帧（设置页每次进页都会推一遍；
+    幂等静默见 protocol.py 的 SILENT_BY_DESIGN）。
     """
     import json
     value = payload.get("enabled")

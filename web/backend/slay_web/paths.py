@@ -6,7 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # 星际尖塔重构版/
 RUNTIME = ROOT / "Runtime" / "Archipelago"          # Archipelago 引擎 + slay_*.py + 资源
-SESSION = ROOT / "session.py"                       # 会话入口（在项目根，不在 RUNTIME 里）
+APP = ROOT / "app"                                   # 战役逻辑模块（session/shop/inventory/…）
+SESSION = APP / "session.py"                        # 会话入口（在 app/，不在 RUNTIME 里）
 FRONTEND = ROOT / "web" / "frontend"
 DIST = FRONTEND / "dist"
 FIXTURES = FRONTEND / "src" / "fixtures"
@@ -21,10 +22,14 @@ EXTRA_ASSETS = (
     ("protoss-nebula", RUNTIME / "slay_protoss_expansion" / "nebula" / "ui"),
     ("protoss-reaffirmer", RUNTIME / "slay_protoss_expansion" / "reaffirmer" / "ui"),
 )
-STAGE = ROOT / "Theme" / "Commanders"
+ASSETS_ROOT = ROOT / "assets"                   # 资源根：Theme / Wiki / BattleUI
+STAGE = ASSETS_ROOT / "Theme" / "Commanders"
 # /theme 只挂 Theme/Music：整个 Theme 目录里还有指挥官的模型与材质、Blizzard 贴图，别一起放出去。
 # 浏览器放的是这三条曲目的 mp3；Kivy 播的是同名 ogg（slay_display.py:51 从 slay_assets/bgm 取）。
-MUSIC = ROOT / "Theme" / "Music"
+MUSIC = ASSETS_ROOT / "Theme" / "Music"
+# 进化腔场景把底图写死成搬迁前的 Kivy 路径 /Theme/Blizzard/…（assets/Theme/Commanders/primal/scene.html:7），
+# 只放 Blizzard 贴图这一层，Theme 下的模型与材质仍不对外（理由见上一条）。
+BLIZZARD = ASSETS_ROOT / "Theme" / "Blizzard"
 PYTHON = ROOT / "Runtime" / "Python" / "python.exe"
 
 SNAPSHOTS = frozenset({"route", "shop", "inventory", "facility"})

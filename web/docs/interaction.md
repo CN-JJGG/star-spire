@@ -120,7 +120,7 @@ CDP 探针（headless Chrome + `Input.dispatchMouseEvent` / `dispatchTouchEvent`
 | 捕获被收回 / 拖到容器外松手 | 都收尾：`is-panning` 摘掉、cursor 复原、平移生效（scrollTop 273→327） |
 | 渐隐类 | 商店 / 仓库网格、控制台、设置：在顶只有下边、到底只有上边、中间两边都有 |
 
-截图（`web/_shots/`）：`pan-shot-route.png` `pan-shot-shop.png` `pan-shot-console.png`
+截图（`dev/shots/`）：`pan-shot-route.png` `pan-shot-shop.png` `pan-shot-console.png`
 `pan-shot-settings.png`（`web/scripts/shot.py --dist frontend/dist-pan`），以及 CDP 现场图
 `pan-shop.png` `pan-inventory.png` `pan-console-log-mid.png` `pan-settings-content-mid.png`
 `pan-block-grid-mid.png`（中间位置时上下两边都在渐隐）。

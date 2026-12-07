@@ -1,0 +1,91 @@
+/*
+ * 难度设定页 —— Kivy slay_theme.py:500-515 的 difficulty 分组，字段度量见 slay_launcher.py:1219-1239。
+ * 视觉基元在 styles/sc2.css（面板 .sc2-panel、按钮 .sc2-btn、标题 .sc2-heading、输入 .sc2-field）；
+ * 这里只写布局，数字是 Kivy 的 dp 原值（1dp = 1px），颜色只取 tokens.css 的变量。
+ */
+
+.diffstep {
+  position: relative;
+  height: 100%;
+  padding: 18px;                /* page padding dp(18)（:501） */
+  overflow: hidden;
+  container-type: inline-size;  /* Kivy 按 page.width 重排列数（:514） */
+}
+
+/* page 背景 = panel(page, starfield, border=False)（:501）：
+   星野图 tint(.65)@.98 加 base@.48 压暗，描边与顶线 alpha 0（slay_theme.py:316-320）。 */
+.diffstep::before,
+.diffstep::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.diffstep::before {
+  background: url("/assets/ui_screens_zeratul_prologue_starfield_generic_diff.png") center / cover no-repeat;
+  filter: brightness(.65);
+  opacity: .98;
+}
+.diffstep::after { background: color-mix(in srgb, var(--base) 48%, transparent); }
+
+/* combined = BoxLayout 纵排、间距 dp(14)（:504）；标题与网格都在它里面滚动。 */
+.diffstep__scroll {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 字段网格：spacing dp(14)、padding dp(14)、行高 dp(76)（:511），列数 3 / 2 / 1（:514）。 */
+.diffstep__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px;
+}
+@container (max-width: 1399.98px) { .diffstep__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 719.98px) { .diffstep__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* add_field（:1229-1239）：纵排、间距 dp(4)；标签 dp(22)（:1185-1195），控件 dp(34)（:1210）。 */
+.diffstep__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 76px;
+  min-width: 0;
+}
+.diffstep__label {
+  height: 22px;
+  line-height: 22px;
+  font-size: 14px;              /* field_label 未设字号，取 Kivy Label 默认 14sp */
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diffstep__control {
+  width: 100%;
+  height: 34px;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+/* Spinner（:1299-1334）：输入框外观 + 右侧下拉箭头。 */
+.diffstep__selectWrap { position: relative; display: block; }
+.diffstep__select { appearance: none; padding-right: 28px; }
+.diffstep__caret {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.diffstep__note { margin: 0; font-size: 12px; color: var(--muted); }
+
+/* 内联进 setup 的滚动栈时不要 100% 高：.setup__stack 是 flex:1 1 auto、没有确定高度，
+   height:100% 会塌成 padding（实测 .diffstep 886x36、滚动体 886x0，6 个字段被裁掉）。
+   作用域限定在 .setup__stack 下，将来当独立页用时仍撑满。 */
+/* 上下 dp(18) 是「独立一页」的页面内边距（:501），内联成一段之后上下留白由 .setup__stack
+   的 gap 出；留着它这一段（649）就比一屏可视区（586）高出一截。左右 18 保留，好与其它段的标题左对齐。 */
+.setup__stack .diffstep { height: auto; overflow: visible; padding-block: 0; }
+.setup__stack .diffstep__scroll { height: auto; }

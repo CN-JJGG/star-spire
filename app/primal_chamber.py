@@ -3,6 +3,7 @@ from copy import deepcopy
 
 import slay_dehaka_genetics as genetics
 from slay_dehaka_genetics import make_draft, confirm_draft
+from slay_web.assets_url import asset_url   # 帧里的图标统一 /assets/…（snapshot 的两处 icon 字段）
 
 
 class PrimalChamber:
@@ -83,7 +84,7 @@ class PrimalChamber:
         inventory = {mid: dict(name=m["name"], description=m["description"], half=m.get("half_description",m["description"]),
                                details=genetics.module_details(m), kind=m["kind"],
                                dominantCost=genetics.module_cost_delta(m,"dominant"), recessiveCost=genetics.module_cost_delta(m,"recessive"),
-                               icon=m.get("icon", ""), quality=m.get("display_quality", 1),
+                               icon=asset_url(m.get("icon", "")), quality=m.get("display_quality", 1),
                                count=n, spare=n-used.get(mid, 0), cost=m.get("cost", 0))
                      for mid, n in owned.items() if n and (m := modules.get(mid))}
         units = []
@@ -120,7 +121,7 @@ class PrimalChamber:
                     recessive_bonuses.append(dict(name=mod.get("name", ""), text=mod.get("description", "")))
                 elif not genetics.module_effects(mod, unit):
                     special_bonuses.append(dict(name=mod.get("name", ""), text=mod.get("half_description", mod.get("description", ""))))
-            units.append(dict(id=uid, name=unit["name"], icon=unit.get("ui_icon", ""), kind=unit.get("kind",""),
+            units.append(dict(id=uid, name=unit["name"], icon=asset_url(unit.get("ui_icon", "")), kind=unit.get("kind",""),
                               unlocked=uid in data["unlocked_units"], core=core, slots=slots,
                               expressions=genetics.gene_expressions(unit), genes=gene_entries,
                               choices=[mid for mid in inventory if genetics.compatible(unit,modules[mid],{"type":"gene"})],

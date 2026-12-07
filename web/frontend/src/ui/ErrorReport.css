@@ -1,0 +1,41 @@
+/*
+ * 错误屏：只补布局（Kivy 的 dp 数字）与换行/滚动。
+ * 填充、颗粒、切角、按钮四态、底部亮条、文字颜色全部来自 styles/sc2.css 的基元；
+ * 本文件不出现任何色值。
+ */
+.error-report__box {
+  /* 弹窗 size_hint=(0.75, 0.35)（slay_launcher.py:1574）；760px 是整页化后的宽上限。 */
+  width: min(75%, 760px);
+  padding: 24px;      /* BoxLayout padding=dp(24)（slay_launcher.py:1559） */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;          /* spacing=dp(12)（slay_launcher.py:1559） */
+}
+.error-report__brief {
+  margin: 0;
+  font-size: 14px;    /* 消息 Label font_size=dp(14)（slay_launcher.py:1561） */
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 4.5em;  /* 只当摘要：完整原文在下面展开 */
+  overflow: hidden;
+}
+.error-report__actions {
+  display: flex;
+  gap: 12px;          /* 控件行 spacing=dp(12)（slay_theme.py:260） */
+}
+.error-report__actions > .sc2-btn {
+  flex: 1 1 0;        /* Kivy BoxLayout 里 Button 默认 size_hint_x=1，三等分 */
+  height: 44px;       /* 控件行 height=dp(44)（slay_theme.py:260） */
+}
+.error-report__toggle { align-self: flex-start; }
+.error-report__raw {
+  margin: 0;
+  max-height: 40vh;   /* 原文长时滚动（Kivy 是 Popup 内裁切） */
+  overflow: auto;
+  font-family: var(--font-body);
+  font-size: 14px;    /* 消息 Label font_size=dp(14)（slay_launcher.py:1561） */
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

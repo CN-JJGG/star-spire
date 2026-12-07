@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { send } from "../../session/connect";
 import type { RouteNode } from "../../protocol/events";
 import { t, useLang, type Key } from "../../i18n";
-import { Rich } from "../story/parts";
+import { Rich, fill } from "../story/parts";
 import { planetSource } from "./planets";
 import { NODE_H, NODE_W } from "./routeLayout";
 import { useTip } from "./Tip";
@@ -128,9 +128,8 @@ function battleLines(node: RouteNode, lang: string): ReactNode[] {
     // 标题随状态换（:11579-11585）；没有 status 说明 slay 段整段没发，退回 AP 的「未收集地点」。
     const forfeited = node.status === "completed" || node.status === "abandoned";
     lines.push(<b key="items">{node.status
-      ? L(lang, forfeited ? "已放弃的物品（可在商店回收）" : "可获得的 Archipelago 物品",
-          forfeited ? "Forfeited items (eligible for shop salvage)" : "Available Archipelago items")
-      : L(lang, "未收集地点", "Uncollected locations")}</b>);
+      ? t(forfeited ? "route.node.forfeitedItems" : "route.node.availableItems")
+      : t("route.node.uncollectedLocations")}</b>);
     rows.forEach((row, i) => lines.push(
       <span key={"item-" + i}>{"- "}{row.name}{" → "}<Rich text={row.item} /></span>));
   }
@@ -187,28 +186,24 @@ function nodeAction(node: RouteNode, direct: boolean) {
  * status 取帧里的 node_status 原值（route_view.battle_tooltip 的 status，Kivy :11533 用的同一个
  * node_status）；迷雾遮住的战斗节点与房间节点不带该键（route_view 不发 tooltip 段），退回
  * future/loading 文案 —— 那正是 Kivy 对这类节点 node_status 的取值。
- * i18n 词条表不归本屏改，先按 Route.tsx 的 L(zh, en) 写法就地给双语（TODO(i18n)）。
+ * 长句走 i18n 词条；tooltip 里的两词标签仍用 L(zh, en)。
  */
 function routeNotice(node: RouteNode, available: string[], lang: string): ReactNode {
   const en = lang === "enUS";
   const status = node.status;
   let message: string;
   if (status === "completed") {
-    message = en ? "This mission has already been completed. Choose an available node."
-      : "该关卡已经完成，请选择标记为“可选”的节点。";
+    message = t("route.node.completedNotice");
   } else if (status === "abandoned") {
-    message = en ? "This branch was closed by your earlier route choice. Choose an available node."
-      : "此前的路线选择已关闭这条分支，请选择标记为“可选”的节点。";
+    message = t("route.node.abandonedNotice");
   } else if (!status || status === "future" || status === "loading") {
-    message = (en ? "Complete the current node first. Available now: " : "请先完成当前节点。当前可前往：")
-      + available.join(en ? ", " : "、");
+    message = fill(t("route.node.completeCurrentFirst"), available.join(en ? ", " : "、"));
   } else {
-    message = en ? "The mission is not ready to launch. Check the connection and mission requirements in the Run Log."
-      : "该关卡尚未满足启动条件，请查看运行日志中的连接状态与关卡要求。";
+    message = t("route.node.notReady");
   }
   return (
     <>
-      <b>{en ? "Route Status" : "航线状态"}</b>{"\n"}
+      <b>{t("route.node.routeStatus")}</b>{"\n"}
       {message}
     </>
   );

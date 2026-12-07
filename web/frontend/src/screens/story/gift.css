@@ -1,10 +1,12 @@
 /*
  * 阶层馈赠目录（GiftCatalog）—— 尺寸照抄 slay_adventure_gear.open_supply 的 any_choice 分支
  * 与 slay_room_ui.reward_card / choices（dp 数字 1:1 抄成 px），颜色只用 tokens.css 的 var(--x)。
- * 这里与 Kivy 不等价：面板 / 描边 / 卡片底色是 canvas 指令，这里用 CSS 渐变 + border。
+ * 底纹 / 描边 / 颗粒走 styles/sc2.css 的 .sc2-panel（slay_theme.py:287-322），这里只留版式。
  */
 
-/* Popup size_hint (.94,.8)：Sheet 已扣掉边距，高度取可用区域的 80% */
+/* 弹窗内容根 = open_supply 的 root（padding dp(18) / spacing dp(10)，slay_adventure_gear.py:744），
+ * 底是 panel(root, border=False)（:746）→ 只填 surface + 颗粒，不画切角边与顶部亮线。
+ * 高度取 Popup size_hint (.94,.8) 的 80%。 */
 .gift-modal {
   display: flex;
   flex-direction: column;
@@ -12,15 +14,14 @@
   height: min(80vh, 100%);
   overflow: hidden;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--edge);
   box-shadow: 0 24px 80px color-mix(in srgb, var(--base) 80%, transparent);
 }
 
 /* 外壳：padding dp(18)、spacing dp(10) */
 .gift { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 18px; }
 
-/* heading('gift')：height dp(70)、padding dp(8)、spacing dp(14)、图标宽 dp(52)、标题 20、副标题 12 */
+/* heading('gift')：行本身是 panel()（slay_room_ui.py:103），height dp(70)、padding dp(8)、
+ * spacing dp(14)、图标宽 dp(52)、标题 20、副标题 12。底纹由 .sc2-panel 画。 */
 .gift__head {
   flex: none;
   display: flex;
@@ -28,8 +29,6 @@
   gap: 14px;
   height: 70px;
   padding: 8px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  border: 1px solid var(--edge);
 }
 .gift__head-ico { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .gift__head-title { font-size: 20px; }

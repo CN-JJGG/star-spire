@@ -49,7 +49,7 @@ class _Tail(logging.Handler):
 
 
 def _runtime_on_path() -> None:
-    for path in (paths.RUNTIME, paths.ROOT):
+    for path in (paths.RUNTIME, paths.ROOT, paths.APP):
         if str(path) not in sys.path:
             sys.path.insert(0, str(path))
 

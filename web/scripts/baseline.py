@@ -1,9 +1,9 @@
-"""视觉回归基线：按固定清单批量截图到 _shots/baseline/。
+"""视觉回归基线：按固定清单批量截图到 dev/shots/baseline/。
 
 dist 变更后必须重跑：
   python web/scripts/baseline.py --update
 单屏比对：
-  python web/scripts/shot.py --check --panel shop --out _shots/_tmp.png
+  python web/scripts/shot.py --check --panel shop --out dev/shots/_tmp.png
 """
 from __future__ import annotations
 
@@ -13,8 +13,9 @@ import sys
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parents[1]
+ROOT = WEB.parent
 SHOT = WEB / "scripts" / "shot.py"
-OUT = WEB / "_shots" / "baseline"
+OUT = ROOT / "dev" / "shots" / "baseline"
 
 # (名字, shot.py 参数)。名字就是 <名字>.png，--check 按它找基线。
 SHOTS = (
@@ -40,7 +41,7 @@ def main() -> int:
         parser.error("二选一：--update 或 --check")
 
     # --check 的截图不能写回基线目录，否则就是拿基线和自己比。
-    folder = OUT if args.update else WEB / "_shots" / "_check"
+    folder = OUT if args.update else ROOT / "dev" / "shots" / "_check"
     folder.mkdir(parents=True, exist_ok=True)
     failed = []
     for name, flags in SHOTS:

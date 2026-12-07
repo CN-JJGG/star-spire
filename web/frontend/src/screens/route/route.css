@@ -5,12 +5,14 @@
  * 勾/叉（marker.points）与航线（draw_edges 的贝塞尔）用 SVG；
  * 名称牌着色（accent .6/.2）用 box-shadow 近似，BorderImage 仍用同一张贴图（边 8）。
  */
+/* slay_theme.py:479-480 的 panel(campaign, ui_screens_zeratul_prologue_starfield_generic_diff.png,
+   border=False)：整页（顶栏、条、星图）都压在这张星空贴上，所以贴图挂在根节点而不是只挂视口。 */
 .route {
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto auto 1fr;
-  background: var(--base);
+  grid-template-rows: auto auto 1fr;
+  background: url("/assets/ui_screens_zeratul_prologue_starfield_generic_diff.png") center / cover, var(--base);
   color: var(--text);
   font-family: var(--font-body);
 }
@@ -21,50 +23,70 @@
   letter-spacing: 0.2em;
 }
 
-/* 顶部 HUD：军费徽章 + 指挥官，下面接 96dp 的物资/遗物条。 */
-.route-hud {
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
-  border-bottom: 1px solid var(--edge);
-}
-.route-hud__row {
+/* 顶栏（slay_header，install_slay.py:1969-1986 装配、:2445-2470 刷新）：48 高、spacing 8、
+   padding [8,4]；旅程名吃掉剩余宽度（:1583-1592 用旅程名顶掉标题那个 Label），
+   军费徽章 172（面板 + 图标 28 + 15 号字），右侧按钮一律 110。 */
+.route-hud { display: flex; flex-direction: column; }
+.route-hud__bar {
   height: 48px;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 0 8px;
+  gap: 8px;
+  padding: 4px 8px;
 }
-.route-hud__credits { display: flex; align-items: center; gap: 7px; width: 172px; padding: 4px 10px; }
-.route-hud__credits b { font-family: var(--font-display); font-size: 15px; color: var(--gold); }
-.route-hud__stat { display: flex; align-items: baseline; gap: 8px; }
-.route-hud__stat b { font-size: 15px; }
-.route-hud__label { font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
-/* 顶栏旅程名 = manager.slay_run_name（slay_command_ui.py:1583-1592 的 header 标题，超长省略）。 */
 .route-hud__run {
-  margin-left: auto;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  color: var(--text);
+  text-align: left;
 }
-.route-hud__gear { height: 66px; display: flex; gap: 10px; padding: 0 8px 8px; }
+.route-hud__badge {
+  flex: none;
+  width: 172px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+}
+.route-hud__credits {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.route-hud__stat { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 0 4px; }
+.route-hud__stat b { font-size: 15px; }
+.route-hud__label { font-size: 11px; color: var(--muted); }
+/* 顶栏动作按钮：Kivy 的 control() 默认 14 号、撑满 40 高的行（:1444 的德哈卡 / install_slay.py:1980-1984）。 */
+.route-hud__action { flex: none; width: 110px; height: 40px; font-size: 14px; }
 
-/* attach_route_hud：物资 60% / 遗物 40%，格子 44×44、间距 5、内边距 8/4。 */
+/* act 页签（attach_route_hud:663-668）：30 高、spacing 6；与下面的物资行隔 6。 */
+.route-hud__pages { height: 30px; display: flex; align-items: stretch; gap: 6px; padding: 0 8px; margin-bottom: 6px; }
+.route-hud__page { min-width: 96px; height: 30px; padding: 0 10px; font-size: 14px; }
+
+/* 物资/遗物条：整条 96（含 30 的页签行 + 6 间隔）/ 62（无页签），行 spacing 10（:660/:669）。 */
+.route-hud__gear { height: 62px; display: flex; gap: 10px; padding: 0 8px; }
+.route-hud__pages + .route-hud__gear { height: 60px; }
+
+/* attach_route_hud：物资 60% / 遗物 40%，面板 padding 8/4、spacing 6，格子 44x44 间距 5。 */
 .route-gear {
-  height: 66px;
+  height: 100%;
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border: 1px solid var(--edge);
 }
 .route-gear:first-child { flex: 0 0 60%; }
 .route-gear:last-child { flex: 1 1 0; min-width: 0; }
 .route-gear__label { flex: none; width: 52px; font-size: 11px; line-height: 1.25; color: var(--muted); }
 /* attach_route_hud：物资标签 52 宽、遗物标签 45 宽。 */
 .route-gear__label--relics { width: 45px; }
+/* 已准备 76 / 物资·支援 94 / 待领取 76 / 全部 44（:685-694、:708）。计数那两个目前是文字，宽度照抄。 */
 .route-gear__note {
   flex: none;
   height: 22px;
@@ -75,6 +97,7 @@
   color: var(--muted);
   border: 1px solid var(--edge);
 }
+.route-gear__action { flex: none; align-self: stretch; width: 94px; font-size: 14px; }
 .route-gear__bank { display: flex; align-items: center; gap: 5px; height: 44px; overflow-x: auto; }
 .route-gear__slot {
   position: relative;
@@ -83,6 +106,7 @@
   height: 44px;
   display: grid;
   place-items: center;
+  padding: 0;
   background: var(--base);
   border: 1px solid var(--edge);
 }
@@ -90,82 +114,38 @@
 .route-gear__slot em { position: absolute; right: 2px; bottom: 0; font: 10px var(--font-display); color: var(--gold); }
 .route-gear__empty { font-size: 11px; color: var(--muted); }
 
-/* 星区页签：attach_route_hud 的 pages 行高 30。 */
-.route__sectors { height: 30px; display: flex; align-items: stretch; gap: 6px; padding: 0 8px; }
-.route__sector {
-  min-width: 96px;
-  padding: 0 14px;
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--edge);
-  border-bottom-color: transparent;
-  cursor: pointer;
-}
-.route__sector:hover:not(:disabled) { border-color: var(--accent); }
-.route__sector--on { color: var(--accent); border-color: var(--accent); }
-.route__sector:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
-
-/* build_chart 图例条：高 52，padding [14, 4]，字号 15。
- * 窗口默认 1280×800（web/host/launcher.py:50），多出面板入口后一行放不下：允许换行，
- * 宽屏仍是一行 52 高（min-height 撑住），窄屏换成两行而不是把右侧控件挤出条外。 */
+/* build_chart 图例条（:1019-1046）：52 高、padding [14,4]、字号 15；右起 事件效果 94 / 缩放区 390 / 翻页 194。
+   图例正文是一整条 markup 文本（星区那一支才带三个 ◉ 色标），不换行。 */
 .route__legend {
-  min-height: 52px;
-  flex-wrap: wrap;
+  height: 52px;
   display: flex;
   align-items: center;
-  gap: 14px;
   padding: 4px 14px;
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
-  border-top: 1px solid var(--edge);
-  border-bottom: 1px solid var(--edge);
   font-size: 15px;
 }
-.route__legend-title { font-family: var(--font-display); white-space: nowrap; }
-.route__legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.route__legend-item::before { content: "◉"; }
-.route__legend-item--open::before { color: var(--accent); }
-.route__legend-item--done::before { color: var(--ok); }
-.route__legend-item--risk::before { color: var(--danger); }
-.route__legend-warn {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--warn);
-  font-size: 12px;
-}
-.route__effects { flex: none; min-height: 30px; width: 94px; padding: 0 8px; font-size: 13px; margin-left: auto; }
-/* 工具条的面板入口（商店/仓库/设施）：与 .route__effects 同档（control() 高 30、字号 13），宽随文案。 */
-.route__entry { flex: none; min-height: 30px; padding: 0 9px; font-size: 13px; }
-/* 图例条里的存档入口与自由选关开关（actions/saves.py、actions/route.py）。 */
-.route__save { flex: none; min-height: 30px; width: 94px; padding: 0 8px; font-size: 13px; }
-.route__free { flex: none; }
-.route__free .block-toggle__label { white-space: nowrap; }
-.route__free .block-toggle__hint { max-width: 210px; line-height: 1.25; }
-
-/* 存档对话框（SaveDialog）：遮罩里居中，表单宽 360。 */
-.save { margin: auto; width: min(360px, 88vw); display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--edge); }
-.save__title { margin: 0; font-size: 20px; font-weight: 600; }
-.save__note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
-.save__actions { display: flex; justify-content: flex-end; gap: 8px; }
-.route__zoom { flex: 0 1 390px; min-width: 220px; display: flex; align-items: center; gap: 8px; }
-.route__zoom { flex: 0 0 auto; margin-left: 8px; }
-.route__zoom-hint { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-.route__zoom output { width: 48px; text-align: right; font: 12px var(--font-display); color: var(--gold); }
-.route__fit { min-height: 30px; width: 104px; padding: 0 8px; font-size: 13px; }
-/* build_chart：无尽模式才有历史分页，条宽 194，页码 42 宽。 */
+.route__legendText { flex: 1 1 auto; min-width: 0; margin: 0; line-height: 1.25; }
+/* Kivy 的色标是四个空格 + ◉ + 名字（:1010）。 */
+.route__mark { margin-left: 15px; white-space: nowrap; }
+.route__mark::before { content: "◉ "; }
+.route__mark--open::before { color: var(--accent); }
+.route__mark--done::before { color: var(--ok); }
+.route__mark--risk::before { color: var(--danger); }
+.route__legendWarn { color: var(--warn); }
+.route__effects { flex: none; width: 94px; height: 44px; font-size: 14px; }
+/* 缩放区 390 = 滑杆 208 + 百分比 62 + 适应窗口 104，间距 8（:1030-1035）。 */
+.route__zoom { flex: none; width: 390px; display: flex; align-items: center; gap: 8px; }
+.route__slider { flex: 1 1 auto; min-width: 0; height: 44px; accent-color: var(--accent); }
+.route__percent { flex: none; width: 62px; text-align: center; font: 12px var(--font-display); }
+.route__fit { flex: none; width: 104px; height: 44px; font-size: 14px; }
+/* build_chart：无尽模式才有历史分页，条宽 194（两钮各 72 + 页码 42 + 间距 4），高同条内 44。 */
 .route__history { flex: none; width: 194px; display: flex; align-items: center; gap: 4px; }
-.route__history .btn { flex: 1; min-height: 30px; padding: 0 4px; font-size: 13px; }
+.route__history .btn { flex: 1 1 0; height: 44px; padding: 0 4px; font-size: 14px; }
 .route__history-page { flex: none; width: 42px; text-align: center; font: 12px var(--font-display); }
-
-/* 星图视口：build_chart 给星图套了一层星空贴图。 */
+/* 星图视口：星空贴在根节点上（见 .route），这里只负责滚动。 */
 .route__viewport {
   position: relative;
   min-height: 0;
   overflow: auto;
-  background: url("/assets/ui_screens_zeratul_prologue_starfield_generic_diff.png") center / cover, var(--base);
 }
 .route__empty { margin: 0; padding: 40px; color: var(--muted); letter-spacing: 0.2em; }
 .route__canvas { position: relative; margin: 0 auto; }

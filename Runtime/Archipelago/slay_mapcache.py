@@ -219,7 +219,7 @@ _PLAYER_LIB = 'Base.SC2Data/Lib15EF4C78.galaxy'
 
 def _opening_base_overlay(source):
     if source.name.lower() == 'archipelagoplayer.sc2mod':
-        return Path(__file__).resolve().parents[2] / 'BattleUI/Imperial/StartingTownHall.galaxy'
+        return Path(__file__).resolve().parents[2] / 'assets/BattleUI/Imperial/StartingTownHall.galaxy'
 
 def _lab_rat_objects(data):
     from xml.etree import ElementTree as ET
@@ -484,7 +484,7 @@ def _source_signature(source):
 
 def _hud_assets(source):
     if source.name.lower() == 'archipelagotriggers.sc2mod':
-        return Path(__file__).resolve().parents[2] / 'BattleUI'
+        return Path(__file__).resolve().parents[2] / 'assets/BattleUI'
 
 def _hud_members(ui):
     native = Path(__file__).with_name('slay_stukov_heart') / 'runtime'

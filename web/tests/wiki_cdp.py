@@ -4,7 +4,7 @@
   首页 /wiki 302 到 /wiki/ 并渲染出导航与统计；条目可点、抽屉有正文；
   图标与事件图真的解码成功（naturalWidth > 0）；/wiki/data/* 的 Content-Type 对；
   抽 3 个 1.3.0 新增的星图事件（旧 wiki-data.json 的 counts 里没有 events 这一组）。
-证据图写到 web/_shots/wiki-home.png 与 wiki-entry.png。
+证据图写到 dev/shots/wiki-home.png 与 wiki-entry.png。
 
 用法（项目根）：
   Runtime/Python/python.exe -X utf8 web/tests/wiki_cdp.py
@@ -31,7 +31,7 @@ import e2e                                       # noqa: E402  Chrome / CDP / fr
 from e2e import CDP, Failure                     # noqa: E402
 
 PYTHON = ROOT / "Runtime" / "Python" / "python.exe"
-SHOTS = WEB / "_shots"
+SHOTS = ROOT / "dev" / "shots"
 NEW_EVENTS = ("raynor_armory", "snake", "the_trial")   # 旧 wiki-data.json 只有 tech/units/... 分组，没有 events
 TIMEOUT = 30.0
 

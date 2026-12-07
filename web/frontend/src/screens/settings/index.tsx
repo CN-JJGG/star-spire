@@ -4,21 +4,21 @@ import { Button } from "../../ui/Button";
 import { Panel } from "../../ui/Panel";
 import { Field, Tabs, Toggle } from "../../ui/blocks";
 import { t, useLang } from "../../i18n";
+import { fill } from "../facility/parts";
 import { ChangelogPanel, LanguagePanel } from "./InfoPanels";
 import { InstallDir } from "./InstallDir";
 import { HelpDialog } from "../console/HelpDialog";
+import { Hotkeys } from "./Hotkeys";
 import {
   FPS_OPTIONS,
-  HOTKEYS,
   RESOLUTIONS,
   THEMES,
   WINDOW_MODES,
-  keyName,
   load,
   normalize,
   save,
 } from "./types";
-import type { HotkeyField, SlaySettings, Theme, WindowMode } from "./types";
+import type { SlaySettings, Theme, WindowMode } from "./types";
 import "./settings.css";
 
 const TABS = [
@@ -34,17 +34,37 @@ const TABS = [
 type Tab = (typeof TABS)[number]["key"];
 
 /**
+ * 控制台是否开着。外壳只在打开时渲染 .app__console（App.tsx:333），本屏没有别的通路口，
+ * 所以观察 .app 的一级子节点：控制台增删会触发，日志逐行追加不会（不监听子树）。
+ * 观察而不是读一次：F10 与菜单「日志」都能绕过本屏把它打开（App.tsx:177,294）。
+ */
+function useConsoleOpen(): boolean {
+  const [open, setOpen] = useState(() => !!document.querySelector(".app__console"));
+  useEffect(() => {
+    const root = document.querySelector(".app");
+    if (!root) return;
+    const observer = new MutationObserver(() => setOpen(!!document.querySelector(".app__console")));
+    observer.observe(root, { childList: true });
+    return () => observer.disconnect();
+  }, []);
+  return open;
+}
+
+/**
  * 启动器设置。布局照抄 slay_display.open_settings：
  * 内边距 16、间距 12，标题 19/高 30，正文间距 14，侧栏宽 126/间距 8，页签高 40，
  * 页面行高 72、间距 12，标签 13/高 20，说明 12/高 42。
  * 表单行 / 开关 / 侧栏页签走 ui/blocks 的 Field / Toggle / Tabs，本屏只保留行高与侧栏宽度。
+ * 快捷键页在 Hotkeys.tsx（Kivy :157,168-171,196-215），本屏只把草稿交给它。
  * 这里与 Kivy 不等价：
  * - 这里是常驻页面（Kivy 是 Popup），但保留了 draft +「应用／取消」+ 15 秒保留确认
  *   （slay_display.py:235-263）：改动先落草稿（主题即时预览），「应用」才落盘；分辨率或
  *   显示模式变了就弹「保留画面设置？」倒计时 15 秒，超时按「恢复」处理。
- * - 分辨率/窗口模式/帧率只落盘（WebView2 的窗口由宿主决定）。
+ * - 分辨率/窗口模式只落盘（WebView2 的窗口由宿主决定）；帧率由 settings/video-effects.ts
+ *   接管全页 rAF（main.tsx 副作用 import），对应 Kivy 改 Clock._max_fps（slay_display.py:114-115）。
  * - 控制台页已补（协议里有 console 的 commands）；安装目录另有 InstallDir 组件。
- * 背景音乐已接（session/useBgm.ts 订阅 SETTINGS_EVENT，音量与主题即时生效）；界面音效仍未消费。
+ * 背景音乐走 session/useBgm.ts，界面音效走 settings/sfx.ts（main.tsx 副作用 import），
+ * 两者都订阅 SETTINGS_EVENT，落盘即生效。
  */
 export function Settings() {
   // settings = 草稿（表单显示这份）；applied = 已落盘的那份（应用后同步，「恢复」回滚到它）。
@@ -59,9 +79,8 @@ export function Settings() {
     const wanted = new URLSearchParams(location.search).get("tab");
     return TABS.some((item) => item.key === wanted) ? (wanted as Tab) : "video";
   });
-  const [capturing, setCapturing] = useState<HotkeyField | null>(null);
-  const [hint, setHint] = useState<"taken" | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const consoleOpen = useConsoleOpen();
   // 15 秒保留确认（slay_display.py:243-260）：previous = 应用前的那份，超时或「恢复」都回到它。
   const [confirm, setConfirm] = useState<{ previous: SlaySettings } | null>(null);
   const [remaining, setRemaining] = useState(15);
@@ -120,45 +139,28 @@ export function Settings() {
     return () => window.clearTimeout(timer);
   }, [confirm, remaining]);
 
-  useEffect(() => {
-    if (!capturing) return;
-    const onKey = (event: KeyboardEvent) => {
-      event.preventDefault();
-      // Esc 随时可作菜单键（Kivy capture_key）。
-      if (event.key === "Escape") {
-        if (capturing === "menu_hotkey") update({ menu_hotkey: "escape" });
-        setCapturing(null);
-        setHint(null);
-        return;
-      }
-      const name = keyName(event);
-      if (!name) return;
-      if (HOTKEYS.some((item) => item.key !== capturing && settings[item.key] === name)) {
-        setHint("taken");
-        return;
-      }
-      update({ [capturing]: name } as Partial<SlaySettings>);
-      setCapturing(null);
-      setHint(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [capturing, settings]);
-
-  const hotkey = (key: HotkeyField) => {
-    const capturingThis = capturing === key;
-    return (
-      <button
-        type="button"
-        className={`settings__hotkey${capturingThis ? " is-capturing" : ""}`}
-        onClick={() => {
-          setCapturing(key);
-          setHint(null);
-        }}
-      >
-        {capturingThis ? t(hint === "taken" ? "settings.hotkey.taken" : "settings.hotkey.press") : settings[key].toUpperCase()}
-      </button>
-    );
+  /**
+   * 开关控制台（Kivy 的 open_console 也是 toggle，slay_display.py:220-223）。外壳的开关只挂在
+   * window 的 keydown 上（App.tsx:159-183），键名由 types.keyName 读 event.code 得出 ——
+   * 合成事件不填 code 就永远对不上（旧实现的 bug）。这里派发「按了当前控制台热键」那一份事件：
+   * 键取自已落盘的 applied（外壳读的也是它，App.tsx:166），不是还没「应用」的草稿。
+   * 改 App 的 consoleOpen 需要动 App.tsx / ui/nav.ts，不在本屏（那两个文件归 wire-app）。
+   */
+  const toggleConsole = () => {
+    const name = applied.console_hotkey;
+    const base = name.slice(name.lastIndexOf("+") + 1);
+    const mods = name.slice(0, name.length - base.length);
+    const code =
+      /^f(?:[1-9]|1[0-2])$/.test(base) ? base.toUpperCase() :
+      /^[a-z]$/.test(base) ? `Key${base.toUpperCase()}` :
+      /^[0-9]$/.test(base) ? `Digit${base}` : "Backquote";
+    window.dispatchEvent(new KeyboardEvent("keydown", {
+      code,
+      key: base.toUpperCase(),
+      ctrlKey: mods.includes("ctrl"),
+      altKey: mods.includes("alt"),
+      shiftKey: mods.includes("shift"),
+    }));
   };
 
   return (
@@ -259,32 +261,26 @@ export function Settings() {
               </div>
             ) : null}
 
-            {tab === "hotkeys" ? (
-              <div className="settings__page">
-                {HOTKEYS.map((item) => (
-                  <div className="settings__field" key={item.key}>
-                    <span className="settings__label">{t(item.label)}</span>
-                    {hotkey(item.key)}
-                  </div>
-                ))}
-              </div>
-            ) : null}
+            {tab === "hotkeys" ? <Hotkeys value={settings} onChange={update} /> : null}
 
-            {/* 控制台页（slay_display.py:217-223）：两个按钮 —— 打开命令帮助、开启控制台。
-                Kivy 的「开启控制台」是关掉设置弹窗再切页；这里是常驻页面，F10 是外壳公开的开关（App.tsx:63-72）。 */}
+            {/* 控制台页（slay_display.py:219-223）：两个按钮 —— 打开命令帮助、开启控制台。
+                Kivy 的「开启控制台」是关掉设置弹窗再切页（open_console → slay_toggle_console）；
+                外壳的开关是 window 上的 keydown（App.tsx:159-183），按钮就派发同一份按键。 */}
             {tab === "console" ? (
               <div className="settings__page">
                 <div className="settings__field">
                   <span className="settings__label">{t("settings.console.helpLabel")}</span>
-                  <div className="settings__actions">
+                  <div className="settings__actions settings__actions--wide">
                     <Button onClick={() => setHelpOpen(true)}>{t("settings.console.help")}</Button>
                   </div>
                 </div>
                 <div className="settings__field">
                   <span className="settings__label">{t("settings.console.openLabel")}</span>
-                  <div className="settings__actions">
-                    <Button onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "F10" }))}>
-                      {t("settings.console.open")}
+                  <div className="settings__actions settings__actions--wide">
+                    {/* Kivy 的按钮文案固定写「开启控制台」（slay_display.py:220），但按下是 toggle；
+                        开着的时候这里老实写成「关闭控制台」，别让人点了才发现是开关。 */}
+                    <Button onClick={toggleConsole}>
+                      {consoleOpen ? L("关闭控制台", "Close Console") : t("settings.console.open")}
                     </Button>
                   </div>
                 </div>
@@ -333,8 +329,8 @@ export function Settings() {
 
         {/* 底部动作行（slay_display.py:228-234 的 actions + :262-263 的「应用」「取消」）。 */}
         <div className="settings__footer">
-          <Button variant="primary" onClick={apply}>{L("应用", "Apply")}</Button>
-          <Button onClick={cancel}>{L("取消", "Cancel")}</Button>
+          <Button variant="primary" onClick={apply}>{t("settings.apply")}</Button>
+          <Button onClick={cancel}>{t("route.save.cancel")}</Button>
         </div>
 
         <p className="settings__note settings__footnote">
@@ -348,18 +344,18 @@ export function Settings() {
           className="settings__confirm"
           role="alertdialog"
           aria-modal="true"
-          aria-label={L("保留画面设置？", "Keep display settings?")}
+          aria-label={t("settings.keepTitle")}
         >
           <div className="settings__confirmBody">
             <p className="settings__confirmText" aria-live="polite">
               {remaining > 0
-                ? L(`${remaining}秒后恢复原设置。`, `Reverting in ${remaining} seconds.`)
-                : L("正在恢复原设置。", "Reverting now.")}
+                ? fill(t("settings.revertingIn"), remaining)
+                : t("settings.revertingNow")}
             </p>
             <div className="settings__actions">
               {/* autoFocus：Kivy 的 Popup 打开即接管焦点（auto_dismiss=False），键盘用户从「保留」开始。 */}
-              <Button autoFocus onClick={() => setConfirm(null)}>{L("保留", "Keep")}</Button>
-              <Button onClick={() => revert(confirm.previous)}>{L("恢复", "Revert")}</Button>
+              <Button autoFocus onClick={() => setConfirm(null)}>{t("settings.keep")}</Button>
+              <Button onClick={() => revert(confirm.previous)}>{t("settings.revert")}</Button>
             </div>
           </div>
         </div>

@@ -1,10 +1,10 @@
-"""组装可分发的 web/_build/release/，并自检。
+"""组装可分发的 dev/build/release/，并自检。
 
 release 是**盖在安装根上**的增量目录：解压到与 session.py / Theme / Runtime/Archipelago 同级的
 目录，Slay.cmd（或冻出来的 星际尖塔.exe）就能双击。资源不复制，MANIFEST 里只记相对路径与大小。
 
   python -X utf8 web/packaging/build_release.py                 # 全量（含运行时瘦身）
-  python -X utf8 web/packaging/build_release.py --skip-runtime   # 复用 web/_build/python
+  python -X utf8 web/packaging/build_release.py --skip-runtime   # 复用 dev/build/python
   python -X utf8 web/packaging/build_release.py --no-selfcheck    # 只组装
 
 自检：起 release 自带的后端（fixtures）-> urllib 拉 / -> 手搓 /ws 握手 -> 末行 RELEASE_SELFCHECK_OK。
@@ -35,21 +35,21 @@ from slim_runtime import copy_runtime  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]            # web/packaging/build_release.py -> 星际尖塔重构版/
 WEB = ROOT / "web"
-BUILD = WEB / "_build"
+BUILD = ROOT / "dev" / "build"
 RELEASE = BUILD / "release"
 SLIM = BUILD / "python"
 PACKAGING = Path(__file__).resolve().parent
 DIST = WEB / "frontend" / "dist"
-VERSION_FILE = ROOT / "VERSION.txt"
+VERSION_FILE = ROOT / "Config" / "VERSION.txt"
 READY = "SLAY_WEB_READY "
 
 # 不复制的东西（体积大头）：装到安装根后由 slay_web.paths 按相对路径解析
 RESOURCES = (
-    "Theme",
+    "assets",
     "Runtime/Archipelago",
     "Runtime/Archipelago/slay_assets",
     "Runtime/Archipelago/slay_fonts",
-    "session.py",
+    "app",
 )
 # 复制的负载；目录会递归带上
 PAYLOAD = (
@@ -290,7 +290,7 @@ def prune_bytecode(root: Path) -> int:
 
 def build(skip_runtime: bool) -> dict:
     if RELEASE.exists():
-        shutil.rmtree(RELEASE)          # 只动 web/_build
+        shutil.rmtree(RELEASE)          # 只动 dev/build
     RELEASE.mkdir(parents=True)
 
     if skip_runtime and (SLIM / "python.exe").is_file():
@@ -302,15 +302,15 @@ def build(skip_runtime: bool) -> dict:
 
     for rel in PAYLOAD:
         copy_path(ROOT / rel, RELEASE / rel)
-    for name, text in (("Slay.py", SLAY_PY), ("Slay.cmd", SLAY_CMD), ("pyinstaller.spec", SPEC)):
+    # 只发 .cmd + Slay.py：不打包 exe（发行版带源码，PyInstaller 不需要）。
+    for name, text in (("Slay.py", SLAY_PY), ("Slay.cmd", SLAY_CMD)):
         (RELEASE / name).write_text(text, encoding="utf-8", newline="")
-    copy_path(PACKAGING / "launcher_stub.py", RELEASE / "launcher_stub.py")
     return {"version": VERSION_FILE.read_text("utf-8").strip()}
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="组装 web/_build/release 并自检")
-    parser.add_argument("--skip-runtime", action="store_true", help="复用 web/_build/python（已瘦身）")
+    parser = argparse.ArgumentParser(description="组装 dev/build/release 并自检")
+    parser.add_argument("--skip-runtime", action="store_true", help="复用 dev/build/python（已瘦身）")
     parser.add_argument("--no-selfcheck", action="store_true", help="只组装，不起后端验证")
     args = parser.parse_args(argv)
 
@@ -367,16 +367,7 @@ def main(argv: list[str] | None = None) -> int:
         "launch": {
             "entry": "Slay.py",
             "fallback": "Slay.cmd",
-            "exe": {
-                "spec": "pyinstaller.spec",
-                "name": "星际尖塔.exe",
-                "mode": "onedir（onefile 会解压到 %TEMP%，被杀软拦）",
-                "distlib": (
-                    f"可用：{distlib}" if distlib.is_dir()
-                    else "缺席：site-packages 里没有 distlib，无法用它的 t.exe/w.exe 模板合成 exe；"
-                         "本仓库不联网装包，所以给的是 Slay.cmd + pyinstaller.spec 两条路"
-                ),
-            },
+            "note": "发行版带源码：双击 Slay.cmd 起后端并开窗口，不提供 exe（不需要 PyInstaller）",
         },
         "selfcheck": check,
     }

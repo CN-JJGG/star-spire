@@ -57,6 +57,10 @@
   background: radial-gradient(circle at 32% 30%, transparent 24%, color-mix(in srgb, var(--base) 82%, transparent) 78%);
 }
 @keyframes home-spin { to { transform: rotate(1turn); } }
+/* 自转只在「特效」开着时跑（slay_home.py:294-299 的 PREFERENCES['effects']）。
+   Kivy 关掉时只是不再加 rotation，停在当前角度 —— 所以用 paused 定格，不是撤掉动画重来。 */
+.home:not(.home--effects) .home__globe::before,
+.home:not(.home--effects) .home__planet::before { animation-play-state: paused; }
 
 .home__planet {
   position: absolute;
@@ -66,7 +70,7 @@
   overflow: hidden;
   pointer-events: none;
 }
-.home__planet img { width: 100%; height: 100%; object-fit: cover; }
+.home__planet img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
 .home__planet::after {
   content: "";
   position: absolute;
@@ -78,7 +82,7 @@
 /* orbit Lines：(x+w*.27, y+h*.19, w*.72, h*.65) 与 (.38, .11, .58, .81)，width dp(.6)。 */
 .home__orbit {
   position: absolute;
-  border: 1px solid color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 0.6px solid color-mix(in srgb, var(--accent) 5.5%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -98,11 +102,16 @@
   pointer-events: none;
 }
 .home__brand img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.home__brand-title {
+  font-size: 26px;   /* slay_home.py:196 font_size=dp(26) */
+  text-align: center;
+  color: var(--text);
+}
 .home__subtitle {
   position: absolute;
   left: calc(max(28px, 9%) + 18% + 4px);
   bottom: 66.5%; /* slay_home.py:258 subtitle.y=y+h*.665 */
-  text-shadow: 0 1px 6px rgb(0 0 0 / 90%);
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--base) 90%, transparent);
   width: 36%;
   height: 26px;
   margin: 0;
@@ -138,10 +147,9 @@
   content: "";
   position: absolute;
   left: 3px;
-  top: 50%;
+  top: calc(50% - 3px); /* slay_home.py:129 marker.pos=(x+3dp, center_y-3dp) */
   width: 5px;
   height: 5px;
-  transform: translateY(-50%);
   background: var(--accent);
   opacity: 0.22;
 }
@@ -179,11 +187,11 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 46%;
-  background: linear-gradient(90deg, rgb(2 6 10 / 72%), rgb(2 6 10 / 34%) 62%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--base) 72%, transparent), color-mix(in srgb, var(--base) 34%, transparent) 62%, transparent);
   pointer-events: none;
 }
-.home__item { text-shadow: 0 1px 5px rgb(0 0 0 / 85%); }
-.home__item:hover, .home__item:focus-visible, .home__item:active { text-shadow: 0 1px 6px rgb(0 0 0 / 95%); }
+.home__item { text-shadow: 0 1px 5px color-mix(in srgb, var(--base) 85%, transparent); }
+.home__item:hover, .home__item:focus-visible, .home__item:active { text-shadow: 0 1px 6px color-mix(in srgb, var(--base) 95%, transparent); }
 
 /* 前言框：pos (57%, 23%)，size (37%, 64%)，padding 22，spacing 12。 */
 .home__frame {
@@ -197,16 +205,15 @@
   flex-direction: column;
   gap: 12px;
   background: color-mix(in srgb, var(--base) 94%, transparent);
-  border: 1px solid var(--edge);
 }
-/* BorderImage 20/24 九宫格边框（Kivy 的 mechanical 层）。 */
+/* mechanical 层（slay_home.py:224-225）：真贴图 9 宫格 border=(20,24,20,24)。
+   Kivy 的 Color 是 accent、alpha 1（:280），纹理本身带 alpha，所以不再额外压透明度。 */
 .home__frame::before {
   content: "";
   position: absolute;
   inset: 0;
   border: 20px solid transparent;
   border-image: url("/assets/ui_battlenet_glues_pageassets_dialogstandardborder_noglow.png") 20 24 20 24 fill stretch;
-  opacity: 0.45;
   pointer-events: none;
 }
 .home__heading {

@@ -17,7 +17,10 @@ import "./overlays.css";
  * - Kivy 把字画在星图面板里（不是弹窗），这里是一块**不拦点击**的浮层，玩家仍可操作外壳；
  * - 关卡名来自 launch 之前那张简报帧的 title（launch 帧只有 accepted，route 帧不重复关卡名）；
  *   没有简报帧（右键直启）时只写「正在启动游戏」；
- * - 阶段行（ctx.slay_launch_stage）后端仍没有出口，所以第二行不显示（protocol/events.ts 的 TODO）。
+ * - 阶段行：Kivy 的第二行是 ctx.slay_launch_stage（slay_command_ui.py:1515），由 slay_launch.py:232-238
+ *   的 stage() 写入，只有三条文案（正在准备地图和模组 / 正在准备快捷键配置 /
+ *   正在启动星际2并连接本地接口）。它在本进程的启动协程里产生，前端帧里没有、也无法从前端推导，
+ *   所以这里按可选键读 route.launchStage：后端一补上就显示，没补上就不占行（见汇报）。
  * ?panel=launch 是截图/深链入口，与主菜单的 ?panel=credits 同一约定。
  */
 export function LaunchOverlay() {
@@ -28,11 +31,20 @@ export function LaunchOverlay() {
   const active = session.launch !== null || session.route?.launching === true;
   if (!active && !forced) return null;
   const title = session.launch?.title ?? null;
+  // route 帧目前只发 launching（app/session.py:353-359）；后端补 launchStage=getattr(ctx,"slay_launch_stage","")
+  // 之后这里自动出现第二行，与 Kivy 的 view.text（slay_command_ui.py:1515）同形。
+  const stage = (session.route as { launchStage?: string } | null | undefined)?.launchStage ?? "";
   const label = lang === "enUS" ? "Launching game" : "正在启动游戏";
   return (
     <div className="launch" role="status" aria-live="polite">
       <b className="launch__label">{label}</b>
-      {title ? <span className="launch__title">{title}</span> : null}
+      {title || stage ? (
+        <span className="launch__title">
+          {title}
+          {title && stage ? <br /> : null}
+          {stage}
+        </span>
+      ) : null}
     </div>
   );
 }

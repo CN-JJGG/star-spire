@@ -18,11 +18,31 @@ from aiohttp import WSMsgType, web
 from . import fixtures, installation, session_proc
 from .actions import journey
 from .hub import Hub, read_actions
-from .paths import ASSETS, DIST, EXTRA_ASSETS, FONTS, MUSIC, ROOT, RUNTIME, STAGE
+from .paths import ASSETS, BLIZZARD, DIST, EXTRA_ASSETS, FONTS, MUSIC, ROOT, RUNTIME, STAGE
 
 INDEX = DIST / "index.html"
 STATE_ROOT = ROOT
 LOG_ACTIONS = "--log-actions" in sys.argv          # e2e：见 web/docs/e2e.md
+
+# 静态产物的类型表：不信任系统注册表。`HKLM\Software\Classes\.js` 的 Content Type 被装软件写成
+# text/plain 时，aiohttp 会把 ES module 当纯文本发出去，浏览器拒绝执行 → #root 空、白屏无交互。
+# 同类故障在别的项目上出现过（用户级 HKCU 覆盖可修，但我们不要求用户改注册表）。
+MIME_GUARD = {
+    ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+    ".json": "application/json", ".svg": "image/svg+xml", ".wasm": "application/wasm",
+    ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf",
+}
+
+
+@web.middleware
+async def mime_guard(request: web.Request, handler):
+    """按后缀钉死静态产物的 Content-Type（见 MIME_GUARD 的说明）。"""
+    response = await handler(request)
+    ctype = MIME_GUARD.get(Path(request.path).suffix.lower())
+    if ctype and response.content_type != ctype:
+        response.headers["Content-Type"] = ctype
+    return response
+
 
 # 前缀 -> 目录；/assets 留给 SC2 贴图，前端自身的产物走 /static（见 vite.config.ts 的 assetsDir）。
 # /assets/extra/<slug> 是 slay_assets 之外的贴图目录（paths.EXTRA_ASSETS），必须排在 /assets 前面：
@@ -33,8 +53,10 @@ RESOURCES = (
     ("/fonts", FONTS),
     ("/stage", STAGE),
     ("/theme", MUSIC),                 # BGM：只挂 Theme/Music（不可列目录，见 paths.MUSIC）
+    # 进化腔底图：scene.html:7 按搬迁前的 Kivy 路径写死 /Theme/Blizzard/…；只挂贴图那一层（见 paths.BLIZZARD）。
+    ("/Theme/Blizzard", BLIZZARD),
     ("/model-preview", RUNTIME / "slay_dehaka_preview" / "model-preview"),
-    ("/wiki", STATE_ROOT / "Wiki"),
+    ("/wiki", STATE_ROOT / "assets" / "Wiki"),
 )
 
 # 面板 fixture 的数值按真模块推导（check-fixtures.py 只校键，这里写依据）：
@@ -92,7 +114,7 @@ async def _journey(ws: web.WebSocketResponse, hub: Hub,
 def build_app(hub: Hub, queue: asyncio.Queue[dict], dist: Path | None = None,
               runner: session_proc.Runner | None = None) -> web.Application:
     site_dist = dist or DIST
-    app = web.Application()
+    app = web.Application(middlewares=[mime_guard])
 
     async def ws_handler(request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse(heartbeat=20)
@@ -182,6 +204,19 @@ def build_app(hub: Hub, queue: asyncio.Queue[dict], dist: Path | None = None,
 
         app.router.add_get("/", index)
         app.router.add_static("/static", site_dist / "static", follow_symlinks=False)
+
+        async def version(_: web.Request) -> web.Response:
+            """版本号（Config/VERSION.txt）：选角色页的标题要显示，Kivy 是硬编码 1.3.0。"""
+            text = (STATE_ROOT / "Config" / "VERSION.txt").read_text(encoding="utf-8").strip()
+            return web.Response(text=text, content_type="text/plain")
+
+        app.router.add_get("/version", version)
+
+        async def favicon(_: web.Request) -> web.FileResponse:
+            """窗口图标（Chrome 应用窗口用 favicon；见 frontend/index.html）。"""
+            return web.FileResponse(site_dist / "favicon.png")
+
+        app.router.add_get("/favicon.png", favicon)
     else:
         async def missing(_: web.Request) -> web.Response:
             return web.Response(text="前端尚未构建：pnpm --dir web/frontend build（开发时用 pnpm dev）", status=503)

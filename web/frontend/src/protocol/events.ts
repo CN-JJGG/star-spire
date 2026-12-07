@@ -108,6 +108,12 @@ export interface RouteFrame {
    * 旧帧没有此键。
    */
   launching?: boolean;
+  /**
+   * 启动阶段行 = ctx.slay_launch_stage（slay_command_ui.py:1515 的 view.text），由
+   * slay_launch.py:232-238 的 stage() 写入，只有三条文案：准备地图和模组 / 准备快捷键配置 /
+   * 启动星际2并连接本地接口。旧帧没有此键 → 那一行不显示（screens/home/LaunchOverlay.tsx 读它）。
+   */
+  launchStage?: string;
   credits: number;
   creditFloor: number;
   mengskPending: number;

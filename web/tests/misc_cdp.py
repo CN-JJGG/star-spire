@@ -123,7 +123,8 @@ def scenario_shop(session: e2e.E2E) -> list[str]:
     # adventureMode=true）→ F3 再开商店。
     session.press("Escape")
     session.wait_js("!document.querySelector('[role=dialog]')", 5, "Esc 关掉商店")
-    switch = session.wait_js(e2e.element_js(".route__free input[role=switch]"), 5, "自由选关开关")
+    # 自由选关现在是星图顶栏的按下按钮（screens/route/RouteHud.tsx），开关语义在 aria-pressed 上。
+    switch = session.wait_js(e2e.button_js("自由选关"), 5, "自由选关开关")
     frames = session.frames()
     mark = session.backend.mark()
     session.click(switch, "自由选关开关")

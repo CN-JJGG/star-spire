@@ -89,9 +89,10 @@ export function GiftCatalog() {
 
   return (
     <div className="story-frame">
-      <div className="gift-modal">
+      {/* panel(root, border=False)（slay_adventure_gear.py:746）与 heading() 的 panel(row)（slay_room_ui.py:103） */}
+      <div className="gift-modal sc2-panel sc2-panel--borderless">
         <div className="gift">
-          <header className="gift__head">
+          <header className="gift__head sc2-panel">
             <img className="gift__head-ico" src="/assets/icons/btn-ability-spearofadun-warpharmonization.png" alt="" />
             <div>
               <div className="gift__head-title">{headline}</div>

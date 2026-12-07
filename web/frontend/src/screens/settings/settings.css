@@ -45,26 +45,17 @@
 }
 .settings__label { height: 20px; line-height: 20px; font-size: 13px; color: var(--text); }
 
-/* 快捷键仍是捕获按钮（不是表单控件），保留单独的外观。 */
-.settings__hotkey {
-  height: 34px;
-  padding: 0 10px;
-  background: var(--base);
-  border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
-  color: var(--text);
-  text-align: left;
-}
-.settings__hotkey:focus { border-color: var(--accent); outline: none; }
-.settings__hotkey { width: 220px; }
-.settings__hotkey.is-capturing { border-color: var(--accent); color: var(--accent); }
+/* 快捷键按钮的尺寸/外观在 Hotkeys.tsx 的 hotkeys.css（.sc2-btn 复刻），这里只留焦点与捕获态。 */
+.settings__hotkey:focus { outline: none; }
+.settings__hotkey.is-capturing { color: var(--accent); }
 
 /* 开关：Kivy 的 CheckBox 在设置页是 36 宽、标签在上。 */
 .settings__field--check { align-items: flex-start; }
 .settings__field--check .block-toggle__label { order: -1; height: 20px; line-height: 20px; font-size: 13px; }
 .settings__field--check .block-toggle__input { width: 36px; height: 36px; }
 
-/* 音量滑杆：Kivy Slider 宽 320。 */
-.settings__field--range .block-field__control { width: 320px; }
+/* 音量滑杆：Kivy 的 field() 不设 size_hint_x，Slider 按行宽撑满（slay_display.py:168-172）。 */
+.settings__field--range .block-field__control { width: 100%; }
 
 .settings__note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .settings__note--bad { color: var(--danger); }
@@ -80,8 +71,13 @@
 }
 .settings__footnote { height: 42px; display: flex; align-items: center; }
 
-.settings__actions { display: flex; gap: 10px; height: 38px; }
+.settings__actions { display: flex; gap: 10px; height: 48px; }
+/* 动作行高 48：Kivy 的 field() 把控件直接塞进 72 高的行（slay_display.py:157,168-172），
+   72 − 标签 20 − 间距 4 = 48，按钮 size_hint_y 默认 1 就吃满这一格。页脚另算 36（:228）。 */
 .settings__actions .btn { min-width: 160px; }
+/* 控制台页那两个动作按钮：Kivy 的 field() 把 Button 直接放进竖向 BoxLayout（slay_display.py:170-172），
+   size_hint_x 默认 1 → 撑满整行；实测 Kivy 截图里就是整行 883px，不是 124px 的小按钮。 */
+.settings__actions--wide .btn { flex: 1; min-width: 0; }
 
 .settings__changelog { gap: 12px; }
 .settings__changelog section { display: flex; flex-direction: column; gap: 8px; }
@@ -119,10 +115,12 @@
 /* auto_dismiss=False 的 Popup（:247）：固定遮罩，点外面不关，只有两个按钮或超时能结束。 */
 .settings__confirm {
   position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
-  background: rgb(2 6 10 / 62%);
+  background: color-mix(in srgb, var(--base) 62%, transparent);
 }
 .settings__confirmBody {
   width: min(520px, 86vw); padding: 18px; display: grid; gap: 12px;
   background: var(--base); border: 1px solid var(--accent);
 }
+/* 保留确认弹窗的按钮行不是 field() 行：Kivy 明确给 36（slay_display.py:247），别跟着动作行涨到 48。 */
+.settings__confirmBody .settings__actions { height: 36px; }
 .settings__confirmText { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text); }

@@ -1,0 +1,71 @@
+/*
+ * 顶栏几何 —— 移植 slay_theme.py:558-570。
+ * 外观一律取 styles/sc2.css 的基元（按钮 = button() 的四态贴图，颜色全部来自 tokens.css）；
+ * 本文件只补这条横向盒子：尺寸照抄 dp 原值（1dp = 1px），底纹照抄 panel(top, border=False)。
+ */
+
+.navbar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;      /* BoxLayout spacing=dp(10)  :558 */
+  height: 46px;   /* size_hint_y=None, height=dp(46)  :558 */
+  /* padding=(dp(14),dp(5))：按钮高 40，在 46 的条里纵向居中，纵向内边距不再叠加 */
+  padding: 0 14px;
+  /* panel(top, border=False)：填充 surface@.98，不画 1px 边线与顶部亮线  :287-322 */
+  background-color: color-mix(in srgb, var(--surface) 98%, transparent);
+}
+
+/* 颗粒贴图（:294 的 grain，Kivy 把 4×620 的贴图拉伸铺满整个控件） */
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/command/ui_battlenet_glue_campaign_panelbg.png") center / 100% 100% no-repeat;
+  opacity: var(--grain-alpha);
+  pointer-events: none;
+}
+
+/* 内容压在颗粒之上 */
+.navbar > * { position: relative; }
+
+/* crest：Image(size_hint_x=None, width=dp(30))，等比放进 30×36 的格子  :559-560 */
+.navbar__crest {
+  flex: none;
+  width: 30px;
+  align-self: stretch;
+  background: url("/assets/ui_battlenet_glue_campaign_floatingraceicon_terr.png") center / contain no-repeat;
+}
+/* 图标随阵营换：palette()['icon'] 分别是 terr/zerg/prot（slay_theme.py:26-30） */
+:root[data-theme="zerg"] .navbar__crest {
+  background-image: url("/assets/ui_battlenet_glue_campaign_floatingraceicon_zerg.png");
+}
+:root[data-theme="protoss"] .navbar__crest {
+  background-image: url("/assets/ui_battlenet_glue_campaign_floatingraceicon_prot.png");
+}
+
+/* 按钮：cmd() 一律 size_hint_y=None, height=dp(max(40,36)) = 40  :559 */
+.navbar__menu,
+.navbar__link,
+.navbar__settings {
+  flex: none;
+  height: 40px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.navbar__menu { width: 88px; }      /* :561 */
+.navbar__link { width: 112px; }     /* :564 */
+.navbar__settings { width: 80px; }  /* :568-569 */
+
+/* 页名：Label(font_size=dp(14), halign='left')，size_hint_x 默认 1 吃掉剩余宽度  :567 */
+.navbar__page {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -20,9 +20,12 @@
 | 门禁 | 层 | 说明 |
 |---|---|---|
 | `pnpm typecheck`、`check-protocol.py` | L0 | 名字与类型 |
+| `check-fixtures.py` | L0 | fixture 的键/值与 emit 源码对得上（`--selftest` 守值规则） |
+| `check-pages.py` | L0 | Kivy 真页面有没有 React 落点（清单 `page-checklist.md` 是唯一人工输入） |
 | `baseline.py --check` | L1 | 只证明渲染没变 |
 | `e2e.py` | L1 + 真浏览器 | 真点击、真 WS，但帧是 fixture |
-| `unittest web/tests` | L0+1+2+3 | `test_hub/test_fixtures/test_server` 起真 aiohttp；`test_kivy_free` 走真 handler；`test_session_boot` 起真子进程 |
+| `state_matrix_probe.py`（走 `probes.py`） | L1 + 真浏览器 | 可达状态 × 可点按钮逐个真点，断言不落到空白/错误页 |
+| `unittest web/tests` / `test.py -j 4` | L0+1+2+3 | `test_hub/test_fixtures/test_server` 起真 aiohttp；`test_kivy_free` 走真 handler；`test_session_boot` 起真子进程 |
 | `acceptance.py` | L0 | 结构完备度，不代表功能完备 |
 
 ## 必须真起后端的三类事
@@ -39,6 +42,14 @@ Runtime/Python/python.exe -m unittest discover -s web/tests -v
 
 # L1 的浏览器层：真点击 + 真 WS
 Runtime/Python/python.exe web/scripts/e2e.py
+
+# 一条命令跑全部门禁（含 e2e / baseline；--skip 掉慢的）
+Runtime/Python/python.exe web/scripts/gate.py
+Runtime/Python/python.exe web/scripts/gate.py --skip e2e,baseline
+
+# 浏览器探针（状态 × 控件矩阵、导航扫描、选角页…）：不进 CI，按需跑
+Runtime/Python/python.exe web/scripts/probes.py --list
+Runtime/Python/python.exe web/scripts/probes.py --only nav_scan,state_matrix
 
 # L3 真会话（需要存档；没有就跳过，不许用假帧顶替）
 Runtime/Python/python.exe web/scripts/dev.py --run "<存档目录>"
@@ -125,7 +136,7 @@ PROBE_AP_PORT=38070 Runtime/Python/python.exe Runtime/Archipelago/SlayTheStarCra
 - **触屏惯性**、OS 级鼠标移出窗口：headless 环境不可复现，只能靠指针捕获语义 + 人工核对。
 ### L2 覆盖不到的动作分支（缺什么才能跑）
 
-`web/tests/test_actions_l2.py`（桩 env 在 `web/tests/_env.py`）真跑了 53 条处理器分支。
+`web/tests/test_actions_l2.py`（桩 env 在 `web/tests/_env.py`）真跑了 57 条处理器分支。
 下面这些分支**没有**测试，因为跑通它们需要的东西不在 L2 的范围内；补测试前先补这些依赖，
 不许用假帧顶替：
 
@@ -269,3 +280,27 @@ echo '{"version":1,"mode":"adventure","preset":2,"races":["terran"],"player":"Pr
 与实际运行无关 —— 上面那次真生成全程只多一条 `_speedups not available. Falling back to pure
 python LocationStore.` 的警告，其余一切照跑。所以正确做法是**跳过 gate**，不是补装 wheel
 （本机也不许联网装）。
+
+## CI 里跑什么（`.github/workflows/ci.yml`）
+
+干净 checkout 的判据：只有入库文件（`git archive HEAD`），没有 `Runtime/Archipelago` 引擎、
+没有 `Runtime/Python`、没有 Blizzard 资产、没有 `node_modules`。本地用 Python 3.12 实测：
+
+| 命令 | 需要什么 | 干净 checkout 结果 |
+|---|---|---|
+| `python web/scripts/check-protocol.py` | 纯标准库；读 `app/session.py`、`web/backend/slay_web/{protocol.py,actions/}`、`frontend/src/protocol/*.ts` | ✅ 19 events / 53 actions 对齐，exit 0 |
+| `python web/scripts/check-fixtures.py` | 纯标准库；`Runtime/Archipelago/worlds/sc2/mission_tables.py` 缺失只 warn 并跳过 world 校验 | ✅ FIXTURES_OK，exit 0 |
+| `python web/scripts/acceptance.py` | 纯标准库；依赖 `web/.github/workflows/frontend.yml` 仍在场 | ✅ ACCEPTANCE 5/5，exit 0 |
+| `python web/scripts/check-file-size.py` | 纯标准库；只告警，永远 exit 0 | ✅ exit 0（本机 6 个文件超限） |
+| `python web/scripts/check-docs.py` | **需要引擎**：`unittest.discover` 会 import 4 个 L2 模块（`test_fields_l2` / `test_icons_l2` / `test_new_content_l2` / `test_summary_l2`），顶层 `import worlds.sc2...`；另外要 `aiohttp` / `websockets` | ❌ exit 2（4 个 `_FailedTest`）；CI 里有引擎才跑，否则打 warning 跳过 |
+| `python web/scripts/test.py -j 4` | 纯标准库 + `aiohttp` / `websockets`；引擎相关模块由脚本按 `Runtime/Archipelago/Utils.py` 不存在自行跳过 | CI `tests` job |
+| `pnpm -C web/frontend install --frozen-lockfile` → `typecheck` → `build` | Node 22 + pnpm 11（`pnpm-lock.yaml` 是 v9.0） | ✅ 本机 pnpm 11.21 / node 24 实测通过（96 modules，163ms） |
+
+三个 job：
+
+- `frontend`：`pnpm install --frozen-lockfile` → `pnpm typecheck` → `pnpm build` → 调 `check-file-size.py`（告警不拦路）。
+- `gates`：`check-protocol.py`、`check-fixtures.py`、`check-docs.py`（有引擎才跑）、`acceptance.py`；**不装第三方包** —— 上面三道能跑的门禁都是纯标准库。
+- `tests`：`python web/scripts/test.py -j 4`；装 `aiohttp websockets`（`web/tests` 的 L1/L2 需要）。
+
+触发是 `push` 到 `main` + `pull_request`，`concurrency` 按 ref 取消旧跑。CI 里**不跑**的：`smoke.py` / `e2e.py` / `baseline.py`（要浏览器或完整运行时）、`dev.py`（要真存档）。这些的判断标准见本页开头「分层」。
+

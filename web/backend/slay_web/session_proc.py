@@ -111,6 +111,8 @@ class Runner:
         )
         assert proc.stdout and proc.stdin
         self.proc = proc
+        # 新会话起来了：清空「idle 下已提示过的动作」，否则下一段 idle 里这些动作会重新静默。
+        type(self)._idle_notified = set()
         out = asyncio.create_task(self._pump_out(proc))
         exited = asyncio.create_task(proc.wait())
         switched = asyncio.create_task(self._wake.wait())
@@ -128,7 +130,13 @@ class Runner:
                 with contextlib.suppress(asyncio.CancelledError):
                     await task
         if not next_target and not closing:      # 用户主动关闭不算「会话报错结束」
-            await self.hub.broadcast({"event": "error", "message": "会话已结束。"})
+            # 退出码区分正常结束与崩溃：close 动作是 session.py 自己返回（退出码 0），
+            # 以前也发 error，前端把整页打成错误页（sm-frontend 的 E2）。
+            if proc.returncode:
+                await self.hub.broadcast({"event": "error",
+                                          "message": f"会话异常结束（退出码 {proc.returncode}）。"})
+            else:
+                await self.hub.broadcast({"event": "notice", "message": "旅程已结束。"})
 
     async def _pump_out(self, proc: asyncio.subprocess.Process) -> None:
         assert proc.stdout
@@ -143,11 +151,24 @@ class Runner:
                 continue
             await self.hub.broadcast(frame)
 
+    # 每个 action 各自只提示一次（同一句文案）。用 set 而不是单个字符串：
+    # 单值会让「第一个动作拿到提示、其后 48 个一个字节都不回」（实测 sm-actions 报的 P0）。
+    # 换代起进程后 clear()，见 _cycle。
+    _idle_notified: set[str] = set()
+
     async def _pump_in(self) -> None:
         while True:
             frame = await self.queue.get()
             proc = self.proc
             if proc is None or proc.stdin is None or proc.returncode is not None:
+                # idle（桌面入口不预载会话）时没有子进程可转发：不吭声会让界面「点了没反应」
+                # （面板由帧推导，50 个动作会永远等帧）。回一条 notice，同一句只发一次。
+                action = frame.get("action")
+                if action and action != "close":     # 退出不需要回声
+                    if action not in self._idle_notified:
+                        self._idle_notified.add(action)
+                        await self.hub.broadcast({"event": "notice",
+                                                  "message": "还没有旅程：请先「开始新的冒险」或「读取旅程」。"})
                 continue
             try:
                 proc.stdin.write((json.dumps(frame, ensure_ascii=False) + "\n").encode())

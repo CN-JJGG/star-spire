@@ -128,7 +128,7 @@ export function GearArchive({ archive, running, detail, focus, onClose }: {
 
       {entry ? (
         <div className="gear__veil">
-          <section className="gear__detail" role="dialog" aria-modal="true" aria-label={entry.title}>
+          <section className="gear__detail sc2-panel" role="dialog" aria-modal="true" aria-label={entry.title}>
             <header className="gear__detail-head">
               <span className="gear__ico gear__ico--lg">
                 <img src={assetUrl(entry.icon) ?? ""} alt="" />

@@ -47,7 +47,7 @@ export function useTip() {
 
   const card = tip
     ? createPortal(
-        <div className="tip" role="tooltip" style={{ left: tip.left, top: tip.top, maxWidth: MAX_WIDTH }}>
+        <div className="tip sc2-panel" role="tooltip" style={{ left: tip.left, top: tip.top, maxWidth: MAX_WIDTH }}>
           {tip.content}
         </div>,
         document.body,

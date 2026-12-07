@@ -1,21 +1,20 @@
 # 打包：怎么做出一个「小体积、双击就开」的 exe
 
-结论先说：**复用 `Runtime/Python` + 瘦启动器**。负载 **50.99 MB**（Python 50.42 + 应用 0.56），
-资源 485.23 MB **不复制**（装到安装根后按相对路径解析），后端冷启动 **680 ms**。
-本文的体积/启动数字都是本机（Windows，Python 3.13.16）**实测**，测量时间
-**2026-12-06 12:26–12:28（+08:00）**（前端 `dist` 构建于 12:26:38，发布产物组装于 12:26:49），
-复现命令见第五节；PyInstaller / Nuitka 两行因为本机没装这些工具、也不联网装包，
-**明确标为估算**。
+结论先说：**复用 `Runtime/Python` + C 启动器**。发布负载 **51.86 MB**（Python 50.42 + 应用 1.43），
+资源 **≈634 MB 不复制**（装到安装根后按相对路径解析：`assets/` + `Runtime/Archipelago` + `app/`）。
+体积取自 `dev/build/release/MANIFEST.json`（**2026-12-06 21:05（+08:00）** 组装）；
+冷启动 680 ms 与瘦身前后对比仍是 12:26 那一轮实测（瘦身脚本没改，负载变大后未复测）。
+复现命令见第五节；PyInstaller / Nuitka 两行因为本机没装这些工具、也不联网装包，**明确标为估算**。
 
 工具都在 `web/packaging/`：
 
 | 文件 | 干什么 |
 |---|---|
 | `slim_runtime.py` | 按排除清单把 `Runtime/Python` 复制成小的；源目录只读 + 自检 import |
-| `build_release.py` | 组装 `web/_build/release/`，写 `MANIFEST.json`，起后端自检 |
+| `build_release.py` | 组装 `dev/build/release/`，写 `MANIFEST.json`，起后端自检 |
 | `verify_release.py` | 用发布目录里的解释器验「运行时没有 kivy + 进事件房间仍通」 |
 | `bench_startup.py` | 冷启动测量（下表数字由它产出，可复现） |
-| `launcher_stub.py` | 被 PyInstaller 冻成 `星际尖塔.exe` 的 20 行外壳 |
+| `launcher/` | C 启动器（`main.c` + `build.cmd`）；产物 `星际尖塔.exe`，不入库 |
 | `_import_probe.py` | 瘦身自检探针（缺哪个模块就报哪个） |
 
 ---
@@ -24,11 +23,11 @@
 
 | 方案 | 谁解释 `session.py` | 体积 | 冷启动（双击→可交互） | 维护成本 | 依据 |
 |---|---|---|---|---|---|
-| **复用运行时 + 瘦启动器（采用）** | 安装根里的 `Runtime/Python` | **50.99 MB**（运行时 50.42 + 应用 0.56） | **0.68 s**（后端就绪 680 ms）+ 窗口 ~1–2 s | 低 | **实测** |
+| **复用运行时 + C 启动器（采用）** | 安装根里的 `Runtime/Python` | **51.86 MB**（运行时 50.42 + 应用 1.43） | **0.68 s**（后端就绪 680 ms，12-06 12:26 实测）+ 窗口 ~1–2 s | 低 | **实测** |
 | PyInstaller onedir | 冻结的解释器 | ≈ 20–25 MB | ≈ 0.6–1.2 s | 中 | 估算：解释器本体 22.63 MB + 实际导入的 site-packages 4.1 MB（都实测，PyInstaller 会裁掉一部分） |
 | PyInstaller onefile | 冻结的解释器 | ≈ 18–22 MB | ≈ 2–4 s（先解压到 %TEMP%） | 高 | 估算（upx 后体积 + 解压时间） |
 | Nuitka `--standalone` | 编译进 .pyd 的解释器 | ≈ 30–45 MB | ≈ 0.5–1 s | 高（C 工具链、每版重编） | 估算 |
-| embeddable + zipapp | 安装根里的 `Runtime/Python` | **50.99 MB**（= 实测运行时 + 负载） | ≈ 0.6–0.7 s | 低 | 体积按实测组件求和；多一次 zipimport 扫描属估算 |
+| embeddable + zipapp | 安装根里的 `Runtime/Python` | **51.86 MB**（= 实测运行时 + 负载） | ≈ 0.6–0.7 s | 低 | 体积按实测组件求和；多一次 zipimport 扫描属估算 |
 
 说明：
 
@@ -108,50 +107,49 @@ IMPORT_OK aiohttp, websockets, orjson, yaml, slay_web.entry  (python 3.13.16, 29
 ```
 RELEASE_SIZE（MANIFEST.json 不计入）
   Runtime/Python      50.42 MB   1062 files
-  应用负载              0.56 MB     48 files
-  合计                 50.99 MB   1110 files
-  含 MANIFEST          50.99 MB   1111 files
+  应用负载              1.43 MB     57 files
+  合计                 51.86 MB   1119 files
 RESOURCES_NOT_COPIED（装到安装根后按相对路径解析）
-  Theme                                      200.06 MB
-  Runtime/Archipelago                        285.14 MB
-  Runtime/Archipelago/slay_assets             90.82 MB
-  Runtime/Archipelago/slay_fonts              16.51 MB
-  session.py                                   0.02 MB
+  assets                                    262.48 MB  1531 files
+  Runtime/Archipelago                       371.35 MB  2473 files
+  Runtime/Archipelago/slay_assets            90.83 MB  1367 files
+  Runtime/Archipelago/slay_fonts             16.51 MB     3 files
+  app                                         0.24 MB    19 files
 ```
 
-`web/_build/release/` 的目录（**解压到安装根**，与 `session.py` / `Theme` / `Runtime/Archipelago` 同级）：
+`dev/build/release/` 的目录（**解压到安装根**，与 `app/` / `assets/` / `Runtime/Archipelago` 同级）：
 
 ```
 release/
 ├── Slay.py               发布入口：设路径 → web/host/launcher.py 的 main()（不重写监督逻辑）
 ├── Slay.cmd              没有 exe 时的兜底：pythonw 最小化起 Slay.py
-├── launcher_stub.py      冻 exe 用的 20 行外壳（PyInstaller 的输入）
-├── pyinstaller.spec      pyinstaller pyinstaller.spec → onedir 的「星际尖塔.exe」
 ├── MANIFEST.json         版本 / 构建时间 / 文件数 / 体积账 / 自检结果
-├── Runtime/Python/       瘦身后的运行时（50.42 MB）
+├── Runtime/Python/       瘦身后的运行时（50.42 MB，1062 files）
 └── web/
     ├── backend/slay_web/ 后端包（19 个 .py，46.5 KB）
-    ├── frontend/dist/    前端产物（3 个文件，338,084 B）
-    ├── frontend/src/fixtures/  离线数据（20 个，152.6 KB；只为自检/演示，真机用 --run <存档>）
+    ├── frontend/dist/    前端产物（5 个文件，562,959 B）
+    ├── frontend/src/fixtures/  离线数据（只为自检/演示，真机用 --run <存档>）
     ├── host/launcher.py  监督者（原样拷贝，16.2 KB）
     └── scripts/dev.py    后端启动器（原样拷贝，1.0 KB）
 ```
 
 体积账要点：
 
-- **运行时 vs 资源分开报**：负载 50.99 MB；不复制的是 `Theme` + `Runtime/Archipelago` + `session.py`
-  ≈ 485.23 MB。装完的安装根 ≈ **536 MB**，其中只有 50.99 MB 是这次发的东西。
-- `slay_assets`（90.82 MB）与 `slay_fonts`（16.51 MB）**在** `Runtime/Archipelago` 里面，别重复相加。
-- `Runtime/Archipelago` 与 `Theme` 都按 `slay_web/paths.py` 的 `ROOT = parents[3]` 解析 ——
+- **运行时 vs 资源分开报**：负载 51.86 MB；不复制的是 `assets/`（262.48 MB）+ `Runtime/Archipelago`
+  （371.35 MB）+ `app/`（0.24 MB）≈ 634 MB。装完的安装根 ≈ **686 MB**，其中只有 51.86 MB 是这次发的东西。
+- `slay_assets`（90.83 MB）与 `slay_fonts`（16.51 MB）**在** `Runtime/Archipelago` 里面，别重复相加。
+- `assets/`、`app/` 与 `Runtime/Archipelago` 都按 `slay_web/paths.py` 的 `ROOT = parents[3]` 解析 ——
   **发行物不能挪出安装根**，放错层级的表现是后端 503「前端尚未构建」或 `/assets` 全 404。
 
-exe 的两条路（`distlib` 缺席，本仓库不联网装包）：
+exe 只有一条路（不再用 PyInstaller）：
 
-- 今天就能用：`Slay.cmd`（双击 → `pythonw Slay.py`，无控制台窗口）。
-- 有 PyInstaller 的构建机：`pyinstaller pyinstaller.spec` → onedir 的 `星际尖塔.exe`
-  （估算 ≈ 7 MB，只冻外壳）。onedir 而不是 onefile，原因见第六节第 3 条。
-- `distlib`（能合成 `t.exe`/`w.exe` 模板的那个包）不在 `Runtime/Python` 里，所以没有
-  「零依赖造 exe」这条路；`MANIFEST.json` 的 `launch.exe.distlib` 会如实写这一条。
+- `web/packaging/launcher/build.cmd` 用 MSVC（`cl`，失败退 MinGW `gcc`）编译 `main.c`，
+  产物 `星际尖塔.exe` 落在仓库根（`.gitignore` 里，不入库）。它只做一件事：找到同目录的
+  `Runtime\Python\pythonw.exe`，把 `Slay.py` 拉起来，自己立刻退场 —— 窗口由后端 + Edge `--app` 负责。
+- 没有 exe 时 `Slay.cmd` 等价（`pythonw Slay.py`，无控制台窗口）。发行版带源码，`MANIFEST.json`
+  的 `launch.note` 写明这一点。
+- `distlib`（能合成 `t.exe`/`w.exe` 模板的那个包）不在 `Runtime/Python` 里；本仓库不联网装包，
+  所以只有 C 启动器这一条路。
 
 ## 五、怎么验
 
@@ -159,14 +157,14 @@ exe 的两条路（`distlib` 缺席，本仓库不联网装包）：
 python -X utf8 web/packaging/slim_runtime.py      # BEFORE/AFTER/节省比例 + IMPORT_OK
 python -X utf8 web/packaging/build_release.py     # 组装 + 自检 + RELEASE_SELFCHECK_OK
 python -X utf8 web/packaging/verify_release.py    # 无 kivy 运行时下跑「进事件房间」+ RELEASE_KIVY_FREE_OK
-python -X utf8 web/packaging/bench_startup.py --python web/_build/release/Runtime/Python/python.exe
+python -X utf8 web/packaging/bench_startup.py --python dev/build/release/Runtime/Python/python.exe
 ```
 
 自检做的事（全标准库，不开 GUI、不依赖 `websockets`）：
 
 1. 用 release **自带的** `Runtime/Python/python.exe` 起 `web/scripts/dev.py --fixtures --port 0`；
 2. 等 `SLAY_WEB_READY {"port": …}`；
-3. `urllib` 拉 `/` → 200 + 397 B 的 HTML；
+3. `urllib` 拉 `/` → 200 + 585 B 的 HTML（21:05 组装那版）；
 4. 手搓 WS 握手连 `/ws`，首帧必须是 `{"event": "ready"}`；
 5. 收掉整棵后端进程树，末行打
    `RELEASE_SELFCHECK_OK version=1.3.0 port=… http=200 ws=ready`。
@@ -174,7 +172,7 @@ python -X utf8 web/packaging/bench_startup.py --python web/_build/release/Runtim
 真入口也单独验过（`Slay.py → launcher.py → dev.py` 全链路，只是不开窗）：
 
 ```
-cd web/_build/release && PYTHONDONTWRITEBYTECODE=1 Runtime/Python/python.exe -B -X utf8 -s Slay.py --self-check
+cd dev/build/release && PYTHONDONTWRITEBYTECODE=1 Runtime/Python/python.exe -B -X utf8 -s Slay.py --self-check
 # [self-check] port=57489 节点=7 军费=800
 # SELF_CHECK_OK
 ```
@@ -184,7 +182,7 @@ cd web/_build/release && PYTHONDONTWRITEBYTECODE=1 Runtime/Python/python.exe -B 
 （桩规则 + 桩上下文 + kivy 导入拦截器），只把解释器与后端目录换成发布目录里的那份：
 
 ```
-RELEASE …\web\_build\release
+RELEASE …\dev\build\release
 --- 运行时里有没有 kivy（exit=0）---
 python 3.13.16
 KIVY_ABSENT_OK
@@ -202,24 +200,15 @@ RELEASE_KIVY_FREE_OK python=3.13.16 backend=web\backend
 
 ```bash
 diff <(cd web/frontend/dist && sha256sum index.html static/*) \
-     <(cd web/_build/release/web/frontend/dist && sha256sum index.html static/*) \
+     <(cd dev/build/release/web/frontend/dist && sha256sum index.html static/*) \
   && echo FRONTEND_DIST_MATCH_OK
 ```
 
-2026-12-06 这一轮的实际输出（当前前端 `index-qRRh1bXB.js` + `index-B7u3wTkO.css`）：
+只认命令输出的 `FRONTEND_DIST_MATCH_OK`，**别抄本文的旧哈希**：前端每次构建都会换文件名
+（2026-12-06 21:05 那版 `dist` 是 5 个文件、562,959 B），哈希随内容变。
 
-```
-FRONTEND_DIST_MATCH_OK
----
-e82eb44763a2fde91217f419bf58f8317d6084eb9d1bf2959339ebca5ba8c568  index.html
-639d08139c37bb17f0248077891a44c11c5c4920430d3a785644467eb62f35ca  static/index-qRRh1bXB.js
-2a6df72ab9d31ad1ecd2b4a4c101558197d74857107c3222fb8bf3382a4c879b  static/index-B7u3wTkO.css
-```
-
-上一版发布里是 `index-BfR4bzbX.js`（252,266 B，2026-12-06 12:01 组装），这一轮换成
-`index-qRRh1bXB.js`（281,034 B）—— 文件名里就是内容哈希，**不一样就是不一样**。
-
-冷启动实测（`bench_startup.py --runs 5`，中位数；发布物是**刚组装完、没有 `.pyc`** 的状态）：
+冷启动实测（`bench_startup.py --runs 5`，中位数；发布物是**刚组装完、没有 `.pyc`** 的状态；
+下面这次跑的是旧路径 `web/_build/release`，现在产物在 `dev/build/release`）：
 
 ```
 COLD_START web/_build/release/Runtime/Python/python.exe  (5 runs, median)
@@ -238,12 +227,12 @@ COLD_START Runtime/Python/python.exe        # 瘦身前（带着 .pyc）  (5 run
 
 ## 六、坑（每条都在这台机器上撞过或验过）
 
-1. **构建机的 Python 必须 3.13。** PyInstaller 跟随解释器：用 3.14 打的 exe 会要求 3.14 的 VC 运行时，
-   而这里的 `python313.dll` / `python313.zip` / `python313._pth` 都是 3.13 的。
-2. **`--windowed`（`console=False`）会吞 stdout。** `SLAY_WEB_READY`、后端崩溃栈、协议报错全看不见。
+1. **构建机要有 C 工具链（MSVC 或 MinGW）。** 启动器只转发进程，不绑解释器版本；但运行时目录是
+   3.13.16（`python313.dll` / `python313._pth`），换解释器版本要整套重来。工具链都没有时退回 `Slay.cmd`。
+2. **C 启动器没有控制台，也不转发后端的 stdout。** `SLAY_WEB_READY`、后端崩溃栈、协议报错全看不见。
    调试一律 `Runtime\Python\python.exe -X utf8 Slay.py --fixtures`；exe 只负责双击。
-3. **onefile 每次启动解压到 `%TEMP%`。** 被杀软拦过、被清理工具删过、启动多 1.5–3 s。
-   要 exe 就用 onedir；本方案干脆不让 exe 承担后端。
+3. **冻结方案（PyInstaller）我们不用，别再引回来。** onefile 每次启动解压到 `%TEMP%`（被杀软拦过、
+   被清理工具删过、启动多 1.5–3 s）；onedir 也只能冻外壳。本方案的 exe 是 C 启动器，后端仍由 `Runtime/Python` 解释。
 4. **WebView2 运行时依赖 —— 本方案没有。** 窗口是 Chrome/Edge 的 `--app`，系统自带；
    换 pywebview/WebView2 就多一条「用户机器没 WebView2 → 双击一闪就没」（同 `web/docs/host.md` 的结论）。
 5. **便携运行时带 `python313._pth`：PYTHONPATH 会被忽略。** 实测 `PYTHONPATH=web/backend` 仍然
@@ -260,15 +249,16 @@ COLD_START Runtime/Python/python.exe        # 瘦身前（带着 .pyc）  (5 run
    入口同样先置标志再 `import launcher`；`build_release.py` 写 MANIFEST 前 prune `__pycache__`。
    复测（不设任何环境变量）：自检前 0 个 `.pyc`，自检后 **1 个** ——
    `Runtime/Python/Lib/site-packages/_distutils_hack/__pycache__`，来自解释器启动时 site 的 `.pth`，
-   早于 `Slay.py` 设置标志，无法用代码避免；文件数 1110 → 1111。要严格对齐 MANIFEST 就删掉那个目录。
+   早于 `Slay.py` 设置标志，无法用代码避免；文件数 +1。要严格对齐 MANIFEST 就删掉那个目录。
 
 ## 七、缺口（如实记）
 
-- PyInstaller / Nuitka 两行是估算：本机没装，规则也不许联网装包。要变成实测，在构建机跑
-  `pyinstaller pyinstaller.spec` 后把 `dist/星际尖塔/` 的体积填回来。
+- PyInstaller / Nuitka 两行是估算（本机没装，规则也不许联网装包）；本方案已不走冻结路线，留着只作对比。
 - 「双击 → 窗口可交互」只验到后端就绪（`Slay.py --self-check`），窗口本身没进 CI（会弹 GUI）。
-- `launcher_stub.py` 只验了失败路径（没有 `Runtime/Python` 时退出码 2 + 提示）；成功路径要等真 exe。
+- C 启动器的失败分支（缺 `Runtime\Python\pythonw.exe` 或 `Slay.py` → MessageBox + 退出码 2）
+  只在 `main.c` 里核过，没编一份坏环境实测。
 - 按清单保留的 kivy 生态残留（`asynckivy` / `materialyoucolor` / `garden` / `PIL`）没有清，见第三节末。
-- 本轮（2026-12-06 12:26–12:28）用**当前前端**重打并由无 kivy 的发布运行时复验：瘦身 import 自检、release 自检、
-  `Slay.py --self-check`、事件房间 `choose` 分支全部通过，并核对了「打包的 JS == 当前 `dist` 的 JS」
-  （`FRONTEND_DIST_MATCH_OK`）。除第六节新增的「自检会落 `.pyc`」（第 9 条）外没有别的发现。
+- 2026-12-06 12:26–12:28 那一轮用当时的前端重打并由无 kivy 的发布运行时复验：瘦身 import 自检、release 自检、
+  `Slay.py --self-check`、事件房间 `choose` 分支全部通过，并核对「打包的 JS == 当前 `dist` 的 JS」（`FRONTEND_DIST_MATCH_OK`）。
+- 21:05 又按 `assets/` 重组后的目录重打了一次（本文体积数字取自这一版 `MANIFEST.json` 的 `built_at`）；
+  除第六节第 9 条「自检会落 `.pyc`」外没有别的发现。

@@ -3,48 +3,52 @@
 > 口径沿用 [parity-gaps.md](parity-gaps.md) §0：只统计 Kivy 侧**用户可触达**的行为与控件，
 > ✅ 已移植 / ⚠️ 部分 / ❌ 缺失 / ⛔ 不适用 / ➕ React 超前。
 > 本轮把清单里**所有 ❌ 与 ⚠️ 行逐条重读当前源码**重判（77 行，含 1.18 的结论行），行号都是当前版本。
+> 2026-12-06 晚又按当前工作树复核了换皮 / 顶栏 / 选角 / 仓库 / 阻断这一批（改判见 §1 末段与 §2 表）。
 
 ## 1. 结论
 
-**没有做到「完全移植」。** 200 条可判定项里已有 153 条 1:1（✅）、36 条能用但有字段或行为差（⚠️）、
-2 条仍缺（❌）、8 条不适用（⛔）、1 条是 React 超前（➕）。缺的 2 条是卡片信息行
-与设置页「感谢参与方」入口。分解、`launch accepted=false` 的提示与练习入口已补（2026-12-06：
-`actions/inventory.py` 的 `salvage`、`actions/battle.py` 的 notice + `session/store.ts` 保留简报、
-`actions/practice.py` + `screens/story/Briefing.tsx` 的「练习模式」；证据 `web/tests/test_salvage_practice.py`、
-`web/tests/final_cdp.py`、`web/tests/practice_probe.py`）。指挥官详情六项与装备档案 / 遗物详情已补（2026-12-06：
-`screens/facility/CommanderPanel.tsx`、`screens/inventory/GearArchive.tsx`，帧字段 `facility.detail` /
-inventory 的 `archive`）。BGM 与「纯前端杂项」那一批也已补；冒险完成总结与启动中遮罩的**面板**也补了；
-总结的正文已接后端（route 帧 `summary`），启动遮罩的收起帧也已接 route 帧 `launching`（均 2026-12-06，见 §3）。
-所以「完全移植」的剩余工作主要是**打通协议与后端出口**，而不是补界面。
+**没有做到「完全移植」。** 202 条可判定项里已有 169 条 1:1（✅）、23 条能用但有字段或行为差（⚠️）、
+0 条仍缺（❌）、8 条不适用（⛔）、2 条是 React 超前（➕）（2026-12-06 晚按 §1.1–§1.15 表行重数）。
+**上一轮唯一的 ❌（§1.12 旅程创建的在途阻断）本轮已补**：`screens/setup/BusyModal.tsx` + `App.tsx` 的 `busy`
+（生成 `:128` / 读档 `:136` 置忙；新帧 `:87`、后端回话 `:96`、120 s 兜底 `:104` 收起；模态遮罩挡住底下控件）。
+本轮另外改判 8 条 ⚠️→✅（顶栏只重做了结构、仍缺两个链接，不计入）：按钮音效与四态贴图
+（`screens/settings/sfx.ts` + `styles/sc2.css`）、界面音效开关 / 音量、控制台打开即聚焦、星图缩放滑杆、
+移除单位的总费用与禁用、临时禁用的文案与状态位、旅程创建的三组页（`DifficultyStep` / `ExtraStep` / `DeveloperStep`）。
+另有 3 条从「缺」收窄为「部分」并更新了理由：仓库检视栏（`inv__side` 已补，差品质行）、
+消耗品「为下一战准备」（`arm` 已补，差 combat 文案）、事件详情相关科技网格（已补，差消耗品丢弃）。
+（历史：卡片信息行、感谢参与方、分解、`launch accepted=false`、练习入口、指挥官详情六项、装备档案 / 遗物详情、
+BGM、总结与遮罩面板、`summary` / `launching` 帧，均 2026-12-06 已补。）
+所以「完全移植」的剩余工作是**少量字段 + 两个顶栏链接 + 仓库分类侧栏 / 视图切换**，不再有整块界面缺失。
 
 ## 2. 剩余项（数量 + 分类）
 
-总数：**❌ 2 条 + ⚠️ 35 条**（清单第 2 节的 32 条可执行口径里，22 条已闭环、10 条仍有工作）。
+总数：**❌ 0 条 + ⚠️ 23 条**（清单第 2 节的 32 条可执行口径里，24 条已闭环、8 条仍有工作；2026-12-06 晚按行重数）。
 ❌ 的完整清单与「补它要动哪些文件」见 [parity-gaps.md](parity-gaps.md) §3，这里只按类归并：
 
 | 类别 | ❌ 条数 | 代表项 | 主要落点 |
 |---|---|---|---|
 | A. 旅程创建字段 | 0 | ✅ 已补（2026-12-06，见 parity-gaps §1.12）： 战争迷雾、游戏速度、固定三族工人祝福、扩展商店栏位 / 开局亚顿之矛 / 开局凯瑞甘 | `Runtime/Archipelago/generate.py`、`slay_launcher.py`、`web/frontend/src/screens/setup/` |
 | B. 商店 / 仓库信息层 | 0 | ✅ 已补（2026-12-06）：持有 ×N / 等级 / 来源在商店与仓库卡都显示（同一份 `holding_text` / `origin_text`，即 `slay_command_ui.py:219-230` 的原文，仓库行见 `actions/inventory.py` 的 `snapshot()`）；分解已补（`actions/inventory.py` 的 `salvage` + 仓库卡片「分解」，见 parity-gaps §1.6）；装备档案与遗物详情已补（`screens/inventory/GearArchive.tsx`），Esc 三层也已接 | `screens/inventory/index.tsx` |
-| C. 指挥官选择页 | 0 | ✅ 已补（2026-12-06）：头像/背景、初始遗物、禁用军需品、特色军需品、特色消耗品、起始单位链接 —— 详情卡挂在设施页的 `facility.detail`；旅程创建页另画指挥官卡片（头像/种族/一句说明/选中态）与「确认 · 开始旅程」页脚 | `screens/facility/CommanderPanel.tsx`、`screens/setup/index.tsx`、`actions/facility.py` 的 `commander_detail()` / `commander_roster()`、`server.py` 的 `GET /commanders` |
+| C. 指挥官选择页 | 0 | ✅ 已补（2026-12-06 复核）：独立全屏页 `screens/setup/CommanderScreen.tsx`（`?screen=commander`，入口 `setup/index.tsx:161-165` 的「下一步 · 选择指挥官」；六头像 / 三页签 / 整屏立绘与背景 / 底栏开始），详情卡挂在设施页的 `facility.detail`（`screens/facility/CommanderPanel.tsx`） | `screens/setup/CommanderScreen.tsx`、`screens/facility/CommanderPanel.tsx`、`actions/facility.py` 的 `commander_detail()` / `commander_roster()`、`server.py` 的 `GET /commanders` |
 | D. 流程反馈 | 0 | ✅ 总结与遮罩收起帧都已闭环（route 帧 `summary` / `launching`，2026-12-06）；面板两条都已补（`screens/home/AdventureSummary.tsx`、`LaunchOverlay.tsx`），遮罩仍缺关卡名与阶段文案 | `session.py` |
 | E. 音频 | 0 | BGM 播放/暂停 —— 已补：`server.py` 的 `/theme` + `session/useBgm.ts`（见 parity-gaps §1.3） | `web/tests/bgm_cdp.py`（CDP 证据） |
-| F. 主菜单 / 设置小件 | 1 | 设置页「感谢参与方」入口；有存档禁用「开始冒险」与应用/取消 + 15 秒确认已补（`screens/home/index.tsx`、`screens/settings/index.tsx`），「随机命名」此前已补 | `screens/settings/index.tsx` |
+| F. 主菜单 / 设置小件 | 0 | ✅ 已补（2026-12-06 复核）：旅程创建页右栏「感谢参与方」入口（`screens/setup/index.tsx:371-379`）；有存档禁用「开始冒险」与应用/取消 + 15 秒确认此前已补（`screens/home/index.tsx`、`screens/settings/index.tsx`），「随机命名」此前已补 | `screens/setup/index.tsx` |
+| G. 旅程创建阻断 | 0 | ✅ 已补（2026-12-06 晚）：`screens/setup/BusyModal.tsx` + `App.tsx` 的 `busy`（连点被模态遮罩挡住，与 Kivy `auto_dismiss=False` 同效） | `screens/setup/BusyModal.tsx`、`App.tsx` |
 
-⚠️ 的 35 条不算缺失，但「完全移植」同样差一截，按原因归并：
+⚠️ 的 23 条不算缺失，但「完全移植」同样差一截，按原因归并：
 
 | 组 | 条数 | 内容 |
 |---|---|---|
-| 音频 / 显示设置只落盘 | 6 | 音效开关、界面音量、分辨率、帧率、按钮音效与悬停皮肤、BGM 的「游戏运行时暂停」 |
-| 外壳与导航 | 4 | 顶栏缺运行日志/难度/页面名/菜单按钮、导航整组缺 5 项、「菜单」按钮、页面淡入 |
-| 会话与页面 | 3 | 页面可达性、旅程创建页的指挥官简报栏、状态栏文案 |
-| 控制台 | 2 | 打开后不聚焦输入框、关闭不回到上一屏 |
-| 星图 | 2 | 缩放只有滚轮没有滑杆、商店/仓库入口按钮的可用性只在按钮上接了门槛 |
-| 商店 / 仓库 | 6 | 检视栏品质行、移除单位的总费用与资格禁用、消耗品 combat 文案、临时禁用的文案与状态位、奖励卡计数徽章、`[b]` 不加粗 |
+| 音频 / 显示设置只落盘 | 3 | 分辨率、帧率、BGM 的「游戏运行时暂停」（音效开关 / 音量 / 按钮音效与皮肤本轮已补，2026-12-06 晚） |
+| 外壳与导航 | 2 | 顶栏缺「运行日志」「难度设置」两个链接（`ui/NavBar.tsx` 结构已 1:1）、页面切换无淡入 |
+| 会话与页面 | 2 | 页面可达性、状态栏文案（「指挥官简报」栏已补，2026-12-06 复核） |
+| 控制台 | 1 | 关闭不回到上一屏（打开即聚焦本轮已补） |
+| 星图 | 1 | 商店/仓库入口按钮的可用性只在按钮上接了门槛（缩放滑杆本轮已补） |
+| 商店 / 仓库 | 6 | 检视栏品质行、仓库缺分类侧栏 / 视图切换（检视栏本轮已补）、消耗品 combat 单独文案、奖励卡计数徽章、`[b]` 不加粗 |
 | 事件详情 | 2 | `open_link` 富文本半套、`event_detail` 帧无富文本分段 |
-| 指挥官 | 3 | 选择页大幅简化、种族/初始兵种只出现在设施页、缺「确认 · 开始旅程」页脚 |
+| 指挥官 | 0 | ✅ 已补（2026-12-06 复核）：独立全屏选择页（`screens/setup/CommanderScreen.tsx`）与详情卡（`screens/facility/CommanderPanel.tsx`） |
 | 进化腔 | 1 | 模块详情面板（3D 层、动画与幼体↔巨兽已接） |
-| 旅程创建 | 1 | 缺「难度设定 / 额外设置 / 开发者选项」分组页 |
+| 旅程创建 | 0 | ✅ 已补（2026-12-06 晚）：`DifficultyStep` / `ExtraStep` / `DeveloperStep` 三段，`setup/index.tsx:229-233` |
 | 协议帧 | 0 | ✅ 已补（2026-12-06）：`accepted=false` 由 `actions/battle.py` 发 notice（简报留在原地，`session/store.ts`）；`practice_done` 由 `actions/practice.py` 的 pump 翻成 notice |
 | 键盘 | 2 | F2/F3 热键没接 `merchant_open` 门槛（按钮已接） |
 | 其它 | 2 | 保存旅程无回读校验、旋转星球缩略图仍是 CSS（非 GLSL） |
@@ -67,30 +71,33 @@ inventory 的 `archive`）。BGM 与「纯前端杂项」那一批也已补；�
 把 `slay_commanders.COMMANDERS / supply_groups / forbidden_items` 连同立绘（`/assets/commanders/*`，`server.py:28-34`）
 发进 `facility.detail`，前端 `screens/facility/CommanderPanel.tsx` 只排版。
 
-**纯前端** —— 剩 1 条：设置页 credits 入口（卡片信息行已闭环：商店与仓库卡都显示 `holding` / `origin`，2026-12-06）。
-B 类的列表视图、商店房间图标、F 类的应用/取消草稿态与有存档禁用已闭环（2026-12-06）。
+**纯前端** —— 剩 0 条：旅程创建的在途阻断层已补（`screens/setup/BusyModal.tsx`，2026-12-06 晚）；设置页 credits 入口已补（`screens/setup/index.tsx:371-379`），卡片信息行已闭环（商店与仓库卡都显示 `holding` / `origin`，2026-12-06）。
+B 类的商店列表视图（仓库侧仍缺，见 parity-gaps §1.6）、商店房间图标、F 类的应用/取消草稿态与有存档禁用已闭环（2026-12-06）。
 
-**资源** —— 0 条：BGM 已补（`server.py` 的 `/theme` 静态路由只挂 `Theme/Music`，播放器是 `session/useBgm.ts`）；`Theme/Audio` 的界面音效仍无人消费。
+**资源** —— 0 条：BGM 已补（`server.py` 的 `/theme` 静态路由只挂 `assets/Theme/Music`，播放器是 `session/useBgm.ts`）；界面点击音已补（`screens/settings/sfx.ts` 取 `slay_assets/sounds/ui_pushbuttonselect.wav`）。
 （进化腔的 3D 分带、分层与动画已接：`scene.js` 收 `layer`，`cycle_clip` / `cycle_stage` / `pick` / `move` 都通了。）
 
 **需人工确认（产品取舍，不是技术障碍）** ——
-① ~~商店「列表视图 + 分类总览」~~ —— 已按 Kivy 恢复（视图按钮 + 36 条/页 + 分类分组，见 parity-gaps §1.6）；
-② 指挥官选择页是否恢复成 Kivy 那样的全屏页（现在折在旅程创建页的一排按钮里）；
+① ~~商店「列表视图 + 分类总览」~~ —— 已按 Kivy 恢复（商店侧：视图按钮 + 36 条/页 + 分类分组；仓库侧仍缺，见 parity-gaps §1.6）；
+② ~~指挥官选择页是否恢复成 Kivy 那样的全屏页~~ —— 已建全屏页（`screens/setup/CommanderScreen.tsx`，2026-12-06 复核）；
 ③ ~~战争迷雾 / 游戏速度 / 开局特权三类字段会改变平衡，要不要对玩家开放~~ —— 2026-12-06 已开放（旅程创建页「额外设置」，默认值同 Kivy）；
 ④ ~~应用/取消 + 15 秒回滚与「即时落盘」二选一~~ —— 已改成草稿态 + 15 秒保留确认（`screens/settings/index.tsx`）；
-⑤ 界面音效优先级（BGM 已接，点击/悬停音仍无人消费）。
+⑤ ~~界面音效优先级~~ —— 已补（2026-12-06 晚）：点击音随 `sound` / `volume` 生效（`screens/settings/sfx.ts`）；悬停只换皮肤，Kivy 也不发声音。
 
 ## 4. 口径与复现
 
-- 统计范围：`parity-gaps.md` §1.1–§1.15 的数据行（§1.16–§1.18 的结论行不计），共 200 行。
+- 统计范围：`parity-gaps.md` §1.1–§1.15 的数据行（§1.16–§1.18 的结论行不计），共 202 行（2026-12-06 重数）。
 - 判定依据一律是**当前源码**的 `文件:行号`；重判的 77 行在 `parity-gaps.md` 里逐行给了 React 落点与判定理由。
 - 文档数字门禁：`python web/scripts/check-docs.py` 通过（本文件不含与真源冲突的计数陈述）。
 - 2026-12-06 这一批改了产品代码：`screens/inventory/GearArchive.tsx`、`screens/facility/CommanderPanel.tsx`、
   `screens/story/parts.tsx`（`Rich` 的 `onRef`）、`web/backend/slay_web/actions/{inventory,facility}.py`、
   `protocol/events.ts`（只追加）、`fixtures/`、`web/tests/test_gear_l2.py`；两份对账文档只改状态与计数。
+- 2026-12-06 晚这一批：`ui/NavBar.tsx`、`styles/sc2.css`、`screens/setup/{BusyModal,CommanderScreen,DifficultyStep,ExtraStep,DeveloperStep}.ts(x)`、
+  `screens/settings/sfx.ts`、`screens/story/EventDetail.tsx`、`screens/inventory/index.tsx`、`screens/route/Route.tsx`、`screens/shop/index.tsx`；
+  本轮结论来自当前工作树（这些文件里有的还没提交），不是某次构建产物。
 ## 收尾：按性质分类（比一个总数有用）
 
-第 3 轮结束时的状态。**不要把下面三类混成一个“还差 N 条”**。
+第 3 轮结束时的状态（2026-12-06 晚补到 §A 末七行）。**不要把下面三类混成一个“还差 N 条”**。
 
 ### A. 本轮修完的结构性缺口
 
@@ -109,6 +116,13 @@ B 类的列表视图、商店房间图标、F 类的应用/取消草稿态与有
 | 分解（salvage） | slay_command_ui.py:546-584 |
 | 练习模式（此前 Web 根本没有入口） | slay_free_select.py:24-49 + session.py:100-102 |
 | launch accepted=false 不静默 | battle.py:177-182 |
+| 顶栏换 `ui/NavBar.tsx`（crest 30 / 菜单 88 / 链接 112 / 页名 / 设置 80，高 46） | slay_theme.py:558-570 |
+| 四基元换皮（`.sc2-panel` / `.sc2-btn` 四态 / `.sc2-heading` / `.sc2-field`） | slay_theme.py:287-362 |
+| 选角屏 `CommanderScreen`（6 头像 + 3 页签 + 全屏立绘） | slay_commander_ui.py:40-294 |
+| 旅程创建阻断 `BusyModal` | slay_launcher.py:1519-1565 |
+| 仓库检视栏 240px（`inv__side`） | slay_command_ui.py:365-374 |
+| 设置页点击音（`screens/settings/sfx.ts`） | slay_theme.py:168-184 |
+| 三组页 `DifficultyStep` / `ExtraStep` / `DeveloperStep` | slay_theme.py:500-520 |
 
 ### B. 仍然缺（可做，只是没做）
 

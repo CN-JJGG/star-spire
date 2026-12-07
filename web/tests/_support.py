@@ -13,6 +13,10 @@ CHECK_FIXTURES = WEB / "scripts" / "check-fixtures.py"
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
+# app/ 与引擎放在后面：插到最前会让 Runtime/Archipelago 的模块抢先解析同名依赖。
+for _p in (ROOT / "app", ROOT / "assets", ROOT / "Runtime" / "Archipelago"):
+    if str(_p) not in sys.path:
+        sys.path.append(str(_p))
 
 
 def load_check_protocol():

@@ -15,18 +15,18 @@
   gap: 12px;                          /* shell spacing */
   overflow: hidden;
 }
-.facility__empty { display: grid; place-items: center; height: 100%; color: var(--muted); letter-spacing: .2em; }
+.facility__empty { display: grid; place-items: center; height: 100%; color: var(--muted); }
 /* 无战斗锁时只有 HUD / 网格 / 服务三个子项：按四行模板排会把服务卡挤进 1fr 行；补一份三行模板。
  * 锁定条是共享的 LockBanner（.block-lock）：它渲染与否决定这一份模板是否生效。 */
 .facility:not(:has(.block-lock)) { grid-template-rows: auto minmax(0, 1fr) auto; }
 
 .facility__hud { display: flex; align-items: center; gap: 18px; padding: 8px 14px; flex-wrap: wrap; }
-.facility__title { margin: 0; font: 600 25px/1 var(--font-display); letter-spacing: .06em; }  /* heading 25 */
-.facility__sub { font-size: 13px; color: var(--muted); }                                       /* heading 13 */
+.facility__title { margin: 0; font: 600 25px/1 var(--font-body); }   /* heading 25（Kivy heavy = msyhbd） */
+.facility__sub { font-size: 13px; color: var(--muted); }             /* heading 13 */
 .facility__identity { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); }
 .facility__identity b { font-size: 17px; font-weight: 400; color: var(--text); }
 .facility__stat { display: flex; align-items: baseline; gap: 8px; }
-.facility__stat > span { font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.facility__stat > span { font-size: 11px; color: var(--muted); }
 .facility__stat b { font: 400 17px/1 var(--font-display); color: var(--gold); }
 .facility__hud-actions { margin-left: auto; display: flex; gap: 8px; }
 
@@ -39,13 +39,11 @@
   display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px;
   padding: 16px; min-height: 0; overflow: hidden;           /* info padding dp(16) */
 }
-.facility__head {
-  display: flex; align-items: center; gap: 14px; min-height: 22px; padding-bottom: 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);   /* section 行 + 1dp 线 */
-}
-.facility__head h2 { margin: 0; font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: .08em; white-space: nowrap; }
-.facility__head em { font: 400 12px/1 var(--font-display); font-style: normal; color: var(--muted); white-space: nowrap; }
-.facility__head .btn { margin-left: auto; flex: none; min-height: 26px; padding: 0 10px; font-size: 12px; }
+/* 章节标题走 sc2-heading（slay_theme.section_heading :50-58：18 号 accent、高 30；ASCII 用 display 16）。 */
+.facility__head { display: flex; align-items: center; gap: 12px; min-height: 30px; }
+.facility__head .sc2-heading { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.facility__head .facility__head-note { font-size: 12px; font-style: normal; color: var(--muted); white-space: nowrap; }
+.facility__head .btn { margin-left: auto; flex: none; }
 .facility__body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
 
 .facility__quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -57,7 +55,7 @@
 .facility__quote-text { display: grid; min-width: 0; }
 .facility__quote-text b { font-size: 14px; font-weight: 400; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .facility__quote-text em { font-size: 12px; font-style: normal; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.facility__price { font: 400 13px/1 var(--font-display); color: var(--gold); white-space: nowrap; }
+.facility__price { font-size: 13px; color: var(--gold); white-space: nowrap; }   /* 词条带「军费」二字，走正文字体 */
 .facility__status { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .facility__quote .btn { min-height: 28px; padding: 0 12px; font-size: 12px; }
 /* 报价行图标包一层：Icon 是纯展示的 span，tooltip 事件挂在外层（列宽 42 不变）。 */
@@ -98,8 +96,6 @@
 .facility__stage-foot .facility__caption { margin-right: auto; }
 .facility__caption { font-size: 11px; color: var(--muted); margin: 0; }
 .facility__message { margin: 0; font-size: 12px; color: var(--warn); }
-.facility__picker { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-.facility__picker select { background: var(--surface); border: 1px solid var(--edge); padding: 3px 6px; font-size: 12px; color: var(--text); }
 
 .facility__slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .facility__slot {
@@ -131,7 +127,7 @@
 /* 数值行：蒙斯克财政、凯瑞甘/斯托科夫等级、斯托科夫感染加成共用。 */
 .facility__stats { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
 .facility__stats span { display: inline-flex; align-items: baseline; gap: 6px; }
-.facility__stats i { font-style: normal; font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+.facility__stats i { font-style: normal; font-size: 11px; color: var(--muted); }
 .facility__stats b { font: 400 16px/1 var(--font-display); color: var(--gold); }
 
 /* —— 凯瑞甘 / 斯托科夫：TRAITS 六项；阿塔尼斯：FACTIONS 四阵营（facility.snapshot 的真字段） —— */
@@ -170,13 +166,15 @@
 .facility__gov p { margin: 0; font-size: 12px; color: var(--text); }
 .facility__policy-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .facility__policy-slots li { min-width: 0; }
+/* 槽位卡：按钮外观全交给 .sc2-btn（9-slice 贴图 + 1px 边 + 发光条），这里只排布局。
+ * 槽位色是 ui_snapshot 的 slotColor（SLOT_LABELS），经 --slot 交给 ::after 的 1px 边。 */
 .facility__policy-slot {
   display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: start; width: 100%;
-  padding: 6px 8px; border: 1px solid; background: color-mix(in srgb, var(--base) 40%, transparent);
-  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  min-height: 46px; padding: 6px 10px; justify-content: flex-start;
+  font: inherit; color: inherit; text-align: left;
 }
+.facility__policy-slot::after { border-color: color-mix(in srgb, var(--slot, var(--edge)) 70%, transparent); }
 .facility__policy-slot:disabled { cursor: default; }
-.facility__policy-slot--ok { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
 .facility__policy-slot--off { opacity: .45; }
 .facility__policy-slotname { font-size: 12px; color: var(--muted); }
 .facility__policy-note { margin: 0; font-size: 11px; color: var(--muted); }
@@ -189,10 +187,10 @@
 .facility__policy-owned { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
 .facility__policy-owned li { min-width: 0; }
 .facility__policy-owned-card {
-  display: grid; gap: 1px; width: 100%; padding: 4px 8px; border: 1px solid;
-  font: inherit; color: inherit; text-align: left; cursor: pointer;
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  display: grid; gap: 1px; width: 100%; min-height: 34px; padding: 4px 10px;
+  justify-content: flex-start; font: inherit; color: inherit; text-align: left;
 }
+.facility__policy-owned-card::after { border-color: color-mix(in srgb, var(--slot, var(--edge)) 70%, transparent); }
 .facility__policy-owned-card:disabled { cursor: default; }
 .facility__policy-owned-card b { font-size: 12px; font-weight: 400; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .facility__policy-owned-card em { font-style: normal; font-size: 10px; color: var(--muted); }
@@ -239,7 +237,7 @@ button.facility__slot:disabled { cursor: default; opacity: .7; }
 
 
 /* —— 雷诺：悬赏委托（active / board / history 三段；卡片本体走 ui/blocks） —— */
-.facility__bounty-group { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+.facility__bounty-group { margin: 0; font-size: 12px; color: var(--muted); }
 .facility__bounty-note { margin: 0; font-size: 12px; color: var(--warn); }
 /* 网格只负责排列；滚动交给 .facility__body。悬赏描述比商店长，行高 205 → 215 留出三行正文。 */
 .facility .facility__bounty-grid > .block-grid { flex: none; overflow: visible; padding: 0; grid-auto-rows: 215px; }
@@ -249,61 +247,69 @@ button.facility__slot:disabled { cursor: default; opacity: .7; }
 .facility__bounty-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
 .facility__bounty-history li::before { content: "· "; color: var(--edge); }
 
-/* ---------- 指挥官详情（slay_commander_ui.build_page :120-262） ----------
- * 立绘按「近景」裁切（Kivy :104-105 的裁切窗口），背景是 ASSETS/commanders 的 background_<档>.png；
- * 章节行 22、图标格 46、间距 6（:204-211 的 section / :193-202 的 icon_grid）。
+/* ---------- 指挥官详情（slay_commander_ui.build_page :203-264，dp 原值 1:1） ----------
+ * 顶部行 88 / 间距 20（:213）；标签行 22、14 号 muted（:216、:224）；种族图标 32/27、种族名 15/17（:219-222）；
+ * 初始单位块 258/248 宽、间距 12、内边距 [6,0,10,0]、图标 52、名 17（:226-228）；
+ * 章节行 22、标签列 124、1dp 线（:134-140）；遗物行 42、名 19 强调色、品质行 12（:236-242）；
+ * 段落 16/1.25（:141-143）；图标格 46、间距 6（:189-196 的 SupplyIcon）。
+ * 近似：整页立绘舞台与渐变帷幔（:81-89、:269-289）是选择页的整屏背景，这里降为卡片横幅。
  */
 .facility__grid--cmdr { grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)); }
 
 .facility__cmdr { row-gap: 0; }
+.facility__cmdr .facility__body { gap: 9px; }                              /* details spacing 9（:124） */
 .facility__cmdr-banner {
   position: relative; display: flex; align-items: flex-end; gap: 12px; min-height: 132px;
-  margin: -8px -8px 8px; padding: 10px 12px; overflow: hidden;
+  margin: -16px -16px 10px; padding: 12px 16px; overflow: hidden;
   background-color: var(--base); background-size: cover; background-position: center;
-  border-bottom: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
 }
-.facility__cmdr-banner::after {
+.facility__cmdr-banner::after {          /* 帷幔（:85-88 的 210→12 竖直渐变）在卡片里改成水平压暗 */
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgb(3 12 23 / 92%) 30%, rgb(3 12 23 / 20%) 100%);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--base) 92%, transparent) 30%,
+    color-mix(in srgb, var(--base) 20%, transparent) 100%);
 }
-.facility__cmdr-art {
-  position: relative; z-index: 1; height: 148px; width: auto; object-fit: contain;
-  object-position: top center; filter: drop-shadow(0 6px 18px rgb(0 0 0 / 55%));
+.facility__cmdr-art { position: relative; z-index: 1; height: 148px; width: auto; object-fit: contain; object-position: top center; }
+.facility__cmdr-name { position: relative; z-index: 1; margin: 0; font: 600 36px/1.05 var(--font-body); }  /* 名 40/36（:115、:288） */
+
+.facility__cmdr-top { display: flex; gap: 20px; min-height: 88px; }        /* top 88、spacing 20（:213） */
+.facility__cmdr-col { display: grid; gap: 6px; align-content: start; }    /* 列 spacing 6（:215、:223） */
+.facility__cmdr-col--race { flex: 0 0 30%; }                              /* size_hint_x .3 / .4（:215） */
+.facility__cmdr-top--dual .facility__cmdr-col--race { flex-basis: 40%; }
+.facility__cmdr-col--unit { flex: 1 1 0; }
+.facility__cmdr-label { height: 22px; font-size: 14px; line-height: 22px; color: var(--muted); }  /* :216、:224 */
+.facility__cmdr-raceline { display: flex; align-items: center; gap: 8px; font-size: 17px; }      /* 行 spacing 8、名 17（:217、:222） */
+.facility__cmdr-top--dual .facility__cmdr-raceline { font-size: 15px; }                          /* 双种族 15（:222） */
+.facility__race-icon { width: 32px; height: 32px; object-fit: contain; }                          /* 32 / 27（:220） */
+.facility__race-icon--sub { width: 27px; height: 27px; }
+.facility__cmdr-raceline b { font-weight: 400; }                          /* 颜色是帧给的 accent（:222） */
+.facility__cmdr-unit {
+  display: flex; align-items: center; gap: 12px; height: 46px; width: 248px; max-width: 100%;
+  padding: 0 10px 0 6px;                                                  /* padding [6,0,10,0]（:226） */
+  background: color-mix(in srgb, var(--surface) 80%, transparent);        /* Color(.025,.062,.10,.8)（:233） */
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);   /* Line 1dp（:234） */
+  font-size: 17px;
 }
-.facility__cmdr-who { position: relative; z-index: 1; display: grid; gap: 4px; min-width: 0; }
-.facility__cmdr-who h2 { margin: 0; font: 600 22px/1.1 var(--font-display); letter-spacing: .04em; }
-.facility__cmdr-line { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); }
-.facility__cmdr-line em { font-style: normal; font-size: 11px; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
-.facility__cmdr-race { width: 18px; height: 18px; object-fit: contain; }
-.facility__cmdr-link { font-size: 14px; }
+.facility__cmdr-top--dual .facility__cmdr-unit { width: 258px; }          /* 258 / 248（:226） */
+.facility__cmdr-unit img { flex: none; width: 52px; height: 52px; object-fit: contain; }          /* 图标 52（:227） */
+.facility__cmdr-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* [ref=starting-unit] 是 story/parts.Rich 的链接段：仓库的 .rich-link 在 story.css，这里补本屏这一处。 */
 .facility__cmdr-link .rich-link { cursor: pointer; text-decoration: underline; }
 .facility__cmdr-link .rich-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 
-.facility__cmdr-section {
-  display: flex; align-items: center; gap: 6px; min-height: 22px; padding-bottom: 4px;
-  font-size: 12px; letter-spacing: .08em; color: var(--muted);
-  border-bottom: 1px solid color-mix(in srgb, var(--edge) 35%, transparent);
-}
-.facility__cmdr-section em { font-style: normal; color: var(--accent); }
+.facility__cmdr-section { display: flex; align-items: center; gap: 14px; height: 22px; }          /* 行 22、spacing 14（:135） */
+.facility__cmdr-section-label { flex: none; min-width: 124px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.facility__cmdr-rule { flex: 1 1 0; height: 1px; background: color-mix(in srgb, var(--edge) 27%, transparent); }  /* :139 */
 
-.facility__cmdr-relic { display: flex; gap: 10px; align-items: flex-start; }
+.facility__cmdr-relic { display: flex; gap: 12px; align-items: flex-start; min-height: 42px; }     /* 行 42、spacing 12（:239） */
 .facility__cmdr-relic img { flex: none; width: 42px; height: 42px; object-fit: contain; }
-.facility__cmdr-relic b { display: block; font-size: 15px; font-weight: 600; }
-.facility__cmdr-relic p { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); white-space: pre-wrap; }
+.facility__cmdr-relic-id { display: grid; gap: 2px; min-width: 0; }                                /* 列 spacing 2（:240） */
+.facility__cmdr-relic-id b { font-size: 19px; font-weight: 600; }                                 /* 名 19 heavy（:241） */
+.facility__cmdr-relic-id span { font-size: 12px; }                                                /* 品质行 12（:242） */
+.facility__cmdr-text { margin: 0 0 4px; font-size: 16px; line-height: 1.25; color: var(--text); white-space: pre-wrap; }  /* paragraph（:141-143） */
+.facility__cmdr-group { margin: 0; font-size: 16px; color: var(--text); }                          /* 分组段落 16（:259） */
 
-.facility__cmdr-group p { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
-.facility__cmdr-group p em { font-style: normal; color: var(--accent); }
-.facility__cmdr-empty { margin: 0; font-size: 13px; color: var(--muted); }
-
-.facility__cmdr-tiles {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, 46px); gap: 6px;
-}
-.facility__cmdr-tile {
-  width: 46px; height: 46px; padding: 2px; display: grid; place-items: center;
-  background: rgb(5 12 18); border: 1px solid color-mix(in srgb, var(--edge) 80%, transparent);
-}
-.facility__cmdr-tile:hover { border-color: var(--accent); }
-.facility__cmdr-tile img { width: 100%; height: 100%; object-fit: contain; }
+.facility__supply-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }  /* 格间距 6（:189-196） */
+.facility__supply-tile { width: 46px; height: 46px; padding: 3px; }                               /* 格 46、图标内缩 3（:155、:161-162） */
+.facility__supply-tile img { width: 100%; height: 100%; object-fit: contain; }
 

@@ -77,7 +77,9 @@ def free_port(port: int) -> int:
 
 
 # 两个子进程各自成组：控制台 Ctrl+C 只打到监督者，收尸由监督者统一做
-_DETACH = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
+# CREATE_NO_WINDOW：RUNTIME_PY 是 python.exe（有控制台），而本进程是被 Slay.cmd / 星际尖塔.exe
+# 以无控制台方式拉起的 —— 不加这个标志，用户双击后会多出一个黑框。
+_DETACH = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW} if os.name == "nt"
            else {"start_new_session": True})
 
 
@@ -159,8 +161,10 @@ def stop(proc: subprocess.Popen | None, label: str) -> None:
     if proc is None or proc.poll() is not None:
         return
     if os.name == "nt":
+        # CREATE_NO_WINDOW：taskkill 是控制台程序，从无控制台的启动器里跑会闪出一个黑框（关窗口时）
         subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+                       creationflags=subprocess.CREATE_NO_WINDOW)
     else:
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGTERM)

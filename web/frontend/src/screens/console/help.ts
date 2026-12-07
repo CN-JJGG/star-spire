@@ -43,6 +43,15 @@ export const HELP: Record<string, Key> = {
 
 export interface HelpBlock { command: string; signature: string; text: string }
 
+/**
+ * filter_help 把整篇 get_help_text() 按空行切块过滤（slay_console.py:88-90），
+ * 标题与说明也占一块 —— 关键词命中不了它们，弹窗里就只剩命令条目。
+ */
+export function helpHeaderVisible(query: string): boolean {
+  const q = query.trim().toLocaleLowerCase();
+  return !q || (t(HELP_HEAD[0]) + "\n" + t(HELP_HEAD[1])).toLocaleLowerCase().includes(q);
+}
+
 /** 与 slay_console.open_help 的 filter_help 一致：按空行切块的整块匹配，大小写不敏感。 */
 export function helpBlocks(query: string, commands: CommandHelp[] | null = null): HelpBlock[] {
   const q = query.trim().toLocaleLowerCase();

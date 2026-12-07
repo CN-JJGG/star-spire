@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "../../ui/Button";
 import { Empty } from "../../ui/blocks";
+import { Panel } from "../../ui/Panel";
 import { send } from "../../session/connect";
 import { useSession } from "../../session/store";
 import type { PrimalFrame, PrimalModule, PrimalSlot, PrimalUnit } from "../../protocol/events";
@@ -8,11 +10,21 @@ import type { PrimalExpression } from "../../protocol/actions";
 import { t, useLang, type Key } from "../../i18n";
 import { useTip } from "../route/Tip";
 import { SectionCard, fill, fillNodes } from "./parts";
+import "./primal-detail.css";
+import "./primal-page.css";
 
 /**
  * 原始进化腔（德哈卡分支）。
- * Kivy 源：slay_dehaka_ui.EvolutionEditor —— 标题 18、六类槽位网格（行高 48、间距 7、列宽 62）、
+ * Kivy 源：slay_dehaka_ui.EvolutionEditor —— 独立 Popup（:176-179），三栏 20/48/32（:190、:216、:247），
+ * 器官 / 基因两个页签（:249-255 select_kind），标题 18、六类槽位网格（行高 48、间距 7、列宽 62）、
  * 槽位标题条 10、工具提示 12、页脚 32、「显 X · 隐 Y」；SLOT_NAMES / ZONE_NAMES 照抄该文件头部常量。
+ *
+ * 版面：设施网格里只留一张入口卡（.primal-entry），点「进入进化腔」才挂全屏三栏页（PrimalPage，
+ * 边框 fixed inset:0；Kivy 那个 Popup 是 97%×96%、上限 1440×940，见 :626）。布局数字与依据写在
+ * primal-page.css；三栏里：左 = 单位名册（:190-215）、中 = 身份 + 3D 舞台 + 槽位/基因（:216-245）、
+ * 右 = 器官/基因页签 + 背包 + 模块详情（:247-261）。舞台沿用上一轮锁定的 16:9 取景
+ * （primal-detail.css 的 .primal-stage）。
+ *
  * 帧字段来自 primal_chamber.PrimalChamber.snapshot（units/inventory/capacity/used/limit/dirty）
  * 加 actions/facility.py 的 visit/message；改造指令按 PrimalChamber.change 实际读的键发
  * primal_edit（op/unit/module/slot/index/targetSlot/target/expression）。槽位帧没到就显示等待，
@@ -20,13 +32,14 @@ import { SectionCard, fill, fillNodes } from "./parts";
  * 3D：直接挂 /stage/primal/scene.html（Theme/Commanders/primal 的 three.js 页面，后端已配 /stage 路由），
  * 不重写渲染器；加载失败或 6 秒没 onload 就落到静态槽位网格，不白屏。
  * 交互照 slay_dehaka_ui.py（parity-gaps 1.11）：
+ * - 页签 = select_kind（:646-651）：只切 self.kind，清掉选中模块与选中链段；器官页才显示分层按钮
+ *   （:863-865）与动画/阶段按钮（:895-899）。
  * - 拖拽：on_touch_down/move/up（:89-128）+ drag_icon/finish_drop（:429-559）。背包模块放进兼容槽位发
  *   op=organ（stage_module :772-805）；已装模块拖到另一槽位发 op=swap（move_equipped :506-539）。
  * - 右键槽位 = clear_slot（:93-94, :807-812）：op=organ 不带 module → genetics.set_module(None, slot)，
  *   卸下并归还背包；仍是草稿，要「确认改造」才落盘（与 Kivy 的预览语义一致）。
  * - 落点不兼容只报原因、不发动作（:556-558「此模块不兼容该位置。」），判定用帧里的 slot.choices
  *   （primal_chamber.snapshot 用 genetics.compatible 算的，同一份规则）。
- * 其余交互也照该文件移植（Kivy 行号见下，动作参数就是 primal_chamber.PrimalChamber.change 读的键）：
  * - 拖回背包 = 卸下（:546-547 → move_equipped 没有落点）：器官发 op=organ 不带 module，基因发 op=remove。
  * - DNA 链段排序（:498-521 move_equipped 基因分支）：条目拖到条目发 op=move（index → target）；
  *   拖到「添加」区 = 移到末尾（:518-519 弹出后 insert(len)）；背包基因 → 条目发 op=replace（:782-789，
@@ -43,6 +56,20 @@ import { SectionCard, fill, fillNodes } from "./parts";
  * tooltip 走 ../route/Tip 的 markup 卡片，正文照 slay_dehaka_ui.tooltip_text（:386-405）：
  * 槽位 = 区域 · 名称 + 已装模块名 + 模块说明；库存模块 = 名称 + 说明 + 占用/库存/闲置
  * + 兼容性（帧的 compatible，来源 slay_dehaka_genetics.py:302 compatible）。
+ * 模块详情面板照 slay_dehaka_ui.render_module_detail（:572-623）补在背包下面（Kivy 把
+ * module_detail 接在 module_list 末尾，:947-949；间距 6、内边距 8）：
+ * - 标题 16 accent（带「第N条 · 」前缀，:602）、说明 13（基因显性且选中条目时用 half_description，:604）、
+ *   「持有 X · 已装配 Y · 可用 Z」12（:606）、「局内造价：…」12 accent（函数 module_cost_delta，:608）。
+ * - 器官多一行「占用器官容量 N；每槽占用一件，卸下归还，同类效果叠加。」11（:614）。
+ * - 按钮 12 / 高 34（:622-624）：已装链段 = 「卸下此条 · 归还背包」（:610-612），否则
+ *   「替换选中基因」/「添加显性|隐性基因」/「装入选中槽」（:615-618）。
+ * - 满员提示「显性/隐性已满（5/5）；可切换类型或先卸下一条。」11 并禁用按钮（:619-621），
+ *   上限 5 条取自 slay_dehaka_genetics.py:24 GENE_EXPRESSION_LIMIT。
+ * - 基因规则三选一（:589）：单位只给显性表达（gene_expressions 只返回 dominant）时是
+ *   「族群首领和原始建筑…」，德哈卡本人（AP_DH_DehakaCoop）是隐性规则，其余各 5 条；
+ *   判定只看帧里的 unit.expressions / unit.id，不另算一份规则。
+ * 面板跟着当前页签与选中项走（Kivy self.kind + selected_module > 选中链段 > 选中槽位）：
+ * 背包模块 > 选中链段 > 选中器官槽；模块 kind 与页签不符时只给一句提示（:600）。
  */
 
 const SLOT_NAMES: Record<string, Key> = {
@@ -63,12 +90,22 @@ const named = (table: Record<string, Key>, value: string) => (value in table ? t
 const STAGE_TIMEOUT_MS = 6000;
 /** 基因分页每页 12 条（slay_dehaka_ui.py:168 gene_page_size=12）。 */
 const GENE_PAGE_SIZE = 12;
+/** 每种表达最多 5 条（slay_dehaka_genetics.py:24 GENE_EXPRESSION_LIMIT）。 */
+const GENE_LIMIT = 5;
 /** 器官分层三个按钮，caption 照 slay_dehaka_ui.py:232-234。 */
 const LAYERS: { key: "all" | "internal" | "external"; zh: string; en: string }[] = [
   { key: "all", zh: "全部器官", en: "All organs" },
   { key: "internal", zh: "体内器官", en: "Internal organs" },
   { key: "external", zh: "体外器官", en: "External organs" },
 ];
+/** 左栏名册的分组（slay_dehaka_ui.py:196-198 的 group_of）。 */
+const ROSTER_GROUPS: { key: "troop" | "leader" | "building"; zh: string; en: string }[] = [
+  { key: "troop", zh: "原始兵种", en: "Primal units" },
+  { key: "leader", zh: "原始首领", en: "Primal leader" },
+  { key: "building", zh: "建筑", en: "Structures" },
+];
+const rosterGroup = (unit: PrimalUnit) =>
+  unit.id === "AP_DH_DehakaCoop" || unit.kind === "leader" ? "leader" : unit.kind === "building" ? "building" : "troop";
 /** 表达只有显性/隐性（slay_dehaka_genetics.GENE_EXPRESSIONS），其他值按显性处理。 */
 const asExpression = (value: string | undefined): PrimalExpression => (value === "recessive" ? "recessive" : "dominant");
 /** 帧里没有词条的提示（i18n 表不归本屏改，与 Route.tsx 的 panelsClosed 同一写法）。 */
@@ -221,11 +258,60 @@ const money = (cost: { minerals: number; gas: number }) =>
     cost.gas ? fill(t("facility.primal.gas"), cost.gas) : ""]
     .filter(Boolean).join(" / ") || t("facility.primal.free");
 
+/**
+ * 设施网格里的入口卡：进化腔本体不在这张卡里，点进去才是全屏页。
+ * 卡上的数字取同一份帧（primal_open 在挂载时就发，与改造前的时机一致）；点开时页面自己再要一次。
+ */
 export function PrimalPanels({ locked }: { locked: boolean }) {
+  const lang = useLang();
+  useEffect(() => { send({ action: "primal_open" }); }, []);
+  const [open, setOpen] = useState(false);
+  const view = readPrimal(useSession().primal);
+  const units = view?.units ?? [];
+  const unit = units[0] ?? null;
+  const genes = unit?.genes ?? [];
+  const dominant = genes.filter((gene) => gene.expression === "dominant").length;
+  return (
+    <>
+      <div className="primal-entry">
+        <SectionCard
+          title={t("facility.primal.title")}
+          note={unit
+            ? unit.name + " · " + (unit.unlocked ? t("facility.primal.unlocked") : t("facility.primal.locked"))
+            : t("facility.primal.awaitingFrame")}
+          actions={
+            <Button variant="primary" data-primal-open="" onClick={() => setOpen(true)}>
+              {L(lang, "进入进化腔", "Open chamber")}
+            </Button>
+          }
+        >
+          <p className="facility__caption">
+            {view
+              ? fill(t("facility.primal.slotsNote"), view.used ?? 0, view.limit ?? 0, view.capacity ?? 0)
+                + " · " + fill(t("facility.primal.genesNote"), dominant, genes.length - dominant)
+              : t("facility.primal.awaitingSnapshot")}
+          </p>
+          {view?.dirty ? <p className="facility__message">{t("facility.primal.unsaved")}</p> : null}
+          <p className="facility__caption">
+            {L(lang, "独立全屏三栏：单位名册 · 3D 舞台 · 器官与基因背包。",
+               "Standalone three-column page: roster, 3D stage, organ and gene bags.")}
+          </p>
+        </SectionCard>
+      </div>
+      {open ? <PrimalPage locked={locked} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+/**
+ * 进化腔全屏页（Kivy 的 EvolutionEditor Popup）。三栏 20/48/32，尺寸见 primal-page.css。
+ * 自足：自己发 primal_open，所以 App.tsx 若要把 ?screen=primal 接成基底屏，直接挂这个组件即可。
+ */
+export function PrimalPage({ locked, onClose }: { locked: boolean; onClose: () => void }) {
   const lang = useLang(); // 兼容性提示走双语，跟着语言切换重渲染。
-  // 设施屏一挂上就向会话要一次进化腔快照（真实后端：actions/facility.py 的 primal 分支）。
   useEffect(() => { send({ action: "primal_open" }); }, []);
   const view = readPrimal(useSession().primal);
+  const [kind, setKind] = useState<"organ" | "gene">("organ");
   const [picked, setPicked] = useState<string | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ module: string; slot?: string; gene?: number } | null>(null);
@@ -238,8 +324,11 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
   const [scene, setScene] = useState<{ clips: string[]; stages: string[]; stage: string; clip: string } | null>(null);
   /** 3D 里选中的链段（Kivy select_gene :699-702）或器官槽位，纯视图状态。 */
   const [focus, setFocus] = useState<{ kind: "gene"; index: number | null } | { kind: "organ"; slot: string } | null>(null);
+  /** 新基因的默认表达（Kivy gene_expression，:594-598 的显性/隐性按钮；未选条目时只是面板状态）。 */
+  const [pendingExpression, setPendingExpression] = useState<string | null>(null);
   const [frameSeq, setFrameSeq] = useState(0);
   const stageFrame = useRef<HTMLIFrameElement | null>(null);
+  const pageRef = useRef<HTMLElement | null>(null);
 
   const units = view?.units ?? [];
   const unit = units.find((row) => row.id === picked) ?? units[0] ?? null;
@@ -249,6 +338,21 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
   const selected = choice ? view?.inventory[choice] ?? null : null;
   const moduleName = (id: string) => (id ? view?.inventory[id]?.name ?? id : "");
   const tip = useTip();
+
+  // 弹窗即模态（Kivy 的 Popup）：Esc 只关这一页，别让下层 Sheet 把设施页一起收掉（捕获阶段先吃掉）。
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+
+  // 打开即接管焦点（Kivy 的 ModalView 行为）；App 的焦点陷阱仍以 .sheet__body 为界。
+  useEffect(() => { pageRef.current?.focus(); }, []);
 
   /** 与 Kivy 同一份判定：兼容性只看帧里算好的 slot.choices（primal_chamber.snapshot → genetics.compatible）。 */
   const accepts = (tile: PrimalSlot, module: string) => tile.choices.includes(module);
@@ -261,8 +365,8 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
     return (
       <>
         <b>{module ? module.name : tile.name}</b>{"\n"}
-        {tile.zone ? `${named(ZONE_NAMES, tile.zone)} · ${tile.name}` : tile.name}
-        {module ? `\n${module.description}` : ""}
+        {tile.zone ? named(ZONE_NAMES, tile.zone) + " · " + tile.name : tile.name}
+        {module ? "\n" + module.description : ""}
         {"\n"}{fill(t("facility.primal.slotTooltip"), tile.name, named(ZONE_NAMES, tile.zone), tile.choices.length)}
       </>
     );
@@ -275,12 +379,11 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
     return (
       <>
         <b>{module.name}</b>{"\n"}{module.description}
-        {module.details ? `\n${module.details}` : ""}
+        {module.details ? "\n" + module.details : ""}
         {"\n"}{fill(t("facility.primal.moduleMeta"), named(KIND_NAMES, module.kind), module.cost, module.count, module.spare)}
         {module.kind === "gene"
           ? fill(t("facility.primal.geneCost"), money(module.dominantCost), money(module.recessiveCost))
           : ""}
-        {/* Kivy 的「拖至兼容位置；点击查看详情」提示：拖放已移植，兼容性仍由 slot.choices 判定。 */}
         {"\n"}{unit && !compatible
           ? L(lang, "当前单位不兼容。", "Incompatible with the current unit.")
           : L(lang, "可装入当前单位。", "Fits the current unit.")}
@@ -317,9 +420,10 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
    * 发给 scene.html 的视图状态，键名照它的 show(value)。Kivy 里这些来自 viewport.asset / set_unit /
    * set_gene_entries（slay_dehaka_ui.py:858-859、slay_dehaka_renderer.py:526/811/818），
    * 网页里由帧 + 本屏选中项拼出来；纯视图，不进 draft、不发 primal_edit。
+   * mode 跟页签走（Kivy :860 set_mode(self.kind)），不跟选中项走。
    */
   const sceneState = unit ? {
-    mode: focus?.kind === "gene" ? "gene" : "organ",
+    mode: kind,
     unit: unit.id,
     stage: scene?.stage || undefined,
     core: unit.core.name,
@@ -369,7 +473,7 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
         return;
       }
       if (message.type === "pick") {
-        // 链段命中 = slot 空（-2 核心 / -1 新增 / >=0 链段，仍是 gene 模式）；器官地标才带 slot。
+        // 链段命中 = slot 空（-2 核心 / -1 新增 / >=0 链段）；器官地标才带 slot。
         if (message.slot) setFocus({ kind: "organ", slot: message.slot });
         else setFocus({ kind: "gene", index: message.index >= 0 ? message.index : null });
         return;
@@ -384,6 +488,16 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  /** 页签 = select_kind（slay_dehaka_ui.py:646-651）：切 kind、清掉选中模块与选中链段，不发动作。 */
+  const selectKind = (next: "organ" | "gene") => {
+    if (kind === next) return;
+    setKind(next);
+    setChoice(null);
+    setFocus(null);
+    setNotice(null);
+    setPendingExpression(null);
+  };
 
   /** Kivy stage_module（:772-805）：选中模块 → 点槽位。不兼容就只报原因，不发动作。 */
   const equip = (slot: PrimalSlot) => {
@@ -519,6 +633,7 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
     if (locked || !unit?.unlocked) return;
     setNotice(null);
     edit("remove", { index });
+    setFocus({ kind: "gene", index: null });   // :690 卸下后回到 gene:add，详情面板不会停在旧条目
   };
 
   const allTiles: PrimalSlot[] = unit?.slots.length
@@ -531,14 +646,14 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
   const slotClass = (tile: PrimalSlot) => {
     const base = tile.module ? "facility__slot" : "facility__slot facility__slot--empty";
     if (!drag || locked) return base;
-    return `${base} ${accepts(tile, drag.module) ? "facility__slot--drop" : "facility__slot--blocked"}`;
+    return base + " " + (accepts(tile, drag.module) ? "facility__slot--drop" : "facility__slot--blocked");
   };
 
   /** 基因条目的可放/不可放（同一条 highlight 规则：基因槽位只认帧里 unit.choices 的基因，:78-87）。 */
   const geneClass = (index: number) => {
     const base = genes[index]?.expression === "recessive" ? "facility__gene facility__gene--recessive" : "facility__gene";
     if (!drag || locked || drag.gene === index) return base;
-    return `${base} ${unit?.choices.includes(drag.module) ? "facility__gene--drop" : "facility__gene--blocked"}`;
+    return base + " " + (unit?.choices.includes(drag.module) ? "facility__gene--drop" : "facility__gene--blocked");
   };
 
   // 分页（Kivy gene_page_size=12、visible_gene_entries 的页夹取：:168、:362-366）。
@@ -547,80 +662,410 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
   const pageEntries = genes.map((gene, index) => ({ gene, index }))
     .slice(page * GENE_PAGE_SIZE, (page + 1) * GENE_PAGE_SIZE);
 
-  return (
-    <>
-      <SectionCard
-        title={t("facility.primal.title")}
-        note={unit
-          ? `${unit.name} · ${unit.unlocked ? t("facility.primal.unlocked") : t("facility.primal.locked")}`
-          : t("facility.primal.awaitingFrame")}
-        actions={<Button onClick={() => setStage("failed")}>{t("facility.primal.staticSlots")}</Button>}
-      >
-        <div className="facility__stage">
-          <iframe
-            key={reload}
-            ref={stageFrame}
-            className="facility__stage-frame"
-            title={t("facility.primal.previewTitle")}
-            src="/stage/primal/scene.html"
-            onError={() => setStage("failed")}
-          />
-          {stage === "ready" ? null : (
-            <div className="facility__stage-fallback">
-              <p className="facility__caption">
-                {stage === "failed" ? t("facility.primal.previewFailed") : t("facility.primal.previewLoading")}
-              </p>
-              <StaticSlots tiles={tiles} />
-              <p className="facility__caption">{t("facility.primal.dragHint")}</p>
-            </div>
-          )}
-        </div>
-        <div className="facility__stage-foot">
-          <Button onClick={() => { setStage("loading"); setScene(null); setFocus(null); setReload((n) => n + 1); }}>{t("facility.primal.resetView")}</Button>
-          {/* 动画循环（slay_dehaka_ui.py:822-833）与幼体↔巨兽（:835-842）：Kivy 也是视图状态，不发 primal_edit。 */}
-          {scene && scene.clips.length ? (
-            <Button data-clip={scene.clip} onClick={() => postToStage({ op: "cycle_clip" })}>
-              {L(lang, "动画", "Animation") + " · " + wordOf(CLIP_NAMES, scene.clip, lang)}
-            </Button>
-          ) : null}
-          {scene && scene.stages.length > 1 ? (
-            <Button data-stage={scene.stage} onClick={() => postToStage({ op: "cycle_stage" })}>
-              {L(lang, "阶段", "Stage") + " · " + wordOf(STAGE_NAMES, scene.stage, lang)}
-            </Button>
-          ) : null}
-          <Button disabled={locked || !view?.dirty} onClick={() => edit("save")}>{t("facility.primal.save")}</Button>
-          <Button disabled={locked || !view?.dirty} onClick={() => edit("discard")}>{t("facility.primal.discard")}</Button>
-          {view?.dirty ? <span className="facility__caption">{t("facility.primal.unsaved")}</span> : null}
-        </div>
-        {units.length > 1 ? (
-          <label className="facility__picker">
-            <span>{fillNodes(t("facility.primal.picker"), units.length)}</span>
-            {/* 换单位把基因页归零（slay_dehaka_ui.py:638 的 gene_page=0）。 */}
-            <select value={unit?.id ?? ""} onChange={(event) => { setPicked(event.target.value); setGenePage(0); setFocus(null); }}>
-              {units.map((row) => (
-                <option key={row.id} value={row.id}>{row.name}{row.unlocked ? "" : t("facility.primal.pickerLocked")}</option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {unit ? (
-          <p className="facility__caption">
-            {fillNodes(t("facility.primal.coreLine"), unit.core.name, unit.core.description, unit.used,
-              money(unit.cost), unit.expressions.map((key) => named(EXPRESSION_NAMES, key)).join(" / "))}
+  /**
+   * 模块详情（Kivy render_module_detail，:572-623）：标题 16 accent、说明 13、持有/已装配/可用 12、
+   * 局内造价 12 accent、器官占用 11、按钮 12/高 34（条目间距 6 / 内边距 8，:947）。面板跟着选中项走：
+   * 背包模块 > 选中链段 > 选中器官槽（Kivy selected_module > entry > slot_id）；模块 kind 与页签
+   * 不符时只给一句提示（:600）。Kivy 的 self.kind 就是页签，这里直接用页签。
+   */
+  const bag = inventory.filter((module) => module.kind === kind);
+  const bagModule = choice ? view?.inventory[choice] ?? null : null;
+  const mode: "organ" | "gene" = kind;
+  const entryIndex = kind === "gene" && focus?.kind === "gene" ? focus.index : null;
+  const entry = entryIndex != null ? genes[entryIndex] ?? null : null;
+  const focusedSlot = mode === "organ" && focus?.kind === "organ"
+    ? tiles.find((tile) => tile.id === focus.slot) ?? null
+    : null;
+  const detailModule = bagModule
+    ?? (entry ? view?.inventory[entry.module] ?? null : null)
+    ?? (focusedSlot?.module ? view?.inventory[focusedSlot.module] ?? null : null);
+  /** 选中条目用自己的表达；没选条目时用面板上选的默认表达（Kivy gene_expression，:594-598）。 */
+  const detailExpression = entry ? entry.expression : asExpression(pendingExpression ?? unit?.expressions[0]);
+  /** 只给显性表达 = 族群首领与原始建筑（slay_dehaka_genetics.py:101 dominant_only_genes）。 */
+  const dominantOnly = Boolean(unit && unit.expressions.length === 1 && unit.expressions[0] === "dominant");
+  const usageOf = (value: string) => (value === "dominant" ? dominant : genes.length - dominant);
+  const replacing = Boolean(entry && bagModule);
+  const fits = mode === "gene"
+    ? Boolean(unit && detailModule && unit.choices.includes(detailModule.id))
+    : Boolean(focusedSlot && detailModule && accepts(focusedSlot, detailModule.id));
+  const full = mode === "gene" && !entry && usageOf(detailExpression) >= GENE_LIMIT;
+  const detailCaption = replacing
+    ? L(lang, "替换选中基因", "Replace the selected gene")
+    : mode === "gene"
+      ? L(lang, "添加" + named(EXPRESSION_NAMES, detailExpression) + "基因", "Add a " + named(EXPRESSION_NAMES, detailExpression) + " gene")
+      : L(lang, "装入选中槽", "Equip into the selected slot");
+  /** Kivy :620：不可编辑、可用 0、槽位缺失、不兼容、满员 —— 任一即禁用。 */
+  const detailDisabled = locked || !unit?.unlocked || !detailModule || detailModule.kind !== mode
+    || detailModule.spare <= 0 || !fits || full;
+  const runDetail = () => {
+    if (!detailModule || detailDisabled) return;
+    setNotice(null);
+    if (mode === "gene") {
+      if (replacing && entryIndex != null) edit("replace", { module: detailModule.id, index: entryIndex });
+      else edit("append", { module: detailModule.id, expression: asExpression(detailExpression) });
+    } else if (focusedSlot) {
+      edit("organ", { slot: focusedSlot.id, module: detailModule.id });
+    }
+  };
+  const detail = unit ? (
+    <div className="primal-detail" data-kind={mode}>
+      {mode === "gene" ? (
+        <>
+          <p className="primal-detail__rule">
+            {dominantOnly
+              ? L(lang, "族群首领和原始建筑只装配显性基因，最多5条。", "Pack leaders and primal structures equip dominant genes only, 5 at most.")
+              : unit.id === "AP_DH_DehakaCoop"
+                ? L(lang, "德哈卡只装配隐性基因，每次升级随机激活一条，最多5条。", "Dehaka equips recessive genes only; each upgrade activates one at random, 5 at most.")
+                : L(lang, "显性出厂生效；隐性经决斗激活，各最多5条。", "Dominant genes apply out of the box; recessive ones activate through duels, 5 of each at most.")}
           </p>
-        ) : null}
-        {view?.message ? <p className="facility__message">{view.message}</p> : null}
-      </SectionCard>
+          <div className="primal-detail__expressions" role="group" aria-label={L(lang, "基因表达", "Gene expression")}>
+            {unit.expressions.map((key) => (
+              <Button
+                key={key}
+                data-expression={key}
+                className={detailExpression === key ? "primal-detail__expr is-active" : "primal-detail__expr"}
+                disabled={locked || !unit.unlocked}
+                onClick={() => (entryIndex != null ? setGeneExpression(entryIndex, key) : setPendingExpression(key))}
+              >
+                {named(EXPRESSION_NAMES, key)}
+              </Button>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {detailModule && detailModule.kind === mode ? (
+        <>
+          <p className="primal-detail__title">
+            {(entry && entryIndex != null ? L(lang, "第" + (entryIndex + 1) + "条 · ", "#" + (entryIndex + 1) + " · ") : "") + detailModule.name}
+          </p>
+          <p className="primal-detail__desc">
+            {(mode === "gene" && detailExpression === "dominant" ? detailModule.half : detailModule.description)
+              + (detailModule.details ? "\n" + detailModule.details : "")}
+          </p>
+          <p>
+            {L(lang,
+              "持有 " + detailModule.count + " · 已装配 " + (detailModule.count - detailModule.spare) + " · 可用 " + detailModule.spare,
+              "Owned " + detailModule.count + " · Equipped " + (detailModule.count - detailModule.spare) + " · Available " + detailModule.spare)}
+          </p>
+          <p className="primal-detail__cost">
+            {L(lang, "局内造价：", "In-run cost: ")
+              + money(detailExpression === "recessive" ? detailModule.recessiveCost : detailModule.dominantCost)
+              + (mode === "gene" && detailExpression === "recessive" ? L(lang, "（隐性不加价）", " (recessive is free)") : "")}
+          </p>
+          {mode === "organ" ? (
+            <p className="primal-detail__rule">
+              {L(lang,
+                "占用器官容量 " + detailModule.cost + "；每槽占用一件，卸下归还，同类效果叠加。",
+                "Occupies " + detailModule.cost + " organ capacity; one item per slot, returned on removal, same-type effects stack.")}
+            </p>
+          ) : null}
+          {entry && !bagModule ? (
+            <Button
+              className="primal-detail__action"
+              disabled={locked || !unit.unlocked}
+              onClick={() => { if (entryIndex != null) removeGene(entryIndex); }}
+            >
+              {L(lang, "卸下此条 · 归还背包", "Unequip this gene")}
+            </Button>
+          ) : (
+            <>
+              {full ? (
+                <p className="primal-detail__rule">
+                  {L(lang,
+                    named(EXPRESSION_NAMES, detailExpression) + "已满（5/5）；可切换类型或先卸下一条。",
+                    named(EXPRESSION_NAMES, detailExpression) + " genes are full (5/5); switch type or unequip one first.")}
+                </p>
+              ) : null}
+              <Button className="primal-detail__action" disabled={detailDisabled} onClick={runDetail}>
+                {detailCaption}
+              </Button>
+            </>
+          )}
+        </>
+      ) : (
+        <p className="primal-detail__desc">
+          {mode === "gene"
+            ? L(lang, "选择背包中的基因后，点击添加或拖入 DNA 可塑片段。", "Pick a gene from the bag, then add it or drag it onto the DNA strand.")
+            : L(lang, "点击背包器官查看详情，或拖入兼容槽位。", "Click an organ in the bag to inspect it, or drag it into a compatible slot.")}
+        </p>
+      )}
+    </div>
+  ) : null;
 
-      <SectionCard
-        title={t("facility.primal.slotsTitle")}
-        note={view
-          ? fill(t("facility.primal.slotsNote"), view.used ?? 0, view.limit ?? 0, view.capacity ?? 0)
-          : fill(t("facility.primal.slotsNoteFallback"), tiles.length)}
-      >
-        {view ? (
+  /** 背包列表（器官 / 基因页签各一份，Kivy :932-946 的 candidates 只取同 kind）。 */
+  const bagList = (
+    <ul
+      className="facility__inventory"
+      onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+      onDrop={dropOnInventory}
+    >
+      {bag.map((module) => (
+        // tooltip 挂在行上而不是按钮上：用完的模块按钮是 disabled，Chrome 不对它派发鼠标事件，
+        // 挂按钮上就永远弹不出来（Kivy 的 tile 是可悬停的自绘控件，没有这个限制）。
+        <li key={module.id} {...tip.bind(moduleTip(module))}>
+          <button
+            type="button"
+            className={module.id === choice ? "facility__inv facility__inv--on" : "facility__inv"}
+            data-module={module.id}
+            disabled={module.spare <= 0 || locked}
+            draggable={!locked && module.spare > 0}
+            onClick={() => setChoice((current) => (current === module.id ? null : module.id))}
+            onDragStart={(event) => startDrag(event, module.id)}
+            onDragEnd={() => setDrag(null)}
+          >
+            <b>{module.name}</b>
+            <em>
+              {fillNodes(t("facility.primal.moduleMeta"), named(KIND_NAMES, module.kind), module.cost, module.count, module.spare)}
+              {module.kind === "gene"
+                ? fill(t("facility.primal.geneCost"), money(module.dominantCost), money(module.recessiveCost))
+                : ""}
+            </em>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
+  /** 器官槽位网格（Kivy slot_grid :903-922）。 */
+  const slotGrid = (
+    <div className="facility__slots" role="group" aria-label={t("facility.primal.slotsTitle")}>
+      {tiles.map((tile) => (
+        <button
+          key={tile.id}
+          type="button"
+          className={slotClass(tile)}
+          data-slot={tile.id}
+          data-module={tile.module || undefined}
+          disabled={locked || !unit?.unlocked}
+          draggable={!locked && Boolean(unit?.unlocked) && Boolean(tile.module)}
+          onClick={() => { setFocus({ kind: "organ", slot: tile.id }); equip(tile); }}
+          onContextMenu={(event) => { event.preventDefault(); clearSlot(tile); }}
+          onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+          onDrop={(event) => dropOn(event, tile)}
+          onDragStart={(event) => { if (tile.module) startDrag(event, tile.module, { slot: tile.id }); }}
+          onDragEnd={() => setDrag(null)}
+          {...tip.bind(slotTip(tile))}
+        >
+          <span className="facility__slot-name">{tile.module ? moduleName(tile.module) : t("facility.emptySlot")}</span>
+          <span className="facility__slot-title">
+            {tile.zone ? named(ZONE_NAMES, tile.zone) + " · " + tile.name : tile.name}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+
+  /** DNA 链段（Kivy :908-915 的基因槽位 + 添加区）。 */
+  const geneList = (
+    <ul className="facility__genes">
+      {/* 核心基因块 dna:0：固定不可替换（slay_dehaka_ui.py:386-388 的说明、:382 不兼容、:553-555 落点拒绝）。 */}
+      <li
+        className="facility__gene facility__gene--core"
+        data-gene-core=""
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={dropOnCore}
+        {...tip.bind(
           <>
-            {/* 器官分层（slay_dehaka_ui.py:232-234 三个按钮、:694-698 select_layer）：纯界面状态，不发动作。 */}
+            <b>{unit?.core.name}</b>{"\n"}{unit?.core.description}
+            {"\n"}{L(lang, "核心基因固定，不能替换。", "The core gene is fixed and cannot be replaced.")}
+          </>,
+        )}
+      >
+        {fill(t("facility.primal.coreName"), unit?.core.name ?? "")}
+      </li>
+      {pageEntries.map(({ gene, index }) => (
+        <li
+          key={gene.module + "-" + index}
+          className={geneClass(index) + (focus?.kind === "gene" && focus.index === index ? " facility__gene--focus" : "")}
+          data-gene={index}
+          draggable={!locked && Boolean(unit?.unlocked)}
+          onDragStart={(event) => startDrag(event, gene.module, { gene: index })}
+          onDragEnd={() => setDrag(null)}
+          onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+          onDrop={(event) => dropOnGene(event, index)}
+          onContextMenu={(event) => { event.preventDefault(); removeGene(index); }}
+        >
+          <button
+            type="button"
+            className="facility__gene-name facility__gene-pick"
+            data-gene-pick={index}
+            onClick={() => setFocus({ kind: "gene", index })}
+          >
+            {index + 1} · {moduleName(gene.module)}
+          </button>
+          {(unit?.expressions ?? []).map((expression) => (
+            <button
+              key={expression}
+              type="button"
+              className={gene.expression === expression ? "facility__gene-expr facility__gene-expr--on" : "facility__gene-expr"}
+              data-expression={expression}
+              disabled={locked || !unit?.unlocked}
+              onClick={() => setGeneExpression(index, expression)}
+            >
+              {named(EXPRESSION_NAMES, expression)}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="facility__gene-remove"
+            disabled={locked || !unit?.unlocked}
+            onClick={() => removeGene(index)}
+          >
+            {L(lang, "卸下", "Remove")}
+          </button>
+        </li>
+      ))}
+      {/* 基因添加区 gene:add（:390-392 的说明、:790-795 的追加、:518-519 的「移到末尾」）。 */}
+      <li
+        className="facility__gene facility__gene--add"
+        data-gene-add=""
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={dropOnAdd}
+      >
+        {/* 点一下 = Kivy 的 select_gene(None)（:392）：详情面板回到「添加」而不是「替换」。 */}
+        <button
+          type="button"
+          className="facility__gene-name facility__gene-pick"
+          data-gene-add-pick=""
+          onClick={() => { setFocus({ kind: "gene", index: null }); setChoice(null); }}
+        >
+          {L(lang, "添加基因", "Add gene")}
+        </button>
+      </li>
+    </ul>
+  );
+
+  /** 右栏底部的交互提示（原设施卡里的两行 hint；Kivy 只有 tooltip，这里留一份可发现性）。 */
+  const hint = kind === "gene"
+    ? L(lang, "拖动链段换位；拖回背包或右键卸下；点显隐按钮切换表达。",
+        "Drag a strand to reorder; drag it back to the bag or right-click to remove; click an expression button to switch.")
+    : selected
+      ? fill(t("facility.primal.pickHint"), selected.name)
+      : t("facility.primal.pickHintEmpty");
+
+  const resetView = () => { setStage("loading"); setScene(null); setFocus(null); setReload((n) => n + 1); };
+  const pickUnit = (id: string) => {
+    setPicked(id); setGenePage(0); setFocus(null); setChoice(null); setPendingExpression(null);
+  };
+
+  // 挂到 body：≤1050px 时 facility.css:124 把网格变成滚动容器，position:fixed 的页会被它裁掉
+  //（1024×600 实测：标题行、页脚整条不见，返回键点不到）；portal 之后版面只跟 viewport 走。
+  return createPortal(
+    <section
+      className="primal-page"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("facility.primal.title")}
+      ref={pageRef}
+      tabIndex={-1}
+    >
+      {/* 头行 26（slay_dehaka_ui.py:180-183）：标题 18（sc2-heading，高度压回 Kivy 的 26）、重置视角 110 宽；返回是本页新增。 */}
+      <header className="primal-page__head">
+        <h1 className="primal-page__title sc2-heading">{t("facility.primal.title")}</h1>
+        <span className="primal-page__sub">
+          {unit
+            ? unit.name + " · " + (unit.unlocked ? t("facility.primal.unlocked") : t("facility.primal.locked"))
+            : t("facility.primal.awaitingFrame")}
+        </span>
+        {view?.dirty ? <span className="primal-page__dirty">{t("facility.primal.unsaved")}</span> : null}
+        <Button className="primal-page__reset" onClick={resetView}>{t("facility.primal.resetView")}</Button>
+        <Button className="primal-page__back" data-primal-back="" onClick={onClose}>{L(lang, "返回", "Back")}</Button>
+      </header>
+
+      {/* 预算 50（:184-185、:866-870）与说明 14（:186-187）。 */}
+      <p className="primal-page__budget">
+        {fill(t("facility.primal.slotsNote"), view?.used ?? 0, view?.limit ?? 0, view?.capacity ?? 0)
+          + " · " + fill(t("facility.primal.genesNote"), dominant, genes.length - dominant)
+          + (locked ? t("facility.primal.genesReadOnly") : "")}
+        {"\n"}
+        {unit
+          ? fill(t("facility.primal.coreLine"), unit.core.name, unit.core.description, unit.used,
+              money(unit.cost), unit.expressions.map((key) => named(EXPRESSION_NAMES, key)).join(" / "))
+          : t("facility.primal.awaitingFrame")}
+      </p>
+      <p className="primal-page__note">
+        {L(lang, "更改先在本页预览；点击「确认改造」后才保存。已启动关卡的配置保持冻结。",
+           "Changes are previewed here; nothing is saved until you confirm. Configuration is frozen while a mission runs.")}
+      </p>
+
+      <div className="primal-page__cols">
+        {/* 左栏 20%：单位名册（:190-195）。 */}
+        <Panel className="primal-page__col primal-page__left">
+          <h2 className="primal-page__colTitle">{fill(t("facility.primal.picker"), units.length)}</h2>
+          <div className="primal-page__roster slay-scroll">
+            {ROSTER_GROUPS.map((group) => {
+              const rows = units.filter((row) => rosterGroup(row) === group.key);
+              if (!rows.length) return null;
+              return (
+                <div key={group.key}>
+                  <p className="primal-page__groupTitle">{L(lang, group.zh, group.en) + " · " + rows.length}</p>
+                  {rows.map((row) => (
+                    <Button
+                      key={row.id}
+                      className="primal-page__unit"
+                      data-unit={row.id}
+                      variant={row.id === unit?.id ? "primary" : "default"}
+                      disabled={!row.unlocked}
+                      onClick={() => pickUnit(row.id)}
+                    >
+                      {row.name}{row.unlocked ? "" : t("facility.primal.pickerLocked")}
+                    </Button>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+
+        {/* 中栏 48%：身份 32 / 舞台 16:9 / 说明 14 / 分层 20 / 槽位或基因 / 分页（:216-245）。 */}
+        <Panel className="primal-page__col primal-page__middle">
+          <div className="primal-page__identity">
+            <div className="primal-page__identityText">
+              <b>{unit ? unit.name : t("facility.primal.awaitingFrame")}</b>
+              <span>{unit ? fill(t("facility.primal.coreName"), unit.core.name) : ""}</span>
+            </div>
+            {/* 动画 / 阶段按钮在器官页才出现（:895-899）。 */}
+            <div className="primal-page__previewControls">
+              {scene && scene.clips.length && kind === "organ" ? (
+                <Button data-clip={scene.clip} onClick={() => postToStage({ op: "cycle_clip" })}>
+                  {wordOf(CLIP_NAMES, scene.clip, lang)}
+                </Button>
+              ) : null}
+              {scene && scene.stages.length > 1 && kind === "organ" ? (
+                <Button data-stage={scene.stage} onClick={() => postToStage({ op: "cycle_stage" })}>
+                  {wordOf(STAGE_NAMES, scene.stage, lang)}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+
+          {/* 舞台：16:9 取景（primal-detail.css 的 .primal-stage），Kivy 是 82% 高的自由比例（:220）。 */}
+          <div className="facility__stage primal-stage">
+            <iframe
+              key={reload}
+              ref={stageFrame}
+              className="facility__stage-frame"
+              title={t("facility.primal.previewTitle")}
+              src="/stage/primal/scene.html"
+              onError={() => setStage("failed")}
+            />
+            {stage === "ready" ? null : (
+              <div className="facility__stage-fallback">
+                <p className="facility__caption">
+                  {stage === "failed" ? t("facility.primal.previewFailed") : t("facility.primal.previewLoading")}
+                </p>
+                <StaticSlots tiles={tiles} />
+                <p className="facility__caption">{t("facility.primal.dragHint")}</p>
+              </div>
+            )}
+          </div>
+          <p className="primal-page__caption">
+            {kind === "gene"
+              ? L(lang, "DNA · 已装 " + genes.length + " 条 · 拖链段调整/卸下 · 空白处旋转",
+                  "DNA · " + genes.length + " installed · drag a strand to reorder or remove")
+              : t("facility.primal.dragHint")}
+          </p>
+          {kind === "organ" ? (
             <div className="facility__layers" role="group" aria-label={L(lang, "器官分层", "Organ layer")}>
               {LAYERS.map((row) => (
                 <Button
@@ -634,192 +1079,101 @@ export function PrimalPanels({ locked }: { locked: boolean }) {
                 </Button>
               ))}
             </div>
-            <div className="facility__slots" role="group" aria-label={t("facility.primal.slotsTitle")}>
-              {tiles.map((tile) => (
-                <button
-                  key={tile.id}
-                  type="button"
-                  className={slotClass(tile)}
-                  data-slot={tile.id}
-                  data-module={tile.module || undefined}
-                  disabled={locked || !unit?.unlocked}
-                  draggable={!locked && Boolean(unit?.unlocked) && Boolean(tile.module)}
-                  onClick={() => { setFocus({ kind: "organ", slot: tile.id }); equip(tile); }}
-                  onContextMenu={(event) => { event.preventDefault(); clearSlot(tile); }}
-                  onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
-                  onDrop={(event) => dropOn(event, tile)}
-                  onDragStart={(event) => { if (tile.module) startDrag(event, tile.module, { slot: tile.id }); }}
-                  onDragEnd={() => setDrag(null)}
-                  {...tip.bind(slotTip(tile))}
-                >
-                  <span className="facility__slot-name">{tile.module ? moduleName(tile.module) : t("facility.emptySlot")}</span>
-                  <span className="facility__slot-title">
-                    {tile.zone ? `${named(ZONE_NAMES, tile.zone)} · ${tile.name}` : tile.name}
-                  </span>
-                </button>
-              ))}
+          ) : null}
+          <div className={kind === "gene" ? "primal-page__center primal-page__center--gene slay-scroll" : "primal-page__center slay-scroll"}>
+            {kind === "gene" ? geneList : slotGrid}
+          </div>
+          {kind === "gene" ? (
+            <div className="primal-page__pager">
+              <Button disabled={locked || page <= 0} onClick={() => setGenePage(page - 1)}>{L(lang, "上一页", "Previous")}</Button>
+              <span className="primal-page__pageLabel">
+                {fill(t("facility.primal.genesNote"), dominant, genes.length - dominant)
+                  + (pageCount > 1 ? " · " + (page + 1) + " / " + pageCount : "")}
+              </span>
+              <Button disabled={locked || page >= pageCount - 1} onClick={() => setGenePage(page + 1)}>{L(lang, "下一页", "Next")}</Button>
             </div>
-            {notice ? <p className="facility__message facility__notice" role="status">{notice}</p> : null}
-            <p className="facility__caption">
-              {selected ? fill(t("facility.primal.pickHint"), selected.name) : t("facility.primal.pickHintEmpty")}
-            </p>
-            <p className="facility__caption">
-              {L(lang,
-                "拖动背包模块到兼容槽位；拖已装模块换槽；拖回背包或右键槽位卸下。",
-                "Drag a module onto a compatible slot; drag an equipped one to move it; drag it back to the bag or right-click to remove it.")}
-            </p>
-            {/* 背包本身是落点 = Kivy finish_drop 的 inventory 分支（:546-547）：拖回来就卸下。 */}
-            <ul
-              className="facility__inventory"
-              onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
-              onDrop={dropOnInventory}
-            >
-              {inventory.map((module) => (
-                // tooltip 挂在行上而不是按钮上：用完的模块按钮是 disabled，Chrome 不对它派发鼠标事件，
-                // 挂按钮上就永远弹不出来（Kivy 的 tile 是可悬停的自绘控件，没有这个限制）。
-                <li key={module.id} {...tip.bind(moduleTip(module))}>
-                  <button
-                    type="button"
-                    className={module.id === choice ? "facility__inv facility__inv--on" : "facility__inv"}
-                    data-module={module.id}
-                    disabled={module.spare <= 0 || locked}
-                    draggable={!locked && module.spare > 0}
-                    onClick={() => setChoice((current) => (current === module.id ? null : module.id))}
-                    onDragStart={(event) => startDrag(event, module.id)}
-                    onDragEnd={() => setDrag(null)}
-                  >
-                    <b>{module.name}</b>
-                    <em>
-                      {fillNodes(t("facility.primal.moduleMeta"), named(KIND_NAMES, module.kind), module.cost, module.count, module.spare)}
-                      {module.kind === "gene"
-                        ? fill(t("facility.primal.geneCost"), money(module.dominantCost), money(module.recessiveCost))
-                        : ""}
-                    </em>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <Empty text={t("facility.primal.awaitingSnapshot")} />
-        )}
-        {tip.card}
-      </SectionCard>
+          ) : null}
+        </Panel>
 
-      <SectionCard
-        title={t("facility.primal.genesTitle")}
-        note={fill(t("facility.primal.genesNote"), dominant, genes.length - dominant)
-          + (locked ? t("facility.primal.genesReadOnly") : "")}
-      >
-        {unit ? (
-          <>
-            <ul className="facility__genes">
-              {/* 核心基因块 dna:0：固定不可替换（slay_dehaka_ui.py:386-388 的说明、:382 不兼容、:553-555 落点拒绝）。 */}
-              <li
-                className="facility__gene facility__gene--core"
-                data-gene-core=""
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={dropOnCore}
-                {...tip.bind(
-                  <>
-                    <b>{unit.core.name}</b>{"\n"}{unit.core.description}
-                    {"\n"}{L(lang, "核心基因固定，不能替换。", "The core gene is fixed and cannot be replaced.")}
-                  </>,
-                )}
+        {/* 右栏 32%：页签 42 / 背包标题 30 / 背包 + 模块详情（:247-261、:947-949）。 */}
+        <Panel className="primal-page__col primal-page__right">
+          <div className="primal-page__tabs" role="tablist">
+            {(["organ", "gene"] as const).map((key) => (
+              <Button
+                key={key}
+                role="tab"
+                aria-selected={kind === key}
+                data-kind={key}
+                variant={kind === key ? "primary" : "default"}
+                onClick={() => selectKind(key)}
               >
-                核心 · {unit.core.name}
-              </li>
-              {pageEntries.map(({ gene, index }) => (
-                <li
-                  key={`${gene.module}-${index}`}
-                  className={geneClass(index) + (focus?.kind === "gene" && focus.index === index ? " facility__gene--focus" : "")}
-                  data-gene={index}
-                  draggable={!locked && unit.unlocked}
-                  onDragStart={(event) => startDrag(event, gene.module, { gene: index })}
-                  onDragEnd={() => setDrag(null)}
-                  onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
-                  onDrop={(event) => dropOnGene(event, index)}
-                  onContextMenu={(event) => { event.preventDefault(); removeGene(index); }}
-                >
-                  <button
-                    type="button"
-                    className="facility__gene-name facility__gene-pick"
-                    data-gene-pick={index}
-                    onClick={() => setFocus({ kind: "gene", index })}
-                  >
-                    {index + 1} · {moduleName(gene.module)}
-                  </button>
-                  {unit.expressions.map((expression) => (
-                    <button
-                      key={expression}
-                      type="button"
-                      className={gene.expression === expression ? "facility__gene-expr facility__gene-expr--on" : "facility__gene-expr"}
-                      data-expression={expression}
-                      disabled={locked || !unit.unlocked}
-                      onClick={() => setGeneExpression(index, expression)}
-                    >
-                      {named(EXPRESSION_NAMES, expression)}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="facility__gene-remove"
-                    disabled={locked || !unit.unlocked}
-                    onClick={() => removeGene(index)}
-                  >
-                    {L(lang, "卸下", "Remove")}
-                  </button>
-                </li>
-              ))}
-              {/* 基因添加区 gene:add（:390-392 的说明、:790-795 的追加、:518-519 的「移到末尾」）。 */}
-              <li
-                className="facility__gene facility__gene--add"
-                data-gene-add=""
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={dropOnAdd}
-              >
-                {L(lang, "添加基因", "Add gene")}
-              </li>
-            </ul>
-            {/* 分页（:923-928）：一页 12 条，只有超过一页才出现。 */}
-            {pageCount > 1 ? (
-              <div className="facility__stage-foot">
-                <Button disabled={locked || page <= 0} onClick={() => setGenePage(page - 1)}>{L(lang, "上一页", "Previous")}</Button>
-                <Button disabled={locked || page >= pageCount - 1} onClick={() => setGenePage(page + 1)}>{L(lang, "下一页", "Next")}</Button>
-                <span className="facility__caption">{`${page + 1} / ${pageCount}`}</span>
-              </div>
-            ) : null}
-            <p className="facility__caption">
-              {L(lang,
-                "拖动链段换位；拖回背包或右键卸下；点显隐按钮切换表达。",
-                "Drag a strand to reorder; drag it back to the bag or right-click to remove; click an expression button to switch.")}
-            </p>
-          </>
-        ) : (
-          <Empty text={view ? t("facility.primal.noGenes") : t("facility.primal.noFrame")} />
-        )}
-        {unit?.bonuses ? <p className="facility__caption">{fillNodes(t("facility.primal.bonuses"), unit.bonuses)}</p> : null}
-        {unit?.special_bonuses.length ? (
-          <ul className="facility__mods">
-            {unit.special_bonuses.map((bonus, index) => (
-              <li key={`${bonus.name}-${index}`}><b>{bonus.name}</b>：{bonus.text}</li>
+                {t(key === "organ" ? "facility.primal.kind.organ" : "facility.primal.kind.gene")}
+              </Button>
             ))}
-          </ul>
-        ) : null}
-        {unit?.recessive_bonuses.length ? (
-          <ul className="facility__mods">
-            {unit.recessive_bonuses.map((bonus, index) => (
-              <li key={`${bonus.name}-${index}`}><b>{bonus.name}</b>{fillNodes(t("facility.primal.recessiveBonus"), bonus.text)}</li>
-            ))}
-          </ul>
-        ) : null}
-        {unit?.core.traits.length ? (
-          <p className="facility__caption">
-            {fillNodes(t("facility.primal.nativeTraits"), unit.core.traits.map((trait) => trait.name).join(t("facility.primal.listSep")))}
-          </p>
-        ) : null}
-      </SectionCard>
-    </>
+          </div>
+          <h2 className="primal-page__colTitle">
+            {L(lang, kind === "organ" ? "器官背包" : "基因背包", kind === "organ" ? "Organ bag" : "Gene bag")}
+            {" · " + bag.length}
+          </h2>
+          <div className="primal-page__bag slay-scroll">
+            {view ? (
+              <>
+                {bagList}
+                {/* Kivy 把 module_detail 接在背包列表末尾（:947-949），这里同序。 */}
+                {detail}
+                {unit?.bonuses ? <p className="primal-detail__rule">{fillNodes(t("facility.primal.bonuses"), unit.bonuses)}</p> : null}
+                {unit?.special_bonuses.length ? (
+                  <ul className="facility__mods">
+                    {unit.special_bonuses.map((bonus, index) => (
+                      <li key={bonus.name + "-" + index}><b>{bonus.name}</b>：{bonus.text}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {unit?.recessive_bonuses.length ? (
+                  <ul className="facility__mods">
+                    {unit.recessive_bonuses.map((bonus, index) => (
+                      <li key={"recessive-" + index}><b>{bonus.name}</b>{fillNodes(t("facility.primal.recessiveBonus"), bonus.text)}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {unit?.core.traits.length ? (
+                  <p className="primal-detail__rule">
+                    {fillNodes(t("facility.primal.nativeTraits"), unit.core.traits.map((trait) => trait.name).join(t("facility.primal.listSep")))}
+                  </p>
+                ) : null}
+                <p className="primal-detail__rule">{hint}</p>
+              </>
+            ) : (
+              <Empty text={t("facility.primal.awaitingSnapshot")} />
+            )}
+          </div>
+        </Panel>
+      </div>
+
+      {/* 状态 20（:262-263、notify :814-816）。 */}
+      <p className={notice ? "primal-page__status is-warn" : "primal-page__status"} role="status">
+        {notice ?? (view?.message || L(lang, "当前显示已保存配置。", "Showing the saved configuration."))}
+      </p>
+
+      {/* 页脚 32（:264-270）：取消 / 确认改造，各占一半；两个按钮都关页（Kivy dismiss）。 */}
+      <footer className="primal-page__foot">
+        <Button
+          disabled={locked || !view?.dirty}
+          onClick={() => { edit("discard"); onClose(); }}
+        >
+          {t("facility.primal.discard")}
+        </Button>
+        <Button
+          variant="primary"
+          disabled={locked || !view?.dirty}
+          onClick={() => { edit("save"); onClose(); }}
+        >
+          {t("facility.primal.save")}
+        </Button>
+      </footer>
+      {tip.card}
+    </section>,
+    document.body,
   );
 }
 

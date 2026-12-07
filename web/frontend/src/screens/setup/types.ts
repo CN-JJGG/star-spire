@@ -182,6 +182,17 @@ export interface SetupDraft {
   itemCredit: string;
   minMutators: string;
   minBlessings: string;
+  /** 冒险模式的逐层参数（DifficultyStep）：0-5 的品质与 0-20 的各层数量，只在 custom 时提交（generate.py:82-88）。 */
+  mutationQuality: string;
+  blessingQuality: string;
+  actMutations1: string;
+  actMutations2: string;
+  actMutations3: string;
+  actMutations4: string;
+  actBlessings1: string;
+  actBlessings2: string;
+  actBlessings3: string;
+  actBlessings4: string;
   player: string;
   saveName: string;
   seed: string;
@@ -199,6 +210,11 @@ export interface SetupDraft {
   startWithKerrigan: boolean;
   alwaysMultiClass: boolean;
   fogOfWar: boolean;
+  /** 开发者选项（DeveloperStep）：只落 custom 分支，键名见 actions/settings.py（generate.py:73-76）。 */
+  developerMode: boolean;
+  developerEvents: boolean;
+  developerSkipBattles: boolean;
+  developerFreeSelect: boolean;
 }
 
 /** 标准模式楼层上限：Kivy 用 standard_max_layers(races) 按 AP 任务数算，前端拿不到。
@@ -218,6 +234,17 @@ export const DEFAULT_DRAFT: SetupDraft = {
   itemCredit: String(PRESETS[2].item_credit_reward),
   minMutators: "0",
   minBlessings: "0",
+  // 逐层参数默认值：机制表:27 的 1/2/3/7 与 1/0/0/0（同 DifficultyStep 的 TUNING_DEFAULTS）。
+  mutationQuality: "0",
+  blessingQuality: "0",
+  actMutations1: "1",
+  actMutations2: "2",
+  actMutations3: "3",
+  actMutations4: "7",
+  actBlessings1: "1",
+  actBlessings2: "0",
+  actBlessings3: "0",
+  actBlessings4: "0",
   player: "Player",
   saveName: "",
   seed: "",
@@ -232,4 +259,8 @@ export const DEFAULT_DRAFT: SetupDraft = {
   startWithKerrigan: false,
   alwaysMultiClass: false,
   fogOfWar: false,
+  developerMode: false,
+  developerEvents: false,
+  developerSkipBattles: false,
+  developerFreeSelect: false,
 };

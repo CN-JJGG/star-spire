@@ -1,0 +1,108 @@
+/*
+ * 关联科技网格 + 科技详情 —— 复刻 slay_command_ui.py:92-169 的 technology_grid() /
+ * unit_technology_popup()。尺寸一律抄 Kivy 的 dp 原值（1dp = 1px），颜色只取 tokens.css。
+ */
+
+/* ── 网格（:117-121）───────────────────────────────────────────────────
+ * Kivy 的列数是 max(1, min(4, 数量, int((宽 + 5) / 51)))：auto-fill 的 46px 列 + 5px 间距
+ * 正好是 floor((宽+5)/51)，max-width 199 = 4×46 + 3×5 封住 4 列上限。 */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 46px);
+  gap: 5px;
+  max-width: 199px;
+}
+
+/* 格（:125）：46×46 平涂，无边框无圆角 —— TechButton 被 slay_theme.button() 按类名
+ * 排除（slay_theme.py:327），所以它不套 SC2 按钮皮肤，这里也不用 sc2-btn。
+ * 底色 Kivy 写死 (.03,.12,.2,1)，不在 PALETTES 里；按「accent 12% + base」由令牌推出，
+ * 随阵营主题走（terran 下 rgb(12 29 39)，Kivy 是 rgb(8 31 51)）。 */
+.tech-grid__tile {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--accent) 12%, var(--base));
+  cursor: pointer;
+}
+/* 键盘焦点：Kivy 的 ButtonBehavior 没有可见焦点环，Web 侧留一个（无障碍底线）。 */
+.tech-grid__tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 图标 40 = min(46,46) - 6，居中 contain（:126、:146-149）。Kivy 的 Image 没有外框，
+ * 这里把 ui/Icon 自带的 .icon-frame 底色与描边去掉。 */
+.tech-grid__tile .icon-frame { background: none; border: 0; }
+
+/* 未获得（:127-144）：着色器把 RGB 取 luma 后 ×0.60，格底与边框一点不变。 */
+.tech-grid__tile.is-locked .icon { filter: grayscale(1) brightness(.6); }
+
+/* ── 详情弹窗 ────────────────────────────────────────────────────────── */
+/* body 是 panel(body, border=False)（:151、:163）：填充 + 颗粒，1px 边与顶部亮线都不画
+ * （slay_theme.py:319-320 的 border=False 分支）。 */
+.tech-detail {
+  place-self: center;
+  width: 48vw;
+  height: 55vh;
+  min-width: 260px;
+  min-height: 220px;
+  display: grid;
+  /* 标题 / 图标 80 / 说明 / 关闭 35（:152-157） */
+  grid-template-rows: 30px auto minmax(0, 1fr) 35px;
+  gap: 8px;
+  padding: 15px;
+  --edge-alpha: 0;
+}
+/* 顶部亮线画在 ::after 的 background-image 里，单独摘掉只留颗粒贴图；
+ * size / position / repeat 是给「两层图」写的，剩一层时要一起复位，否则颗粒被压成 100×1 的条。 */
+.tech-detail::after {
+  background-image: url("/assets/command/ui_battlenet_glue_campaign_panelbg.png");
+  background-size: auto;
+  background-position: 0 0;
+  background-repeat: repeat;
+}
+
+/* unit_technology_popup（:161-169）：50% × 65%，padding 14 / spacing 10，只有网格。 */
+.tech-detail--related {
+  width: 50vw;
+  height: 65vh;
+  grid-template-rows: 30px minmax(0, 1fr) 36px;
+  gap: 10px;
+  padding: 14px;
+}
+
+/* 标题：Kivy 是 Popup 的标题栏（:156、:168），Sheet 没有标题栏，改用区段标题基元。
+ * 颜色 = item_color(品质)（slay_item_quality.py:49-51），帧里没给就退回正文色。 */
+.tech-detail .tech-detail__name { color: var(--tech-color, var(--text)); }
+
+/* 图标 80 高、整宽（:152）。Kivy 的 Image 默认 fit_mode='scale' 会把方图标拉伸成
+ * 宽扁条；这里 contain 保持 80 高、不畸变（见汇报「样式还原度」的偏离项）。 */
+.tech-detail__icon {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  height: 80px;
+}
+.tech-detail__icon .icon-frame { background: none; border: 0; }
+
+/* 滚动区（:155、:165-167）：do_scroll_x=False。 */
+.tech-detail__scroll { overflow-x: hidden; overflow-y: auto; }
+
+/* label() 的默认字（:46）：14px、左对齐、换行原样保留。 */
+.tech-detail__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 关闭：Kivy 是 control('关闭') 套过 button() 的 SC2 按钮（:157 高 35 / :169 高 36）。 */
+.tech-detail .tech-detail__close {
+  width: 100%;
+  height: 35px;
+  min-height: 0;
+}
+.tech-detail--related .tech-detail__close { height: 36px; }

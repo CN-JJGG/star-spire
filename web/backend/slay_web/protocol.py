@@ -31,3 +31,11 @@ LOCKED_WHILE_RUNNING = frozenset({
     "allocate", "primal_edit", "mengsk_slider", "mengsk_slot",
     "bounty_accept", "bounty_cancel", "bounty_refresh",
 })
+
+# 幂等动作：值没变时**有意**不回帧（actions/settings.py）。前端每次进设置页都会把这三个
+# 开关各推一遍，回 ack 就成了每次进页弹一条提示；状态没变也没有可说的。
+# 其余动作必须回一帧 —— 跑探针（web/tests/action_matrix_probe.py）时把这份表传给 --allow：
+#   --allow close,set_developer_mode,set_developer_events,set_developer_skip_battles
+SILENT_BY_DESIGN = frozenset({
+    "set_developer_mode", "set_developer_events", "set_developer_skip_battles",
+})

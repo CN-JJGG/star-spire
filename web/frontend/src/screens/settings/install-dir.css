@@ -1,0 +1,35 @@
+/*
+ * 安装目录：Kivy 的目录选择是 directory_picker 弹窗（slay_theme.py:254-291）。
+ * Web 端没有目录浏览器，只保留输入 + 候选 + 校验；控件全走 sc2.css 基元，颜色只取 tokens.css。
+ * 尺寸照 dp 原值（1dp = 1px）：输入框高 42（:259 的 path_input），field 行 72 = 标签 20 + 间距 4 + 控件 48。
+ */
+.install__source {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.install__source--user { color: var(--accent); }
+
+.install__input { height: 42px; width: 100%; }
+
+.install__hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 候选是 Web 端的替代物（没有原生目录浏览器）：沿用 button() 的 link 变体（:357-358），无贴图无边框。 */
+.install__candidates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* sc2.css 的 link 变体只换掉 border-image，: 前的 12px 实边还在，会画成整块 accent。
+   链接按钮本来没有边框（slay_theme.py:357-358），这里把它收掉。 */
+.install__candidates .install__candidate::before { border: 0; }
+.install__candidate { overflow-wrap: anywhere; }
+
+/* field() 行的控件高 48（slay_display.py:163-168：72 - 标签 20 - 间距 4）；Kivy 的按钮撑满整行。 */
+.install__actions { display: flex; }
+.install__actions .sc2-btn { width: 100%; height: 48px; }

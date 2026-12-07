@@ -480,7 +480,8 @@ class FacilityActions(unittest.TestCase):
         call("primal_close", env, {"action": "primal_close", "visit": 5})
         self.assertIsNone(env.chamber)
         self.assertIsNone(env.chamber_visit)
-        self.assertEqual(env.emit.names(), [])
+        self.assertEqual(env.emit.names(), ["notice"], "关闭也要回一帧，不能静默（state-actions §4.2）")
+        self.assertEqual(env.emit.one("notice")["message"], "进化腔已关闭。")
 
     def test_primal_close_keeps_an_edited_chamber(self):
         chamber = SimpleNamespace(dirty=True)
@@ -499,10 +500,36 @@ class FacilityActions(unittest.TestCase):
         self.assertEqual(env.emit.one("primal")["message"], "战斗进行中，无法改造。")
         self.assertEqual(env.emit.one("primal")["visit"], 3)
 
-    def test_facility_page_without_a_commander_emits_nothing(self):
+    def test_facility_page_without_a_commander_reports_it(self):
         env = make_env(facility=SimpleNamespace(commander=None))
         call("facility", env, {"action": "facility"})
-        self.assertEqual(env.emit.names(), [])
+        self.assertEqual(env.emit.names(), ["notice"], "没有指挥官也要回声（state-actions §4.3）")
+        self.assertEqual(env.emit.one("notice")["message"], "本次旅程尚未选择指挥官，设施与采购不可用。")
+
+
+class FacilityPreconditionEchoes(unittest.TestCase):
+    """前置不满足也要回一帧：静默会让人分不清「没有这个面板」和「请求丢了」。"""
+
+    def test_primal_needs_dehaka(self):
+        env = make_env(facility=SimpleNamespace(commander="kerrigan"))
+        call("primal_open", env, {"action": "primal_open"})
+        self.assertEqual(env.emit.one("notice")["message"], "当前指挥官没有进化腔。")
+
+    def test_primal_edit_with_a_stale_visit(self):
+        env = make_env(facility=SimpleNamespace(commander="dehaka"),
+                       chamber=SimpleNamespace(snapshot=lambda: {}), chamber_visit=2)
+        call("primal_edit", env, {"action": "primal_edit"})
+        self.assertEqual(env.emit.one("notice")["message"], "进化腔尚未打开或已刷新，请重新打开。")
+
+    def test_mengsk_needs_the_statecraft_rule(self):
+        env = make_env(facility=SimpleNamespace(commander="kerrigan"))
+        call("mengsk_fiscal", env, {"action": "mengsk_fiscal"})
+        self.assertEqual(env.emit.one("notice")["message"], "当前旅程未启用帝国政务。")
+
+    def test_bounty_needs_raynor(self):
+        env = make_env(facility=SimpleNamespace(commander="kerrigan"))
+        call("bounty_accept", env, {"action": "bounty_accept"})
+        self.assertEqual(env.emit.one("notice")["message"], "当前指挥官没有悬赏任务。")
 
 
 class FacilityCommanderBranches(unittest.TestCase):

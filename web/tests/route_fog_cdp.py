@@ -78,7 +78,8 @@ def main() -> int:
     try:
         session.start()
         # 1) 点「自由选关」开关：后端回 fixtures/route_free.json（hidden:true 的战斗节点在里面）。
-        switch = session.wait_js(e2e.element_js(".route__free input[role=switch]"), 5, "星图「自由选关」开关")
+        # 自由选关现在是星图顶栏的按下按钮，开关语义在 aria-pressed 上（同 scripts/e2e.py）。
+        switch = session.wait_js(e2e.button_js("自由选关"), 5, "星图「自由选关」开关")
         frames = session.frames()
         mark = session.backend.mark()
         session.click(switch, "自由选关开关")
