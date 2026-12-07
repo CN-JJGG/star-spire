@@ -120,8 +120,11 @@ class Session:
             frames = by_event.get(event) or []
             return frames[0] if frames else None
 
-        if kind in ("select", "preview"):
+        if kind == "select":
             frame = first("choices")
+        elif kind == "preview":
+            # session.py：preview 回的是 briefing（带 preview:true），不是 choices
+            frame = first("briefing")
         elif kind in ("choose", "reward", "collect", "bounty_accept"):
             frame = first("route")
         elif kind == "inventory":

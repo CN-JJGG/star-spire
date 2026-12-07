@@ -1,4 +1,7 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useFrames } from "../session/store";
+import { showNotice } from "../ui/notify";
 import { useScreenNav } from "./useScreenNav";
 
 /**
@@ -12,6 +15,16 @@ import { useScreenNav } from "./useScreenNav";
 export function FrameRouter() {
   // 必须是「最近收到的那一帧」：latest 是按 event 归档的，键序不等于到达序（审计 a20 抓到的取错帧）
   const { last } = useFrames();
+  const navigate = useNavigate();
   useScreenNav(last);
+
+  // 会话结束（connect.ts 的 CLOSED_EVENT / 后端 closed）要**收尾**：
+  // 基线里子进程退出会关掉面板回主菜单；之前这里什么都不做，断线后就停在旧星图上。
+  useEffect(() => {
+    if (last?.event !== "closed") return;
+    showNotice("旅程会话已结束。", "星际尖塔");
+    navigate("/home");
+  }, [last, navigate]);
+
   return null;
 }

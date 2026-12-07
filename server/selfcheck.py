@@ -110,7 +110,16 @@ def main() -> int:
         status, closed = call("DELETE", f"/api/sessions/{sid}")
         print("delete    ", status, closed)
         assert status == 200, closed
-        status, gone = call("GET", f"/api/sessions/{sid}/frames?after=0&timeout=0")
+        # DELETE 之后长连接会被服务端掐掉，紧跟的那次请求偶尔拿到连接重置而不是 404。
+        # 这是传输层的竞态（不是接口语义），重试几次再断言。
+        for attempt in range(5):
+            try:
+                status, gone = call("GET", f"/api/sessions/{sid}/frames?after=0&timeout=0")
+                break
+            except OSError as exc:  # ConnectionResetError 等
+                if attempt == 4:
+                    raise
+                time.sleep(0.2)
         print("after-del ", status, gone)
         assert status == 404, (status, gone)
         sid = None

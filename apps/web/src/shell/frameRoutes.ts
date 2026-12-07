@@ -56,8 +56,10 @@ export function routeFrame(frame: Frame, state: ViewState): RouteResult {
       // :116 —— 只把战斗锁成 accepted；accepted=false 额外弹提示，不切屏。
       return stay;
     case "briefing":
-      // Briefing.cs:40 —— BriefingPanel 盖住全局（xaml:135 RowSpan=3）。
-      return { ...stay, overlay: "briefing" };
+      // Briefing.cs:40 —— BriefingPanel 盖住全局（xaml:135 RowSpan=3），是**跨屏覆盖层**：
+      // 星图上点关卡（preview）或「开始任务」都会来这一帧，所以必须切到承载它的屏，
+      // 否则 overlay 记了却没人渲染（星图点关卡不弹简报就是这个原因）。
+      return { screen: "story", overlay: "briefing", effectsVisible: false };
     case "shop":
       return { ...stay, overlay: "market" };
     case "inventory":
