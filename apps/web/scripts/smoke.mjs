@@ -192,9 +192,75 @@ for (const route of ["shop", "inventory", "facility", "mengsk", "primal", "conso
   await ctx.close();
 }
 
+
+// 8. 局内菜单：三个会改变状态的动作
+for (const [item, check, label] of [
+  ["手动存档", async (p, posts) => posts.includes("save_prompt") && (await p.evaluate(() => /存档名称/.test(document.body.innerText))), "菜单·手动存档 → save_prompt + 弹窗"],
+  ["运行日志", async (p) => p.evaluate(() => document.body.innerText.includes("控制台与运行日志")), "菜单·运行日志 → 控制台浮窗"],
+  ["保存并返回主菜单", async (p) => new URL(p.url()).pathname === "/home", "菜单·保存并返回主菜单 → /home"],
+]) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const posts = [];
+  p.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/actions")) {
+      try { posts.push(JSON.parse(String(r.postData())).action); } catch {}
+    }
+  });
+  await p.goto(BASE + "/session/demo/route", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(1800);
+  let ok = false;
+  try {
+    await p.getByRole("button", { name: "菜单", exact: true }).click({ timeout: 4000 });
+    await p.waitForTimeout(400);
+    await p.getByRole("button", { name: item, exact: true }).click({ timeout: 4000 });
+    await p.waitForTimeout(1800);
+    ok = await check(p, posts);
+  } catch { ok = false; }
+  record(label, ok, "actions=[" + posts.filter((x) => x !== "refresh").join(",") + "]");
+  await ctx.close();
+}
+
+// 9. 控制台：/help 是本地帮助，普通命令要发 {action:"console", text} 并回显
+{
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const posts = [];
+  p.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/actions")) {
+      try { const a = JSON.parse(String(r.postData())); posts.push(a.action + (a.text ? ":" + a.text : "")); } catch {}
+    }
+  });
+  await p.goto(BASE + "/session/demo/route", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(1800);
+  let helpOk = false;
+  let sendOk = false;
+  try {
+    await p.getByRole("button", { name: "菜单", exact: true }).click({ timeout: 4000 });
+    await p.waitForTimeout(400);
+    await p.getByRole("button", { name: "运行日志", exact: true }).click({ timeout: 4000 });
+    await p.waitForTimeout(700);
+    const input = p.locator("input:visible").first();
+    await input.fill("/help");
+    await input.press("Enter");
+    await p.waitForTimeout(700);
+    helpOk = await p.evaluate(() => /命令|帮助/.test(document.body.innerText));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(400);
+    const input2 = p.locator("input:visible").first();
+    await input2.fill("test");
+    await input2.press("Enter");
+    await p.waitForTimeout(900);
+    sendOk = posts.some((x) => x.startsWith("console:test"));
+  } catch { /* 记失败 */ }
+  record("控制台 /help → 本地帮助", helpOk, "");
+  record("控制台命令 → 发出并回显", sendOk, "actions=[" + posts.filter((x) => x !== "refresh").join(",") + "]");
+  await ctx.close();
+}
+
 await browser.close();
 
 const failed = results.filter((r) => !r.ok);
-for (const r of results) console.log((r.ok ? "PASS " : "FAIL ") + r.name.padEnd(28) + (r.detail ? " " + r.detail : ""));
+for (const r of results) console.log((r.ok ? "PASS " : "FAIL ") + r.name.padEnd(30) + (r.detail ? " " + r.detail : ""));
 console.log(`\n${results.length - failed.length}/${results.length} 通过`);
 process.exit(failed.length === 0 ? 0 : 1);
