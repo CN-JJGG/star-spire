@@ -1,53 +1,15 @@
-# 允许清单：只跟踪本次迁移的源码。上游同目录 870 MB（主题/百科/运行时/资源）与用户配置一律不入库。
-/*
-!/.gitignore
-!/*.py
-# 布局合并后 11 个领域模块移进 app/（根目录只留 Slay.py 启动器）
-!/app/
-!/app/*.py
-!/Runtime/
-!/web/
-# BattleUI 的原生脚本与效果出口（我们改过 effects.py 的图标归一；Icons/ 是资产，不入库）
-!/BattleUI/
-/BattleUI/*
-!/BattleUI/*.py
-!/BattleUI/*.galaxy
-!/BattleUI/*.xml
-!/BattleUI/*.SC2Layout
-# 进化腔 3D 页面（我们改过：宿主桥 / postMessage / cycle_clip / cycle_stage）
-!/Theme/
-/Theme/*
-!/Theme/Commanders/
-/Theme/Commanders/*
-!/Theme/Commanders/primal/
-
-#!/Runtime/Archipelago/ 只留我们改过的 slay_*.py 与退役目录
-/Runtime/*
-!/Runtime/Archipelago/
-/Runtime/Archipelago/*
-!/Runtime/Archipelago/slay_*.py
-!/Runtime/Archipelago/_kivy_legacy/
-!/Runtime/Archipelago/*.galaxy
-# 我们改过的 AP 侧文件（作者 1.3.0 也改过，必须可追溯）
-!/Runtime/Archipelago/worlds/
-/Runtime/Archipelago/worlds/*
-!/Runtime/Archipelago/worlds/sc2/
-/Runtime/Archipelago/worlds/sc2/*
-!/Runtime/Archipelago/worlds/sc2/client.py
-!/Runtime/Archipelago/worlds/sc2/slay_boss_factors.py
-!/Runtime/Archipelago/worlds/_sc2common/
-/Runtime/Archipelago/worlds/_sc2common/*
-!/Runtime/Archipelago/worlds/_sc2common/bot/
-/Runtime/Archipelago/worlds/_sc2common/bot/*
-!/Runtime/Archipelago/worlds/_sc2common/bot/main.py
-
-# 构建产物、截图、依赖
-web/frontend/node_modules/
-web/frontend/dist/
-web/frontend/dist-*/
-web/_build/
-web/_shots/
-web/_captures/
-web/.tmp-*/
+# 大件与派生内容不进仓库：需要时从 ../_素材库/ 搬回来
+assets/
+Runtime/
+Theme/
+BattleUI/
+payload/
+scripts/
+app/
+node_modules/
+dist/
+bin/
+obj/
+*.exe
 __pycache__/
-*.pyc
+.venv/
