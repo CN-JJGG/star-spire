@@ -3,6 +3,7 @@ import { useFrames } from "../session/store";
 import { Hud } from "../screens/route/Hud";
 import { useEffect } from "react";
 import { useAudio } from "../audio";
+import { openWiki } from "../screens/console/wiki";
 
 /** 把 route 帧的 race 交给音频层（只认三个合法阵营，别的忽略）。 */
 function setRaceFromFrame(audio: ReturnType<typeof useAudio>, frame: unknown) {
@@ -48,6 +49,9 @@ export function SessionChrome() {
           onAudio={() => audio.toggle()}
           onInventory={() => navigate(`/session/${run}/inventory`)}
           onConsole={() => navigate(`/session/${run}/console`)}
+          // 基线里这三颗是常驻可用（BridgeWindow.xaml:71-73），不给回调就是永久禁用
+          onSettings={() => navigate("/settings")}
+          onWiki={() => openWiki()}
         />
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, pointerEvents: "auto" }}>

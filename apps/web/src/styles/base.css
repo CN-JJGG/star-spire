@@ -122,6 +122,7 @@ body:has(.ss-overlay-top) dialog:not(.ss-overlay-top)::backdrop {
   width: fit-content;
   max-width: 100%;
   justify-self: start;
+  /* 高度也按内容 + Padding，不沾满邻钮的高度（WPF 的 StackPanel 里按钮就是一个 Button 高） */
   align-self: center;
 }
 

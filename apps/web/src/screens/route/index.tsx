@@ -9,6 +9,8 @@ import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
 import { RouteChart } from "./Chart";
 import { Hud, RaceDock } from "./Hud";
+import { openWiki } from "../console/wiki";
+import { useAudio } from "../../audio/useAudio";
 
 /**
  * 星图屏 —— RouteChart.cs / RouteNode.cs / RouteHud.cs 三份源码的合成：
@@ -22,6 +24,8 @@ export default function RouteScreen() {
   const { run = "" } = useParams();
   const navigate = useNavigate();
   const send = useSession().send;
+  /** BridgeWindow.xaml:73 —— 静音钮：CommandDeck.cs:119-124 的 Toggle。 */
+  const audio = useAudio();
   const { route } = useFrames();
   const frame = route as RouteFrame | null;
   const [title, setTitle] = useState("当前旅程");
@@ -77,6 +81,11 @@ export default function RouteScreen() {
         /** OptionsDialog.cs:188 读取分存档 → SaveBrowser（SaveBrowser.cs） */
         onSaves={() => navigate(`/session/${run}/saves`)}
         onReturnHome={() => navigate("/home")}
+        /* BridgeWindow.xaml:71-73 —— 这三颗常驻可用；不给回调就是永久禁用 */
+        onSettings={() => navigate("/settings")}
+        onWiki={() => openWiki()}
+        audioLabel={audio.muted ? "开声" : "静音"}
+        onAudio={() => audio.toggle()}
         onInventory={() => {
           /* RouteHud.cs:128 → Bag.cs:15-18 —— RequestBag("战斗支援")：要库存，并带分类意图（分类查看 · 消耗品与遗物） */
           send({ action: "inventory" });

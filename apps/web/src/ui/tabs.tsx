@@ -77,30 +77,37 @@ export function SettingsTabSelected(props: ActionProps) {
 const useSector = makeStyles({
   root: {
     height: "30px", // RouteHud.cs:78 tab.Height=30
+    /* 一排页签按 30px 高撑开：不跟着行里最高的那个长高 */
+    alignSelf: "flex-start",
+    width: "fit-content",
     minWidth: "112px", // RouteHud.cs:78 tab.MinWidth=112
     padding: "0 14px", // RouteHud.cs:78
     margin: "0 2px", // RouteHud.cs:78
     border: "none",
     borderBottom: "1px solid var(--ss-sector-border)",
-    background: "var(--ss-sector-bg)",
+    /* 底色由皮肤层给（SkinStack 的 sector-bg*）；外壳透明，否则悬停时 up 层的底色会盖掉 over 层
+       这里若留着 background，SkinStack 就没意义 —— 与 XAML 的 Border 底色是同一件事 */
+    background: "transparent",
     color: "var(--ss-sector-fg)",
     fontSize: "14px",
     cursor: "pointer",
     ...shorthands.borderRadius("0"),
-    ":hover": { background: "var(--ss-sector-bg-hover)" },
+
     ":focus-visible": { boxShadow: "inset 0 0 0 1px var(--ss-tile-rim-selected)" },
   },
   selected: {
-    background: "var(--ss-sector-bg-selected)",
     color: "var(--ss-sector-fg-selected)",
     fontWeight: "600",
   },
   disabled: { color: "var(--ss-sector-fg-disabled)" },
   /** BridgeWindow.xaml:23 —— Rail：72×2 #77DCF2，贴底 */
-  rail: { position: "absolute", left: "50%", bottom: "0", width: "72px", height: "2px", background: "var(--ss-sector-rail)", transform: "translateX(-50%)" },
+  rail: { position: "absolute", zIndex: 1, left: "50%", bottom: "0", width: "72px", height: "2px", background: "var(--ss-sector-rail)", transform: "translateX(-50%)" },
 });
 
-/** BridgeWindow.xaml:18-30 —— 星图上方的扇区页签。 */
+/**
+ * BridgeWindow.xaml:18-30 —— 星图上方的扇区页签。
+ * 底色是 Border 的纯色：up 层 = 常态 / 选中底色（XAML 的 Tag=True），over 层 = 悬停 / 焦点底色（触发器只改 Plate）。
+ */
 export function SectorTab({ selected, ...props }: ActionProps & { selected?: boolean }) {
   const s = useSector();
   return (
@@ -109,6 +116,7 @@ export function SectorTab({ selected, ...props }: ActionProps & { selected?: boo
       appearance="transparent"
       className={mergeClasses("ss-skin", s.root, selected && s.selected, props.disabled && s.disabled, props.className)}
     >
+      <SkinStack up={selected ? "sector-bg-selected" : "sector-bg"} over="sector-bg-hover" />
       <span className="ss-skin-label">{props.children}</span>
       {selected && <span className={s.rail} />}
     </Button>

@@ -116,7 +116,8 @@ const useFrame = makeStyles({
   /** stripe：Width 3 · Margin 4,6,0,6 · CornerRadius 1.5 */
   stripe: { position: "absolute", left: "4px", top: "6px", bottom: "6px", width: "3px", borderRadius: "1.5px" },
   /** Border Padding = stripe ? 14,10,12,10 : 12,10,12,10 */
-  content: { position: "relative", display: "flex", flexDirection: "column", minWidth: 0 },
+  /* 卡片 96×96 贴图会被行高撑高时内容按父高铺开（WPF 里 Border 里的 StackPanel 是 Stretch） */
+  content: { position: "relative", display: "flex", flexDirection: "column", flex: 1, minWidth: 0 },
 });
 
 export function FacilityFrame({
@@ -268,7 +269,7 @@ export function FactionButton({
         ...style,
       }}
       /* Facility.cs:52 —— 内容 Margin 8,3 */
-      contentStyle={{ margin: "3px 8px", whiteSpace: "nowrap" }}
+      contentStyle={{ margin: "3px 8px", whiteSpace: "nowrap", position: "relative" }}
     >
       {children}
     </UiFactionButton>

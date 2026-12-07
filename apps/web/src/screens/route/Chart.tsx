@@ -54,6 +54,8 @@ const useStyles = makeStyles({
   placed: { position: "absolute" },
   /** xaml:99-104 —— 扇区条：Top · Margin 16,12,16,0 */
   sectorBar: { position: "absolute", left: "16px", right: "16px", top: "12px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", pointerEvents: "none" },
+  /** 扇区条：页签顶对齐成一排（页签自己 30px 高，不被开发按钮那一栏拉高） */
+  sectorFrame: { display: "flex", alignItems: "flex-start", pointerEvents: "auto" },
   sectorFrame: { pointerEvents: "auto", display: "flex", padding: "4px", borderRadius: "4px", background: "rgba(7,22,36,0.784)", border: "1px solid #396380" },
   devButtons: { pointerEvents: "auto", display: "flex", gap: "4px" },
   /** xaml:108-114 —— 缩放台：Bottom/Right · Margin 0,0,16,14 */

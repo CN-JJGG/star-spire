@@ -11,21 +11,24 @@ import { DefaultAction, overlay } from "../ui";
  * + 1×2 的「保存 / 取消」。保存发 `{action:"save_slot", name}`（session.py:447-449），回车等价于保存。
  */
 export function ManualSaveBridge() {
-  const { latest, count } = useFrames();
+  const { latest } = useFrames();
   const { send } = useSession();
+  // 用**帧自己的 seq**判重：`latest` 会一直保留这条帧，按全局 count 判重的话
+  // 之后每来一帧都会把模态重新推开（parity-verify 实测 14/24 张图被它压暗）。
   const handled = useRef(-1);
 
   useEffect(() => {
     const frame = latest.save_prompt;
-    if (!frame || count === handled.current) return;
-    handled.current = count;
+    const seq = typeof (frame as { seq?: unknown } | null)?.seq === "number" ? (frame as { seq: number }).seq : -1;
+    if (!frame || seq === handled.current) return;
+    handled.current = seq;
     const suggested = typeof (frame as { name?: unknown }).name === "string" ? (frame as { name: string }).name : "";
     overlay.push({
       title: "手动存档",
       width: 480,
       render: (handle) => <ManualSaveBody suggested={suggested} onSave={(name) => { handle.close(); send({ action: "save_slot", name }); }} onCancel={() => handle.close()} />,
     });
-  }, [count, latest.save_prompt, send]);
+  }, [latest.save_prompt, send]);
 
   return null;
 }

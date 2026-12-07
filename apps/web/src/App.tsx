@@ -71,12 +71,19 @@ function SessionLayout() {
   );
 }
 
+/** 最近一次进入的旅程；只有"设置"这类浮窗路由才用它续命（见下面的 sessionRun）。 */
+let lastSessionRun = "";
+
 export default function App() {
   const s = useStyles();
   const location = useLocation();
-  const sessionRun = location.pathname.startsWith("/session/")
+  const rawRun = location.pathname.startsWith("/session/")
     ? decodeURIComponent(location.pathname.split("/")[2] ?? "")
     : "";
+  // 设置是浮窗（OptionsDialog.cs:163 的 ToolWindow），打开它**不能**把旅程关掉：
+  // 基线里会话是独立进程，翻设置页时游戏照常跑；这里用最后一次 run 续命。
+  if (rawRun) lastSessionRun = rawRun;
+  const sessionRun = rawRun || (location.pathname.startsWith("/settings") ? lastSessionRun : "");
   // /saves 选完槽位后写的一次性键（saves/index.tsx:383）；建会话时作为第二个参数交给后端
   const sessionSlot = useMemo(() => (sessionRun ? readPendingSlot() : undefined), [sessionRun]);
   return (

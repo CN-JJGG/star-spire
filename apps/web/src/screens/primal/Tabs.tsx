@@ -28,7 +28,8 @@ const useTab = makeStyles({
     ":hover": { color: "#ffffff" },
     ":disabled": { opacity: 0.42 },
   },
-  label: { position: "relative" },
+  /** 内容框就位在壳里（padding 6,15 是唯一内缩）；不再 absolute，免得被整行拉高时文字偏上 */
+  label: {},
 });
 
 /** 行 76-90 —— ChamberTab：primal-tab-up / -over / -selected / primal-btn-down。 */

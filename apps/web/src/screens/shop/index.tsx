@@ -157,7 +157,8 @@ const useStyles = makeStyles({
   /** BridgeWindow.xaml:223 —— 消耗品标题 16 Bold #A7D5E9 */
   headingSupply: { fontSize: "16px", color: "#a7d5e9" },
   /** BridgeWindow.xaml:214 —— WrapPanel Margin 0,0,0,14 */
-  cards: { display: "flex", flexWrap: "wrap", alignContent: "flex-start", marginBottom: "14px" },
+  /* 同一排卡片等高（WPF 的 UniformGrid / 行内 ItemContainer 量到行高最高者）；卡里的按钮于是能沾满卡宽 */
+  cards: { display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "stretch", marginBottom: "14px" },
   /** BridgeWindow.xaml:216-226 —— 两列 1* / 1.45*，左列 Margin 0,0,12,0 */
   lower: { display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.45fr)" },
   lowerLeft: { marginRight: "12px", minWidth: 0 },

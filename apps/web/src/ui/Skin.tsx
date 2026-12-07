@@ -74,6 +74,13 @@ const useStyles = makeStyles({
  * @param natural 贴图自然尺寸；不传时内部按 URL 量一次（CommandSkin.cs:32 的 PixelWidth/Height），
  *                量到之前按「宽 1000」估算，量到后用真实像素。
  */
+/** 纯色底的皮肤状态（src/ui/commandSkin.ts 的 skinFile 给它们返回占位名）。 */
+const SECTOR_TINT: Record<string, string> = {
+  "sector-bg": "var(--ss-sector-bg)",
+  "sector-bg-hover": "var(--ss-sector-bg-hover)",
+  "sector-bg-selected": "var(--ss-sector-bg-selected)",
+};
+
 export function CommandSkin({
   state,
   natural,
@@ -87,6 +94,11 @@ export function CommandSkin({
 }) {
   const styles = useStyles();
   const [sized, setSized] = useState<{ w: number; h: number } | null>(null);
+  // 纯色底的状态：不载图，同一层只填色（调用点在 base.css 的 skin-layer 里切 up / over）
+  const tint = SECTOR_TINT[state];
+  if (tint) {
+    return <span aria-hidden className={`${styles.root} ${className ?? ""}`} style={{ background: tint, ...style }} />;
+  }
   const file = pub(`theme/Blizzard/${skinFile(state)}`);
   useEffect(() => {
     if (!natural) measure(file, setSized);

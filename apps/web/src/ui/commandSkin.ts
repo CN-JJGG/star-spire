@@ -11,6 +11,8 @@ export const SKIN_ROOT = "theme/Blizzard";
 
 /** CommandSkin.cs:13-19 —— 状态 → 贴图（相对 Theme/Blizzard）。 */
 export function skinFile(state: string): string {
+  // 纯色底的控件（SectorTab 的 Border 背景，BridgeWindow.xaml:21/:26/:28）借皮肤层叠色，没有贴图 —— 载入会静默 404
+  if (/^sector-bg(-hover|-selected)?$/.test(state)) return "__color";
   const panel = state === "panel" || state === "market-frame";
   const primal = state.startsWith("primal-");
   const faction = ["terran-", "protoss-", "swarm-", "infested-", "dominion-"].some((p) => state.startsWith(p));

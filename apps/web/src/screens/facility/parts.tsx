@@ -232,7 +232,7 @@ export function FactionButton({
       skin={prefix + "-btn-up"}
       className={mergeClasses(selected && s.selected, rest.disabled && s.faded, className)}
       // Facility.cs:50-51 —— ContentPresenter Margin 8,3（叠在壳的 Padding 4,10 上，外框尺寸不变）
-      contentStyle={{ margin: "3px 8px" }}
+      contentStyle={{ margin: "3px 8px", position: "relative" }}
       /*
        * Facility.cs:251 / :383 —— 页签与筛选钮点击先播 Navigation，再执行自己的动作（先播，免得跳屏卸载后没声）。
        * 冒泡层的监听不拦 onClick：界面照走，只是先响一声。

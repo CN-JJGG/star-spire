@@ -18,7 +18,7 @@ apps/web/.shots/
 apps/web/.probe/
 star-spire/.acceptance/
 .acceptance/
-# 音频是暴雪素材（prepare-audio.py 从基线转换而来），不入库
-apps/web/public/audio/
+# 音频**入库**（特殊开发需求：换机器/CI 不必再依赖基线素材与 ffmpeg 才能出声）。
+# 源仍是 scripts/prepare-audio.py 从基线转出来的 PCM，重跑会覆盖同名文件。
 # 代理构建快照
 apps/web/distAlign/

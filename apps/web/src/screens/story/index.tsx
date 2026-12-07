@@ -30,6 +30,7 @@ import {
   overlay,
 } from "../../ui";
 import { showNotice } from "../../ui/notify";
+import { openWiki } from "../console/wiki";
 import { DefaultAction, EventText, ItemIcon, digitOf, field, itemArt, rankColor, skinPrefix } from "./parts";
 
 /**
@@ -1051,6 +1052,10 @@ export default function StoryScreen() {
           onConsole={() => navigate(`/session/${run}/console`)}
           onSaves={() => navigate(`/session/${run}/saves`)}
           onReturnHome={() => navigate("/home")}
+          onSettings={() => navigate("/settings")}
+          onWiki={() => openWiki()}
+          audioLabel={audio.muted ? "开声" : "静音"}
+          onAudio={() => audio.toggle()}
           onInventory={() => {
             send({ action: "inventory" });
             navigate(`/session/${run}/inventory`);
