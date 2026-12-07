@@ -47,10 +47,32 @@ def game_directory(root: Path) -> Path:
     return Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "StarCraft II"
 
 
+def resolve_script(script: str) -> tuple[Path, Path]:
+    """找到脚本真实所在目录。
+
+    运行时（_素材库/Runtime/Archipelago）里只有 session.py 这类运行期脚本，
+    generate.py 这类"开发期生成器"留在基线源码树里（基线是从 Desktop/ 里跑的）。
+    以前写死 ap_dir()，于是点「开始游戏」直接 400：can't open file '.../generate.py'。
+    """
+    dev = layout.portable_root().parent  # …/星际尖塔-开发
+    candidates = [
+        layout.ap_dir(),
+        dev / "基线源代码" / "Archipelago",
+        dev / "基线源代码" / "Desktop",
+        dev / "基线源代码" / "Backend",
+    ]
+    for folder in candidates:
+        path = folder / script
+        if path.is_file():
+            return folder, path
+    raise FileNotFoundError(f"找不到 {script}（找过：{', '.join(str(c) for c in candidates)}）")
+
+
 def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
+    folder, path = resolve_script(script)
     return subprocess.Popen(
-        [str(layout.python_exe()), str(layout.ap_dir() / script), *map(str, args)],
-        cwd=str(layout.ap_dir()),
+        [str(layout.python_exe()), str(path), *map(str, args)],
+        cwd=str(folder),
         env=environment(),
         stdin=subprocess.PIPE if capture else subprocess.DEVNULL,
         stdout=subprocess.PIPE if capture else subprocess.DEVNULL,

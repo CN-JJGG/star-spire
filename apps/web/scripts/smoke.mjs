@@ -160,6 +160,38 @@ for (const route of ["shop", "inventory", "facility", "mengsk", "primal", "conso
   await ctx.close();
 }
 
+
+// 7. 选角 → 开始游戏 → 建旅程 → 进会话（这条链路之前是 400）
+{
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 120)));
+  let status = null;
+  p.on("response", (r) => {
+    if (r.url().includes("/api/journeys") && r.request().method() === "POST") status = r.status();
+  });
+  await p.goto(BASE + "/setup", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(1600);
+  let clicked = false;
+  try { await p.getByRole("button", { name: /开始游戏/ }).click({ timeout: 6000 }); clicked = true; } catch {}
+  await p.waitForTimeout(4000);
+  const url = new URL(p.url()).pathname;
+  const screen = await p.evaluate(() => document.querySelector("[data-screen]")?.getAttribute("data-screen") ?? null);
+  record("选角开始游戏 → 建旅程 200", status === 200, "status=" + status);
+  record("选角开始游戏 → 进会话", clicked && url.startsWith("/session/") && screen === "route", url + " screen=" + screen);
+  record("建旅程无 pageerror", errors.length === 0, errors.join(" | "));
+
+  await p.goto(BASE + "/home", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(1400);
+  const enabled = await p.evaluate(() => {
+    const b = [...document.querySelectorAll("button")].find((x) => x.innerText.trim() === "读取旅程");
+    return b ? !b.disabled : null;
+  });
+  record("有存档时读取旅程可点", enabled === true, "enabled=" + enabled);
+  await ctx.close();
+}
+
 await browser.close();
 
 const failed = results.filter((r) => !r.ok);

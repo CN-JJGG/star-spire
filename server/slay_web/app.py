@@ -69,6 +69,36 @@ class Sessions:
             await item.kill()
 
 
+def _synthesize_journey(body: dict) -> str:
+    """fixtures 模式下造一个可用的旅程目录（manifest 只有列表页需要的字段）。
+
+    真生成器 Desktop/generate.py 依赖完整 Archipelago 运行时（worlds.sc2.slay_launcher），
+    开发机上没有；而 /setup 的「开始游戏」在开发时必须走得通，所以这里给一条本地合成路径。
+    """
+    import time
+    import uuid
+
+    runs = layout.runs_dir()
+    runs.mkdir(parents=True, exist_ok=True)
+    run_id = time.strftime("%Y%m%d-") + uuid.uuid4().hex[:6]
+    folder = runs / run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    manifest = {
+        # 字段名照 store.saves() 真实读取的那几个来（save_name / game_mode / run_seed / created_utc…）
+        "save_name": str(body.get("name") or f"开发旅程 {run_id[-6:]}"),
+        "game_mode": str(body.get("mode") or "expedition"),
+        "commander_id": str(body.get("commander") or "raynor"),
+        "player_name": str(body.get("player") or "Player"),
+        "run_seed": str(body.get("seed") or ""),
+        "created_utc": now,
+        "last_played_utc": now,
+        "fixture": True,
+    }
+    (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return run_id
+
+
 def make_app(fixtures: bool = False) -> web.Application:
     app = web.Application()
     pool = Sessions(fixtures)
@@ -138,6 +168,10 @@ def make_app(fixtures: bool = False) -> web.Application:
         body = await request.json()
         if not isinstance(body, dict):
             raise ValueError("body 必须是 JSON 对象。")
+        if pool.fixtures:
+            # 真生成器（Desktop/generate.py）要完整 Archipelago 运行时；开发机上没有，
+            # 但 /setup 的「开始游戏」必须走得通，所以 fixtures 模式下本地合成一个旅程目录。
+            return json_response({"id": _synthesize_journey(body)})
         return json_response({"id": await process.generate(body)})
 
     @api
