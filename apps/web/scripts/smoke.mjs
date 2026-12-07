@@ -106,6 +106,60 @@ for (const route of ["shop", "inventory", "facility", "mengsk", "primal", "conso
   await ctx.close();
 }
 
+
+// 5. 交互 → 动作：每个屏挑一个代表性控件，断言它真的发出了对应 action
+{
+  const cases = [
+    // /story 在 fixture 里落在简报上（briefing 帧比 choices 晚到）→ 代表性动作是「开始任务」= launch
+    ["/session/demo/story", /^开始任务$/, "launch", "简报开始任务"],
+    ["/session/demo/shop", /购买/, "buy", "商店买一件"],
+    ["/session/demo/facility", /解锁权限|购买/, "facility_buy", "设施买一项"],
+    ["/session/demo/inventory", /全部陈列|分类查看/, null, "军备库切页签（本地状态，不发动作）"],
+  ];
+  for (const [route, re, expectAction, label] of cases) {
+    const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+    const p = await ctx.newPage();
+    const posts = [];
+    p.on("request", (r) => {
+      if (r.method() === "POST" && r.url().includes("/actions")) {
+        try { posts.push(JSON.parse(String(r.postData())).action); } catch { posts.push("?"); }
+      }
+    });
+    await p.goto(BASE + route, { waitUntil: "domcontentloaded" });
+    await p.waitForTimeout(1800);
+    let clicked = false;
+    try {
+      const target = p.locator("button").filter({ hasText: re }).first();
+      await target.click({ timeout: 4000 });
+      clicked = true;
+    } catch { clicked = false; }
+    await p.waitForTimeout(800);
+    if (expectAction === null) {
+      record(label, clicked, clicked ? "" : "控件不可点");
+    } else {
+      record(label, clicked && posts.includes(expectAction), `clicked=${clicked} actions=[${posts.join(",")}]`);
+    }
+    await ctx.close();
+  }
+}
+
+// 6. 蒙斯克：两条主线入口
+{
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const posts = [];
+  p.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/actions")) {
+      try { posts.push(JSON.parse(String(r.postData())).action); } catch { posts.push("?"); }
+    }
+  });
+  await p.goto(BASE + "/session/demo/mengsk", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(1800);
+  const labels = await p.evaluate(() => [...document.querySelectorAll("button")].map((b) => b.innerText.trim()));
+  record("蒙斯克有政策/财政页签", labels.some((t) => t.includes("帝国政策")) || labels.some((t) => t.includes("帝国财政")), labels.slice(0, 10).join("|"));
+  await ctx.close();
+}
+
 await browser.close();
 
 const failed = results.filter((r) => !r.ok);

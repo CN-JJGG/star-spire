@@ -120,6 +120,21 @@ class Session:
             frames = by_event.get(event) or []
             return frames[0] if frames else None
 
+        def last(event: str) -> dict | None:
+            frames = by_event.get(event) or []
+            return frames[-1] if frames else None
+
+        def for_commander(event: str) -> dict | None:
+            """回放脚本里每个指挥官各有一条 facility 帧：要挑**这一局那个指挥官**的，
+            否则玩家点一次设施就被推一条别人的快照（dehaka 会连带触发进化腔入口）。"""
+            frames = by_event.get(event) or []
+            route = last("route") or {}
+            want = route.get("commander")
+            for frame in frames:
+                if frame.get("commander") == want:
+                    return frame
+            return frames[-1] if frames else None
+
         if kind == "select":
             frame = first("choices")
         elif kind == "preview":
@@ -132,7 +147,7 @@ class Session:
         elif kind == "shop":
             frame = first("shop")
         elif kind == "facility":
-            frame = first("facility")
+            frame = for_commander("facility")
         elif kind == "mengsk_fiscal":
             frame = first("mengsk_fiscal")
         elif kind == "mengsk_policy":

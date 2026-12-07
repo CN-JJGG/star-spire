@@ -67,16 +67,28 @@ export default function FacilityScreen() {
     send({ action: "facility" });
   }, [send]);
 
-  // Facility.cs:206-210 —— 进德哈卡设施 = 进原始进化腔（PrimalStage 整块接管，不画横幅）。
-  // 在渲染期改导航、不用 replace：替换会抹掉设施这条历史，退出进化腔时就没有落点了；
-  // 放进 effect 又要落在下面的提前 return 之后，hook 顺序会变（React #310）。
-  if (frame?.commander === "dehaka") navigate("../primal");
-  // dehaka 已交给进化腔那屏；其余五个成员里只有这四个有自己的页（蒙斯克走下面的 mengsk 分支）。
+  // Facility.cs:206-210 —— 德哈卡的设施就是原始进化腔（PrimalStage 整块接管）。
+  // 但**不做渲染期自动跳转**：帧是流式到达的，只要有一瞬「最新的帧是 dehaka」就会被踢到 /primal，
+  // 回放或快速切帧时表现为"点佣兵事务所却进了进化腔"。改成给一颗显式入口，玩家点了才走。
+  const dehaka = frame?.commander === "dehaka";
 
   if (!frame) {
     return (
       <div data-screen="facility" className={s.root}>
         <span className={s.empty}>指挥官设施正在载入…</span>
+      </div>
+    );
+  }
+
+  if (dehaka) {
+    return (
+      <div data-screen="facility" className={s.root}>
+        <FacilityHeader frame={frame} />
+        <div className={s.body}>
+          <button type="button" className={s.empty} onClick={() => navigate("../primal")} style={{ cursor: "pointer" }}>
+            德哈卡的设施在原始进化腔 —— 点击进入
+          </button>
+        </div>
       </div>
     );
   }

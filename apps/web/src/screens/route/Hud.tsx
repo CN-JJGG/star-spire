@@ -416,12 +416,14 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
                 {facility}
               </RouteDestination>
             )}
-            {mengsk && (
+            {/* 只要这一局是蒙斯克，或者当前就站在帝国指挥所里，两条主线都要有入口；
+                否则进了帝国政策就没有回到帝国财政的路（RouteHud.cs:63 的六钮里有这两个）。 */}
+            {(mengsk || active === "fiscal" || active === "policy") && (
               <RouteDestination skin={skin("fiscal")} hoverSkin={hover} style={{ ...tint("fiscal"), flex: 1 }} onClick={() => go("mengsk", () => send({ action: "mengsk_fiscal" }))}>
                 帝国财政
               </RouteDestination>
             )}
-            {mengsk && (
+            {(mengsk || active === "fiscal" || active === "policy") && (
               /* RouteHud.cs:63 —— 有待领取时「帝国政策 (n)」 */
               <RouteDestination skin={skin("policy")} hoverSkin={hover} style={{ ...tint("policy"), flex: 1 }} onClick={() => go("mengsk", () => send({ action: "mengsk_policy" }))}>
                 {pending > 0 ? `帝国政策 (${pending})` : "帝国政策"}
