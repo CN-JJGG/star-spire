@@ -8,7 +8,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import layout
+from . import job, layout
 
 
 class RuntimeMissing(Exception):
@@ -111,8 +111,10 @@ def command(script: str, args: list[str]) -> list[str]:
 
 
 def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
+    # 子进程进作业对象：服务端一死（关窗口/Ctrl+C/崩溃）系统就把整棵树杀掉，
+    # 否则 session.py 会变成孤儿继续占着旅程锁。
     try:
-        return subprocess.Popen(
+        proc = subprocess.Popen(
             command(script, args),
             # CampaignRuntime.cs:28 —— WorkingDirectory 恒为 Runtime/Archipelago（脚本按它解析 Theme/、Runs/ 等相对路径），
             # 而脚本本身在启动器根目录。以前把 cwd 设成"脚本所在目录"，真实安装里就错位。
@@ -126,6 +128,8 @@ def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
             errors="replace",
             bufsize=1,
         )
+        job.assign(proc)
+        return proc
     except OSError as exc:
         raise RuntimeMissing(
             "PYTHON_FAILED",

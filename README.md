@@ -24,8 +24,17 @@ scripts/         sync-assets / check-protocol / check-fields / check-frames / ch
 
 ## 跑起来
 
+最省事：双击根目录的 **`启动网页版.bat`**（起后端 + 开浏览器；关窗口即结束，子进程会被一并回收）。
+加参数 `启动网页版.bat --fixtures` 走离线回放。
+
+手动步骤：
+
 ```bash
-# 0) 素材（Desktop/Theme + 发布包里的 slay_assets 同步到 public/，不入库）
+# 前置：服务端只用系统 Python（3.11+），打包解释器没有 aiohttp
+pip install aiohttp
+
+# 0) 素材（**从仓库自带的 runtime/Theme 与 runtime/.../slay_assets 同步**；
+#    没有 runtime/ 时才退回 ../基线源代码）
 python scripts/sync-assets.py
 
 # 1) 前端构建
@@ -60,7 +69,14 @@ runtime/ Runtime/Python/python.exe   Runtime/ Runs/  Theme/  BattleUI/  VERSION.
 后端找根的顺序：`SLAY_PORTABLE_ROOT`（显式覆盖）→ `runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
 任何一个都没有时 `/api/install` 的 `runtime` 为 `false`，建旅程返回结构化错误（`RUNTIME_MISSING` / `RUNTIME_INCOMPLETE` + 人话 + 下一步）。
 
-用别处的安装：`SLAY_PORTABLE_ROOT="D:/path/to/星际尖塔重构版" python -m slay_web`。
+仓库自带 `runtime/`（完整安装），默认就用它；要换别处的安装：
+`SLAY_PORTABLE_ROOT="D:/path/to/星际尖塔重构版" python -m slay_web`。
+
+**游戏目录**：默认探测注册表/常见路径，找不到时用 `SC2PATH` 或设置页的「选择安装目录」指定，
+例如 `SC2PATH="D:\Game\BLZ\StarCraft II"`。
+
+> 静态资源全部走**显式 MIME 表** + `X-Content-Type-Options: nosniff`，
+> 不读系统 MIME 注册表（有的机器把 `.js` 注册成 `text/plain`，模块脚本会被浏览器拒绝执行）。
 
 > 打包解释器带 `python313._pth`（isolated）：`sys.path` 只有 `Runtime/Python`、`Lib/site-packages` 与
 > `Runtime/Archipelago`，不认 `PYTHONPATH`、不认 cwd、**不认脚本所在目录**。所以当脚本解析到根目录

@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 EXTENSIONS = {".rs", ".ts", ".tsx", ".js", ".jsx", ".py", ".ps1", ".mjs", ".css", ".cs", ".xaml"}
-SKIP_DIRS = {".git", "node_modules", "dist", "bin", "obj", "__pycache__", ".venv", "public"}
+# runtime/ 是随仓库提供的完整安装（含 site-packages 上千个第三方文件），不参与本仓的行数门禁
+SKIP_DIRS = {".git", "node_modules", "dist", "bin", "obj", "__pycache__", ".venv", "public", "runtime", "vendor"}
 DEFAULT_LIMIT = 800
 
 

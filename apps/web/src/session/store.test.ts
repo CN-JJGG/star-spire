@@ -19,12 +19,13 @@ describe("帧 store", () => {
     expect((state.route as Record<string, unknown>).credits).toBe(2);
   });
 
-  it("console 累积并截到 200 行", () => {
+  // OptionsDialog.cs:160 —— 控制台上限 650 行
+  it("console 累积并截到 650 行", () => {
     frames.reset();
-    for (let i = 0; i < 205; i += 1) frames.push(frame("console", { message: String(i) }));
+    for (let i = 0; i < 700; i += 1) frames.push(frame("console", { message: String(i) }));
     const lines = frames.getSnapshot().console;
-    expect(lines).toHaveLength(200);
-    expect(lines.at(-1)).toBe("204");
+    expect(lines).toHaveLength(650);
+    expect(lines.at(-1)).toBe("699");
   });
 
   it("notice 只保留最新一条（OverlayPanel.cs 的去重依据）", () => {

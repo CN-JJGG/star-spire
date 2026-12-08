@@ -5,7 +5,6 @@ import asyncio
 import contextlib
 import functools
 import json
-import mimetypes
 from pathlib import Path
 
 from aiohttp import web
@@ -25,6 +24,9 @@ MIME = {
     ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
     ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf", ".html": "text/html; charset=utf-8",
     ".txt": "text/plain; charset=utf-8", ".webm": "video/webm",
+    ".wasm": "application/wasm", ".woff": "font/woff", ".ico": "image/x-icon",
+    ".map": "application/json; charset=utf-8", ".csv": "text/csv; charset=utf-8",
+    ".yaml": "text/yaml; charset=utf-8", ".yml": "text/yaml; charset=utf-8",
 }
 NO_STORE = {"Cache-Control": "no-store"}
 CACHEABLE = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".mp3", ".ogg", ".glb", ".woff2", ".ttf"}
@@ -253,7 +255,16 @@ async def serve(root: Path, relative: str) -> web.Response:
     if not target.is_relative_to(root.resolve()) or not target.is_file():
         raise web.HTTPNotFound()
     suffix = target.suffix.lower()
-    content_type = MIME.get(suffix) or mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-    return web.Response(body=target.read_bytes(), content_type=content_type.split(";")[0].strip(),
-                        charset="utf-8" if content_type.endswith("utf-8") else None,
-                        headers={} if suffix in CACHEABLE else NO_STORE)
+    # **不使用系统 MIME 注册表**：有的机器把 .js 注册成 text/plain，浏览器会拒绝执行模块脚本
+    # （"Expected a JavaScript module script but the server responded with text/plain"）。
+    # 这里只认上面的白名单，未登记的一律 application/octet-stream + nosniff，绝不让浏览器猜。
+    content_type = MIME.get(suffix, "application/octet-stream")
+    base, _, params = content_type.partition(";")
+    headers = {"X-Content-Type-Options": "nosniff"}
+    headers.update({} if suffix in CACHEABLE else NO_STORE)
+    return web.Response(
+        body=target.read_bytes(),
+        content_type=base.strip(),
+        charset="utf-8" if "charset=utf-8" in params else None,
+        headers=headers,
+    )

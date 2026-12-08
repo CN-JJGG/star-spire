@@ -51,9 +51,17 @@ SOUND_FILES = ["ui_pushbuttonselect.wav", "ui_navbuttonselect.wav", "ui_commandc
 MUSIC_SOURCE = ROOT.parent / "_素材库" / "assets" / "Theme" / "Music"
 MUSIC_FILES = ["terran.mp3", "protoss.mp3", "zerg.mp3"]
 
+# 仓库自带完整运行时之后，素材**首先从 runtime/ 取**（那才是启动器实际用的那份），
+# 基线目录只是没有 runtime/ 时的退路。这样 clone 下来不需要任何外部素材。
+REPO_RUNTIME = ROOT / "runtime"
+REPO_THEME = REPO_RUNTIME / "Theme"
+REPO_ASSETS = REPO_RUNTIME / "Runtime" / "Archipelago" / "slay_assets"
+
 PAIRS = [
-    (ROOT.parent / "基线源代码" / "Desktop" / "Theme", ROOT / "apps" / "web" / "public" / "theme"),
-    (RUNTIME_ASSETS if RUNTIME_ASSETS.is_dir() else FALLBACK_ASSETS, ROOT / "apps" / "web" / "public" / "assets"),
+    (REPO_THEME if REPO_THEME.is_dir() else ROOT.parent / "基线源代码" / "Desktop" / "Theme",
+     ROOT / "apps" / "web" / "public" / "theme"),
+    (REPO_ASSETS if REPO_ASSETS.is_dir() else (RUNTIME_ASSETS if RUNTIME_ASSETS.is_dir() else FALLBACK_ASSETS),
+     ROOT / "apps" / "web" / "public" / "assets"),
 ]
 
 
