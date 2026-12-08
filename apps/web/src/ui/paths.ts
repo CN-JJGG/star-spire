@@ -21,5 +21,12 @@ export const pub = (path: string): string => {
   // 不在这里归一会拼出 /assets/../slay_stukov_heart/… —— 既 404，又撞上服务端的路径穿越检查。
   const mod = /^(?:\.\.\/)+(slay_[^/]+)\/(.*)$/.exec(clean);
   if (mod) clean = `Runtime/Archipelago/${mod[1]}/${mod[2]}`;
+  // 后端在真实模式下给的是**本机绝对路径**（inventory.py:10 local_item_icon，形如
+  // D:/…/slay_assets/icons/x.png）。原样拼进 URL 会变成 /D:/… 而 404，
+  // 所以按文件名落到 assets/icons 或 assets/effects（与 itemArt 的规则一致）。
+  if (/^[A-Za-z]:\//.test(clean)) {
+    const name = clean.slice(clean.lastIndexOf("/") + 1);
+    clean = `assets/${/\/effects\//.test(clean) ? "effects" : "icons"}/${name}`;
+  }
   return `${base}/${clean}`;
 };
