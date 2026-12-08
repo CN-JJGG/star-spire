@@ -12,13 +12,38 @@ ASSET_LIBRARY = REPO_ROOT.parent / "_素材库"
 BASELINE = REPO_ROOT.parent / "基线源代码"
 
 
+# 一份"完整安装"的标志：Archipelago 根里有生成器，且自带解释器。
+# 只有素材的 _素材库 不具备这两样，用它跑真实模式必然在建旅程这一步失败
+# （worlds/sc2/slay_launcher.py:459-467 硬性要求 Generate.py / SlayTheStarCraft.py）。
+_COMPLETE_MARKERS = ("Runtime/Archipelago/Generate.py", "Runtime/Python/python.exe")
+
+# 本机可能存在的完整安装（按优先级）。dev 机器上没有就不列。
+_DETECT = (
+    BASELINE / "星际尖塔重构版 (1)" / "星际尖塔重构版",
+    BASELINE / "Desktop" / "bin" / "Release" / "net7.0-windows" / "win-x64" / "publish",
+)
+
+
+def is_complete(root: Path) -> bool:
+    return all((root / marker).exists() for marker in _COMPLETE_MARKERS)
+
+
 def portable_root() -> Path:
-    return Path(os.environ.get("SLAY_PORTABLE_ROOT") or ASSET_LIBRARY).resolve()
+    """安装根：显式 env → 完整的默认根 → 自动探测到的完整安装 → 默认根（不完整，会报缺运行时）。"""
+    explicit = os.environ.get("SLAY_PORTABLE_ROOT")
+    if explicit:
+        return Path(explicit).resolve()
+    if is_complete(ASSET_LIBRARY):
+        return ASSET_LIBRARY
+    for candidate in _DETECT:
+        if is_complete(candidate):
+            return candidate.resolve()
+    return ASSET_LIBRARY
 
 
 def python_exe() -> Path:
     override = os.environ.get("SLAY_PYTHON")
-    if override:
+    if override and Path(override).is_file():
         return Path(override)
     candidate = portable_root() / "Runtime" / "Python" / "python.exe"
     return candidate if candidate.is_file() else Path(sys.executable)
@@ -26,6 +51,11 @@ def python_exe() -> Path:
 
 def ap_dir() -> Path:
     return portable_root() / "Runtime" / "Archipelago"
+
+
+def app_dir() -> Path:
+    """素材库/发布包里和 slay_*.py 放在一起的脚本目录（session.py、generate.py）。"""
+    return portable_root() / "app"
 
 
 def runs_dir() -> Path:

@@ -109,6 +109,10 @@ def install(candidate: str | None = None) -> dict:
                     break
     except OSError:
         version = ""
+    try:
+        session_script = str(process.resolve_script("session.py")[1])
+    except process.RuntimeMissing:
+        session_script = ""      # 没装运行时就不要给出一个不存在的路径（设置页会据此判断）
     return {
         "ok": True,
         "path": str(game),
@@ -118,5 +122,6 @@ def install(candidate: str | None = None) -> dict:
         "version": version,
         "branch": "",
         "archipelago": str(layout.ap_dir()),
-        "session": str(layout.ap_dir() / "session.py"),
+        "session": session_script,
+        "runtime": bool(session_script),
     }

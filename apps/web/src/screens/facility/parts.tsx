@@ -1,7 +1,7 @@
 import { makeStyles, mergeClasses, type ButtonProps } from "@fluentui/react-components";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { deck } from "../../audio";
-import { AssetImage, FactionButton as UiFactionButton, GameTooltip, SkinBox, type ActionProps } from "../../ui";
+import { AssetImage, CommandSkin, FactionButton as UiFactionButton, GameTooltip, type ActionProps } from "../../ui";
 import type { Action } from "../../protocol/actions";
 import type { KerriganFacilityFrame, StukovFacilityFrame } from "../../protocol/frames";
 import type { FacilityShellFrame, QuoteRow } from "./types";
@@ -274,7 +274,7 @@ export function FacilityFrame({ prefix, stripe, children }: { prefix: string; st
       }}
       onMouseLeave={() => setHover(false)}
     >
-      <SkinBox state={prefix + "-card" + (hover ? "-hover" : "")} stretch style={{ position: "absolute", inset: 0 }} />
+      <CommandSkin state={prefix + "-card" + (hover ? "-hover" : "")} />
       {stripe ? <span aria-hidden className={s.frameStripe} style={{ background: stripe }} /> : null}
       <div className={s.frameBody} style={{ padding: stripe ? "10px 12px 10px 14px" : "10px 12px" }}>
         {children}
@@ -609,7 +609,7 @@ export function FacilityHeader({ frame }: { frame: FacilityShellFrame }) {
   return (
     <div className={s.headerRow}>
       <div className={s.banner}>
-        <SkinBox state={look.prefix + "-panel"} stretch style={{ position: "absolute", inset: 0 }} />
+        <CommandSkin state={look.prefix + "-panel"} />
         <div className={s.bannerRow}>
           <CommanderBust id={frame.commander} />
           <div className={s.titles}>

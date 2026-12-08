@@ -15,10 +15,24 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * 后端失败时回的是结构化 JSON：{ error, code?, hint? }（见 slay_web/app.py 的 error()）。
+ * 以前这里直接 res.text()，于是界面上出现 `{"error":"…","code":"…"}` 这种带大括号的原文。
+ * 现在优先解析 JSON，把 error + hint 拼成一句人话；解析不了才退回落文本。
+ */
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new ApiError(res.status, text || res.statusText);
+    let message = text || res.statusText;
+    try {
+      const payload = JSON.parse(text) as { error?: unknown; hint?: unknown; code?: unknown };
+      const head = typeof payload.error === "string" ? payload.error : "";
+      const hint = typeof payload.hint === "string" ? payload.hint : "";
+      if (head) message = hint ? `${head}\n${hint}` : head;
+    } catch {
+      /* 不是 JSON（例如 500 纯文本），就用原文 */
+    }
+    throw new ApiError(res.status, message);
   }
   return (await res.json()) as T;
 }

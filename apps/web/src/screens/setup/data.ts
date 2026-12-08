@@ -1,4 +1,4 @@
-import commandersJson from "../../../public/theme/commanders.json";
+import commandersJson from "../../data/commanders.json";
 import presetsJson from "./presets.json";
 
 /**

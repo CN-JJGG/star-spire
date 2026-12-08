@@ -91,9 +91,11 @@ export function setupRequest(commander: string, form: JourneyForm, defaults: Pre
     races: commander === "stukov" ? ["terran", "zerg"] : [race],
     layers: String(LAYER_COUNT),
     choices: "4",
-    name: form.name.trim(),
-    player: form.player,
-    seed: form.seed.trim(),
+    // 这三个必须是**字符串**：undefined 会被 JSON.stringify 直接丢掉，
+    // 于是 generate.py 读 request["player"] 就 KeyError（真实模式"无法启动游戏"的直接原因之一）。
+    name: String(form.name ?? "").trim(),
+    player: String(form.player ?? "Player").trim() || "Player",
+    seed: String(form.seed ?? "").trim(),
   };
 }
 

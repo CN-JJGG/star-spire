@@ -8,7 +8,6 @@ export { routeIcon, ScreenFocus } from "./assets";
 export { px, S } from "./px";
 export { pub } from "./paths";
 export { CommandSkin, type CommandSkinState } from "./Skin";
-export { SkinBox } from "./SkinBox";
 export {
   BlueAction,
   GoldAction,

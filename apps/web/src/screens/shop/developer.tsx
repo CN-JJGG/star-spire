@@ -4,7 +4,7 @@ import { deck } from "../../audio";
 import type { Action } from "../../protocol/actions";
 import { useSession } from "../../session/client";
 import { useLatest } from "../../session/store";
-import { DefaultAction, SkinBox, overlay } from "../../ui";
+import { CommandSkin, DefaultAction, overlay } from "../../ui";
 import { ItemIcon, rankColor } from "./parts";
 import type { DeveloperFrame } from "./types";
 
@@ -207,7 +207,7 @@ function DeveloperShop({
               onMouseEnter={() => setHovered(row.token)}
               onMouseLeave={() => setHovered((value) => (value === row.token ? null : value))}
             >
-              <SkinBox state={skinPrefix + "-card" + (hovered === row.token ? "-hover" : "")} stretch style={{ position: "absolute", inset: 0 }} />
+              <CommandSkin state={skinPrefix + "-card" + (hovered === row.token ? "-hover" : "")} />
               <div className={s.rowBody}>
                 <ItemIcon icon={row.icon} quality={row.quality} size={40} />
                 <div className={s.rowText}>

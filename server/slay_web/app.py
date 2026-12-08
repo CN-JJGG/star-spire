@@ -34,8 +34,12 @@ def json_response(payload, status: int = 200) -> web.Response:
     return web.json_response(payload, status=status, dumps=lambda o: json.dumps(o, ensure_ascii=False), headers=NO_STORE)
 
 
-def error(status: int, message: str) -> web.Response:
-    return web.Response(status=status, text=json.dumps({"error": message}, ensure_ascii=False),
+def error(status: int, message: str, code: str | None = None, hint: str = "") -> web.Response:
+    """失败一律回 JSON：error 是人话，code 给前端分支，hint 是下一步。"""
+    payload = {"error": message}
+    if code:
+        payload["code"], payload["hint"] = code, hint
+    return web.Response(status=status, text=json.dumps(payload, ensure_ascii=False),
                         content_type="application/json", headers=NO_STORE)
 
 
@@ -44,6 +48,12 @@ def api(handler):
     async def wrapper(request: web.Request) -> web.Response:
         try:
             return await handler(request)
+        except process.RuntimeMissing as exc:
+            return error(503, exc.message, exc.code, exc.hint)
+        except OSError as exc:
+            # 缺脚本/权限/磁盘：以前会漏成 500 的纯文本，前端只能显示 "Server got itself in trouble"
+            return error(503, f"文件系统操作失败：{exc.strerror or exc}", "IO_FAILED",
+                         "确认运行目录存在且可写。")
         except sessions.Closed:
             return error(410, "会话进程已退出")
         except KeyError:

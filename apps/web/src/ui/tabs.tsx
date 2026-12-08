@@ -4,6 +4,9 @@ import { SkinStack } from "./Skin";
 
 /* ───────────── 设置页页签：BridgeWindow.xaml:42-43 + SettingsStyles.xaml ───────────── */
 /* 定位交给 .ss-skin（position:relative + 皮肤层 absolute:inset:0）；这里只写 XAML 的 Padding / MinHeight。 */
+/* minWidth:0 必须走内联样式：Fluent 的 .fui-Button（min-width:96px）是在运行时注入的，和 makeStyles 出来的类
+   同特异性、却更晚，所以写在 makeStyles / 静态 CSS 里的 min-width:0 都压不住它（实测页签被撑成 96）。
+   内联样式不参与特异性比较，WPF 的「宽 = 内容 + Padding」才落得下来。 */
 
 const useSettingsTab = makeStyles({
   root: {
@@ -32,7 +35,7 @@ export function SettingsTab({ active, ...props }: ActionProps & { active?: boole
       {...rest}
       appearance="transparent"
       className={mergeClasses("ss-skin", s.root, props.className)}
-      style={{ alignSelf: "stretch", justifyContent: "flex-start", ...props.style }}
+      style={{ alignSelf: "stretch", justifyContent: "flex-start", minWidth: 0, ...props.style }}
     >
       <SkinStack up={active ? "row-selected" : "row-normal"} over="row-hover" />
       <span className="ss-skin-label">{props.children}</span>
@@ -64,7 +67,7 @@ export function SettingsTabSelected(props: ActionProps) {
       {...rest}
       appearance="transparent"
       className={mergeClasses("ss-skin", s.root, props.className)}
-      style={{ alignSelf: "stretch", ...props.style }}
+      style={{ alignSelf: "stretch", minWidth: 0, ...props.style }}
     >
       <SkinStack up="row-selected" />
       <span className="ss-skin-label">{props.children}</span>

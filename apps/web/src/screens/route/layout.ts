@@ -1,4 +1,4 @@
-import missionPlanets from "../../../public/theme/mission-planets.json";
+import missionPlanets from "../../data/mission-planets.json";
 import type { ChartNode } from "../../protocol/frames";
 
 /**

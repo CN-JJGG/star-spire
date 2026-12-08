@@ -1,4 +1,4 @@
-import raw from "../../public/theme/commanders.json";
+import raw from "../data/commanders.json";
 import { AssetImage } from "../ui/AssetImage";
 
 /**

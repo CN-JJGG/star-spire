@@ -4,10 +4,19 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
 from . import layout
+
+
+class RuntimeMissing(Exception):
+    """脚本/解释器找不到：带 code 与人话，app.api 据此回结构化错误（前端直接显示）。"""
+
+    def __init__(self, code: str, message: str, hint: str) -> None:
+        super().__init__(message)
+        self.code, self.message, self.hint = code, message, hint
 
 
 def environment(run_dir: Path | None = None) -> dict[str, str]:
@@ -54,9 +63,15 @@ def resolve_script(script: str) -> tuple[Path, Path]:
     generate.py 这类"开发期生成器"留在基线源码树里（基线是从 Desktop/ 里跑的）。
     以前写死 ap_dir()，于是点「开始游戏」直接 400：can't open file '.../generate.py'。
     """
-    dev = layout.portable_root().parent  # …/星际尖塔-开发
+    root = layout.portable_root()
+    dev = root.parent  # …/星际尖塔-开发
     candidates = [
-        layout.ap_dir(),
+        # CampaignRuntime.cs:7 的 Root 与 BridgeWindow.xaml.cs:60/171 的
+        # Path.Combine(AppContext.BaseDirectory, "session.py"|"generate.py") ——
+        # 真实安装里**脚本就在启动器根目录**（exe 旁边），Runtime/Archipelago 只放素材。
+        root,
+        layout.ap_dir(),          # 发布包：Runtime/Archipelago（CampaignRuntime.cs:8）
+        layout.app_dir(),         # 发布包/素材库：脚本与 slay_*.py 同放一处
         dev / "基线源代码" / "Archipelago",
         dev / "基线源代码" / "Desktop",
         dev / "基线源代码" / "Backend",
@@ -65,23 +80,38 @@ def resolve_script(script: str) -> tuple[Path, Path]:
         path = folder / script
         if path.is_file():
             return folder, path
-    raise FileNotFoundError(f"找不到 {script}（找过：{', '.join(str(c) for c in candidates)}）")
+    raise RuntimeMissing(
+        "RUNTIME_MISSING",
+        f"未找到 {script}：Archipelago 运行时没有安装或安装不完整。",
+        "请安装完整运行时（Runtime/Archipelago 下应有 session.py、generate.py 与 worlds/），"
+        "或改用 --fixtures 演示模式。已查找：" + "、".join(str(c) for c in candidates),
+    )
 
 
 def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
-    folder, path = resolve_script(script)
-    return subprocess.Popen(
-        [str(layout.python_exe()), str(path), *map(str, args)],
-        cwd=str(folder),
-        env=environment(),
-        stdin=subprocess.PIPE if capture else subprocess.DEVNULL,
-        stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
-        stderr=subprocess.PIPE if capture else subprocess.DEVNULL,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        bufsize=1,
-    )
+    _, path = resolve_script(script)
+    python = layout.python_exe()
+    try:
+        return subprocess.Popen(
+            [str(python), str(path), *map(str, args)],
+            # CampaignRuntime.cs:28 —— WorkingDirectory 恒为 Runtime/Archipelago（脚本按它解析 Theme/、Runs/ 等相对路径），
+            # 而脚本本身在启动器根目录。以前把 cwd 设成"脚本所在目录"，真实安装里就错位。
+            cwd=str(layout.ap_dir()),
+            env=environment(),
+            stdin=subprocess.PIPE if capture else subprocess.DEVNULL,
+            stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+            stderr=subprocess.PIPE if capture else subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+    except OSError as exc:
+        raise RuntimeMissing(
+            "PYTHON_FAILED",
+            f"无法启动 Python 解释器 {python}：{exc.strerror or exc}",
+            "确认运行时自带的 Runtime/Python/python.exe 存在且可执行，或用 SLAY_PYTHON 指定解释器。",
+        ) from exc
 
 
 async def generate(request: dict) -> str:
@@ -90,11 +120,30 @@ async def generate(request: dict) -> str:
     out, err = await asyncio.to_thread(_feed_and_collect, proc, json.dumps(request))
     await asyncio.to_thread(proc.wait)
     if proc.returncode != 0:
-        raise ValueError(err[-1600:])
+        raise child_error("生成旅程", err)
     lines = [line.strip() for line in out.splitlines() if line.strip()]
     if not lines:
         raise ValueError("生成器没有返回旅程编号。")
     return lines[-1]
+
+
+_MODULE = re.compile(r"ModuleNotFoundError: No module named '([^']+)'")
+
+
+def child_error(stage: str, err: str) -> Exception:
+    """子进程失败 -> 结构化错误。缺运行库是环境问题（503），其余仍当请求问题（400）。"""
+    text = err.strip()
+    missing = _MODULE.search(text)
+    if missing:
+        return RuntimeMissing(
+            "RUNTIME_INCOMPLETE",
+            f"{stage}失败：Python 运行库缺少 {missing.group(1)}。",
+            "当前 Archipelago 运行时安装不完整，请重新安装完整运行时；只想看界面可用 --fixtures。",
+        )
+    last = text.splitlines()[-1] if text else ""
+    if last.startswith("ValueError: "):
+        return ValueError(last.removeprefix("ValueError: "))
+    return ValueError(text[-1600:] or f"{stage}失败。")
 
 
 def _feed_and_collect(proc: subprocess.Popen, payload: str) -> tuple[str, str]:

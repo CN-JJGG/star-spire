@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GenericFrame, MengskFrame } from "../../protocol/frames";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
-import { AssetImage, SkinBox } from "../../ui";
+import { AssetImage, CommandSkin } from "../../ui";
 import { deck } from "../../audio";
 import { BUST as BUSTS } from "../facility/parts";
 import { Fiscal } from "./Fiscal";
@@ -148,7 +148,7 @@ export default function MengskScreen() {
           }}
         >
           <div className={s.banner}>
-            <SkinBox state="dominion-panel" stretch style={{ position: "absolute", inset: 0 }} />
+            <CommandSkin state="dominion-panel" />
             <div className={s.bannerDock}>
               <div className={s.portrait}>
                 <AssetImage
@@ -182,7 +182,7 @@ export default function MengskScreen() {
           </div>
 
           <div className={s.body}>
-            <SkinBox state="dominion-panel" stretch style={{ position: "absolute", inset: 0 }} />
+            <CommandSkin state="dominion-panel" />
             <div className={s.scroll} ref={scroll}>
               <div className={s.content}>
                 {tab === "policy" ? (

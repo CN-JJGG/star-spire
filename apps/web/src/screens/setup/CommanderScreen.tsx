@@ -1,5 +1,5 @@
 import { makeStyles } from "@fluentui/react-components";
-import lobbyJson from "../../../public/theme/lobby-catalog.json";
+import lobbyJson from "../../data/lobby-catalog.json";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { WebViewHost, type WebViewHostHandle } from "../../stage3d/WebViewHost";
 import type { StageHostMessage, StagePageMessage } from "../../stage3d/messages";

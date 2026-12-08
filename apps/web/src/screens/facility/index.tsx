@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
 import { ArtanisFacility } from "./artanis";
-import { SkinBox } from "../../ui";
+import { CommandSkin } from "../../ui";
 import { FacilityHeader, commanderLook, panelGradient } from "./parts";
 import { KerriganFacility } from "./kerrigan";
 import { MengskFacility } from "./mengsk";
@@ -103,7 +103,7 @@ export default function FacilityScreen() {
       <span aria-hidden className={s.tint} style={{ background: panelGradient(look.accent) }} />
       <FacilityHeader frame={frame} />
       <div className={s.body}>
-        <SkinBox state={look.prefix + "-panel"} stretch style={{ position: "absolute", inset: 0 }} />
+        <CommandSkin state={look.prefix + "-panel"} />
         <div className={s.scroll}>
           <div className={s.content}>
             {frame.commander === "stukov" ? (
