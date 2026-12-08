@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
 import { AssetImage, CommandSkin, DefaultAction, MenuLink } from "../../ui";
-import { Button as MonoButton } from "../../ui/monohud";
+import { Button as MonoButton, MonohudProvider } from "../../ui/monohud";
 import { deck } from "./audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
@@ -13,21 +13,20 @@ import { homeMetrics } from "./layout";
  * 主菜单按钮：monohud 的 Button，换成菜单原本的配色（深海军蓝斜切底板 + #49a6c4 边 + 浅蓝字）。
  * 全部左对齐（按钮内 padding 22px，文字靠左），高度沿用 HomeMenu.cs 的实测值。
  */
+/**
+ * 主菜单按钮用 monohud 自带的视觉系统（demo 里就是 `<Button variant size>` 不加样式）：
+ * 主题 ion = 青色强调，与我们原本的 #49a6c4 描边同色系；底板与描边只做半透明覆盖。
+ */
 const MONO_MENU: CSSProperties = {
   width: "100%",
+  height: "46px",
   justifyContent: "flex-start",
   textAlign: "left",
   paddingInline: "20px",
-  // 半透明底板：能透出后面的星空与星云
-  ["--mh-fill" as string]: "rgba(11, 26, 41, 0.26)",
-  ["--mh-fill-image" as string]: "linear-gradient(180deg, rgba(30,72,104,0.18), rgba(6,16,26,0.24))",
-  ["--mh-edge" as string]: "rgba(73, 166, 196, 0.38)",
-  ["--mh-cut" as string]: "10px",
-  color: "var(--ss-home-command-fg)",
 };
 
-/** 一列菜单的行距、行高与行宽（配合 HomeMenu.cs 的列宽缩放）。 */
-const MONO_ROW = { height: 46, gap: 8, width: 360 };
+/** 一列菜单的行距、行宽（配合 HomeMenu.cs 的列宽缩放）。 */
+const MONO_ROW = { gap: 8, width: 360 };
 
 import { announce } from "./notice";
 import { applyDisplay, readDisplay } from "../settings/display";
@@ -489,6 +488,18 @@ export default function HomeScreen() {
 
         {/* BridgeWindow.xaml:287-290 / HomeMenu.cs:45-46 */}
         <div className={s.start} style={{ width: m.columnWidth, marginTop: m.startMarginTop }} ref={menuRef}>
+          <MonohudProvider
+            theme="ion"
+            motion="none"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: MONO_ROW.width,
+              ["--mh-bg-2" as string]: "rgba(9, 24, 38, 0.42)",
+              ["--mh-bg-3" as string]: "rgba(24, 58, 84, 0.55)",
+              ["--mh-line-strong" as string]: "rgba(73, 166, 196, 0.42)",
+            }}
+          >
           {[
             { key: "start", label: local("开始冒险", "Start adventure"), run: () => go("/setup") },
             { key: "load", label: local("读取旅程", "Load journey"), run: () => go("/saves"), disabled: !canLoad },
@@ -506,19 +517,15 @@ export default function HomeScreen() {
               {...menu(row.run)}
               disabled={row.disabled}
               style={{
-                // danger 行不覆盖 --mh-fill/--mh-edge，保留 monohud 自己的红色变体
-                ...(row.danger
-                  ? { width: "100%", justifyContent: "flex-start", textAlign: "left" as const, paddingInline: "20px", ["--mh-cut" as string]: "10px" }
-                  : MONO_MENU),
-                width: MONO_ROW.width,
+                ...MONO_MENU,
                 marginTop: index === 0 ? 0 : MONO_ROW.gap,
-                height: MONO_ROW.height,
                 fontSize: m.toolLink.fontSize,
               }}
             >
               {row.label}
             </MonoButton>
           ))}
+          </MonohudProvider>
         </div>
 
         {/* BridgeWindow.xaml:291-299 HomeConsole */}
