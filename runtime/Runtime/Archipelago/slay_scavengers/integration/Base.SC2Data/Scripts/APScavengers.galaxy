@@ -1,0 +1,84 @@
+// Purchase bridge only. Unit combat and visuals are native catalog data.
+bool APSC_Config_Func(bool testConds, bool runActions) {
+    int player;
+    int level;
+    bool factory;
+    string message;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message, 1) != "?SlayScavengers") { return true; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        factory = false;
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 2))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_UnlockCinerator", level - TechTreeUpgradeCount(player, "AP_SC_UnlockCinerator", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_SC_MengskHellion", level > 0);
+        TechTreeUnitAllow(player, "AP_SC_VastatorHellbat", level > 0);
+        if (level > 0) { factory = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 3))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_UnlockPipsqueakGoliath", level - TechTreeUpgradeCount(player, "AP_SC_UnlockPipsqueakGoliath", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_SC_PipsqueakGoliath", level > 0);
+        if (level > 0) { factory = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 4))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_UnlockPaperAssDiamondback", level - TechTreeUpgradeCount(player, "AP_SC_UnlockPaperAssDiamondback", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_SC_PaperAssDiamondback", level > 0);
+        if (level > 0) { factory = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 5))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_UnlockScouser", level - TechTreeUpgradeCount(player, "AP_SC_UnlockScouser", c_techCountCompleteOnly));
+        TechTreeUnitAllow(player, "AP_SC_ScouserJunkerViking", level > 0);
+        if (level > 0) { factory = true; }
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 6))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_A_JunkerHellionMolationFluid", level - TechTreeUpgradeCount(player, "AP_SC_A_JunkerHellionMolationFluid", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 7))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_A_NuclearWhiskyFuel", level - TechTreeUpgradeCount(player, "AP_SC_A_NuclearWhiskyFuel", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 8))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_A_JunkerHellbatSlowBitumenFrag", level - TechTreeUpgradeCount(player, "AP_SC_A_JunkerHellbatSlowBitumenFrag", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 9))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_A_JunkerAerosolStimEmitters", level - TechTreeUpgradeCount(player, "AP_SC_A_JunkerAerosolStimEmitters", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 10))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_MorphHeatExchange", level - TechTreeUpgradeCount(player, "AP_SC_T_MorphHeatExchange", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 11))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_ScrapGuidanceChips", level - TechTreeUpgradeCount(player, "AP_SC_T_ScrapGuidanceChips", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 12))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_ClusterWarheads", level - TechTreeUpgradeCount(player, "AP_SC_T_ClusterWarheads", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 13))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_ThermalFeedCycle", level - TechTreeUpgradeCount(player, "AP_SC_T_ThermalFeedCycle", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 14))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_KoleranWalkerPlating", level - TechTreeUpgradeCount(player, "AP_SC_T_KoleranWalkerPlating", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 15))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_ExhaustTurbulenceRockets", level - TechTreeUpgradeCount(player, "AP_SC_T_ExhaustTurbulenceRockets", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 16))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_GraphitePenetratorCore", level - TechTreeUpgradeCount(player, "AP_SC_T_GraphitePenetratorCore", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 17))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_HeatReflux", level - TechTreeUpgradeCount(player, "AP_SC_T_HeatReflux", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 18))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_ScrapGuardLayers", level - TechTreeUpgradeCount(player, "AP_SC_T_ScrapGuardLayers", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 19))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_DeimosClassWeaponSystems", level - TechTreeUpgradeCount(player, "AP_SC_T_DeimosClassWeaponSystems", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 20))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_FullBoreArmorPiercingRounds", level - TechTreeUpgradeCount(player, "AP_SC_T_FullBoreArmorPiercingRounds", c_techCountCompleteOnly));
+        level = MinI(2, MaxI(0, StringToInt(StringWord(message, 21))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_BurstFeed", level - TechTreeUpgradeCount(player, "AP_SC_T_BurstFeed", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 22))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_NanoFireControlRelay", level - TechTreeUpgradeCount(player, "AP_SC_T_NanoFireControlRelay", c_techCountCompleteOnly));
+        level = MinI(1, MaxI(0, StringToInt(StringWord(message, 23))));
+        TechTreeUpgradeAddLevel(player, "AP_SC_T_RecoilBraces", level - TechTreeUpgradeCount(player, "AP_SC_T_RecoilBraces", c_techCountCompleteOnly));
+        if (factory) {
+            TechTreeUnitAllow(player, "AP_Factory", true);
+            TechTreeUnitAllow(player, "AP_FactoryFlying", true);
+            // Match AP's native vehicle unlock protocol. UnitAllow alone
+            // leaves the SCV build and restricted Tech Lab commands locked.
+            TechTreeAbilityAllow(player, AbilityCommand("AP_TerranBuild", 10), true);
+            TechTreeAbilityAllow(player, AbilityCommand("AP_FactoryAddOns", 0), true);
+            TechTreeAbilityAllow(player, AbilityCommand("AP_FactoryAddOns", 3), true);
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+void APSC_Init() {
+    trigger config;
+    config = TriggerCreate("APSC_Config_Func");
+    TriggerAddEventChatMessage(config, c_playerAny, "?SlayScavengers", false);
+}

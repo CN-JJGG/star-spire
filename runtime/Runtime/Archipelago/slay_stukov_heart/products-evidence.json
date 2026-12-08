@@ -1,0 +1,676 @@
+{
+  "source": "C:\\Program Files (x86)\\StarCraft II\\星际尖塔工作区\\斯托科夫之心(最终优化版之版中版中版)\\Mods\\HeartoftheStukovBase.SC2Mod",
+  "icons": [
+    {
+      "button": "SpawnInfestedMarine",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedmarine.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infestedmarine.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedCivilian",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedcolonist.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-zerg-infestedcolonist.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedReaper",
+      "source_icon": "Assets\\Textures\\btn-unit-collection-reaper-junker.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-collection-reaper-junker.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedMarauder",
+      "source_icon": "Assets\\InfestedMarauderIcon_1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedmaraudericon_1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "InfestedAbomination",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-aberration.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-aberration.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedGoliath",
+      "source_icon": "Assets\\infestedgoliathicon.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedgoliathicon.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedVulture",
+      "source_icon": "Assets\\InfestedVultureIcon.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedvultureicon.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedDiamondback",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infesteddiamondback.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infesteddiamondback.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedRaven",
+      "source_icon": "Assets\\Textures\\btn-unit-terran-raven.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-terran-raven.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedLiberator",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedliberator.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infestedliberator.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "TrainInfestedBanshee",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedbanshee.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infestedbanshee.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedBattlecruiser",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-aleksander.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-aleksander.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "TrainHERC",
+      "source_icon": "Assets\\infestedhercicon.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedhercicon.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MorphtoInfestedSiegeTank",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedsiegetank.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infestedsiegetank.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MorphtoInfestedThor",
+      "source_icon": "Assets\\InfestedThorIcon_1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedthoricon_1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnInfestedSCV",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedscv.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-zerg-infestedscv.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SICommandCenter",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedcommandcenter.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedcommandcenter.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIRefinery",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedrefinery.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedrefinery.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIBarracks",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedbarracks.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedbarracks.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIEngineeringBay",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedengineeringbay.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedengineeringbay.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIFactory",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedfactory.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedfactory.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIStarport",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedstarport.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedstarport.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIArmory",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedarmory.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedarmory.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "BuildInfestedFusionCore",
+      "source_icon": "Assets\\Textures\\btn-building-terran-fusioncore.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-terran-fusioncore.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "TechLab",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedtechlab.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedtechlab.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SICivilianStructure",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedcolonisthut.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedcolonisthut.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIInfestedBunker",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedbunker.dds",
+      "launcher_icon": "slay_assets/icons/btn-building-stukov-infestedbunker.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SIMissileTurret",
+      "source_icon": "Assets\\Textures\\BTN-Building-Stukov-InfestedTurret.dds",
+      "launcher_icon": "slay_assets/icons/btn-building-stukov-infestedturret.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "PerditionTurret",
+      "source_icon": "Assets\\Textures\\btn-unit-terran-perditionturret.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-terran-perditionturret.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "NydusNetwork",
+      "source_icon": "Assets\\Textures\\btn-building-zerg-nydusnetwork.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-zerg-nydusnetwork.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "BuildInfestedMercCompound",
+      "source_icon": "Assets\\Textures\\btn-building-terran-merccompound.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-terran-merccompound.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ScourgeNest",
+      "source_icon": "Assets\\Textures\\btn-doodad-scourgenests.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-doodad-scourgenests.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "StabilizationCompoundMarine",
+      "source_icon": "Assets\\Textures\\btn-upgrade-tychus-medic-procyonserum.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-tychus-medic-procyonserum.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MineralReclamation",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-harvestcorpse.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-harvestcorpse.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "RapidMetamorphosis",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-abathur-mutagenicpotential.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-zerg-abathur-mutagenicpotential.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "PlaguebringerStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-fungalgrowth-color.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-fungalgrowth-color.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "EndlessHordeStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-stukov-plaugedmunitions.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-stukov-plaugedmunitions.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "StabilizationCompound",
+      "source_icon": "Assets\\Textures\\btn-upgrade-tychus-medic-procyonserum.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-tychus-medic-procyonserum.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UnstableFormula",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-stukov-siegetankvolatileammo.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-zerg-stukov-siegetankvolatileammo.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MuscularAugmentation",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-hotsmetabolicboost.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-hotsmetabolicboost.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "RapidGestationStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-stukov-infestedcivilianstructurelv1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-stukov-infestedcivilianstructurelv1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "RelentlessSwarmStrain",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-stukov-infestedciviliansleap.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-stukov-infestedciviliansleap.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "D8ChargeInfested",
+      "source_icon": "Assets\\Textures\\btn-upgrade-terran-kd8chargeex3.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-terran-kd8chargeex3.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "U238RoundsInfested",
+      "source_icon": "Assets\\Textures\\btn-upgrade-tychus-tychus-ripperrounds.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-tychus-tychus-ripperrounds.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "VolatileRevenge",
+      "source_icon": "Assets\\Textures\\btn-ability-hornerhan-reaper-deaththrows.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-hornerhan-reaper-deaththrows.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "BioShrapnelStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-mengsk-marauder-shrapnel.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-mengsk-marauder-shrapnel.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SepticInfectionStrain",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-ventralsacs.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-ventralsacs.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "CellularDivision",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-tissueassimilation.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-tissueassimilation.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "HealingBile",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-regenerativebile.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-regenerativebile.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "KineticFoam",
+      "source_icon": "Assets\\Textures\\btn-upgrade-mengsk-trooper-missilelauncher.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-mengsk-trooper-missilelauncher.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MitosisStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-rapidregeneration-color.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-rapidregeneration-color.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "VileMarauder",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-debilitatingbile.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-debilitatingbile.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "TissueAssimilation2",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-dehaka-essencecollector.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-dehaka-essencecollector.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ProtectiveCover",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zagara-aberrationarmorcover.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zagara-aberrationarmorcover.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "StrandEfficiency",
+      "source_icon": "Assets\\Textures\\btn-ability-kerrigan-vespeneefficiency.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-kerrigan-vespeneefficiency.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "EndlessReconstitutionStrain",
+      "source_icon": "Assets\\Textures\\talent-swann-level12-immortalityprotocol.dds",
+      "launcher_icon": "slay_stukov_heart/icons/talent-swann-level12-immortalityprotocol.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "AbominationStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-dehaka-consume.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-dehaka-consume.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "CatalystCompound",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zagara-scourgesplashdamage.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zagara-scourgesplashdamage.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "NeosteelFrame",
+      "source_icon": "Assets\\Textures\\btn-upgrade-terran-neosteelframe.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-terran-neosteelframe.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "AresClassWeaponsSystem",
+      "source_icon": "Assets\\Textures\\btn-upgrade-swann-aresclasstargetingsystem.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-swann-aresclasstargetingsystem.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MorphtoInfestedSiegeTank",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedsiegetank.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infestedsiegetank.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MorphtoInfestedThor",
+      "source_icon": "Assets\\InfestedThorIcon_1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedthoricon_1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "BiomassSynthesizer",
+      "source_icon": "Assets\\Textures\\btn-research-zerg-cellularreactor.dds",
+      "launcher_icon": "slay_assets/icons/btn-research-zerg-cellularreactor.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "CarrionThrusterPack",
+      "source_icon": "Assets\\Textures\\btn-upgrade-terran-nova-hellbatjumpjets.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-terran-nova-hellbatjumpjets.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "CreepAbsorption",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-stukov-creepspread.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-zerg-stukov-creepspread.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "CerberusStrain",
+      "source_icon": "Assets\\Textures\\btn-upgrade-raynor-cerberusmines.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-raynor-cerberusmines.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ScavengerStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-stetmann-scrapdrop.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-stetmann-scrapdrop.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "AngledFunnels",
+      "source_icon": "Assets\\Textures\\btn-ability-terran-surfacetoairtargeting.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-terran-surfacetoairtargeting.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SaturatedCultures",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-stukov-ensnarecdr.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-zerg-stukov-ensnarecdr.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "AggressiveDeployment",
+      "source_icon": "Assets\\Textures\\btn-ability-kerrigan-droppods.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-kerrigan-droppods.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "FungalAmmunition",
+      "source_icon": "Assets\\Textures\\talent-swann-level12-immortalityprotocol.dds",
+      "launcher_icon": "slay_stukov_heart/icons/talent-swann-level12-immortalityprotocol.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SiphoningBulwarkStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-protoss-shieldrecharge.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-protoss-shieldrecharge.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "AdvancedImpalementTechniques",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-seismicspines.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-zerg-seismicspines.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "DefensiveCloakingModule",
+      "source_icon": "Assets\\Textures\\btn-ability-mengsk-medivac-permanentcloak.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-mengsk-medivac-permanentcloak.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SuperiorTrackingSystem",
+      "source_icon": "Assets\\Textures\\btn-ability-hornerhan-raven-analyzetarget.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-hornerhan-raven-analyzetarget.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UraniumCoreStrain",
+      "source_icon": "Assets\\Textures\\btn-progression-mengsk-11-psychoactivepayload.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-progression-mengsk-11-psychoactivepayload.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "HunterSeekerStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-terran-shreddermissile-color.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-terran-shreddermissile-color.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "DefensiveBioShield",
+      "source_icon": "Assets\\Textures\\btn-ability-zeratul-warpprism-shieldboosters.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-zeratul-warpprism-shieldboosters.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ViralContamination",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-parasiticbomb.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-parasiticbomb.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MicrobicInfection",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-slivan-disablingcloud.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-slivan-disablingcloud.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "VaporDischargeStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-blindingcloud.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-blindingcloud.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "BateriumSyndicateStrain",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-stukov-infestedliberatoraoe.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-stukov-infestedliberatoraoe.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "DistortionMissiles",
+      "source_icon": "Assets\\Textures\\btn-ability-hornerhan-viking-missileupgrade.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-hornerhan-viking-missileupgrade.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ShockwaveMissileBattery",
+      "source_icon": "Assets\\Textures\\btn-upgrade-raynor-shockwavemissilebattery.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-raynor-shockwavemissilebattery.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "OrganicTransmission",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-abathur-biomechanicaltransfusion.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-abathur-biomechanicaltransfusion.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "PhantasmalStrain",
+      "source_icon": "Assets\\Textures\\btn-ability-stetmann-corruptorcausticspray.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-stetmann-corruptorcausticspray.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "PestilenceStrain",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zagara-increasebilelauncherrange.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zagara-increasebilelauncherrange.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "DefensiveTransfusionDummy",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-transfusion-color.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-zerg-transfusion-color.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "SpawnMutaliskFighter",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-mutalisk-broodlord.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-zerg-mutalisk-broodlord.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ScanDummy",
+      "source_icon": "Assets\\Textures\\btn-ability-terran-scannersweep-color.dds",
+      "launcher_icon": "slay_assets/icons/btn-ability-terran-scannersweep-color.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MobileFortressStrain",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-stukov-bunkerresearchbundle_05.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-stukov-bunkerresearchbundle_05.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "ScattershotStrain",
+      "source_icon": "Assets\\Textures\\btn-progression-hornerhan-12-yamatocannons.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-progression-hornerhan-12-yamatocannons.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UpgradeBiologicalWeaponsLevel1",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-missileattacks-level1.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-missileattacks-level1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UpgradeBiologicalArmorLevel1",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-groundcarapace-level1.dds",
+      "launcher_icon": "slay_assets/icons/btn-upgrade-zerg-groundcarapace-level1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UpgradeBiomechanicalWeaponsLevel1",
+      "source_icon": "Assets\\Textures\\btn-upgrade-stetmann-mechamissileattacks-level1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-stetmann-mechamissileattacks-level1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UpgradeBiomechanicalPlatingLevel1",
+      "source_icon": "Assets\\Textures\\btn-upgrade-stetmann-mechagroundplating-level1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-stetmann-mechagroundplating-level1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "UpgradeColonistCompound1",
+      "source_icon": "Assets\\Textures\\btn-building-stukov-infestedcolonisthutupgraded1.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-building-stukov-infestedcolonisthutupgraded1.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "HireTheUndying",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestedmarine.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-infestedmarine.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "PerditionWalkers",
+      "source_icon": "Assets\\InfestedFirebatIcon.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedfirebaticon.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "EnthralledRavagers",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-ravager-rcz.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-zerg-ravager-rcz.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "HireInfestedGhosts",
+      "source_icon": "Assets\\InfestedGhostIcon.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedghosticon.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "EnthralledInfestors",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-infestor-rcz.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-zerg-infestor-rcz.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "EnthralledMutalisks",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-mutalisk-rcz.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-unit-zerg-mutalisk-rcz.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "InfestedMilitaryTransport",
+      "source_icon": "Assets\\InfestedTransportIcon.dds",
+      "launcher_icon": "slay_stukov_heart/icons/infestedtransporticon.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "BroodQueens",
+      "source_icon": "Assets\\Textures\\btn-unit-zerg-classicqueen.dds",
+      "launcher_icon": "slay_assets/icons/btn-unit-zerg-classicqueen.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "actor:AP_SH_BROCK",
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-unit-terran-tychusherc.dds",
+      "launcher_icon": "slay_stukov_heart/icons/elite_brocktheherc.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "actor:AP_SH_Adrian",
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-unit-collection-webby-infestor.dds",
+      "launcher_icon": "slay_stukov_heart/icons/elite_adrian.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "actor:AP_SH_ZaGara",
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-unit-zerg-infestedmarine.dds",
+      "launcher_icon": "slay_stukov_heart/icons/elite_zagara.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "StukovSummonApocalisk",
+      "source_icon": "Assets\\Textures\\btn-upgrade-zerg-stukov-apocolisk_04.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-upgrade-zerg-stukov-apocolisk_04.png",
+      "exact_existing_icon": true
+    },
+    {
+      "button": "MZSummonAleksander",
+      "source_icon": "Assets\\Textures\\btn-ability-zerg-stukov-summonaleksander.dds",
+      "launcher_icon": "slay_stukov_heart/icons/btn-ability-zerg-stukov-summonaleksander.png",
+      "exact_existing_icon": true
+    }
+  ],
+  "counts": {
+    "products": 108,
+    "mutations": 36,
+    "strains": 24,
+    "progressive_technologies": 5,
+    "mercenaries": 11,
+    "consumables": 2,
+    "unit_coverage": 776,
+    "source_upgrade_policy": 114
+  },
+  "runtime_tested": false
+}

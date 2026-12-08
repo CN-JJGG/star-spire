@@ -1,0 +1,2172 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CBehaviorBuff id="SpireLegionFracture">
+        <Name value="Behavior/Name/SpireLegionFracture" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionFracture" />
+        <Alignment value="Negative" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="4" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <LifeArmorBonus value="-3" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionFractureApply">
+        <Behavior value="SpireLegionFracture" />
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireLegionInfection">
+        <Name value="Behavior/Name/SpireLegionInfection" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionInfection" />
+        <Alignment value="Negative" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="3" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <MoveSpeedMultiplier value="0.75" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionInfectionApply">
+        <Behavior value="SpireLegionInfection" />
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireLegionSilence">
+        <Name value="Behavior/Name/SpireLegionSilence" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionSilence" />
+        <Alignment value="Negative" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="4" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <AttackSpeedMultiplier value="0.7" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionSilenceApply">
+        <Behavior value="SpireLegionSilence" />
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireLegionFear">
+        <Name value="Behavior/Name/SpireLegionFear" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionFear" />
+        <Alignment value="Negative" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="3" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <AttackSpeedMultiplier value="0.8" />
+            <MoveSpeedMultiplier value="0.8" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionFearApply">
+        <Behavior value="SpireLegionFear" />
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireLegionCorrosion">
+        <Name value="Behavior/Name/SpireLegionCorrosion" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionCorrosion" />
+        <Alignment value="Negative" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="5" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <LifeArmorBonus value="-2" />
+            <MoveSpeedMultiplier value="0.8" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionCorrosionApply">
+        <Behavior value="SpireLegionCorrosion" />
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireLegionGravity">
+        <Name value="Behavior/Name/SpireLegionGravity" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionGravity" />
+        <Alignment value="Negative" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="3" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <AttackSpeedMultiplier value="0.65" />
+            <MoveSpeedMultiplier value="0.65" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionGravityApply">
+        <Behavior value="SpireLegionGravity" />
+    </CEffectApplyBehavior>
+    <CButton id="SpireLegionDemolisherCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionDemolisherCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionDemolisherCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionDemolisherCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionDemolisherCataclysm">
+        <Effect value="SpireLegionDemolisherCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionDemolisherCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionDemolisherCataclysm" TimeUse="19" />
+        </Cost>
+        <Range value="9" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionDemolisherCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionDemolisherCataclysmCursorArea">
+        <AreaArray Radius="3.2" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionDemolisherCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionDemolisherCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionDemolisherCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="1" />
+        <PeriodicEffectArray value="SpireLegionDemolisherCataclysmImpact" />
+        <PeriodicPeriodArray value="1.25" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionDemolisherCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionDemolisherCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 1.067" />
+        <On Terms="ActorCreation" Send="TimerSet 1.25 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionDemolisherCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionDemolisherCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionDemolisherCataclysmDamage">
+        <Amount value="72" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionDemolisherCataclysmHit">
+        <EffectArray value="SpireLegionDemolisherCataclysmDamage" />
+        <EffectArray value="SpireLegionFractureApply" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionDemolisherCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="3.2" Effect="SpireLegionDemolisherCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionDemolisherCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridPsionicShockwave" />
+        <On Terms="Effect.SpireLegionDemolisherCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,140,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionDemolisherCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionDemolisherCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PsionicShockwaveImpact" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionDemolisherStrikeDamage">
+        <Amount value="48" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionDemolisherStrikeHit">
+        <EffectArray value="SpireLegionDemolisherStrikeDamage" />
+        <EffectArray value="SpireLegionFractureApply" />
+    </CEffectSet>
+    <CButton id="SpireLegionDemolisherStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/SpireLegionDemolisherStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionDemolisherStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionDemolisherStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionDemolisherStrike">
+        <Effect value="SpireLegionDemolisherStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionDemolisherStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionDemolisherStrike" TimeUse="12" />
+        </Cost>
+        <Range value="5" />
+        <Arc value="360" />
+        <TargetFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionDemolisherStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridPlasmaAttackImpact" />
+        <On Terms="Effect.SpireLegionDemolisherStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.85" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 200,145,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionDemolisherStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionDemolisherStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastImpact" />
+    </CActorSound>
+    <CButton id="SpireLegionDemolisherGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionDemolisherGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionDemolisherGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionDemolisherGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionDemolisherGuardBuff">
+        <Name value="Behavior/Name/SpireLegionDemolisherGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionDemolisherGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="6" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <LifeArmorBonus value="4" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionDemolisherGuardApply">
+        <Behavior value="SpireLegionDemolisherGuardBuff" />
+        <WhichUnit Value="Caster" />
+    </CEffectApplyBehavior>
+    <CEffectSet id="SpireLegionDemolisherGuardCast">
+        <EffectArray value="SpireLegionDemolisherGuardApply" />
+    </CEffectSet>
+    <CAbilEffectInstant id="SpireLegionDemolisherGuard">
+        <Effect value="SpireLegionDemolisherGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionDemolisherGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionDemolisherGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionDemolisherGuardVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HybridDominatorVoidGravitonPrisonEffect" />
+        <On Terms="Effect.SpireLegionDemolisherGuardCast.Start; At Source" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 165,140,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionDemolisherGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionDemolisherGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_GravitonPrisonStart" />
+    </CActorSound>
+    <CButton id="SpireLegionDemolisherPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionDemolisherPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionDemolisherPassive" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionDemolisherPassive">
+        <Name value="Behavior/Name/SpireLegionDemolisherPassive" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionDemolisherPassive" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <DamageResponse ModifyFraction="0.84">
+            <Chance value="1" />
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CWeaponLegacy id="SpireLegionDemolisherWeapon">
+        <Name value="Weapon/Name/SpireLegionDemolisherWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Ground,Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="2.5" />
+        <Period value="1.45" />
+        <DamagePoint value="0.43" />
+        <Effect value="SpireLegionDemolisherWeaponHit" />
+        <DisplayEffect value="SpireLegionDemolisherWeaponHit" />
+        <Options value="1" index="Melee" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionDemolisherWeaponHit">
+        <Amount value="33" />
+        <Kind value="Melee" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionDemolisherWeaponAction" parent="GenericAttack" effectAttack="SpireLegionDemolisherWeaponHit">
+        <ImpactMap index="None" Model="AP_SH_ZHybridPsionicShockwave" Sound="AP_SH_Hybrid_PsionicShockwaveImpact" />
+        <LaunchAttachQuery Methods="Weapon" Fallback="Center" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+    </CActorAction>
+    <CUnit id="SpireLegionDemolisher">
+        <Name value="Unit/Name/SpireLegionDemolisher" />
+        <Description value="Unit/Tooltip/SpireLegionDemolisher" />
+        <Race value="Zerg" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Ground" />
+        <Collide value="1" index="Ground" />
+        <Collide value="1" index="ForceField" />
+        <Attributes value="1" index="Biological" />
+        <Attributes value="1" index="Armored" />
+        <LifeStart value="520" />
+        <LifeMax value="520" />
+        <LifeArmor value="3" />
+        <ShieldsStart value="90" />
+        <ShieldsMax value="90" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="2.35" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="0.85" />
+        <InnerRadius value="0.68" />
+        <SeparationRadius value="0.85" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionDemolisherCataclysm" />
+        <AbilArray Link="SpireLegionDemolisherStrike" />
+        <AbilArray Link="SpireLegionDemolisherGuard" />
+        <WeaponArray Link="SpireLegionDemolisherWeapon" />
+        <BehaviorArray Link="SpireLegionDemolisherPassive" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionDemolisherCataclysm" Type="AbilCmd" AbilCmd="SpireLegionDemolisherCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionDemolisherStrike" Type="AbilCmd" AbilCmd="SpireLegionDemolisherStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionDemolisherGuard" Type="AbilCmd" AbilCmd="SpireLegionDemolisherGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionDemolisherPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ProtossPlating" />
+        <ShieldArmor value="1" />
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields" />
+    </CUnit>
+    <CModel id="SpireLegionDemolisher" parent="Unit">
+        <Model value="Assets\Units\Hybrid\Hybrid_Demolisher\Hybrid_Demolisher.m3" />
+        <ScaleMin value="0.88,0.88,0.88" />
+        <ScaleMax value="0.88,0.88,0.88" />
+    </CModel>
+    <CActorUnit id="SpireLegionDemolisher" parent="GenericUnitStandard" unitName="SpireLegionDemolisher">
+        <Model value="SpireLegionDemolisher" />
+        <DeathArray index="Normal" ModelLink="AP_SH_DeathVoidShadowMedium" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionDemolisherWeapon.AttackStart" Send="AnimBracketStart LegionAttack Attack" />
+        <On Terms="WeaponStop.SpireLegionDemolisherWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="Effect.SpireLegionDemolisherCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionDemolisherStrikeHit.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionDemolisherGuardCast.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <ShieldArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-shieldslevel0.dds" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-protoss-groundarmorlevel0.dds" />
+        <BarWidth value="45" />
+        <UnitIcon value="Assets\Textures\SpireLegion\DemolisherIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\DemolisherIcon.dds" />
+        <PortraitModel value="SpireLegionDemolisherPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\DemolisherWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\DemolisherWire.dds" />
+        </Wireframe>
+        <WireframeShield>
+            <Image value="Assets\Textures\SpireLegion\DemolisherShield1.dds" />
+            <Image value="Assets\Textures\SpireLegion\DemolisherShield2.dds" />
+            <Image value="Assets\Textures\SpireLegion\DemolisherShield3.dds" />
+        </WireframeShield>
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CButton id="SpireLegionQueenCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionQueenCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionQueenCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionQueenCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionQueenCataclysm">
+        <Effect value="SpireLegionQueenCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionQueenCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionQueenCataclysm" TimeUse="19" />
+        </Cost>
+        <Range value="9" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionQueenCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionQueenCataclysmCursorArea">
+        <AreaArray Radius="3.6" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionQueenCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionQueenCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionQueenCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="3" />
+        <PeriodicEffectArray value="SpireLegionQueenCataclysmImpact" />
+        <PeriodicPeriodArray value="1.0" />
+        <PeriodicPeriodArray value="0.8" />
+        <PeriodicPeriodArray value="0.8" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionQueenCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionQueenCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 1.200" />
+        <On Terms="ActorCreation" Send="TimerSet 1.0 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionQueenCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionQueenCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionQueenCataclysmDamage">
+        <Amount value="22" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionQueenCataclysmHit">
+        <EffectArray value="SpireLegionQueenCataclysmDamage" />
+        <EffectArray value="SpireLegionInfectionApply" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionQueenCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="3.6" Effect="SpireLegionQueenCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionQueenCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_VoidHighTemplarPsiOrbFinalImpactModel" />
+        <On Terms="Effect.SpireLegionQueenCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 236,160,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionQueenCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionQueenCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PsionicShockwaveImpact" />
+    </CActorSound>
+    <CEffectModifyUnit id="SpireLegionQueenStrikeHit">
+        <VitalArray index="Life" Change="105" />
+    </CEffectModifyUnit>
+    <CButton id="SpireLegionQueenStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-transfusion-color.dds" />
+        <Name value="Button/Name/SpireLegionQueenStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionQueenStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionQueenStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionQueenStrike">
+        <Effect value="SpireLegionQueenStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionQueenStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionQueenStrike" TimeUse="10" />
+        </Cost>
+        <Range value="7" />
+        <Arc value="360" />
+        <TargetFilters value="-;Enemy,Neutral,Structure,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionQueenStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridPsychicClonesCast" />
+        <On Terms="Effect.SpireLegionQueenStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.85" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 195,161,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionQueenStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionQueenStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_VoidRift_Birth" />
+    </CActorSound>
+    <CButton id="SpireLegionQueenGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-transfusion-color.dds" />
+        <Name value="Button/Name/SpireLegionQueenGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionQueenGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionQueenGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionQueenGuardBuff">
+        <Name value="Behavior/Name/SpireLegionQueenGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionQueenGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="5" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <VitalRegenArray value="13" index="Life" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionQueenGuardApply">
+        <Behavior value="SpireLegionQueenGuardBuff" />
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireLegionQueenGuardCast">
+        <ImpactLocation Value="CasterUnit" />
+        <SearchFilters value="-;Enemy,Neutral,Structure,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="6" Effect="SpireLegionQueenGuardApply" />
+    </CEffectEnumArea>
+    <CAbilEffectInstant id="SpireLegionQueenGuard">
+        <Effect value="SpireLegionQueenGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionQueenGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionQueenGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionQueenGuardVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridPsychicClonesImpact" />
+        <On Terms="Behavior.SpireLegionQueenGuardBuff.On" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 193,150,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionQueenGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionQueenGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_PsionicShockwaveSound" />
+    </CActorSound>
+    <CButton id="SpireLegionQueenPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionQueenPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionQueenPassive" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionQueenPassive">
+        <Name value="Behavior/Name/SpireLegionQueenPassive" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionQueenPassive" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Modification>
+            <VitalRegenArray value="6" index="Life" />
+        </Modification>
+    </CBehaviorBuff>
+    <CWeaponLegacy id="SpireLegionQueenWeapon">
+        <Name value="Weapon/Name/SpireLegionQueenWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="5.5" />
+        <Period value="1.45" />
+        <DamagePoint value="0.34" />
+        <Effect value="SpireLegionQueenWeaponLaunch" />
+        <DisplayEffect value="SpireLegionQueenWeaponHit" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionQueenWeaponHit" parent="DU_WEAP_MISSILE">
+        <Amount value="20" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionQueenWeaponAction" parent="GenericAttack" effectLaunch="SpireLegionQueenWeaponLaunch" effectImpact="SpireLegionQueenWeaponHit">
+        <ImpactMap index="None" Model="SpireLegionQueenVoidOrbImpact" Sound="AP_SH_HybridDAttackImpact" />
+        <LaunchAttachQuery Methods="Weapon" Fallback="Center" />
+        <LaunchAssets Sound="AP_SH_HybridDAttackLaunch" Model="" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+        <Missile value="SpireLegionQueenVoidOrb" />
+    </CActorAction>
+    <CUnit id="SpireLegionQueen">
+        <Name value="Unit/Name/SpireLegionQueen" />
+        <Description value="Unit/Tooltip/SpireLegionQueen" />
+        <Race value="Zerg" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Ground" />
+        <Collide value="1" index="Ground" />
+        <Collide value="1" index="ForceField" />
+        <Attributes value="1" index="Biological" />
+        <Attributes value="1" index="Armored" />
+        <LifeStart value="350" />
+        <LifeMax value="350" />
+        <LifeArmor value="1" />
+        <ShieldsStart value="0" />
+        <ShieldsMax value="0" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="2.65" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="0.68" />
+        <InnerRadius value="0.54" />
+        <SeparationRadius value="0.68" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionQueenCataclysm" />
+        <AbilArray Link="SpireLegionQueenStrike" />
+        <AbilArray Link="SpireLegionQueenGuard" />
+        <WeaponArray Link="SpireLegionQueenWeapon" />
+        <BehaviorArray Link="SpireLegionQueenPassive" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionQueenCataclysm" Type="AbilCmd" AbilCmd="SpireLegionQueenCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionQueenStrike" Type="AbilCmd" AbilCmd="SpireLegionQueenStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionQueenGuard" Type="AbilCmd" AbilCmd="SpireLegionQueenGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionQueenPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ZergGroundArmor" />
+    </CUnit>
+    <CModel id="SpireLegionQueen" parent="Unit">
+        <Model value="Assets\Units\Hybrid\Hybrid_Queen\Hybrid_Queen.m3" />
+        <ScaleMin value="1,1,1" />
+        <ScaleMax value="1,1,1" />
+    </CModel>
+    <CActorUnit id="SpireLegionQueen" parent="GenericUnitStandard" unitName="SpireLegionQueen">
+        <Model value="SpireLegionQueen" />
+        <DeathArray index="Normal" ModelLink="SpireLegionQueen" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionQueenWeapon.AttackStart" Send="AnimBracketStart LegionAttack Attack,01" />
+        <On Terms="WeaponStop.SpireLegionQueenWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="Effect.SpireLegionQueenCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionQueenStrikeHit.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionQueenGuardCast.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds" />
+        <BarWidth value="45" />
+        <UnitIcon value="Assets\Textures\SpireLegion\QueenIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\QueenIcon.dds" />
+        <PortraitModel value="SpireLegionQueenPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\QueenWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\QueenWire.dds" />
+        </Wireframe>
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CButton id="SpireLegionCultistCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionCultistCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionCultistCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionCultistCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionCultistCataclysm">
+        <Effect value="SpireLegionCultistCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionCultistCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionCultistCataclysm" TimeUse="19" />
+        </Cost>
+        <Range value="7.5" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionCultistCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionCultistCataclysmCursorArea">
+        <AreaArray Radius="2.5" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionCultistCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionCultistCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionCultistCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="2" />
+        <PeriodicEffectArray value="SpireLegionCultistCataclysmImpact" />
+        <PeriodicPeriodArray value="0.75" />
+        <PeriodicPeriodArray value="0.45" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionCultistCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionCultistCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 0.833" />
+        <On Terms="ActorCreation" Send="TimerSet 0.75 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCultistCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCultistCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionCultistCataclysmDamage">
+        <Amount value="31" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionCultistCataclysmHit">
+        <EffectArray value="SpireLegionCultistCataclysmDamage" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionCultistCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="2.5" Effect="SpireLegionCultistCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionCultistCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueHTXL_VoidZealotWhirlwindSearchModelGG" />
+        <On Terms="Effect.SpireLegionCultistCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 215,145,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCultistCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCultistCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_ImmortalShakuras_ShadowCannon_AttackImpact" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionCultistStrikeDamage">
+        <Amount value="50" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionCultistStrikeHit">
+        <EffectArray value="SpireLegionCultistStrikeDamage" />
+        <EffectArray value="SpireLegionFearApply" />
+    </CEffectSet>
+    <CButton id="SpireLegionCultistStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/SpireLegionCultistStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionCultistStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionCultistStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionCultistStrike">
+        <Effect value="SpireLegionCultistStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionCultistStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionCultistStrike" TimeUse="10" />
+        </Cost>
+        <Range value="4" />
+        <Arc value="360" />
+        <TargetFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionCultistStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueHTXL_VoidZealotShadowChargeImpactModelGG" />
+        <On Terms="Effect.SpireLegionCultistStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.85" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 220,150,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCultistStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCultistStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_GravitonPrisonStart" />
+    </CActorSound>
+    <CButton id="SpireLegionCultistGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionCultistGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionCultistGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionCultistGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionCultistGuardBuff">
+        <Name value="Behavior/Name/SpireLegionCultistGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionCultistGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="5" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <MoveSpeedMultiplier value="1.4" />
+            <AttackSpeedMultiplier value="1.4" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionCultistGuardApply">
+        <Behavior value="SpireLegionCultistGuardBuff" />
+        <WhichUnit Value="Caster" />
+    </CEffectApplyBehavior>
+    <CEffectSet id="SpireLegionCultistGuardCast">
+        <EffectArray value="SpireLegionCultistGuardApply" />
+    </CEffectSet>
+    <CAbilEffectInstant id="SpireLegionCultistGuard">
+        <Effect value="SpireLegionCultistGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionCultistGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionCultistGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionCultistGuardVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_VoidDarkTemplarShadowFuryImpact" />
+        <On Terms="Effect.SpireLegionCultistGuardCast.Start; At Source" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 205,135,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCultistGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCultistGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CButton id="SpireLegionCultistPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionCultistPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionCultistPassive" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionCultistPassive">
+        <Name value="Behavior/Name/SpireLegionCultistPassive" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionCultistPassive" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Modification>
+            <MoveSpeedMultiplier value="1.15" />
+        </Modification>
+    </CBehaviorBuff>
+    <CWeaponLegacy id="SpireLegionCultistWeapon">
+        <Name value="Weapon/Name/SpireLegionCultistWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Ground,Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="1.1" />
+        <Period value="1.05" />
+        <DamagePoint value="0.13" />
+        <Effect value="SpireLegionCultistWeaponHit" />
+        <DisplayEffect value="SpireLegionCultistWeaponHit" />
+        <Options value="1" index="Melee" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionCultistWeaponHit">
+        <Amount value="19" />
+        <Kind value="Melee" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionCultistWeaponAction" parent="GenericAttack" effectAttack="SpireLegionCultistWeaponHit">
+        <ImpactMap index="None" Model="APRogueHTXL_VoidZealotWhirlwindImpactG" Sound="MindSplatterExplodeSound" />
+        <LaunchAttachQuery Methods="AMFilterWeaponRight" Fallback="Center" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+    </CActorAction>
+    <CUnit id="SpireLegionCultist">
+        <Name value="Unit/Name/SpireLegionCultist" />
+        <Description value="Unit/Tooltip/SpireLegionCultist" />
+        <Race value="Zerg" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Ground" />
+        <Collide value="1" index="Ground" />
+        <Collide value="1" index="ForceField" />
+        <Attributes value="1" index="Biological" />
+        <Attributes value="1" index="Light" />
+        <LifeStart value="220" />
+        <LifeMax value="220" />
+        <LifeArmor value="0" />
+        <ShieldsStart value="55" />
+        <ShieldsMax value="55" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="3.55" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="0.47" />
+        <InnerRadius value="0.38" />
+        <SeparationRadius value="0.47" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionCultistCataclysm" />
+        <AbilArray Link="SpireLegionCultistStrike" />
+        <AbilArray Link="SpireLegionCultistGuard" />
+        <WeaponArray Link="SpireLegionCultistWeapon" />
+        <BehaviorArray Link="SpireLegionCultistPassive" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionCultistCataclysm" Type="AbilCmd" AbilCmd="SpireLegionCultistCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionCultistStrike" Type="AbilCmd" AbilCmd="SpireLegionCultistStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionCultistGuard" Type="AbilCmd" AbilCmd="SpireLegionCultistGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionCultistPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ProtossArmor" />
+        <ShieldArmor value="0" />
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields" />
+    </CUnit>
+    <CModel id="SpireLegionCultist" parent="Unit">
+        <Model value="Assets\Units\Hybrid_Cultist\Hybrid_Cultist3.m3" />
+        <ScaleMin value="1.15,1.15,1.15" />
+        <ScaleMax value="1.15,1.15,1.15" />
+    </CModel>
+    <CActorUnit id="SpireLegionCultist" parent="GenericUnitStandard" unitName="SpireLegionCultist">
+        <Model value="SpireLegionCultist" />
+        <DeathArray index="Normal" ModelLink="SpireLegionCultist" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionCultistWeapon.AttackStart" Send="AnimBracketStart LegionAttack Attack,02" />
+        <On Terms="WeaponStop.SpireLegionCultistWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="Effect.SpireLegionCultistCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Attack" />
+        <On Terms="Effect.SpireLegionCultistStrikeHit.Start; At Source" Send="AnimPlay LegionCast Attack" />
+        <On Terms="Effect.SpireLegionCultistGuardCast.Start; At Source" Send="AnimPlay LegionCast Attack" />
+        <ShieldArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-shieldslevel0.dds" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-protoss-groundarmorlevel0.dds" />
+        <BarWidth value="45" />
+        <UnitIcon value="Assets\Textures\SpireLegion\CultistIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\CultistIcon.dds" />
+        <PortraitModel value="SpireLegionCultistPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\CultistWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\CultistWire.dds" />
+        </Wireframe>
+        <WireframeShield>
+            <Image value="Assets\Textures\SpireLegion\CultistShield1.dds" />
+            <Image value="Assets\Textures\SpireLegion\CultistShield2.dds" />
+            <Image value="Assets\Textures\SpireLegion\CultistShield3.dds" />
+        </WireframeShield>
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CButton id="SpireLegionSeraphCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionSeraphCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionSeraphCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionSeraphCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionSeraphCataclysm">
+        <Effect value="SpireLegionSeraphCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionSeraphCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionSeraphCataclysm" TimeUse="19" />
+        </Cost>
+        <Range value="9" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionSeraphCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionSeraphCataclysmCursorArea">
+        <AreaArray Radius="3.5" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionSeraphCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionSeraphCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionSeraphCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="2" />
+        <PeriodicEffectArray value="SpireLegionSeraphCataclysmImpact" />
+        <PeriodicPeriodArray value="1.3" />
+        <PeriodicPeriodArray value="0.75" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionSeraphCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionSeraphCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 1.167" />
+        <On Terms="ActorCreation" Send="TimerSet 1.3 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionSeraphCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionSeraphCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionSeraphCataclysmDamage">
+        <Amount value="45" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionSeraphCataclysmHit">
+        <EffectArray value="SpireLegionSeraphCataclysmDamage" />
+        <EffectArray value="SpireLegionSilenceApply" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionSeraphCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="3.5" Effect="SpireLegionSeraphCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionSeraphCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HighTemplarPsiStormModel" />
+        <On Terms="Effect.SpireLegionSeraphCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 210,175,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionSeraphCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionSeraphCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_HighTemplar_PsionicStormLaunch2" />
+    </CActorSound>
+    <CEffectModifyUnit id="SpireLegionSeraphStrikeHit">
+        <VitalArray index="Shields" Change="85" />
+    </CEffectModifyUnit>
+    <CButton id="SpireLegionSeraphStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-transfusion-color.dds" />
+        <Name value="Button/Name/SpireLegionSeraphStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionSeraphStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionSeraphStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionSeraphStrike">
+        <Effect value="SpireLegionSeraphStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionSeraphStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionSeraphStrike" TimeUse="12" />
+        </Cost>
+        <Range value="8" />
+        <Arc value="360" />
+        <TargetFilters value="-;Enemy,Neutral,Structure,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionSeraphStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_ArbiterMPStasisFieldImpact" />
+        <On Terms="Effect.SpireLegionSeraphStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.85" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 177,173,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionSeraphStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionSeraphStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_GravitonPrisonStart" />
+    </CActorSound>
+    <CButton id="SpireLegionSeraphGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionSeraphGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionSeraphGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionSeraphGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionSeraphGuardBuff">
+        <Name value="Behavior/Name/SpireLegionSeraphGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionSeraphGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="5" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <AttackSpeedMultiplier value="1.22" />
+            <MoveSpeedMultiplier value="1.2" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionSeraphGuardApply">
+        <Behavior value="SpireLegionSeraphGuardBuff" />
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireLegionSeraphGuardCast">
+        <ImpactLocation Value="CasterUnit" />
+        <SearchFilters value="-;Enemy,Neutral,Structure,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="6" Effect="SpireLegionSeraphGuardApply" />
+    </CEffectEnumArea>
+    <CAbilEffectInstant id="SpireLegionSeraphGuard">
+        <Effect value="SpireLegionSeraphGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionSeraphGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionSeraphGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionSeraphGuardVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HybridDominatorVoidPlasmaAttackChargeModel" />
+        <On Terms="Behavior.SpireLegionSeraphGuardBuff.On" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 205,170,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionSeraphGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionSeraphGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_PsionicShockwaveSound" />
+    </CActorSound>
+    <CButton id="SpireLegionSeraphPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionSeraphPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionSeraphPassive" />
+    </CButton>
+    <CWeaponLegacy id="SpireLegionSeraphWeapon">
+        <Name value="Weapon/Name/SpireLegionSeraphWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="6.0" />
+        <Period value="1.45" />
+        <DamagePoint value="0.48" />
+        <Effect value="SpireLegionSeraphWeaponHit" />
+        <DisplayEffect value="SpireLegionSeraphWeaponHit" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionSeraphWeaponHit">
+        <Amount value="25" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionSeraphWeaponAction" parent="GenericAttack" effectAttack="SpireLegionSeraphWeaponHit">
+        <ImpactMap index="None" Model="AP_SH_HybridDAttackImpact" Sound="AP_SH_HybridDAttackImpact" />
+        <Beam value="SpireLegionSeraphArcBeam" />
+        <LaunchAttachQuery Methods="Weapon" Fallback="Center" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+    </CActorAction>
+    <CUnit id="SpireLegionSeraph">
+        <Name value="Unit/Name/SpireLegionSeraph" />
+        <Description value="Unit/Tooltip/SpireLegionSeraph" />
+        <Race value="Prot" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Ground" />
+        <Collide value="1" index="Ground" />
+        <Collide value="1" index="ForceField" />
+        <Attributes value="1" index="Mechanical" />
+        <Attributes value="1" index="Armored" />
+        <LifeStart value="360" />
+        <LifeMax value="360" />
+        <LifeArmor value="2" />
+        <ShieldsStart value="130" />
+        <ShieldsMax value="130" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="2.85" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="0.71" />
+        <InnerRadius value="0.57" />
+        <SeparationRadius value="0.71" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionSeraphCataclysm" />
+        <AbilArray Link="SpireLegionSeraphStrike" />
+        <AbilArray Link="SpireLegionSeraphGuard" />
+        <WeaponArray Link="SpireLegionSeraphWeapon" />
+        <BehaviorArray Link="SpireVoidWaveCarrier" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionSeraphCataclysm" Type="AbilCmd" AbilCmd="SpireLegionSeraphCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionSeraphStrike" Type="AbilCmd" AbilCmd="SpireLegionSeraphStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionSeraphGuard" Type="AbilCmd" AbilCmd="SpireLegionSeraphGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionSeraphPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ProtossPlating" />
+        <ShieldArmor value="1" />
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields" />
+    </CUnit>
+    <CModel id="SpireLegionSeraph" parent="Unit">
+        <Model value="Assets\Units\XelNaga\XelNaga_Warrior\XelNaga_WarriorSeraph.m3" />
+        <ScaleMin value="0.66,0.66,0.66" />
+        <ScaleMax value="0.66,0.66,0.66" />
+    </CModel>
+    <CActorUnit id="SpireLegionSeraph" parent="GenericUnitStandard" unitName="SpireLegionSeraph">
+        <Model value="SpireLegionSeraph" />
+        <DeathArray index="Normal" ModelLink="AP_SH_DeathVoidShadowMedium" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionSeraphWeapon.AttackStart" Send="AnimBracketStart LegionAttack Spell" />
+        <On Terms="WeaponStop.SpireLegionSeraphWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="Effect.SpireLegionSeraphCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionSeraphStrikeHit.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionSeraphGuardCast.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <ShieldArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-shieldslevel0.dds" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-protoss-groundarmorlevel0.dds" />
+        <BarWidth value="45" />
+        <UnitIcon value="Assets\Textures\SpireLegion\SeraphIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\SeraphIcon.dds" />
+        <PortraitModel value="SpireLegionSeraphPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\SeraphWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\SeraphWire.dds" />
+        </Wireframe>
+        <WireframeShield>
+            <Image value="Assets\Textures\SpireLegion\SeraphShield1.dds" />
+            <Image value="Assets\Textures\SpireLegion\SeraphShield2.dds" />
+            <Image value="Assets\Textures\SpireLegion\SeraphShield3.dds" />
+        </WireframeShield>
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CButton id="SpireLegionReorganizerCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionReorganizerCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionReorganizerCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionReorganizerCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionReorganizerCataclysm">
+        <Effect value="SpireLegionReorganizerCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionReorganizerCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionReorganizerCataclysm" TimeUse="19" />
+        </Cost>
+        <Range value="9" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionReorganizerCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionReorganizerCataclysmCursorArea">
+        <AreaArray Radius="3.0" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionReorganizerCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionReorganizerCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionReorganizerCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="1" />
+        <PeriodicEffectArray value="SpireLegionReorganizerCataclysmImpact" />
+        <PeriodicPeriodArray value="1.45" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionReorganizerCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionReorganizerCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 1.000" />
+        <On Terms="ActorCreation" Send="TimerSet 1.45 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionReorganizerCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionReorganizerCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionReorganizerCataclysmDamage">
+        <Amount value="80" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionReorganizerCataclysmHit">
+        <EffectArray value="SpireLegionReorganizerCataclysmDamage" />
+        <EffectArray value="SpireLegionFractureApply" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionReorganizerCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="3.0" Effect="SpireLegionReorganizerCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionReorganizerCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_DarkArchonSCBWMaelstrom@Impact" />
+        <On Terms="Effect.SpireLegionReorganizerCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 214,152,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionReorganizerCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionReorganizerCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_DarkArchonConfusionImpactActorSound" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionReorganizerStrikeDamage">
+        <Amount value="52" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionReorganizerStrikeHit">
+        <EffectArray value="SpireLegionReorganizerStrikeDamage" />
+        <EffectArray value="SpireLegionSilenceApply" />
+    </CEffectSet>
+    <CButton id="SpireLegionReorganizerStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/SpireLegionReorganizerStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionReorganizerStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionReorganizerStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionReorganizerStrike">
+        <Effect value="SpireLegionReorganizerStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionReorganizerStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionReorganizerStrike" TimeUse="12" />
+        </Cost>
+        <Range value="8" />
+        <Arc value="360" />
+        <TargetFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionReorganizerStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_ImmortalShakurasShadowCannonAttackImpact" />
+        <On Terms="Effect.SpireLegionReorganizerStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.85" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 184,144,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionReorganizerStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionReorganizerStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_ImmortalShakuras_ShadowCannon_AttackImpact" />
+    </CActorSound>
+    <CButton id="SpireLegionReorganizerGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionReorganizerGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionReorganizerGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionReorganizerGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionReorganizerGuardBuff">
+        <Name value="Behavior/Name/SpireLegionReorganizerGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionReorganizerGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="5" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <VitalRegenArray value="24" index="Shields" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionReorganizerGuardApply">
+        <Behavior value="SpireLegionReorganizerGuardBuff" />
+        <WhichUnit Value="Caster" />
+    </CEffectApplyBehavior>
+    <CEffectModifyUnit id="SpireLegionReorganizerGuardRecovery">
+        <ImpactLocation Value="CasterUnit" />
+        <VitalArray index="Shields" Change="95" />
+    </CEffectModifyUnit>
+    <CEffectSet id="SpireLegionReorganizerGuardCast">
+        <EffectArray value="SpireLegionReorganizerGuardRecovery" />
+        <EffectArray value="SpireLegionReorganizerGuardApply" />
+    </CEffectSet>
+    <CAbilEffectInstant id="SpireLegionReorganizerGuard">
+        <Effect value="SpireLegionReorganizerGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionReorganizerGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionReorganizerGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionReorganizerGuardVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HybridWarpIn" />
+        <On Terms="Effect.SpireLegionReorganizerGuardCast.Start; At Source" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 172,160,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionReorganizerGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionReorganizerGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_VoidRift_Birth" />
+    </CActorSound>
+    <CButton id="SpireLegionReorganizerPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionReorganizerPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionReorganizerPassive" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionReorganizerPassive">
+        <Name value="Behavior/Name/SpireLegionReorganizerPassive" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionReorganizerPassive" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Modification>
+            <LifeArmorBonus value="2" />
+            <ShieldArmorBonus value="2" />
+        </Modification>
+    </CBehaviorBuff>
+    <CWeaponLegacy id="SpireLegionReorganizerWeapon">
+        <Name value="Weapon/Name/SpireLegionReorganizerWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="6.5" />
+        <Period value="1.45" />
+        <DamagePoint value="0.29" />
+        <Effect value="SpireLegionReorganizerWeaponHit" />
+        <DisplayEffect value="SpireLegionReorganizerWeaponHit" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionReorganizerWeaponHit">
+        <Amount value="30" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionReorganizerWeaponAction" parent="GenericAttack" effectAttack="SpireLegionReorganizerWeaponHit">
+        <Beam value="SpireLegionReorganizerRiftBeam" />
+        <LaunchAttachQuery Methods="Weapon 1" Fallback="Center" />
+        <ImpactMap index="None" Model="AP_ImmortalShakurasShadowCannonAttackImpact" Sound="AP_ImmortalShakuras_ShadowCannon_AttackImpact" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+    </CActorAction>
+    <CActorAction id="SpireLegionReorganizerRefractionBeam" parent="GenericAttack" effectAttack="SpireLegionReorganizerStrikeDamage">
+        <Beam value="SpireLegionReorganizerRiftBeam" />
+        <LaunchAttachQuery Methods="Weapon 1" Fallback="Center" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+    </CActorAction>
+    <CUnit id="SpireLegionReorganizer">
+        <Name value="Unit/Name/SpireLegionReorganizer" />
+        <Description value="Unit/Tooltip/SpireLegionReorganizer" />
+        <Race value="Prot" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Air" />
+        <Attributes value="1" index="Mechanical" />
+        <Attributes value="1" index="Armored" />
+        <LifeStart value="400" />
+        <LifeMax value="400" />
+        <LifeArmor value="3" />
+        <ShieldsStart value="110" />
+        <ShieldsMax value="110" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="2.7" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="0.7" />
+        <InnerRadius value="0.56" />
+        <SeparationRadius value="0.7" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionReorganizerCataclysm" />
+        <AbilArray Link="SpireLegionReorganizerStrike" />
+        <AbilArray Link="SpireLegionReorganizerGuard" />
+        <WeaponArray Link="SpireLegionReorganizerWeapon" />
+        <BehaviorArray Link="SpireLegionReorganizerPassive" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionReorganizerCataclysm" Type="AbilCmd" AbilCmd="SpireLegionReorganizerCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionReorganizerStrike" Type="AbilCmd" AbilCmd="SpireLegionReorganizerStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionReorganizerGuard" Type="AbilCmd" AbilCmd="SpireLegionReorganizerGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionReorganizerPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ProtossPlating" />
+        <ShieldArmor value="2" />
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields" />
+        <Collide index="Flying" value="1" />
+        <Mover value="Fly" />
+        <Height value="3.2" />
+    </CUnit>
+    <CModel id="SpireLegionReorganizer" parent="Unit">
+        <Model value="Assets\Units\XelNaga\Reorganizer\Reorganizer.m3" />
+        <ScaleMin value="0.9,0.9,0.9" />
+        <ScaleMax value="0.9,0.9,0.9" />
+    </CModel>
+    <CActorUnit id="SpireLegionReorganizer" parent="GenericUnitStandard" unitName="SpireLegionReorganizer">
+        <Model value="SpireLegionReorganizer" />
+        <DeathArray index="Normal" ModelLink="AP_SH_DeathVoidShadowMedium" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionReorganizerWeapon.AttackStart" Send="AnimBracketStart LegionAttack Attack" />
+        <On Terms="WeaponStop.SpireLegionReorganizerWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="Effect.SpireLegionReorganizerCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionReorganizerStrikeHit.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionReorganizerGuardCast.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <ShieldArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-shieldslevel0.dds" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-protoss-airarmorlevel0.dds" />
+        <BarWidth value="45" />
+        <UnitIcon value="Assets\Textures\SpireLegion\ReorganizerIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\ReorganizerIcon.dds" />
+        <PortraitModel value="SpireLegionReorganizerPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\ReorganizerWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\ReorganizerWire.dds" />
+        </Wireframe>
+        <WireframeShield>
+            <Image value="Assets\Textures\SpireLegion\ReorganizerShield1.dds" />
+            <Image value="Assets\Textures\SpireLegion\ReorganizerShield2.dds" />
+            <Image value="Assets\Textures\SpireLegion\ReorganizerShield3.dds" />
+        </WireframeShield>
+        <BarOffset value="105" />
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CButton id="SpireLegionCorruptorCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionCorruptorCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionCorruptorCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionCorruptorCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionCorruptorCataclysm">
+        <Effect value="SpireLegionCorruptorCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionCorruptorCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionCorruptorCataclysm" TimeUse="19" />
+        </Cost>
+        <Range value="9" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionCorruptorCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionCorruptorCataclysmCursorArea">
+        <AreaArray Radius="3.4" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionCorruptorCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionCorruptorCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionCorruptorCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="3" />
+        <PeriodicEffectArray value="SpireLegionCorruptorCataclysmImpact" />
+        <PeriodicPeriodArray value="1.15" />
+        <PeriodicPeriodArray value="0.7" />
+        <PeriodicPeriodArray value="0.7" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionCorruptorCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionCorruptorCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 1.133" />
+        <On Terms="ActorCreation" Send="TimerSet 1.15 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCorruptorCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCorruptorCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionCorruptorCataclysmDamage">
+        <Amount value="27" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionCorruptorCataclysmHit">
+        <EffectArray value="SpireLegionCorruptorCataclysmDamage" />
+        <EffectArray value="SpireLegionInfectionApply" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionCorruptorCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="3.4" Effect="SpireLegionCorruptorCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionCorruptorCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_VoidHighTemplarMindBlastExplosion" />
+        <On Terms="Effect.SpireLegionCorruptorCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.5" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 220,125,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCorruptorCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCorruptorCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PsionicShockwaveImpact" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionCorruptorStrikeDamage">
+        <Amount value="44" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionCorruptorStrikeHit">
+        <EffectArray value="SpireLegionCorruptorStrikeDamage" />
+        <EffectArray value="SpireLegionCorrosionApply" />
+    </CEffectSet>
+    <CButton id="SpireLegionCorruptorStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/SpireLegionCorruptorStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionCorruptorStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionCorruptorStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionCorruptorStrike">
+        <Effect value="SpireLegionCorruptorStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionCorruptorStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionCorruptorStrike" TimeUse="10" />
+        </Cost>
+        <Range value="7" />
+        <Arc value="360" />
+        <TargetFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionCorruptorStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HybridDominatorVoidPlasmaAttackImpact" />
+        <On Terms="Effect.SpireLegionCorruptorStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.25" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,130,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCorruptorStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCorruptorStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastImpact" />
+    </CActorSound>
+    <CButton id="SpireLegionCorruptorGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionCorruptorGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionCorruptorGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionCorruptorGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionCorruptorGuardBuff">
+        <Name value="Behavior/Name/SpireLegionCorruptorGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionCorruptorGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="5" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <MoveSpeedMultiplier value="1.28" />
+            <AttackSpeedMultiplier value="1.42" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionCorruptorGuardApply">
+        <Behavior value="SpireLegionCorruptorGuardBuff" />
+        <WhichUnit Value="Caster" />
+    </CEffectApplyBehavior>
+    <CEffectSet id="SpireLegionCorruptorGuardCast">
+        <EffectArray value="SpireLegionCorruptorGuardApply" />
+    </CEffectSet>
+    <CAbilEffectInstant id="SpireLegionCorruptorGuard">
+        <Effect value="SpireLegionCorruptorGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionCorruptorGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionCorruptorGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionCorruptorGuardVfx" parent="ModelAnimationStyleContinuous">
+        <Model value="AP_DarkArchonSCBWMaelstrom@StunImpact" />
+        <On Terms="Behavior.SpireLegionCorruptorGuardBuff.On" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 1.05" />
+        <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="Behavior.SpireLegionCorruptorGuardBuff.Off" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 205,130,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionCorruptorGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionCorruptorGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_GravitonPrisonStart" />
+    </CActorSound>
+    <CButton id="SpireLegionCorruptorPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionCorruptorPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionCorruptorPassive" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionCorruptorPassive">
+        <Name value="Behavior/Name/SpireLegionCorruptorPassive" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionCorruptorPassive" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <DamageResponse ModifyFraction="0.88">
+            <Chance value="1" />
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CWeaponLegacy id="SpireLegionCorruptorWeapon">
+        <Name value="Weapon/Name/SpireLegionCorruptorWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="5.0" />
+        <Period value="1.45" />
+        <DamagePoint value="0.38" />
+        <Effect value="SpireLegionCorruptorWeaponLaunch" />
+        <DisplayEffect value="SpireLegionCorruptorWeaponHit" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionCorruptorWeaponHit" parent="DU_WEAP_MISSILE">
+        <Amount value="26" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionCorruptorWeaponAction" parent="GenericAttack" effectLaunch="SpireLegionCorruptorWeaponLaunch" effectImpact="SpireLegionCorruptorWeaponHit">
+        <ImpactMap index="None" Model="SpireLegionCorruptorSporeImpact" Sound="AP_SH_Hybrid_PlasmaBlastImpact" />
+        <LaunchAttachQuery Methods="Weapon" Fallback="Weapon" />
+        <LaunchAssets Model="" Sound="AP_SH_Hybrid_PlasmaBlastLaunch" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+        <Missile value="SpireLegionCorruptorSpore" />
+    </CActorAction>
+    <CUnit id="SpireLegionCorruptor">
+        <Name value="Unit/Name/SpireLegionCorruptor" />
+        <Description value="Unit/Tooltip/SpireLegionCorruptor" />
+        <Race value="Zerg" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Air" />
+        <Collide value="1" index="Flying" />
+        <Mover value="Fly" />
+        <Height value="3.4" />
+        <Attributes value="1" index="Biological" />
+        <Attributes value="1" index="Armored" />
+        <LifeStart value="335" />
+        <LifeMax value="335" />
+        <LifeArmor value="2" />
+        <ShieldsStart value="40" />
+        <ShieldsMax value="40" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="3.2" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="0.66" />
+        <InnerRadius value="0.53" />
+        <SeparationRadius value="0.66" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionCorruptorCataclysm" />
+        <AbilArray Link="SpireLegionCorruptorStrike" />
+        <AbilArray Link="SpireLegionCorruptorGuard" />
+        <WeaponArray Link="SpireLegionCorruptorWeapon" />
+        <BehaviorArray Link="SpireLegionCorruptorPassive" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionCorruptorCataclysm" Type="AbilCmd" AbilCmd="SpireLegionCorruptorCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionCorruptorStrike" Type="AbilCmd" AbilCmd="SpireLegionCorruptorStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionCorruptorGuard" Type="AbilCmd" AbilCmd="SpireLegionCorruptorGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionCorruptorPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ZergAirArmor" />
+        <ShieldArmor value="1" />
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields" />
+    </CUnit>
+    <CModel id="SpireLegionCorruptor" parent="Unit">
+        <Model value="Assets\Units\VoidCorruptor\VoidCorruptor.m3" />
+        <ScaleMin value="1.0,1.0,1.0" />
+        <ScaleMax value="1.0,1.0,1.0" />
+    </CModel>
+    <CActorUnit id="SpireLegionCorruptor" parent="GenericUnitStandard" unitName="SpireLegionCorruptor">
+        <Model value="SpireLegionCorruptor" />
+        <DeathArray index="Normal" ModelLink="AP_SH_DeathVoidShadowMedium" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionCorruptorWeapon.AttackStart" Send="AnimBracketStart LegionAttack Attack" />
+        <On Terms="WeaponStop.SpireLegionCorruptorWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="Effect.SpireLegionCorruptorCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionCorruptorStrikeHit.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionCorruptorGuardCast.Start; At Source" Send="AnimPlay LegionCast Stand,Morph,Start" />
+        <ShieldArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-shieldslevel0.dds" />
+        <LifeArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-flyercarapace-level0.dds" />
+        <BarWidth value="45" />
+        <UnitIcon value="Assets\Textures\SpireLegion\CorruptorIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\CorruptorIcon.dds" />
+        <PortraitModel value="SpireLegionCorruptorPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\CorruptorWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\CorruptorWire.dds" />
+        </Wireframe>
+        <WireframeShield>
+            <Image value="Assets\Textures\SpireLegion\CorruptorShield1.dds" />
+            <Image value="Assets\Textures\SpireLegion\CorruptorShield2.dds" />
+            <Image value="Assets\Textures\SpireLegion\CorruptorShield3.dds" />
+        </WireframeShield>
+        <BarOffset value="105" />
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CButton id="SpireLegionAmonCataclysm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <Name value="Button/Name/SpireLegionAmonCataclysm" />
+        <Tooltip value="Button/Tooltip/SpireLegionAmonCataclysm" />
+        <Hotkey value="Button/Hotkey/SpireLegionAmonCataclysm" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionAmonCataclysm">
+        <Effect value="SpireLegionAmonCataclysmDelay" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionAmonCataclysm" />
+        <Cost>
+            <Cooldown Link="SpireLegionAmonCataclysm" TimeUse="26" />
+        </Cost>
+        <Range value="9" />
+        <Arc value="360" />
+        <CursorEffect value="SpireLegionAmonCataclysmCursorArea" />
+    </CAbilEffectTarget>
+    <CEffectEnumArea id="SpireLegionAmonCataclysmCursorArea">
+        <AreaArray Radius="4.25" />
+    </CEffectEnumArea>
+    <CActorSplat id="SpireLegionAmonCataclysmCursor" parent="TerranCursorSplat" abil="SpireLegionAmonCataclysm" />
+    <CEffectCreatePersistent id="SpireLegionAmonCataclysmDelay">
+        <WhichLocation Value="TargetPoint" />
+        <PeriodCount value="3" />
+        <PeriodicEffectArray value="SpireLegionAmonCataclysmImpact" />
+        <PeriodicPeriodArray value="1.7" />
+        <PeriodicPeriodArray value="0.85" />
+        <PeriodicPeriodArray value="0.85" />
+    </CEffectCreatePersistent>
+    <CActorModel id="SpireLegionAmonCataclysmDelayWarning">
+        <Model value="AP_BM_MADWarningModel" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="Effect.SpireLegionAmonCataclysmDelay.Start" Send="Create" />
+        <On Terms="ActorCreation" Send="SetScale 1.417" />
+        <On Terms="ActorCreation" Send="TimerSet 1.7 Warning" />
+        <On Terms="TimerExpired; TimerName Warning" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionAmonCataclysmDelayWarningSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionAmonCataclysmDelay.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastCharge" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionAmonCataclysmDamage">
+        <Amount value="48" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionAmonCataclysmHit">
+        <EffectArray value="SpireLegionAmonCataclysmDamage" />
+        <EffectArray value="SpireLegionGravityApply" />
+    </CEffectSet>
+    <CEffectEnumArea id="SpireLegionAmonCataclysmImpact">
+        <ImpactLocation Value="TargetPoint" />
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="4.25" Effect="SpireLegionAmonCataclysmHit" />
+    </CEffectEnumArea>
+    <CActorModel id="SpireLegionAmonCataclysmVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_DarkArchonConfusionCastImpactModel" />
+        <On Terms="Effect.SpireLegionAmonCataclysmImpact.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <On Terms="ActorCreation" Send="SetScale 1.45" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 240,146,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionAmonCataclysmSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionAmonCataclysmImpact.Start; At Effect" Send="Create" />
+        <Sound value="AP_DarkArchonConfusionImpactActorSound" />
+    </CActorSound>
+    <CEffectDamage id="SpireLegionAmonStrikeDamage">
+        <Amount value="94" />
+        <Kind value="Spell" />
+    </CEffectDamage>
+    <CEffectSet id="SpireLegionAmonStrikeHit">
+        <EffectArray value="SpireLegionAmonStrikeDamage" />
+        <EffectArray value="SpireLegionSilenceApply" />
+    </CEffectSet>
+    <CButton id="SpireLegionAmonStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/SpireLegionAmonStrike" />
+        <Tooltip value="Button/Tooltip/SpireLegionAmonStrike" />
+        <Hotkey value="Button/Hotkey/SpireLegionAmonStrike" />
+    </CButton>
+    <CAbilEffectTarget id="SpireLegionAmonStrike">
+        <Effect value="SpireLegionAmonStrikeHit" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionAmonStrike" />
+        <Cost>
+            <Cooldown Link="SpireLegionAmonStrike" TimeUse="13" />
+        </Cost>
+        <Range value="8" />
+        <Arc value="360" />
+        <TargetFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+    </CAbilEffectTarget>
+    <CActorModel id="SpireLegionAmonStrikeVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_FeedbackImpact" />
+        <On Terms="Effect.SpireLegionAmonStrikeHit.Start; At Target" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.85" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 220,141,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionAmonStrikeSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionAmonStrikeHit.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_PlasmaBlastImpact" />
+    </CActorSound>
+    <CButton id="SpireLegionAmonGuard">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionAmonGuard" />
+        <Tooltip value="Button/Tooltip/SpireLegionAmonGuard" />
+        <Hotkey value="Button/Hotkey/SpireLegionAmonGuard" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionAmonGuardBuff">
+        <Name value="Behavior/Name/SpireLegionAmonGuardBuff" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionAmonGuardBuff" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Duration value="6" />
+        <BuffFlags value="1" index="RefreshStack" />
+        <Modification>
+            <DamageDealtFraction value="0.22" index="Melee" />
+            <DamageDealtFraction value="0.22" index="Ranged" />
+            <DamageDealtFraction value="0.22" index="Splash" />
+            <DamageDealtFraction value="0.22" index="Spell" />
+            <AttackSpeedMultiplier value="1.2" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireLegionAmonGuardApply">
+        <Behavior value="SpireLegionAmonGuardBuff" />
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireLegionAmonGuardCast">
+        <ImpactLocation Value="CasterUnit" />
+        <SearchFilters value="-;Enemy,Neutral,Structure,Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <AreaArray Radius="6" Effect="SpireLegionAmonGuardApply" />
+    </CEffectEnumArea>
+    <CAbilEffectInstant id="SpireLegionAmonGuard">
+        <Effect value="SpireLegionAmonGuardCast" index="0" />
+        <Flags value="1" index="Transient" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireLegionAmonGuard" />
+        <Cost>
+            <Cooldown Link="SpireLegionAmonGuard" TimeUse="21" />
+        </Cost>
+    </CAbilEffectInstant>
+    <CActorModel id="SpireLegionAmonGuardVfx" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridGravitonPrisonEffect" />
+        <On Terms="Behavior.SpireLegionAmonGuardBuff.On" Send="Create" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <On Terms="ActorCreation" Send="SetScale 0.6" />
+        <On Terms="ActorCreation" Send="AnimBracketStart LegionSpell Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorCreation" Send="TimerSet 2.5 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 199,145,255" />
+    </CActorModel>
+    <CActorSound id="SpireLegionAmonGuardSfx" parent="SoundOneShot">
+        <On Terms="Effect.SpireLegionAmonGuardCast.Start; At Effect" Send="Create" />
+        <Sound value="AP_SH_Hybrid_GravitonPrisonStart" />
+    </CActorSound>
+    <CButton id="SpireLegionAmonPassive">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <Name value="Button/Name/SpireLegionAmonPassive" />
+        <Tooltip value="Button/Tooltip/SpireLegionAmonPassive" />
+    </CButton>
+    <CBehaviorBuff id="SpireLegionAmonPassive">
+        <Name value="Behavior/Name/SpireLegionAmonPassive" />
+        <Tooltip value="Behavior/Tooltip/SpireLegionAmonPassive" />
+        <Alignment value="Positive" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds" />
+        <MaxStackCount value="1" />
+        <Modification>
+            <DamageDealtFraction value="0.15" index="Melee" />
+            <DamageDealtFraction value="0.15" index="Ranged" />
+            <DamageDealtFraction value="0.15" index="Splash" />
+            <DamageDealtFraction value="0.15" index="Spell" />
+            <VitalRegenArray value="8" index="Life" />
+        </Modification>
+    </CBehaviorBuff>
+    <CWeaponLegacy id="SpireLegionAmonWeapon">
+        <Name value="Weapon/Name/SpireLegionAmonWeapon" />
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds" />
+        <TargetFilters value="Visible;Missile,Item,Dead,Hidden,Stasis,Invulnerable" />
+        <Range value="6.0" />
+        <Period value="1.45" />
+        <DamagePoint value="0.57" />
+        <Effect value="SpireLegionAmonWeaponHit" />
+        <DisplayEffect value="SpireLegionAmonWeaponHit" />
+    </CWeaponLegacy>
+    <CEffectDamage id="SpireLegionAmonWeaponHit">
+        <Amount value="42" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CActorAction id="SpireLegionAmonWeaponAction" parent="GenericAttack" effectAttack="SpireLegionAmonWeaponHit">
+        <ImpactMap index="None" Model="AP_SH_HybridDominatorVoidPlasmaAttackImpact" Sound="AP_SH_Hybrid_PlasmaBlastImpact" />
+        <LaunchAssets Model="AP_SH_ZHybridPlasmaAttackChargeModel" Sound="AP_SH_Hybrid_PlasmaBlastLaunch" />
+        <LaunchAttachQuery Methods="Weapon" Fallback="Center" />
+        <ImpactAttachQuery Methods="Center" Fallback="Origin" />
+    </CActorAction>
+    <CUnit id="SpireLegionAmon">
+        <Name value="Unit/Name/SpireLegionAmon" />
+        <Description value="Unit/Tooltip/SpireLegionAmon" />
+        <Race value="Zerg" />
+        <Mob value="Multiplayer" />
+        <FlagArray value="1" index="UseLineOfSight" />
+        <FlagArray value="1" index="PreventDestroy" />
+        <PlaneArray value="1" index="Ground" />
+        <Collide value="1" index="Ground" />
+        <Collide value="1" index="ForceField" />
+        <Attributes value="1" index="Biological" />
+        <Attributes value="1" index="Armored" />
+        <Attributes value="1" index="Heroic" />
+        <LifeStart value="900" />
+        <LifeMax value="900" />
+        <LifeArmor value="4" />
+        <ShieldsStart value="260" />
+        <ShieldsMax value="260" />
+        <ShieldRegenRate value="1.5" />
+        <ShieldRegenDelay value="10" />
+        <Speed value="2.5" />
+        <Sight value="10" />
+        <Acceleration value="8" />
+        <TurningRate value="720" />
+        <StationaryTurningRate value="720" />
+        <Radius value="1.04" />
+        <InnerRadius value="0.83" />
+        <SeparationRadius value="1.04" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="SpireLegionAmonCataclysm" />
+        <AbilArray Link="SpireLegionAmonStrike" />
+        <AbilArray Link="SpireLegionAmonGuard" />
+        <WeaponArray Link="SpireLegionAmonWeapon" />
+        <BehaviorArray Link="SpireLegionAmonPassive" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" />
+            <LayoutButtons Face="SpireLegionAmonCataclysm" Type="AbilCmd" AbilCmd="SpireLegionAmonCataclysm,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="SpireLegionAmonStrike" Type="AbilCmd" AbilCmd="SpireLegionAmonStrike,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="SpireLegionAmonGuard" Type="AbilCmd" AbilCmd="SpireLegionAmonGuard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="SpireLegionAmonPassive" Type="Passive" Row="2" Column="3" />
+        </CardLayouts>
+        <LifeArmorName value="Unit/LifeArmorName/ProtossPlating" />
+        <ShieldArmor value="2" />
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields" />
+    </CUnit>
+    <CModel id="SpireLegionAmon" parent="Unit">
+        <Model value="Assets\Units\Zerg\Amon_Hybrid\Amon_Hybrid.m3" />
+        <ScaleMin value="0.63,0.63,0.63" />
+        <ScaleMax value="0.63,0.63,0.63" />
+    </CModel>
+    <CActorUnit id="SpireLegionAmon" parent="GenericUnitStandard" unitName="SpireLegionAmon">
+        <Model value="SpireLegionAmon" />
+        <DeathArray index="Normal" ModelLink="AP_SH_DeathVoidShadowMedium" SoundLink="ShadowUnit_DeathFX">
+            <AnimProps value="Death" />
+        </DeathArray>
+        <On Terms="WeaponStart.SpireLegionAmonWeapon.AttackStart" Send="AnimBracketStart LegionAttack Spell" />
+        <On Terms="WeaponStop.SpireLegionAmonWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
+        <On Terms="UnitMovementUpdate.*.Walk" Send="AnimBracketStart Walk Walk,02" />
+        <On Terms="Effect.SpireLegionAmonCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <On Terms="Effect.SpireLegionAmonStrikeHit.Start; At Source" Send="AnimPlay LegionCast Stand,Work" />
+        <On Terms="Effect.SpireLegionAmonGuardCast.Start; At Source" Send="AnimPlay LegionCast Spell" />
+        <ShieldArmorIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-shieldslevel0.dds" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-protoss-groundarmorlevel0.dds" />
+        <BarWidth value="58" />
+        <UnitIcon value="Assets\Textures\SpireLegion\AmonIcon.dds" />
+        <HeroIcon value="Assets\Textures\SpireLegion\AmonIcon.dds" />
+        <PortraitModel value="SpireLegionAmonPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireLegion\AmonWire.dds" />
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireLegion\AmonWire.dds" />
+        </Wireframe>
+        <WireframeShield>
+            <Image value="Assets\Textures\SpireLegion\AmonShield1.dds" />
+            <Image value="Assets\Textures\SpireLegion\AmonShield2.dds" />
+            <Image value="Assets\Textures\SpireLegion\AmonShield3.dds" />
+        </WireframeShield>
+        <DeathActorModel value="SpireLegionDeathVisual" />
+        <DeathActorModelLow value="SpireLegionDeathVisual" />
+    </CActorUnit>
+    <CModel id="SpireLegionDemolisherPortrait" parent="AP_SH_HybridZergPortrait">
+        <Image value="Assets\Textures\SpireLegion\DemolisherIcon.dds" />
+    </CModel>
+    <CModel id="SpireLegionQueenPortrait" parent="AP_BroodQueen_Portrait">
+        <Image value="Assets\Textures\SpireLegion\QueenIcon.dds" />
+    </CModel>
+    <CEffectLaunchMissile id="SpireLegionQueenWeaponLaunch">
+        <ImpactEffect value="SpireLegionQueenWeaponHit" />
+        <AmmoUnit value="SpireLegionQueenVoidOrb" />
+        <LaunchLocation Value="CasterUnit" />
+    </CEffectLaunchMissile>
+    <CModel id="SpireLegionCultistPortrait" parent="AP_DarkArchonEx2Portrait">
+        <Image value="Assets\Textures\SpireLegion\CultistIcon.dds" />
+    </CModel>
+    <CModel id="SpireLegionSeraphPortrait" parent="AP_SentryPurifierPortrait">
+        <Image value="Assets\Textures\SpireLegion\SeraphIcon.dds" />
+    </CModel>
+    <CModel id="SpireLegionReorganizerPortrait" parent="AP_SentryPurifierPortrait">
+        <Image value="Assets\Textures\SpireLegion\ReorganizerIcon.dds" />
+    </CModel>
+    <CModel id="SpireLegionCorruptorPortrait" parent="CorruptorPortrait">
+        <Image value="Assets\Textures\SpireLegion\CorruptorIcon.dds" />
+    </CModel>
+    <CEffectLaunchMissile id="SpireLegionCorruptorWeaponLaunch">
+        <ImpactEffect value="SpireLegionCorruptorWeaponHit" />
+        <AmmoUnit value="SpireLegionCorruptorSpore" />
+        <LaunchLocation Value="CasterUnit" />
+    </CEffectLaunchMissile>
+    <CModel id="SpireLegionAmonPortrait" parent="AP_SH_HybridProtossPortrait">
+        <Image value="Assets\Textures\SpireLegion\AmonIcon.dds" />
+    </CModel>
+    <CActorModel id="SpireLegionDeathVisual" parent="UnitDeathModel">
+        <Macros value="DeadAnimationRemoveMacro" />
+        <On Terms="ActorCreation" Send="TimerSet 2.0 LegionDeathFade" />
+        <On Terms="ActorCreation" Send="TimerSet 2.6 LegionDeathExpire" />
+        <On Terms="TimerExpired; TimerName LegionDeathFade" Send="SetOpacity 0 0.55" />
+        <On Terms="TimerExpired; TimerName LegionDeathExpire" Send="Destroy" />
+    </CActorModel>
+    <CUnit id="SpireLegionCorruptorSpore" parent="MISSILE">
+        <Race value="Zerg" />
+        <Mover value="MissileDefault" />
+    </CUnit>
+    <CActorMissile id="SpireLegionCorruptorSpore" parent="GenericAttackMissile" unitName="SpireLegionCorruptorSpore">
+        <Model value="AP_SH_HybridDominatorVoidPlasmaWeapon" />
+        <On Terms="ActorCreation" Send="SetTintColor 200,139,255" />
+    </CActorMissile>
+    <CActorModel id="SpireLegionCorruptorSporeMouthFlash" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HybridDominatorVoidPlasmaAttackChargeModel" />
+        <Host Subject="::Main" />
+        <HostSiteOps Ops="SOpAttachWeapon" />
+        <On Terms="Effect.SpireLegionCorruptorWeaponLaunch.Start; At Source" Send="Create" />
+        <On Terms="ActorCreation" Send="TimerSet 0.7 Cleanup" />
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 203,143,255" />
+    </CActorModel>
+    <CModel id="SpireLegionCorruptorSporeImpact" parent="AP_SH_HybridDominatorVoidPlasmaAttackImpact">
+        <ScaleMin value="0.85,0.85,0.85" />
+        <ScaleMax value="0.85,0.85,0.85" />
+    </CModel>
+    <CUnit id="SpireLegionQueenVoidOrb" parent="MISSILE">
+        <Race value="Zerg" />
+        <Mover value="AcidSalivaWeapon" />
+    </CUnit>
+    <CModel id="SpireLegionQueenVoidOrbModel" parent="AP_VoidHighTemplarPsiOrbMissile">
+        <ScaleMin value="0.52,0.52,0.52" />
+        <ScaleMax value="0.52,0.52,0.52" />
+    </CModel>
+    <CActorMissile id="SpireLegionQueenVoidOrb" parent="GenericAttackMissile" unitName="SpireLegionQueenVoidOrb">
+        <Model value="SpireLegionQueenVoidOrbModel" />
+        <On Terms="ActorCreation" Send="SetTintColor 196,149,255" />
+    </CActorMissile>
+    <CModel id="SpireLegionQueenVoidOrbImpact" parent="AP_SH_ZHybridPsychicClonesImpact">
+        <ScaleMin value="0.67,0.67,0.67" />
+        <ScaleMax value="0.67,0.67,0.67" />
+    </CModel>
+    <CActorBeamSimple id="SpireLegionSeraphArcBeam" parent="GenericAttackBeam">
+        <Model value="AP_SH_HybridDominatorVoidGravitonPrisonBeam" />
+        <On Terms="ActorCreation" Send="SetTintColor 188,165,255" />
+        <On Terms="ActorCreation" Send="TimerSet 0.38 LegionBeamExpiry" />
+        <On Terms="TimerExpired; TimerName LegionBeamExpiry" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+    </CActorBeamSimple>
+    <CActorBeamSimple id="SpireLegionReorganizerRiftBeam" parent="GenericAttackBeam">
+        <Model value="AP_SH_VoidRiftConstructionBeam" />
+        <On Terms="ActorCreation" Send="SetTintColor 208,142,255" />
+        <On Terms="ActorCreation" Send="TimerSet 0.45 LegionBeamExpiry" />
+        <On Terms="TimerExpired; TimerName LegionBeamExpiry" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+    </CActorBeamSimple>
+</Catalog>

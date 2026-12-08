@@ -1,0 +1,230 @@
+<Catalog>
+  <CUpgrade id="SpireOvermindCompoundBonus">
+    <MaxLevel value="5"/>
+  </CUpgrade>
+  <CRequirementCountUpgrade id="SpireOvermindCompoundLevels">
+    <Count Link="SpireOvermindCompoundBonus" State="CompleteOnly"/>
+  </CRequirementCountUpgrade>
+  <CRequirementSum id="SpireColonyLimit5">
+    <OperandArray index="0" value="5"/>
+    <OperandArray index="1" value="SpireOvermindCompoundLevels"/>
+  </CRequirementSum>
+  <CRequirementLT id="AP_SH_LT3512318998SumCountUnitSICivilianStructureFlyingQueuedOrBetterCountUnitSICivilianStructureQueuedOrBetter5">
+    <OperandArray index="1" value="SpireColonyLimit5"/>
+  </CRequirementLT>
+  <CRequirementSum id="SpireColonyLimit10">
+    <OperandArray index="0" value="10"/>
+    <OperandArray index="1" value="SpireOvermindCompoundLevels"/>
+  </CRequirementSum>
+  <CRequirementLT id="AP_SH_LTSumCountUnitSICivilianStructureFlyingQueuedOrBetterCountUnitSICivilianStructureQueuedOrBetter10">
+    <OperandArray index="1" value="SpireColonyLimit10"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit6">
+    <Value value="6"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow6">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit6"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit8">
+    <Value value="8"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow8">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit8"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit10">
+    <Value value="10"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow10">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit10"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit12">
+    <Value value="12"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow12">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit12"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit20">
+    <Value value="20"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow20">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit20"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit30">
+    <Value value="30"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow30">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit30"/>
+  </CRequirementLT>
+  <CRequirementConst id="SpireStorageLimit40">
+    <Value value="40"/>
+  </CRequirementConst>
+  <CRequirementLT id="SpireStorageBelow40">
+    <OperandArray value="AP_SH_CountBehaviorBiomassCompleteOnlyAtUnit"/>
+    <OperandArray value="SpireStorageLimit40"/>
+  </CRequirementLT>
+  <CRequirementAnd id="SpireStorageEvolvedBanshee">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow10"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestBansheeUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit5"/>
+    <OperandArray value="SpireStorageEvolvedBanshee"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestBanshee">
+    <NodeArray index="Use" Link="SpireStorageHarvestBansheeUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestBanshee">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestBanshee"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedTruck">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow40"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestTruckUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit20"/>
+    <OperandArray value="SpireStorageEvolvedTruck"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestTruck">
+    <NodeArray index="Use" Link="SpireStorageHarvestTruckUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestTruck">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestTruck"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedThor">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow20"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestThorUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit10"/>
+    <OperandArray value="SpireStorageEvolvedThor"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestThor">
+    <NodeArray index="Use" Link="SpireStorageHarvestThorUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestThor">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestThor"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedGoliath">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow8"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestGoliathUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit5"/>
+    <OperandArray value="SpireStorageEvolvedGoliath"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestGoliath">
+    <NodeArray index="Use" Link="SpireStorageHarvestGoliathUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestGoliath">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestGoliath"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedRaven">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow12"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestRavenUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit6"/>
+    <OperandArray value="SpireStorageEvolvedRaven"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestRaven">
+    <NodeArray index="Use" Link="SpireStorageHarvestRavenUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestRaven">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestRaven"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedSiegeTank">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow20"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestSiegeTankUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit10"/>
+    <OperandArray value="SpireStorageEvolvedSiegeTank"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestSiegeTank">
+    <NodeArray index="Use" Link="SpireStorageHarvestSiegeTankUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestSiegeTank">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestSiegeTank"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageScattershot">
+    <OperandArray value="AP_SH_CountUpgradeScattershotYamatoStrainCompleteOnly"/>
+    <OperandArray value="SpireStorageBelow30"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageCruiser">
+    <OperandArray value="SpireStorageBelow20"/>
+    <OperandArray value="SpireStorageScattershot"/>
+  </CRequirementOr>
+  <CRequirementAnd id="SpireStorageEvolvedBattlecruiser">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageCruiser"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestBattlecruiserUse">
+    <OperandArray value="AP_SH_Or2790062557AndCountUpgradeScattershotYamatoStrainCompleteOnlyLTCountBehaviorBiomassCompleteOnlyAtUnit15AndNotCountUpgradeScattershotYamatoStrainCompleteOnlyLTCountBehaviorBiomassCompleteOnlyAtUnit10"/>
+    <OperandArray value="SpireStorageEvolvedBattlecruiser"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestBattlecruiser">
+    <NodeArray index="Use" Link="SpireStorageHarvestBattlecruiserUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestBattlecruiser">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestBattlecruiser"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedVulture">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow12"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestVultureUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit6"/>
+    <OperandArray value="SpireStorageEvolvedVulture"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestVulture">
+    <NodeArray index="Use" Link="SpireStorageHarvestVultureUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestVulture">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestVulture"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedDiamondback">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow10"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestDiamondbackUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit5"/>
+    <OperandArray value="SpireStorageEvolvedDiamondback"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestDiamondback">
+    <NodeArray index="Use" Link="SpireStorageHarvestDiamondbackUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestDiamondback">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestDiamondback"/>
+  </CAbilEffectTarget>
+  <CRequirementAnd id="SpireStorageEvolvedLiberator">
+    <OperandArray value="SpireOvermindCompoundLevels"/>
+    <OperandArray value="SpireStorageBelow6"/>
+  </CRequirementAnd>
+  <CRequirementOr id="SpireStorageHarvestLiberatorUse">
+    <OperandArray value="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit3"/>
+    <OperandArray value="SpireStorageEvolvedLiberator"/>
+  </CRequirementOr>
+  <CRequirement id="SpireStorageHarvestLiberator">
+    <NodeArray index="Use" Link="SpireStorageHarvestLiberatorUse"/>
+  </CRequirement>
+  <CAbilEffectTarget id="AP_SH_BiomassHarvestLiberator">
+    <CmdButtonArray index="Execute" Requirements="SpireStorageHarvestLiberator"/>
+  </CAbilEffectTarget>
+    <CRequirementCountUnit id="SpireOwnedMercenaryNests">
+        <Count Link="AP_ZergMercenaryCompound" State="QueuedOrBetter"/>
+    </CRequirementCountUnit>
+    <CRequirementLT id="SpireRoomForMercenaryNest">
+        <OperandArray index="0" value="SpireOwnedMercenaryNests"/>
+        <OperandArray index="1" value="1"/>
+    </CRequirementLT>
+    <CRequirement id="SpireInfestCampRequired">
+        <NodeArray index="Use" Link="SpireRoomForMercenaryNest"/>
+        <NodeArray index="Show" Link="APRogueSHCommanderCount"/>
+    </CRequirement>
+</Catalog>

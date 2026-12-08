@@ -1,0 +1,52 @@
+// Explicit source list supplements the existing bounded AP sweep.
+
+
+
+void APSH_CompatMercenaryCatalog(int player) {
+    int stacks;
+    int i;
+    fixed factor;
+    if (player < 1 || player >= 16) { return; }
+    stacks = APRG_MercenaryUpgradeStacks(4);
+    if (stacks <= 0) { return; }
+    factor = 1.0;
+    i = 0;
+    while (i < stacks) { factor = factor * 0.5; i = i + 1; }
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_Adrian", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_AdrianBurrowed", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_BrocktheHERC", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_EnthralledInfestor", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_EnthralledInfestorBurrowed", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_EnthralledMutalisk", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_InfestedColonistTransportNova", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_InfestedFirebat", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_InfestedGhost", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_QueenMP", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_Ravager", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_RavagerBurrowed", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_TheUndying", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_ZaGara", factor);
+    APRG_ScaleMercenaryUnitCost(player, "AP_SH_ZaGaraBurrowed", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[0].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[0].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[1].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[1].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[2].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[2].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[3].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[3].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[4].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[4].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[5].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[5].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[6].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[6].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[7].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_SummonInfestedMercenaries", "InfoArray[7].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_ProductEliteMercenaries", "InfoArray[0].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_ProductEliteMercenaries", "InfoArray[0].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_ProductEliteMercenaries", "InfoArray[1].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_ProductEliteMercenaries", "InfoArray[1].Resource[1]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_ProductEliteMercenaries", "InfoArray[2].Resource[0]", factor);
+    APRG_ScaleMercenaryAbilityResourceField(player, "AP_SH_ProductEliteMercenaries", "InfoArray[2].Resource[1]", factor);
+}

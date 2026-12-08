@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>指挥官</title>
+<style>html,body,canvas{margin:0;width:100%;height:100%;display:block;overflow:hidden;background:transparent}</style>
+<canvas aria-label="指挥官动态模型"></canvas>
+<script type="module">
+import {start} from './stage.js';
+const host=window.chrome?.webview;
+try { start(document.querySelector('canvas'),host); }
+catch(e){ host?.postMessage({type:'failed',error:String(e)});console.error(e); }
+</script></html>

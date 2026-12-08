@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CUnit id="APRogueSHRallyCaster">
+        <FlagArray index="Missile" value="1" />
+        <FlagArray index="AIMakeIgnore" value="1" />
+        <FlagArray index="AIThreatAir" value="0" />
+        <FlagArray index="AIThreatGround" value="0" />
+        <FlagArray index="NoScore" value="1" />
+        <FlagArray index="NoDeathEvent" value="1" />
+        <FlagArray index="Undetectable" value="1" />
+        <FlagArray index="Unradarable" value="1" />
+        <Sight value="0" />
+    </CUnit>
+    <CUnit id="AP_SH_InfestedBattlecruiser">
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4" />
+            <LayoutButtons Face="YamatoGun" Type="AbilCmd" AbilCmd="AP_SH_InfestedYamato,Execute" Row="1" Column="0" index="5" />
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBattlecruiser,Execute" Row="1" Column="4" index="6" />
+            <LayoutButtons Face="APRogueSHBCScattershot" Type="AbilCmd" AbilCmd="AP_SH_YamatoScattershot,Execute" Row="1" Column="1" index="7" />
+            <LayoutButtons Face="AP_SH_Hyperjump" Type="AbilCmd" AbilCmd="AP_SH_Hyperjump,Execute" Row="1" Column="2" index="8" />
+            <LayoutButtons Face="AP_SH_DefensiveTransfusion" Type="AbilCmd" AbilCmd="AP_SH_DefensiveTransfusion,Execute" Row="1" Column="3" index="9" />
+            <LayoutButtons Face="APRogueSHBCMutalisks" Type="AbilCmd" AbilCmd="AP_SH_LeviathanSpawnMutalisk,Execute" Row="2" Column="0" index="10" />
+            <LayoutButtons Face="BunkerLoad" Type="AbilCmd" AbilCmd="AP_SH_InfestedBattlecruiserTransport,Load" Row="2" Column="2" index="11" />
+            <LayoutButtons Face="APRogueSHBCUnload" Type="AbilCmd" AbilCmd="AP_SH_InfestedBattlecruiserTransport,UnloadAt" Row="2" Column="3" index="12" />
+            <LayoutButtons Face="APRogueSHBCScan" Type="AbilCmd" AbilCmd="AP_SH_SIScannerSweep,Execute" Row="2" Column="1" index="13" />
+            <LayoutButtons Face="AP_SH_MoreCommands" Type="Submenu" SubmenuCardId="PF001" Row="2" Column="4" index="14" SubmenuIsSticky="1" />
+        </CardLayouts>
+        <CardLayouts index="1" CardId="PF001">
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_SH_MobileFortressStrain" Type="Passive" Requirements="AP_SH_HavePsionicSporeStrain" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_SH_ScattershotStrain" Type="Passive" Requirements="AP_SH_HaveScattershotYamatoStrain" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="4" />
+        </CardLayouts>
+    </CUnit>
+    <CButton id="APRogueSHBCScattershot" parent="AP_SH_ScattershotYamatoCannon">
+        <Name value="Button/Name/AP_SH_ScattershotYamatoCannon" />
+        <Tooltip value="Button/Tooltip/AP_SH_ScattershotYamatoCannon" />
+        <HotkeyAlias value="APRogueSHBCScattershot" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCScattershot" />
+    </CButton>
+    <CButton id="APRogueSHBCMutalisks" parent="AP_SH_SpawnMiniMutalisk">
+        <Name value="Button/Name/AP_SH_SpawnMiniMutalisk" />
+        <Tooltip value="Button/Tooltip/AP_SH_SpawnMiniMutalisk" />
+        <HotkeyAlias value="APRogueSHBCMutalisks" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCMutalisks" />
+    </CButton>
+    <CButton id="APRogueSHBCUnload" parent="BunkerUnloadAll">
+        <Name value="Button/Name/BunkerUnloadAll" />
+        <Tooltip value="Button/Tooltip/BunkerUnloadAll" />
+        <HotkeyAlias value="APRogueSHBCUnload" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCUnload" />
+    </CButton>
+    <CButton id="APRogueSHBCScan" parent="Scan">
+        <Name value="Button/Name/Scan" />
+        <Tooltip value="Button/Tooltip/Scan" />
+        <HotkeyAlias value="APRogueSHBCScan" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCScan" />
+    </CButton>
+</Catalog>

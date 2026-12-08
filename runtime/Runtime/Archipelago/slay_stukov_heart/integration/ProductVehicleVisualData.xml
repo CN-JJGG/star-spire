@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CAttachMethodPattern id="AP_SH_ProductAMPatternBanshee">
+        <Keyword value="Weapon"/>
+        <Driver value="AP_SH_BacklashRocketsLM"/>
+    </CAttachMethodPattern>
+    <CActorAction id="AP_SH_BansheeAttack">
+        <LaunchAttachQuery Methods="AP_SH_ProductAMPatternBanshee" Fallback="Center"/>
+    </CActorAction>
+    <CActorModel id="AP_SH_StukovInfestedSiegeTankAirStunTentacle">
+        <On index="10" Terms="Signal.*.MyStukovTentacleCleanup" Send="AnimBracketStop BSD"/>
+        <On index="12" Terms="Effect.AP_SH_StukovInfestedSiegeTankAmmoRestockReturnTarget.Start; FromEffectTreeDescendant" Send="RefSetFromRequest StukovInfestedSiegeTankAirStunTentacleAttack _Unit Target Find"/>
+        <On index="13" Terms="Effect.AP_SH_StukovInfestedSiegeTankAmmoRestockReturnTarget.Stop; FromEffectTreeDescendant" Send="AnimBracketStop BSD"/>
+        <On index="14" Terms="ActorCreation" Send="StatusSet AP_SH_RestockReturning 0"/>
+        <On index="15" Terms="Effect.AP_SH_StukovInfestedSiegeTankAmmoRestockReturnTarget.Start; FromEffectTreeDescendant" Send="StatusSet AP_SH_RestockReturning 1"/>
+        <On index="16" Terms="Effect.AP_SH_StukovInfestedSiegeTankAmmoRestock.Stop; FromEffectTreeDescendant" Send="TimerSet 0.062500 AP_SH_RestockReturnCheck"/>
+        <On index="17" Terms="TimerExpired; TimerName AP_SH_RestockReturnCheck; IsStatus AP_SH_RestockReturning 0" Send="AnimBracketStop BSD"/>
+        <On index="18" Terms="Effect.AP_SH_StukovInfestedSiegeTankAmmoRestockReturnTarget.Stop; FromEffectTreeDescendant" Send="RefClear StukovInfestedSiegeTankAirStunTentacleAttack"/>
+        <On index="19" Terms="Signal.*.MyStukovTentacleCleanup" Send="RefClear StukovInfestedSiegeTankAirStunTentacleAttack"/>
+        <On index="20" Terms="TimerExpired; TimerName AP_SH_RestockReturnCheck; IsStatus AP_SH_RestockReturning 0" Send="RefClear StukovInfestedSiegeTankAirStunTentacleAttack"/>
+    </CActorModel>
+    <CActorAction id="AP_SH_InfestedStukovAttack">
+        <LaunchSiteOps Ops="SOpAttachHarness"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_DevastatingShotAttack">
+        <LaunchSiteOps Ops="SOpAttachHarness"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_DynamicAssaultAttack">
+        <LaunchSiteOps Ops="SOpAttachHarness"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_AcidWaveAttack">
+        <LaunchSiteOps Ops="SOpAttachHarness"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_NPSwarm">
+        <LaunchSiteOps Ops="SOpAttachHarness"/>
+    </CActorAction>
+    <CActorModel id="AP_SH_MZAleksanderAirStunTentacle">
+        <Aliases value="_StukovAleksanderAirStunTentacleAlias"/>
+        <Model value="AP_SH_NeuralParasiteTentacle"/>
+        <Host Subject="_Selectable"/>
+        <Inherits index="CloakEffect" value="1"/>
+        <Inherits index="Visibility" value="1"/>
+        <HostSiteOps Ops="AP_SH_SOpAttachAleksanderRandomSetA"/>
+        <HostedAttaches Name="StukovAleksanderAirStunTentacleAttack">
+            <AttachQuery Methods="Weapon"/>
+        </HostedAttaches>
+        <On Terms="Effect.AP_SH_MZAleksanderTentacleStunSearchLM.Start; At Caster" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart BSD Attack Stand Death"/>
+        <On Terms="ActorCreation" Send="RefSet ::scope.StukovAleksanderTentacle ::Self"/>
+        <On Terms="ActorCreation" Send="SetOpacity"/>
+        <On Terms="ActorCreation" Send="SetOpacity 1.000000 0.500000"/>
+        <On Terms="Effect.AP_SH_MZAleksanderAirDamageAB.Start; FromEffectTreeDescendant" Send="RefSetFromRequest StukovAleksanderAirStunTentacleAttack ::actor.ImpactSite"/>
+        <On Terms="Effect.AP_SH_StukovAleksanderAirMindControlDamageAB.Start; FromEffectTreeDescendant" Send="RefSetFromRequest StukovAleksanderAirStunTentacleAttack ::actor.ImpactSite"/>
+        <On Terms="AnimBracketState.*.AfterClosing; AnimName BSD" Target="_Selectable" Send="CombatRevealComplete AP_SH_MZAleksanderTentacleStunAttack"/>
+        <On Terms="AnimBracketState.*.AfterClosing; AnimName BSD" Send="Destroy"/>
+        <On Terms="Signal.*.RefSent" Target="::actor.ImpactSite" Send="Signal ImpactSiteLink"/>
+        <On Terms="Signal.*.RefSent" Send="AliasRemove _StukovAleksanderAirStunTentacleAlias"/>
+        <On Terms="Signal.*.MyStukovTentacleCleanup" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+    <CActorSiteOpAttach id="AP_SH_SOpAttachAleksanderRandomSetA">
+        <AttachQuery Methods="AMFilterWeaponSetA0 AMNodeOccupancyNoSpam AMRandom" Fallback="Weapon"/>
+    </CActorSiteOpAttach>
+    <CActorMissile id="AP_SH_MZAleksanderTentacleStunAttackMissile">
+        <Supporter>
+            <Subject value="AP_SH_MZAleksanderAirStunTentacle"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="AP_SH_MZAleksanderTentacleStunSearchLM"/>
+        </Supporter>
+    </CActorMissile>
+    <CModel id="AP_SH_Aleksander_MZ">
+        <AttachProps Id="Ref_Weapon 10">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+        <AttachProps Id="Ref_Weapon 11">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+        <AttachProps Id="Ref_Weapon 12">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+        <AttachProps Id="Ref_Weapon 13">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+        <AttachProps Id="Ref_Weapon 14">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+        <AttachProps Id="Ref_Weapon 15">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+        <AttachProps Id="Ref_Weapon 16">
+            <Keys index="SetA" value="0"/>
+        </AttachProps>
+    </CModel>
+    <CActorModel id="AP_StukovInfestedSiegeTankAirStunTentacle">
+        <On index="10" Terms="Signal.*.MyStukovTentacleCleanup" Send="AnimBracketStop BSD"/>
+        <On index="12" Terms="Effect.AP_StukovInfestedSiegeTankAmmoRestockReturnTarget.Start; FromEffectTreeDescendant" Send="RefSetFromRequest AP_StukovInfestedSiegeTankAirStunTentacleAttack _Unit Target Find"/>
+        <On index="13" Terms="Effect.AP_StukovInfestedSiegeTankAmmoRestockReturnTarget.Stop; FromEffectTreeDescendant" Send="AnimBracketStop BSD"/>
+        <On index="14" Terms="ActorCreation" Send="StatusSet AP_RestockReturning 0"/>
+        <On index="15" Terms="Effect.AP_StukovInfestedSiegeTankAmmoRestockReturnTarget.Start; FromEffectTreeDescendant" Send="StatusSet AP_RestockReturning 1"/>
+        <On index="16" Terms="Effect.AP_StukovInfestedSiegeTankAmmoRestock.Stop; FromEffectTreeDescendant" Send="TimerSet 0.062500 AP_RestockReturnCheck"/>
+        <On index="17" Terms="TimerExpired; TimerName AP_RestockReturnCheck; IsStatus AP_RestockReturning 0" Send="AnimBracketStop BSD"/>
+        <On index="18" Terms="Effect.AP_StukovInfestedSiegeTankAmmoRestockReturnTarget.Stop; FromEffectTreeDescendant" Send="RefClear AP_StukovInfestedSiegeTankAirStunTentacleAttack"/>
+        <On index="19" Terms="Signal.*.MyStukovTentacleCleanup" Send="RefClear AP_StukovInfestedSiegeTankAirStunTentacleAttack"/>
+        <On index="20" Terms="TimerExpired; TimerName AP_RestockReturnCheck; IsStatus AP_RestockReturning 0" Send="RefClear AP_StukovInfestedSiegeTankAirStunTentacleAttack"/>
+    </CActorModel>
+    <CActorMissile id="AP_StukovInfestedSiegeTankTentacleStunAttackMissile">
+        <Supporter>
+            <Effect value="AP_StukovInfestedSiegeTankAmmoRestock"/>
+        </Supporter>
+    </CActorMissile>
+    <CActorMissile id="AP_SH_NeuralParasiteMissile">
+        <Supporter>
+            <Subject value="AP_SH_NeuralParasiteTentacle"/>
+        </Supporter>
+    </CActorMissile>
+    <CActorMissile id="AP_SH_SlaynElementalGrabAOEAttackMissile">
+        <Supporter>
+            <Subject value="AP_SH_SlaynElementalGrabAOETentacle"/>
+        </Supporter>
+    </CActorMissile>
+    <CActorModel id="AP_SH_NeuralParasiteTentacle">
+        <HostForProps Subject="AP_SH_NeuralParasiteTentacleLaunchHostModel"/>
+    </CActorModel>
+</Catalog>

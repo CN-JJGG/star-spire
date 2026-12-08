@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAbilEffectTarget id="AP_SH_DevastatingShot">
+        <Arc value="5"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_DynamicAssault">
+        <Arc value="5"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_AssimilationStrike">
+        <Arc value="5"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_AcidWave">
+        <Arc value="5"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_InfestedDominance">
+        <Arc value="5"/>
+    </CAbilEffectTarget>
+    <CActorAction id="AP_SH_InfestedStukovAttack">
+        <LaunchSiteOps Ops="SOpAttachWeapon"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon00" Fallback="Center"/>
+        <AttackAnimSource value="::Main"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_DevastatingShotAttack">
+        <LaunchSiteOps Ops="SOpAttachWeapon"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon00" Fallback="Center"/>
+        <AttackAnimSource value="::Main"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_DynamicAssaultAttack">
+        <LaunchSiteOps Ops="SOpAttachWeapon"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon00" Fallback="Center"/>
+        <AttackAnimSource value="::Main"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_AcidWaveAttack">
+        <LaunchSiteOps Ops="SOpAttachWeapon"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon00" Fallback="Center"/>
+        <AttackAnimSource value="::Main"/>
+    </CActorAction>
+    <CActorAction id="AP_SH_NPSwarm">
+        <LaunchSiteOps Ops="SOpAttachWeapon"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon00" Fallback="Center"/>
+        <AttackAnimSource value="::Main"/>
+    </CActorAction>
+    <CActorSound id="AP_SH_NPSwarmSound">
+        <Host Subject="_Selectable"/>
+        <On index="1" Terms="Abil.AP_SH_InfestedDominance.SourceCastStart" Send="Create"/>
+    </CActorSound>
+    <CActorUnit id="AP_InfestedStukov">
+        <PortraitActor value="AP_SH_InfestedStukovPortrait"/>
+        <PortraitModel value="AP_SH_InfestedStukovPortrait"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedStukov">
+        <PortraitActor value="AP_SH_InfestedStukovPortrait"/>
+        <PortraitModel value="AP_SH_InfestedStukovPortrait"/>
+    </CActorUnit>
+    <CActorModel id="AP_SH_InfestedStukovPortraitAddition" parent="CompositePortraitAddition">
+        <Model value="AP_SH_InfestedStukovPortraitAddition"/>
+    </CActorModel>
+    <CActorModel id="AP_SH_ZergAdjutantPortraitAddition" parent="CompositePortraitAddition">
+        <Model value="AP_SH_ZergAdjutantPortraitAddition"/>
+    </CActorModel>
+    <CModel id="AP_SH_InfestedStukovPortraitAddition" parent="FXAPortrait" Race="Zerg">
+        <Model value="AP_SH\Official\257969fb7f11\smx1_infestedstukov.m3"/>
+        <RequiredAnims value="AP_SH\Official\6f707ae080de\smx1_infestedstukov_facialanims.m3a" index="0"/>
+        <RequiredAnims value="AP_SH\Official\fe08539c1ccf\smx1_infestedstukov_requiredanims_portrait.m3a" index="1"/>
+        <FacialController value="AP_SH\Official\81d45031762e\smx1_infestedstukov.fxa"/>
+        <Flags index="Download" value="1"/>
+        <Image value="AP_SH\Official\8b04c27bdbbe\smx1_infestedstukovportrait_static.dds"/>
+        <Lighting value="AP_SH_InfestedStukovPortrait"/>
+    </CModel>
+    <CModel id="AP_SH_InfestedStukovPortrait">
+        <FacialController value="AP_SH\Official\81d45031762e\smx1_infestedstukov.fxa"/>
+    </CModel>
+    <CModel id="AP_SH_ZergAdjutantPortraitAddition" parent="FXAPortrait" Race="Zerg">
+        <Model value="AP_SH\Official\bc560153a6f7\smx1_zergadjutant.m3"/>
+        <RequiredAnims value="AP_SH\Official\adf3e2d6a79e\smx1_zergadjutant_requiredanims_portrait.m3a" index="0"/>
+        <RequiredAnims value="AP_SH\Official\1a207ce514a5\smx1_zergadjutant_facialanims.m3a" index="1"/>
+        <FacialController value="AP_SH\Official\81d45031762e\smx1_zergadjutant.fxa"/>
+        <Flags index="Download" value="1"/>
+        <Image value="AP_SH\Official\8b04c27bdbbe\smx1_zergadjutantportrait_static.dds"/>
+        <Lighting value="AP_SH_ZergAdjutantPortrait"/>
+    </CModel>
+    <CModel id="AP_SH_ZergAdjutantPortrait">
+        <FacialController value="AP_SH\Official\81d45031762e\smx1_zergadjutant.fxa"/>
+    </CModel>
+</Catalog>

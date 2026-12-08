@@ -1,0 +1,361 @@
+// Omen Leviathan rebuild. Native data owns damage, aura, immunity and presentation.
+const int APO2_MODE = 5;
+const fixed APO2_FIRST = 360.0;
+unit APO2_Boss;
+unit[3] APO2_Eyes;
+fixed[3] APO2_EyeExpiry;
+fixed APO2_NextEyePulse;
+fixed APO2_NextHybrid;
+fixed APO2_NextAscend;
+fixed APO2_NextOrbital;
+fixed APO2_NextHour;
+fixed APO2_HourCleanAt;
+fixed APO2_NextEyes;
+fixed APO2_NextBelly;
+int APO2_Bolts;
+unitgroup APO2_Allies;
+unitgroup APO2_Targets;
+trigger APO2_DamageTrigger;
+wave APO2_AssaultWave;
+actor[5] APO2_HourVisuals;
+
+unitgroup APO2_Near(point center, fixed radius, int relation) {
+    int owner = UnitGetOwner(APO2_Boss);
+    region area = RegionCircle(center,radius);
+    unitfilter filter;
+    unitgroup group;
+    if (relation == c_unitAllianceEnemy) {
+        return UnitGroupAlliance(owner, relation, area,
+            UnitFilterStr("-;Missile,Item,Dead,Hidden,Stasis,Invulnerable,MapBoss,Structure"), 0);
+    }
+    filter=UnitFilterStr("-;Missile,Item,Dead,Hidden,Invulnerable,MapBoss,Structure");
+    group=UnitGroupAlliance(owner,c_unitAllianceAlly,area,filter,0);
+    UnitGroupAddUnitGroup(group,UnitGroup("",owner,area,filter,0));
+    return group;
+}
+
+bool APO2_EligibleAlly(unit u) {
+    return u!=null && u!=APO2_Boss && UnitIsAlive(u) && UnitGetMagazine(u)==null &&
+        !APRG_IsSlayDamageProtected(u) && !APRG_IsEpilogueStoryUnit(u);
+}
+
+string APO2_Hybrid() {
+    int roll = RandomInt(0, 9);
+    if (roll == 0) { return "HybridReaver"; }
+    if (roll == 1) { return "HybridDestroyer"; }
+    if (roll == 2) { return "HybridNemesis"; }
+    if (roll == 3) { return "HybridBehemoth"; }
+    if (roll == 4) { return "HybridDominator"; }
+    if (roll == 5) { return "SpireLegionCorruptor"; }
+    if (roll == 6) { return "SpireLegionQueen"; }
+    if (roll == 7) { return "SpireLegionDemolisher"; }
+    if (roll == 8) { return "SpireLegionReorganizer"; }
+    return "SpireLegionSeraph";
+}
+
+string APO2_Troop() {
+    int roll = RandomInt(0, 35);
+    if (roll == 0) { return "Marine"; }
+    if (roll == 1) { return "Marauder"; }
+    if (roll == 2) { return "Ghost"; }
+    if (roll == 3) { return "Hellion"; }
+    if (roll == 4) { return "Goliath"; }
+    if (roll == 5) { return "Vulture"; }
+    if (roll == 6) { return "Diamondback"; }
+    if (roll == 7) { return "SiegeTank"; }
+    if (roll == 8) { return "Wraith"; }
+    if (roll == 9) { return "VikingFighter"; }
+    if (roll == 10) { return "Banshee"; }
+    if (roll == 11) { return "Battlecruiser"; }
+    if (roll == 12) { return "Zergling"; }
+    if (roll == 13) { return "Roach"; }
+    if (roll == 14) { return "Hydralisk"; }
+    if (roll == 15) { return "Baneling"; }
+    if (roll == 16) { return "Mutalisk"; }
+    if (roll == 17) { return "Corruptor"; }
+    if (roll == 18) { return "Ultralisk"; }
+    if (roll == 19) { return "Viper"; }
+    if (roll == 20) { return "Infestor"; }
+    if (roll == 21) { return "Ravager"; }
+    if (roll == 22) { return "Scourge"; }
+    if (roll == 23) { return "Zealot"; }
+    if (roll == 24) { return "Stalker"; }
+    if (roll == 25) { return "Adept"; }
+    if (roll == 26) { return "Dragoon"; }
+    if (roll == 27) { return "Immortal"; }
+    if (roll == 28) { return "Colossus"; }
+    if (roll == 29) { return "DarkTemplar"; }
+    if (roll == 30) { return "Phoenix"; }
+    if (roll == 31) { return "VoidRay"; }
+    if (roll == 32) { return "Scout"; }
+    if (roll == 33) { return "Tempest"; }
+    if (roll == 34) { return "Oracle"; }
+    return "HighTemplar";
+}
+
+bool APO2_IsHybrid(unit u) {
+    string kind = UnitGetType(u);
+    return StringContains(kind, "Hybrid", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(kind, "SpireLegion", c_stringAnywhere, c_stringNoCase) ||
+        UnitHasBehavior(u, "AP_BM_OmenV2HybridMark");
+}
+
+unit APO2_Create(string kind, point site, bool hybrid) {
+    unit u;
+    if (site == null || !CatalogEntryIsValid(c_gameCatalogUnit, kind)) { return null; }
+    u = UnitGroupUnitFromEnd(UnitCreate(1, kind, 0, UnitGetOwner(APO2_Boss), site, UnitGetFacing(APO2_Boss)),1);
+    if (u != null && hybrid) {
+        UnitBehaviorAdd(u, "SpireVoidConstructPermanent", u, 1);
+        UnitBehaviorAdd(u, "AP_BM_OmenV2HybridMark", u, 1);
+    }
+    return u;
+}
+
+void APO2_Assault(string kind, point center, point goal, bool hybrid) {
+    unit u;
+    u = APO2_Create(kind, APRG_FindConnectedBossPoint(center, goal, 2.0, 12.0), hybrid);
+    if (u != null) { APRG_OrderAttackMove(u, goal); }
+}
+
+void APO2_Belly(point center, point goal) {
+    unit u;
+    string kind;
+    int i = 0;
+    int owner = UnitGetOwner(APO2_Boss);
+    if (APO2_AssaultWave == null) {
+        APO2_AssaultWave = AIWaveCreate(AIWaveInfoCreate(),owner,center);
+    }
+    while (i < 4) {
+        kind = APO2_Troop();
+        if (!CatalogEntryIsValid(c_gameCatalogUnit,kind)) { kind = "Marine"; }
+        u = APO2_Create(kind,APRG_FindConnectedBossPoint(center,goal,2.0,12.0),false);
+        if (u != null) {
+            if (APO2_AssaultWave != null) { AIWaveAddUnit(APO2_AssaultWave,u); }
+            APRG_OrderAttackMove(u,goal);
+        }
+        i = i+1;
+    }
+    if (APO2_AssaultWave != null) { AIWaveSetType(APO2_AssaultWave,c_waveStateAttack,AIWaveTargetPoint(goal)); }
+}
+
+void APO2_ClearHour() {
+    int i=0;
+    while (i<5) {
+        if (APO2_HourVisuals[i]!=null) { ActorSend(APO2_HourVisuals[i],"Destroy"); }
+        APO2_HourVisuals[i]=null;
+        i=i+1;
+    }
+    APO2_HourCleanAt=0.0;
+}
+
+void APO2_Stop() {
+    // Rifts own their timed life. Invalidate scheduling without mass unit death on the boss tick.
+    APO2_Boss = null;
+    APO2_Targets = null;
+    APO2_Allies = null;
+    APO2_AssaultWave = null;
+    APO2_Eyes[0] = null;
+    APO2_Eyes[1] = null;
+    APO2_Eyes[2] = null;
+    APO2_ClearHour();
+    if (APO2_DamageTrigger != null) { TriggerEnable(APO2_DamageTrigger,false); }
+}
+
+void APO2_Start(unit u, fixed now) {
+    APO2_Stop();
+    APO2_Boss = u;
+    TriggerEnable(APO2_DamageTrigger,true);
+    APO2_Bolts = 0;
+    APO2_NextHybrid = now + 10.0;
+    APO2_NextAscend = now + 10.0;
+    APO2_NextOrbital = now + 30.0;
+    APO2_NextHour = now + 22.0;
+    APO2_NextEyes = now + 30.0;
+    APO2_NextBelly = now + 30.0;
+    APO2_NextEyePulse = now + 4.0;
+}
+
+void APO2_Sacrifice() {
+    unit u;
+    int i = UnitGroupCount(APO2_Allies, c_unitCountAlive);
+    fixed restored = 0.0;
+    fixed lifeMax = UnitGetPropertyFixed(APO2_Boss,c_unitPropLifeMax,c_unitPropCurrent);
+    fixed shieldsMax = UnitGetPropertyFixed(APO2_Boss,c_unitPropShieldsMax,c_unitPropCurrent);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(APO2_Allies,i);
+        i = i - 1;
+        if (APO2_EligibleAlly(u)) {
+            restored = restored + UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent) + UnitGetPropertyFixed(u,c_unitPropShieldsMax,c_unitPropCurrent);
+            UnitRemove(u);
+        }
+    }
+    UnitSetPropertyFixed(APO2_Boss,c_unitPropLife,MinF(lifeMax,UnitGetPropertyFixed(APO2_Boss,c_unitPropLife,c_unitPropCurrent)+restored));
+    UnitSetPropertyFixed(APO2_Boss,c_unitPropShields,MinF(shieldsMax,UnitGetPropertyFixed(APO2_Boss,c_unitPropShields,c_unitPropCurrent)+restored));
+    UnitCreateEffectUnit(APO2_Boss,"AP_BM_OmenV2SacrificeVisual",APO2_Boss);
+    UnitBehaviorRemove(APO2_Boss,"AP_BM_OmenV2FatalSignal",c_unitBehaviorCountAll);
+    UnitBehaviorRemove(APO2_Boss,"AP_BM_OmenV2FatalGuard",c_unitBehaviorCountAll);
+}
+
+void APO2_Ascend(point goal) {
+    unit u;
+    unit upgraded;
+    int i = UnitGroupCount(APO2_Allies,c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(APO2_Allies,i);
+        i = i - 1;
+        if (APO2_EligibleAlly(u) && !APO2_IsHybrid(u)) {
+            upgraded = APO2_Create(APO2_Hybrid(),APRG_FindConnectedBossPoint(UnitGetPosition(u),goal,0.0,4.0),true);
+            if (upgraded != null) {
+                UnitRemove(u);
+                UnitCreateEffectUnit(APO2_Boss,"AP_BM_OmenV2AscendVisual",upgraded);
+                APRG_OrderAttackMove(upgraded,goal);
+            }
+        }
+    }
+}
+
+void APO2_Hour(point center) {
+    fixed[5] direction;
+    fixed angle;
+    fixed gap;
+    fixed base = RandomFixed(0.0,360.0);
+    unit victim;
+    int i=0;
+    int j;
+    APO2_ClearHour();
+    while (i < 5) {
+        direction[i]=base+IntToFixed(i)*72.0+RandomFixed(-14.0,14.0);
+        if (direction[i]<0.0) { direction[i]=direction[i]+360.0; }
+        if (direction[i]>=360.0) { direction[i]=direction[i]-360.0; }
+        APO2_HourVisuals[i]=libNtve_gf_CreateModelAtPoint("AP_BM_OmenV2DestructionWave",center);
+        if (APO2_HourVisuals[i]!=null) {
+            ActorSend(APO2_HourVisuals[i],libNtve_gf_SetFacing(direction[i]));
+        }
+        i=i+1;
+    }
+    APO2_Targets=APO2_Near(center,17.0,c_unitAllianceEnemy);
+    i=UnitGroupCount(APO2_Targets,c_unitCountAlive);
+    while (i>0) {
+        victim=UnitGroupUnitFromEnd(APO2_Targets,i);
+        i=i-1;
+        if (victim==null || APRG_IsSlayDamageProtected(victim)) { continue; }
+        angle=AngleBetweenPoints(center,UnitGetPosition(victim));
+        if (angle<0.0) { angle=angle+360.0; }
+        j=0;
+        while (j<5) {
+            gap=AbsF(angle-direction[j]);
+            gap=MinF(gap,360.0-gap);
+            if (gap<=13.0) {
+                UnitCreateEffectUnit(APO2_Boss,"AP_BM_OmenV2HourHit",victim);
+                j=5;
+            } else { j=j+1; }
+        }
+    }
+}
+
+bool APO2_DealtDamage(bool c, bool run) {
+    unit source;
+    fixed damage;
+    fixed shields;
+    fixed maximum;
+    if (!run || APO2_Boss==null || !UnitIsAlive(APO2_Boss)) { return true; }
+    source=EventUnitDamageSourceUnit();
+    if (source!=APO2_Boss) { return true; }
+    if (!UnitFilterMatch(EventUnit(),UnitGetOwner(APO2_Boss),UnitFilterStr("Enemy;Item,Missile"))) { return true; }
+    damage=EventUnitDamageAmount();
+    if (damage<=0.0) { return true; }
+    shields=UnitGetPropertyFixed(APO2_Boss,c_unitPropShields,c_unitPropCurrent);
+    maximum=UnitGetPropertyFixed(APO2_Boss,c_unitPropShieldsMax,c_unitPropCurrent);
+    if (shields<maximum) { UnitSetPropertyFixed(APO2_Boss,c_unitPropShields,MinF(maximum,shields+damage/3.0)); }
+    return true;
+}
+
+void APO2_Init() {
+    APO2_DamageTrigger=TriggerCreate("APO2_DealtDamage");
+    TriggerAddEventUnitDamaged(APO2_DamageTrigger,null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    TriggerEnable(APO2_DamageTrigger,false);
+}
+
+void APO2_Update(point goal, fixed now) {
+    point center;
+    unit victim;
+    bool hasAlly;
+    int i;
+    if (APO2_Boss==null || goal==null || !UnitIsAlive(APO2_Boss)) { return; }
+    center=UnitGetPosition(APO2_Boss);
+    if (APO2_HourCleanAt>0.0 && now>=APO2_HourCleanAt) { APO2_ClearHour(); }
+    if (UnitHasBehavior(APO2_Boss,"AP_BM_OmenV2FatalSignal")) {
+        APO2_Allies=APO2_Near(center,10.0,c_unitAllianceAlly);
+        i=UnitGroupCount(APO2_Allies,c_unitCountAlive);
+        hasAlly=false;
+        while (i>0 && !hasAlly) {
+            hasAlly=APO2_EligibleAlly(UnitGroupUnitFromEnd(APO2_Allies,i));
+            i=i-1;
+        }
+        if (!hasAlly) { return; }
+        APO2_Sacrifice();
+    }
+    if (now>=APO2_NextAscend) {
+        APO2_Allies=APO2_Near(center,10.0,c_unitAllianceAlly);
+    }
+    APO2_Targets=APO2_Near(center,14.0,c_unitAllianceEnemy);
+    victim=UnitGroupRandomUnit(APO2_Targets,c_unitCountAlive);
+    if (victim!=null) {
+        if (APO2_Bolts==0) { APO2_Bolts=15; }
+        UnitCreateEffectPoint(APO2_Boss,"AP_BM_OmenV2LightningTelegraph",UnitGetPosition(victim));
+        APO2_Bolts=APO2_Bolts-1;
+        if (now>=APO2_NextOrbital) {
+            APO2_NextOrbital=now+30.0;
+            i=0;
+            while (i<3) {
+                victim=UnitGroupRandomUnit(APO2_Targets,c_unitCountAlive);
+                if (victim!=null) {
+                    UnitCreateEffectPoint(APO2_Boss,"AP_BM_OmenV2Orbital",UnitGetPosition(victim));
+                    UnitCreateEffectPoint(APO2_Boss,"AP_BM_OmenV2OrbitalWarning",UnitGetPosition(victim));
+                }
+                i=i+1;
+            }
+        }
+        if (now>=APO2_NextHour) {
+            APO2_NextHour=now+24.0;
+            APO2_Hour(center);
+            APO2_HourCleanAt=now+1.25;
+        }
+    }
+    if (now>=APO2_NextAscend) {
+        APO2_NextAscend=now+10.0;
+        APO2_Ascend(goal);
+    }
+    if (now>=APO2_NextHybrid) {
+        APO2_NextHybrid=now+12.0;
+        APO2_Assault(APO2_Hybrid(),center,goal,true);
+    }
+    if (now>=APO2_NextBelly) {
+        APO2_NextBelly=now+30.0;
+        APO2_Belly(center,goal);
+    }
+    if (now>=APO2_NextEyes) {
+        APO2_NextEyes=now+30.0;
+        if (victim!=null) {
+            APO2_Assault("SpireLegionReorganizer",center,goal,true);
+            APO2_Assault("SpireLegionSeraph",center,goal,true);
+            i=0;
+            while (i<3) {
+                APO2_Eyes[i]=APO2_Create("AP_BM_OmenV2Rift",APRG_FindConnectedBossPoint(center,goal,4.0,11.0),false);
+                APO2_EyeExpiry[i]=now+24.0;
+                i=i+1;
+            }
+            APO2_NextEyePulse=now+4.0;
+        }
+    }
+    if (now>=APO2_NextEyePulse) {
+        APO2_NextEyePulse=now+4.0;
+        i=0;
+        while (i<3) {
+            if (APO2_Eyes[i]!=null && UnitIsAlive(APO2_Eyes[i]) && now<APO2_EyeExpiry[i]) {
+                APO2_Assault(APO2_Troop(),UnitGetPosition(APO2_Eyes[i]),goal,false);
+            }
+            i=i+1;
+        }
+    }
+}

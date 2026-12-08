@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "unit_changes": {
+    "AP_SH_NovaInfestedBanshee": {
+      "abilities": [
+        "AP_SH_Compat_BurrowInfestedBansheeDown"
+      ],
+      "behaviors": [
+        "AP_InfestedBansheeAdvancedOptics"
+      ],
+      "remove_behaviors": [],
+      "buttons": [
+        {
+          "Face": "BurrowDown",
+          "Type": "AbilCmd",
+          "AbilCmd": "AP_SH_Compat_BurrowInfestedBansheeDown,Execute"
+        }
+      ],
+      "weapons": [],
+      "ability_replacements": {
+        "BurrowNovaInfestedBansheeDown": "AP_SH_Compat_BurrowInfestedBansheeDown"
+      }
+    },
+    "AP_SH_InfestedMarauder": {
+      "abilities": [
+        "AP_StimpackMarauder",
+        "AP_SuperStimpackMarauder"
+      ],
+      "behaviors": [],
+      "remove_behaviors": [],
+      "buttons": [
+        {
+          "Face": "AP_StimLarge",
+          "Type": "AbilCmd",
+          "AbilCmd": "AP_StimpackMarauder,Execute"
+        },
+        {
+          "Face": "AP_SuperStimpackLarge",
+          "Type": "AbilCmd",
+          "AbilCmd": "AP_SuperStimpackMarauder,Execute"
+        }
+      ],
+      "weapons": []
+    },
+    "AP_SH_InfestedDiamondback": {
+      "abilities": [],
+      "behaviors": [
+        "AP_StukovInfestedDiamondSlimePuddleCreator"
+      ],
+      "remove_behaviors": [],
+      "buttons": [],
+      "weapons": []
+    },
+    "AP_SH_Compat_NovaInfestedBansheeBurrowed": {
+      "abilities": [],
+      "behaviors": [
+        "AP_InfestedBansheeAdvancedOptics"
+      ],
+      "remove_behaviors": [],
+      "buttons": [],
+      "weapons": []
+    },
+    "AP_SH_InfestedAbomination": {
+      "abilities": [
+        "AP_BanelingLaunch",
+        "AP_BanelingLaunchHangar",
+        "AP_HangarQueue5",
+        "AP_BanelingLaunchRefill"
+      ],
+      "behaviors": [
+        "AP_AberrationBanelingIncubation"
+      ],
+      "remove_behaviors": [],
+      "buttons": [
+        {
+          "Face": "AP_BanelingLaunch",
+          "Type": "AbilCmd",
+          "AbilCmd": "AP_BanelingLaunch,Execute"
+        }
+      ],
+      "weapons": []
+    },
+    "AP_SH_StukovInfestedSiegeTank": {
+      "abilities": [],
+      "behaviors": [
+        "AP_SH_Compat_TankAutomatedMitosis"
+      ],
+      "remove_behaviors": [
+        "AP_SH_AutomatedMitosis"
+      ],
+      "buttons": [],
+      "weapons": []
+    },
+    "AP_SH_StukovInfestedSiegeTankUprooted": {
+      "abilities": [],
+      "behaviors": [
+        "AP_SH_Compat_TankAutomatedMitosis"
+      ],
+      "remove_behaviors": [
+        "AP_SH_AutomatedMitosis"
+      ],
+      "buttons": [],
+      "weapons": []
+    },
+    "AP_SH_SIMissileTurret": {
+      "abilities": [],
+      "behaviors": [
+        "AP_SH_Compat_AcidSporeVents"
+      ],
+      "remove_behaviors": [],
+      "buttons": [],
+      "weapons": [
+        "AP_SH_Compat_AcidSporeVentsWeapon"
+      ]
+    },
+    "AP_SH_ZaGara": {
+      "abilities": [],
+      "behaviors": [],
+      "remove_behaviors": [],
+      "buttons": [],
+      "weapons": [],
+      "ability_replacements": {
+        "AP_SH_StukovInfestedTerrans": "AP_SH_Compat_ZaGaraInfestedTerrans"
+      }
+    }
+  },
+  "effect_changes": {
+    "AP_SH_RefluxGrenadesSet": [
+      "AP_PunisherGrenadesSlow",
+      "AP_MarauderSlowAOE"
+    ],
+    "AP_SH_MiniGrenadesSet": [
+      "AP_PunisherGrenadesSlow",
+      "AP_MarauderSlowAOE"
+    ]
+  },
+  "actor_events": {
+    "AP_SH_NovaInfestedBanshee": [
+      {
+        "Terms": "AbilMorph.*.Cancel; MorphFrom AP_SH_NovaInfestedBanshee; MorphTo AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "AnimClear Burrow"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphTo AP_SH_NovaInfestedBanshee; MorphFrom AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "AnimBracketStop Burrow"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphTo AP_SH_NovaInfestedBanshee; MorphFrom AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "AnimClear Burrow"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphTo AP_SH_NovaInfestedBanshee; MorphFrom AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "ModelFlagsSet OutlineOccluder"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphTo AP_SH_NovaInfestedBanshee; MorphFrom AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "ModelFlagsClear OutlineEmitter"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphTo AP_SH_Compat_NovaInfestedBansheeBurrowed; MorphFrom AP_SH_NovaInfestedBanshee",
+        "Send": "ModelFlagsClear OutlineOccluder"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphTo AP_SH_Compat_NovaInfestedBansheeBurrowed; MorphFrom AP_SH_NovaInfestedBanshee",
+        "Send": "ModelFlagsSet OutlineEmitter"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; MorphFrom AP_SH_Compat_NovaInfestedBansheeBurrowed; MorphTo AP_SH_NovaInfestedBanshee; ScopeContains GroundLocalSelection",
+        "Send": "StatusIncrement FlyerHelper"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; MorphFrom AP_SH_NovaInfestedBanshee; MorphTo AP_SH_Compat_NovaInfestedBansheeBurrowed; ScopeContains FlyerHelperSplat; HasStatus FlyerHelper",
+        "Send": "StatusDecrement FlyerHelper"
+      },
+      {
+        "Terms": "AbilMorph.*.Finish; MorphFrom AP_SH_NovaInfestedBanshee; MorphTo AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Target": "FlyerHelperSplat",
+        "Send": "Destroy"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowDown",
+        "Send": "AnimSetPaused ::GL_BSD"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowUp",
+        "Send": "AnimSetPaused ::GL_BSD 0"
+      },
+      {
+        "Terms": "UnitBirth.AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "TimerSet 0.250000 GLPause"
+      },
+      {
+        "Terms": "UnitBirth.AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "SetShowStatusBar 0 Energy"
+      },
+      {
+        "Terms": "UnitBirth.AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "SetShowStatusBar 0 Life"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowUp",
+        "Send": "SetShowStatusBar 1 Life"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowUp",
+        "Send": "SetShowStatusBar 1 Energy"
+      },
+      {
+        "Terms": "ModelEvent; ModelEventName BurrowDownDust",
+        "Send": "Create MediumBurrowDownEffects"
+      },
+      {
+        "Terms": "ModelEvent; ModelEventName BurrowDownDust",
+        "Send": "Create BurrowDownMedium"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowUp",
+        "Send": "Create MediumBurrowUpEffects"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowUp",
+        "Send": "Create BurrowUpMedium"
+      },
+      {
+        "Terms": "AbilMorph.*.Start; AbilKey BurrowUpMorph",
+        "Send": "Create BurrowUpMedium"
+      },
+      {
+        "Terms": "UnitBirth.AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "Create"
+      },
+      {
+        "Terms": "UnitRevive.AP_SH_Compat_NovaInfestedBansheeBurrowed",
+        "Send": "Create"
+      }
+    ]
+  },
+  "actor_standard_status": {
+    "AP_SH_BROCK": {
+      "unit": "AP_SH_BrocktheHERC",
+      "remove": "CustomUnitStatusFrame",
+      "suppress_default": "0",
+      "reason": "Elite mercenaries use ordinary Core status bars, retaining their source body, abilities and actor events. Only the separately purchased public Stukov uses the player hero progression."
+    },
+    "AP_SH_Adrian": {
+      "unit": "AP_SH_Adrian",
+      "remove": "CustomUnitStatusFrame",
+      "suppress_default": "0",
+      "reason": "Elite mercenaries use ordinary Core status bars, retaining their source body, abilities and actor events. Only the separately purchased public Stukov uses the player hero progression."
+    },
+    "AP_SH_ZaGara": {
+      "unit": "AP_SH_ZaGara",
+      "remove": "CustomUnitStatusFrame",
+      "suppress_default": "0",
+      "reason": "Elite mercenaries use ordinary Core status bars, retaining their source body, abilities and actor events. Only the separately purchased public Stukov uses the player hero progression."
+    }
+  },
+  "actor_burrow_parent": {
+    "AP_SH_NovaInfestedBanshee": {
+      "parent": "GenericBurrowerStandard",
+      "macro": "ZergBurrowStandardAnimMacro"
+    }
+  },
+  "requirement_replacements": [
+    {
+      "old": "AP_SH_CountUpgradePlaguebringerStrainCompleteOnly",
+      "new": "AP_SH_Compat_OR_AP_SH_CountUpgradePlaguebringerStrainCompleteOnly"
+    },
+    {
+      "old": "AP_SH_CountUpgradeDispersionStrainCompleteOnly",
+      "new": "AP_SH_Compat_OR_AP_SH_CountUpgradeDispersionStrainCompleteOnly"
+    }
+  ],
+  "extra_weapons": {
+    "AP_SH_SIMissileTurret": [
+      {
+        "weapon_id": "AP_SH_Compat_AcidSporeVentsWeapon",
+        "effect_roots": [
+          "AP_SH_Compat_AcidSporeVentsLM"
+        ],
+        "damage_effects": [
+          {
+            "id": "AP_SH_Compat_AcidSporeVentsDamage",
+            "amount": "4",
+            "kind": "Ranged"
+          }
+        ],
+        "via_behavior": "AP_SH_Compat_AcidSporeVents"
+      }
+    ]
+  },
+  "policy": {
+    "AP_StukovInfestedBansheeBurrowRegeneration": {
+      "disposition": "retain_adapter",
+      "reason": "The original gated burrow ability now morphs only between the complete private donor Banshee and its private buried form. The AP buried-state +20 life/energy regeneration delta, visibility, movement, command and timing states are retained.",
+      "variant": "AP_SH_Compat_NovaInfestedBansheeBurrowed"
+    },
+    "AP_JackhammerConcussionGrenades": {
+      "disposition": "retain_adapter",
+      "reason": "Source primary and marauderling impact sets invoke the original AP upgrade-gated slow plus its area slow. The original Massive/Structure/Frenzy exclusions remain native."
+    },
+    "AP_MarauderStimpack": {
+      "disposition": "retain_adapter",
+      "reason": "The complete original AP biological Marauder stim ability, health cost, regular/super requirements, speed and attack-speed behavior are attached to the donor Marauder; no faction morph is introduced."
+    },
+    "AP_SuperStimpackMarauder": {
+      "disposition": "retain_adapter",
+      "reason": "The complete original AP biological Marauder stim ability, health cost, regular/super requirements, speed and attack-speed behavior are attached to the donor Marauder; no faction morph is introduced."
+    },
+    "AP_SIDiamondbackSnailTrail": {
+      "disposition": "retain_adapter",
+      "reason": "The original AP native upgrade-gated behavior is attached to the matching private infested body. Its actual periodic/damage/death conditions are preserved; no old unit morph target is used."
+    },
+    "AP_InfestedBansheeAdvancedOptics": {
+      "disposition": "retain_adapter",
+      "reason": "The original AP native upgrade-gated behavior is attached to the matching private infested body. Its actual periodic/damage/death conditions are preserved; no old unit morph target is used."
+    },
+    "AP_AberrationBanelingIncubation": {
+      "disposition": "retain_adapter",
+      "reason": "The original AP native upgrade-gated behavior is attached to the matching private infested body. Its actual periodic/damage/death conditions are preserved; no old unit morph target is used."
+    },
+    "AP_AberrationBanelingLaunch": {
+      "disposition": "retain_adapter",
+      "reason": "The original AP Baneling Launch, arm-magazine and queue abilities are present on the private Abomination. Existing AP progressive upgrade references modify those same attached abilities, retaining charge cap and payload upgrades."
+    },
+    "AP_AberrationBanelingLaunchLevel2": {
+      "disposition": "retain_adapter",
+      "reason": "The original AP Baneling Launch, arm-magazine and queue abilities are present on the private Abomination. Existing AP progressive upgrade references modify those same attached abilities, retaining charge cap and payload upgrades."
+    },
+    "AP_SIMarinePlaguedMunitions": {
+      "disposition": "merge_native_gate",
+      "reason": "The original purchase and source purchase select a single source mechanism through an OR requirement. The source effect runs once; buying both does not duplicate the same damage-over-time/dispersion path.",
+      "source_upgrade": "AP_SH_PlaguebringerStrain"
+    },
+    "AP_LiberatorInfestedBecomeSwarm": {
+      "disposition": "merge_native_gate",
+      "reason": "The original purchase and source purchase select a single source mechanism through an OR requirement. The source effect runs once; buying both does not duplicate the same damage-over-time/dispersion path.",
+      "source_upgrade": "AP_SH_DispersionStrain"
+    },
+    "AP_SISiegeTankDeepTunnel": {
+      "disposition": "covered_innate",
+      "reason": "The complete donor already contains and exposes this native ability. The existing AP save flag remains valid; no second ability or extra stat bonus is invented."
+    },
+    "AP_SILiberatorDefenderMode": {
+      "disposition": "covered_innate",
+      "reason": "The complete donor already contains and exposes this native ability. The existing AP save flag remains valid; no second ability or extra stat bonus is invented."
+    },
+    "AP_AutomatedMitosis": {
+      "disposition": "retain_adapter",
+      "reason": "One source-compatible biomass generator on both tank forms accepts the original automated-mitosis upgrade or the hero biomass passive. The progressive second tier subtracts twenty seconds from the thirty-second native period; there is no duplicate generator."
+    },
+    "AP_AutomatedMitosisTierTwo": {
+      "disposition": "retain_adapter",
+      "reason": "One source-compatible biomass generator on both tank forms accepts the original automated-mitosis upgrade or the hero biomass passive. The progressive second tier subtracts twenty seconds from the thirty-second native period; there is no duplicate generator."
+    },
+    "AP_InfestedDiamondbackViolentEnzymes": {
+      "disposition": "retain_adapter",
+      "reason": "The old exact +8 weapon damage is applied once to the donor Diamondback beam damage effect."
+    },
+    "AP_InfestedDiamondbackBasicEnsnare": {
+      "disposition": "retain_adapter",
+      "reason": "The complete source already has the old first-tier snare ability. In Stukov this same saved progressive product is offered once and immediately supplies the useful 15-second final cooldown; the old second-tier save flag selects the same final value. Source SaturatedCultures is merged by products into this same saved identity. Multiple old/source flags cannot subtract the cooldown to zero."
+    },
+    "AP_SIDiamondbackImprovedEnsnare": {
+      "disposition": "retain_adapter",
+      "reason": "The complete source already has the old first-tier snare ability. In Stukov this same saved progressive product is offered once and immediately supplies the useful 15-second final cooldown; the old second-tier save flag selects the same final value. Source SaturatedCultures is merged by products into this same saved identity. Multiple old/source flags cannot subtract the cooldown to zero."
+    },
+    "AP_SIInfestedBunkerImprovedCargo": {
+      "disposition": "retain_adapter",
+      "reason": "The donor BunkerTransport receives the old +2 cargo capacity, and donor SpawnInfestedMarine receives the old six-second spawn cooldown reduction. Both bunker forms share these exact native abilities."
+    },
+    "AP_AcidSporeVents": {
+      "disposition": "retain_adapter",
+      "reason": "The complete original four-damage anti-air area salvo, Devourer debuff, five-second period, range, projectile and upgrade gate are preserved as a private weapon/effect chain on the donor missile turret. Its private damage participates in the single global upgrade owner."
+    },
+    "AP_SILiberatorImprovedAoeAttack": {
+      "disposition": "merge_existing",
+      "reason": "Actual AP upgrade adds ten to DamageDirect; its 1.5-radius splash already exists without this upgrade. Source ViralContamination is merged into the same existing saved SKU. That one purchase grants source +5 and target-periodic damage 2.5, plus compatibility difference +5, reaching accepted old +10 total per direct hit. The source impact and behavior-initial calls remain intact. There is no second homogeneous product, extra hit or duplicate armor subtraction.",
+      "native_upgrade": "AP_SH_ViralContamination",
+      "effects": [
+        {
+          "Reference": "Effect,AP_SH_ViralSwarmMissileDamage,Amount",
+          "Value": "5"
+        }
+      ],
+      "accepted_total_direct_increment": 10,
+      "source_direct_increment": 5,
+      "compatibility_difference": 5
+    },
+    "AP_InfBullfrogBroodlings": {
+      "disposition": "preserve_existing_path",
+      "reason": "The existing Bullfrog and original AP commander worker-charge ability remain present. This upgrade still modifies those same original native targets; no donor body replacement or second stat grant is made."
+    },
+    "AP_InfBullfrogHardImpact": {
+      "disposition": "preserve_existing_path",
+      "reason": "The existing Bullfrog and original AP commander worker-charge ability remain present. This upgrade still modifies those same original native targets; no donor body replacement or second stat grant is made."
+    },
+    "AP_InfBullfrogRange": {
+      "disposition": "preserve_existing_path",
+      "reason": "The existing Bullfrog and original AP commander worker-charge ability remain present. This upgrade still modifies those same original native targets; no donor body replacement or second stat grant is made."
+    },
+    "AP_InfBullfrogWildMutation": {
+      "disposition": "preserve_existing_path",
+      "reason": "The existing Bullfrog and original AP commander worker-charge ability remain present. This upgrade still modifies those same original native targets; no donor body replacement or second stat grant is made."
+    },
+    "AP_SISCVBuildChargeCount": {
+      "disposition": "preserve_existing_path",
+      "reason": "The existing Bullfrog and original AP commander worker-charge ability remain present. This upgrade still modifies those same original native targets; no donor body replacement or second stat grant is made."
+    }
+  },
+  "elite_ability_adaptations": [
+    {
+      "unit": "AP_SH_ZaGara",
+      "display_name": {
+        "enUS": "Morton",
+        "zhCN": "莫顿"
+      },
+      "original": "AP_SH_StukovInfestedTerrans",
+      "ability": "AP_SH_Compat_ZaGaraInfestedTerrans",
+      "effect": "AP_SH_StukovInfestedTerrans",
+      "energy": 35,
+      "cooldown": 15,
+      "gate": "Innate on the purchased elite; isolated from the player hero talent."
+    }
+  ],
+  "burrow_variant": {
+    "unit": "AP_SH_Compat_NovaInfestedBansheeBurrowed",
+    "base": "AP_SH_NovaInfestedBanshee",
+    "down": "AP_SH_Compat_BurrowInfestedBansheeDown",
+    "up": "AP_SH_Compat_BurrowInfestedBansheeUp",
+    "state_delta": {
+      "LifeRegenRate": 20.0,
+      "EnergyRegenRate": 20.0
+    },
+    "source_upgrade_rows": [
+      {
+        "upgrade": "AP_SH_PhantasmalStrain",
+        "effects": [
+          {
+            "Operation": "Set",
+            "Reference": "Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyMax",
+            "Value": "0"
+          },
+          {
+            "Operation": "Set",
+            "Reference": "Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyRegenRate",
+            "Value": "0.000000"
+          },
+          {
+            "Operation": "Set",
+            "Reference": "Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyStart",
+            "Value": "0"
+          }
+        ]
+      }
+    ]
+  },
+  "runtime_alias_hooks": [
+    {
+      "file": "Scripts/SlayStukovHeart.galaxy",
+      "function": "APRG_SH_BiomassAbility",
+      "after": "t = UnitGetType(u);",
+      "append": "if (t == \"AP_SH_Compat_NovaInfestedBansheeBurrowed\") { t = \"AP_SH_NovaInfestedBanshee\"; }"
+    },
+    {
+      "file": "Scripts/SlayStukovHeartUnitTable.galaxy",
+      "function": "APRG_SH_HarvestAbility",
+      "at_function_start": "if (t == \"AP_SH_Compat_NovaInfestedBansheeBurrowed\") { t = \"AP_SH_NovaInfestedBanshee\"; }"
+    },
+    {
+      "file": "Scripts/SlayStukovHeartUnitTable.galaxy",
+      "function": "APRG_SH_UnitModel",
+      "at_function_start": "if (t == \"AP_SH_Compat_NovaInfestedBansheeBurrowed\") { t = \"AP_SH_NovaInfestedBanshee\"; }"
+    }
+  ]
+}

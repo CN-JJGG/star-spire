@@ -1,0 +1,718 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUnit id="AP_SOAPurifierBeamUnit">
+        <FlagArray index="Untargetable" value="1" />
+        <FlagArray index="Invulnerable" value="1" />
+        <Attributes index="MapBoss" value="1" />
+    </CUnit>
+    <CUpgrade id="APRogueWorkerArchonEnabled" />
+    <CRequirement id="APRogueWorkerArchonRequired">
+        <NodeArray index="Use" Link="APRogueWorkerArchonCount" />
+        <NodeArray index="Show" Link="APRogueWorkerArchonCount" />
+    </CRequirement>
+    <CRequirementCountUpgrade id="APRogueWorkerArchonCount">
+        <Count Link="APRogueWorkerArchonEnabled" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CAbilMerge id="APRogueWorkerArchonWarp" parent="AP_ArchonWarp">
+        <CmdButtonArray index="SelectedUnits" Requirements="APRogueWorkerArchonRequired" />
+        <CmdButtonArray index="WithTarget" Requirements="APRogueWorkerArchonRequired" />
+        <Info Unit="AP_Archon" Time="12" />
+    </CAbilMerge>
+    <CUnit id="AP_Drone">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="15" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_DroneBurrowed">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="4" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_MULE">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="12" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_Probe">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="14" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SCV">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="2" CardId="TBl2">
+            <LayoutButtons index="24" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="4" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SISCV">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="1" CardId="TBl1">
+            <LayoutButtons index="15" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_ElderProbe">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="19" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="APRogueIG_MengskMULE">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="12" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedSCV">
+        <AbilArray Link="APRogueWorkerArchonWarp" />
+        <CardLayouts index="0">
+            <LayoutButtons index="11" Face="AWrp" Type="AbilCmd" AbilCmd="APRogueWorkerArchonWarp,SelectedUnits" Row="1" Column="3" />
+        </CardLayouts>
+    </CUnit>
+    <CAbilEffectTarget id="AP_DH_DehakaConsume">
+        <TargetFilters value="Visible;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable,Heroic,MapBoss" />
+    </CAbilEffectTarget>
+    <CValidatorUnitFilters id="APRogueDevourOrdinaryTarget">
+        <Filters value="-;Heroic,MapBoss" />
+    </CValidatorUnitFilters>
+    <CEffectSet id="AP_DH_DehakaConsumeSet">
+        <ValidatorArray value="APRogueDevourOrdinaryTarget" />
+    </CEffectSet>
+    <CEffectApplyBehavior id="AP_DH_DehakaConsumeApplyBehavior">
+        <ValidatorArray value="APRogueDevourOrdinaryTarget" />
+    </CEffectApplyBehavior>
+    <CEffectLaunchMissile id="AP_DH_DehakaConsumeLaunchMissile">
+        <ValidatorArray value="APRogueDevourOrdinaryTarget" />
+    </CEffectLaunchMissile>
+    <CEffectDamage id="AP_DH_DehakaConsumeImpactEatDamageReal">
+        <ValidatorArray value="APRogueDevourOrdinaryTarget" />
+    </CEffectDamage>
+    <CEffectDamage id="APRogueAssimilationKill">
+        <Amount value="1000000" />
+        <ArmorReduction value="0" />
+        <Flags index="Kill" value="1" />
+    </CEffectDamage>
+    <CModel id="APRogueOdinGroundAttackLaunch" parent="LaunchFX">
+        <Model value="APRogue\CombatFixes\ThorArmMissileLaunch.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueOdinGroundAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\SiegeTankWeaponImpact.m3" />
+        <ScaleMin value="0.900000,0.900000,0.900000" />
+        <ScaleMax value="0.900000,0.900000,0.900000" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueOdinAAAttackLaunch" parent="LaunchFX">
+        <Model value="APRogue\CombatFixes\ThorShoulderMissileLaunch.m3" />
+        <ScaleMax value="1.400000,1.400000,1.400000" />
+        <ScaleMin value="1.400000,1.400000,1.400000" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueOdinAAAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\OdinShoulderMissileImpact.m3" />
+        <EditorCategories value="Race:Terran" />
+        <Lighting value="OdinAA1AttackImpact" />
+        <ScaleMax value="0.500000,0.500000,0.500000" />
+        <ScaleMin value="0.500000,0.500000,0.500000" />
+    </CModel>
+    <CActorAction id="APRogueOdinLeftAttack" parent="GenericAttack" effectLaunch="AP_PS_OdinDamageLeft" effectImpact="AP_PS_OdinDamageLeft">
+        <LaunchAttachQuery Methods="CustomA" Fallback="Center" />
+        <LaunchAssets Model="APRogueOdinGroundAttackLaunch" Sound="AP_PS_OdinLeftAttackLaunch" />
+        <ImpactMap index="None" Model="APRogueOdinGroundAttackImpact" />
+    </CActorAction>
+    <CActorAction id="APRogueOdinRightAttack" parent="GenericAttack" effectLaunch="AP_PS_OdinDamageRight" effectImpact="AP_PS_OdinDamageRight">
+        <LaunchAttachQuery Methods="CustomB" Fallback="Center" />
+        <LaunchAssets Model="APRogueOdinGroundAttackLaunch" Sound="AP_PS_OdinLeftAttackLaunch" />
+        <ImpactMap index="None" Model="APRogueOdinGroundAttackImpact" />
+    </CActorAction>
+    <CActorAction id="APRogueOdinAAAttack" parent="GenericAttack" effectLaunch="AP_PS_OdinAALaunchMissile" effectImpact="AP_PS_OdinAADamage">
+        <LaunchAttachQuery Methods="AMFilterOdinAA AMPatternOdinAA" Fallback="Center" />
+        <LaunchAssets Model="APRogueOdinAAAttackLaunch" Sound="AP_PS_OdinLeftAttackLaunch" />
+        <ImpactMap index="None" Model="APRogueOdinAAAttackImpact" />
+        <Missile value="AP_PS_OdinAAWeapon" />
+    </CActorAction>
+    <CWeaponLegacy id="AP_GaussRifle">
+        <Effect value="AP_GaussRifle" />
+    </CWeaponLegacy>
+    <CActorAction id="AP_MarineAttack">
+        <LaunchAssets Model="MarineAttackLaunch" Sound="Marine_AttackLaunch" />
+        <ContainerAssets Model="MarineBunkerAttackLaunch" Sound="Marine_BunkerAttackLaunch" />
+        <ImpactMap index="None" Model="MarineAttackImpact" Sound="Marine_AttackImpact" />
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact" />
+        <DamageMap index="None" Sound="" />
+    </CActorAction>
+    <CActorMissile id="AP_SIVolatileInfested">
+        <DeathArray index="Normal" ModelLink="AP_SIVolatileInfestedDeath" SoundLink="AP_PS_InfestedCivilian_Explode" />
+        <DeathArray index="Blast" ModelLink="AP_SIVolatileInfestedDeath" SoundLink="AP_PS_InfestedCivilian_Explode" />
+        <DeathArray index="Eviscerate" ModelLink="AP_SIVolatileInfestedDeath" SoundLink="AP_PS_InfestedCivilian_Explode" />
+    </CActorMissile>
+    <CActorAction id="APRogueVolatileInfestedExplosion" parent="GenericAttack" effectLaunch="AP_SIVolatileInfestedExplodeSet" effectImpact="AP_SIVolatileInfestedExplodeSet">
+        <LaunchAttachQuery Methods="Direct" Fallback="Origin" />
+        <LaunchAssets Model="AP_SIVolatileInfestedDeath" Sound="AP_PS_InfestedCivilian_Explode" />
+    </CActorAction>
+    <CActorUnit id="AP_SH_InfestedLiberator">
+        <Model value="AP_SH_InfestedLiberator" />
+        <PortraitModel value="AP_SH_InfestedLiberatorPortrait" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <Wireframe>
+            <Image value="AP_SH\Official\8b04c27bdbbe\wireframe-zerg-stukov-infestedliberator.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CUnit id="AP_SH_InfestedLiberator">
+        <LifeArmorName value="Unit/LifeArmorName/AP_SILiberator" />
+    </CUnit>
+    <CActorUnit id="AP_SH_InfestedLiberatorAG">
+        <Model value="AP_SH_InfestedLiberatorAG" />
+        <PortraitModel value="AP_SH_InfestedLiberatorPortrait" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <Wireframe>
+            <Image value="AP_SH\Official\8b04c27bdbbe\wireframe-zerg-stukov-infestedliberator.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CUnit id="AP_SH_InfestedLiberatorAG">
+        <LifeArmorName value="Unit/LifeArmorName/AP_SILiberator" />
+    </CUnit>
+    <CSound id="APRogueAttackRepair_Interceptor_AttackLaunch" parent="Combat">
+        <DupeDestroyCount value="1" />
+        <Pitch value="0.000000,6.000000" />
+        <Volume value="-10.000000,-6.000000" />
+        <AssetArray File="APRogue\CombatFixes\Common\29e7906a58_Interceptor_AttackLaunch0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\4e1d060a6e_Interceptor_AttackLaunch1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\da6ba54427_Interceptor_AttackLaunch2.wav" />
+        <EditorCategories value="Race:Protoss" />
+        <DupeMaximumMethod value="Replace" />
+        <DupeMuteCount value="1" />
+        <DupeThresholdPoints />
+        <DupeThresholdPoints Count="4" Volume="-4.000000" />
+        <DupePrioritization value="Oldest" />
+        <PlayDelay value="0,30" />
+    </CSound>
+    <CSound id="APRogueAttackRepair_Interceptor_AttackImpact" parent="Combat">
+        <DupeDestroyCount value="1" />
+        <Pitch value="0.000000,6.000000" />
+        <Volume value="-11.000000,-10.000000" />
+        <AssetArray File="APRogue\CombatFixes\Common\dcd1ecce9b_Interceptor_AttackImpact0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\6ce092f643_Interceptor_AttackImpact1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\17e9a3c654_Interceptor_AttackImpact2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\ecf2d526c8_Interceptor_AttackImpact3.wav" />
+        <EditorCategories value="Race:Protoss" />
+        <DupeMaximumMethod value="Replace" />
+        <DupeMuteCount value="1" />
+        <DupeThresholdPoints />
+        <DupeThresholdPoints Count="4" Volume="-4.000000" />
+        <DupePrioritization value="Oldest" />
+        <PlayDelay value="0,30" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_SelendisInterceptorAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\2a0044735b_InterceptorMissileImpact.m3" />
+        <EditorCategories value="Race:Protoss" />
+        <Lighting value="InterceptorAttackImpact" />
+    </CModel>
+    <CActorBeamSimple id="APRogueAttackRepair_SelendisInterceptorAttackBeam">
+        <Flags index="SuppressSaveLoad" value="1" />
+        <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="AnimBracketState.*.AfterClosing; AnimName BSD" Send="Destroy" />
+    </CActorBeamSimple>
+    <CActorAction id="APRogueAttackRepair_SelendisInterceptorAttack" parent="GenericAttackBase">
+        <BeamScope value="Caster" />
+        <LaunchAttachQuery Methods="AMFilterWeapon" />
+        <On Terms="Effect.AP_PS_SelendisInterceptorBeam.Start; At Caster" Send="Create" />
+        <On Terms="Effect.AP_PS_SelendisInterceptorU.Start; At Caster; FromEffectTreeDescendant" Send="ActionDamage" />
+        <LaunchAssets Sound="APRogueAttackRepair_Interceptor_AttackLaunch" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_Interceptor_AttackImpact" Model="APRogueAttackRepair_SelendisInterceptorAttackImpact" />
+        <Beam value="APRogueAttackRepair_SelendisInterceptorAttackBeam" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_Swann_TurretAttackLaunch" parent="Hellion_AttackLaunch" />
+    <CSound id="APRogueAttackRepair_Swann_FlamingBettyAttackImpact" parent="Hellion_AttackImpact" />
+    <CModel id="APRogueAttackRepair_DutchTurretAttackLaunch" parent="LaunchFX">
+        <Model value="APRogue\CombatFixes\Common\89eb2d58d9_FlameTurretLaunch.m3" />
+        <EditorCategories value="Race:Terran" />
+        <ScaleMax value="1.000000,1.500000,1.000000" />
+        <ScaleMin value="1.000000,1.500000,1.000000" />
+    </CModel>
+    <CActorAction id="APRogueAttackRepair_DutchTurretAttack" parent="GenericAttackBase">
+        <LaunchAttachQuery Methods="Weapon" />
+        <On Terms="Effect.AP_PS_DutchTurretFlameThrowerSet.Start; At Caster" Send="Create" />
+        <On Terms="Effect.AP_PS_DutchTurretFlameThrowerDamage.Start; At Caster; FromEffectTreeDescendant" Send="ActionDamage" />
+        <LaunchAssets Sound="APRogueAttackRepair_Swann_TurretAttackLaunch" Model="APRogueAttackRepair_DutchTurretAttackLaunch" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_Swann_FlamingBettyAttackImpact" />
+    </CActorAction>
+    <CModel id="APRogueAttackRepair_ImpactModelFlames" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\10e6604d3f_FireImpact.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CActorModel id="APRogueAttackRepair_DutchTurretImpactModelFlames" parent="ModelAnimationStyleOneShot">
+        <Terms value="Cap 1" />
+        <Model value="APRogueAttackRepair_ImpactModelFlames" />
+        <On Terms="Effect.AP_PS_DutchTurretFlameThrowerDamage.Start; At Target" Send="Create" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <Host Subject="_Selectable" />
+        <HostSiteOps Ops="SOpAttachRandomDamage" />
+    </CActorModel>
+    <CSound id="APRogueAttackRepair_Karass_AttackLaunch" parent="Combat">
+        <EditorCategories value="Race:Protoss" />
+        <AssetArray File="APRogue\CombatFixes\Common\e7516a0e65_Karass_AttackLaunch0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\f0094ad4a6_Karass_AttackLaunch1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\15537bca6a_Karass_AttackLaunch2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\6a8a265ed0_Karass_AttackLaunch3.wav" />
+        <Pitch value="-1.000000,1.000000" />
+        <Volume value="-12.000000,-12.000000" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_AdeptSoulMissileImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\dec1e01e17_AdeptSoulMissileImpact.m3" />
+        <EditorCategories value="Race:Protoss" />
+        <Lighting value="" />
+    </CModel>
+    <CSound id="APRogueAttackRepair_Karass_AttackImpact" parent="Combat">
+        <EditorCategories value="Race:Protoss" />
+        <AssetArray File="APRogue\CombatFixes\Common\55dd6cdca2_Karass_AttackImpact0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\2f88d206f6_Karass_AttackImpact1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\c44826d66a_Karass_AttackImpact2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\a16746c81b_Karass_AttackImpact3.wav" />
+        <Pitch value="-1.000000,1.000000" />
+        <Volume value="-7.500000,-7.500000" />
+    </CSound>
+    <CActorMissile id="APRogueAttackRepair_KarassAttackMissile" parent="GenericAttackMissile" unitName="KarassWeapon" />
+    <CActorAction id="APRogueAttackRepair_KarassAttack" parent="GenericAttack" effectImpact="AP_PS_PsiDischargeDamage" effectLaunch="AP_PS_PsiDischargeLaunchMissile">
+        <LaunchAssets Sound="APRogueAttackRepair_Karass_AttackLaunch" />
+        <ImpactMap index="None" Model="APRogueAttackRepair_AdeptSoulMissileImpact" Sound="APRogueAttackRepair_Karass_AttackImpact" />
+        <Missile value="APRogueAttackRepair_KarassAttackMissile" />
+    </CActorAction>
+    <CModel id="APRogueAttackRepair_LeviathanWeaponLaunch" parent="LaunchFX">
+        <Model value="APRogue\CombatFixes\Common\6e9cc88f62_LeviathanWeaponLaunch.m3" />
+        <EditorCategories value="Race:Zerg" />
+        <Lighting value="" />
+    </CModel>
+    <CSound id="APRogueAttackRepair_Leviathan_AirAttackLaunch" parent="Combat">
+        <EditorCategories value="Race:Zerg" />
+        <AssetArray File="APRogue\CombatFixes\Common\807a4ce0f2_Mutalisk_AttackLaunch0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\eb45dd9dcc_Mutalisk_AttackLaunch1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\a5b0976958_Mutalisk_AttackLaunch2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\0fe5ca530d_Mutalisk_AttackLaunch3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\ddf6a7b065_Mutalisk_AttackLaunch4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\ef07b4da78_Mutalisk_AttackLaunch5.wav" />
+        <DupeDestroyCount value="5" />
+        <Pitch value="-0.890000,0.840000" />
+        <Volume value="-12.040000,-12.040000" />
+    </CSound>
+    <CSound id="APRogueAttackRepair_Leviathan_AirAttackImpact" parent="Combat">
+        <EditorCategories value="Race:Zerg" />
+        <AssetArray File="APRogue\CombatFixes\Common\d7575756d3_Baneling_Death0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\54ab3260fe_Baneling_Death1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\6603c5eb7c_Baneling_Death2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\8df520dce4_Baneling_Death3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\732c94ac7b_Baneling_Death4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\2f870af2a9_Baneling_Death5.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\602521be29_Baneling_Death6.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\32420f12de_Baneling_Death7.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\50c84a87c8_Baneling_Death8.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\d973432f62_Baneling_Death9.wav" />
+        <Flags index="VariationFallback" value="0" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_LeviathanAirAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\b8c2293e74_CorruptorMissileImpact.m3" />
+        <EditorCategories value="Race:Zerg" />
+        <Lighting value="" />
+    </CModel>
+    <CActorMissile id="APRogueAttackRepair_LeviathanAirAttackMissile" parent="GenericAttackMissile" unitName="LeviathanScourgeMissile" />
+    <CActorAction id="APRogueAttackRepair_LeviathanAirAttack" parent="GenericAttack" effectImpact="AP_PS_LeviathanAirAttackDamage" effectLaunch="AP_PS_LeviathanAirAttackLaunchMissile">
+        <LaunchAttachQuery Methods="AMFilterWeaponSetA0 AMPatternLeviathanAir" />
+        <LaunchAssets Model="APRogueAttackRepair_LeviathanWeaponLaunch" Sound="APRogueAttackRepair_Leviathan_AirAttackLaunch" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_Leviathan_AirAttackImpact" Model="APRogueAttackRepair_LeviathanAirAttackImpact" />
+        <Missile value="APRogueAttackRepair_LeviathanAirAttackMissile" />
+    </CActorAction>
+    <CActorBeamSimple id="APRogueAttackRepair_LaserDrillTripodBiggerAttackBeam" parent="BeamSimpleAnimationStyleContinuous">
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Stop; At Effect" Send="Destroy" />
+    </CActorBeamSimple>
+    <CActorAction id="APRogueAttackRepair_LaserDrillTripodBiggerAttack" parent="GenericAttackBase">
+        <Lifetime value="-1.000000" />
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Start" Send="Create" />
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Stop; At Effect" Send="Destroy" />
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeNoVizEnhance SOpForwardLaunchGuide" />
+        <ActionFlags index="AlignedImpactsAndDamages" value="1" />
+        <ActionFlags index="LaunchForceSite" value="1" />
+        <Beam value="APRogueAttackRepair_LaserDrillTripodBiggerAttackBeam" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_LaserDrillTripodSound" parent="Spell">
+        <EditorCategories value="Race:Neutral" />
+        <AssetArray File="APRogue\CombatFixes\Common\6efee77c12_LaserDrill_TripodBeam0.wav" />
+        <DupeMuteCount value="2" />
+        <LoopCount value="-1" />
+    </CSound>
+    <CActorSound id="APRogueAttackRepair_LaserDrillTripodSoundCaster" parent="SoundContinuous">
+        <Sound value="APRogueAttackRepair_LaserDrillTripodSound" />
+        <Host Subject="_Selectable" />
+        <HostSiteOps Ops="SOpAttachTarget" />
+        <On Terms="Effect.AP_PS_LaserDrillTripodCreatePersistent.Start; At Caster" Send="Create" />
+        <On Terms="Effect.AP_PS_LaserDrillTripodCreatePersistent.Stop" Send="Destroy" />
+    </CActorSound>
+    <CActorSound id="APRogueAttackRepair_LaserDrillTripodBiggerSound" parent="SoundContinuous">
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Start; At Target" Send="Create" />
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Stop" Send="Destroy" />
+        <HostSiteOps Ops="SOpTargetPoint" />
+    </CActorSound>
+    <CSound id="APRogueAttackRepair_LaserDrillTripodBiggerSound">
+        <AssetArray File="APRogue\CombatFixes\Common\6efee77c12_LaserDrill_TripodBeam0.wav" />
+        <Mode value="3DWorld" />
+        <Category value="Spell" />
+        <DupeMuteCount value="2" />
+        <LoopCount value="-1" />
+        <Pitch value="-2.000000,-2.000000" />
+        <Flags index="Purgable" value="1" />
+        <ReverbBalance Room="0" />
+    </CSound>
+    <CActorSound id="APRogueAttackRepair_LaserDrillTripodBiggerSoundCaster" parent="SoundContinuous">
+        <Sound value="APRogueAttackRepair_LaserDrillTripodBiggerSound" />
+        <Host Subject="_Selectable" />
+        <HostSiteOps Ops="SOpAttachTarget" />
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Start; At Caster" Send="Create" />
+        <On Terms="Effect.AP_PS_LaserBeamFinalPersistant.Stop" Send="Destroy" />
+    </CActorSound>
+    <CSound id="APRogueAttackRepair_Urun_AttackLaunch" parent="Phoenix_AirAttackLaunch" />
+    <CModel id="APRogueAttackRepair_PhoenixAirAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\877eb99218_PhoenixMissileImpact.m3" />
+        <EditorCategories value="Race:Protoss" />
+    </CModel>
+    <CSound id="APRogueAttackRepair_Urun_AttackImpact" parent="Phoenix_AirAttackImpact" />
+    <CActorMissile id="APRogueAttackRepair_UrunAttackLeftMissile" parent="GenericAttackMissile" unitName="UrunWeaponLeft" />
+    <CActorAction id="APRogueAttackRepair_UrunAttackLeft" parent="GenericAttack" effectImpact="AP_PS_UrunEnergyBeamDamage" effectLaunch="AP_PS_UrunEnergyBeamLaunchMissileLeft">
+        <LaunchAttachQuery Methods="Weapon 1" />
+        <LaunchAssets Sound="APRogueAttackRepair_Urun_AttackLaunch" />
+        <ImpactMap index="None" Model="APRogueAttackRepair_PhoenixAirAttackImpact" Sound="APRogueAttackRepair_Urun_AttackImpact" />
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact" />
+        <Missile value="APRogueAttackRepair_UrunAttackLeftMissile" />
+    </CActorAction>
+    <CActorMissile id="APRogueAttackRepair_UrunAttackRightMissile" parent="GenericAttackMissile" unitName="UrunWeaponRight" />
+    <CActorAction id="APRogueAttackRepair_UrunAttackRight" parent="GenericAttack" effectImpact="AP_PS_UrunEnergyBeamDamage" effectLaunch="AP_PS_UrunEnergyBeamLaunchMissileRight">
+        <LaunchAttachQuery Methods="Weapon 3" />
+        <Missile value="APRogueAttackRepair_UrunAttackRightMissile" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_Mothership_AttackLaunch" parent="Combat">
+        <DupeDestroyCount value="8" />
+        <Pitch value="-2.000000,1.000000" />
+        <Volume value="-3.000000,-3.000000" />
+        <AssetArray File="APRogue\CombatFixes\Common\c6135a956e_Mothership_BeamAttackLaunch0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\2a89c01520_Mothership_BeamAttackLaunch1.wav" />
+        <EditorCategories value="Race:Protoss" />
+        <DupeMaximumMethod value="Replace" />
+        <DupeMuteCount value="8" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_PurifierAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\f08ba796d6_MothershipMissileImpact.m3" />
+        <EditorCategories value="Race:Protoss" />
+    </CModel>
+    <CSound id="APRogueAttackRepair_PurifierAttackImpact" parent="Mothership_AttackImpact" />
+    <CActorBeamSimple id="APRogueAttackRepair_PurifierAttackBeam" parent="BeamSimpleAnimationStyleContinuous">
+        <On Terms="Effect.AP_PS_PurifierBeamPersistent.Stop" Send="AnimBracketStop BSD" />
+    </CActorBeamSimple>
+    <CActorAction id="APRogueAttackRepair_PurifierAttack" parent="GenericAttack" effectLaunch="AP_PS_PurifierBeamPersistent">
+        <LaunchAttachQuery Methods="AMFilterWeaponSetA0 AMClosest2ToTarget AMPatternPurifierBeam" />
+        <LaunchAssets Sound="APRogueAttackRepair_Mothership_AttackLaunch" />
+        <ImpactMap index="None" Model="APRogueAttackRepair_PurifierAttackImpact" Sound="APRogueAttackRepair_PurifierAttackImpact" />
+        <Beam value="APRogueAttackRepair_PurifierAttackBeam" />
+    </CActorAction>
+    <CModel id="APRogueAttackRepair_PurifierAttackBeamLow" parent="MissileFX">
+        <Model value="APRogue\CombatFixes\Common\86d5252b85_MothershipPhotonBeam_Low.m3" />
+        <ScaleMax value="0.500000,0.500000,0.500000" />
+        <ScaleMin value="0.500000,0.500000,0.500000" />
+        <EditorCategories value="Race:Protoss" />
+        <SelectionRadius value="1.000000" />
+        <ShadowRadius value="1.000000" />
+    </CModel>
+    <CModel id="APRogueAttackRepair_PurifierAttackBeam" parent="MissileFX">
+        <Model value="APRogue\CombatFixes\Common\b4a2e1f41f_MothershipPhotonBeam.m3" />
+        <ScaleMax value="0.500000,0.500000,0.500000" />
+        <ScaleMin value="0.500000,0.500000,0.500000" />
+        <EditorCategories value="Race:Protoss" />
+        <SelectionRadius value="1.000000" />
+        <ShadowRadius value="1.000000" />
+        <LowQualityModel value="APRogueAttackRepair_PurifierAttackBeamLow" />
+    </CModel>
+    <CActorBeamSimple id="APRogueAttackRepair_PurifierSecondaryAttackBeam" parent="BeamSimpleAnimationStyleContinuous">
+        <Model value="APRogueAttackRepair_PurifierAttackBeam" />
+        <On Terms="Effect.AP_PS_PurifierSecondaryBeamPersistent.Stop" Send="AnimBracketStop BSD" />
+    </CActorBeamSimple>
+    <CActorAction id="APRogueAttackRepair_PurifierSecondaryAttack" parent="GenericAttack" effectLaunch="AP_PS_PurifierSecondaryBeamPersistent">
+        <LaunchAttachQuery Methods="AMFilterWeaponSetA0 AMClosest2ToTarget AMPatternPurifierBeam" />
+        <Beam value="APRogueAttackRepair_PurifierSecondaryAttackBeam" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_Mothership_AttackImpact" parent="Combat">
+        <DupeDestroyCount value="12" />
+        <Pitch value="-1.000000,1.000000" />
+        <Volume value="-3.000000,-3.000000" />
+        <AssetArray File="APRogue\CombatFixes\Common\9d7cf4e07c_Colossus_AttackImpact0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\2aa144970b_Colossus_AttackImpact1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\6e02faf488_Colossus_AttackImpact2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\23d10d2ea6_Colossus_AttackImpact3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\8ec7b71bfe_Colossus_AttackImpact4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\be47e02186_Colossus_AttackImpact5.wav" />
+        <EditorCategories value="Race:Protoss" />
+        <DupeMaximumMethod value="Replace" />
+    </CSound>
+    <CActorSound id="APRogueAttackRepair_PurifierAttackImpact" parent="SoundContinuous">
+        <Sound value="APRogueAttackRepair_Mothership_AttackImpact" />
+        <On Terms="Effect.AP_PS_PurifierBeamDamage.Start; EffectExecuteIndex 1" Send="Create" />
+        <On Terms="Effect.AP_PS_PurifierBeamPersistent.Stop" Send="Destroy" />
+    </CActorSound>
+    <CSound id="APRogueAttackRepair_Battlecruiser_AirAttackLaunch" parent="Combat">
+        <DupeDestroyCount value="3" />
+        <Pitch value="3.860000,5.180000" />
+        <Volume value="-3.100000,-2.520000" />
+        <AssetArray File="APRogue\CombatFixes\Common\9cf896ad9c_Battlecruiser_AttackLaunch0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\0fb95e9f7b_Battlecruiser_AttackLaunch1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\ab4d34f495_Battlecruiser_AttackLaunch2.wav" />
+        <EditorCategories value="Race:Terran" />
+        <DupeMuteCount value="3" />
+        <DupeMaximumMethod value="Replace" />
+        <DupePrioritization value="Oldest" />
+    </CSound>
+    <CSound id="APRogueAttackRepair_Battlecruiser_AirAttackImpact" parent="Terran_ExplosionSmall">
+        <Volume value="-12.000000,-9.000000" />
+        <DupeDestroyCount value="3" />
+        <DupeMuteCount value="3" />
+        <DupeMaximumMethod value="Replace" />
+        <DupePrioritization value="Oldest" />
+        <Pitch value="0.000000,2.000000" />
+    </CSound>
+    <CActorMissile id="APRogueAttackRepair_GorgonCruiserAttackMissile" parent="GenericAttackMissile" unitName="GorgonCruiserMissile">
+        <Model value="AP_PS_ATSLaserBatteryLMWeapon" />
+    </CActorMissile>
+    <CActorAction id="APRogueAttackRepair_GorgonCruiserAttack" parent="GenericAttack" effectImpact="AP_PS_GorgonCruiserGroundDamage" effectLaunch="AP_PS_GorgonCruiserGroundLaunchMissile">
+        <LaunchAttachQuery Methods="AMFilterWeaponSetA0 AMRandomUniform" />
+        <LaunchAssets Sound="APRogueAttackRepair_Battlecruiser_AirAttackLaunch" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_Battlecruiser_AirAttackImpact" />
+        <Missile value="APRogueAttackRepair_GorgonCruiserAttackMissile" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_Roach_AttackLaunchRanged" parent="Combat">
+        <Volume value="-13.980000,-12.040000" />
+        <AssetArray File="APRogue\CombatFixes\Common\12f61708ad_Roach_AttackLaunchRanged0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\444b785ce1_Roach_AttackLaunchRanged1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\e314a5a176_Roach_AttackLaunchRanged2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\d4d55d5e66_Roach_AttackLaunchRanged3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\279e71d369_Roach_AttackLaunchRanged4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\f75c67ce84_Roach_AttackLaunchRanged5.wav" />
+        <DupeDestroyCount value="4" />
+        <Pitch value="-1.000000,1.000000" />
+        <EditorCategories value="Race:Zerg" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_RoachMissileImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\e47219716f_RoachMissileImpactEx1.m3" />
+        <EditorCategories value="Race:Zerg" />
+    </CModel>
+    <CSound id="APRogueAttackRepair_Roach_AttackImpactRanged" parent="Combat">
+        <Volume value="-13.980000,-12.040000" />
+        <AssetArray File="APRogue\CombatFixes\Common\ca4d8c2723_Roach_AttackImpactRanged0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\7027830503_Roach_AttackImpactRanged1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\118225b5c4_Roach_AttackImpactRanged2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\5d5a49b303_Roach_AttackImpactRanged3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\923fe7fdad_Roach_AttackImpactRanged4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\63dab555f6_Roach_AttackImpactRanged5.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\2be9b1a664_Roach_AttackImpactRanged6.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\0d16f7cd5e_Roach_AttackImpactRanged7.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\9fc029c026_Roach_AttackImpactRanged8.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\be862c47da_Roach_AttackImpactRanged9.wav" />
+        <EditorCategories value="Race:Zerg" />
+        <Pitch value="-1.000000,1.000000" />
+    </CSound>
+    <CActorMissile id="APRogueAttackRepair_RoachCorpserAttackMissile" parent="GenericAttackMissile" unitName="RoachCorpserAcidSalivaWeapon" />
+    <CActorAction id="APRogueAttackRepair_RoachCorpserAttack" parent="GenericAttack" effectImpact="AP_PS_RoachCorpserAcidSalivaU" effectLaunch="AP_PS_RoachCorpserAcidSalivaLM">
+        <LaunchAssets Sound="APRogueAttackRepair_Roach_AttackLaunchRanged" />
+        <LaunchAttachQuery Methods="Head" />
+        <ImpactMap index="None" Model="APRogueAttackRepair_RoachMissileImpact" Sound="APRogueAttackRepair_Roach_AttackImpactRanged" />
+        <ImpactPhysics Name="AcidSalivaImpact" MatchKeys="Basic" Physics="RoachAttackDeathForce" />
+        <AcquisitionYawHalfArc value="10.000000" />
+        <AcquisitionPitchHalfArc value="15.000000" />
+        <AccuracyHalfArc value="15.000000" />
+        <Missile value="APRogueAttackRepair_RoachCorpserAttackMissile" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_RoachVile_AttackLaunchRanged" parent="Combat">
+        <EditorCategories value="Race:Zerg" />
+        <AssetArray File="APRogue\CombatFixes\Common\12f61708ad_Roach_AttackLaunchRanged0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\444b785ce1_Roach_AttackLaunchRanged1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\e314a5a176_Roach_AttackLaunchRanged2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\d4d55d5e66_Roach_AttackLaunchRanged3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\279e71d369_Roach_AttackLaunchRanged4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\f75c67ce84_Roach_AttackLaunchRanged5.wav" />
+        <DupeDestroyCount value="4" />
+        <Pitch value="-1.000000,1.000000" />
+        <Volume value="-13.980000,-12.040000" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_RoachVileMissileImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\524475a115_RoachMissileImpactEx1B.m3" />
+        <EditorCategories value="Race:Zerg" />
+    </CModel>
+    <CSound id="APRogueAttackRepair_RoachVile_AttackImpactRanged" parent="Combat">
+        <EditorCategories value="Race:Zerg" />
+        <AssetArray File="APRogue\CombatFixes\Common\ca4d8c2723_Roach_AttackImpactRanged0.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\7027830503_Roach_AttackImpactRanged1.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\118225b5c4_Roach_AttackImpactRanged2.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\5d5a49b303_Roach_AttackImpactRanged3.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\923fe7fdad_Roach_AttackImpactRanged4.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\63dab555f6_Roach_AttackImpactRanged5.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\2be9b1a664_Roach_AttackImpactRanged6.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\0d16f7cd5e_Roach_AttackImpactRanged7.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\9fc029c026_Roach_AttackImpactRanged8.wav" />
+        <AssetArray File="APRogue\CombatFixes\Common\be862c47da_Roach_AttackImpactRanged9.wav" />
+        <Volume value="-13.980000,-12.040000" />
+    </CSound>
+    <CActorMissile id="APRogueAttackRepair_RoachVileAttackMissile" parent="GenericAttackMissile" unitName="RoachVileAcidSalivaWeapon" />
+    <CActorAction id="APRogueAttackRepair_RoachVileAttack" parent="GenericAttack" effectImpact="AP_PS_RoachVileAcidSalivaU" effectLaunch="AP_PS_RoachVileAcidSalivaLM">
+        <LaunchAssets Sound="APRogueAttackRepair_RoachVile_AttackLaunchRanged" />
+        <LaunchAttachQuery Methods="Head" />
+        <ImpactMap index="None" Model="APRogueAttackRepair_RoachVileMissileImpact" Sound="APRogueAttackRepair_RoachVile_AttackImpactRanged" />
+        <ImpactPhysics Name="AcidSalivaImpact" MatchKeys="Basic" Physics="RoachAttackDeathForce" />
+        <AcquisitionYawHalfArc value="10.000000" />
+        <AcquisitionPitchHalfArc value="15.000000" />
+        <AccuracyHalfArc value="15.000000" />
+        <Missile value="APRogueAttackRepair_RoachVileAttackMissile" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_Queen_AttackLaunch" parent="Zerg_AttackLaunchLargeSwing" />
+    <CSound id="APRogueAttackRepair_Queen_AttackImpact" parent="Zerg_AttackImpactLargeSlice" />
+    <CActorAction id="APRogueAttackRepair_ZaGaraTalonsAttack" parent="GenericAttack" effectAttack="AP_PS_ZaGaraTalonsDamage">
+        <LaunchAssets Sound="APRogueAttackRepair_Queen_AttackLaunch" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_Queen_AttackImpact" />
+        <ShieldFlashType value="Header" />
+        <ImpactPhysics Name="Attack" MatchKeys="Basic" Physics="QueenMeleeAttackForce" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_AcidSpines_AttackLaunch" parent="Zerg_AttackLaunchLargeSwing" />
+    <CSound id="APRogueAttackRepair_AcidSpines_AttackImpact" parent="Zerg_AttackImpactLargeSlice" />
+    <CActorMissile id="APRogueAttackRepair_ZaGaraAcidSpinesAttackMissile" parent="GenericAttackMissile" unitName="ZaGaraAcidSpinesMissile" />
+    <CActorAction id="APRogueAttackRepair_ZaGaraAcidSpinesAttack" parent="GenericAttack" effectImpact="AP_PS_ZaGaraAcidSpinesDamage" effectLaunch="AP_PS_ZaGaraAcidSpinesLaunchMissile">
+        <LaunchAttachQuery Methods="Weapon" />
+        <LaunchAssets Sound="APRogueAttackRepair_AcidSpines_AttackLaunch" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_AcidSpines_AttackImpact" />
+        <ShieldFlashType value="Header" />
+        <Missile value="APRogueAttackRepair_ZaGaraAcidSpinesAttackMissile" />
+    </CActorAction>
+    <CActorMissile id="APRogueAttackRepair_DehakaAirAttackMissile" parent="GenericAttackMissile" unitName="DehakaAirWeapon" />
+    <CActorAction id="APRogueAttackRepair_DehakaAirAttack" parent="GenericAttack" effectImpact="AP_PS_DehakaAirDamage" effectLaunch="AP_PS_DehakaAirLaunchMissile">
+        <LaunchAttachQuery Methods="AMFilterWeapon" />
+        <LaunchAssets Sound="Infestor_NeuralParasiteAttackLaunch" />
+        <ImpactMap index="None" Sound="Infestor_NeuralParasiteAttackImpact" />
+        <Missile value="APRogueAttackRepair_DehakaAirAttackMissile" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_ArtanisVoid_PsionicAssaultImpact" parent="Combat">
+        <DupeMuteCount value="4" />
+        <Pitch value="-1.000000,1.000000" />
+        <Volume value="-1.000000,-1.000000" />
+        <AssetArray File="APRogue\CombatFixes\Common\4fdb8cc3a2_ArtanisVoid_PsionicAssaultImpact01.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\a8756e6604_ArtanisVoid_PsionicAssaultImpact02.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\ba1c5e7d9a_ArtanisVoid_PsionicAssaultImpact03.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\f5da1edf50_ArtanisVoid_PsionicAssaultImpact04.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\37b8886f52_ArtanisVoid_PsionicAssaultImpact05.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\f1694769d0_ArtanisVoid_PsionicAssaultImpact06.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\a31cc868b0_ArtanisVoid_PsionicAssaultImpact07.wav" FacialGroup="" />
+    </CSound>
+    <CSound id="APRogueAttackRepair_ArtanisVoid_PsionicAssaultLaunch" parent="Combat">
+        <AssetArray File="APRogue\CombatFixes\Common\4c9fa8ed74_PsionicOrb_Launch_01.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\d3246042eb_PsionicOrb_Launch_02.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\363a072053_PsionicOrb_Launch_07.wav" Volume="1.000000,1.000000" FacialGroup="" />
+        <DupeMuteCount value="3" />
+        <Pitch value="2.000000,5.000000" />
+        <Volume value="-4.000000,-4.000000" />
+        <DupeMaximumMethod value="Replace" />
+        <DupePrioritization value="Oldest" />
+    </CSound>
+    <CModel id="APRogueAttackRepair_ArtanisVoidUlnarAttackImpact" parent="ImpactFX">
+        <Model value="APRogue\CombatFixes\Common\14d7ad0bda_Artanis_BasicAirAttack_Impact.m3" />
+    </CModel>
+    <CActorMissile id="APRogueAttackRepair_ArtanisVoidUlnarAttackMissile" parent="GenericAttackMissile" unitName="ArtanisVoidUlnarWeapon" />
+    <CActorAction id="APRogueAttackRepair_ArtanisVoidUlnarAttack" parent="GenericAttack" effectImpact="AP_PS_ArtanisVoidAirDamage" effectLaunch="AP_PS_ArtanisVoidUlnarLM">
+        <LaunchAttachQuery Methods="AMFilterWeaponRight" />
+        <ImpactMap index="None" Sound="APRogueAttackRepair_ArtanisVoid_PsionicAssaultImpact" Model="APRogueAttackRepair_ArtanisVoidUlnarAttackImpact" />
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact" />
+        <LaunchAssets Sound="APRogueAttackRepair_ArtanisVoid_PsionicAssaultLaunch" />
+        <AcquisitionYawHalfArc value="7.500000" />
+        <AcquisitionPitchHalfArc value="15.000000" />
+        <AccuracyHalfArc value="10.000000" />
+        <Missile value="APRogueAttackRepair_ArtanisVoidUlnarAttackMissile" />
+    </CActorAction>
+    <CSound id="APRogueAttackRepair_ServitorWeaponBeamA" parent="Combat">
+        <EditorCategories value="Race:Protoss" />
+        <AssetArray File="APRogue\CombatFixes\Common\8616591686_Karax_Servitor_Loop_01.wav" FacialGroup="" />
+        <AssetArray File="APRogue\CombatFixes\Common\5590c8b01f_Karax_Servitor_Loop_02.wav" FacialGroup="" />
+        <DupeDestroyCount value="4" />
+        <Pitch value="-2.000000,-2.000000" />
+        <SustainFade index="1" Time="1000" />
+        <VolumeRolloffPoints Distance="10.000000" />
+        <VolumeRolloffPoints Distance="20.000000" Volume="-96.000000" />
+    </CSound>
+    <CSound id="APRogueAttackRepair_Karax_Servitor_BeamLoop" parent="Combat">
+        <EditorCategories value="Race:Protoss" />
+        <AssetArray File="APRogue\CombatFixes\Common\9ecaae8a8d_Oracle_Stasis_Beam_Loop01.wav" FacialGroup="" />
+        <DupeHistoryCount value="1" />
+        <DupeMuteCount value="4" />
+        <Pitch value="-1.000000,-1.000000" />
+        <Volume value="-8.000000,-8.000000" />
+        <Chance value="0" />
+    </CSound>
+    <CActorSound id="APRogueAttackRepair_ServitorWeaponBeamASound" parent="SoundOneShot">
+        <On Terms="Effect.AP_PS_ServitorStrikeDamageA.Start" Send="Create" />
+        <On Terms="Effect.AP_PS_ServitorStrikeDamageA.Stop" Send="Destroy" />
+        <Sound value="APRogueAttackRepair_ServitorWeaponBeamA" />
+        <Layers Sound="APRogueAttackRepair_Karax_Servitor_BeamLoop">
+            <Chance value="0" />
+            <Pitch value="0.000000,0.000000" />
+            <PlayDelay value="0,0" />
+            <Volume value="0.000000,0.000000" />
+        </Layers>
+    </CActorSound>
+    <CActorModel id="APRogueAttackRepair_GuardShrikeMuzzle" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_ShrikeTurretAttackLaunch" />
+        <Host Subject="APRogueIG_ShrikeTurretMengsk" ReachAcrossEffectTrees="1" />
+        <HostSiteOps Ops="SOpAttachRollingWeaponStripe" />
+        <Flags index="SuppressCreationErrors" value="1" />
+    </CActorModel>
+    <CActorAction id="APRogueAttackRepair_GuardShrikeAttack" parent="GenericAttack" effectAttack="APRogueIG_ShrikeTurretMengskDamage" effectImpact="APRogueIG_ShrikeTurretMengskDamage">
+        <On Terms="ActorCreation" Send="Create APRogueAttackRepair_GuardShrikeMuzzle" />
+        <LaunchAssets Model="" Sound="AP_Bunker_ShrikeTurretAttackLaunch" />
+        <ImpactMap index="None" Model="AP_ShrikeTurretAttackImpact" Sound="AP_Bunker_ShrikeTurretAttackImpact" />
+    </CActorAction>
+    <CActorAction id="APRogueAttackRepair_GuardRocketAttack" parent="AP_TrooperMengskRocketAttack" effectLaunch="APRogueIG_TrooperMengskRocketLM" effectImpact="APRogueIG_TrooperMengskRocketDamage">
+        <LaunchAssets Sound="AP_TrooperMengskRocketAttackLaunch" />
+        <ImpactMap index="None" Model="AP_TrooperMengskRocketAttackImpact" Sound="AP_TrooperMengskRocketAttackImpact" />
+        <Missile value="AP_TrooperMengskRocketAttackMissile" />
+    </CActorAction>
+
+    <CEffectApplyBehavior id="AP_VikingMengskCheatDeathAB">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_VikingMengskCheatDeath"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="AP_BattlecruiserMengskYamatoTargetMarkerAB">
+        <WhichUnit Effect="AP_BattlecruiserMengskYamatoAoELM"/>
+        <Behavior value="AP_BattlecruiserMengskYamatoTargetMarker"/>
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="AP_BattlecruiserMengskYamatoTargetMarkerRB">
+        <BehaviorLink value="AP_BattlecruiserMengskYamatoTargetMarker"/>
+        <Count value="1"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CEffectRemoveBehavior>
+    <CEffectModifyUnit id="AP_CommandCenterMengskOrbitalStrikeAssignRally">
+        <RallyUnit Value="Caster"/>
+    </CEffectModifyUnit>
+    <CValidatorUnitCompareBehaviorCount id="AP_NoSiegeTankMengskSiegedStunImmunity">
+        <Behavior value="AP_SiegeTankMengskStunImmunity"/>
+        <Compare value="EQ"/>
+        <Value value="0"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="AP_ThorMengskSieged" parent="AP_RG_ThorMengskSieged"/>
+    <CValidatorUnitType id="AP_Thor" parent="AP_RG_ThorMengsk"/>
+    <CValidatorUnitType id="AP_CommandCenter"><Value value="AP_CommandCenter"/></CValidatorUnitType>
+    <CValidatorUnitType id="AP_PlanetaryFortress"><Value value="AP_PlanetaryFortress"/></CValidatorUnitType>
+    <CValidatorUnitType id="SpireEnlistIronNest"><Value value="APRogueIronNest"/></CValidatorUnitType>
+    <CValidatorUnitType id="SpireEnlistOrbital"><Value value="AP_OrbitalCommand"/></CValidatorUnitType>
+    <CValidatorCombine id="APRogueIG_TrooperMengskSCVConverter">
+        <Type value="Or"/>
+        <CombineArray index="3" value="SpireEnlistIronNest"/>
+        <CombineArray index="4" value="SpireEnlistOrbital"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_TrooperMengskSCVConverter" parent="APRogueIG_TrooperMengskSCVConverter"/>
+    <CEffectMorph id="AP_TrooperMengskMorphSCV">
+        <MorphUnit value="AP_SCV"/>
+    </CEffectMorph>
+
+</Catalog>

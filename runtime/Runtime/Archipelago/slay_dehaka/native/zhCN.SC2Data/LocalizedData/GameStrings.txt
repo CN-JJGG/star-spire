@@ -1,0 +1,1402 @@
+Slay/Init/Core=正在连接关卡初始化。
+Slay/Init/Config=正在同步本关改造配置。
+Slay/Init/Headquarters=正在替换原始主巢。
+Slay/Init/Hero=正在准备德哈卡。
+Slay/Init/Workers=正在准备初始工蜂。
+Slay/Init/Modules=正在应用基因和器官。
+Slay/Init/Topbar=正在准备指挥官能力。
+Slay/Init/Visual=正在加载指挥官面板。
+Slay/Init/Protocol=正在校验启动配置。
+Unit/Name/AP_DH_DehakaBarracksUprooted=原始战争之巢
+Unit/Name/AP_DH_DehakaHatcheryUprooted=原始主巢
+Upgrade/Name/AP_DH_ShopSkill_Consume=吞噬
+Upgrade/Name/AP_DH_ShopSkill_Leap=跳跃
+RequirementNode/Tooltip/AP_DH_ShopSkill_Leap_Count=在商店购买跳跃。
+Upgrade/Name/AP_DH_ShopSkill_Roar=威吓咆哮
+RequirementNode/Tooltip/AP_DH_ShopSkill_Roar_Count=在商店购买威吓咆哮。
+Upgrade/Name/AP_DH_ShopSkill_Breath=巨兽喷息
+RequirementNode/Tooltip/AP_DH_ShopSkill_Breath_Count=在商店购买巨兽喷息。
+Upgrade/Name/AP_DH_ShopSkill_Mending=原始再生
+RequirementNode/Tooltip/AP_DH_ShopSkill_Mending_Count=在商店购买原始再生。
+Upgrade/Name/AP_DH_ShopSkill_Armor=几丁质甲壳
+RequirementNode/Tooltip/AP_DH_ShopSkill_Armor_Count=在商店购买几丁质甲壳。
+Upgrade/Name/AP_DH_ShopSkill_Detector=敏锐感官
+RequirementNode/Tooltip/AP_DH_ShopSkill_Detector_Count=在商店购买敏锐感官。
+Upgrade/Name/AP_DH_ShopSkill_AirAttack=触及天空
+RequirementNode/Tooltip/AP_DH_ShopSkill_AirAttack_Count=在商店购买触及天空。
+Upgrade/Name/AP_DH_ShopSkill_Tunnel=深层虫道
+RequirementNode/Tooltip/AP_DH_ShopSkill_Tunnel_Count=在商店购买深层虫道。
+Button/Name/AP_DH_InfoGenome=进化能力
+Button/Tooltip/AP_DH_InfoGenome=查看德哈卡的基因与器官。技能及其等级通过商店解锁，战斗经验照常获得。
+Slay/Dehaka/V7/OrganRow/0=<n/><c val="ffffcc00">原生心脏</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_0_Equipped$"/>：最大生命值提高15%；空中单位10%，建筑20%。
+Slay/Dehaka/V7/OrganRow/1=<n/><c val="ffffcc00">层叠甲壳</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_1_Equipped$"/>：生命护甲 +1。体外甲壳，可与体内循环器官共同安装。
+Slay/Dehaka/V7/OrganRow/2=<n/><c val="ffffcc00">纤维肌束</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_2_Equipped$"/>：移动速度提高10%；空中单位8%，建筑改为护甲提高1点。
+Slay/Dehaka/V7/OrganRow/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_3_Equipped$"/>：攻击速度 +10%。需要武器槽。
+Slay/Dehaka/V7/OrganRow/4=<n/><c val="ffffcc00">硬化刺脊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_4_Equipped$"/>：伤害 +10%（含原生伤害分类）。安装于远程兵种的武器器官槽。
+Slay/Dehaka/V7/GeneRow/5/Dominant=<n/><c val="ffffcc00">显性·旺盛代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_5_Dominant$"/>：最大生命提高10%。</c>
+Slay/Dehaka/V7/GeneRow/5/Recessive=<n/><c val="77ff77">隐性·旺盛代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_5_Recessive$"/>：最大生命值提高20%。</c>
+Slay/Dehaka/V7/GeneRow/5/Dormant=<n/><c val="888888">休眠·旺盛代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_5_Dormant$"/>：最大生命值提高20%。</c>
+Slay/Dehaka/V7/GeneRow/6/Dominant=<n/><c val="ffffcc00">显性·狂暴表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_6_Dominant$"/>：攻速提高7.5%。</c>
+Slay/Dehaka/V7/GeneRow/6/Recessive=<n/><c val="77ff77">隐性·狂暴表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_6_Recessive$"/>：攻击速度提高15%。</c>
+Slay/Dehaka/V7/GeneRow/6/Dormant=<n/><c val="888888">休眠·狂暴表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_6_Dormant$"/>：攻击速度提高15%。</c>
+Slay/Dehaka/V7/GeneRow/7/Dominant=<n/><c val="ffffcc00">显性·稳态基因 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_7_Dominant$"/>：护甲提高1，移速降低2.5%。</c>
+Slay/Dehaka/V7/GeneRow/7/Recessive=<n/><c val="77ff77">隐性·稳态基因 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_7_Recessive$"/>：护甲提高2，移动速度降低5%。</c>
+Slay/Dehaka/V7/GeneRow/7/Dormant=<n/><c val="888888">休眠·稳态基因 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_7_Dormant$"/>：护甲提高2，移动速度降低5%。</c>
+Slay/Dehaka/V7/OrganRow/8=<n/><c val="ffffcc00">焚化腺体</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_8_Equipped$"/>：原始点火虫专属：伤害 +15%，攻击速度 -5%。
+Slay/Dehaka/V7/OrganRow/9=<n/><c val="ffffcc00">轻翼膜</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_9_Equipped$"/>：原始异龙专属：移动速度 +15%，生命上限 -5%。
+Slay/Dehaka/V7/OrganRow/10=<n/><c val="ffffcc00">育巢囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_10_Equipped$"/>：原始宿主与掘地虫宿主专属：生命上限 +15%，生命护甲 +1。
+Slay/Dehaka/V7/OrganRow/11=<n/><c val="ffffcc00">共生酸腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_11_Equipped$"/>：原武器伤害提高10%。每1.6秒独立攻击7范围内的敌人，造成强化后原武器伤害50%的酸液伤害。飞行单位仅攻击空中目标。
+Slay/Dehaka/V7/OrganRow/12=<n/><c val="ffffcc00">节律肌束</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_12_Equipped$"/>：原始蟑螂移速提高约28%；原始点火虫提高约18.7%。
+Slay/Dehaka/V7/OrganRow/13=<n/><c val="ffffcc00">轻质肌束</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_13_Equipped$"/>：移动速度提高22.5%，射程提高1。
+Slay/Dehaka/V7/OrganRow/14=<n/><c val="ffffcc00">延展喷射腔</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_14_Equipped$"/>：移动速度提高33.3%，射程提高1。
+Slay/Dehaka/V7/OrganRow/15=<n/><c val="ffffcc00">腐蚀胆囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_15_Equipped$"/>：对重甲目标额外造成15点伤害。
+Slay/Dehaka/V7/OrganRow/16=<n/><c val="ffffcc00">破甲刺腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_16_Equipped$"/>：攻击附加持续伤害。德哈卡吞噬受影响目标时，冷却缩短至25%。
+Slay/Dehaka/V7/OrganRow/17=<n/><c val="ffffcc00">冲撞腱束</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_17_Equipped$"/>：强化野蛮冲锋：每次释放后，冷却时间缩短2秒（10秒降至8秒）；同类器官不叠加。野蛮冲锋是原始雷兽的固有能力。
+Slay/Dehaka/V7/OrganRow/18=<n/><c val="ffffcc00">再生囊腔</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_18_Equipped$"/>：10秒未受伤后，每秒恢复10点生命。
+Slay/Dehaka/V7/OrganRow/19=<n/><c val="ffffcc00">震荡骨锤</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_19_Equipped$"/>：近战攻击有概率击晕敌人。
+Slay/Dehaka/V7/OrganRow/20=<n/><c val="ffffcc00">庇护甲板</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_20_Equipped$"/>：为附近友军提供护甲光环。
+Slay/Dehaka/V7/OrganRow/21=<n/><c val="ffffcc00">棘刺冠</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_21_Equipped$"/>：解锁尖刺弹幕，攻击附近地面和空中敌人。
+Slay/Dehaka/V7/OrganRow/22=<n/><c val="ffffcc00">变形甲壳</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_22_Equipped$"/>：移动时受到的伤害降低。
+Slay/Dehaka/V7/OrganRow/23=<n/><c val="ffffcc00">重构胚囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_23_Equipped$"/>：死亡后重生，具有独立冷却时间。
+Slay/Dehaka/V7/OrganRow/24=<n/><c val="ffffcc00">狂怒气囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_24_Equipped$"/>：连续攻击逐渐提高攻速，最多叠加5层。
+Slay/Dehaka/V7/OrganRow/25=<n/><c val="ffffcc00">爆裂孢子腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_25_Equipped$"/>：解锁爆炸孢子，对目标附近的地面敌人造成范围伤害。
+Slay/Dehaka/V7/OrganRow/26=<n/><c val="ffffcc00">升空孵化囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_26_Equipped$"/>：孵化的掘地虫可以攻击空中目标，移动速度提高。
+Slay/Dehaka/V7/OrganRow/27=<n/><c val="ffffcc00">空猎刃虫</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_27_Equipped$"/>：对空中目标的武器伤害提高100%。
+Slay/Dehaka/V7/OrganRow/28=<n/><c val="ffffcc00">感染之爪</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_28_Equipped$"/>：近战攻击感染目标，4秒内造成24点伤害。
+Slay/Dehaka/V7/OrganRow/29=<n/><c val="ffffcc00">储氧囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_29_Equipped$"/>：最大生命值提高10%；空中单位8%，建筑15%。
+Slay/Dehaka/V7/OrganRow/30=<n/><c val="ffffcc00">搏动血管</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_30_Equipped$"/>：每秒恢复0.5点生命；空中单位0.35，建筑0.75。
+Slay/Dehaka/V7/OrganRow/31=<n/><c val="ffffcc00">反射神经节</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_31_Equipped$"/>：攻击速度提高8%；空中单位6%，建筑5%。
+Slay/Dehaka/V7/GeneRow/32/Dominant=<n/><c val="ffffcc00">显性·适应表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_32_Dominant$"/>：护甲提高0.5。</c>
+Slay/Dehaka/V7/GeneRow/32/Recessive=<n/><c val="77ff77">隐性·适应表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_32_Recessive$"/>：护甲提高1点。</c>
+Slay/Dehaka/V7/GeneRow/32/Dormant=<n/><c val="888888">休眠·适应表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_32_Dormant$"/>：护甲提高1点。</c>
+Slay/Dehaka/V7/GeneRow/33/Dominant=<n/><c val="ffffcc00">显性·猎杀表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_33_Dominant$"/>：伤害提高6%；空中单位伤害提高5%；建筑伤害提高4%。</c>
+Slay/Dehaka/V7/GeneRow/33/Recessive=<n/><c val="77ff77">隐性·猎杀表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_33_Recessive$"/>：伤害提高12%；空中单位10%，建筑8%。</c>
+Slay/Dehaka/V7/GeneRow/33/Dormant=<n/><c val="888888">休眠·猎杀表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_33_Dormant$"/>：伤害提高12%；空中单位10%，建筑8%。</c>
+Slay/Dehaka/V7/GeneRow/34/Dominant=<n/><c val="ffffcc00">显性·再生表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_34_Dominant$"/>：每秒生命回复提高0.3；空中单位每秒生命回复提高0.2；建筑每秒生命回复提高0.5。</c>
+Slay/Dehaka/V7/GeneRow/34/Recessive=<n/><c val="77ff77">隐性·再生表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_34_Recessive$"/>：每秒恢复0.6点生命；空中单位0.4，建筑1点。</c>
+Slay/Dehaka/V7/GeneRow/34/Dormant=<n/><c val="888888">休眠·再生表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_34_Dormant$"/>：每秒恢复0.6点生命；空中单位0.4，建筑1点。</c>
+Slay/Dehaka/V7/GeneRow/35/Dominant=<n/><c val="ffffcc00">显性·警觉表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_35_Dominant$"/>：视野提高1.5；空中单位视野提高2。</c>
+Slay/Dehaka/V7/GeneRow/35/Recessive=<n/><c val="77ff77">隐性·警觉表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_35_Recessive$"/>：视野提高3；空中单位提高4。</c>
+Slay/Dehaka/V7/GeneRow/35/Dormant=<n/><c val="888888">休眠·警觉表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_35_Dormant$"/>：视野提高3；空中单位提高4。</c>
+Slay/Dehaka/V7/GeneRow/36/Dominant=<n/><c val="ffffcc00">显性·捕食表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_36_Dominant$"/>：击杀时恢复3生命；冷却1秒。</c>
+Slay/Dehaka/V7/GeneRow/36/Recessive=<n/><c val="77ff77">隐性·捕食表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_36_Recessive$"/>：消灭敌人时恢复6点生命。</c>
+Slay/Dehaka/V7/GeneRow/36/Dormant=<n/><c val="888888">休眠·捕食表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_36_Dormant$"/>：消灭敌人时恢复6点生命。</c>
+Slay/Dehaka/V7/OrganRow/37=<n/><c val="ffffcc00">寄生孵化腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_37_Equipped$"/>：击杀后孵化1只限时寄生虫，最多3只；冷却12秒。
+Slay/Dehaka/V7/OrganRow/38=<n/><c val="ffffcc00">伴生心巢</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_38_Equipped$"/>：交战时每20秒孵化1只伴生跳虫，最多2只，持续12秒。
+Slay/Dehaka/V7/OrganRow/39=<n/><c val="ffffcc00">共生囊腔</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_39_Equipped$"/>：交战时孵化限时蝗虫协助攻击，最多2只；冷却25秒。
+Slay/Dehaka/V7/OrganRow/40=<n/><c val="ffffcc00">拾髓口器</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_40_Equipped$"/>：击杀敌人获得2晶体矿；冷却2秒。
+Slay/Dehaka/V7/OrganRow/41=<n/><c val="ffffcc00">萃气胃囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_41_Equipped$"/>：击杀敌人获得1高能瓦斯；冷却4秒。
+Slay/Dehaka/V7/OrganRow/42=<n/><c val="ffffcc00">精华结节</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_42_Equipped$"/>：击杀敌人时为德哈卡额外凝聚少量精华；冷却10秒。
+Slay/Dehaka/V7/OrganRow/43=<n/><c val="ffffcc00">荧光眼簇</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_43_Equipped$"/>：攻击揭示目标4秒；冷却6秒。
+Slay/Dehaka/V7/OrganRow/44=<n/><c val="ffffcc00">回声囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_44_Equipped$"/>：每12秒揭示附近隐形敌人4秒，范围5。
+Slay/Dehaka/V7/OrganRow/45=<n/><c val="ffffcc00">黏网腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_45_Equipped$"/>：攻击使目标移速降低30%，持续3秒；冷却5秒。
+Slay/Dehaka/V7/OrganRow/46=<n/><c val="ffffcc00">电鳗神经节</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_46_Equipped$"/>：攻击使目标眩晕0.5秒；冷却8秒。
+Slay/Dehaka/V7/OrganRow/47=<n/><c val="ffffcc00">蚀甲腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_47_Equipped$"/>：攻击使目标护甲降低2，持续4秒；冷却4秒。
+Slay/Dehaka/V7/OrganRow/48=<n/><c val="ffffcc00">腐败腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_48_Equipped$"/>：攻击使目标治疗与生命回复降低50%，持续5秒；冷却8秒。
+Slay/Dehaka/V7/OrganRow/49=<n/><c val="ffffcc00">离子囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_49_Equipped$"/>：攻击额外消耗目标10点能量；冷却5秒。
+Slay/Dehaka/V7/OrganRow/50=<n/><c val="ffffcc00">共振腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_50_Equipped$"/>：攻击释放共振电弧，弹射至最多3个敌人，各造成10点伤害；冷却6秒。
+Slay/Dehaka/V7/OrganRow/51=<n/><c val="ffffcc00">爆裂囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_51_Equipped$"/>：攻击附带小型爆炸，造成12点范围伤害；冷却8秒。
+Slay/Dehaka/V7/OrganRow/52=<n/><c val="ffffcc00">放血倒刺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_52_Equipped$"/>：攻击使目标流血，4秒内造成16点伤害；冷却4秒。
+Slay/Dehaka/V7/OrganRow/53=<n/><c val="ffffcc00">霜息囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_53_Equipped$"/>：攻击使目标攻速降低20%、移速降低15%，持续3秒；冷却6秒。
+Slay/Dehaka/V7/OrganRow/54=<n/><c val="ffffcc00">灰烬腔</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_54_Equipped$"/>：攻击在地面留下灰烬，3秒内每秒造成3点伤害；冷却8秒。
+Slay/Dehaka/V7/OrganRow/55=<n/><c val="ffffcc00">孢子钟</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_55_Equipped$"/>：附近友军每秒恢复0.5生命，范围4；同类光环不叠加。
+Slay/Dehaka/V7/OrganRow/56=<n/><c val="ffffcc00">警报腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_56_Equipped$"/>：附近友军攻速提高6%，范围4；同类光环不叠加。
+Slay/Dehaka/V7/OrganRow/57=<n/><c val="ffffcc00">骨质共鸣器</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_57_Equipped$"/>：附近友军护甲提高1，范围4；同类光环不叠加。
+Slay/Dehaka/V7/OrganRow/58=<n/><c val="ffffcc00">静电绒甲</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_58_Equipped$"/>：受击时以电弧反击攻击者，造成8点伤害；冷却3秒。
+Slay/Dehaka/V7/OrganRow/59=<n/><c val="ffffcc00">黏液储囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_59_Equipped$"/>：受击时使攻击者移速降低25%，持续2秒；冷却5秒。
+Slay/Dehaka/V7/OrganRow/60=<n/><c val="ffffcc00">应激囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_60_Equipped$"/>：生命低于30%时护甲提高3，持续6秒；冷却25秒。
+Slay/Dehaka/V7/OrganRow/61=<n/><c val="ffffcc00">再生胚蕾</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_61_Equipped$"/>：生命低于25%时在4秒内恢复20%最大生命；冷却45秒。
+Slay/Dehaka/V7/OrganRow/62=<n/><c val="ffffcc00">拟态腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_62_Equipped$"/>：生命低于35%时生成无伤害诱饵，持续6秒；冷却30秒。
+Slay/Dehaka/V7/OrganRow/63=<n/><c val="ffffcc00">潜伏育囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_63_Equipped$"/>：脱战后孵化1只修复幼体，为宿主缓慢疗伤，最多1只。
+Slay/Dehaka/V7/OrganRow/64=<n/><c val="ffffcc00">殉生孢囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_64_Equipped$"/>：战斗死亡时治疗附近友军30生命，范围3。
+Slay/Dehaka/V7/OrganRow/65=<n/><c val="ffffcc00">挥发心室</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_65_Equipped$"/>：战斗死亡时爆炸，对附近敌人造成40伤害，范围2。
+Slay/Dehaka/V7/OrganRow/66=<n/><c val="ffffcc00">末裔卵巢</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_66_Equipped$"/>：战斗死亡时孵化2只寄生虫，持续12秒。
+Slay/Dehaka/V7/OrganRow/67=<n/><c val="ffffcc00">脉冲肺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_67_Equipped$"/>：受击时获得可吸收20伤害的屏障，持续4秒；冷却15秒。
+Slay/Dehaka/V7/OrganRow/68=<n/><c val="ffffcc00">相位表皮</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_68_Equipped$"/>：周期性使下一次承受的攻击伤害降低60%；冷却20秒。
+Slay/Dehaka/V7/OrganRow/69=<n/><c val="ffffcc00">追猎嗅腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_69_Equipped$"/>：攻击后移速提高10%，持续4秒；冷却8秒。
+Slay/Dehaka/V7/OrganRow/70=<n/><c val="ffffcc00">胆汁袋</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_70_Equipped$"/>：攻击重甲目标时额外造成8点腐蚀伤害；冷却3秒。
+Slay/Dehaka/V7/OrganRow/71=<n/><c val="ffffcc00">虚空滤腺</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_71_Equipped$"/>：受到的技能伤害降低12%。
+Slay/Dehaka/V7/OrganRow/72=<n/><c val="ffffcc00">耐压心室</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_72_Equipped$"/>：生命提高20%，移速降低5%。
+Slay/Dehaka/V7/OrganRow/73=<n/><c val="ffffcc00">逆流心瓣</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_73_Equipped$"/>：生命提高10%、伤害提高8%，每秒生命回复降低0.1。
+Slay/Dehaka/V7/OrganRow/74=<n/><c val="ffffcc00">叠骨甲壳</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_74_Equipped$"/>：护甲提高2，移速降低3%。
+Slay/Dehaka/V7/OrganRow/75=<n/><c val="ffffcc00">中空骨架</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_75_Equipped$"/>：移速提高8%，生命降低8%。
+Slay/Dehaka/V7/OrganRow/76=<n/><c val="ffffcc00">支撑骨架</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_76_Equipped$"/>：生命提高12%、护甲提高1，攻速降低4%。
+Slay/Dehaka/V7/OrganRow/77=<n/><c val="ffffcc00">瞭望心核</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_77_Equipped$"/>：视野提高4，伤害降低5%。
+Slay/Dehaka/V7/OrganRow/78=<n/><c val="ffffcc00">猎手复眼</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_78_Equipped$"/>：远程武器射程提高1，攻速降低5%。
+Slay/Dehaka/V7/OrganRow/79=<n/><c val="ffffcc00">咬合肌群</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_79_Equipped$"/>：近战伤害提高15%，攻速降低8%。
+Slay/Dehaka/V7/OrganRow/80=<n/><c val="ffffcc00">伏击爪钩</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_80_Equipped$"/>：攻速提高12%，护甲降低0.5。
+Slay/Dehaka/V7/OrganRow/81=<n/><c val="ffffcc00">弹射肌腱</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_81_Equipped$"/>：移速提高10%、攻速提高5%，生命降低10%。
+Slay/Dehaka/V7/OrganRow/82=<n/><c val="ffffcc00">代谢炉心</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_82_Equipped$"/>：每秒回复1生命，最大生命降低8%。
+Slay/Dehaka/V7/OrganRow/83=<n/><c val="ffffcc00">髓液储池</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_83_Equipped$"/>：每秒回复0.5生命、伤害提高5%，移速降低3%。
+Slay/Dehaka/V7/OrganRow/84=<n/><c val="ffffcc00">炽热心核</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_84_Equipped$"/>：攻速提高12%，生命降低8%。
+Slay/Dehaka/V7/OrganRow/85=<n/><c val="ffffcc00">滤毒鳃</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_85_Equipped$"/>：受到伤害降低8%，移速降低4%。
+Slay/Dehaka/V7/OrganRow/86=<n/><c val="ffffcc00">层叠鳃叶</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_86_Equipped$"/>：生命提高8%、攻速提高6%。
+Slay/Dehaka/V7/OrganRow/87=<n/><c val="ffffcc00">愈合真皮</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_87_Equipped$"/>：每秒回复0.4生命，护甲提高0.5。
+Slay/Dehaka/V7/OrganRow/88=<n/><c val="ffffcc00">孢子导管</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_88_Equipped$"/>：伤害提高10%、射程提高0.25，攻速降低5%。
+Slay/Dehaka/V7/OrganRow/89=<n/><c val="ffffcc00">压舱骨</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_89_Equipped$"/>：生命提高15%、护甲提高2，移速降低10%。
+Slay/Dehaka/V7/OrganRow/90=<n/><c val="ffffcc00">卸力纤维网</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_90_Equipped$"/>：受到伤害降低8%、护甲提高1，攻速降低5%。
+Slay/Dehaka/V7/OrganRow/91=<n/><c val="ffffcc00">夜视晶膜</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_91_Equipped$"/>：视野提高3，生命提高6%。
+Slay/Dehaka/V7/OrganRow/92=<n/><c val="ffffcc00">群猎韧带</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_92_Equipped$"/>：击杀后使附近同类攻速提高12%，持续4秒；冷却10秒。
+Slay/Dehaka/V7/OrganRow/93=<n/><c val="ffffcc00">溶酸表皮</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_93_Equipped$"/>：受击时留下酸液，3秒内每秒造成4点伤害；冷却8秒。
+Slay/Dehaka/V7/OrganRow/94=<n/><c val="ffffcc00">分裂刺腔</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_94_Equipped$"/>：每5次攻击额外向附近2名敌人发射刺针，各造成原武器30%的伤害。
+Slay/Dehaka/V7/OrganRow/95=<n/><c val="ffffcc00">余烬气管</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_95_Equipped$"/>：攻击额外留下持续3秒的燃烧区域；冷却6秒。
+Slay/Dehaka/V7/OrganRow/96=<n/><c val="ffffcc00">碎骨环腔</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_96_Equipped$"/>：攻击附带碎骨冲击，对目标附近敌人造成10点伤害；冷却5秒。
+Slay/Dehaka/V7/OrganRow/97=<n/><c val="ffffcc00">钩刺韧索</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_97_Equipped$"/>：攻击使目标移速降低45%，持续3秒；冷却5秒。
+Slay/Dehaka/V7/OrganRow/98=<n/><c val="ffffcc00">巨兽骨垒</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_98_Equipped$"/>：生命低于50%时获得3点护甲，持续6秒；冷却18秒。
+Slay/Dehaka/V7/OrganRow/99=<n/><c val="ffffcc00">暴君喉骨</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_99_Equipped$"/>：击杀时使附近普通敌人恐慌0.8秒；冷却12秒。
+Slay/Dehaka/V7/OrganRow/100=<n/><c val="ffffcc00">星芒刃巢</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_100_Equipped$"/>：攻击额外释放两跳生体电弧，各造成14点伤害；冷却6秒。
+Slay/Dehaka/V7/OrganRow/101=<n/><c val="ffffcc00">守护育室</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_101_Equipped$"/>：击杀地面敌人后孵化1只寄生虫，最多3只，持续15秒；冷却10秒。
+Slay/Dehaka/V7/OrganRow/102=<n/><c val="ffffcc00">蝗群营养囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_102_Equipped$"/>：孵化的蝗虫生命提高20%、移速提高10%。
+Slay/Dehaka/V7/OrganRow/103=<n/><c val="ffffcc00">裂变卵膜</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_103_Equipped$"/>：每轮孵化有25%概率额外产生1只掘地虫。
+Slay/Dehaka/V7/OrganRow/104=<n/><c val="ffffcc00">主巢搏动囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_104_Equipped$"/>：附近友军每秒恢复1生命，范围7；同类光环不叠加。
+Slay/Dehaka/V7/OrganRow/105=<n/><c val="ffffcc00">兽穴护巢囊</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_105_Equipped$"/>：交战时孵化2只守巢蝗虫，持续15秒，最多2只；冷却30秒。
+Slay/Dehaka/V7/OrganRow/106=<n/><c val="ffffcc00">焰巢心核</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_106_Equipped$"/>：释放技能后在周围留下燃烧区，持续4秒；冷却12秒。
+Slay/Dehaka/V7/OrganRow/107=<n/><c val="ffffcc00">达克伦荆棘皮</c> ×<d ref="$BehaviorStackCount:AP_DH_Module_107_Equipped$"/>：受击时以骨刺反击，造成15点伤害；冷却2秒。
+Slay/Dehaka/V7/GeneRow/108/Dominant=<n/><c val="ffffcc00">显性·致密组织 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_108_Dominant$"/>：最大生命提高9%，移速降低2%。</c>
+Slay/Dehaka/V7/GeneRow/108/Recessive=<n/><c val="77ff77">隐性·致密组织 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_108_Recessive$"/>：生命提高18%，移速降低4%。</c>
+Slay/Dehaka/V7/GeneRow/108/Dormant=<n/><c val="888888">休眠·致密组织 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_108_Dormant$"/>：生命提高18%，移速降低4%。</c>
+Slay/Dehaka/V7/GeneRow/109/Dominant=<n/><c val="ffffcc00">显性·迅捷代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_109_Dominant$"/>：移速提高5%，每秒生命回复提高0.15。</c>
+Slay/Dehaka/V7/GeneRow/109/Recessive=<n/><c val="77ff77">隐性·迅捷代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_109_Recessive$"/>：移速提高10%，每秒回复0.3生命。</c>
+Slay/Dehaka/V7/GeneRow/109/Dormant=<n/><c val="888888">休眠·迅捷代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_109_Dormant$"/>：移速提高10%，每秒回复0.3生命。</c>
+Slay/Dehaka/V7/GeneRow/110/Dominant=<n/><c val="ffffcc00">显性·野性专注 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_110_Dominant$"/>：伤害提高7%，攻速降低2.5%。</c>
+Slay/Dehaka/V7/GeneRow/110/Recessive=<n/><c val="77ff77">隐性·野性专注 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_110_Recessive$"/>：伤害提高14%，攻速降低5%。</c>
+Slay/Dehaka/V7/GeneRow/110/Dormant=<n/><c val="888888">休眠·野性专注 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_110_Dormant$"/>：伤害提高14%，攻速降低5%。</c>
+Slay/Dehaka/V7/GeneRow/111/Dominant=<n/><c val="ffffcc00">显性·快速反应 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_111_Dominant$"/>：攻速提高6%，伤害降低2%。</c>
+Slay/Dehaka/V7/GeneRow/111/Recessive=<n/><c val="77ff77">隐性·快速反应 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_111_Recessive$"/>：攻速提高12%，伤害降低4%。</c>
+Slay/Dehaka/V7/GeneRow/111/Dormant=<n/><c val="888888">休眠·快速反应 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_111_Dormant$"/>：攻速提高12%，伤害降低4%。</c>
+Slay/Dehaka/V7/GeneRow/112/Dominant=<n/><c val="ffffcc00">显性·厚重几丁质 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_112_Dominant$"/>：护甲提高1，移速降低3%。</c>
+Slay/Dehaka/V7/GeneRow/112/Recessive=<n/><c val="77ff77">隐性·厚重几丁质 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_112_Recessive$"/>：护甲提高2，移速降低6%。</c>
+Slay/Dehaka/V7/GeneRow/112/Dormant=<n/><c val="888888">休眠·厚重几丁质 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_112_Dormant$"/>：护甲提高2，移速降低6%。</c>
+Slay/Dehaka/V7/GeneRow/113/Dominant=<n/><c val="ffffcc00">显性·薄甲猎手 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_113_Dominant$"/>：伤害提高9%，最大生命降低6%。</c>
+Slay/Dehaka/V7/GeneRow/113/Recessive=<n/><c val="77ff77">隐性·薄甲猎手 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_113_Recessive$"/>：伤害提高18%，生命降低12%。</c>
+Slay/Dehaka/V7/GeneRow/113/Dormant=<n/><c val="888888">休眠·薄甲猎手 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_113_Dormant$"/>：伤害提高18%，生命降低12%。</c>
+Slay/Dehaka/V7/GeneRow/114/Dominant=<n/><c val="ffffcc00">显性·长距警戒 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_114_Dominant$"/>：射程提高0.375，视野提高1。</c>
+Slay/Dehaka/V7/GeneRow/114/Recessive=<n/><c val="77ff77">隐性·长距警戒 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_114_Recessive$"/>：远程射程提高0.75，视野提高2。</c>
+Slay/Dehaka/V7/GeneRow/114/Dormant=<n/><c val="888888">休眠·长距警戒 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_114_Dormant$"/>：远程射程提高0.75，视野提高2。</c>
+Slay/Dehaka/V7/GeneRow/115/Dominant=<n/><c val="ffffcc00">显性·甲壳代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_115_Dominant$"/>：护甲提高0.5，每秒生命回复提高0.125。</c>
+Slay/Dehaka/V7/GeneRow/115/Recessive=<n/><c val="77ff77">隐性·甲壳代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_115_Recessive$"/>：护甲提高1，每秒回复0.25生命。</c>
+Slay/Dehaka/V7/GeneRow/115/Dormant=<n/><c val="888888">休眠·甲壳代谢 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_115_Dormant$"/>：护甲提高1，每秒回复0.25生命。</c>
+Slay/Dehaka/V7/GeneRow/116/Dominant=<n/><c val="ffffcc00">显性·侦猎体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_116_Dominant$"/>：视野提高2，移速提高3%，最大生命降低3%。</c>
+Slay/Dehaka/V7/GeneRow/116/Recessive=<n/><c val="77ff77">隐性·侦猎体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_116_Recessive$"/>：视野提高4、移速提高6%，生命降低6%。</c>
+Slay/Dehaka/V7/GeneRow/116/Dormant=<n/><c val="888888">休眠·侦猎体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_116_Dormant$"/>：视野提高4、移速提高6%，生命降低6%。</c>
+Slay/Dehaka/V7/GeneRow/117/Dominant=<n/><c val="ffffcc00">显性·巨型体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_117_Dominant$"/>：最大生命提高12.5%，攻速降低4%。</c>
+Slay/Dehaka/V7/GeneRow/117/Recessive=<n/><c val="77ff77">隐性·巨型体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_117_Recessive$"/>：生命提高25%，攻速降低8%。</c>
+Slay/Dehaka/V7/GeneRow/117/Dormant=<n/><c val="888888">休眠·巨型体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_117_Dormant$"/>：生命提高25%，攻速降低8%。</c>
+Slay/Dehaka/V7/GeneRow/118/Dominant=<n/><c val="ffffcc00">显性·轻盈体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_118_Dominant$"/>：移速提高7%，护甲降低0.5。</c>
+Slay/Dehaka/V7/GeneRow/118/Recessive=<n/><c val="77ff77">隐性·轻盈体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_118_Recessive$"/>：移速提高14%，护甲降低1。</c>
+Slay/Dehaka/V7/GeneRow/118/Dormant=<n/><c val="888888">休眠·轻盈体态 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_118_Dormant$"/>：移速提高14%，护甲降低1。</c>
+Slay/Dehaka/V7/GeneRow/119/Dominant=<n/><c val="ffffcc00">显性·层叠抗性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_119_Dominant$"/>：减伤提高5%，伤害降低2.5%。</c>
+Slay/Dehaka/V7/GeneRow/119/Recessive=<n/><c val="77ff77">隐性·层叠抗性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_119_Recessive$"/>：受到伤害降低10%，伤害降低5%。</c>
+Slay/Dehaka/V7/GeneRow/119/Dormant=<n/><c val="888888">休眠·层叠抗性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_119_Dormant$"/>：受到伤害降低10%，伤害降低5%。</c>
+Slay/Dehaka/V7/GeneRow/120/Dominant=<n/><c val="ffffcc00">显性·持续生长 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_120_Dominant$"/>：最大生命提高6%，每秒生命回复提高0.25。</c>
+Slay/Dehaka/V7/GeneRow/120/Recessive=<n/><c val="77ff77">隐性·持续生长 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_120_Recessive$"/>：生命提高12%，每秒回复0.5生命。</c>
+Slay/Dehaka/V7/GeneRow/120/Dormant=<n/><c val="888888">休眠·持续生长 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_120_Dormant$"/>：生命提高12%，每秒回复0.5生命。</c>
+Slay/Dehaka/V7/GeneRow/121/Dominant=<n/><c val="ffffcc00">显性·暴烈生长 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_121_Dominant$"/>：最大生命提高5%，伤害提高5%，移速降低2.5%。</c>
+Slay/Dehaka/V7/GeneRow/121/Recessive=<n/><c val="77ff77">隐性·暴烈生长 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_121_Recessive$"/>：生命提高10%、伤害提高10%，移速降低5%。</c>
+Slay/Dehaka/V7/GeneRow/121/Dormant=<n/><c val="888888">休眠·暴烈生长 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_121_Dormant$"/>：生命提高10%、伤害提高10%，移速降低5%。</c>
+Slay/Dehaka/V7/GeneRow/122/Dominant=<n/><c val="ffffcc00">显性·针体精炼 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_122_Dominant$"/>：射程提高0.25，攻速提高2.5%。</c>
+Slay/Dehaka/V7/GeneRow/122/Recessive=<n/><c val="77ff77">隐性·针体精炼 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_122_Recessive$"/>：远程射程提高0.5，攻速提高5%。</c>
+Slay/Dehaka/V7/GeneRow/122/Dormant=<n/><c val="888888">休眠·针体精炼 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_122_Dormant$"/>：远程射程提高0.5，攻速提高5%。</c>
+Slay/Dehaka/V7/GeneRow/123/Dominant=<n/><c val="ffffcc00">显性·顽强存续 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_123_Dominant$"/>：最大生命提高5%，护甲提高0.5，伤害降低1.5%。</c>
+Slay/Dehaka/V7/GeneRow/123/Recessive=<n/><c val="77ff77">隐性·顽强存续 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_123_Recessive$"/>：生命提高10%、护甲提高1，伤害降低3%。</c>
+Slay/Dehaka/V7/GeneRow/123/Dormant=<n/><c val="888888">休眠·顽强存续 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_123_Dormant$"/>：生命提高10%、护甲提高1，伤害降低3%。</c>
+Slay/Dehaka/V7/GeneRow/124/Dominant=<n/><c val="ffffcc00">显性·掠食节律 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_124_Dominant$"/>：攻速提高4%，移速提高3%。</c>
+Slay/Dehaka/V7/GeneRow/124/Recessive=<n/><c val="77ff77">隐性·掠食节律 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_124_Recessive$"/>：攻速提高8%、移速提高6%。</c>
+Slay/Dehaka/V7/GeneRow/124/Dormant=<n/><c val="888888">休眠·掠食节律 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_124_Dormant$"/>：攻速提高8%、移速提高6%。</c>
+Slay/Dehaka/V7/GeneRow/125/Dominant=<n/><c val="ffffcc00">显性·饮血本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_125_Dominant$"/>：普通攻击恢复实际伤害的2%生命。</c>
+Slay/Dehaka/V7/GeneRow/125/Recessive=<n/><c val="77ff77">隐性·饮血本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_125_Recessive$"/>：普通攻击恢复实际伤害的4%生命。</c>
+Slay/Dehaka/V7/GeneRow/125/Dormant=<n/><c val="888888">休眠·饮血本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_125_Dormant$"/>：普通攻击恢复实际伤害的4%生命。</c>
+Slay/Dehaka/V7/GeneRow/126/Dominant=<n/><c val="ffffcc00">显性·食腐本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_126_Dominant$"/>：击杀后每秒恢复0.5生命，持续4秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/126/Recessive=<n/><c val="77ff77">隐性·食腐本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_126_Recessive$"/>：击杀后每秒恢复1生命，持续4秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/126/Dormant=<n/><c val="888888">休眠·食腐本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_126_Dormant$"/>：击杀后每秒恢复1生命，持续4秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/127/Dominant=<n/><c val="ffffcc00">显性·毒性表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_127_Dominant$"/>：攻击附带持续伤害，4秒内造成6点伤害。</c>
+Slay/Dehaka/V7/GeneRow/127/Recessive=<n/><c val="77ff77">隐性·毒性表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_127_Recessive$"/>：攻击附加持续感染，4秒造成12点伤害。</c>
+Slay/Dehaka/V7/GeneRow/127/Dormant=<n/><c val="888888">休眠·毒性表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_127_Dormant$"/>：攻击附加持续感染，4秒造成12点伤害。</c>
+Slay/Dehaka/V7/GeneRow/128/Dominant=<n/><c val="ffffcc00">显性·震荡表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_128_Dominant$"/>：每6次攻击眩晕目标0.25秒。</c>
+Slay/Dehaka/V7/GeneRow/128/Recessive=<n/><c val="77ff77">隐性·震荡表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_128_Recessive$"/>：每6次攻击眩晕目标0.5秒。</c>
+Slay/Dehaka/V7/GeneRow/128/Dormant=<n/><c val="888888">休眠·震荡表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_128_Dormant$"/>：每6次攻击眩晕目标0.5秒。</c>
+Slay/Dehaka/V7/GeneRow/129/Dominant=<n/><c val="ffffcc00">显性·衰弱表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_129_Dominant$"/>：攻击使目标、攻速降低7.5%，持续3秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/129/Recessive=<n/><c val="77ff77">隐性·衰弱表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_129_Recessive$"/>：攻击使目标攻速降低15%，持续3秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/129/Dormant=<n/><c val="888888">休眠·衰弱表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_129_Dormant$"/>：攻击使目标攻速降低15%，持续3秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/130/Dominant=<n/><c val="ffffcc00">显性·标记表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_130_Dominant$"/>：攻击揭示目标3秒；冷却8秒。</c>
+Slay/Dehaka/V7/GeneRow/130/Recessive=<n/><c val="77ff77">隐性·标记表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_130_Recessive$"/>：攻击揭示目标6秒；冷却8秒。</c>
+Slay/Dehaka/V7/GeneRow/130/Dormant=<n/><c val="888888">休眠·标记表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_130_Dormant$"/>：攻击揭示目标6秒；冷却8秒。</c>
+Slay/Dehaka/V7/GeneRow/131/Dominant=<n/><c val="ffffcc00">显性·电感表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_131_Dominant$"/>：攻击附带4点弹射伤害，最多2个目标。</c>
+Slay/Dehaka/V7/GeneRow/131/Recessive=<n/><c val="77ff77">隐性·电感表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_131_Recessive$"/>：攻击向附近两名敌人释放8点伤害的电弧。</c>
+Slay/Dehaka/V7/GeneRow/131/Dormant=<n/><c val="888888">休眠·电感表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_131_Dormant$"/>：攻击向附近两名敌人释放8点伤害的电弧。</c>
+Slay/Dehaka/V7/GeneRow/132/Dominant=<n/><c val="ffffcc00">显性·碎裂表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_132_Dominant$"/>：攻击附带4点范围伤害。</c>
+Slay/Dehaka/V7/GeneRow/132/Recessive=<n/><c val="77ff77">隐性·碎裂表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_132_Recessive$"/>：攻击附带8点范围伤害，范围1.5。</c>
+Slay/Dehaka/V7/GeneRow/132/Dormant=<n/><c val="888888">休眠·碎裂表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_132_Dormant$"/>：攻击附带8点范围伤害，范围1.5。</c>
+Slay/Dehaka/V7/GeneRow/133/Dominant=<n/><c val="ffffcc00">显性·噬甲表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_133_Dominant$"/>：攻击使目标护甲-0.5，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/133/Recessive=<n/><c val="77ff77">隐性·噬甲表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_133_Recessive$"/>：攻击使目标护甲降低1，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/133/Dormant=<n/><c val="888888">休眠·噬甲表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_133_Dormant$"/>：攻击使目标护甲降低1，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/134/Dominant=<n/><c val="ffffcc00">显性·能量饥渴 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_134_Dominant$"/>：攻击消耗目标3点能量，恢复自身1.5生命；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/134/Recessive=<n/><c val="77ff77">隐性·能量饥渴 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_134_Recessive$"/>：攻击消耗目标6点能量，并恢复自身3生命；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/134/Dormant=<n/><c val="888888">休眠·能量饥渴 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_134_Dormant$"/>：攻击消耗目标6点能量，并恢复自身3生命；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/135/Dominant=<n/><c val="ffffcc00">显性·逃生反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_135_Dominant$"/>：生命低于30%时移速提高10%，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/135/Recessive=<n/><c val="77ff77">隐性·逃生反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_135_Recessive$"/>：生命低于30%时移速提高20%，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/135/Dormant=<n/><c val="888888">休眠·逃生反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_135_Dormant$"/>：生命低于30%时移速提高20%，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/136/Dominant=<n/><c val="ffffcc00">显性·狂乱反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_136_Dominant$"/>：生命低于40%时攻速提高9%，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/136/Recessive=<n/><c val="77ff77">隐性·狂乱反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_136_Recessive$"/>：生命低于40%时攻速提高18%，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/136/Dormant=<n/><c val="888888">休眠·狂乱反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_136_Dormant$"/>：生命低于40%时攻速提高18%，持续5秒。</c>
+Slay/Dehaka/V7/GeneRow/137/Dominant=<n/><c val="ffffcc00">显性·存活反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_137_Dominant$"/>：生命低于25%时，在4秒内恢复6%最大生命；冷却40秒。</c>
+Slay/Dehaka/V7/GeneRow/137/Recessive=<n/><c val="77ff77">隐性·存活反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_137_Recessive$"/>：生命低于25%时在4秒内恢复12%最大生命；冷却40秒。</c>
+Slay/Dehaka/V7/GeneRow/137/Dormant=<n/><c val="888888">休眠·存活反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_137_Dormant$"/>：生命低于25%时在4秒内恢复12%最大生命；冷却40秒。</c>
+Slay/Dehaka/V7/GeneRow/138/Dominant=<n/><c val="ffffcc00">显性·硬化反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_138_Dominant$"/>：生命低于35%时护甲提高1，持续6秒。</c>
+Slay/Dehaka/V7/GeneRow/138/Recessive=<n/><c val="77ff77">隐性·硬化反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_138_Recessive$"/>：生命低于35%时护甲提高2，持续6秒。</c>
+Slay/Dehaka/V7/GeneRow/138/Dormant=<n/><c val="888888">休眠·硬化反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_138_Dormant$"/>：生命低于35%时护甲提高2，持续6秒。</c>
+Slay/Dehaka/V7/GeneRow/139/Dominant=<n/><c val="ffffcc00">显性·蜃影反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_139_Dominant$"/>：生命低于30%时有50%概率生成1只诱饵，持续4秒；冷却35秒。</c>
+Slay/Dehaka/V7/GeneRow/139/Recessive=<n/><c val="77ff77">隐性·蜃影反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_139_Recessive$"/>：生命低于30%时生成1只诱饵，持续4秒；冷却35秒。</c>
+Slay/Dehaka/V7/GeneRow/139/Dormant=<n/><c val="888888">休眠·蜃影反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_139_Dormant$"/>：生命低于30%时生成1只诱饵，持续4秒；冷却35秒。</c>
+Slay/Dehaka/V7/GeneRow/140/Dominant=<n/><c val="ffffcc00">显性·伴生表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_140_Dominant$"/>：交战时有50%概率生成1只限时伴生体，持续10秒；冷却25秒。</c>
+Slay/Dehaka/V7/GeneRow/140/Recessive=<n/><c val="77ff77">隐性·伴生表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_140_Recessive$"/>：交战时孵化1只伴生跳虫，最多1只，持续10秒；冷却25秒。</c>
+Slay/Dehaka/V7/GeneRow/140/Dormant=<n/><c val="888888">休眠·伴生表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_140_Dormant$"/>：交战时孵化1只伴生跳虫，最多1只，持续10秒；冷却25秒。</c>
+Slay/Dehaka/V7/GeneRow/141/Dominant=<n/><c val="ffffcc00">显性·遗赠表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_141_Dominant$"/>：战斗死亡时治疗附近友军10生命。</c>
+Slay/Dehaka/V7/GeneRow/141/Recessive=<n/><c val="77ff77">隐性·遗赠表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_141_Recessive$"/>：战斗死亡时治疗附近友军20生命，范围3。</c>
+Slay/Dehaka/V7/GeneRow/141/Dormant=<n/><c val="888888">休眠·遗赠表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_141_Dormant$"/>：战斗死亡时治疗附近友军20生命，范围3。</c>
+Slay/Dehaka/V7/GeneRow/142/Dominant=<n/><c val="ffffcc00">显性·挥发表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_142_Dominant$"/>：战斗死亡时对附近敌人造成12.5伤害。</c>
+Slay/Dehaka/V7/GeneRow/142/Recessive=<n/><c val="77ff77">隐性·挥发表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_142_Recessive$"/>：战斗死亡时对附近敌人造成25伤害，范围2。</c>
+Slay/Dehaka/V7/GeneRow/142/Dormant=<n/><c val="888888">休眠·挥发表达 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_142_Dormant$"/>：战斗死亡时对附近敌人造成25伤害，范围2。</c>
+Slay/Dehaka/V7/GeneRow/143/Dominant=<n/><c val="ffffcc00">显性·育群记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_143_Dominant$"/>：战斗死亡时有50%概率生成1只限时伴生体，持续10秒。</c>
+Slay/Dehaka/V7/GeneRow/143/Recessive=<n/><c val="77ff77">隐性·育群记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_143_Recessive$"/>：战斗死亡时留下1只寄生虫，持续10秒。</c>
+Slay/Dehaka/V7/GeneRow/143/Dormant=<n/><c val="888888">休眠·育群记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_143_Dormant$"/>：战斗死亡时留下1只寄生虫，持续10秒。</c>
+Slay/Dehaka/V7/GeneRow/144/Dominant=<n/><c val="ffffcc00">显性·矿质回收 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_144_Dominant$"/>：击杀敌人有50%概率获得1晶体矿；冷却3秒。</c>
+Slay/Dehaka/V7/GeneRow/144/Recessive=<n/><c val="77ff77">隐性·矿质回收 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_144_Recessive$"/>：击杀敌人获得1晶体矿；冷却3秒。</c>
+Slay/Dehaka/V7/GeneRow/144/Dormant=<n/><c val="888888">休眠·矿质回收 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_144_Dormant$"/>：击杀敌人获得1晶体矿；冷却3秒。</c>
+Slay/Dehaka/V7/GeneRow/145/Dominant=<n/><c val="ffffcc00">显性·气质回收 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_145_Dominant$"/>：击杀敌人有50%概率获得1高能瓦斯；冷却8秒。</c>
+Slay/Dehaka/V7/GeneRow/145/Recessive=<n/><c val="77ff77">隐性·气质回收 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_145_Recessive$"/>：击杀敌人获得1高能瓦斯；冷却8秒。</c>
+Slay/Dehaka/V7/GeneRow/145/Dormant=<n/><c val="888888">休眠·气质回收 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_145_Dormant$"/>：击杀敌人获得1高能瓦斯；冷却8秒。</c>
+Slay/Dehaka/V7/GeneRow/146/Dominant=<n/><c val="ffffcc00">显性·精华回响 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_146_Dominant$"/>：击杀敌人有50%概率额外凝聚1点精华；冷却15秒。</c>
+Slay/Dehaka/V7/GeneRow/146/Recessive=<n/><c val="77ff77">隐性·精华回响 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_146_Recessive$"/>：击杀敌人额外凝聚1点精华；冷却15秒。</c>
+Slay/Dehaka/V7/GeneRow/146/Dormant=<n/><c val="888888">休眠·精华回响 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_146_Dormant$"/>：击杀敌人额外凝聚1点精华；冷却15秒。</c>
+Slay/Dehaka/V7/GeneRow/147/Dominant=<n/><c val="ffffcc00">显性·猎杀惯性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_147_Dominant$"/>：击杀后移速提高6%，持续4秒。</c>
+Slay/Dehaka/V7/GeneRow/147/Recessive=<n/><c val="77ff77">隐性·猎杀惯性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_147_Recessive$"/>：击杀后移速提高12%，持续4秒。</c>
+Slay/Dehaka/V7/GeneRow/147/Dormant=<n/><c val="888888">休眠·猎杀惯性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_147_Dormant$"/>：击杀后移速提高12%，持续4秒。</c>
+Slay/Dehaka/V7/GeneRow/148/Dominant=<n/><c val="ffffcc00">显性·进食狂热 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_148_Dominant$"/>：击杀后攻速提高6%，持续4秒。</c>
+Slay/Dehaka/V7/GeneRow/148/Recessive=<n/><c val="77ff77">隐性·进食狂热 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_148_Recessive$"/>：击杀后攻速提高12%，持续4秒。</c>
+Slay/Dehaka/V7/GeneRow/148/Dormant=<n/><c val="888888">休眠·进食狂热 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_148_Dormant$"/>：击杀后攻速提高12%，持续4秒。</c>
+Slay/Dehaka/V7/GeneRow/149/Dominant=<n/><c val="ffffcc00">显性·处决本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_149_Dominant$"/>：攻击符合条件的目标额外造成5伤害。</c>
+Slay/Dehaka/V7/GeneRow/149/Recessive=<n/><c val="77ff77">隐性·处决本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_149_Recessive$"/>：攻击生命低于25%的目标时额外造成10伤害。</c>
+Slay/Dehaka/V7/GeneRow/149/Dormant=<n/><c val="888888">休眠·处决本能 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_149_Dormant$"/>：攻击生命低于25%的目标时额外造成10伤害。</c>
+Slay/Dehaka/V7/GeneRow/150/Dominant=<n/><c val="ffffcc00">显性·破甲猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_150_Dominant$"/>：攻击符合条件的目标额外造成3伤害。</c>
+Slay/Dehaka/V7/GeneRow/150/Recessive=<n/><c val="77ff77">隐性·破甲猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_150_Recessive$"/>：攻击重甲目标时额外造成6伤害。</c>
+Slay/Dehaka/V7/GeneRow/150/Dormant=<n/><c val="888888">休眠·破甲猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_150_Dormant$"/>：攻击重甲目标时额外造成6伤害。</c>
+Slay/Dehaka/V7/GeneRow/151/Dominant=<n/><c val="ffffcc00">显性·弱体猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_151_Dominant$"/>：攻击符合条件的目标额外造成3伤害。</c>
+Slay/Dehaka/V7/GeneRow/151/Recessive=<n/><c val="77ff77">隐性·弱体猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_151_Recessive$"/>：攻击轻甲目标时额外造成6伤害。</c>
+Slay/Dehaka/V7/GeneRow/151/Dormant=<n/><c val="888888">休眠·弱体猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_151_Dormant$"/>：攻击轻甲目标时额外造成6伤害。</c>
+Slay/Dehaka/V7/GeneRow/152/Dominant=<n/><c val="ffffcc00">显性·逐空猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_152_Dominant$"/>：攻击符合条件的目标额外造成4伤害。</c>
+Slay/Dehaka/V7/GeneRow/152/Recessive=<n/><c val="77ff77">隐性·逐空猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_152_Recessive$"/>：攻击空中目标时额外造成8伤害。</c>
+Slay/Dehaka/V7/GeneRow/152/Dormant=<n/><c val="888888">休眠·逐空猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_152_Dormant$"/>：攻击空中目标时额外造成8伤害。</c>
+Slay/Dehaka/V7/GeneRow/153/Dominant=<n/><c val="ffffcc00">显性·噬生猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_153_Dominant$"/>：攻击符合条件的目标时恢复1.5生命；冷却4秒。</c>
+Slay/Dehaka/V7/GeneRow/153/Recessive=<n/><c val="77ff77">隐性·噬生猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_153_Recessive$"/>：攻击生物目标时恢复3生命；冷却4秒。</c>
+Slay/Dehaka/V7/GeneRow/153/Dormant=<n/><c val="888888">休眠·噬生猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_153_Dormant$"/>：攻击生物目标时恢复3生命；冷却4秒。</c>
+Slay/Dehaka/V7/GeneRow/154/Dominant=<n/><c val="ffffcc00">显性·噬械猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_154_Dominant$"/>：攻击符合条件的目标额外造成4伤害。</c>
+Slay/Dehaka/V7/GeneRow/154/Recessive=<n/><c val="77ff77">隐性·噬械猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_154_Recessive$"/>：攻击机械目标时额外造成8腐蚀伤害。</c>
+Slay/Dehaka/V7/GeneRow/154/Dormant=<n/><c val="888888">休眠·噬械猎性 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_154_Dormant$"/>：攻击机械目标时额外造成8腐蚀伤害。</c>
+Slay/Dehaka/V7/GeneRow/155/Dominant=<n/><c val="ffffcc00">显性·雷鸣反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_155_Dominant$"/>：受击时反击攻击者，造成3伤害；冷却4秒。</c>
+Slay/Dehaka/V7/GeneRow/155/Recessive=<n/><c val="77ff77">隐性·雷鸣反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_155_Recessive$"/>：受击时反击攻击者，造成6电击伤害；冷却4秒。</c>
+Slay/Dehaka/V7/GeneRow/155/Dormant=<n/><c val="888888">休眠·雷鸣反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_155_Dormant$"/>：受击时反击攻击者，造成6电击伤害；冷却4秒。</c>
+Slay/Dehaka/V7/GeneRow/156/Dominant=<n/><c val="ffffcc00">显性·黏附反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_156_Dominant$"/>：受击时使攻击者移速降低10%，持续2秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/156/Recessive=<n/><c val="77ff77">隐性·黏附反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_156_Recessive$"/>：受击时使攻击者移速降低20%，持续2秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/156/Dormant=<n/><c val="888888">休眠·黏附反射 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_156_Dormant$"/>：受击时使攻击者移速降低20%，持续2秒；冷却6秒。</c>
+Slay/Dehaka/V7/GeneRow/157/Dominant=<n/><c val="ffffcc00">显性·屏障记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_157_Dominant$"/>：受击时获得7.5点伤害吸收，持续3秒；冷却18秒。</c>
+Slay/Dehaka/V7/GeneRow/157/Recessive=<n/><c val="77ff77">隐性·屏障记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_157_Recessive$"/>：受击时获得15点伤害吸收，持续3秒；冷却18秒。</c>
+Slay/Dehaka/V7/GeneRow/157/Dormant=<n/><c val="888888">休眠·屏障记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_157_Dormant$"/>：受击时获得15点伤害吸收，持续3秒；冷却18秒。</c>
+Slay/Dehaka/V7/GeneRow/158/Dominant=<n/><c val="ffffcc00">显性·抗术记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_158_Dominant$"/>：受到的技能伤害降低4%。</c>
+Slay/Dehaka/V7/GeneRow/158/Recessive=<n/><c val="77ff77">隐性·抗术记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_158_Recessive$"/>：受到的技能伤害降低8%。</c>
+Slay/Dehaka/V7/GeneRow/158/Dormant=<n/><c val="888888">休眠·抗术记忆 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_158_Dormant$"/>：受到的技能伤害降低8%。</c>
+Slay/Dehaka/V7/GeneRow/159/Dominant=<n/><c val="ffffcc00">显性·族群互济 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_159_Dominant$"/>：附近友军每秒恢复0.15生命，范围3；同类光环不叠加。</c>
+Slay/Dehaka/V7/GeneRow/159/Recessive=<n/><c val="77ff77">隐性·族群互济 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_159_Recessive$"/>：附近友军每秒回复0.3生命，范围3；同类光环不叠加。</c>
+Slay/Dehaka/V7/GeneRow/159/Dormant=<n/><c val="888888">休眠·族群互济 ×<d ref="$BehaviorStackCount:AP_DH_GeneInfo_159_Dormant$"/>：附近友军每秒回复0.3生命，范围3；同类光环不叠加。</c>
+Button/Tooltip/AP_DH_InfoGenes_0=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_0=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_1=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_1=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_2=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_2=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_3=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_3=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_4=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_4=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_5=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_5=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_6=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_6=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_7=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_7=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_8=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_8=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_9=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_9=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_10=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_10=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_11=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_11=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_12=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_12=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_13=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_13=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_14=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_14=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_15=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_15=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_16=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_16=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_17=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_17=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_18=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_18=已装配器官：
+Button/Tooltip/AP_DH_InfoGenes_19=额外装配基因：
+Button/Tooltip/AP_DH_InfoOrgans_19=已装配器官：
+RequirementNode/Tooltip/AP_DH_Module_14_CountAtUnit=装备延展喷射腔。
+RequirementNode/Tooltip/AP_DH_Module_14_OrLegacy_Use=装备延展喷射腔。
+RequirementNode/Tooltip/AP_DH_Module_14_OrLegacy_Show=装备延展喷射腔。
+RequirementNode/Tooltip/AP_DH_Module_15_CountAtUnit=装备腐蚀胆囊。
+RequirementNode/Tooltip/AP_DH_Module_15_OrLegacy_Use=装备腐蚀胆囊。
+RequirementNode/Tooltip/AP_DH_Module_15_OrLegacy_Show=装备腐蚀胆囊。
+RequirementNode/Tooltip/AP_DH_Module_16_CountAtUnit=装备破甲刺腺。
+RequirementNode/Tooltip/AP_DH_Module_16_OrLegacy_Use=装备破甲刺腺。
+RequirementNode/Tooltip/AP_DH_Module_16_OrLegacy_Show=装备破甲刺腺。
+RequirementNode/Tooltip/AP_DH_Module_17_CountAtUnit=装备冲撞腱束。
+RequirementNode/Tooltip/AP_DH_Module_17_OrLegacy_Use=装备冲撞腱束。
+RequirementNode/Tooltip/AP_DH_Module_18_CountAtUnit=装备再生囊腔。
+RequirementNode/Tooltip/AP_DH_Module_18_OrLegacy_Use=装备再生囊腔。
+RequirementNode/Tooltip/AP_DH_Module_19_CountAtUnit=装备震荡骨锤。
+RequirementNode/Tooltip/AP_DH_Module_19_OrLegacy_Use=装备震荡骨锤。
+RequirementNode/Tooltip/AP_DH_Module_19_OrLegacy_Show=装备震荡骨锤。
+RequirementNode/Tooltip/AP_DH_Module_20_CountAtUnit=装备庇护甲板。
+RequirementNode/Tooltip/AP_DH_Module_20_OrLegacy_Use=装备庇护甲板。
+RequirementNode/Tooltip/AP_DH_Module_21_CountAtUnit=装备棘刺冠。
+RequirementNode/Tooltip/AP_DH_Module_21_OrLegacy_Use=装备棘刺冠。
+RequirementNode/Tooltip/AP_DH_Module_22_CountAtUnit=装备变形甲壳。
+RequirementNode/Tooltip/AP_DH_Module_22_OrLegacy_Use=装备变形甲壳。
+RequirementNode/Tooltip/AP_DH_Module_23_CountAtUnit=装备重构胚囊。
+RequirementNode/Tooltip/AP_DH_Module_23_OrLegacy_Use=装备重构胚囊。
+RequirementNode/Tooltip/AP_DH_Module_23_OrLegacy_Show=装备重构胚囊。
+RequirementNode/Tooltip/AP_DH_Module_24_CountAtUnit=装备狂怒气囊。
+RequirementNode/Tooltip/AP_DH_Module_24_OrLegacy_Use=装备狂怒气囊。
+RequirementNode/Tooltip/AP_DH_Module_25_CountAtUnit=装备爆裂孢子腺。
+RequirementNode/Tooltip/AP_DH_Module_25_OrLegacy_Use=装备爆裂孢子腺。
+Unit/Name/AP_DH_ModuleSummon_Broodling=伴生巢虫
+Unit/Description/AP_DH_ModuleSummon_Broodling=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_Zergling=伴生跳虫
+Unit/Description/AP_DH_ModuleSummon_Zergling=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_Locust=伴生蝗虫
+Unit/Description/AP_DH_ModuleSummon_Locust=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_LocustFlying=伴生飞蝗
+Unit/Description/AP_DH_ModuleSummon_LocustFlying=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_Creeper=伴生掘地虫
+Unit/Description/AP_DH_ModuleSummon_Creeper=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_CreeperFlying=伴生飞行掘地虫
+Unit/Description/AP_DH_ModuleSummon_CreeperFlying=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_Healer=修复共生体
+Unit/Description/AP_DH_ModuleSummon_Healer=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_HealerAir=飞行修复共生体
+Unit/Description/AP_DH_ModuleSummon_HealerAir=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_Decoy=基因诱饵
+Unit/Description/AP_DH_ModuleSummon_Decoy=由已装配的器官或基因生成的临时共生体。
+Unit/Name/AP_DH_ModuleSummon_DecoyAir=飞行基因诱饵
+Unit/Description/AP_DH_ModuleSummon_DecoyAir=由已装配的器官或基因生成的临时共生体。
+Abil/Name/AP_DH_GlevigArmyTrain=格里维格的巢穴训练
+Abil/EditorPrefix/AP_DH_GlevigArmyTrain=德哈卡 - 
+Button/Tooltip/AP_DH_AdvancedArmy_3=在格里维格的巢穴训练原始点火虫。需要在商店购买此单位，并完成格里维格的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_3_Req_Use=已完成格里维格的巢穴
+Button/Tooltip/AP_DH_AdvancedArmy_5=在格里维格的巢穴训练掠食龙。需要在商店购买此单位，并完成格里维格的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_5_Req_Use=已完成格里维格的巢穴
+Button/Tooltip/AP_DH_AdvancedArmy_6=在格里维格的巢穴训练穿刺者。需要在商店购买此单位，并完成格里维格的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_6_Req_Use=已完成格里维格的巢穴
+Button/Tooltip/AP_DH_DehakaGlevigStructure=直接训练原始点火虫、掠食龙、穿刺者。各单位仍需在商店购买。<n/><n/><c val="ffff8a">解锁：</c><n/>- 原始战争之巢训练原始蟑螂和原始刺蛇；原始工蜂孵化原始蠕虫<n/><n/>巢穴无需购买首领即可建造；购买对应首领卡后，可从顶部召唤该首领。
+Abil/Name/AP_DH_MurvarArmyTrain=穆尔瓦的巢穴训练
+Abil/EditorPrefix/AP_DH_MurvarArmyTrain=德哈卡 - 
+Button/Tooltip/AP_DH_AdvancedArmy_8=在穆尔瓦的巢穴训练掘地虫宿主。需要在商店购买此单位，并完成穆尔瓦的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_8_Req_Use=已完成穆尔瓦的巢穴
+Button/Tooltip/AP_DH_AdvancedArmy_9=在穆尔瓦的巢穴训练原始异龙。需要在商店购买此单位，并完成穆尔瓦的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_9_Req_Use=已完成穆尔瓦的巢穴
+Button/Tooltip/AP_DH_AdvancedArmy_10=在穆尔瓦的巢穴训练原始守护者。需要在商店购买此单位，并完成穆尔瓦的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_10_Req_Use=已完成穆尔瓦的巢穴
+Button/Tooltip/AP_DH_DehakaMurvarStructure=直接训练掘地虫宿主、原始异龙、原始守护者。各单位仍需在商店购买。<n/><n/><c val="ffff8a">解锁：</c><n/>- 原始战争之巢训练原始宿主<n/><n/>巢穴无需购买首领即可建造；购买对应首领卡后，可从顶部召唤该首领。
+Abil/Name/AP_DH_DakrunArmyTrain=达克伦的巢穴训练
+Abil/EditorPrefix/AP_DH_DakrunArmyTrain=德哈卡 - 
+Button/Tooltip/AP_DH_AdvancedArmy_11=在达克伦的巢穴训练暴龙兽。需要在商店购买此单位，并完成达克伦的巢穴。
+RequirementNode/Tooltip/AP_DH_AdvancedArmy_11_Req_Use=已完成达克伦的巢穴
+Button/Tooltip/AP_DH_DehakaDakrunStructure=直接训练暴龙兽。各单位仍需在商店购买。<n/><n/><c val="ffff8a">解锁：</c><n/>- 原始战争之巢训练原始雷兽<n/><n/>巢穴无需购买首领即可建造；购买对应首领卡后，可从顶部召唤该首领。
+Button/Tooltip/AP_DH_DehakaBarracks=训练原始跳虫、原始蟑螂、原始刺蛇、原始宿主和原始雷兽。各单位仍需在商店购买，并满足对应巢穴科技条件。<n/><n/>原始进阶单位由对应首领巢穴直接训练。
+Button/Name/AP_DH_AdvancedArmy_3=原始点火虫
+Button/Name/AP_DH_AdvancedArmy_5=掠食龙
+Button/Name/AP_DH_AdvancedArmy_6=穿刺者
+Button/Name/AP_DH_AdvancedArmy_8=掘地虫宿主
+Button/Name/AP_DH_AdvancedArmy_9=原始异龙
+Button/Name/AP_DH_AdvancedArmy_10=原始守护者
+Button/Name/AP_DH_AdvancedArmy_11=暴龙兽
+Slay/Dehaka/InfoRow/GeneRow/5/Dominant=<n/>显性·旺盛代谢 ×{count}：最大生命值提高10%。
+Slay/Dehaka/InfoRow/GeneRow/5/Dormant=<n/><c val="888888">隐性·旺盛代谢 ×{count}：最大生命值提高20%。</c>
+Slay/Dehaka/InfoRow/GeneRow/5/Recessive=<n/>隐性·旺盛代谢 ×{count}：最大生命值提高20%。
+Slay/Dehaka/InfoRow/GeneRow/6/Dominant=<n/>显性·狂暴表达 ×{count}：攻击速度提高7.5%。
+Slay/Dehaka/InfoRow/GeneRow/6/Dormant=<n/><c val="888888">隐性·狂暴表达 ×{count}：攻击速度提高15%。</c>
+Slay/Dehaka/InfoRow/GeneRow/6/Recessive=<n/>隐性·狂暴表达 ×{count}：攻击速度提高15%。
+Slay/Dehaka/InfoRow/GeneRow/7/Dominant=<n/>显性·稳态基因 ×{count}：护甲提高1，移动速度降低2.5%。
+Slay/Dehaka/InfoRow/GeneRow/7/Dormant=<n/><c val="888888">隐性·稳态基因 ×{count}：护甲提高2，移动速度降低5%。</c>
+Slay/Dehaka/InfoRow/GeneRow/7/Recessive=<n/>隐性·稳态基因 ×{count}：护甲提高2，移动速度降低5%。
+Slay/Dehaka/InfoRow/GeneRow/None=<n/>无额外基因。
+Slay/Dehaka/InfoRow/OrganRow/0/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/0/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/0/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/0/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/0/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/0/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/0/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/0/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/0/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/1/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/1/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/1/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/1/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/1/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/1/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/1/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/1/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/1/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/10/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/10/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/10/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/10/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/10/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/10/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/10/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/10/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/10/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/11/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/11/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/11/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/11/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/11/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/11/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/11/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/11/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/11/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/12/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/12/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/12/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/12/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/12/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/12/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/12/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/12/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/12/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/13/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/13/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/13/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/13/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/13/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/13/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/13/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/13/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/13/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/14/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/14/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/14/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/14/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/14/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/14/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/14/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/14/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/14/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/15/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/15/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/15/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/15/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/15/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/15/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/15/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/15/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/15/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/16/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/16/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/16/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/16/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/16/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/16/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/16/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/16/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/16/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/17/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/17/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/17/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/17/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/17/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/17/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/17/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/17/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/17/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/18/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/18/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/18/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/18/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/18/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/18/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/18/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/18/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/18/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/19/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/19/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/19/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/19/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/19/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/19/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/19/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/19/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/19/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/2/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/2/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/2/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/2/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/2/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/2/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/2/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/2/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/2/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/3/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/3/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/3/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/3/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/3/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/3/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/3/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/3/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/3/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/4/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/4/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/4/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/4/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/4/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/4/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/4/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/4/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/4/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/5/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/5/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/5/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/5/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/5/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/5/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/5/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/5/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/5/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/6/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/6/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/6/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/6/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/6/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/6/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/6/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/6/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/6/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/7/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/7/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/7/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/7/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/7/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/7/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/7/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/7/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/7/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/8/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/8/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/8/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/8/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/8/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/8/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/8/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/8/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/8/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/9/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：每件使最大生命值提高15%。
+Slay/Dehaka/InfoRow/OrganRow/9/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：每件使护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/9/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：每件使最大生命值提高15%，护甲提高1点。
+Slay/Dehaka/InfoRow/OrganRow/9/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：每件先使原武器伤害提高10%，再由脊针爬虫独立攻击，造成强化后原武器伤害的50%。
+Slay/Dehaka/InfoRow/OrganRow/9/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：每件使移动速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/9/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：每件使攻击速度提高10%。
+Slay/Dehaka/InfoRow/OrganRow/9/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：每件使伤害提高10%。
+Slay/Dehaka/InfoRow/OrganRow/9/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：每件使伤害提高15%，攻击速度降低5%。
+Slay/Dehaka/InfoRow/OrganRow/9/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：每件使移动速度提高15%，最大生命值降低5%。
+Slay/Dehaka/InfoRow/OrganRow/None=<n/>未装配额外器官。
+Slay/Dehaka/InfoRow/V7/GeneRow/108/Dominant=<n/><c val="ffffcc00">显性·致密组织 ×{count}：最大生命提高9%，移速降低2%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/108/Dormant=<n/><c val="888888">休眠·致密组织 ×{count}：生命提高18%，移速降低4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/108/Recessive=<n/><c val="77ff77">隐性·致密组织 ×{count}：生命提高18%，移速降低4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/109/Dominant=<n/><c val="ffffcc00">显性·迅捷代谢 ×{count}：移速提高5%，每秒生命回复提高0.15。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/109/Dormant=<n/><c val="888888">休眠·迅捷代谢 ×{count}：移速提高10%，每秒回复0.3生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/109/Recessive=<n/><c val="77ff77">隐性·迅捷代谢 ×{count}：移速提高10%，每秒回复0.3生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/110/Dominant=<n/><c val="ffffcc00">显性·野性专注 ×{count}：伤害提高7%，攻速降低2.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/110/Dormant=<n/><c val="888888">休眠·野性专注 ×{count}：伤害提高14%，攻速降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/110/Recessive=<n/><c val="77ff77">隐性·野性专注 ×{count}：伤害提高14%，攻速降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/111/Dominant=<n/><c val="ffffcc00">显性·快速反应 ×{count}：攻速提高6%，伤害降低2%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/111/Dormant=<n/><c val="888888">休眠·快速反应 ×{count}：攻速提高12%，伤害降低4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/111/Recessive=<n/><c val="77ff77">隐性·快速反应 ×{count}：攻速提高12%，伤害降低4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/112/Dominant=<n/><c val="ffffcc00">显性·厚重几丁质 ×{count}：护甲提高1，移速降低3%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/112/Dormant=<n/><c val="888888">休眠·厚重几丁质 ×{count}：护甲提高2，移速降低6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/112/Recessive=<n/><c val="77ff77">隐性·厚重几丁质 ×{count}：护甲提高2，移速降低6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/113/Dominant=<n/><c val="ffffcc00">显性·薄甲猎手 ×{count}：伤害提高9%，最大生命降低6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/113/Dormant=<n/><c val="888888">休眠·薄甲猎手 ×{count}：伤害提高18%，生命降低12%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/113/Recessive=<n/><c val="77ff77">隐性·薄甲猎手 ×{count}：伤害提高18%，生命降低12%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/114/Dominant=<n/><c val="ffffcc00">显性·长距警戒 ×{count}：射程提高0.375，视野提高1。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/114/Dormant=<n/><c val="888888">休眠·长距警戒 ×{count}：远程射程提高0.75，视野提高2。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/114/Recessive=<n/><c val="77ff77">隐性·长距警戒 ×{count}：远程射程提高0.75，视野提高2。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/115/Dominant=<n/><c val="ffffcc00">显性·甲壳代谢 ×{count}：护甲提高0.5，每秒生命回复提高0.125。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/115/Dormant=<n/><c val="888888">休眠·甲壳代谢 ×{count}：护甲提高1，每秒回复0.25生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/115/Recessive=<n/><c val="77ff77">隐性·甲壳代谢 ×{count}：护甲提高1，每秒回复0.25生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/116/Dominant=<n/><c val="ffffcc00">显性·侦猎体态 ×{count}：视野提高2，移速提高3%，最大生命降低3%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/116/Dormant=<n/><c val="888888">休眠·侦猎体态 ×{count}：视野提高4、移速提高6%，生命降低6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/116/Recessive=<n/><c val="77ff77">隐性·侦猎体态 ×{count}：视野提高4、移速提高6%，生命降低6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/117/Dominant=<n/><c val="ffffcc00">显性·巨型体态 ×{count}：最大生命提高12.5%，攻速降低4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/117/Dormant=<n/><c val="888888">休眠·巨型体态 ×{count}：生命提高25%，攻速降低8%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/117/Recessive=<n/><c val="77ff77">隐性·巨型体态 ×{count}：生命提高25%，攻速降低8%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/118/Dominant=<n/><c val="ffffcc00">显性·轻盈体态 ×{count}：移速提高7%，护甲降低0.5。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/118/Dormant=<n/><c val="888888">休眠·轻盈体态 ×{count}：移速提高14%，护甲降低1。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/118/Recessive=<n/><c val="77ff77">隐性·轻盈体态 ×{count}：移速提高14%，护甲降低1。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/119/Dominant=<n/><c val="ffffcc00">显性·层叠抗性 ×{count}：减伤提高5%，伤害降低2.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/119/Dormant=<n/><c val="888888">休眠·层叠抗性 ×{count}：受到伤害降低10%，伤害降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/119/Recessive=<n/><c val="77ff77">隐性·层叠抗性 ×{count}：受到伤害降低10%，伤害降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/120/Dominant=<n/><c val="ffffcc00">显性·持续生长 ×{count}：最大生命提高6%，每秒生命回复提高0.25。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/120/Dormant=<n/><c val="888888">休眠·持续生长 ×{count}：生命提高12%，每秒回复0.5生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/120/Recessive=<n/><c val="77ff77">隐性·持续生长 ×{count}：生命提高12%，每秒回复0.5生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/121/Dominant=<n/><c val="ffffcc00">显性·暴烈生长 ×{count}：最大生命提高5%，伤害提高5%，移速降低2.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/121/Dormant=<n/><c val="888888">休眠·暴烈生长 ×{count}：生命提高10%、伤害提高10%，移速降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/121/Recessive=<n/><c val="77ff77">隐性·暴烈生长 ×{count}：生命提高10%、伤害提高10%，移速降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/122/Dominant=<n/><c val="ffffcc00">显性·针体精炼 ×{count}：射程提高0.25，攻速提高2.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/122/Dormant=<n/><c val="888888">休眠·针体精炼 ×{count}：远程射程提高0.5，攻速提高5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/122/Recessive=<n/><c val="77ff77">隐性·针体精炼 ×{count}：远程射程提高0.5，攻速提高5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/123/Dominant=<n/><c val="ffffcc00">显性·顽强存续 ×{count}：最大生命提高5%，护甲提高0.5，伤害降低1.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/123/Dormant=<n/><c val="888888">休眠·顽强存续 ×{count}：生命提高10%、护甲提高1，伤害降低3%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/123/Recessive=<n/><c val="77ff77">隐性·顽强存续 ×{count}：生命提高10%、护甲提高1，伤害降低3%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/124/Dominant=<n/><c val="ffffcc00">显性·掠食节律 ×{count}：攻速提高4%，移速提高3%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/124/Dormant=<n/><c val="888888">休眠·掠食节律 ×{count}：攻速提高8%、移速提高6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/124/Recessive=<n/><c val="77ff77">隐性·掠食节律 ×{count}：攻速提高8%、移速提高6%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/125/Dominant=<n/><c val="ffffcc00">显性·饮血本能 ×{count}：普通攻击恢复实际伤害的2%生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/125/Dormant=<n/><c val="888888">休眠·饮血本能 ×{count}：普通攻击恢复实际伤害的4%生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/125/Recessive=<n/><c val="77ff77">隐性·饮血本能 ×{count}：普通攻击恢复实际伤害的4%生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/126/Dominant=<n/><c val="ffffcc00">显性·食腐本能 ×{count}：击杀后每秒恢复0.5生命，持续4秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/126/Dormant=<n/><c val="888888">休眠·食腐本能 ×{count}：击杀后每秒恢复1生命，持续4秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/126/Recessive=<n/><c val="77ff77">隐性·食腐本能 ×{count}：击杀后每秒恢复1生命，持续4秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/127/Dominant=<n/><c val="ffffcc00">显性·毒性表达 ×{count}：攻击附带持续伤害，4秒内造成6点伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/127/Dormant=<n/><c val="888888">休眠·毒性表达 ×{count}：攻击附加持续感染，4秒造成12点伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/127/Recessive=<n/><c val="77ff77">隐性·毒性表达 ×{count}：攻击附加持续感染，4秒造成12点伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/128/Dominant=<n/><c val="ffffcc00">显性·震荡表达 ×{count}：每6次攻击眩晕目标0.25秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/128/Dormant=<n/><c val="888888">休眠·震荡表达 ×{count}：每6次攻击眩晕目标0.5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/128/Recessive=<n/><c val="77ff77">隐性·震荡表达 ×{count}：每6次攻击眩晕目标0.5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/129/Dominant=<n/><c val="ffffcc00">显性·衰弱表达 ×{count}：攻击使目标、攻速降低7.5%，持续3秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/129/Dormant=<n/><c val="888888">休眠·衰弱表达 ×{count}：攻击使目标攻速降低15%，持续3秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/129/Recessive=<n/><c val="77ff77">隐性·衰弱表达 ×{count}：攻击使目标攻速降低15%，持续3秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/130/Dominant=<n/><c val="ffffcc00">显性·标记表达 ×{count}：攻击揭示目标3秒；冷却8秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/130/Dormant=<n/><c val="888888">休眠·标记表达 ×{count}：攻击揭示目标6秒；冷却8秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/130/Recessive=<n/><c val="77ff77">隐性·标记表达 ×{count}：攻击揭示目标6秒；冷却8秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/131/Dominant=<n/><c val="ffffcc00">显性·电感表达 ×{count}：攻击附带4点弹射伤害，最多2个目标。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/131/Dormant=<n/><c val="888888">休眠·电感表达 ×{count}：攻击向附近两名敌人释放8点伤害的电弧。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/131/Recessive=<n/><c val="77ff77">隐性·电感表达 ×{count}：攻击向附近两名敌人释放8点伤害的电弧。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/132/Dominant=<n/><c val="ffffcc00">显性·碎裂表达 ×{count}：攻击附带4点范围伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/132/Dormant=<n/><c val="888888">休眠·碎裂表达 ×{count}：攻击附带8点范围伤害，范围1.5。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/132/Recessive=<n/><c val="77ff77">隐性·碎裂表达 ×{count}：攻击附带8点范围伤害，范围1.5。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/133/Dominant=<n/><c val="ffffcc00">显性·噬甲表达 ×{count}：攻击使目标护甲-0.5，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/133/Dormant=<n/><c val="888888">休眠·噬甲表达 ×{count}：攻击使目标护甲降低1，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/133/Recessive=<n/><c val="77ff77">隐性·噬甲表达 ×{count}：攻击使目标护甲降低1，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/134/Dominant=<n/><c val="ffffcc00">显性·能量饥渴 ×{count}：攻击消耗目标3点能量，恢复自身1.5生命；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/134/Dormant=<n/><c val="888888">休眠·能量饥渴 ×{count}：攻击消耗目标6点能量，并恢复自身3生命；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/134/Recessive=<n/><c val="77ff77">隐性·能量饥渴 ×{count}：攻击消耗目标6点能量，并恢复自身3生命；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/135/Dominant=<n/><c val="ffffcc00">显性·逃生反射 ×{count}：生命低于30%时移速提高10%，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/135/Dormant=<n/><c val="888888">休眠·逃生反射 ×{count}：生命低于30%时移速提高20%，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/135/Recessive=<n/><c val="77ff77">隐性·逃生反射 ×{count}：生命低于30%时移速提高20%，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/136/Dominant=<n/><c val="ffffcc00">显性·狂乱反射 ×{count}：生命低于40%时攻速提高9%，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/136/Dormant=<n/><c val="888888">休眠·狂乱反射 ×{count}：生命低于40%时攻速提高18%，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/136/Recessive=<n/><c val="77ff77">隐性·狂乱反射 ×{count}：生命低于40%时攻速提高18%，持续5秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/137/Dominant=<n/><c val="ffffcc00">显性·存活反射 ×{count}：生命低于25%时，在4秒内恢复6%最大生命；冷却40秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/137/Dormant=<n/><c val="888888">休眠·存活反射 ×{count}：生命低于25%时在4秒内恢复12%最大生命；冷却40秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/137/Recessive=<n/><c val="77ff77">隐性·存活反射 ×{count}：生命低于25%时在4秒内恢复12%最大生命；冷却40秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/138/Dominant=<n/><c val="ffffcc00">显性·硬化反射 ×{count}：生命低于35%时护甲提高1，持续6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/138/Dormant=<n/><c val="888888">休眠·硬化反射 ×{count}：生命低于35%时护甲提高2，持续6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/138/Recessive=<n/><c val="77ff77">隐性·硬化反射 ×{count}：生命低于35%时护甲提高2，持续6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/139/Dominant=<n/><c val="ffffcc00">显性·蜃影反射 ×{count}：生命低于30%时有50%概率生成1只诱饵，持续4秒；冷却35秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/139/Dormant=<n/><c val="888888">休眠·蜃影反射 ×{count}：生命低于30%时生成1只诱饵，持续4秒；冷却35秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/139/Recessive=<n/><c val="77ff77">隐性·蜃影反射 ×{count}：生命低于30%时生成1只诱饵，持续4秒；冷却35秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/140/Dominant=<n/><c val="ffffcc00">显性·伴生表达 ×{count}：交战时有50%概率生成1只限时伴生体，持续10秒；冷却25秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/140/Dormant=<n/><c val="888888">休眠·伴生表达 ×{count}：交战时孵化1只伴生跳虫，最多1只，持续10秒；冷却25秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/140/Recessive=<n/><c val="77ff77">隐性·伴生表达 ×{count}：交战时孵化1只伴生跳虫，最多1只，持续10秒；冷却25秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/141/Dominant=<n/><c val="ffffcc00">显性·遗赠表达 ×{count}：战斗死亡时治疗附近友军10生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/141/Dormant=<n/><c val="888888">休眠·遗赠表达 ×{count}：战斗死亡时治疗附近友军20生命，范围3。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/141/Recessive=<n/><c val="77ff77">隐性·遗赠表达 ×{count}：战斗死亡时治疗附近友军20生命，范围3。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/142/Dominant=<n/><c val="ffffcc00">显性·挥发表达 ×{count}：战斗死亡时对附近敌人造成12.5伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/142/Dormant=<n/><c val="888888">休眠·挥发表达 ×{count}：战斗死亡时对附近敌人造成25伤害，范围2。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/142/Recessive=<n/><c val="77ff77">隐性·挥发表达 ×{count}：战斗死亡时对附近敌人造成25伤害，范围2。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/143/Dominant=<n/><c val="ffffcc00">显性·育群记忆 ×{count}：战斗死亡时有50%概率生成1只限时伴生体，持续10秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/143/Dormant=<n/><c val="888888">休眠·育群记忆 ×{count}：战斗死亡时留下1只寄生虫，持续10秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/143/Recessive=<n/><c val="77ff77">隐性·育群记忆 ×{count}：战斗死亡时留下1只寄生虫，持续10秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/144/Dominant=<n/><c val="ffffcc00">显性·矿质回收 ×{count}：击杀敌人有50%概率获得1晶体矿；冷却3秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/144/Dormant=<n/><c val="888888">休眠·矿质回收 ×{count}：击杀敌人获得1晶体矿；冷却3秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/144/Recessive=<n/><c val="77ff77">隐性·矿质回收 ×{count}：击杀敌人获得1晶体矿；冷却3秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/145/Dominant=<n/><c val="ffffcc00">显性·气质回收 ×{count}：击杀敌人有50%概率获得1高能瓦斯；冷却8秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/145/Dormant=<n/><c val="888888">休眠·气质回收 ×{count}：击杀敌人获得1高能瓦斯；冷却8秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/145/Recessive=<n/><c val="77ff77">隐性·气质回收 ×{count}：击杀敌人获得1高能瓦斯；冷却8秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/146/Dominant=<n/><c val="ffffcc00">显性·精华回响 ×{count}：击杀敌人有50%概率额外凝聚1点精华；冷却15秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/146/Dormant=<n/><c val="888888">休眠·精华回响 ×{count}：击杀敌人额外凝聚1点精华；冷却15秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/146/Recessive=<n/><c val="77ff77">隐性·精华回响 ×{count}：击杀敌人额外凝聚1点精华；冷却15秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/147/Dominant=<n/><c val="ffffcc00">显性·猎杀惯性 ×{count}：击杀后移速提高6%，持续4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/147/Dormant=<n/><c val="888888">休眠·猎杀惯性 ×{count}：击杀后移速提高12%，持续4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/147/Recessive=<n/><c val="77ff77">隐性·猎杀惯性 ×{count}：击杀后移速提高12%，持续4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/148/Dominant=<n/><c val="ffffcc00">显性·进食狂热 ×{count}：击杀后攻速提高6%，持续4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/148/Dormant=<n/><c val="888888">休眠·进食狂热 ×{count}：击杀后攻速提高12%，持续4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/148/Recessive=<n/><c val="77ff77">隐性·进食狂热 ×{count}：击杀后攻速提高12%，持续4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/149/Dominant=<n/><c val="ffffcc00">显性·处决本能 ×{count}：攻击符合条件的目标额外造成5伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/149/Dormant=<n/><c val="888888">休眠·处决本能 ×{count}：攻击生命低于25%的目标时额外造成10伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/149/Recessive=<n/><c val="77ff77">隐性·处决本能 ×{count}：攻击生命低于25%的目标时额外造成10伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/150/Dominant=<n/><c val="ffffcc00">显性·破甲猎性 ×{count}：攻击符合条件的目标额外造成3伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/150/Dormant=<n/><c val="888888">休眠·破甲猎性 ×{count}：攻击重甲目标时额外造成6伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/150/Recessive=<n/><c val="77ff77">隐性·破甲猎性 ×{count}：攻击重甲目标时额外造成6伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/151/Dominant=<n/><c val="ffffcc00">显性·弱体猎性 ×{count}：攻击符合条件的目标额外造成3伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/151/Dormant=<n/><c val="888888">休眠·弱体猎性 ×{count}：攻击轻甲目标时额外造成6伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/151/Recessive=<n/><c val="77ff77">隐性·弱体猎性 ×{count}：攻击轻甲目标时额外造成6伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/152/Dominant=<n/><c val="ffffcc00">显性·逐空猎性 ×{count}：攻击符合条件的目标额外造成4伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/152/Dormant=<n/><c val="888888">休眠·逐空猎性 ×{count}：攻击空中目标时额外造成8伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/152/Recessive=<n/><c val="77ff77">隐性·逐空猎性 ×{count}：攻击空中目标时额外造成8伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/153/Dominant=<n/><c val="ffffcc00">显性·噬生猎性 ×{count}：攻击符合条件的目标时恢复1.5生命；冷却4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/153/Dormant=<n/><c val="888888">休眠·噬生猎性 ×{count}：攻击生物目标时恢复3生命；冷却4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/153/Recessive=<n/><c val="77ff77">隐性·噬生猎性 ×{count}：攻击生物目标时恢复3生命；冷却4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/154/Dominant=<n/><c val="ffffcc00">显性·噬械猎性 ×{count}：攻击符合条件的目标额外造成4伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/154/Dormant=<n/><c val="888888">休眠·噬械猎性 ×{count}：攻击机械目标时额外造成8腐蚀伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/154/Recessive=<n/><c val="77ff77">隐性·噬械猎性 ×{count}：攻击机械目标时额外造成8腐蚀伤害。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/155/Dominant=<n/><c val="ffffcc00">显性·雷鸣反射 ×{count}：受击时反击攻击者，造成3伤害；冷却4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/155/Dormant=<n/><c val="888888">休眠·雷鸣反射 ×{count}：受击时反击攻击者，造成6电击伤害；冷却4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/155/Recessive=<n/><c val="77ff77">隐性·雷鸣反射 ×{count}：受击时反击攻击者，造成6电击伤害；冷却4秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/156/Dominant=<n/><c val="ffffcc00">显性·黏附反射 ×{count}：受击时使攻击者移速降低10%，持续2秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/156/Dormant=<n/><c val="888888">休眠·黏附反射 ×{count}：受击时使攻击者移速降低20%，持续2秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/156/Recessive=<n/><c val="77ff77">隐性·黏附反射 ×{count}：受击时使攻击者移速降低20%，持续2秒；冷却6秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/157/Dominant=<n/><c val="ffffcc00">显性·屏障记忆 ×{count}：受击时获得7.5点伤害吸收，持续3秒；冷却18秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/157/Dormant=<n/><c val="888888">休眠·屏障记忆 ×{count}：受击时获得15点伤害吸收，持续3秒；冷却18秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/157/Recessive=<n/><c val="77ff77">隐性·屏障记忆 ×{count}：受击时获得15点伤害吸收，持续3秒；冷却18秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/158/Dominant=<n/><c val="ffffcc00">显性·抗术记忆 ×{count}：受到的技能伤害降低4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/158/Dormant=<n/><c val="888888">休眠·抗术记忆 ×{count}：受到的技能伤害降低8%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/158/Recessive=<n/><c val="77ff77">隐性·抗术记忆 ×{count}：受到的技能伤害降低8%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/159/Dominant=<n/><c val="ffffcc00">显性·族群互济 ×{count}：附近友军每秒恢复0.15生命，范围3；同类光环不叠加。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/159/Dormant=<n/><c val="888888">休眠·族群互济 ×{count}：附近友军每秒回复0.3生命，范围3；同类光环不叠加。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/159/Recessive=<n/><c val="77ff77">隐性·族群互济 ×{count}：附近友军每秒回复0.3生命，范围3；同类光环不叠加。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/32/Dominant=<n/><c val="ffffcc00">显性·适应表达 ×{count}：护甲提高0.5。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/32/Dormant=<n/><c val="888888">休眠·适应表达 ×{count}：护甲提高1点。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/32/Recessive=<n/><c val="77ff77">隐性·适应表达 ×{count}：护甲提高1点。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/33/Dominant=<n/><c val="ffffcc00">显性·猎杀表达 ×{count}：伤害提高6%；空中单位伤害提高5%；建筑伤害提高4%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/33/Dormant=<n/><c val="888888">休眠·猎杀表达 ×{count}：伤害提高12%；空中单位10%，建筑8%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/33/Recessive=<n/><c val="77ff77">隐性·猎杀表达 ×{count}：伤害提高12%；空中单位10%，建筑8%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/34/Dominant=<n/><c val="ffffcc00">显性·再生表达 ×{count}：每秒生命回复提高0.3；空中单位每秒生命回复提高0.2；建筑每秒生命回复提高0.5。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/34/Dormant=<n/><c val="888888">休眠·再生表达 ×{count}：每秒恢复0.6点生命；空中单位0.4，建筑1点。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/34/Recessive=<n/><c val="77ff77">隐性·再生表达 ×{count}：每秒恢复0.6点生命；空中单位0.4，建筑1点。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/35/Dominant=<n/><c val="ffffcc00">显性·警觉表达 ×{count}：视野提高1.5；空中单位视野提高2。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/35/Dormant=<n/><c val="888888">休眠·警觉表达 ×{count}：视野提高3；空中单位提高4。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/35/Recessive=<n/><c val="77ff77">隐性·警觉表达 ×{count}：视野提高3；空中单位提高4。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/36/Dominant=<n/><c val="ffffcc00">显性·捕食表达 ×{count}：击杀时恢复3生命；冷却1秒。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/36/Dormant=<n/><c val="888888">休眠·捕食表达 ×{count}：消灭敌人时恢复6点生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/36/Recessive=<n/><c val="77ff77">隐性·捕食表达 ×{count}：消灭敌人时恢复6点生命。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/5/Dominant=<n/><c val="ffffcc00">显性·旺盛代谢 ×{count}：最大生命提高10%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/5/Dormant=<n/><c val="888888">休眠·旺盛代谢 ×{count}：最大生命值提高20%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/5/Recessive=<n/><c val="77ff77">隐性·旺盛代谢 ×{count}：最大生命值提高20%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/6/Dominant=<n/><c val="ffffcc00">显性·狂暴表达 ×{count}：攻速提高7.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/6/Dormant=<n/><c val="888888">休眠·狂暴表达 ×{count}：攻击速度提高15%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/6/Recessive=<n/><c val="77ff77">隐性·狂暴表达 ×{count}：攻击速度提高15%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/7/Dominant=<n/><c val="ffffcc00">显性·稳态基因 ×{count}：护甲提高1，移速降低2.5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/7/Dormant=<n/><c val="888888">休眠·稳态基因 ×{count}：护甲提高2，移动速度降低5%。</c>
+Slay/Dehaka/InfoRow/V7/GeneRow/7/Recessive=<n/><c val="77ff77">隐性·稳态基因 ×{count}：护甲提高2，移动速度降低5%。</c>
+Slay/Dehaka/InfoRow/V7/OrganRow/0=<n/><c val="ffffcc00">原生心脏</c> ×{count}：最大生命值提高15%；空中单位10%，建筑20%。
+Slay/Dehaka/InfoRow/V7/OrganRow/1=<n/><c val="ffffcc00">层叠甲壳</c> ×{count}：生命护甲 +1。体外甲壳，可与体内循环器官共同安装。
+Slay/Dehaka/InfoRow/V7/OrganRow/10=<n/><c val="ffffcc00">育巢囊</c> ×{count}：原始宿主与掘地虫宿主专属：生命上限 +15%，生命护甲 +1。
+Slay/Dehaka/InfoRow/V7/OrganRow/100=<n/><c val="ffffcc00">星芒刃巢</c> ×{count}：攻击额外释放两跳生体电弧，各造成14点伤害；冷却6秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/101=<n/><c val="ffffcc00">守护育室</c> ×{count}：击杀地面敌人后孵化1只寄生虫，最多3只，持续15秒；冷却10秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/102=<n/><c val="ffffcc00">蝗群营养囊</c> ×{count}：孵化的蝗虫生命提高20%、移速提高10%。
+Slay/Dehaka/InfoRow/V7/OrganRow/103=<n/><c val="ffffcc00">裂变卵膜</c> ×{count}：每轮孵化有25%概率额外产生1只掘地虫。
+Slay/Dehaka/InfoRow/V7/OrganRow/104=<n/><c val="ffffcc00">主巢搏动囊</c> ×{count}：附近友军每秒恢复1生命，范围7；同类光环不叠加。
+Slay/Dehaka/InfoRow/V7/OrganRow/105=<n/><c val="ffffcc00">兽穴护巢囊</c> ×{count}：交战时孵化2只守巢蝗虫，持续15秒，最多2只；冷却30秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/106=<n/><c val="ffffcc00">焰巢心核</c> ×{count}：释放技能后在周围留下燃烧区，持续4秒；冷却12秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/107=<n/><c val="ffffcc00">达克伦荆棘皮</c> ×{count}：受击时以骨刺反击，造成15点伤害；冷却2秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/11=<n/><c val="ffffcc00">共生酸腺</c> ×{count}：原武器伤害提高10%。每1.6秒独立攻击7范围内的敌人，造成强化后原武器伤害50%的酸液伤害。飞行单位仅攻击空中目标。
+Slay/Dehaka/InfoRow/V7/OrganRow/12=<n/><c val="ffffcc00">节律肌束</c> ×{count}：原始蟑螂移速提高约28%；原始点火虫提高约18.7%。
+Slay/Dehaka/InfoRow/V7/OrganRow/13=<n/><c val="ffffcc00">轻质肌束</c> ×{count}：移动速度提高22.5%，射程提高1。
+Slay/Dehaka/InfoRow/V7/OrganRow/14=<n/><c val="ffffcc00">延展喷射腔</c> ×{count}：移动速度提高33.3%，射程提高1。
+Slay/Dehaka/InfoRow/V7/OrganRow/15=<n/><c val="ffffcc00">腐蚀胆囊</c> ×{count}：对重甲目标额外造成15点伤害。
+Slay/Dehaka/InfoRow/V7/OrganRow/16=<n/><c val="ffffcc00">破甲刺腺</c> ×{count}：攻击附加持续伤害。德哈卡吞噬受影响目标时，冷却缩短至25%。
+Slay/Dehaka/InfoRow/V7/OrganRow/17=<n/><c val="ffffcc00">冲撞腱束</c> ×{count}：强化野蛮冲锋：每次释放后，冷却时间缩短2秒（10秒降至8秒）；同类器官不叠加。野蛮冲锋是原始雷兽的固有能力。
+Slay/Dehaka/InfoRow/V7/OrganRow/18=<n/><c val="ffffcc00">再生囊腔</c> ×{count}：10秒未受伤后，每秒恢复10点生命。
+Slay/Dehaka/InfoRow/V7/OrganRow/19=<n/><c val="ffffcc00">震荡骨锤</c> ×{count}：近战攻击有概率击晕敌人。
+Slay/Dehaka/InfoRow/V7/OrganRow/2=<n/><c val="ffffcc00">纤维肌束</c> ×{count}：移动速度提高10%；空中单位8%，建筑改为护甲提高1点。
+Slay/Dehaka/InfoRow/V7/OrganRow/20=<n/><c val="ffffcc00">庇护甲板</c> ×{count}：为附近友军提供护甲光环。
+Slay/Dehaka/InfoRow/V7/OrganRow/21=<n/><c val="ffffcc00">棘刺冠</c> ×{count}：解锁尖刺弹幕，攻击附近地面和空中敌人。
+Slay/Dehaka/InfoRow/V7/OrganRow/22=<n/><c val="ffffcc00">变形甲壳</c> ×{count}：移动时受到的伤害降低。
+Slay/Dehaka/InfoRow/V7/OrganRow/23=<n/><c val="ffffcc00">重构胚囊</c> ×{count}：死亡后重生，具有独立冷却时间。
+Slay/Dehaka/InfoRow/V7/OrganRow/24=<n/><c val="ffffcc00">狂怒气囊</c> ×{count}：连续攻击逐渐提高攻速，最多叠加5层。
+Slay/Dehaka/InfoRow/V7/OrganRow/25=<n/><c val="ffffcc00">爆裂孢子腺</c> ×{count}：解锁爆炸孢子，对目标附近的地面敌人造成范围伤害。
+Slay/Dehaka/InfoRow/V7/OrganRow/26=<n/><c val="ffffcc00">升空孵化囊</c> ×{count}：孵化的掘地虫可以攻击空中目标，移动速度提高。
+Slay/Dehaka/InfoRow/V7/OrganRow/27=<n/><c val="ffffcc00">空猎刃虫</c> ×{count}：对空中目标的武器伤害提高100%。
+Slay/Dehaka/InfoRow/V7/OrganRow/28=<n/><c val="ffffcc00">感染之爪</c> ×{count}：近战攻击感染目标，4秒内造成24点伤害。
+Slay/Dehaka/InfoRow/V7/OrganRow/29=<n/><c val="ffffcc00">储氧囊</c> ×{count}：最大生命值提高10%；空中单位8%，建筑15%。
+Slay/Dehaka/InfoRow/V7/OrganRow/3=<n/><c val="ffffcc00">猎杀肌腱</c> ×{count}：攻击速度 +10%。需要武器槽。
+Slay/Dehaka/InfoRow/V7/OrganRow/30=<n/><c val="ffffcc00">搏动血管</c> ×{count}：每秒恢复0.5点生命；空中单位0.35，建筑0.75。
+Slay/Dehaka/InfoRow/V7/OrganRow/31=<n/><c val="ffffcc00">反射神经节</c> ×{count}：攻击速度提高8%；空中单位6%，建筑5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/37=<n/><c val="ffffcc00">寄生孵化腺</c> ×{count}：击杀后孵化1只限时寄生虫，最多3只；冷却12秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/38=<n/><c val="ffffcc00">伴生心巢</c> ×{count}：交战时每20秒孵化1只伴生跳虫，最多2只，持续12秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/39=<n/><c val="ffffcc00">共生囊腔</c> ×{count}：交战时孵化限时蝗虫协助攻击，最多2只；冷却25秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/4=<n/><c val="ffffcc00">硬化刺脊</c> ×{count}：伤害 +10%（含原生伤害分类）。安装于远程兵种的武器器官槽。
+Slay/Dehaka/InfoRow/V7/OrganRow/40=<n/><c val="ffffcc00">拾髓口器</c> ×{count}：击杀敌人获得2晶体矿；冷却2秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/41=<n/><c val="ffffcc00">萃气胃囊</c> ×{count}：击杀敌人获得1高能瓦斯；冷却4秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/42=<n/><c val="ffffcc00">精华结节</c> ×{count}：击杀敌人时为德哈卡额外凝聚少量精华；冷却10秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/43=<n/><c val="ffffcc00">荧光眼簇</c> ×{count}：攻击揭示目标4秒；冷却6秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/44=<n/><c val="ffffcc00">回声囊</c> ×{count}：每12秒揭示附近隐形敌人4秒，范围5。
+Slay/Dehaka/InfoRow/V7/OrganRow/45=<n/><c val="ffffcc00">黏网腺</c> ×{count}：攻击使目标移速降低30%，持续3秒；冷却5秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/46=<n/><c val="ffffcc00">电鳗神经节</c> ×{count}：攻击使目标眩晕0.5秒；冷却8秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/47=<n/><c val="ffffcc00">蚀甲腺</c> ×{count}：攻击使目标护甲降低2，持续4秒；冷却4秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/48=<n/><c val="ffffcc00">腐败腺</c> ×{count}：攻击使目标治疗与生命回复降低50%，持续5秒；冷却8秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/49=<n/><c val="ffffcc00">离子囊</c> ×{count}：攻击额外消耗目标10点能量；冷却5秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/50=<n/><c val="ffffcc00">共振腺</c> ×{count}：攻击释放共振电弧，弹射至最多3个敌人，各造成10点伤害；冷却6秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/51=<n/><c val="ffffcc00">爆裂囊</c> ×{count}：攻击附带小型爆炸，造成12点范围伤害；冷却8秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/52=<n/><c val="ffffcc00">放血倒刺</c> ×{count}：攻击使目标流血，4秒内造成16点伤害；冷却4秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/53=<n/><c val="ffffcc00">霜息囊</c> ×{count}：攻击使目标攻速降低20%、移速降低15%，持续3秒；冷却6秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/54=<n/><c val="ffffcc00">灰烬腔</c> ×{count}：攻击在地面留下灰烬，3秒内每秒造成3点伤害；冷却8秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/55=<n/><c val="ffffcc00">孢子钟</c> ×{count}：附近友军每秒恢复0.5生命，范围4；同类光环不叠加。
+Slay/Dehaka/InfoRow/V7/OrganRow/56=<n/><c val="ffffcc00">警报腺</c> ×{count}：附近友军攻速提高6%，范围4；同类光环不叠加。
+Slay/Dehaka/InfoRow/V7/OrganRow/57=<n/><c val="ffffcc00">骨质共鸣器</c> ×{count}：附近友军护甲提高1，范围4；同类光环不叠加。
+Slay/Dehaka/InfoRow/V7/OrganRow/58=<n/><c val="ffffcc00">静电绒甲</c> ×{count}：受击时以电弧反击攻击者，造成8点伤害；冷却3秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/59=<n/><c val="ffffcc00">黏液储囊</c> ×{count}：受击时使攻击者移速降低25%，持续2秒；冷却5秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/60=<n/><c val="ffffcc00">应激囊</c> ×{count}：生命低于30%时护甲提高3，持续6秒；冷却25秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/61=<n/><c val="ffffcc00">再生胚蕾</c> ×{count}：生命低于25%时在4秒内恢复20%最大生命；冷却45秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/62=<n/><c val="ffffcc00">拟态腺</c> ×{count}：生命低于35%时生成无伤害诱饵，持续6秒；冷却30秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/63=<n/><c val="ffffcc00">潜伏育囊</c> ×{count}：脱战后孵化1只修复幼体，为宿主缓慢疗伤，最多1只。
+Slay/Dehaka/InfoRow/V7/OrganRow/64=<n/><c val="ffffcc00">殉生孢囊</c> ×{count}：战斗死亡时治疗附近友军30生命，范围3。
+Slay/Dehaka/InfoRow/V7/OrganRow/65=<n/><c val="ffffcc00">挥发心室</c> ×{count}：战斗死亡时爆炸，对附近敌人造成40伤害，范围2。
+Slay/Dehaka/InfoRow/V7/OrganRow/66=<n/><c val="ffffcc00">末裔卵巢</c> ×{count}：战斗死亡时孵化2只寄生虫，持续12秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/67=<n/><c val="ffffcc00">脉冲肺</c> ×{count}：受击时获得可吸收20伤害的屏障，持续4秒；冷却15秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/68=<n/><c val="ffffcc00">相位表皮</c> ×{count}：周期性使下一次承受的攻击伤害降低60%；冷却20秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/69=<n/><c val="ffffcc00">追猎嗅腺</c> ×{count}：攻击后移速提高10%，持续4秒；冷却8秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/70=<n/><c val="ffffcc00">胆汁袋</c> ×{count}：攻击重甲目标时额外造成8点腐蚀伤害；冷却3秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/71=<n/><c val="ffffcc00">虚空滤腺</c> ×{count}：受到的技能伤害降低12%。
+Slay/Dehaka/InfoRow/V7/OrganRow/72=<n/><c val="ffffcc00">耐压心室</c> ×{count}：生命提高20%，移速降低5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/73=<n/><c val="ffffcc00">逆流心瓣</c> ×{count}：生命提高10%、伤害提高8%，每秒生命回复降低0.1。
+Slay/Dehaka/InfoRow/V7/OrganRow/74=<n/><c val="ffffcc00">叠骨甲壳</c> ×{count}：护甲提高2，移速降低3%。
+Slay/Dehaka/InfoRow/V7/OrganRow/75=<n/><c val="ffffcc00">中空骨架</c> ×{count}：移速提高8%，生命降低8%。
+Slay/Dehaka/InfoRow/V7/OrganRow/76=<n/><c val="ffffcc00">支撑骨架</c> ×{count}：生命提高12%、护甲提高1，攻速降低4%。
+Slay/Dehaka/InfoRow/V7/OrganRow/77=<n/><c val="ffffcc00">瞭望心核</c> ×{count}：视野提高4，伤害降低5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/78=<n/><c val="ffffcc00">猎手复眼</c> ×{count}：远程武器射程提高1，攻速降低5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/79=<n/><c val="ffffcc00">咬合肌群</c> ×{count}：近战伤害提高15%，攻速降低8%。
+Slay/Dehaka/InfoRow/V7/OrganRow/8=<n/><c val="ffffcc00">焚化腺体</c> ×{count}：原始点火虫专属：伤害 +15%，攻击速度 -5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/80=<n/><c val="ffffcc00">伏击爪钩</c> ×{count}：攻速提高12%，护甲降低0.5。
+Slay/Dehaka/InfoRow/V7/OrganRow/81=<n/><c val="ffffcc00">弹射肌腱</c> ×{count}：移速提高10%、攻速提高5%，生命降低10%。
+Slay/Dehaka/InfoRow/V7/OrganRow/82=<n/><c val="ffffcc00">代谢炉心</c> ×{count}：每秒回复1生命，最大生命降低8%。
+Slay/Dehaka/InfoRow/V7/OrganRow/83=<n/><c val="ffffcc00">髓液储池</c> ×{count}：每秒回复0.5生命、伤害提高5%，移速降低3%。
+Slay/Dehaka/InfoRow/V7/OrganRow/84=<n/><c val="ffffcc00">炽热心核</c> ×{count}：攻速提高12%，生命降低8%。
+Slay/Dehaka/InfoRow/V7/OrganRow/85=<n/><c val="ffffcc00">滤毒鳃</c> ×{count}：受到伤害降低8%，移速降低4%。
+Slay/Dehaka/InfoRow/V7/OrganRow/86=<n/><c val="ffffcc00">层叠鳃叶</c> ×{count}：生命提高8%、攻速提高6%。
+Slay/Dehaka/InfoRow/V7/OrganRow/87=<n/><c val="ffffcc00">愈合真皮</c> ×{count}：每秒回复0.4生命，护甲提高0.5。
+Slay/Dehaka/InfoRow/V7/OrganRow/88=<n/><c val="ffffcc00">孢子导管</c> ×{count}：伤害提高10%、射程提高0.25，攻速降低5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/89=<n/><c val="ffffcc00">压舱骨</c> ×{count}：生命提高15%、护甲提高2，移速降低10%。
+Slay/Dehaka/InfoRow/V7/OrganRow/9=<n/><c val="ffffcc00">轻翼膜</c> ×{count}：原始异龙专属：移动速度 +15%，生命上限 -5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/90=<n/><c val="ffffcc00">卸力纤维网</c> ×{count}：受到伤害降低8%、护甲提高1，攻速降低5%。
+Slay/Dehaka/InfoRow/V7/OrganRow/91=<n/><c val="ffffcc00">夜视晶膜</c> ×{count}：视野提高3，生命提高6%。
+Slay/Dehaka/InfoRow/V7/OrganRow/92=<n/><c val="ffffcc00">群猎韧带</c> ×{count}：击杀后使附近同类攻速提高12%，持续4秒；冷却10秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/93=<n/><c val="ffffcc00">溶酸表皮</c> ×{count}：受击时留下酸液，3秒内每秒造成4点伤害；冷却8秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/94=<n/><c val="ffffcc00">分裂刺腔</c> ×{count}：每5次攻击额外向附近2名敌人发射刺针，各造成原武器30%的伤害。
+Slay/Dehaka/InfoRow/V7/OrganRow/95=<n/><c val="ffffcc00">余烬气管</c> ×{count}：攻击额外留下持续3秒的燃烧区域；冷却6秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/96=<n/><c val="ffffcc00">碎骨环腔</c> ×{count}：攻击附带碎骨冲击，对目标附近敌人造成10点伤害；冷却5秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/97=<n/><c val="ffffcc00">钩刺韧索</c> ×{count}：攻击使目标移速降低45%，持续3秒；冷却5秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/98=<n/><c val="ffffcc00">巨兽骨垒</c> ×{count}：生命低于50%时获得3点护甲，持续6秒；冷却18秒。
+Slay/Dehaka/InfoRow/V7/OrganRow/99=<n/><c val="ffffcc00">暴君喉骨</c> ×{count}：击杀时使附近普通敌人恐慌0.8秒；冷却12秒。
+Behavior/Name/AP_DH_DehakaModelSwapStun=成长蜕变
+Effect/Name/AP_DH_DehakaAirAttackUpgrade=解锁对空攻击
+Effect/Name/AP_DH_GrowthLevel6_ModelSwap=德哈卡成长换形
+Model/Name/AP_DH_DehakaModelSwapStunEggModel=德哈卡蜕变卵
+Behavior/Name/AP_DH_Module_0_Equipped=<c val="ffdce3eb">原生心脏</c>
+Behavior/Tooltip/AP_DH_Module_0_Equipped=<c val="ffdce3eb">原生心脏</c> <c val="ff999999">(普通 / 器官)</c><n/>单份标称：最大生命值提高15%；空中单位10%，建筑20%。
+Behavior/Name/AP_DH_Module_1_Equipped=<c val="ffdce3eb">层叠甲壳</c>
+Behavior/Tooltip/AP_DH_Module_1_Equipped=<c val="ffdce3eb">层叠甲壳</c> <c val="ff999999">(普通 / 器官)</c><n/>单份标称：生命护甲 +1。体外甲壳，可与体内循环器官共同安装。
+Behavior/Name/AP_DH_Module_2_Equipped=<c val="ffdce3eb">纤维肌束</c>
+Behavior/Tooltip/AP_DH_Module_2_Equipped=<c val="ffdce3eb">纤维肌束</c> <c val="ff999999">(普通 / 器官)</c><n/>单份标称：移动速度提高10%；空中单位8%，建筑改为护甲提高1点。
+Behavior/Name/AP_DH_Module_3_Equipped=<c val="ff64b5ff">猎杀肌腱</c>
+Behavior/Tooltip/AP_DH_Module_3_Equipped=<c val="ff64b5ff">猎杀肌腱</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击速度 +10%。需要武器槽。
+Behavior/Name/AP_DH_Module_4_Equipped=<c val="ff64b5ff">硬化刺脊</c>
+Behavior/Tooltip/AP_DH_Module_4_Equipped=<c val="ff64b5ff">硬化刺脊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：伤害 +10%（含原生伤害分类）。安装于远程兵种的武器器官槽。
+Behavior/Name/AP_DH_GeneInfo_5_Dominant=<c val="ff64b5ff">显性·旺盛代谢</c>
+Behavior/Tooltip/AP_DH_GeneInfo_5_Dominant=<c val="ff64b5ff">显性·旺盛代谢</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：最大生命提高10%。
+Behavior/Name/AP_DH_GeneInfo_5_Recessive=<c val="ff64b5ff">隐性已激活·旺盛代谢</c>
+Behavior/Tooltip/AP_DH_GeneInfo_5_Recessive=<c val="ff64b5ff">隐性已激活·旺盛代谢</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：最大生命值提高20%。
+Behavior/Name/AP_DH_GeneInfo_6_Dominant=<c val="ff64b5ff">显性·狂暴表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_6_Dominant=<c val="ff64b5ff">显性·狂暴表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻速提高7.5%。
+Behavior/Name/AP_DH_GeneInfo_6_Recessive=<c val="ff64b5ff">隐性已激活·狂暴表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_6_Recessive=<c val="ff64b5ff">隐性已激活·狂暴表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击速度提高15%。
+Behavior/Name/AP_DH_GeneInfo_7_Dominant=<c val="ffba80f5">显性·稳态基因</c>
+Behavior/Tooltip/AP_DH_GeneInfo_7_Dominant=<c val="ffba80f5">显性·稳态基因</c> <c val="ff999999">(史诗 / 半效)</c><n/>单份标称：护甲提高1，移速降低2.5%。
+Behavior/Name/AP_DH_GeneInfo_7_Recessive=<c val="ffba80f5">隐性已激活·稳态基因</c>
+Behavior/Tooltip/AP_DH_GeneInfo_7_Recessive=<c val="ffba80f5">隐性已激活·稳态基因</c> <c val="ff999999">(史诗 / 全效)</c><n/>单份标称：护甲提高2，移动速度降低5%。
+Behavior/Name/AP_DH_Module_8_Equipped=<c val="ff64b5ff">焚化腺体</c>
+Behavior/Tooltip/AP_DH_Module_8_Equipped=<c val="ff64b5ff">焚化腺体</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：原始点火虫专属：伤害 +15%，攻击速度 -5%。
+Behavior/Name/AP_DH_Module_9_Equipped=<c val="ff64b5ff">轻翼膜</c>
+Behavior/Tooltip/AP_DH_Module_9_Equipped=<c val="ff64b5ff">轻翼膜</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：原始异龙专属：移动速度 +15%，生命上限 -5%。
+Behavior/Name/AP_DH_Module_10_Equipped=<c val="ffba80f5">育巢囊</c>
+Behavior/Tooltip/AP_DH_Module_10_Equipped=<c val="ffba80f5">育巢囊</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：原始宿主与掘地虫宿主专属：生命上限 +15%，生命护甲 +1。
+Behavior/Name/AP_DH_Module_11_Equipped=<c val="ffba80f5">共生酸腺</c>
+Behavior/Tooltip/AP_DH_Module_11_Equipped=<c val="ffba80f5">共生酸腺</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：原武器伤害提高10%。每1.6秒独立攻击7范围内的敌人，造成强化后原武器伤害50%的酸液伤害。飞行单位仅攻击空中目标。
+Behavior/Name/AP_DH_Module_12_Equipped=<c val="ff64b5ff">节律肌束</c>
+Behavior/Tooltip/AP_DH_Module_12_Equipped=<c val="ff64b5ff">节律肌束</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：原始蟑螂移速提高约28%；原始点火虫提高约18.7%。
+Behavior/Name/AP_DH_Module_13_Equipped=<c val="ff63d58b">轻质肌束</c>
+Behavior/Tooltip/AP_DH_Module_13_Equipped=<c val="ff63d58b">轻质肌束</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：移动速度提高22.5%，射程提高1。
+Behavior/Name/AP_DH_Module_14_Equipped=<c val="ff64b5ff">延展喷射腔</c>
+Behavior/Tooltip/AP_DH_Module_14_Equipped=<c val="ff64b5ff">延展喷射腔</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：移动速度提高33.3%，射程提高1。
+Behavior/Name/AP_DH_Module_15_Equipped=<c val="ff64b5ff">腐蚀胆囊</c>
+Behavior/Tooltip/AP_DH_Module_15_Equipped=<c val="ff64b5ff">腐蚀胆囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：对重甲目标额外造成15点伤害。
+Behavior/Name/AP_DH_Module_16_Equipped=<c val="ffba80f5">破甲刺腺</c>
+Behavior/Tooltip/AP_DH_Module_16_Equipped=<c val="ffba80f5">破甲刺腺</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：攻击附加持续伤害。德哈卡吞噬受影响目标时，冷却缩短至25%。
+Behavior/Name/AP_DH_Module_17_Equipped=<c val="ff64b5ff">冲撞腱束</c>
+Behavior/Tooltip/AP_DH_Module_17_Equipped=<c val="ff64b5ff">冲撞腱束</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：强化野蛮冲锋：每次释放后，冷却时间缩短2秒（10秒降至8秒）；同类器官不叠加。野蛮冲锋是原始雷兽的固有能力。
+Behavior/Name/AP_DH_Module_18_Equipped=<c val="ff64b5ff">再生囊腔</c>
+Behavior/Tooltip/AP_DH_Module_18_Equipped=<c val="ff64b5ff">再生囊腔</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：10秒未受伤后，每秒恢复10点生命。
+Behavior/Name/AP_DH_Module_19_Equipped=<c val="ffba80f5">震荡骨锤</c>
+Behavior/Tooltip/AP_DH_Module_19_Equipped=<c val="ffba80f5">震荡骨锤</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：近战攻击有概率击晕敌人。
+Behavior/Name/AP_DH_Module_20_Equipped=<c val="ffba80f5">庇护甲板</c>
+Behavior/Tooltip/AP_DH_Module_20_Equipped=<c val="ffba80f5">庇护甲板</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：为附近友军提供护甲光环。
+Behavior/Name/AP_DH_Module_21_Equipped=<c val="ffba80f5">棘刺冠</c>
+Behavior/Tooltip/AP_DH_Module_21_Equipped=<c val="ffba80f5">棘刺冠</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：解锁尖刺弹幕，攻击附近地面和空中敌人。
+Behavior/Name/AP_DH_Module_22_Equipped=<c val="ff64b5ff">变形甲壳</c>
+Behavior/Tooltip/AP_DH_Module_22_Equipped=<c val="ff64b5ff">变形甲壳</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：移动时受到的伤害降低。
+Behavior/Name/AP_DH_Module_23_Equipped=<c val="ffba80f5">重构胚囊</c>
+Behavior/Tooltip/AP_DH_Module_23_Equipped=<c val="ffba80f5">重构胚囊</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：死亡后重生，具有独立冷却时间。
+Behavior/Name/AP_DH_Module_24_Equipped=<c val="ff64b5ff">狂怒气囊</c>
+Behavior/Tooltip/AP_DH_Module_24_Equipped=<c val="ff64b5ff">狂怒气囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：连续攻击逐渐提高攻速，最多叠加5层。
+Behavior/Name/AP_DH_Module_25_Equipped=<c val="ffba80f5">爆裂孢子腺</c>
+Behavior/Tooltip/AP_DH_Module_25_Equipped=<c val="ffba80f5">爆裂孢子腺</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：解锁爆炸孢子，对目标附近的地面敌人造成范围伤害。
+Behavior/Name/AP_DH_Module_26_Equipped=<c val="ffba80f5">升空孵化囊</c>
+Behavior/Tooltip/AP_DH_Module_26_Equipped=<c val="ffba80f5">升空孵化囊</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：孵化的掘地虫可以攻击空中目标，移动速度提高。
+Behavior/Name/AP_DH_Module_27_Equipped=<c val="ff64b5ff">空猎刃虫</c>
+Behavior/Tooltip/AP_DH_Module_27_Equipped=<c val="ff64b5ff">空猎刃虫</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：对空中目标的武器伤害提高100%。
+Behavior/Name/AP_DH_Module_28_Equipped=<c val="ff64b5ff">感染之爪</c>
+Behavior/Tooltip/AP_DH_Module_28_Equipped=<c val="ff64b5ff">感染之爪</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：近战攻击感染目标，4秒内造成24点伤害。
+Behavior/Name/AP_DH_Module_29_Equipped=<c val="ff63d58b">储氧囊</c>
+Behavior/Tooltip/AP_DH_Module_29_Equipped=<c val="ff63d58b">储氧囊</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：最大生命值提高10%；空中单位8%，建筑15%。
+Behavior/Name/AP_DH_Module_30_Equipped=<c val="ff63d58b">搏动血管</c>
+Behavior/Tooltip/AP_DH_Module_30_Equipped=<c val="ff63d58b">搏动血管</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：每秒恢复0.5点生命；空中单位0.35，建筑0.75。
+Behavior/Name/AP_DH_Module_31_Equipped=<c val="ff64b5ff">反射神经节</c>
+Behavior/Tooltip/AP_DH_Module_31_Equipped=<c val="ff64b5ff">反射神经节</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击速度提高8%；空中单位6%，建筑5%。
+Behavior/Name/AP_DH_GeneInfo_32_Dominant=<c val="ff63d58b">显性·适应表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_32_Dominant=<c val="ff63d58b">显性·适应表达</c> <c val="ff999999">(精良 / 半效)</c><n/>单份标称：护甲提高0.5。
+Behavior/Name/AP_DH_GeneInfo_32_Recessive=<c val="ff63d58b">隐性已激活·适应表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_32_Recessive=<c val="ff63d58b">隐性已激活·适应表达</c> <c val="ff999999">(精良 / 全效)</c><n/>单份标称：护甲提高1点。
+Behavior/Name/AP_DH_GeneInfo_33_Dominant=<c val="ff64b5ff">显性·猎杀表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_33_Dominant=<c val="ff64b5ff">显性·猎杀表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：伤害提高6%；空中单位伤害提高5%；建筑伤害提高4%。
+Behavior/Name/AP_DH_GeneInfo_33_Recessive=<c val="ff64b5ff">隐性已激活·猎杀表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_33_Recessive=<c val="ff64b5ff">隐性已激活·猎杀表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：伤害提高12%；空中单位10%，建筑8%。
+Behavior/Name/AP_DH_GeneInfo_34_Dominant=<c val="ff64b5ff">显性·再生表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_34_Dominant=<c val="ff64b5ff">显性·再生表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：每秒生命回复提高0.3；空中单位每秒生命回复提高0.2；建筑每秒生命回复提高0.5。
+Behavior/Name/AP_DH_GeneInfo_34_Recessive=<c val="ff64b5ff">隐性已激活·再生表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_34_Recessive=<c val="ff64b5ff">隐性已激活·再生表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：每秒恢复0.6点生命；空中单位0.4，建筑1点。
+Behavior/Name/AP_DH_GeneInfo_35_Dominant=<c val="ff63d58b">显性·警觉表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_35_Dominant=<c val="ff63d58b">显性·警觉表达</c> <c val="ff999999">(精良 / 半效)</c><n/>单份标称：视野提高1.5；空中单位视野提高2。
+Behavior/Name/AP_DH_GeneInfo_35_Recessive=<c val="ff63d58b">隐性已激活·警觉表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_35_Recessive=<c val="ff63d58b">隐性已激活·警觉表达</c> <c val="ff999999">(精良 / 全效)</c><n/>单份标称：视野提高3；空中单位提高4。
+Behavior/Name/AP_DH_GeneInfo_36_Dominant=<c val="ffba80f5">显性·捕食表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_36_Dominant=<c val="ffba80f5">显性·捕食表达</c> <c val="ff999999">(史诗 / 半效)</c><n/>单份标称：击杀时恢复3生命；冷却1秒。
+Behavior/Name/AP_DH_GeneInfo_36_Recessive=<c val="ffba80f5">隐性已激活·捕食表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_36_Recessive=<c val="ffba80f5">隐性已激活·捕食表达</c> <c val="ff999999">(史诗 / 全效)</c><n/>单份标称：消灭敌人时恢复6点生命。
+Behavior/Name/AP_DH_Module_37_Equipped=<c val="ff64b5ff">寄生孵化腺</c>
+Behavior/Tooltip/AP_DH_Module_37_Equipped=<c val="ff64b5ff">寄生孵化腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：击杀后孵化1只限时寄生虫，最多3只；冷却12秒。
+Behavior/Name/AP_DH_Module_38_Equipped=<c val="ffba80f5">伴生心巢</c>
+Behavior/Tooltip/AP_DH_Module_38_Equipped=<c val="ffba80f5">伴生心巢</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：交战时每20秒孵化1只伴生跳虫，最多2只，持续12秒。
+Behavior/Name/AP_DH_Module_39_Equipped=<c val="ffba80f5">共生囊腔</c>
+Behavior/Tooltip/AP_DH_Module_39_Equipped=<c val="ffba80f5">共生囊腔</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：交战时孵化限时蝗虫协助攻击，最多2只；冷却25秒。
+Behavior/Name/AP_DH_Module_40_Equipped=<c val="ff64b5ff">拾髓口器</c>
+Behavior/Tooltip/AP_DH_Module_40_Equipped=<c val="ff64b5ff">拾髓口器</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：击杀敌人获得2晶体矿；冷却2秒。
+Behavior/Name/AP_DH_Module_41_Equipped=<c val="ff64b5ff">萃气胃囊</c>
+Behavior/Tooltip/AP_DH_Module_41_Equipped=<c val="ff64b5ff">萃气胃囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：击杀敌人获得1高能瓦斯；冷却4秒。
+Behavior/Name/AP_DH_Module_42_Equipped=<c val="ff64b5ff">精华结节</c>
+Behavior/Tooltip/AP_DH_Module_42_Equipped=<c val="ff64b5ff">精华结节</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：击杀敌人时为德哈卡额外凝聚少量精华；冷却10秒。
+Behavior/Name/AP_DH_Module_43_Equipped=<c val="ff64b5ff">荧光眼簇</c>
+Behavior/Tooltip/AP_DH_Module_43_Equipped=<c val="ff64b5ff">荧光眼簇</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击揭示目标4秒；冷却6秒。
+Behavior/Name/AP_DH_Module_44_Equipped=<c val="ff64b5ff">回声囊</c>
+Behavior/Tooltip/AP_DH_Module_44_Equipped=<c val="ff64b5ff">回声囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：每12秒揭示附近隐形敌人4秒，范围5。
+Behavior/Name/AP_DH_Module_45_Equipped=<c val="ff64b5ff">黏网腺</c>
+Behavior/Tooltip/AP_DH_Module_45_Equipped=<c val="ff64b5ff">黏网腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击使目标移速降低30%，持续3秒；冷却5秒。
+Behavior/Name/AP_DH_Module_46_Equipped=<c val="ff64b5ff">电鳗神经节</c>
+Behavior/Tooltip/AP_DH_Module_46_Equipped=<c val="ff64b5ff">电鳗神经节</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击使目标眩晕0.5秒；冷却8秒。
+Behavior/Name/AP_DH_Module_47_Equipped=<c val="ff64b5ff">蚀甲腺</c>
+Behavior/Tooltip/AP_DH_Module_47_Equipped=<c val="ff64b5ff">蚀甲腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击使目标护甲降低2，持续4秒；冷却4秒。
+Behavior/Name/AP_DH_Module_48_Equipped=<c val="ff64b5ff">腐败腺</c>
+Behavior/Tooltip/AP_DH_Module_48_Equipped=<c val="ff64b5ff">腐败腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击使目标治疗与生命回复降低50%，持续5秒；冷却8秒。
+Behavior/Name/AP_DH_Module_49_Equipped=<c val="ff64b5ff">离子囊</c>
+Behavior/Tooltip/AP_DH_Module_49_Equipped=<c val="ff64b5ff">离子囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击额外消耗目标10点能量；冷却5秒。
+Behavior/Name/AP_DH_Module_50_Equipped=<c val="ffba80f5">共振腺</c>
+Behavior/Tooltip/AP_DH_Module_50_Equipped=<c val="ffba80f5">共振腺</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：攻击释放共振电弧，弹射至最多3个敌人，各造成10点伤害；冷却6秒。
+Behavior/Name/AP_DH_Module_51_Equipped=<c val="ff64b5ff">爆裂囊</c>
+Behavior/Tooltip/AP_DH_Module_51_Equipped=<c val="ff64b5ff">爆裂囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击附带小型爆炸，造成12点范围伤害；冷却8秒。
+Behavior/Name/AP_DH_Module_52_Equipped=<c val="ff64b5ff">放血倒刺</c>
+Behavior/Tooltip/AP_DH_Module_52_Equipped=<c val="ff64b5ff">放血倒刺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击使目标流血，4秒内造成16点伤害；冷却4秒。
+Behavior/Name/AP_DH_Module_53_Equipped=<c val="ff64b5ff">霜息囊</c>
+Behavior/Tooltip/AP_DH_Module_53_Equipped=<c val="ff64b5ff">霜息囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击使目标攻速降低20%、移速降低15%，持续3秒；冷却6秒。
+Behavior/Name/AP_DH_Module_54_Equipped=<c val="ff64b5ff">灰烬腔</c>
+Behavior/Tooltip/AP_DH_Module_54_Equipped=<c val="ff64b5ff">灰烬腔</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击在地面留下灰烬，3秒内每秒造成3点伤害；冷却8秒。
+Behavior/Name/AP_DH_Module_55_Equipped=<c val="ff64b5ff">孢子钟</c>
+Behavior/Tooltip/AP_DH_Module_55_Equipped=<c val="ff64b5ff">孢子钟</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：附近友军每秒恢复0.5生命，范围4；同类光环不叠加。
+Behavior/Name/AP_DH_Module_56_Equipped=<c val="ff64b5ff">警报腺</c>
+Behavior/Tooltip/AP_DH_Module_56_Equipped=<c val="ff64b5ff">警报腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：附近友军攻速提高6%，范围4；同类光环不叠加。
+Behavior/Name/AP_DH_Module_57_Equipped=<c val="ff64b5ff">骨质共鸣器</c>
+Behavior/Tooltip/AP_DH_Module_57_Equipped=<c val="ff64b5ff">骨质共鸣器</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：附近友军护甲提高1，范围4；同类光环不叠加。
+Behavior/Name/AP_DH_Module_58_Equipped=<c val="ff64b5ff">静电绒甲</c>
+Behavior/Tooltip/AP_DH_Module_58_Equipped=<c val="ff64b5ff">静电绒甲</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：受击时以电弧反击攻击者，造成8点伤害；冷却3秒。
+Behavior/Name/AP_DH_Module_59_Equipped=<c val="ff64b5ff">黏液储囊</c>
+Behavior/Tooltip/AP_DH_Module_59_Equipped=<c val="ff64b5ff">黏液储囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：受击时使攻击者移速降低25%，持续2秒；冷却5秒。
+Behavior/Name/AP_DH_Module_60_Equipped=<c val="ff64b5ff">应激囊</c>
+Behavior/Tooltip/AP_DH_Module_60_Equipped=<c val="ff64b5ff">应激囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：生命低于30%时护甲提高3，持续6秒；冷却25秒。
+Behavior/Name/AP_DH_Module_61_Equipped=<c val="ff64b5ff">再生胚蕾</c>
+Behavior/Tooltip/AP_DH_Module_61_Equipped=<c val="ff64b5ff">再生胚蕾</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：生命低于25%时在4秒内恢复20%最大生命；冷却45秒。
+Behavior/Name/AP_DH_Module_62_Equipped=<c val="ffba80f5">拟态腺</c>
+Behavior/Tooltip/AP_DH_Module_62_Equipped=<c val="ffba80f5">拟态腺</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：生命低于35%时生成无伤害诱饵，持续6秒；冷却30秒。
+Behavior/Name/AP_DH_Module_63_Equipped=<c val="ff64b5ff">潜伏育囊</c>
+Behavior/Tooltip/AP_DH_Module_63_Equipped=<c val="ff64b5ff">潜伏育囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：脱战后孵化1只修复幼体，为宿主缓慢疗伤，最多1只。
+Behavior/Name/AP_DH_Module_64_Equipped=<c val="ff64b5ff">殉生孢囊</c>
+Behavior/Tooltip/AP_DH_Module_64_Equipped=<c val="ff64b5ff">殉生孢囊</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：战斗死亡时治疗附近友军30生命，范围3。
+Behavior/Name/AP_DH_Module_65_Equipped=<c val="ff64b5ff">挥发心室</c>
+Behavior/Tooltip/AP_DH_Module_65_Equipped=<c val="ff64b5ff">挥发心室</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：战斗死亡时爆炸，对附近敌人造成40伤害，范围2。
+Behavior/Name/AP_DH_Module_66_Equipped=<c val="ffba80f5">末裔卵巢</c>
+Behavior/Tooltip/AP_DH_Module_66_Equipped=<c val="ffba80f5">末裔卵巢</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：战斗死亡时孵化2只寄生虫，持续12秒。
+Behavior/Name/AP_DH_Module_67_Equipped=<c val="ff64b5ff">脉冲肺</c>
+Behavior/Tooltip/AP_DH_Module_67_Equipped=<c val="ff64b5ff">脉冲肺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：受击时获得可吸收20伤害的屏障，持续4秒；冷却15秒。
+Behavior/Name/AP_DH_Module_68_Equipped=<c val="ffba80f5">相位表皮</c>
+Behavior/Tooltip/AP_DH_Module_68_Equipped=<c val="ffba80f5">相位表皮</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：周期性使下一次承受的攻击伤害降低60%；冷却20秒。
+Behavior/Name/AP_DH_Module_69_Equipped=<c val="ff64b5ff">追猎嗅腺</c>
+Behavior/Tooltip/AP_DH_Module_69_Equipped=<c val="ff64b5ff">追猎嗅腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击后移速提高10%，持续4秒；冷却8秒。
+Behavior/Name/AP_DH_Module_70_Equipped=<c val="ff64b5ff">胆汁袋</c>
+Behavior/Tooltip/AP_DH_Module_70_Equipped=<c val="ff64b5ff">胆汁袋</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：攻击重甲目标时额外造成8点腐蚀伤害；冷却3秒。
+Behavior/Name/AP_DH_Module_71_Equipped=<c val="ff64b5ff">虚空滤腺</c>
+Behavior/Tooltip/AP_DH_Module_71_Equipped=<c val="ff64b5ff">虚空滤腺</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：受到的技能伤害降低12%。
+Behavior/Name/AP_DH_Module_72_Equipped=<c val="ff63d58b">耐压心室</c>
+Behavior/Tooltip/AP_DH_Module_72_Equipped=<c val="ff63d58b">耐压心室</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：生命提高20%，移速降低5%。
+Behavior/Name/AP_DH_Module_73_Equipped=<c val="ff64b5ff">逆流心瓣</c>
+Behavior/Tooltip/AP_DH_Module_73_Equipped=<c val="ff64b5ff">逆流心瓣</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：生命提高10%、伤害提高8%，每秒生命回复降低0.1。
+Behavior/Name/AP_DH_Module_74_Equipped=<c val="ff63d58b">叠骨甲壳</c>
+Behavior/Tooltip/AP_DH_Module_74_Equipped=<c val="ff63d58b">叠骨甲壳</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：护甲提高2，移速降低3%。
+Behavior/Name/AP_DH_Module_75_Equipped=<c val="ff63d58b">中空骨架</c>
+Behavior/Tooltip/AP_DH_Module_75_Equipped=<c val="ff63d58b">中空骨架</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：移速提高8%，生命降低8%。
+Behavior/Name/AP_DH_Module_76_Equipped=<c val="ff64b5ff">支撑骨架</c>
+Behavior/Tooltip/AP_DH_Module_76_Equipped=<c val="ff64b5ff">支撑骨架</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：生命提高12%、护甲提高1，攻速降低4%。
+Behavior/Name/AP_DH_Module_77_Equipped=<c val="ff63d58b">瞭望心核</c>
+Behavior/Tooltip/AP_DH_Module_77_Equipped=<c val="ff63d58b">瞭望心核</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：视野提高4，伤害降低5%。
+Behavior/Name/AP_DH_Module_78_Equipped=<c val="ff63d58b">猎手复眼</c>
+Behavior/Tooltip/AP_DH_Module_78_Equipped=<c val="ff63d58b">猎手复眼</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：远程武器射程提高1，攻速降低5%。
+Behavior/Name/AP_DH_Module_79_Equipped=<c val="ff63d58b">咬合肌群</c>
+Behavior/Tooltip/AP_DH_Module_79_Equipped=<c val="ff63d58b">咬合肌群</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：近战伤害提高15%，攻速降低8%。
+Behavior/Name/AP_DH_Module_80_Equipped=<c val="ff63d58b">伏击爪钩</c>
+Behavior/Tooltip/AP_DH_Module_80_Equipped=<c val="ff63d58b">伏击爪钩</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：攻速提高12%，护甲降低0.5。
+Behavior/Name/AP_DH_Module_81_Equipped=<c val="ff64b5ff">弹射肌腱</c>
+Behavior/Tooltip/AP_DH_Module_81_Equipped=<c val="ff64b5ff">弹射肌腱</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：移速提高10%、攻速提高5%，生命降低10%。
+Behavior/Name/AP_DH_Module_82_Equipped=<c val="ff63d58b">代谢炉心</c>
+Behavior/Tooltip/AP_DH_Module_82_Equipped=<c val="ff63d58b">代谢炉心</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：每秒回复1生命，最大生命降低8%。
+Behavior/Name/AP_DH_Module_83_Equipped=<c val="ff64b5ff">髓液储池</c>
+Behavior/Tooltip/AP_DH_Module_83_Equipped=<c val="ff64b5ff">髓液储池</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：每秒回复0.5生命、伤害提高5%，移速降低3%。
+Behavior/Name/AP_DH_Module_84_Equipped=<c val="ff63d58b">炽热心核</c>
+Behavior/Tooltip/AP_DH_Module_84_Equipped=<c val="ff63d58b">炽热心核</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：攻速提高12%，生命降低8%。
+Behavior/Name/AP_DH_Module_85_Equipped=<c val="ff63d58b">滤毒鳃</c>
+Behavior/Tooltip/AP_DH_Module_85_Equipped=<c val="ff63d58b">滤毒鳃</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：受到伤害降低8%，移速降低4%。
+Behavior/Name/AP_DH_Module_86_Equipped=<c val="ff63d58b">层叠鳃叶</c>
+Behavior/Tooltip/AP_DH_Module_86_Equipped=<c val="ff63d58b">层叠鳃叶</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：生命提高8%、攻速提高6%。
+Behavior/Name/AP_DH_Module_87_Equipped=<c val="ff63d58b">愈合真皮</c>
+Behavior/Tooltip/AP_DH_Module_87_Equipped=<c val="ff63d58b">愈合真皮</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：每秒回复0.4生命，护甲提高0.5。
+Behavior/Name/AP_DH_Module_88_Equipped=<c val="ff64b5ff">孢子导管</c>
+Behavior/Tooltip/AP_DH_Module_88_Equipped=<c val="ff64b5ff">孢子导管</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：伤害提高10%、射程提高0.25，攻速降低5%。
+Behavior/Name/AP_DH_Module_89_Equipped=<c val="ff64b5ff">压舱骨</c>
+Behavior/Tooltip/AP_DH_Module_89_Equipped=<c val="ff64b5ff">压舱骨</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：生命提高15%、护甲提高2，移速降低10%。
+Behavior/Name/AP_DH_Module_90_Equipped=<c val="ff64b5ff">卸力纤维网</c>
+Behavior/Tooltip/AP_DH_Module_90_Equipped=<c val="ff64b5ff">卸力纤维网</c> <c val="ff999999">(稀有 / 器官)</c><n/>单份标称：受到伤害降低8%、护甲提高1，攻速降低5%。
+Behavior/Name/AP_DH_Module_91_Equipped=<c val="ff63d58b">夜视晶膜</c>
+Behavior/Tooltip/AP_DH_Module_91_Equipped=<c val="ff63d58b">夜视晶膜</c> <c val="ff999999">(精良 / 器官)</c><n/>单份标称：视野提高3，生命提高6%。
+Behavior/Name/AP_DH_Module_92_Equipped=<c val="ffba80f5">群猎韧带</c>
+Behavior/Tooltip/AP_DH_Module_92_Equipped=<c val="ffba80f5">群猎韧带</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：击杀后使附近同类攻速提高12%，持续4秒；冷却10秒。
+Behavior/Name/AP_DH_Module_93_Equipped=<c val="ffba80f5">溶酸表皮</c>
+Behavior/Tooltip/AP_DH_Module_93_Equipped=<c val="ffba80f5">溶酸表皮</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：受击时留下酸液，3秒内每秒造成4点伤害；冷却8秒。
+Behavior/Name/AP_DH_Module_94_Equipped=<c val="ffba80f5">分裂刺腔</c>
+Behavior/Tooltip/AP_DH_Module_94_Equipped=<c val="ffba80f5">分裂刺腔</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：每5次攻击额外向附近2名敌人发射刺针，各造成原武器30%的伤害。
+Behavior/Name/AP_DH_Module_95_Equipped=<c val="ffba80f5">余烬气管</c>
+Behavior/Tooltip/AP_DH_Module_95_Equipped=<c val="ffba80f5">余烬气管</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：攻击额外留下持续3秒的燃烧区域；冷却6秒。
+Behavior/Name/AP_DH_Module_96_Equipped=<c val="ffba80f5">碎骨环腔</c>
+Behavior/Tooltip/AP_DH_Module_96_Equipped=<c val="ffba80f5">碎骨环腔</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：攻击附带碎骨冲击，对目标附近敌人造成10点伤害；冷却5秒。
+Behavior/Name/AP_DH_Module_97_Equipped=<c val="ffba80f5">钩刺韧索</c>
+Behavior/Tooltip/AP_DH_Module_97_Equipped=<c val="ffba80f5">钩刺韧索</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：攻击使目标移速降低45%，持续3秒；冷却5秒。
+Behavior/Name/AP_DH_Module_98_Equipped=<c val="ffba80f5">巨兽骨垒</c>
+Behavior/Tooltip/AP_DH_Module_98_Equipped=<c val="ffba80f5">巨兽骨垒</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：生命低于50%时获得3点护甲，持续6秒；冷却18秒。
+Behavior/Name/AP_DH_Module_99_Equipped=<c val="ffba80f5">暴君喉骨</c>
+Behavior/Tooltip/AP_DH_Module_99_Equipped=<c val="ffba80f5">暴君喉骨</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：击杀时使附近普通敌人恐慌0.8秒；冷却12秒。
+Behavior/Name/AP_DH_Module_100_Equipped=<c val="ffba80f5">星芒刃巢</c>
+Behavior/Tooltip/AP_DH_Module_100_Equipped=<c val="ffba80f5">星芒刃巢</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：攻击额外释放两跳生体电弧，各造成14点伤害；冷却6秒。
+Behavior/Name/AP_DH_Module_101_Equipped=<c val="ffba80f5">守护育室</c>
+Behavior/Tooltip/AP_DH_Module_101_Equipped=<c val="ffba80f5">守护育室</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：击杀地面敌人后孵化1只寄生虫，最多3只，持续15秒；冷却10秒。
+Behavior/Name/AP_DH_Module_102_Equipped=<c val="ffba80f5">蝗群营养囊</c>
+Behavior/Tooltip/AP_DH_Module_102_Equipped=<c val="ffba80f5">蝗群营养囊</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：孵化的蝗虫生命提高20%、移速提高10%。
+Behavior/Name/AP_DH_Module_103_Equipped=<c val="ffba80f5">裂变卵膜</c>
+Behavior/Tooltip/AP_DH_Module_103_Equipped=<c val="ffba80f5">裂变卵膜</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：每轮孵化有25%概率额外产生1只掘地虫。
+Behavior/Name/AP_DH_Module_104_Equipped=<c val="ffba80f5">主巢搏动囊</c>
+Behavior/Tooltip/AP_DH_Module_104_Equipped=<c val="ffba80f5">主巢搏动囊</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：附近友军每秒恢复1生命，范围7；同类光环不叠加。
+Behavior/Name/AP_DH_Module_105_Equipped=<c val="ffba80f5">兽穴护巢囊</c>
+Behavior/Tooltip/AP_DH_Module_105_Equipped=<c val="ffba80f5">兽穴护巢囊</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：交战时孵化2只守巢蝗虫，持续15秒，最多2只；冷却30秒。
+Behavior/Name/AP_DH_Module_106_Equipped=<c val="ffba80f5">焰巢心核</c>
+Behavior/Tooltip/AP_DH_Module_106_Equipped=<c val="ffba80f5">焰巢心核</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：释放技能后在周围留下燃烧区，持续4秒；冷却12秒。
+Behavior/Name/AP_DH_Module_107_Equipped=<c val="ffba80f5">达克伦荆棘皮</c>
+Behavior/Tooltip/AP_DH_Module_107_Equipped=<c val="ffba80f5">达克伦荆棘皮</c> <c val="ff999999">(史诗 / 器官)</c><n/>单份标称：受击时以骨刺反击，造成15点伤害；冷却2秒。
+Behavior/Name/AP_DH_GeneInfo_108_Dominant=<c val="ff64b5ff">显性·致密组织</c>
+Behavior/Tooltip/AP_DH_GeneInfo_108_Dominant=<c val="ff64b5ff">显性·致密组织</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：最大生命提高9%，移速降低2%。
+Behavior/Name/AP_DH_GeneInfo_108_Recessive=<c val="ff64b5ff">隐性已激活·致密组织</c>
+Behavior/Tooltip/AP_DH_GeneInfo_108_Recessive=<c val="ff64b5ff">隐性已激活·致密组织</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命提高18%，移速降低4%。
+Behavior/Name/AP_DH_GeneInfo_109_Dominant=<c val="ff64b5ff">显性·迅捷代谢</c>
+Behavior/Tooltip/AP_DH_GeneInfo_109_Dominant=<c val="ff64b5ff">显性·迅捷代谢</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：移速提高5%，每秒生命回复提高0.15。
+Behavior/Name/AP_DH_GeneInfo_109_Recessive=<c val="ff64b5ff">隐性已激活·迅捷代谢</c>
+Behavior/Tooltip/AP_DH_GeneInfo_109_Recessive=<c val="ff64b5ff">隐性已激活·迅捷代谢</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：移速提高10%，每秒回复0.3生命。
+Behavior/Name/AP_DH_GeneInfo_110_Dominant=<c val="ff64b5ff">显性·野性专注</c>
+Behavior/Tooltip/AP_DH_GeneInfo_110_Dominant=<c val="ff64b5ff">显性·野性专注</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：伤害提高7%，攻速降低2.5%。
+Behavior/Name/AP_DH_GeneInfo_110_Recessive=<c val="ff64b5ff">隐性已激活·野性专注</c>
+Behavior/Tooltip/AP_DH_GeneInfo_110_Recessive=<c val="ff64b5ff">隐性已激活·野性专注</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：伤害提高14%，攻速降低5%。
+Behavior/Name/AP_DH_GeneInfo_111_Dominant=<c val="ff64b5ff">显性·快速反应</c>
+Behavior/Tooltip/AP_DH_GeneInfo_111_Dominant=<c val="ff64b5ff">显性·快速反应</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻速提高6%，伤害降低2%。
+Behavior/Name/AP_DH_GeneInfo_111_Recessive=<c val="ff64b5ff">隐性已激活·快速反应</c>
+Behavior/Tooltip/AP_DH_GeneInfo_111_Recessive=<c val="ff64b5ff">隐性已激活·快速反应</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻速提高12%，伤害降低4%。
+Behavior/Name/AP_DH_GeneInfo_112_Dominant=<c val="ff64b5ff">显性·厚重几丁质</c>
+Behavior/Tooltip/AP_DH_GeneInfo_112_Dominant=<c val="ff64b5ff">显性·厚重几丁质</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：护甲提高1，移速降低3%。
+Behavior/Name/AP_DH_GeneInfo_112_Recessive=<c val="ff64b5ff">隐性已激活·厚重几丁质</c>
+Behavior/Tooltip/AP_DH_GeneInfo_112_Recessive=<c val="ff64b5ff">隐性已激活·厚重几丁质</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：护甲提高2，移速降低6%。
+Behavior/Name/AP_DH_GeneInfo_113_Dominant=<c val="ff64b5ff">显性·薄甲猎手</c>
+Behavior/Tooltip/AP_DH_GeneInfo_113_Dominant=<c val="ff64b5ff">显性·薄甲猎手</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：伤害提高9%，最大生命降低6%。
+Behavior/Name/AP_DH_GeneInfo_113_Recessive=<c val="ff64b5ff">隐性已激活·薄甲猎手</c>
+Behavior/Tooltip/AP_DH_GeneInfo_113_Recessive=<c val="ff64b5ff">隐性已激活·薄甲猎手</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：伤害提高18%，生命降低12%。
+Behavior/Name/AP_DH_GeneInfo_114_Dominant=<c val="ff64b5ff">显性·长距警戒</c>
+Behavior/Tooltip/AP_DH_GeneInfo_114_Dominant=<c val="ff64b5ff">显性·长距警戒</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：射程提高0.375，视野提高1。
+Behavior/Name/AP_DH_GeneInfo_114_Recessive=<c val="ff64b5ff">隐性已激活·长距警戒</c>
+Behavior/Tooltip/AP_DH_GeneInfo_114_Recessive=<c val="ff64b5ff">隐性已激活·长距警戒</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：远程射程提高0.75，视野提高2。
+Behavior/Name/AP_DH_GeneInfo_115_Dominant=<c val="ff64b5ff">显性·甲壳代谢</c>
+Behavior/Tooltip/AP_DH_GeneInfo_115_Dominant=<c val="ff64b5ff">显性·甲壳代谢</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：护甲提高0.5，每秒生命回复提高0.125。
+Behavior/Name/AP_DH_GeneInfo_115_Recessive=<c val="ff64b5ff">隐性已激活·甲壳代谢</c>
+Behavior/Tooltip/AP_DH_GeneInfo_115_Recessive=<c val="ff64b5ff">隐性已激活·甲壳代谢</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：护甲提高1，每秒回复0.25生命。
+Behavior/Name/AP_DH_GeneInfo_116_Dominant=<c val="ff64b5ff">显性·侦猎体态</c>
+Behavior/Tooltip/AP_DH_GeneInfo_116_Dominant=<c val="ff64b5ff">显性·侦猎体态</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：视野提高2，移速提高3%，最大生命降低3%。
+Behavior/Name/AP_DH_GeneInfo_116_Recessive=<c val="ff64b5ff">隐性已激活·侦猎体态</c>
+Behavior/Tooltip/AP_DH_GeneInfo_116_Recessive=<c val="ff64b5ff">隐性已激活·侦猎体态</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：视野提高4、移速提高6%，生命降低6%。
+Behavior/Name/AP_DH_GeneInfo_117_Dominant=<c val="ff64b5ff">显性·巨型体态</c>
+Behavior/Tooltip/AP_DH_GeneInfo_117_Dominant=<c val="ff64b5ff">显性·巨型体态</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：最大生命提高12.5%，攻速降低4%。
+Behavior/Name/AP_DH_GeneInfo_117_Recessive=<c val="ff64b5ff">隐性已激活·巨型体态</c>
+Behavior/Tooltip/AP_DH_GeneInfo_117_Recessive=<c val="ff64b5ff">隐性已激活·巨型体态</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命提高25%，攻速降低8%。
+Behavior/Name/AP_DH_GeneInfo_118_Dominant=<c val="ff64b5ff">显性·轻盈体态</c>
+Behavior/Tooltip/AP_DH_GeneInfo_118_Dominant=<c val="ff64b5ff">显性·轻盈体态</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：移速提高7%，护甲降低0.5。
+Behavior/Name/AP_DH_GeneInfo_118_Recessive=<c val="ff64b5ff">隐性已激活·轻盈体态</c>
+Behavior/Tooltip/AP_DH_GeneInfo_118_Recessive=<c val="ff64b5ff">隐性已激活·轻盈体态</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：移速提高14%，护甲降低1。
+Behavior/Name/AP_DH_GeneInfo_119_Dominant=<c val="ff64b5ff">显性·层叠抗性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_119_Dominant=<c val="ff64b5ff">显性·层叠抗性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：减伤提高5%，伤害降低2.5%。
+Behavior/Name/AP_DH_GeneInfo_119_Recessive=<c val="ff64b5ff">隐性已激活·层叠抗性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_119_Recessive=<c val="ff64b5ff">隐性已激活·层叠抗性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：受到伤害降低10%，伤害降低5%。
+Behavior/Name/AP_DH_GeneInfo_120_Dominant=<c val="ff64b5ff">显性·持续生长</c>
+Behavior/Tooltip/AP_DH_GeneInfo_120_Dominant=<c val="ff64b5ff">显性·持续生长</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：最大生命提高6%，每秒生命回复提高0.25。
+Behavior/Name/AP_DH_GeneInfo_120_Recessive=<c val="ff64b5ff">隐性已激活·持续生长</c>
+Behavior/Tooltip/AP_DH_GeneInfo_120_Recessive=<c val="ff64b5ff">隐性已激活·持续生长</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命提高12%，每秒回复0.5生命。
+Behavior/Name/AP_DH_GeneInfo_121_Dominant=<c val="ff64b5ff">显性·暴烈生长</c>
+Behavior/Tooltip/AP_DH_GeneInfo_121_Dominant=<c val="ff64b5ff">显性·暴烈生长</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：最大生命提高5%，伤害提高5%，移速降低2.5%。
+Behavior/Name/AP_DH_GeneInfo_121_Recessive=<c val="ff64b5ff">隐性已激活·暴烈生长</c>
+Behavior/Tooltip/AP_DH_GeneInfo_121_Recessive=<c val="ff64b5ff">隐性已激活·暴烈生长</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命提高10%、伤害提高10%，移速降低5%。
+Behavior/Name/AP_DH_GeneInfo_122_Dominant=<c val="ff64b5ff">显性·针体精炼</c>
+Behavior/Tooltip/AP_DH_GeneInfo_122_Dominant=<c val="ff64b5ff">显性·针体精炼</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：射程提高0.25，攻速提高2.5%。
+Behavior/Name/AP_DH_GeneInfo_122_Recessive=<c val="ff64b5ff">隐性已激活·针体精炼</c>
+Behavior/Tooltip/AP_DH_GeneInfo_122_Recessive=<c val="ff64b5ff">隐性已激活·针体精炼</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：远程射程提高0.5，攻速提高5%。
+Behavior/Name/AP_DH_GeneInfo_123_Dominant=<c val="ff64b5ff">显性·顽强存续</c>
+Behavior/Tooltip/AP_DH_GeneInfo_123_Dominant=<c val="ff64b5ff">显性·顽强存续</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：最大生命提高5%，护甲提高0.5，伤害降低1.5%。
+Behavior/Name/AP_DH_GeneInfo_123_Recessive=<c val="ff64b5ff">隐性已激活·顽强存续</c>
+Behavior/Tooltip/AP_DH_GeneInfo_123_Recessive=<c val="ff64b5ff">隐性已激活·顽强存续</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命提高10%、护甲提高1，伤害降低3%。
+Behavior/Name/AP_DH_GeneInfo_124_Dominant=<c val="ff64b5ff">显性·掠食节律</c>
+Behavior/Tooltip/AP_DH_GeneInfo_124_Dominant=<c val="ff64b5ff">显性·掠食节律</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻速提高4%，移速提高3%。
+Behavior/Name/AP_DH_GeneInfo_124_Recessive=<c val="ff64b5ff">隐性已激活·掠食节律</c>
+Behavior/Tooltip/AP_DH_GeneInfo_124_Recessive=<c val="ff64b5ff">隐性已激活·掠食节律</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻速提高8%、移速提高6%。
+Behavior/Name/AP_DH_GeneInfo_125_Dominant=<c val="ffba80f5">显性·饮血本能</c>
+Behavior/Tooltip/AP_DH_GeneInfo_125_Dominant=<c val="ffba80f5">显性·饮血本能</c> <c val="ff999999">(史诗 / 半效)</c><n/>单份标称：普通攻击恢复实际伤害的2%生命。
+Behavior/Name/AP_DH_GeneInfo_125_Recessive=<c val="ffba80f5">隐性已激活·饮血本能</c>
+Behavior/Tooltip/AP_DH_GeneInfo_125_Recessive=<c val="ffba80f5">隐性已激活·饮血本能</c> <c val="ff999999">(史诗 / 全效)</c><n/>单份标称：普通攻击恢复实际伤害的4%生命。
+Behavior/Name/AP_DH_GeneInfo_126_Dominant=<c val="ff64b5ff">显性·食腐本能</c>
+Behavior/Tooltip/AP_DH_GeneInfo_126_Dominant=<c val="ff64b5ff">显性·食腐本能</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：击杀后每秒恢复0.5生命，持续4秒；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_126_Recessive=<c val="ff64b5ff">隐性已激活·食腐本能</c>
+Behavior/Tooltip/AP_DH_GeneInfo_126_Recessive=<c val="ff64b5ff">隐性已激活·食腐本能</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：击杀后每秒恢复1生命，持续4秒；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_127_Dominant=<c val="ff64b5ff">显性·毒性表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_127_Dominant=<c val="ff64b5ff">显性·毒性表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击附带持续伤害，4秒内造成6点伤害。
+Behavior/Name/AP_DH_GeneInfo_127_Recessive=<c val="ff64b5ff">隐性已激活·毒性表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_127_Recessive=<c val="ff64b5ff">隐性已激活·毒性表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击附加持续感染，4秒造成12点伤害。
+Behavior/Name/AP_DH_GeneInfo_128_Dominant=<c val="ff64b5ff">显性·震荡表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_128_Dominant=<c val="ff64b5ff">显性·震荡表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：每6次攻击眩晕目标0.25秒。
+Behavior/Name/AP_DH_GeneInfo_128_Recessive=<c val="ff64b5ff">隐性已激活·震荡表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_128_Recessive=<c val="ff64b5ff">隐性已激活·震荡表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：每6次攻击眩晕目标0.5秒。
+Behavior/Name/AP_DH_GeneInfo_129_Dominant=<c val="ff64b5ff">显性·衰弱表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_129_Dominant=<c val="ff64b5ff">显性·衰弱表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击使目标、攻速降低7.5%，持续3秒；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_129_Recessive=<c val="ff64b5ff">隐性已激活·衰弱表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_129_Recessive=<c val="ff64b5ff">隐性已激活·衰弱表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击使目标攻速降低15%，持续3秒；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_130_Dominant=<c val="ff64b5ff">显性·标记表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_130_Dominant=<c val="ff64b5ff">显性·标记表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击揭示目标3秒；冷却8秒。
+Behavior/Name/AP_DH_GeneInfo_130_Recessive=<c val="ff64b5ff">隐性已激活·标记表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_130_Recessive=<c val="ff64b5ff">隐性已激活·标记表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击揭示目标6秒；冷却8秒。
+Behavior/Name/AP_DH_GeneInfo_131_Dominant=<c val="ff64b5ff">显性·电感表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_131_Dominant=<c val="ff64b5ff">显性·电感表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击附带4点弹射伤害，最多2个目标。
+Behavior/Name/AP_DH_GeneInfo_131_Recessive=<c val="ff64b5ff">隐性已激活·电感表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_131_Recessive=<c val="ff64b5ff">隐性已激活·电感表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击向附近两名敌人释放8点伤害的电弧。
+Behavior/Name/AP_DH_GeneInfo_132_Dominant=<c val="ff64b5ff">显性·碎裂表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_132_Dominant=<c val="ff64b5ff">显性·碎裂表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击附带4点范围伤害。
+Behavior/Name/AP_DH_GeneInfo_132_Recessive=<c val="ff64b5ff">隐性已激活·碎裂表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_132_Recessive=<c val="ff64b5ff">隐性已激活·碎裂表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击附带8点范围伤害，范围1.5。
+Behavior/Name/AP_DH_GeneInfo_133_Dominant=<c val="ff64b5ff">显性·噬甲表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_133_Dominant=<c val="ff64b5ff">显性·噬甲表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击使目标护甲-0.5，持续5秒。
+Behavior/Name/AP_DH_GeneInfo_133_Recessive=<c val="ff64b5ff">隐性已激活·噬甲表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_133_Recessive=<c val="ff64b5ff">隐性已激活·噬甲表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击使目标护甲降低1，持续5秒。
+Behavior/Name/AP_DH_GeneInfo_134_Dominant=<c val="ff64b5ff">显性·能量饥渴</c>
+Behavior/Tooltip/AP_DH_GeneInfo_134_Dominant=<c val="ff64b5ff">显性·能量饥渴</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击消耗目标3点能量，恢复自身1.5生命；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_134_Recessive=<c val="ff64b5ff">隐性已激活·能量饥渴</c>
+Behavior/Tooltip/AP_DH_GeneInfo_134_Recessive=<c val="ff64b5ff">隐性已激活·能量饥渴</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击消耗目标6点能量，并恢复自身3生命；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_135_Dominant=<c val="ff64b5ff">显性·逃生反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_135_Dominant=<c val="ff64b5ff">显性·逃生反射</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：生命低于30%时移速提高10%，持续5秒。
+Behavior/Name/AP_DH_GeneInfo_135_Recessive=<c val="ff64b5ff">隐性已激活·逃生反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_135_Recessive=<c val="ff64b5ff">隐性已激活·逃生反射</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命低于30%时移速提高20%，持续5秒。
+Behavior/Name/AP_DH_GeneInfo_136_Dominant=<c val="ff64b5ff">显性·狂乱反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_136_Dominant=<c val="ff64b5ff">显性·狂乱反射</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：生命低于40%时攻速提高9%，持续5秒。
+Behavior/Name/AP_DH_GeneInfo_136_Recessive=<c val="ff64b5ff">隐性已激活·狂乱反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_136_Recessive=<c val="ff64b5ff">隐性已激活·狂乱反射</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命低于40%时攻速提高18%，持续5秒。
+Behavior/Name/AP_DH_GeneInfo_137_Dominant=<c val="ff64b5ff">显性·存活反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_137_Dominant=<c val="ff64b5ff">显性·存活反射</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：生命低于25%时，在4秒内恢复6%最大生命；冷却40秒。
+Behavior/Name/AP_DH_GeneInfo_137_Recessive=<c val="ff64b5ff">隐性已激活·存活反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_137_Recessive=<c val="ff64b5ff">隐性已激活·存活反射</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命低于25%时在4秒内恢复12%最大生命；冷却40秒。
+Behavior/Name/AP_DH_GeneInfo_138_Dominant=<c val="ff64b5ff">显性·硬化反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_138_Dominant=<c val="ff64b5ff">显性·硬化反射</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：生命低于35%时护甲提高1，持续6秒。
+Behavior/Name/AP_DH_GeneInfo_138_Recessive=<c val="ff64b5ff">隐性已激活·硬化反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_138_Recessive=<c val="ff64b5ff">隐性已激活·硬化反射</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：生命低于35%时护甲提高2，持续6秒。
+Behavior/Name/AP_DH_GeneInfo_139_Dominant=<c val="ffba80f5">显性·蜃影反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_139_Dominant=<c val="ffba80f5">显性·蜃影反射</c> <c val="ff999999">(史诗 / 半效)</c><n/>单份标称：生命低于30%时有50%概率生成1只诱饵，持续4秒；冷却35秒。
+Behavior/Name/AP_DH_GeneInfo_139_Recessive=<c val="ffba80f5">隐性已激活·蜃影反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_139_Recessive=<c val="ffba80f5">隐性已激活·蜃影反射</c> <c val="ff999999">(史诗 / 全效)</c><n/>单份标称：生命低于30%时生成1只诱饵，持续4秒；冷却35秒。
+Behavior/Name/AP_DH_GeneInfo_140_Dominant=<c val="ffba80f5">显性·伴生表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_140_Dominant=<c val="ffba80f5">显性·伴生表达</c> <c val="ff999999">(史诗 / 半效)</c><n/>单份标称：交战时有50%概率生成1只限时伴生体，持续10秒；冷却25秒。
+Behavior/Name/AP_DH_GeneInfo_140_Recessive=<c val="ffba80f5">隐性已激活·伴生表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_140_Recessive=<c val="ffba80f5">隐性已激活·伴生表达</c> <c val="ff999999">(史诗 / 全效)</c><n/>单份标称：交战时孵化1只伴生跳虫，最多1只，持续10秒；冷却25秒。
+Behavior/Name/AP_DH_GeneInfo_141_Dominant=<c val="ff64b5ff">显性·遗赠表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_141_Dominant=<c val="ff64b5ff">显性·遗赠表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：战斗死亡时治疗附近友军10生命。
+Behavior/Name/AP_DH_GeneInfo_141_Recessive=<c val="ff64b5ff">隐性已激活·遗赠表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_141_Recessive=<c val="ff64b5ff">隐性已激活·遗赠表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：战斗死亡时治疗附近友军20生命，范围3。
+Behavior/Name/AP_DH_GeneInfo_142_Dominant=<c val="ff64b5ff">显性·挥发表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_142_Dominant=<c val="ff64b5ff">显性·挥发表达</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：战斗死亡时对附近敌人造成12.5伤害。
+Behavior/Name/AP_DH_GeneInfo_142_Recessive=<c val="ff64b5ff">隐性已激活·挥发表达</c>
+Behavior/Tooltip/AP_DH_GeneInfo_142_Recessive=<c val="ff64b5ff">隐性已激活·挥发表达</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：战斗死亡时对附近敌人造成25伤害，范围2。
+Behavior/Name/AP_DH_GeneInfo_143_Dominant=<c val="ffba80f5">显性·育群记忆</c>
+Behavior/Tooltip/AP_DH_GeneInfo_143_Dominant=<c val="ffba80f5">显性·育群记忆</c> <c val="ff999999">(史诗 / 半效)</c><n/>单份标称：战斗死亡时有50%概率生成1只限时伴生体，持续10秒。
+Behavior/Name/AP_DH_GeneInfo_143_Recessive=<c val="ffba80f5">隐性已激活·育群记忆</c>
+Behavior/Tooltip/AP_DH_GeneInfo_143_Recessive=<c val="ffba80f5">隐性已激活·育群记忆</c> <c val="ff999999">(史诗 / 全效)</c><n/>单份标称：战斗死亡时留下1只寄生虫，持续10秒。
+Behavior/Name/AP_DH_GeneInfo_144_Dominant=<c val="ff64b5ff">显性·矿质回收</c>
+Behavior/Tooltip/AP_DH_GeneInfo_144_Dominant=<c val="ff64b5ff">显性·矿质回收</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：击杀敌人有50%概率获得1晶体矿；冷却3秒。
+Behavior/Name/AP_DH_GeneInfo_144_Recessive=<c val="ff64b5ff">隐性已激活·矿质回收</c>
+Behavior/Tooltip/AP_DH_GeneInfo_144_Recessive=<c val="ff64b5ff">隐性已激活·矿质回收</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：击杀敌人获得1晶体矿；冷却3秒。
+Behavior/Name/AP_DH_GeneInfo_145_Dominant=<c val="ff64b5ff">显性·气质回收</c>
+Behavior/Tooltip/AP_DH_GeneInfo_145_Dominant=<c val="ff64b5ff">显性·气质回收</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：击杀敌人有50%概率获得1高能瓦斯；冷却8秒。
+Behavior/Name/AP_DH_GeneInfo_145_Recessive=<c val="ff64b5ff">隐性已激活·气质回收</c>
+Behavior/Tooltip/AP_DH_GeneInfo_145_Recessive=<c val="ff64b5ff">隐性已激活·气质回收</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：击杀敌人获得1高能瓦斯；冷却8秒。
+Behavior/Name/AP_DH_GeneInfo_146_Dominant=<c val="ff64b5ff">显性·精华回响</c>
+Behavior/Tooltip/AP_DH_GeneInfo_146_Dominant=<c val="ff64b5ff">显性·精华回响</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：击杀敌人有50%概率额外凝聚1点精华；冷却15秒。
+Behavior/Name/AP_DH_GeneInfo_146_Recessive=<c val="ff64b5ff">隐性已激活·精华回响</c>
+Behavior/Tooltip/AP_DH_GeneInfo_146_Recessive=<c val="ff64b5ff">隐性已激活·精华回响</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：击杀敌人额外凝聚1点精华；冷却15秒。
+Behavior/Name/AP_DH_GeneInfo_147_Dominant=<c val="ff64b5ff">显性·猎杀惯性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_147_Dominant=<c val="ff64b5ff">显性·猎杀惯性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：击杀后移速提高6%，持续4秒。
+Behavior/Name/AP_DH_GeneInfo_147_Recessive=<c val="ff64b5ff">隐性已激活·猎杀惯性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_147_Recessive=<c val="ff64b5ff">隐性已激活·猎杀惯性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：击杀后移速提高12%，持续4秒。
+Behavior/Name/AP_DH_GeneInfo_148_Dominant=<c val="ff64b5ff">显性·进食狂热</c>
+Behavior/Tooltip/AP_DH_GeneInfo_148_Dominant=<c val="ff64b5ff">显性·进食狂热</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：击杀后攻速提高6%，持续4秒。
+Behavior/Name/AP_DH_GeneInfo_148_Recessive=<c val="ff64b5ff">隐性已激活·进食狂热</c>
+Behavior/Tooltip/AP_DH_GeneInfo_148_Recessive=<c val="ff64b5ff">隐性已激活·进食狂热</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：击杀后攻速提高12%，持续4秒。
+Behavior/Name/AP_DH_GeneInfo_149_Dominant=<c val="ff64b5ff">显性·处决本能</c>
+Behavior/Tooltip/AP_DH_GeneInfo_149_Dominant=<c val="ff64b5ff">显性·处决本能</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击符合条件的目标额外造成5伤害。
+Behavior/Name/AP_DH_GeneInfo_149_Recessive=<c val="ff64b5ff">隐性已激活·处决本能</c>
+Behavior/Tooltip/AP_DH_GeneInfo_149_Recessive=<c val="ff64b5ff">隐性已激活·处决本能</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击生命低于25%的目标时额外造成10伤害。
+Behavior/Name/AP_DH_GeneInfo_150_Dominant=<c val="ff64b5ff">显性·破甲猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_150_Dominant=<c val="ff64b5ff">显性·破甲猎性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击符合条件的目标额外造成3伤害。
+Behavior/Name/AP_DH_GeneInfo_150_Recessive=<c val="ff64b5ff">隐性已激活·破甲猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_150_Recessive=<c val="ff64b5ff">隐性已激活·破甲猎性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击重甲目标时额外造成6伤害。
+Behavior/Name/AP_DH_GeneInfo_151_Dominant=<c val="ff64b5ff">显性·弱体猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_151_Dominant=<c val="ff64b5ff">显性·弱体猎性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击符合条件的目标额外造成3伤害。
+Behavior/Name/AP_DH_GeneInfo_151_Recessive=<c val="ff64b5ff">隐性已激活·弱体猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_151_Recessive=<c val="ff64b5ff">隐性已激活·弱体猎性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击轻甲目标时额外造成6伤害。
+Behavior/Name/AP_DH_GeneInfo_152_Dominant=<c val="ff64b5ff">显性·逐空猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_152_Dominant=<c val="ff64b5ff">显性·逐空猎性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击符合条件的目标额外造成4伤害。
+Behavior/Name/AP_DH_GeneInfo_152_Recessive=<c val="ff64b5ff">隐性已激活·逐空猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_152_Recessive=<c val="ff64b5ff">隐性已激活·逐空猎性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击空中目标时额外造成8伤害。
+Behavior/Name/AP_DH_GeneInfo_153_Dominant=<c val="ff64b5ff">显性·噬生猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_153_Dominant=<c val="ff64b5ff">显性·噬生猎性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击符合条件的目标时恢复1.5生命；冷却4秒。
+Behavior/Name/AP_DH_GeneInfo_153_Recessive=<c val="ff64b5ff">隐性已激活·噬生猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_153_Recessive=<c val="ff64b5ff">隐性已激活·噬生猎性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击生物目标时恢复3生命；冷却4秒。
+Behavior/Name/AP_DH_GeneInfo_154_Dominant=<c val="ff64b5ff">显性·噬械猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_154_Dominant=<c val="ff64b5ff">显性·噬械猎性</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：攻击符合条件的目标额外造成4伤害。
+Behavior/Name/AP_DH_GeneInfo_154_Recessive=<c val="ff64b5ff">隐性已激活·噬械猎性</c>
+Behavior/Tooltip/AP_DH_GeneInfo_154_Recessive=<c val="ff64b5ff">隐性已激活·噬械猎性</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：攻击机械目标时额外造成8腐蚀伤害。
+Behavior/Name/AP_DH_GeneInfo_155_Dominant=<c val="ff64b5ff">显性·雷鸣反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_155_Dominant=<c val="ff64b5ff">显性·雷鸣反射</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：受击时反击攻击者，造成3伤害；冷却4秒。
+Behavior/Name/AP_DH_GeneInfo_155_Recessive=<c val="ff64b5ff">隐性已激活·雷鸣反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_155_Recessive=<c val="ff64b5ff">隐性已激活·雷鸣反射</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：受击时反击攻击者，造成6电击伤害；冷却4秒。
+Behavior/Name/AP_DH_GeneInfo_156_Dominant=<c val="ff64b5ff">显性·黏附反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_156_Dominant=<c val="ff64b5ff">显性·黏附反射</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：受击时使攻击者移速降低10%，持续2秒；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_156_Recessive=<c val="ff64b5ff">隐性已激活·黏附反射</c>
+Behavior/Tooltip/AP_DH_GeneInfo_156_Recessive=<c val="ff64b5ff">隐性已激活·黏附反射</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：受击时使攻击者移速降低20%，持续2秒；冷却6秒。
+Behavior/Name/AP_DH_GeneInfo_157_Dominant=<c val="ff64b5ff">显性·屏障记忆</c>
+Behavior/Tooltip/AP_DH_GeneInfo_157_Dominant=<c val="ff64b5ff">显性·屏障记忆</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：受击时获得7.5点伤害吸收，持续3秒；冷却18秒。
+Behavior/Name/AP_DH_GeneInfo_157_Recessive=<c val="ff64b5ff">隐性已激活·屏障记忆</c>
+Behavior/Tooltip/AP_DH_GeneInfo_157_Recessive=<c val="ff64b5ff">隐性已激活·屏障记忆</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：受击时获得15点伤害吸收，持续3秒；冷却18秒。
+Behavior/Name/AP_DH_GeneInfo_158_Dominant=<c val="ff64b5ff">显性·抗术记忆</c>
+Behavior/Tooltip/AP_DH_GeneInfo_158_Dominant=<c val="ff64b5ff">显性·抗术记忆</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：受到的技能伤害降低4%。
+Behavior/Name/AP_DH_GeneInfo_158_Recessive=<c val="ff64b5ff">隐性已激活·抗术记忆</c>
+Behavior/Tooltip/AP_DH_GeneInfo_158_Recessive=<c val="ff64b5ff">隐性已激活·抗术记忆</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：受到的技能伤害降低8%。
+Behavior/Name/AP_DH_GeneInfo_159_Dominant=<c val="ff64b5ff">显性·族群互济</c>
+Behavior/Tooltip/AP_DH_GeneInfo_159_Dominant=<c val="ff64b5ff">显性·族群互济</c> <c val="ff999999">(稀有 / 半效)</c><n/>单份标称：附近友军每秒恢复0.15生命，范围3；同类光环不叠加。
+Behavior/Name/AP_DH_GeneInfo_159_Recessive=<c val="ff64b5ff">隐性已激活·族群互济</c>
+Behavior/Tooltip/AP_DH_GeneInfo_159_Recessive=<c val="ff64b5ff">隐性已激活·族群互济</c> <c val="ff999999">(稀有 / 全效)</c><n/>单份标称：附近友军每秒回复0.3生命，范围3；同类光环不叠加。
+Behavior/Name/AP_DH_Proc_55_Aura_Buff=<c val="ff64b5ff">孢子钟·生命恢复</c>
+Behavior/Tooltip/AP_DH_Proc_55_Aura_Buff=<c val="ff64b5ff">孢子钟·生命恢复</c><n/>每秒恢复0.5点生命。光环内持续刷新；离开后1.2秒内结束。
+Behavior/Name/AP_DH_Proc_56_Aura_Buff=<c val="ff64b5ff">警报腺·攻速强化</c>
+Behavior/Tooltip/AP_DH_Proc_56_Aura_Buff=<c val="ff64b5ff">警报腺·攻速强化</c><n/>攻击速度提高6%。光环内持续刷新；离开后1.2秒内结束。
+Behavior/Name/AP_DH_Proc_57_Aura_Buff=<c val="ff64b5ff">骨质共鸣器·护甲强化</c>
+Behavior/Tooltip/AP_DH_Proc_57_Aura_Buff=<c val="ff64b5ff">骨质共鸣器·护甲强化</c><n/>生命护甲提高1点。光环内持续刷新；离开后1.2秒内结束。
+Behavior/Name/AP_DH_Proc_60_Payload_Buff=<c val="ff64b5ff">应激囊·护甲强化</c>
+Behavior/Tooltip/AP_DH_Proc_60_Payload_Buff=<c val="ff64b5ff">应激囊·护甲强化</c><n/>生命护甲提高3点。持续6秒。
+Behavior/Name/AP_DH_Proc_61_Healing=<c val="ff64b5ff">再生胚蕾·持续治疗</c>
+Behavior/Tooltip/AP_DH_Proc_61_Healing=<c val="ff64b5ff">再生胚蕾·持续治疗</c><n/>每0.5秒恢复2.5%最大生命值。持续4秒。
+Behavior/Name/AP_DH_Proc_67_Barrier=<c val="ff64b5ff">脉冲肺·伤害屏障</c>
+Behavior/Tooltip/AP_DH_Proc_67_Barrier=<c val="ff64b5ff">脉冲肺·伤害屏障</c><n/>最多吸收20点伤害。持续4秒，吸收耗尽时提前结束。
+Behavior/Name/AP_DH_Proc_69_Payload_Buff=<c val="ff64b5ff">追猎嗅腺·移速强化</c>
+Behavior/Tooltip/AP_DH_Proc_69_Payload_Buff=<c val="ff64b5ff">追猎嗅腺·移速强化</c><n/>移动速度提高10%。持续4秒。
+Behavior/Name/AP_DH_Proc_92_Payload_Buff=<c val="ffba80f5">群猎韧带·攻速强化</c>
+Behavior/Tooltip/AP_DH_Proc_92_Payload_Buff=<c val="ffba80f5">群猎韧带·攻速强化</c><n/>攻击速度提高12%。持续4秒。
+Behavior/Name/AP_DH_Proc_98_Payload_Buff=<c val="ffba80f5">巨兽骨垒·护甲强化</c>
+Behavior/Tooltip/AP_DH_Proc_98_Payload_Buff=<c val="ffba80f5">巨兽骨垒·护甲强化</c><n/>生命护甲提高3点。持续6秒。
+Behavior/Name/AP_DH_Proc_104_Aura_Buff=<c val="ffba80f5">主巢搏动囊·生命恢复</c>
+Behavior/Tooltip/AP_DH_Proc_104_Aura_Buff=<c val="ffba80f5">主巢搏动囊·生命恢复</c><n/>每秒恢复1点生命。光环内持续刷新；离开后1.2秒内结束。
+Behavior/Name/AP_DH_Proc_126_Payload_Buff=<c val="ff64b5ff">食腐本能·生命恢复（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_126_Payload_Buff=<c val="ff64b5ff">食腐本能·生命恢复（全效）</c><n/>每秒恢复1点生命。持续4秒。
+Behavior/Name/AP_DH_Proc_126_Half_Payload_Buff=<c val="ff64b5ff">食腐本能·生命恢复（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_126_Half_Payload_Buff=<c val="ff64b5ff">食腐本能·生命恢复（半效）</c><n/>每秒恢复0.5点生命。持续4秒。
+Behavior/Name/AP_DH_Proc_135_Payload_Buff=<c val="ff64b5ff">逃生反射·移速强化（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_135_Payload_Buff=<c val="ff64b5ff">逃生反射·移速强化（全效）</c><n/>移动速度提高20%。持续5秒。
+Behavior/Name/AP_DH_Proc_135_Half_Payload_Buff=<c val="ff64b5ff">逃生反射·移速强化（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_135_Half_Payload_Buff=<c val="ff64b5ff">逃生反射·移速强化（半效）</c><n/>移动速度提高10%。持续5秒。
+Behavior/Name/AP_DH_Proc_136_Payload_Buff=<c val="ff64b5ff">狂乱反射·攻速强化（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_136_Payload_Buff=<c val="ff64b5ff">狂乱反射·攻速强化（全效）</c><n/>攻击速度提高18%。持续5秒。
+Behavior/Name/AP_DH_Proc_136_Half_Payload_Buff=<c val="ff64b5ff">狂乱反射·攻速强化（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_136_Half_Payload_Buff=<c val="ff64b5ff">狂乱反射·攻速强化（半效）</c><n/>攻击速度提高9%。持续5秒。
+Behavior/Name/AP_DH_Proc_137_Healing=<c val="ff64b5ff">存活反射·持续治疗（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_137_Healing=<c val="ff64b5ff">存活反射·持续治疗（全效）</c><n/>每0.5秒恢复1.5%最大生命值。持续4秒。
+Behavior/Name/AP_DH_Proc_137_Half_Healing=<c val="ff64b5ff">存活反射·持续治疗（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_137_Half_Healing=<c val="ff64b5ff">存活反射·持续治疗（半效）</c><n/>每0.5秒恢复0.75%最大生命值。持续4秒。
+Behavior/Name/AP_DH_Proc_138_Payload_Buff=<c val="ff64b5ff">硬化反射·护甲强化（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_138_Payload_Buff=<c val="ff64b5ff">硬化反射·护甲强化（全效）</c><n/>生命护甲提高2点。持续6秒。
+Behavior/Name/AP_DH_Proc_138_Half_Payload_Buff=<c val="ff64b5ff">硬化反射·护甲强化（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_138_Half_Payload_Buff=<c val="ff64b5ff">硬化反射·护甲强化（半效）</c><n/>生命护甲提高1点。持续6秒。
+Behavior/Name/AP_DH_Proc_147_Payload_Buff=<c val="ff64b5ff">猎杀惯性·移速强化（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_147_Payload_Buff=<c val="ff64b5ff">猎杀惯性·移速强化（全效）</c><n/>移动速度提高12%。持续4秒。
+Behavior/Name/AP_DH_Proc_147_Half_Payload_Buff=<c val="ff64b5ff">猎杀惯性·移速强化（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_147_Half_Payload_Buff=<c val="ff64b5ff">猎杀惯性·移速强化（半效）</c><n/>移动速度提高6%。持续4秒。
+Behavior/Name/AP_DH_Proc_148_Payload_Buff=<c val="ff64b5ff">进食狂热·攻速强化（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_148_Payload_Buff=<c val="ff64b5ff">进食狂热·攻速强化（全效）</c><n/>攻击速度提高12%。持续4秒。
+Behavior/Name/AP_DH_Proc_148_Half_Payload_Buff=<c val="ff64b5ff">进食狂热·攻速强化（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_148_Half_Payload_Buff=<c val="ff64b5ff">进食狂热·攻速强化（半效）</c><n/>攻击速度提高6%。持续4秒。
+Behavior/Name/AP_DH_Proc_157_Barrier=<c val="ff64b5ff">屏障记忆·伤害屏障（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_157_Barrier=<c val="ff64b5ff">屏障记忆·伤害屏障（全效）</c><n/>最多吸收15点伤害。持续3秒，吸收耗尽时提前结束。
+Behavior/Name/AP_DH_Proc_157_Half_Barrier=<c val="ff64b5ff">屏障记忆·伤害屏障（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_157_Half_Barrier=<c val="ff64b5ff">屏障记忆·伤害屏障（半效）</c><n/>最多吸收7.5点伤害。持续3秒，吸收耗尽时提前结束。
+Behavior/Name/AP_DH_Proc_159_Aura_Buff=<c val="ff64b5ff">族群互济·生命恢复（全效）</c>
+Behavior/Tooltip/AP_DH_Proc_159_Aura_Buff=<c val="ff64b5ff">族群互济·生命恢复（全效）</c><n/>每秒恢复0.3点生命。光环内持续刷新；离开后1.2秒内结束。
+Behavior/Name/AP_DH_Proc_159_Half_Aura_Buff=<c val="ff64b5ff">族群互济·生命恢复（半效）</c>
+Behavior/Tooltip/AP_DH_Proc_159_Half_Aura_Buff=<c val="ff64b5ff">族群互济·生命恢复（半效）</c><n/>每秒恢复0.15点生命。光环内持续刷新；离开后1.2秒内结束。
+Behavior/Tooltip/AP_DH_DehakaAttEssence=显示德哈卡累计的成长精华。击杀与吞噬沿用原有成长规则，模块奖励的精华计入同一成长进度。成长等级提升最大生命值；此数值仅作成长记录。

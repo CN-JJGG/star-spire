@@ -1,0 +1,290 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUnit id="AP_SH_Compat_NovaInfestedBansheeBurrowed">
+        <DeathRevealRadius value="3" />
+        <Race value="AP_SH_InfestedTerran" />
+        <Mob value="Campaign" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <Attributes index="Light" value="1" />
+        <Attributes index="Biological" value="0" />
+        <Attributes index="Mechanical" value="0" />
+        <LifeStart value="140" />
+        <LifeMax value="140" />
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergAirArmor" />
+        <EnergyStart value="50" />
+        <EnergyMax value="200" />
+        <EnergyRegenRate value="20.5625" />
+        <ShieldRegenDelay value="10" />
+        <Mover value="Ground" />
+        <Speed value="0" />
+        <Acceleration value="3.25" />
+        <StationaryTurningRate value="1499.9414" />
+        <TurningRate value="1499.9414" />
+        <Sight value="4" />
+        <Height value="0" />
+        <VisionHeight value="4" />
+        <Food value="-3" />
+        <CostCategory value="Army" />
+        <CostResource index="Minerals" value="150" />
+        <CostResource index="Vespene" value="100" />
+        <RepairTime value="60" />
+        <AttackTargetPriority value="20" />
+        <DamageDealtXP value="1" />
+        <DamageTakenXP value="1" />
+        <KillXP value="50" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_SH_InfestedBansheeCloakingField" />
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee" index="4" />
+        <WeaponArray Link="AP_SH_NovaBacklashRockets" />
+        <Radius value="0.75" />
+        <SeparationRadius value="0.75" />
+        <ScoreMake value="250" />
+        <ScoreKill value="250" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="18" />
+        <MinimapRadius value="0.75" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign" />
+        <TacticalAI value="AP_SH_Banshee" />
+        <LeaderAlias value="AP_SH_Banshee" />
+        <HotkeyAlias value="AP_SH_Banshee" />
+        <SelectAlias value="AP_SH_Banshee" />
+        <SubgroupAlias value="AP_SH_Banshee" />
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergUnits" />
+        <GlossaryPriority value="210" />
+        <GlossaryStrongArray value="AP_SH_SiegeTankSieged" />
+        <GlossaryStrongArray value="AP_SH_Hellion" />
+        <GlossaryStrongArray value="AP_SH_Marauder" />
+        <GlossaryWeakArray value="AP_SH_Liberator" />
+        <GlossaryWeakArray value="AP_SH_Goliath" />
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <AIEvaluateAlias value="AP_SH_Banshee" />
+        <ReviveInfoBase>
+            <Charge Link="Banshee/Revive" />
+            <Cooldown Link="Banshee/Revive" />
+        </ReviveInfoBase>
+        <Attributes index="Robotic" value="1" />
+        <AbilArray Link="AP_SH_BioGrowth" />
+        <AbilArray Link="AP_SH_BioGrowthTargeted" />
+        <AbilArray Link="AP_SH_BiomassStatusTest5" />
+        <AbilArray Link="AP_SH_Infect" />
+        <AbilArray Link="AP_SH_Bolster" />
+        <BehaviorArray Link="AP_SH_BansheePermanentCloak" />
+        <BehaviorArray Link="AP_SH_AutomatedMitosis" />
+        <ReviveType value="AP_SH_NovaInfestedBanshee" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Burrow" value="1" />
+        <FlagArray index="Cloaked" value="1" />
+        <FlagArray index="Buried" value="1" />
+        <LifeRegenRate value="20.0" />
+        <AbilArray Link="AP_SH_Compat_BurrowInfestedBansheeUp" />
+        <BehaviorArray Link="AP_SH_Compat_BansheeBurrowState" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="AP_SH_Compat_BurrowInfestedBansheeUp,Execute" Row="2" Column="4" />
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0" />
+        </CardLayouts>
+    </CUnit>
+    <CBehaviorBuff id="AP_SH_Compat_BansheeBurrowState">
+        <InfoFlags index="Hidden" value="1" />
+        <Modification>
+            <ModifyFlags index="DisableWeapons" value="1" />
+            <ModifyFlags index="SuppressMoving" value="1" />
+            <AbilLinkDisableArray value="AP_SH_InfestedBansheeCloakingField" />
+            <AbilLinkDisableArray value="AP_SH_BiomassHarvestBanshee" />
+            <AbilLinkDisableArray value="AP_SH_BioGrowth" />
+            <AbilLinkDisableArray value="AP_SH_BioGrowthTargeted" />
+            <AbilLinkDisableArray value="AP_SH_Infect" />
+            <AbilLinkDisableArray value="AP_SH_Bolster" />
+        </Modification>
+    </CBehaviorBuff>
+    <CButton id="AP_SH_CompatMoreAbilities">
+        <Icon value="Assets\Textures\btn-ability-terran-stimpack-color.dds" />
+        <Name value="Button/Name/AP_SH_CompatMoreAbilities" />
+        <Tooltip value="Button/Tooltip/AP_SH_CompatMoreAbilities" />
+    </CButton>
+    <CAbilMorph id="AP_SH_Compat_BurrowInfestedBansheeDown">
+        <AbilSetId value="BrwD" />
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="BurrowDown" Requirements="AP_HaveStukovInfestedBansheeBurrowRegeneration">
+            <Flags index="ToSelection" value="1" />
+        </CmdButtonArray>
+        <ActorKey value="BurrowDown" />
+        <Flags index="IgnoreFacing" value="1" />
+        <Flags index="IgnorePlacement" value="0" />
+        <Flags index="SuppressMovement" value="1" />
+        <InfoArray Unit="AP_SH_Compat_NovaInfestedBansheeBurrowed" RandomDelayMax="0.3703">
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="1.333" />
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="1" />
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="AP_SH_Compat_BurrowInfestedBansheeUp">
+        <AbilSetId value="BrwU" />
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="BurrowUp">
+            <Flags index="ToSelection" value="1" />
+        </CmdButtonArray>
+        <ActorKey value="BurrowUp" />
+        <Flags index="IgnoreFacing" value="1" />
+        <InfoArray Unit="AP_SH_NovaInfestedBanshee" RandomDelayMax="0.37">
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="1.333" />
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.1" />
+                <DurationArray index="Duration" value="0.6" />
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="0.1" />
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CUpgrade id="AP_SH_PhantasmalStrain">
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyMax" Value="0" />
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyRegenRate" Value="0.000000" />
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyStart" Value="0" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="AP_SH_Compat_OR_AP_SH_CountUpgradePlaguebringerStrainCompleteOnlyOld">
+        <Count Link="AP_SIMarinePlaguedMunitions" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="AP_SH_Compat_OR_AP_SH_CountUpgradePlaguebringerStrainCompleteOnly">
+        <OperandArray value="AP_SH_CountUpgradePlaguebringerStrainCompleteOnly" />
+        <OperandArray value="AP_SH_Compat_OR_AP_SH_CountUpgradePlaguebringerStrainCompleteOnlyOld" />
+    </CRequirementOr>
+    <CRequirementCountUpgrade id="AP_SH_Compat_OR_AP_SH_CountUpgradeDispersionStrainCompleteOnlyOld">
+        <Count Link="AP_LiberatorInfestedBecomeSwarm" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="AP_SH_Compat_OR_AP_SH_CountUpgradeDispersionStrainCompleteOnly">
+        <OperandArray value="AP_SH_CountUpgradeDispersionStrainCompleteOnly" />
+        <OperandArray value="AP_SH_Compat_OR_AP_SH_CountUpgradeDispersionStrainCompleteOnlyOld" />
+    </CRequirementOr>
+    <CBehaviorBuff id="AP_SH_Compat_TankAutomatedMitosis">
+        <InfoFlags index="Hidden" value="1" />
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-siegetankammoregen.dds" />
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units" />
+        <Period value="30" />
+        <PeriodicEffect value="AP_SH_BiomassAutomatedMitosis" />
+        <Requirements value="AP_SH_Compat_TankMitosisRequired" />
+    </CBehaviorBuff>
+    <CRequirementCountUpgrade id="AP_SH_Compat_TankMitosisOldCount">
+        <Count Link="AP_AutomatedMitosis" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="AP_SH_Compat_TankMitosisOld">
+        <NodeArray index="Use" Link="AP_SH_Compat_TankMitosisOldCount" />
+        <NodeArray index="Show" Link="AP_SH_Compat_TankMitosisOldCount" />
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_Compat_TankMitosisHeroCount">
+        <Count Link="AP_SH_BiomassRecovery" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="AP_SH_Compat_TankMitosisAny">
+        <OperandArray value="AP_SH_Compat_TankMitosisOldCount" />
+        <OperandArray value="AP_SH_Compat_TankMitosisHeroCount" />
+    </CRequirementOr>
+    <CRequirement id="AP_SH_Compat_TankMitosisRequired">
+        <NodeArray index="Use" Link="AP_SH_Compat_TankMitosisAny" />
+    </CRequirement>
+    <CUpgrade id="AP_AutomatedMitosisTierTwo">
+        <EffectArray Operation="Subtract" Reference="Behavior,AP_SH_Compat_TankAutomatedMitosis,Period" Value="20" />
+    </CUpgrade>
+    <CUpgrade id="AP_InfestedDiamondbackViolentEnzymes">
+        <EffectArray Reference="Effect,AP_SH_DiamondbackBeamInfested,Amount" Value="8" />
+    </CUpgrade>
+    <CUpgrade id="AP_InfestedDiamondbackBasicEnsnare">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_FungalSnare,Cost[0].Cooldown.TimeUse" Value="15" />
+    </CUpgrade>
+    <CUpgrade id="AP_SIDiamondbackImprovedEnsnare">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_FungalSnare,Cost[0].Cooldown.TimeUse" Value="15" />
+    </CUpgrade>
+    <CUpgrade id="AP_SIInfestedBunkerImprovedCargo">
+        <EffectArray Reference="Abil,AP_SH_BunkerTransport,MaxCargoCount" Value="2" />
+        <EffectArray Reference="Abil,AP_SH_BunkerTransport,TotalCargoSpace" Value="2" />
+        <EffectArray Operation="Subtract" Reference="Abil,AP_SH_SpawnInfestedMarine,Cost[0].Cooldown.TimeUse" Value="6" />
+        <EffectArray Operation="Subtract" Reference="Abil,AP_SH_SpawnInfestedMarine,Cost[0].Cooldown.TimeStart" Value="6" />
+    </CUpgrade>
+    <CWeaponLegacy id="AP_SH_Compat_AcidSporeVentsWeapon">
+        <EditorCategories value="Race:Zerg" />
+        <Options index="Disabled" value="1" />
+        <Options index="Hidden" value="1" />
+        <Options index="LinkedCooldown" value="0" />
+        <Options index="DisplayCooldown" value="1" />
+        <Icon value="Assets\Textures\btn-upgrade-zerg-airattacks-level0.dds" />
+        <DisplayEffect value="AP_SH_Compat_AcidSporeVentsDamage" />
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <Period value="5" />
+        <Effect value="AP_SH_Compat_AcidSporeVentsLM" />
+        <Range value="7" />
+        <RangeSlop value="0" />
+        <Backswing value="0.25" />
+    </CWeaponLegacy>
+    <CEffectLaunchMissile id="AP_SH_Compat_AcidSporeVentsLM">
+        <EditorCategories value="Race:Zerg" />
+        <ImpactEffect value="AP_SH_Compat_AcidSporeVentsSearch" />
+        <AmmoUnit value="AP_DevourerSCBWWeapon@Missile" />
+        <Movers Link="MissileDefault" IfRangeLTE="1" />
+        <Movers Link="AP_DevourerSCBWWeapon@Missile" IfRangeLTE="4" />
+    </CEffectLaunchMissile>
+    <CEffectEnumArea id="AP_SH_Compat_AcidSporeVentsSearch">
+        <EditorCategories value="Race:Zerg" />
+        <SearchFilters value="Air;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AreaArray Radius="1.5" Effect="AP_SH_Compat_AcidSporeVentsSet" />
+    </CEffectEnumArea>
+    <CEffectSet id="AP_SH_Compat_AcidSporeVentsSet">
+        <EditorCategories value="Race:Zerg" />
+        <EffectArray value="AP_SH_Compat_AcidSporeVentsDamage" />
+        <EffectArray value="AP_DevourerSCBWWeapon@AB" />
+    </CEffectSet>
+    <CEffectDamage id="AP_SH_Compat_AcidSporeVentsDamage" parent="DU_WEAP">
+        <EditorCategories value="Race:Zerg" />
+        <Kind value="Ranged" />
+        <Amount value="4" />
+    </CEffectDamage>
+    <CBehaviorBuff id="AP_SH_Compat_AcidSporeVents">
+        <InfoFlags index="Hidden" value="1" />
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units" />
+        <Requirements value="AP_HaveAcidSporeVents" />
+        <Modification>
+            <WeaponEnableArray value="AP_SH_Compat_AcidSporeVentsWeapon" />
+        </Modification>
+    </CBehaviorBuff>
+    <CActorAction id="AP_SH_Compat_SIMissileTurretAcidSporeAttack" parent="GenericAttack" effectImpact="AP_SH_Compat_AcidSporeVentsSearch" effectLaunch="AP_SH_Compat_AcidSporeVentsLM">
+        <LaunchAttachQuery Methods="AP_AMPatternSIMissileTurretAcidSporeVents" />
+        <LaunchAssets Sound="AP_DevourerSCBWWeapon@Launch" />
+        <Missile value="AP_DevourerSCBWWeapon@Missile" />
+        <ImpactMap index="None" Model="AP_DevourerSCBWWeapon@Impact" Sound="AP_DevourerSCBWWeapon@Impact" />
+    </CActorAction>
+    <CUpgrade id="AP_AcidSporeVents">
+        <EffectArray Operation="Set" Reference="Weapon,AP_SH_Compat_AcidSporeVentsWeapon,Options[Hidden]" Value="0" />
+    </CUpgrade>
+    <CUpgrade id="AP_SILiberatorImprovedAoeAttack">
+        <EffectArray Reference="Effect,AP_SH_ViralSwarmMissileDamage,Amount" Value="5" />
+    </CUpgrade>
+    <CAbilEffectTarget id="AP_SH_Compat_ZaGaraInfestedTerrans">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units" />
+        <Cost index="0">
+            <Cooldown TimeUse="15" />
+            <Vital index="Energy" value="35" />
+        </Cost>
+        <Range value="12" />
+        <Arc value="360" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SH_Compat_ZaGaraInfestedTerrans" />
+        <AINotifyEffect value="AP_SH_StukovInfestedTerrans" />
+        <Effect index="0" value="AP_SH_StukovInfestedTerrans" />
+    </CAbilEffectTarget>
+    <CButton id="AP_SH_Compat_ZaGaraInfestedTerrans">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedmarine.dds" />
+        <AlertIcon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedmarine.dds" />
+        <EditorCategories value="Race:Zerg" />
+        <HotkeyAlias value="AP_SH_StukovInfestedTerrans" />
+        <Name value="Button/Name/AP_SH_Compat_ZaGaraInfestedTerrans" />
+        <Tooltip value="Button/Tooltip/AP_SH_Compat_ZaGaraInfestedTerrans" />
+    </CButton>
+</Catalog>

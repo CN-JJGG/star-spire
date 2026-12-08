@@ -1,0 +1,268 @@
+<Catalog>
+    <CUpgrade id="APRoguePrimalZerglingUnlocked">
+        <MaxLevel value="1"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRoguePrimalZerglingOwned">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="APRoguePrimalZerglingUnlocked" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="APRoguePrimalZerglingReady">
+        <OperandArray index="0" value="APRoguePrimalZerglingOwned"/>
+        <OperandArray index="1" value="AP_CountUnitSpawningPoolCompleteOnlyTechTreeCheat"/>
+    </CRequirementAnd>
+    <CRequirement id="APRoguePrimalZerglingAvailable">
+        <NodeArray index="Show" Link="APRoguePrimalZerglingOwned"/>
+        <NodeArray index="Use" Link="APRoguePrimalZerglingReady"/>
+    </CRequirement>
+    <CAbilMerge id="APRoguePrimalZerglingMerge">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="SelectedUnits" DefaultButtonFace="APRoguePrimalZerglingMerge" State="Restricted" Requirements="APRoguePrimalZerglingAvailable">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <CmdButtonArray index="WithTarget" DefaultButtonFace="APRoguePrimalZerglingMerge" State="Restricted" Requirements="APRoguePrimalZerglingAvailable"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <Info Unit="AP_PrimalZergling" Time="8"/>
+    </CAbilMerge>
+    <CButton id="APRoguePrimalZerglingMerge">
+        <Icon value="Assets\Textures\btn-unit-Zerg-PrimalZergling.dds"/>
+        <Name value="Button/Name/APRoguePrimalZerglingMerge"/>
+        <Tooltip value="Button/Tooltip/APRoguePrimalZerglingMerge"/>
+        <Hotkey value="G"/>
+    </CButton>
+    <CAbilMerge id="APRogueMorphlingToPrimalZerglingMerge">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="SelectedUnits" DefaultButtonFace="APRogueMorphlingToPrimalZerglingMerge" State="Restricted" Requirements="APRoguePrimalZerglingAvailable">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <CmdButtonArray index="WithTarget" DefaultButtonFace="APRogueMorphlingToPrimalZerglingMerge" State="Restricted" Requirements="APRoguePrimalZerglingAvailable"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <Info Unit="AP_PrimalZergling" Time="24">
+            </Info>
+    </CAbilMerge>
+    <CButton id="APRogueMorphlingToPrimalZerglingMerge">
+        <Icon value="Assets\Textures\btn-unit-Zerg-PrimalZergling.dds"/>
+        <Name value="Button/Name/APRogueMorphlingToPrimalZerglingMerge"/>
+        <Tooltip value="Button/Tooltip/APRogueMorphlingToPrimalZerglingMerge"/>
+        <Hotkey value="G"/>
+    </CButton>
+    <CUnit id="AP_PrimalZergling">
+        <Name value="Unit/Name/AP_PrimalZergling"/>
+        <Description value="Button/Tooltip/APRoguePrimalZerglingMerge"/>
+        <LifeMax value="90"/>
+        <LifeStart value="90"/>
+        <LifeArmor value="1"/>
+        <Food value="-1"/>
+    </CUnit>
+    <CUnit id="AP_PrimalZerglingBurrowed">
+        <Name value="Unit/Name/AP_PrimalZergling"/>
+        <Description value="Button/Tooltip/APRoguePrimalZerglingMerge"/>
+        <LifeMax value="90"/>
+        <LifeStart value="90"/>
+        <LifeArmor value="1"/>
+        <Food value="-1"/>
+    </CUnit>
+    <CEffectDamage id="AP_PrimalZergling">
+        <Amount value="10"/>
+    </CEffectDamage>
+    <CUnit id="AP_Zergling">
+        <AbilArray index="7" Link="APRoguePrimalZerglingMerge"/>
+        <AbilArray index="8" Link="APRogueBlink"/>
+        <BehaviorArray index="3" Link="APRoguePrimalZerglingRaptorJumpIndicator"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="Baneling" Type="AbilCmd" AbilCmd="AP_MorphZerglingToBaneling,0" Row="2" Column="0" index="5"/>
+            <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="AP_BurrowZerglingDown,0" Row="2" Column="4" index="6"/>
+            <LayoutButtons Face="AP_HotSRedundantMembranes" Type="Passive" Requirements="AP_HaveHotSZerglingHealth" Row="1" Column="0" index="7"/>
+            <LayoutButtons Face="AP_HotSZerglingFrenzy" Type="Passive" Requirements="AP_HaveHotSZerglingFrenzy" Row="1" Column="1" index="8"/>
+            <LayoutButtons Face="AP_HotSMetabolicBoost" Type="Passive" Requirements="AP_HaveHotSMetabolicBoost" Row="1" Column="2" index="9"/>
+            <LayoutButtons Face="AP_ZerglingArmorShred" Type="Passive" Requirements="AP_HaveZerglingArmorShred" Row="1" Column="3" index="10"/>
+            <LayoutButtons Face="AP_SwarmlingPassive" Type="Passive" Requirements="AP_HaveHotSHaveSwarmling" Row="2" Column="1" index="11"/>
+            <LayoutButtons Face="AP_RaptorPassive" Type="Passive" Requirements="AP_HaveHotSHaveRaptor" Row="2" Column="2" index="12"/>
+            <LayoutButtons Face="APRoguePrimalZerglingMerge" Type="AbilCmd" AbilCmd="APRoguePrimalZerglingMerge,0" Row="2" Column="3" index="13"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="1" Column="4" index="14"/>
+        </CardLayouts>
+    </CUnit>
+    <CBehaviorBuff id="APRoguePrimalZerglingRaptorJumpIndicator">
+        <Alignment value="Positive"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <Requirements value="AP_HaveHotSHaveRaptor"/>
+        <InfoIcon value="Assets\Textures\btn-upgrade-zerg-raptor.dds"/>
+        <Name value="Button/Name/AP_RaptorCliffJumper"/>
+        <Tooltip value="Button/Tooltip/AP_RaptorCliffJumper"/>
+    </CBehaviorBuff>
+    <CActorUnit id="AP_PrimalZergling">
+        <Macros value="APRoguePrimalZerglingMergeAnimations"/>
+    </CActorUnit>
+    <CUpgrade id="APRoguePrimalHydraliskUnlocked">
+        <MaxLevel value="1"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRoguePrimalHydraliskOwned">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="APRoguePrimalHydraliskUnlocked" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="APRoguePrimalHydraliskReady">
+        <OperandArray index="0" value="APRoguePrimalHydraliskOwned"/>
+        <OperandArray index="1" value="AP_CountUnitAlias_HydraliskDenCompleteOnlyTechTreeCheat"/>
+    </CRequirementAnd>
+    <CRequirement id="APRoguePrimalHydraliskAvailable">
+        <NodeArray index="Show" Link="APRoguePrimalHydraliskOwned"/>
+        <NodeArray index="Use" Link="APRoguePrimalHydraliskReady"/>
+    </CRequirement>
+    <CAbilMerge id="APRoguePrimalHydraliskMerge">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="SelectedUnits" DefaultButtonFace="APRoguePrimalHydraliskMerge" State="Restricted" Requirements="APRoguePrimalHydraliskAvailable">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <CmdButtonArray index="WithTarget" DefaultButtonFace="APRoguePrimalHydraliskMerge" State="Restricted" Requirements="APRoguePrimalHydraliskAvailable"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <Info Unit="AP_PrimalHydralisk" Time="8"/>
+    </CAbilMerge>
+    <CButton id="APRoguePrimalHydraliskMerge">
+        <Icon value="Assets\Textures\btn-unit-Zerg-PrimalHydralisk.dds"/>
+        <Name value="Button/Name/APRoguePrimalHydraliskMerge"/>
+        <Tooltip value="Button/Tooltip/APRoguePrimalHydraliskMerge"/>
+        <Hotkey value="P"/>
+    </CButton>
+    <CAbilMerge id="APRogueMorphlingToPrimalHydraliskMerge">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="SelectedUnits" DefaultButtonFace="APRogueMorphlingToPrimalHydraliskMerge" State="Restricted" Requirements="APRoguePrimalHydraliskAvailable">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <CmdButtonArray index="WithTarget" DefaultButtonFace="APRogueMorphlingToPrimalHydraliskMerge" State="Restricted" Requirements="APRoguePrimalHydraliskAvailable"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <Info Unit="AP_PrimalHydralisk" Time="33">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+        </Info>
+    </CAbilMerge>
+    <CButton id="APRogueMorphlingToPrimalHydraliskMerge">
+        <Icon value="Assets\Textures\btn-unit-Zerg-PrimalHydralisk.dds"/>
+        <Name value="Button/Name/APRogueMorphlingToPrimalHydraliskMerge"/>
+        <Tooltip value="Button/Tooltip/APRogueMorphlingToPrimalHydraliskMerge"/>
+        <Hotkey value="P"/>
+    </CButton>
+    <CUnit id="AP_PrimalHydralisk">
+        <Name value="Unit/Name/AP_PrimalHydralisk"/>
+        <Description value="Button/Tooltip/APRoguePrimalHydraliskMerge"/>
+        <LifeMax value="160"/>
+        <LifeStart value="160"/>
+        <LifeArmor value="1"/>
+        <Food value="-4"/>
+    </CUnit>
+    <CUnit id="AP_PrimalHydraliskBurrowed">
+        <Name value="Unit/Name/AP_PrimalHydralisk"/>
+        <Description value="Button/Tooltip/APRoguePrimalHydraliskMerge"/>
+        <LifeMax value="160"/>
+        <LifeStart value="160"/>
+        <LifeArmor value="1"/>
+        <Food value="-4"/>
+    </CUnit>
+    <CEffectDamage id="AP_PrimalHydraliskMelee">
+        <Amount value="20"/>
+    </CEffectDamage>
+    <CEffectDamage id="AP_PrimalNeedleSpinesDamage">
+        <Amount value="20"/>
+    </CEffectDamage>
+    <CUnit id="AP_Hydralisk">
+        <AbilArray index="8" Link="APRoguePrimalHydraliskMerge"/>
+        <AbilArray index="9" Link="APRogueBlink"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="AP_BurrowHydraliskDown,Execute" Row="2" Column="4" index="5"/>
+            <LayoutButtons Face="AP_HydraliskFrenzy" Type="AbilCmd" AbilCmd="AP_HydraliskFrenzy,Execute" Row="2" Column="0" index="6"/>
+            <LayoutButtons Face="AP_MuscularAugments" Type="Passive" Requirements="AP_HaveMuscularAugments" Row="1" Column="0" index="7"/>
+            <LayoutButtons Face="AP_AncillaryCarapaceHydralisk" Type="Passive" Requirements="AP_HaveHotSHydraliskHealth" Row="1" Column="1" index="8"/>
+            <LayoutButtons Face="AP_GroovedSpines" Type="Passive" Requirements="AP_HaveHotSGroovedSpines" Row="1" Column="2" index="9"/>
+            <LayoutButtons Face="AP_Lurker" Type="AbilCmd" AbilCmd="AP_MorphHydraliskToLurker,Train1" Row="2" Column="1" index="10"/>
+            <LayoutButtons Face="AP_Impaler" Type="AbilCmd" AbilCmd="AP_MorphRoachToImpaler,Train1" Row="2" Column="2" index="11"/>
+            <LayoutButtons Face="APRoguePrimalHydraliskMerge" Type="AbilCmd" AbilCmd="APRoguePrimalHydraliskMerge,0" Row="2" Column="3" index="12"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="1" Column="4" index="13"/>
+        </CardLayouts>
+    </CUnit>
+    <CActorUnit id="AP_PrimalHydralisk">
+        <Macros value="APRoguePrimalHydraliskMergeAnimations"/>
+    </CActorUnit>
+    <CUnit id="AP_Morphling">
+        <AbilArray index="15" Link="APRogueMorphlingToPrimalZerglingMerge"/>
+        <AbilArray index="16" Link="APRogueMorphlingToPrimalHydraliskMerge"/>
+        <AbilArray index="17" Link="APRogueBlink"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3"/>
+            <LayoutButtons index="4">
+                <Face value="AP_MorphlingSwarmMorphs"/>
+                <Type value="Submenu"/>
+                <AbilCmd value="255"/>
+                <SubmenuCardId value="MSw"/>
+                <SubmenuIsSticky value="1"/>
+                <Row value="2"/>
+                <Column value="0"/>
+            </LayoutButtons>
+            <LayoutButtons index="5">
+                <Face value="AP_MorphlingPrimalMorphs"/>
+                <Type value="Submenu"/>
+                <AbilCmd value="255"/>
+                <SubmenuCardId value="MPr"/>
+                <SubmenuIsSticky value="1"/>
+                <Row value="2"/>
+                <Column value="1"/>
+            </LayoutButtons>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="3" index="6"/>
+        </CardLayouts>
+        <CardLayouts CardId="MSw" index="1">
+            <LayoutButtons Face="AP_MorphlingToBaneling" Type="AbilCmd" AbilCmd="AP_MorphlingToBaneling,0" Row="1" Column="0" index="0"/>
+            <LayoutButtons Face="AP_Ravager" Type="AbilCmd" AbilCmd="AP_MorphlingToRavager,0" Row="1" Column="1" index="1"/>
+            <LayoutButtons Face="AP_Lurker" Type="AbilCmd" AbilCmd="AP_MorphlingToLurker,0" Row="1" Column="2" index="2"/>
+            <LayoutButtons Face="AP_MorphlingToImpaler" Type="AbilCmd" AbilCmd="AP_MorphlingToImpaler,0" Row="1" Column="3" index="3"/>
+            <LayoutButtons Face="BroodLord" Type="AbilCmd" AbilCmd="AP_MorphlingToBroodLord,0" Row="2" Column="0" index="4"/>
+            <LayoutButtons Face="AP_Viper" Type="AbilCmd" AbilCmd="AP_MorphlingToViper,0" Row="2" Column="1" index="5"/>
+            <LayoutButtons Face="AP_GuardianSCBW" Type="AbilCmd" AbilCmd="AP_MorphlingToGuardianSCBW@Morph,0" Row="2" Column="2" index="6"/>
+            <LayoutButtons Face="AP_DevourerSCBW" Type="AbilCmd" AbilCmd="AP_MorphlingToDevourerSCBW@Morph,0" Row="2" Column="3" index="7"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="8"/>
+        </CardLayouts>
+        <CardLayouts CardId="MPr" index="2">
+            <LayoutButtons Face="AP_MorphlingToPrimalIgniterMerge" Type="AbilCmd" AbilCmd="AP_MorphlingToPrimalIgniterMerge,0" Row="1" Column="1" index="0"/>
+            <LayoutButtons Face="AP_MorphlingToTyrannozorMerge" Type="AbilCmd" AbilCmd="AP_MorphlingToTyrannozorMerge,0" Row="2" Column="3" index="1"/>
+            <LayoutButtons Face="AP_MorphlingToTyrannozorMerge" Type="AbilCmd" AbilCmd="AP_MorphlingToTyrannozorMergeDummy,0" Row="2" Column="3" index="2"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="3"/>
+            <LayoutButtons Face="APRogueMorphlingToPrimalZerglingMerge" Type="AbilCmd" AbilCmd="APRogueMorphlingToPrimalZerglingMerge,0" Row="1" Column="0" index="4"/>
+            <LayoutButtons Face="APRogueMorphlingToPrimalHydraliskMerge" Type="AbilCmd" AbilCmd="APRogueMorphlingToPrimalHydraliskMerge,0" Row="1" Column="2" index="5"/>
+        </CardLayouts>
+    </CUnit>
+    <CActorEventMacro id="APRoguePrimalZerglingMergeAnimations">
+        <On Terms="Abil.APRoguePrimalZerglingMerge.Start" Send="SetOpacity"/>
+        <On Terms="Abil.APRoguePrimalZerglingMerge.Start" Send="Create AP_PrimalIgniterMergeEgg"/>
+        <On Terms="Abil.APRoguePrimalZerglingMerge.Stop" Target="AP_PrimalIgniterMergeEgg" Send="Signal MergeStop"/>
+        <On Terms="Abil.APRoguePrimalZerglingMerge.Stop" Send="AnimPlay Birth Unburrow 0 0.000000"/>
+        <On Terms="Abil.APRoguePrimalZerglingMerge.Stop" Send="SetOpacity 1.000000"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalZerglingMerge.Start" Send="SetOpacity"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalZerglingMerge.Start" Send="Create AP_PrimalIgniterMergeEgg"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalZerglingMerge.Stop" Target="AP_PrimalIgniterMergeEgg" Send="Signal MergeStop"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalZerglingMerge.Stop" Send="AnimPlay Birth Unburrow 0 0.000000"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalZerglingMerge.Stop" Send="SetOpacity 1.000000"/>
+        <On Terms="UnitDeath" Target="AP_PrimalIgniterMergeEgg" Send="Signal MergeStop"/>
+    </CActorEventMacro>
+    <CActorEventMacro id="APRoguePrimalHydraliskMergeAnimations">
+        <On Terms="Abil.APRoguePrimalHydraliskMerge.Start" Send="SetOpacity"/>
+        <On Terms="Abil.APRoguePrimalHydraliskMerge.Start" Send="Create AP_PrimalIgniterMergeEgg"/>
+        <On Terms="Abil.APRoguePrimalHydraliskMerge.Stop" Target="AP_PrimalIgniterMergeEgg" Send="Signal MergeStop"/>
+        <On Terms="Abil.APRoguePrimalHydraliskMerge.Stop" Send="AnimPlay Birth Unburrow 0 0.000000"/>
+        <On Terms="Abil.APRoguePrimalHydraliskMerge.Stop" Send="SetOpacity 1.000000"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalHydraliskMerge.Start" Send="SetOpacity"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalHydraliskMerge.Start" Send="Create AP_PrimalIgniterMergeEgg"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalHydraliskMerge.Stop" Target="AP_PrimalIgniterMergeEgg" Send="Signal MergeStop"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalHydraliskMerge.Stop" Send="AnimPlay Birth Unburrow 0 0.000000"/>
+        <On Terms="Abil.APRogueMorphlingToPrimalHydraliskMerge.Stop" Send="SetOpacity 1.000000"/>
+        <On Terms="UnitDeath" Target="AP_PrimalIgniterMergeEgg" Send="Signal MergeStop"/>
+    </CActorEventMacro>
+</Catalog>

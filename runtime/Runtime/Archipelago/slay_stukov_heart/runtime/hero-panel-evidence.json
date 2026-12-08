@@ -1,0 +1,83 @@
+{
+  "status": "source fixed",
+  "purchased_active_commands": 11,
+  "passive_commands": 9,
+  "submenus": {
+    "APRogueSHAbilityPage": "SHAB",
+    "APRogueSHPassivePage": "SHPV"
+  },
+  "sticky": true,
+  "passive_gates": {
+    "AP_SH_StukovRegenAura": {
+      "requirement": "AP_SH_HaveRegenerationAura",
+      "upgrade": "AP_SH_RegenerationAura",
+      "bit": 10,
+      "required_level": 50
+    },
+    "AP_SH_EnergySiphon": {
+      "requirement": "AP_SH_HaveBewilderingCombo",
+      "upgrade": "AP_SH_BewilderingCombo",
+      "bit": 6,
+      "required_level": 50
+    },
+    "AP_SH_AdrenalPathogen": {
+      "requirement": "AP_SH_HaveBroodlingArmor",
+      "upgrade": "AP_SH_AdrenalPathogen",
+      "bit": 3,
+      "required_level": 50
+    },
+    "AP_SH_K5ImprovedOverlords": {
+      "requirement": "AP_SH_HaveImprovedOverlords",
+      "upgrade": "AP_SH_ImprovedOverlords",
+      "bit": 9,
+      "required_level": 10
+    },
+    "AP_SH_K5GasBonuses": {
+      "requirement": "AP_SH_HaveAutomatedRefinery",
+      "upgrade": "AP_SH_VespeneEfficiency",
+      "bit": 18,
+      "required_level": 10
+    },
+    "AP_SH_VolunteerRecruits": {
+      "requirement": "AP_SH_HaveVolunteerRecruits",
+      "upgrade": "AP_SH_VolunteerRecruits",
+      "bit": 1,
+      "required_level": 10
+    },
+    "AP_SH_ResearchGrants": {
+      "requirement": "AP_SH_HaveResearchGrants",
+      "upgrade": "AP_SH_ResearchGrants",
+      "bit": 16,
+      "required_level": 35
+    },
+    "AP_SH_IndignantCreep": {
+      "requirement": "AP_SH_HaveIndignantCreep",
+      "upgrade": "AP_SH_IndignantCreep",
+      "bit": 4,
+      "required_level": 35
+    },
+    "AP_SH_BiomassRecovery": {
+      "requirement": "AP_SH_HaveBiomassRecovery",
+      "upgrade": "AP_SH_BiomassRecovery",
+      "bit": 7,
+      "required_level": 35
+    }
+  },
+  "mechanics_policy": "Hero story commands removed. Combat costs, upgrades, effects and purchase bits remain unchanged. Emitter uses explicit commands with Smart disabled.",
+  "boss_consumables": "Apocalisk and Aleksander remain support consumables 2701 and 2702.",
+  "validation_boundary": "Native XML source fix only; Editor and game verification remain pending.",
+  "source_only": true,
+  "hero_ability_normalization": "All retained hero abilities have explicit contiguous indices; story and hero emitter abilities removed.",
+  "hud": {
+    "anchor": "UIContainer/ConsoleUIContainer/ArmyButton",
+    "position": "4 layout units above the native F2 button",
+    "native_command_panel": true,
+    "targeting": "Native ability targeting, Escape/right-click cancellation; F4.",
+    "source_ability": "AP_SH_PlaceInfestedBeacon"
+  },
+  "building_recipe": "slay_stukov_hero._emitter_buttons runs after products; rename existing AP emitter links in every provider, add explicit-index ability/buttons only to complete known building providers.",
+  "legacy_AP_rally_state": "Native private marker shared with the existing AP Player library 15EF4C78 rally state.",
+  "compat_source_unmodified": true,
+  "compat_source_sha256_before_and_after": "1400a2ad266c53c30b9cfd952fd7ddf0c36ce87d70c3c9d619e727700fc80476",
+  "runtime_validation": "Not run. User will playtest."
+}

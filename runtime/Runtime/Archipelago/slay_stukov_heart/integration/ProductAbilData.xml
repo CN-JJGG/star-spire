@@ -1,0 +1,1148 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAbilTrain id="AP_SH_InfestedBarracksTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train1" Effect="AP_SH_InfestedMarineMorphIO">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedMarine" Requirements="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train1" State="Available"/>
+            <Unit value="AP_SH_SICocoonMarine"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="InheritRally" value="1"/>
+            <Charge>
+                <CountMax value="10"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="5"/>
+                <TimeUse value="5"/>
+            </Charge>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Effect="AP_SH_InfestedMarauderMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedBarracksTech"/>
+                <Location value="Unit"/>
+                <TimeUse value="10"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedMarauder" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train2"/>
+            <Unit value="AP_SH_SICocoonMarauder"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3" Effect="AP_SH_InfestedReaperMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedBarracksTech"/>
+                <Location value="Unit"/>
+                <TimeUse value="10"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedReaper" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train3"/>
+            <Unit value="AP_SH_SICocoonReaper"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train4" Effect="AP_SH_InfestedQueenMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedBarracksTech"/>
+                <Location value="Unit"/>
+                <TimeUse value="10"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_Queen" Requirements="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train4" State="Available"/>
+            <Unit value="AP_SH_SICocoonQueen"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_InfestedFactoryTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train1" Effect="AP_SH_InfestedVultureMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedVulture" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train1"/>
+            <Unit value="AP_SH_SICocoonVulture"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Effect="AP_SH_InfestedDiamondbackMorphIO">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedDiamondback" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train2"/>
+            <Unit value="AP_SH_SICocoonDiamondback"/>
+            <Flags index="InheritRally" value="1"/>
+            <Charge>
+                <CountMax value="2"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="20"/>
+                <TimeUse value="20"/>
+                <Flags index="EnableChargeTimeQueuing" value="1"/>
+            </Charge>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3" Effect="AP_SH_InfestedGoliathMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedGoliath" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train3"/>
+            <Unit value="AP_SH_SICocoonGoliath"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train4" Effect="AP_SH_InfestedAberrationMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_InfestedAbomination" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train4"/>
+            <Unit value="AP_SH_SICocoonAberration"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train5" Effect="AP_SH_InfestedInfestorMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestor" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train5"/>
+            <Unit value="AP_SH_SICocoonInfestor"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_InfestedStarportTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train1" Effect="AP_SH_InfestedBansheeMorphIO">
+            <Button DefaultButtonFace="AP_SH_TrainInfestedBanshee" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train1"/>
+            <Unit value="AP_SH_SICocoonBanshee"/>
+            <Flags index="InheritRally" value="1"/>
+            <Charge>
+                <CountMax value="2"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="20"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Effect="AP_SH_InfestedLiberatorMorphIO">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedLiberator" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train2"/>
+            <Unit value="AP_SH_SICocoonLiberator"/>
+            <Flags index="InheritRally" value="1"/>
+            <Charge>
+                <CountMax value="2"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="20"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3" Effect="AP_SH_InfestedRavenMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedRaven" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train3"/>
+            <Unit value="AP_SH_SICocoonRaven"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train4" Effect="AP_SH_InfestedBattlecruiserMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedBattlecruiser" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train4"/>
+            <Unit value="AP_SH_SICocoonBattlecruiser"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_InfestedCommandTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train1" Effect="AP_SH_InfestedSCVMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="12"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedSCV" Requirements="AP_SH_V6_Production_AP_SH_InfestedCommandTrain_Train1" State="Available"/>
+            <Unit value="AP_SH_SICocoonSCV"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Effect="AP_SH_InfestedOverlordMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="12"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_Overlord"/>
+            <Unit value="AP_SH_SICocoonOverlord"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilBuild id="AP_SH_InfestedBuildSCV">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units" />
+        <FlagArray index="Interruptible" value="1" />
+        <FlagArray index="PeonDisableCollision" value="1" />
+        <InfoArray index="Build1" Unit="AP_SH_SICommandCenter" Time="100">
+            <Button DefaultButtonFace="AP_SH_SICommandCenter" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build1" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build2" Time="30">
+            <Button State="Suppressed" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build2" />
+        </InfoArray>
+        <InfoArray index="Build3" Unit="AP_SH_SIRefinery" Time="30">
+            <Button DefaultButtonFace="AP_SH_SIRefinery" Requirements="AP_SH_ProductsDisabledRequirement" State="Suppressed" />
+            <ValidatorArray value="HasVespene" />
+        </InfoArray>
+        <InfoArray index="Build4" Unit="AP_SH_SIBarracks" Time="60">
+            <Button DefaultButtonFace="AP_SH_SIBarracks" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build4" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build5" Unit="AP_SH_SIEngineeringBay" Time="35">
+            <Button DefaultButtonFace="AP_SH_SIEngineeringBay" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build5" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build6" Unit="AP_SH_SIMissileTurret" Time="25">
+            <Button DefaultButtonFace="AP_SH_SIMissileTurret" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build6" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build7" Unit="AP_SH_SIInfestedBunker" Time="45">
+            <Button DefaultButtonFace="AP_SH_SIInfestedBunker" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build7" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build8" Time="30">
+            <ValidatorArray value="HasVespene" />
+        </InfoArray>
+        <InfoArray index="Build9" Time="25">
+            <Button State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build9" />
+        </InfoArray>
+        <InfoArray index="Build10" Time="40">
+            <Button State="Suppressed" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build10" />
+        </InfoArray>
+        <InfoArray index="Build11" Unit="AP_SH_SIFactory" Time="60">
+            <Button DefaultButtonFace="AP_SH_SIFactory" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build11" />
+        </InfoArray>
+        <InfoArray index="Build12" Unit="AP_SH_SIStarport" Time="50">
+            <Button DefaultButtonFace="AP_SH_SIStarport" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build12" />
+        </InfoArray>
+        <InfoArray index="Build13" Unit="AP_SH_InfestedMercCompound" Time="50">
+            <Button DefaultButtonFace="AP_SH_BuildInfestedMercCompound" State="Suppressed" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build13" />
+        </InfoArray>
+        <InfoArray index="Build14" Unit="AP_SH_SIArmory" Time="65">
+            <Button DefaultButtonFace="AP_SH_SIArmory" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build14" />
+        </InfoArray>
+        <InfoArray index="Build15" Unit="AP_SH_SICivilianStructure" Time="30">
+            <Button DefaultButtonFace="AP_SH_SICivilianStructure" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build15" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build16" Unit="AP_SH_InfestedFusionCore" Time="65">
+            <Button DefaultButtonFace="AP_SH_BuildInfestedFusionCore" State="Available" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build16" />
+        </InfoArray>
+        <InfoArray index="Build19" Unit="AP_SH_AutomatedRefinery" Time="45">
+            <Button DefaultButtonFace="AP_SH_BuildInfestedAutomatedRefinery" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build19" />
+        </InfoArray>
+        <InfoArray index="Build20" Unit="AP_SH_NydusNetworkStukov" Time="30">
+            <Button DefaultButtonFace="NydusNetwork" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build20" State="Available" />
+        </InfoArray>
+        <InfoArray index="Build23" Time="30">
+            <Button Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build23" />
+        </InfoArray>
+        <InfoArray index="Build30" Time="30">
+            <Button Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build30" />
+        </InfoArray>
+        <FidgetDelayMin value="5" />
+        <FidgetDelayMax value="10" />
+        <ConstructionMover value="Construction" />
+        <InfoArray index="Build21" Unit="AP_SH_ScourgeNest" Time="3">
+            <Button DefaultButtonFace="AP_SH_PlaceScourgeNest" Requirements="AP_SH_ProductsDisabledRequirement" State="Suppressed" />
+        </InfoArray>
+        <InfoArray index="Build22" Unit="AP_SH_InfestedPerditionTurret" Time="5">
+            <Button DefaultButtonFace="AP_SH_MorphtoPerditionTurret" Requirements="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build22" State="Available" />
+        </InfoArray>
+    </CAbilBuild>
+    <CAbilBuild id="AP_SH_SIBarracksAddOns">
+        <OrderArray>
+            <DisplayType value="Confirm"/>
+            <Color value="255,0,255,0"/>
+            <Model value="AP_SH\Official\cc6249b2983f\waypointconfirm_void.m3"/>
+            <LineTexture value="AP_SH\Official\8b04c27bdbbe\waypointline.dds"/>
+        </OrderArray>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <BuildMorphAbil value="AP_SH_SIBarracksLiftOff"/>
+        <FlagArray index="InstantPlacement" value="1"/>
+        <FlagArray index="PeonDisableAbils" value="1"/>
+        <FlagArray index="ShowProgress" value="1"/>
+        <Alert value="AddOnComplete"/>
+        <InfoArray index="Build1" Unit="AP_SH_SIBarracksTechLab" Time="25" AddOnParentCmdPriority="-1">
+            <Button DefaultButtonFace="AP_SH_SITechLabBarracks" Requirements="AP_SH_V6_Production_AP_SH_SIBarracksAddOns_Build1" State="Available"/>
+        </InfoArray>
+        <Type value="AddOn"/>
+    </CAbilBuild>
+    <CAbilBuild id="AP_SH_SIFactoryAddOns">
+        <OrderArray>
+            <DisplayType value="Confirm"/>
+            <Color value="255,0,255,0"/>
+            <Model value="AP_SH\Official\cc6249b2983f\waypointconfirm_void.m3"/>
+            <LineTexture value="AP_SH\Official\8b04c27bdbbe\waypointline.dds"/>
+        </OrderArray>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <BuildMorphAbil value="AP_SH_SIFactoryLiftOff"/>
+        <FlagArray index="InstantPlacement" value="1"/>
+        <FlagArray index="PeonDisableAbils" value="1"/>
+        <FlagArray index="ShowProgress" value="1"/>
+        <Alert value="AddOnComplete"/>
+        <InfoArray index="Build1" Unit="AP_SH_SIFactoryTechLab" Time="25" AddOnParentCmdPriority="-1">
+            <Button DefaultButtonFace="AP_SH_SITechLabFactory" Requirements="AP_SH_V6_Production_AP_SH_SIFactoryAddOns_Build1" State="Available"/>
+        </InfoArray>
+        <Type value="AddOn"/>
+    </CAbilBuild>
+    <CAbilBuild id="AP_SH_SIStarportAddOns">
+        <OrderArray>
+            <DisplayType value="Confirm"/>
+            <Color value="255,0,255,0"/>
+            <Model value="AP_SH\Official\cc6249b2983f\waypointconfirm_void.m3"/>
+            <LineTexture value="AP_SH\Official\8b04c27bdbbe\waypointline.dds"/>
+        </OrderArray>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <BuildMorphAbil value="AP_SH_SIStarportLiftOff"/>
+        <FlagArray index="InstantPlacement" value="1"/>
+        <FlagArray index="PeonDisableAbils" value="1"/>
+        <FlagArray index="ShowProgress" value="1"/>
+        <Alert value="AddOnComplete"/>
+        <InfoArray index="Build1" Unit="AP_SH_SIStarportTechLab" Time="25" AddOnParentCmdPriority="-1">
+            <Button DefaultButtonFace="AP_SH_SITechLabStarport" Requirements="AP_SH_V6_Production_AP_SH_SIStarportAddOns_Build1" State="Available"/>
+        </InfoArray>
+        <Type value="AddOn"/>
+    </CAbilBuild>
+    <CAbilTrain id="AP_SH_ProductBarracksTrain">
+        <Flags index="WaitForFood" value="0"/>
+        <InfoArray index="Train1" Time="15">
+            <Button DefaultButtonFace="AP_SH_ProductTrain_InfestedHERC" Requirements="AP_SH_V6_Production_AP_SH_ProductBarracksTrain_Train1" State="Available"/>
+            <Unit value="AP_SH_InfestedHERC"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_ProductFactoryTrain">
+        <Flags index="WaitForFood" value="0"/>
+        <InfoArray index="Train1" Time="0" Effect="AP_CocoonCreateSet">
+            <Button DefaultButtonFace="AP_SH_ProductTrain_StukovInfestedSiegeTank" Requirements="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1" State="Available"/>
+            <Unit value="AP_SICocoonInfestedSiegeTank"/>
+            <Charge>
+                <CountMax value="2"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="20"/>
+                <TimeUse value="20"/>
+                <Flags index="EnableChargeTimeQueuing" value="1"/>
+            </Charge>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="40">
+            <Button DefaultButtonFace="AP_SH_ProductTrain_InfestedThor" Requirements="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2" State="Available"/>
+            <Unit value="AP_SH_InfestedThor"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_ProductCivilianTrain">
+        <Flags index="WaitForFood" value="0"/>
+        <InfoArray index="Train1" Time="15">
+            <Button DefaultButtonFace="AP_SH_ProductTrain_StukovCivilian" Requirements="AP_SH_V6_Production_AP_SH_ProductCivilianTrain_Train1" State="Available"/>
+            <Unit value="AP_SH_StukovCivilian"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_ProductLegacyBarracksTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train2" Effect="AP_SH_InfestedMarauderMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedBarracksTech"/>
+                <Location value="Unit"/>
+                <TimeUse value="10"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedMarauder" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyBarracksTrain_Train2"/>
+            <Unit value="AP_SH_SICocoonMarauder"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3" Effect="AP_SH_InfestedReaperMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedBarracksTech"/>
+                <Location value="Unit"/>
+                <TimeUse value="10"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedReaper" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyBarracksTrain_Train3"/>
+            <Unit value="AP_SH_SICocoonReaper"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_ProductLegacyFactoryTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train1" Effect="AP_SH_InfestedVultureMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedVulture" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train1"/>
+            <Unit value="AP_SH_SICocoonVulture"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3" Effect="AP_SH_InfestedGoliathMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedGoliath" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train3"/>
+            <Unit value="AP_SH_SICocoonGoliath"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train4" Effect="AP_SH_InfestedAberrationMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_InfestedAbomination" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train4"/>
+            <Unit value="AP_SH_SICocoonAberration"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_ProductLegacyStarportTrain">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoArray index="Train3" Effect="AP_SH_InfestedRavenMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedRaven" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train3"/>
+            <Unit value="AP_SH_SICocoonRaven"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train4" Effect="AP_SH_InfestedBattlecruiserMorphIO">
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeUse value="20"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedBattlecruiser" State="Available" Requirements="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train4"/>
+            <Unit value="AP_SH_SICocoonBattlecruiser"/>
+            <Flags index="InheritRally" value="1"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="WaitForFood" value="0"/>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_EchidnaTrain">
+        <InfoArray index="Train11">
+            <Button Requirements="AP_SH_V6_Production_AP_EchidnaTrain_Train11" State="Available"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilMorph id="AP_SILiberatorMorphtoAA"/>
+    <CAbilMorph id="AP_BurrowInfestedAbominationUp"/>
+    <CAbilTrain id="AP_LarvaTrainSwarm">
+        <InfoArray index="Train28">
+            <Button Requirements="AP_SH_V6_Production_AP_LarvaTrainSwarm_Train28" State="Available"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilMorphPlacement id="AP_SIInfestedBunkerRoot" parent="AP_SIBuildingRoot" unit="AP_SIInfestedBunker"/>
+    <CAbilMorph id="AP_AutoMorphToInfestedBunker"/>
+    <CAbilBuild id="AP_SIAdvancedBuild">
+        <InfoArray index="Build4">
+            <Button Requirements="AP_SH_V6_Production_AP_SIAdvancedBuild_Build4" State="Available"/>
+        </InfoArray>
+        <InfoArray index="Build6">
+            <Button Requirements="AP_SH_V6_Production_AP_SIAdvancedBuild_Build6" State="Available"/>
+        </InfoArray>
+        <InfoArray index="Build11">
+            <Button Requirements="AP_SH_V6_Production_AP_SIAdvancedBuild_Build11" State="Available"/>
+        </InfoArray>
+        <InfoArray index="Build12">
+            <Button Requirements="AP_SH_V6_Production_AP_SIAdvancedBuild_Build12" State="Available"/>
+        </InfoArray>
+        <InfoArray index="Build15">
+            <Button Requirements="AP_SH_V6_Production_AP_SIAdvancedBuild_Build15" State="Available"/>
+        </InfoArray>
+    </CAbilBuild>
+    <CAbilTrain id="AP_SIMorphtoInfestedMarine">
+        <InfoArray index="Train1">
+            <Button Requirements="AP_SH_V6_Production_AP_SIMorphtoInfestedMarine_Train1" State="Available"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilMorph id="AP_BurrowSIInfestedMarineUp"/>
+    <CAbilMorph id="AP_BurrowSIInfestedTrooperUp"/>
+    <CAbilMorph id="AP_StukovInfestedSiegeTankRoot"/>
+    <CAbilTrain id="AP_SIMorphtoInfestedDiamondBack">
+        <InfoArray index="Train1">
+            <Button Requirements="AP_SH_V6_Production_AP_SIMorphtoInfestedDiamondBack_Train1" State="Available"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SIMorphtoInfestedBanshee">
+        <InfoArray index="Train1">
+            <Button Requirements="AP_SH_V6_Production_AP_SIMorphtoInfestedBanshee_Train1" State="Available"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilMorph id="AP_BurrowStukovInfestedBansheeUp"/>
+    <CAbilTrain id="AP_SIMorphtoInfestedLiberator">
+        <InfoArray index="Train1">
+            <Button Requirements="AP_SH_V6_Production_AP_SIMorphtoInfestedLiberator_Train1" State="Available"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilMorph id="AP_AutoMorphToInfestedMissileTurret"/>
+    <CAbilTrain id="AP_SH_MorphtoInfestedUnit">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Flags index="BestUnit" value="0"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <Flags index="KillOnCancel" value="1"/>
+        <Flags index="KillOnFinish" value="1"/>
+        <InfoArray index="Train1" Time="17">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedSCV"/>
+            <Unit value="AP_SISCV"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="25">
+            <Button DefaultButtonFace="AP_SH_Overlord"/>
+            <Unit value="AP_SH_Overlord"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3" Time="15">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedCivilian"/>
+            <Unit value="AP_SH_StukovCivilian"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train4" Time="10" Effect="AP_SH_SuppressSupplyUsed">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedMarine"/>
+            <Unit value="AP_SH_InfestedMarineStukov"/>
+            <Unit value=""/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+            <Resource index="Minerals" value="0"/>
+            <Resource index="Vespene" value="0"/>
+        </InfoArray>
+        <InfoArray index="Train5" Time="25">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedMarauder"/>
+            <Unit value="AP_SH_InfestedMarauder"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train6" Time="20">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedReaper"/>
+            <Unit value="AP_SH_InfestedReaper"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train7" Time="25">
+            <Button DefaultButtonFace="AP_SH_Queen"/>
+            <Unit value="AP_SH_Queen"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train9" Time="20">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedVulture"/>
+            <Unit value="AP_SH_InfestedVulture"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train10" Time="32">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedDiamondback"/>
+            <Unit value="AP_SH_InfestedDiamondback"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+            <Resource index="Minerals" value="0"/>
+            <Resource index="Vespene" value="0"/>
+        </InfoArray>
+        <InfoArray index="Train11" Time="35">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedGoliath"/>
+            <Unit value="AP_SH_InfestedGoliath"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train12" Time="30">
+            <Button DefaultButtonFace="AP_SH_InfestedAbomination"/>
+            <Unit value="AP_SH_InfestedAbomination"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train13" Time="40">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestor"/>
+            <Unit value="AP_SH_Infestor"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train15" Time="43">
+            <Button DefaultButtonFace="AP_SH_TrainInfestedBanshee"/>
+            <Unit value="AP_SH_NovaInfestedBanshee"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+            <Resource index="Minerals" value="0"/>
+            <Resource index="Vespene" value="0"/>
+        </InfoArray>
+        <InfoArray index="Train16" Time="43">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedLiberator"/>
+            <Unit value="AP_SH_InfestedLiberator"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+            <Resource index="Minerals" value="0"/>
+            <Resource index="Vespene" value="0"/>
+        </InfoArray>
+        <InfoArray index="Train17" Time="40">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedRaven"/>
+            <Unit value="AP_SH_InfestedRaven"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train18" Time="60">
+            <Button DefaultButtonFace="AP_SH_SpawnInfestedBattlecruiser"/>
+            <Unit value="AP_SH_InfestedBattlecruiser"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train20" Time="30">
+            <Button DefaultButtonFace="AP_SH_HireTheUndying"/>
+            <Unit value="AP_SH_TheUndying"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train21" Time="15" Effect="AP_SH_SuppressSupplyUsed">
+            <Button DefaultButtonFace="AP_SH_TrainHERC"/>
+            <Unit value="AP_SH_InfestedHERC"/>
+            <Flags index="AutoCast" value="1"/>
+            <Flags index="IgnorePlacement" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train22" Time="30">
+            <Button DefaultButtonFace="AP_SH_EnthralledMutalisks"/>
+            <Unit value="AP_SH_EnthralledMutalisk"/>
+        </InfoArray>
+        <RefundFraction>
+            <Resource index="Minerals" value="0"/>
+            <Resource index="Vespene" value="0"/>
+            <Resource index="Terrazine" value="0"/>
+            <Resource index="Custom" value="0"/>
+        </RefundFraction>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SIBarracksTrain">
+        <InfoArray index="Train1">
+            <Button Requirements="AP_SH_V6_Production_AP_SIBarracksTrain_Train1" State="Available"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SIFactoryTrain">
+        <InfoArray index="Train2">
+            <Button Requirements="AP_SH_V6_Production_AP_SIFactoryTrain_Train2" State="Available"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train3">
+            <Button Requirements="AP_SH_V6_Production_AP_SIFactoryTrain_Train3" State="Available"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+        <InfoArray index="Train4">
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SIStarportTrain">
+        <InfoArray index="Train1">
+            <Button Requirements="AP_SH_V6_Production_AP_SIStarportTrain_Train1" State="Available"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2">
+            <Button Requirements="AP_SH_V6_Production_AP_SIStarportTrain_Train2" State="Available"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_SummonInfestedMercenaries">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <InfoArray index="Train1">
+            <Resource index="Minerals" value="50"/>
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="TheUndying"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="TheUndying"/>
+                <Location value="Global"/>
+                <TimeStart value="180"/>
+                <TimeUse value="240"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_HireTheUndying" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train1" State="Available"/>
+            <Unit value="AP_SH_TheUndying"/>
+            <Unit value="AP_SH_TheUndying"/>
+            <Unit value="AP_SH_TheUndying"/>
+            <Unit value="AP_SH_TheUndying"/>
+        </InfoArray>
+        <InfoArray index="Train2">
+            <Charge>
+                <CountMax value="3"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="PerditionWalkers"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="PerditionWalkers"/>
+                <Location value="Global"/>
+                <TimeStart value="180"/>
+                <TimeUse value="180"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_PerditionWalkers" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train2"/>
+            <Unit value="AP_SH_InfestedFirebat"/>
+            <Unit value="AP_SH_InfestedFirebat"/>
+        </InfoArray>
+        <InfoArray index="Train3">
+            <Resource index="Vespene" value="100"/>
+            <Charge>
+                <CountMax value="3"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="EnthralledRavagers"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="EnthralledRavagers"/>
+                <Location value="Global"/>
+                <TimeStart value="300"/>
+                <TimeUse value="180"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_EnthralledRavagers" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train3"/>
+            <Unit value="AP_SH_Ravager"/>
+            <Unit value="AP_SH_Ravager"/>
+            <Unit value="AP_SH_Ravager"/>
+        </InfoArray>
+        <InfoArray index="Train4">
+            <Resource index="Minerals" value="50"/>
+            <Resource index="Vespene" value="100"/>
+            <Charge>
+                <CountMax value="3"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedGhosts"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="InfestedGhosts"/>
+                <Location value="Global"/>
+                <TimeStart value="360"/>
+                <TimeUse value="240"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_HireInfestedGhosts" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train4"/>
+            <Unit value="AP_SH_InfestedGhost"/>
+            <Unit value="AP_SH_InfestedGhost"/>
+        </InfoArray>
+        <InfoArray index="Train5">
+            <Resource index="Minerals" value="50"/>
+            <Resource index="Vespene" value="50"/>
+            <Charge>
+                <CountMax value="5"/>
+                <CountStart value="5"/>
+                <CountUse value="1"/>
+                <Link value="EnthralledInfestors"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="EnthralledInfestors"/>
+                <Location value="Global"/>
+                <TimeStart value="300"/>
+                <TimeUse value="120"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_EnthralledInfestors" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train5"/>
+            <Unit value="AP_SH_EnthralledInfestor"/>
+        </InfoArray>
+        <InfoArray index="Train6">
+            <Resource index="Minerals" value="50"/>
+            <Resource index="Vespene" value="50"/>
+            <Charge>
+                <CountMax value="3"/>
+                <CountStart value="2"/>
+                <CountUse value="1"/>
+                <Link value="EnthralledMutalisks"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="EnthralledMutalisks"/>
+                <Location value="Global"/>
+                <TimeStart value="300"/>
+                <TimeUse value="180"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_EnthralledMutalisks" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train6"/>
+            <Unit value="AP_SH_EnthralledMutalisk"/>
+            <Unit value="AP_SH_EnthralledMutalisk"/>
+            <Unit value="AP_SH_EnthralledMutalisk"/>
+        </InfoArray>
+        <InfoArray index="Train7">
+            <Charge>
+                <CountMax value="4"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="InfestedTransport"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="InfestedTransport"/>
+                <Location value="Global"/>
+                <TimeStart value="240"/>
+                <TimeUse value="240"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_InfestedMilitaryTransport" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train7"/>
+            <Unit value="AP_SH_InfestedColonistTransportNova"/>
+        </InfoArray>
+        <InfoArray index="Train8">
+            <Charge>
+                <CountMax value="3"/>
+                <CountStart value="3"/>
+                <CountUse value="1"/>
+                <Link value="BroodQueens"/>
+                <Location value="Global"/>
+            </Charge>
+            <Cooldown>
+                <Link value="BroodQueens"/>
+                <Location value="Global"/>
+                <TimeStart value="360"/>
+                <TimeUse value="210"/>
+            </Cooldown>
+            <Button DefaultButtonFace="AP_SH_BroodQueens" State="Available" Requirements="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train8"/>
+            <Unit value="AP_SH_QueenMP"/>
+            <Unit value="AP_SH_QueenMP"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SH_ProductEliteMercenaries">
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <InfoArray index="Train1" Time="45" Effect="AP_MercGroundDrop">
+            <Resource index="Minerals" value="200"/>
+            <Resource index="Vespene" value="75"/>
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Player"/>
+                <Link value="AP_SH_EliteContract_BrocktheHERC"/>
+            </Charge>
+            <Button DefaultButtonFace="" Requirements="AP_SH_ProductNeverRequirement" State="Restricted"/>
+            <Unit index="0" removed="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="90" Effect="AP_MercGroundDrop">
+            <Resource index="Minerals" value="500"/>
+            <Resource index="Vespene" value="300"/>
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Player"/>
+                <Link value="AP_SH_EliteContract_Adrian"/>
+            </Charge>
+            <Button DefaultButtonFace="AP_SH_ProductRecruit_Adrian" Requirements="AP_SH_V6_Production_AP_SH_ProductEliteMercenaries_Train2" State="Available"/>
+            <Unit value="AP_SH_Adrian"/>
+        </InfoArray>
+        <InfoArray index="Train3" Time="75" Effect="AP_MercGroundDrop">
+            <Resource index="Minerals" value="300"/>
+            <Resource index="Vespene" value="200"/>
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Location value="Player"/>
+                <Link value="AP_SH_EliteContract_ZaGara"/>
+            </Charge>
+            <Button DefaultButtonFace="" Requirements="AP_SH_ProductNeverRequirement" State="Restricted"/>
+            <Unit index="0" removed="1"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilEffectInstant id="AP_SH_CerberusMercTab">
+        <Effect index="0" value="AP_SH_CerberusMercSelect"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SH_ProductCerberusMercenaries" Requirements="AP_SH_CerberusMercCanSelect"/>
+        <Cost index="0"/>
+    </CAbilEffectInstant>
+    <CAbilResearch id="AP_SH_ArmoryResearchInfested">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <InfoArray index="Research3" Time="160" Upgrade="AP_SH_StukovBiomechanicalArmorLevel1">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiomechanicalPlatingLevel1" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research3"/>
+        </InfoArray>
+        <InfoArray index="Research4" Time="190" Upgrade="AP_SH_StukovBiomechanicalArmorLevel2">
+            <Resource index="Minerals" value="175"/>
+            <Resource index="Vespene" value="175"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiomechanicalPlatingLevel2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research4"/>
+        </InfoArray>
+        <InfoArray index="Research5" Time="220" Upgrade="AP_SH_StukovBiomechanicalArmorLevel3">
+            <Resource index="Minerals" value="250"/>
+            <Resource index="Vespene" value="250"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiomechanicalPlatingLevel3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research5"/>
+        </InfoArray>
+        <InfoArray index="Research6" Time="160" Upgrade="AP_SH_StukovBiomechanicalWeaponsLevel1">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiomechanicalWeaponsLevel1" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research6"/>
+        </InfoArray>
+        <InfoArray index="Research7" Time="190" Upgrade="AP_SH_StukovBiomechanicalWeaponsLevel2">
+            <Resource index="Minerals" value="175"/>
+            <Resource index="Vespene" value="175"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiomechanicalWeaponsLevel2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research7"/>
+        </InfoArray>
+        <InfoArray index="Research8" Time="220" Upgrade="AP_SH_StukovBiomechanicalWeaponsLevel3">
+            <Resource index="Minerals" value="250"/>
+            <Resource index="Vespene" value="250"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiomechanicalWeaponsLevel3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research8"/>
+        </InfoArray>
+        <InfoArray index="Research9" Time="160" Upgrade="TerranShipArmorsLevel1">
+            <Resource index="Minerals" value="150"/>
+            <Resource index="Vespene" value="150"/>
+            <Button DefaultButtonFace="TerranShipPlatingLevel1" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research9"/>
+        </InfoArray>
+        <InfoArray index="Research10" Time="190" Upgrade="TerranShipArmorsLevel2">
+            <Resource index="Minerals" value="225"/>
+            <Resource index="Vespene" value="225"/>
+            <Button DefaultButtonFace="TerranShipPlatingLevel2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research10"/>
+        </InfoArray>
+        <InfoArray index="Research11" Time="220" Upgrade="TerranShipArmorsLevel3">
+            <Resource index="Minerals" value="300"/>
+            <Resource index="Vespene" value="300"/>
+            <Button DefaultButtonFace="TerranShipPlatingLevel3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research11"/>
+        </InfoArray>
+        <InfoArray index="Research12" Time="160" Upgrade="TerranShipWeaponsLevel1">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+            <Button DefaultButtonFace="TerranShipWeaponsLevel1" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research12"/>
+        </InfoArray>
+        <InfoArray index="Research13" Time="190" Upgrade="TerranShipWeaponsLevel2">
+            <Resource index="Minerals" value="175"/>
+            <Resource index="Vespene" value="175"/>
+            <Button DefaultButtonFace="TerranShipWeaponsLevel2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research13"/>
+        </InfoArray>
+        <InfoArray index="Research14" Time="220" Upgrade="TerranShipWeaponsLevel3">
+            <Resource index="Minerals" value="250"/>
+            <Resource index="Vespene" value="250"/>
+            <Button DefaultButtonFace="TerranShipWeaponsLevel3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research14"/>
+        </InfoArray>
+    </CAbilResearch>
+    <CAbilResearch id="AP_SH_ResearchInfestedEngineeringBay">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <InfoArray index="Research3" Time="160" Upgrade="AP_SH_StukovBiologicalWeapons1">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiologicalWeaponsLevel1" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research3"/>
+        </InfoArray>
+        <InfoArray index="Research4" Time="190" Upgrade="AP_SH_StukovBiologicalWeaponsLevel2">
+            <Resource index="Minerals" value="175"/>
+            <Resource index="Vespene" value="175"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiologicalWeaponsLevel2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research4"/>
+        </InfoArray>
+        <InfoArray index="Research5" Time="220" Upgrade="AP_SH_StukovBiologicalWeaponsLevel3">
+            <Resource index="Minerals" value="250"/>
+            <Resource index="Vespene" value="250"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiologicalWeaponsLevel3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research5"/>
+        </InfoArray>
+        <InfoArray index="Research7" Time="160" Upgrade="AP_SH_StukovBiologicalArmorLevel1">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiologicalArmorLevel1" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research7"/>
+        </InfoArray>
+        <InfoArray index="Research8" Time="190" Upgrade="AP_SH_StukovBiologicalArmorLevel2">
+            <Resource index="Minerals" value="175"/>
+            <Resource index="Vespene" value="175"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiologicalArmorLevel2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research8"/>
+        </InfoArray>
+        <InfoArray index="Research9" Time="220" Upgrade="AP_SH_StukovBiologicalArmorLevel3">
+            <Resource index="Minerals" value="250"/>
+            <Resource index="Vespene" value="250"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeBiologicalArmorLevel3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research9"/>
+        </InfoArray>
+        <InfoArray index="Research11" Time="160" Upgrade="AP_SH_InfestedColonistCompoundLevel1">
+            <Resource index="Minerals" value="100"/>
+            <Resource index="Vespene" value="100"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeColonistCompound1" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research11"/>
+        </InfoArray>
+        <InfoArray index="Research12" Time="190" Upgrade="AP_SH_InfestedColonistCompoundLevel2">
+            <Resource index="Minerals" value="175"/>
+            <Resource index="Vespene" value="175"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeColonistCompound2" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research12"/>
+        </InfoArray>
+        <InfoArray index="Research13" Time="220" Upgrade="AP_SH_InfestedColonistCompoundLevel3">
+            <Resource index="Minerals" value="250"/>
+            <Resource index="Vespene" value="250"/>
+            <Button DefaultButtonFace="AP_SH_UpgradeColonistCompound3" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research13"/>
+        </InfoArray>
+    </CAbilResearch>
+    <CAbilResearch id="AP_SH_FusionCoreResearch">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <InfoArray index="Research1" Time="60" Upgrade="BattlecruiserEnableSpecializations">
+            <Resource index="Minerals" value="150"/>
+            <Resource index="Vespene" value="150"/>
+            <Button DefaultButtonFace="ResearchBattlecruiserSpecializations" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research1">
+                <Flags index="ShowInGlossary" value="0"/>
+            </Button>
+        </InfoArray>
+        <InfoArray index="Research2" Time="80" Upgrade="BattlecruiserBehemothReactor">
+            <Resource index="Minerals" value="150"/>
+            <Resource index="Vespene" value="150"/>
+            <Button DefaultButtonFace="ResearchBattlecruiserEnergyUpgrade" State="Restricted" Requirements="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research2">
+                <Flags index="ShowInGlossary" value="0"/>
+            </Button>
+        </InfoArray>
+    </CAbilResearch>
+    <CAbilTrain id="AP_SH_InfestedGoliathMorphtoThor">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Flags index="CopyLifePercentage" value="1"/>
+        <Flags index="KillOnFinish" value="1"/>
+        <DeathTypeOnFinish value="Morph"/>
+        <MorphUnit value="AP_SH_InfestedSiegeTankCocoon"/>
+        <InfoArray index="Train1" Time="40">
+            <Button DefaultButtonFace="AP_SH_MorphtoInfestedThor" Requirements="AP_SH_V6_Production_AP_SH_InfestedGoliathMorphtoThor_Train1"/>
+            <Unit value="AP_SH_InfestedThor"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilBuild id="AP_SH_V6_LegacyBarracksAddOns">
+        <OrderArray>
+            <DisplayType value="Confirm"/>
+            <Color value="255,0,255,0"/>
+            <Model value="AP_SH\Official\cc6249b2983f\waypointconfirm_void.m3"/>
+            <LineTexture value="AP_SH\Official\8b04c27bdbbe\waypointline.dds"/>
+        </OrderArray>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <BuildMorphAbil value="AP_SIBarracksLiftOff"/>
+        <FlagArray index="InstantPlacement" value="1"/>
+        <FlagArray index="PeonDisableAbils" value="1"/>
+        <FlagArray index="ShowProgress" value="1"/>
+        <Alert value="AddOnComplete"/>
+        <InfoArray index="Build1" Unit="AP_SH_SIBarracksTechLab" Time="25" AddOnParentCmdPriority="-1">
+            <Button DefaultButtonFace="AP_SH_SITechLabBarracks" Requirements="AP_SH_V6_Production_AP_SH_V6_LegacyBarracksAddOns_Build1"/>
+        </InfoArray>
+        <Type value="AddOn"/>
+    </CAbilBuild>
+    <CAbilBuild id="APRogueBuildMercenaryContracts">
+        <FlagArray index="PeonDisableCollision" value="1"/>
+        <FlagArray index="PeonMaintained" value="0"/>
+        <InfoArray index="Build1" Unit="AP_MercCompound" Time="30">
+            <Button DefaultButtonFace="AP_MercCompound" State="Restricted" Requirements="APRogueCanBuildTerranMercenaryStructure"/>
+        </InfoArray>
+        <InfoArray index="Build2" Unit="AP_ZergMercenaryCompound" Time="30">
+            <Button DefaultButtonFace="AP_ZergMercenaryCompound" State="Restricted" Requirements="AP_SH_V6_BuildPredatorDen"/>
+        </InfoArray>
+    </CAbilBuild>
+    <CAbilEffectInstant id="AP_SH_GhostHoldFire">
+        <CmdButtonArray index="Execute" Requirements="AP_SH_V7_GhostNotHoldingFire"/>
+    </CAbilEffectInstant>
+    <CAbilEffectInstant id="AP_SH_GhostWeaponsFree">
+        <CmdButtonArray index="Execute" Requirements="AP_SH_V7_GhostHoldingFire"/>
+    </CAbilEffectInstant>
+    <CAbilRevive id="AP_SH_StukovEggRevive" parent="AP_SH_NovaRevive">
+        <CmdButtonArray index="Revive1" DefaultButtonFace="AP_SH_StukovEggHatch"/>
+        <CmdButtonArray index="ReviveAtTarget1" DefaultButtonFace="AP_SH_StukovEggHatch"/>
+        <Flags index="WaitForFood" value="0"/>
+        <BaseInfo Time="0">
+            <Cooldown Link="AP_SH_StukovEggRevive" Location="Unit" TimeUse="0.1"/>
+        </BaseInfo>
+        <Range value="5000"/>
+        <Offset value="0,0"/>
+        <Effect value=""/>
+        <Alert value=""/>
+        <ErrorAlert value=""/>
+    </CAbilRevive>
+<CAbilTrain id="AP_SIMorphtoInfestedSiegeTank"><InfoArray index="Train1"><Button Requirements="AP_SH_DirectInfestedMechNonStukov"/></InfoArray></CAbilTrain><CAbilTrain id="AP_SH_SIMorphtoInfestedSiegeTank"><InfoArray index="Train1"><Button Requirements="AP_SH_DirectInfestedMechNonStukov"/></InfoArray></CAbilTrain></Catalog>

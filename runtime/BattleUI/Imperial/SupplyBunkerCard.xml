@@ -1,0 +1,41 @@
+<CUnit id="APRogueIG_BunkerDepotMengsk">
+    <AbilArray Link="SpireBunkerEquipLMG"/>
+    <AbilArray Link="SpireBunkerEquipFlame"/>
+    <AbilArray Link="SpireBunkerEquipMissile"/>
+    <AbilArray Link="SpireBunkerEquipSonic"/>
+    <AbilArray Link="SpireBunkerEquipSniper"/>
+    <CardLayouts>
+        <LayoutButtons Face="AttackRedirect" Type="AbilCmd" AbilCmd="AttackRedirect,Execute" Row="0" Column="4"/>
+        <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="APRogueIG_SupplyBunkerMengskAttack,Execute" Row="0" Column="4"/>
+        <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="StopRedirect,Execute" Row="0" Column="1"/>
+        <LayoutButtons Face="StopBunker" Type="AbilCmd" AbilCmd="APRogueIG_MengskSupplyBunkerStopShrike,Stop" Row="0" Column="1"/>
+        <LayoutButtons Face="APRogueIG_SetSupplyBunkerRallyPoint" Type="AbilCmd" AbilCmd="Rally,Rally1" Row="1" Column="4"/>
+        <LayoutButtons Face="APRogueIG_BunkerDepotMengskLoad" Type="AbilCmd" AbilCmd="APRogueIG_BunkerMengskTransport,Load" Row="2" Column="1"/>
+        <LayoutButtons Face="APRogueIG_BunkerDepotMengskUnloadAll" Type="AbilCmd" AbilCmd="APRogueIG_BunkerMengskTransport,UnloadAll" Row="2" Column="2"/>
+        <LayoutButtons Face="APRogueIG_BunkerMengskSalvage" Type="AbilCmd" AbilCmd="APRogueIG_BunkerMengskSalvage,On" Row="2" Column="0"/>
+        <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4"/>
+        <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3"/>
+        <LayoutButtons Face="APRogueIG_EquipTrooperswithWeapons" Type="Submenu" Row="1" Column="1" SubmenuCardId="Troo" Requirements="SpireBunkerHasWeapons"/>
+        <LayoutButtons Face="SpireBunkerTech" Type="Submenu" Row="1" Column="2" SubmenuCardId="Tech" Requirements="SpireBunkerHasTech"/>
+    </CardLayouts>
+    <CardLayouts CardId="Troo">
+        <LayoutButtons Face="AP_TrooperMengskSpecializeImproved" Type="AbilCmd" Row="0" Column="0" AbilCmd="SpireBunkerEquipLMG,Execute" Requirements="AP_HaveTrooperMengskImproved"/>
+        <LayoutButtons Face="AP_TrooperMengskSpecializeFlamethrower" Type="AbilCmd" Row="0" Column="1" AbilCmd="SpireBunkerEquipFlame,Execute" Requirements="AP_HaveMengskFlamethrower"/>
+        <LayoutButtons Face="AP_TrooperMengskSpecializeAA" Type="AbilCmd" Row="0" Column="2" AbilCmd="SpireBunkerEquipMissile,Execute" Requirements="AP_HaveTrooperMengskAA"/>
+        <LayoutButtons Face="APRogueIM_EquipSonic" Type="AbilCmd" Row="1" Column="0" AbilCmd="SpireBunkerEquipSonic,Execute" Requirements="APRogueIM_SonicUnlocked"/>
+        <LayoutButtons Face="APRogueIM_EquipSniper" Type="AbilCmd" Row="1" Column="1" AbilCmd="SpireBunkerEquipSniper,Execute" Requirements="APRogueIM_SniperUnlocked"/>
+        <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+    </CardLayouts>
+    <CardLayouts CardId="Tech">
+        <LayoutButtons Face="SpireBunkerTechCargo" Type="Passive" Row="0" Column="0" Requirements="SpireBunkerTechCargo"/>
+        <LayoutButtons Face="SpireBunkerTechFortified" Type="Passive" Row="0" Column="1" Requirements="SpireBunkerTechFortified"/>
+        <LayoutButtons Face="SpireBunkerTechArmor" Type="Passive" Row="0" Column="2" Requirements="SpireBunkerTechArmor"/>
+        <LayoutButtons Face="SpireBunkerTechRange" Type="Passive" Row="0" Column="3" Requirements="SpireBunkerTechRange"/>
+        <LayoutButtons Face="SpireBunkerTechTurret" Type="Passive" Row="1" Column="0" Requirements="SpireBunkerTechTurret"/>
+        <LayoutButtons Face="SpireBunkerTechFire" Type="Passive" Row="1" Column="1" Requirements="SpireBunkerTechFire"/>
+        <LayoutButtons Face="SpireBunkerTechOrbital" Type="Passive" Row="1" Column="2" Requirements="SpireBunkerTechOrbital"/>
+        <LayoutButtons Face="SpireBunkerTechRegen" Type="Passive" Row="1" Column="3" Requirements="SpireBunkerTechRegen"/>
+        <LayoutButtons Face="SpireBunkerTechReach" Type="Passive" Row="2" Column="0" Requirements="SpireBunkerTechReach"/>
+        <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+    </CardLayouts>
+</CUnit>

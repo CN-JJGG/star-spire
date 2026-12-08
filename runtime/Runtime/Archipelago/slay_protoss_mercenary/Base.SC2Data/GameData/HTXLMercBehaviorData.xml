@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+  <CBehaviorBuff id="APRogueHTXL_ChargingGG">
+    <InfoIcon value="Assets\Textures\btn-ability-protoss-lightningdash.dds" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <RemoveValidatorArray value="APRogueHTXL_ChargeTargetAttackedGG" />
+    <BuffFlags index="Channeling" value="1" />
+    <Duration value="3" />
+    <FinalEffect value="APRogueHTXL_ZealotChargeSetGG" />
+    <Modification MoveSpeedMultiplier="2.6">
+      <StateFlags index="SuppressCollision" value="1" />
+    </Modification>
+    <DamageResponse ModifyFraction="0" ModifyMinimumDamage="1">
+      <Chance value="1" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueHTXL_ChargingGGE">
+    <InfoIcon value="Assets\Textures\btn-ability-protoss-lightningdash.dds" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <Duration value="1" />
+    <DamageResponse ModifyFraction="0" ModifyMinimumDamage="1">
+      <Chance value="1" />
+      <Cost>
+        <Charge Link="Behavior/ChargingG" />
+        <Cooldown Link="Behavior/ChargingG" />
+      </Cost>
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueHTXL_PowerOfWillShieldG">
+    <InfoFlags index="Hidden" value="1" />
+    <InfoIcon value="Assets\Textures\btn-ability-protoss-forceofwill.dds" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <DisableValidatorArray value="APRogueHTXL_CasterShieldsNotFullG" />
+    <BuffFlags index="DisableWhileUnderConstruction" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueHTXL_VoidZealotWhirlwindG">
+    <InfoFlags index="Hidden" value="1" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <Duration value="0.5" />
+    <InfoIcon value="Assets\Textures\btn-ability-protoss-whirlwind.dds" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueHTXL_cqbhGG">
+    <InfoFlags index="Hidden" value="1" />
+    <InfoIcon value="Assets\Textures\btn-ability-protoss-adept-spiritform.dds" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <DamageResponse ClampMaximum="75" Minimum="75">
+      <Kind index="Spell" value="0" />
+      <Chance value="1" />
+    </DamageResponse>
+    <BuffFlags index="DisableWhileUnderConstruction" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueHTXL_stjwxw">
+    <InfoFlags index="Hidden" value="1" />
+    <InfoIcon value="Assets\Textures\btn-unit-protoss-zeratulzealotG.dds" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <BuffFlags index="DisableWhileUnderConstruction" value="1" />
+    <Modification MoveSpeedMultiplier="1.15" AttackSpeedMultiplier="1.15">
+      <VitalDamageLeechArray index="Shields">
+        <KindArray index="Spell" value="0.05" />
+        <KindArray index="Melee" value="0.05" />
+        <KindArray index="Ranged" value="0.05" />
+        <KindArray index="Splash" value="0.05" />
+        <KindArray index="NoProc" value="0.05" />
+      </VitalDamageLeechArray>
+    </Modification>
+    <DamageResponse ModifyFraction="0.9">
+      <Chance value="1" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueMercWardenCharging">
+    <InfoIcon value="Assets\Textures\btn-ability-protoss-lightningdash.dds" />
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units" />
+    <RemoveValidatorArray value="APRogueMercWardenChargeTargetAttacked" />
+    <BuffFlags index="Channeling" value="1" />
+    <Duration value="3" />
+    <Modification MoveSpeedMultiplier="2.6">
+      <StateFlags index="SuppressCollision" value="1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="APRogueMercWardenWarpIn">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="2" />
+    <Modification>
+      <AbilClassDisableArray index="CAbilMove" value="1" />
+      <AbilClassDisableArray index="CAbilAttack" value="1" />
+      <AbilClassDisableArray index="CAbilAugment" value="1" />
+      <AbilClassDisableArray index="CAbilEffectInstant" value="1" />
+    </Modification>
+  </CBehaviorBuff>
+</Catalog>

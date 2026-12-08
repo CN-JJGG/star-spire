@@ -1,0 +1,1147 @@
+{
+  "items": {
+    "PROGRESSION::protoss_reaffirmer": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "再确认者",
+        "enUS": "Reaffirmer"
+      },
+      "description": {
+        "zhCN": "隐形攻城机械。发射圣甲虫造成范围伤害并使主目标静滞，可切换为近战汲能与能量齐射。",
+        "enUS": "Cloaked siege machine. Fires explosive Scarabs that put the primary target in stasis. Can switch to energy-draining melee attacks and energy salvos."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_PE_UnlockReaffirmer",
+      "unit_id": "AP_PE_Reaffirmer",
+      "forms": [
+        "AP_PE_Reaffirmer"
+      ],
+      "faction": "nerazim",
+      "mercenary": false,
+      "biological": false,
+      "producers": [
+        "AP_RoboticsFacility",
+        "AP_RoboticsFacilityWarp"
+      ],
+      "actor_id": "AP_PE_ReaffirmerActor",
+      "train_ability": "AP_PE_TrainReaffirmer",
+      "warp_ability": "AP_PE_WarpReaffirmer",
+      "train_button": "AP_PE_TrainButtonReaffirmer",
+      "card_slot": [
+        0,
+        2
+      ],
+      "train_time": 65,
+      "icon": "Assets\\Textures\\btn-unit-protoss-reaver.dds",
+      "ui_icon": "slay_protoss_expansion/reaffirmer/ui/AP_PE_Reaffirmer.png",
+      "mineral": 450,
+      "gas": 300,
+      "supply": 6,
+      "portrait_model": "AP_PE_ReaverPortrait"
+    },
+    "PROGRESSION::protoss_tech_reavermetaisopodplates": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "等足甲壳（再确认者）",
+        "enUS": "Isopod Plates (Reaffirmer)"
+      },
+      "description": {
+        "zhCN": "再确认者的护甲提高8点。",
+        "enUS": "Reaffirmers gain 8 armor."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_reaffirmer"
+      ],
+      "native_upgrade": "AP_PE_ReaverMetaIsopodPlates",
+      "icon": "Assets\\Textures\\btn-upgrade-protoss-reavercapacity.dds",
+      "ui_icon": "slay_protoss_expansion/reaffirmer/ui/AP_PE_ReaverMetaIsopodPlates.png",
+      "source": {
+        "kind": "ported",
+        "id": "ReaverMetaIsopodPlates",
+        "scope": "Only Reaffirmer; ordinary Reaver excluded"
+      }
+    },
+    "PROGRESSION::protoss_tech_reaverscarabperegrination": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "圣甲虫巡游（再确认者）",
+        "enUS": "Scarab Peregrination (Reaffirmer)"
+      },
+      "description": {
+        "zhCN": "再确认者的圣甲虫射程提高4。",
+        "enUS": "Increases Reaffirmer Scarab range by 4."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_reaffirmer"
+      ],
+      "native_upgrade": "AP_PE_ReaverScarabPeregrination",
+      "icon": "Assets\\Textures\\btn-ability-protoss-scarabshot.dds",
+      "ui_icon": "slay_protoss_expansion/reaffirmer/ui/AP_PE_ReaverScarabPeregrination.png",
+      "source": {
+        "kind": "ported",
+        "id": "ReaverScarabPeregrination"
+      }
+    },
+    "PROGRESSION::protoss_tech_reaverscarabpotency": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "圣甲虫效能（再确认者）",
+        "enUS": "Scarab Potency (Reaffirmer)"
+      },
+      "description": {
+        "zhCN": "圣甲虫伤害提高20点，并扩大高伤害溅射区域。",
+        "enUS": "Scarabs deal 20 additional damage and have larger high-damage splash zones."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_reaffirmer"
+      ],
+      "native_upgrade": "AP_PE_ReaverScarabPotency",
+      "icon": "Assets\\Textures\\btn-upgrade-artanis-scarabsplashradius.dds",
+      "ui_icon": "slay_protoss_expansion/reaffirmer/ui/AP_PE_ReaverScarabPotency.png",
+      "source": {
+        "kind": "ported",
+        "id": "ReaverScarabPotency",
+        "note": "Original upgrade affects only AreaArray[0..2] for Nerazim Scarabs"
+      }
+    },
+    "PROGRESSION::protoss_tech_reaffirmershadowreload": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "幽影装填（再确认者）",
+        "enUS": "Shadow Reload (Reaffirmer)"
+      },
+      "description": {
+        "zhCN": "圣甲虫的自动补充时间由8秒缩短至4秒。",
+        "enUS": "Reduces automatic Scarab replacement time from 8 to 4 seconds."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_reaffirmer"
+      ],
+      "native_upgrade": "AP_PE_ReaffirmerShadowReload",
+      "icon": "Assets\\Textures\\btn-ability-protoss-stasistrap.dds",
+      "ui_icon": "slay_protoss_expansion/reaffirmer/ui/AP_PE_ReaffirmerShadowReload.png",
+      "source": {
+        "kind": "new",
+        "based_on": "ReaverHangar",
+        "design": "Improve the retained native magazine instead of adding a parallel ammo script"
+      }
+    },
+    "PROGRESSION::protoss_tech_reaffirmerefficientcapacitors": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "高效电容（再确认者）",
+        "enUS": "Efficient Capacitors (Reaffirmer)"
+      },
+      "description": {
+        "zhCN": "再确认者近战攻击恢复的能量翻倍，最大能量提高50点。",
+        "enUS": "Reaffirmers restore twice as much energy with melee attacks and gain 50 maximum energy."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_reaffirmer"
+      ],
+      "native_upgrade": "AP_PE_ReaffirmerEfficientCapacitors",
+      "icon": "Assets\\Textures\\btn-ability-mengsk-ghost-staticempblast.dds",
+      "ui_icon": "slay_protoss_expansion/reaffirmer/ui/AP_PE_ReaffirmerEfficientCapacitors.png",
+      "source": {
+        "kind": "new",
+        "based_on": [
+          "EnergyField",
+          "EnergyFieldDamage",
+          "ColossusGuardians"
+        ],
+        "design": "Extends the existing leech and storage mechanisms"
+      }
+    },
+    "PROGRESSION::protoss_clamor": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "喧嚣者",
+        "enUS": "Clamor"
+      },
+      "description": {
+        "zhCN": "远程攻城炮舰。扩能打击强化对空火力，缭乱打击可短暂控制敌方地面单位。",
+        "enUS": "Long-range siege capital ship. Expanded Strike enhances anti-air firepower. Bewildering Strike briefly takes control of enemy ground units."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_PE_UnlockTumultor",
+      "unit_id": "AP_PE_Tumultor",
+      "forms": [
+        "AP_PE_Tumultor"
+      ],
+      "faction": "nerazim",
+      "mercenary": false,
+      "biological": false,
+      "producers": [
+        "AP_Stargate",
+        "AP_StargateWarp"
+      ],
+      "actor_id": "AP_PE_Tumultor",
+      "train_ability": "AP_PE_TrainTumultor",
+      "warp_ability": "AP_PE_WarpTumultor",
+      "train_button": "AP_PE_TrainButtonTumultor",
+      "card_slot": [
+        0,
+        2
+      ],
+      "train_time": 25,
+      "icon": "Assets\\Textures\\btn-unit-collection-taldarim-tempeest.dds",
+      "ui_icon": "slay_protoss_expansion/ui/clamor.png",
+      "mineral": 550,
+      "gas": 600,
+      "supply": 4
+    },
+    "PROGRESSION::protoss_tech_tumultorhullmatrix": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "强化舰体（喧嚣者）",
+        "enUS": "Reinforced Hull (Clamor)"
+      },
+      "description": {
+        "zhCN": "喧嚣者的生命值提高180点，护盾提高120点，护甲和护盾护甲各提高1点。",
+        "enUS": "Clamors gain 180 life, 120 shields, 1 armor and 1 shield armor."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_clamor"
+      ],
+      "native_upgrade": "AP_PE_TumultorHullMatrix",
+      "icon": "Assets\\Textures\\btn-upgrade-protoss-airarmorlevel1.dds",
+      "ui_icon": "slay_protoss_expansion/ui/AP_PE_TumultorHullMatrix.png",
+      "source": "source: FastnessMini pTumultorS; extracted hull and shield entries"
+    },
+    "PROGRESSION::protoss_tech_tumultorcapacitor": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "储能晶格（喧嚣者）",
+        "enUS": "Energy Lattice (Clamor)"
+      },
+      "description": {
+        "zhCN": "喧嚣者的初始和最大能量提高25点，能量与护盾恢复速度提高，护盾恢复延迟缩短25%。",
+        "enUS": "Clamors gain 25 starting and maximum energy, faster energy and shield regeneration, and 25% less shield regeneration delay."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_clamor"
+      ],
+      "native_upgrade": "AP_PE_TumultorCapacitor",
+      "icon": "Assets\\Textures\\btn-ability-spearofadun-shieldovercharge.dds",
+      "ui_icon": "slay_protoss_expansion/ui/AP_PE_TumultorCapacitor.png",
+      "source": "source: FastnessMini pTumultorS; extracted energy and regeneration entries"
+    },
+    "PROGRESSION::protoss_tech_tumultorcoilamplifier": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "线圈校准（喧嚣者）",
+        "enUS": "Coil Calibration (Clamor)"
+      },
+      "description": {
+        "zhCN": "喧嚣者的攻击和扩散弹伤害提高10点，攻击间隔缩短4%。",
+        "enUS": "Clamor attacks and scatter projectiles deal 10 additional damage. Attack periods are reduced by 4%."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_clamor"
+      ],
+      "native_upgrade": "AP_PE_TumultorCoilAmplifier",
+      "icon": "Assets\\Textures\\btn-ability-protoss-disruptionblast.dds",
+      "ui_icon": "slay_protoss_expansion/ui/AP_PE_TumultorCoilAmplifier.png",
+      "source": "source-adapted: FastnessMini pTumultorS; repaired incorrect Tempest weapon/effect references for the actual FuryCoil and ShadowOverload chains"
+    },
+    "PROGRESSION::protoss_tech_tumultorlongrangearrays": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "远距感应阵列（喧嚣者）",
+        "enUS": "Long Range Arrays (Clamor)"
+      },
+      "description": {
+        "zhCN": "喧嚣者的攻击射程、视野和技能施放距离提高2。",
+        "enUS": "Clamors gain 2 attack range, sight range and ability cast range."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_clamor"
+      ],
+      "native_upgrade": "AP_PE_TumultorLongRangeArrays",
+      "icon": "Assets\\Textures\\btn-upgrade-protoss-extendedthermallance.dds",
+      "ui_icon": "slay_protoss_expansion/ui/AP_PE_TumultorLongRangeArrays.png",
+      "source": "supplement: new technology based on the source long-range siege weapon mechanism"
+    },
+    "PROGRESSION::protoss_tech_tumultormindlattice": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "心智矩阵（喧嚣者）",
+        "enUS": "Mind Lattice (Clamor)"
+      },
+      "description": {
+        "zhCN": "缭乱打击的控制时间由1秒延长至2秒，对同一目标的触发间隔由4秒缩短至3秒。",
+        "enUS": "Bewildering Strike control lasts 2 seconds instead of 1. Its per-target trigger interval is reduced from 4 to 3 seconds."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_clamor"
+      ],
+      "native_upgrade": "AP_PE_TumultorMindLattice",
+      "icon": "Assets\\Textures\\btn-ability-protoss-mindcontrol.dds",
+      "ui_icon": "slay_protoss_expansion/ui/AP_PE_TumultorMindLattice.png",
+      "source": "supplement: new technology based on the repaired native FuryControl temporary-ownership mechanism"
+    },
+    "PROGRESSION::protoss_nebula_templar": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "星云圣堂武士",
+        "enUS": "Nebula Templar"
+      },
+      "description": {
+        "zhCN": "灵能支援雇佣兵。释放追踪风暴，为附近友军恢复能量。在灵能联结尖塔招募，每次2名，最多4次。",
+        "enUS": "Psionic support mercenary. Casts Seeking Storm and restores nearby allies' energy. Recruit two at the Psionic Nexus Spire, up to four times per mission."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_PE_UnlockNebulaTemplar",
+      "unit_id": "AP_PE_NebulaTemplar",
+      "forms": [
+        "AP_PE_NebulaTemplar"
+      ],
+      "faction": "nerazim",
+      "mercenary": true,
+      "biological": true,
+      "producers": [
+        "APRogueProtossMercenaryStructure"
+      ],
+      "actor_id": "AP_PE_NebulaTemplarActor",
+      "train_ability": "AP_PE_HireNebulaTemplar",
+      "train_button": "AP_PE_TrainButtonNebulaTemplar",
+      "card_slot": [
+        0,
+        4
+      ],
+      "train_time": 0,
+      "icon": "Assets\\Textures\\btn-unit-protoss-hightemplar-dark.dds",
+      "ui_icon": "slay_protoss_expansion/nebula/ui/nebula-templar.png",
+      "mineral": 50,
+      "gas": 150,
+      "supply": 2,
+      "recruit_ability": "AP_PE_HireNebulaTemplar",
+      "recruit_quantity": 2,
+      "recruit_limit": 4,
+      "recruit_cooldown": 180,
+      "recruit_charge_scope": "Player",
+      "obsolete_production_abilities": [
+        "AP_PE_TrainNebulaTemplar",
+        "AP_PE_WarpNebulaTemplar"
+      ],
+      "weapon_id": "AP_PE_NebulaWeapon"
+    },
+    "PROGRESSION::protoss_tech_nebulastormconduit": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "风暴导流（星云圣堂武士）",
+        "enUS": "Storm Conduit (Nebula Templar)"
+      },
+      "description": {
+        "zhCN": "追踪风暴的伤害提高25%。",
+        "enUS": "Seeking Storm deals 25% more damage."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ],
+      "native_upgrade": "AP_PE_NebulaStormConduit",
+      "icon": "Assets\\Textures\\btn-ability-zeratul-avatarofform-psionicgale.dds",
+      "ui_icon": "slay_protoss_expansion/nebula/ui/AP_PE_NebulaStormConduit.png",
+      "source": {
+        "kind": "new_design",
+        "source_id": null,
+        "basis": "No five independent source researches were found for HighTemplarGuardians; explicit finite technology derived from the original storm/support role."
+      }
+    },
+    "PROGRESSION::protoss_tech_nebulaseekingcurrent": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "追踪湍流（星云圣堂武士）",
+        "enUS": "Seeking Current (Nebula Templar)"
+      },
+      "description": {
+        "zhCN": "追踪风暴的移动速度提高1，追踪范围扩大2。",
+        "enUS": "Seeking Storm gains 1 movement speed and 2 acquisition range."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ],
+      "native_upgrade": "AP_PE_NebulaSeekingCurrent",
+      "icon": "Assets\\Textures\\btn-ability-zeratul-avatarofform-psionicgale.dds",
+      "ui_icon": "slay_protoss_expansion/nebula/ui/AP_PE_NebulaSeekingCurrent.png",
+      "source": {
+        "kind": "new_design",
+        "source_id": null,
+        "basis": "No five independent source researches were found for HighTemplarGuardians; explicit finite technology derived from the original storm/support role."
+      }
+    },
+    "PROGRESSION::protoss_tech_nebulaenergycirculation": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "灵能循环（星云圣堂武士）",
+        "enUS": "Psionic Circulation (Nebula Templar)"
+      },
+      "description": {
+        "zhCN": "星云圣堂武士每秒额外恢复0.75点能量。",
+        "enUS": "Nebula Templars regenerate 0.75 additional energy per second."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ],
+      "native_upgrade": "AP_PE_NebulaEnergyCirculation",
+      "icon": "Assets\\Textures\\btn-ability-protoss-feedback-color.dds",
+      "ui_icon": "slay_protoss_expansion/nebula/ui/AP_PE_NebulaEnergyCirculation.png",
+      "source": {
+        "kind": "new_design",
+        "source_id": null,
+        "basis": "No five independent source researches were found for HighTemplarGuardians; explicit finite technology derived from the original storm/support role."
+      }
+    },
+    "PROGRESSION::protoss_tech_nebularesonantfield": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "共鸣力场（星云圣堂武士）",
+        "enUS": "Resonant Field (Nebula Templar)"
+      },
+      "description": {
+        "zhCN": "灵能共鸣的范围扩大2，每秒额外恢复0.5点能量。",
+        "enUS": "Psionic Resonance gains 2 range and restores 0.5 additional energy per second."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ],
+      "native_upgrade": "AP_PE_NebulaResonantField",
+      "icon": "Assets\\Textures\\btn-ability-protoss-feedback-color.dds",
+      "ui_icon": "slay_protoss_expansion/nebula/ui/AP_PE_NebulaResonantField.png",
+      "source": {
+        "kind": "new_design",
+        "source_id": null,
+        "basis": "No five independent source researches were found for HighTemplarGuardians; explicit finite technology derived from the original storm/support role."
+      }
+    },
+    "PROGRESSION::protoss_tech_nebulatwilightshroud": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "暮光护幕（星云圣堂武士）",
+        "enUS": "Twilight Shroud (Nebula Templar)"
+      },
+      "description": {
+        "zhCN": "星云圣堂武士的生命值和护盾各提高40点。",
+        "enUS": "Nebula Templars gain 40 life and 40 shields."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ],
+      "native_upgrade": "AP_PE_NebulaTwilightShroud",
+      "icon": "Assets\\Textures\\btn-unit-protoss-hightemplar-dark.dds",
+      "ui_icon": "slay_protoss_expansion/nebula/ui/AP_PE_NebulaTwilightShroud.png",
+      "source": {
+        "kind": "new_design",
+        "source_id": null,
+        "basis": "No five independent source researches were found for HighTemplarGuardians; explicit finite technology derived from the original storm/support role."
+      }
+    }
+  },
+  "shared": {
+    "Unshackled Psionic Storm (High Templar/Signifier)": {
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ]
+    },
+    "Khaydarin Amulet (High Templar/Signifier)": {
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ]
+    },
+    "Hallucination (High Templar/Signifier)": {
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ]
+    },
+    "Plasma Surge (High Templar)": {
+      "requires_any": [
+        "PROGRESSION::protoss_nebula_templar"
+      ]
+    }
+  },
+  "native_upgrade_extensions": [
+    {
+      "upgrade": "AP_HighImpactPsionicStorm",
+      "effect": {
+        "Reference": "Effect,AP_PE_NebulaStormDamage,Amount",
+        "Operation": "Add",
+        "Value": "1.7507"
+      }
+    },
+    {
+      "upgrade": "AP_KhaydarinAmulet",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,EnergyStart",
+        "Operation": "Add",
+        "Value": "150"
+      }
+    },
+    {
+      "upgrade": "AP_KhaydarinAmulet",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,EnergyMax",
+        "Operation": "Add",
+        "Value": "50"
+      }
+    },
+    {
+      "upgrade": "AP_SOAEnergy",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,EnergyMax",
+        "Operation": "Add",
+        "Value": "10"
+      }
+    },
+    {
+      "upgrade": "AP_SOAEnergy",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,EnergyStart",
+        "Operation": "Add",
+        "Value": "10"
+      }
+    },
+    {
+      "upgrade": "AP_SOAShieldRegen",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,ShieldRegenRate",
+        "Operation": "Add",
+        "Value": ".05"
+      }
+    },
+    {
+      "upgrade": "AP_ShieldRegenBonus",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,ShieldRegenRate",
+        "Operation": "Add",
+        "Value": ".05"
+      }
+    },
+    {
+      "upgrade": "AP_ShieldRegenBonus100Stack",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,ShieldRegenRate",
+        "Operation": "Add",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundArmors",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,LifeArmor",
+        "Operation": "Add",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundArmors",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,LifeArmorLevel",
+        "Operation": "Add",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossShields",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,ShieldArmor",
+        "Operation": "Add",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossShields",
+      "effect": {
+        "Reference": "Unit,AP_PE_NebulaTemplar,ShieldArmorLevel",
+        "Operation": "Add",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_HighTemplarPlasmaSurge",
+      "effect": {
+        "Reference": "Abil,AP_PE_NebulaMovingStorm,Range[0]",
+        "Operation": "Add",
+        "Value": "2"
+      }
+    },
+    {
+      "upgrade": "AP_HighTemplarPlasmaSurge",
+      "effect": {
+        "Reference": "Effect,AP_PE_NebulaStormSearch,AreaArray[0].Radius",
+        "Operation": "Add",
+        "Value": "0.8"
+      }
+    },
+    {
+      "upgrade": "AP_HighTemplarPlasmaSurge",
+      "effect": {
+        "Reference": "Effect,AP_PE_NebulaStormFriendlySearch,AreaArray[0].Radius",
+        "Operation": "Add",
+        "Value": "0.8"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel1",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,LifeArmorIcon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundarmorlevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel2",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,LifeArmorIcon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundarmorlevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel3",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,LifeArmorIcon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundarmorlevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel4",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,LifeArmorIcon",
+        "Operation": "Set",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-groundarmorlevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel5",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,LifeArmorIcon",
+        "Operation": "Set",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-groundarmorlevel5.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel1",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,ShieldArmorIcon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel2",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,ShieldArmorIcon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel3",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,ShieldArmorIcon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel4",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,ShieldArmorIcon",
+        "Operation": "Set",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-shieldslevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel5",
+      "effect": {
+        "Reference": "Actor,AP_PE_NebulaTemplarActor,ShieldArmorIcon",
+        "Operation": "Set",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-shieldslevel5.dds"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundArmors",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,LifeArmor",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundArmors",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,LifeArmorLevel",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossShields",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,ShieldArmor",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossShields",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,ShieldArmorLevel",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_SOAShieldRegen",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,ShieldRegenRate",
+        "Value": ".05"
+      }
+    },
+    {
+      "upgrade": "AP_ShieldRegenBonus",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,ShieldRegenRate",
+        "Value": ".05"
+      }
+    },
+    {
+      "upgrade": "AP_ShieldRegenBonus100Stack",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Reaffirmer,ShieldRegenRate",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirArmors",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,LifeArmor",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirArmors",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,LifeArmorLevel",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossShields",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,ShieldArmor",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossShields",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,ShieldArmorLevel",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_SOAShieldRegen",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,ShieldRegenRate",
+        "Value": ".05"
+      }
+    },
+    {
+      "upgrade": "AP_ShieldRegenBonus",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,ShieldRegenRate",
+        "Value": ".05"
+      }
+    },
+    {
+      "upgrade": "AP_ShieldRegenBonus100Stack",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Unit,AP_PE_Tumultor,ShieldRegenRate",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_TumultorGroundDamage,Amount",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_TumultorAirDamage,Amount",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_TumultorScatterDamage,Amount",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Weapon,AP_PE_TumultorGroundWeapon,Level",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossAirWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Weapon,AP_PE_TumultorAirWeapon,Level",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_NerazimScarabTargetDamage,Amount",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_EnergyField,Amount",
+        "Value": "2"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_EnergyFieldDamage,Amount",
+        "Value": "2"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_BesiegerMissileAttackDamage,Amount",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_NerazimScarabTargetDamage,AttributeBonus[Structure]",
+        "Value": "5"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Effect,AP_PE_EnergyField,AttributeBonus[Light]",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Weapon,AP_PE_NerazimScarabs,Level",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Weapon,AP_PE_EnergyField,Level",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Operation": "Add",
+        "Reference": "Weapon,AP_PE_Bombardment,Level",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel1",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,LifeArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundarmorlevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel1",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,ShieldArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel2",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,LifeArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundarmorlevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel2",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,ShieldArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel3",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,LifeArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundarmorlevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel3",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,ShieldArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel4",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,LifeArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-groundarmorlevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel4",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,ShieldArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-shieldslevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundArmorsLevel5",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,LifeArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-groundarmorlevel5.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel5",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_ReaffirmerActor,ShieldArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-shieldslevel5.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossAirArmorsLevel1",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,LifeArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-airarmorlevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel1",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,ShieldArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossAirArmorsLevel2",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,LifeArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-airarmorlevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel2",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,ShieldArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossAirArmorsLevel3",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,LifeArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-airarmorlevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel3",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,ShieldArmorIcon",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-shieldslevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossAirArmorsLevel4",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,LifeArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-airarmorlevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel4",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,ShieldArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-shieldslevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossAirArmorsLevel5",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,LifeArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-airarmorlevel5.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossShieldsLevel5",
+      "effect": {
+        "Operation": "Set",
+        "Reference": "Actor,AP_PE_Tumultor,ShieldArmorIcon",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-shieldslevel5.dds"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Reference": "Effect,AP_PE_NebulaWeaponDamage,Amount",
+        "Operation": "Add",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_BaseProtossGroundWeapons",
+      "effect": {
+        "Reference": "Weapon,AP_PE_NebulaWeapon,Level",
+        "Operation": "Add",
+        "Value": "1"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundWeaponsLevel1",
+      "effect": {
+        "Reference": "Weapon,AP_PE_NebulaWeapon,Icon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundweaponslevel1.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundWeaponsLevel2",
+      "effect": {
+        "Reference": "Weapon,AP_PE_NebulaWeapon,Icon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundweaponslevel2.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundWeaponsLevel3",
+      "effect": {
+        "Reference": "Weapon,AP_PE_NebulaWeapon,Icon",
+        "Operation": "Set",
+        "Value": "Assets\\Textures\\btn-upgrade-protoss-groundweaponslevel3.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundWeaponsLevel4",
+      "effect": {
+        "Reference": "Weapon,AP_PE_NebulaWeapon,Icon",
+        "Operation": "Set",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-groundweaponslevel4.dds"
+      }
+    },
+    {
+      "upgrade": "AP_ProtossGroundWeaponsLevel5",
+      "effect": {
+        "Reference": "Weapon,AP_PE_NebulaWeapon,Icon",
+        "Operation": "Set",
+        "Value": "AP\\Assets\\Custom\\Textures\\btn-upgrade-protoss-groundweaponslevel5.dds"
+      }
+    }
+  ],
+  "schema_version": 1,
+  "native_protocol": "?SlayProtossExpansion",
+  "groups": [
+    "reaffirmer",
+    "clamor",
+    "nebula"
+  ]
+}

@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CAbilEffectInstant id="APRogueNovaCombine">
+    <Effect value="APRogueNovaCombineMarker" index="0"/>
+    <Cost>
+      <Cooldown TimeUse="120" Location="Unit" Link="APRogueNovaCombine"/>
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueNovaCombine" Requirements="APRogueNovaCombineReady"/>
+  </CAbilEffectInstant>
+  <CAbilEffectTarget id="APRogueBoyfriend_MindBlast">
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Cost>
+      <Vital index="Energy" value="50"/>
+    </Cost>
+    <TargetFilters value="Visible;Self,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueBoyfriend_MindBlast"/>
+    <Range value="9"/>
+    <CursorEffect value="APRogueBoyfriend_MindBlastSearch"/>
+    <FinishTime value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <Effect index="0" value="APRogueBoyfriend_MindBlastSearch"/>
+    <Alignment value="Negative"/>
+  </CAbilEffectTarget>
+  <CAbilEffectInstant id="APRogueBoyfriend_VoodooShield">
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Effect index="0" value="APRogueBoyfriend_VoodooShieldSet"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <AINotifyEffect value=""/>
+    <Cost>
+      <Vital index="Energy" value="30"/>
+      <Cooldown TimeUse="20"/>
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueBoyfriend_VoodooShield" State="Restricted"/>
+  </CAbilEffectInstant>
+  <CAbilEffectTarget id="APRogueBoyfriend_Consumption">
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Effect index="0" value="APRogueBoyfriend_ConsumptionDamage"/>
+    <TargetFilters value="Biological;Self,Neutral,Enemy,Structure,Missile,Uncommandable,Stasis,Dead,Hidden,Hallucination,Invulnerable"/>
+    <Range value="4"/>
+    <Cost>
+      <Cooldown TimeUse="10"/>
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueBoyfriend_Consumption"/>
+    <Alignment value="Positive"/>
+  </CAbilEffectTarget>
+  <CAbilArmMagazine id="APRogueAiurPayloadHangar">
+    <InfoArray index="Ammo1" Unit="AP_Scarab" Time="0" CountStart="5">
+      <Flags index="AutoBuild" value="0"/>
+      <Flags index="AutoBuildOn" value="0"/>
+    </InfoArray>
+    <MaxCount value="5"/>
+  </CAbilArmMagazine>
+</Catalog>

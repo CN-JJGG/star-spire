@@ -1,0 +1,1120 @@
+// Enemy campaign technology and same-unit conversions, activated by the current route node.
+bool spireVoidActive;
+int spireVoidAct;
+
+int SpireVoidSpawnCap(int base) {
+    if (spireVoidAct < 3 || base <= 0) { return base; }
+    return base + (base + 1) / 2;
+}
+
+string SpireVoidSpawnBaseType(string kind) {
+    if (StringSub(kind,1,3) == "AP_") { return StringSub(kind,4,StringLength(kind)); }
+    return kind;
+}
+
+string SpireVoidSpawnTypeKey(unit u) {
+    return "SpireVoidSpawnType_" + IntToString(UnitGetTag(u));
+}
+
+int SpireVoidTrackedSpawnCount(string kind, int owner, unitgroup tracked, unitfilter filters) {
+    unitgroup candidates;
+    unit u;
+    int index;
+    int count = 0;
+    string sourceType;
+    if (!spireVoidActive) {
+        return UnitGroupCount(UnitGroupFilter(kind, owner, tracked, filters, 0), c_unitCountAlive);
+    }
+    kind = SpireVoidSpawnBaseType(kind);
+    candidates = UnitGroupFilter(null, owner, tracked, filters, 0);
+    index = UnitGroupCount(candidates, c_unitCountAll);
+    while (index > 0) {
+        u = UnitGroupUnitFromEnd(candidates, index);
+        if (UnitIsAlive(u)) {
+            sourceType = DataTableGetString(true, SpireVoidSpawnTypeKey(u));
+            if (sourceType == "") { sourceType = UnitGetType(u); }
+            if (SpireVoidSpawnBaseType(sourceType) == kind) { count += 1; }
+        }
+        index -= 1;
+    }
+    return count;
+}
+
+int SpireVoidTrackedRegionSpawnCount(string kind, int owner, region area, unitfilter filters) {
+    if (!spireVoidActive) { return UnitGroupCount(UnitGroup(kind, owner, area, filters, 0), c_unitCountAlive); }
+    return SpireVoidTrackedSpawnCount(kind, owner, UnitGroup(null, owner, area, filters, 0), filters);
+}
+
+bool SpireVoidForgetSpawnType(bool testConds, bool runActions) {
+    if (runActions && !EventUnitDamageDeathCheck(c_deathTypeMorph)) {
+        DataTableValueRemove(true, SpireVoidSpawnTypeKey(EventUnit()));
+    }
+    return true;
+}
+string spireVoidFactions;
+int[16] spireVoidResearch;
+int[16][2] spireVoidStrain;
+unitgroup spireVoidQueue;
+unitgroup spireVoidCasters;
+unitgroup spireVoidOpening;
+unitgroup spireVoidAppearance;
+unitgroup spireVoidGarrison;
+unitgroup spireVoidAttackers;
+int spireVoidTick;
+// Campaign AI continues to construct native production buildings with their original tech requirements.
+void SpireVoidNativeUpgrade(int p, string upgrade) {
+    if (CatalogEntryIsValid(c_gameCatalogUpgrade,upgrade) && TechTreeUpgradeCount(p,upgrade,c_techCountCompleteOnly)==0 && TechTreeUpgradeCount(p,"AP_"+upgrade,c_techCountCompleteOnly)>0) {
+        libNtve_gf_SetUpgradeLevelForPlayer(p,upgrade,1);
+    }
+}
+void SpireVoidResearch(int p, string race) {
+    if (race == "Terr" && (spireVoidResearch[p] & 1) == 0) {
+        spireVoidResearch[p] |= 1;
+        libABFE498B_gf_AP_Triggers_unlockTerranArmory1(p, 261887);
+        libABFE498B_gf_AP_Triggers_unlockTerranProgressiveUpgrades(p, 22347797);
+        libABFE498B_gf_AP_Triggers_unlockTerranArmory6(p, 402653184);
+        libABFE498B_gf_AP_Triggers_unlockTerranArmory3(p, 1071579136);
+        libABFE498B_gf_AP_Triggers_unlockTerranProgressiveUpgrades2(p, 20);
+        libABFE498B_gf_AP_Triggers_unlockTerranArmory4(p, 125);
+        libABFE498B_gf_AP_Triggers_unlockTerranLaboratory(p, 511);
+        SpireVoidNativeUpgrade(p,"CommandCenterReactor");
+        SpireVoidNativeUpgrade(p,"AdvancedConstruction");
+        SpireVoidNativeUpgrade(p,"DualFusionWelders");
+        SpireVoidNativeUpgrade(p,"TechReactor");
+        SpireVoidNativeUpgrade(p,"MicroFiltering");
+        SpireVoidNativeUpgrade(p,"AutoHarvester");
+        SpireVoidNativeUpgrade(p,"SupplyDepotDrop");
+        SpireVoidNativeUpgrade(p,"FireSuppressionSystems");
+        SpireVoidNativeUpgrade(p,"OrbitalStrike");
+    }
+    if (race == "Zerg" && (spireVoidResearch[p] & 2) == 0) {
+        spireVoidResearch[p] |= 2;
+        libABFE498B_gf_AP_Triggers_unlockZergMutation1(p, 2097151);
+        libABFE498B_gf_AP_Triggers_unlockZergEvolutionPit(p, 63);
+        libABFE498B_gf_AP_Triggers_unlockZergStrain(p, 15567);
+        libABFE498B_gf_AP_Triggers_unlockZergMorph(p, 15);
+    }
+    if (race == "Prot" && (spireVoidResearch[p] & 4) == 0) {
+        spireVoidResearch[p] |= 4;
+        libABFE498B_gf_AP_Triggers_unlockProtossWarCouncil(p, 1073741823);
+        libABFE498B_gf_AP_Triggers_unlockProtossWarCouncil2(p, 1073741823);
+        if (StringSub(spireVoidFactions,p,p)!="T") { libNtve_gf_SetUpgradeLevelForPlayer(p,"SpireVoidNativeWarCouncil",1); }
+    }
+}
+string SpireVoidForm(string k, int p) {
+    string f = StringSub(spireVoidFactions, p, p);
+    int phase;
+    // Keep each map's native walkers and their turret actors. Only Tal'darim change chassis.
+    if (k=="Dragoon") { if (f=="T") { return "AP_Slayer"; } return ""; }
+    if (k=="Immortal" || k=="ImmortalAiur" || k=="ImmortalShakuras" || k=="ImmortalPurifier" || k=="ImmortalTaldarim") {
+        if (f=="T") { return "AP_ImmortalTaldarim"; } return "";
+    }
+    if (k=="Colossus" || k=="ColossusPurifier" || k=="ColossusTaldarim") {
+        if (f=="T") { return "AP_ColossusTaldarim"; } return "";
+    }
+    if (k == "Marine") { if (RandomInt(1,2) == 1) { return "AP_WarPig"; } return "AP_Marine"; }
+    if (k == "Marauder") { if (RandomInt(1,2) == 1) { return "AP_HammerSecurity"; } return "AP_Marauder"; }
+    if (k == "Firebat") { if (RandomInt(1,2) == 1) { return "AP_DevilDog"; } return "AP_Firebat"; }
+    if (k == "Goliath") { if (RandomInt(1,2) == 1) { return "AP_SpartanCompany"; } return "AP_Goliath"; }
+    if (k == "SiegeTank") { if (RandomInt(1,2) == 1) { return "AP_SiegeBreaker"; } return "AP_SiegeTank"; }
+    if (k == "SiegeTankSieged") { if (RandomInt(1,2) == 1) { return "AP_SiegeBreakerSieged"; } return "AP_SiegeTankSieged"; }
+    if (k == "VikingFighter" || k == "Viking") { if (RandomInt(1,2) == 1) { return "AP_HelsAngelFighter"; } return "AP_VikingFighter"; }
+    if (k == "VikingAssault") { if (RandomInt(1,2) == 1) { return "AP_HelsAngelAssault"; } return "AP_VikingAssault"; }
+    if (k == "Battlecruiser") { if (RandomInt(1,2) == 1) { return "AP_DukesRevenge"; } return "AP_Battlecruiser"; }
+    if (k == "Banshee") { if (RandomInt(1,2) == 1) { return "AP_DuskWing"; } return "AP_Banshee"; }
+    if (k == "Medic") { if (RandomInt(1,2) == 1) { return "AP_MercMedic"; } return "AP_Medic"; }
+    if (k == "Reaper") { if (RandomInt(1,2) == 1) { return "AP_MercReaper"; } return "AP_Reaper"; }
+    if (k == "Thor") { if (RandomInt(1,2) == 1) { return "AP_MercThor"; } return "AP_Thor"; }
+    if (k == "Wraith") { if (RandomInt(1,2) == 1) { return "AP_MercWraith"; } return "AP_Wraith"; }
+    if (k == "Liberator") { if (RandomInt(1,2) == 1) { return "AP_MercLiberator"; } return "AP_Liberator"; }
+    if (k == "Hydralisk") {
+        phase = spireVoidStrain[p][0];
+        spireVoidStrain[p][0] = (phase + 1) % 4;
+        if (phase == 0) { return "AP_Lurker"; }
+        if (phase == 2) { return "AP_Impaler"; }
+        return "AP_Hydralisk";
+    }
+    if (k == "Mutalisk") {
+        phase = spireVoidStrain[p][1];
+        spireVoidStrain[p][1] = (phase + 1) % 4;
+        if (phase == 0) { return "AP_Viper"; }
+        if (phase == 2) { return "AP_BroodLord"; }
+        return "AP_Mutalisk";
+    }
+    if (k == "Zealot" || (f != "A" && k == "ZealotAiur")) {
+        if (f == "T") { return "AP_Supplicant"; }
+        if (f == "N") { return "AP_ZealotShakuras"; }
+        if (f == "P") { return "AP_ZealotPurifier"; }
+        return "AP_ZealotAiur";
+    }
+    if (k == "Stalker") {
+        if (f == "T") { return "AP_Slayer"; }
+        if (f == "N") { return "AP_StalkerShakuras"; }
+        if (f == "P") { return "AP_StalkerPurifier"; }
+        return "AP_Dragoon";
+    }
+    if (k == "Sentry" || (f != "A" && k == "SentryAiur")) {
+        if (f == "T") { return "AP_Monitor"; }
+        if (f == "N") { return "AP_SentryAiur"; }
+        if (f == "P") { return "AP_SentryPurifier"; }
+        return "AP_SentryAiur";
+    }
+    if (k == "HighTemplar") {
+        if (f == "T") { return "AP_HighTemplarTaldarim"; }
+        if (f == "N") { return "AP_HighTemplarShakuras"; }
+        if (f == "P") { return "AP_HighTemplar"; }
+        return "AP_HighTemplar";
+    }
+    if (k == "DarkTemplar" || (f != "A" && k == "DarkTemplarAiur")) {
+        if (f == "T") { return "AP_DarkTemplarTaldarim"; }
+        if (f == "N") { return "AP_DarkTemplarShakuras"; }
+        if (f == "P") { return "AP_DarkTemplarAiur"; }
+        return "AP_DarkTemplarAiur";
+    }
+    if (k == "Carrier" || (f != "A" && k == "CarrierAiur")) {
+        if (f == "T") { return "AP_CarrierTaldarim"; }
+        if (f == "N") { return "AP_Carrier"; }
+        if (f == "P") { return "AP_CarrierPurifier"; }
+        return "AP_CarrierAiur";
+    }
+    if (k == "Phoenix" || (f != "A" && k == "PhoenixAiur")) {
+        if (f == "T") { return "AP_PhoenixTaldarim"; }
+        if (f == "N") { return "AP_CorsairMP"; }
+        if (f == "P") { return "AP_PhoenixPurifier"; }
+        return "AP_PhoenixAiur";
+    }
+    if (k == "VoidRay" || (f != "A" && k == "VoidRayAiur")) {
+        if (f == "T") { return "AP_VoidRayTaldarim"; }
+        if (f == "N") { return "AP_VoidRayShakuras"; }
+        if (f == "P") { return "AP_VoidRayPurifier"; }
+        return "AP_VoidRayAiur";
+    }
+    if (k == "Scout") {
+        if (f == "T") { return "AP_ScoutTaldarim"; }
+        if (f == "N") { return "AP_ScoutNerazim"; }
+        if (f == "P") { return "AP_ScoutPurifier"; }
+        return "AP_ScoutMP";
+    }
+    if (k == "SwarmHostMP") { return "AP_SwarmHost"; }
+    if (k == "SwarmHostBurrowedMP") { return "AP_SwarmHostBurrowed"; }
+    if (k == "LurkerMP") { return "AP_Lurker"; }
+    if (k == "Viking") { return "AP_VikingFighter"; }
+    if (k == "SCV") { return "AP_SCV"; }
+    if (k == "Bunker") { return "AP_Bunker"; }
+    if (k == "MissileTurret") { return "AP_MissileTurret"; }
+    if (k == "Hellion") { return "AP_Hellion"; }
+    if (k == "Vulture") { return "AP_Vulture"; }
+    if (k == "Diamondback") { return "AP_Diamondback"; }
+    if (k == "Medivac") { return "AP_Medivac"; }
+    if (k == "Ghost") { return "AP_Ghost"; }
+    if (k == "Spectre") { return "AP_Spectre"; }
+    if (k == "ScienceVessel") { return "AP_ScienceVessel"; }
+    if (k == "Raven") { return "AP_Raven"; }
+    if (k == "Zergling") { return "AP_Zergling"; }
+    if (k == "Baneling") { return "AP_Baneling"; }
+    if (k == "Roach") { return "AP_Roach"; }
+    if (k == "RoachBurrowed") { return "AP_RoachBurrowed"; }
+    if (k == "ZerglingBurrowed") { return "AP_ZerglingBurrowed"; }
+    if (k == "BanelingBurrowed") { return "AP_BanelingBurrowed"; }
+    if (k == "HydraliskBurrowed") { return "AP_HydraliskBurrowed"; }
+    if (k == "SwarmHost") { return "AP_SwarmHost"; }
+    if (k == "SwarmHostBurrowed") { return "AP_SwarmHostBurrowed"; }
+    if (k == "Ultralisk") { return "AP_Ultralisk"; }
+    if (k == "UltraliskBurrowed") { return "AP_UltraliskBurrowed"; }
+    if (k == "Infestor") { return "AP_Infestor"; }
+    if (k == "Corruptor") { return "AP_Corruptor"; }
+    if (k == "Queen") { return "AP_Queen"; }
+    if (k == "BroodLord") { return "AP_BroodLord"; }
+    if (k == "Lurker") { return "AP_Lurker"; }
+    if (k == "LurkerBurrowed" || k == "LurkerMPBurrowed") { return "AP_LurkerBurrowed"; }
+    if (k == "Impaler") { return "AP_Impaler"; }
+    if (k == "ImpalerBurrowed") { return "AP_ImpalerBurrowed"; }
+    if (k == "Viper") { return "AP_Viper"; }
+    if (k == "Overlord") { return "AP_Overlord"; }
+    if (k == "Overseer") { return "AP_Overseer"; }
+    if (k == "Drone") { return "AP_Drone"; }
+    if (k == "ZealotAiur") { return "AP_ZealotAiur"; }
+    if (k == "Supplicant") { return "AP_Supplicant"; }
+    if (k == "ZealotShakuras") { return "AP_ZealotShakuras"; }
+    if (k == "ZealotPurifier") { return "AP_ZealotPurifier"; }
+    if (k == "Slayer") { return "AP_Slayer"; }
+    if (k == "StalkerShakuras") { return "AP_StalkerShakuras"; }
+    if (k == "StalkerPurifier") { return "AP_StalkerPurifier"; }
+    if (k == "SentryAiur") { return "AP_SentryAiur"; }
+    if (k == "SentryPurifier") { return "AP_SentryPurifier"; }
+    if (k == "HighTemplarTaldarim") { return "AP_HighTemplarTaldarim"; }
+    if (k == "HighTemplarShakuras") { return "AP_HighTemplarShakuras"; }
+    if (k == "DarkTemplarAiur") { return "AP_DarkTemplarAiur"; }
+    if (k == "DarkTemplarTaldarim") { return "AP_DarkTemplarTaldarim"; }
+    if (k == "DarkTemplarShakuras") { return "AP_DarkTemplarShakuras"; }
+    if (k == "CarrierAiur") { return "AP_CarrierAiur"; }
+    if (k == "CarrierTaldarim") { return "AP_CarrierTaldarim"; }
+    if (k == "CarrierPurifier") { return "AP_CarrierPurifier"; }
+    if (k == "PhoenixAiur") { return "AP_PhoenixAiur"; }
+    if (k == "PhoenixTaldarim") { return "AP_PhoenixTaldarim"; }
+    if (k == "CorsairMP") { return "AP_CorsairMP"; }
+    if (k == "PhoenixPurifier") { return "AP_PhoenixPurifier"; }
+    if (k == "VoidRayAiur") { return "AP_VoidRayAiur"; }
+    if (k == "VoidRayTaldarim") { return "AP_VoidRayTaldarim"; }
+    if (k == "VoidRayShakuras") { return "AP_VoidRayShakuras"; }
+    if (k == "VoidRayPurifier") { return "AP_VoidRayPurifier"; }
+    if (k == "ScoutMP") { return "AP_ScoutMP"; }
+    if (k == "ScoutTaldarim") { return "AP_ScoutTaldarim"; }
+    if (k == "ScoutNerazim") { return "AP_ScoutNerazim"; }
+    if (k == "ScoutPurifier") { return "AP_ScoutPurifier"; }
+    if (k == "Monitor") { return "AP_Monitor"; }
+    return "";
+}
+string SpireVoidActor(string form) {
+    if (form == "AP_LurkerBurrowed") { return "AP_Lurker"; }
+    if (form == "AP_ImpalerBurrowed") { return "AP_Impaler"; }
+    if (form == "AP_DuskWing") { return "AP_DuskWingBanshee"; }
+    if (form == "AP_HelsAngelAssault") { return "AP_WreckingCrewAssault"; }
+    if (form == "AP_HelsAngelFighter") { return "AP_WreckingCrewFighter"; }
+    if (form == "AP_Spectre") { return "AP_SpecterUnit"; }
+    if (form == "AP_WarPig") { return "AP_KelmorianMiner"; }
+    return form;
+}
+bool SpireVoidHostile(int owner) {
+    return owner > 0 && owner < 16 && owner != APRG_GetPrimaryPlayer() && libNtve_gf_PlayerIsEnemy(owner, APRG_GetPrimaryPlayer(), libNtve_ge_PlayerRelation_Enemy);
+}
+
+bool SpireVoidDefending(unit u) {
+    wave w = AIUnitGetWave(u);
+    return w != null && (AIWaveState(w) == c_waveStateDefend || AIWaveState(w) == c_waveStateGuardHome);
+}
+
+bool SpireVoidOnMarch(unit u) {
+    wave w = AIUnitGetWave(u);
+    int state;
+    order current;
+    string ability;
+    if (AIIsSuicideUnit(u)) { return true; }
+    if (w != null) {
+        state = AIWaveState(w);
+        if (state == c_waveStateDefend || state == c_waveStateGuardHome) { return false; }
+        if (state == c_waveStateAttack || state == c_waveStateDropAttack || state == c_waveStateSuicide) { return true; }
+    }
+    if (UnitOrderCount(u) == 0) { return false; }
+    current = UnitOrder(u,0);
+    ability = AbilityCommandGetAbility(OrderGetAbilityCommand(current));
+    return ability == "move" || ability == "patrol" || (ability == "attack" && OrderGetTargetUnit(current) == null && OrderGetTargetPosition(current) != null);
+}
+
+// Both campaign and AP hosts fire through external broodlings. Give a converted
+// host its own build queue, then leave subsequent 2.5s builds to the magazine.
+void SpirePrepareBroodLord(unit u, string prefix) {
+    string queue = prefix+"BroodLordQueue2";
+    string hangar = prefix+"BroodLordHangar";
+    order automatic;
+    if (!UnitAbilityExists(u,queue)) { UnitAbilityAdd(u,queue); }
+    if (!UnitAbilityExists(u,hangar)) { UnitAbilityAdd(u,hangar); }
+    UnitAbilityEnable(u,queue,true);
+    UnitAbilityEnable(u,hangar,true);
+    automatic = OrderSetAutoCast(AbilityCommand(hangar,0),true);
+    if (UnitOrderIsValid(u,automatic)) { UnitIssueOrder(u,automatic,c_orderQueueAddToFront); }
+    if (UnitMagazineCount(u,hangar) == 0) { UnitMagazineArm(u,AbilityCommand(hangar,0),2); }
+}
+
+fixed spireBroodCheckAt;
+unitgroup spireBroodEmpty;
+void SpireCheckEnemyBroodLords(int player, fixed now) {
+    unitgroup hosts;
+    unitgroup empty;
+    unit u;
+    string prefix;
+    int i;
+    if (now < spireBroodCheckAt) { return; }
+    spireBroodCheckAt = now + 7.0;
+    hosts = UnitGroup("BroodLord",c_playerAny,null,UnitFilterStr("-;Dead,Hidden,Stasis,Invulnerable"),0);
+    UnitGroupAddUnitGroup(hosts,UnitGroup("AP_BroodLord",c_playerAny,null,UnitFilterStr("-;Dead,Hidden,Stasis,Invulnerable"),0));
+    empty = UnitGroupEmpty();
+    i = UnitGroupCount(hosts,c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(hosts,i);
+        i = i - 1;
+        if (!libNtve_gf_PlayerIsEnemy(UnitGetOwner(u),player,libNtve_ge_PlayerRelation_Enemy) || libNtve_gf_UnitIsInsideTransport(u)) { continue; }
+        prefix = "";
+        if (UnitGetType(u) == "AP_BroodLord") { prefix = "AP_"; }
+        if (UnitBehaviorCount(u,prefix+"BroodlordStopBroodlings") > 0) { continue; }
+        if (UnitAbilityExists(u,prefix+"BroodLordHangar") && UnitMagazineCount(u,prefix+"BroodLordHangar") > 0) { continue; }
+        // A normal volley can empty the hangar. Wait two samples before intervening.
+        if (spireBroodEmpty != null && UnitGroupHasUnit(spireBroodEmpty,u)) { SpirePrepareBroodLord(u,prefix); }
+        else { UnitGroupAdd(empty,u); }
+    }
+    spireBroodEmpty = empty;
+}
+
+// Tactical orders use the converted unit's AP ability. Insert ahead of the
+// campaign's march order so a cast cannot discard the rest of the attack wave.
+bool SpireVoidSpellcaster(string k) {
+    return k=="AP_Viper" || k=="AP_Infestor" || k=="AP_Ghost" || k=="AP_Raven" || k=="AP_ScienceVessel" ||
+        k=="AP_HighTemplar" || k=="AP_HighTemplarShakuras" || k=="AP_HighTemplarTaldarim" ||
+        k=="AP_SentryAiur" || k=="AP_SentryPurifier" || k=="AP_Monitor";
+}
+void SpireVoidPrepare(unit u, string abilities) {
+    int i=1;
+    string a=StringWord(abilities,i);
+    while (a!="") {
+        if (!UnitAbilityExists(u,a)) { UnitAbilityAdd(u,a); }
+        i+=1;
+        a=StringWord(abilities,i);
+    }
+}
+void SpireVoidPrepareCaster(unit u, string k) {
+    string automatic="";
+    if (k=="AP_Viper") { SpireVoidPrepare(u,"AP_DisablingCloud AP_Yoink AP_ParasiticBomb AP_ViperConsumption"); }
+    if (k=="AP_Infestor") { SpireVoidPrepare(u,"AP_FungalGrowth AP_NPSwarm AP_InfestedTerrans AP_InfestorConsumption"); }
+    if (k=="AP_Ghost") { SpireVoidPrepare(u,"AP_GhostCloak AP_Snipe AP_EMP"); }
+    if (k=="AP_Raven") { SpireVoidPrepare(u,"AP_SeekerMissile AP_PlacePointDefenseDrone AP_BuildAutoTurret"); }
+    if (k=="AP_ScienceVessel") { SpireVoidPrepare(u,"AP_ScienceVesselSCBWDefensiveMatrix AP_Irradiate"); automatic="AP_NanoRepair"; }
+    if (k=="AP_HighTemplar") { SpireVoidPrepare(u,"AP_PsiStorm AP_Feedback AP_ArchonWarp"); }
+    if (k=="AP_HighTemplarShakuras") { SpireVoidPrepare(u,"AP_PsiStormShakuras AP_FeedbackSignifier AP_ArchonWarp"); }
+    if (k=="AP_HighTemplarTaldarim") { SpireVoidPrepare(u,"AP_AscendantSacrifice AP_VoidHighTemplarMindBlast AP_VoidHighTemplarPsiOrb"); }
+    if (k=="AP_SentryAiur") { SpireVoidPrepare(u,"AP_ForceFieldSentry AP_GuardianShieldVoid"); automatic="AP_VoidSentryShieldRepair"; }
+    if (k=="AP_SentryPurifier") { SpireVoidPrepare(u,"AP_EnergizerReclamation"); automatic="AP_VoidSentryChronoBeamMobile"; }
+    if (k=="AP_Monitor") { SpireVoidPrepare(u,"AP_ForceFieldMonitor"); automatic="AP_ObserverTargetLock"; }
+    if (automatic!="") {
+        SpireVoidPrepare(u,automatic);
+        UnitIssueOrder(u,OrderSetAutoCast(AbilityCommand(automatic,0),true),c_orderQueueAddToFront);
+    }
+}
+fixed SpireVoidVital(unit u,int prop) { return UnitGetPropertyFixed(u,prop,c_unitPropCurrent); }
+bool SpireVoidIssue(unit u,order o) {
+    return UnitOrderIsValid(u,o) && UnitIssueOrder(u,o,c_orderQueueAddToFront);
+}
+unitgroup SpireVoidNearby(unit u,bool own,string required,fixed range) {
+    int p=UnitGetOwner(u);
+    region area=RegionCircle(UnitGetPosition(u),range);
+    unitfilter filter=UnitFilterStr(required+";Dead,Hidden,Missile,Invulnerable,Structure,Stasis");
+    if (own) { return UnitGroup(null,p,area,filter,0); }
+    return UnitGroupAlliance(p,c_unitAllianceEnemy,area,filter,0);
+}
+// Visibility is evaluated from the enemy caster's perspective, including detection.
+unitgroup SpireVoidSeen(unit u,string required,fixed range) {
+    unitgroup g=SpireVoidNearby(u,false,required,range);
+    int i=UnitGroupCount(g,c_unitCountAll);
+    unit t;
+    while (i>0) {
+        t=UnitGroupUnit(g,i);
+        if (!libNtve_gf_UnitIsVisibleToPlayer(t,UnitGetOwner(u))) { UnitGroupRemove(g,t); }
+        i-=1;
+    }
+    return g;
+}
+unit SpireVoidBest(unit u,string a,unitgroup g,string mode) {
+    unit best=null;
+    unit t;
+    int i=UnitGroupCount(g,c_unitCountAll);
+    fixed score;
+    fixed high=0;
+    fixed hp;
+    while (i>0) {
+        t=UnitGroupUnit(g,i);
+        i-=1;
+        hp=SpireVoidVital(t,c_unitPropLife);
+        score=hp+SpireVoidVital(t,c_unitPropShields);
+        if (mode=="energy") { score=SpireVoidVital(t,c_unitPropEnergy)-49; }
+        if (mode=="abduct" && (score<180 || DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(t))<5)) { continue; }
+        if (mode=="heavy" && score<140) { continue; }
+        if (mode=="consume" && (t==u || hp<=75)) { continue; }
+        if (mode=="sacrifice" && UnitGetType(t)!="AP_Supplicant" && UnitGetType(t)!="Supplicant") { continue; }
+        if (mode=="matrix") {
+            if (UnitBehaviorCount(t,"AP_ScienceVesselSCBWDefensiveMatrix")>0) { continue; }
+            score=SpireVoidVital(t,c_unitPropLifeMax)-hp;
+        }
+        if (mode=="irradiate" && UnitBehaviorCount(t,"AP_Irradiate")>0) { continue; }
+        if (score>high && UnitOrderIsValid(u,OrderTargetingUnit(AbilityCommand(a,0),t))) { high=score; best=t; }
+    }
+    return best;
+}
+bool SpireVoidSingle(unit u,string a,unitgroup g,string mode) {
+    unit t=SpireVoidBest(u,a,g,mode);
+    return t!=null && SpireVoidIssue(u,OrderTargetingUnit(AbilityCommand(a,0),t));
+}
+bool SpireVoidArea(unit u,string a,unitgroup g,int hits,fixed radius,fixed range,bool targetUnit) {
+    point dest;
+    unit t;
+    if (UnitGroupCount(g,c_unitCountAlive)<hits) { return false; }
+    dest=AIBestTargetPoint(g,hits,10,0.0,radius,UnitGetPosition(u),range,c_unitAttributeNone);
+    if (dest==null) { return false; }
+    if (!targetUnit) { return SpireVoidIssue(u,OrderTargetingPoint(AbilityCommand(a,0),dest)); }
+    t=UnitGroupClosestToPoint(g,dest);
+    return t!=null && SpireVoidIssue(u,OrderTargetingUnit(AbilityCommand(a,0),t));
+}
+bool SpireVoidMerge(unit u) {
+    unitgroup g=SpireVoidNearby(u,true,"-",5);
+    int i=UnitGroupCount(g,c_unitCountAll);
+    unit t;
+    order first;
+    order second;
+    while (i>0) {
+        t=UnitGroupUnit(g,i);
+        i-=1;
+        if (t!=u && (UnitGetType(t)=="AP_HighTemplar" || UnitGetType(t)=="AP_HighTemplarShakuras")) {
+            first=OrderTargetingUnit(AbilityCommand("AP_ArchonWarp",1),t);
+            second=OrderTargetingUnit(AbilityCommand("AP_ArchonWarp",1),u);
+            if (UnitOrderIsValid(t,second) && SpireVoidIssue(u,first)) { return SpireVoidIssue(t,second); }
+        }
+    }
+    return false;
+}
+void SpireVoidCast(unit u,string k) {
+    unitgroup foes;
+    unitgroup g;
+    unit t;
+    string a;
+    point pos=UnitGetPosition(u);
+    fixed energy=SpireVoidVital(u,c_unitPropEnergy);
+    fixed life=SpireVoidVital(u,c_unitPropLifePercent);
+    int i;
+    int threat=0;
+    string kind;
+    // Leave running spells, including channels and paired merges, to the engine.
+    if (UnitOrderCount(u)>0 && StringSub(AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0))),1,3)=="AP_") { return; }
+    if (energy<60) {
+        if (k=="AP_Viper" && SpireVoidSingle(u,"AP_ViperConsumption",SpireVoidNearby(u,true,"Biological",4),"consume")) { return; }
+        if (k=="AP_Infestor" && SpireVoidSingle(u,"AP_InfestorConsumption",SpireVoidNearby(u,true,"Biological",4),"consume")) { return; }
+        if (k=="AP_HighTemplarTaldarim" && SpireVoidSingle(u,"AP_AscendantSacrifice",SpireVoidNearby(u,true,"-",4),"sacrifice")) { return; }
+    }
+    foes=SpireVoidSeen(u,"-",13);
+    if (UnitGroupCount(foes,c_unitCountAlive)==0) { return; }
+    if (k=="AP_Viper") {
+        if (SpireVoidArea(u,"AP_ParasiticBomb",SpireVoidSeen(u,"Air",8),2,3,8,true)) { return; }
+        if (SpireVoidArea(u,"AP_DisablingCloud",SpireVoidSeen(u,"Ground",9),5,2,9,false)) { return; }
+        SpireVoidSingle(u,"AP_Yoink",SpireVoidSeen(u,"-",9),"abduct");
+    }
+    if (k=="AP_Infestor") {
+        g=SpireVoidSeen(u,"-",9);
+        if (SpireVoidArea(u,"AP_FungalGrowth",g,5,2.25,9,false)) { return; }
+        if (SpireVoidSingle(u,"AP_NPSwarm",SpireVoidSeen(u,"-",7),"heavy")) { return; }
+        t=UnitGroupClosestToPoint(g,pos);
+        if (t!=null && (life<60 || UnitGroupCount(g,c_unitCountAlive)>=2)) { SpireVoidIssue(u,OrderTargetingPoint(AbilityCommand("AP_InfestedTerrans",0),UnitGetPosition(t))); }
+    }
+    if (k=="AP_HighTemplar" || k=="AP_HighTemplarShakuras") {
+        if (life<35 && energy<50 && SpireVoidMerge(u)) { return; }
+        a="AP_PsiStorm";
+        if (k=="AP_HighTemplarShakuras") { a="AP_PsiStormShakuras"; }
+        g=SpireVoidSeen(u,"-",9);
+        if (SpireVoidArea(u,a,g,3,1.75,9,false)) { return; }
+        a="AP_Feedback";
+        if (k=="AP_HighTemplarShakuras") { a="AP_FeedbackSignifier"; }
+        SpireVoidSingle(u,a,g,"energy");
+    }
+    if (k=="AP_HighTemplarTaldarim") {
+        if (SpireVoidArea(u,"AP_VoidHighTemplarPsiOrb",foes,3,2,13,false)) { return; }
+        SpireVoidSingle(u,"AP_VoidHighTemplarMindBlast",foes,"heavy");
+    }
+    if (k=="AP_Ghost") {
+        g=SpireVoidSeen(u,"-",10);
+        i=UnitGroupCount(g,c_unitCountAll);
+        while (i>0) {
+            t=UnitGroupUnit(g,i);
+            if (SpireVoidVital(t,c_unitPropShields)+SpireVoidVital(t,c_unitPropEnergy)<40) { UnitGroupRemove(g,t); }
+            i-=1;
+        }
+        if (SpireVoidArea(u,"AP_EMP",g,2,2,10,false)) { return; }
+        if (UnitBehaviorCount(u,"AP_GhostCloak")==0 && SpireVoidIssue(u,Order(AbilityCommand("AP_GhostCloak",0)))) { return; }
+        SpireVoidSingle(u,"AP_Snipe",SpireVoidSeen(u,"Biological",10),"");
+    }
+    if (k=="AP_Raven") {
+        g=SpireVoidSeen(u,"-",9);
+        if (SpireVoidArea(u,"AP_SeekerMissile",g,3,2.5,9,true)) { return; }
+        i=UnitGroupCount(g,c_unitCountAll);
+        while (i>0) {
+            kind=UnitGetType(UnitGroupUnit(g,i));
+            if (StringContains(kind,"Stalker",c_stringAnywhere,c_stringCase) || StringContains(kind,"Hydralisk",c_stringAnywhere,c_stringCase) || StringContains(kind,"Dragoon",c_stringAnywhere,c_stringCase)) { threat+=1; }
+            if (StringContains(kind,"Phoenix",c_stringAnywhere,c_stringCase) || StringContains(kind,"Viking",c_stringAnywhere,c_stringCase) || StringContains(kind,"Mutalisk",c_stringAnywhere,c_stringCase) || StringContains(kind,"Corruptor",c_stringAnywhere,c_stringCase) || StringContains(kind,"Battlecruiser",c_stringAnywhere,c_stringCase)) { threat+=2; }
+            i-=1;
+        }
+        if (threat>=3 && SpireVoidIssue(u,OrderTargetingPoint(AbilityCommand("AP_PlacePointDefenseDrone",0),pos))) { return; }
+        t=UnitGroupClosestToPoint(g,pos);
+        if (t!=null) { SpireVoidIssue(u,OrderTargetingPoint(AbilityCommand("AP_BuildAutoTurret",0),PointWithOffsetPolar(pos,2.5,AngleBetweenPoints(pos,UnitGetPosition(t))))); }
+    }
+    if (k=="AP_ScienceVessel") {
+        if (SpireVoidSingle(u,"AP_ScienceVesselSCBWDefensiveMatrix",SpireVoidNearby(u,true,"-",10),"matrix")) { return; }
+        SpireVoidSingle(u,"AP_Irradiate",SpireVoidSeen(u,"Biological",9),"irradiate");
+    }
+    if (k=="AP_SentryPurifier") { SpireVoidSingle(u,"AP_EnergizerReclamation",SpireVoidSeen(u,"Mechanical",9),"heavy"); }
+    if (k=="AP_SentryAiur" || k=="AP_Monitor") {
+        if (k=="AP_SentryAiur" && UnitGroupCount(foes,c_unitCountAlive)>=3 && SpireVoidIssue(u,Order(AbilityCommand("AP_GuardianShieldVoid",0)))) { return; }
+        a="AP_ForceFieldMonitor";
+        if (k=="AP_SentryAiur") { a="AP_ForceFieldSentry"; }
+        SpireVoidArea(u,a,SpireVoidSeen(u,"Ground",9),4,1.5,9,false);
+    }
+}
+
+// A campaign morph keeps instance weapons and may omit AP variant abilities.
+// Reconcile only the native source weapons and the destination's campaign kit.
+bool SpireVoidHasWeapon(string form,int owner,string weapon) {
+    int i=CatalogFieldValueCount(c_gameCatalogUnit,form,"WeaponArray",owner);
+    while (i>0) {
+        i-=1;
+        if (CatalogFieldValueGet(c_gameCatalogUnit,form,"WeaponArray["+IntToString(i)+"].Link",owner)==weapon) { return true; }
+    }
+    return false;
+}
+void SpireVoidRestoreKit(unit u,string previous,string form,bool protoss) {
+    int owner=UnitGetOwner(u);
+    int i=UnitWeaponCount(u);
+    int j;
+    string link;
+    string path;
+    bool present;
+    while (i>0) {
+        link=UnitWeaponGet(u,i);
+        if (link!="" && SpireVoidHasWeapon(previous,owner,link) && !SpireVoidHasWeapon(form,owner,link)) { UnitWeaponRemove(u,link); }
+        i-=1;
+    }
+    i=CatalogFieldValueCount(c_gameCatalogUnit,form,"WeaponArray",owner);
+    while (i>0) {
+        i-=1;
+        path="WeaponArray["+IntToString(i)+"]";
+        link=CatalogFieldValueGet(c_gameCatalogUnit,form,path+".Link",owner);
+        present=false;
+        j=UnitWeaponCount(u);
+        while (j>0) {
+            if (UnitWeaponGet(u,j)==link) { present=true; break; }
+            j-=1;
+        }
+        if (link!="" && !present) { UnitWeaponAdd(u,link,CatalogFieldValueGet(c_gameCatalogUnit,form,path+".Turret",owner)); }
+    }
+    if (!protoss) { return; }
+    i=CatalogFieldValueCount(c_gameCatalogUnit,form,"AbilArray",owner);
+    while (i>0) {
+        i-=1;
+        link=CatalogFieldValueGet(c_gameCatalogUnit,form,"AbilArray["+IntToString(i)+"].Link",owner);
+        if (StringSub(link,1,3)=="AP_" && StringSub(link,1,16)!="AP_Hallucination" && !UnitAbilityExists(u,link)) { UnitAbilityAdd(u,link); }
+    }
+}
+
+// The morph and actor replacement finish on separate engine updates. Apply
+// research skins to the new ::Main after its base model has been initialized.
+void SpireVoidAppearance(unit u) {
+    string k=UnitGetType(u);
+    string upgrade="";
+    string model=k;
+    actor main=ActorFromScope(ActorScopeFromUnit(u),"::Main");
+    UnitBehaviorRemove(u,"SpireVoidTurretRebind",1);
+    if (main==null || CatalogFieldValueGet(c_gameCatalogUnit,k,"Race",UnitGetOwner(u))!="Prot") { return; }
+    ActorSend(main,"Signal SpireVoidConverted");
+    if (k=="AP_ZealotAiur") { upgrade="AP_VoidZealotWhirlwind"; }
+    if (k=="AP_CarrierAiur") { upgrade="AP_CarrierAiurRepairDrones"; }
+    if (k=="AP_ColossusPurifier") { upgrade="AP_ColossusFireLance"; }
+    if (k=="AP_VoidRayShakuras") { upgrade="AP_VoidRayPrismaticRange"; }
+    if (k=="AP_HighTemplar") { upgrade="AP_SeveredCords"; model="AP_HighTemplarNoCords"; }
+    if (upgrade!="" && TechTreeUpgradeCount(UnitGetOwner(u),upgrade,c_techCountCompleteOnly)>0) {
+        ActorSend(main,"ModelSwap "+model);
+    }
+}
+bool SpireVoidLegionKind(string kind) {
+    return StringSub(kind,1,11) == "SpireLegion";
+}
+
+unit SpireVoidLegionSupportTarget(unit caster, bool shields, fixed distance) {
+    unitgroup allies = SpireVoidNearby(caster,true,"-",distance);
+    int i;
+    int prop = c_unitPropLife;
+    int maxProp = c_unitPropLifeMax;
+    fixed missing;
+    fixed bestMissing = 29;
+    unit best = null;
+    unit candidate;
+    if (shields) { prop = c_unitPropShields; maxProp = c_unitPropShieldsMax; }
+    for (i = UnitGroupCount(allies,c_unitCountAlive); i > 0; i -= 1) {
+        candidate = UnitGroupUnitFromEnd(allies,i);
+        missing = SpireVoidVital(candidate,maxProp) - SpireVoidVital(candidate,prop);
+        if (missing > bestMissing) { best = candidate; bestMissing = missing; }
+    }
+    return best;
+}
+
+void SpireVoidLegionCast(unit caster, string kind) {
+    unitgroup enemies;
+    unit target;
+    string current;
+    string strike = kind+"Strike";
+    string cataclysm = kind+"Cataclysm";
+    string guard = kind+"Guard";
+    fixed range = 8;
+    fixed blastRange = 9;
+    fixed blastRadius = 3;
+    int enemiesAlive;
+    bool support = kind == "SpireLegionQueen" || kind == "SpireLegionSeraph";
+    bool rally = support || kind == "SpireLegionAmon";
+    if (UnitOrderCount(caster) > 0) {
+        current = AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(caster,0)));
+        if (SpireVoidLegionKind(current)) { return; }
+    }
+    enemies = SpireVoidSeen(caster,"-",9);
+    enemiesAlive = UnitGroupCount(enemies,c_unitCountAlive);
+    if (enemiesAlive == 0) { return; }
+
+    if (support && UnitAbilityGetCooldown(caster,strike,strike) <= 0) {
+        if (kind=="SpireLegionSeraph") { target=SpireVoidLegionSupportTarget(caster,true,8); }
+        else { target=SpireVoidLegionSupportTarget(caster,false,7); }
+        if (target != null && SpireVoidIssue(caster,OrderTargetingUnit(AbilityCommand(strike,0),target))) { return; }
+    }
+    if (kind == "SpireLegionCultist") { blastRange=7.5; blastRadius=2.5; range=4; }
+    else if (kind == "SpireLegionDemolisher") { blastRadius=3.2; range=5; }
+    else if (kind == "SpireLegionQueen") { blastRadius=3.6; }
+    else if (kind == "SpireLegionSeraph") { blastRadius=3.5; }
+    else if (kind == "SpireLegionCorruptor") { blastRadius=3.4; range=7; }
+    else if (kind == "SpireLegionAmon") { blastRadius=4.25; }
+    if (UnitAbilityGetCooldown(caster,cataclysm,cataclysm) <= 0 &&
+        SpireVoidArea(caster,cataclysm,enemies,2,blastRadius,blastRange,false)) { return; }
+
+    if ((rally && UnitGroupCount(SpireVoidNearby(caster,true,"-",6),c_unitCountAlive) >= 2) ||
+        (kind=="SpireLegionReorganizer" && SpireVoidVital(caster,c_unitPropShieldsMax)-SpireVoidVital(caster,c_unitPropShields)>45) ||
+        (!rally && kind!="SpireLegionReorganizer" &&
+         (SpireVoidVital(caster,c_unitPropLifePercent)<75 || UnitGroupCount(SpireVoidSeen(caster,"-",5),c_unitCountAlive)>=2))) {
+        if (UnitAbilityGetCooldown(caster,guard,guard) <= 0 &&
+            SpireVoidIssue(caster,Order(AbilityCommand(guard,0)))) { return; }
+    }
+    if (support || UnitAbilityGetCooldown(caster,strike,strike) > 0) { return; }
+    if (kind=="SpireLegionCorruptor" && SpireVoidSingle(caster,strike,SpireVoidSeen(caster,"Air",range),"")) { return; }
+    if (kind=="SpireLegionCultist") {
+        target = UnitGroupClosestToPoint(SpireVoidSeen(caster,"Ground",range),UnitGetPosition(caster));
+        if (target!=null) { SpireVoidIssue(caster,OrderTargetingUnit(AbilityCommand(strike,0),target)); }
+    }
+    else { SpireVoidSingle(caster,strike,SpireVoidSeen(caster,"-",range),""); }
+}
+
+void SpireVoidConvert(unit u) {
+    string k;
+    string form;
+    string race;
+    string previous;
+    actor oldActor;
+    bool onMarch;
+    bool wasDefending;
+    order route;
+    int p;
+    if (u == null || !UnitIsAlive(u)) { return; }
+    p = UnitGetOwner(u);
+    if (!SpireVoidHostile(p) || UnitBehaviorCount(u, "SpireVoidVeteran") > 0) { return; }
+    k = UnitGetType(u);
+    if (SpireVoidLegionKind(k)) {
+        if (UnitFilterMatch(u,p,UnitFilterStr("-;Missile"))) { UnitGroupAdd(spireVoidCasters,u); }
+        return;
+    }
+    if (!UnitFilterMatch(u, p, UnitFilterStr("-;Heroic,MapBoss,Missile,Dead,Invulnerable")) || UnitTestState(u,c_unitStateUnderConstruction)) { return; }
+    race = CatalogFieldValueGet(c_gameCatalogUnit, k, "Race", p);
+    SpireVoidResearch(p, race);
+    if (StringSub(k,1,3) == "AP_") { k = StringSub(k,4,StringLength(k)); }
+    form = SpireVoidForm(k,p);
+    if (form == "") { return; }
+    if (form == "AP_Lurker" || form == "AP_Impaler" || form == "AP_LurkerBurrowed" || form == "AP_ImpalerBurrowed") {
+        onMarch = SpireVoidOnMarch(u);
+        wasDefending = SpireVoidDefending(u);
+    }
+    if (form != UnitGetType(u)) {
+        previous = UnitGetType(u);
+        oldActor = ActorFromScope(ActorScopeFromUnit(u),"::Main");
+        if (UnitOrderCount(u) > 0) { route = UnitOrder(u,0); }
+        UnitCreateEffectUnit(u,"SpireVoidTo"+form,u);
+        if (UnitGetType(u) != form) { return; }
+        if (DataTableGetString(true, SpireVoidSpawnTypeKey(u)) == "") {
+            DataTableSetString(true, SpireVoidSpawnTypeKey(u), previous);
+        }
+        SpireVoidRestoreKit(u,previous,form,race=="Prot");
+        UnitBehaviorAdd(u,"SpireVoidTurretRebind",u,1);
+        ActorSend(oldActor,"Destroy");
+        ActorCreate(ActorScopeFromUnit(u),SpireVoidActor(form),"","","");
+        UnitGroupAdd(spireVoidAppearance,u);
+        if (route != null && UnitOrderCount(u) == 0 && UnitOrderIsValid(u,route)) {
+            UnitIssueOrder(u,route,c_orderQueueReplace);
+        }
+    }
+    if (form == "AP_BroodLord") {
+        if (previous == "BroodLord") {
+            if (UnitAbilityExists(u,"BroodLordHangar")) { UnitAbilityRemove(u,"BroodLordHangar"); }
+            if (UnitAbilityExists(u,"BroodLordQueue2")) { UnitAbilityRemove(u,"BroodLordQueue2"); }
+        }
+        SpirePrepareBroodLord(u,"AP_");
+    }
+    UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
+    if (SpireVoidSpellcaster(form)) { SpireVoidPrepareCaster(u,form); UnitGroupAdd(spireVoidCasters,u); }
+    if (form == "AP_Lurker" || form == "AP_Impaler" || form == "AP_LurkerBurrowed" || form == "AP_ImpalerBurrowed") {
+        UnitGroupAdd(spireVoidCasters,u);
+        if (onMarch || SpireVoidOnMarch(u)) { UnitGroupAdd(spireVoidAttackers,u); }
+        else if (wasDefending || SpireVoidDefending(u) || UnitGroupHasUnit(spireVoidOpening,u)) { UnitGroupAdd(spireVoidGarrison,u); }
+    }
+}
+
+order SpireVoidBurrowOrder(unit u, string abil) {
+    if (!UnitAbilityExists(u,abil)) { UnitAbilityAdd(u,abil); }
+    UnitAbilityEnable(u,abil,true);
+    return Order(AbilityCommand(abil,0));
+}
+
+void SpireVoidTactics(unit u) {
+    string k = UnitGetType(u);
+    string abil;
+    unit target;
+    unit home;
+    order o;
+    point pos;
+    string key;
+    string routeAbility;
+    bool hold = UnitGroupHasUnit(spireVoidGarrison,u);
+    if (!SpireVoidHostile(UnitGetOwner(u))) { return; }
+    if (SpireVoidLegionKind(k)) {
+        if (UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("-;Hidden,Dead,Invulnerable,Stasis"))) {
+            SpireVoidLegionCast(u,k);
+        }
+        return;
+    }
+    if (SpireVoidSpellcaster(k)) { SpireVoidCast(u,k); return; }
+    if (SpireVoidOnMarch(u)) {
+        UnitGroupAdd(spireVoidAttackers,u);
+        UnitGroupRemove(spireVoidGarrison,u);
+        hold = false;
+    }
+    else if (SpireVoidDefending(u)) {
+        UnitGroupRemove(spireVoidAttackers,u);
+        UnitGroupAdd(spireVoidGarrison,u);
+        hold = true;
+    }
+    pos = UnitGetPosition(u);
+    target = UnitGroupClosestToPoint(UnitGroupAlliance(UnitGetOwner(u),c_unitAllianceEnemy,RegionCircle(pos,8.0),UnitFilterStr("Ground;Dead,Hidden,Missile,Invulnerable"),0),pos);
+    key = "SpireVoidAdvance"+IntToString(UnitGetTag(u));
+    if ((hold || target != null) && (k == "AP_Lurker" || k == "AP_Impaler")) {
+        if (k == "AP_Lurker") { abil="AP_BurrowLurkerDown"; } else { abil="AP_BurrowImpaler"; }
+        if (UnitOrderCount(u)>0 && AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0))) == abil) { return; }
+        o=SpireVoidBurrowOrder(u,abil);
+        if (UnitOrderIsValid(u,o)) {
+            if (!hold && UnitOrderCount(u)>0) {
+                routeAbility = AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0)));
+                if (routeAbility == "move" || routeAbility == "patrol" || routeAbility == "attack") {
+                    DataTableSetOrder(true,key,UnitOrder(u,0));
+                }
+            }
+            UnitIssueOrder(u,o,c_orderQueueReplace);
+        }
+    }
+    if (!hold && target == null && (UnitOrderCount(u) == 0 || UnitOrderHasAbil(u,"stop")) &&
+        (k == "AP_Lurker" || k == "AP_Impaler")) {
+        o = DataTableGetOrder(true,key);
+        if (o != null) {
+            DataTableValueRemove(true,key);
+            if (UnitOrderIsValid(u,o)) { UnitIssueOrder(u,o,c_orderQueueReplace); return; }
+        }
+        if (UnitGroupHasUnit(spireVoidAttackers,u)) {
+            home = APRG_NearestPathablePlayerStructure(u,APRG_GetPrimaryPlayer());
+            if (home == null) { home = UnitGroupClosestToPoint(APRG_PlayerMobileUnits(APRG_GetPrimaryPlayer()),pos); }
+            if (home != null) { APRG_OrderAttackMove(u,UnitGetPosition(home)); }
+        }
+    }
+    if (!hold && target == null && (k == "AP_LurkerBurrowed" || k == "AP_ImpalerBurrowed")) {
+        if (k == "AP_LurkerBurrowed") { abil="AP_BurrowLurkerUp"; } else { abil="AP_UnburrowImpaler"; }
+        if (UnitOrderHasAbil(u,abil)) { return; }
+        o=SpireVoidBurrowOrder(u,abil);
+        if (UnitOrderIsValid(u,o)) { UnitIssueOrder(u,o,c_orderQueueReplace); }
+    }
+}
+
+bool SpireVoidBirth(bool tc, bool run) {
+    unit u;
+    if (!run) {return true;}
+    u=EventUnitCreatedUnit();
+    if (u!=null && SpireVoidHostile(UnitGetOwner(u))) { UnitGroupAdd(spireVoidQueue,u); }
+    return true;
+}
+bool SpireVoidTrain(bool tc, bool run) {
+    unit u;
+    if (!run) {return true;}
+    u=EventUnitProgressUnit();
+    if (u!=null && SpireVoidHostile(UnitGetOwner(u))) { UnitGroupAdd(spireVoidQueue,u); }
+    return true;
+}
+bool spireVoidAdaptiveWaves;
+int[16] spireVoidNextWaveReinforcement;
+
+unit SpireVoidRiftSpawn(unit anchor, string kind, unit connectedTo);
+int spireVoidAssaultHybridIndex;
+
+unit SpireVoidSpawnAssaultHybrid(unit anchor, unit connectedTo) {
+    string kind = "SpireLegionDemolisher";
+    unit spawned;
+    if (spireVoidAssaultHybridIndex == 1) { kind = "SpireLegionCultist"; }
+    else if (spireVoidAssaultHybridIndex == 2) { kind = "HybridReaver"; }
+    else if (spireVoidAssaultHybridIndex == 3) { kind = "SpireLegionQueen"; }
+    else if (spireVoidAssaultHybridIndex == 4) { kind = "SpireLegionCorruptor"; }
+    else if (spireVoidAssaultHybridIndex == 5) { kind = "HybridBehemoth"; }
+    else if (spireVoidAssaultHybridIndex == 6) { kind = "SpireLegionReorganizer"; }
+    else if (spireVoidAssaultHybridIndex == 7) { kind = "HybridDominator"; }
+    else if (spireVoidAssaultHybridIndex == 8) { kind = "SpireLegionSeraph"; }
+    else if (spireVoidAssaultHybridIndex == 9) { kind = "SpireLegionDemolisher"; }
+    else if (spireVoidAssaultHybridIndex == 10) { kind = "HybridNemesis"; }
+    else if (spireVoidAssaultHybridIndex == 11) { kind = "SpireLegionAmon"; }
+    spawned = SpireVoidRiftSpawn(anchor,kind,connectedTo);
+    if (spawned != null) { spireVoidAssaultHybridIndex = (spireVoidAssaultHybridIndex + 1) % 12; }
+    return spawned;
+}
+
+unit SpireVoidSpawnAirWaveUnit(unit lead, string kind) {
+    unitgroup created = UnitCreate(1, kind, c_unitCreateIgnorePlacement, UnitGetOwner(lead), UnitGetPosition(lead), 270.0);
+    unit spawned = UnitGroupUnitFromEnd(created, 1);
+    if (spawned != null) {
+        UnitBehaviorAdd(spawned,"SpireVoidConstructPermanent",spawned,1);
+        UnitBehaviorRemove(spawned,"SpireVoidConstruct",c_unitBehaviorCountAll);
+    }
+    return spawned;
+}
+
+void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
+    int state = AIWaveState(outgoing);
+    int i;
+    unit member;
+    unit lead = null;
+    unit carrier;
+    unit escort;
+    int owner;
+    bool airWave;
+    if (state != c_waveStateAttack && state != c_waveStateDropAttack && state != c_waveStateSuicide) { return; }
+    for (i = UnitGroupCount(members, c_unitCountAlive); i > 0; i -= 1) {
+        member = UnitGroupUnitFromEnd(members, i);
+        if (UnitHasBehavior(member, "SpireVoidWaveCarrier")) { return; }
+        if (!SpireVoidHostile(UnitGetOwner(member))) { continue; }
+        if (lead == null || (!UnitFilterMatch(lead, UnitGetOwner(lead), UnitFilterStr("Ground;-")) &&
+                           UnitFilterMatch(member, UnitGetOwner(member), UnitFilterStr("Ground;-")))) {
+            lead = member;
+        }
+    }
+    if (lead == null) { return; }
+    owner = UnitGetOwner(lead);
+    if (spireVoidTick < spireVoidNextWaveReinforcement[owner]) { return; }
+
+    // Air-only waves can assemble over a chasm, with no connected ground point.
+    airWave = UnitFilterMatch(lead, owner, UnitFilterStr("Air;-"));
+    if (airWave) { carrier = SpireVoidSpawnAirWaveUnit(lead,"SpireLegionReorganizer"); }
+    else { carrier = SpireVoidRiftSpawn(lead,"SpireLegionSeraph",lead); }
+    if (carrier == null) { return; }
+    if (airWave) { UnitBehaviorAdd(carrier,"SpireVoidWaveCarrier",carrier,1); }
+    spireVoidNextWaveReinforcement[owner] = spireVoidTick + 160;
+    AISetUnitScriptControlled(carrier, false);
+    AIWaveAddUnit(outgoing, carrier);
+    // The dedicated Seraph already fills the aura role in this wave.
+    if (airWave) {
+        if (RandomInt(0,1) == 0) { escort = SpireVoidSpawnAirWaveUnit(lead,"SpireLegionCorruptor"); }
+        else { escort = SpireVoidSpawnAirWaveUnit(lead,"HybridNemesis"); }
+    } else {
+        if (spireVoidAssaultHybridIndex == 8) { spireVoidAssaultHybridIndex += 1; }
+        escort = SpireVoidSpawnAssaultHybrid(lead,lead);
+    }
+    if (escort != null) {
+        AISetUnitScriptControlled(escort, false);
+        AIWaveAddUnit(outgoing, escort);
+    }
+}
+
+bool SpireVoidWaveSent(bool tc, bool run) {
+    wave outgoing;
+    unitgroup members;
+    unit u;
+    int i;
+    if (!run) { return true; }
+    outgoing = EventPlayerWave();
+    if (outgoing == null) { return true; }
+    members = AIWaveGetUnits(outgoing);
+    if (spireVoidAdaptiveWaves) { SpireVoidReinforceWave(outgoing, members); }
+    i = UnitGroupCount(members,c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(members,i);
+        if (UnitGroupHasUnit(spireVoidCasters,u) && SpireVoidHostile(UnitGetOwner(u)) && SpireVoidOnMarch(u)) {
+            UnitGroupAdd(spireVoidAttackers,u);
+            UnitGroupRemove(spireVoidGarrison,u);
+            SpireVoidTactics(u);
+        }
+        i -= 1;
+    }
+    return true;
+}
+const int c_spireVoidRiftLimit = 30;
+const int c_spireVoidOpeningRiftQuota = 10;
+const int c_spireVoidRiftInterval = 180;
+unit[30] spireVoidRifts;
+unit[30] spireVoidRiftGuard;
+int[30] spireVoidRiftNextWave;
+int spireVoidNextRift;
+bool spireVoidRiftsEnabled;
+int spireVoidOpeningRiftsRemaining;
+int spireVoidOpeningRiftDeadline;
+unitgroup spireVoidRiftAttackers;
+
+bool SpireVoidRiftEligible(unit building, int player) {
+    return building != null && UnitIsAlive(building) && SpireVoidHostile(UnitGetOwner(building)) &&
+        UnitFilterMatch(building, player, UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,Destructible,UnderConstruction,Stasis")) &&
+        RegionContainsPoint(RegionPlayableMap(), UnitGetPosition(building));
+}
+
+unit SpireVoidRiftSpawn(unit anchor, string kind, unit connectedTo) {
+    int attempt;
+    int owner = UnitGetOwner(anchor);
+    point at = UnitGetPosition(anchor);
+    point candidate;
+    unitgroup created;
+    unit spawned;
+    for (attempt = 0; attempt < 4; attempt += 1) {
+        candidate = APRG_FindGroundPointNear(at, 3.0, 7.0);
+        if (candidate != null && (connectedTo == null || PointPathingIsConnected(candidate, UnitGetPosition(connectedTo)))) {
+            created = UnitCreate(1, kind, 0, owner, candidate, 270.0);
+            spawned = UnitGroupUnitFromEnd(created, 1);
+            if (spawned != null) {
+                UnitBehaviorAdd(spawned, "SpireVoidConstructPermanent", spawned, 1);
+                UnitBehaviorRemove(spawned,"SpireVoidConstruct",c_unitBehaviorCountAll);
+                return spawned;
+            }
+        }
+    }
+    return null;
+}
+
+void SpireVoidRiftPulse(int player) {
+    int slot;
+    int empty = 0;
+    int index;
+    int count;
+    int quota = 1;
+    int converted = 0;
+    unit building;
+    unit spawned;
+    unit target = null;
+    unitgroup buildings;
+    for (slot = 0; slot < c_spireVoidRiftLimit; slot += 1) {
+        building = spireVoidRifts[slot];
+        if (building != null && (!UnitIsAlive(building) || !SpireVoidHostile(UnitGetOwner(building)) ||
+            !UnitHasBehavior(building, "SpireVoidRiftBuilding"))) {
+            if (UnitIsAlive(building)) { UnitBehaviorRemove(building, "SpireVoidRiftBuilding", c_unitBehaviorCountAll); }
+            spireVoidRifts[slot] = null;
+            spireVoidRiftGuard[slot] = null;
+        }
+        if (spireVoidRifts[slot] != null && spireVoidTick >= spireVoidRiftNextWave[slot] && SpireVoidRiftEligible(building, player)) {
+            spireVoidRiftNextWave[slot] = spireVoidTick + 300;
+            if (spireVoidRiftGuard[slot] == null || !UnitIsAlive(spireVoidRiftGuard[slot]) ||
+                UnitGetOwner(spireVoidRiftGuard[slot]) != UnitGetOwner(building)) {
+                spireVoidRiftGuard[slot] = SpireVoidRiftSpawn(building,"HybridDestroyer",null);
+            }
+            if (UnitGroupCount(spireVoidRiftAttackers, c_unitCountAlive) < SpireVoidSpawnCap(60)) {
+                if (target == null) {
+                    target = APRG_FindPlayerHomeStructure(player);
+                    if (target == null) {
+                        target = UnitGroupUnitFromEnd(UnitGroup("", player, RegionPlayableMap(),
+                            UnitFilterStr("Ground;Structure,Dead,Hidden,Invulnerable,Missile,Item"), 1), 1);
+                    }
+                }
+                if (target != null) {
+                    spawned = SpireVoidSpawnAssaultHybrid(building, target);
+                    if (spawned != null) {
+                        UnitGroupAdd(spireVoidRiftAttackers, spawned);
+                        UnitIssueOrder(spawned, OrderTargetingPoint(AbilityCommand("attack", 0), UnitGetPosition(target)), c_orderQueueReplace);
+                    }
+                }
+            }
+        }
+    }
+    for (index = UnitGroupCount(spireVoidRiftAttackers, c_unitCountAll); index > 0; index -= 1) {
+        spawned = UnitGroupUnitFromEnd(spireVoidRiftAttackers, index);
+        if (!UnitIsAlive(spawned) || !SpireVoidHostile(UnitGetOwner(spawned))) { UnitGroupRemove(spireVoidRiftAttackers, spawned); }
+    }
+    if (spireVoidTick < spireVoidNextRift) { return; }
+    while (empty < c_spireVoidRiftLimit && spireVoidRifts[empty] != null) { empty += 1; }
+    if (empty == c_spireVoidRiftLimit) { return; }
+    if (spireVoidOpeningRiftDeadline > 0 && spireVoidTick >= spireVoidOpeningRiftDeadline) {
+        spireVoidOpeningRiftsRemaining = 0;
+    }
+    if (spireVoidOpeningRiftsRemaining > 0) { quota = spireVoidOpeningRiftsRemaining; }
+    buildings = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionPlayableMap(),
+        UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,Destructible,UnderConstruction,Stasis"), 0);
+    count = UnitGroupCount(buildings, c_unitCountAlive);
+    while (count > 0 && converted < quota && empty < c_spireVoidRiftLimit) {
+        building = UnitGroupUnitFromEnd(buildings, RandomInt(1, count));
+        if (SpireVoidRiftEligible(building, player) && !UnitHasBehavior(building, "SpireVoidRiftBuilding")) {
+            UnitBehaviorAdd(building, "SpireVoidRiftBuilding", building, 1);
+            if (UnitHasBehavior(building, "SpireVoidRiftBuilding")) {
+                spireVoidRifts[empty] = building;
+                spireVoidRiftNextWave[empty] = spireVoidTick + 140 + converted * 8;
+                converted += 1;
+                empty += 1;
+                while (empty < c_spireVoidRiftLimit && spireVoidRifts[empty] != null) { empty += 1; }
+            }
+        }
+        UnitGroupRemove(buildings, building);
+        count -= 1;
+    }
+    if (spireVoidOpeningRiftsRemaining > 0 && converted > 0) {
+        if (spireVoidOpeningRiftDeadline == 0) {
+            spireVoidOpeningRiftDeadline = spireVoidTick + c_spireVoidRiftInterval;
+        }
+        spireVoidOpeningRiftsRemaining -= converted;
+    }
+    spireVoidNextRift = spireVoidTick + c_spireVoidRiftInterval;
+    if (spireVoidOpeningRiftsRemaining > 0) { spireVoidNextRift = spireVoidTick + 16; }
+}
+
+bool SpireVoidPulse(bool tc, bool run) {
+    int i;
+    unit u;
+    if (!run) {return true;}
+    i=UnitGroupCount(spireVoidAppearance,c_unitCountAll);
+    while (i>0) {
+        u=UnitGroupUnitFromEnd(spireVoidAppearance,i);
+        UnitGroupRemove(spireVoidAppearance,u);
+        if (UnitIsAlive(u)) { SpireVoidAppearance(u); }
+        i-=1;
+    }
+    // Reconcile preplaced defenders, changed ownership and units hatched from campaign eggs.
+    if (spireVoidTick > 0 && spireVoidTick % 48 == 0) {
+        UnitGroupAddUnitGroup(spireVoidQueue,UnitGroupAlliance(APRG_GetPrimaryPlayer(),c_unitAllianceEnemy,RegionEntireMap(),UnitFilterStr("-;Dead,Missile,Heroic,MapBoss,Invulnerable"),0));
+    }
+    i=0;
+    while (i<48 && UnitGroupCount(spireVoidQueue,c_unitCountAll)>0) {
+        u=UnitGroupUnitFromEnd(spireVoidQueue,1);
+        UnitGroupRemove(spireVoidQueue,u);
+        SpireVoidConvert(u);
+        UnitGroupRemove(spireVoidOpening,u);
+        i+=1;
+    }
+    if (spireVoidTick % 8 == 0) {
+        i=UnitGroupCount(spireVoidCasters,c_unitCountAll);
+        while (i>0) {
+            u=UnitGroupUnitFromEnd(spireVoidCasters,i);
+            if (!UnitIsAlive(u)) { DataTableValueRemove(true,"SpireVoidAdvance"+IntToString(UnitGetTag(u))); UnitGroupRemove(spireVoidGarrison,u); UnitGroupRemove(spireVoidAttackers,u); UnitGroupRemove(spireVoidCasters,u); }
+            else { SpireVoidTactics(u); }
+            i-=1;
+        }
+    }
+    if (spireVoidRiftsEnabled && spireVoidTick % 4 == 0) { SpireVoidRiftPulse(APRG_GetPrimaryPlayer()); }
+    spireVoidTick+=1;
+    return true;
+}
+void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
+    spireVoidAct = act;
+    if (act >= 3) {
+        if (adaptiveWaves) { spireVoidAdaptiveWaves = true; }
+        else if (!spireVoidRiftsEnabled) {
+            spireVoidRiftsEnabled = true;
+            spireVoidOpeningRiftsRemaining = c_spireVoidOpeningRiftQuota;
+            spireVoidOpeningRiftDeadline = 0;
+            spireVoidRiftAttackers = UnitGroupEmpty();
+            spireVoidNextRift = spireVoidTick;
+            SpireVoidRiftPulse(APRG_GetPrimaryPlayer());
+        }
+    }
+    if (spireVoidActive) {return;}
+    spireVoidFactions=factions;
+    spireVoidQueue=UnitGroupEmpty();
+    spireVoidAppearance=UnitGroupEmpty();
+    spireVoidCasters=UnitGroupEmpty();
+    spireVoidGarrison=UnitGroupEmpty();
+    spireVoidAttackers=UnitGroupEmpty();
+    spireVoidOpening=UnitGroupAlliance(APRG_GetPrimaryPlayer(),c_unitAllianceEnemy,RegionEntireMap(),UnitFilterStr("-;Dead,Missile,Heroic,MapBoss,Invulnerable"),0);
+    UnitGroupAddUnitGroup(spireVoidQueue,spireVoidOpening);
+    spireVoidActive=true;
+    TriggerAddEventUnitCreated(TriggerCreate("SpireVoidBirth"),null,"","");
+    TriggerAddEventUnitDied(TriggerCreate("SpireVoidForgetSpawnType"), null);
+    TriggerAddEventUnitTrainProgress(TriggerCreate("SpireVoidTrain"),null,c_unitProgressStageComplete);
+    TriggerAddEventPlayerAIWave(TriggerCreate("SpireVoidWaveSent"),c_playerAny);
+    TriggerAddEventTimePeriodic(TriggerCreate("SpireVoidPulse"),0.25,c_timeGame);
+}

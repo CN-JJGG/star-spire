@@ -1,0 +1,90 @@
+// Generated from slay_defense_classification/manifest.json.
+// Exact native identities, including real lift/root/burrow forms.
+// Keep owner, alive, missile and targetability filters at call sites.
+bool APRG_DefenseType(string unitType) {
+    return
+        unitType == "APRogueIG_ArtilleryMengsk" ||
+        unitType == "APRogueIG_BunkerDepotMengsk" ||
+        unitType == "APRogueIG_BunkerDepotMengskDrop" ||
+        unitType == "AP_AutoTurret" ||
+        unitType == "AP_BM_LB_BoundShieldBattery" ||
+        unitType == "AP_BM_LB_Bunker" ||
+        unitType == "AP_BM_LB_DevastatorTurret" ||
+        unitType == "AP_BM_LB_HiveMindEmulator" ||
+        unitType == "AP_BM_LB_InfestedBunker" ||
+        unitType == "AP_BM_LB_InfestedMissileTurret" ||
+        unitType == "AP_BM_LB_KhaydarinMonolith" ||
+        unitType == "AP_BM_LB_MissileTurret" ||
+        unitType == "AP_BM_LB_PerditionTurret" ||
+        unitType == "AP_BM_LB_PhotonCannon" ||
+        unitType == "AP_BM_LB_PlanetaryFortress" ||
+        unitType == "AP_BM_LB_PsiDisruptor" ||
+        unitType == "AP_BM_LB_SensorTower" ||
+        unitType == "AP_BM_LB_ShieldBattery" ||
+        unitType == "AP_BM_LB_SpineCrawler" ||
+        unitType == "AP_BM_LB_SporeCrawler" ||
+        unitType == "AP_BileLauncher" ||
+        unitType == "AP_Bunker" ||
+        unitType == "AP_DH_DehakaNydusDestroyer" ||
+        unitType == "AP_DH_DehakaNydusDestroyerTimedNoFood" ||
+        unitType == "AP_DevastatorTurret" ||
+        unitType == "AP_HiveMindEmulator" ||
+        unitType == "AP_KhaydarinMonolith" ||
+        unitType == "AP_MissileTurret" ||
+        unitType == "AP_PerditionTurret" ||
+        unitType == "AP_PerditionTurretUnderground" ||
+        unitType == "AP_PhotonCannon" ||
+        unitType == "AP_PlanetaryFortress" ||
+        unitType == "AP_PlanetaryFortressFlying" ||
+        unitType == "AP_PsiDisruptor" ||
+        unitType == "AP_RG_MengskHERCSeismicThumper" ||
+        unitType == "AP_RailGunTurret" ||
+        unitType == "AP_SH_AutoSpine" ||
+        unitType == "AP_SH_AutoTurret" ||
+        unitType == "AP_SH_InfestedPerditionTurret" ||
+        unitType == "AP_SH_NydusCanalAttacker" ||
+        unitType == "AP_SH_PerditionTurret" ||
+        unitType == "AP_SH_PerditionTurretUnderground" ||
+        unitType == "AP_SH_SICivilianStructure" ||
+        unitType == "AP_SH_SICivilianStructureFlying" ||
+        unitType == "AP_SH_SIInfestedBunker" ||
+        unitType == "AP_SH_SIInfestedBunkerUprooted" ||
+        unitType == "AP_SH_SIMissileTurret" ||
+        unitType == "AP_SH_SIMissileTurretFlying" ||
+        unitType == "AP_SH_SIPerditionTurretUnderground" ||
+        unitType == "AP_SH_ScourgeNest" ||
+        unitType == "AP_SIInfestedBunker" ||
+        unitType == "AP_SIInfestedBunkerRootableAnywhere" ||
+        unitType == "AP_SIInfestedBunkerUprooted" ||
+        unitType == "AP_SIMissileTurret" ||
+        unitType == "AP_SIMissileTurretFlying" ||
+        unitType == "AP_SIMissileTurretRootableAnywhere" ||
+        unitType == "AP_SensorTower" ||
+        unitType == "AP_ShieldBattery" ||
+        unitType == "AP_SpineCrawler" ||
+        unitType == "AP_SpineCrawlerRootableAnywhere" ||
+        unitType == "AP_SpineCrawlerUprooted" ||
+        unitType == "AP_SporeCrawler" ||
+        unitType == "AP_SporeCrawlerRootableAnywhere" ||
+        unitType == "AP_SporeCrawlerUprooted" ||
+        unitType == "AutoTurret" ||
+        unitType == "Bunker" ||
+        unitType == "HiveMindEmulator" ||
+        unitType == "MissileTurret" ||
+        unitType == "NydusCanalAttacker" ||
+        unitType == "PerditionTurret" ||
+        unitType == "PerditionTurretUnderground" ||
+        unitType == "PhotonCannon" ||
+        unitType == "PlanetaryFortress" ||
+        unitType == "PsiDisruptor" ||
+        unitType == "SensorTower" ||
+        unitType == "ShieldBattery" ||
+        unitType == "SpineCrawler" ||
+        unitType == "SpineCrawlerUprooted" ||
+        unitType == "SporeCrawler" ||
+        unitType == "SporeCrawlerUprooted";
+}
+
+bool APRG_NonDefenseStructureType(string unitType) {
+    return unitType != "" && UnitTypeTestAttribute(unitType, c_unitAttributeStructure) && !APRG_DefenseType(unitType);
+}

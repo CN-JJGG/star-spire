@@ -1,0 +1,1933 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+  <CAccumulatorUnitCustomValue id="AP_DH_StatCV_damage_fraction">
+    <Index value="48"/>
+    <FallbackValue value="0"/>
+    <UnitSource Value="Source"/>
+    <ApplicationRule value="Add"/>
+    <MinAccumulation value="-524287"/>
+    <MaxAccumulation value="524287"/>
+  </CAccumulatorUnitCustomValue>
+  <CAccumulatorUnitCustomValue id="AP_DH_StatCV_armor">
+    <Index value="49"/>
+    <FallbackValue value="0"/>
+    <UnitSource Value="Source"/>
+    <ApplicationRule value="Add"/>
+    <MinAccumulation value="-524287"/>
+    <MaxAccumulation value="524287"/>
+  </CAccumulatorUnitCustomValue>
+  <CAccumulatorUnitCustomValue id="AP_DH_StatCV_move_fraction">
+    <Index value="50"/>
+    <FallbackValue value="0"/>
+    <UnitSource Value="Source"/>
+    <ApplicationRule value="Add"/>
+    <MinAccumulation value="-524287"/>
+    <MaxAccumulation value="524287"/>
+  </CAccumulatorUnitCustomValue>
+  <CAccumulatorUnitCustomValue id="AP_DH_StatCV_attack_fraction">
+    <Index value="51"/>
+    <FallbackValue value="0"/>
+    <UnitSource Value="Source"/>
+    <ApplicationRule value="Add"/>
+    <MinAccumulation value="-524287"/>
+    <MaxAccumulation value="524287"/>
+  </CAccumulatorUnitCustomValue>
+  <CAccumulatorUnitCustomValue id="AP_DH_StatCV_life_regen">
+    <Index value="52"/>
+    <FallbackValue value="0"/>
+    <UnitSource Value="Source"/>
+    <ApplicationRule value="Add"/>
+    <MinAccumulation value="-524287"/>
+    <MaxAccumulation value="524287"/>
+  </CAccumulatorUnitCustomValue>
+  <CBehaviorBuff id="AP_DH_Stats">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageDealtFraction index="Melee" value="0">
+        <AccumulatorArray value="AP_DH_StatCV_damage_fraction"/>
+      </DamageDealtFraction>
+      <DamageDealtFraction index="Ranged" value="0">
+        <AccumulatorArray value="AP_DH_StatCV_damage_fraction"/>
+      </DamageDealtFraction>
+      <DamageDealtFraction index="Spell" value="0">
+        <AccumulatorArray value="AP_DH_StatCV_damage_fraction"/>
+      </DamageDealtFraction>
+      <DamageDealtFraction index="Splash" value="0">
+        <AccumulatorArray value="AP_DH_StatCV_damage_fraction"/>
+      </DamageDealtFraction>
+      <DamageDealtFraction index="NoProc" value="0">
+        <AccumulatorArray value="AP_DH_StatCV_damage_fraction"/>
+      </DamageDealtFraction>
+      <LifeArmorBonus value="0">
+        <AccumulatorArray value="AP_DH_StatCV_armor"/>
+      </LifeArmorBonus>
+      <AdditiveMoveSpeedFactor value="0">
+        <AccumulatorArray value="AP_DH_StatCV_move_fraction"/>
+      </AdditiveMoveSpeedFactor>
+      <AdditiveAttackSpeedFactor value="0">
+        <AccumulatorArray value="AP_DH_StatCV_attack_fraction"/>
+      </AdditiveAttackSpeedFactor>
+      <VitalRegenArray index="Life" value="0">
+        <AccumulatorArray value="AP_DH_StatCV_life_regen"/>
+      </VitalRegenArray>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.0009765625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.001953125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.00390625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.0078125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.015625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P5">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.03125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P6">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.0625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P7">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P8">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.25" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_P9">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.5" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.0009765625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.001953125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.00390625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.0078125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.015625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M5">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.03125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M6">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.0625" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M7">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.125" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M8">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.25" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatLife_M9">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <VitalMaxFractionArray value="-0.5" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_P0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="0.125"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_P1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="0.25"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_P2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="0.5"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_P3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="1.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_P4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="2.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_M0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="-0.125"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_M1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="-0.25"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_M2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="-0.5"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_M3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="-1.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatRange_M4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <WeaponRange value="-2.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_P0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="0.25"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_P1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="0.5"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_P2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="1.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_P3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="2.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_P4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="4.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_P5">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="8.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_M0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="-0.25"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_M1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="-0.5"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_M2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="-1.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_M3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="-2.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_M4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="-4.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatSight_M5">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <SightBonus value="-8.0"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P0">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.0009765625"/>
+      <DamageTakenFraction index="Ranged" value="-0.0009765625"/>
+      <DamageTakenFraction index="Spell" value="-0.0009765625"/>
+      <DamageTakenFraction index="Splash" value="-0.0009765625"/>
+      <DamageTakenFraction index="NoProc" value="-0.0009765625"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P1">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.001953125"/>
+      <DamageTakenFraction index="Ranged" value="-0.001953125"/>
+      <DamageTakenFraction index="Spell" value="-0.001953125"/>
+      <DamageTakenFraction index="Splash" value="-0.001953125"/>
+      <DamageTakenFraction index="NoProc" value="-0.001953125"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P2">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.00390625"/>
+      <DamageTakenFraction index="Ranged" value="-0.00390625"/>
+      <DamageTakenFraction index="Spell" value="-0.00390625"/>
+      <DamageTakenFraction index="Splash" value="-0.00390625"/>
+      <DamageTakenFraction index="NoProc" value="-0.00390625"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P3">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.0078125"/>
+      <DamageTakenFraction index="Ranged" value="-0.0078125"/>
+      <DamageTakenFraction index="Spell" value="-0.0078125"/>
+      <DamageTakenFraction index="Splash" value="-0.0078125"/>
+      <DamageTakenFraction index="NoProc" value="-0.0078125"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P4">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.015625"/>
+      <DamageTakenFraction index="Ranged" value="-0.015625"/>
+      <DamageTakenFraction index="Spell" value="-0.015625"/>
+      <DamageTakenFraction index="Splash" value="-0.015625"/>
+      <DamageTakenFraction index="NoProc" value="-0.015625"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P5">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.03125"/>
+      <DamageTakenFraction index="Ranged" value="-0.03125"/>
+      <DamageTakenFraction index="Spell" value="-0.03125"/>
+      <DamageTakenFraction index="Splash" value="-0.03125"/>
+      <DamageTakenFraction index="NoProc" value="-0.03125"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P6">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.0625"/>
+      <DamageTakenFraction index="Ranged" value="-0.0625"/>
+      <DamageTakenFraction index="Spell" value="-0.0625"/>
+      <DamageTakenFraction index="Splash" value="-0.0625"/>
+      <DamageTakenFraction index="NoProc" value="-0.0625"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P7">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.125"/>
+      <DamageTakenFraction index="Ranged" value="-0.125"/>
+      <DamageTakenFraction index="Spell" value="-0.125"/>
+      <DamageTakenFraction index="Splash" value="-0.125"/>
+      <DamageTakenFraction index="NoProc" value="-0.125"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_StatReduction_P8">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <Modification>
+      <DamageTakenFraction index="Melee" value="-0.25"/>
+      <DamageTakenFraction index="Ranged" value="-0.25"/>
+      <DamageTakenFraction index="Spell" value="-0.25"/>
+      <DamageTakenFraction index="Splash" value="-0.25"/>
+      <DamageTakenFraction index="NoProc" value="-0.25"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_0_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-organiccarapace.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_0_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_0_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_1_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-groundcarapace-level1.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_1_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_1_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_2_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-hotsmetabolicboost.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_2_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_2_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_3_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-adrenaloverload.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_3_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_3_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_4_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-groovedspines.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_4_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_4_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_5_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_6_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_7_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_8_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-fireroach-increasefiredamage.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_8_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_8_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_9_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-kerrigan-broodlordspeed.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_9_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_9_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_10_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-evolveincreasedlocustlifetime.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_10_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_10_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_11_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-corrosiveacid.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_11_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_11_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_12_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-roach-glialreconstruction.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_12_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_12_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_13_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-hydralisk-muscularaugments.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_13_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_13_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_14_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-ravasaur-englargedparotidglands.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_14_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_14_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_15_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-ravasaur-dissolvingacid.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_15_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_15_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_16_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-impaler-tenderize.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_16_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_16_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_17_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-ultralisk-brutalcharge.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_17_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_17_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_18_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-ultralisk-healingadaptation.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_18_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_18_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_19_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-ultralisk-impalingstrike.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_19_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_19_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_20_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-tyrannozor-tyrantprotection.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_20_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_20_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_21_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-tyrannozor-barrageofspikes.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_21_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_21_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_22_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-damagereductionwhilemoving.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_22_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_22_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_23_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-mutalisk-primalreconstitution.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_23_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_23_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_24_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-guardian-primordialfury.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_24_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_24_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_25_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-guardian-explosivespores.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_25_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_25_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_26_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-creeperhost-spawncreepers.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_26_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_26_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_27_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-airbonusdamage.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_27_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_27_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_28_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-infestation.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_28_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_28_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_29_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-ventralsacs.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_29_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_29_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_30_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-tissueassimilation.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_30_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_30_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_31_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-neuralparasite-color.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_31_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_31_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_32_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_33_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_34_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_35_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_36_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_37_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-stukov-infestedspawnbroodling.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_37_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_37_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_38_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-kerrigan-broodlingnest.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_38_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_38_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_39_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-abathur-symbiote.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_39_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_39_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_40_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-harvestcorpse.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_40_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_40_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_41_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-kerrigan-vespeneefficiency.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_41_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_41_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_42_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-essencecollector.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_42_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_42_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_43_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-detector.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_43_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_43_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_44_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-overlord-oversight.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_44_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_44_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_45_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-stukov-ensnare.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_45_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_45_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_46_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-swarm-kerrigan-crushinggrip.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_46_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_46_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_47_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-corrosiveacid.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_47_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_47_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_48_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-defilerplague.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_48_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_48_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_49_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-consume.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_49_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_49_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_50_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-swarm-kerrigan-chainreaction.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_50_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_50_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_51_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-explode-color.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_51_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_51_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_52_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-stabburst.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_52_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_52_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_53_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-slivan-disablingcloud.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_53_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_53_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_54_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-yagdra-firewave.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_54_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_54_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_55_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-sporecloud.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_55_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_55_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_56_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-superroar.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_56_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_56_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_57_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-armoraura.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_57_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_57_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_58_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-psionic.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_58_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_58_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_59_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-stukov-diamondbacksnailtrail.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_59_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_59_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_60_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-carapace.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_60_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_60_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_61_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-ultralisk-revive.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_61_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_61_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_62_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-disguise.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_62_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_62_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_63_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-burrow-color.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_63_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_63_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_64_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-regenaura.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_64_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_64_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_65_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-demolition.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_65_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_65_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_66_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-posthumousmitosis.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_66_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_66_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_67_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-darkswarm.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_67_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_67_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_68_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-zagara-zerglingdodge.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_68_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_68_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_69_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-creepmove.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_69_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_69_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_70_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-bileducts.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_70_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_70_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_71_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-noxiouscloud.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_71_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_71_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_72_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-stukov-infestedbunkermorelife.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_72_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_72_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_73_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-healing.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_73_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_73_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_74_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-ancillaryarmor.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_74_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_74_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_75_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-peristalsis.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_75_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_75_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_76_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-evolvemuscularaugments.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_76_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_76_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_77_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-unit-zerg-overseer.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_77_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_77_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_78_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-abathur-castrange.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_78_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_78_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_79_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-tunnelingjaws.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_79_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_79_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_80_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-adaptivetalons.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_80_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_80_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_81_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-cliffjump-zergling.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_81_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_81_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_82_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-research-zerg-cellularreactor.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_82_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_82_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_83_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-pathogenglands.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_83_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_83_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_84_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-attackspeed.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_84_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_84_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_85_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-enduringcorruption.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_85_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_85_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_86_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-pressurizedglands.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_86_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_86_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_87_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-regenerativebile.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_87_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_87_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_88_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-viciousglaive.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_88_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_88_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_89_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zagara-aberrationarmorcover.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_89_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_89_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_90_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-abathur-prolongeddispersion.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_90_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_90_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_91_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-mutator-abathur-shortsighted.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_91_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_91_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_92_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-swarmfrenzy.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_92_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_92_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_93_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-causticspray.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_93_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_93_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_94_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-kerrigan-seismicspines.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_94_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_94_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_95_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-godzillabreath.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_95_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_95_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_96_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-explosiveglaive.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_96_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_96_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_97_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-abathur-abduct.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_97_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_97_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_98_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-dehaka-armorgain.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_98_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_98_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_99_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-intimidatingroar.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_99_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_99_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_100_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-quantumray.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_100_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_100_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_101_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-swarmseeds.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_101_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_101_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_102_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-abathur-locustinjection.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_102_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_102_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_103_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-upgrade-zerg-rapidincubation.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_103_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_103_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_104_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-dehaka-healingaura.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_104_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_104_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_105_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-slivan-spawncreepers.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_105_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_105_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_106_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-yagdra-aoe.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_106_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_106_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_107_Equipped">
+    <MaxStackCount value="255"/>
+    <MaxStackCountPerCaster value="255"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="0" index="Hidden"/>
+    <Alignment value="Positive"/>
+    <InfoIcon value="AP_DH\ModuleStatus\btn-ability-zerg-genemutation-thornsaura.dds"/>
+    <Name value="Behavior/Name/AP_DH_Module_107_Equipped"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Module_107_Equipped"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_108_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_109_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_110_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_111_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_112_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_113_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_114_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_115_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_116_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_117_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_118_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_119_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_120_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_121_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_122_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_123_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_124_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_125_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_126_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_127_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_128_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_129_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_130_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_131_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_132_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_133_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_134_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_135_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_136_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_137_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_138_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_139_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_140_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_141_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_142_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_143_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_144_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_145_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_146_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_147_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_148_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_149_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_150_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_151_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_152_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_153_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_154_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_155_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_156_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_157_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_158_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Module_159_Equipped">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InfoFlags value="1" index="Hidden"/>
+  </CBehaviorBuff>
+</Catalog>

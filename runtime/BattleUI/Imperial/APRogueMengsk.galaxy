@@ -1,0 +1,501 @@
+void APRG_ImperialInit();
+void APRG_ImperialHQReady(unit u,int rank);
+void APRG_ImperialHQConfig(int player,string message);
+void APRG_ImperialDogSkin(unit u,string link);
+
+// Independently extracted Iron Nest; no original mod library or co-op dependency.
+trigger g_aprgMengskConfig;
+trigger g_aprgMengskTick;
+trigger g_aprgMengskKilled;
+trigger g_aprgMengskResources;
+trigger g_aprgMengskDogs;
+trigger g_aprgMengskDogsHunt;
+unitgroup g_aprgMengskActiveDogs;
+bool[16] g_aprgMengskEnabled;
+int[16] g_aprgMengskRange;
+bool[16] g_aprgMengskGuard;
+bool[16] g_aprgMengskSalvage;
+int[16] g_aprgMengskTopPanel;
+int[16] g_aprgMengskCasterPanel;
+int[16] g_aprgMengskMandateLabel;
+int[16] g_aprgMengskMandateBar;
+bool[16] g_spireImperialFaction;
+bool[16] g_spireImperialSkin;
+string[16] g_spireBattleRace;
+unit[16] g_aprgMengskHQ;
+unitgroup[16] g_aprgMengskCasterGroup;
+unit[16] g_aprgMengskPanelCaster;
+
+bool APRG_MengskBase(string link) {
+    return link == "AP_CommandCenter" || link == "AP_OrbitalCommand" || link == "AP_PlanetaryFortress" ||
+        link == "CommandCenter" || link == "OrbitalCommand" || link == "PlanetaryFortress";
+}
+
+// Pending candidates are separate from the committed HQ and its veterancy.
+bool APRG_MengskOwnedNest(unit u,int player) {
+    return u != null && UnitIsValid(u) && UnitIsAlive(u) && UnitGetOwner(u) == player && UnitGetType(u) == "APRogueIronNest";
+}
+
+void APRG_MengskTopBar(unit caster) {
+    int player;
+    int i;
+    int control;
+    playergroup viewers;
+    player = UnitGetOwner(caster);
+    viewers = PlayerGroupSingle(player);
+    if (g_aprgMengskTopPanel[player] == 0) {
+        control = DialogControlHookupStandard(c_triggerControlTypePanel,"UIContainer/FullscreenUpperContainer/APRogueMengskCastingPanel");
+        DialogControlSetVisible(control,viewers,true);
+        DialogControlCreateInPanelFromTemplate(control,c_triggerControlTypePanel,"APRogueMengskTopBar/MengskTopBar");
+        g_aprgMengskTopPanel[player] = DialogControlLastCreated();
+        DialogControlCreateInPanelFromTemplate(g_aprgMengskTopPanel[player],c_triggerControlTypeCommandPanel,"APRogueMengskTopBar/MengskGlobalCommandPanelTemplate");
+        g_aprgMengskCasterPanel[player] = DialogControlLastCreated();
+        DialogControlSetVisible(g_aprgMengskCasterPanel[player],viewers,true);
+        g_aprgMengskMandateLabel[player] = DialogControlHookup(g_aprgMengskTopPanel[player],c_triggerControlTypeLabel,"EnergyLabel");
+        g_aprgMengskMandateBar[player] = DialogControlHookup(g_aprgMengskTopPanel[player],c_triggerControlTypeProgressBar,"EnergyProgressBar");
+        libNtve_gf_SetDialogItemMaximumValue(g_aprgMengskMandateBar[player],100.0,viewers);
+
+    }
+    if (g_aprgMengskPanelCaster[player] != null && UnitIsAlive(g_aprgMengskPanelCaster[player])) {
+        caster = g_aprgMengskPanelCaster[player];
+    }
+    if (g_aprgMengskCasterGroup[player] == null) { g_aprgMengskCasterGroup[player] = UnitGroupEmpty(); }
+    if (g_aprgMengskPanelCaster[player] != caster) {
+        UnitGroupClear(g_aprgMengskCasterGroup[player]);
+        UnitGroupAdd(g_aprgMengskCasterGroup[player],caster);
+        g_aprgMengskPanelCaster[player] = caster;
+        libNtve_gf_SetDialogItemUnitGroup(g_aprgMengskCasterPanel[player],g_aprgMengskCasterGroup[player],viewers);
+    }
+    DialogControlSetPropertyAsText(g_aprgMengskMandateLabel[player],c_triggerControlPropertyText,viewers,IntToText(FixedToInt(UnitGetPropertyFixed(caster,c_unitPropEnergy,c_unitPropCurrent))));
+    libNtve_gf_SetDialogItemCurrentValue(g_aprgMengskMandateBar[player],UnitGetPropertyFixed(caster,c_unitPropEnergy,c_unitPropCurrent),viewers);
+    DialogControlSetVisible(g_aprgMengskTopPanel[player],viewers,true);
+}
+
+void APRG_MengskReady(unit u) {
+    int rank;
+    int tier;
+    int i;
+    int statusFrame;
+    string armamentKey;
+    int player;
+    string rankKey;
+    fixed energy;
+    string behavior;
+    player = UnitGetOwner(u);
+
+    TechTreeUpgradeAddLevel(player,"APRogueIG_TrooperMaxGearSalvage",BoolToInt(g_aprgMengskSalvage[player]) - TechTreeUpgradeCount(player,"APRogueIG_TrooperMaxGearSalvage",c_techCountCompleteOnly));
+    TechTreeUnitAllow(player,"AP_SCV",true);
+    TechTreeUnitAllow(player,"AP_TrooperMengsk",true);
+    TechTreeAbilityAllow(player,AbilityCommand("APRogueIronNestTrain",0),true);
+    TechTreeAbilityAllow(player,AbilityCommand("APRogueIronNestTrain",1),true);
+    UnitAbilityEnable(u,"APRogueIronNestTrain",true);
+    // Combat is supplied by the building's native WeaponArray and ordinary attack ability.
+    // Keep these commands visible after the free town-hall morph; never attach weapons here.
+    UnitAbilityEnable(u,"attack",true);
+    UnitAbilityShow(u,"attack",true);
+    UnitAbilityEnable(u,"APRogueIronNestStop",true);
+    UnitAbilityShow(u,"APRogueIronNestStop",true);
+    TechTreeAbilityAllow(player,AbilityCommand("APRogueIronNestStop",0),true);
+    TechTreeAbilityAllow(player,AbilityCommand("attack",0),true);
+    TechTreeAbilityAllow(player,AbilityCommand("attack",2),true);
+    armamentKey = "APRG_IronNestArmament_" + IntToString(UnitGetTag(u));
+    if (!DataTableValueExists(true,armamentKey)) {
+        TriggerDebugOutput(1,StringToText("[IronNest] nativeAttack=" + IntToString(BoolToInt(UnitAbilityExists(u,"attack"))) + "; builtinWeapons=" + IntToString(UnitWeaponCount(u))),false);
+        DataTableSetBool(true,armamentKey,true);
+    }
+    CatalogFieldValueSet(c_gameCatalogWeapon,"APRogueIronNestBombardment","Range",player,IntToString(30 + 10 * g_aprgMengskRange[player]));
+    rank = MaxI(0,UnitXPGetCurrentLevel(u,"APRogueIronNestVeterancy") - 1);
+    i = 1;
+    while (i <= 8) {
+        behavior = "APRogueIronNestReachedRank" + IntToString(i);
+        if (rank >= i && UnitBehaviorCount(u,behavior) == 0) { UnitBehaviorAdd(u,behavior,u,1); }
+        if (rank < i && UnitBehaviorCount(u,behavior) > 0) { UnitBehaviorRemove(u,behavior,c_unitBehaviorCountAll); }
+        i += 1;
+    }
+    TechTreeUpgradeAddLevel(player,"APRogueIronNestGuardUnlocked",BoolToInt(g_aprgMengskGuard[player]) - TechTreeUpgradeCount(player,"APRogueIronNestGuardUnlocked",c_techCountCompleteOnly));
+    TechTreeUnitAllow(player,"APRogueIronNestGuard",g_aprgMengskGuard[player]);
+    rankKey = "APRG_IronNestRank_" + IntToString(UnitGetTag(u));
+    if (!DataTableValueExists(true,rankKey) || DataTableGetInt(true,rankKey) != rank) {
+        if (rank >= 3) { CatalogFieldValueSet(c_gameCatalogWeapon,"APRogueIronNestBombardment","DisplayAttackCount",player,"12"); }
+        else { CatalogFieldValueSet(c_gameCatalogWeapon,"APRogueIronNestBombardment","DisplayAttackCount",player,"6"); }
+        statusFrame = DialogControlHookupUnitStatus(c_triggerControlTypeUnitStatusBar,"HealthBar",u);
+        DialogControlSetAnimationState(statusFrame,PlayerGroupAll(),"Rank",IntToString(rank+1));
+        DataTableSetInt(true,rankKey,rank);
+    }
+
+
+}
+
+bool APRG_MengskTick_Func(bool testConds,bool runActions) {
+    int p;
+    unit caster;
+    unit nest;
+    unitgroup nests;
+    int i;
+    unit home;
+    if (!runActions || !lib5BD4895D_gv_aP_Core_initFinished) { return true; }
+    p = 1;
+    while (p < 16) {
+        if (g_spireBattleRace[p] == "ZerP" && PlayerRace(p) != "ZerP") {
+            PlayerSetCommander(p,"Dehaka");
+            PlayerSetRace(p,"ZerP");
+            PlayerSetConsoleSkin(p,"ConsoleZerg_Dehaka");
+        }
+        else if (g_spireBattleRace[p] == "ZerI" && PlayerRace(p) != "ZerI") {
+            PlayerSetCommander(p,"Stukov");
+            PlayerSetRace(p,"ZerI");
+            PlayerSetConsoleSkin(p,"ConsoleZerg_RCZ");
+        }
+        if (g_aprgMengskEnabled[p]) {
+            if (g_spireImperialFaction[p] && !g_spireImperialSkin[p]) {
+                PlayerSetCommander(p,"Mengsk");
+                PlayerSetRace(p,"TerM");
+                PlayerSetConsoleSkin(p,"ConsoleTerran_Imperial");
+                libNtve_gf_SetUpgradeLevelForPlayer(p,"SpireImperialConstruction",1);
+                TechTreeAbilityAllow(p,AbilityCommand("SpireIronNestConstruction",0),true);
+                TechTreeUnitAllow(p,"APRogueIronNest",true);
+                g_spireImperialSkin[p] = true;
+            }
+            nests = UnitGroup("APRogueIronNest",p,null,UnitFilter(0,0,0,0),0);
+            nest = UnitGroupUnit(nests,1);
+            g_aprgMengskHQ[p] = nest;
+            i = UnitGroupCount(nests,c_unitCountAlive);
+            while (i>0) {
+                home = UnitGroupUnit(nests,i);
+                if (APRG_MengskOwnedNest(home,p) && !libNtve_gf_UnitIsUnderConstruction(home)) {
+                    APRG_MengskReady(home);
+                    if (libNtve_gf_UnitIsUnderConstruction(nest)) { g_aprgMengskHQ[p] = home; }
+                }
+                i-=1;
+            }
+            if (APRG_PlayerMacroBaseReady(p)) {
+                if (g_spireImperialFaction[p] && !DataTableGetBool(true,"SpireImperialStartTaken")) {
+                    home = APRG_FindPlayerHomeStructure(p);
+                    if (APRG_MengskOwnedNest(home,p) && !libNtve_gf_UnitIsUnderConstruction(home)) {
+                        DataTableSetBool(true,"SpireImperialStartTaken",true);
+                    }
+                    else if (home != null && APRG_MengskBase(UnitGetType(home)) && !libNtve_gf_UnitIsUnderConstruction(home)) {
+                        libNtve_gf_ReplaceUnit(home,"APRogueIronNest",libNtve_ge_ReplaceUnitOptions_OldUnitsRelative);
+                        if (libNtve_gf_LastReplacedUnit() != null) {
+                            g_aprgMengskHQ[p] = libNtve_gf_LastReplacedUnit();
+                            UnitSetPropertyFixed(g_aprgMengskHQ[p],c_unitPropEnergy,StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit,"APRogueIronNest","EnergyStart",p)));
+                            DataTableSetBool(true,"SpireImperialStartTaken",true);
+                        }
+                    }
+                }
+                caster = g_aprgMengskPanelCaster[p];
+                if (caster == null || !UnitIsAlive(caster)) {
+                    home = APRG_FindPlayerHomeStructure(p);
+                    if (home != null) {
+                        UnitCreate(1,"SpireImperialCaster",0,p,UnitGetPosition(home),270.0);
+                        caster = UnitLastCreated();
+                    }
+                }
+                if (caster != null) {
+                    APRG_ImperialHQReady(caster,0);
+                    APRG_MengskTopBar(caster);
+                }
+            }
+        }
+        p += 1;
+    }
+    return true;
+}
+
+bool APRG_MengskConfig_Func(bool testConds,bool runActions) {
+    int p;
+    int enabled;
+    int rangeStacks;
+    if (!runActions) { return true; }
+    if (StringWord(EventChatMessage(false),1) != "?SlayMengsk") { return true; }
+    enabled = StringToInt(StringWord(EventChatMessage(false),2));
+    DataTableSetBool(true,"SpireImperialStart",enabled == 2);
+    rangeStacks = MinI(5,MaxI(0,StringToInt(StringWord(EventChatMessage(false),3))));
+    p = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers,-1);
+    while (p >= 0) {
+        g_aprgMengskEnabled[p] = enabled > 0;
+        g_spireImperialFaction[p] = enabled == 2;
+        g_spireBattleRace[p] = StringWord(EventChatMessage(false),15);
+        DataTableSetBool(true,"SpirePrimalCommander" + IntToString(p),g_spireBattleRace[p] == "ZerP");
+        libNtve_gf_SetUpgradeLevelForPlayer(p,"SpireImperialConstruction",BoolToInt(enabled > 0));
+        TechTreeAbilityAllow(p,AbilityCommand("SpireIronNestConstruction",0),enabled > 0);
+        TechTreeUnitAllow(p,"APRogueIronNest",enabled > 0);
+        g_aprgMengskRange[p] = rangeStacks;
+        APRG_ImperialHQConfig(p,EventChatMessage(false));
+        g_aprgMengskGuard[p] = StringToInt(StringWord(EventChatMessage(false),4)) == 1;
+        g_aprgMengskSalvage[p] = StringToInt(StringWord(EventChatMessage(false),5)) == 1;
+        p = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers,p);
+    }
+    // Guarded retry cannot replace a second center or reset veterancy.
+    APRG_MengskTick_Func(false,true);
+    return true;
+}
+
+bool APRG_MengskKilled_Func(bool testConds,bool runActions) {
+    int p;
+    unit victim;
+    unit hq;
+    fixed xp;
+    if (!runActions || EventUnitDamageDeathCheck(c_deathTypeRemove)) { return true; }
+    victim = EventUnit();
+    if (!APRG_GameplayDeathAllowed(victim)) { return true; }
+    p = libNtve_gf_KillingPlayer();
+    if (p < 1 || p > 15 || !g_aprgMengskEnabled[p]) { return true; }
+    hq = EventUnitDamageSourceUnit();
+    if (!APRG_MengskOwnedNest(hq,p)) { hq = g_aprgMengskHQ[p]; }
+    if (!APRG_MengskOwnedNest(hq,p) || victim == null) { return true; }
+    if (UnitGetOwner(victim) == 0 || UnitGetOwner(victim) == p || PlayerGetAlliance(p,c_allianceIdPassive,UnitGetOwner(victim))) { return true; }
+    if (!UnitFilterMatch(victim,p,UnitFilter(0,0,(1 << c_targetFilterMissile),(1 << (c_targetFilterHallucination - 32))))) { return true; }
+    xp = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit,UnitGetType(victim),"KillXP",p));
+    if (xp <= 0.0) { xp = UnitTypeGetProperty(UnitGetType(victim),c_unitPropSuppliesUsed) * 100.0; }
+    if (xp <= 0.0) { xp = 10.0; }
+    UnitXPAddXP(hq,"APRogueIronNestVeterancy",xp);
+    APRG_MengskReady(hq);
+    return true;
+}
+
+bool APRG_MengskResources_Func(bool testConds,bool runActions) {
+    int p;
+    int i;
+    fixed amount;
+    fixed distance;
+    fixed nearestDistance;
+    unit worker;
+    unit hq;
+    unit candidate;
+    unit nearest;
+    unitgroup buildings;
+    string link;
+    if (!runActions) { return true; }
+    worker = EventUnit();
+    if (worker == null || !UnitIsAlive(worker)) { return true; }
+    p = UnitGetOwner(worker);
+    if (p < 1 || p > 15 || !g_aprgMengskEnabled[p]) { return true; }
+    amount = -EventUnitPropertyChangeFixed();
+    hq = g_aprgMengskHQ[p];
+    if (amount <= 0.0 || hq == null) { return true; }
+    // Count real cargo hand-ins, not balance changes, refunds or starting resources.
+    // Other town halls in range take precedence if they are closer to the worker.
+    nearestDistance = 7.01;
+    buildings = UnitGroup(null,p,RegionCircle(UnitGetPosition(worker),8.0),UnitFilter(0,0,0,0),0);
+    i = 1;
+    while (i <= UnitGroupCount(buildings,c_unitCountAll)) {
+        candidate = UnitGroupUnit(buildings,i);
+        link = UnitGetType(candidate);
+        if (UnitIsAlive(candidate) && !libNtve_gf_UnitIsUnderConstruction(candidate) &&
+            (CatalogFieldValueGet(c_gameCatalogUnit,link,"ResourceDropOff[Minerals]",p) == "1" ||
+             CatalogFieldValueGet(c_gameCatalogUnit,link,"ResourceDropOff[Vespene]",p) == "1")) {
+            distance = DistanceBetweenPoints(UnitGetPosition(worker),UnitGetPosition(candidate));
+            if (distance < nearestDistance) { nearest = candidate; nearestDistance = distance; }
+        }
+        i += 1;
+    }
+    if (APRG_MengskOwnedNest(nearest,p)) { UnitXPAddXP(nearest,"APRogueIronNestVeterancy",amount); APRG_MengskReady(nearest); }
+    return true;
+}
+
+void APRG_MengskSpawnDogs(int player,string link,int count,point target,unit caster) {
+    int i;
+    unit u;
+    point position;
+    string spawnLink;
+    string emergeAbility;
+    spawnLink = link;
+    emergeAbility = "";
+    if (link == "AP_Zergling") { spawnLink = "AP_ZerglingBurrowed"; emergeAbility = "AP_BurrowZerglingUp"; }
+    if (link == "AP_Hydralisk") { spawnLink = "AP_HydraliskBurrowed"; emergeAbility = "AP_BurrowHydraliskUp"; }
+    if (link == "AP_Ultralisk") { spawnLink = "AP_UltraliskBurrowed"; emergeAbility = "AP_BurrowUltraliskUp"; }
+    if (emergeAbility != "") { TechTreeAbilityAllow(player,AbilityCommand(emergeAbility,0),true); }
+    i = 0;
+    while (i < count) {
+        position = PointWithOffset(target,IntToFixed(i % 6) - 2.5,IntToFixed(i / 6) - 2.0);
+        UnitCreate(1,spawnLink,0,player,position,270.0);
+        u = UnitLastCreated();
+        if (u != null) {
+            UnitBehaviorAdd(u,"APRogueIronNestDogsTimedLife",caster,1);
+            APRG_ImperialDogSkin(u,link);
+            if (g_aprgMengskActiveDogs == null) { g_aprgMengskActiveDogs = UnitGroupEmpty(); }
+            UnitGroupAdd(g_aprgMengskActiveDogs,u);
+            if (emergeAbility != "") {
+                UnitAbilityEnable(u,emergeAbility,true);
+                UnitIssueOrder(u,Order(AbilityCommand(emergeAbility,0)),c_orderQueueReplace);
+            }
+            else { UnitIssueOrder(u,OrderTargetingPoint(AbilityCommand("attack",0),target),c_orderQueueReplace); }
+        }
+        i += 1;
+    }
+}
+
+bool APRG_MengskDogs_Func(bool testConds,bool runActions) {
+    int player;
+    int tier;
+    string effect;
+    unit caster;
+    point target;
+    if (!runActions) { return true; }
+    caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (caster == null || UnitGetType(caster) != "SpireImperialCaster") { return true; }
+    player = UnitGetOwner(caster);
+    // The executed effect records the level whose native cost was paid. Reading
+    // the ability level after payment can observe its lower-energy next level.
+    effect = EventPlayerEffectUsed();
+    tier = 0;
+    if (effect == "APRogueIronNestDogsCast") { tier = 1; }
+    if (effect == "APRogueIronNestDogsCast2") { tier = 2; }
+    if (effect == "APRogueIronNestDogsCast3") { tier = 3; }
+    if (effect == "APRogueIronNestDogsCast4") { tier = 4; }
+    if (tier == 0 || TechTreeUpgradeCount(player,"APRogueIM_DogsUnlocked",c_techCountCompleteOnly) < tier) { return true; }
+    target = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    if (target == null) { return true; }
+    APRG_MengskSpawnDogs(player,"AP_Zergling",15,target,caster);
+    if (tier >= 2) { APRG_MengskSpawnDogs(player,"AP_Hydralisk",5,target,caster); }
+    if (tier >= 3) { APRG_MengskSpawnDogs(player,"AP_Mutalisk",5,target,caster); }
+    if (tier >= 4) { APRG_MengskSpawnDogs(player,"AP_Ultralisk",3,target,caster); }
+    APRG_ImperialHQReady(caster,0);
+    return true;
+}
+
+bool APRG_MengskDogCanHunt(unit hunter,unit enemy) {
+    int weapon;
+    int player;
+    unitfilter targets;
+    if (enemy == null || !UnitIsAlive(enemy)) { return false; }
+    player = UnitGetOwner(hunter);
+    if (UnitGetOwner(enemy) == player || PlayerGetAlliance(player,c_allianceIdPassive,UnitGetOwner(enemy))) { return false; }
+    if (UnitTestState(enemy,c_unitStateInsidePlayerTransport)) { return false; }
+    weapon = 1;
+    while (weapon <= UnitWeaponCount(hunter)) {
+        if (UnitWeaponIsEnabled(hunter,weapon)) {
+            targets = UnitFilterStr(CatalogFieldValueGet(c_gameCatalogWeapon,UnitWeaponGet(hunter,weapon),"TargetFilters",player));
+            // Keep the original ground/air restrictions, but not fog-of-war
+            // validity. Hidden mission units remain excluded.
+            UnitFilterSetState(targets,c_targetFilterVisible,c_unitFilterAllowed);
+            UnitFilterSetState(targets,c_targetFilterEnemy,c_unitFilterRequired);
+            UnitFilterSetState(targets,c_targetFilterHidden,c_unitFilterExcluded);
+            UnitFilterSetState(targets,c_targetFilterDead,c_unitFilterExcluded);
+            UnitFilterSetState(targets,c_targetFilterInvulnerable,c_unitFilterExcluded);
+            UnitFilterSetState(targets,c_targetFilterMissile,c_unitFilterExcluded);
+            UnitFilterSetState(targets,c_targetFilterItem,c_unitFilterExcluded);
+            UnitFilterSetState(targets,c_targetFilterStasis,c_unitFilterExcluded);
+            if (UnitFilterMatch(enemy,player,targets)) { return true; }
+        }
+        weapon += 1;
+    }
+    return false;
+}
+
+bool APRG_MengskDogsHunt_Func(bool testConds,bool runActions) {
+    unitgroup all;
+    unitgroup targets;
+    unit u;
+    unit enemy;
+    unit nearest;
+    int i;
+    int j;
+    int player;
+    fixed distance;
+    fixed closest;
+    point targetPoint;
+    point previousPoint;
+    bool visible;
+    string key;
+    string emergeAbility;
+    if (!runActions || g_aprgMengskActiveDogs == null || UnitGroupCount(g_aprgMengskActiveDogs,c_unitCountAll) == 0) { return true; }
+    all = UnitGroup(null,c_playerAny,RegionPlayableMap(),UnitFilter(0,0,0,0),0);
+    i = UnitGroupCount(g_aprgMengskActiveDogs,c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnit(g_aprgMengskActiveDogs,i);
+        i -= 1;
+        if (u == null || !UnitIsAlive(u) || UnitBehaviorCount(u,"APRogueIronNestDogsTimedLife") == 0) {
+            if (u != null) {
+                key = "APRG_DogTarget_" + IntToString(UnitGetTag(u));
+                DataTableValueRemove(true,key);
+                DataTableValueRemove(true,key + "_Point");
+                DataTableValueRemove(true,key + "_Visible");
+            }
+            UnitGroupRemove(g_aprgMengskActiveDogs,u);
+        }
+        else if (StringContains(UnitGetType(u),"Burrowed",c_stringAnywhere,c_stringNoCase)) {
+            // Retry a birth-time order only while idle; never cancel emergence.
+            if (UnitOrderCount(u) == 0) {
+                emergeAbility = "";
+                if (UnitGetType(u) == "AP_ZerglingBurrowed") { emergeAbility = "AP_BurrowZerglingUp"; }
+                if (UnitGetType(u) == "AP_HydraliskBurrowed") { emergeAbility = "AP_BurrowHydraliskUp"; }
+                if (UnitGetType(u) == "AP_UltraliskBurrowed") { emergeAbility = "AP_BurrowUltraliskUp"; }
+                if (emergeAbility != "") { UnitIssueOrder(u,Order(AbilityCommand(emergeAbility,0)),c_orderQueueReplace); }
+            }
+        }
+        else {
+            player = UnitGetOwner(u);
+            nearest = null;
+            closest = 0.0;
+            targets = UnitGroup(null,c_playerAny,RegionCircle(UnitGetPosition(u),30.0),UnitFilter(0,0,0,0),0);
+            j = 1;
+            while (j <= UnitGroupCount(targets,c_unitCountAll)) {
+                enemy = UnitGroupUnit(targets,j);
+                j += 1;
+                if (enemy != null && UnitIsAlive(enemy) && !PlayerGetAlliance(player,c_allianceIdPassive,UnitGetOwner(enemy))) {
+                    distance = DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(enemy));
+                    if ((nearest == null || distance < closest) && APRG_MengskDogCanHunt(u,enemy)) { nearest = enemy; closest = distance; }
+                }
+            }
+            if (nearest == null) {
+                j = 1;
+                while (j <= UnitGroupCount(all,c_unitCountAll)) {
+                    enemy = UnitGroupUnit(all,j);
+                    j += 1;
+                    if (enemy != null && UnitIsAlive(enemy) && !PlayerGetAlliance(player,c_allianceIdPassive,UnitGetOwner(enemy))) {
+                        distance = DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(enemy));
+                        if ((nearest == null || distance < closest) && APRG_MengskDogCanHunt(u,enemy)) { nearest = enemy; closest = distance; }
+                    }
+                }
+            }
+            if (nearest != null) {
+                key = "APRG_DogTarget_" + IntToString(UnitGetTag(u));
+                targetPoint = UnitGetPosition(nearest);
+                previousPoint = DataTableGetPoint(true,key + "_Point");
+                visible = libNtve_gf_UnitIsVisibleToPlayer(nearest,player);
+                if (DataTableGetUnit(true,key) != nearest || UnitOrderCount(u) == 0 ||
+                    DataTableGetBool(true,key + "_Visible") != visible ||
+                    (!visible && (previousPoint == null || DistanceBetweenPoints(previousPoint,targetPoint) > 2.0))) {
+                    if (visible && UnitOrderIsValid(u,OrderTargetingUnit(AbilityCommand("attack",0),nearest))) {
+                        UnitIssueOrder(u,OrderTargetingUnit(AbilityCommand("attack",0),nearest),c_orderQueueReplace);
+                    }
+                    else {
+                        // Attack-move can pursue a position in fog without
+                        // revealing unrelated campaign objectives globally.
+                        UnitIssueOrder(u,OrderTargetingPoint(AbilityCommand("attack",0),targetPoint),c_orderQueueReplace);
+                    }
+                    DataTableSetUnit(true,key,nearest);
+                    DataTableSetPoint(true,key + "_Point",targetPoint);
+                    DataTableSetBool(true,key + "_Visible",visible);
+                }
+            }
+        }
+    }
+    return true;
+}
+
+void APRG_MengskInit() {
+    int i;
+    if (g_aprgMengskConfig != null) { return; }
+    g_aprgMengskConfig = TriggerCreate("APRG_MengskConfig_Func");
+    TriggerAddEventChatMessage(g_aprgMengskConfig,c_playerAny,"?SlayMengsk",false);
+    g_aprgMengskTick = TriggerCreate("APRG_MengskTick_Func");
+    TriggerAddEventTimePeriodic(g_aprgMengskTick,1.0,c_timeGame);
+    g_aprgMengskKilled = TriggerCreate("APRG_MengskKilled_Func");
+    TriggerAddEventUnitDied(g_aprgMengskKilled,null);
+    g_aprgMengskResources = TriggerCreate("APRG_MengskResources_Func");
+    TriggerAddEventUnitProperty(g_aprgMengskResources,null,c_unitPropCarriedMinerals);
+    TriggerAddEventUnitProperty(g_aprgMengskResources,null,c_unitPropCarriedVespene);
+    g_aprgMengskDogs = TriggerCreate("APRG_MengskDogs_Func");
+    TriggerAddEventPlayerEffectUsed(g_aprgMengskDogs,c_playerAny,"APRogueIronNestDogsCast");
+    TriggerAddEventPlayerEffectUsed(g_aprgMengskDogs,c_playerAny,"APRogueIronNestDogsCast2");
+    TriggerAddEventPlayerEffectUsed(g_aprgMengskDogs,c_playerAny,"APRogueIronNestDogsCast3");
+    TriggerAddEventPlayerEffectUsed(g_aprgMengskDogs,c_playerAny,"APRogueIronNestDogsCast4");
+    g_aprgMengskDogsHunt = TriggerCreate("APRG_MengskDogsHunt_Func");
+    TriggerAddEventTimePeriodic(g_aprgMengskDogsHunt,2.0,c_timeGame);
+    APRG_ImperialInit();
+}
+
+include "Scripts/APRogueImperial"

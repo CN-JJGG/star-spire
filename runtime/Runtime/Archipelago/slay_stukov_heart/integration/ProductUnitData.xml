@@ -1,0 +1,2408 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUnit id="AP_SH_InfestedSCV">
+        <DeathRevealRadius value="3" />
+        <Race value="AP_SH_InfestedTerran" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="Worker" value="1" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <DefaultAcquireLevel value="Defensive" />
+        <Response value="Flee" />
+        <Attributes index="Light" value="1" />
+        <Attributes index="Robotic" value="1" />
+        <LifeStart value="45" />
+        <LifeMax value="45" />
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranInfantryArmor" />
+        <Speed value="2.8125" />
+        <Acceleration value="2.5" />
+        <LateralAcceleration value="46" />
+        <StationaryTurningRate value="999.8437" />
+        <TurningRate value="999.8437" />
+        <Sight value="8" />
+        <Food value="-1" />
+        <CostCategory value="Economy" />
+        <RepairTime value="16.667" />
+        <AttackTargetPriority value="20" />
+        <AIOverideTargetPriority value="10" />
+        <DamageDealtXP value="1" />
+        <DamageTakenXP value="1" />
+        <KillXP value="10" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_SH_Repair" />
+        <AbilArray Link="AP_SH_SCVHarvest" />
+        <AbilArray Link="AP_SH_InfestedBuildSCV" />
+        <AbilArray Link="AP_SH_TerranBuildDrop" />
+        <WeaponArray Link="AP_SH_FusionCutter" />
+        <Radius value="0.375" />
+        <SeparationRadius value="0.375" />
+        <InnerRadius value="0.375" />
+        <CargoSize value="1" />
+        <ScoreMake value="50" />
+        <ScoreKill value="50" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="6" />
+        <MinimapRadius value="0.375" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <TacticalAIThink value="AIThinkSCV" />
+        <GlossaryCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <GlossaryPriority value="10" />
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <Fidget>
+            <ChanceArray index="Anim" value="33" />
+            <ChanceArray index="Idle" value="33" />
+            <ChanceArray index="Turn" value="33" />
+        </Fidget>
+        <LifeRegenRate value="0.2734" />
+        <LeaderAlias value="AP_SH_InfestedSCV" />
+        <HotkeyAlias value="AP_SH_InfestedSCV" />
+        <SelectAlias value="AP_SH_InfestedSCV" />
+        <SubgroupAlias value="AP_SH_InfestedSCV" />
+        <AIEvaluateAlias value="AP_SH_InfestedSCV" />
+        <ReviveType value="AP_SH_InfestedSCV" />
+        <AbilArray Link="APRogueBuildMercenaryContracts" />
+        <TechAliasArray value="AP_SISCV" />
+        <CostResource index="Minerals" value="50" />
+        <CostResource index="Vespene" value="0" />
+        <Description value="Unit/Tooltip/AP_SH_InfestedSCV" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AttackWorker" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="Repair" Type="AbilCmd" AbilCmd="AP_SH_Repair,Execute" Row="2" Column="2" index="5" />
+            <LayoutButtons Face="GatherTerr" Type="AbilCmd" AbilCmd="AP_SH_SCVHarvest,Gather" Row="1" Column="0" index="6" />
+            <LayoutButtons Face="ReturnCargo" Type="AbilCmd" AbilCmd="AP_SH_SCVHarvest,Return" Row="1" Column="1" index="7" />
+            <LayoutButtons Face="TerranBuild" Type="Submenu" SubmenuCardId="TBl1" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="TerranBuildAdvanced" Type="Submenu" SubmenuCardId="TBl2" Row="2" Column="1" index="9" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Halt" Row="1" Column="2" index="10" />
+        </CardLayouts>
+        <CardLayouts CardId="TBl1" index="1">
+            <LayoutButtons Face="AP_SH_SICommandCenter" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build1" Row="0" Column="0" index="0" />
+            <LayoutButtons index="1" removed="1" />
+            <LayoutButtons Face="AP_SH_SICivilianStructure" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build15" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_SH_SIBarracks" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build4" Row="1" Column="0" index="3" />
+            <LayoutButtons Face="AP_SH_SIEngineeringBay" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build5" Row="1" Column="1" index="4" />
+            <LayoutButtons Face="AP_SH_SIInfestedBunker" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build7" Row="2" Column="0" index="5" />
+            <LayoutButtons Face="AP_SH_SIMissileTurret" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build6" Row="2" Column="1" index="6" />
+            <LayoutButtons Face="AP_SH_BuildInfestedAutomatedRefinery" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build19" Row="0" Column="3" index="7" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="8" />
+        </CardLayouts>
+        <CardLayouts CardId="TBl2" index="2">
+            <LayoutButtons Face="AP_SH_SIFactory" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build11" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_SH_SIStarport" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build12" Row="1" Column="0" index="1" />
+            <LayoutButtons Face="AP_SH_BuildInfestedFusionCore" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build16" Row="1" Column="1" index="2" />
+            <LayoutButtons Face="AP_SH_SIArmory" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build14" Row="0" Column="1" index="3" />
+            <LayoutButtons Face="AP_SH_BuildNydusCanal" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build20" Row="1" Column="2" index="4" />
+            <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build2" Row="0" Column="2" index="5" />
+            <LayoutButtons index="6" removed="1" />
+            <LayoutButtons Face="AP_SH_MorphtoPerditionTurret" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build22" Row="0" Column="4" index="7" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="8" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SISCV">
+        <AbilArray index="3" Link="AP_SH_Repair" />
+        <AbilArray Link="AP_SH_InfestedBuildSCV" />
+        <AbilArray Link="APRogueBuildMercenaryContracts" />
+        <Description value="Unit/Tooltip/AP_SISCV" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AttackWorker" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="GatherTerr" Type="AbilCmd" AbilCmd="AP_SCVHarvest,0" Row="1" Column="0" index="5" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="ReturnCargo" Type="AbilCmd" AbilCmd="AP_SCVHarvest,1" Row="1" Column="1" index="6" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_DualFusionWelders" Type="Passive" Requirements="AP_HaveDualFusionWelders" Row="1" Column="2" index="7" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_AdvancedConstruction" Type="Passive" Requirements="AP_HaveAdvancedConstruction" Row="1" Column="3" index="8" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_HostileEnvironmentAdaptation" Type="Passive" Requirements="AP_HaveHostileEnvironmentAdaptation" Row="1" Column="4" index="9" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_Repair" Type="AbilCmd" AbilCmd="AP_SH_Repair,Execute" Row="2" Column="2" index="10" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="TerranBuild" Type="Submenu" Row="2" Column="0" SubmenuCardId="TBl1" index="11" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="TerranBuildAdvanced" Type="Submenu" Row="2" Column="1" Requirements="" SubmenuCardId="TBl2" index="12" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_MoreCommands" Type="Submenu" Row="2" Column="3" SubmenuCardId="V6WC" index="13" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" Row="2" Column="4" AbilCmd="AP_SH_InfestedBuildSCV,Halt" index="14" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" Row="2" Column="4" AbilCmd="AP_SIAdvancedBuild,30" Requirements="AP_SH_ProductsDisabledRequirement" index="15" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="CancelTerrazineHarvest,0" Row="2" Column="4" index="16" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+        </CardLayouts>
+        <CardLayouts CardId="TBl1" index="1">
+            <LayoutButtons Face="AP_SH_SICommandCenter" Type="AbilCmd" Row="0" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build1" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons index="1" removed="1" />
+            <LayoutButtons Face="AP_SH_BuildInfestedAutomatedRefinery" Type="AbilCmd" Row="0" Column="3" AbilCmd="AP_SH_InfestedBuildSCV,Build19" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SICivilianStructure" Type="AbilCmd" Row="0" Column="2" AbilCmd="AP_SH_InfestedBuildSCV,Build15" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SIBarracks" Type="AbilCmd" Row="1" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build4" index="4" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SIEngineeringBay" Type="AbilCmd" Row="1" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build5" index="5" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SIInfestedBunker" Type="AbilCmd" Row="2" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build7" index="6" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SIMissileTurret" Type="AbilCmd" Row="2" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build6" index="7" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="8" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SIBarracks" Type="AbilCmd" AbilCmd="AP_SIAdvancedBuild,3" Row="0" Column="0" index="9" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SIInfestedBunker" Type="AbilCmd" AbilCmd="AP_SIAdvancedBuild,14" Row="2" Column="0" index="10" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SIMissileTurret" Type="AbilCmd" AbilCmd="AP_SIAdvancedBuild,5" Row="2" Column="1" index="11" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SIFactory" Type="AbilCmd" AbilCmd="AP_SIAdvancedBuild,10" Row="1" Column="0" index="12" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SIStarport" Type="AbilCmd" AbilCmd="AP_SIAdvancedBuild,11" Row="1" Column="1" index="13" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" Row="0" Column="4" AbilCmd="APRogueBuildMercenaryContracts,Build2" index="14" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+        </CardLayouts>
+        <CardLayouts CardId="TBl2" index="2">
+            <LayoutButtons Face="AP_SH_SIFactory" Type="AbilCmd" Row="0" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build11" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SIArmory" Type="AbilCmd" Row="0" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build14" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_SIStarport" Type="AbilCmd" Row="1" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build12" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_BuildInfestedFusionCore" Type="AbilCmd" Row="1" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build16" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="AP_SH_BuildNydusCanal" Type="AbilCmd" Row="1" Column="2" AbilCmd="AP_SH_InfestedBuildSCV,Build20" index="4" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons index="5" removed="1" />
+            <LayoutButtons Face="AP_SH_MorphtoPerditionTurret" Type="AbilCmd" Row="2" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build22" index="6" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="7" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+        </CardLayouts>
+        <CardLayouts CardId="V6WC" index="3">
+            <LayoutButtons Face="AP_SCVCliffJump" Type="Passive" Requirements="AP_HaveSCVCliffJump" Row="0" Column="0" index="0" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="0" Column="2" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="3" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIBarracks">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="1000"/>
+        <LifeMax value="1000"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <CostCategory value="Technology"/>
+        <RepairTime value="65"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="AP_SH_BuildInProgress"/>
+        <AbilArray Link="AP_SH_SIBarracksLiftOff"/>
+        <AbilArray Link="AP_SH_SIBarracksAddOns"/>
+        <AbilArray Link="AP_SH_InfestedBarracksTrain"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <Radius value="1.75"/>
+        <SeparationRadius value="1.75"/>
+        <Footprint value="AP_SH_Footprint3x3CreepStukov"/>
+        <PlacementFootprint value="AP_SH_Footprint3x3CreepStukovPlacement"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="56"/>
+        <MinimapRadius value="1.75"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <TechAliasArray value="Alias_Barracks"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <LeaderAlias value="AP_SH_SIBarracks"/>
+        <HotkeyAlias value="AP_SH_SIBarracks"/>
+        <SelectAlias value="AP_SH_SIBarracks"/>
+        <SubgroupAlias value="AP_SH_SIBarracks"/>
+        <AIEvaluateAlias value="AP_SH_SIBarracks"/>
+        <ReviveType value="AP_SH_SIBarracks"/>
+        <AbilArray Link="AP_SH_ProductBarracksTrain"/>
+        <TechAliasArray value="AP_SIBarracks"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="0"/>
+        <Description value="Unit/Tooltip/AP_SH_SIBarracks"/>
+        <AbilArray Link="AP_SH_que5"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SH_SIUproot" Type="AbilCmd" AbilCmd="AP_SH_SIBarracksLiftOff,Execute" Row="2" Column="3" index="0"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="1"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_que5,CancelLast" Row="2" Column="4" index="2"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="3"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_SIBarracksAddOns,255" Row="2" Column="4" index="4"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3" index="5"/>
+            <LayoutButtons Face="AP_SH_SITechLabBarracks" Type="AbilCmd" AbilCmd="AP_SH_SIBarracksAddOns,Build1" Row="2" Column="0" index="6"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarine" Type="AbilCmd" AbilCmd="AP_SH_InfestedBarracksTrain,Train1" Row="0" Column="0" index="7"/>
+            <LayoutButtons Face="AP_SH_Queen" Type="AbilCmd" AbilCmd="AP_SH_InfestedBarracksTrain,Train4" Row="0" Column="1" index="8"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarauder" Type="AbilCmd" AbilCmd="AP_SH_InfestedBarracksTrain,Train2" Row="0" Column="2" index="9"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedReaper" Type="AbilCmd" AbilCmd="AP_SH_InfestedBarracksTrain,Train3" Row="0" Column="3" index="10"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="1" Column="4" index="11"/>
+            <LayoutButtons Face="AP_SH_ProductTrain_InfestedHERC" Type="AbilCmd" AbilCmd="AP_SH_ProductBarracksTrain,Train1" Row="0" Column="4" index="12"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIFactory">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="1250"/>
+        <LifeMax value="1250"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <CostCategory value="Technology"/>
+        <RepairTime value="60"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="AP_SH_BuildInProgress"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <AbilArray Link="AP_SH_SIFactoryLiftOff"/>
+        <AbilArray Link="AP_SH_SIFactoryAddOns"/>
+        <AbilArray Link="AP_SH_InfestedFactoryTrain"/>
+        <Radius value="1.625"/>
+        <SeparationRadius value="1.625"/>
+        <Footprint value="AP_SH_Footprint3x3CreepStukov"/>
+        <PlacementFootprint value="AP_SH_Footprint3x3CreepStukovPlacement"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="52"/>
+        <MinimapRadius value="1.625"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <TechAliasArray value="Alias_Factory"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <GlossaryPriority value="32"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <LeaderAlias value="AP_SH_SIFactory"/>
+        <HotkeyAlias value="AP_SH_SIFactory"/>
+        <SelectAlias value="AP_SH_SIFactory"/>
+        <SubgroupAlias value="AP_SH_SIFactory"/>
+        <AIEvaluateAlias value="AP_SH_SIFactory"/>
+        <ReviveType value="AP_SH_SIFactory"/>
+        <AbilArray Link="AP_SH_ProductFactoryTrain"/>
+        <TechAliasArray value="AP_SIFactory"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="100"/>
+        <Description value="Unit/Tooltip/AP_SH_SIFactory"/>
+        <AbilArray Link="AP_SH_que5"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="1" Column="4" index="0"/>
+            <LayoutButtons Face="AP_SH_SIUproot" Type="AbilCmd" AbilCmd="AP_SH_SIFactoryLiftOff,Execute" Row="2" Column="3" index="1"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="2"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_que5,CancelLast" Row="2" Column="4" index="3"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_SIFactoryAddOns,Halt" Row="2" Column="4" index="4"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="5"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3" index="6"/>
+            <LayoutButtons Face="AP_SH_SITechLabFactory" Type="AbilCmd" AbilCmd="AP_SH_SIFactoryAddOns,Build1" Row="2" Column="0" index="7"/>
+            <LayoutButtons Face="AP_SH_InfestedAbomination" Type="AbilCmd" AbilCmd="AP_SH_InfestedFactoryTrain,Train4" Row="0" Column="0" index="8"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedGoliath" Type="AbilCmd" AbilCmd="AP_SH_InfestedFactoryTrain,Train3" Row="0" Column="1" index="9"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedDiamondback" Type="AbilCmd" AbilCmd="AP_SH_InfestedFactoryTrain,Train2" Row="0" Column="2" index="10"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedVulture" Type="AbilCmd" AbilCmd="AP_SH_InfestedFactoryTrain,Train1" Row="1" Column="0" index="11"/>
+            <LayoutButtons Face="AP_SH_ProductTrain_StukovInfestedSiegeTank" Type="AbilCmd" AbilCmd="AP_SH_ProductFactoryTrain,Train1" Row="0" Column="3" index="12"/>
+            <LayoutButtons Face="AP_SH_ProductTrain_InfestedThor" Type="AbilCmd" AbilCmd="AP_SH_ProductFactoryTrain,Train2" Row="0" Column="4" index="13"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SICivilianStructure">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="300"/>
+        <LifeMax value="300"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <CostCategory value="Economy"/>
+        <CostResource index="Minerals" value="200"/>
+        <RepairTime value="65"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="AP_SH_BuildInProgress"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_SICivilianStructureLiftOff"/>
+        <AbilArray Link="AP_SH_PlaceInfestedBeacon"/>
+        <AbilArray Link="AP_SH_SpawnInfestedCiviliansCompound"/>
+        <AbilArray Link="AP_SH_RapidGestation"/>
+        <Radius value="1.6"/>
+        <SeparationRadius value="1.6"/>
+        <Footprint value="AP_SH_Footprint3x3CreepStukov"/>
+        <PlacementFootprint value="AP_SH_Footprint3x3CreepStukovPlacement"/>
+        <SubgroupPriority value="62"/>
+        <MinimapRadius value="1.6"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <Food value="-4"/>
+        <LeaderAlias value="AP_SH_SICivilianStructure"/>
+        <HotkeyAlias value="AP_SH_SICivilianStructure"/>
+        <SelectAlias value="AP_SH_SICivilianStructure"/>
+        <SubgroupAlias value="AP_SH_SICivilianStructure"/>
+        <AIEvaluateAlias value="AP_SH_SICivilianStructure"/>
+        <ReviveType value="AP_SH_SICivilianStructure"/>
+        <AbilArray Link="AP_SH_ProductCivilianTrain"/>
+        <Description value="Unit/Tooltip/AP_SH_SICivilianStructure"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SH_DeployPsiEmitter" Type="AbilCmd" AbilCmd="AP_SH_PlaceInfestedBeacon,Execute" Row="1" Column="4" index="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="2" Column="4" index="1"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="2"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="2" Column="4" index="3"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="4"/>
+            <LayoutButtons Face="AP_SH_SIUproot" Type="AbilCmd" AbilCmd="AP_SH_SICivilianStructureLiftOff,Execute" Row="2" Column="3" index="5"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="6"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" AbilCmd="AP_SH_SICommandCenterTrain,255" Row="2" Column="4" index="7"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedCivilians" Type="AbilCmd" AbilCmd="AP_SH_SpawnInfestedCiviliansCompound,Train1" Row="2" Column="0" index="8"/>
+            <LayoutButtons Face="AP_SH_Level3Compound" Type="Passive" Requirements="AP_SH_HaveColonistCompound3" Row="2" Column="1" index="9"/>
+            <LayoutButtons Face="AP_SH_RapidGestation" Type="AbilCmd" AbilCmd="AP_SH_RapidGestation,Execute" Row="1" Column="0" index="10"/>
+            <LayoutButtons Face="AP_SH_Level2Compound" Type="Passive" Requirements="AP_SH_HaveColonistCompound2" Row="0" Column="0" index="11"/>
+            <LayoutButtons Face="AP_SH_Level1Compound" Type="Passive" Requirements="AP_SH_HaveColonistCompound1" Row="0" Column="1" index="12"/>
+            <LayoutButtons Face="AP_SH_ProductTrain_StukovCivilian" Type="AbilCmd" AbilCmd="AP_SH_ProductCivilianTrain,Train1" Row="0" Column="2" index="13"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SIBarracks">
+        <AbilArray Link="AP_SH_ProductLegacyBarracksTrain"/>
+        <AbilArray Link="AP_SH_ProductBarracksTrain"/>
+        <TechAliasArray value="Alias_Barracks"/>
+        <AbilArray Link="AP_SH_V6_LegacyBarracksAddOns"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SIUproot" Type="AbilCmd" AbilCmd="AP_SIBarracksLiftOff,0" Row="2" Column="3" index="0" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="BuildInProgress,Halt" Row="2" Column="3" index="1" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="que5,CancelLast" Row="2" Column="4" index="2" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" index="3" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <!--            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="SIBarracksAddOns2,30" Row="2" Column="4"/>-->
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="Rally,Rally1" Row="1" Column="4" index="4" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SIStukovPlaceHordeRally" Type="AbilCmd" AbilCmd="AP_SIStukovPlaceHordeRally,Execute" Row="1" Column="3" index="5" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3" index="6" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SIInfestedMarine" Type="AbilCmd" AbilCmd="AP_SIBarracksTrain,0" Row="0" Column="0" index="7" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="4" index="8" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductBarracksPage" Type="Submenu" SubmenuCardId="SHPB" Requirements="AP_SH_ProductBarracksPage_Requirement" Row="2" Column="2" index="9" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_SITechLabBarracks" Type="AbilCmd" Row="2" Column="0" AbilCmd="AP_SH_V6_LegacyBarracksAddOns,Build1" index="10" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+        <CardLayouts CardId="SHPB" index="1">
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarauder" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyBarracksTrain,Train2" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedReaper" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyBarracksTrain,Train3" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductTrain_InfestedHERC" Type="AbilCmd" AbilCmd="AP_SH_ProductBarracksTrain,Train1" Row="0" Column="2" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="3" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SIFactory">
+        <AbilArray Link="AP_SH_ProductLegacyFactoryTrain"/>
+        <AbilArray Link="AP_SH_ProductFactoryTrain"/>
+        <TechAliasArray value="Alias_Factory"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SIDiamondBack" Type="AbilCmd" AbilCmd="AP_SIFactoryTrain,Train3" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="Rally,Rally1" Row="1" Column="4" index="1" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SIUproot" Type="AbilCmd" AbilCmd="AP_SIFactoryLiftOff,Execute" Row="2" Column="3" index="2" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="BuildInProgress,Halt" Row="2" Column="3" index="3" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="que5,CancelLast" Row="2" Column="4" index="4" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SIFactoryAddOns,Halt" Row="2" Column="4" index="5" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" index="6" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3" index="7" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_BioMechanicalStockpiling" Type="Passive" Requirements="AP_HaveBioMechanicalStockpiling" Row="1" Column="3" index="8" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SISiegeTank" Type="AbilCmd" AbilCmd="AP_SIFactoryTrain,Train2" Row="0" Column="1" index="9" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SITechLabFactory" Type="AbilCmd" AbilCmd="AP_SIFactoryAddOns,Build1" Row="2" Column="0" index="10" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_InfestedBullfrog" Type="AbilCmd" AbilCmd="AP_SIFactoryTrain,Train4" Row="0" Column="2" index="11" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="4" index="12" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductFactoryPage" Type="Submenu" SubmenuCardId="SHPF" Requirements="AP_SH_ProductFactoryPage_Requirement" Row="2" Column="2" index="13" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+        <CardLayouts CardId="SHPF" index="1">
+            <LayoutButtons Face="AP_SH_SpawnInfestedVulture" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyFactoryTrain,Train1" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedGoliath" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyFactoryTrain,Train3" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_InfestedAbomination" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyFactoryTrain,Train4" Row="0" Column="2" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductTrain_InfestedThor" Type="AbilCmd" AbilCmd="AP_SH_ProductFactoryTrain,Train2" Row="0" Column="3" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="4" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SIStarport">
+        <AbilArray Link="AP_SH_ProductLegacyStarportTrain"/>
+        <TechAliasArray value="Alias_Starport"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SILiberator" Type="AbilCmd" AbilCmd="AP_SIStarportTrain,Train2" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SIBanshee" Type="AbilCmd" AbilCmd="AP_SIStarportTrain,Train1" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="Rally,Rally1" Row="1" Column="4" index="2" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SIUproot" Type="AbilCmd" AbilCmd="AP_SIStarportLiftOff,Execute" Row="2" Column="3" index="3" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="BuildInProgress,Halt" Row="2" Column="3" index="4" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="que5,CancelLast" Row="2" Column="4" index="5" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="StarportAddOns,Halt" Row="2" Column="4" index="6" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" index="7" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SIStarportAddOns,Halt" Row="2" Column="4" index="8" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" AbilCmd="StarportTrain,Train5" Row="1" Column="3" index="9" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_BioMechanicalStockpiling" Type="Passive" Requirements="AP_HaveBioMechanicalStockpiling" Row="1" Column="3" index="10" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SITechLabStarport" Type="AbilCmd" AbilCmd="AP_SIStarportAddOns,Build1" Row="2" Column="0" index="11" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="4" index="12" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductStarportPage" Type="Submenu" SubmenuCardId="SHPS" Requirements="AP_SH_ProductStarportPage_Requirement" Row="2" Column="2" index="13" AbilCmd="" Behavior="" SubmenuAbilState="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+        <CardLayouts CardId="SHPS" index="1">
+            <LayoutButtons Face="AP_SH_SpawnInfestedRaven" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyStarportTrain,Train3" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedBattlecruiser" Type="AbilCmd" AbilCmd="AP_SH_ProductLegacyStarportTrain,Train4" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="2" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedMarineStukov">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="IgnoreAttackAlert" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="45"/>
+        <LifeMax value="45"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_InfestedArmor"/>
+        <Speed value="2"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="6"/>
+        <Food value="-1"/>
+        <CostCategory value="Army"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="AP_SH_BurrowInfestedTerranCampaignDown"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="AP_SH_InfestedRifleStukov"/>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <SubgroupPriority value="6"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <TacticalAI value="AP_SH_InfestedTerranCampaign"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergUnits"/>
+        <GlossaryPriority value="310"/>
+        <GlossaryWeakArray value="AP_SH_Bunker"/>
+        <LeaderAlias value="AP_SH_InfestedMarineStukov"/>
+        <HotkeyAlias value="AP_SH_InfestedMarineStukov"/>
+        <SelectAlias value="AP_SH_InfestedMarineStukov"/>
+        <SubgroupAlias value="AP_SH_InfestedMarineStukov"/>
+        <AIEvaluateAlias value="AP_SH_InfestedMarineStukov"/>
+        <ReviveType value="AP_SH_InfestedMarineStukov"/>
+        <TechAliasArray value="AP_SIInfestedMarine"/>
+        <CostResource index="Minerals" value="15"/>
+        <CostResource index="Vespene" value="0"/>
+        <Description value="Unit/Tooltip/AP_SH_InfestedMarineStukov"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="AP_SH_MineralReclamation" Type="Passive" Requirements="AP_SH_HaveMarineReclamation" Row="2" Column="0" index="5"/>
+            <LayoutButtons Face="AP_SH_PlaguebringerStrain" Type="Passive" Requirements="AP_SH_HavePlaguebringerStrain" Row="2" Column="1" index="6"/>
+            <LayoutButtons Face="AP_SH_RapidMetamorphosis" Type="Passive" Requirements="AP_SH_HaveRapidMorph" Row="1" Column="0" index="7"/>
+            <LayoutButtons Face="AP_SH_StabilizationCompoundMarine" Type="Passive" Requirements="AP_SH_HaveStabilizerCompound" Row="1" Column="1" index="8"/>
+            <LayoutButtons Face="AP_SH_EndlessHordeStrain" Type="Passive" Requirements="AP_SH_HaveMarineHordeStrain" Row="1" Column="2" index="9"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_StukovCivilian">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="IgnoreAttackAlert" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="35"/>
+        <LifeMax value="35"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergGroundArmor"/>
+        <Speed value="2"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="6"/>
+        <CostCategory value="Army"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SH_BurrowInfestedCivilianDown"/>
+        <AbilArray Link="AP_SH_MorphtoVolatileInfested"/>
+        <AbilArray Link="AP_SH_StukovInfestedInfestedCivilianLeapAttack"/>
+        <WeaponArray Link="AP_SH_InfestedClawsStukov"/>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <SubgroupPriority value="6"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <TacticalAI value="AP_SH_InfestedCivilian"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergUnits"/>
+        <GlossaryPriority value="300"/>
+        <GlossaryWeakArray value="AP_SH_Bunker"/>
+        <GlossaryWeakArray value="AP_SH_Firebat"/>
+        <GlossaryWeakArray value="AP_SH_Hellion"/>
+        <LeaderAlias value="AP_SH_StukovCivilian"/>
+        <HotkeyAlias value="AP_SH_StukovCivilian"/>
+        <SelectAlias value="AP_SH_StukovCivilian"/>
+        <SubgroupAlias value="AP_SH_StukovCivilian"/>
+        <AIEvaluateAlias value="AP_SH_StukovCivilian"/>
+        <ReviveType value="AP_SH_StukovCivilian"/>
+        <TechAliasArray value="AP_SIInfestedTrooper"/>
+        <CostResource index="Minerals" value="25"/>
+        <Description value="Unit/Tooltip/AP_SH_StukovCivilian"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="AP_SH_MuscularAugmentation" Type="Passive" Requirements="AP_SH_HaveMuscularAugments" Row="2" Column="0" index="5"/>
+            <LayoutButtons Face="AP_SH_RelentlessSwarmStrain" Type="Passive" Requirements="AP_SH_HaveRelentlessSwarmStrain" Row="2" Column="1" index="6"/>
+            <LayoutButtons Face="AP_SH_MorphtoVolatileInfested" Type="AbilCmd" AbilCmd="AP_SH_MorphtoVolatileInfested,Execute" Row="2" Column="2" index="7"/>
+            <LayoutButtons Face="AP_SH_UnstableFormula" Type="Passive" Requirements="AP_SH_HaveUnstableFormulaStrain" Row="1" Column="0" index="8"/>
+            <LayoutButtons Face="AP_SH_StabilizationCompound" Type="Passive" Requirements="AP_SH_HaveStabilizationCompound" Row="1" Column="1" index="9"/>
+            <LayoutButtons Face="AP_SH_RapidGestationStrain" Type="Passive" Requirements="AP_SH_HaveRapidGestation" Row="1" Column="2" index="10"/>
+        </CardLayouts>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedAbomination">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_Zerg"/>
+        <Mob value="Multiplayer"/>
+        <LifeStart value="275"/>
+        <LifeMax value="275"/>
+        <LifeArmor value="2"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergUltraliskArmor"/>
+        <Speed value="2.9531"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="359.2968"/>
+        <TurningRate value="359.2968"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="150"/>
+        <Radius value="0.875"/>
+        <SeparationRadius value="0.875"/>
+        <InnerRadius value="0.75"/>
+        <CargoSize value="4"/>
+        <ScoreMake value="400"/>
+        <ScoreKill value="800"/>
+        <SubgroupPriority value="9"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="0"/>
+        <Collide index="Small" value="0"/>
+        <Sight value="8"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SH_BurrowInfestedAbominationDown"/>
+        <Attributes index="Light" value="0"/>
+        <Attributes index="Biological" value="1"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergUnits"/>
+        <GlossaryPriority value="125"/>
+        <WeaponArray Link="AP_SH_InfestedAbomination"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="50"/>
+            <ChanceArray index="Idle" value="50"/>
+        </Fidget>
+        <GlossaryStrongArray value="AP_SH_Firebat"/>
+        <GlossaryStrongArray value="AP_SH_Marauder"/>
+        <GlossaryWeakArray value="AP_SH_Marine"/>
+        <GlossaryWeakArray value="AP_SH_SiegeTank"/>
+        <CostCategory value="Army"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Collide index="Colossus" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Massive" value="1"/>
+        <Food value="-3"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/AP_SH_ZergWildMutation"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_ZergStory"/>
+        <Collide index="Structure" value="1"/>
+        <AbilArray Link="AP_SH_ConsumeAberration"/>
+        <AbilArray Link="AP_SH_MorphToAberration"/>
+        <LeaderAlias value="AP_SH_InfestedAbomination"/>
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <SelectAlias value="AP_SH_InfestedAbomination"/>
+        <SubgroupAlias value="AP_SH_InfestedAbomination"/>
+        <AIEvaluateAlias value="AP_SH_InfestedAbomination"/>
+        <ReviveType value="AP_SH_InfestedAbomination"/>
+        <TechAliasArray value="AP_InfestedAbomination"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="75"/>
+        <Description value="Unit/Tooltip/AP_SH_InfestedAbomination"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="AP_SH_TorrasqueStrain" Type="Passive" Requirements="AP_SH_HaveEndlessReconstructionStrain" Row="2" Column="2" index="5"/>
+            <LayoutButtons Face="AP_SH_ConsumeInfestedInfantry" Type="AbilCmd" AbilCmd="AP_SH_ConsumeAberration,Execute" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_SH_ProtectiveCover" Type="Passive" Requirements="AP_SH_HaveToweringShield" Row="2" Column="1" index="7"/>
+            <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="AP_SH_BurrowInfestedAbominationDown,Execute" Row="1" Column="1" index="8"/>
+            <LayoutButtons Face="AP_SH_AberrationTowering" Type="Passive" Row="1" Column="2" index="9"/>
+            <LayoutButtons Face="AP_SH_AbominationStrain" Type="Passive" Requirements="AP_SH_HaveAbominationStrain" Row="1" Column="3" index="10"/>
+            <LayoutButtons Face="AP_SH_StrandEfficiency" Type="Passive" Requirements="AP_SH_HaveStrandEfficiency" Row="1" Column="4" index="11"/>
+            <LayoutButtons Face="AP_SH_TissueAssimilation2" Type="Passive" Requirements="AP_SH_HaveTissueAssimilation" Row="2" Column="0" index="12"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedDiamondback">
+        <DeathRevealRadius value="3" />
+        <Race value="AP_SH_InfestedTerran" />
+        <Mob value="Campaign" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Armored" value="1" />
+        <Attributes index="Robotic" value="1" />
+        <LifeStart value="200" />
+        <LifeMax value="200" />
+        <LifeArmor value="1" />
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranVehiclePlating" />
+        <Speed value="2.9531" />
+        <Acceleration value="1000" />
+        <Deceleration value="12" />
+        <LateralAcceleration value="115.1875" />
+        <StationaryTurningRate value="1499.9414" />
+        <TurningRate value="1499.9414" />
+        <Sight value="10" />
+        <Food value="-3" />
+        <CostCategory value="Army" />
+        <RepairTime value="50" />
+        <AttackTargetPriority value="20" />
+        <DamageDealtXP value="1" />
+        <DamageTakenXP value="1" />
+        <KillXP value="30" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_SH_BiomassHarvestDiamondback" />
+        <AbilArray Link="AP_SH_FungalSnare" />
+        <AbilArray Link="AP_SH_BiomassStatusTestDiamondback" />
+        <AbilArray Link="AP_SH_Reanimate" />
+        <AbilArray Link="AP_SH_ShowCorpse" />
+        <AbilArray Link="AP_SH_HideCorpse" />
+        <WeaponArray Link="AP_SH_BileCannonsDiamondback" Turret="AP_SH_Diamondback" />
+        <Radius value="0.6875" />
+        <SeparationRadius value="0.65" />
+        <InnerRadius value="0.5" />
+        <CargoSize value="4" />
+        <ScoreMake value="375" />
+        <ScoreKill value="750" />
+        <SubgroupPriority value="16" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign" />
+        <GlossaryCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <GlossaryPriority value="120" />
+        <GlossaryStrongArray value="AP_SH_Ultralisk" />
+        <GlossaryStrongArray value="AP_SH_Colossus" />
+        <GlossaryStrongArray value="AP_SH_SiegeTank" />
+        <GlossaryWeakArray value="AP_SH_Zergling" />
+        <GlossaryWeakArray value="AP_SH_Zealot" />
+        <GlossaryWeakArray value="AP_SH_Marauder" />
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranStory" />
+        <LifeRegenRate value="0.2734" />
+        <SpeedMultiplierCreep value="1.3" />
+        <LeaderAlias value="AP_SH_InfestedDiamondback" />
+        <HotkeyAlias value="AP_SH_InfestedDiamondback" />
+        <SelectAlias value="AP_SH_InfestedDiamondback" />
+        <SubgroupAlias value="AP_SH_InfestedDiamondback" />
+        <AIEvaluateAlias value="AP_SH_InfestedDiamondback" />
+        <ReviveType value="AP_SH_InfestedDiamondback" />
+        <TechAliasArray value="AP_StukovInfestedDiamondBack" />
+        <CostResource index="Minerals" value="225" />
+        <CostResource index="Vespene" value="100" />
+        <Description value="Unit/Tooltip/AP_SH_InfestedDiamondback" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestDiamondback,Execute" Row="2" Column="3" index="6" />
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="2" Column="4" index="7" />
+            <LayoutButtons Face="AP_SH_StukovInfestedDiamondbackSnare" Type="AbilCmd" AbilCmd="AP_SH_FungalSnare,Execute" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="AP_SH_SaturatedCultures" Type="Passive" Requirements="AP_SH_HaveSaturatedCultures" Row="1" Column="0" index="9" />
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="4" index="10" />
+            <LayoutButtons Face="AP_SH_FungalAmmunition" Type="Passive" Requirements="AP_SH_HaveFungalBarrageStrain" Row="1" Column="1" index="11" />
+            <LayoutButtons Face="AP_SH_Reanimate" Type="AbilCmd" AbilCmd="AP_SH_Reanimate,Execute" Row="2" Column="2" index="12" />
+            <LayoutButtons Face="AP_SH_ShowDeadMechanicalUnits" Type="AbilCmd" AbilCmd="AP_SH_ShowCorpse,Execute" Row="1" Column="3" index="13" />
+            <LayoutButtons Face="AP_SH_MoreCommands" Type="Submenu" SubmenuCardId="PF001" Row="1" Column="2" index="14" />
+        <LayoutButtons Face="AP_SH_HideDeadMechanicalUnits" Type="AbilCmd" AbilCmd="AP_SH_HideCorpse,Execute" Row="2" Column="1" index="15" />
+            </CardLayouts>
+        <CardLayouts CardId="PF001" index="1">
+            <LayoutButtons Face="AP_SH_AngledFunnels" Type="Passive" Requirements="AP_SH_HaveAngledCannons" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_SH_AggressiveDeployment" Type="Passive" Requirements="AP_SH_HaveInfDiamondbackCapacity" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_SH_SiphoningBulwarkStrain" Type="Passive" Requirements="AP_SH_HaveSiphoningBulwarkStrain" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="4" />
+        <LayoutButtons Face="AP_SH_FireOnTheMove" Type="Passive" Row="0" Column="3" index="5" />
+            </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedLiberator">
+        <DeathRevealRadius value="3" />
+        <Race value="AP_SH_InfestedTerran" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="AIThreatGround" value="1" />
+        <FlagArray index="AIThreatAir" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Air" value="1" />
+        <Collide index="Flying" value="1" />
+        <Attributes index="Armored" value="1" />
+        <Attributes index="Robotic" value="1" />
+        <LifeStart value="180" />
+        <LifeMax value="180" />
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranShipPlating" />
+        <Mover value="Fly" />
+        <Speed value="3.375" />
+        <Acceleration value="3.5" />
+        <StationaryTurningRate value="1499.9414" />
+        <TurningRate value="1499.9414" />
+        <Sight value="10" />
+        <Height value="3.75" />
+        <VisionHeight value="4" />
+        <Food value="-3" />
+        <CostCategory value="Army" />
+        <RepairTime value="60" />
+        <AttackTargetPriority value="20" />
+        <DamageDealtXP value="1" />
+        <DamageTakenXP value="1" />
+        <KillXP value="50" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_SH_SILiberatorMorphtoAG" />
+        <AbilArray Link="AP_SH_SILiberatorAGTarget" />
+        <AbilArray Link="AP_SH_CloudDispersal" />
+        <AbilArray Link="AP_SH_BiomassHarvestLiberator" />
+        <AbilArray Link="AP_SH_BiomassStatusTest3" />
+        <AbilArray Link="AP_SH_CancelCloudDispersal" />
+        <WeaponArray Link="AP_SH_ViralSwarm" />
+        <WeaponArray Turret="AP_SH_Liberator" />
+        <Radius value="0.75" />
+        <SeparationRadius value="0.75" />
+        <ScoreMake value="250" />
+        <ScoreKill value="250" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="16" />
+        <MinimapRadius value="0.75" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <TacticalAIThink value="AIThinkLiberator" />
+        <TechAliasArray value="Alias_Liberator" />
+        <GlossaryCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <GlossaryPriority value="188" />
+        <GlossaryStrongArray value="AP_SH_VikingFighter" />
+        <GlossaryStrongArray value="AP_SH_Mutalisk" />
+        <GlossaryStrongArray value="AP_SH_Phoenix" />
+        <GlossaryWeakArray value="AP_SH_Battlecruiser" />
+        <GlossaryWeakArray value="AP_SH_Corruptor" />
+        <GlossaryWeakArray value="AP_SH_Carrier" />
+        <GlossaryAlias value="AP_SH_Liberator" />
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <LifeRegenRate value="0.2734" />
+        <LeaderAlias value="AP_SH_InfestedLiberator" />
+        <HotkeyAlias value="AP_SH_InfestedLiberator" />
+        <SelectAlias value="AP_SH_InfestedLiberator" />
+        <SubgroupAlias value="AP_SH_InfestedLiberator" />
+        <AIEvaluateAlias value="AP_SH_InfestedLiberator" />
+        <ReviveType value="AP_SH_InfestedLiberator" />
+        <TechAliasArray value="AP_SILiberator" />
+        <CostResource index="Minerals" value="150" />
+        <CostResource index="Vespene" value="125" />
+        <Description value="Unit/Tooltip/AP_SH_InfestedLiberator" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="AP_SH_LiberatorAGMode" Type="AbilCmd" AbilCmd="AP_SH_SILiberatorAGTarget,Execute" Row="2" Column="0" index="5" />
+            <LayoutButtons Face="AP_SH_CloudDispersal" Type="AbilCmd" AbilCmd="AP_SH_CloudDispersal,Execute" Row="2" Column="1" index="6" />
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="2" Column="4" index="7" />
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestLiberator,Execute" Row="2" Column="3" index="8" />
+            <LayoutButtons Face="AP_SH_DefensiveBioShield" Type="Passive" Requirements="AP_SH_HaveDefensiveBioShields" Row="1" Column="0" index="9" />
+            <LayoutButtons Face="AP_SH_BateriumSyndicateStrain" Type="Passive" Requirements="AP_SH_HaveBacteriumSyndicateStrain" Row="1" Column="1" index="10" />
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="4" index="11" />
+            <LayoutButtons Face="AP_SH_ViralSwarm" Type="Passive" Row="1" Column="3" index="12" />
+            <LayoutButtons Face="AP_SH_ExitDispersal" Type="AbilCmd" AbilCmd="AP_SH_CancelCloudDispersal,Execute" Row="1" Column="2" index="13" />
+            <LayoutButtons Face="AP_SH_MoreCommands" Type="Submenu" SubmenuCardId="PF001" Row="2" Column="2" index="14" />
+        </CardLayouts>
+        <CardLayouts CardId="PF001" index="1">
+            <LayoutButtons Face="AP_SH_ViralContamination" Type="Passive" Requirements="AP_SH_HaveViralContamination" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_SH_MicrobicInfection" Type="Passive" Requirements="AP_SH_HaveMicrobicInfection" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_SH_VaporDischargeStrain" Type="Passive" Requirements="AP_SH_HaveCloudDispersal" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="3" />
+        </CardLayouts>
+    <LifeArmor value="0" /><LifeArmorLevel value="0" /></CUnit>
+    <CUnit id="AP_SH_NovaInfestedBanshee">
+        <DeathRevealRadius value="3" />
+        <Race value="AP_SH_InfestedTerran" />
+        <Mob value="Campaign" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Air" value="1" />
+        <Collide index="Flying" value="1" />
+        <Attributes index="Light" value="1" />
+        <Attributes index="Biological" value="0" />
+        <Attributes index="Mechanical" value="0" />
+        <LifeStart value="140" />
+        <LifeMax value="140" />
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergAirArmor" />
+        <EnergyStart value="50" />
+        <EnergyMax value="200" />
+        <EnergyRegenRate value="0.5625" />
+        <ShieldRegenDelay value="10" />
+        <Mover value="Fly" />
+        <Speed value="2.75" />
+        <Acceleration value="3.25" />
+        <StationaryTurningRate value="1499.9414" />
+        <TurningRate value="1499.9414" />
+        <Sight value="10" />
+        <Height value="3.75" />
+        <VisionHeight value="4" />
+        <Food value="-3" />
+        <CostCategory value="Army" />
+        <RepairTime value="60" />
+        <AttackTargetPriority value="20" />
+        <DamageDealtXP value="1" />
+        <DamageTakenXP value="1" />
+        <KillXP value="50" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_SH_InfestedBansheeCloakingField" />
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee" index="4" />
+        <WeaponArray Link="AP_SH_NovaBacklashRockets" />
+        <Radius value="0.75" />
+        <SeparationRadius value="0.75" />
+        <ScoreMake value="250" />
+        <ScoreKill value="250" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="18" />
+        <MinimapRadius value="0.75" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign" />
+        <TacticalAI value="AP_SH_Banshee" />
+        <LeaderAlias value="AP_SH_Banshee" />
+        <HotkeyAlias value="AP_SH_Banshee" />
+        <SelectAlias value="AP_SH_Banshee" />
+        <SubgroupAlias value="AP_SH_Banshee" />
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergUnits" />
+        <GlossaryPriority value="210" />
+        <GlossaryStrongArray value="AP_SH_SiegeTankSieged" />
+        <GlossaryStrongArray value="AP_SH_Hellion" />
+        <GlossaryStrongArray value="AP_SH_Marauder" />
+        <GlossaryWeakArray value="AP_SH_Liberator" />
+        <GlossaryWeakArray value="AP_SH_Goliath" />
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranUnits" />
+        <AIEvaluateAlias value="AP_SH_Banshee" />
+        <ReviveInfoBase>
+            <Charge Link="Banshee/Revive" />
+            <Cooldown Link="Banshee/Revive" />
+        </ReviveInfoBase>
+        <Attributes index="Robotic" value="1" />
+        <AbilArray Link="AP_SH_BioGrowth" />
+        <AbilArray Link="AP_SH_BioGrowthTargeted" />
+        <AbilArray Link="AP_SH_BiomassStatusTest5" />
+        <AbilArray Link="AP_SH_Infect" />
+        <AbilArray Link="AP_SH_Bolster" />
+        <ReviveType value="AP_SH_NovaInfestedBanshee" />
+        <TechAliasArray value="AP_StukovInfestedBanshee" />
+        <CostResource index="Minerals" value="150" />
+        <CostResource index="Vespene" value="100" />
+        <Description value="Unit/Tooltip/AP_SH_NovaInfestedBanshee" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="AP_SH_InfestedBansheeCloakingField,Off" Row="2" Column="0" index="5" />
+            <LayoutButtons Face="AP_SH_PhantasmalStrain" Type="Passive" Requirements="AP_SH_HavePhantasmalStrain" Row="2" Column="1" index="6" />
+            <LayoutButtons Face="AP_SH_BioGrowth" Type="AbilCmd" AbilCmd="AP_SH_BioGrowth,Execute" Row="2" Column="2" index="7" />
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBanshee,Execute" Row="2" Column="3" index="8" />
+            <LayoutButtons Face="AP_SH_DistortionMissiles" Type="Passive" Requirements="AP_SH_HaveDistortionMissiles" Row="1" Column="0" index="9" />
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="4" index="10" />
+            <LayoutButtons Face="AP_SH_Bolster" Type="AbilCmd" AbilCmd="AP_SH_Bolster,Execute" Row="1" Column="1" index="11" />
+            <LayoutButtons Face="AP_SH_Infect" Type="AbilCmd" AbilCmd="AP_SH_Infect,Execute" Row="1" Column="2" index="12" />
+            <LayoutButtons Face="AP_SH_MoreCommands" Type="Submenu" SubmenuCardId="PF001" Row="1" Column="3" index="13" />
+        <LayoutButtons Face="CloakOnBanshee" Type="AbilCmd" AbilCmd="AP_SH_InfestedBansheeCloakingField,On" Row="2" Column="0" index="14" />
+            <LayoutButtons Face="AP_SH_BioGrowthTargeted" Type="AbilCmd" AbilCmd="AP_SH_BioGrowthTargeted,Execute" Row="2" Column="4" index="15" />
+            </CardLayouts>
+        <CardLayouts CardId="PF001" index="1">
+            <LayoutButtons Face="AP_SH_CloakingTechnologyBanshee" Type="Passive" AbilCmd="" Row="0" Column="1" Requirements="AP_SH_HavePhantasmalStrain" index="1" />
+            <LayoutButtons Face="Land" Type="AbilCmd" AbilCmd="BurrowNovaInfestedBansheeDown,Execute" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" AbilCmd="" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="AP_SH_PestilenceStrain" Type="Passive" Requirements="AP_SH_HavePestilenceStrain" Row="0" Column="4" index="4" />
+            <LayoutButtons Face="AP_SH_OrganicTransmission" Type="Passive" Requirements="AP_SH_HaveOrganicTransmission" Row="1" Column="1" index="6" />
+            <LayoutButtons Face="AP_SH_ShockwaveMissileBattery" Type="Passive" Requirements="AP_SH_HaveShockwaveMissileBattery" Row="1" Column="2" index="7" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="8" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_StukovInfestedSiegeTank">
+        <DeathRevealRadius value="3"/>
+        <Facing value="45"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranVehiclePlating"/>
+        <ShieldRegenDelay value="10"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankUproot"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <WeaponArray Link="AP_SH_StukovInfestedSiegeTank" Turret="SporeCrawler"/>
+        <WeaponArray Link="AP_SH_StukovInfestedSiegeTankImpalerTentacle" Turret="AP_SH_InfestedSiegeTankTentacle"/>
+        <Radius value="0.875"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="0.875"/>
+        <CargoSize value="8"/>
+        <Footprint value="FootprintSieged"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="18"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <TacticalAI value="AP_SH_SiegeTankSieged"/>
+        <AIEvalFactor value="1.5"/>
+        <TechAliasArray value="Alias_SiegeTank"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <GlossaryPriority value="135"/>
+        <GlossaryStrongArray value="AP_SH_Marine"/>
+        <GlossaryStrongArray value="AP_SH_Hellion"/>
+        <GlossaryStrongArray value="AP_SH_Reaper"/>
+        <GlossaryStrongArray value="AP_SH_Marauder"/>
+        <GlossaryWeakArray value="AP_SH_Banshee"/>
+        <GlossaryWeakArray value="AP_SH_LiberatorAG"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <AIEvaluateAlias value="AP_SH_SiegeTankSieged"/>
+        <LeaderAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <HotkeyAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <SelectAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <SubgroupAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <ReviveType value="AP_SH_StukovInfestedSiegeTank"/>
+        <TechAliasArray value="AP_StukovInfestedSiegeTank"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="125"/>
+        <Description value="Unit/Tooltip/AP_SH_StukovInfestedSiegeTank"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="AttackBuilding" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="2" Column="1" index="5"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="2" Column="4" index="6"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankUproot" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankUproot,Execute" Row="2" Column="0" index="7"/>
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="2" Column="3" index="8"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="4" index="9"/>
+            </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIInfestedBunker">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="400"/>
+        <LifeMax value="400"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="4"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating"/>
+        <Sight value="11"/>
+        <CostResource index="Minerals" value="400"/>
+        <RepairTime value="20"/>
+        <AttackTargetPriority value="19"/>
+        <AbilArray Link="AP_SH_BuildInProgress"/>
+        <AbilArray Link="AP_SH_AttackRedirect"/>
+        <AbilArray Link="AP_SH_BunkerTransport"/>
+        <AbilArray Link="AP_SH_SIInfestedBunkerUproot"/>
+        <AbilArray Link="AP_SH_StopRedirect"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <AbilArray Link="AP_SH_SpawnInfestedMarine"/>
+        <AbilArray Link="AP_SH_BileBombRedirect"/>
+        <Radius value="1.25"/>
+        <SeparationRadius value="1.25"/>
+        <Footprint value="Footprint3x3CreepContour"/>
+        <PlacementFootprint value="Footprint3x3Creep"/>
+        <SubgroupPriority value="24"/>
+        <MinimapRadius value="1.75"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <Food value="-1"/>
+        <LeaderAlias value="AP_SH_SIInfestedBunker"/>
+        <HotkeyAlias value="AP_SH_SIInfestedBunker"/>
+        <SelectAlias value="AP_SH_SIInfestedBunker"/>
+        <SubgroupAlias value="AP_SH_SIInfestedBunker"/>
+        <AIEvaluateAlias value="AP_SH_SIInfestedBunker"/>
+        <ReviveType value="AP_SH_SIInfestedBunker"/>
+        <TechAliasArray value="AP_SIInfestedBunker"/>
+        <CostResource index="Vespene" value="0"/>
+        <Description value="Unit/Tooltip/AP_SH_SIInfestedBunker"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="BunkerLoad" Type="AbilCmd" AbilCmd="AP_SH_BunkerTransport,Load" Row="2" Column="0" index="0"/>
+            <LayoutButtons Face="BunkerUnloadAll" Type="AbilCmd" AbilCmd="AP_SH_BunkerTransport,UnloadAll" Row="2" Column="1" index="1"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="2"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="3"/>
+            <LayoutButtons Face="AP_SH_SIInfestedBunkerUproot" Type="AbilCmd" AbilCmd="AP_SH_SIInfestedBunkerUproot,Execute" Row="2" Column="2" index="4"/>
+            <LayoutButtons Face="AttackRedirect" Type="AbilCmd" AbilCmd="AP_SH_AttackRedirect,Execute" Row="0" Column="4" index="5"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="AP_SH_StopRedirect,Execute" Row="0" Column="1" index="6"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" AbilCmd="AP_SH_SICommandCenterTrain,255" Row="2" Column="4" index="7"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="8"/>
+            <LayoutButtons Face="SetBunkerRallyPoint" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="1" Column="4" index="9"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarineBunker" Type="AbilCmd" AbilCmd="AP_SH_SpawnInfestedMarine,Execute" Row="1" Column="0" index="10"/>
+            <LayoutButtons Face="AP_SH_BileBomb" Type="AbilCmd" AbilCmd="AP_SH_BileBombRedirect,Execute" Row="1" Column="1" index="11"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIMissileTurret">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="AIDefense" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="250"/>
+        <LifeMax value="250"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating"/>
+        <Sight value="11"/>
+        <CostCategory value="Technology"/>
+        <CostResource index="Minerals" value="100"/>
+        <RepairTime value="25"/>
+        <AttackTargetPriority value="19"/>
+        <AbilArray Link="AP_SH_BuildInProgress"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_SalvageShared"/>
+        <AbilArray Link="AP_SH_SIMissileTurretLiftOff"/>
+        <WeaponArray Link="AP_SH_SILongboltMissile" Turret="MissileTurret"/>
+        <Radius value="0.75"/>
+        <SeparationRadius value="0.75"/>
+        <Footprint value="Footprint2x2Contour2"/>
+        <PlacementFootprint value="Footprint2x2Creep2"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="19"/>
+        <MinimapRadius value="0.75"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <GlossaryPriority value="310"/>
+        <GlossaryStrongArray value="AP_SH_Banshee"/>
+        <GlossaryStrongArray value="AP_SH_Mutalisk"/>
+        <GlossaryStrongArray value="AP_SH_VoidRay"/>
+        <GlossaryWeakArray value="AP_SH_Marine"/>
+        <GlossaryWeakArray value="AP_SH_Zergling"/>
+        <GlossaryWeakArray value="AP_SH_Zealot"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <AIEvaluateAlias value="AP_SH_MissileTurret"/>
+        <LeaderAlias value="AP_SH_SIMissileTurret"/>
+        <HotkeyAlias value="AP_SH_SIMissileTurret"/>
+        <SelectAlias value="AP_SH_SIMissileTurret"/>
+        <SubgroupAlias value="AP_SH_SIMissileTurret"/>
+        <ReviveType value="AP_SH_SIMissileTurret"/>
+        <TechAliasArray value="AP_SIMissileTurret"/>
+        <CostResource index="Vespene" value="0"/>
+        <Description value="Unit/Tooltip/AP_SH_SIMissileTurret"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SH_SIUproot" Type="AbilCmd" AbilCmd="AP_SH_SIMissileTurretLiftOff,Execute" Row="2" Column="3" index="0"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="1"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="2"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="3"/>
+            <LayoutButtons Face="AttackBuilding" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3" index="5"/>
+            <LayoutButtons Face="Salvage" Type="AbilCmd" AbilCmd="AP_SH_SalvageShared,On" Row="2" Column="0" index="6"/>
+            <LayoutButtons Face="Detector" Type="Passive" Requirements="NotUnderConstruction" Row="2" Column="2" index="7"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIStarport">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="1300"/>
+        <LifeMax value="1300"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <CostCategory value="Technology"/>
+        <RepairTime value="50"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="AP_SH_BuildInProgress"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <AbilArray Link="AP_SH_SIStarportLiftOff"/>
+        <AbilArray Link="AP_SH_SIStarportAddOns"/>
+        <AbilArray Link="AP_SH_InfestedStarportTrain"/>
+        <Radius value="1.625"/>
+        <SeparationRadius value="1.625"/>
+        <Footprint value="AP_SH_Footprint3x3CreepStukov"/>
+        <PlacementFootprint value="AP_SH_Footprint3x3CreepStukovPlacement"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="48"/>
+        <MinimapRadius value="1.625"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <TechAliasArray value="Alias_Starport"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <GlossaryPriority value="33"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <LeaderAlias value="AP_SH_SIStarport"/>
+        <HotkeyAlias value="AP_SH_SIStarport"/>
+        <SelectAlias value="AP_SH_SIStarport"/>
+        <SubgroupAlias value="AP_SH_SIStarport"/>
+        <AIEvaluateAlias value="AP_SH_SIStarport"/>
+        <ReviveType value="AP_SH_SIStarport"/>
+        <TechAliasArray value="AP_SIStarport"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="100"/>
+        <Description value="Unit/Tooltip/AP_SH_SIStarport"/>
+        <AbilArray Link="AP_SH_que5"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="1" Column="4" index="0"/>
+            <LayoutButtons Face="AP_SH_SIUproot" Type="AbilCmd" AbilCmd="AP_SH_SIStarportLiftOff,Execute" Row="2" Column="3" index="1"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="2"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_que5,CancelLast" Row="2" Column="4" index="3"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_SIStarportAddOns,Halt" Row="2" Column="4" index="4"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="5"/>
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="AP_SH_SIStarportAddOns,Halt" Row="2" Column="4" index="6"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" AbilCmd="AP_SH_StarportTrain,Train5" Row="1" Column="3" index="7"/>
+            <LayoutButtons Face="AP_SH_SITechLabStarport" Type="AbilCmd" AbilCmd="AP_SH_SIStarportAddOns,Build1" Row="2" Column="0" index="8"/>
+            <LayoutButtons Face="AP_SH_TrainInfestedBanshee" Type="AbilCmd" AbilCmd="AP_SH_InfestedStarportTrain,Train1" Row="0" Column="0" index="9"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedRaven" Type="AbilCmd" AbilCmd="AP_SH_InfestedStarportTrain,Train3" Row="0" Column="1" index="10"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedLiberator" Type="AbilCmd" AbilCmd="AP_SH_InfestedStarportTrain,Train2" Row="0" Column="2" index="11"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedBattlecruiser" Type="AbilCmd" AbilCmd="AP_SH_InfestedStarportTrain,Train4" Row="0" Column="3" index="12"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_StukovInfestedSiegeTankUprooted">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TurnBeforeMove" value="1"/>
+        <FlagArray index="AIPressForwardDisabled" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranVehiclePlating"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="64"/>
+        <TurningRate value="360"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankRoot"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <WeaponArray Link="AP_SH_StukovInfestedSiegeTankImpalerTentacle" Turret="AP_SH_InfestedSiegeTankTentacle"/>
+        <Radius value="0.875"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="0.875"/>
+        <CargoSize value="4"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="18"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <TacticalAI value="AP_SH_SiegeTank"/>
+        <AIEvalFactor value="1.5"/>
+        <LeaderAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <HotkeyAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <SelectAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <SubgroupAlias value="AP_SH_StukovInfestedSiegeTank"/>
+        <TechAliasArray value="Alias_SiegeTank"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_InfestedTerranUnits"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+        <AIEvaluateAlias value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+        <ReviveType value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+        <TechAliasArray value="AP_StukovInfestedSiegeTankUprooted"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="125"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="0"/>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="4"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankRoot" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankRoot,Execute" Row="2" Column="0" index="5"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="2" Column="4" index="6"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="2" Column="1" index="7"/>
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="2" Column="3" index="8"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="4" index="9"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="1" Column="0" index="10"/>
+            </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonMarine">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Larva" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="10"/>
+        <LifeRegenRate value="0.2734"/>
+        <Sight value="5"/>
+        <Food value="-1"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="15"/>
+        <AttackTargetPriority value="10"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_MorphtoInfestedUnit"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <SubgroupPriority value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <EffectArray index="Create" value="AP_SH_CocoonAutocastMarine"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="CancelCocoonMorph" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarine" Type="AbilCmd" AbilCmd="AP_SH_MorphtoInfestedUnit,Train4" Row="0" Column="1"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="0" Column="2"/>
+        </CardLayouts>
+        <LeaderAlias value="AP_SH_SICocoonMarine"/>
+        <HotkeyAlias value="AP_SH_SICocoonMarine"/>
+        <SelectAlias value="AP_SH_SICocoonMarine"/>
+        <SubgroupAlias value="AP_SH_SICocoonMarine"/>
+        <AIEvaluateAlias value="AP_SH_SICocoonMarine"/>
+        <ReviveType value="AP_SH_SICocoonMarine"/>
+        <CostResource index="Vespene" value="0"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonDiamondback">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Larva" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="10"/>
+        <LifeRegenRate value="0.2734"/>
+        <Sight value="5"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="225"/>
+        <CostResource index="Vespene" value="100"/>
+        <AttackTargetPriority value="10"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_MorphtoInfestedUnit"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <SubgroupPriority value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <EffectArray index="Create" value="AP_SH_CocoonAutocastDiamondback"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="CancelCocoonMorph" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedDiamondback" Type="AbilCmd" AbilCmd="AP_SH_MorphtoInfestedUnit,Train10" Row="0" Column="1"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="0" Column="2"/>
+        </CardLayouts>
+        <LeaderAlias value="AP_SH_SICocoonDiamondback"/>
+        <HotkeyAlias value="AP_SH_SICocoonDiamondback"/>
+        <SelectAlias value="AP_SH_SICocoonDiamondback"/>
+        <SubgroupAlias value="AP_SH_SICocoonDiamondback"/>
+        <AIEvaluateAlias value="AP_SH_SICocoonDiamondback"/>
+        <ReviveType value="AP_SH_SICocoonDiamondback"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonBanshee">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Larva" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="10"/>
+        <LifeRegenRate value="0.2734"/>
+        <Sight value="5"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="100"/>
+        <AttackTargetPriority value="10"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_MorphtoInfestedUnit"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <SubgroupPriority value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <EffectArray index="Create" value="AP_SH_CocoonAutocastBanshee"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="CancelCocoonMorph" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_TrainInfestedBanshee" Type="AbilCmd" AbilCmd="AP_SH_MorphtoInfestedUnit,Train15" Row="0" Column="1"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="0" Column="2"/>
+        </CardLayouts>
+        <LeaderAlias value="AP_SH_SICocoonBanshee"/>
+        <HotkeyAlias value="AP_SH_SICocoonBanshee"/>
+        <SelectAlias value="AP_SH_SICocoonBanshee"/>
+        <SubgroupAlias value="AP_SH_SICocoonBanshee"/>
+        <AIEvaluateAlias value="AP_SH_SICocoonBanshee"/>
+        <ReviveType value="AP_SH_SICocoonBanshee"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonLiberator">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Larva" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="10"/>
+        <LifeRegenRate value="0.2734"/>
+        <Sight value="5"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="125"/>
+        <AttackTargetPriority value="10"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_MorphtoInfestedUnit"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <SubgroupPriority value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <EffectArray index="Create" value="AP_SH_CocoonAutocastLiberator"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="CancelCocoonMorph" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedLiberator" Type="AbilCmd" AbilCmd="AP_SH_MorphtoInfestedUnit,Train16" Row="0" Column="1"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="0" Column="2"/>
+        </CardLayouts>
+        <LeaderAlias value="AP_SH_SICocoonLiberator"/>
+        <HotkeyAlias value="AP_SH_SICocoonLiberator"/>
+        <SelectAlias value="AP_SH_SICocoonLiberator"/>
+        <SubgroupAlias value="AP_SH_SICocoonLiberator"/>
+        <AIEvaluateAlias value="AP_SH_SICocoonLiberator"/>
+        <ReviveType value="AP_SH_SICocoonLiberator"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedAbominationBurrowed">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_Zerg"/>
+        <Mob value="Multiplayer"/>
+        <Mover value="Burrowed"/>
+        <LifeStart value="275"/>
+        <LifeMax value="275"/>
+        <LifeArmor value="2"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergUltraliskArmor"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="150"/>
+        <Radius value="0.875"/>
+        <SeparationRadius value="0"/>
+        <InnerRadius value="0.75"/>
+        <ScoreKill value="1600"/>
+        <SubgroupPriority value="9"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="Cloaked" value="1"/>
+        <FlagArray index="Buried" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Sight value="8"/>
+        <AbilArray Link="AP_SH_BurrowInfestedAbominationUp"/>
+        <Attributes index="Light" value="0"/>
+        <Attributes index="Biological" value="1"/>
+        <LeaderAlias value="AP_SH_InfestedAbomination"/>
+        <Description value="Button/Tooltip/AP_SH_InfestedAbomination"/>
+        <Name value="Unit/Name/AP_SH_InfestedAbomination"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="75"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Massive" value="1"/>
+        <Food value="-3"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/AP_SH_ZergWildMutation"/>
+        <AbilArray Link="AP_SH_MorphToAberration"/>
+        <HotkeyAlias value="AP_SH_InfestedAbominationBurrowed"/>
+        <SelectAlias value="AP_SH_InfestedAbominationBurrowed"/>
+        <SubgroupAlias value="AP_SH_InfestedAbominationBurrowed"/>
+        <TacticalAI value="AP_SH_InfestedAbominationBurrowed"/>
+        <AIEvaluateAlias value="AP_SH_InfestedAbominationBurrowed"/>
+        <ReviveType value="AP_SH_InfestedAbominationBurrowed"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SH_ProtectiveCover" Type="Passive" Requirements="AP_SH_HaveToweringShield" Row="2" Column="1" index="0"/>
+            <LayoutButtons Face="AP_SH_AbominationStrain" Type="Passive" Requirements="AP_SH_HaveAbominationStrain" Row="2" Column="2" index="1"/>
+            <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="AP_SH_BurrowInfestedAbominationUp,Execute" Row="0" Column="0" index="2"/>
+            <LayoutButtons Face="AP_SH_StrandEfficiency" Type="Passive" Requirements="AP_SH_HaveStrandEfficiency" Row="0" Column="1" index="3"/>
+            <LayoutButtons Face="AP_SH_TissueAssimilation2" Type="Passive" Requirements="AP_SH_HaveTissueAssimilation" Row="0" Column="2" index="4"/>
+            <LayoutButtons Face="AP_SH_TorrasqueStrain" Type="Passive" Requirements="AP_SH_HaveEndlessReconstructionStrain" Row="0" Column="3" index="5"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonAberration">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Larva" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="10"/>
+        <LifeRegenRate value="0.2734"/>
+        <Sight value="5"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="75"/>
+        <AttackTargetPriority value="10"/>
+        <AbilArray Link="AP_SH_que1"/>
+        <AbilArray Link="AP_SH_MorphtoInfestedUnit"/>
+        <AbilArray Link="AP_SH_Rally"/>
+        <SubgroupPriority value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <EffectArray index="Create" value="AP_SH_CocoonAutocastAberration"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="CancelCocoonMorph" Type="AbilCmd" AbilCmd="AP_SH_que1,CancelLast" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_InfestedAbomination" Type="AbilCmd" AbilCmd="AP_SH_MorphtoInfestedUnit,Train12" Row="0" Column="1"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="0" Column="2"/>
+        </CardLayouts>
+        <LeaderAlias value="AP_SH_SICocoonAberration"/>
+        <HotkeyAlias value="AP_SH_SICocoonAberration"/>
+        <SelectAlias value="AP_SH_SICocoonAberration"/>
+        <SubgroupAlias value="AP_SH_SICocoonAberration"/>
+        <AIEvaluateAlias value="AP_SH_SICocoonAberration"/>
+        <ReviveType value="AP_SH_SICocoonAberration"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_BrocktheHERC">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Robotic" value="1"/>
+        <Attributes index="Heroic" value="1"/>
+        <LifeStart value="250"/>
+        <LifeMax value="250"/>
+        <LifeArmor value="2"/>
+        <LifeRegenRate value="1"/>
+        <LifeRegenRateCreep value="1"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_BrockArmor"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="9"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="100"/>
+        <CostResource index="Vespene" value="25"/>
+        <AttackTargetPriority value="20"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SH_HercGrapple"/>
+        <WeaponArray Link="AP_SH_InfestationCannon"/>
+        <Radius value="0.75"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="4"/>
+        <ScoreMake value="250"/>
+        <ScoreKill value="250"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="13"/>
+        <MinimapRadius value="0.6875"/>
+        <EditorCategories value="ObjectType:Hero,ObjectFamily:Melee"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_TerranUnits"/>
+        <GlossaryPriority value="25"/>
+        <GlossaryStrongArray value="AP_SH_Zergling"/>
+        <GlossaryStrongArray value="AP_SH_Baneling"/>
+        <GlossaryStrongArray value="AP_SH_InfestedExploder"/>
+        <GlossaryWeakArray value="AP_SH_Thor"/>
+        <GlossaryWeakArray value="AP_SH_Ultralisk"/>
+        <GlossaryWeakArray value="AP_SH_Archon"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranUnits"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <LeaderAlias value="AP_SH_BrocktheHERC"/>
+        <HotkeyAlias value="AP_SH_BrocktheHERC"/>
+        <SelectAlias value="AP_SH_BrocktheHERC"/>
+        <SubgroupAlias value="AP_SH_BrocktheHERC"/>
+        <AIEvaluateAlias value="AP_SH_BrocktheHERC"/>
+        <ReviveType value="AP_SH_BrocktheHERC"/>
+        <Food value="-2"/>
+        <Description value="Unit/Tooltip/AP_SH_BrocktheHERC"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4"/>
+            <LayoutButtons Face="AP_SH_HercGrapple" Type="AbilCmd" AbilCmd="AP_SH_HercGrapple,Execute" Row="2" Column="0" index="5"/>
+            <LayoutButtons Face="AP_SH_AcidExplosionImmunity" Type="Passive" Row="2" Column="1" index="6"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_Adrian">
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AlwaysThreatens" value="1"/>
+        <FlagArray index="AIThreatGround" value="1"/>
+        <FlagArray index="AIThreatAir" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="AIHighPrioTarget" value="1"/>
+        <FlagArray index="AICaster" value="1"/>
+        <FlagArray index="AIPressForwardDisabled" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Psionic" value="1"/>
+        <Attributes index="Heroic" value="1"/>
+        <LifeStart value="150"/>
+        <LifeMax value="150"/>
+        <LifeRegenRate value="3"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/AP_SH_ZergWildMutation"/>
+        <Speed value="2.5"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="10"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="100"/>
+        <CostResource index="Vespene" value="200"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="40"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SH_BurrowAdrian"/>
+        <AbilArray Link="AP_SH_InfestedCiviliansAdrian"/>
+        <AbilArray Link="AP_SH_InfestedMarines"/>
+        <AbilArray Link="AP_SH_InfestedMarauder"/>
+        <AbilArray Link="AP_SH_SwarmQueenParasiticInvasion"/>
+        <AbilArray Link="AP_SH_MorphtoLargeInfestor"/>
+        <AbilArray Link="AP_SH_MorphtoHugeInfestor"/>
+        <Radius value="0.75"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="2"/>
+        <ScoreMake value="250"/>
+        <ScoreKill value="250"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="75"/>
+        <MinimapRadius value="0.75"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <TacticalAI value="AP_SH_Infestor"/>
+        <TacticalAIThink value="AIThinkInfestor"/>
+        <AIEvalFactor value="1.8"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergUnits"/>
+        <GlossaryPriority value="150"/>
+        <GlossaryStrongArray value="AP_SH_Marine"/>
+        <GlossaryStrongArray value="AP_SH_Mutalisk"/>
+        <GlossaryStrongArray value="AP_SH_Immortal"/>
+        <GlossaryWeakArray value="AP_SH_Ghost"/>
+        <GlossaryWeakArray value="AP_SH_Ultralisk"/>
+        <GlossaryWeakArray value="AP_SH_HighTemplar"/>
+        <HotkeyCategory value="Unit/Category/AP_SH_ZergUnits"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <LeaderAlias value="AP_SH_Adrian"/>
+        <HotkeyAlias value="AP_SH_Adrian"/>
+        <SelectAlias value="AP_SH_Adrian"/>
+        <SubgroupAlias value="AP_SH_Adrian"/>
+        <AIEvaluateAlias value="AP_SH_Adrian"/>
+        <ReviveType value="AP_SH_Adrian"/>
+        <Description value="Unit/Tooltip/AP_SH_Adrian"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3"/>
+            <LayoutButtons Face="AP_SH_SwarmQueenParasiticInvasion" Type="AbilCmd" AbilCmd="AP_SH_SwarmQueenParasiticInvasion,Execute" Row="2" Column="0" index="4"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="5"/>
+            <LayoutButtons Face="BurrowMove" Type="AbilCmd" AbilCmd="AP_SH_BurrowAdrian,Execute" Row="2" Column="4" index="6"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedCivilian" Type="AbilCmd" AbilCmd="AP_SH_InfestedCiviliansAdrian,Execute" Row="2" Column="1" index="7"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarineAdrian" Type="AbilCmd" AbilCmd="AP_SH_InfestedMarines,Execute" Row="2" Column="2" index="8"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarauder" Type="AbilCmd" AbilCmd="AP_SH_InfestedMarauder,Execute" Row="2" Column="3" index="9"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="1" Column="0" index="10"/>
+            <LayoutButtons Face="AP_SH_GrowLargeAdriana" Type="AbilCmd" AbilCmd="AP_SH_MorphtoLargeInfestor,Execute" Row="1" Column="1" index="11"/>
+            <LayoutButtons Face="AP_SH_GrowHugergeAdriana" Type="AbilCmd" AbilCmd="AP_SH_MorphtoHugeInfestor,Execute" Row="1" Column="2" index="12"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_AdrianBurrowed">
+        <Name value="Unit/Name/AP_SH_InfestorHero"/>
+        <Description value="Button/Tooltip/AP_SH_Infestor"/>
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="Cloaked" value="1"/>
+        <FlagArray index="Buried" value="1"/>
+        <FlagArray index="AlwaysThreatens" value="1"/>
+        <FlagArray index="AIThreatGround" value="1"/>
+        <FlagArray index="AIThreatAir" value="1"/>
+        <FlagArray index="AICaster" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Psionic" value="1"/>
+        <Attributes index="Heroic" value="1"/>
+        <LifeStart value="150"/>
+        <LifeMax value="150"/>
+        <LifeRegenRate value="3"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/AP_SH_ZergWildMutation"/>
+        <Mover value="Burrowed"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="10"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="100"/>
+        <CostResource index="Vespene" value="200"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="40"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SH_UnburrowAdrian"/>
+        <Radius value="0.75"/>
+        <SeparationRadius value="0"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="2"/>
+        <ScoreKill value="250"/>
+        <SubgroupPriority value="75"/>
+        <MinimapRadius value="0.75"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <TacticalAI value="AP_SH_InfestorBurrowed"/>
+        <TacticalAIThink value="AIThinkInfestor"/>
+        <LeaderAlias value="AP_SH_Infestor"/>
+        <HotkeyAlias value="AP_SH_Infestor"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <AIEvaluateAlias value="AP_SH_Infestor"/>
+        <SelectAlias value="AP_SH_AdrianBurrowed"/>
+        <SubgroupAlias value="AP_SH_AdrianBurrowed"/>
+        <ReviveType value="AP_SH_AdrianBurrowed"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3"/>
+            <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="AP_SH_UnburrowAdrian,255" Row="2" Column="4" index="4"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="5"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="1" Column="0" index="6"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_ZaGara">
+        <PushPriority value="11"/>
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AIDefense" value="1"/>
+        <FlagArray index="AIPressForwardDisabled" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Psionic" value="0"/>
+        <Attributes index="Heroic" value="1"/>
+        <LifeStart value="300"/>
+        <LifeMax value="300"/>
+        <LifeArmor value="2"/>
+        <LifeRegenRate value="0.2734"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/AP_SH_ZergWildMutation"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergGroundArmor"/>
+        <EnergyStart value="25"/>
+        <EnergyMax value="200"/>
+        <EnergyRegenRate value="0.5625"/>
+        <Speed value="1.5"/>
+        <SpeedMultiplierCreep value="1.7"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="9"/>
+        <Food value="-3"/>
+        <CostCategory value="Economy"/>
+        <CostResource index="Minerals" value="150"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SH_QueenBuild"/>
+        <AbilArray Link="AP_SH_BurrowZaGaraDown"/>
+        <AbilArray Link="AP_SH_ZaGaraSpawnLarva"/>
+        <AbilArray Link="AP_SH_ZaGaraDeepTunnel" index="6"/>
+        <AbilArray Link="AP_SH_ZaGaraDeepTunnel"/>
+        <WeaponArray Link="AP_SH_InfestedGuassRifleZagara" index="0"/>
+        <WeaponArray Link="AP_SH_ZaGaraTalons"/>
+        <Radius value="0.875"/>
+        <SeparationRadius value="0.875"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="2"/>
+        <ScoreMake value="150"/>
+        <ScoreKill value="300"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="75"/>
+        <MinimapRadius value="0.875"/>
+        <EditorCategories value="ObjectType:Hero,ObjectFamily:Campaign"/>
+        <TacticalAIThink value="AIThinkQueen"/>
+        <AIEvalFactor value="0.55"/>
+        <TechAliasArray value="Alias_Queen"/>
+        <GlossaryCategory value="Unit/Category/AP_SH_ZergCharacter"/>
+        <GlossaryPriority value="40"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Never"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="50"/>
+            <ChanceArray index="Idle" value="50"/>
+        </Fidget>
+        <Subtitle value="UnitSubtitle/Zagara"/>
+        <DeathTime value="-1"/>
+        <ReviveInfoBase>
+            <Charge Link="Abil/ZagaraRevive"/>
+            <Cooldown Link="Abil/ZagaraRevive" Location="Player" TimeUse="0.1"/>
+        </ReviveInfoBase>
+        <AbilArray index="7" Link="AP_SH_StukovInfestedTerrans"/>
+        <LeaderAlias value="AP_SH_ZaGara"/>
+        <HotkeyAlias value="AP_SH_ZaGara"/>
+        <SelectAlias value="AP_SH_ZaGara"/>
+        <SubgroupAlias value="AP_SH_ZaGara"/>
+        <AIEvaluateAlias value="AP_SH_ZaGara"/>
+        <ReviveType value="AP_SH_ZaGara"/>
+        <Description value="Unit/Tooltip/AP_SH_ZaGara"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4"/>
+            <LayoutButtons Face="BuildCreepTumor" Type="AbilCmd" AbilCmd="AP_SH_QueenBuild,Build1" Row="1" Column="0" index="5"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedTerrans" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedTerrans,Execute" Row="1" Column="1" index="6"/>
+            <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="AP_SH_BurrowZaGaraDown,Execute" Row="1" Column="2" index="7"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_ZaGaraBurrowed">
+        <PushPriority value="11"/>
+        <Description value="Button/Tooltip/AP_SH_ZaGara"/>
+        <DeathRevealRadius value="3"/>
+        <Race value="AP_SH_InfestedTerran"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="Cloaked" value="1"/>
+        <FlagArray index="Buried" value="1"/>
+        <FlagArray index="AIThreatGround" value="1"/>
+        <FlagArray index="AIThreatAir" value="1"/>
+        <FlagArray index="AIDefense" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Psionic" value="1"/>
+        <Attributes index="Heroic" value="1"/>
+        <LifeStart value="300"/>
+        <LifeMax value="300"/>
+        <LifeArmor value="2"/>
+        <LifeRegenRate value="0.2734"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/AP_SH_ZergWildMutation"/>
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_ZergGroundArmor"/>
+        <EnergyStart value="60"/>
+        <EnergyMax value="200"/>
+        <EnergyRegenRate value="0.5625"/>
+        <Mover value="Burrowed"/>
+        <Sight value="5"/>
+        <Food value="-3"/>
+        <CostCategory value="Economy"/>
+        <CostResource index="Minerals" value="150"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="AP_SH_BurrowZaGaraUp"/>
+        <AbilArray Link="AP_SH_BurrowZaGaraDown"/>
+        <Radius value="0.875"/>
+        <SeparationRadius value="0"/>
+        <InnerRadius value="0.5"/>
+        <ScoreKill value="300"/>
+        <SubgroupPriority value="75"/>
+        <MinimapRadius value="0.875"/>
+        <EditorCategories value="ObjectType:Hero,ObjectFamily:Campaign"/>
+        <TacticalAIThink value="AIThinkQueen"/>
+        <TechAliasArray value="Alias_Queen"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Never"/>
+        <Subtitle value="UnitSubtitle/Zagara"/>
+        <LeaderAlias value="AP_SH_ZaGaraBurrowed"/>
+        <HotkeyAlias value="AP_SH_ZaGaraBurrowed"/>
+        <SelectAlias value="AP_SH_ZaGaraBurrowed"/>
+        <SubgroupAlias value="AP_SH_ZaGaraBurrowed"/>
+        <AIEvaluateAlias value="AP_SH_ZaGaraBurrowed"/>
+        <ReviveType value="AP_SH_ZaGaraBurrowed"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="0"/>
+            <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="AP_SH_BurrowZaGaraUp,Execute" Row="0" Column="0" index="1"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_ZergMercenaryCompound">
+        <AbilArray Link="AP_SH_SummonInfestedMercenaries"/>
+        <AbilArray Link="AP_SH_ProductEliteMercenaries"/>
+        <AbilArray Link="AP_SH_RespawnUndyingMercs"/>
+        <AbilArray Link="AP_SH_RespawnEnthralledMutalisks"/>
+        <AbilArray Link="AP_SH_CerberusMercTab"/>
+        <CardLayouts index="0">
+            <!-- Brood War -->
+            <LayoutButtons Face="AP_MercZergling" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train8" Row="0" Column="0" index="0" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_MercZergling" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train4" Row="0" Column="0" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SummonHunterKiller" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train5" Row="0" Column="1" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_MercUltraliskSummon" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train6" Row="0" Column="2" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SummonYggdrasil" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train9" Row="0" Column="3" index="4" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <!-- SC2 Units -->
+            <LayoutButtons Face="AP_HunterlingSummon" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train7" Row="0" Column="0" index="5" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SummonMercRoach" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train10" Row="0" Column="1" index="6" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <!-- Infested -->
+            <LayoutButtons Face="AP_InfestedMedic" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train1" Row="0" Column="0" index="7" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_InfestedSiegeBreaker" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train2" Row="0" Column="1" index="8" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_InfestedDuskWing" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train3" Row="0" Column="2" index="9" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <!-- Tabs -->
+            <LayoutButtons Face="AP_ZergMercBroodWar" Type="AbilCmd" AbilCmd="AP_ZergMercCompoundBroodWar,Execute" Row="2" Column="0" index="10" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_ZergMercSC2" Type="AbilCmd" AbilCmd="AP_ZergMercCompoundSC2,Execute" Row="2" Column="1" index="11" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_ZergMercInfested" Type="AbilCmd" AbilCmd="AP_ZergMercCompoundInfested,Execute" Row="2" Column="2" index="12" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <!-- Misc -->
+            <LayoutButtons Face="AP_ZergMercCellDivisionOff" Type="AbilCmd" AbilCmd="AP_ZergMercCellDivisionOff,Execute" Row="1" Column="3" index="13" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_ZergMercCellDivisionActive" Type="AbilCmd" AbilCmd="AP_ZergMercCellDivisionActive,Execute" Row="1" Column="3" index="14" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="Rally,Rally1" Row="1" Column="4" index="15" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" index="16" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="4" index="17" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductCerberusMercenaries" Type="AbilCmd" AbilCmd="AP_SH_CerberusMercTab,Execute" Row="2" Column="3" index="18" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_HireTheUndying" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train1" Row="0" Column="3" index="19" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_PerditionWalkers" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train2" Row="0" Column="4" index="20" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_EnthralledRavagers" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train3" Row="0" Column="0" index="21" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_HireInfestedGhosts" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train4" Row="1" Column="0" index="22" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_EnthralledInfestors" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train5" Row="0" Column="1" index="23" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_EnthralledMutalisks" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train6" Row="0" Column="2" index="24" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_InfestedMilitaryTransport" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train7" Row="1" Column="1" index="25" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_BroodQueens" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train8" Row="0" Column="4" index="26" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_ProductRecruit_Adrian" Type="AbilCmd" AbilCmd="AP_SH_ProductEliteMercenaries,Train2" Row="0" Column="3" index="27" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+        <CardLayouts CardId="BroodWar" index="1">
+            <!-- Hotkey Editor -->
+            <LayoutButtons Face="AP_MercZergling" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train4" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SummonHunterKiller" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train5" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_MercUltraliskSummon" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train6" Row="0" Column="2" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SummonYggdrasil" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train9" Row="0" Column="3" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SH_BroodQueens" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train8" Row="0" Column="4" index="4" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+        <CardLayouts CardId="SC2" index="2">
+            <!-- Hotkey Editor -->
+            <LayoutButtons Face="AP_HunterlingSummon" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train7" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_SummonMercRoach" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train10" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+        <CardLayouts CardId="Infested" index="3">
+            <!-- Hotkey Editor -->
+            <LayoutButtons Face="AP_InfestedMedic" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train1" Row="0" Column="0" index="0" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_InfestedSiegeBreaker" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train2" Row="0" Column="1" index="1" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+            <LayoutButtons Face="AP_InfestedDuskWing" Type="AbilCmd" AbilCmd="AP_SummonZergMercs,Train3" Row="0" Column="2" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedMercCompound">
+        <DeathRevealRadius value="3" />
+        <Facing value="315" />
+        <Race value="AP_SH_InfestedTerran" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="Turnable" value="0" />
+        <FlagArray index="PreventDefeat" value="1" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="PenaltyRevealed" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="TownAlert" value="1" />
+        <FlagArray index="NoPortraitTalk" value="1" />
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1" />
+        <FogVisibility value="Snapshot" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Burrow" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="Structure" value="1" />
+        <Collide index="RoachBurrow" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Armored" value="1" />
+        <Attributes index="Robotic" value="1" />
+        <Attributes index="Structure" value="1" />
+        <LifeStart value="1000" />
+        <LifeMax value="1000" />
+        <LifeArmor value="1" />
+        <LifeRegenRate value="0.2734" />
+        <LifeArmorName value="Unit/LifeArmorName/AP_SH_TerranBuildingPlating" />
+        <EnergyRegenRate value="1" />
+        <StationaryTurningRate value="719.4726" />
+        <TurningRate value="719.4726" />
+        <Sight value="9" />
+        <CostResource index="Minerals" value="100" />
+        <CostResource index="Vespene" value="50" />
+        <RepairTime value="75" />
+        <AttackTargetPriority value="11" />
+        <AbilArray Link="AP_SH_BuildInProgress" />
+        <AbilArray Link="AP_SH_que5" />
+        <AbilArray Link="AP_SH_Rally" />
+        <AbilArray Link="AP_SH_SummonInfestedMercenaries" />
+        <AbilArray Link="AP_SH_RespawnUndyingMercs" />
+        <AbilArray Link="AP_SH_RespawnEnthralledMutalisks" />
+        <Radius value="1.5" />
+        <SeparationRadius value="1.5" />
+        <Footprint value="AP_SH_Footprint4x4CreepContour" />
+        <PlacementFootprint value="AP_SH_Footprint4x4Creep" />
+        <ScoreMake value="100" />
+        <ScoreKill value="300" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="3" />
+        <MinimapRadius value="1.5" />
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:Melee" />
+        <GlossaryPriority value="31" />
+        <HotkeyCategory value="Unit/Category/AP_SH_TerranStory" />
+        <TechTreeUnlockedUnitArray value="" />
+        <LeaderAlias value="AP_SH_InfestedMercCompound" />
+        <HotkeyAlias value="AP_SH_InfestedMercCompound" />
+        <SelectAlias value="AP_SH_InfestedMercCompound" />
+        <SubgroupAlias value="AP_SH_InfestedMercCompound" />
+        <AIEvaluateAlias value="AP_SH_InfestedMercCompound" />
+        <ReviveType value="AP_SH_InfestedMercCompound" />
+        <AbilArray Link="AP_SH_ProductEliteMercenaries" />
+        <Description value="Unit/Tooltip/AP_SH_InfestedMercCompound" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_SH_HireTheUndying" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train1" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_SH_PerditionWalkers" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train2" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_SH_EnthralledRavagers" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train3" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" AbilCmd="255,255" Row="2" Column="4" index="3" />
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_SH_Rally,Rally1" Row="1" Column="4" index="4" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Halt" Row="2" Column="3" index="5" />
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="AP_SH_BuildInProgress,Cancel" Row="2" Column="4" index="6" />
+            <LayoutButtons Face="AP_SH_RespawnUndyingMarines" Type="AbilCmd" AbilCmd="AP_SH_RespawnUndyingMercs,Execute" Row="2" Column="0" index="7" />
+            <LayoutButtons Face="AP_SH_EnthralledInfestors" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train5" Row="0" Column="3" index="8" />
+            <LayoutButtons Face="AP_SH_HireInfestedGhosts" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train4" Row="0" Column="4" index="9" />
+            <LayoutButtons Face="AP_SH_InfestedMilitaryTransport" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train7" Row="1" Column="0" index="10" />
+            <LayoutButtons Face="AP_SH_EnthralledMutalisks" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train6" Row="1" Column="1" index="11" />
+            <LayoutButtons Face="AP_SH_BroodQueens" Type="AbilCmd" AbilCmd="AP_SH_SummonInfestedMercenaries,Train8" Row="1" Column="2" index="12" />
+            <LayoutButtons Face="AP_SH_RespawnEnthralledMutalisks" Type="AbilCmd" AbilCmd="AP_SH_RespawnEnthralledMutalisks,Execute" Row="2" Column="1" index="13" />
+            <LayoutButtons Face="AP_SH_ProductEliteMercenaryPage" Type="Submenu" SubmenuCardId="SHEL" Requirements="AP_SH_EliteMercenaryPageRequirement" Row="1" Column="3" index="14" />
+        </CardLayouts>
+        <CardLayouts CardId="SHEL" index="1">
+            <LayoutButtons index="0" removed="1" Face="" AbilCmd="" Row="0" Column="0" />
+            <LayoutButtons Face="AP_SH_ProductRecruit_Adrian" Type="AbilCmd" AbilCmd="AP_SH_ProductEliteMercenaries,Train2" Row="0" Column="1" index="1" />
+            <LayoutButtons index="2" removed="1" Face="" AbilCmd="" Row="0" Column="2" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="3" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SIInfestedMarine">
+        <Description value="Unit/Tooltip/AP_SIInfestedMarine"/>
+    </CUnit>
+    <CUnit id="AP_SIInfestedTrooper">
+        <Description value="Unit/Tooltip/AP_SIInfestedTrooper"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedReaper">
+        <Description value="Unit/Tooltip/AP_SH_InfestedReaper"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedMarauder">
+        <Description value="Unit/Tooltip/AP_SH_InfestedMarauder"/>
+    </CUnit>
+    <CUnit id="AP_InfestedAbomination">
+        <Description value="Unit/Tooltip/AP_InfestedAbomination"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedGoliath">
+        <Description value="Unit/Tooltip/AP_SH_InfestedGoliath"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedVulture">
+        <Description value="Unit/Tooltip/AP_SH_InfestedVulture"/>
+    </CUnit>
+    <CUnit id="AP_StukovInfestedDiamondBack">
+        <Description value="Unit/Tooltip/AP_StukovInfestedDiamondBack"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedRaven">
+        <Description value="Unit/Tooltip/AP_SH_InfestedRaven"/>
+    </CUnit>
+    <CUnit id="AP_SILiberator">
+        <Description value="Unit/Tooltip/AP_SILiberator"/>
+    </CUnit>
+    <CUnit id="AP_StukovInfestedBanshee">
+        <Description value="Unit/Tooltip/AP_StukovInfestedBanshee"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedBattlecruiser">
+        <Description value="Unit/Tooltip/AP_SH_InfestedBattlecruiser"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedHERC">
+        <Description value="Unit/Tooltip/AP_SH_InfestedHERC"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_StukovInfestedSiegeTank">
+        <Description value="Unit/Tooltip/AP_StukovInfestedSiegeTank"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedThor">
+        <Description value="Unit/Tooltip/AP_SH_InfestedThor"/>
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICommandCenter">
+        <Description value="Unit/Tooltip/AP_SH_SICommandCenter" />
+    <BehaviorArray Link="AP_SH_IndignantCreepAura" /></CUnit>
+    <CUnit id="AP_SH_SIRefinery">
+        <Description value="Unit/Tooltip/AP_SH_SIRefinery"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIEngineeringBay">
+        <Description value="Unit/Tooltip/AP_SH_SIEngineeringBay"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIArmory">
+        <Description value="Unit/Tooltip/AP_SH_SIArmory"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedFusionCore">
+        <Description value="Unit/Tooltip/AP_SH_InfestedFusionCore"/>
+    </CUnit>
+    <CUnit id="AP_SH_SITechLab">
+        <Description value="Unit/Tooltip/AP_SH_SITechLab"/>
+        <Name value="Unit/Name/AP_SH_SITechLab"/>
+    </CUnit>
+    <CUnit id="AP_SIInfestedBunker">
+        <Description value="Unit/Tooltip/AP_SIInfestedBunker"/>
+    </CUnit>
+    <CUnit id="AP_SIMissileTurret">
+        <Description value="Unit/Tooltip/AP_SIMissileTurret"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedPerditionTurret">
+        <Description value="Unit/Tooltip/AP_SH_InfestedPerditionTurret"/>
+    </CUnit>
+    <CUnit id="AP_SH_NydusNetworkStukov">
+        <Description value="Unit/Tooltip/AP_SH_NydusNetworkStukov"/>
+    </CUnit>
+    <CUnit id="AP_SH_ScourgeNest">
+        <Description value="Unit/Tooltip/AP_SH_ScourgeNest"/>
+    </CUnit>
+    <CUnit id="AP_SH_TheUndying">
+        <Description value="Unit/Tooltip/AP_SH_TheUndying"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedFirebat">
+        <Description value="Unit/Tooltip/AP_SH_InfestedFirebat"/>
+    </CUnit>
+    <CUnit id="AP_SH_Ravager">
+        <Description value="Unit/Tooltip/AP_SH_Ravager"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedGhost">
+        <Description value="Unit/Tooltip/AP_SH_InfestedGhost"/>
+    </CUnit>
+    <CUnit id="AP_SH_EnthralledInfestor">
+        <Description value="Unit/Tooltip/AP_SH_EnthralledInfestor"/>
+    </CUnit>
+    <CUnit id="AP_SH_EnthralledMutalisk">
+        <Description value="Unit/Tooltip/AP_SH_EnthralledMutalisk"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedColonistTransportNova">
+        <Description value="Unit/Tooltip/AP_SH_InfestedColonistTransportNova"/>
+    </CUnit>
+    <CUnit id="AP_SH_QueenMP">
+        <Description value="Unit/Tooltip/AP_SH_QueenMP"/>
+    </CUnit>
+    <CUnit id="AP_SITechLab">
+        <Name value="Unit/Name/AP_SITechLab"/>
+    </CUnit>
+    <CUnit id="AP_SIStarportTechLab">
+        <Name value="Unit/Name/AP_SIStarportTechLab"/>
+    </CUnit>
+    <CUnit id="AP_SIFactoryTechLab">
+        <Name value="Unit/Name/AP_SIFactoryTechLab"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIFactoryTechLab">
+        <Name value="Unit/Name/AP_SH_SIFactoryTechLab"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIStarportTechLab">
+        <Name value="Unit/Name/AP_SH_SIStarportTechLab"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIBarracksTechLab">
+        <Name value="Unit/Name/AP_SH_SIBarracksTechLab"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonMarauder">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonReaper">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonQueen">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonVulture">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonGoliath">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonInfestor">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonRaven">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonBattlecruiser">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SICocoonInfestedSiegeTank">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SICocoonInfestedMarine">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SICocoonInfestedDiamondBack">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SICocoonInfestedBullfrog">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SICocoonInfestedBanshee">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SICocoonInfestedLiberator">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonSCV">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonOverlord">
+        <FlagArray index="ShowResources" value="1"/>
+    </CUnit>
+    <CUnit id="AP_SH_StukovApocalisk">
+        <BehaviorArray Link="Frenzy"/>
+    </CUnit>
+    <CUnit id="AP_SH_Ultralisk">
+        <BehaviorArray Link="Frenzy"/>
+    </CUnit>
+    <CUnit id="AP_SH_UltraliskBurrowed">
+        <BehaviorArray Link="Frenzy"/>
+    </CUnit>
+    <CUnit id="AP_SH_HeroReviveEgg" parent="AP_SH_StukovReviveCocoon">
+        <Name value="Unit/Name/AP_SH_HeroReviveEgg"/>
+        <Description value="Unit/Tooltip/AP_SH_HeroReviveEgg"/>
+        <BehaviorArray index="0" Link="AP_CocoonReviveTimer"/>
+        <AbilArray Link="AP_SH_StukovEggRevive"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="Invulnerable" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <Speed value="0"/>
+        <KillXP value="0"/>
+        <SelectAlias value="AP_SH_HeroReviveEgg"/>
+        <LeaderAlias value="AP_SH_HeroReviveEgg"/>
+        <HotkeyAlias value="AP_SH_HeroReviveEgg"/>
+        <SubgroupAlias value="AP_SH_HeroReviveEgg"/>
+        <ReviveType value="AP_SH_HeroReviveEgg"/>
+    </CUnit>
+<CUnit id="AP_Core_StukovCreepNode"><BehaviorArray Link="AP_SH_IndignantCreepAura" /></CUnit>
+<CUnit id="AP_SICommandCenter"><BehaviorArray Link="AP_SH_IndignantCreepAura" /></CUnit>
+<CUnit id="AP_SICommandCenterFlying"><BehaviorArray Link="AP_SH_IndignantCreepAura" /></CUnit>
+<CUnit id="AP_SH_SICommandCenterFlying"><BehaviorArray Link="AP_SH_IndignantCreepAura" /></CUnit>
+</Catalog>

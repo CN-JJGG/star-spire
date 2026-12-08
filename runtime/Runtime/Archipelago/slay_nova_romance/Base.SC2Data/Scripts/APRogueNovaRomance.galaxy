@@ -1,0 +1,699 @@
+// Progressive Boyfriend and Aiur Baneling Launcher.
+// Only tracked hero handles are ticked. Weapon replacement is per-player data,
+// so existing and future Tempests both receive it without a map-wide scan.
+int g_aprgBoyfriendLevel = 0;
+bool g_aprgAiurLauncher = false;
+bool g_aprgAiurLauncherApplied = false;
+int g_aprgAiurLauncherLevel = 0;
+int g_aprgAiurLauncherAppliedLevel = -1;
+bool g_aprgDragoonGlory = false;
+bool g_aprgDeathWhirlwind = false;
+int g_aprgDragoonGloryApplied = -1;
+unit g_aprgBoyfriend = null;
+unit g_aprgLoveCrystal = null;
+unit g_aprgFusionNova = null;
+unit g_aprgFusionTosh = null;
+fixed g_aprgBoyfriendReviveTime = 0.0;
+fixed g_aprgBoyfriendOrderTime = 0.0;
+fixed g_aprgBoyfriendSpellTime = 0.0;
+fixed g_aprgLoveEndTime = -1.0;
+bool g_aprgLoveGathering = false;
+fixed g_aprgLoveGatherDeadline = -1.0;
+point g_aprgLovePoint = null;
+int g_aprgFusionReady = -1;
+bool g_aprgFusionNovaHidden = false;
+bool g_aprgFusionNovaPaused = false;
+bool g_aprgFusionNovaInvulnerable = false;
+bool g_aprgFusionToshHidden = false;
+bool g_aprgFusionToshPaused = false;
+bool g_aprgFusionToshInvulnerable = false;
+trigger g_aprgRomanceConfigTrigger;
+trigger g_aprgRomanceDeathTrigger;
+trigger g_aprgRomanceCombineTrigger;
+trigger g_aprgAiurReaverCreatedTrigger;
+trigger g_aprgGloryDragoonCreatedTrigger;
+
+int g_aprgTransferredTechFlags = -1;
+fixed g_aprgNextSpineGrowthSync = 0.0;
+
+bool g_aprgSpineGrowthSeen = false;
+
+// Weapons keep their original missile effects and native attack scheduler.
+// The received equipment level is the only visibility/enable gate.
+void APRG_SetSpineWeaponUnlock(int player, string weapon, bool enabled) {
+    string state;
+    state = "1";
+    if (enabled) { state = "0"; }
+    CatalogFieldValueSet(c_gameCatalogWeapon,weapon,"Options[Hidden]",player,state);
+    CatalogFieldValueSet(c_gameCatalogWeapon,weapon,"Options[Disabled]",player,state);
+}
+
+void APRG_SyncSpineTentacle(unit u, string weapon, string behavior, bool enabled) {
+    int index;
+    bool present;
+    string turret;
+    present = false;
+    index = UnitWeaponCount(u);
+    while (index > 0) {
+        if (UnitWeaponGet(u,index) == weapon) { present = true; }
+        index -= 1;
+    }
+    if (enabled) {
+        if (!present) {
+            turret = "AP_SpineCrawler";
+            if (UnitGetType(u) == "SpineCrawler") { turret = "SpineCrawler"; }
+            UnitWeaponAdd(u,weapon,turret);
+        }
+        if (!UnitHasBehavior(u,behavior)) { UnitBehaviorAdd(u,behavior,u,1); }
+    }
+    else {
+        if (UnitHasBehavior(u,behavior)) { UnitBehaviorRemove(u,behavior,UnitBehaviorCount(u,behavior)); }
+        if (present) { UnitWeaponRemove(u,weapon); }
+    }
+}
+
+void APRG_TickTransferredTechs(int player, fixed now) {
+    int flags;
+    int level;
+    int i;
+    unitgroup group;
+    unit u;
+    string kind;
+    flags = (g_aprgProgressionFlags >> 10) & 31;
+    level = flags & 3;
+    if (g_aprgTransferredTechFlags != flags) {
+        g_aprgTransferredTechFlags = flags;
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueColossus_lance", 0);
+        if ((flags & 4) != 0) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueColossus_lance", 1); }
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueColossus_shadow", 0);
+        if ((flags & 8) != 0) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueColossus_shadow", 1); }
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueColossus_terror", 0);
+        if ((flags & 16) != 0) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueColossus_terror", 1); }
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSpine_MZSpineCrawlerMutantGrowth", 0);
+        if (level >= 1) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSpine_MZSpineCrawlerMutantGrowth", 1); }
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSpine_MZSpineCrawlerSupplementaryGrowth", 0);
+        if (level >= 2) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSpine_MZSpineCrawlerSupplementaryGrowth", 1); }
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSpine_MZSpineCrawlerEvenMoreGrowth", 0);
+        if (level >= 3) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSpine_MZSpineCrawlerEvenMoreGrowth", 1); }
+        APRG_SetSpineWeaponUnlock(player,"APRogueSpine_MZSpineCrawlerTertiaryTentacle",level >= 1);
+        APRG_SetSpineWeaponUnlock(player,"APRogueSpine_MZSpineCrawlerExtraTentacle",level >= 2);
+        APRG_SetSpineWeaponUnlock(player,"APRogueSpine_MZSpineCrawlerBonusTentacle",level >= 3);
+    }
+    if (level > 0) { g_aprgSpineGrowthSeen = true; }
+    if (!g_aprgSpineGrowthSeen || now < g_aprgNextSpineGrowthSync) { return; }
+    g_aprgNextSpineGrowthSync = now + 0.5;
+    group = UnitGroup(null,player,RegionEntireMap(),UnitFilter(0,0,0,(1 << (c_targetFilterDead - 32))),0);
+    i = 1;
+    while (i <= UnitGroupCount(group,c_unitCountAlive)) {
+        u = UnitGroupUnitFromEnd(group,i);
+        kind = UnitGetType(u);
+        if (kind == "AP_SpineCrawler" || kind == "AP_SpineCrawlerRootableAnywhere" || kind == "SpineCrawler") {
+            APRG_SyncSpineTentacle(u,"APRogueSpine_MZSpineCrawlerTertiaryTentacle","APRogueSpine_MZSpineCrawlerBabyTentacle",level >= 1);
+            APRG_SyncSpineTentacle(u,"APRogueSpine_MZSpineCrawlerExtraTentacle","APRogueSpine_MZSpineCrawlerToddlerTentacle",level >= 2);
+            APRG_SyncSpineTentacle(u,"APRogueSpine_MZSpineCrawlerBonusTentacle","APRogueSpine_MZSpineCrawlerInfantTentacle",level >= 3);
+        }
+        else if (kind == "AP_SpineCrawlerUprooted" || kind == "SpineCrawlerUprooted") {
+            APRG_SyncSpineTentacle(u,"APRogueSpine_MZSpineCrawlerTertiaryTentacle","APRogueSpine_MZSpineCrawlerBabyTentacle",false);
+            APRG_SyncSpineTentacle(u,"APRogueSpine_MZSpineCrawlerExtraTentacle","APRogueSpine_MZSpineCrawlerToddlerTentacle",false);
+            APRG_SyncSpineTentacle(u,"APRogueSpine_MZSpineCrawlerBonusTentacle","APRogueSpine_MZSpineCrawlerInfantTentacle",false);
+        }
+        i += 1;
+    }
+    UnitGroupClear(group);
+    if (level <= 0) { g_aprgSpineGrowthSeen = false; }
+}
+
+bool APRG_TryToshDefensiveShield(unit tosh);
+
+string APRG_AiurWeapon(int index) {
+    if (index == 0) { return "Tempest"; }
+    if (index == 1) { return "TempestGround"; }
+    if (index == 2) { return "AP_TempestPurifier"; }
+    return "AP_TempestPurifierGround";
+}
+
+void APRG_SetAiurField(int catalog, string entry, string field, int player, string replacement, bool enabled) {
+    string key;
+    if (!CatalogEntryIsValid(catalog, entry)) { return; }
+    key = "APRG_AiurField_" + IntToString(player) + "_" + IntToString(catalog) + "_" + entry + "_" + field;
+    if (enabled) {
+        if (!DataTableGetBool(true, key + "Saved")) {
+            DataTableSetString(true, key, CatalogFieldValueGet(catalog, entry, field, player));
+            DataTableSetBool(true, key + "Saved", true);
+        }
+        CatalogFieldValueSet(catalog, entry, field, player, replacement);
+    }
+    else if (DataTableGetBool(true, key + "Saved")) {
+        CatalogFieldValueSet(catalog, entry, field, player, DataTableGetString(true, key));
+    }
+}
+
+void APRG_ApplyAiurReaverDeath(string unitType, int player, bool enabled) {
+    int count;
+    int index;
+    int i;
+    string path;
+    unitgroup reavers;
+    unit reaver;
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, unitType)) { return; }
+    count = CatalogFieldValueCount(c_gameCatalogUnit, unitType, "BehaviorArray", player);
+    index = 0;
+    while (index < count && CatalogFieldValueGet(c_gameCatalogUnit, unitType, "BehaviorArray[" + IntToString(index) + "].Link", player) != "APRogueAiurReaverDeath") { index += 1; }
+    if (enabled || index < count) {
+        path = "BehaviorArray[" + IntToString(index) + "].Link";
+        if (enabled) { CatalogFieldValueSet(c_gameCatalogUnit, unitType, path, player, "APRogueAiurReaverDeath"); }
+        else { CatalogFieldValueSet(c_gameCatalogUnit, unitType, path, player, ""); }
+    }
+    // One type-specific pass when equipment changes; no periodic map scan.
+    reavers = UnitGroup(unitType, player, RegionPlayableMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(reavers, c_unitCountAlive);
+    while (i > 0) {
+        reaver = UnitGroupUnitFromEnd(reavers, i);
+        if (enabled && UnitBehaviorCount(reaver, "APRogueAiurReaverDeath") == 0) { UnitBehaviorAdd(reaver, "APRogueAiurReaverDeath", reaver, 1); }
+        else if (!enabled && UnitBehaviorCount(reaver, "APRogueAiurReaverDeath") > 0) { UnitBehaviorRemove(reaver, "APRogueAiurReaverDeath", 1); }
+        i -= 1;
+    }
+}
+
+bool APRG_AiurReaverCreated_Func(bool testConds, bool runActions) {
+    unit reaver;
+    if (!runActions || g_aprgAiurLauncherLevel < 2) { return true; }
+    reaver = EventUnitCreatedUnit();
+    if (reaver == null || UnitGetOwner(reaver) != APRG_GetPrimaryPlayer()) { return true; }
+    if (UnitGetType(reaver) != "AP_Reaver" && UnitGetType(reaver) != "Reaver") { return true; }
+    if (UnitBehaviorCount(reaver, "APRogueAiurReaverDeath") == 0) {
+        UnitBehaviorAdd(reaver, "APRogueAiurReaverDeath", reaver, 1);
+    }
+    return true;
+}
+
+void APRG_ApplyAiurLauncher(int player) {
+    int i;
+    string weapon;
+    string launcher;
+    string attackPeriod;
+    if (g_aprgAiurLauncherAppliedLevel == g_aprgAiurLauncherLevel) { return; }
+    if (g_aprgAiurLauncherLevel == 0 && g_aprgAiurLauncherAppliedLevel < 0) {
+        g_aprgAiurLauncherAppliedLevel = 0;
+        return;
+    }
+    launcher = "APRogueAiurLauncher";
+    attackPeriod = "7";
+    if (g_aprgAiurLauncherLevel >= 3) { launcher = "APRogueAiurReaverLauncher"; }
+    if (g_aprgAiurLauncherLevel >= 3) { attackPeriod = "12"; }
+    i = 0;
+    while (i < 4) {
+        weapon = APRG_AiurWeapon(i);
+        APRG_SetAiurField(c_gameCatalogWeapon, weapon, "Effect", player, launcher, g_aprgAiurLauncherLevel > 0);
+        APRG_SetAiurField(c_gameCatalogWeapon, weapon, "DisplayEffect", player, "APRogueAiurDamage", g_aprgAiurLauncherLevel > 0);
+        APRG_SetAiurField(c_gameCatalogWeapon, weapon, "Period", player, attackPeriod, g_aprgAiurLauncherLevel > 0);
+        i = i + 1;
+    }
+    // Preserve scarab launch delay, ammo consumption and replenishment. Only
+    // the final launch is replaced, using the original scarab mover.
+    APRG_SetAiurField(c_gameCatalogEffect, "AP_ScarabLaunchSet", "EffectArray[2]", player, "APRogueAiurScarabLauncher", g_aprgAiurLauncherLevel >= 2);
+    APRG_SetAiurField(c_gameCatalogEffect, "ScarabLaunchSet", "EffectArray[2]", player, "APRogueAiurNativeScarabLauncher", g_aprgAiurLauncherLevel >= 2);
+    APRG_SetAiurField(c_gameCatalogWeapon, "AP_ReaverScarabsLaunch", "Period", player, "7", g_aprgAiurLauncherLevel >= 2);
+    APRG_SetAiurField(c_gameCatalogWeapon, "ReaverScarabsLaunch", "Period", player, "7", g_aprgAiurLauncherLevel >= 2);
+    APRG_ApplyAiurReaverDeath("AP_Reaver", player, g_aprgAiurLauncherLevel >= 2);
+    APRG_ApplyAiurReaverDeath("Reaver", player, g_aprgAiurLauncherLevel >= 2);
+    g_aprgAiurLauncherApplied = g_aprgAiurLauncher;
+    g_aprgAiurLauncherAppliedLevel = g_aprgAiurLauncherLevel;
+}
+
+void APRG_SetDragoonGloryType(string unitType, string weapon, string behavior, int player, bool enabled) {
+    int count;
+    int index;
+    int i;
+    string path;
+    unitgroup dragoons;
+    unit dragoon;
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, unitType)) { return; }
+    APRG_SetAiurField(c_gameCatalogWeapon, weapon, "TargetFilters", player,
+        "Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable", enabled);
+    count = CatalogFieldValueCount(c_gameCatalogUnit, unitType, "BehaviorArray", player);
+    index = 0;
+    while (index < count && CatalogFieldValueGet(c_gameCatalogUnit, unitType, "BehaviorArray[" + IntToString(index) + "].Link", player) != behavior) { index += 1; }
+    if (enabled || index < count) {
+        path = "BehaviorArray[" + IntToString(index) + "].Link";
+        if (enabled) { CatalogFieldValueSet(c_gameCatalogUnit, unitType, path, player, behavior); }
+        else { CatalogFieldValueSet(c_gameCatalogUnit, unitType, path, player, ""); }
+    }
+    // Apply once to existing units; future units inherit the catalog behavior.
+    dragoons = UnitGroup(unitType, player, RegionPlayableMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(dragoons, c_unitCountAlive);
+    while (i > 0) {
+        dragoon = UnitGroupUnitFromEnd(dragoons, i);
+        if (enabled && UnitBehaviorCount(dragoon, behavior) == 0) { UnitBehaviorAdd(dragoon, behavior, dragoon, 1); }
+        else if (!enabled && UnitBehaviorCount(dragoon, behavior) > 0) { UnitBehaviorRemove(dragoon, behavior, 1); }
+        i -= 1;
+    }
+}
+
+void APRG_ApplyDragoonGlory(int player) {
+    int enabled;
+    enabled = 0;
+    if (g_aprgDragoonGlory) { enabled = 1; }
+    if (enabled == g_aprgDragoonGloryApplied) { return; }
+    if (enabled == 0 && g_aprgDragoonGloryApplied < 0) {
+        g_aprgDragoonGloryApplied = 0;
+        return;
+    }
+    APRG_SetDragoonGloryType("AP_Dragoon", "AP_Dragoon", "APRogueGloryEquipped", player, g_aprgDragoonGlory);
+    APRG_SetDragoonGloryType("Dragoon", "Dragoon", "APRogueGloryNativeEquipped", player, g_aprgDragoonGlory);
+    g_aprgDragoonGloryApplied = enabled;
+}
+
+bool APRG_GloryDragoonCreated_Func(bool testConds, bool runActions) {
+    unit dragoon;
+    string behavior;
+    if (!runActions) { return true; }
+    dragoon = EventUnitCreatedUnit();
+    if (dragoon == null || UnitGetOwner(dragoon) != APRG_GetPrimaryPlayer()) { return true; }
+    // Explicit self-casters keep landing/search/death effects on the payload,
+    // rather than inheriting the firing Dragoon's effect context.
+    if (UnitGetType(dragoon) == "APRogueGloryZealot") {
+        if (UnitBehaviorCount(dragoon, "APRogueGloryProtection") == 0) { UnitBehaviorAdd(dragoon, "APRogueGloryProtection", dragoon, 1); }
+        if (UnitBehaviorCount(dragoon, "APRogueGloryWhirlwind") == 0) { UnitBehaviorAdd(dragoon, "APRogueGloryWhirlwind", dragoon, 1); }
+        return true;
+    }
+    if (UnitGetType(dragoon) == "APRogueGlorySolarEmitter") {
+        if (UnitBehaviorCount(dragoon, "APRogueGlorySolarWait") == 0) { UnitBehaviorAdd(dragoon, "APRogueGlorySolarWait", dragoon, 1); }
+        return true;
+    }
+    if (!g_aprgDragoonGlory) { return true; }
+    if (UnitGetType(dragoon) == "AP_Dragoon") { behavior = "APRogueGloryEquipped"; }
+    else if (UnitGetType(dragoon) == "Dragoon") { behavior = "APRogueGloryNativeEquipped"; }
+    else { return true; }
+    if (UnitBehaviorCount(dragoon, behavior) == 0) { UnitBehaviorAdd(dragoon, behavior, dragoon, 1); }
+    return true;
+}
+
+void APRG_SetFusionReady(int player, int ready) {
+    if (g_aprgFusionReady == ready) { return; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueNovaCombineReady", ready);
+    g_aprgFusionReady = ready;
+}
+
+void APRG_SyncBoyfriendCloak() {
+    bool cloaked;
+    if (g_aprgBoyfriendLevel <= 0 || g_aprgLoveEndTime >= 0.0 ||
+        g_aprgShopNova == null || !UnitIsAlive(g_aprgShopNova) ||
+        g_aprgBoyfriend == null || !UnitIsAlive(g_aprgBoyfriend)) { return; }
+    cloaked = UnitTestState(g_aprgShopNova, c_unitStateCloaked);
+    if (cloaked && UnitBehaviorCount(g_aprgBoyfriend, "APRogueBoyfriendCloak") == 0) {
+        UnitBehaviorAdd(g_aprgBoyfriend, "APRogueBoyfriendCloak", g_aprgShopNova, 1);
+    }
+    else if (!cloaked && UnitBehaviorCount(g_aprgBoyfriend, "APRogueBoyfriendCloak") > 0) {
+        UnitBehaviorRemove(g_aprgBoyfriend, "APRogueBoyfriendCloak", 1);
+    }
+}
+
+void APRG_EndLove(int player, bool grantUnits) {
+    unitgroup created;
+    point spawn;
+    // Clear first, so duplicate callbacks or deaths cannot grant extra units.
+    if (g_aprgLoveEndTime < 0.0) { return; }
+    g_aprgLoveEndTime = -1.0;
+    if (g_aprgFusionNova != null) {
+        libNtve_gf_ShowHideUnit(g_aprgFusionNova, !(g_aprgFusionNovaHidden));
+        libNtve_gf_PauseUnit(g_aprgFusionNova, g_aprgFusionNovaPaused);
+        UnitSetState(g_aprgFusionNova, c_unitStateInvulnerable, g_aprgFusionNovaInvulnerable);
+    }
+    if (g_aprgFusionTosh != null) {
+        libNtve_gf_ShowHideUnit(g_aprgFusionTosh, !(g_aprgFusionToshHidden));
+        libNtve_gf_PauseUnit(g_aprgFusionTosh, g_aprgFusionToshPaused);
+        UnitSetState(g_aprgFusionTosh, c_unitStateInvulnerable, g_aprgFusionToshInvulnerable);
+    }
+    if (g_aprgLoveCrystal != null) { UnitRemove(g_aprgLoveCrystal); }
+    g_aprgLoveCrystal = null;
+    if (grantUnits && g_aprgFusionNova != null && UnitIsAlive(g_aprgFusionNova) &&
+        g_aprgFusionTosh != null && UnitIsAlive(g_aprgFusionTosh)) {
+        spawn = g_aprgLovePoint;
+        created = APRG_CreatePlayerUnitsSafe(1, "AP_Spectre", player, spawn, 270.0);
+        if (g_aprgBoyfriendLevel >= 3) {
+            created = APRG_CreatePlayerUnitsSafe(1, "AP_Ghost", player, spawn, 270.0);
+        }
+        UnitSelect(g_aprgFusionNova, player, true);
+    }
+    g_aprgFusionNova = null;
+    g_aprgFusionTosh = null;
+}
+
+void APRG_CancelLoveGathering() {
+    if (!g_aprgLoveGathering) { return; }
+    g_aprgLoveGathering = false;
+    g_aprgLoveGatherDeadline = -1.0;
+    if (g_aprgFusionNova != null && UnitIsAlive(g_aprgFusionNova)) {
+        libNtve_gf_UnitAbilityRemoveCooldown(g_aprgFusionNova, "APRogueNovaCombine", "APRogueNovaCombine");
+    }
+    g_aprgFusionNova = null;
+    g_aprgFusionTosh = null;
+}
+
+void APRG_BeginLoveFusion(int player) {
+    unitgroup created;
+    created = UnitCreate(1, "APRogueLoveCrystal", c_unitCreateIgnorePlacement, player, g_aprgLovePoint, UnitGetFacing(g_aprgFusionNova));
+    g_aprgLoveCrystal = UnitGroupUnitFromEnd(created, 1);
+    if (g_aprgLoveCrystal == null) { APRG_CancelLoveGathering(); return; }
+    g_aprgFusionNovaHidden = UnitTestState(g_aprgFusionNova, c_unitStateHidden);
+    g_aprgFusionNovaPaused = libNtve_gf_UnitIsPaused(g_aprgFusionNova);
+    g_aprgFusionNovaInvulnerable = UnitTestState(g_aprgFusionNova, c_unitStateInvulnerable);
+    g_aprgFusionToshHidden = UnitTestState(g_aprgFusionTosh, c_unitStateHidden);
+    g_aprgFusionToshPaused = libNtve_gf_UnitIsPaused(g_aprgFusionTosh);
+    g_aprgFusionToshInvulnerable = UnitTestState(g_aprgFusionTosh, c_unitStateInvulnerable);
+    libNtve_gf_ShowHideUnit(g_aprgFusionNova, !(true));
+    libNtve_gf_PauseUnit(g_aprgFusionNova, true);
+    UnitSetState(g_aprgFusionNova, c_unitStateInvulnerable, true);
+    libNtve_gf_ShowHideUnit(g_aprgFusionTosh, !(true));
+    libNtve_gf_PauseUnit(g_aprgFusionTosh, true);
+    UnitSetState(g_aprgFusionTosh, c_unitStateInvulnerable, true);
+    UnitSelect(g_aprgFusionNova, player, false);
+    UnitSelect(g_aprgLoveCrystal, player, true);
+    g_aprgLoveEndTime = GameGetMissionTime() + 5.0;
+    APRG_SetFusionReady(player, 0);
+
+    g_aprgLoveGathering = false;
+    g_aprgLoveGatherDeadline = -1.0;
+}
+
+void APRG_TickLoveGathering(int player, fixed now) {
+    string ability;
+    point target;
+    if (!g_aprgLoveGathering) { return; }
+    if (g_aprgFusionNova == null || !UnitIsAlive(g_aprgFusionNova) ||
+        g_aprgFusionTosh == null || !UnitIsAlive(g_aprgFusionTosh) ||
+        libNtve_gf_UnitIsPaused(g_aprgFusionNova) || libNtve_gf_UnitIsPaused(g_aprgFusionTosh) ||
+        UnitGetOwner(g_aprgFusionNova) != player || UnitGetOwner(g_aprgFusionTosh) != player ||
+        now >= g_aprgLoveGatherDeadline) { APRG_CancelLoveGathering(); return; }
+    // A player-issued stop, attack, or move to another destination cancels
+    // gathering. Auto-orders are suspended while the two heroes approach.
+    if (UnitOrderCount(g_aprgFusionNova) > 0) {
+        ability = AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(g_aprgFusionNova, 0)));
+        target = OrderGetTargetPoint(UnitOrder(g_aprgFusionNova, 0));
+        if (ability != "move" || (target != null && DistanceBetweenPoints(target, g_aprgLovePoint) > 1.0)) { APRG_CancelLoveGathering(); return; }
+    }
+    else if (DistanceBetweenPoints(UnitGetPosition(g_aprgFusionNova), g_aprgLovePoint) > 1.0) { APRG_CancelLoveGathering(); return; }
+    if (DistanceBetweenPoints(UnitGetPosition(g_aprgFusionNova), g_aprgLovePoint) <= 1.0 &&
+        DistanceBetweenPoints(UnitGetPosition(g_aprgFusionTosh), g_aprgLovePoint) <= 1.0 &&
+        DistanceBetweenPoints(UnitGetPosition(g_aprgFusionNova), UnitGetPosition(g_aprgFusionTosh)) <= 1.5) {
+        APRG_BeginLoveFusion(player);
+    }
+}
+
+bool APRG_RomanceCombine_Func(bool testConds, bool runActions) {
+    int player;
+    unit nova;
+    point midpoint;
+    if (!runActions || !g_aprgStarted || g_aprgBoyfriendLevel < 2 || g_aprgLoveGathering || g_aprgLoveEndTime >= 0.0) { return true; }
+    player = APRG_GetPrimaryPlayer();
+    nova = EventUnit();
+    if (nova == null || nova != g_aprgShopNova || !UnitIsAlive(nova) ||
+        UnitGetOwner(nova) != player || g_aprgBoyfriend == null || !UnitIsAlive(g_aprgBoyfriend)) { return true; }
+    midpoint = Point((PointGetX(UnitGetPosition(nova)) + PointGetX(UnitGetPosition(g_aprgBoyfriend))) / 2.0,
+                     (PointGetY(UnitGetPosition(nova)) + PointGetY(UnitGetPosition(g_aprgBoyfriend))) / 2.0);
+    g_aprgLovePoint = APRG_FindGroundPointNear(midpoint, 0.0, 2.0);
+    if (g_aprgLovePoint == null) { libNtve_gf_UnitAbilityRemoveCooldown(nova, "APRogueNovaCombine", "APRogueNovaCombine"); return true; }
+    g_aprgFusionNova = nova;
+    g_aprgFusionTosh = g_aprgBoyfriend;
+    g_aprgLoveGathering = true;
+    g_aprgLoveGatherDeadline = GameGetMissionTime() + 30.0;
+    APRG_SetFusionReady(player, 0);
+    APRG_OrderStandardMove(nova, g_aprgLovePoint);
+    APRG_OrderStandardMove(g_aprgBoyfriend, g_aprgLovePoint);
+    return true;
+}
+
+bool APRG_RomanceDeath_Func(bool testConds, bool runActions) {
+    unit dead;
+    int player;
+    if (!runActions || g_aprgBoyfriendLevel <= 0) { return true; }
+    dead = EventUnit();
+    if (dead != g_aprgShopNova && dead != g_aprgBoyfriend) { return true; }
+    player = APRG_GetPrimaryPlayer();
+    APRG_CancelLoveGathering();
+    APRG_EndLove(player, false);
+    g_aprgBoyfriendReviveTime = GameGetMissionTime() + 60.0;
+    APRG_SetFusionReady(player, 0);
+    if (dead == g_aprgShopNova && g_aprgBoyfriend != null && UnitIsAlive(g_aprgBoyfriend)) { UnitKill(g_aprgBoyfriend); }
+    return true;
+}
+
+
+// Install into the effective weapon submenu, after AP's load-time restrictions.
+// Runs once for a new Nova handle/configuration, not once per UI frame.
+unit g_aprgCombineBoundNova = null;
+trigger g_aprgNexusWarpCreatedTrigger;
+
+void APRG_EnsureNovaCombine(int player) {
+    int cards;
+    int card;
+    int buttons;
+    int i;
+    string path;
+    string basePath;
+    bool found;
+    if (g_aprgBoyfriendLevel < 2 || g_aprgShopNova == null || !UnitIsAlive(g_aprgShopNova)) { return; }
+    if (g_aprgCombineBoundNova == g_aprgShopNova) { return; }
+    TechTreeAbilityAllow(player, AbilityCommand("APRogueNovaCombine", 0), true);
+    if (UnitAbilityExists(g_aprgShopNova, "APRogueNovaCombine")) { UnitAbilityEnable(g_aprgShopNova, "APRogueNovaCombine", true); }
+    UnitAbilityShow(g_aprgShopNova, "APRogueNovaCombine", true);
+    UnitAbilityEnable(g_aprgShopNova, "APRogueNovaCombine", true);
+    cards = CatalogFieldValueCount(c_gameCatalogUnit, "AP_NovaHero", "CardLayouts", player);
+    card = 0;
+    while (card < cards) {
+        path = "CardLayouts[" + IntToString(card) + "]";
+        if (CatalogFieldValueGet(c_gameCatalogUnit, "AP_NovaHero", path + ".CardId", player) == "WPN1") {
+            path += ".LayoutButtons";
+            buttons = CatalogFieldValueCount(c_gameCatalogUnit, "AP_NovaHero", path, player);
+            i = 0;
+            found = false;
+            while (i < buttons && !found) {
+                basePath = path + "[" + IntToString(i) + "]";
+                if (CatalogFieldValueGet(c_gameCatalogUnit, "AP_NovaHero", basePath + ".Face", player) == "APRogueNovaCombine") { found = true; }
+                else { i += 1; }
+            }
+            basePath = path + "[" + IntToString(i) + "]";
+            CatalogFieldValueSet(c_gameCatalogUnit, "AP_NovaHero", basePath + ".Face", player, "APRogueNovaCombine");
+            CatalogFieldValueSet(c_gameCatalogUnit, "AP_NovaHero", basePath + ".Type", player, "AbilCmd");
+            CatalogFieldValueSet(c_gameCatalogUnit, "AP_NovaHero", basePath + ".AbilCmd", player, "APRogueNovaCombine,Execute");
+            CatalogFieldValueSet(c_gameCatalogUnit, "AP_NovaHero", basePath + ".Row", player, "1");
+            CatalogFieldValueSet(c_gameCatalogUnit, "AP_NovaHero", basePath + ".Column", player, "1");
+            g_aprgCombineBoundNova = g_aprgShopNova;
+            return;
+        }
+        card += 1;
+    }
+}
+
+void APRG_BindNexusWarp(unit nexus, int player) {
+    string unitType;
+    if (nexus == null || !UnitIsAlive(nexus) || UnitGetOwner(nexus) != player) { return; }
+    unitType = UnitGetType(nexus);
+    if (unitType != "AP_Nexus" && unitType != "Nexus") { return; }
+    if (UnitAbilityExists(nexus, "APRogueBuildProtossMercenaryStructure")) { UnitAbilityEnable(nexus, "APRogueBuildProtossMercenaryStructure", true); }
+    APRG_SyncProtossContractPermission(player);
+    UnitAbilityShow(nexus, "APRogueBuildProtossMercenaryStructure", true);
+    UnitAbilityEnable(nexus, "APRogueBuildProtossMercenaryStructure", APRG_HasProgression(APRG_PROGRESSION_PROTOSS_CONTRACTS));
+    APRG_AddCommandCardButton(player, unitType, "APRogueBuildProtossMercenaryStructure", "APRogueBuildProtossMercenaryStructure,Build1", 1, 0);
+}
+
+void APRG_RefreshNexusWarp(int player) {
+    unitgroup nexuses;
+    int i;
+    APRG_SyncProtossContractPermission(player);
+    TechTreeUnitAllow(player, "APRogueProtossMercenaryStructure", APRG_HasProgression(APRG_PROGRESSION_PROTOSS_CONTRACTS));
+    if (APRG_HasProgression(APRG_PROGRESSION_PROTOSS_CONTRACTS)) {
+        TechTreeUpgradeAllow(player, "APRogueUnlockProtossContracts", true);
+        if (TechTreeUpgradeCount(player, "APRogueUnlockProtossContracts", c_techCountCompleteOnly) < 1) { TechTreeUpgradeAddLevel(player, "APRogueUnlockProtossContracts", 1); }
+    }
+    nexuses = UnitGroup("AP_Nexus", player, RegionPlayableMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(nexuses, c_unitCountAlive);
+    while (i > 0) { APRG_BindNexusWarp(UnitGroupUnitFromEnd(nexuses, i), player); i -= 1; }
+    nexuses = UnitGroup("Nexus", player, RegionPlayableMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(nexuses, c_unitCountAlive);
+    while (i > 0) { APRG_BindNexusWarp(UnitGroupUnitFromEnd(nexuses, i), player); i -= 1; }
+    APRG_RefreshProtossMercenaryStructures(player);
+}
+
+void APRG_BindDeathWhirlwind(unit zealot, int player) {
+    if (!g_aprgDeathWhirlwind || zealot == null || !UnitIsAlive(zealot)) { return; }
+    if (UnitGetOwner(zealot) != player || UnitGetType(zealot) != "AP_ZealotAiur") { return; }
+    if (!UnitAbilityExists(zealot, "APRogueDeathWhirlwind")) { return; }
+    UnitAbilityShow(zealot, "AP_VoidZealotWhirlwind", false);
+    UnitAbilityEnable(zealot, "AP_VoidZealotWhirlwind", false);
+    UnitAbilityShow(zealot, "APRogueDeathWhirlwind", true);
+    UnitAbilityEnable(zealot, "APRogueDeathWhirlwind", true);
+}
+
+void APRG_ApplyDeathWhirlwind(int player) {
+    int cards;
+    int card;
+    int buttons;
+    int i;
+    string path;
+    string face;
+    unitgroup zealots;
+    if (!g_aprgDeathWhirlwind) { return; }
+    TechTreeAbilityAllow(player, AbilityCommand("APRogueDeathWhirlwind", 0), true);
+    cards = CatalogFieldValueCount(c_gameCatalogUnit, "AP_ZealotAiur", "CardLayouts", player);
+    card = 0;
+    while (card < cards) {
+        path = "CardLayouts[" + IntToString(card) + "].LayoutButtons";
+        buttons = CatalogFieldValueCount(c_gameCatalogUnit, "AP_ZealotAiur", path, player);
+        i = 0;
+        while (i < buttons) {
+            face = CatalogFieldValueGet(c_gameCatalogUnit, "AP_ZealotAiur", path + "[" + IntToString(i) + "].Face", player);
+            if (face == "AP_VoidZealotWhirlwind") {
+                CatalogFieldValueSet(c_gameCatalogUnit, "AP_ZealotAiur", path + "[" + IntToString(i) + "].Face", player, "APRogueDeathWhirlwind");
+                CatalogFieldValueSet(c_gameCatalogUnit, "AP_ZealotAiur", path + "[" + IntToString(i) + "].AbilCmd", player, "APRogueDeathWhirlwind,Execute");
+            }
+            i += 1;
+        }
+        card += 1;
+    }
+    zealots = UnitGroup("AP_ZealotAiur", player, null, UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(zealots, c_unitCountAlive);
+    while (i > 0) { APRG_BindDeathWhirlwind(UnitGroupUnitFromEnd(zealots, i), player); i -= 1; }
+}
+
+bool APRG_NexusWarpCreated_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions || !g_aprgStarted) { return true; }
+    player = APRG_GetPrimaryPlayer();
+    APRG_BindNexusWarp(EventUnitCreatedUnit(), player);
+    APRG_BindProtossMercenaryStructure(EventUnitCreatedUnit(), player);
+    APRG_BindDeathWhirlwind(EventUnitCreatedUnit(), player);
+    return true;
+}
+
+void APRG_TickNovaRomance(int player, fixed now) {
+    unitgroup created;
+    point spawn;
+    fixed distance;
+    string currentAbility;
+    bool novaAlive;
+    if (g_aprgBoyfriendLevel <= 0) { return; }
+    APRG_EnsureNovaCombine(player);
+    if (g_aprgLoveGathering) { APRG_TickLoveGathering(player, now); return; }
+    novaAlive = g_aprgShopNova != null && UnitIsAlive(g_aprgShopNova);
+    if (g_aprgLoveEndTime >= 0.0) {
+        if (!novaAlive || g_aprgFusionTosh == null || !UnitIsAlive(g_aprgFusionTosh)) { APRG_EndLove(player, false); }
+        else if (now >= g_aprgLoveEndTime) { APRG_EndLove(player, true); }
+        return;
+    }
+    if (!novaAlive || UnitGetType(g_aprgShopNova) != "AP_NovaHero") {
+        APRG_SetFusionReady(player, 0);
+        return;
+    }
+    if (g_aprgBoyfriend == null || !UnitIsAlive(g_aprgBoyfriend)) {
+        if (now < g_aprgBoyfriendReviveTime) { return; }
+        spawn = APRG_FindGroundPointNear(UnitGetPosition(g_aprgShopNova), 1.0, 3.0);
+        if (spawn == null) { spawn = UnitGetPosition(g_aprgShopNova); }
+        created = UnitCreate(1, "APRogueNovaTosh", c_unitCreateIgnorePlacement, player, spawn, UnitGetFacing(g_aprgShopNova));
+        g_aprgBoyfriend = UnitGroupUnitFromEnd(created, 1);
+        if (g_aprgBoyfriend == null) { return; }
+        UnitSetState(g_aprgBoyfriend, c_unitStateUsingSupply, false);
+    }
+    // Remove only our mirrored cloak. Never alter Nova's suit or gadget state.
+    APRG_SyncBoyfriendCloak();
+    distance = DistanceBetweenPoints(UnitGetPosition(g_aprgShopNova), UnitGetPosition(g_aprgBoyfriend));
+    if (g_aprgBoyfriendLevel >= 2) { APRG_SetFusionReady(player, 1); }
+    else { APRG_SetFusionReady(player, 0); }
+    // Never interrupt a spell or channel. Nuclear Strike is not equipped.
+    currentAbility = "";
+    if (UnitOrderCount(g_aprgBoyfriend) > 0) { currentAbility = AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(g_aprgBoyfriend, 0))); }
+    if (currentAbility != "" && currentAbility != "move" && currentAbility != "attack" && currentAbility != "stop") { return; }
+    if (now >= g_aprgBoyfriendSpellTime) {
+        g_aprgBoyfriendSpellTime = now + 2.0;
+        if (APRG_TryToshDefensiveShield(g_aprgBoyfriend) || APRG_TryFriendlyAutonomousAbility(g_aprgBoyfriend, player)) { return; }
+    }
+    if (now >= g_aprgBoyfriendOrderTime) {
+        g_aprgBoyfriendOrderTime = now + 2.0;
+        if (distance > 20.0) {
+            spawn = APRG_FindGroundPointNear(UnitGetPosition(g_aprgShopNova), 1.0, 3.0);
+            if (spawn != null) { UnitSetPosition(g_aprgBoyfriend, spawn, false); }
+        }
+        if (distance > 6.0) { APRG_OrderStandardMove(g_aprgBoyfriend, UnitGetPosition(g_aprgShopNova)); }
+        else if (UnitOrderCount(g_aprgBoyfriend) == 0) { APRG_OrderAttackMove(g_aprgBoyfriend, UnitGetPosition(g_aprgShopNova)); }
+    }
+}
+
+bool APRG_RomanceConfig_Func(bool testConds, bool runActions) {
+    int level;
+    int aiur;
+    int glory;
+    int death;
+    int player;
+    int growth;
+    if (!runActions) { return true; }
+    level = StringToInt(StringWord(EventChatMessage(false), 2));
+    aiur = StringToInt(StringWord(EventChatMessage(false), 3));
+    // The optional fourth word preserves compatibility with older launchers.
+    glory = StringToInt(StringWord(EventChatMessage(false), 4));
+    death = StringToInt(StringWord(EventChatMessage(false), 5));
+    if (StringWord(EventChatMessage(false),6) != "") { APRG_ConfigureRelicMask(StringToInt(StringWord(EventChatMessage(false),6))); }
+    if (StringWord(EventChatMessage(false),7) != "") { APRG_ConfigureTeaMaster(StringToInt(StringWord(EventChatMessage(false),7)) > 0, StringToInt(StringWord(EventChatMessage(false),8)) > 0); }
+    if (level < 0 || level > 3 || aiur < 0 || aiur > 3) { return true; }
+    player = APRG_GetPrimaryPlayer();
+    // The client has sent this level since the first tentacle port. Consume it
+    // independently of the long startup handshake, preserving other tech bits.
+    if (StringWord(EventChatMessage(false),9) != "") {
+        growth = StringToInt(StringWord(EventChatMessage(false),9));
+        if (growth >= 0 && growth <= 3) {
+            g_aprgProgressionFlags = (g_aprgProgressionFlags & ~3072) | (growth << 10);
+            g_aprgTransferredTechFlags = -1;
+            g_aprgNextSpineGrowthSync = 0.0;
+            APRG_TickTransferredTechs(player,GameGetMissionTime());
+        }
+    }
+    g_aprgCombineBoundNova = null;
+    g_aprgBoyfriendLevel = level;
+    g_aprgAiurLauncher = aiur > 0;
+    g_aprgAiurLauncherLevel = aiur;
+    g_aprgDragoonGlory = glory == 1;
+    g_aprgDeathWhirlwind = death == 1;
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueNovaBoyfriend", level);
+    if (level > 0) {
+        TechTreeAbilityAllow(player, AbilityCommand("APRogueBoyfriend_MindBlast", 0), true);
+        TechTreeAbilityAllow(player, AbilityCommand("APRogueBoyfriend_Consumption", 0), true);
+        TechTreeAbilityAllow(player, AbilityCommand("APRogueBoyfriend_VoodooShield", 0), true);
+    }
+    APRG_EnsureNovaCombine(player);
+    APRG_RefreshNexusWarp(player);
+    APRG_ApplyAiurLauncher(player);
+    APRG_ApplyDragoonGlory(player);
+    APRG_ApplyDeathWhirlwind(player);
+    return true;
+}
+
+bool APRG_ProtossContractTech_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions) { return true; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        APRG_SyncProtossContractPermission(player);
+        APRG_RefreshProtossMercenaryStructures(player);
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+void APRG_RomanceInit() {
+    trigger contractTech;
+    g_aprgGloryDragoonCreatedTrigger = TriggerCreate("APRG_GloryDragoonCreated_Func");
+    TriggerAddEventUnitCreated(g_aprgGloryDragoonCreatedTrigger, null, null, null);
+    g_aprgAiurReaverCreatedTrigger = TriggerCreate("APRG_AiurReaverCreated_Func");
+    // Native filters here refer to the creator ability/behavior, not unit type.
+    TriggerAddEventUnitCreated(g_aprgAiurReaverCreatedTrigger, null, null, null);
+    contractTech = TriggerCreate("APRG_ProtossContractTech_Func");
+    TriggerAddEventChatMessage(contractTech, c_playerAny, "?GiveProtossTech", false);
+    g_aprgNexusWarpCreatedTrigger = TriggerCreate("APRG_NexusWarpCreated_Func");
+    TriggerAddEventUnitCreated(g_aprgNexusWarpCreatedTrigger, null, null, null);
+    g_aprgRomanceConfigTrigger = TriggerCreate("APRG_RomanceConfig_Func");
+    TriggerAddEventChatMessage(g_aprgRomanceConfigTrigger, c_playerAny, "?SlayRomance", false);
+    g_aprgRomanceDeathTrigger = TriggerCreate("APRG_RomanceDeath_Func");
+    TriggerAddEventUnitDied(g_aprgRomanceDeathTrigger, null);
+    g_aprgRomanceCombineTrigger = TriggerCreate("APRG_RomanceCombine_Func");
+    TriggerAddEventUnitAbility(g_aprgRomanceCombineTrigger, null, AbilityCommand("APRogueNovaCombine", 0), c_unitAbilStageComplete, false);
+}

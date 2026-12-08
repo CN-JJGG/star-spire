@@ -1,0 +1,2070 @@
+{
+  "slippery_bridge": {
+    "title": "Slippery Bridge",
+    "zh": "滑脚栈桥",
+    "type": "negative",
+    "layout": "narrative_scene",
+    "scene_art": "events/slippery_bridge.png",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "description": [
+      "Outside the station hull hangs a frosted maintenance catwalk above the dark abyss of deep space.\nGales slam against your visor while every metal strut groans under the storm...\nYour adjutant crackles on comms: \"Commander, the forward bulkhead is jammed—do we dash across right now, or hold on a little longer?\"",
+      "空间站外接了一截结满冻雨的维修栈桥，底下就是黑洞洞的深空。\n狂风一阵接一阵地往头盔面罩上砸，整座金属桥都在咯吱、咯吱地呻吟，眼看下一秒就要散架了……\n副官在通讯里急得直喊：“长官，前面有东西卡住了——您是现在硬跨过去，还是再抓紧栏杆撑一会儿？”"
+    ],
+    "options": [
+      {
+        "id": "cross",
+        "title": "Sprint Across",
+        "title_zh": "跨越",
+        "discard_locked_unit": true,
+        "outcome": "With a sickening SNAP behind you, half the catwalk slides into the void—taking that unlucky squad with it. You dive through the far airlock.",
+        "outcome_zh": "你咬咬牙往前一蹿，身后“咔嚓”一声脆响！半截桥面连着那队倒霉蛋直接滑进了深空。你头也不回地滚进了对面的气密门。"
+      },
+      {
+        "id": "hold_on",
+        "title": "Hold On a Little Longer",
+        "title_zh": "再撑一会",
+        "discard": "upgrade",
+        "reroll_option": "cross",
+        "keep_open": true,
+        "outcome": "A sharper crosswind knocks a tactical data disc out of your vest—yet through the sleet, you make out a different silhouette on the far end.",
+        "outcome_zh": "一阵更猛的侧风把你掀了个趔趄，怀里的战术数据盘飞出去一块！不过趁这工夫，你总算看清了桥头那边站着的到底是谁……"
+      }
+    ],
+    "conditions": {
+      "min_units": 6
+    },
+    "highlights": {
+      "黑洞洞的深空": [
+        "B59AE9",
+        false
+      ],
+      "狂风": [
+        "EF8580",
+        true
+      ],
+      "咯吱、咯吱": [
+        "C4D96C",
+        true
+      ],
+      "咔嚓": [
+        "EF8580",
+        true
+      ],
+      "战术数据盘": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "future_of_consumables": {
+    "title": "The Future of Consumables?",
+    "zh": "消耗品的未来？",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/future_of_consumables.png",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "description": [
+      "In a corner corridor hums an industrial compactor with a crooked sticky note slapped across the hopper:\n\"Stop drinking them—compress into chewable tablets! — An Anonymous Science Officer\"\nThe chute is sized cleanly for one standard field consumable.",
+      "转角走廊里蹲着一台嗡嗡震动的工业压缩机，机身上贴着一张歪歪扭扭的便签：\n“别喝了，压成片嚼着吃更带劲！——某不愿透露姓名的科研官”\n进料口刚好能塞进一罐标准战地消耗品。"
+    ],
+    "options": [
+      {
+        "id": "compress",
+        "title": "Feed One Consumable Into the Press",
+        "title_zh": "塞进一罐消耗品试试",
+        "discard": "potion",
+        "reward": "upgrade",
+        "overflow_credits": 150,
+        "outcome": "With a tooth-rattling CRUNCH—BANG, the machine spits out a smoking black compression chip. No clue how it works, but it hits hard.",
+        "outcome_zh": "随着一声令人牙酸的“嘎吱——砰！”，机器吐出了一枚黑漆漆、还冒着热气的压缩技术芯片。虽然不知道原理，但看起来确实比喝下去管用。"
+      },
+      {
+        "id": "dismantle",
+        "title": "Tear Down the Compactor for Scrap",
+        "title_zh": "把这破机器拆了卖废铁",
+        "gain": 90,
+        "outcome": "You have zero patience for mad scientists. Three wrenches later, the servo motors sit neatly inside your cargo hold.",
+        "outcome_zh": "你懒得陪疯子科学家胡闹，三下五除二把压缩机的伺服马达拆下来塞进了货舱。"
+      },
+      {
+        "id": "leave",
+        "title": "Walk Past Quietly",
+        "title_zh": "离这玩意远点",
+        "outcome": "The compactor keeps vibrating behind you as you pretend not to notice.",
+        "outcome_zh": "机器还在原地嗡嗡地抖个不停，你决定假装没看见。"
+      }
+    ],
+    "conditions": {
+      "min_potions": 1
+    },
+    "highlights": {
+      "嗡嗡震动": [
+        "C4D96C",
+        true
+      ],
+      "别喝了，压成片嚼着吃更带劲！——某不愿透露姓名的科研官": [
+        "E9C987",
+        false
+      ],
+      "消耗品": [
+        "94D8B6",
+        false
+      ],
+      "嘎吱——砰！": [
+        "EF8580",
+        true
+      ],
+      "压缩技术芯片": [
+        "E9C987",
+        false
+      ],
+      "嗡嗡": [
+        "C4D96C",
+        true
+      ]
+    }
+  },
+  "this_or_that": {
+    "title": "This or That?",
+    "zh": "这个还是那个？",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/this_or_that.png",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "description": [
+      "Out of a jagged crack in the floor grating jut two oil-stained gauntlets!\nThe left clutches a clinking pouch of credits; the right holds something oozing an eerie green glow.\nFrom beneath comes a rasp like sandpaper: \"This one... or that?\"",
+      "走廊金属地板的裂口里，突然“刷”地伸出两只戴着油污手套的手！\n左手攥着一袋叮当作响的军费，右手举着一个还在冒绿光的鬼东西。\n地底下传来一个沙哑得像砂纸摩擦的声音：“选这个……还是那个？”"
+    ],
+    "options": [
+      {
+        "id": "left_credits",
+        "title": "Snatch the Credit Pouch",
+        "title_zh": "拿左边的钱袋",
+        "gain": 180,
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "outcome": "You yank the pouch free—only for razor-sharp fingernails to slash across your wrist before both hands vanish into the dark.",
+        "outcome_zh": "你一把夺过钱袋，手指刚碰到袋口，下面那只手就顺势在你手腕上狠狠挠了一道，随后“嗖”地缩回了黑暗里。"
+      },
+      {
+        "id": "right_relic",
+        "title": "Grab the Glowing Relic",
+        "title_zh": "拿右边那个冒绿光的玩意",
+        "reward": "relic",
+        "relic_qualities": [
+          1,
+          2
+        ],
+        "overflow_credits": 140,
+        "effects": [
+          {
+            "id": "tea_bitter",
+            "duration": 1,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Your units deal 8% less damage for the next battle.",
+              "zhCN": "下一场战斗中，你的所有单位造成的伤害降低8%。"
+            }
+          }
+        ],
+        "outcome": "You pocket the sticky curiosity as smug cackling echoes from beneath the deck. A bad omen clings to your boots.",
+        "outcome_zh": "你抓起那个黏糊糊的玩意塞进口袋，地底立刻响起一阵得逞般的怪笑。总觉得接下来要倒点小霉了。"
+      }
+    ],
+    "highlights": {
+      "军费": [
+        "E9C987",
+        false
+      ],
+      "冒绿光": [
+        "C4D96C",
+        true
+      ],
+      "选这个……还是那个？": [
+        "EF8580",
+        true
+      ],
+      "狠狠挠了一道": [
+        "EF8580",
+        true
+      ],
+      "怪笑": [
+        "C4D96C",
+        true
+      ]
+    }
+  },
+  "self_help": {
+    "title": "Self-Help Guide",
+    "zh": "自助指南",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/self_help.jpg",
+    "description": [
+      "While wandering through town,\nyou spot a book on the ground:\n“3 Best Ways to Conquer the Koprulu Sector”\nThe book is covered in blood, which makes you suspicious.\nWill you read it?",
+      "你在逛街时，\n看到地上有一本书：\n《征服科普卢的3种最佳方法》\n这本书上血迹斑斑，所以你觉得它非常可疑。\n你要读它吗？"
+    ],
+    "options": [
+      {
+        "id": "cover",
+        "title": "Read the back cover",
+        "title_zh": "读下封底",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "You turn the book over and read the blurb:\n“Critics and followers of Amon agree: a pointy head is the best symbol of a mighty commander!”\nThe original price has been crossed out and replaced with a much lower one.",
+        "outcome_zh": "你将书反过来，读了封底上的摘要：\n“书评家和埃蒙的教徒们一致认同，尖尖的脑袋是指挥官强大的最好象征！”\n封底还有一张售价标签，原价格被划掉了，改成了一个低得多的价格。",
+        "unit_bonus": "damage"
+      },
+      {
+        "id": "passage",
+        "title": "Read a random passage",
+        "title_zh": "随便读个一段",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "You open a random page:\n“Defense for beginners: build towers in their faces!”\nThe passage proves surprisingly inspiring. You decide to try some of its advice in battle.",
+        "outcome_zh": "你随便翻到一页：\n“防御入门：塔修到对面脸上！”\n你读完了这一段，意外地相当给你启发。你决定在作战时用上其中的一些要点。",
+        "unit_bonus": "health"
+      },
+      {
+        "id": "book",
+        "title": "Read the entire book",
+        "title_zh": "读完整本书",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "What a fascinating book! Several wise words stay with you:\n“Attack: F2A.”\n“Defend: F2A.”\n“In short: F2A.”\nYour hands are covered in blood.",
+        "outcome_zh": "真是本引人入胜的书啊！有几句良言至今深刻在你的脑海之中：\n“进攻F2A。”\n“防御F2A。”\n“总之F2A。”\n你的手上沾满了血。",
+        "unit_bonus": "speed"
+      }
+    ],
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "conditions": {
+      "min_units": 1
+    }
+  },
+  "tea_master": {
+    "title": "Tea Master",
+    "zh": "茶艺大师",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/tea_master.jpg",
+    "description": [
+      "You somehow wander into a dim cabin on a space station. The room feels remarkably peaceful, with countless varieties of tea arranged all around.\n\nThe protoss inside gestures toward a selection of leaves. Each bears an elegant label announcing its extravagant price.",
+      "你不知怎么晃进了一个灯光昏暗的空间站小屋，发现里面的空间感觉非常和平，四周摆满了种类繁多的茶叶。\n\n屋子里面的星灵做出手势，让你去看一批茶叶，每一种都有雅致的标签告知你茶叶的高昂价格。"
+    ],
+    "options": [
+      {
+        "id": "shakuras",
+        "title": "Shakuras Tea",
+        "title_zh": "萨古拉斯茶",
+        "cost": 150,
+        "gain": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "He nods and begins to brew the tea.",
+        "outcome_zh": "他点了点头，开始沏茶",
+        "effects": [
+          {
+            "id": "tea_arms",
+            "description": {
+              "enUS": "At the start of each affected battle, gain one additional weapon, armor and shield upgrade level for every unit type. Stacks on top of existing upgrades.",
+              "zhCN": "战斗开始时，所有类型的武器、护甲与护盾升级各提高1级，在初始已有升级上叠加，仅本场战斗生效。"
+            },
+            "duration": 1,
+            "affects_battle": true
+          }
+        ]
+      },
+      {
+        "id": "aiur",
+        "title": "Aiur Tea",
+        "title_zh": "艾尔茶",
+        "cost": 250,
+        "gain": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "He nods and begins to brew the tea.",
+        "outcome_zh": "他点了点头，开始沏茶",
+        "effects": [
+          {
+            "id": "tea_arms",
+            "description": {
+              "enUS": "At the start of each affected battle, gain one additional weapon, armor and shield upgrade level for every unit type. Stacks on top of existing upgrades.",
+              "zhCN": "战斗开始时，所有类型的武器、护甲与护盾升级各提高1级，在初始已有升级上叠加，仅本场战斗生效。"
+            },
+            "duration": 3,
+            "affects_battle": true
+          }
+        ]
+      },
+      {
+        "id": "bitter",
+        "title": "Tea for the Uncultured",
+        "title_zh": "乳主茶",
+        "cost": 0,
+        "gain": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "You politely decline. Then—THUD—the door slams behind you. The protoss stares at you, then produces a very ugly cup. “I never imagined you were so uncultured. This tea is prepared especially for people like you…”",
+        "outcome_zh": "你礼貌地拒绝点茶，然后——\n*砰咚*\n你身后的门狠狠地关上了。这位星灵盯着你看了一会儿，然后拿出了一个很丑的杯子。\n“我从来没想到过你是乳主之人，这是专门给乳主之人准备的茶…”",
+        "effects": [
+          {
+            "id": "tea_bitter",
+            "description": {
+              "enUS": "Your units deal 8% less damage for the next battle.",
+              "zhCN": "下一场战斗中，你的所有单位造成的伤害降低8%。"
+            },
+            "duration": 1,
+            "affects_battle": true
+          }
+        ]
+      }
+    ],
+    "acts": [
+      1,
+      2
+    ],
+    "conditions": {
+      "min_credits": 200
+    }
+  },
+  "snake": {
+    "title": "!? Snake?!",
+    "zh": "！？蛇？!",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/snake.png",
+    "description": [
+      "You enter a room and notice a large hole in the floor. As you approach, an enormous serpentine creature emerges.\n“Ho ho ho! Hello, hello! Who is this? Why, hello, Commander. I have just one simple question.\nThe happiest life is F2A, of course!\nDo you agree?”",
+      "你走进一间房间，看见地上有一个大洞。当你靠近洞时，一条巨大的蛇形生物从里面钻了出来。\n“嚯嚯嚯！你好，你好啊！这是谁呀？哎呀呀，你好啊指挥官，我就问一个简单的问题。\n最幸福的人生当然就是F2A了！\n你同意吗？”"
+    ],
+    "options": [
+      {
+        "id": "agree",
+        "title": "Agree",
+        "title_zh": "同意",
+        "gain": 1000,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "“Yesss!\nIt will be worth it.\nHiss... hisss...”\nThe snake spits a shower of coins into the air!\nShocked and a little frightened, you gather the coins, thank the snake and exchange them for military credits.",
+        "outcome_zh": "“对～！\n这会很值～得的。\n嘶……嘶～嘶……”\n蛇抬起头，往上喷出了一堆金币！\n这令人震惊又有点可怕。\n你把金币收好，谢过蛇后，去把金币兑换成了军费，重新上路。",
+        "effects": [
+          {
+            "id": "snake_enemy",
+            "lifetime": "permanent",
+            "affects_battle": true,
+            "description": {
+              "zhCN": "敌人的生命值、伤害和护甲永久提高5%。",
+              "enUS": "Enemies permanently gain 5% life, damage and armor."
+            }
+          }
+        ]
+      },
+      {
+        "id": "oppose",
+        "title": "Disagree",
+        "title_zh": "反对",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "The snake looks terribly disappointed, bites you, and leaves.\nYou discover something new in your pocket.",
+        "outcome_zh": "蛇非常失望地看着你，并且咬了你一口后离开了。\n你在口袋里发现多了一些东西。",
+        "event_relic": "snake_bite"
+      }
+    ],
+    "acts": [
+      1
+    ],
+    "conditions": {
+      "exclude_relics": [
+        "snake_bite"
+      ]
+    }
+  },
+  "room_full_of_cheese": {
+    "title": "Room Full of Cheese",
+    "zh": "满屋芝士",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/room_full_of_cheese.png",
+    "acts": [
+      1,
+      2
+    ],
+    "description": [
+      "You crack open the airlock and nearly faint under a wall of rich dairy aroma.\nCheddar ceiling panels. Parmesan consoles. Even the fire extinguisher is sculpted out of butter.\nWho on earth built a cheese bunker in the Koprulu Sector? Worse yet—it smells incredible.",
+      "你推开气密门，差点被一股浓得化不开的奶香熏得背过气去。\n天花板是切达干酪，控制台是帕玛森硬酪，连墙角那个灭火器都是用奶油雕的！\n到底是谁吃饱了撑的在科普卢星区建了这么个地方？关键是……闻着居然还挺香。"
+    ],
+    "options": [
+      {
+        "id": "feast",
+        "title": "Gorge on Aged Artisanal Cheese",
+        "title_zh": "狂炫一口“精选陈年芝士”",
+        "unit_bonus": "health",
+        "effects": [
+          {
+            "id": "tea_bitter",
+            "duration": 1,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Overstuffed: units deal 8% less damage next battle.",
+              "zhCN": "吃太撑了：下一场战斗我方单位伤害降低8%。"
+            }
+          }
+        ],
+        "outcome": "Your troopers lean over the console and chow down. It packs serious staying power—though everyone now feels a bit sluggish.",
+        "outcome_zh": "你带着一队士兵趴在控制台上大快朵颐。别说，这玩意抗揍是真顶用，就是大伙儿现在撑得有点使不上劲……"
+      },
+      {
+        "id": "pack",
+        "title": "Wrap a Block as Field Rations",
+        "title_zh": "打包一块当战地消耗品",
+        "reward": "potion",
+        "potion_qualities": [
+          1,
+          2
+        ],
+        "overflow_credits": 120,
+        "outcome": "You slice a hefty wedge and seal it in foil. Best not to ask how it got here—it works.",
+        "outcome_zh": "你切了一大块用锡纸裹好塞进补给箱。只要不去想它是什么做的，其实还挺抗饿的。"
+      },
+      {
+        "id": "emblems",
+        "title": "Pry the Gold Emblems Off the Wall",
+        "title_zh": "抠掉墙上嵌着的军徽",
+        "gain": 150,
+        "outcome": "Dairy leaves you cold. You pop the gilded trim clean off the bulkheads and head out.",
+        "outcome_zh": "你对奶酪毫无兴趣，顺手把墙上那几块纯金装饰条撬了下来。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "highlights": {
+      "到底是谁吃饱了撑的": [
+        "EF8580",
+        true
+      ],
+      "大快朵颐": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "brain_leech": {
+    "title": "Brain Leech",
+    "zh": "脑蛭",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/brain_leech.png",
+    "acts": [
+      1,
+      2
+    ],
+    "description": [
+      "A translucent zerg brain-leech has suctioned onto your adjutant's tactical visor, wriggling while a tinny synth-voice croaks:\n\"Show... tactics... give... shiny...\"\nYour adjutant looks pale: \"Commander, this thing is creeping toward my forehead—make a call, fast!\"",
+      "一只半透明的异虫小脑蛭正死死吸在副官的战术目镜上，一边蠕动一边用生硬的合成音嘟囔：\n“给……看……战术……给你……好东西……”\n副官的脸都绿了：“长官，这玩意正在往我脑门上贴，您要不赶紧做个决定？”"
+    ],
+    "options": [
+      {
+        "id": "share_tech",
+        "title": "Let It Scan Your Tactical Database",
+        "title_zh": "让它扫一眼战术数据库",
+        "discard": "upgrade",
+        "reward": "upgrade",
+        "gain": 120,
+        "overflow_credits": 150,
+        "outcome": "The leech slurps down a few encrypted schematics, lets out a satisfied belch, spits up an unknown memory core, and slips down the air vent.",
+        "outcome_zh": "脑蛭心满意足地吸走了几页加密蓝图，打了个响亮的饱嗝，吐出一枚亮晶晶的未知存储核心后溜进了通风管。"
+      },
+      {
+        "id": "rip_off",
+        "title": "Yank It Off and Smash It",
+        "title_zh": "一把把它扯下来摔死",
+        "reward": "relic",
+        "relic_qualities": [
+          1,
+          2
+        ],
+        "overflow_credits": 140,
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "outcome": "SPLAT! You tear it free by the tail. It bursts in a cloud of stinging neural spores—leaving a curious prize rolling on the deck.",
+        "outcome_zh": "“啪叽！”你揪住尾巴狠狠一扯，脑蛭临死前爆出一团刺鼻的神经孢子，不过从它肚子里掉出了个好东西。"
+      }
+    ],
+    "conditions": {
+      "min_upgrades": 1
+    },
+    "highlights": {
+      "半透明的异虫小脑蛭": [
+        "C4D96C",
+        true
+      ],
+      "给……看……战术……给你……好东西……": [
+        "E9C987",
+        false
+      ],
+      "脸都绿了": [
+        "94D8B6",
+        false
+      ],
+      "未知存储核心": [
+        "E9C987",
+        false
+      ],
+      "啪叽！": [
+        "EF8580",
+        true
+      ]
+    }
+  },
+  "legends_were_true": {
+    "title": "The Legends Were True",
+    "zh": "传说是真的",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/legends_were_true.png",
+    "acts": [
+      1
+    ],
+    "description": [
+      "Pitch-black ruins suddenly light up under a single overhead floodlight—framing a stone pedestal dead center.\nUpon it rests a yellowed encrypted star-map beside a lone first-aid medkit.\nWait... does anyone actually believe dusty pirate treasure charts anymore?",
+      "废墟黑得伸手不见五指，突然头顶一束探照灯“啪”地打了下来，正正好好照在中央石台上。\n台面上躺着一张泛黄的加密星图，旁边还孤零零地丢着个急救箱。\n等等……这年头真有人信那种老掉牙的海盗藏宝图？"
+    ],
+    "options": [
+      {
+        "id": "take_map",
+        "title": "Pocket the Encrypted Star-Map",
+        "title_zh": "把加密星图揣兜里",
+        "event_relic": "spoils_map",
+        "outcome": "True or tall tale, never leave treasure behind! You fold the chart inside your jacket and pray Act 2 pays out.",
+        "outcome_zh": "管它真假，先揣兜里再说！你把星图折好塞进内衬，暗暗祈祷下一片星区真有这笔横财。"
+      },
+      {
+        "id": "take_medkit",
+        "title": "Skip the Pipe Dream—Grab the Medkit",
+        "title_zh": "别信画大饼，拿走急救箱就溜",
+        "reward": "potion",
+        "potion_qualities": [
+          1,
+          2
+        ],
+        "overflow_credits": 100,
+        "outcome": "You scoff, scoop up the tangible field supplies, and walk out. Free gold never falls from orbit.",
+        "outcome_zh": "你撇撇嘴，抓起旁边实实在在的战地补给箱转身就走。天上哪会掉馅饼。"
+      }
+    ],
+    "highlights": {
+      "啪": [
+        "E9C987",
+        true
+      ],
+      "加密星图": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "sunken_statue": {
+    "title": "Sunken Statue",
+    "zh": "沉没雕像",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/sunken_statue.png",
+    "acts": [
+      1
+    ],
+    "description": [
+      "A weathered Xel'Naga statue sits half-submerged in murky green coolant, two stone hands clasping a dull broadsword.\nIn the dim glow below the surface glint several sunken credit crates.",
+      "半截萨尔纳加雕像泡在浑浊的绿色冷却液池子里，双手稳稳按着一柄毫无光泽的钝重石剑。\n借着微光，水底隐约还能看见几箱闪闪发亮的军费。"
+    ],
+    "options": [
+      {
+        "id": "pull_sword",
+        "title": "Wrench the Stone Sword Free",
+        "title_zh": "把那把石剑拔出来",
+        "event_relic": "stone_sword",
+        "outcome": "Heavy as solid lead. You heave with everything you have until it breaks loose—a faint warmth pulses inside the hilt.",
+        "outcome_zh": "石剑沉得像块实心铅块，你费了九牛二虎之力才把它拽出来。剑身虽不起眼，握在手里却隐隐有一股热流。"
+      },
+      {
+        "id": "dive_credits",
+        "title": "Wade In for the Credit Crates",
+        "title_zh": "挽起裤脚下水捞钱",
+        "gain": 160,
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "outcome": "Holding your breath against the chemical sting, you haul the crates ashore while the coolant chews at your boots.",
+        "outcome_zh": "你忍着刺鼻的酸味把水底的军费箱拖上了岸，靴子底已经被腐蚀得吱吱冒烟了。"
+      }
+    ],
+    "conditions": {
+      "exclude_relics": [
+        "stone_sword",
+        "jade_sword"
+      ]
+    },
+    "highlights": {
+      "浑浊的绿色冷却液": [
+        "C4D96C",
+        false
+      ],
+      "钝重石剑": [
+        "7ACEEA",
+        false
+      ],
+      "军费": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "zerg_slayer": {
+    "title": "Zerg Slayer",
+    "zh": "异虫杀手",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/zerg_slayer.jpg",
+    "description": [
+      "While fighting a vicious swarm, you discover a mighty robotic protoss warrior has been fighting at your side!\nThe swarm scatters. You turn to your ally.\n“Would you like some advice on purifying these zerg?”\nHow polite. You nod and accept his offer.",
+      "当你正奋力抵御一群穷凶极恶的虫群时，你突然注意到，一位威猛剽悍的机械星灵战士竟然一直就在你身边并肩作战！\n虫群们，察觉败局，四散而逃。你转向这位战友。\n“你想要一些净化这些异虫的建议吗？”\n还挺有礼貌。你点了点头，接受了他的提议。"
+    ],
+    "options": [
+      {
+        "id": "sweep",
+        "title": "Learn the art of sweeping",
+        "title_zh": "学习扫地的技巧",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "“So... you wish to learn the art of sweeping. Very well...”\nHe pauses, considering how to teach you...\n“This is the true technique! Watch closely!!”\nHe summons a colossus and proudly demonstrates.",
+        "outcome_zh": "“原来如此……你想学习扫地的技巧。很好…”\n他短暂地停顿了一下，思考着如何将这一招传授给你…\n“这就是真传！看好了！！”\n他一边炫耀着，一边召唤了巨像开始扫地。",
+        "units": [
+          "Colossus"
+        ],
+        "tech_parents": [],
+        "random_tech_count": 0,
+        "fixed_techs": [
+          "Pacification Protocol (Colossus)"
+        ],
+        "requires_units": []
+      },
+      {
+        "id": "bombard",
+        "title": "Learn the art of bombardment",
+        "title_zh": "学习轰炸的技巧",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "“So... you wish to learn bombardment. Very well...”\nHe pauses, considering how to teach you...\n“This is solar bombardment! Watch closely!!”\nHe proudly directs a ravager to begin the bombardment.",
+        "outcome_zh": "“原来如此…你想学习轰炸技巧。很好…”\n他短暂地停顿了一下，思考着如何将这一招传授给你…\n“这就是太阳轰炸！看好了！！”\n他一边炫耀着，一边指引着破坏者进行轰炸。",
+        "units": [
+          "Ravager"
+        ],
+        "tech_parents": [
+          "Ravager"
+        ],
+        "random_tech_count": 2,
+        "fixed_techs": [],
+        "requires_units": [
+          "Roach"
+        ]
+      },
+      {
+        "id": "barbecue",
+        "title": "Learn the art of barbecuing",
+        "title_zh": "学习烧烤的技巧",
+        "gain": 0,
+        "cost": 0,
+        "loss": 0,
+        "reward": "",
+        "outcome": "“So... you wish to learn barbecuing. Very well...”\nHe pauses, considering how to teach you...\nThis unit seems... a little useless?\n“Uh, this is the true technique! Watch closely!!”\nHe proudly sends the firebat company into the fray.",
+        "outcome_zh": "“原来如此…你想学习烧烤技巧。很好…”\n他短暂地停顿了一下，思考着如何将这一招传授给你…\n好像这个单位...有点废物？\n“呃，这就是真传！看好了！！”\n他一边炫耀着，一边一让火蝠连队上去烧烤。",
+        "units": [
+          "Firebat",
+          "Devil Dogs"
+        ],
+        "tech_parents": [
+          "Firebat",
+          "Devil Dogs"
+        ],
+        "random_tech_count": 3,
+        "fixed_techs": [],
+        "requires_units": []
+      }
+    ],
+    "acts": [
+      2
+    ],
+    "conditions": {
+      "min_units": 1
+    }
+  },
+  "symbiote": {
+    "title": "The Symbiote",
+    "zh": "共生体",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/symbiote.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "Shattered glassware litters the lab floor as a breathing mass of violet-black flesh creeps up your boot.\nIt isn't trying to bite—instead a gentle psychic ripple pitches a business deal: \"Find good host... mutual benefit...\"",
+      "培养皿碎了一地，一团会呼吸的紫黑色肉块正顺着你的裤腿往上爬——\n别误会，它不是来咬你的，它只是用精神波动真诚地向你推销自己：“找个好宿主……合作共赢……”"
+    ],
+    "options": [
+      {
+        "id": "graft",
+        "title": "Bond It With an Active Squad",
+        "title_zh": "让它寄生到一支现有部队上",
+        "unit_bonus": "damage",
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 3,
+          "duration": 1
+        },
+        "outcome": "The symbiote slips inside your vanguard's armor seams. Strange violet veins pulse across their plating—and firepower spikes.",
+        "outcome_zh": "共生体嗖地钻进了前排士兵的动力甲缝隙里。装甲表面浮现出诡异的紫纹，火力确实猛了一大截。"
+      },
+      {
+        "id": "reconstruct",
+        "title": "Feed It an Old Schematic to Evolve a New Unit",
+        "title_zh": "把它喂给旧蓝图做生物重构",
+        "discard": "upgrade",
+        "reward": "unit",
+        "fallback_bonus": {
+          "kind": "upgrade",
+          "unit_bonuses": [
+            "damage",
+            "health"
+          ],
+          "credits": 180
+        },
+        "outcome": "It swallows the discarded datapad whole, weaves a pulsing cocoon, and hatches out a brand-new combat asset.",
+        "outcome_zh": "肉块一口吞掉了废弃的数据板，原地鼓起一个茧，“啵”地孵化出了一支全新编制的作战单位。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "highlights": {
+      "紫黑色肉块": [
+        "B59AE9",
+        true
+      ],
+      "找个好宿主……合作共赢……": [
+        "C4D96C",
+        false
+      ]
+    }
+  },
+  "crystal_sphere": {
+    "title": "Crystal Sphere",
+    "zh": "水晶球",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/crystal_sphere.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "Inside a shadowy tent floats an absurdly oversized Khaydarin crystal sphere. Its proprietor rubs his hands with a theatrical whisper:\n\"One glimpse of fate for just 100 credits! Short on cash? We also offer installment plans—rates are very friendly~\"",
+      "昏暗的帐篷里摆着一颗大得离谱的凯达林水晶球，摊主神秘兮兮地搓着手：\n“看一眼未来只要 100 军费，童叟无欺！要是手头紧……咱也支持分期付款，利息嘛，好说～”"
+    ],
+    "options": [
+      {
+        "id": "pay_cash",
+        "title": "Pay 100 Credits Up Front",
+        "title_zh": "现付 100 军费，占卜三次",
+        "cost": 100,
+        "reward": "potion",
+        "potion_qualities": [
+          1,
+          2
+        ],
+        "overflow_credits": 100,
+        "extra_rewards": [
+          {
+            "kind": "credits",
+            "min": 80,
+            "max": 160
+          }
+        ],
+        "outcome": "Three flashes shimmer inside the crystal, and the mystic beams as he presses supply packs into your arms.",
+        "outcome_zh": "水晶球里闪过三道微光，摊主笑眯眯地把摸出来的补给包塞进了你怀里。"
+      },
+      {
+        "id": "installment",
+        "title": "Sign the Debt Contract! Six Visions!",
+        "title_zh": "签分期协议！我要看六次！",
+        "debt": 250,
+        "reward": "relic",
+        "relic_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 180,
+        "extra_rewards": [
+          {
+            "kind": "potion",
+            "overflow_credits": 100
+          }
+        ],
+        "outcome": "Your thumbprint seals the electronic IOU as the mystic grins ear to ear. Great loot—though your accountant will weep.",
+        "outcome_zh": "你在电子欠条上按了手印，摊主瞬间笑得见牙不见眼。好东西是拿到了，就是接下来几仗得勒紧裤腰带还债了……"
+      },
+      {
+        "id": "leave",
+        "title": "Walk Out on the Con Artist",
+        "title_zh": "神棍退散",
+        "outcome": "Unimpressed by his sales pitch, you sweep aside the tent flap and stride back to your ship.",
+        "outcome_zh": "你懒得听他忽悠，掀开帘子大步走了出去。"
+      }
+    ],
+    "conditions": {
+      "min_credits": 100
+    },
+    "highlights": {
+      "凯达林水晶球": [
+        "7ACEEA",
+        false
+      ],
+      "100 军费": [
+        "E9C987",
+        false
+      ],
+      "分期付款": [
+        "EF8580",
+        true
+      ],
+      "好说～": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "potion_courier": {
+    "title": "Consumable Courier",
+    "zh": "消耗品快递员",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/potion_courier.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "A harried courier lugging an oversized cryo-pack spots you and practically tackles your boots:\n\"Boss! This order's about to go overdue! I've got two standard canisters and one high-grade military brew—sign for whichever you want!\"",
+      "一个背着巨大冷冻箱的快递小哥在战场边缘迷了路，看到你就跟看到亲人一样扑了过来：\n“哥！这单超时了要扣钱！箱子里有几罐标准战备货，还有一罐高阶军用补给，您挑两样帮我签收了吧！”"
+    ],
+    "options": [
+      {
+        "id": "bulk_q1",
+        "title": "Take Both Standard Canisters",
+        "title_zh": "把这些标准战备货全包了",
+        "reward": "potion",
+        "potion_count": 2,
+        "potion_qualities": [
+          1
+        ],
+        "overflow_credits": 90,
+        "outcome": "Teary-eyed with relief, the courier stuffs the twin canisters into your pack and zooms off on his hoverboard.",
+        "outcome_zh": "小哥感激涕零地把两罐标准补给塞进你的背包，踩着悬浮滑板一溜烟跑没影了。"
+      },
+      {
+        "id": "pick_high",
+        "title": "Just Hand Over the High-Grade Canister",
+        "title_zh": "只要那罐高阶军用补给",
+        "reward": "potion",
+        "potion_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 120,
+        "outcome": "You pluck the heaviest specialist vial straight from his crate. The kid flashes a grateful thumbs-up.",
+        "outcome_zh": "你精准挑走了最沉的那一罐特种药剂，小哥如释重负地比了个大拇指。"
+      }
+    ],
+    "conditions": {
+      "need_potion_room": true
+    },
+    "highlights": {
+      "超时了要扣钱": [
+        "EF8580",
+        true
+      ]
+    }
+  },
+  "relic_trader": {
+    "title": "The Relic Trader",
+    "zh": "遗物交换商",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/relic_trader.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "A cloaked figure steps out of the shadows and parts a trench coat lined with clinking protoss crystals, terran gizmos, and zerg carapaces.\n\"No credits. Relic for relic. Blind swap—dare to roll the dice?\"",
+      "阴影里站着个裹得严严实实的家伙，风衣一掀，里面挂满了叮当作响的奇怪零件。\n“不收钱，只以物换物。你拿一件旧的，我盲抽一件新的给你——敢不敢赌？”"
+    ],
+    "options": [
+      {
+        "id": "swap_relic",
+        "title": "Blind-Trade 1 Random Relic",
+        "title_zh": "用 1 件随机已有遗物盲换",
+        "discard": "relic",
+        "reward": "relic",
+        "relic_qualities": [
+          2,
+          3,
+          4
+        ],
+        "overflow_credits": 220,
+        "outcome": "Eyes shut, you hand over an old trinket. He slaps something heavy into your palm and melts into the dark.",
+        "outcome_zh": "你闭着眼摸出一件旧遗物递过去，对方手脚麻利地塞回一个沉甸甸的新玩意，转身融进了夜色里。"
+      },
+      {
+        "id": "decline",
+        "title": "Keep Your Own Gear",
+        "title_zh": "算了，我的宝贝不换",
+        "outcome": "You clutch your pack tighter. Too much sweat went into this collection to gamble it away.",
+        "outcome_zh": "你捂紧了背包，决定不拿辛辛苦苦攒下的家当去赌运气。"
+      }
+    ],
+    "conditions": {
+      "min_relics": 1
+    },
+    "highlights": {
+      "敢不敢赌？": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "ranwid_the_elder": {
+    "title": "Ranwid the Elder",
+    "zh": "长者兰韦德",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/ranwid_the_elder.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "A white-bearded old veteran crouches behind a crumbling wall waving you over like he's been wandering the sector for a thousand years:\n\"Hey there, kid! Got any spare consumables? Toss me one for my throat and I've got an heirloom with your name on it.\"",
+      "一个白胡子老头蹲在断壁残垣后面朝你招手，活像个在星区流浪了一千年的老古董：\n“嘿，小家伙，我们又见面了！手头有富余的消耗品没？给我一罐解解渴，我这儿有件好东西换给你。”"
+    ],
+    "options": [
+      {
+        "id": "trade_potion",
+        "title": "Hand Him a Consumable",
+        "title_zh": "递给他一罐消耗品",
+        "discard": "potion",
+        "reward": "relic",
+        "relic_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 180,
+        "outcome": "The old timer uncorks the vial, downs it in one noisy gulp, wipes his beard, and presses a curious relic into your hand: \"Refreshing! See ya around!\"",
+        "outcome_zh": "老头接过药剂仰头“吨吨吨”灌了个精光，抹了抹胡子，从怀里摸出一件古董塞给你：“痛快！后会有期！”"
+      },
+      {
+        "id": "decline",
+        "title": "Pass—\"Running Low Myself\"",
+        "title_zh": "老人家，我自己也不够用",
+        "outcome": "The old man clicks his tongue and curls back down against the wall for a nap.",
+        "outcome_zh": "老头失望地撇撇嘴，又缩回墙角打盹去了。"
+      }
+    ],
+    "conditions": {
+      "min_potions": 1
+    },
+    "highlights": {
+      "消耗品": [
+        "94D8B6",
+        false
+      ],
+      "痛快！后会有期！": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "stone_of_all_time": {
+    "title": "The Stone of All Time",
+    "zh": "永恒之石",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/stone_of_all_time.png",
+    "acts": [
+      2
+    ],
+    "description": [
+      "A colossal obsidian monolith carved with Xel'Naga runes hovers among drifting wreckage. Stepping near, you feel a steady, timeless hum radiating from within.",
+      "一块刻满萨尔纳加符文的巨大黑曜石碑正静静悬浮在太空残骸中间。靠近时，你能清晰感觉到里面涌动着平稳而绵长的能量。"
+    ],
+    "options": [
+      {
+        "id": "touch_monolith",
+        "title": "Reach Out and Touch the Runes",
+        "title_zh": "伸手触碰石碑",
+        "effects": [
+          {
+            "id": "tea_arms",
+            "duration": 2,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Start the next 2 battles with +1 weapons, armor and shields.",
+              "zhCN": "下 2 场战斗开始时获得全兵种 +1 攻防升级。"
+            }
+          },
+          {
+            "id": "rich_minerals",
+            "affects_battle": true,
+            "duration": 2,
+            "description": {
+              "enUS": "Gain Rich Minerals blessing for the next 2 battles.",
+              "zhCN": "下 2 场战斗获得「高产晶体矿」祝福。"
+            }
+          },
+          {
+            "id": "resource_pickups",
+            "affects_battle": true,
+            "duration": 2,
+            "description": {
+              "enUS": "Gain Resource Pickups blessing for the next 2 battles.",
+              "zhCN": "下 2 场战斗获得「资源补给箱」祝福。"
+            }
+          }
+        ],
+        "outcome": "Rune after rune ignites along the stone face as a warm pulse ripples through every sensor across your fleet.",
+        "outcome_zh": "符文依次亮起微光，一股暖流顺着指尖传遍了整个舰队的传感器网络。"
+      },
+      {
+        "id": "smash_monolith",
+        "title": "Blast It Apart and Sell the Ore",
+        "title_zh": "一炮轰碎拿去卖矿",
+        "gain": 180,
+        "outcome": "Eternity does not pay the bills. One main-battery volley turns timeless stone into cold hard salvage credits.",
+        "outcome_zh": "什么永恒不永恒的，变成军费才是最实在的！主炮一响，碎石块全被回收进了矿仓。"
+      }
+    ]
+  },
+  "doll_room": {
+    "title": "The Doll Room",
+    "zh": "玩偶室",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/doll_room.png",
+    "acts": [
+      2
+    ],
+    "description": [
+      "The cargo container hisses open—and hundreds of glass eyes lock onto you at once.\nShelf after shelf of bizarre figurines! Wind-up Marines firing phantom rounds, fuzzy Zerglings biting at fingertips, even a gleaming golden Tassadar chibi deep inside the rack.",
+      "货柜门打开的瞬间，几百双玻璃眼珠齐刷刷地盯着你——\n全是大大小小的奇异玩偶！有拧紧发条会哒哒冒蓝火的发条陆战队员，有张嘴就要咬指头的跳虫毛绒，最里头甚至还摆着一尊金灿灿的塔萨达 Q 版纪念偶！"
+    ],
+    "options": [
+      {
+        "id": "grab_one",
+        "title": "Close Your Eyes and Grab the Nearest One",
+        "title_zh": "闭眼随便抓一个就跑",
+        "event_relic_pool": [
+          "doll_marine",
+          "doll_zergling",
+          "doll_zealot",
+          "doll_tassadar"
+        ],
+        "outcome": "Holding your breath, you snatch the closest doll off the shelf and slam the hatch shut without looking back.",
+        "outcome_zh": "你屏住呼吸抓起最近的一个塞进包里，一秒钟也不敢多待地关上了舱门。"
+      },
+      {
+        "id": "inspect_rack",
+        "title": "Brave the Stare and Pick a Finer Doll",
+        "title_zh": "顶着精神压迫多翻几个挑一挑",
+        "event_relic_pool": [
+          "doll_tassadar",
+          "doll_zealot",
+          "doll_marine",
+          "doll_zergling"
+        ],
+        "prefer_high_quality": true,
+        "gain": 100,
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "outcome": "Every glass eye tracks your fingers down the aisle... yet you still walk out with a prized piece and loose change.",
+        "outcome_zh": "那些玻璃眼珠仿佛一直在跟着你的手指转动……好在你还是把更称心的玩偶连带零钱一块顺了出来。"
+      },
+      {
+        "id": "deep_stash",
+        "title": "Reach Deep Inside for the Collector's Piece",
+        "title_zh": "硬扛反噬把最里面的孤品掏出来",
+        "event_relic_pool": [
+          "doll_tassadar",
+          "doll_zealot",
+          "doll_marine",
+          "doll_zergling"
+        ],
+        "prefer_high_quality": true,
+        "extra_rewards": [
+          {
+            "kind": "upgrade"
+          }
+        ],
+        "debt": 150,
+        "outcome": "Chittering giggles echo from the shadows as your bank app chirps an inexplicable debt charge—still, the craftsmanship is immaculate.",
+        "outcome_zh": "货柜深处传来一阵刺耳的咯咯笑声，你的电子钱包莫名其妙被划走了一笔维修费，不过怀里这个玩偶的手感确实极品。"
+      }
+    ],
+    "conditions": {
+      "exclude_all_relics": [
+        "doll_marine",
+        "doll_zergling",
+        "doll_zealot",
+        "doll_tassadar"
+      ]
+    },
+    "highlights": {
+      "发条陆战队员": [
+        "7ACEEA",
+        false
+      ],
+      "跳虫毛绒": [
+        "C4D96C",
+        false
+      ],
+      "塔萨达 Q 版纪念偶": [
+        "7ACEEA",
+        false
+      ],
+      "咯咯笑声": [
+        "C4D96C",
+        true
+      ]
+    }
+  },
+  "welcome_to_wongos": {
+    "title": "Welcome to Wongos",
+    "zh": "欢迎来到旺购百货",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/welcome_to_wongos.png",
+    "acts": [
+      2
+    ],
+    "description": [
+      "In the deadest stretch of the Fringe blazes a gaudy wall of neon banners blasting loop announcements:\n\"CLEARANCE BLOWOUT! DON'T WALK ON BY! Welcome to Wongos—Mystery Bargain Bags just 200 credits today!\"",
+      "荒凉的边缘星区居然亮着一排俗艳的霓虹灯箱，广播里循环播放着震耳欲聋的促销语音：\n“跳楼大甩卖！走过路过不要错过！欢迎来到旺购百货，今天全场福袋只要 200 军费！”"
+    ],
+    "options": [
+      {
+        "id": "mystery_bag",
+        "title": "Buy the Wongo Mystery Bargain Bag (200 Credits)",
+        "title_zh": "买一份“旺购豪华大福袋”（200 军费）",
+        "cost": 200,
+        "reward": "unit",
+        "fallback_bonus": {
+          "kind": "upgrade",
+          "unit_bonuses": [
+            "damage",
+            "health"
+          ],
+          "credits": 150
+        },
+        "extra_rewards": [
+          {
+            "kind": "upgrade"
+          },
+          {
+            "kind": "potion",
+            "overflow_credits": 100
+          }
+        ],
+        "outcome": "The clerk rings you up at dizzying speed, hands over a heavy plastic bag, and slips in a coupon: \"Come again!\"",
+        "outcome_zh": "店员麻利地给你打包了一个沉甸甸的塑料袋，顺手还塞了张优惠券：“欢迎下次光临！”"
+      },
+      {
+        "id": "free_sample",
+        "title": "Just Grab the Free Doorstep Sample",
+        "title_zh": "只领门口的免费试吃小样",
+        "gain": 80,
+        "outcome": "Shamelessly pocketing the complimentary loot, you stroll out before security finishes blinking.",
+        "outcome_zh": "你面不改色地薅完免费赠品，在保安反应过来之前潇洒离场。"
+      }
+    ],
+    "conditions": {
+      "min_credits": 200
+    },
+    "highlights": {
+      "跳楼大甩卖！走过路过不要错过！欢迎来到旺购百货，今天全场福袋只要 200 军费！": [
+        "E9C987",
+        false
+      ],
+      "欢迎下次光临！": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "torture_museum": {
+    "title": "Museum of Detention",
+    "zh": "酷刑博物馆",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/torture_museum.png",
+    "acts": [
+      2
+    ],
+    "description": [
+      "This derelict Dominion wing displays rows of grim interrogation rigs alongside banned military prototypes. A red siren beacon spins softly on the bulkhead.",
+      "这座帝国旧站里陈列着各种令人脊背发凉的审讯器械与违禁军工原型机。墙上的警报器正一闪一闪地亮着红灯。"
+    ],
+    "options": [
+      {
+        "id": "pilfer",
+        "title": "Pocket One Exposed Prototype",
+        "title_zh": "顺手摸走一件原型机",
+        "reward": "relic",
+        "relic_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 160,
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "outcome": "You pop a glass case and pocket the prototype; the klaxon whoops for ten seconds before sputtering out.",
+        "outcome_zh": "你撬开玻璃柜拿走了藏品，警报声“呜哇呜哇”地响了十秒钟才停下来。"
+      },
+      {
+        "id": "ransack",
+        "title": "Kick Down the Cases and Ransack Everything!",
+        "title_zh": "老子直接踢馆！",
+        "reward": "relic",
+        "relic_qualities": [
+          3
+        ],
+        "overflow_credits": 220,
+        "extra_rewards": [
+          {
+            "kind": "upgrade"
+          }
+        ],
+        "gain": 200,
+        "extra_mutations": {
+          "count": 2,
+          "min_severity": 2,
+          "max_severity": 4,
+          "duration": 1
+        },
+        "outcome": "You punt the reception desk across the room and clean out every pedestal! Half the sector security grid now has your mugshot on blast.",
+        "outcome_zh": "你一脚踹翻了前台，把展柜里的好东西扫荡一空！当然，整个星区的保安系统现在都把你标成了头号通缉犯。"
+      }
+    ],
+    "conditions": {
+      "min_credits": 100
+    },
+    "highlights": {
+      "老子直接踢馆！": [
+        "EF8580",
+        true
+      ]
+    }
+  },
+  "war_historian_repy": {
+    "title": "War Historian Repy",
+    "zh": "战史学家 付袭",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/war_historian_repy.png",
+    "acts": [
+      3
+    ],
+    "description": [
+      "A bespectacled scholar sits trapped inside a golden psi-cage beside a chained supply chest.\nHe slams against the bars the second you walk in: \"Get me out! My war memoirs are only three pages short!\"",
+      "一个戴着厚片眼镜的学者被关在金色灵能牢笼里，旁边还摆着一只锁死的军需箱。\n他一看见你就狂拍栏杆：“快救我出去！我的研究笔记就差最后三页了！”"
+    ],
+    "options": [
+      {
+        "id": "free_repy",
+        "title": "Pay 150 Credits to Unlock the Psi-Cage",
+        "title_zh": "花 150 军费解开灵能牢笼",
+        "cost": 150,
+        "event_relic": "war_historian_book",
+        "outcome": "Repy bursts free clutching his notebooks and presses a heavy bound volume into your chest: \"A thousand thanks—every battle lesson of the age is in there!\"",
+        "outcome_zh": "牢笼刚一打开，付袭就抱着他的笔记本冲出来塞给你一本厚厚的典籍：“太感谢了！这是我整理的历代战法精华！”"
+      },
+      {
+        "id": "pry_chest",
+        "title": "Leave Him There and Crack the Chest",
+        "title_zh": "不管他，直接撬开旁边的箱子",
+        "gain": 180,
+        "reward": "potion",
+        "potion_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 120,
+        "outcome": "You offer a polite wave, jimmy open the munitions crate, and haul it off while Repy stamps furiously behind the bars.",
+        "outcome_zh": "你冲他礼貌地笑了笑，弯腰把军需箱撬开搬走。付袭在笼子里气得直跳脚。"
+      }
+    ],
+    "conditions": {
+      "min_relics": 1,
+      "exclude_relics": [
+        "war_historian_book"
+      ]
+    },
+    "highlights": {
+      "快救我出去！我的研究笔记就差最后三页了！": [
+        "E9C987",
+        false
+      ],
+      "太感谢了！这是我整理的历代战法精华！": [
+        "94D8B6",
+        false
+      ]
+    }
+  },
+  "warlord_shrine": {
+    "title": "Warlord Shrine",
+    "zh": "战将神龛",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/warlord_shrine.png",
+    "acts": [
+      3
+    ],
+    "description": [
+      "An ancient shrine bristling with shattered blades and psi-glaives stands atop the ash waste, burning with crimson energy that refuses to die.",
+      "一座插满破损战刀与光刃的古老神龛矗立在荒原中央，底座上燃着永不熄灭的炽红灵能火焰。"
+    ],
+    "options": [
+      {
+        "id": "offer_credits",
+        "title": "Offer 200 Credits for the Warlord's Blessing",
+        "title_zh": "献上 200 军费祈求战将赐福",
+        "cost": 200,
+        "unit_bonuses": [
+          "damage",
+          "health"
+        ],
+        "outcome": "White-hot flame wraps around your vanguard, tempering barrels and armor plates with veteran lethality.",
+        "outcome_zh": "炽热的火光瞬间笼罩了你的主力部队，武器与护甲上多了一层仿佛经历了百战的凌厉光泽。"
+      },
+      {
+        "id": "sacrifice_tech",
+        "title": "Burn 1 Outdated Tech for Pure Might",
+        "title_zh": "弃掉 1 项旧科技换取战将加护",
+        "discard": "upgrade",
+        "unit_bonuses": [
+          "damage",
+          "speed"
+        ],
+        "outcome": "The crimson brazier devours old blueprints and pours raw fury straight into your unit cadres.",
+        "outcome_zh": "火焰吞噬了过时的设计图，将最纯粹的杀伐之力灌注进了部队之中。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    }
+  },
+  "tassadar_bathhouse": {
+    "title": "Tassadar's Sacred Spring",
+    "zh": "塔萨达的圣泉",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/tassadar_bathhouse.png",
+    "acts": [
+      3
+    ],
+    "description": [
+      "Mist curls above a sacred Aiur spring where a woven phantom of blue and gold watches calmly over your fleet.\nA warm, resonant voice speaks straight into your mind: \"Young Commander, you have marched far and long. Rest beside these waters before the final dark.\"",
+      "雾气缭绕的艾尔灵能圣泉边，一道金蓝交织的虚影正静静凝视着你的舰队。\n声音直接在脑海里响起，庄严里还透着一丝久违的温和笑意：“年轻的指挥官，你们一路风尘仆仆，连装甲都磨得灰扑扑的……别急着赶路，先在圣泉边歇口气吧。”"
+    ],
+    "options": [
+      {
+        "id": "bathe",
+        "title": "Bathe in Tassadar's Lingering Radiance",
+        "title_zh": "沐浴塔萨达的灵能余晖",
+        "effects": [
+          {
+            "id": "tea_arms",
+            "duration": 3,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Start the next 3 battles with +1 weapons, armor and shields.",
+              "zhCN": "下 3 场战斗开始时获得全兵种 +1 攻防升级。"
+            }
+          },
+          {
+            "id": "boon_deadly_weapons",
+            "duration": 3,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Units gain Deadly Weapons for the next 3 battles.",
+              "zhCN": "下 3 场战斗额外获得「致命武器」祝福。"
+            }
+          },
+          {
+            "id": "boon_shields_for_all",
+            "duration": 3,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Units gain Shields for All for the next 3 battles.",
+              "zhCN": "下 3 场战斗额外获得「全员护盾」祝福。"
+            }
+          }
+        ],
+        "outcome": "Luminous water vapor washes across every hull. Tassadar's echo inclines his head and scatters into golden motes.",
+        "outcome_zh": "圣泉的流光温柔地覆满全军装甲。塔萨达的虚影微微颔首，化作点点星光散入风中。"
+      },
+      {
+        "id": "refill",
+        "title": "Fill Empty Flasks from the Spring",
+        "title_zh": "顺手在泉水里灌满补给",
+        "reward": "potion",
+        "potion_count": 2,
+        "potion_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 120,
+        "outcome": "You kneel with every spare canister you brought. The phantom chuckles softly as you fill your pack to the brim.",
+        "outcome_zh": "你掏出空罐子一顿猛灌，虚影似乎轻笑了一声，任由你把行囊装得满满当当。"
+      }
+    ],
+    "highlights": {
+      "艾尔灵能圣泉": [
+        "7ACEEA",
+        false
+      ],
+      "年轻的指挥官，你们一路风尘仆仆，连装甲都磨得灰扑扑的……别急着赶路，先在圣泉边歇口气吧。": [
+        "7ACEEA",
+        false
+      ]
+    }
+  },
+  "the_trial": {
+    "title": "The Trial",
+    "zh": "审判",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/the_trial.png",
+    "acts": [
+      3
+    ],
+    "description": [
+      "Golden arches slam open under a shower of confetti! Mechanical magistrates in black robes shove a heavy gavel straight into your palm:\n\"Today YOU are the Arbiter! Guilty or Not Guilty—pass judgment now!\"",
+      "金色拱门轰然打开，彩带漫天飞舞！几个穿黑袍的机械法官不由分说把一把沉甸甸的法槌塞进你手里：\n“今天你就是【裁决者】！下面这两个混蛋，快判他们有罪还是无罪！”"
+    ],
+    "options": [
+      {
+        "id": "guilty",
+        "title": "Rule the Smuggler \"GUILTY!\"",
+        "title_zh": "判贪腐军火商“有罪”！",
+        "gain": 350,
+        "extra_mutations": {
+          "count": 1,
+          "min_severity": 2,
+          "max_severity": 4,
+          "duration": 1
+        },
+        "outcome": "One slam of the gavel and guards drag the profiteer away—straight into your treasury go his hidden vaults.",
+        "outcome_zh": "法槌一敲，军火商当场被拖了下去，他的私房钱全进了你的金库。"
+      },
+      {
+        "id": "innocent",
+        "title": "Rule \"Not Guilty\" for a Modest Court Fee",
+        "title_zh": "判“无罪”，但收下“诉讼费”",
+        "cost": 100,
+        "reward": "relic",
+        "relic_qualities": [
+          3,
+          4
+        ],
+        "overflow_credits": 220,
+        "outcome": "Knowing smiles cross the bench as an exceptionally rare piece slides quietly into your briefcase.",
+        "outcome_zh": "双方露出心照不宣的微笑，一件珍稀的藏品悄悄滑进了你的公文包。"
+      },
+      {
+        "id": "contempt",
+        "title": "Fling the Gavel! \"What Kind of Circus Court Is This?!\"",
+        "title_zh": "“老子不干！这什么破法庭？”",
+        "extra_mutations": {
+          "count": 2,
+          "min_severity": 3,
+          "max_severity": 5,
+          "duration": 1
+        },
+        "outcome": "The magistrates' optics glow crimson: \"CONTEMPT OF COURT! SENTENCE ENFORCED!\" Should have just tapped the gavel...",
+        "outcome_zh": "机械法官的眼睛瞬间红温：“藐视法庭！执行惩戒！”早知道刚才随便敲一下了……"
+      }
+    ],
+    "conditions": {
+      "min_credits": 100
+    },
+    "highlights": {
+      "【裁决者】": [
+        "E9C987",
+        false
+      ],
+      "藐视法庭！执行惩戒！": [
+        "EF8580",
+        true
+      ],
+      "“老子不干！这什么破法庭？”": [
+        "EF8580",
+        true
+      ]
+    }
+  },
+  "reflections": {
+    "title": "Reflections",
+    "zh": "镜中倒影 影倒中镜",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/reflections.png",
+    "acts": [
+      3
+    ],
+    "description": [
+      "Within a Void rift hovers a slab of mercury glass—and inside it, your reflection grins back wider than it should.\nSomething here isn't quite right... thgir etiuq t'nsi ereh gnihtemoS...",
+      "虚空裂隙里浮着一面巨大的水银镜，镜子里的你正对着你咧嘴笑。\n这里好像不太对劲……劲对不太像好里这……"
+    ],
+    "options": [
+      {
+        "id": "step_through",
+        "title": "Reach Through the Quicksilver",
+        "title_zh": "伸手穿过镜面",
+        "unit_bonuses": [
+          "damage",
+          "speed"
+        ],
+        "effects": [
+          {
+            "id": "snake_enemy",
+            "duration": 1,
+            "affects_battle": true,
+            "count": 3,
+            "description": {
+              "enUS": "Next battle: enemies gain +15% life, damage and armor.",
+              "zhCN": "下场战斗敌方全属性提高 15%。"
+            }
+          }
+        ],
+        "outcome": "Cold ripples swallow your arm as combat strength surges through your forces—while your shadow steps out behind you.",
+        "outcome_zh": "镜面泛起一阵冰凉的涟漪，你的力量成倍涌出——只是镜子背面的影子也跟着爬了出来。"
+      },
+      {
+        "id": "shatter",
+        "title": "Smash the Uncanny Glass",
+        "title_zh": "一拳砸碎这面诡异的镜子",
+        "gain": 220,
+        "discard_any": [
+          "upgrade",
+          "potion"
+        ],
+        "outcome": "CRASH! Shards scatter like stardust, leaving valuable Void crystal splinters among the glass.",
+        "outcome_zh": "“哗啦！”镜面炸成漫天星屑，你在碎片堆里捡起不少值钱的虚空晶矿。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "highlights": {
+      "这里好像不太对劲……": [
+        "B59AE9",
+        false
+      ],
+      "劲对不太像好里这……": [
+        "B59AE9",
+        true
+      ],
+      "哗啦！": [
+        "EF8580",
+        true
+      ]
+    }
+  },
+  "raynor_jukebox": {
+    "title": "Joeyray's Old Jukebox",
+    "zh": "乔伊雷酒吧的旧点唱机",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/raynor_jukebox.png",
+    "acts": [
+      1,
+      2
+    ],
+    "description": [
+      "Amid blasted outpost ruins stands an antique jukebox somehow still humming on reserve power. A faded note clings to the glass:\n\"Spare quarters for Jimmy—don't drink 'em all.\"\nBehind you, veteran Raiders pull off their helmets and crowd closer.",
+      "前哨站废墟里居然还立着一台没断电的老式点唱机，玻璃罩上贴着一张褪色的便签：\n“给吉米留的硬币——别全喝光了。”\n身后的老兵们瞬间不困了，一个个把头盔摘下来往这边挤。"
+    ],
+    "options": [
+      {
+        "id": "play_song",
+        "title": "Drop 100 Credits for an Old Tune",
+        "title_zh": "投币放一首老歌（100 军费）",
+        "cost": 100,
+        "effects": [
+          {
+            "id": "tea_arms",
+            "duration": 2,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Start the next 2 battles with +1 weapons, armor and shields.",
+              "zhCN": "下 2 场战斗开局获得全兵种 +1 攻防升级。"
+            }
+          }
+        ],
+        "outcome": "Warm country guitar fills the bay as the Raiders whistle along: \"Now THAT's home! Next fight's on us, Commander!\"",
+        "outcome_zh": "熟悉的乡村摇滚轰然响起，老兵们吹起了口哨：“就是这个味儿！指挥官，下一仗算我的！”"
+      },
+      {
+        "id": "salvage",
+        "title": "Pry the Back Panel for Parts",
+        "title_zh": "把点唱机后盖撬了拆零件",
+        "gain": 220,
+        "effects": [
+          {
+            "id": "tea_bitter",
+            "duration": 1,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Low morale: your units deal 8% less damage next battle.",
+              "zhCN": "老兵士气受挫：下一场战斗我方单位伤害降低 8%。"
+            }
+          }
+        ],
+        "outcome": "You pocket a tidy heap of salvage—though all the way back to the dropship, nobody stops sighing behind you.",
+        "outcome_zh": "钱是抠出来不少，就是一路上身后一直传来叹气声。"
+      },
+      {
+        "id": "salute",
+        "title": "Salute the Years Gone By",
+        "title_zh": "敬那段回不去的岁月",
+        "unit_bonus": "health",
+        "outcome": "You pat the scratched chrome casing. No song needed—every man here understands.",
+        "outcome_zh": "你轻轻拍了拍点唱机的外壳。不用放歌，大伙儿心里都明白。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "commanders": [
+      "raynor"
+    ],
+    "highlights": {
+      "给吉米留的硬币——别全喝光了。": [
+        "E9C987",
+        false
+      ],
+      "就是这个味儿！指挥官，下一仗算我的！": [
+        "E9C987",
+        false
+      ]
+    }
+  },
+  "raynor_armory": {
+    "title": "Raiders' Secret Armory",
+    "zh": "游骑兵的秘密武器库",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/raynor_armory.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "Matt Horner keeps his voice low on encrypted comms: \"Commander, I just intercepted coordinates for an old orbital Raiders vault—though Dominion security locks are sealed tight.\"",
+      "马特·霍纳在加密频道里压低了声音：“指挥官，我截获了一座旧游骑兵轨道军火库的坐标，不过里面的帝国防盗锁死得挺严实。”"
+    ],
+    "options": [
+      {
+        "id": "crack_vault",
+        "title": "Hire Hackers to Crack the Vault (180 Credits)",
+        "title_zh": "花钱雇黑客强行破解（180 军费）",
+        "cost": 180,
+        "reward": "unit",
+        "fallback_bonus": {
+          "kind": "upgrade",
+          "unit_bonuses": [
+            "damage",
+            "health"
+          ],
+          "credits": 150
+        },
+        "extra_rewards": [
+          {
+            "kind": "upgrade"
+          }
+        ],
+        "outcome": "Security strobes flick green! Sealed crates of elite Raiders hardware touch down across the flight deck.",
+        "outcome_zh": "锁死指示灯转绿！一批封存已久的游骑兵精锐装备顺利空降到了甲板上。"
+      },
+      {
+        "id": "hyperion_drop",
+        "title": "Call Hyperion Drop-Breach Instead",
+        "title_zh": "直接叫休伯利安号空投破拆",
+        "reward": "potion",
+        "potion_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 150,
+        "outcome": "BOOM goes the outer bulkhead, letting you snatch the cleanest tactical support beacon inside.",
+        "outcome_zh": "“轰”的一声，外墙直接被拆穿，你顺手捞走了最稳妥的战术支援信标。"
+      }
+    ],
+    "conditions": {
+      "min_credits": 180
+    },
+    "commanders": [
+      "raynor"
+    ]
+  },
+  "kerrigan_evolution": {
+    "title": "Abathur's Mutating Vat",
+    "zh": "阿巴瑟的畸变孵化池",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/kerrigan_evolution.png",
+    "acts": [
+      1,
+      2
+    ],
+    "description": [
+      "Violet bubbles burble from the spawning vat as Abathur hoists a writhing evolution strand:\n\"Efficiency inadequate. Require... aggressive pruning. Command, Queen.\"",
+      "孵化池咕嘟咕嘟冒着紫泡，阿巴瑟用两根触须拎起一条还在扭动的进化丝：\n“效率不足。需要……更激进的剪枝。女王，下令。”"
+    ],
+    "options": [
+      {
+        "id": "prune_sequence",
+        "title": "Sacrifice One Old Strain for Lethality",
+        "title_zh": "献祭一项旧基因序列",
+        "discard": "upgrade",
+        "unit_bonus": "damage",
+        "outcome": "Abathur hisses in approval. Redundant sequences dissolve as swarm talons sharpen to a deadlier edge.",
+        "outcome_zh": "阿巴瑟满意地发出嘶鸣，多余的序列被吞噬，虫群的爪牙变得更加致命。"
+      },
+      {
+        "id": "absorb_essence",
+        "title": "Let Kerrigan Absorb Raw Essence",
+        "title_zh": "让凯瑞甘亲自吸收原质",
+        "reward": "potion",
+        "potion_qualities": [
+          2,
+          3
+        ],
+        "overflow_credits": 150,
+        "extra_mutations": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "outcome": "Frenzied biomass surges into your veins; every zerg across the sector answers the tremor.",
+        "outcome_zh": "狂暴的生物质涌入体内，整个星域的异虫都感受到了这股躁动。"
+      },
+      {
+        "id": "ferment",
+        "title": "Harvest Excess Biomass for Credits",
+        "title_zh": "让它自己慢慢发酵吧",
+        "gain": 160,
+        "outcome": "Too busy to micromanage vats today—you skim off surplus mutagen canisters for fleet trade.",
+        "outcome_zh": "你懒得折腾，顺手把池边多余的生物质精华打包换成了军费。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "commanders": [
+      "kerrigan"
+    ],
+    "highlights": {
+      "咕嘟咕嘟": [
+        "C4D96C",
+        true
+      ],
+      "效率不足。需要……更激进的剪枝。女王，下令。": [
+        "C4D96C",
+        false
+      ]
+    }
+  },
+  "kerrigan_whisper": {
+    "title": "Whispers in Char's Ash",
+    "zh": "查尔灰烬中的幽灵低语",
+    "type": "exchange",
+    "layout": "narrative_scene",
+    "scene_art": "events/kerrigan_whisper.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "A razor-sharp psionic static pierces your mind—half ghost-echoes from abandoned Tarsonis, half Amon sneering across the Void.",
+      "一阵尖锐的灵能杂音突然刺进脑海——像极了当年在塔桑尼斯被抛弃时的通讯残响，又像是埃蒙在虚空里发出的冷笑。"
+    ],
+    "options": [
+      {
+        "id": "crush_static",
+        "title": "Rip That Static Apart!",
+        "title_zh": "撕碎这股杂音！",
+        "optional_cost": 120,
+        "fallback_mutation": {
+          "count": 1,
+          "max_severity": 2,
+          "duration": 1
+        },
+        "effects": [
+          {
+            "id": "tea_arms",
+            "duration": 2,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Start the next 2 battles with +1 weapons, armor and shields.",
+              "zhCN": "下 2 场战斗开局获得全兵种 +1 攻防升级。"
+            }
+          }
+        ],
+        "outcome": "You scoff and crush the phantom noise under the Queen of Blades' sheer will. The swarm boils with your fury.",
+        "outcome_zh": "你冷哼一声，用刀锋女王的意志碾碎了杂音。虫群随着你的怒火一同沸腾。"
+      },
+      {
+        "id": "trace_source",
+        "title": "Back-Trace the Signal (150 Credits)",
+        "title_zh": "逆向追踪信号源（150 军费）",
+        "cost": 150,
+        "reward": "relic",
+        "relic_qualities": [
+          2,
+          3,
+          4
+        ],
+        "overflow_credits": 180,
+        "extra_rewards": [
+          {
+            "kind": "upgrade"
+          }
+        ],
+        "outcome": "Following the static leads straight to a covert listening post—you wipe it clean and haul off every prize.",
+        "outcome_zh": "顺着杂音摸过去，你居然端掉了一个隐蔽的监听站，把里面的战利品全卷走了。"
+      },
+      {
+        "id": "cut_link",
+        "title": "Sever the Signal Coldly",
+        "title_zh": "冷漠地掐断连接",
+        "unit_bonuses": [
+          "health",
+          "speed"
+        ],
+        "outcome": "Ghosts of the past died long ago. Only you command this battlefield now.",
+        "outcome_zh": "过去的幽灵早就死了，现在站在战场上的只有你自己。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "commanders": [
+      "kerrigan"
+    ],
+    "highlights": {
+      "灵能杂音": [
+        "B59AE9",
+        true
+      ],
+      "埃蒙": [
+        "B59AE9",
+        false
+      ],
+      "撕碎这股杂音！": [
+        "EF8580",
+        true
+      ]
+    }
+  },
+  "artanis_khala": {
+    "title": "Rite of Severance in the Silent Temple",
+    "zh": "静默神殿的断连仪式",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/artanis_khala.png",
+    "acts": [
+      1,
+      2
+    ],
+    "description": [
+      "This Khala sanctuary stands hauntingly quiet. Lingering echoes of severed comrades hang in the air, resonating gently with the sensors of the Spear of Adun.",
+      "这座卡拉神殿安静得可怕。空气里还飘着战友们断连前最后一瞬的思绪，连亚顿之矛的传感器都发出了低沉的嗡鸣。"
+    ],
+    "options": [
+      {
+        "id": "reforge_cords",
+        "title": "Steel Resolve Upon Severed Nerves (150 Credits)",
+        "title_zh": "重铸神经束，砥砺自由意志（150 军费）",
+        "cost": 150,
+        "unit_bonus": "health",
+        "outcome": "Azure-gold psionics draw inward. Your warriors stand not by the Khala, but by unyielding will.",
+        "outcome_zh": "蓝金色的灵能缓缓收束，战士们的信念不再依赖卡拉，而是归于自身。"
+      },
+      {
+        "id": "engrave_spear",
+        "title": "Inscribe Their Memory in the Spear of Adun",
+        "title_zh": "将战友的记忆铭刻进亚顿之矛",
+        "effects": [
+          {
+            "id": "tea_arms",
+            "duration": 3,
+            "affects_battle": true,
+            "description": {
+              "enUS": "Start the next 3 battles with +1 weapons, armor and shields.",
+              "zhCN": "下 3 场战斗开始时全单位获得 +1 攻防升级。"
+            }
+          }
+        ],
+        "outcome": "The Solar Core hums awake. The honor of fallen templars shields your armada in battles to come.",
+        "outcome_zh": "亚顿之矛的太阳核心微微亮起，先辈的荣光将护佑接下来的每一场战斗。"
+      },
+      {
+        "id": "gather_crystals",
+        "title": "Gather Scattered Khaydarin Shards",
+        "title_zh": "收拢散落的凯达林碎片",
+        "gain": 200,
+        "outcome": "With a silent bow to the temple, you gather enough raw crystal reserves to fuel the fleet.",
+        "outcome_zh": "你向神殿微微致意，带走了足以维持舰队运转的晶体能源。"
+      }
+    ],
+    "conditions": {
+      "min_units": 1
+    },
+    "commanders": [
+      "artanis"
+    ],
+    "highlights": {
+      "亚顿之矛": [
+        "7ACEEA",
+        false
+      ]
+    }
+  },
+  "artanis_daelaam": {
+    "title": "Hidden Vaults of the Daelaam",
+    "zh": "达拉姆议会的秘藏",
+    "type": "positive",
+    "layout": "narrative_scene",
+    "scene_art": "events/artanis_daelaam.png",
+    "acts": [
+      2,
+      3
+    ],
+    "description": [
+      "For once, a Nerazim Shadow Prelate, a Purifier Executor, and a Khalai Phase-Smith share the same holo-projection. After three seconds of mutual glaring, they turn together:\n\"Hierarch—before we enter the Dark Void, the Council unlocks its final reserve.\"",
+      "涅拉辛姆的暗影长老、净化者执行官和卡莱工程师难得同框出现在全息投影里，三个人互相瞪了三秒，才同时转向你：\n“大主教，在踏入黑暗虚空前，议会决定开启最后一批封存军备。”"
+    ],
+    "options": [
+      {
+        "id": "nerazim_plan",
+        "title": "Adopt the Nerazim Shadow Cache (180 Credits)",
+        "title_zh": "采用涅拉辛姆暗影方案（180 军费）",
+        "cost": 180,
+        "reward": "relic",
+        "relic_qualities": [
+          3,
+          4
+        ],
+        "overflow_credits": 220,
+        "outcome": "The Shadow Prelate nods solemnly as a sealed Shakuras reliquary warps onto the bridge.",
+        "outcome_zh": "暗影长老点点头，一只封存着萨古拉斯秘宝的匣子顺着折跃光束落在了舰桥上。"
+      },
+      {
+        "id": "purifier_matrix",
+        "title": "Awaken the Purifier Combat Matrix (180 Credits)",
+        "title_zh": "唤醒净化者战斗矩阵（180 军费）",
+        "cost": 180,
+        "reward": "unit",
+        "fallback_bonus": {
+          "kind": "upgrade",
+          "unit_bonuses": [
+            "damage",
+            "health"
+          ],
+          "credits": 150
+        },
+        "extra_rewards": [
+          {
+            "kind": "upgrade"
+          }
+        ],
+        "outcome": "The Purifier Executor offers a crisp salute as a veteran combat unit warps straight into your roster.",
+        "outcome_zh": "净化者执行官行了一个标准的机械礼，一支久经沙场的作战单元随即接入了你的序列。"
+      },
+      {
+        "id": "fleet_budget",
+        "title": "Liquidate Reserves Into Fleet Credits",
+        "title_zh": "把物资折算成舰队军费",
+        "gain": 250,
+        "outcome": "The Phase-Smith shrugs and wires the entire reserve budget cleanly into your war chest.",
+        "outcome_zh": "卡莱工程师耸了耸肩，干脆利落地把整批预算直接划进了你的后勤账户。"
+      }
+    ],
+    "conditions": {
+      "min_credits": 180
+    },
+    "commanders": [
+      "artanis"
+    ],
+    "highlights": {
+      "大主教": [
+        "7ACEEA",
+        false
+      ]
+    }
+  }
+}

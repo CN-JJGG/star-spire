@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+  <CEffectApplyBehavior id="APRogueHTXL_ChargeGG">
+    <ValidatorArray index="0" value="ChargeMinTriggerDistance" />
+    <ValidatorArray value="ChargeMaxDistance" />
+    <EditorCategories value="Race:Protoss" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="APRogueHTXL_ChargingGG" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="APRogueHTXL_ChargeGZG">
+    <ValidatorArray index="0" removed="1" />
+    <EditorCategories value="Race:Protoss" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="APRogueHTXL_ChargingGGE" />
+  </CEffectApplyBehavior>
+  <CEffectEnumArea id="APRogueHTXL_VoidZealotShadowChargeSearchGG">
+    <EditorCategories value="Race:Protoss" />
+    <ImpactLocation Value="SourceUnit" />
+    <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Radius="2.2" Effect="APRogueHTXL_krzrycfGG" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="APRogueHTXL_VoidZealotShadowChargeSearchGGN">
+    <EditorCategories value="Race:Protoss" />
+    <ImpactLocation Value="SourceUnit" />
+    <SearchFilters value="Ground;Player,Ally,Massive,Structure,Heroic,Missile,Buried,Stasis,Dead,Hidden,Invulnerable,Unstoppable" />
+    <AreaArray Radius="2.2" Effect="UnitKnockbackBy2" />
+  </CEffectEnumArea>
+  <CEffectApplyBehavior id="APRogueHTXL_VoidZealotWhirlwindABG">
+    <WhichUnit Value="Caster" />
+    <Behavior value="APRogueHTXL_VoidZealotWhirlwindG" />
+    <EditorCategories value="Race:Protoss" />
+  </CEffectApplyBehavior>
+  <CEffectDamage id="APRogueHTXL_VoidZealotWhirlwindDamageG" parent="DU_WEAP">
+    <ArmorReduction value="0" />
+    <Kind value="Spell" />
+    <Amount value="45" />
+    <Death value="Eviscerate" />
+    <EditorCategories value="Race:Protoss" />
+  </CEffectDamage>
+  <CEffectEnumArea id="APRogueHTXL_VoidZealotWhirlwindSearchG">
+    <EditorCategories value="Race:Protoss" />
+    <SearchFilters value="Ground;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Radius="1.5" Effect="APRogueHTXL_VoidZealotWhirlwindDamageG" />
+    <SearchFlags index="CallForHelp" value="1" />
+    <SearchFlags index="SameCliff" value="1" />
+  </CEffectEnumArea>
+  <CEffectSet id="APRogueHTXL_VoidZealotWhirlwindSetG">
+    <EffectArray value="APRogueHTXL_VoidZealotWhirlwindSearchG" />
+    <EffectArray value="APRogueHTXL_VoidZealotWhirlwindABG" />
+    <EditorCategories value="Race:Protoss" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="APRogueHTXL_ZealotAiurWeaponBurstG">
+    <EditorCategories value="Race:Protoss" />
+    <WhichLocation Value="TargetUnit" />
+    <TimeScaleSource Value="Caster" />
+    <Flags index="Channeled" value="1" />
+    <PeriodCount value="1" />
+    <PeriodicEffectArray value="APRogueHTXL_ZealotAiurWeaponG" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0.28" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="APRogueHTXL_ZealotAiurWeaponCleaveSetG">
+    <EditorCategories value="Race:Protoss" />
+    <EffectArray value="APRogueHTXL_ZealotAiurWeaponBurstG" />
+  </CEffectSet>
+  <CEffectDamage id="APRogueHTXL_ZealotAiurWeaponG" parent="DU_WEAP">
+    <EditorCategories value="Race:Protoss" />
+    <AttributeBonus index="Light" value="10" />
+    <ArmorReduction value="0" />
+    <Amount value="35" />
+    <Death value="Eviscerate" />
+    <AreaArray Radius="0.5" Fraction="1" />
+    <ExcludeArray Value="Target" />
+    <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CEffectDamage>
+  <CEffectSet id="APRogueHTXL_ZealotChargeSetGG">
+    <EditorCategories value="Race:Protoss" />
+    <EffectArray value="APRogueHTXL_VoidZealotShadowChargeSearchGG" />
+    <EffectArray value="APRogueHTXL_ChargeGZG" />
+    <EffectArray value="APRogueHTXL_VoidZealotShadowChargeSearchGGN" />
+  </CEffectSet>
+  <CEffectModifyUnit id="APRogueHTXL_ZealotShieldCapacitorG">
+    <ValidatorArray value="ShieldsNotFull" />
+    <EditorCategories value="Race:Protoss" />
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Shields">
+      <ChangeFraction value="1" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CEffectDamage id="APRogueHTXL_krzrycfGG">
+    <EditorCategories value="Race:Protoss" />
+    <Amount value="60" />
+    <Death value="Blast" />
+  </CEffectDamage>
+  <CEffectApplyBehavior id="APRogueMercWardenChargeApply">
+    <ValidatorArray index="0" value="ChargeMinTriggerDistance" />
+    <ValidatorArray value="ChargeMaxDistance" />
+    <EditorCategories value="Race:Protoss" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="APRogueMercWardenCharging" />
+  </CEffectApplyBehavior>
+  <CEffectDamage id="APRogueMercWardenDamage" parent="DU_WEAP">
+    <EditorCategories value="Race:Protoss" />
+    <AttributeBonus index="Light" value="0" />
+    <ArmorReduction value="1" />
+    <Amount value="24" />
+    <Death value="Eviscerate" />
+    <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CEffectDamage>
+  <CEffectApplyBehavior id="APRogueMercWardenWarpApply">
+    <Behavior value="APRogueMercWardenWarpIn" />
+  </CEffectApplyBehavior>
+</Catalog>

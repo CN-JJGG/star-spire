@@ -1,0 +1,257 @@
+// Revival stock is earned by gameplay deaths, never by building creation.
+void APRG_SH_RecordMercenaryDeath(unit dead, int player, string t) {
+    string upgrade;
+    string charge;
+    int pending;
+    if (player != APRG_GetPrimaryPlayer() || !APRG_GameplayDeathAllowed(dead)) { return; }
+    if (t == "AP_SH_TheUndying") { upgrade = "APRG_SH_RevivePendingUndying"; charge = "RespawnUndying"; }
+    else if (t == "AP_SH_EnthralledMutalisk") { upgrade = "APRG_SH_RevivePendingMutalisk"; charge = "RespawnMutalisk"; }
+    else { return; }
+    if (t == "AP_SH_TheUndying") {
+        g_aprgSHDeadUndying[player] = MinI(16, g_aprgSHDeadUndying[player] + 1);
+        pending = g_aprgSHDeadUndying[player];
+    }
+    else {
+        g_aprgSHDeadMutalisk[player] = MinI(16, g_aprgSHDeadMutalisk[player] + 1);
+        pending = g_aprgSHDeadMutalisk[player];
+    }
+    // Normalize shared charge state from the actual number of pending deaths.
+    PlayerAddChargeUsed(player, charge, 16.0 - IntToFixed(pending) - PlayerGetChargeUsed(player, charge));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, upgrade, pending);
+}
+
+bool APRG_SH_MercenaryRevived_Func(bool testConds, bool runActions) {
+    int player;
+    int pending;
+    int batch;
+    string upgrade;
+    string charge;
+    string ability;
+    if (!runActions) { return true; }
+    player = UnitGetOwner(EventUnit());
+    ability = AbilityCommandGetAbility(EventUnitAbility());
+    if (ability == "AP_SH_RespawnUndyingMercs") { upgrade = "APRG_SH_RevivePendingUndying"; charge = "RespawnUndying"; batch = 4; }
+    else if (ability == "AP_SH_RespawnEnthralledMutalisks") { upgrade = "APRG_SH_RevivePendingMutalisk"; charge = "RespawnMutalisk"; batch = 3; }
+    else { return true; }
+    if (ability == "AP_SH_RespawnUndyingMercs") {
+        g_aprgSHDeadUndying[player] = MaxI(0, g_aprgSHDeadUndying[player] - batch);
+        pending = g_aprgSHDeadUndying[player];
+    }
+    else {
+        g_aprgSHDeadMutalisk[player] = MaxI(0, g_aprgSHDeadMutalisk[player] - batch);
+        pending = g_aprgSHDeadMutalisk[player];
+    }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, upgrade, pending);
+    PlayerAddChargeUsed(player, charge, 16.0 - IntToFixed(pending) - PlayerGetChargeUsed(player, charge));
+    return true;
+}
+
+// Runtime-only portions of the donor mechanics. Campaign UI and Bank code
+// intentionally have no place in the mission bridge.
+void APRG_SH_DiamondbackBonus(int player) {
+    unitgroup factories;
+    unitgroup bonus;
+    unit factory;
+    unit u;
+    int i;
+    if (g_aprgSHDiamondbackBonusGiven[player] || TechTreeUpgradeCount(player, "AP_SH_BiomassCapacity", c_techCountCompleteOnly) < 1) { return; }
+    factories = UnitGroup("AP_SH_SIFactory", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+    factory = UnitGroupUnitFromEnd(factories, 1);
+    if (factory == null || !UnitIsAlive(factory)) {
+        factories = UnitGroup("AP_SIFactory", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+        factory = UnitGroupUnitFromEnd(factories, 1);
+    }
+    if (factory == null || !UnitIsAlive(factory) || libNtve_gf_UnitIsUnderConstruction(factory)) { return; }
+    g_aprgSHDiamondbackBonusGiven[player] = true;
+    UnitCreate(2, "AP_SH_InfestedDiamondback", 0, player, UnitGetPosition(factory), 270.0);
+    bonus = UnitLastCreatedGroup();
+    i = UnitGroupCount(bonus, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(bonus, i);
+        i = i - 1;
+        UnitBehaviorAdd(u, "AP_SH_SuppressSupplyUsed", u, 1);
+    }
+    APRG_SH_ShowDropPod(player, UnitGetPosition(factory));
+}
+
+bool APRG_SH_Refund_Func(bool testConds, bool runActions) {
+    unit cocoon;
+    int player;
+    int minerals;
+    int gas;
+    string type;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    cocoon = EventUnit();
+    type = UnitGetType(cocoon);
+    if (!StringContains(type, "AP_SH_SICocoon", c_stringAnywhere, c_stringCase)) { return true; }
+    player = UnitGetOwner(cocoon);
+    minerals = UnitTypeGetCost(type, c_unitCostMinerals);
+    gas = UnitTypeGetCost(type, c_unitCostVespene);
+    if (type == "AP_SH_SICocoonMarine") { minerals = minerals / 2; }
+    PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperAdd, minerals);
+    PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperAdd, gas);
+    return true;
+}
+
+bool APRG_SH_Scaler_Func(bool testConds, bool runActions) {
+    fixed scale;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    scale = 100.0 + IntToFixed(UnitBehaviorCount(EventUnit(), "AP_SH_AberrationConsumption") * 5);
+    UnitSetScale(EventUnit(), scale, scale, scale);
+    return true;
+}
+
+void APRG_SH_CreateMechanicalCorpse(unit dead) {
+    int player;
+    bool needed;
+    unit corpse;
+    string type;
+    string model;
+    actor visual;
+    if (UnitGroupCount(g_aprgSHCorpses, c_unitCountAlive) >= 150) { return; }
+    type = UnitGetType(dead);
+    if (!(UnitTypeTestAttribute(type, c_unitAttributeMechanical) || UnitTypeTestAttribute(type, c_unitAttributeRobotic))) { return; }
+    if (UnitTypeTestAttribute(type, c_unitAttributeStructure) || UnitTypeTestAttribute(type, c_unitAttributeSummoned) || UnitTypeTestAttribute(type, c_unitAttributeHeroic) || UnitFilterMatch(dead, UnitGetOwner(dead), UnitFilter((1 << c_targetFilterWorker), 0, 0, 0))) { return; }
+    if (EventUnitDamageDeathCheck(c_deathTypeMorph) || EventUnitDamageDeathCheck(c_deathTypeRemove)) { return; }
+    if (UnitBehaviorCount(dead, "AP_SH_MechanicalCorpse") > 0 || UnitBehaviorCount(dead, "AP_SH_ReanimateGlaze") > 0) { return; }
+    player = 1;
+    needed = false;
+    while (player < 16) {
+        if (g_aprgSHActive[player] && TechTreeUpgradeCount(player, "AP_SH_FungalBarrageStrain", c_techCountCompleteOnly) > 0) { needed = true; }
+        player = player + 1;
+    }
+    if (!needed) { return; }
+    UnitCreate(1, type, 0, 0, UnitGetPosition(dead), UnitGetFacing(dead));
+    corpse = UnitLastCreated();
+    if (corpse == null) { return; }
+    model = APRG_SH_UnitModel(type);
+    if (model != "") {
+        libNtve_gf_AttachModelToUnit(corpse, model, "Ref_Center");
+        visual = libNtve_gf_ActorLastCreated();
+        DataTableSetActor(true, "APRG_SH_CorpseActor_" + IntToString(UnitGetTag(corpse)), visual);
+        ActorSend(visual, "ModelMaterialApply GlazeMechCorpse");
+        ActorSend(visual, "SetOpacity 0.300000");
+        ActorSend(visual, "SetVisibility 1");
+    }
+    UnitBehaviorAddPlayer(corpse, "AP_SH_MechanicalCorpse", 0, 1);
+    libNtve_gf_ShowHideUnit(corpse, false);
+    UnitGroupAdd(g_aprgSHCorpses, corpse);
+}
+
+bool APRG_SH_HeroReviveDue_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions) { return true; }
+    player = 1;
+    while (player < 16) {
+        if (g_aprgSHReviveTimer[player] != null && g_aprgSHReviveTimer[player] == EventTimer()) {
+            APRG_SH_TickHero(player, GameGetMissionTime());
+        }
+        player = player + 1;
+    }
+    return true;
+}
+
+bool APRG_SH_HeroRevived_Func(bool testConds, bool runActions) {
+    unit hero;
+    int player;
+    if (!runActions) { return true; }
+    hero = EventUnit();
+    player = UnitGetOwner(hero);
+    if (player < 1 || player >= 16 || !g_aprgSHActive[player] || !g_aprgSHHeroUnlocked[player]) { return true; }
+    if (hero != g_aprgSHHero[player]) { return true; }
+    APRG_SH_FinishHeroRevive(player, GameGetMissionTime());
+    return true;
+}
+
+bool APRG_SH_Death_Func(bool testConds, bool runActions) {
+    unit dead;
+    unit killer;
+    int player;
+    int source;
+    string t;
+    int minerals;
+    int gas;
+    if (!runActions) { return true; }
+    dead = EventUnit();
+    killer = libNtve_gf_KillingUnit();
+    player = UnitGetOwner(dead);
+    t = UnitGetType(dead);
+    if (t == "AP_SH_HeroReviveEgg") { return true; }
+    APRG_SH_RecordMercenaryDeath(dead, player, t);
+    if (player > 0 && player < 16 && g_aprgSHActive[player]) {
+        if (dead == g_aprgSHHero[player] && g_aprgSHHeroUnlocked[player] && APRG_GameplayDeathAllowed(dead)) { APRG_SH_ScheduleHeroRevive(player, GameGetMissionTime()); }
+        if (t == "AP_SH_InfestedVulture" && TechTreeUpgradeCount(player, "AP_SH_VultureReconstitutionStrain", c_techCountCompleteOnly) > 0) {
+            UnitCreate(1, "AP_SH_PickupPlasmaGun", 0, player, UnitGetPosition(dead), 0.0);
+        }
+
+
+        if (UnitBehaviorCount(dead, "AP_SH_Promoted") > 0) { APRG_SH_UpdatePromotion(player); }
+    }
+    // The resource credit belongs to the behavior's caster, never a fixed
+    // player or the victim. Native resources preserve Slay's economy hooks.
+    if (UnitBehaviorCount(dead, "AP_SH_AssimilationStrike") > 0) {
+        source = UnitBehaviorEffectPlayer(dead, "AP_SH_AssimilationStrike", c_effectPlayerOrigin, 0);
+        if (source > 0 && source < 16 && g_aprgSHActive[source]) {
+            minerals = UnitTypeGetCost(t, c_unitCostMinerals);
+            gas = UnitTypeGetCost(t, c_unitCostVespene);
+            PlayerModifyPropertyInt(source, c_playerPropMinerals, c_playerPropOperAdd, minerals);
+            if (gas > 0) { PlayerModifyPropertyInt(source, c_playerPropVespene, c_playerPropOperAdd, gas); }
+        }
+    }
+    if (UnitBehaviorCount(dead, "AP_SH_Infected") > 0) {
+        source = UnitBehaviorEffectPlayer(dead, "AP_SH_Infected", c_effectPlayerOrigin, 0);
+        if (source > 0 && source < 16 && g_aprgSHActive[source]) { PlayerCreateEffectPoint(source, "AP_SH_InfectSA", UnitGetPosition(dead)); }
+    }
+    if (APRG_SH_OwnerEnabled(killer) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(killer), player, libNtve_ge_PlayerRelation_Enemy)) {
+        source = UnitGetOwner(killer);
+        if (TechTreeUpgradeCount(source, "AP_SH_AdrenalPathogen", c_techCountCompleteOnly) > 0 && (UnitBehaviorCount(killer, "AP_SH_AdrenalPathogen") > 0 || UnitBehaviorCount(killer, "AP_SH_AdrenalPathogenKillCheck") > 0)) {
+            UnitCreateEffectPoint(killer, "AP_SH_AdrenalPathogenSA", UnitGetPosition(killer));
+        }
+    }
+    APRG_SH_CreateMechanicalCorpse(dead);
+    return true;
+}
+
+bool APRG_SH_Tick_Func(bool testConds, bool runActions) {
+    int player;
+    int i;
+    unit u;
+    string key;
+    timer countdown;
+    fixed now;
+    if (!runActions) { return true; }
+    now = GameGetMissionTime();
+    player = 1;
+    while (player < 16) {
+        APRG_SH_UpdateRallyHud(player);
+        if (g_aprgSHActive[player]) {
+            // Several donor abilities debit a fake Custom resource as a UI
+            // proxy for biomass. Actual biomass is paid by native behaviors.
+            if (PlayerGetPropertyInt(player, c_playerPropCustom) < 500) { PlayerModifyPropertyInt(player, c_playerPropCustom, c_playerPropOperSetTo, 1000); }
+            APRG_SH_TickHero(player, now);
+            APRG_SH_TryScrap(player);
+            APRG_SH_UpdatePromotion(player);
+            APRG_SH_ResearchGrants(player);
+            APRG_SH_DiamondbackBonus(player);
+        }
+        player = player + 1;
+    }
+    i = UnitGroupCount(g_aprgSHBosses, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_aprgSHBosses, i);
+        i = i - 1;
+        key = "APRG_SH_Boss_" + IntToString(UnitGetTag(u));
+        countdown = DataTableGetTimer(true, key + "Timer");
+        if (u == null || !UnitIsAlive(u) || countdown == null || TimerGetRemaining(countdown) <= 0.0) {
+            if (countdown != null) { TimerPause(countdown, true); DataTableSetTimer(true, key + "Timer", null); }
+            UnitGroupRemove(g_aprgSHBosses, u);
+        }
+    }
+    i = UnitGroupCount(g_aprgSHCorpses, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_aprgSHCorpses, i);
+        i = i - 1;
+        if (u == null || !UnitIsAlive(u) || UnitBehaviorCount(u, "AP_SH_MechanicalCorpse") == 0) { UnitGroupRemove(g_aprgSHCorpses, u); }
+    }
+    return true;
+}

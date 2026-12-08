@@ -1,0 +1,912 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+  <CRequirementCountBehavior id="AP_DH_Module_14_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_14_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_14_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_14_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaRavasaurRangeCompleteOnly2702692735" index="0"/>
+    <OperandArray value="AP_DH_Module_14_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_14_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementOr id="AP_DH_Module_14_OrLegacy_Show">
+    <OperandArray value="AP_DH_GTECountUpgradeCommanderLevelCompleteOnly3" index="0"/>
+    <OperandArray value="AP_DH_Module_14_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_14_OrLegacy_Show"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_15_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_15_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_15_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_15_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaRavasaurVSArmorCompleteOnly2482550379" index="0"/>
+    <OperandArray value="AP_DH_Module_15_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_15_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementOr id="AP_DH_Module_15_OrLegacy_Show">
+    <OperandArray value="AP_DH_GTECountUpgradeCommanderLevelCompleteOnly3" index="0"/>
+    <OperandArray value="AP_DH_Module_15_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_15_OrLegacy_Show"/>
+  </CRequirementOr>
+  <CBehaviorAttackModifier id="AP_DH_Proc_15_Active">
+    <Chance value="1"/>
+    <MaxStackCount value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <UniqueSetId value="AP_DH_TraitRavasaurArmored"/>
+    <TargetFilters value="Armored,Visible;Self,Player,Ally,Neutral,Dead,Invulnerable"/>
+    <DamageDealtUnscaled index="Ranged" value="15"/>
+  </CBehaviorAttackModifier>
+  <CRequirementCountBehavior id="AP_DH_Module_16_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_16_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_16_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_16_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaImpalerTenderizeCompleteOnly3995587210" index="0"/>
+    <OperandArray value="AP_DH_Module_16_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_16_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementOr id="AP_DH_Module_16_OrLegacy_Show">
+    <OperandArray value="AP_DH_GTECountUpgradeCommanderLevelCompleteOnly9" index="0"/>
+    <OperandArray value="AP_DH_Module_16_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_16_OrLegacy_Show"/>
+  </CRequirementOr>
+  <CBehaviorAttackModifier id="AP_DH_Proc_16_Active">
+    <Chance value="1"/>
+    <MaxStackCount value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <UniqueSetId value="AP_DH_TraitTenderize"/>
+    <PreImpactEffect value="AP_DH_Proc_16_TenderizeApply"/>
+  </CBehaviorAttackModifier>
+  <CEffectApplyBehavior id="AP_DH_Proc_16_TenderizeApply">
+    <EditorCategories value="Race:Zerg"/>
+    <Behavior value="AP_DH_ImpalerDehakaTenderize"/>
+    <Chance value="1"/>
+  </CEffectApplyBehavior>
+  <CRequirementCountBehavior id="AP_DH_Module_17_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_17_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_17_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_17_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaUltraliskCrashingChargeCompleteOnly3023190289" index="0"/>
+    <OperandArray value="AP_DH_Module_17_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_17_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_18_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_18_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_18_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_18_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaUltraliskRegenCompleteOnly2973854788" index="0"/>
+    <OperandArray value="AP_DH_Module_18_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_18_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CBehaviorBuff id="AP_DH_Proc_18_Active">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <InitialEffect value="AP_DH_Proc_18_Start"/>
+    <FinalEffect value="AP_DH_Proc_18_End"/>
+    <DamageResponse>
+      <Location value="Defender"/>
+      <Chance value="1"/>
+      <Handled value="AP_DH_Proc_18_ResetRest"/>
+      <Kind index="NoProc" value="1"/>
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Proc_18_RecentDamage">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <Duration value="10"/>
+    <BuffFlags value="1" index="RefreshStack"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Proc_18_Regeneration">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <Modification>
+      <VitalRegenArray index="Life" value="10"/>
+    </Modification>
+    <DisableValidatorArray value="AP_DH_Proc_18_RestReady"/>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_Proc_18_RestReady">
+    <Behavior value="AP_DH_Proc_18_RecentDamage"/>
+    <Compare value="Eq"/>
+    <Value value="0"/>
+    <WhichUnit Value="Caster"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="AP_DH_Proc_18_ResetRest">
+    <Behavior value="AP_DH_Proc_18_RecentDamage"/>
+    <WhichUnit Value="Caster"/>
+    <Count value="1"/>
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="AP_DH_Proc_18_AttachRegen">
+    <Behavior value="AP_DH_Proc_18_Regeneration"/>
+    <WhichUnit Value="Caster"/>
+    <Count value="1"/>
+  </CEffectApplyBehavior>
+  <CEffectSet id="AP_DH_Proc_18_Start">
+    <EffectArray value="AP_DH_Proc_18_ResetRest"/>
+    <EffectArray value="AP_DH_Proc_18_AttachRegen"/>
+  </CEffectSet>
+  <CEffectRemoveBehavior id="AP_DH_Proc_18_RemoveWait">
+    <BehaviorLink value="AP_DH_Proc_18_RecentDamage"/>
+    <WhichUnit Value="Caster"/>
+    <Count value="1"/>
+  </CEffectRemoveBehavior>
+  <CEffectRemoveBehavior id="AP_DH_Proc_18_RemoveRegen">
+    <BehaviorLink value="AP_DH_Proc_18_Regeneration"/>
+    <WhichUnit Value="Caster"/>
+    <Count value="1"/>
+  </CEffectRemoveBehavior>
+  <CEffectSet id="AP_DH_Proc_18_End">
+    <EffectArray value="AP_DH_Proc_18_RemoveWait"/>
+    <EffectArray value="AP_DH_Proc_18_RemoveRegen"/>
+  </CEffectSet>
+  <CRequirementCountBehavior id="AP_DH_Module_19_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_19_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_19_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_19_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaUltraliskBashCompleteOnly1631805343" index="0"/>
+    <OperandArray value="AP_DH_Module_19_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_19_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementOr id="AP_DH_Module_19_OrLegacy_Show">
+    <OperandArray value="AP_DH_GTECountUpgradeCommanderLevelCompleteOnly13" index="0"/>
+    <OperandArray value="AP_DH_Module_19_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_19_OrLegacy_Show"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_20_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_20_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_20_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_20_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaTyrannozorArmorAuraCompleteOnly1447308910" index="0"/>
+    <OperandArray value="AP_DH_Module_20_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_20_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_21_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_21_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_21_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_21_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaTyrannozorFanOfKnivesCompleteOnly263971190" index="0"/>
+    <OperandArray value="AP_DH_Module_21_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_21_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_22_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_22_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_22_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_22_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaMutaliskDamageReductionCompleteOnly2245955129" index="0"/>
+    <OperandArray value="AP_DH_Module_22_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_22_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_23_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_23_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_23_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_23_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaMutaliskRespawnOnDeathCompleteOnly2216918130" index="0"/>
+    <OperandArray value="AP_DH_Module_23_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_23_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementOr id="AP_DH_Module_23_OrLegacy_Show">
+    <OperandArray value="AP_DH_GTECountUpgradeCommanderLevelCompleteOnly7" index="0"/>
+    <OperandArray value="AP_DH_Module_23_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_23_OrLegacy_Show"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_24_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_24_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_24_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_24_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaGuardianFuryCompleteOnly2740998975" index="0"/>
+    <OperandArray value="AP_DH_Module_24_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_24_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CRequirementCountBehavior id="AP_DH_Module_25_CountAtUnit">
+    <Count>
+      <Link value="AP_DH_Module_25_Equipped"/>
+      <State value="CompleteOnlyAtUnit"/>
+    </Count>
+    <Flags value="0" index="TechTreeCheat"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_25_CountAtUnit"/>
+  </CRequirementCountBehavior>
+  <CRequirementOr id="AP_DH_Module_25_OrLegacy_Use">
+    <OperandArray value="AP_DH_CountUpgradeDehakaGuardianExplosiveBombCompleteOnly3257379237" index="0"/>
+    <OperandArray value="AP_DH_Module_25_CountAtUnit" index="1"/>
+    <Tooltip value="RequirementNode/Tooltip/AP_DH_Module_25_OrLegacy_Use"/>
+  </CRequirementOr>
+  <CBehaviorBuff id="AP_DH_Proc_26_Active">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <Modification>
+      <WeaponArray Link="AP_DH_Module26_AirAcquire"/>
+      <WeaponDisableArray value="AP_DH_DehakaPrimalSwarmHostFakeWeapon"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CWeaponLegacy id="AP_DH_Module26_AirAcquire">
+    <EditorCategories value="Race:Zerg"/>
+    <Options index="Disabled" value="1"/>
+    <Options index="Hidden" value="1"/>
+    <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+    <DisplayEffect value="AP_DH_SwarmHostFakeWeapon"/>
+    <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable,MapBoss"/>
+    <Range value="12"/>
+    <Period value="2"/>
+    <Effect value="AP_DH_SwarmHostFakeWeapon"/>
+  </CWeaponLegacy>
+  <CBehaviorBuff id="AP_DH_Module26_OffspringWeapons">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <Modification>
+      <WeaponEnableArray value="AP_DH_DehakaCreeperSuicide"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_Module26_MotherEquipped">
+    <Behavior value="AP_DH_Module_26_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Caster"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="AP_DH_Module26_ChildApply">
+    <Behavior value="AP_DH_Module26_OffspringWeapons"/>
+    <WhichUnit Value="Target"/>
+    <Count value="1"/>
+    <ValidatorArray value="AP_DH_Module26_MotherEquipped"/>
+  </CEffectApplyBehavior>
+  <CEffectSet id="AP_DH_Module26_Spawn_AP_DH_DehakaCreeperCreateUnitA">
+    <EffectArray value="AP_DH_Offspring8SpawnA"/>
+    <EffectArray value="AP_DH_Module26_ChildApply"/>
+  </CEffectSet>
+  <CEffectSet id="AP_DH_Module26_Spawn_AP_DH_DehakaCreeperCreateUnitB">
+    <EffectArray value="AP_DH_Offspring8SpawnB"/>
+    <EffectArray value="AP_DH_Module26_ChildApply"/>
+  </CEffectSet>
+  <CBehaviorBuff id="AP_DH_Proc_27_Active">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <Modification>
+      <WeaponArray Link="AP_DH_Module27_GroundWeapon"/>
+      <WeaponDisableArray value="AP_DH_DehakaMutaliskLevel3GlaiveWurm"/>
+      <WeaponArray Link="AP_DH_Module27_AirWeapon"/>
+      <WeaponDisableArray value="AP_DH_DehakaMutaliskAirGlaiveWurm"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CWeaponLegacy id="AP_DH_Module27_GroundWeapon">
+    <EditorCategories value="Race:Zerg"/>
+    <Icon value="Assets\Textures\BTN-Upgrade-Dehaka-AirAttacks-Level0.dds"/>
+    <DisplayEffect value="AP_DH_DehakaMutaliskLevel3GlaiveWurmDamage"/>
+    <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable,MapBoss"/>
+    <Range value="3"/>
+    <RangeSlop value="2"/>
+    <ArcSlop value="45"/>
+    <Marker>
+      <MatchFlags index="Id" value="1"/>
+    </Marker>
+    <Period value="1.5246"/>
+    <DamagePoint value="0"/>
+    <Effect value="AP_DH_DehakaMutaliskLevel3GlaiveWurmLaunchMissile"/>
+    <LegacyOptions index="NoDeceleration" value="1"/>
+    <AllowedMovement value="Slowing"/>
+  </CWeaponLegacy>
+  <CWeaponLegacy id="AP_DH_Module27_AirWeapon">
+    <EditorCategories value="Race:Zerg"/>
+    <Options index="Disabled" value="0"/>
+    <Options index="Hidden" value="0"/>
+    <Icon value="Assets\Textures\btn-ability-dehaka-airbonusdamage.dds"/>
+    <DisplayEffect value="AP_DH_DehakaMutaliskAirLevel3GlaiveWurmDamage"/>
+    <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable,MapBoss"/>
+    <Range value="3"/>
+    <RangeSlop value="2"/>
+    <ArcSlop value="45"/>
+    <Period value="1.5246"/>
+    <DamagePoint value="0"/>
+    <Effect value="AP_DH_DehakaMutaliskAirLevel3GlaiveWurmLaunchMissile"/>
+    <LegacyOptions index="NoDeceleration" value="1"/>
+    <AllowedMovement value="Slowing"/>
+  </CWeaponLegacy>
+  <CBehaviorBuff id="AP_DH_Proc_11_Active">
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <InfoFlags value="1" index="Hidden"/>
+    <BehaviorFlags value="1" index="Permanent"/>
+    <Period value="1.6"/>
+    <PeriodicEffect value="AP_DH_SpineGraftAcquireSearch"/>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Equipped">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Caster"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="AP_DH_Proc106_Cast_AP_DH_GlevigDeepTunnel0">
+    <EffectArray value="AP_DH_GlevigDeepTunnelCU"/>
+    <EffectArray value="AP_DH_Proc_106_Execute"/>
+  </CEffectSet>
+  <CEffectSet id="AP_DH_Proc106_Cast_AP_DH_DehakaGlevigFirebreath0">
+    <EffectArray value="AP_DH_DehakaGlevigFirebreathDummyCP"/>
+    <EffectArray value="AP_DH_Proc_106_Execute"/>
+  </CEffectSet>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalzergling_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalzergling_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalzergling_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalzergling_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalzergling_Type0">
+    <Value value="AP_PrimalZergling"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalzergling_Type1">
+    <Value value="AP_PrimalZerglingBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalzergling">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalzergling_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalzergling_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalroach_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalroach_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalroach_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalroach_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalroach_Type0">
+    <Value value="AP_PrimalRoach"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalroach_Type1">
+    <Value value="AP_PrimalRoachBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalroach">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalroach_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalroach_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalhydralisk_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalhydralisk_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhydralisk_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhydralisk_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalhydralisk_Type0">
+    <Value value="AP_PrimalHydralisk"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalhydralisk_Type1">
+    <Value value="AP_PrimalHydraliskBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalhydralisk">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhydralisk_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhydralisk_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primaligniter_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primaligniter_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primaligniter_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primaligniter_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primaligniter_Type0">
+    <Value value="AP_PrimalIgniter"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primaligniter_Type1">
+    <Value value="AP_PrimalIgniterBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primaligniter">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primaligniter_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primaligniter_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalultralisk_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalultralisk_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalultralisk_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalultralisk_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalultralisk_Type0">
+    <Value value="AP_PrimalUltralisk"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalultralisk_Type1">
+    <Value value="AP_PrimalUltraliskBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalultralisk">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalultralisk_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalultralisk_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_ravasaur_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_ravasaur_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_ravasaur_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_ravasaur_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_ravasaur_Type0">
+    <Value value="AP_DH_DehakaRavasaur"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_ravasaur_Type1">
+    <Value value="AP_DH_DehakaRavasaurBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_ravasaur">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_ravasaur_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_ravasaur_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_impaler_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_impaler_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_impaler_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_impaler_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_impaler_Type0">
+    <Value value="AP_DH_ImpalerDehaka"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_impaler_Type1">
+    <Value value="AP_DH_ImpalerDehakaBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_impaler">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_impaler_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_impaler_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_swarmhost_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_swarmhost_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_swarmhost_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_swarmhost_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_swarmhost_Type0">
+    <Value value="AP_DH_DehakaSwarmHost"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_swarmhost_Type1">
+    <Value value="AP_DH_DehakaSwarmHostBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_swarmhost">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_swarmhost_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_swarmhost_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_creeperhost_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_creeperhost_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_creeperhost_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_creeperhost_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_creeperhost_Type0">
+    <Value value="AP_DH_DehakaPrimalSwarmHost"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_creeperhost_Type1">
+    <Value value="AP_DH_DehakaPrimalSwarmHostBurrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_creeperhost">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_creeperhost_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_creeperhost_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalmutalisk_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalmutalisk_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalmutalisk_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalmutalisk_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalmutalisk_Type0">
+    <Value value="AP_DH_DehakaMutaliskLevel3"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalmutalisk_Type1">
+    <Value value="AP_DH_DehakaMutaliskLevel3FightMorph"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalmutalisk">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalmutalisk_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalmutalisk_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalguardian_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalguardian_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalguardian_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalguardian_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalguardian_Type0">
+    <Value value="AP_DH_DehakaGuardian"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalguardian_Type1">
+    <Value value="AP_DH_DehakaGuardianFightMorph"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalguardian">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalguardian_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalguardian_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_tyrannozor_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_tyrannozor_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_tyrannozor_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_tyrannozor_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_tyrannozor_Type0">
+    <Value value="AP_DH_DehakaUltraliskLevel3"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_tyrannozor_Type1">
+    <Value value="AP_DH_DehakaUltraliskLevel3Burrowed"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_tyrannozor">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_tyrannozor_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_tyrannozor_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalviper_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalviper_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalviper_Type0"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalviper_Type0">
+    <Value value="AP_DH_DehakaViper"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalviper">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalviper_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalviper_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_dehaka_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_dehaka_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dehaka_Type0"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_dehaka_Type0">
+    <Value value="AP_DH_DehakaCoop"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_dehaka">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dehaka_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dehaka_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_dehaka_mammoth_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_dehaka_mammoth_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dehaka_mammoth_Type0"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_dehaka_mammoth_Type0">
+    <Value value="AP_DH_DehakaCoop"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_dehaka_mammoth">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dehaka_mammoth_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dehaka_mammoth_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalhatchery_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalhatchery_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhatchery_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhatchery_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalhatchery_Type0">
+    <Value value="AP_DH_DehakaHatchery"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalhatchery_Type1">
+    <Value value="AP_DH_DehakaHatcheryUprooted"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalhatchery">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhatchery_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalhatchery_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalbarracks_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalbarracks_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalbarracks_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalbarracks_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalbarracks_Type0">
+    <Value value="AP_DH_DehakaBarracks"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalbarracks_Type1">
+    <Value value="AP_DH_DehakaBarracksUprooted"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalbarracks">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalbarracks_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalbarracks_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_primalwurm_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalwurm_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalwurm_Type0"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalwurm_Type1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalwurm_Type0">
+    <Value value="AP_DH_DehakaNydusDestroyer"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_primalwurm_Type1">
+    <Value value="AP_DH_DehakaNydusDestroyerTimedNoFood"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_primalwurm">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalwurm_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_primalwurm_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_glevig_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_glevig_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_glevig_Type0"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_glevig_Type0">
+    <Value value="AP_DH_DehakaGlevig"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_glevig">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_glevig_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_glevig_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_murvar_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_murvar_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_murvar_Type0"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_murvar_Type0">
+    <Value value="AP_DH_DehakaMurvar"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_murvar">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_murvar_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_murvar_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_SpineGraftV7Host_dakrun_Marker">
+    <Behavior value="AP_DH_Module_11_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_dakrun_Types">
+    <Type value="Or"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dakrun_Type0"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_DH_SpineGraftV7Host_dakrun_Type0">
+    <Value value="AP_DH_DehakaDakrun"/>
+    <Find value="1"/>
+    <WhichUnit Value="Target"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_DH_SpineGraftV7Host_dakrun">
+    <Type value="And"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dakrun_Marker"/>
+    <CombineArray value="AP_DH_SpineGraftV7Host_dakrun_Types"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_DH_Module17_ChargeEquipped">
+    <Behavior value="AP_DH_Module_17_Equipped"/>
+    <Compare value="GT"/>
+    <Value value="0"/>
+    <WhichUnit Value="Caster"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectModifyUnit id="AP_DH_Module17_ChargeCooldownReduction">
+    <ImpactUnit Value="Caster"/>
+    <Cost Abil="AP_DH_DehakaUltraliskCrashingCharge,Execute" CooldownOperation="Add" CooldownTimeUse="-2"/>
+    <ValidatorArray value="AP_DH_Module17_ChargeEquipped"/>
+  </CEffectModifyUnit>
+  <CEffectSet id="AP_DH_Module17_ChargeExecute">
+    <EffectArray index="0" value="AP_DH_DehakaUltraliskCrashingChargePlacementCU"/>
+    <EffectArray index="1" value="AP_DH_Module17_ChargeCooldownReduction"/>
+  </CEffectSet>
+</Catalog>

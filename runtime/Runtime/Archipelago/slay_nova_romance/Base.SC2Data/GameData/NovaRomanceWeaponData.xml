@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CWeaponLegacy id="APRogueNovaTosh">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="APRogueBoyfriend_ToshU"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1"/>
+        <DamagePoint value="0.083"/>
+        <Backswing value="0.867"/>
+        <RandomDelayMin value="-0.063"/>
+        <Effect value="APRogueBoyfriend_ToshU"/>
+        <MinScanRange value="6"/>
+        <Name value="Weapon/Name/APRogueNovaTosh"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="APRogueGloryGround" parent="AP_Dragoon">
+        <Name value="Weapon/Name/APRogueGloryGround"/>
+        <Icon value="Assets\Textures\btn-ability-protoss-whirlwind.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Effect value="APRogueGloryTargetSwitch"/>
+        <DisplayEffect value="APRogueGloryWhirlDamage"/>
+        <Range value="6"/>
+        <Period value="2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="APRogueGloryNativeGround" parent="AP_Dragoon">
+        <Name value="Weapon/Name/APRogueGloryGround"/>
+        <Icon value="Assets\Textures\btn-ability-protoss-whirlwind.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Effect value="APRogueGloryTargetSwitch"/>
+        <DisplayEffect value="APRogueGloryWhirlDamage"/>
+        <Range value="7"/>
+        <Period value="2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="APRogueSpine_MZSpineCrawlerTertiaryTentacle">
+    <EditorCategories value="Race:Zerg"/>
+    <Options index="Disabled" value="1"/>
+    <Options index="Hidden" value="1"/>
+    <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+    <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+    <Options index="LinkedCooldown" value="0"/>
+    <Icon value="Assets\Textures\btn-upgrade-zerg-groovedspines.dds"/>
+    <DisplayEffect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+    <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AcquireTargetSorts>
+      <SortArray value="TSLife"/>
+    </AcquireTargetSorts>
+    <RangeSlop value="0"/>
+    <Arc value="59.9963"/>
+    <Period value="1.233"/>
+    <DamagePoint value="0"/>
+    <Backswing value="0"/>
+    <Effect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniLaunchMissileB"/>
+    <RandomDelayMax value="0.1875"/>
+  <Range value="5"/><DisplayName value="Weapon/Name/APRogueSpine_MZSpineCrawlerTertiaryTentacle"/></CWeaponLegacy><CWeaponLegacy id="APRogueSpine_MZSpineCrawlerExtraTentacle">
+    <EditorCategories value="Race:Zerg"/>
+    <Options index="Disabled" value="1"/>
+    <Options index="Hidden" value="1"/>
+    <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+    <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+    <Options index="LinkedCooldown" value="0"/>
+    <Icon value="Assets\Textures\btn-upgrade-zerg-hotsgroovedspines.dds"/>
+    <DisplayEffect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+    <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AcquireTargetSorts>
+      <SortArray value="TSLifeLargestFirst"/>
+    </AcquireTargetSorts>
+    <RangeSlop value="0"/>
+    <Arc value="59.9963"/>
+    <Period value="1.233"/>
+    <DamagePoint value="0"/>
+    <Backswing value="0"/>
+    <Effect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleLaunchMissileC"/>
+    <RandomDelayMax value="0.1875"/>
+  <Range value="5"/><DisplayName value="Weapon/Name/APRogueSpine_MZSpineCrawlerExtraTentacle"/></CWeaponLegacy><CWeaponLegacy id="APRogueSpine_MZSpineCrawlerBonusTentacle">
+    <EditorCategories value="Race:Zerg"/>
+    <Options index="Disabled" value="1"/>
+    <Options index="Hidden" value="1"/>
+    <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+    <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+    <Options index="LinkedCooldown" value="0"/>
+    <Icon value="Assets\Textures\btn-upgrade-zerg-abathur-abduct.dds"/>
+    <DisplayEffect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+    <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AcquireTargetSorts>
+      <SortArray value="TSFarthestDistance"/>
+    </AcquireTargetSorts>
+    <RangeSlop value="0"/>
+    <Arc value="59.9963"/>
+    <Period value="1.233"/>
+    <DamagePoint value="0"/>
+    <Backswing value="0"/>
+    <Effect value="APRogueSpine_MZSecondaryTentacleLaunchMissileD"/>
+    <RandomDelayMax value="0.1875"/>
+  <Range value="5"/><DisplayName value="Weapon/Name/APRogueSpine_MZSpineCrawlerBonusTentacle"/></CWeaponLegacy><CWeaponLegacy id="AP_ImpalerTentacle"><Options index="LinkedCooldown" value="0"/><DamagePoint value="0"/></CWeaponLegacy><CWeaponLegacy id="ImpalerTentacle"><Options index="LinkedCooldown" value="0"/><DamagePoint value="0"/></CWeaponLegacy></Catalog>

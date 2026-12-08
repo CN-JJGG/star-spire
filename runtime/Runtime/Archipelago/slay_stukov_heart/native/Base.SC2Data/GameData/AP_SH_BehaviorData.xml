@@ -1,0 +1,3779 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog><CBehaviorBuff id="AP_SH_AberrationConsumption">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <MaxStackCount value="10"/>
+        <Modification>
+            <DamageDealtScaled index="Melee" value="1.5"/>
+            <DamageDealtAttributeScaled index="Armored" value="2"/>
+            <VitalMaxArray index="Life" value="20.5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AberrationRevive">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveEndlessReconstructionStrain"/>
+        <DamageResponse Fatal="1" Handled="AP_SH_AberrationReviveSet" ModifyFraction="0">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AberrationShield">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="0.5"/>
+        <DamageResponse ModifyFraction="0.5">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AberrationToweringShield">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zagara-aberrationarmorcover.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveToweringShield"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="AP_SH_AberrationShieldSA"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AdrenalPathogenDebuff">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="0.5"/>
+        <DamageResponse Fatal="1" Handled="AP_SH_AdrenalPathogenInitial">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AdrianCanSpawnMarines">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification Food="4">
+            <LifeArmorBonus value="1"/>
+            <VitalMaxArray index="Life" value="50"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AdrianCanSpawnMarauders">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification Food="4">
+            <LifeArmorBonus value="1"/>
+            <VitalMaxArray index="Life" value="100"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ApocaliskBurrowChargeMPKnockback">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="0.8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ApocaliskBurrowChargeStun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-burrowcharge.dds"/>
+        <BehaviorCategories index="Stun" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="5"/>
+        <Modification>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    <Name value="Behavior/Name/AP_SH_ApocaliskBurrowChargeStun"/><Tooltip value="Behavior/Tooltip/AP_SH_ApocaliskBurrowChargeStun"/></CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ApocaliskBurrowCharging">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification MoveSpeedBonus="4">
+            <ModifyFlags index="OrdersUninterruptible" value="1"/>
+            <StateFlags index="Bury" value="1"/>
+            <StateFlags index="Cloak" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <WeaponDisableArray value="AP_SH_ApocaliskBlades"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ApocaliskPrecursorBurrowChargeImpact">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.5"/>
+        <FinalEffect value="AP_SH_ApocaliskSuicideRemove"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AssimilationStrike">
+        <Alignment value="Negative"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-tips-richminerals.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AutoHarvestVespeneStukov">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveAutomatedRefinery"/>
+        <DisableValidatorArray value="AP_SH_AutoHarvesterHarvest"/>
+        <RemoveValidatorArray value="AP_SH_AutoHarvesterFinish"/>
+        <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+        <Period value="2.1"/>
+        <PeriodicEffect value="AP_SH_AutoHarvestVespene"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AutoSpineTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="120"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BileBombPlaceholder">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AutomatedMitosis">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-siegetankammoregen.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Period value="30"/>
+        <PeriodicEffect value="AP_SH_BiomassAutomatedMitosis"/>
+        <Requirements value="AP_SH_HaveBiomassRecovery"/>
+    </CBehaviorBuff>
+    <CBehaviorResource id="AP_SH_AutomaticHarvestableVespene">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\icon-gas.dds"/>
+        <Capacity value="32000"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Contents value="10000"/>
+    <Requirements value="AP_SH_HaveAutomatedRefinery"/>
+    </CBehaviorResource>
+    <CBehaviorBuff id="AP_SH_BansheePermanentCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+        </Modification>
+    <Requirements value="AP_SH_HavePhantasmalStrain"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BiomassSupply">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BiomechanicalDamageCheck">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DamageResponse>
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BolsteringSpores">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-stetmann-infestorbuildinginfestation.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="0.5"/>
+        <DamageResponse>
+            <Kind index="Spell" value="0"/>
+            <Kind index="Melee" value="0"/>
+            <Kind index="Splash" value="0"/>
+            <Kind index="NoProc" value="0"/>
+            <ModifyAmount value="-2"/>
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AdrenalPathogenKillCheck">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveBroodlingArmor"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BolsteringSporesBanshee">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-dehaka-guardian-explosivespores.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification MoveSpeedMultiplier="1.25">
+            <VitalRegenArray index="Life" value="2.5"/>
+            <VitalRegenArray index="Shields" value="1"/>
+            <VitalRegenArray index="Energy" value="0.5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BroodlingInjection">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\talent-zagara-level08-incubatebroodlings.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="20"/>
+        <DamageResponse Fatal="1" Handled="AP_SH_ParasiteSpawnBroodlings">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CocoonReviveTimerStukov">
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="60.4"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CompoundSupplyRemoverCheck">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="SuppressFoodMade" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CreepTumorVisible">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <Modification>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DamagingSpores">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-stetmann-garytravelingdamageorb.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="0.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DefensiveTransfusion">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-regenaura.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="10"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="7.5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DevastatingShotExtraDamage">
+        <Alignment value="Negative"/>
+        <Duration value="7"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DamageResponse Chance="1" ModifyFraction="1.5"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corrosiveblast.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DiamondbackTransportWeapon">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="AP_SH_InInfestedTransport"/>
+        <Modification>
+            <WeaponEnableArray value="AP_SH_BileCannonsDiamondback2"/>
+            <WeaponDisableArray value="AP_SH_BileCannonsDiamondback"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DisableBattlecruiserAttack">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <WeaponDisableArray value="AP_SH_ATASporeCannons"/>
+            <WeaponDisableArray value="AP_SH_ATSSporeBattery"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GoliathTransportWeapon">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="AP_SH_InInfestedTransport"/>
+        <Modification>
+            <WeaponEnableArray value="AP_SH_AutocannonTransport"/>
+            <WeaponEnableArray value="AP_SH_ScourgeHivePackBC"/>
+            <WeaponDisableArray value="AP_SH_ScourgeHivePack"/>
+            <WeaponDisableArray value="AP_SH_GoliathGUpgraded"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HarvestingBiomass">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <BuffFlags index="Channeled" value="1"/>
+        <Duration value="2"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Infected">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\blackdeath_coop.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="-0.25"/>
+            <DamageDealtFraction index="Melee" value="-0.25"/>
+            <DamageDealtFraction index="Ranged" value="-0.25"/>
+            <DamageDealtFraction index="Splash" value="-0.25"/>
+            <DamageDealtFraction index="NoProc" value="-0.25"/>
+            <VitalRegenArray index="Life" value="-2.5"/>
+            <VitalRegenArray index="Energy" value="-1.5"/>
+        </Modification>
+        <DurationOverride>
+            <Duration value="10"/>
+            <ValidatorArray value="AP_SH_IsHeroic"/>
+        </DurationOverride>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestationSiteSpawnInfested">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Period value="10"/>
+        <PeriodicEffect value="AP_SH_InfestationSiteBasicSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestationSiteSpawnAdvancedInfested">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Period value="30"/>
+        <PeriodicEffect value="AP_SH_InfestationSitePickAreaAdvanced"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZSummonAleksanderTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <Duration value="60"/>
+        <ExpireEffect value="AP_SH_MZAleksanderCrashedInstantOrderSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MartinShred">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-terran-enhancedmunitions.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="20"/>
+        <Modification>
+            <LifeArmorBonus value="-1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Retrofitted">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\talent-tychus-level12-ultimategear1.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="0.3"/>
+            <DamageDealtFraction index="Melee" value="0.3"/>
+            <DamageDealtFraction index="Ranged" value="0.3"/>
+            <DamageDealtFraction index="Splash" value="0.3"/>
+            <DamageDealtFraction index="NoProc" value="0.3"/>
+            <VitalMaxFractionArray index="Life" value="0.3"/>
+            <VitalMaxFractionArray index="Shields" value="0.3"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SuppressCocoonSupply">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DisableValidatorArray value="AP_SH_CocoonTraining"/>
+        <Modification>
+            <StateFlags index="SuppressFoodMade" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_VolatileInfestedTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="150"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedGhostTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="45"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedDiamondbackSiphonVisual">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedDiamondbackSiphoon">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveSiphoningBulwarkStrain"/>
+        <Duration value="0.3"/>
+        <DamageResponse Fatal="1" Handled="AP_SH_InfestedDiamondbackSiphonSet">
+            <Chance value="1"/>
+        </DamageResponse>
+        <MaxStackCount value="99"/>
+        <MaxStackCountPerCaster value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedReaperDisableStructureAttack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_NotHaveD8Charge"/>
+        <Modification>
+            <WeaponDisableArray value="AP_SH_D8Charge"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedLiberatorDisableAirAttack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_NotHaveLiberatorSyndicateStrain"/>
+        <Modification>
+            <WeaponDisableArray value="AP_SH_ViralSwarmAGMode"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedThorOverclock">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <BuffFlags index="RefreshStack" value="1"/>
+        <MaxStackCount value="10"/>
+        <Duration value="30"/>
+        <Modification MoveSpeedMultiplier="1.05" AttackSpeedMultiplier="1.1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DynamicAssault">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-alarak-supplicantsacrifice-lightingstrike.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Modification ShieldArmorBonus="1">
+            <LifeArmorBonus value="1"/>
+        </Modification>
+        <MaxStackCount value="5"/>
+        <BuffFlags index="RefreshStack" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_IndignantCreep">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-creepspread.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DisableValidatorArray value="TargetOnCreep"/>
+        <Duration value="1"/>
+        <Modification HealTakenMultiplier="0.1" MoveSpeedMultiplier="0.7">
+            <VitalRegenMultiplier index="Life" value="-1"/>
+            <VitalRegenMultiplier index="Shields" value="-1"/>
+            <VitalRegenMultiplier index="Energy" value="-1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_IndignantCreepAura">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveIndignantCreep"/>
+        <DisableValidatorArray value="NotUnderConstruction"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_IndignantCreepSA"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AdrenalPathogen">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-genemutation-frenzied.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Modification>
+            <SightBonus value="2"/>
+            <MoveSpeedMultiplier value="1.15"/>
+            <AttackSpeedMultiplier value="1.15"/>
+            <RangedWeaponRange value="0.5"/>
+            <DamageDealtFraction index="Spell" value="0.15"/>
+            <DamageDealtFraction index="Melee" value="0.15"/>
+            <DamageDealtFraction index="Ranged" value="0.15"/>
+            <DamageDealtFraction index="Splash" value="0.15"/>
+            <DamageDealtFraction index="NoProc" value="0.15"/>
+            <LifeArmorBonus value="1"/>
+            <VitalMaxFractionArray index="Life" value="0.15"/>
+            <VitalMaxFractionArray index="Shields" value="0.15"/>
+            <VitalMaxFractionArray index="Energy" value="0.15"/>
+            <VitalRegenArray index="Life" value="0.5"/>
+            <VitalRegenMultiplier index="Life" value="0.15"/>
+            <VitalRegenMultiplier index="Shields" value="0.15"/>
+            <VitalRegenMultiplier index="Energy" value="0.15"/>
+        </Modification>
+        <Duration value="7.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedFrenzy">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="10"/>
+        <Modification MoveSpeedMultiplier="1.25" AttackSpeedMultiplier="1.25"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MassFrenzy">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-frenzy.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification MoveSpeedMultiplier="1.5" AttackSpeedMultiplier="1.5"/>
+        <Requirements value="AP_SH_MassFrenzyActivated"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MassFrenzyVisual">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <InitialEffect value="AP_SH_MassFrenzyGiveUpgrade"/>
+        <FinalEffect value="AP_SH_MassFrenzyRemoveUpgrade"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MassInfestationEnemy">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-fungalgrowth.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="30"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="MassInfestationDamage"/>
+        <DamageResponse Fatal="1" Handled="MassInfestationCreateInfested">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MechanicalCorpse">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Undetectable" value="1"/>
+            <StateFlags index="Unradarable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <PlaneDelta index="Ground" value="-1"/>
+            <PlaneDelta index="Air" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MechanicalCorpseNoDraw">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="NoDraw" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MicrobicInfection">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-slivan-disablingcloud.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Modification LifeArmorMultiplier="0" ShieldArmorMultiplier="0"/>
+    </CBehaviorBuff>
+    <CBehaviorUnitTracker id="AP_SH_NydusTracker">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveNydusWorm"/>
+        <MaxTrackedUnits value="2"/>
+        <UnitAddedAtMaxRule value="ReplaceOldest"/>
+        <ReplacedEffect value="AP_SH_KillTargetDeathNormal"/>
+    </CBehaviorUnitTracker>
+    <CBehaviorBuff id="AP_SH_PoisonGas">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-psistorm.dds"/>
+        <Duration value="0.51"/>
+        <InfoFlags index="Hidden" value="0"/>
+    <InitialEffect value="AP_SH_PoisonGasDamage"/>
+        <RefreshEffect value="AP_SH_PoisonGasDamage"/>
+        <FinalEffect value="AP_SH_PoisonGasDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Promoted">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-progression-mengsk-15-promotiongranted.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="0.5"/>
+            <DamageDealtFraction index="Melee" value="0.5"/>
+            <DamageDealtFraction index="Ranged" value="0.5"/>
+            <DamageDealtFraction index="Splash" value="0.5"/>
+            <DamageDealtFraction index="NoProc" value="0.5"/>
+            <LifeArmorBonus value="1"/>
+            <VitalMaxAdditiveMultiplierArray index="Life" value="0.5"/>
+            <VitalMaxAdditiveMultiplierArray index="Shields" value="0.5"/>
+            <VitalMaxAdditiveMultiplierArray index="Energy" value="0.5"/>
+            <VitalRegenArray index="Life" value="0.5"/>
+            <VitalRegenArray index="Energy" value="0.1484"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PromotionTracker">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="6"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ReanimateCreationVisual">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="7"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+        </Modification>
+        <DamageResponse ModifyFraction="0.5">
+            <Chance value="1"/>
+        </DamageResponse>
+        <ExpireEffect value="AP_SH_InfestedAdvancedTimedLife"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ReanimateMassiveNerf">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="-0.35"/>
+            <DamageDealtFraction index="Melee" value="-0.35"/>
+            <DamageDealtFraction index="Ranged" value="-0.35"/>
+            <DamageDealtFraction index="Splash" value="-0.35"/>
+            <DamageDealtFraction index="NoProc" value="-0.35"/>
+            <VitalMaxAdditiveMultiplierArray index="Life" value="-0.4"/>
+            <VitalMaxAdditiveMultiplierArray index="Shields" value="-0.4"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ReanimateGlaze">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-harvestcorpse.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ReanimationStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <BuffFlags index="Countdown" value="0"/>
+        <Duration value="7"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <AbilLinkDisableArray value="AP_SH_FungalSnare"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Reloaded">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-techupgrade-terran-fullborecanisterammo.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="1"/>
+        <Modification AttackSpeedMultiplier="1.25"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ReloadedAura">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_ReloadedSA"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ScourgeNestDontNeedCreep">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveCatalystCompund"/>
+        <Modification>
+            <BehaviorLinkDisableArray value="AP_SH_ZergBuildingNotOnCreep"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovApplyKillCheck">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DamageResponse Handled="AP_SH_StukovKillCheck" Location="Attacker">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovEnergySiphonCheck">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveBewilderingCombo"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_StukovEnergySiphonSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovKillCheck">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovRegenAura">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Period value="2"/>
+        <PeriodicEffect value="AP_SH_StukovRegenAuraSearch"/>
+    <Requirements value="AP_SH_HaveRegenerationAura"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovRegenAuraTarget">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-transfusion.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2.1"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="4"/>
+        <VitalRegenArray index="Shields" value="2"/>
+            <VitalRegenArray index="Energy" value="0.5"/>
+        </Modification>
+        <Alignment value="Positive"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovSummonApocaliskBirthing">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="0.5"/>
+        <ExpireEffect value="AP_SH_StukovSummonApocaliskBirthSet"/>
+        <Modification>
+            <ModifyFlags index="OrdersUninterruptible" value="1"/>
+            <StateFlags index="Bury" value="1"/>
+            <StateFlags index="Cloak" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <WeaponDisableArray value="AP_SH_ApocaliskBlades"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovSummonApocaliskPygaliskTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <Duration value="60"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovSummonApocaliskTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <Duration value="60"/>
+        <ExpireEffect value="AP_SH_StukovSummonApocaliskTimedLifeExpireSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SuppressInfestedTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Modification>
+            <AbilLinkEnableArray value="attack"/>
+            <BehaviorLinkDisableArray value="AP_SH_InfestedAdvancedTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_InfestedCivilianTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_InfestedMarineTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_StukovInfestedTerranTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_InfestedGhostTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_VolatileInfestedTimedLife"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SymbioticInfestation">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-fungalgrowth.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="30"/>
+        <Modification>
+            <LifeArmorBonus value="3"/>
+            <VitalRegenArray index="Life" value="5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ValidBiomassHarvestTarget">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedDropPodsTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="60"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MiniMutaliskTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="60"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedVultureStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-alarak-stunnonheroicenemies.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <BuffFlags index="Extend" value="1"/>
+        <Duration value="2"/>
+        <DurationOverride>
+            <Duration value="0.5"/>
+            <ValidatorArray value="AP_SH_IsHeroic"/>
+        </DurationOverride>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Dispersed">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-infestedliberatorswarmcloud.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="7"/>
+        <Modification MoveSpeedMultiplier="1.25">
+            <StateFlags index="SuppressAttack" value="1"/>
+        </Modification>
+        <DamageResponse ModifyFraction="0.4">
+            <Chance value="1"/>
+        </DamageResponse>
+        <FinalEffect value="AP_SH_VaporDischargeSearch"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_EnableFungalBarrage">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DisableValidatorArray value="AP_SH_Have1FungalAmmo"/>
+        <Modification>
+            <WeaponEnableArray value="FungalBarrage"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CloakingModuleActive">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak-color.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveDefensiveCloakingModule"/>
+        <DisableValidatorArray value="AP_SH_CasterLifeUnderHalfHP"/>
+        <DamageResponse Handled="AP_SH_RavenCloakDamageResponse">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CloakingModuleDisabled">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-decloak.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="60"/>
+        <ExpireEffect value="AP_SH_RavenRestoreAutoCloak"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedAdvancedTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="120"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedRavenCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <ExpireEffect value="AP_SH_RavenCloakApplyCooldown"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+        </Modification>
+        <DamageResponse ModifyFraction="0.65">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BioGrowth">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <MaxStackCount value="15"/>
+        <Duration value="5"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="10"/>
+            <VitalRegenArray index="Energy" value="5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Biomass">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <MaxStackCount value="99"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BunkerWeaponRangeBonus">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification WeaponRange="1">
+            <AbilLinkEnableArray value="AP_SH_Stimpack"/>
+            <AbilLinkEnableArray value="AP_SH_heal"/>
+            <AbilLinkEnableArray value="stop"/>
+            <AbilLinkEnableArray value="HoldFire"/>
+            <WeaponDisableArray value="AP_SH_FusionCutter"/>
+        <BehaviorLinkDisableArray value="AP_SH_InfestedCivilianTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_InfestedMarineTimedLife"/>
+            <BehaviorLinkDisableArray value="AP_SH_StukovInfestedTerranTimedLife"/>
+        </Modification>
+    <InitialEffect value="AP_SH_ProjectileAccelerators"/>
+        <FinalEffect value="AP_SH_ProjectileAcceleratorsRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CellularDivision">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DisableValidatorArray value="AP_SH_HaveCellularDivision"/>
+        <DamageResponse Fatal="1" Handled="AP_SH_Create2Marauderlings">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CommandeerChannel">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Neutral" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <BuffFlags index="Channeled" value="1"/>
+        <BuffFlags index="Countdown" value="0"/>
+        <Duration value="1"/>
+        <Modification>
+            <ModifyFlags index="DisableWeapons" value="1"/>
+            <ModifyFlags index="Reveal" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+        </Modification>
+        <FinalEffect value="AP_SH_CommandeerFinishSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CommandeerHideMartin">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification SightMaximum="0">
+            <ModifyFlags index="DisableWeapons" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <AbilLinkDisableArray value="AP_SH_ConcussiveRocket"/>
+            <AbilLinkDisableArray value="AP_SH_JetJump"/>
+            <AbilLinkDisableArray value="AP_SH_SummonReinforcements"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CommandeerLaunchDummy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_KillTargetDeathNormal"/>
+        <Modification Height="2.5">
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Commandeered">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-tips-hacking.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Player Value="Caster"/>
+        <Modification MoveSpeedMinimum="2.9257" SubgroupPriority="100" UnitNameOverride="Unit/Name/AP_SH_MartintheMarine">
+            <StateFlags index="SuppressFoodMade" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+            <DamageDealtFraction index="Spell" value="1"/>
+            <DamageDealtFraction index="Melee" value="1"/>
+            <DamageDealtFraction index="Ranged" value="1"/>
+            <DamageDealtFraction index="Splash" value="1"/>
+            <DamageDealtFraction index="NoProc" value="1"/>
+            <AbilClassDisableArray index="CAbilBuild" value="1"/>
+            <AbilClassDisableArray index="CAbilResearch" value="1"/>
+            <AbilClassDisableArray index="CAbilTrain" value="1"/>
+            <AbilClassDisableArray index="CAbilWarpTrain" value="1"/>
+        </Modification>
+        <DamageResponse Fatal="1" Handled="AP_SH_CommandeerDeathSet">
+            <Chance value="1"/>
+        </DamageResponse>
+        <KillCredit Value="Caster"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ConcussiveRocketStun">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-alarak-stunnonheroicenemies.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <DurationOverride>
+            <Duration value="1"/>
+            <ValidatorArray value="AP_SH_IsHeroic"/>
+        </DurationOverride>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DelayedRemove">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="0.0625"/>
+        <FinalEffect value="AP_SH_SuicideRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DiamondBackSnareAutoCastCheck">
+        <DisableValidatorArray value="AP_SH_DiamondBackSnareAutoCastCheck"/>
+        <PeriodicEffect value="AP_SH_StukovInfestedDiamondbackSnareSearch"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_SH_DiamondBackSnareAutoCastCheck"/><Tooltip value="Behavior/Tooltip/AP_SH_DiamondBackSnareAutoCastCheck"/><InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-stukov-ensnare.dds"/></CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DiamondBackSnareTargeted">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DisintegratingAcid">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-corrosiveacid.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="1"/>
+        <Period value="0.5"/>
+        <InitialEffect value="AP_SH_BileBombDamage"/>
+        <PeriodicEffect value="AP_SH_BileBombDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ExtraBiomass">
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedCivilianBroodlingDeath">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveRelentlessSwarmStrain"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_CivilianBroodlingDeath"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedCivilianTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="90"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedHercSplashDamage">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <DamageResponse ModifyFraction="0.5">
+            <Kind index="Melee" value="0"/>
+            <Kind index="Ranged" value="0"/>
+            <Kind index="NoProc" value="0"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedMarineTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="90"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MarauderlingTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="90"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedSiegeTankAmmoAuto">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveInfestedSiegeTankAmmo"/>
+        <DisableValidatorArray value="AP_SH_StukovInfestedSiegeTankAmmoLT82"/>
+        <Period value="30"/>
+        <PeriodicEffect value="AP_SH_StukovInfestedSiegeTankRestoreAmmo"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedSiegeTankPauseSecondary">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="1.85"/>
+        <Modification>
+            <BehaviorLinkDisableArray value="AP_SH_InfestedSiegeTankSecondaryTentacle"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedSiegeTankSecondaryTentacle">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="AP_SH_InfestedSiegeTankNotRooting"/>
+        <DisableValidatorArray value="AP_SH_InfestedSiegeTankNotUprooting"/>
+        <Period value="1.85"/>
+        <PeriodicEffect value="AP_SH_InfestedSiegeTankSecondaryTentacleSearch"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedTerranTimedLife">
+        <Tooltip value="Behavior/Tooltip/AP_SH_BroodlingFate"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="30"/>
+        <DurationRandomMax value="0.5"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_KineticMitosis">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-slivan-spawncreepers.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveMitosisStrain"/>
+        <DamageResponse>
+            <Exhausted value="AP_SH_KineticMitosisSet"/>
+            <ModifyFraction value="0"/>
+            <ModifyLimit value="40"/>
+            <ModifyMinimumDamage value="1"/>
+            <ExcludeEffectArray value="AP_SH_DummyTriggerDamageMelee"/>
+            <ExcludeEffectArray value="AP_SH_DummyTriggerDamageNoProc"/>
+            <ExcludeEffectArray value="AP_SH_DummyTriggerDamageRanged"/>
+            <ExcludeEffectArray value="AP_SH_DummyTriggerDamageSpell"/>
+            <ExcludeEffectArray value="AP_SH_DummyTriggerDamageSplash"/>
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MartinDodge">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PhantasmalEnergy">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-stetmann-corruptorcausticspray.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <MaxStackCount value="9999"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="0.75"/>
+            <DamageDealtFraction index="Melee" value="0.75"/>
+            <DamageDealtFraction index="Ranged" value="0.75"/>
+            <DamageDealtFraction index="Splash" value="0.75"/>
+            <DamageDealtFraction index="NoProc" value="0.75"/>
+        </Modification>
+        <DamageResponse Handled="AP_SH_BioGrowthRemoveDelay" Location="Attacker">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Plagued">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-plague.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="10"/>
+        <MaxStackCountPerCaster value="1"/>
+        <Duration value="10"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_PlaguebringerDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PsionicSpores">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HavePsionicSporeStrain"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="AP_SH_PsionicSporesSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Recovering">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-aberration.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="180"/>
+        <ExpireEffect value="AP_SH_AberrationReviveAB"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SIBarracksTechLab">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SIFactoryTechLab">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SIStarportTechLab">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SIWraithSnare">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-stasistrap.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <InitialEffect value="AP_SH_SnareLaunchTargetToAPathableLocationPrecursor"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <HeightTime index="Start" value="2"/>
+            <HeightTime index="Stop" value="2"/>
+            <PlaneDelta index="Ground" value="1"/>
+            <PlaneDelta index="Air" value="-1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ShreddedArmor">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\coop_mutators_concussiveattacks.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Duration value="10"/>
+        <Modification MoveSpeedMultiplier="0.75" AttackSpeedMultiplier="0.75" ShieldArmorBonus="-2">
+            <LifeArmorBonus value="-2"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SlimedStukov">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corruption.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <TimeScaleSource Value="Global"/>
+        <Duration value="8"/>
+        <Modification MoveSpeedMultiplier="0.25" AttackSpeedMultiplier="0.75"/>
+        <DurationOverride>
+            <Duration value="3.5"/>
+            <ValidatorArray value="AP_SH_IsHeroic"/>
+        </DurationOverride>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SlowVile">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-slow.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="2"/>
+        <Duration value="5"/>
+        <Modification MoveSpeedMultiplier="0.75" AttackSpeedMultiplier="0.75"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedDiamondBackPrecursorReheight">
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_SH_StukovInfestedDiamondBackPrecursorReheight"/><Tooltip value="Behavior/Tooltip/AP_SH_StukovInfestedDiamondBackPrecursorReheight"/><InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infesteddiamondback.dds"/></CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedDiamondbackSnare">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-stasistrap.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <DurationOverride>
+            <Duration value="2.5"/>
+            <ValidatorArray value="AP_SH_IsHeroic"/>
+        </DurationOverride>
+        <DurationOverride>
+            <Duration value="2.5"/>
+            <ValidatorArray value="AP_SH_IsMassive"/>
+        </DurationOverride>
+        <InitialEffect value="AP_SH_SnareLaunchTargetToAPathableLocationPrecursor"/>
+        <FinalEffect value="AP_SH_StukovInfestedDiamondBackReheightSourceCreatePlaceholder"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <HeightTime index="Start" value="2"/>
+            <HeightTime index="Stop" value="2"/>
+            <PlaneDelta index="Ground" value="1"/>
+            <PlaneDelta index="Air" value="-1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedInfestedCivilianLeapTempTimeout">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <ExpireEffect value="AP_SH_SuicideRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedSiegeTankAmmo">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <MaxStackCount value="8"/>
+        <Modification>
+            <WeaponEnableArray value="AP_SH_StukovInfestedSiegeTank"/>
+        </Modification>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedSiegeTankAmmoRestockImpactInvul">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="1"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedSiegeTankAmmoRestockSearch">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Period value="2.5"/>
+        <PeriodicEffect value="AP_SH_StukovInfestedSiegeTankAmmoRestockSearch"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedSiegeTankOnCreep">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="OnCreep"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SuppressSupplyUsed">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="SuppressFoodMade" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedTurretBurrow">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Structures"/>
+        <Period value="1"/>
+        <PeriodicEffect value="AP_SH_InfestedPerditionTurretBurrowOrder"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ViralSwarm">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-plague.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <MaxStackCount value="999"/>
+        <Duration value="4"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_ViralSwarmDebuffSet"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_ViralSwarmDeathPersistent"/>
+        </Modification>
+        <InitialEffect value="AP_SH_ViralSwarmMissileDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ViralSwarmDurationTracker">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="4"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_VolatileRevenge">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:InfestedTerran"/>
+        <Requirements value="AP_SH_HaveVolatileRevenge"/>
+        <DamageResponse Fatal="1" Handled="AP_SH_TossGrenadeLaunchMissile">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderHyperjumpTeleport">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="4.8"/>
+        <ExpireEffect value="AP_SH_MZAleksanderHyperjumpTeleportInAB"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderInfestedSwarm"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderTentacleStunSearch"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderHyperjumpTeleportIn">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="0.6"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderInfestedSwarm"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderTentacleStunSearch"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderHyperjumpTeleportOut">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="0.6"/>
+        <ExpireEffect value="AP_SH_MZAleksanderHyperjumpTeleportSet"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderInfestedSwarm"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderTentacleStunSearch"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderHyperjumpTeleportOutTargetSuppressCollision">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="0.0625"/>
+        <ExpireEffect value="AP_SH_SuicideRemove"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderAirAttackScan">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="2"/>
+        <PeriodicEffect value="AP_SH_StukovAleksanderAirAttackScanPersistent"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderAirAttackStun">
+        <Alignment value="Negative"/>
+        <Duration value="3"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <AbilLinkEnableArray value="AP_SH_ThorWreckage"/>
+            <AbilLinkEnableArray value="AP_SH_SiegeTankWreckage"/>
+            <AbilLinkEnableArray value="AP_SH_ThorWreckageSwann"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderAirDamage">
+        <Alignment value="Negative"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-stukov-buff-aleksanderairstuntentacle.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="NotInvulnerable"/>
+        <RemoveValidatorArray value="EnemyTarget"/>
+        <RemoveValidatorArray value="NotHidden"/>
+        <RemoveValidatorArray value="CasterNotDead"/>
+        <RemoveValidatorArray value="AP_SH_MZCasterDontHaveAleksanderCrashing"/>
+        <RemoveValidatorArray value="AP_SH_HasMZAleksanderAirStunOrHasMZAleksanderAirMindControlOrTargetInWeaponRange"/>
+        <Period value="0.125"/>
+        <PeriodicEffect value="AP_SH_MZAleksanderAirStunDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderAirMindControl">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-neuralparasite-color.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="NotHidden"/>
+        <RemoveValidatorArray value="CasterNotDead"/>
+        <RemoveValidatorArray value="AP_SH_MZCasterDontHaveAleksanderCrashing"/>
+        <RemoveValidatorArray value="AP_SH_MZAleksanderAirMindControlTeleportDistance"/>
+        <Period value="0.125"/>
+        <PeriodicEffect value="AP_SH_StukovAleksanderAirMindControlPush"/>
+        <Player Value="Caster"/>
+        <Modification>
+            <StateFlags index="SuppressPassenger" value="1"/>
+            <AbilClassDisableArray index="CAbilTransport" value="1"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderAirStun"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderAirMindControlDamage">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="NotInvulnerable"/>
+        <RemoveValidatorArray value="NotHidden"/>
+        <RemoveValidatorArray value="CasterNotDead"/>
+        <RemoveValidatorArray value="AP_SH_MZCasterDontHaveAleksanderCrashing"/>
+        <RemoveValidatorArray value="AP_SH_HasMZAleksanderAirStunOrHasMZAleksanderAirMindControlOrTargetInWeaponRange"/>
+        <RemoveValidatorArray value="AP_SH_MZAleksanderAirMindControlTeleportDistance"/>
+        <Period value="0.125"/>
+        <PeriodicEffect value="AP_SH_MZAleksanderAirStunDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderAirStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="EnemyTarget"/>
+        <RemoveValidatorArray value="NotHidden"/>
+        <RemoveValidatorArray value="NotInvulnerable"/>
+        <RemoveValidatorArray value="CasterNotDead"/>
+        <RemoveValidatorArray value="AP_SH_MZCasterDontHaveAleksanderCrashing"/>
+        <Period value="0.125"/>
+        <PeriodicEffect value="AP_SH_MZAleksanderAirStunPush"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderBeingAttackedByTentacle">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderCrashedInstantOrderRetest">
+        <InfoFlags index="Hidden" value="1"/>
+        <RemoveValidatorArray value="AP_SH_IsMZAleksander"/>
+        <Period value="0.125"/>
+        <PeriodicEffect value="AP_SH_MZAleksanderCrashedInstantOrder"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderCrashedResponse">
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse>
+            <Fatal value="1"/>
+            <Handled value="AP_SH_MZAleksanderCrashedInstantOrderSet"/>
+            <ModifyFraction value="0"/>
+            <ModifyMinimumDamage value="1"/>
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderCrashing">
+        <InfoFlags index="Hidden" value="1"/>
+        <BehaviorCategories index="Permanent" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+            <AbilClassDisableArray index="CAbilMove" value="1"/>
+            <AbilClassDisableArray index="CAbilStop" value="1"/>
+            <BehaviorLinkDisableArray value="AP_SH_MZAleksanderTentacleStunSearch"/>
+            <BehaviorLinkDisableArray value="AP_SH_SlaynElementalGrabAOEStun"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderInfestedDropPodLaunchDisable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <WeaponDisableArray value="AP_SH_HunterVolatileBurst"/>
+            <WeaponDisableArray value="AP_SH_HunterVolatileBurstBuilding"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderInfestedDropPodTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="8"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderInfestedSwarm">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_MZAleksanderInfestedSwarmSearch"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderInfestedSwarmTarget">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-stukov-debuff-aleksander.dds"/>
+        <EditorCategories value="Race:InfestedTerran,AbilityorEffectType:Units"/>
+        <Duration value="0.75"/>
+        <Modification>
+            <DamageTakenFraction index="Spell" value="-0.2"/>
+            <DamageTakenFraction index="Melee" value="-0.2"/>
+            <DamageTakenFraction index="Ranged" value="-0.2"/>
+            <DamageTakenFraction index="Splash" value="-0.2"/>
+            <DamageTakenFraction index="NoProc" value="-0.2"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovAleksanderTentacleABusy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovAleksanderTentacleBBusy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovAleksanderTentacleCBusy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovAleksanderTentacleDBusy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovAleksanderTentacleEBusy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZAleksanderTentacleStunSearch">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Period value="1"/>
+        <PeriodicEffect value="AP_SH_MZAleksanderTentacleStunSearch"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZSummonAleksanderCrashedTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <Duration value="30"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+    </CBehaviorBuff>
+<CBehaviorBuff id="AP_SH_QueenBurstHeal">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-transfusion.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="2.43"/>
+        <Period value="0.5"/>
+        <InitialEffect value="AP_SH_QueenBurstHeal"/>
+        <PeriodicEffect value="AP_SH_QueenBurstHeal"/>
+        <Alignment value="Positive"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Detector10">
+        <Modification DetectFilters="-;Missile" Detect="10"/>
+        <BehaviorCategories index="User14" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-status-detector.dds"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZaGaraDontDie">
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse>
+            <Chance value="1"/>
+            <Fatal value="1"/>
+            <Handled value="AP_SH_ZagaraLowHPSet"/>
+            <ModifyFraction value="0"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NPSwarm">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-domination.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Player Value="Caster"/>
+        <Modification>
+            <StateFlags index="SuppressRequirements" value="1"/>
+            <AbilClassDisableArray index="CAbilBuild" value="1"/>
+            <AbilClassDisableArray index="CAbilMerge" value="1"/>
+            <AbilClassDisableArray index="CAbilResearch" value="1"/>
+            <AbilClassDisableArray index="CAbilTrain" value="1"/>
+            <AbilClassDisableArray index="CAbilWarpTrain" value="1"/>
+        </Modification>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Neutral" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_UnderConstruction">
+        <InfoFlags index="Hidden" value="1"/>
+        <RemoveValidatorArray value="IsConstructing"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CloakDistortionField">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="AP_SH_IsCloaked"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse Chance="0.2" ModifyFraction="0" ModifyMinimumDamage="1"/>
+        <Requirements value="AP_SH_CloakDistortionFieldResearched"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PoisonGasCloud">
+        <InfoFlags index="Hidden" value="1"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_PoisonGasCloudSearch"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Unrepairable">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+<CBehaviorBuff id="AP_SH_ChronoBoostTarget">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <InitialEffect value="AP_SH_SOAMapWideChronoPassiveTarget"/>
+        <RemoveValidatorArray value="AP_SH_DoesNotHaveSOAMapWideChronoPassiveTarget"/>
+    </CBehaviorBuff>
+    <CBehaviorJump id="AP_SH_ReaperJump">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <TriggerHeightDeltaMin value="1.5"/>
+        <TriggerHeightDeltaMax value="4.5"/>
+        <InitiateRangeUp value="1.5"/>
+        <InitiateRangeDown value="0.5"/>
+        <JumpRangeMax value="12"/>
+        <Mover value="CliffJumper"/>
+        <MoverUp value="ReaperJumpDown"/>
+        <MoverDown value="ReaperJumpDown"/>
+        <DurationPreLaunch value="0.05"/>
+        <DurationPostLand value="0.075"/>
+        <DurationMoveOut value="0.08"/>
+        <Placeholder value="AP_SH_ReaperPlaceholder"/>
+        <LandAdjustmentDown value="1"/>
+        <LandArrivalRange value="0.05"/>
+        <LandCheckRadius value="5"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorJump>
+    <CBehaviorBuff id="AP_SH_LiberatorTargetMorphBehavior">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="AP_SH_HasNoLiberatorYoink"/>
+        <RemoveValidatorArray value="AP_SH_IsNotRecallingCombine"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MutaliskOutOfCombat1">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="AP_SH_MutaliskOutOfCombat2AB"/>
+        <RemoveValidatorArray value="AP_SH_NotBroodlord"/>
+    </CBehaviorBuff>
+    <CBehaviorCreepSource id="AP_SH_makeCreep4x4Enhanced">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <Requirements value="AP_SH_HaveK5CreepBonuses"/>
+        <Period value="0.375"/>
+        <!--Start value="Footprint4x4CreepSourceGrown"/>
+        <Birth value="Footprint4x4CreepSourceStart"/>
+        <Grown value="Footprint4x4CreepSourceGrown"/-->
+        <Start value="AP_SH_Footprint4x4CreepSourceGrownUpgraded"/>
+        <Birth value="Footprint4x4CreepSourceStart"/>
+        <Grown value="AP_SH_Footprint4x4CreepSourceGrownUpgraded"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="AP_SH_Detector11">
+        <Modification DetectFilters="-;Missile" Detect="11"/>
+        <BehaviorCategories index="User14" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-status-detector.dds"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedTerranBirth">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DamageResponse Chance="1" ModifyFraction="0"/>
+        <Duration value="1"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_RegenerativeBioSteelBattlecruiser">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-research-zerg-regenerativebio-steel.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterNotInCombat"/>
+        <DisableValidatorArray value="AP_SH_NotMaxHP"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="10"/>
+        </Modification>
+        <Requirements value="AP_SH_RegenerativeBioSteelBattlecruiser"/>
+    </CBehaviorBuff>
+    <CBehaviorResource id="AP_SH_HarvestableVespeneGeyserGas">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\icon-gas.dds"/>
+        <Capacity value="32000"/>
+        <HarvestTime value="1.981"/>
+        <HarvestAmount value="4"/>
+        <ExhaustedAlert value="ResourceExhausted_Vespene"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Flags index="HideHarvesters" value="1"/>
+        <RequiredAlliance value="Control"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <IdealHarvesterCount value="3"/>
+    </CBehaviorResource>
+    <CBehaviorCreepSource id="AP_SH_makeCreep4x4">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <Period value="0.75"/>
+        <Birth value="Footprint4x4CreepSourceStart"/>
+        <Start value="Footprint4x4CreepSourceGrown"/>
+        <Grown value="Footprint4x4CreepSourceGrown"/>
+        <InfoFlags index="Hidden" value="1"/>
+    <Requirements value="AP_SH_NotHaveK5CreepBonuses"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="AP_SH_NoScrapDrop">
+        <InfoFlags index="Hidden" value="1"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZergBuildingNotOnCreep">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Requirements value="NotOnCreep"/>
+        <Period value="0.3332"/>
+        <PeriodicEffect value="AP_SH_ZergBuildingNotOnCreepDamage"/>
+    <DisableValidatorArray value="NotHiddenSelf"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedTerransEggTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_InfestedTerransMorphToInfestedTerran"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BanelingExplode">
+        <Alignment value="Positive"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_HotSBanelingDeathExplodeLargeSet"/>
+        </Modification>
+        <AINotifyEffect value="AP_SH_VolatileBurstU"/>
+    <DamageResponse>
+            <Chance value="1"/>
+            <Fatal value="1"/>
+            <Handled value="AP_SH_HotSBanelingDeathExplodeLargeSet"/>
+            <ModifyFraction value="0"/>
+        </DamageResponse>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MercAirDrop">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.1"/>
+        <Modification Height="10" MoveSpeedMultiplier="0.1">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <HeightTime index="Stop" value="3"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_MercAirDropB"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZergBuildingDies6">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_ZergBuildingSpawnBroodling6Delay"><Type index="Remove" value="0"/>
+            </DeathResponse>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorCreepSource id="AP_SH_makeCreep8x6">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <Period value="0.75"/>
+        <Build value="Footprint8x6CreepSourceBuild"/>
+        <Birth value="Footprint8x6CreepSourceStart"/>
+        <Start value="Footprint8x6CreepSourceGrown"/>
+        <Grown value="Footprint8x6CreepSourceGrown"/>
+        <InfoFlags index="Hidden" value="1"/>
+    <Requirements value="AP_SH_NotHaveK5CreepBonuses"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="AP_SH_SuppressCollision">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="SuppressCollision" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LiberatorInitialMovable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="3.5"/>
+        <Modification MoveSpeedBonus="0"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NeuralParasiteEffect">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZergBuildingDies9">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_ZergBuildingSpawnBroodling9Delay"><Type index="Remove" value="0"/>
+            </DeathResponse>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_OnCreep">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <DisableValidatorArray value="OnCreep"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BansheeCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CanSpendEnergy"/>
+        <RemoveValidatorArray value="hasEnergy"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+            <VitalRegenArray index="Energy" value="-1.4765"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SlaynElementalGrabAOEStun">
+        <Name value="Behavior/Name/AP_SH_SlaynElementalGrabStun"/>
+        <Tooltip value="Behavior/Tooltip/AP_SH_SlaynElementalGrabStun"/>
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-slaynelemental-solaritecocoon.dds"/>
+        <Duration value="0.75"/>
+        <Period value="5"/>
+        <PeriodicEffect value="AP_SH_SlaynElementalGrabAOEStunDrainDamage"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <AbilLinkEnableArray value="AP_SH_ThorWreckage"/>
+            <AbilLinkEnableArray value="AP_SH_SiegeTankWreckage"/>
+            <AbilLinkEnableArray value="AP_SH_ThorWreckageSwann"/>
+            <AbilLinkEnableArray value="AP_SH_StukovAleksanderCrashed"/>
+            <AbilLinkEnableArray value="AP_SH_StukovAleksanderCrashedInstant"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_YoinkMarker">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="2"/>
+        <!--Modification>
+            <AbilLinkDisableArray value="AssaultMode"/>
+        </Modification-->
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MultilockTargetingSystems">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <Requirements value="AP_SH_UseMultilockTargetingSystems"/>
+        <Modification>
+            <WeaponEnableArray value="AP_SH_GoliathAUpgraded"/>
+            <WeaponEnableArray value="AP_SH_GoliathGUpgraded"/>
+            <WeaponEnableArray value="AP_SH_SpartanCompanyAUpgraded"/>
+            <WeaponEnableArray value="AP_SH_SpartanCompanyGUpgraded"/>
+            <WeaponDisableArray value="AP_SH_GoliathA"/>
+            <WeaponDisableArray value="AP_SH_GoliathG"/>
+            <WeaponDisableArray value="AP_SH_SpartanCompanyA"/>
+            <WeaponDisableArray value="AP_SH_SpartanCompanyG"/>
+        <WeaponEnableArray value="AP_SH_MengskGoliathAUpgraded"/>
+            <WeaponEnableArray value="AP_SH_MengskGoliathGUpgraded"/>
+            <WeaponDisableArray value="AP_SH_MengskGoliathA"/>
+            <WeaponDisableArray value="AP_SH_MengskGoliathG"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LiberatorTargetMorphAGAttackable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="65535"/>
+        <MaxStackCountPerCaster value="1"/>
+        <Duration value="0.3125"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PersonalCloakingFree">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DistortionSensors">
+        <Modification DetectFilters="-;Missile" Detect="10"/>
+        <BehaviorCategories index="User14" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-status-detector.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <Requirements value="AP_SH_DistortionSensorsResearched"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Frenzy">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-creepmove.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SOARepairBeam">
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="AP_SH_NotFullLife"/>
+        <RemoveValidatorArray value="NotHidden"/>
+        <RemoveValidatorArray value="AP_SH_NotStasis"/>
+        <InitialEffect value="AP_SH_SOARepairBeamSwitch"/>
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-spearofadun-reconstructionbeam.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Detector9">
+        <Modification DetectFilters="-;Missile" Detect="9"/>
+        <BehaviorCategories index="User14" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-status-detector.dds"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SwarmHostSplitBPlacementRemove">
+        <Duration value="0.1"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <FinalEffect value="AP_SH_SuicideRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CreepFrenzy13CreepTumor">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-creepmove.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveK5CreepBonuses"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HercBanelingImmunity">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <DamageResponse>
+            <Chance value="1"/>
+            <Handled value="AP_SH_HercDamageImmunityDummy"/>
+            <ModifyFraction value="0"/>
+            <ModifyMinimumDamage value="1"/>
+            <RequireEffectArray value="AP_SH_HotSBanelingExplodeLargeDirect"/>
+            <RequireEffectArray value="AP_SH_HotSBanelingExplodeLargeSearchDamage"/>
+            <RequireEffectArray value="AP_SH_HotSBanelingExplodeSmallDirect"/>
+            <RequireEffectArray value="AP_SH_HotSBanelingExplodeSmallSearchDamage"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MassiveVoidRayVulnerability">
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse Chance="1" ModifyFraction="1.2">
+            <RequireEffectArray value="AP_SH_PrismaticBeamMUx3"/>
+            <RequireEffectArray value="AP_SH_PrismaticBeamMUx1"/>
+            <RequireEffectArray value="AP_SH_PrismaticBeamMUx2"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InfestedVisual">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CreepTumorHidden">
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+        </Modification>
+        <DisableValidatorArray value="AP_SH_HaveCreepTumorHidden"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ReaperPermanentCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_CloakingTechnologyReaper"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedTerranTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="30"/>
+        <DurationRandomMax value="0.5"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_VolatileBurstBuilding">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <WeaponEnableArray value="AP_SH_HotSBanelingExplodeBuilding" index="0"/>
+            <WeaponDisableArray value="AP_SH_HotSBanelingExplode" index="0"/>
+        <WeaponEnableArray value="AP_SH_HotSBanelingLaunchBuilding"/>
+            <WeaponEnableArray value="AP_SH_HotSBanelingExplodeBuildingSmall"/>
+            <WeaponDisableArray value="AP_SH_HotSBanelingLaunch"/>
+            <WeaponDisableArray value="AP_SH_HotSBanelingExplodeSmall"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SpiderMineAttackSearch">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <PeriodicEffect value="AP_SH_SpiderMineAttackOrderSet"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorCreepSource id="AP_SH_makeCreep2x2Overlord">
+        <DisableValidatorArray value="CasterIsStationary"/>
+        <DisableValidatorArray value="Pathable"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <Delay value="2"/>
+        <Period value="1"/>
+        <Birth value="Footprint2x2OverlordCreepSourceStart"/>
+        <Start value="Footprint2x2OverlordCreepSourceStart"/>
+        <Grown value="Footprint2x2OverlordCreepSourceGrown"/>
+        <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray value="AP_SH_NoYoink"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="AP_SH_WraithCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CanSpendEnergy"/>
+        <RemoveValidatorArray value="hasEnergy"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+            <VitalRegenArray index="Energy" value="-1.5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ProjectileAccelerators">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <Modification WeaponRange="1"/>
+        <DisableValidatorArray value="AP_SH_ProjectileAcceleratorsPurchased"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_TerranBuildingBurnDown">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <DisableValidatorArray value="BurnDownFire"/>
+        <Period value="0.3332"/>
+        <PeriodicEffect value="AP_SH_BurndownDamage"/>
+    <Requirements value="AP_SH_FireSuppressionSystemsNotResearched"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Ensnare">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="6"/>
+        <Modification MoveSpeedMultiplier="0.75" AttackSpeedMultiplier="0.75"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PrecursorMerc">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification MoveSpeedMultiplier="0.05">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SeekerMissileTimeout">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="5"/>
+        <ExpireEffect value=""/>
+        <RemoveValidatorArray value="NotInLastMotionPhase"/>
+    <Modification MoveSpeedMaximum="0"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_VultureSpiderMineBurrowFirst">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <InitialEffect value=""/>
+    <FinalEffect value="AP_SH_VultureSpiderMineBurrowOrder"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CCTransportDummy">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HunterLaunchDisable">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="2"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <WeaponDisableArray value="AP_SH_HunterVolatileBurst"/>
+            <WeaponDisableArray value="AP_SH_HunterVolatileBurstBuilding"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NydusDetect">
+        <InfoFlags index="Hidden" value="1"/>
+        <FinalEffect value="AP_SH_NydusDetect"/>
+        <RemoveValidatorArray value="IsConstructing"/>
+    </CBehaviorBuff>
+    <CBehaviorCreepSource id="AP_SH_MakeCreepNydusAttacker">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <Period value="0.8332"/>
+        <Start value="CreepGrowthNydusAttackerStart"/>
+        <Birth value="CreepGrowthNydusAttackerStart"/>
+        <Grown value="CreepGrowthNydusAttacker"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="AP_SH_AutoHarvestVespene">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Period value="2.1"/>
+        <PeriodicEffect value="AP_SH_AutoHarvestVespene"/>
+        <RemoveValidatorArray value="AP_SH_AutoHarvesterFinish"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+        <DisableValidatorArray value="AP_SH_AutoHarvesterHarvest"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SalvageShared">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <Duration value="5"/>
+        <ExpireEffect value="AP_SH_SalvageShared"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+            <AbilLinkEnableArray value="##id##"/>
+            <AbilLinkEnableArray value="##id##Refund"/>
+            <BehaviorLinkDisableArray value="AP_SH_SensorTowerRadar"/>
+        <AbilLinkEnableArray index="0" value="AP_SH_SalvageShared"/></Modification>
+        <Name value="Behavior/Name/AP_SH_SalvageShared"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_RegenerativeBioSteelLiberator">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-research-zerg-regenerativebio-steel.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterNotInCombat"/>
+        <DisableValidatorArray value="AP_SH_NotMaxHP"/>
+        <DisableValidatorArray value="AP_SH_HaveRegenerativeBioSteelLiberator"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="10"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Precursor">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_KerriganEnhanceBeam">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressFidgeting" value="1"/>
+            <AbilLinkEnableArray value="AP_SH_KerriganEnhance"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovCrystalChannel">
+        <TimeScaleSource Value="Global"/>
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-infestation.dds"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+            <AbilClassDisableArray index="CAbilMove" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MercGroundDrop">
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="3"/>
+        <ExpireEffect value="AP_SH_RemovePrecursorMerc"/>
+        <DurationRandomMin value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_FireSuppressionSystem">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_FireSuppressionSystemsResearched"/>
+        <DisableValidatorArray value="NotDeadOrConstruction"/>
+        <DisableValidatorArray value="LifeLTHalf"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="4"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Irradiate">
+        <Alignment value="Negative"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-irradiate.dds"/>
+        <Period value="1"/>
+        <Duration value="30"/>
+        <PeriodicEffect value="AP_SH_IrradiateSearchArea"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NydusDestroyerInvulnerability">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="IsConstructing"/>
+        <Duration value="15"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_OverlordTransport">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <MaxStackCount value="20"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BattlecruiserCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CanSpendEnergy"/>
+        <RemoveValidatorArray value="hasEnergy"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+            <VitalRegenArray index="Energy" value="-1.4765"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SiegeTankUnloadDelay">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="2"/>
+        <Modification>
+            <StateFlags index="SuppressAttack" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BroodlingFate">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Unknown"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="8"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HybridDominatorVoidGravitonPrison">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-gravitonbeam-color.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+            <StateFlags index="TransientMorph" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <AbilLinkEnableArray value="AP_SH_MorphToInfestedTerran"/>
+            <BehaviorClassDisableArray index="CBehaviorCreepSource" value="1"/>
+            <BehaviorClassDisableArray index="CBehaviorPowerSource" value="1"/>
+            <BehaviorClassDisableArray index="CBehaviorResource" value="1"/>
+            <BehaviorClassDisableArray index="CBehaviorSpawn" value="1"/>
+        </Modification>
+        <Duration value="4"/>
+        <Period value="0.4"/>
+        <InitialEffect value="AP_SH_HybridDominatorVoidGravitonPrisonDamage"/>
+        <PeriodicEffect value="AP_SH_HybridDominatorVoidGravitonPrisonDamage"/>
+        <Tooltip value="Behavior/Tooltip/AP_SH_GravitonPrison"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SurfaceForSpellCast">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="1.5"/>
+        <Modification>
+            <ModifyFlags index="Reveal" value="1"/>
+            <ModifyFlags index="Detected" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="0"/>
+            <ModifyFlags index="SuppressTurning" value="0"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowInfestorUp"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SpawnMutaliskCountdown">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="4"/>
+        <ExpireEffect value="AP_SH_SpawnMutaliskSpawnSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_QueenSpawnLarvaTimer">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-larva.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <BuffFlags index="Countdown" value="0"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="40"/>
+        <ExpireEffect value="AP_SH_SpawnMutantLarvaApplySpawnBehavior"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Detector8">
+        <Modification DetectFilters="-;Missile" Detect="8"/>
+        <BehaviorCategories index="User14" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-status-detector.dds"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MutaliskOutOfCombat2">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="5"/>
+        <PeriodicEffect value="AP_SH_MutaliskOutOfCombat3Set"/>
+        <RemoveValidatorArray value="AP_SH_CasterNotInCombatShort"/>
+        <RemoveValidatorArray value="AP_SH_NotBroodlordCocoon"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LiberatorCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CanSpendEnergy"/>
+        <RemoveValidatorArray value="hasEnergy"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+            <VitalRegenArray index="Energy" value="-1.4765"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PsiStorm">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-psistorm.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="0.6665"/>
+        <Period value="0.571"/>
+        <InitialEffect value="AP_SH_PsiStormDamageInitial"/>
+        <PeriodicEffect value="AP_SH_PsiStormDamage"/>
+        <TimeScaleSource Value="Global"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SupplyDepotDropMorph">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+        <Duration value="0.001"/>
+        <ExpireEffect value="AP_SH_SupplyDepotDropMorph"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_FungalGrowth">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="SuppressCloak" value="1"/>
+        </Modification>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-fungalgrowth.dds"/>
+        <Duration value="4.01"/>
+        <Period value="0.2"/>
+        <PeriodicEffect value="AP_SH_FungalGrowthDamage"/>
+    <RemoveValidatorArray value="AP_SH_NoPurificationNova"/>
+        <RemoveValidatorArray value="AP_SH_NotOracleStasisTrapped"/>
+        <DisableValidatorArray value="AP_SH_BattlecruiserNotJumping"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MercAirDropB">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1.1"/>
+        <Modification MoveSpeedMultiplier="0.1">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_MercAirDropC"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SwarmQueenParasiticInvasion">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-neuralparasite.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Player Value="Caster"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_FungalGrowthMovement">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <StateFlags index="SuppressPassenger" value="1"/>
+            <AbilClassDisableArray index="CAbilMove" value="1"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowInfestorUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowInfestorDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowRoachUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowRoachDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowZerglingUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowZerglingDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowDroneUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowDroneDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowUltraliskUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowUltraliskDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowQueenUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowQueenDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowBanelingUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowBanelingDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowHydraliskUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowHydraliskDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowInfestorTerranUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowInfestorTerranDown"/>
+            <AbilLinkDisableArray value="AP_SH_SiegeMode"/>
+            <AbilLinkDisableArray value="AP_SH_Unsiege"/>
+            <AbilLinkDisableArray value="AP_SH_FighterMode"/>
+            <AbilLinkDisableArray value="AP_SH_AssaultMode"/>
+            <AbilLinkDisableArray value="AP_SH_PhasingMode"/>
+            <AbilLinkDisableArray value="AP_SH_TransportMode"/>
+        <AbilLinkDisableArray value="AP_SH_MorphToSwarmHostBurrowedMP"/>
+            <AbilLinkDisableArray value="AP_SH_MorphToSwarmHostMP"/>
+            <AbilLinkDisableArray value="AP_SH_MorphToHellionTank"/>
+            <AbilLinkDisableArray value="AP_SH_MorphToHellion"/>
+            <AbilLinkDisableArray value="AP_SH_WidowMineBurrow"/>
+            <AbilLinkDisableArray value="AP_SH_WidowMineUnburrow"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowLurkerMPUp"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowLurkerMPDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowRavagerDown"/>
+            <AbilLinkDisableArray value="AP_SH_BurrowRavagerUp"/>
+            <AbilLinkDisableArray value="AP_SH_LiberatorAATarget"/>
+            <AbilLinkDisableArray value="AP_SH_LiberatorAGTarget"/>
+            <AbilLinkDisableArray value="AP_SH_ThorAPMode"/>
+            <AbilLinkDisableArray value="AP_SH_ThorNormalMode"/>
+        </Modification>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-fungalgrowth.dds"/>
+        <Duration value="4"/>
+        <DisableValidatorArray value="AP_SH_BattlecruiserNotJumping" index="0"/>
+        <RemoveValidatorArray value="NotFrenzied" index="0"/>
+    <RemoveValidatorArray value="AP_SH_NoPurificationNova"/>
+        <RemoveValidatorArray value="AP_SH_NotOracleStasisTrapped"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SuperStim">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-terran-superstimppack.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <Modification MoveSpeedMultiplier="1.5" AttackSpeedMultiplier="1.5"/>
+        <RemoveValidatorArray value="AP_SH_SourceIsNotHellion"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZHybridGravitonPrison">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-gravitonbeam-color.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+            <StateFlags index="TransientMorph" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <AbilLinkEnableArray value="AP_SH_MorphToInfestedTerran"/>
+            <BehaviorClassDisableArray index="CBehaviorCreepSource" value="1"/>
+            <BehaviorClassDisableArray index="CBehaviorPowerSource" value="1"/>
+            <BehaviorClassDisableArray index="CBehaviorResource" value="1"/>
+            <BehaviorClassDisableArray index="CBehaviorSpawn" value="1"/>
+        </Modification>
+        <Duration value="4"/>
+        <Period value="0.4"/>
+        <InitialEffect value="AP_SH_ZHybridGravitonPrisonDamage"/>
+        <PeriodicEffect value="AP_SH_ZHybridGravitonPrisonDamage"/>
+        <Tooltip value="Behavior/Tooltip/AP_SH_GravitonPrison"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_InstantMorph">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.2"/>
+        <Modification>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="TransientMorph" value="1"/>
+        </Modification>
+        <TimeScaleSource Value="Global"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Slimed">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corruption.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="5"/>
+        <Modification MoveSpeedMultiplier="0.5"/>
+        <TimeScaleSource Value="Global"/>
+        <RemoveValidatorArray value="NotFrenzied"/>
+    <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_ConstrictingSlimeDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MutaliskRapidRegen">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="10"/>
+        </Modification>
+        <RemoveValidatorArray value="AP_SH_CasterNotInCombatShort"/>
+        <RemoveValidatorArray value="AP_SH_NotMaxHP"/>
+        <RemoveValidatorArray value="AP_SH_NotBroodlordCocoon"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MutaliskDoubleDamage">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="1"/>
+            <DamageDealtFraction index="Melee" value="1"/>
+            <DamageDealtFraction index="Ranged" value="1"/>
+            <DamageDealtFraction index="Splash" value="1"/>
+        </Modification>
+        <RemoveValidatorArray value="AP_SH_NotBroodlordCocoon"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_330mmBarrageCannons">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-bombardmentstrike.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+        </Modification>
+        <BuffFlags index="Channeling" value="1"/>
+        <Period value="0.25"/>
+        <MaxStackCount value="20"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SpiderMineInvulnerable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PrecursorCreepTumor">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <RateMultiplierArray index="Progress" value="0.1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZHybridPsychicClonesCaster">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-liftoff.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HyperjumpTeleportOut">
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="0.6"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_HyperjumpTeleportSet"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GrappleCreatePlaceholder">
+        <Duration value="2"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification SightMaximum="3" MoveSpeedBonus="3">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Unstoppable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <WeaponDisableArray value="AP_SH_HERCWeapon"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_SuicideRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HyperjumpTeleportOutTargetSuppressCollision">
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="0.0625"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_SuicideRemove"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_QueenSpawnLarva">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Structures"/>
+        <MaxStackCount value="0"/>
+        <Duration value="1.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_TurretBurrow">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <Period value="1"/>
+        <PeriodicEffect value="AP_SH_PerditionTurretBurrowOrder"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_QueenMPEnsnare">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-fungalgrowth.dds"/>
+        <Duration value="6"/>
+        <Modification MoveSpeedMultiplier="0.5">
+            <StateFlags index="SuppressCloak" value="0"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NeuralParasiteDrone">
+        <Alignment value="Negative"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-neuralparasite.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Player Value="Caster"/>
+        <AcquirePlayer Effect="AP_SH_NeuralParasiteLaunchMissile" Value="Target"/>
+        <Modification>
+            <StateFlags index="SuppressPassenger" value="1"/>
+            <AbilClassDisableArray index="CAbilSpecialize" value="1"/>
+            <AbilClassDisableArray index="CAbilTransport" value="1"/>
+            <AbilLinkDisableArray value="AP_SH_ArchonWarp"/>
+        </Modification>
+        <Period value="0.0625"/>
+        <PeriodicEffect value="AP_SH_NeuralParasiteDroneRemoveCheck"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZHybridPsychicClonesSpawn">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LockOnDisableAttack">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-snipe.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="IsKiting" value="1"/>
+            <WeaponArray Link="AP_SH_CycloneLockOnDummy"/>
+        </Modification>
+        <FinalEffect value="AP_SH_LockOnClearSet"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <RemoveValidatorArray value="AP_SH_LockOnTargetNotDeadSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SeekerMissile">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-huntermissile-color.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="0.2"/>
+        <Alignment value="Negative"/>
+        <AINotifyEffect value="AP_SH_SeekerMissileDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ChangelingDisguiseEx3">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="0.5"/>
+        <PeriodicEffect value="AP_SH_ChangelingDisguiseEx3Search"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_RegenerativeBioSteelSiegeTank">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-research-zerg-regenerativebio-steel.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterNotInCombat"/>
+        <DisableValidatorArray value="AP_SH_NotMaxHP"/>
+        <DisableValidatorArray value="AP_SH_HaveRegenerativeBioSteelSiegeTank"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="10"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GravitonPrison">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-liftoff.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BanelingExplodeSmall">
+        <Alignment value="Positive"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse>
+            <Chance value="1"/>
+            <Fatal value="1"/>
+            <Handled value="AP_SH_HotSBanelingDeathExplodeSmallSet"/>
+            <ModifyFraction value="0"/>
+        </DamageResponse>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_HotSBanelingDeathExplodeSmallSet"/>
+        </Modification>
+        <AINotifyEffect value="AP_SH_VolatileBurstU"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NarudEpilogueSpawnMode">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+        </Modification>
+        <FinalEffect value="AP_SH_NarudEpilogueSpawnModeEndAB"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_UltraliskOutOfCombat1">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="AP_SH_UltraliskOutOfCombat2AB"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LocustLaunchDisabled">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SOAHeroicShieldProcBuff">
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-shield-protoss-plasmashields.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="AP_SH_HaveSOAHeroicShield"/>
+        <RemoveValidatorArray value="AP_SH_NotHaveHeroicShieldCleanUp"/>
+        <DamageResponse>
+            <Chance value="1"/>
+            <Fatal value="1"/>
+            <Handled value="AP_SH_SOAHeroicShieldInvulnerableApply"/>
+            <ModifyFraction value="0"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZerglingRespawnDeath">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DamageResponse Chance="1" Fatal="1" Handled="AP_SH_ZerglingRespawnDeathSet"/>
+        <Requirements value="AP_SH_ZerglingRespawnEnabled"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_RegenerativeBioSteelBanshee">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-research-zerg-regenerativebio-steel.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterNotInCombat"/>
+        <DisableValidatorArray value="AP_SH_NotMaxHP"/>
+        <DisableValidatorArray value="AP_SH_HaveRegenerativeBioSteelBanshee"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="10"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZealotRespawnDeath">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <DamageResponse Chance="0.5" Fatal="1" Handled="AP_SH_ZealotRespawnDeathSet"/>
+        <!--Requirements value="ZerglingRespawnEnabled"/-->
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_KerriganBanelingTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="90"/>
+        <Period value="89.8"/>
+        <PeriodicEffect value="AP_SH_TimedLifeFate"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SwarmHostPressurizedGlands">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_HaveHotSPressurizedGlands"/>
+        <Modification>
+            <WeaponEnableArray value="AP_SH_LocustPressurizedGlands"/>
+            <WeaponEnableArray value="AP_SH_LocustFlyingPressurizedGlands"/>
+            <WeaponEnableArray value="AP_SH_LocustLaunchPressurizedGlands"/>
+            <WeaponEnableArray value="AP_SH_LocustLaunchCreeperPressurizedGlands"/>
+            <WeaponEnableArray value="AP_SH_LocustFlyingLaunchPressurizedGlands"/>
+            <WeaponDisableArray value="AP_SH_Locust"/>
+            <WeaponDisableArray value="AP_SH_LocustFlying"/>
+            <WeaponDisableArray value="AP_SH_LocustLaunch"/>
+            <WeaponDisableArray value="AP_SH_LocustLaunchCreeper"/>
+            <WeaponDisableArray value="AP_SH_LocustFlyingLaunch"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DistortionBlasters">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Requirements value="AP_SH_DistortionBlastersResearched"/>
+        <DisableValidatorArray value="AP_SH_IsCloaked"/>
+        <Modification>
+            <DamageDealtFraction index="Ranged" value="0.25"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SplitterlingBirthHeight">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="0.625"/>
+        <Modification Height="1.5">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <HeightTime index="Start" value="0.25"/>
+            <HeightTime index="Stop" value="0.25"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZHybridPsionicShockwaveBehaviorController">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="1.5"/>
+        <InitialEffect value="AP_SH_ZHybridPsionicShockwaveApplyRealBehavior"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedCivilianSpawnBroodlingOnDeath">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\talent-zagara-level08-incubatebroodlings.dds"/>
+        <Requirements value="AP_SH_HaveStukovInfestedCivilianSpawnBroodlingOnDeath"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="AP_SH_StukovInfestedCivilianSpawnBroodlingOnDeath"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_TrainInfestedTerran">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_TempShortInvulnerable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="0.0625"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NarudEpilogueSpawnPrecursor">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_VoidShade">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorPowerUser id="AP_SH_PowerUserWarpable">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-building-protoss-pylon.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <PowerLink value="PowerSource"/>
+        <PlacementMinPowerLevel value="1"/>
+        <PoweredWhileUnderConstruction value="1"/>
+        <PowerStageArray/>
+        <Alignment value="Positive"/>
+        <Flags index="KillIfUnpowered" value="1"/>
+    </CBehaviorPowerUser>
+    <CBehaviorBuff id="AP_SH_NarudEpilogueSpawnModeEnd">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+        </Modification>
+        <Duration value="1.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GhostCloak">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-cloak.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CanSpendEnergy"/>
+        <RemoveValidatorArray value="hasEnergy"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+            <VitalRegenArray index="Energy" value="-1.4765"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SupplyDepotMorphing">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="1.35"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DetectorCone9">
+        <InfoFlags index="Hidden" value="1"/>
+        <DisableValidatorArray value="AP_SH_Flashbanged"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="AP_SH_DetectorCone9"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CarrierInterceptorBombs">
+        <Period value="1"/>
+        <PeriodicEffect value="AP_SH_VoidCarrierInterceptorBombsCP"/>
+        <!--Duration value="5.7"/-->
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_UltraliskOutOfCombat2">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="5"/>
+        <PeriodicEffect value="AP_SH_UltraliskOutOfCombat3AB"/>
+        <RemoveValidatorArray value="AP_SH_CasterNotInCombatShort"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HydraliskFrenzy">
+        <Alignment value="Positive"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <Modification AttackSpeedMultiplier="1.5"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-frenzy.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorJump id="AP_SH_HotSHunterJump">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <TriggerHeightDeltaMin value="1.5"/>
+        <TriggerHeightDeltaMax value="4.5"/>
+        <InitiateRangeUp value="0.5"/>
+        <InitiateRangeDown value="0.5"/>
+        <JumpRangeMax value="12"/>
+        <Mover value="CliffJumper"/>
+        <MoverUp value="AP_SH_HunterJumpUp"/>
+        <MoverDown value="AP_SH_HunterJumpDown"/>
+        <DurationMoveOut value="0.6"/>
+        <Placeholder value="AP_SH_HotSHunterPlaceholder"/>
+        <LandAdjustmentUp value="1.5"/>
+        <LandAdjustmentDown value="1.5"/>
+        <LandArrivalRange value="0.05"/>
+        <LandCheckRadius value="5"/>
+    </CBehaviorJump>
+    <CBehaviorBuff id="AP_SH_SOAHeroicShieldImmunity">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-spearofadun-guardianshell.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="5"/>
+        <ExpireEffect value="AP_SH_SOAHeroicShieldWeaknessApply"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZHybridPsionicShockwaveHeightAndStun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-blink.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="0.875"/>
+        <Period value="0.5"/>
+        <PeriodCount value="1"/>
+        <InitialEffect value="AP_SH_ZHybridPsionicShockwaveRaise"/>
+        <PeriodicEffect value="AP_SH_ZHybridPsionicShockwaveLower"/>
+        <FinalEffect value="AP_SH_ZHybridPsionicShockwaveSpellDamage"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LockOn">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-snipe.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <!--Modification>
+            <ModifyFlags index="Reveal" value="1"/>
+            <ModifyFlags index="Detected" value="1"/>
+        </Modification-->
+        <MaxStackCount value="65535"/>
+        <MaxStackCountPerCaster value="1"/>
+        <Alignment value="Negative"/>
+        <DamageResponse Chance="1" Fatal="1" Handled="AP_SH_LockOnTurretClear"/>
+    <Modification>
+            <ModifyFlags index="Reveal" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ImmortalBarrierBase">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-invulnerabilityshield.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <DamageResponse>
+            <Chance value="1"/>
+            <ModifyFraction value="0"/>
+            <ModifyLimit value="100"/>
+            <ModifyMinimumDamage value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HyperjumpTeleport">
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="4.8"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_HyperjumpTeleportInAB"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Harmless">
+        <EditorCategories value=""/>
+        <Modification>
+            <StateFlags index="Benign" value="1"/>
+            <StateFlags index="Passive" value="1"/>
+            <StateFlags index="SuppressThreat" value="1"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SwarmHostEggAnimation">
+        <InfoFlags index="Hidden" value="1"/>
+        <DisableValidatorArray value="AP_SH_NotStasis"/>
+        <DisableValidatorArray value="NotVortexd"/>
+        <DisableValidatorArray value="NotGravitonBeamd"/>
+        <DisableValidatorArray value="NotThunderCannond"/>
+        <Duration value="13.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZerglingRange">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification WeaponRange="0.9"/>
+        <Duration value="0.9"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SwarmHostEggAnimationMP">
+        <InfoFlags index="Hidden" value="1"/>
+        <DisableValidatorArray value="AP_SH_NotStasis"/>
+        <DisableValidatorArray value="NotVortexd"/>
+        <DisableValidatorArray value="NotGravitonBeamd"/>
+        <DisableValidatorArray value="NotThunderCannond"/>
+        <Duration value="23"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GrappleCasterInMotion">
+        <Duration value="2"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <StateFlags index="SuppressPassenger" value="1"/>
+            <!--StateFlags index="Unstoppable" value="1"/-->
+            <BehaviorLinkDisableArray value="AP_SH_FungalGrowthMovement"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SiegeTankJumpJetCreateTimeOut">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1.75"/>
+        <FinalEffect value="AP_SH_SuicideRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DOMSnipeCombatBeamDummy">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ChangelingDisable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DamageResponse ClampMinimum="1" Handled="AP_SH_Suicide" Minimum="1">
+            <Chance value="1"/>
+        </DamageResponse>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="EnableMove" value="1"/>
+            <StateFlags index="Passive" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <AbilClassEnableArray index="CAbilStop" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BurrowCharging">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification MoveSpeedBonus="2">
+            <ModifyFlags index="OrdersUninterruptible" value="1"/>
+            <StateFlags index="Bury" value="1"/>
+            <StateFlags index="Cloak" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <WeaponDisableArray value="AP_SH_KaiserBlades"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_EMPDecloak">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-emp.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Modification>
+            <StateFlags index="SuppressCloak" value="1"/>
+        </Modification>
+        <Alignment value="Negative"/>
+        <RemoveValidatorArray value="IsNotBuried"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SOAHeroicShieldWeakness">
+        <Alignment value="Negative"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-techupgrade-terran-tomahawkpowercell.dds"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="60"/>
+        <Modification>
+            <BehaviorLinkDisableArray value="AP_SH_SOAHeroicShieldProcBuff"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HyperjumpTeleportIn">
+        <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
+        <Duration value="0.6"/>
+        <Modification>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stasis" value="1"/>
+            <StateFlags index="SuppressCloak" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_TerrazineShadow">
+        <BehaviorFlags index="Permanent" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Modification>
+            <StateFlags index="Hallucination" value="1"/>
+            <DamageDealtFraction index="Spell" value="-0.35"/>
+            <DamageDealtFraction index="Melee" value="-0.35"/>
+            <DamageDealtFraction index="Ranged" value="-0.35"/>
+            <DamageDealtFraction index="Splash" value="-0.35"/>
+        </Modification>
+        <DamageResponse Chance="1" ModifyFraction="3"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds"/>
+        <Alignment value="Negative"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_UltraliskOutOfCombat3">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="AP_SH_CasterNotInCombatShort"/>
+        <Modification>
+            <BehaviorLinkDisableArray value="AP_SH_NoxiousDamageAura"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PrecursorLocust">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DOMEMPDecloak">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-emp.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <RemoveValidatorArray value="IsNotBuried"/>
+        <Duration value="10"/>
+        <Modification>
+            <StateFlags index="SuppressCloak" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PrecursorBurrowChargeImpact">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.5"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <FinalEffect value="AP_SH_SuicideRemove"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BurrowChargeMPKnockback">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="0.8"/>
+        <!--Modification Height="2" MoveSpeedMultiplier="1.5">
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <HeightTime index="Start" value="0.4"/>
+            <HeightTime index="Stop" value="0.25"/>
+        </Modification-->
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Changeling">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="150"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DetectorConeDetected">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.3"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_UltraliskBurrowChargeStun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-burrowcharge.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PrecursorZR">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZerglingRespawnWorkingTimer">
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <BuffFlags index="Countdown" value="0"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="29.6"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LocustMPFlyingSwoopPrecursor">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification SightMaximum="0">
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CycloneWeaponLaunchMissileAlternate">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ArbiterMPRecalled">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+            <AbilClassDisableArray index="CAbilMove" value="1"/>
+        <AbilLinkEnableArray value="AP_SH_VolatileBurstBuilding"/>
+            <AbilLinkEnableArray value="AP_SH_GhostCloak"/>
+        <AbilLinkEnableArray value="AP_SH_BansheeCloak"/>
+        <AbilLinkEnableArray value="AP_SH_CarrierRepairDroneHanger"/>
+            <AbilLinkEnableArray value="AP_SH_BroodLordHangar"/>
+        </Modification>
+    <Name value="Behavior/Name/AP_SH_ArbiterMPRecalled"/>
+        <Tooltip value="Behavior/Tooltip/AP_SH_ArbiterMPRecalled"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ArbiterMPRecalling">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="1"/>
+        <ExpireEffect value="AP_SH_ArbiterMPRecallSet"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+            <AbilClassDisableArray index="CAbilMove" value="1"/>
+        <AbilLinkEnableArray value="AP_SH_VolatileBurstBuilding"/>
+            <AbilLinkEnableArray value="AP_SH_GhostCloak"/>
+        <AbilLinkEnableArray value="AP_SH_BansheeCloak"/>
+        <AbilLinkEnableArray value="AP_SH_CarrierRepairDroneHanger"/>
+            <AbilLinkEnableArray value="AP_SH_BroodLordHangar"/>
+        </Modification>
+    <Name value="Behavior/Name/AP_SH_ArbiterMPRecalling"/>
+        <Tooltip value="Behavior/Tooltip/AP_SH_ArbiterMPRecalling"/>
+        </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_CreepMove3">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-creepmove.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Requirements value="OnCreep"/>
+        <Modification MoveSpeedMultiplier="1.3"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HotSHunterTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LocustMPStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <FinalEffect value="AP_SH_LocustMPReady"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LocustMPTimedLife">
+        <Tooltip value="Behavior/Tooltip/AP_SH_BroodlingFate"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <DurationRandomMax value="0.5"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LocustStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <FinalEffect value="AP_SH_LocustTimedLife"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+        </Modification>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NarudEpilogueStun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-voidprison.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="12"/>
+        <Modification SightBonus="-12">
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="SuppressDetection" value="1"/>
+        </Modification>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SpawnerActive">
+        <InfoFlags index="Hidden" value="1"/>
+        <MaxStackCount value="10"/>
+        <Duration value="60"/>
+        <BuffFlags index="RefreshStack" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Detector12">
+        <Modification DetectFilters="-;Missile" Detect="12"/>
+        <BehaviorCategories index="User14" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-status-detector.dds"/>
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NeuralParasite">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-neuralparasite.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Player Value="Caster"/>
+        <AcquirePlayer Effect="AP_SH_NeuralParasiteLaunchMissile" Value="Target"/>
+        <Modification>
+            <StateFlags index="SuppressPassenger" value="1"/>
+            <AbilClassDisableArray index="CAbilSpecialize" value="1"/>
+            <AbilClassDisableArray index="CAbilTransport" value="1"/>
+            <AbilLinkDisableArray value="AP_SH_ArchonWarp"/>
+            <AbilLinkDisableArray value="AP_SH_SprayProtoss"/>
+            <AbilLinkDisableArray value="AP_SH_SprayTerran"/>
+            <AbilLinkDisableArray value="AP_SH_SprayZerg"/>
+        <AbilLinkDisableArray value="AP_SH_Clone"/>
+        </Modification>
+        <BuffFlags index="Channeled" value="1"/>
+        <RemoveValidatorArray value="NotHidden"/>
+        <RemoveValidatorArray value="NotFrenzied"/>
+        <RemoveValidatorArray value="NotVortexd"/>
+    <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="15"/>
+        <FinalEffect value="AP_SH_NeuralParasiteApplyTimedLife"/>
+        <RemoveValidatorArray value="AP_SH_NotOracleStasisTrapped"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_NeuralTimedLife">
+        <Alignment value="Negative"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-tosh-mindblast.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Neutral" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="5"/>
+        <FinalEffect value="AP_SH_TimedLifeFate"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PointDefenseReady">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_KerriganInfestBroodlingTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_KillsToCaster">
+        <InfoFlags index="Hidden" value="1"/>
+        <KillCredit Value="Caster"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SISiegeTankSiegedTentacleDisable">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <Modification>
+            <BehaviorLinkDisableArray value="AP_SH_SISiegeTankSiegedTentacle"/>
+        </Modification>
+        <Duration value="2.75"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SOAMapWideChronoPassiveTarget">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-karax-chronofield.dds"/>
+        <BehaviorCategories index="Fast" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+        <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+        <TimeScaleSource Value="Global"/>
+        <InitialEffect value="AP_SH_ChronoFieldBlackOpsSet"/>
+        <!--Modification TimeScale="1.15" AttackSpeedMultiplier="0.85">
+            <VitalRegenArray index="Energy" value="-0.0703"/>
+        </Modification-->
+        <Modification MoveSpeedMultiplier="1.15">
+            <RateMultiplierArray index="Charge" value="1.15"/>
+            <RateMultiplierArray index="Cooldown" value="1.15"/>
+            <RateMultiplierArray index="Progress" value="1.15"/>
+            <RateMultiplierArray index="Queueable" value="1.15"/>
+            <RateMultiplierArray index="Spawn" value="1.15"/>
+            <RateMultiplierArray index="Creep" value="1.15"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_HybridDominatorVoidGravitonPrisonHeight">
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification Height="3.75">
+            <HeightTime index="Start" value="1"/>
+            <HeightTime index="Stop" value="0.25"/>
+            <PlaneDelta index="Ground" value="-1"/>
+            <PlaneDelta index="Air" value="1"/>
+        </Modification>
+        <Duration value="4"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZHybridGravitonPrisonHeight">
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification Height="3.75">
+            <HeightTime index="Start" value="1"/>
+            <HeightTime index="Stop" value="0.25"/>
+            <PlaneDelta index="Ground" value="-1"/>
+            <PlaneDelta index="Air" value="1"/>
+        </Modification>
+        <Duration value="4"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AllPurposeLaserBatteryTarget1">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1"/>
+        <MaxStackCount value="0"/>
+        <MaxStackCountPerCaster value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AllPurposeLaserBatteryTarget2">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1"/>
+        <MaxStackCount value="0"/>
+        <MaxStackCountPerCaster value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AllPurposeLaserBatteryTarget4">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1"/>
+        <MaxStackCount value="0"/>
+        <MaxStackCountPerCaster value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MagrailStun1Sec">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CasterIsAttacking"/>
+        <Duration value="1"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_AllPurposeLaserBatteryTarget3">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="1"/>
+        <MaxStackCount value="0"/>
+        <MaxStackCountPerCaster value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MercAirDropC">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.9"/>
+        <Modification MoveSpeedMultiplier="0.25">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+        <ExpireEffect value="AP_SH_MercAirDropD"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_DOMGhostPersonalDefensiveMatrix">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-defensivematrix.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="AP_SH_TempShieldsNotEmptyOrNoTempShields"/>
+        <Modification>
+            <VitalMaxArray index="Shields" value="50"/>
+        </Modification>
+        <Duration value="20"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ParalyticSpines">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification AttackSpeedMultiplier="0.8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_UltraliskBurrowChargeHold">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="1.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZerglingFrenzy">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ZerglingSunder">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\abilityicon_corrosivespores_square.dds"/>
+        <Duration value="10"/>
+        <DamageResponse Chance="1" ModifyFraction="1.3">
+            <Kind index="Spell" value="0"/>
+            <Kind index="Melee" value="0"/>
+            <Kind index="Splash" value="0"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LocustTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="12"/>
+        <DurationRandomMax value="0.5"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_StukovInfestedPopStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification TimeScale="0.01">
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+        <Duration value="0.75"/>
+        <TimeScaleSource Value="Global"/>
+        <FinalEffect value="AP_SH_Pop"/>
+        <RemoveValidatorArray value="AP_SH_IsStukovInfestedBanshee"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Charging">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-charge.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="3.5"/>
+        <Modification MoveSpeedMultiplier="2.2"/>
+        <Alignment value="Positive"/>
+        <BuffFlags index="Channeling" value="1"/>
+        <RemoveValidatorArray value="ChargeTargetAttacked"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ChronoFieldBlackOpsBarracks">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-karax-chronowave.dds"/>
+        <BehaviorCategories index="Fast" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+        <TimeScaleSource Value="Global"/>
+        <Period value="0.1"/>
+        <PeriodicEffect value="AP_SH_ChronoFieldBlackOpsBarracksCooldowns"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <RemoveValidatorArray value="AP_SH_IsNovaCoopCommander"/>
+        <RemoveValidatorArray value="AP_SH_HasKaraxSOAChronoPassive"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ChronoFieldBlackOpsFactory">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-karax-chronowave.dds"/>
+        <BehaviorCategories index="Fast" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+        <TimeScaleSource Value="Global"/>
+        <Period value="0.1"/>
+        <PeriodicEffect value="AP_SH_ChronoFieldBlackOpsFactoryCooldowns"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <RemoveValidatorArray value="AP_SH_IsNovaCoopCommander"/>
+        <RemoveValidatorArray value="AP_SH_HasKaraxSOAChronoPassive"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ChronoFieldBlackOpsStarport">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-karax-chronowave.dds"/>
+        <BehaviorCategories index="Fast" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+        <TimeScaleSource Value="Global"/>
+        <Period value="0.1"/>
+        <PeriodicEffect value="AP_SH_ChronoFieldBlackOpsStarportCooldowns"/>
+        <RemoveValidatorArray value="AP_SH_HasKaraxSOAChronoPassive"/>
+        <RemoveValidatorArray value="AP_SH_IsNovaCoopCommander"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_ChronoFieldHHStarport">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-karax-chronowave.dds"/>
+        <BehaviorCategories index="Fast" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+        <TimeScaleSource Value="Global"/>
+        <Period value="0.1"/>
+        <PeriodicEffect value="AP_SH_ChronoFieldHHStarportCooldowns"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <RemoveValidatorArray value="AP_SH_IsHornerCoopCommander"/>
+        <RemoveValidatorArray value="AP_SH_HasKaraxSOAChronoPassive"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PopStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+        <Duration value="0.01"/>
+        <DurationRandomMax value="0.3"/>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Contaminated">
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <AbilClassDisableArray index="CAbilQueue" value="1"/>
+            <AbilClassDisableArray index="CAbilResearch" value="1"/>
+            <AbilClassDisableArray index="CAbilTrain" value="1"/>
+            <AbilClassDisableArray index="CAbilWarpTrain" value="1"/>
+            <BehaviorLinkDisableArray value="AP_SH_SpawnLarva"/>
+            <BehaviorLinkDisableArray value="AP_SH_QueenSpawnLarvaTimer"/>
+        </Modification>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-fungalgrowth.dds"/>
+        <Duration value="30"/>
+        <TimeScaleSource Value="Global"/>
+    <Tooltip value="Behavior/Tooltip/AP_SH_Contaminated"/></CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GhostHoldFireB">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-holdfire.dds"/>
+        <RemoveValidatorArray value="CasterNotAttacking"/>
+        <Modification>
+            <StateFlags index="Passive" value="1"/>
+        </Modification>
+    <Tooltip value="Behavior/Tooltip/AP_SH_GhostHoldFireB"/></CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LurkerHoldFireB">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-holdfire.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="CasterNotAttacking"/>
+        <Modification>
+            <StateFlags index="Passive" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_Stimpack">
+        <Alignment value="Positive"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-stimpack.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <Modification MoveSpeedMultiplier="1.5" AttackSpeedMultiplier="1.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_GhostHoldFire">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-holdfire.dds"/>
+        <Modification>
+            <StateFlags index="Passive" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+        <Duration value="0.07"/>
+        <ExpireEffect value="AP_SH_GhostHoldFireB"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_LurkerHoldFire">
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-holdfire.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="0.07"/>
+        <ExpireEffect value="AP_SH_LurkerHoldFireB"/>
+        <Modification>
+            <StateFlags index="Passive" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MercAirDropD">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.7"/>
+        <Modification MoveSpeedMultiplier="0.5">
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <AbilClassDisableArray index="CAbilAttack" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PointDefenseDroneTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <DurationRandomMax value="0.3"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <ExpireEffect value="AP_SH_TimedLifeFate"/>
+        <KillCredit Value="Caster"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+        </Modification>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="180"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_PsiMarkerProtection"><Name value="Behavior/Name/AP_SH_PsiMarkerProtection"/><InfoFlags index="Hidden" value="1"/><Modification><StateFlags index="Benign" value="1"/><StateFlags index="SuppressThreat" value="1"/><StateFlags index="Invulnerable" value="1"/></Modification></CBehaviorBuff></Catalog>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Desc>
+    <Frame type="Frame" name="GameUI/UIContainer/ConsoleUIContainer" file="GameUI">
+        <Frame type="Frame" name="APRogueSHRallyPanel">
+            <Width val="64"/>
+            <Height val="64"/>
+            <Anchor side="Left" relative="$parent/PylonButton" pos="Min" offset="0"/>
+            <Anchor side="Bottom" relative="$parent/PylonButton" pos="Max" offset="0"/>
+            <CollapseLayout val="false"/>
+            <PreserveAnchorOffset val="true"/>
+            <Visible val="false"/>
+            <RenderPriority val="500"/>
+        </Frame>
+    </Frame>
+    <Frame type="CommandPanel" name="RallyCommandPanelTemplate" template="CommandPanel/CommandPanelTemplate">
+        <Anchor relative="$parent"/>
+        <Width val="64"/>
+        <Height val="64"/>
+        <HideUnusedButtons val="true"/>
+        <DisplayCancelCommandCard val="false"/>
+        <UseGridHotkeys val="false"/>
+        <Frame type="CommandButton" name="CommandButton00" template="CommandButton/CommandButtonTemplate">
+            <Width val="64"/>
+            <Height val="64"/>
+            <Anchor side="Top" relative="$parent" pos="Min" offset="0"/>
+            <Anchor side="Left" relative="$parent" pos="Min" offset="0"/>
+        </Frame>
+        <Frame type="CommandButton" name="CommandButton01"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton02"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton03"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton04"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton05"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton06"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton07"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton08"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton09"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton10"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton11"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton12"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton13"><Visible val="false"/></Frame>
+        <Frame type="CommandButton" name="CommandButton14"><Visible val="false"/></Frame>
+    </Frame>
+</Desc>

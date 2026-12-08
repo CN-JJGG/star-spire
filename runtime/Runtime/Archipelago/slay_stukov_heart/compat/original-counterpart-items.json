@@ -1,0 +1,3436 @@
+{
+  "schema_version": 1,
+  "read_only_evidence": true,
+  "source_files": {
+    "Slay the StarCraft v1.3.0\\Runtime\\Archipelago\\worlds\\sc2\\item\\item_names.py": "2bfa2fb92ec2c099206d9d00767b9e5d98695cae52f735da5b98a16a9c0a668f",
+    "Slay the StarCraft v1.3.0\\Runtime\\Archipelago\\worlds\\sc2\\item\\item_tables.py": "5401f5a3a72e09414634b417ae45706b95b63f7d551c9feeeb7eb52a0bfd4c54",
+    "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy": "ad298d9b0b363d492ef170876731a7ba9969f8a2f9393cb2b86e37c225854bf1"
+  },
+  "unit_scope": [
+    "Marine",
+    "Reaper",
+    "Marauder",
+    "Vulture",
+    "Goliath",
+    "Diamondback",
+    "Banshee",
+    "Raven",
+    "Thor",
+    "Siege Tank",
+    "Ghost",
+    "Battlecruiser"
+  ],
+  "requested_zerg_native_ids": [
+    "AP_ChitinousPlating",
+    "AP_HotSHardenedCarapace",
+    "AP_HotSOrganicCarapace"
+  ],
+  "counts": {
+    "items": 98,
+    "by_unit": {
+      "Marine": 5,
+      "Reaper": 10,
+      "Marauder": 7,
+      "Vulture": 4,
+      "Goliath": 7,
+      "Diamondback": 6,
+      "Banshee": 9,
+      "Raven": 9,
+      "Thor": 7,
+      "Siege Tank": 13,
+      "Ghost": 6,
+      "Battlecruiser": 11
+    },
+    "selected_zerg_items": 1,
+    "unmapped": 0,
+    "unbound_selected_native_ids": 2,
+    "selected_regeneration_items": 2
+  },
+  "unmapped": [],
+  "items": {
+    "Progressive Stimpack (Marine)": {
+      "unit": "Marine",
+      "resolved_item_parent": "Marine",
+      "parent_expression": "item_names.MARINE",
+      "code": 1208,
+      "type": "TerranItemType.Progressive",
+      "number": 0,
+      "quantity": 2,
+      "item_table_line": 216,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineProgressiveStimpack",
+      "native_upgrades": [
+        "AP_MarineStimpack",
+        "AP_SuperStimpackMarine"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MarineStimpack",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineProgressiveStimpack",
+          "line": 2513
+        },
+        {
+          "id": "AP_SuperStimpackMarine",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineProgressiveStimpack",
+          "line": 2515
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineProgressiveStimpack",
+          "line": 2509,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarineProgressiveStimpack (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MarineStimpack\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SuperStimpackMarine\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Combat Shield (Marine)": {
+      "unit": "Marine",
+      "resolved_item_parent": "Marine",
+      "parent_expression": "item_names.MARINE",
+      "code": 1209,
+      "type": "TerranItemType.Armory_1",
+      "number": 9,
+      "quantity": 1,
+      "item_table_line": 219,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineCombatShield",
+      "native_upgrades": [
+        "AP_CombatShield"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_CombatShield",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineCombatShield",
+          "line": 2506
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineCombatShield",
+          "line": 2503,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarineCombatShield (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CombatShield\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Concussive Shells (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1214,
+      "type": "TerranItemType.Armory_1",
+      "number": 14,
+      "quantity": 1,
+      "item_table_line": 234,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderConcussiveShells",
+      "native_upgrades": [
+        "AP_JackhammerConcussionGrenades"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_JackhammerConcussionGrenades",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderConcussiveShells",
+          "line": 2640
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderConcussiveShells",
+          "line": 2637,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderConcussiveShells (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_JackhammerConcussionGrenades\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Kinetic Foam (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1215,
+      "type": "TerranItemType.Armory_1",
+      "number": 15,
+      "quantity": 1,
+      "item_table_line": 237,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderKineticFoam",
+      "native_upgrades": [
+        "AP_MarauderLifeBoost"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MarauderLifeBoost",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderKineticFoam",
+          "line": 2646
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderKineticFoam",
+          "line": 2643,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderKineticFoam (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MarauderLifeBoost\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "U-238 Rounds (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1216,
+      "type": "TerranItemType.Armory_1",
+      "number": 16,
+      "quantity": 1,
+      "item_table_line": 240,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperU238Rounds",
+      "native_upgrades": [
+        "AP_ReaperU238Rounds"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ReaperU238Rounds",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperU238Rounds",
+          "line": 2693
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperU238Rounds",
+          "line": 2690,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperU238Rounds (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ReaperU238Rounds\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "G-4 Clusterbomb (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1217,
+      "type": "TerranItemType.Armory_1",
+      "number": 17,
+      "quantity": 1,
+      "item_table_line": 243,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperG4Clusterbomb",
+      "native_upgrades": [
+        "AP_ClusterBomb"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ClusterBomb",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperG4Clusterbomb",
+          "line": 2699
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperG4Clusterbomb",
+          "line": 2696,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperG4Clusterbomb (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ClusterBomb\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Laser Targeting System (Marine)": {
+      "unit": "Marine",
+      "resolved_item_parent": "Marine",
+      "parent_expression": "item_names.MARINE",
+      "code": 1220,
+      "type": "TerranItemType.Armory_1",
+      "number": 8,
+      "quantity": 1,
+      "item_table_line": 252,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineLaserTargetingSystem",
+      "native_upgrades": [
+        "AP_LaserTargetingSystemMarine"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LaserTargetingSystemMarine",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineLaserTargetingSystem",
+          "line": 2525
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineLaserTargetingSystem",
+          "line": 2522,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarineLaserTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LaserTargetingSystemMarine\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Magrail Munitions (Marine)": {
+      "unit": "Marine",
+      "resolved_item_parent": "Marine",
+      "parent_expression": "item_names.MARINE",
+      "code": 1221,
+      "type": "TerranItemType.Armory_1",
+      "number": 20,
+      "quantity": 1,
+      "item_table_line": 255,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineMagRailMunitions",
+      "native_upgrades": [
+        "AP_MagrailMunitionsMarine"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MagrailMunitionsMarine",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineMagRailMunitions",
+          "line": 2531
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineMagRailMunitions",
+          "line": 2528,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarineMagRailMunitions (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MagrailMunitionsMarine\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Optimized Logistics (Marine)": {
+      "unit": "Marine",
+      "resolved_item_parent": "Marine",
+      "parent_expression": "item_names.MARINE",
+      "code": 1222,
+      "type": "TerranItemType.Armory_1",
+      "number": 21,
+      "quantity": 1,
+      "item_table_line": 258,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineOptimizedLogistics",
+      "native_upgrades": [
+        "AP_FastBuildMarine"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FastBuildMarine",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineOptimizedLogistics",
+          "line": 2537
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarineOptimizedLogistics",
+          "line": 2534,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarineOptimizedLogistics (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FastBuildMarine\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Stimpack (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1228,
+      "type": "TerranItemType.Progressive",
+      "number": 8,
+      "quantity": 2,
+      "item_table_line": 276,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderProgressiveStimpack",
+      "native_upgrades": [
+        "AP_MarauderStimpack",
+        "AP_SuperStimpackMarauder"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MarauderStimpack",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderProgressiveStimpack",
+          "line": 2653
+        },
+        {
+          "id": "AP_SuperStimpackMarauder",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderProgressiveStimpack",
+          "line": 2655
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderProgressiveStimpack",
+          "line": 2649,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderProgressiveStimpack (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MarauderStimpack\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SuperStimpackMarauder\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Laser Targeting System (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1229,
+      "type": "TerranItemType.Armory_1",
+      "number": 26,
+      "quantity": 1,
+      "item_table_line": 279,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderLaserTargetingSystem",
+      "native_upgrades": [
+        "AP_LaserTargetingSystemMarauder"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LaserTargetingSystemMarauder",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderLaserTargetingSystem",
+          "line": 2665
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderLaserTargetingSystem",
+          "line": 2662,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderLaserTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LaserTargetingSystemMarauder\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Magrail Munitions (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1230,
+      "type": "TerranItemType.Armory_1",
+      "number": 27,
+      "quantity": 1,
+      "item_table_line": 282,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderMagRailMunitions",
+      "native_upgrades": [
+        "AP_MagrailMunitionsMarauder"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MagrailMunitionsMarauder",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderMagRailMunitions",
+          "line": 2671
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderMagRailMunitions",
+          "line": 2668,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderMagRailMunitions (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MagrailMunitionsMarauder\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Internal Tech Module (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1231,
+      "type": "TerranItemType.Armory_1",
+      "number": 28,
+      "quantity": 1,
+      "item_table_line": 285,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderInternalTechModule",
+      "native_upgrades": [
+        "AP_InternalizedTechModuleMarauder"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InternalizedTechModuleMarauder",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderInternalTechModule",
+          "line": 2677
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 2679,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_BarracksAddOns\", 1), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderInternalTechModule",
+          "line": 2674,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderInternalTechModule (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InternalizedTechModuleMarauder\", 1);\n    if ((libABFE498B_gv_aP_Triggers_Terran_hasMarauder[lp_player] == true)) {\n        TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_BarracksAddOns\", 1), true);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Juggernaut Plating (Marauder)": {
+      "unit": "Marauder",
+      "resolved_item_parent": "Marauder",
+      "parent_expression": "item_names.MARAUDER",
+      "code": 1238,
+      "type": "TerranItemType.Armory_2",
+      "number": 5,
+      "quantity": 1,
+      "item_table_line": 305,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderJuggernautPlating",
+      "native_upgrades": [
+        "AP_JuggernautPlating"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_JuggernautPlating",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderJuggernautPlating",
+          "line": 2687
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockMarauderJuggernautPlating",
+          "line": 2684,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockMarauderJuggernautPlating (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_JuggernautPlating\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Jet Pack Overdrive (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1239,
+      "type": "TerranItemType.Armory_2",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 308,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperJetPackOverdrive",
+      "native_upgrades": [
+        "AP_HHReaperFlight"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_HHReaperFlight",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperJetPackOverdrive",
+          "line": 2742
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperJetPackOverdrive",
+          "line": 2739,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperJetPackOverdrive (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_HHReaperFlight\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Jerry-Rigged Patchup (Vulture)": {
+      "unit": "Vulture",
+      "resolved_item_parent": "Vulture",
+      "parent_expression": "item_names.VULTURE",
+      "code": 1241,
+      "type": "TerranItemType.Armory_2",
+      "number": 8,
+      "quantity": 1,
+      "item_table_line": 314,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoRepair",
+      "native_upgrades": [
+        "AP_VultureAutoRepair"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_VultureAutoRepair",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoRepair",
+          "line": 2861
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoRepair",
+          "line": 2858,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoRepair (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_VultureAutoRepair\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Shaped Hull (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1242,
+      "type": "TerranItemType.Armory_2",
+      "number": 9,
+      "quantity": 1,
+      "item_table_line": 317,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathShapedHull",
+      "native_upgrades": [
+        "AP_GoliathShapedHull"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_GoliathShapedHull",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathShapedHull",
+          "line": 2907
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathShapedHull",
+          "line": 2904,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathShapedHull (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_GoliathShapedHull\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Resource Efficiency (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1243,
+      "type": "TerranItemType.Armory_2",
+      "number": 10,
+      "quantity": 1,
+      "item_table_line": 320,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathResourceEfficiency",
+      "native_upgrades": [
+        "AP_ResourceEfficiencyGoliath"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ResourceEfficiencyGoliath",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathResourceEfficiency",
+          "line": 2913
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathResourceEfficiency",
+          "line": 2910,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathResourceEfficiency (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ResourceEfficiencyGoliath\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Internal Tech Module (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1244,
+      "type": "TerranItemType.Armory_2",
+      "number": 11,
+      "quantity": 1,
+      "item_table_line": 323,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathInternalTechModule",
+      "native_upgrades": [
+        "AP_InternalizedTechModuleGoliath"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InternalizedTechModuleGoliath",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathInternalTechModule",
+          "line": 2919
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 2921,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_FactoryAddOns\", 1), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathInternalTechModule",
+          "line": 2916,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathInternalTechModule (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InternalizedTechModuleGoliath\", 1);\n    if ((libABFE498B_gv_aP_Triggers_Terran_hasGoliath[lp_player] == true)) {\n        TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_FactoryAddOns\", 1), true);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Shaped Hull (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1245,
+      "type": "TerranItemType.Armory_2",
+      "number": 12,
+      "quantity": 1,
+      "item_table_line": 326,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedHull",
+      "native_upgrades": [
+        "AP_SiegeTankShapedHull"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SiegeTankShapedHull",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedHull",
+          "line": 3071
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedHull",
+          "line": 3068,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedHull (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SiegeTankShapedHull\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Resource Efficiency (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1246,
+      "type": "TerranItemType.Armory_2",
+      "number": 13,
+      "quantity": 1,
+      "item_table_line": 329,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankResourceEfficiency",
+      "native_upgrades": [
+        "AP_ResourceEfficiencySiegeTank"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ResourceEfficiencySiegeTank",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankResourceEfficiency",
+          "line": 3077
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankResourceEfficiency",
+          "line": 3074,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankResourceEfficiency (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ResourceEfficiencySiegeTank\", 1);\n    lib15EF4C78_gf_AP_Player_MercApplySelfSufficientFix(lp_player);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Stimpack (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1250,
+      "type": "TerranItemType.Progressive",
+      "number": 10,
+      "quantity": 2,
+      "item_table_line": 341,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperProgressiveStimpack",
+      "native_upgrades": [
+        "AP_ReaperStimpack",
+        "AP_SuperStimpackReaper"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ReaperStimpack",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperProgressiveStimpack",
+          "line": 2706
+        },
+        {
+          "id": "AP_SuperStimpackReaper",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperProgressiveStimpack",
+          "line": 2708
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperProgressiveStimpack",
+          "line": 2702,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperProgressiveStimpack (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ReaperStimpack\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SuperStimpackReaper\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Laser Targeting System (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1251,
+      "type": "TerranItemType.Armory_2",
+      "number": 17,
+      "quantity": 1,
+      "item_table_line": 344,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperLaserTargetingSystem",
+      "native_upgrades": [
+        "AP_LaserTargetingSystemReaper"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LaserTargetingSystemReaper",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperLaserTargetingSystem",
+          "line": 2718
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperLaserTargetingSystem",
+          "line": 2715,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperLaserTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LaserTargetingSystemReaper\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Advanced Cloaking Field (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1252,
+      "type": "TerranItemType.Armory_2",
+      "number": 18,
+      "quantity": 1,
+      "item_table_line": 347,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperAdvancedCloakingField",
+      "native_upgrades": [
+        "AP_CloakingTechnologyReaper"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_CloakingTechnologyReaper",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperAdvancedCloakingField",
+          "line": 2724
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperAdvancedCloakingField",
+          "line": 2721,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperAdvancedCloakingField (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CloakingTechnologyReaper\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Spider Mines (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1253,
+      "type": "TerranItemType.Armory_2",
+      "number": 19,
+      "quantity": 1,
+      "item_table_line": 350,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperSpiderMines",
+      "native_upgrades": [
+        "AP_ReaperSpiderMines"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ReaperSpiderMines",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperSpiderMines",
+          "line": 2730
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperSpiderMines",
+          "line": 2727,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperSpiderMines (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ReaperSpiderMines\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Combat Drugs (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1254,
+      "type": "TerranItemType.Armory_2",
+      "number": 20,
+      "quantity": 1,
+      "item_table_line": 354,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperCombatDrugs",
+      "native_upgrades": [
+        "AP_CombatDrugs"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_CombatDrugs",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperCombatDrugs",
+          "line": 2736
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperCombatDrugs",
+          "line": 2733,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperCombatDrugs (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CombatDrugs\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Ion Thrusters (Vulture)": {
+      "unit": "Vulture",
+      "resolved_item_parent": "Vulture",
+      "parent_expression": "item_names.VULTURE",
+      "code": 1260,
+      "type": "TerranItemType.Armory_2",
+      "number": 25,
+      "quantity": 1,
+      "item_table_line": 372,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureIonThrusters",
+      "native_upgrades": [
+        "AP_VultureIonThrusters"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_VultureIonThrusters",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureIonThrusters",
+          "line": 2849
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureIonThrusters",
+          "line": 2846,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockVultureIonThrusters (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_VultureIonThrusters\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Auto Launchers (Vulture)": {
+      "unit": "Vulture",
+      "resolved_item_parent": "Vulture",
+      "parent_expression": "item_names.VULTURE",
+      "code": 1261,
+      "type": "TerranItemType.Armory_2",
+      "number": 26,
+      "quantity": 1,
+      "item_table_line": 375,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoLaunchers",
+      "native_upgrades": [
+        "AP_VultureAutoLaunchers"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_VultureAutoLaunchers",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoLaunchers",
+          "line": 2855
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoLaunchers",
+          "line": 2852,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockVultureAutoLaunchers (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_VultureAutoLaunchers\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Jump Jets (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1263,
+      "type": "TerranItemType.Armory_2",
+      "number": 28,
+      "quantity": 1,
+      "item_table_line": 381,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathJumpJets",
+      "native_upgrades": [
+        "AP_GoliathJumpJet"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_GoliathJumpJet",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathJumpJets",
+          "line": 2895
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathJumpJets",
+          "line": 2892,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathJumpJets (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_GoliathJumpJet\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Optimized Logistics (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1264,
+      "type": "TerranItemType.Armory_2",
+      "number": 29,
+      "quantity": 1,
+      "item_table_line": 384,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathOptimizedLogistics",
+      "native_upgrades": [
+        "AP_FastBuildGoliath"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FastBuildGoliath",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathOptimizedLogistics",
+          "line": 2901
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathOptimizedLogistics",
+          "line": 2898,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathOptimizedLogistics (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FastBuildGoliath\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Hyperfluxor (Diamondback)": {
+      "unit": "Diamondback",
+      "resolved_item_parent": "Diamondback",
+      "parent_expression": "item_names.DIAMONDBACK",
+      "code": 1265,
+      "type": "TerranItemType.Armory_3",
+      "number": 0,
+      "quantity": 1,
+      "item_table_line": 387,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackHyperfluxor",
+      "native_upgrades": [
+        "AP_Hyperfluxor"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_Hyperfluxor",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackHyperfluxor",
+          "line": 2954
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackHyperfluxor",
+          "line": 2951,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackHyperfluxor (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_Hyperfluxor\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Burst Capacitors (Diamondback)": {
+      "unit": "Diamondback",
+      "resolved_item_parent": "Diamondback",
+      "parent_expression": "item_names.DIAMONDBACK",
+      "code": 1266,
+      "type": "TerranItemType.Armory_3",
+      "number": 1,
+      "quantity": 1,
+      "item_table_line": 390,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackBurstCapacitors",
+      "native_upgrades": [
+        "AP_BurstCapacitors"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BurstCapacitors",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackBurstCapacitors",
+          "line": 2968
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackBurstCapacitors",
+          "line": 2957,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackBurstCapacitors (int lp_player) {\n    // Variable Declarations\n    unit lv_currentUnit;\n\n    // Automatic Variable Declarations\n    unitgroup autoDFE61BDD_g;\n    int autoDFE61BDD_u;\n\n    // Variable Initialization\n\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BurstCapacitors\", 1);\n    autoDFE61BDD_g = UnitGroup(\"AP_Diamondback\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n    autoDFE61BDD_u = UnitGroupCount(autoDFE61BDD_g, c_unitCountAll);\n    for (;; autoDFE61BDD_u -= 1) {\n        lv_currentUnit = UnitGroupUnitFromEnd(autoDFE61BDD_g, autoDFE61BDD_u);\n        if (lv_currentUnit == null) { break; }\n        UnitBehaviorAdd(lv_currentUnit, \"AP_BurstCapacitorsDamageBuff\", lv_currentUnit, 1);\n    }\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Resource Efficiency (Diamondback)": {
+      "unit": "Diamondback",
+      "resolved_item_parent": "Diamondback",
+      "parent_expression": "item_names.DIAMONDBACK",
+      "code": 1267,
+      "type": "TerranItemType.Armory_3",
+      "number": 2,
+      "quantity": 1,
+      "item_table_line": 393,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackResourceEfficinecy",
+      "native_upgrades": [
+        "AP_OptimizedLogisticsDiamondback"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_OptimizedLogisticsDiamondback",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackResourceEfficinecy",
+          "line": 2981
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackResourceEfficinecy",
+          "line": 2978,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackResourceEfficinecy (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_OptimizedLogisticsDiamondback\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Jump Jets (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1268,
+      "type": "TerranItemType.Armory_3",
+      "number": 3,
+      "quantity": 1,
+      "item_table_line": 396,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankJumpJets",
+      "native_upgrades": [
+        "AP_HoverSiegeTank"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_HoverSiegeTank",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankJumpJets",
+          "line": 2999
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankJumpJets",
+          "line": 2996,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankJumpJets (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_HoverSiegeTank\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Spider Mines (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1269,
+      "type": "TerranItemType.Armory_3",
+      "number": 4,
+      "quantity": 1,
+      "item_table_line": 399,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSpiderMines",
+      "native_upgrades": [
+        "AP_SiegeSpiderMines"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SiegeSpiderMines",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSpiderMines",
+          "line": 3005
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSpiderMines",
+          "line": 3002,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSpiderMines (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SiegeSpiderMines\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Smart Servos (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1270,
+      "type": "TerranItemType.Armory_3",
+      "number": 5,
+      "quantity": 1,
+      "item_table_line": 403,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSmartServos",
+      "native_upgrades": [
+        "AP_MultiTaskMAFServosSiegeTank"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MultiTaskMAFServosSiegeTank",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSmartServos",
+          "line": 3011
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSmartServos",
+          "line": 3008,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankSmartServos (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MultiTaskMAFServosSiegeTank\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Graduating Range (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1271,
+      "type": "TerranItemType.Armory_3",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 406,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankGraduatingRange",
+      "native_upgrades": [
+        "AP_SiegeTankSiegeModeProgressiveRangeIncease"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SiegeTankSiegeModeProgressiveRangeIncease",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankGraduatingRange",
+          "line": 3027
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankGraduatingRange",
+          "line": 3014,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankGraduatingRange (int lp_player) {\n    // Variable Declarations\n    unit lv_unit;\n    unitgroup lv_siegedTanks;\n\n    // Automatic Variable Declarations\n    unitgroup autoA89E46A4_g;\n    int autoA89E46A4_u;\n\n    // Variable Initialization\n    lv_siegedTanks = UnitGroupEmpty();\n\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SiegeTankSiegeModeProgressiveRangeIncease\", 1);\n    lv_siegedTanks = UnitGroup(\"AP_SiegeTankSieged\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n    UnitGroupAddUnitGroup(lv_siegedTanks, UnitGroup(\"AP_SiegeTankSiegedTransportable\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0));\n    UnitGroupAddUnitGroup(lv_siegedTanks, UnitGroup(\"AP_SiegeBreakerSieged\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0));\n    UnitGroupAddUnitGroup(lv_siegedTanks, UnitGroup(\"AP_SiegeBreakerSiegedTransportable\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0));\n    UnitGroupAddUnitGroup(lv_siegedTanks, UnitGroup(\"AP_InfestedSiegeBreakerSieged\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0));\n    UnitGroupAddUnitGroup(lv_siegedTanks, UnitGroup(\"AP_InfestedSiegeBreakerSiegedTransportable\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0));\n    autoA89E46A4_g = lv_siegedTanks;\n    autoA89E46A4_u = UnitGroupCount(autoA89E46A4_g, c_unitCountAll);\n    for (;; autoA89E46A4_u -= 1) {\n        lv_unit = UnitGroupUnitFromEnd(autoA89E46A4_g, autoA89E46A4_u);\n        if (lv_unit == null) { break; }\n        if ((UnitHasBehavior2(lv_unit, \"AP_SiegeTankSiegeModeProgressiveRangeIncease\") == false)) {\n            UnitBehaviorAdd(lv_unit, \"AP_SiegeTankSiegeModeProgressiveRangeIncease\", lv_unit, 1);\n        }\n\n    }\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Laser Targeting System (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1272,
+      "type": "TerranItemType.Armory_3",
+      "number": 7,
+      "quantity": 1,
+      "item_table_line": 409,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankLaserTargetingSystem",
+      "native_upgrades": [
+        "AP_LaserTargetingSystemSiegeTank"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LaserTargetingSystemSiegeTank",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankLaserTargetingSystem",
+          "line": 3049
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankLaserTargetingSystem",
+          "line": 3046,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankLaserTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LaserTargetingSystemSiegeTank\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Advanced Siege Tech (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1273,
+      "type": "TerranItemType.Armory_3",
+      "number": 8,
+      "quantity": 1,
+      "item_table_line": 412,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankAdvancedSiegeTech",
+      "native_upgrades": [
+        "AP_RaynorImprovedSiegeMode"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_RaynorImprovedSiegeMode",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankAdvancedSiegeTech",
+          "line": 3055
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankAdvancedSiegeTech",
+          "line": 3052,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankAdvancedSiegeTech (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RaynorImprovedSiegeMode\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Internal Tech Module (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1274,
+      "type": "TerranItemType.Armory_3",
+      "number": 9,
+      "quantity": 1,
+      "item_table_line": 415,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankInternalTechModule",
+      "native_upgrades": [
+        "AP_InternalizedTechModuleSiegeTank"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InternalizedTechModuleSiegeTank",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankInternalTechModule",
+          "line": 3061
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 3063,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_FactoryAddOns\", 1), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankInternalTechModule",
+          "line": 3058,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankInternalTechModule (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InternalizedTechModuleSiegeTank\", 1);\n    if ((libABFE498B_gv_aP_Triggers_Terran_hasSiegeTank[lp_player] == true)) {\n        TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_FactoryAddOns\", 1), true);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Maglev Propulsion (Diamondback)": {
+      "unit": "Diamondback",
+      "resolved_item_parent": "Diamondback",
+      "parent_expression": "item_names.DIAMONDBACK",
+      "code": 1281,
+      "type": "TerranItemType.Armory_3",
+      "number": 21,
+      "quantity": 1,
+      "item_table_line": 436,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackIonThrusters",
+      "native_upgrades": [
+        "AP_DiamondbackIonThrusters"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_DiamondbackIonThrusters",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackIonThrusters",
+          "line": 2929
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackIonThrusters",
+          "line": 2926,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackIonThrusters (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_DiamondbackIonThrusters\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Resource Efficiency (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1287,
+      "type": "TerranItemType.Armory_6",
+      "number": 18,
+      "quantity": 1,
+      "item_table_line": 454,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperResorceEfficiency",
+      "native_upgrades": [
+        "AP_ResourceEfficiencyReaper"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ResourceEfficiencyReaper",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperResorceEfficiency",
+          "line": 2748
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperResorceEfficiency",
+          "line": 2745,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperResorceEfficiency (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ResourceEfficiencyReaper\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Ballistic Flightsuit (Reaper)": {
+      "unit": "Reaper",
+      "resolved_item_parent": "Reaper",
+      "parent_expression": "item_names.REAPER",
+      "code": 1288,
+      "type": "TerranItemType.Armory_6",
+      "number": 19,
+      "quantity": 1,
+      "item_table_line": 457,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperKineticFoam",
+      "native_upgrades": [
+        "AP_ReaperLifeBoost"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ReaperLifeBoost",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperKineticFoam",
+          "line": 2754
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockReaperKineticFoam",
+          "line": 2751,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockReaperKineticFoam (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ReaperLifeBoost\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Transport Hook (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": null,
+      "parent_expression": "parent_names.SIEGE_TANK_AND_TRANSPORT",
+      "code": 1289,
+      "type": "TerranItemType.Progressive_2",
+      "number": 6,
+      "quantity": 2,
+      "item_table_line": 460,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankProgressiveTransportHook",
+      "native_upgrades": [
+        "AP_SiegeTankTransportHook",
+        "AP_MedivacSiegeTankAirlift"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SiegeTankTransportHook",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankProgressiveTransportHook",
+          "line": 3098
+        },
+        {
+          "id": "AP_MedivacSiegeTankAirlift",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankProgressiveTransportHook",
+          "line": 3100
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankProgressiveTransportHook",
+          "line": 3081,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankProgressiveTransportHook (int lp_player, int lp_level) {\n    // Variable Declarations\n    int lv_upgradeLevels;\n    unit lv_medivac;\n    unit lv_cargoUnit;\n\n    // Automatic Variable Declarations\n    unitgroup auto8E8C9BAC_g;\n    int auto8E8C9BAC_u;\n    unitgroup auto181876D5_g;\n    int auto181876D5_u;\n\n    // Variable Initialization\n\n    // Implementation\n    lv_upgradeLevels = TechTreeUpgradeCount(lp_player, \"AP_MedivacSiegeTankAirlift\", c_techCountQueuedOrBetter);\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SiegeTankTransportHook\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MedivacSiegeTankAirlift\", 1);\n            if ((lv_upgradeLevels == 0)) {\n                auto8E8C9BAC_g = UnitGroup(\"AP_Medivac\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n                auto8E8C9BAC_u = UnitGroupCount(auto8E8C9BAC_g, c_unitCountAll);\n                for (;; auto8E8C9BAC_u -= 1) {\n                    lv_medivac = UnitGroupUnitFromEnd(auto8E8C9BAC_g, auto8E8C9BAC_u);\n                    if (lv_medivac == null) { break; }\n                    auto181876D5_g = UnitCargoGroup(lv_medivac);\n                    auto181876D5_u = UnitGroupCount(auto181876D5_g, c_unitCountAll);\n                    for (;; auto181876D5_u -= 1) {\n                        lv_cargoUnit = UnitGroupUnitFromEnd(auto181876D5_g, auto181876D5_u);\n                        if (lv_cargoUnit == null) { break; }\n                        if ((UnitGetType(lv_cargoUnit) == \"AP_SiegeTankSiegedTransportable\")) {\n                            UnitBehaviorAdd(lv_medivac, \"AP_MedivacSiegeTankAirlift\", lv_cargoUnit, 1);\n                        }\n                        else if ((UnitGetType(lv_cargoUnit) == \"AP_SiegeBreakerSiegedTransportable\")) {\n                            UnitBehaviorAdd(lv_medivac, \"AP_MedivacMercSiegeTankAirlift\", lv_cargoUnit, 1);\n                        }\n                        else if ((UnitGetType(lv_cargoUnit) == \"AP_InfestedSiegeBreakerSiegedTransportable\")) {\n                            UnitBehaviorAdd(lv_medivac, \"AP_MedivacInfestedSiegeBreakerAirlift\", lv_cargoUnit, 1);\n                        }\n                        else if ((UnitGetType(lv_cargoUnit) == \"AP_SiegeTankMengskSiegedTransportable\")) {\n                            UnitBehaviorAdd(lv_medivac, \"AP_MedivacMengskSiegeTankAirlift\", lv_cargoUnit, 1);\n                        }\n                    }\n                }\n            }\n\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "item title suffix corroborated by native dispatcher grants"
+    },
+    "All-Terrain Treads (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1290,
+      "type": "TerranItemType.Armory_6",
+      "number": 20,
+      "quantity": 1,
+      "item_table_line": 463,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankEnhancedCombustionEngines",
+      "native_upgrades": [
+        "AP_SiegeTankEnhancedCombustionEngines"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SiegeTankEnhancedCombustionEngines",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankEnhancedCombustionEngines",
+          "line": 3137
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankEnhancedCombustionEngines",
+          "line": 3134,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankEnhancedCombustionEngines (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SiegeTankEnhancedCombustionEngines\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Behemoth Reactor (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1292,
+      "type": "TerranItemType.Armory_6",
+      "number": 22,
+      "quantity": 1,
+      "item_table_line": 469,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothReactor",
+      "native_upgrades": [
+        "AP_BattlecruiserBehemothReactor"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BattlecruiserBehemothReactor",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothReactor",
+          "line": 3464
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothReactor",
+          "line": 3461,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothReactor (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserBehemothReactor\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Rapid Reload (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1293,
+      "type": "TerranItemType.Armory_6",
+      "number": 23,
+      "quantity": 1,
+      "item_table_line": 472,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThorRapidReload",
+      "native_upgrades": [
+        "AP_ThorRapidReload"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ThorRapidReload",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorRapidReload",
+          "line": 3650
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorRapidReload",
+          "line": 3647,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThorRapidReload (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ThorRapidReload\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Replenishable Magazine (Vulture)": {
+      "unit": "Vulture",
+      "resolved_item_parent": "Vulture",
+      "parent_expression": "item_names.VULTURE",
+      "code": 1303,
+      "type": "TerranItemType.Progressive",
+      "number": 16,
+      "quantity": 2,
+      "item_table_line": 502,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureProgressiveReplenishableMagazine",
+      "native_upgrades": [
+        "AP_NanoConstructor",
+        "AP_ReplenishSpiderMineFree"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_NanoConstructor",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureProgressiveReplenishableMagazine",
+          "line": 2826
+        },
+        {
+          "id": "AP_ReplenishSpiderMineFree",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureProgressiveReplenishableMagazine",
+          "line": 2829
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockVultureProgressiveReplenishableMagazine",
+          "line": 2813,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockVultureProgressiveReplenishableMagazine (int lp_player, int lp_level) {\n    // Variable Declarations\n    unit lv_unit;\n    int lv_upgradeLevels;\n\n    // Automatic Variable Declarations\n    unitgroup auto1005B686_g;\n    int auto1005B686_u;\n\n    // Variable Initialization\n\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_NanoConstructor\", 1);\n        if ((lp_level >= 2)) {\n            lv_upgradeLevels = TechTreeUpgradeCount(lp_player, \"AP_ReplenishSpiderMineFree\", c_techCountQueuedOrBetter);\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ReplenishSpiderMineFree\", 1);\n            if ((lv_upgradeLevels == 0)) {\n                auto1005B686_g = UnitGroup(\"AP_Vulture\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n                auto1005B686_u = UnitGroupCount(auto1005B686_g, c_unitCountAll);\n                for (;; auto1005B686_u -= 1) {\n                    lv_unit = UnitGroupUnitFromEnd(auto1005B686_g, auto1005B686_u);\n                    if (lv_unit == null) { break; }\n                    UnitIssueOrder(lv_unit, OrderSetAutoCast(AbilityCommand(\"AP_MakeVultureSpiderMines\", 0), true), c_orderQueueAddToFront);\n                }\n            }\n\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Multi-Lock Weapons System (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1304,
+      "type": "TerranItemType.Armory_3",
+      "number": 19,
+      "quantity": 1,
+      "item_table_line": 505,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathMultiLockWeaponsSystem",
+      "native_upgrades": [
+        "AP_MultilockTargetingSystems"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MultilockTargetingSystems",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathMultiLockWeaponsSystem",
+          "line": 2879
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathMultiLockWeaponsSystem",
+          "line": 2876,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathMultiLockWeaponsSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MultilockTargetingSystems\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Ares-Class Targeting System (Goliath)": {
+      "unit": "Goliath",
+      "resolved_item_parent": "Goliath",
+      "parent_expression": "item_names.GOLIATH",
+      "code": 1305,
+      "type": "TerranItemType.Armory_3",
+      "number": 20,
+      "quantity": 1,
+      "item_table_line": 508,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathAresClassTargetingSystem",
+      "native_upgrades": [
+        "AP_AresClassWeaponsSystem",
+        "AP_BrynhildRangeDoubleUpgrade"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AresClassWeaponsSystem",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathAresClassTargetingSystem",
+          "line": 2885
+        },
+        {
+          "id": "AP_BrynhildRangeDoubleUpgrade",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathAresClassTargetingSystem",
+          "line": 2887
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGoliathAresClassTargetingSystem",
+          "line": 2882,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGoliathAresClassTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AresClassWeaponsSystem\", 1);\n    if ((TechTreeUpgradeCount(lp_player, \"AP_SwannCommanderVehicleWeaponRange\", c_techCountCompleteOnly) >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BrynhildRangeDoubleUpgrade\", 1);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Tri-Lithium Power Cell (Diamondback)": {
+      "unit": "Diamondback",
+      "resolved_item_parent": "Diamondback",
+      "parent_expression": "item_names.DIAMONDBACK",
+      "code": 1306,
+      "type": "TerranItemType.Progressive_2",
+      "number": 4,
+      "quantity": 2,
+      "item_table_line": 511,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackProgressiveTriLithiumPowerCell",
+      "native_upgrades": [
+        "AP_TriLithiumPowerCells",
+        "AP_TungstenSpikes"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_TriLithiumPowerCells",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackProgressiveTriLithiumPowerCell",
+          "line": 2936
+        },
+        {
+          "id": "AP_TungstenSpikes",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackProgressiveTriLithiumPowerCell",
+          "line": 2938
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackProgressiveTriLithiumPowerCell",
+          "line": 2932,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackProgressiveTriLithiumPowerCell (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_TriLithiumPowerCells\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_TungstenSpikes\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Shaped Hull (Diamondback)": {
+      "unit": "Diamondback",
+      "resolved_item_parent": "Diamondback",
+      "parent_expression": "item_names.DIAMONDBACK",
+      "code": 1307,
+      "type": "TerranItemType.Armory_3",
+      "number": 22,
+      "quantity": 1,
+      "item_table_line": 514,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackShapedHull",
+      "native_upgrades": [
+        "AP_ShapedHull"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ShapedHull",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackShapedHull",
+          "line": 2948
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackShapedHull",
+          "line": 2945,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockDiamondbackShapedHull (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ShapedHull\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Maelstrom Rounds (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1308,
+      "type": "TerranItemType.Armory_3",
+      "number": 23,
+      "quantity": 1,
+      "item_table_line": 517,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankMaelstromRounds",
+      "native_upgrades": [
+        "AP_MaelstromRounds"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MaelstromRounds",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankMaelstromRounds",
+          "line": 2987
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankMaelstromRounds",
+          "line": 2984,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankMaelstromRounds (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MaelstromRounds\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Shaped Blast (Siege Tank)": {
+      "unit": "Siege Tank",
+      "resolved_item_parent": "Siege Tank",
+      "parent_expression": "item_names.SIEGE_TANK",
+      "code": 1309,
+      "type": "TerranItemType.Armory_3",
+      "number": 24,
+      "quantity": 1,
+      "item_table_line": 520,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedBlast",
+      "native_upgrades": [
+        "AP_SiegeTankShapedBlast"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SiegeTankShapedBlast",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedBlast",
+          "line": 2993
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedBlast",
+          "line": 2990,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockSiegeTankShapedBlast (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SiegeTankShapedBlast\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Cross-Spectrum Dampeners (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1316,
+      "type": "TerranItemType.Progressive",
+      "number": 2,
+      "quantity": 2,
+      "item_table_line": 541,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeProgressiveCrossSpectrumDampeners",
+      "native_upgrades": [
+        "AP_CrossSpectrumDampeners",
+        "AP_PermanentCloakBanshee"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_CrossSpectrumDampeners",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeProgressiveCrossSpectrumDampeners",
+          "line": 3325
+        },
+        {
+          "id": "AP_PermanentCloakBanshee",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeProgressiveCrossSpectrumDampeners",
+          "line": 3327
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeProgressiveCrossSpectrumDampeners",
+          "line": 3321,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeProgressiveCrossSpectrumDampeners (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CrossSpectrumDampeners\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_PermanentCloakBanshee\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Shockwave Missile Battery (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1317,
+      "type": "TerranItemType.Armory_4",
+      "number": 0,
+      "quantity": 1,
+      "item_table_line": 544,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShockwaveMissileBattery",
+      "native_upgrades": [
+        "AP_ClusterWarheads"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ClusterWarheads",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShockwaveMissileBattery",
+          "line": 3318
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShockwaveMissileBattery",
+          "line": 3315,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShockwaveMissileBattery (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ClusterWarheads\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Missile Pods (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1318,
+      "type": "TerranItemType.Progressive_2",
+      "number": 2,
+      "quantity": 2,
+      "item_table_line": 547,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveMissilePods",
+      "native_upgrades": [
+        "AP_HurricaneMissiles",
+        "AP_BattlecruiserAdvancedMissilePods",
+        "AP_BattlecruiserMengskSpellcaster",
+        "AP_CellularReactorsBattlecruiserMengsk"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_HurricaneMissiles",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveMissilePods",
+          "line": 3384
+        },
+        {
+          "id": "AP_BattlecruiserAdvancedMissilePods",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveMissilePods",
+          "line": 3387
+        },
+        {
+          "id": "AP_BattlecruiserMengskSpellcaster",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3488
+        },
+        {
+          "id": "AP_CellularReactorsBattlecruiserMengsk",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3490
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveMissilePods",
+          "line": 3380,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveMissilePods (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_HurricaneMissiles\", 1);\n        libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup(lp_player);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserAdvancedMissilePods\", 1);\n        }\n\n    }\n\n}"
+        },
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3473,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup (int lp_player) {\n    // Variable Declarations\n    int lv_upgradeLevels;\n    unit lv_currentUnit;\n\n    // Automatic Variable Declarations\n    unitgroup autoC181F086_g;\n    int autoC181F086_u;\n    unitgroup autoD912B5C6_g;\n    int autoD912B5C6_u;\n\n    // Variable Initialization\n\n    // Implementation\n    lv_upgradeLevels = TechTreeUpgradeCount(lp_player, \"AP_BattlecruiserMengskSpellcaster\", c_techCountQueuedOrBetter);\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserMengskSpellcaster\", 1);\n    if ((TechTreeUpgradeCount(lp_player, \"AP_CellularReactors\", c_techCountQueuedOrBetter) == 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CellularReactorsBattlecruiserMengsk\", 1);\n        if ((lv_upgradeLevels == 0)) {\n            autoD912B5C6_g = UnitGroup(\"AP_BattlecruiserMengsk\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n            autoD912B5C6_u = UnitGroupCount(autoD912B5C6_g, c_unitCountAll);\n            for (;; autoD912B5C6_u -= 1) {\n                lv_currentUnit = UnitGroupUnitFromEnd(autoD912B5C6_g, autoD912B5C6_u);\n                if (lv_currentUnit == null) { break; }\n                UnitSetPropertyFixed(lv_currentUnit, c_unitPropEnergy, 150.0);\n            }\n        }\n\n    }\n    else {\n        if ((lv_upgradeLevels == 0)) {\n            autoC181F086_g = UnitGroup(\"AP_BattlecruiserMengsk\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n            autoC181F086_u = UnitGroupCount(autoC181F086_g, c_unitCountAll);\n            for (;; autoC181F086_u -= 1) {\n                lv_currentUnit = UnitGroupUnitFromEnd(autoC181F086_g, autoC181F086_u);\n                if (lv_currentUnit == null) { break; }\n                UnitSetPropertyFixed(lv_currentUnit, c_unitPropEnergy, 50.0);\n            }\n        }\n\n    }\n    if ((TechTreeUpgradeCount(lp_player, \"AP_DefensiveMatrix\", c_techCountQueuedOrBetter) == 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(1, \"AP_BattlecruiserMengskStatusBarES\", 1);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Defensive Matrix (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1319,
+      "type": "TerranItemType.Progressive",
+      "number": 20,
+      "quantity": 2,
+      "item_table_line": 550,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix",
+      "native_upgrades": [
+        "AP_DefensiveMatrix",
+        "AP_BattlecruiserAdvancedDefensiveMatrix",
+        "AP_ShieldRegenBonusBattlecruiser",
+        "AP_ShieldRegenBonusBattlecruiser100Stack",
+        "AP_BattlecruiserMengskSpellcaster",
+        "AP_CellularReactorsBattlecruiserMengsk"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_DefensiveMatrix",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix",
+          "line": 3398
+        },
+        {
+          "id": "AP_BattlecruiserAdvancedDefensiveMatrix",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix",
+          "line": 3405
+        },
+        {
+          "id": "AP_ShieldRegenBonusBattlecruiser",
+          "level_expression": "TechTreeUpgradeCount(lp_player, \"AP_ShieldRegenBonus\", c_techCountCompleteOnly",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix",
+          "line": 3406
+        },
+        {
+          "id": "AP_ShieldRegenBonusBattlecruiser100Stack",
+          "level_expression": "TechTreeUpgradeCount(lp_player, \"AP_ShieldRegenBonus100Stack\", c_techCountCompleteOnly",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix",
+          "line": 3407
+        },
+        {
+          "id": "AP_BattlecruiserMengskSpellcaster",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3488
+        },
+        {
+          "id": "AP_CellularReactorsBattlecruiserMengsk",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3490
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix",
+          "line": 3394,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserProgressiveDefensiveMatrix (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_DefensiveMatrix\", 1);\n        libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup(lp_player);\n        if ((TechTreeUpgradeCount(lp_player, \"AP_BattlecruiserMengskSpellcaster\", c_techCountQueuedOrBetter) == 1)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(1, \"AP_BattlecruiserMengskStatusBarES\", 1);\n        }\n\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserAdvancedDefensiveMatrix\", 1);\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ShieldRegenBonusBattlecruiser\", TechTreeUpgradeCount(lp_player, \"AP_ShieldRegenBonus\", c_techCountCompleteOnly));\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ShieldRegenBonusBattlecruiser100Stack\", TechTreeUpgradeCount(lp_player, \"AP_ShieldRegenBonus100Stack\", c_techCountCompleteOnly));\n        }\n\n    }\n\n}"
+        },
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3473,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup (int lp_player) {\n    // Variable Declarations\n    int lv_upgradeLevels;\n    unit lv_currentUnit;\n\n    // Automatic Variable Declarations\n    unitgroup autoC181F086_g;\n    int autoC181F086_u;\n    unitgroup autoD912B5C6_g;\n    int autoD912B5C6_u;\n\n    // Variable Initialization\n\n    // Implementation\n    lv_upgradeLevels = TechTreeUpgradeCount(lp_player, \"AP_BattlecruiserMengskSpellcaster\", c_techCountQueuedOrBetter);\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserMengskSpellcaster\", 1);\n    if ((TechTreeUpgradeCount(lp_player, \"AP_CellularReactors\", c_techCountQueuedOrBetter) == 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CellularReactorsBattlecruiserMengsk\", 1);\n        if ((lv_upgradeLevels == 0)) {\n            autoD912B5C6_g = UnitGroup(\"AP_BattlecruiserMengsk\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n            autoD912B5C6_u = UnitGroupCount(autoD912B5C6_g, c_unitCountAll);\n            for (;; autoD912B5C6_u -= 1) {\n                lv_currentUnit = UnitGroupUnitFromEnd(autoD912B5C6_g, autoD912B5C6_u);\n                if (lv_currentUnit == null) { break; }\n                UnitSetPropertyFixed(lv_currentUnit, c_unitPropEnergy, 150.0);\n            }\n        }\n\n    }\n    else {\n        if ((lv_upgradeLevels == 0)) {\n            autoC181F086_g = UnitGroup(\"AP_BattlecruiserMengsk\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n            autoC181F086_u = UnitGroupCount(autoC181F086_g, c_unitCountAll);\n            for (;; autoC181F086_u -= 1) {\n                lv_currentUnit = UnitGroupUnitFromEnd(autoC181F086_g, autoC181F086_u);\n                if (lv_currentUnit == null) { break; }\n                UnitSetPropertyFixed(lv_currentUnit, c_unitPropEnergy, 50.0);\n            }\n        }\n\n    }\n    if ((TechTreeUpgradeCount(lp_player, \"AP_DefensiveMatrix\", c_techCountQueuedOrBetter) == 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(1, \"AP_BattlecruiserMengskStatusBarES\", 1);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Ocular Implants (Ghost)": {
+      "unit": "Ghost",
+      "resolved_item_parent": "Ghost",
+      "parent_expression": "item_names.GHOST",
+      "code": 1320,
+      "type": "TerranItemType.Armory_4",
+      "number": 2,
+      "quantity": 1,
+      "item_table_line": 553,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostOcularImplants",
+      "native_upgrades": [
+        "AP_OcularImplants"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_OcularImplants",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostOcularImplants",
+          "line": 3529
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostOcularImplants",
+          "line": 3526,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGhostOcularImplants (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_OcularImplants\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Crius Suit (Ghost)": {
+      "unit": "Ghost",
+      "resolved_item_parent": "Ghost",
+      "parent_expression": "item_names.GHOST",
+      "code": 1321,
+      "type": "TerranItemType.Armory_4",
+      "number": 3,
+      "quantity": 1,
+      "item_table_line": 556,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostCriusSuit",
+      "native_upgrades": [
+        "AP_PermanentCloakGhost"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_PermanentCloakGhost",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostCriusSuit",
+          "line": 3535
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostCriusSuit",
+          "line": 3532,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGhostCriusSuit (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_PermanentCloakGhost\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "330mm Barrage Cannon (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1324,
+      "type": "TerranItemType.Armory_4",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 565,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThor330mmBarrageCannon",
+      "native_upgrades": [
+        "AP_330mmBarrageCannons"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_330mmBarrageCannons",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThor330mmBarrageCannon",
+          "line": 3598
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThor330mmBarrageCannon",
+          "line": 3595,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThor330mmBarrageCannon (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_330mmBarrageCannons\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive Immortality Protocol (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1325,
+      "type": "TerranItemType.Progressive",
+      "number": 22,
+      "quantity": 2,
+      "item_table_line": 568,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveImmortalityProtocol",
+      "native_upgrades": [
+        "AP_MechanicalRebirth",
+        "AP_ThorImmortalityFree"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MechanicalRebirth",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveImmortalityProtocol",
+          "line": 3605
+        },
+        {
+          "id": "AP_ThorImmortalityFree",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveImmortalityProtocol",
+          "line": 3607
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveImmortalityProtocol",
+          "line": 3601,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveImmortalityProtocol (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MechanicalRebirth\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ThorImmortalityFree\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Shaped Hull (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1336,
+      "type": "TerranItemType.Armory_4",
+      "number": 17,
+      "quantity": 1,
+      "item_table_line": 601,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShapedHull",
+      "native_upgrades": [
+        "AP_BansheeShapedHull"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BansheeShapedHull",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShapedHull",
+          "line": 3359
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShapedHull",
+          "line": 3356,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeShapedHull (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BansheeShapedHull\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Advanced Targeting Optics (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1337,
+      "type": "TerranItemType.Armory_4",
+      "number": 18,
+      "quantity": 1,
+      "item_table_line": 604,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeAdvancedTargetingOptics",
+      "native_upgrades": [
+        "AP_BansheeAdvancedOptics"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BansheeAdvancedOptics",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeAdvancedTargetingOptics",
+          "line": 3365
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeAdvancedTargetingOptics",
+          "line": 3362,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeAdvancedTargetingOptics (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BansheeAdvancedOptics\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Distortion Blasters (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1338,
+      "type": "TerranItemType.Armory_4",
+      "number": 19,
+      "quantity": 1,
+      "item_table_line": 607,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeDistortionBlasters",
+      "native_upgrades": [
+        "AP_BansheeCloakedDamage"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BansheeCloakedDamage",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeDistortionBlasters",
+          "line": 3371
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeDistortionBlasters",
+          "line": 3368,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeDistortionBlasters (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BansheeCloakedDamage\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Rocket Barrage (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1339,
+      "type": "TerranItemType.Armory_4",
+      "number": 20,
+      "quantity": 1,
+      "item_table_line": 610,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeRocketBarrage",
+      "native_upgrades": [
+        "AP_BansheeAirstrike"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BansheeAirstrike",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeRocketBarrage",
+          "line": 3377
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeRocketBarrage",
+          "line": 3374,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeRocketBarrage (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BansheeAirstrike\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Resource Efficiency (Ghost)": {
+      "unit": "Ghost",
+      "resolved_item_parent": "Ghost",
+      "parent_expression": "item_names.GHOST",
+      "code": 1340,
+      "type": "TerranItemType.Armory_4",
+      "number": 21,
+      "quantity": 1,
+      "item_table_line": 613,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostResourceEfficiency",
+      "native_upgrades": [
+        "AP_ResourceEfficiencyGhost"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ResourceEfficiencyGhost",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostResourceEfficiency",
+          "line": 3556
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostResourceEfficiency",
+          "line": 3553,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGhostResourceEfficiency (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ResourceEfficiencyGhost\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Button With a Skull on It (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1342,
+      "type": "TerranItemType.Armory_4",
+      "number": 23,
+      "quantity": 1,
+      "item_table_line": 619,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThorButtonWithASkullOnIt",
+      "native_upgrades": [
+        "AP_HaveGhostOrSpectreOrThorNuke",
+        "AP_ThorNuke"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_HaveGhostOrSpectreOrThorNuke",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorButtonWithASkullOnIt",
+          "line": 3630
+        },
+        {
+          "id": "AP_ThorNuke",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorButtonWithASkullOnIt",
+          "line": 3631
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 3632,
+          "code": "TechTreeUnitAllow(lp_player, \"AP_GhostAcademy\", true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorButtonWithASkullOnIt",
+          "line": 3627,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThorButtonWithASkullOnIt (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_HaveGhostOrSpectreOrThorNuke\", 1);\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ThorNuke\", 1);\n    TechTreeUnitAllow(lp_player, \"AP_GhostAcademy\", true);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Laser Targeting System (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1343,
+      "type": "TerranItemType.Armory_4",
+      "number": 24,
+      "quantity": 1,
+      "item_table_line": 622,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThorLaserTargetingSystems",
+      "native_upgrades": [
+        "AP_LaserTargetingSystemThor"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LaserTargetingSystemThor",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorLaserTargetingSystems",
+          "line": 3638
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorLaserTargetingSystems",
+          "line": 3635,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThorLaserTargetingSystems (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LaserTargetingSystemThor\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Large Scale Field Construction (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1344,
+      "type": "TerranItemType.Armory_4",
+      "number": 25,
+      "quantity": 1,
+      "item_table_line": 625,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThorLargeScaleFieldConstruction",
+      "native_upgrades": [
+        "AP_BuildThorBySCV"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BuildThorBySCV",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorLargeScaleFieldConstruction",
+          "line": 3644
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorLargeScaleFieldConstruction",
+          "line": 3641,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThorLargeScaleFieldConstruction (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BuildThorBySCV\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Resource Efficiency (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1345,
+      "type": "TerranItemType.Armory_4",
+      "number": 26,
+      "quantity": 1,
+      "item_table_line": 628,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenResourceEfficiency",
+      "native_upgrades": [
+        "AP_ResourceEfficiencyRaven"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ResourceEfficiencyRaven",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenResourceEfficiency",
+          "line": 3702
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenResourceEfficiency",
+          "line": 3699,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenResourceEfficiency (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ResourceEfficiencyRaven\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Durable Materials (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1346,
+      "type": "TerranItemType.Armory_4",
+      "number": 27,
+      "quantity": 1,
+      "item_table_line": 631,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenDurableMaterials",
+      "native_upgrades": [
+        "AP_DurableMaterials"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_DurableMaterials",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenDurableMaterials",
+          "line": 3708
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenDurableMaterials",
+          "line": 3705,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenDurableMaterials (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_DurableMaterials\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Hyperflight Rotors (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1350,
+      "type": "TerranItemType.Armory_5",
+      "number": 1,
+      "quantity": 1,
+      "item_table_line": 643,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeHyperflightRotors",
+      "native_upgrades": [
+        "AP_BansheeSpeed"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BansheeSpeed",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeHyperflightRotors",
+          "line": 3337
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeHyperflightRotors",
+          "line": 3334,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeHyperflightRotors (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BansheeSpeed\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Laser Targeting System (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1351,
+      "type": "TerranItemType.Armory_5",
+      "number": 2,
+      "quantity": 1,
+      "item_table_line": 646,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeLaserTargetingSystem",
+      "native_upgrades": [
+        "AP_LaserTargetingSystemBanshee"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LaserTargetingSystemBanshee",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeLaserTargetingSystem",
+          "line": 3343
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeLaserTargetingSystem",
+          "line": 3340,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeLaserTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LaserTargetingSystemBanshee\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Internal Tech Module (Banshee)": {
+      "unit": "Banshee",
+      "resolved_item_parent": "Banshee",
+      "parent_expression": "item_names.BANSHEE",
+      "code": 1352,
+      "type": "TerranItemType.Armory_5",
+      "number": 3,
+      "quantity": 1,
+      "item_table_line": 649,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeInternalTechModule",
+      "native_upgrades": [
+        "AP_InternalizedTechModuleBanshee"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InternalizedTechModuleBanshee",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeInternalTechModule",
+          "line": 3349
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 3351,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_StarportAddOns\", 1), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBansheeInternalTechModule",
+          "line": 3346,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBansheeInternalTechModule (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InternalizedTechModuleBanshee\", 1);\n    if ((libABFE498B_gv_aP_Triggers_Terran_hasBanshee[lp_player] == true)) {\n        TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_StarportAddOns\", 1), true);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Tactical Jump (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1353,
+      "type": "TerranItemType.Armory_5",
+      "number": 4,
+      "quantity": 1,
+      "item_table_line": 652,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserTacticalJump",
+      "native_upgrades": [
+        "AP_TacticalJump"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_TacticalJump",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserTacticalJump",
+          "line": 3417
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserTacticalJump",
+          "line": 3414,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserTacticalJump (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_TacticalJump\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Cloak (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1354,
+      "type": "TerranItemType.Armory_5",
+      "number": 5,
+      "quantity": 1,
+      "item_table_line": 655,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCloak",
+      "native_upgrades": [
+        "AP_CloakingTechnologyBattlecruiser",
+        "AP_BattlecruiserMengskSpellcaster",
+        "AP_CellularReactorsBattlecruiserMengsk"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_CloakingTechnologyBattlecruiser",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCloak",
+          "line": 3423
+        },
+        {
+          "id": "AP_BattlecruiserMengskSpellcaster",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3488
+        },
+        {
+          "id": "AP_CellularReactorsBattlecruiserMengsk",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3490
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCloak",
+          "line": 3420,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCloak (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CloakingTechnologyBattlecruiser\", 1);\n    libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup(lp_player);\n}"
+        },
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup",
+          "line": 3473,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_prideOfAugustgradSpellcasterSetup (int lp_player) {\n    // Variable Declarations\n    int lv_upgradeLevels;\n    unit lv_currentUnit;\n\n    // Automatic Variable Declarations\n    unitgroup autoC181F086_g;\n    int autoC181F086_u;\n    unitgroup autoD912B5C6_g;\n    int autoD912B5C6_u;\n\n    // Variable Initialization\n\n    // Implementation\n    lv_upgradeLevels = TechTreeUpgradeCount(lp_player, \"AP_BattlecruiserMengskSpellcaster\", c_techCountQueuedOrBetter);\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserMengskSpellcaster\", 1);\n    if ((TechTreeUpgradeCount(lp_player, \"AP_CellularReactors\", c_techCountQueuedOrBetter) == 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CellularReactorsBattlecruiserMengsk\", 1);\n        if ((lv_upgradeLevels == 0)) {\n            autoD912B5C6_g = UnitGroup(\"AP_BattlecruiserMengsk\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n            autoD912B5C6_u = UnitGroupCount(autoD912B5C6_g, c_unitCountAll);\n            for (;; autoD912B5C6_u -= 1) {\n                lv_currentUnit = UnitGroupUnitFromEnd(autoD912B5C6_g, autoD912B5C6_u);\n                if (lv_currentUnit == null) { break; }\n                UnitSetPropertyFixed(lv_currentUnit, c_unitPropEnergy, 150.0);\n            }\n        }\n\n    }\n    else {\n        if ((lv_upgradeLevels == 0)) {\n            autoC181F086_g = UnitGroup(\"AP_BattlecruiserMengsk\", lp_player, RegionEntireMap(), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);\n            autoC181F086_u = UnitGroupCount(autoC181F086_g, c_unitCountAll);\n            for (;; autoC181F086_u -= 1) {\n                lv_currentUnit = UnitGroupUnitFromEnd(autoC181F086_g, autoC181F086_u);\n                if (lv_currentUnit == null) { break; }\n                UnitSetPropertyFixed(lv_currentUnit, c_unitPropEnergy, 50.0);\n            }\n        }\n\n    }\n    if ((TechTreeUpgradeCount(lp_player, \"AP_DefensiveMatrix\", c_techCountQueuedOrBetter) == 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(1, \"AP_BattlecruiserMengskStatusBarES\", 1);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "ATX Laser Battery (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1355,
+      "type": "TerranItemType.Armory_5",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 658,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserATXLaserBattery",
+      "native_upgrades": [
+        "AP_AdvancedWeaponryBattlecruiser"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AdvancedWeaponryBattlecruiser",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserATXLaserBattery",
+          "line": 3430
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserATXLaserBattery",
+          "line": 3427,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserATXLaserBattery (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AdvancedWeaponryBattlecruiser\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Optimized Logistics (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1356,
+      "type": "TerranItemType.Armory_5",
+      "number": 7,
+      "quantity": 1,
+      "item_table_line": 661,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserOptimizedLogistics",
+      "native_upgrades": [
+        "AP_FastBuildBattlecruiser"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FastBuildBattlecruiser",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserOptimizedLogistics",
+          "line": 3436
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserOptimizedLogistics",
+          "line": 3433,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserOptimizedLogistics (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FastBuildBattlecruiser\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Internal Tech Module (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1357,
+      "type": "TerranItemType.Armory_5",
+      "number": 8,
+      "quantity": 1,
+      "item_table_line": 664,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserInternalTechModule",
+      "native_upgrades": [
+        "AP_InternalizedTechModuleBattlecruiser"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InternalizedTechModuleBattlecruiser",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserInternalTechModule",
+          "line": 3442
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 3444,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_StarportAddOns\", 1), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserInternalTechModule",
+          "line": 3439,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserInternalTechModule (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InternalizedTechModuleBattlecruiser\", 1);\n    if ((libABFE498B_gv_aP_Triggers_Terran_hasBattlecruiser[lp_player] == true)) {\n        TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_StarportAddOns\", 1), true);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "EMP Rounds (Ghost)": {
+      "unit": "Ghost",
+      "resolved_item_parent": "Ghost",
+      "parent_expression": "item_names.GHOST",
+      "code": 1358,
+      "type": "TerranItemType.Armory_5",
+      "number": 9,
+      "quantity": 1,
+      "item_table_line": 667,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostEMPRounds",
+      "native_upgrades": [],
+      "upgrade_grants": [],
+      "native_operations": [
+        {
+          "line": 3541,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_EMP\", 0), true);"
+        },
+        {
+          "line": 3542,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_GhostMengskEMPBig\", 0), true);"
+        },
+        {
+          "line": 3543,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_GhostMengskEMPLongStun\", 0), true);"
+        },
+        {
+          "line": 3544,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_GhostMengskEMPShortStun\", 0), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostEMPRounds",
+          "line": 3538,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGhostEMPRounds (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_EMP\", 0), true);\n    TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_GhostMengskEMPBig\", 0), true);\n    TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_GhostMengskEMPLongStun\", 0), true);\n    TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_GhostMengskEMPShortStun\", 0), true);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Lockdown (Ghost)": {
+      "unit": "Ghost",
+      "resolved_item_parent": "Ghost",
+      "parent_expression": "item_names.GHOST",
+      "code": 1359,
+      "type": "TerranItemType.Armory_5",
+      "number": 10,
+      "quantity": 1,
+      "item_table_line": 670,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostLockdown",
+      "native_upgrades": [
+        "AP_GhostSCBWLockdownResearch"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_GhostSCBWLockdownResearch",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostLockdown",
+          "line": 3550
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostLockdown",
+          "line": 3547,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGhostLockdown (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_GhostSCBWLockdownResearch\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Progressive High Impact Payload (Thor)": {
+      "unit": "Thor",
+      "resolved_item_parent": "Thor",
+      "parent_expression": "item_names.THOR",
+      "code": 1361,
+      "type": "TerranItemType.Progressive",
+      "number": 14,
+      "quantity": 2,
+      "item_table_line": 676,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveHighImpactPayload",
+      "native_upgrades": [
+        "AP_ThorMorph",
+        "AP_MultiTaskMAFServosThor"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ThorMorph",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveHighImpactPayload",
+          "line": 3618
+        },
+        {
+          "id": "AP_MultiTaskMAFServosThor",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveHighImpactPayload",
+          "line": 3620
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveHighImpactPayload",
+          "line": 3614,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockThorProgressiveHighImpactPayload (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ThorMorph\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MultiTaskMAFServosThor\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Bio Mechanical Repair Drone (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1363,
+      "type": "TerranItemType.Armory_5",
+      "number": 12,
+      "quantity": 1,
+      "item_table_line": 679,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenBioMechanicalRepairDrone",
+      "native_upgrades": [
+        "AP_RavenBioMechanicalRepairDrone"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_RavenBioMechanicalRepairDrone",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenBioMechanicalRepairDrone",
+          "line": 3656
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenBioMechanicalRepairDrone",
+          "line": 3653,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenBioMechanicalRepairDrone (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RavenBioMechanicalRepairDrone\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Spider Mines (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1364,
+      "type": "TerranItemType.Armory_5",
+      "number": 13,
+      "quantity": 1,
+      "item_table_line": 682,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenSpiderMines",
+      "native_upgrades": [
+        "AP_RavenSpiderMines"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_RavenSpiderMines",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenSpiderMines",
+          "line": 3662
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenSpiderMines",
+          "line": 3659,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenSpiderMines (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RavenSpiderMines\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Railgun Turret (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1365,
+      "type": "TerranItemType.Armory_5",
+      "number": 14,
+      "quantity": 1,
+      "item_table_line": 685,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenRailgunTurret",
+      "native_upgrades": [
+        "AP_MagrailMunitionsRaven"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_MagrailMunitionsRaven",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenRailgunTurret",
+          "line": 3668
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenRailgunTurret",
+          "line": 3665,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenRailgunTurret (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_MagrailMunitionsRaven\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Hunter-Seeker Weapon (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1366,
+      "type": "TerranItemType.Armory_5",
+      "number": 15,
+      "quantity": 1,
+      "item_table_line": 688,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenHunterSeekerWeapon",
+      "native_upgrades": [
+        "AP_AdvancedWeaponryRaven"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AdvancedWeaponryRaven",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenHunterSeekerWeapon",
+          "line": 3674
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenHunterSeekerWeapon",
+          "line": 3671,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenHunterSeekerWeapon (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AdvancedWeaponryRaven\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Interference Matrix (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1367,
+      "type": "TerranItemType.Armory_5",
+      "number": 16,
+      "quantity": 1,
+      "item_table_line": 691,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenInterferenceMatrix",
+      "native_upgrades": [
+        "AP_RavenInterferenceMatrix"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_RavenInterferenceMatrix",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenInterferenceMatrix",
+          "line": 3680
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenInterferenceMatrix",
+          "line": 3677,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenInterferenceMatrix (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RavenInterferenceMatrix\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Anti-Armor Missile (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1368,
+      "type": "TerranItemType.Armory_5",
+      "number": 17,
+      "quantity": 1,
+      "item_table_line": 694,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenAntiArmorMissile",
+      "native_upgrades": [
+        "AP_RavenAntiArmorMissile"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_RavenAntiArmorMissile",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenAntiArmorMissile",
+          "line": 3686
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenAntiArmorMissile",
+          "line": 3683,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenAntiArmorMissile (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RavenAntiArmorMissile\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Internal Tech Module (Raven)": {
+      "unit": "Raven",
+      "resolved_item_parent": "Raven",
+      "parent_expression": "item_names.RAVEN",
+      "code": 1369,
+      "type": "TerranItemType.Armory_5",
+      "number": 18,
+      "quantity": 1,
+      "item_table_line": 697,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenInternalTechModule",
+      "native_upgrades": [
+        "AP_InternalizedTechModuleRaven"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InternalizedTechModuleRaven",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenInternalTechModule",
+          "line": 3692
+        }
+      ],
+      "native_operations": [
+        {
+          "line": 3694,
+          "code": "TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_StarportAddOns\", 1), true);"
+        }
+      ],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRavenInternalTechModule",
+          "line": 3689,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockRavenInternalTechModule (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InternalizedTechModuleRaven\", 1);\n    if ((libABFE498B_gv_aP_Triggers_Terran_hasRaven[lp_player] == true)) {\n        TechTreeAbilityAllow(lp_player, AbilityCommand(\"AP_StarportAddOns\", 1), true);\n    }\n\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Behemoth Plating (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1393,
+      "type": "TerranItemType.Armory_6",
+      "number": 11,
+      "quantity": 1,
+      "item_table_line": 769,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothPlating",
+      "native_upgrades": [
+        "AP_BattlecruiserBehemothPlating"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BattlecruiserBehemothPlating",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothPlating",
+          "line": 3452
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothPlating",
+          "line": 3449,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserBehemothPlating (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserBehemothPlating\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Moirai Impulse Drive (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1394,
+      "type": "TerranItemType.Armory_6",
+      "number": 12,
+      "quantity": 1,
+      "item_table_line": 772,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCovertOpsEngines",
+      "native_upgrades": [
+        "AP_BattlecruiserCovertOpsEngines"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BattlecruiserCovertOpsEngines",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCovertOpsEngines",
+          "line": 3458
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCovertOpsEngines",
+          "line": 3455,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserCovertOpsEngines (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserCovertOpsEngines\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Field-Assist Target System (Battlecruiser)": {
+      "unit": "Battlecruiser",
+      "resolved_item_parent": "Battlecruiser",
+      "parent_expression": "item_names.BATTLECRUISER",
+      "code": 1752,
+      "type": "TerranItemType.Armory_7",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 942,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserFieldAssistTargetingSystem",
+      "native_upgrades": [
+        "AP_BattlecruiserRangeAura"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BattlecruiserRangeAura",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserFieldAssistTargetingSystem",
+          "line": 3470
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserFieldAssistTargetingSystem",
+          "line": 3467,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockBattlecruiserFieldAssistTargetingSystem (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BattlecruiserRangeAura\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Bargain Bin Prices (Ghost)": {
+      "unit": "Ghost",
+      "resolved_item_parent": "Ghost",
+      "parent_expression": "item_names.GHOST",
+      "code": 1767,
+      "type": "TerranItemType.Armory_7",
+      "number": 21,
+      "quantity": 1,
+      "item_table_line": 986,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostBargainBinPrices",
+      "native_upgrades": [
+        "AP_GhostBargainBinPrices"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_GhostBargainBinPrices",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostBargainBinPrices",
+          "line": 3562
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockGhostBargainBinPrices",
+          "line": 3559,
+          "code": "void libABFE498B_gf_AP_Triggers_Terran_unlockGhostBargainBinPrices (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_GhostBargainBinPrices\", 1);\n}"
+        }
+      ],
+      "scope": "terran_counterpart",
+      "selection_evidence": "actual ItemData parent"
+    },
+    "Chitinous Plating (Ultralisk)": {
+      "unit": null,
+      "resolved_item_parent": "Ultralisk",
+      "parent_expression": "item_names.ULTRALISK",
+      "code": 2241,
+      "type": "ZergItemType.Mutation_2",
+      "number": 11,
+      "quantity": 1,
+      "item_table_line": 1272,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_UltraliskChitinousPlating",
+      "native_upgrades": [
+        "AP_ChitinousPlating"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_ChitinousPlating",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_UltraliskChitinousPlating",
+          "line": 6087
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_UltraliskChitinousPlating",
+          "line": 6084,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_UltraliskChitinousPlating (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_ChitinousPlating\", 1);\n}"
+        }
+      ],
+      "scope": "selected_zerg_defense",
+      "selection_evidence": "selected native upgrade ID"
+    },
+    "Organic Carapace (Roach)": {
+      "unit": "Roach",
+      "resolved_item_parent": "Roach",
+      "parent_expression": "item_names.ROACH",
+      "code": 2228,
+      "type": "ZergItemType.Mutation_1",
+      "number": 28,
+      "quantity": 1,
+      "item_table_line": 1243,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_RoachOrganicCarapace",
+      "native_upgrades": [
+        "AP_HotSRoachHealth"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_HotSRoachHealth",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_RoachOrganicCarapace",
+          "line": 5856
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_RoachOrganicCarapace",
+          "line": 5853,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_RoachOrganicCarapace (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_HotSRoachHealth\", 1);\n}"
+        }
+      ],
+      "scope": "actual_modern_roach_defense",
+      "selection_evidence": "Actual ItemData Mutation_1 index28 maps dispatcher to AP_HotSRoachHealth, not the legacy AP_HotSOrganicCarapace ID."
+    },
+    "Tunneling Claws (Roach)": {
+      "unit": "Roach",
+      "resolved_item_parent": "Roach",
+      "parent_expression": "item_names.ROACH",
+      "code": 2205,
+      "type": "ZergItemType.Mutation_1",
+      "number": 5,
+      "quantity": 1,
+      "item_table_line": 1194,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_RoachTunnelingClaws",
+      "native_upgrades": [
+        "AP_HotSTunnelingClaws",
+        "AP_GlialReconstitutionTunnelingClaws"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_HotSTunnelingClaws",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_RoachTunnelingClaws",
+          "line": 5816
+        },
+        {
+          "id": "AP_GlialReconstitutionTunnelingClaws",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_RoachTunnelingClaws",
+          "line": 5818
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_RoachTunnelingClaws",
+          "line": 5813,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_RoachTunnelingClaws (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_HotSTunnelingClaws\", 1);\n    if ((TechTreeUpgradeCount(lp_player, \"AP_HotSRoachSpeed\", c_techCountCompleteOnly) >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_GlialReconstitutionTunnelingClaws\", 1);\n    }\n\n}"
+        }
+      ],
+      "scope": "selected_zerg_regeneration",
+      "selection_evidence": "Actual item dispatcher grants upgrade with explicit LifeRegenRate effects.",
+      "native_definition": "<CUpgrade xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" id=\"AP_HotSTunnelingClaws\">\n        <Flags index=\"UpgradeCheat\" value=\"0\"/>\n        <EffectArray Reference=\"Unit,AP_RoachBurrowed,Speed\" Value=\"2.250000\"/>\n        <EffectArray Reference=\"Unit,AP_RoachBurrowed,LifeRegenRate\" Value=\"5\"/>\n        <EffectArray Reference=\"Unit,AP_MercRoachBurrowed,Speed\" Value=\"2.250000\"/>\n        <EffectArray Reference=\"Unit,AP_MercRoachBurrowed,LifeRegenRate\" Value=\"8\"/>\n        <EditorCategories value=\"Race:Zerg,UpgradeType:Talents\"/>\n    </CUpgrade>\n    ",
+      "native_definition_line": 8121,
+      "regen_effects": [
+        {
+          "Reference": "Unit,AP_RoachBurrowed,LifeRegenRate",
+          "Value": "5"
+        },
+        {
+          "Reference": "Unit,AP_MercRoachBurrowed,LifeRegenRate",
+          "Value": "8"
+        }
+      ]
+    },
+    "Construct Regeneration (Corruptor)": {
+      "unit": "Corruptor",
+      "resolved_item_parent": "Corruptor",
+      "parent_expression": "item_names.CORRUPTOR",
+      "code": 2287,
+      "type": "ZergItemType.Mutation_3",
+      "number": 27,
+      "quantity": 1,
+      "item_table_line": 1389,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_CorruptorConstructRegeneration",
+      "native_upgrades": [
+        "AP_CorruptorConstructRegeneration"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_CorruptorConstructRegeneration",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_CorruptorConstructRegeneration",
+          "line": 6172
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_CorruptorConstructRegeneration",
+          "line": 6169,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_CorruptorConstructRegeneration (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CorruptorConstructRegeneration\", 1);\n}"
+        }
+      ],
+      "scope": "selected_zerg_regeneration",
+      "selection_evidence": "Actual item dispatcher grants upgrade with explicit LifeRegenRate effects.",
+      "native_definition": "<CUpgrade xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" id=\"AP_CorruptorConstructRegeneration\">\n        <Flags index=\"UpgradeCheat\" value=\"0\"/>\n        <EffectArray Reference=\"Unit,AP_Corruptor,LifeRegenRate\" Value=\"3.000000\"/>\n    </CUpgrade>\n    ",
+      "native_definition_line": 16608,
+      "regen_effects": [
+        {
+          "Reference": "Unit,AP_Corruptor,LifeRegenRate",
+          "Value": "3.000000"
+        }
+      ]
+    }
+  },
+  "unbound_native_upgrades": {
+    "AP_HotSHardenedCarapace": {
+      "current_item_dispatcher_references": 0,
+      "item": null,
+      "reason": "Present native upgrade, but the current AP item dispatcher never grants this ID. Do not infer an item binding from its similar display name.",
+      "source_line": 8062,
+      "native_definition": "<CUpgrade xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" id=\"AP_HotSHardenedCarapace\">\n        <Flags index=\"UpgradeCheat\" value=\"0\"/>\n        <Alert value=\"ResearchComplete\"/>\n        <Race value=\"Zerg\"/>\n        <EffectArray Reference=\"Unit,AP_Roach,LifeArmor\" Value=\"1\"/>\n        <EffectArray Reference=\"Unit,AP_RoachBurrowed,LifeArmor\" Value=\"1\"/>\n        <EffectArray Reference=\"Unit,AP_MercRoach,LifeArmor\" Value=\"1\"/>\n        <EffectArray Reference=\"Unit,AP_MercRoachBurrowed,LifeArmor\" Value=\"1\"/>\n        <EditorCategories value=\"Race:Zerg,UpgradeType:Talents\"/>\n        <AffectedUnitArray value=\"AP_Roach\"/>\n        <AffectedUnitArray value=\"AP_RoachBurrowed\"/>\n        <AffectedUnitArray value=\"AP_MercRoach\"/>\n        <AffectedUnitArray value=\"AP_MercRoachBurrowed\"/>\n    </CUpgrade>\n    "
+    },
+    "AP_HotSOrganicCarapace": {
+      "current_item_dispatcher_references": 0,
+      "item": null,
+      "reason": "Present native upgrade, but the current AP item dispatcher never grants this ID. Do not infer an item binding from its similar display name.",
+      "source_line": 8076,
+      "native_definition": "<CUpgrade xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" id=\"AP_HotSOrganicCarapace\">\n        <Flags index=\"UpgradeCheat\" value=\"0\"/>\n        <Icon value=\"Assets\\Textures\\btn-upgrade-zerg-organiccarapace.dds\"/>\n        <Alert value=\"ResearchComplete\"/>\n        <Race value=\"Zerg\"/>\n        <ScoreAmount value=\"300\"/>\n        <ScoreResult value=\"BuildOrder\"/>\n        <EffectArray Reference=\"Unit,AP_Roach,LifeRegenRate\" Value=\"2.000000\"/>\n        <EffectArray Reference=\"Unit,AP_RoachBurrowed,LifeRegenRate\" Value=\"2.000000\"/>\n        <EffectArray Reference=\"Unit,AP_MercRoach,LifeRegenRate\" Value=\"2.000000\"/>\n        <EffectArray Reference=\"Unit,AP_MercRoachBurrowed,LifeRegenRate\" Value=\"2.000000\"/>\n        <EditorCategories value=\"Race:Zerg,UpgradeType:Talents\"/>\n        <AffectedUnitArray value=\"AP_Roach\"/>\n        <AffectedUnitArray value=\"AP_RoachBurrowed\"/>\n        <AffectedUnitArray value=\"AP_MercRoach\"/>\n        <AffectedUnitArray value=\"AP_MercRoachBurrowed\"/>\n    </CUpgrade>\n    "
+    }
+  }
+}

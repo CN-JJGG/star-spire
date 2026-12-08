@@ -1,0 +1,504 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CValidatorUnitType id="AP_RG_CargoSiegeNormal">
+        <WhichUnit Value="Target" />
+        <Find value="1" />
+        <Value value="AP_SiegeTankSieged" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_RG_CargoSiegeNormalHook">
+        <WhichUnit Value="Target" />
+        <Find value="1" />
+        <Value value="AP_SiegeTankSiegedTransportable" />
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_RG_CargoSiegeNormalAny">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_CargoSiegeNormal" />
+        <CombineArray value="AP_RG_CargoSiegeNormalHook" />
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_RG_CargoSiegeRoyal">
+        <WhichUnit Value="Target" />
+        <Find value="1" />
+        <Value value="AP_SiegeTankMengskSieged" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_RG_CargoSiegeRoyalHook">
+        <WhichUnit Value="Target" />
+        <Find value="1" />
+        <Value value="AP_SiegeTankMengskSiegedTransportable" />
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_RG_CargoSiegeRoyalAny">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_CargoSiegeRoyal" />
+        <CombineArray value="AP_RG_CargoSiegeRoyalHook" />
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_RG_CasterIsArbiter">
+        <WhichUnit Value="Caster" />
+        <Find value="1" />
+        <Value value="AP_RG_MedivacMengsk" />
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_RG_CasterNotArbiter">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <Negate value="1" />
+    </CValidatorCombine>
+    <CValidatorUnitCompareCargo id="AP_RG_AirliftCargoPresent">
+        <WhichUnit Value="Caster" />
+        <Type value="Used" />
+        <Compare value="GE" />
+        <Value value="8" />
+    </CValidatorUnitCompareCargo>
+    <CValidatorPlayerRequirement id="AP_RG_AirliftTech">
+        <Find value="1" />
+        <Value value="AP_RG_HaveMedivacMengskSiegeTankAirlift" />
+    </CValidatorPlayerRequirement>
+    <CBehaviorBuff id="AP_RG_AirliftCargoRank0">
+        <InfoFlags index="Hidden" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_RG_AirliftCargoRank0AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank0" />
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="AP_RG_AirliftCargoRank0RB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_RG_AirliftCargoRank0" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftCargoRank0Have">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank0" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CBehaviorBuff id="AP_RG_AirliftCargoRank1">
+        <InfoFlags index="Hidden" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_RG_AirliftCargoRank1AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank1" />
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="AP_RG_AirliftCargoRank1RB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_RG_AirliftCargoRank1" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftCargoRank1Have">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank1" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareVeterancyLevel id="AP_RG_AirliftCargoRank1Target">
+        <WhichUnit Value="Target" />
+        <Compare value="GE" />
+        <Value value="2" />
+    </CValidatorUnitCompareVeterancyLevel>
+    <CBehaviorBuff id="AP_RG_AirliftCargoRank2">
+        <InfoFlags index="Hidden" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_RG_AirliftCargoRank2AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank2" />
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="AP_RG_AirliftCargoRank2RB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_RG_AirliftCargoRank2" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftCargoRank2Have">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank2" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareVeterancyLevel id="AP_RG_AirliftCargoRank2Target">
+        <WhichUnit Value="Target" />
+        <Compare value="GE" />
+        <Value value="3" />
+    </CValidatorUnitCompareVeterancyLevel>
+    <CBehaviorBuff id="AP_RG_AirliftCargoRank3">
+        <InfoFlags index="Hidden" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_RG_AirliftCargoRank3AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank3" />
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="AP_RG_AirliftCargoRank3RB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_RG_AirliftCargoRank3" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftCargoRank3Have">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank3" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareVeterancyLevel id="AP_RG_AirliftCargoRank3Target">
+        <WhichUnit Value="Target" />
+        <Compare value="GE" />
+        <Value value="4" />
+    </CValidatorUnitCompareVeterancyLevel>
+    <CEffectSwitch id="AP_RG_AirliftCargoRankApply">
+        <CaseArray Validator="AP_RG_AirliftCargoRank3Target" Effect="AP_RG_AirliftCargoRank3AB" />
+        <CaseArray Validator="AP_RG_AirliftCargoRank2Target" Effect="AP_RG_AirliftCargoRank2AB" />
+        <CaseArray Validator="AP_RG_AirliftCargoRank1Target" Effect="AP_RG_AirliftCargoRank1AB" />
+        <CaseDefault value="AP_RG_AirliftCargoRank0AB" />
+    </CEffectSwitch>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq1Cargo">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftCargoRank1Have" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq1Royal">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <CombineArray value="AP_RG_AirliftLevelEq1Cargo" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq1Other">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterNotArbiter" />
+        <CombineArray value="AP_CasterLevelEq1" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq1">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftLevelEq1Royal" />
+        <CombineArray value="AP_RG_AirliftLevelEq1Other" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq2Cargo">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftCargoRank2Have" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq2Royal">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <CombineArray value="AP_RG_AirliftLevelEq2Cargo" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq2Other">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterNotArbiter" />
+        <CombineArray value="AP_CasterLevelEq2" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq2">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftLevelEq2Royal" />
+        <CombineArray value="AP_RG_AirliftLevelEq2Other" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq3Cargo">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftCargoRank3Have" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq3Royal">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <CombineArray value="AP_RG_AirliftLevelEq3Cargo" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq3Other">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterNotArbiter" />
+        <CombineArray value="AP_CasterLevelEq3" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq3">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftLevelEq3Royal" />
+        <CombineArray value="AP_RG_AirliftLevelEq3Other" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq4Cargo">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftNever" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq4Royal">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <CombineArray value="AP_RG_AirliftLevelEq4Cargo" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq4Other">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterNotArbiter" />
+        <CombineArray value="AP_CasterLevelEq4" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelEq4">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftLevelEq4Royal" />
+        <CombineArray value="AP_RG_AirliftLevelEq4Other" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE2Cargo">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftCargoRank2Have" />
+        <CombineArray value="AP_RG_AirliftCargoRank3Have" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE2Royal">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <CombineArray value="AP_RG_AirliftLevelGTE2Cargo" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE2Other">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterNotArbiter" />
+        <CombineArray value="AP_CasterLevelGTE2" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE2">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftLevelGTE2Royal" />
+        <CombineArray value="AP_RG_AirliftLevelGTE2Other" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE4Cargo">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftCargoRank3Have" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE4Royal">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterIsArbiter" />
+        <CombineArray value="AP_RG_AirliftLevelGTE4Cargo" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE4Other">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CasterNotArbiter" />
+        <CombineArray value="AP_CasterLevelGTE4" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_AirliftLevelGTE4">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_AirliftLevelGTE4Royal" />
+        <CombineArray value="AP_RG_AirliftLevelGTE4Other" />
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftNever">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftCargoRank0" />
+        <Compare value="LT" />
+        <Value value="0" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CBehaviorBuff id="AP_RG_AirliftNormal">
+        <InfoFlags index="Hidden" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+        <DisableValidatorArray value="AP_RG_AirliftCargoPresent" />
+        <Modification>
+            <WeaponEnableArray value="AP_MedivacSiegeTankAirlift" index="0" />
+            <AbilLinkDisableArray value="AP_RG_MedivacMengskHeal" />
+            <AbilLinkDisableArray value="AP_RG_MedivacMengskDoubleBeamHeal" />
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_RG_AirliftRoyal">
+        <InfoFlags index="Hidden" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+        <DisableValidatorArray value="AP_RG_AirliftCargoPresent" />
+        <Modification>
+            <WeaponEnableArray value="AP_MedivacMengskSiegeTankAirlift" index="0" />
+            <AbilLinkDisableArray value="AP_RG_MedivacMengskHeal" />
+            <AbilLinkDisableArray value="AP_RG_MedivacMengskDoubleBeamHeal" />
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_RG_AirliftNormalAB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftNormal" />
+        <ValidatorArray value="AP_RG_CargoSiegeNormalAny" />
+        <ValidatorArray value="AP_RG_AirliftTech" />
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="AP_RG_AirliftRoyalAB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_RG_AirliftRoyal" />
+        <ValidatorArray value="AP_RG_CargoSiegeRoyalAny" />
+        <ValidatorArray value="AP_RG_AirliftTech" />
+    </CEffectApplyBehavior>
+    <CEffectSet id="AP_RG_AirliftRoyalSet">
+        <ValidatorArray value="AP_RG_CargoSiegeRoyalAny" />
+        <ValidatorArray value="AP_RG_AirliftTech" />
+        <EffectArray value="AP_RG_AirliftRoyalAB" />
+        <EffectArray value="AP_RG_AirliftCargoRankApply" />
+    </CEffectSet>
+    <CEffectSet id="AP_RG_AirliftLoadCargo">
+        <ValidatorArray value="AP_RG_CargoSiegeAny" />
+        <EffectArray value="AP_RG_AirliftReset" />
+        <EffectArray value="AP_RG_AirliftNormalAB" />
+        <EffectArray value="AP_RG_AirliftRoyalSet" />
+    </CEffectSet>
+    <CEffectRemoveBehavior id="AP_RG_AirliftNormalRB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_RG_AirliftNormal" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CEffectRemoveBehavior id="AP_RG_AirliftRoyalRB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_RG_AirliftRoyal" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CEffectSet id="AP_RG_AirliftUnloadCargo">
+        <ValidatorArray value="AP_RG_CargoSiegeAny" />
+        <EffectArray value="AP_RG_AirliftNormalRB" />
+        <EffectArray value="AP_RG_AirliftRoyalRB" />
+        <EffectArray value="AP_RG_AirliftCargoRank0RB" />
+        <EffectArray value="AP_RG_AirliftCargoRank1RB" />
+        <EffectArray value="AP_RG_AirliftCargoRank2RB" />
+        <EffectArray value="AP_RG_AirliftCargoRank3RB" />
+    </CEffectSet>
+    <CEffectEnumArea id="AP_MedivacMengskSiegeTankAirliftStunSearch">
+        <ValidatorArray index="0" value="AP_RG_AirliftLevelGTE2" />
+    </CEffectEnumArea>
+    <CEffectSwitch id="AP_MedivacMengskSiegeTankAirliftSwitch">
+        <CaseArray index="0" Validator="AP_RG_AirliftLevelGTE4" />
+    </CEffectSwitch>
+    <CEffectSwitch id="AP_MedivacMengskSiegeTankAirliftImprovedAoEDirectedSwitch">
+        <CaseArray index="0" Validator="AP_RG_AirliftLevelEq1" />
+        <CaseArray index="1" Validator="AP_RG_AirliftLevelEq2" />
+        <CaseArray index="2" Validator="AP_RG_AirliftLevelEq3" />
+        <CaseArray index="3" Validator="AP_RG_AirliftLevelEq4" />
+    </CEffectSwitch>
+    <CEffectSwitch id="AP_MedivacMengskSiegeTankAirliftImprovedAoEBlastSwitch">
+        <CaseArray index="0" Validator="AP_RG_AirliftLevelEq1" />
+        <CaseArray index="1" Validator="AP_RG_AirliftLevelEq2" />
+        <CaseArray index="2" Validator="AP_RG_AirliftLevelEq3" />
+        <CaseArray index="3" Validator="AP_RG_AirliftLevelEq4" />
+    </CEffectSwitch>
+    <CEffectSwitch id="AP_MedivacMengskSiegeTankAirliftBlastSwitch">
+        <CaseArray index="0" Validator="AP_RG_AirliftLevelEq1" />
+        <CaseArray index="1" Validator="AP_RG_AirliftLevelEq2" />
+        <CaseArray index="2" Validator="AP_RG_AirliftLevelEq3" />
+        <CaseArray index="3" Validator="AP_RG_AirliftLevelEq4" />
+    </CEffectSwitch>
+    <CEffectSwitch id="AP_MedivacMengskSiegeTankAirliftDirectedSwitch">
+        <CaseArray index="0" Validator="AP_RG_AirliftLevelEq1" />
+        <CaseArray index="1" Validator="AP_RG_AirliftLevelEq2" />
+        <CaseArray index="2" Validator="AP_RG_AirliftLevelEq3" />
+        <CaseArray index="3" Validator="AP_RG_AirliftLevelEq4" />
+    </CEffectSwitch>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftRange1Target">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectApplyBehavior id="AP_RG_AirliftRange1AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <ValidatorArray value="AP_RG_AirliftRange1Target" />
+    </CEffectApplyBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftRange2Target">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <Compare value="GE" />
+        <Value value="2" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectApplyBehavior id="AP_RG_AirliftRange2AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <ValidatorArray value="AP_RG_AirliftRange2Target" />
+    </CEffectApplyBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftRange3Target">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <Compare value="GE" />
+        <Value value="3" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectApplyBehavior id="AP_RG_AirliftRange3AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <ValidatorArray value="AP_RG_AirliftRange3Target" />
+    </CEffectApplyBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftRange4Target">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <Compare value="GE" />
+        <Value value="4" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectApplyBehavior id="AP_RG_AirliftRange4AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <ValidatorArray value="AP_RG_AirliftRange4Target" />
+    </CEffectApplyBehavior>
+    <CValidatorUnitCompareBehaviorCount id="AP_RG_AirliftRange5Target">
+        <WhichUnit Value="Target" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <Compare value="GE" />
+        <Value value="5" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectApplyBehavior id="AP_RG_AirliftRange5AB">
+        <WhichUnit Value="Caster" />
+        <Behavior value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <ValidatorArray value="AP_RG_AirliftRange5Target" />
+    </CEffectApplyBehavior>
+    <CEffectSet id="AP_RG_AirliftRangeCopy">
+        <ValidatorArray value="AP_RG_AirliftTech" />
+        <ValidatorArray value="AP_RG_CargoSiegeAny" />
+        <EffectArray value="AP_RG_AirliftRange1AB" />
+        <EffectArray value="AP_RG_AirliftRange2AB" />
+        <EffectArray value="AP_RG_AirliftRange3AB" />
+        <EffectArray value="AP_RG_AirliftRange4AB" />
+        <EffectArray value="AP_RG_AirliftRange5AB" />
+    </CEffectSet>
+    <CValidatorCombine id="AP_RG_CargoSiegeAny">
+        <Type value="Or" />
+        <CombineArray value="AP_RG_CargoSiegeNormalAny" />
+        <CombineArray value="AP_RG_CargoSiegeRoyalAny" />
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_RG_CargoNotSiegeAny">
+        <Type value="And" />
+        <CombineArray value="AP_RG_CargoSiegeAny" />
+        <Negate value="1" />
+    </CValidatorCombine>
+    <CEffectApplyBehavior id="AP_RG_MedivacMengskLoadAB">
+        <ValidatorArray index="0" value="AP_RG_CargoNotSiegeAny" />
+    </CEffectApplyBehavior>
+    <CValidatorCombine id="AP_IsSiegeTankSiegedOrMercOrMedivac">
+        <Type value="Or" />
+        <CombineArray index="2" value="AP_RG_CasterIsArbiter" />
+    </CValidatorCombine>
+    <CEffectSet id="AP_RG_MedivacMengskLoadSet">
+        <EffectArray index="4" value="AP_RG_AirliftRangeCopy" />
+    </CEffectSet>
+    <CEffectRemoveBehavior id="AP_RG_AirliftRangeRB">
+        <WhichUnit Value="Caster" />
+        <BehaviorLink value="AP_SiegeTankSiegeModeProgressiveRangeIncease" />
+        <Count value="0" />
+    </CEffectRemoveBehavior>
+    <CEffectSet id="AP_RG_AirliftReset">
+        <EffectArray value="AP_RG_AirliftNormalRB" />
+        <EffectArray value="AP_RG_AirliftRoyalRB" />
+        <EffectArray value="AP_RG_AirliftRangeRB" />
+        <EffectArray value="AP_RG_AirliftCargoRank0RB" />
+        <EffectArray value="AP_RG_AirliftCargoRank1RB" />
+        <EffectArray value="AP_RG_AirliftCargoRank2RB" />
+        <EffectArray value="AP_RG_AirliftCargoRank3RB" />
+    </CEffectSet>
+    <CEffectSet id="AP_RG_MedivacMengskUnloadSet">
+        <EffectArray index="4" value="AP_RG_AirliftRangeRB" />
+    </CEffectSet>
+    <CUnit id="AP_RG_MedivacMengsk">
+        <WeaponArray index="1" Link="AP_MedivacSiegeTankAirlift" Turret="AP_MedivacSiegeTankAirliftTurret" />
+    </CUnit>
+    <CUpgrade id="AP_MedivacSiegeTankAirlift">
+        <EffectArray index="0" removed="1" />
+        <AffectedUnitArray index="1" value="AP_RG_MedivacMengsk" />
+    </CUpgrade>
+    <CActorUnit id="AP_RG_MedivacMengsk">
+        <On Terms="ActorCreation; !ScopeContains AP_SiegeTankLoadTransit" Send="Create AP_SiegeTankLoadTransit" />
+        <On Terms="ActorCreation" Send="Attach _Turret1 {Center 0} AP_SiegeTankLoadSOpOffset" />
+        <On Terms="ActorCreation; !ScopeContains AP_SiegeTankMengskSiegedTransit" Send="Create AP_SiegeTankMengskSiegedTransit" />
+        <On Terms="ActorCreation" Send="Attach _Turret3 {Center 0} AP_SiegeTankMengskSiegedCargoSOpOffset" />
+        <On Terms="Signal.*.AP_SiegeTankLoadTransit" Send="RefSetFromMsg ::actor.AP_SiegeTankSieged ::Sender" />
+        <On Terms="UnitDeath" Target="::actor.AP_SiegeTankSieged" Send="Signal Dead" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.PassengerKilled; AbilTransport AP_SiegeTankSieged" Target="::actor.AP_SiegeTankSieged" Send="Signal Dead" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.PassengerKilled; AbilTransport AP_SiegeTankSiegedTransportable" Target="::actor.AP_SiegeTankSieged" Send="Signal Dead" />
+        <On Terms="Signal.*.AP_MengskSiegeTankLoadTransit" Send="RefSetFromMsg ::actor.AP_SiegeTankMengskSieged ::Sender" />
+        <On Terms="UnitDeath" Target="::actor.AP_SiegeTankMengskSieged" Send="Signal Dead" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.PassengerKilled; AbilTransport AP_SiegeTankMengskSieged" Target="::actor.AP_SiegeTankMengskSieged" Send="Signal Dead" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.PassengerKilled; AbilTransport AP_SiegeTankMengskSiegedTransportable" Target="::actor.AP_SiegeTankMengskSieged" Send="Signal Dead" />
+        <On Terms="Behavior.AP_RG_AirliftNormal.On" Send="HostSiteOpsSet ::Host AP_SOpBankerMedivacMengsk" />
+        <On Terms="Behavior.AP_RG_AirliftNormal.Off" Send="HostSiteOpsSet ::Host SOpBankerMedivac" />
+        <On Terms="Behavior.AP_RG_AirliftRoyal.On" Send="HostSiteOpsSet ::Host AP_SOpBankerMedivacMengsk" />
+        <On Terms="Behavior.AP_RG_AirliftRoyal.Off" Send="HostSiteOpsSet ::Host SOpBankerMedivac" />
+    </CActorUnit>
+    <CActorModel id="AP_SiegeTankLoadTransit">
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportLoad; AbilTransport AP_SiegeTankSiegedTransportable" Send="SetVisibility 1" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportUnload; AbilTransport AP_SiegeTankSiegedTransportable" Send="SetVisibility 0" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportLoad; AbilTransport AP_SiegeTankSieged" Send="SetVisibility 1" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportUnload; AbilTransport AP_SiegeTankSieged" Send="SetVisibility 0" />
+        <On Terms="Behavior.AP_RG_AirliftNormal.Off" Send="SetVisibility 0" />
+    </CActorModel>
+    <CActorModel id="AP_SiegeTankMengskSiegedTransit">
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportLoad; AbilTransport AP_SiegeTankMengskSiegedTransportable" Send="SetVisibility 1" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportUnload; AbilTransport AP_SiegeTankMengskSiegedTransportable" Send="SetVisibility 0" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportLoad; AbilTransport AP_SiegeTankMengskSieged" Send="SetVisibility 1" />
+        <On Terms="AbilTransport.AP_RG_MedivacMengskTransport.TransportUnload; AbilTransport AP_SiegeTankMengskSieged" Send="SetVisibility 0" />
+        <On Terms="Behavior.AP_RG_AirliftRoyal.Off" Send="SetVisibility 0" />
+    </CActorModel>
+</Catalog>

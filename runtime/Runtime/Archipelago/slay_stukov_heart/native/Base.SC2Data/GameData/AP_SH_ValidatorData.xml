@@ -1,0 +1,2185 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog><CValidatorLocationCompareRange id="AP_SH_ApocaliskBurrowChargeDistance">
+    <WhichLocation Effect="AP_SH_ApocaliskBurrowChargePointFirst"/>
+    <Compare value="GT"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorLocationCompareRange id="AP_SH_ApocaliskBurrowChargeDistanceStructure">
+    <WhichLocation Effect="AP_SH_ApocaliskBurrowChargeStructure" Value="TargetUnit"/>
+    <Compare value="GE"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorUnitFilters id="AP_SH_ApocaliskBurrowChargeEnemyTarget">
+    <WhichUnit Effect="AP_SH_ApocaliskBurrowChargeMPForcePersistent"/>
+    <Filters value="-;Player,Ally,Neutral"/>
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="AP_SH_ApocaliskBurrowChargeStructureValidators">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_ApocaliskBurrowChargeDistanceStructure"/>
+    <CombineArray value="CasterNotDead"/>
+    <CombineArray value="TargetIsPathable"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_ApocaliskBurrowChargeValidators">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_ApocaliskBurrowChargeDistance"/>
+    <CombineArray value="CasterNotDead"/>
+    <CombineArray value="TargetIsPathable"/>
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="AP_SH_ApocaliskRocketSmartTarget">
+    <Filters value="Air;Player,Ally,User1,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="AP_SH_BileBombNoBehavior">
+    <CombineArray value="AP_SH_NoBileBombAcid"/>
+    <CombineArray value="AP_SH_NoBileBombPlaceholder"/>
+  </CValidatorCombine>
+  <CValidatorLocationEnumArea id="AP_SH_BileBombSearch">
+    <AreaArray Radius="2" Validator="AP_SH_BileBombNoBehavior"/>
+    <Compare value="Eq"/>
+    <SearchFilters value="Ground,Visible;Player,Ally,Neutral,Structure,Missile,Dead,Hidden,Invulnerable"/>
+  </CValidatorLocationEnumArea>
+  <CValidatorCombine id="AP_SH_BiomassHarestTarget">
+    <CombineArray value="AP_SH_IsInfestedInfantry"/>
+    <CombineArray value="AP_SH_IsInfestedTimedInfantry"/>
+    <CombineArray value="AP_SH_HaveBiomassHarvestCheck"/>
+    <CombineArray value="AP_SH_InfestedTruckHasBiomass"/>
+    <CombineArray value="AP_SH_InfestedFacilityHasBiomass"/>
+    <ResultFailed value="Error,Slay/StukovHeart/Error/HarvestTarget"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_BiomassHarvestAutocastCheck">
+    <CombineArray value="AP_SH_IsInfestedTimedInfantry"/>
+    <CombineArray value="AP_SH_HaveBiomassHarvestCheck"/>
+    <CombineArray value="AP_SH_InfestedFacilityHasBiomass"/>
+    <CombineArray value="AP_SH_InfestedTruckHasBiomass"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_BiomassHarvestEnabled">
+    <CombineArray value="AP_SH_BiomassHarvestEnabledBanshee"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledBattlecruiser"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledDiamondback"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledLiberator"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledTruck"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledRavager"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledRaven"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledSiegeTank"/>
+    <CombineArray value="AP_SH_BiomassHarvestEnabledVulture"/>
+  </CValidatorCombine>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledBanshee">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestBanshee"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledTruck">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestTruck"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledBattlecruiser">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestBattlecruiser"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledDiamondback">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestDiamondback"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledLiberator">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestLiberator"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledRavager">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestRavager"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledRaven">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestRaven"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledSiegeTank">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestSiegeTank"/>
+  </CValidatorUnitOrder>
+  <CValidatorUnitOrder id="AP_SH_BiomassHarvestEnabledVulture">
+    <WhichUnit Value="Target"/>
+    <AbilLink value="AP_SH_BiomassHarvestVulture"/>
+  </CValidatorUnitOrder>
+  <CValidatorCombine id="AP_SH_BiomassHarvestMarineReclamation">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_IsInfestedMarineorMercMarine"/>
+    <CombineArray value="AP_SH_HaveInfestedMarineReclamation"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_CasterVisibleorInTransport">
+    <CombineArray value="CasterIsNotHidden"/>
+    <CombineArray value="AP_SH_InInfestedTransport"/>
+  </CValidatorCombine>
+  <CValidatorUnitOrderQueue id="AP_SH_CocoonTraining">
+    <AbilLink value="AP_SH_MorphtoInfestedUnit"/>
+    <AbilCmdIndex value="3"/>
+  </CValidatorUnitOrderQueue>
+  <CValidatorPlayerRequirement id="AP_SH_DiamondbackSiphonStrainPurchased">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveSiphoningBulwarkStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="AP_SH_InfestedFacilityHasBiomass">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_IsScienceFacility"/>
+    <CombineArray value="AP_SH_TargetHas1Biomass"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsScienceFacility2">
+    <Value value="HybridScienceFacility"/>
+  </CValidatorUnitType>
+  <CValidatorLocationEnumArea id="AP_SH_NarudStormCheck">
+    <WhichLocation Value="TargetUnitOrPoint"/>
+    <AreaArray Compare="GE" Count="2" Radius="1.5"/>
+    <Compare value="GE"/>
+    <Count value="2"/>
+    <SearchFilters value="Visible;Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+  </CValidatorLocationEnumArea>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasMiniMutaliskTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_MiniMutaliskTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveVolatileInfestedTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_VolatileInfestedTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_InfestedBeaconRally">
+    <CombineArray value="AP_SH_IsInfestedTimedInfantry"/>
+    <CombineArray value="AP_SH_HasAdvancedInfestedTimedLife"/>
+    <CombineArray value="AP_SH_HasMiniMutaliskTimedLife"/>
+    <CombineArray value="AP_SH_HaveVolatileInfestedTimedLife"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_InfestedTruckHasBiomass">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_IsInfestedTruck"/>
+    <CombineArray value="AP_SH_TargetHas1Biomass"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsInfestationPod">
+    <Value value="AP_SH_InfestationPods"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestationSite">
+    <Value value="AP_SH_InfestationSite"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedGoliath">
+    <Value value="AP_SH_InfestedGoliath"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedTruck">
+    <Value value="AP_SH_InfestedColonistTransportNova"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsMartinWarPig">
+    <Value value="AP_SH_WarPigSummon"/>
+  </CValidatorUnitType>
+  <CValidatorLocationEnumArea id="AP_SH_LessThan10InfestationPodsNearby">
+    <AreaArray Radius="11" Validator="AP_SH_IsInfestationPod"/>
+    <Compare value="LT"/>
+    <Count value="10"/>
+    <SearchFilters value="-;Dead,Hidden"/>
+  </CValidatorLocationEnumArea>
+  <CValidatorPlayerRequirement id="AP_SH_Lessthan4WarPigs">
+    <Find value="1"/>
+    <Value value="AP_SH_MartinLessThan4WarPigs"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorLocationEnumArea id="AP_SH_MechanicalCorpseNearby">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/Reanimate"/>
+    <AreaArray Radius="7" Validator="AP_SH_ReanimateIsMechanicalCorpse"/>
+    <SearchFilters value="-;Self,Player,Ally,Enemy"/>
+  </CValidatorLocationEnumArea>
+  <CValidatorPlayerRequirement id="AP_SH_MechanicalCorpseNoDraw">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveMechanicalCorpseNoDraw"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NoBileBombPlaceholder">
+    <Value value="1"/>
+    <Behavior value="AP_SH_BileBombPlaceholder"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NoBileBombAcid">
+    <Value value="1"/>
+    <Behavior value="AP_SH_DisintegratingAcid"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorPlayerRequirement id="AP_SH_NotHaveMarauderVile">
+    <Value value="AP_SH_HaveVileStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NotInfected">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/AlreadyInfected"/>
+    <Behavior value="AP_SH_Infected"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NotBolstered">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/AlreadyBolstered"/>
+    <Behavior value="AP_SH_BolsteringSporesBanshee"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NotReanimatedCorpse">
+    <Behavior value="AP_SH_ReanimateGlaze"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_ReanimateIsMechanicalCorpse">
+    <Value value="1"/>
+    <Behavior value="AP_SH_MechanicalCorpse"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_TargetHas1Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/NoBiomass"/>
+    <Compare value="GE"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_StukovEnergySiphon35Remove">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon35Upgrade"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon35Vital"/>
+    <Negate value="1"/>
+  </CValidatorCombine>
+  <CValidatorPlayerRequirement id="AP_SH_StukovEnergySiphon100Upgrade">
+    <Value value="AP_SH_StukovEnergySiphon100"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="AP_SH_StukovEnergySiphon100Add">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon100Vital"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon100Upgrade"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareVital id="AP_SH_StukovEnergySiphon35Vital">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="35"/>
+    <Vital value="Energy"/>
+  </CValidatorUnitCompareVital>
+  <CValidatorPlayerRequirement id="AP_SH_StukovEnergySiphon35Upgrade">
+    <Value value="AP_SH_StukovEnergySiphon35"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="AP_SH_StukovEnergySiphon35Add">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon35Vital"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon35Upgrade"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_StukovEnergySiphon50Remove">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon50Upgrade"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon50Vital"/>
+    <Negate value="1"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareVital id="AP_SH_StukovEnergySiphon50Vital">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="50"/>
+    <Vital value="Energy"/>
+  </CValidatorUnitCompareVital>
+  <CValidatorCombine id="AP_SH_CommandCenterTransportCombine">
+        <CombineArray value="CommandCenterTransportSCV"/>
+    <CombineArray value="AP_SH_TransportInfestedSCV"/>
+  </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_DiamondBackSnareAutoCastCheck">
+    <CombineArray value="AP_SH_DiamondBackSnareAutoCastCheckB"/>
+    <Negate value="1"/>
+  </CValidatorCombine>
+  <CValidatorUnitOrder id="AP_SH_DiamondBackSnareAutoCastCheckB">
+    <AbilLink value="AP_SH_FungalSnare"/>
+    <CmdFlags index="SetAutoCast" value="1"/>
+    <CmdFlags index="SetAutoCastOn" value="1"/>
+  </CValidatorUnitOrder>
+  <CValidatorCombine id="AP_SH_DiamondbackBiomassHarvest">
+    <CombineArray value="AP_SH_HaveLessThan3Biomass"/>
+    <CombineArray value="AP_SH_DiamondbackCapacityCheck"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_DiamondbackCapacityCheck">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_HaveLessThan4Biomass"/>
+    <CombineArray value="AP_SH_HaveDiamondbackBioCapacity"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_FieldPromotionCheck">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/AlreadyPromoted"/>
+    <Behavior value="AP_SH_Promoted"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasBiomassSupply">
+    <Value value="1"/>
+    <Behavior value="AP_SH_BiomassSupply"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveCompoundSupplyRemoverCheck">
+    <WhichUnit Value="Caster"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_CompoundSupplyRemoverCheck"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveDontNeedCreep">
+    <Value value="1"/>
+    <Behavior value="SpineCrawlerDontNeedCreep"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorPlayerRequirement id="AP_SH_HaveInfestedMarineReclamation">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveMarineReclamation"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveLiberatorMicrobicInfection">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveMicrobicInfection"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveRevealBiomass">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveRevealBiomass"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveVultureCerberusStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveBioMechanicalInstability"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorUnitType id="AP_SH_IsInfestedMarine">
+    <Value value="AP_SH_InfestedMarineStukov"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedMarineMerc">
+    <Value value="AP_SH_TheUndying"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsInfestedMarineorMercMarine">
+    <CombineArray value="AP_SH_IsInfestedMarine"/>
+    <CombineArray value="AP_SH_IsInfestedMarineMerc"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareVital id="AP_SH_StukovEnergySiphon100Vital">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="100"/>
+    <Vital value="Energy"/>
+  </CValidatorUnitCompareVital>
+  <CValidatorCombine id="AP_SH_StukovEnergySiphon50Add">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon50Vital"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon50Upgrade"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_StukovEnergySiphon100Remove">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon100Upgrade"/>
+    <CombineArray value="AP_SH_StukovEnergySiphon100Vital"/>
+    <Negate value="1"/>
+  </CValidatorCombine>
+  <CValidatorPlayerRequirement id="AP_SH_StukovEnergySiphon50Upgrade">
+    <Value value="AP_SH_StukovEnergySiphon50"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="AP_SH_SupplyBetween13">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_TargetSupplyLessThan3"/>
+    <CombineArray value="AP_SH_TargetSupply1"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_SupplyBetween24">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_TargetSupplyLessThan4"/>
+    <CombineArray value="AP_SH_TargetSupply2"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_SupplyBetween35">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_TargetSupply5"/>
+    <CombineArray value="AP_SH_TargetSupply3"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupply1">
+    <Compare value="LT"/>
+    <Field value="Food"/>
+    <Value value="-1"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_FungalAmmoCheck">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LE"/>
+    <Value value="3"/>
+    <Behavior value="FungalCannonAmmo"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasExtraBiomass">
+    <Value value="1"/>
+    <Behavior value="AP_SH_ExtraBiomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasInfestedCivilianTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_InfestedCivilianTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasAdvancedInfestedTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_InfestedAdvancedTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasStukovInfestedTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_StukovInfestedTerranTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasInfestedMarineTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_InfestedMarineTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasMarauderlingTimedLife">
+    <Value value="1"/>
+    <Behavior value="AP_SH_MarauderlingTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_Have1Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/NoBiomass"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="GE"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveBiomassHarvestCheck">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/HarvestTargetHasNoBiomass"/>
+    <Compare value="GE"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_ValidBiomassHarvestTarget"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_Have1FungalAmmo">
+    <WhichUnit Value="Caster"/>
+    <Compare value="GE"/>
+    <Value value="1"/>
+    <Behavior value="FungalCannonAmmo"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_Have5Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/NoBiomass"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="GE"/>
+    <Value value="5"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorPlayerRequirement id="AP_SH_HaveAbominationStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveAbominationStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveCatalystCompound">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveCatalystCompund"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveCellularDivision">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveCellularDivision"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveCloudDispersalStrian">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveCloudDispersal"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveColonistCompound1">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveColonistCompound1"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveColonistCompound2">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveColonistCompound2"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveColonistCompound3">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveColonistCompound3"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveDiamondbackBioCapacity">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveInfDiamondbackCapacity"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveEndlessReconstitutionStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveEndlessReconstructionStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveHealingBile">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveHealingBile"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveLessThan4Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/BiomassCapacity"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="4"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveLessThan5Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/BiomassCapacity"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="5"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveLessThan3Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/BiomassCapacity"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="3"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveLessThan10Biomass">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/BiomassCapacity"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="10"/>
+    <Behavior value="AP_SH_Biomass"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorPlayerRequirement id="AP_SH_HaveEndlessHordeStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveMarineHordeStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveMarauderMitosisStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveMitosisStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveMarauderVileStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveVileStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveMasteryStukovApocaliskCDR">
+    <WhichPlayer Value="Creator"/>
+    <Find value="1"/>
+    <UnitSelectionNotRequired value="1"/>
+    <Value value="AP_SH_HaveMasteryStukovApocaliskCDR"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HavePhantasmalStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HavePhantasmalStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HavePlaguebringerStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HavePlaguebringerStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveSISiegeTankAmmoCapacity">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveSISiegeTankAmmoCapacity"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveSISiegeTankTentacleWhileSieged">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveSISiegeTankTentacleWhileSieged"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveShredderMissiles">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveArmorShredder"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveStukovApocaliskUpgrades">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveStukovApocaliskUpgrades"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveTankMorphStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveSiegeTankStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveThorMorphStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveThorStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorUnitType id="AP_SH_IsEnthralledRavager">
+    <Value value="AP_SH_Ravager"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsEnthralledInfestor">
+    <Value value="AP_SH_Infestor"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsEnthralledRavagerBurrowed">
+    <Value value="AP_SH_RavagerBurrowed"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsEnthralledInfestorBurrowed">
+    <Value value="AP_SH_InfestorBurrowed"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsEnthralledRavagerCombine">
+    <CombineArray value="AP_SH_IsEnthralledRavager"/>
+    <CombineArray value="AP_SH_IsEnthralledRavagerBurrowed"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_IsEnthralledInfestorCombine">
+    <CombineArray value="AP_SH_IsEnthralledInfestor"/>
+    <CombineArray value="AP_SH_IsEnthralledInfestorBurrowed"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsInfestedThor">
+    <Value value="AP_SH_InfestedThor"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsInfestedLiberator">
+    <CombineArray value="AP_SH_IsInfestedLiberatorAA"/>
+    <CombineArray value="AP_SH_IsInfestedLiberatorAG"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsInfestedLiberatorAA">
+    <Value value="AP_SH_InfestedLiberator"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedBanshee">
+    <Value value="AP_SH_NovaInfestedBanshee"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedLiberatorAG">
+    <Value value="AP_SH_InfestedLiberatorAG"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsInfestedLiberatorAndHaveCloudDispersal">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_IsInfestedLiberator"/>
+    <CombineArray value="AP_SH_HaveCloudDispersalStrian"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsInfestedSiegeTank">
+    <Value value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsInfestedInfantryNoTimedLife">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_IsInfestedInfantry"/>
+    <CombineArray value="AP_SH_IsNotInfestedTimedInfantry"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareOrderCount id="AP_SH_InfestedSiegeTankNotRooting">
+    <AbilLink value="NovaInfestedSiegeTankRoot"/>
+  </CValidatorUnitCompareOrderCount>
+  <CValidatorUnitCompareOrderCount id="AP_SH_InfestedSiegeTankNotUprooting">
+    <AbilLink value="NovaInfestedSiegeTankUproot"/>
+  </CValidatorUnitCompareOrderCount>
+  <CValidatorUnitFilters id="AP_SH_IsBiomechanical">
+    <Filters value="Robotic;-"/>
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="AP_SH_IsBiomechanicalOrBiological">
+    <ResultFailed value="MustTargetBiologicalUnits"/>
+    <CombineArray value="AP_SH_IsBiological"/>
+    <CombineArray value="AP_SH_IsBiomechanical"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_IsBiomechanicalorMechanical">
+    <ResultFailed value="MustTargetMechanicalUnits"/>
+    <CombineArray value="AP_SH_IsBiomechanical"/>
+    <CombineArray value="AP_SH_IsMechanical"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsInfestedCocoonHERC">
+    <Value value="AP_SH_SICocoonHERC"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedCocoonMarine">
+    <Value value="AP_SH_SICocoonMarine"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedCocoonCivilian">
+    <Value value="AP_SH_SICocoonCivilian"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedDiamondback">
+    <Value value="AP_SH_InfestedDiamondback"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedPerditionWalker">
+    <Value value="AP_SH_InfestedFirebat"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsCasterInfestedLiberatorAG">
+    <WhichUnit Value="Caster"/>
+    <Value value="AP_SH_InfestedLiberatorAG"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedGhost">
+    <Value value="AP_SH_InfestedGhost"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedSiegeTankSieged">
+    <Value value="AP_SH_StukovInfestedSiegeTank"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedBattlecruiser">
+    <Value value="AP_SH_InfestedBattlecruiser"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedVulture">
+    <Value value="AP_SH_InfestedVulture"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsNotAberration">
+    <Value value="AP_SH_InfestedAbomination"/>
+    <Find value="0"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsHyperionVoidCoop">
+    <Value value="AP_SH_HyperionVoidCoop"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsInfestedInfantry">
+    <CombineArray value="AP_SH_IsInfestedMarauder"/>
+    <CombineArray value="AP_SH_IsInfestedReaper"/>
+    <CombineArray value="IsQueen"/>
+    <CombineArray value="IsQueenBurrowed"/>
+    <CombineArray value="AP_SH_IsInfestedGhost"/>
+    <CombineArray value="AP_SH_IsInfestedPerditionWalker"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_IsInfestedTimedInfantry">
+    <CombineArray value="AP_SH_HasInfestedCivilianTimedLife"/>
+    <CombineArray value="AP_SH_HasInfestedMarineTimedLife"/>
+    <CombineArray value="AP_SH_HasStukovInfestedTimedLife"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsInfestedMarauder">
+    <Value value="AP_SH_InfestedMarauder"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsInfestedReaper">
+    <Value value="AP_SH_InfestedReaper"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsNotInfestedBattlecruiser">
+    <Value value="AP_SH_InfestedBattlecruiser"/>
+    <Find value="0"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_IsNotInfestedTimedInfantry">
+    <CombineArray value="AP_SH_IsInfestedTimedInfantry"/>
+    <Negate value="1"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsSISiegeTank">
+    <Value value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsSISiegeTankSieged">
+    <Value value="AP_SH_StukovInfestedSiegeTank"/>
+  </CValidatorUnitType>
+  <CValidatorUnitCompareVital id="AP_SH_CasterLifeUnderHalfHP">
+    <ResultFailed value="TooMuchLife"/>
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Type value="Fraction"/>
+    <Value value="0.5"/>
+  </CValidatorUnitCompareVital>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_LiberatorisDispersed">
+    <WhichUnit Value="Caster"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_Dispersed"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_LiberatorisnotDispersed">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_Dispersed"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NoDiamondBackSnareTargeted">
+    <Behavior value="AP_SH_DiamondBackSnareTargeted"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NotBurrowChargingApocalisk">
+    <Behavior value="AP_SH_ApocaliskBurrowCharging"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorPlayerRequirement id="AP_SH_NotHaveSISiegeTankAmmoCapacity">
+    <Value value="AP_SH_HaveSISiegeTankAmmoCapacity"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_NotHaveSpineStabilization">
+    <Value value="AP_SH_HaveSpineStabilization"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_HaveSpineStabilization">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveSpineStabilization"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_NotHaveStukovApocaliskUpgrades">
+    <Value value="AP_SH_HaveStukovApocaliskUpgrades"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_ReaperHaveSepsisStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveSepsisStrain"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorPlayerRequirement id="AP_SH_ReaperHaveShrapnelStrain">
+    <Find value="1"/>
+    <Value value="AP_SH_HaveBioShrapnel"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorCombine id="AP_SH_SICivRestockVaildator">
+    <Type value="And"/>
+    <CombineArray value="NotInvulnerable"/>
+    <CombineArray value="NotDead"/>
+    <CombineArray value="TargetIsGround"/>
+    <CombineArray value="AP_SH_NoYoink"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_SISiegeTankSiegeNoTentacleUpgradeCombine">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_IsSISiegeTankSieged"/>
+    <CombineArray value="AP_SH_HaveSISiegeTankTentacleWhileSieged"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_SISiegeTankTentacleCombine">
+    <CombineArray value="AP_SH_IsSISiegeTank"/>
+    <CombineArray value="AP_SH_SISiegeTankSiegeNoTentacleUpgradeCombine"/>
+  </CValidatorCombine>
+  <CValidatorUnitFilters id="AP_SH_StukovInfestedDiamondBackReheightSourceLaunchMissileCasterNotDead">
+    <WhichUnit Effect="AP_SH_StukovInfestedDiamondbackSnareLM"/>
+    <Filters value="-;Dead"/>
+  </CValidatorUnitFilters>
+  <CValidatorLocationVision id="AP_SH_StukovInfestedInfestedCivilianLeapHasVision">
+    <WhichLocation Value="TargetUnitOrPoint"/>
+  </CValidatorLocationVision>
+  <CValidatorLocationCompareRange id="AP_SH_StukovInfestedInfestedCivilianLeapMaxDistance">
+    <ResultFailed value="TargetIsOutOfRange"/>
+    <WhichLocation Value="TargetUnit"/>
+    <Compare value="LT"/>
+    <Range value="4"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorUnitCompareOrderTargetRange id="AP_SH_StukovInfestedInfestedCivilianLeapMinTriggerDistance">
+    <ResultFailed value="TargetIsTooClose"/>
+    <WhichUnit Value="Caster"/>
+    <OtherUnit Value="Target"/>
+    <Compare value="GT"/>
+    <AbilLink value="attack"/>
+    <Value value="0.6"/>
+  </CValidatorUnitCompareOrderTargetRange>
+  <CValidatorCombine id="AP_SH_StukovInfestedSiegeTankAmmoCombine">
+    <CombineArray value="AP_SH_StukovInfestedSiegeTankAmmoMax4Combine"/>
+    <CombineArray value="AP_SH_StukovInfestedSiegeTankAmmoMax8Combine"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_StukovInfestedSiegeTankAmmoGT0">
+    <WhichUnit Value="Caster"/>
+    <Compare value="GT"/>
+    <Behavior value="AP_SH_StukovInfestedSiegeTankAmmo"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_StukovInfestedSiegeTankAmmoLT4">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="4"/>
+    <Behavior value="AP_SH_StukovInfestedSiegeTankAmmo"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_StukovInfestedSiegeTankAmmoLT8">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="8"/>
+    <Behavior value="AP_SH_StukovInfestedSiegeTankAmmo"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_StukovInfestedSiegeTankAmmoLT82">
+    <Compare value="LT"/>
+    <Value value="8"/>
+    <Behavior value="AP_SH_StukovInfestedSiegeTankAmmo"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_StukovInfestedSiegeTankAmmoMax4Combine">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovInfestedSiegeTankAmmoLT4"/>
+    <CombineArray value="AP_SH_NotHaveSISiegeTankAmmoCapacity"/>
+  </CValidatorCombine>
+  <CValidatorCombine id="AP_SH_StukovInfestedSiegeTankAmmoMax8Combine">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_StukovInfestedSiegeTankAmmoLT8"/>
+    <CombineArray value="AP_SH_HaveSISiegeTankAmmoCapacity"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareVital id="AP_SH_TargetLife50">
+    <ResultFailed value="Error,Slay/StukovHeart/Error/SacrificeLife"/>
+    <Compare value="GE"/>
+    <Value value="50"/>
+  </CValidatorUnitCompareVital>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupply3">
+    <Compare value="LT"/>
+    <Field value="Food"/>
+    <Value value="-3.5"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupplyLessThan3">
+    <Compare value="GT"/>
+    <Field value="Food"/>
+    <Value value="-2.5"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupply2">
+    <Compare value="LT"/>
+    <Field value="Food"/>
+    <Value value="-2.5"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupply4">
+    <Compare value="LT"/>
+    <Field value="Food"/>
+    <Value value="-4.5"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupplyLessThan4">
+    <Compare value="GT"/>
+    <Field value="Food"/>
+    <Value value="-3.5"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitCompareField id="AP_SH_TargetSupply5">
+    <Compare value="GT"/>
+    <Field value="Food"/>
+    <Value value="-4.5"/>
+  </CValidatorUnitCompareField>
+  <CValidatorUnitFilters id="AP_SH_TornadoMissileFilters">
+        <Filters value="Ground,Visible;Self,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitType id="AP_SH_TransportInfestedSCV">
+    <Value value="AP_SH_InfestedSCV"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsSIBarracksTechLab">
+    <Value value="AP_SH_SIBarracksTechLab"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsSIFactoryTechLab">
+    <Value value="AP_SH_SIFactoryTechLab"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsSIStarportTechLab">
+    <Value value="AP_SH_SIStarportTechLab"/>
+  </CValidatorUnitType>
+  <CValidatorCombine id="AP_SH_SITechLabIsDetached">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_SITechLabNotFactory"/>
+    <CombineArray value="IsNotConstructing"/>
+    <CombineArray value="AP_SH_SITechLabNotStarport"/>
+    <CombineArray value="AP_SH_SITechLabNotBarracks"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_SITechLabNotBarracks">
+    <Behavior value="AP_SH_SIBarracksTechLab"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_SITechLabNotFactory">
+    <Behavior value="AP_SH_SIFactoryTechLab"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_SITechLabNotStarport">
+    <Behavior value="AP_SH_SIStarportTechLab"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_InInfestedTransport">
+    <WhichUnit Value="Caster"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_SuppressInfestedTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareChargeUsed id="AP_SH_UnknownValidator">
+    <Ability value="BiomassDummy"/>
+  </CValidatorUnitCompareChargeUsed>
+  <CValidatorUnitOrderQueue id="AP_SH_MZAleksanderCrashingEncasedAoE">
+    <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM" Value="Target"/>
+    <AbilLink value="AP_SH_MZAleksanderCrashed"/>
+    <Find value="0"/>
+  </CValidatorUnitOrderQueue>
+  <CValidatorLocationCompareRange id="AP_SH_MZAleksanderDropDistance">
+    <WhichLocation Value="TargetUnit"/>
+    <Compare value="GT"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZCasterDontHaveAleksanderCrashing">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_MZAleksanderCrashing"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasMZAleksanderAirMindControl">
+    <Compare value="GT"/>
+    <Behavior value="AP_SH_MZAleksanderAirMindControl"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HasMZAleksanderAirStun">
+    <Compare value="GT"/>
+    <Behavior value="AP_SH_MZAleksanderAirStun"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_HasMZAleksanderAirStunOrHasMZAleksanderAirMindControlOrTargetInWeaponRange">
+    <CombineArray value="AP_SH_HasMZAleksanderAirMindControl"/>
+    <CombineArray value="AP_SH_HasMZAleksanderAirStun"/>
+    <CombineArray value="AP_SH_TargetInWeaponRange"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveMZAleksanderInfestedDropPodTimedLife">
+    <WhichUnit Value="Caster"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_MZAleksanderInfestedDropPodTimedLife"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_MZInAleksanderDropArea">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_MZAleksanderDropDistance"/>
+    <CombineArray value="AP_SH_CasterFacingTargetWithin90"/>
+  </CValidatorCombine>
+  <CValidatorUnitType id="AP_SH_IsMZAleksander">
+    <Value value="AP_SH_MZAleksander"/>
+  </CValidatorUnitType>
+  <CValidatorUnitType id="AP_SH_IsMZAleksanderCrashed">
+    <Value value="AP_SH_MZAleksanderCrashed"/>
+  </CValidatorUnitType>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NoMZAleksanderAirDamage">
+    <Compare value="LT"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_MZAleksanderAirDamage"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NoMZAleksanderAirMindControlDamage">
+    <Compare value="LT"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_MZAleksanderAirMindControlDamage"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_NoMZAleksanderAirStun">
+    <Compare value="LT"/>
+    <Value value="1"/>
+    <Behavior value="AP_SH_MZAleksanderAirStun"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_MZNotInAleksanderDropArea">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_MZInAleksanderDropArea"/>
+    <Negate value="1"/>
+  </CValidatorCombine>
+  <CValidatorLocationCompareRange id="AP_SH_MZAleksanderAirMindControlPushDistance">
+    <ResultFailed value="TargetIsOutOfRange"/>
+    <WhichLocation Value="CasterUnit"/>
+    <Compare value="GT"/>
+    <Range value="10"/>
+    <Value Value="TargetUnit"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorLocationCompareRange id="AP_SH_MZAleksanderAirMindControlTeleportDistance">
+    <ResultFailed value="TargetIsOutOfRange"/>
+    <WhichLocation Value="CasterUnit"/>
+    <Compare value="LT"/>
+    <Range value="18"/>
+    <Value Value="TargetUnit"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorPlayerRequirement id="AP_SH_MZAleksanderAirStunAndMCLessThan5">
+    <Find value="1"/>
+    <Value value="AP_SH_MZAleksanderAirStunAndMCLessThan5"/>
+  </CValidatorPlayerRequirement>
+  <CValidatorLocationCompareRange id="AP_SH_MZAleksanderAirStunPushDistance">
+    <ResultFailed value="TargetIsOutOfRange"/>
+    <WhichLocation Value="CasterUnit"/>
+    <Compare value="GT"/>
+    <Range value="5"/>
+    <Value Value="TargetUnit"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorLocationCompareRange id="AP_SH_MZAleksanderLeviathanTargetInRange">
+    <WhichLocation Value="TargetUnit"/>
+    <Compare value="LE"/>
+    <Range value="14"/>
+  </CValidatorLocationCompareRange>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZAleksanderNotBeingAttackedByTentacle">
+    <Behavior value="AP_SH_MZAleksanderBeingAttackedByTentacle"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="AP_SH_MZAleksanderPeriodicAttackValidator">
+    <Type value="And"/>
+    <CombineArray value="AP_SH_MZAleksanderTentacleTargetFilters"/>
+    <CombineArray value="AP_SH_MZAleksanderLeviathanTargetInRange"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZAleksanderTentacleANotBusy">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_StukovAleksanderTentacleABusy"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZAleksanderTentacleBNotBusy">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_StukovAleksanderTentacleBBusy"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZAleksanderTentacleCNotBusy">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_StukovAleksanderTentacleCBusy"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZAleksanderTentacleDNotBusy">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_StukovAleksanderTentacleDBusy"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="AP_SH_MZAleksanderTentacleENotBusy">
+    <WhichUnit Value="Caster"/>
+    <Behavior value="AP_SH_StukovAleksanderTentacleEBusy"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitFilters id="AP_SH_MZAleksanderTentacleTargetFilters">
+    <Filters value="-;Player,Ally,Dead,Hidden,Invulnerable"/>
+  </CValidatorUnitFilters>
+<CValidatorLocationArc id="AP_SH_CasterFacingTargetWithin90">
+        <WhichLocation Value="CasterUnit"/>
+        <Arc value="90"/>
+        <Value Value="TargetUnit"/>
+    </CValidatorLocationArc>
+    <CValidatorPlayerRequirement id="AP_SH_HavePlaguedMunitions">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveSIPlaguedMunitions"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorCombine id="AP_SH_MutatorPolarityTargetCasterCheck">
+        <CombineArray value="AP_SH_MutatorPolarityNotEnabled"/>
+        <CombineArray value="AP_SH_MutatorCasterIsPlayer1AndTargetNotHaveMutatorImmunetoPlayer1"/>
+        <CombineArray value="AP_SH_MutatorCasterIsPlayer2AndTargetNotHaveMutatorImmunetoPlayer2"/>
+        <ResultFailed value="CantTargetThatUnit"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoPreventKnockback">
+        <Behavior value="AP_SH_PreventKnockback"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_TargetIsNotNonCommanderAlly">
+        <ResultFailed value="CantTargetThatUnit"/>
+        <CombineArray value="AP_SH_TargetisAnyCommander"/>
+        <CombineArray value="AP_SH_TargetIsEnemyOrNeutral"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_MutatorCasterIsPlayer1AndTargetNotHaveMutatorImmunetoPlayer1">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_MutatorCasterIsPlayer1"/>
+        <CombineArray value="AP_SH_TargetNotHaveMutatorImmunetoPlayer1"/>
+    </CValidatorCombine>
+    <CValidatorPlayerRequirement id="AP_SH_TargetisAnyCommander">
+        <Find value="1"/>
+        <Value value="AP_SH_HavePlayerCommander"/>
+        <WhichUnit Value="Target"/>
+        <WhichPlayer Value="Target"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_DoesNotHaveSOAMapWideChronoPassiveTarget">
+        <Behavior value="AP_SH_SOAMapWideChronoPassiveTarget"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_MutatorCasterIsPlayer2AndTargetNotHaveMutatorImmunetoPlayer2">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_MutatorCasterIsPlayer2"/>
+        <CombineArray value="AP_SH_TargetNotHaveMutatorImmunetoPlayer2"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_MutatorPolarityNotEnabled">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_MutatorCasterIsNotPlayer1"/>
+        <CombineArray value="AP_SH_MutatorCasterIsNotPlayer2"/>
+    </CValidatorCombine>
+    <CValidatorPlayerRequirement id="AP_SH_HasKaraxSOAChronoPassive">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveKaraxSOAChronoPassive"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_MutatorCasterIsNotPlayer1">
+        <WhichPlayer Value="Caster"/>
+        <Value value="AP_SH_MutatorIsPlayer1"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_TargetNotHaveMutatorImmunetoPlayer1">
+        <Behavior value="MutatorImmunetoPlayer1"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_MutatorCasterIsNotPlayer2">
+        <WhichPlayer Value="Caster"/>
+        <Value value="AP_SH_MutatorIsPlayer2"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_TargetNotHaveMutatorImmunetoPlayer2">
+        <Behavior value="MutatorImmunetoPlayer2"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_MutatorCasterIsPlayer2">
+        <WhichPlayer Value="Caster"/>
+        <Find value="1"/>
+        <Value value="AP_SH_MutatorIsPlayer2"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_MutatorCasterIsPlayer1">
+        <WhichPlayer Value="Caster"/>
+        <Find value="1"/>
+        <Value value="AP_SH_MutatorIsPlayer1"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitMover id="AP_SH_SlaynElementalAOEGrabTargetIsAir">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Value value="Fly"/>
+        <Find value="1"/>
+    </CValidatorUnitMover>
+    <CValidatorCombine id="AP_SH_SlaynElementalAOEGrabTargetIsColossi">
+        <CombineArray value="AP_SH_SlaynElementalAOEGrabTargetIsColossus"/>
+        <CombineArray value="AP_SH_SlaynElementalAOEGrabTargetIsColossusPurifier"/>
+        <CombineArray value="AP_SH_SlaynElementalAOEGrabTargetIsColossusTaldarim"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_SH_SlaynElementalAOEGrabTargetIsMonolith">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Value value="AP_SH_KhaydarinMonolith"/>
+        <Type value="SelectAlias"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_SlaynElementalAOEGrabTargetIsColossusPurifier">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Value value="AP_SH_ColossusPurifier"/>
+        <Type value="SelectAlias"/>
+    </CValidatorUnitType>
+    <CValidatorPlayerRequirement id="AP_SH_IsNovaCoopCommander">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveNovaCommander"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE50">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="50"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitType id="AP_SH_SlaynElementalAOEGrabTargetIsColossusTaldarim">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Value value="AP_SH_ColossusTaldarim"/>
+        <Type value="SelectAlias"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE350">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="350"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE100">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="100"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE500">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="500"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE300">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="300"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorPlayerRequirement id="AP_SH_IsHornerCoopCommander">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveHornerCommander"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE250">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="250"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE200">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="200"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE450">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="450"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE400">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="400"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="AP_SH_SlaynElementalAOEGrabMaxLifeGTE150">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="GE"/>
+        <Type value="Maximum"/>
+        <Value value="150"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitType id="AP_SH_SlaynElementalAOEGrabTargetIsColossus">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Value value="AP_SH_Colossus"/>
+        <Type value="SelectAlias"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_SlaynElementalGrabAOESourceNotDeadAndTargetNotDeadAndOriginNotDead">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_SlaynElementalGrabAOEOriginNotDead"/>
+        <CombineArray value="AP_SH_SlaynElementalGrabAOETargetNotDead"/>
+        <CombineArray value="AP_SH_SlaynElementalGrabAOECUNotDead"/>
+        <CombineArray value="AP_SH_SlaynElementalGrabAOECUNotBurning"/>
+        <CombineArray value="AP_SH_AleksanderCrashingEncasedAoE"/>
+    </CValidatorCombine>
+    <CValidatorUnitFilters id="AP_SH_SlaynElementalGrabAOETargetNotDead">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Filters value="-;Dead"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_SlaynElementalGrabAOECUNotBurning">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM"/>
+        <Compare value="LT"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_SwannCommanderMechWreckageBurning"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="AP_SH_SlaynElementalGrabAOECUNotDead">
+        <Filters value="-;Dead"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="AP_SH_SlaynElementalGrabAOEOriginNotDead">
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM" Value="Caster"/>
+        <Filters value="-;Dead"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitOrderQueue id="AP_SH_AleksanderCrashingEncasedAoE">
+        <AbilLink value="AP_SH_StukovAleksanderCrashed"/>
+        <WhichUnit Effect="AP_SH_SlaynElementalGrabAOELM" Value="Target"/>
+        <Find value="0"/>
+    </CValidatorUnitOrderQueue>
+    <CValidatorUnitFilters id="AP_SH_AirUnitFilter">
+        <Filters value="Air;Stasis,Dead,Hidden,Invulnerable,Unstoppable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_AllPurposeLaserBatteryTarget2">
+        <Compare value="GT"/>
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget2"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_AllPurposeLaserBatteryTarget3">
+        <Compare value="GT"/>
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget3"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_AllPurposeLaserBatteryTarget4">
+        <Compare value="GT"/>
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget4"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareResourceContents id="AP_SH_AutoHarvesterFinish">
+        <Compare value="GT"/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_AutomaticHarvestableVespene"/>
+    </CValidatorUnitCompareResourceContents>
+    <CValidatorPlayerRequirement id="AP_SH_AutoHarvesterHarvest">
+        <Value value="AP_SH_DontHaveCommandCenter"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorCombine id="AP_SH_BattlecruiserNotJumping">
+        <CombineArray value="AP_SH_HyperjumpTeleport"/>
+        <CombineArray value="AP_SH_HyperjumpTeleportIn"/>
+        <CombineArray value="AP_SH_HyperjumpTeleportOut"/>
+        <Type value="And"/>
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="AP_SH_BurrowChargeCampaignDistance">
+        <WhichLocation Effect="AP_SH_BurrowChargePoint"/>
+        <Compare value="GE"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorLocationCompareRange id="AP_SH_BurrowChargeCampaignDistanceStructure">
+        <WhichLocation Effect="AP_SH_BurrowChargeStructure" Value="TargetUnit"/>
+        <Compare value="GE"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitFilters id="AP_SH_BurrowChargeEnemyTarget">
+        <Filters value="-;Player,Ally,Neutral"/>
+        <WhichUnit Effect="AP_SH_BurrowChargeMPForcePersistent"/>
+    </CValidatorUnitFilters>
+    <CValidatorLocationCompareRange id="AP_SH_BurrowChargeMinimumRange">
+        <ResultFailed value="TargetIsTooClose"/>
+        <Compare value="GT"/>
+        <Range value="2"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorCombine id="AP_SH_BurrowChargeStructureValidators">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_BurrowChargeCampaignDistanceStructure"/>
+        <CombineArray value="CasterNotDead"/>
+        <CombineArray value="TargetIsPathable"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_BurrowChargeValidators">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_BurrowChargeCampaignDistance"/>
+        <CombineArray value="CasterNotDead"/>
+        <CombineArray value="TargetIsPathable"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_CasterAndTargetNotDead">
+        <Type value="And"/>
+        <CombineArray value="CasterNotDead"/>
+        <CombineArray value="TargetNotDead"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_CasterHasTerrazineShadow">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GT"/>
+        <Behavior value="AP_SH_TerrazineShadow"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_CasterHasVoidShade">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GT"/>
+        <Behavior value="AP_SH_VoidShade"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_CasterLockingOn">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_LockOnDisableAttack"/>
+        <Compare value="GT"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_CasterNotFungalGrowthed">
+        <ResultFailed value="Error,Slay/StukovHeart/Error/CantBlinkWhileRooted"/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_FungalGrowth"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareDamageTakenTime id="AP_SH_CasterNotInCombatShort">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GE"/>
+        <Value value="0.25"/>
+    </CValidatorUnitCompareDamageTakenTime>
+    <CValidatorUnitFilters id="AP_SH_CasterNotStunned">
+        <WhichUnit Value="Caster"/>
+        <Filters value="-;Stunned"/>
+    </CValidatorUnitFilters>
+    <CValidatorPlayerRequirement id="AP_SH_ClusterWarheadsPurchased">
+        <Find value="1"/>
+        <Value value="AP_SH_ClusterWarheadsResearched"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_CycloneWeaponLaunchMissileAlternate">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_CycloneWeaponLaunchMissileAlternate"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_DarkProtossAndNotUnderConstruction">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NoDarkProtoss"/>
+        <CombineArray value="IsNotConstructing"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_DarkProtossAndUnderConstruction">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NoDarkProtoss"/>
+        <CombineArray value="IsConstructing"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_DoesNotHaveHeroicShieldWeakness">
+        <WhichUnit Value="Source"/>
+        <Behavior value="VoidZealotTerazineFuryWeakness"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_Flashbanged">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="FlashBangGrenade"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerCompareFoodAvailable id="AP_SH_FoodAvailableOneHalf">
+        <ResultFailed value="NotEnoughFood"/>
+        <WhichPlayer Value="Caster"/>
+        <Compare value="GE"/>
+        <Value value="0.5"/>
+    </CValidatorPlayerCompareFoodAvailable>
+    <CValidatorCombine id="AP_SH_FriendlyTargetAndHealUpgrade">
+        <Type value="And"/>
+        <CombineArray value="FriendlyTarget"/>
+        <CombineArray value="AP_SH_HaveHotSBanelingHeal"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_FriendlyTargetAndHealUpgradeAndIsConstructing">
+        <Type value="And"/>
+        <CombineArray value="IsConstructing"/>
+        <CombineArray value="FriendlyTarget"/>
+        <CombineArray value="AP_SH_HaveHotSBanelingHeal"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_FriendlyTargetAndHealUpgradeAndTargetFullLife">
+        <Type value="And"/>
+        <CombineArray value="TargetLifeFull"/>
+        <CombineArray value="FriendlyTarget"/>
+        <CombineArray value="AP_SH_HaveHotSBanelingHeal"/>
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="AP_SH_GrappleMinTriggerDistance">
+        <WhichLocation Effect="AP_SH_GrappleCreatePlaceholder"/>
+        <Compare value="GT"/>
+        <Range value="1"/>
+        <Value Value="SourceUnit"/>
+        <ResultFailed value="TargetIsTooClose"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitFilters id="AP_SH_GroundUnitFilter">
+        <Filters value="Ground;Stasis,Dead,Hidden,Invulnerable,Unstoppable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HERCHasAbduct">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GE"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_Yoink"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HERCHasFungalGrowth">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GE"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_FungalGrowth"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_HERCRooted">
+        <CombineArray value="AP_SH_HERCHasFungalGrowth"/>
+        <CombineArray value="AP_SH_HERCHasAbduct"/>
+        <CombineArray value="IsHiddenSelf"/>
+    </CValidatorCombine>
+    <CValidatorPlayerRequirement id="AP_SH_HasCerberusMines">
+        <Find value="1"/>
+        <Value value="AP_SH_UseCerberusMines"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HasDetector8">
+        <Behavior value="AP_SH_Detector8"/>
+        <Compare value="GT"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HasDetector9">
+        <Behavior value="AP_SH_Detector9"/>
+        <Compare value="GT"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HasLiberatorMorphBehavior">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_LiberatorTargetMorphBehavior"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HasMaelstromRounds">
+        <Find value="1"/>
+        <Value value="AP_SH_UseMaelstromRounds"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HasMicroFiltering">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveMicroFiltering"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HasNoLiberatorYoink">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_YoinkTentacle"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HasPurifierProtoss">
+        <Value value="AP_SH_UsePurifierProtoss"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HasSeveredCordsUpgrade">
+        <Find value="1"/>
+        <Value value="AP_SH_UseSeveredCords"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HasSplitterlingHiddenBuff">
+        <WhichUnit Value="Source"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_BanelingTimedLifeHiddenBuff"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HasZergGenericDeath">
+        <Value value="1"/>
+        <Behavior value="ZergGenericDeath"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HaveBlackOps">
+        <Value value="AP_SH_HaveBlackOps"/>
+        <Find value="1"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveCarrierInterceptorBombActive">
+        <Value value="1"/>
+        <Behavior value="CarrierInterceptorBombActive"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HaveCreepTumorHidden">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveCreepTumorHidden"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveDOM">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveDOM"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveDarkMarineArmor">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_UseDarkMarineArmor"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveDestroyerChainTransfusion">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveDestroyerChainTransfusion"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveFlyingLocusts">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveFlyingLocusts"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSBanelingHeal">
+        <Value value="AP_SH_HaveHotSBanelingHeal"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSEngorgedAppendages">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveHotSEngorgedAppendages"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSExplosiveGlaive">
+        <Value value="AP_SH_HaveHotSExplosiveGlaive"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorCombine id="AP_SH_HaveHotSExplosiveGlaiveAndNotHotSViciousGlaive">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_HaveHotSExplosiveGlaive"/>
+        <CombineArray value="AP_SH_NotHotSViciousGlaive"/>
+    </CValidatorCombine>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSExplosiveSpines">
+        <Value value="AP_SH_HaveHotSExplosiveSpines"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSHaveSwarmling">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveHotSHaveSwarmling"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSHunter">
+        <Value value="AP_SH_HaveHotSHunter"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSMonarchBlades">
+        <Value value="AP_SH_HaveHotSMonarchBlades"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSRapidRegeneration">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveHotSRapidRegeneration"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSSplitterling">
+        <Value value="AP_SH_HotSHaveSplitterling"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSTissueAssimilation">
+        <Value value="AP_SH_HaveHotSTissueAssimilation"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSViciousGlaive">
+        <Value value="AP_SH_HaveHotSViciousGlaive"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSZerglingFrenzy">
+        <Value value="AP_SH_HaveHotSZerglingFrenzy"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveHotSZerglingSunder">
+        <Value value="AP_SH_HaveHotSZerglingSunder"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveK5ImprovedOverlords">
+        <Value value="AP_SH_HaveK5ImprovedOverlords"/>
+        <Find value="1"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveLiberatorSmartServos">
+        <Find value="1"/>
+        <Value value="AP_SH_HaveMultiTaskMAFServosLiberator"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveRegenerativeBioSteelBanshee">
+        <Find value="1"/>
+        <Value value="AP_SH_RegenerativeBioSteelBanshee"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveRegenerativeBioSteelLiberator">
+        <Find value="1"/>
+        <Value value="AP_SH_RegenerativeBioSteelLiberator"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveRegenerativeBioSteelSiegeTank">
+        <Find value="1"/>
+        <Value value="AP_SH_RegenerativeBioSteelSiegeTank"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveSCVFakeRepair">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="AP_SH_SCVFakeRepair"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HaveSOAHeroicShield">
+        <Value value="AP_SH_HaveSOAHeroicShield"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveSuperStimpackMarauder">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveSuperStimpackMarauder"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveSuperStimpackMarine">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveSuperStimpackMarine"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveSuperStimpackReaper">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveSuperStimpackReaper"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveSwarmQueenVisual">
+        <Value value="AP_SH_HaveSwarmQueenVisual"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveTerrazineShadow">
+        <Value value="1"/>
+        <Behavior value="AP_SH_TerrazineShadow"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HaveVoidCarrierBombingRun">
+        <Value value="AP_SH_HaveVoidCarrierBombingRun"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveVoidCasualRallyBlock">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveVoidCasualRallyBlock"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_HaveVoidImmortalWeaponSplash">
+        <Value value="AP_SH_HaveVoidImmortalWeaponSplash"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveVoidShade">
+        <Value value="1"/>
+        <Behavior value="AP_SH_VoidShade"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveVolatileBurstBuilding">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_VolatileBurstBuilding"/>
+        <Value value="1"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HaveZerglingRangeBehavior">
+        <Behavior value="AP_SH_ZerglingRange"/>
+        <Value value="1"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_HotSCentrifugalHooksResearched">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveHotSCentrificalHooks"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorLocationCompareCliffLevel id="AP_SH_HunterCliffCheckCasterLevel1">
+        <WhichLocation Value="CasterPoint"/>
+        <Value value="1"/>
+    </CValidatorLocationCompareCliffLevel>
+    <CValidatorLocationCompareCliffLevel id="AP_SH_HunterCliffCheckCasterLevel2">
+        <WhichLocation Value="CasterPoint"/>
+        <Value value="2"/>
+    </CValidatorLocationCompareCliffLevel>
+    <CValidatorLocationCompareCliffLevel id="AP_SH_HunterCliffCheckCasterLevel3">
+        <WhichLocation Value="CasterPoint"/>
+        <Value value="3"/>
+    </CValidatorLocationCompareCliffLevel>
+    <CValidatorLocationCompareCliffLevel id="AP_SH_HunterCliffCheckEqualLevel">
+        <OtherLocation Value="CasterPoint"/>
+    </CValidatorLocationCompareCliffLevel>
+    <CValidatorLocationCompareCliffLevel id="AP_SH_HunterCliffCheckTargetLevel2">
+        <Value value="2"/>
+    </CValidatorLocationCompareCliffLevel>
+    <CValidatorCombine id="AP_SH_HunterCliffCompare">
+        <CombineArray value="AP_SH_HunterCliffCheckEqualLevel"/>
+        <CombineArray value="AP_SH_HunterCliffCompare12"/>
+        <CombineArray value="AP_SH_HunterCliffCheckCasterLevel2"/>
+        <CombineArray value="AP_SH_HunterCliffCompare32"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_HunterCliffCompare12">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_HunterCliffCheckCasterLevel1"/>
+        <CombineArray value="AP_SH_HunterCliffCheckTargetLevel2"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_HunterCliffCompare32">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_HunterCliffCheckCasterLevel3"/>
+        <CombineArray value="AP_SH_HunterCliffCheckTargetLevel2"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HyperjumpTeleport">
+        <Behavior value="AP_SH_HyperjumpTeleport"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HyperjumpTeleportIn">
+        <Behavior value="AP_SH_HyperjumpTeleportIn"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_HyperjumpTeleportOut">
+        <Behavior value="AP_SH_HyperjumpTeleportOut"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="AP_SH_IsBiological">
+        <Filters value="Biological;-"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_IsCelestialBurning">
+        <Compare value="GT"/>
+        <Behavior value="KerriganEpilogue03CelestialBurning"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="AP_SH_IsCloaked">
+        <Filters value="Cloaked;-"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitType id="AP_SH_IsCorsairMP">
+        <Value value="AP_SH_CorsairMP"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsCyclone">
+        <Value value="AP_SH_Cyclone"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsGoliath">
+        <Value value="AP_SH_Goliath"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsHercules">
+        <Value value="AP_SH_Hercules"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_IsHerculesCombine">
+        <CombineArray value="AP_SH_IsHercules"/>
+        <CombineArray value="AP_SH_IsHerculesLander"/>
+        <CombineArray value="AP_SH_IsHerculesLanderFlying"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_SH_IsHerculesLander">
+        <Value value="HerculesLander"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsHerculesLanderFlying">
+        <Value value="HerculesLanderFlying"/>
+    </CValidatorUnitType>
+    <CValidatorUnitFilters id="AP_SH_IsHeroic">
+        <Filters value="Heroic;-"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_IsKillerPhantasm">
+        <Value value="1"/>
+        <Behavior value="KillerPhantasm"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="AP_SH_IsMassive">
+        <Filters value="Massive;-"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="AP_SH_IsMechanical">
+        <Filters value="Mechanical;-"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitType id="AP_SH_IsNotHellionTank">
+        <ResultFailed value="CantLoadThatUnit"/>
+        <Value value="AP_SH_HellionTank"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsNotHydralisk">
+        <Value value="AP_SH_Hydralisk"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsNotInterceptor">
+        <Value value="AP_SH_Interceptor"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_IsNotRecallingCombine">
+        <ResultFailed value="Error,Slay/StukovHeart/Error/CantTargetRecalling"/>
+        <Type value="And"/>
+        <CombineArray value="AP_SH_IsNotRecallingMothershipCore"/>
+        <CombineArray value="AP_SH_IsNotRecallingMothership"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_IsNotRecallingMothership">
+        <Behavior value="AP_SH_MothershipRecalling"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_IsNotRecallingMothershipCore">
+        <Behavior value="AP_SH_MothershipCoreRecalling"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="AP_SH_IsNotRoach">
+        <Value value="AP_SH_Roach"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsNovaHoloDecoy">
+        <Value value="NovaHoloDecoy"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsSJPirateCapitalShip">
+        <Value value="SJPirateCapitalShip"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsScienceFacility">
+        <Value value="HybridScienceFacility"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsScienceVessel">
+        <Value value="AP_SH_ScienceVessel"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsTempest">
+        <Value value="AP_SH_Tempest"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_IsTerrazineShadow">
+        <Value value="1"/>
+        <Behavior value="AP_SH_TerrazineShadow"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorLocationCompareRange id="AP_SH_LiberatorAGNotOutOfRange">
+        <Compare value="LE"/>
+        <Range value="9"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_LiberatorAGTargets">
+        <Behavior value="AP_SH_LiberatorTargetMorphAGAttackable"/>
+        <RequireCasterUnit Value="Caster"/>
+        <ResultFailed value="TargetIsOutOfRange"/>
+        <Compare value="GT"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_LiberatorMorphValidatorCombine">
+        <Type value="And"/>
+        <CombineArray value="CasterNotDead"/>
+        <CombineArray value="AP_SH_HasLiberatorMorphBehavior"/>
+        <CombineArray value="AP_SH_HasNoLiberatorYoink"/>
+        <CombineArray value="AP_SH_LiberatorNotRecallingMothership"/>
+        <CombineArray value="AP_SH_LiberatorNotRecallingMothershipCore"/>
+        <CombineArray value="AP_SH_LiberatorAGNotOutOfRange"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_LiberatorNotRecallingMothership">
+        <Behavior value="AP_SH_MothershipRecalling"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_LiberatorNotRecallingMothershipCore">
+        <Behavior value="AP_SH_MothershipCoreRecalling"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="AP_SH_LockOnAirTargetNotDead">
+        <WhichUnit Effect="AP_SH_LockOnAirFireSet"/>
+        <Filters value="-;Dead"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="AP_SH_LockOnCasterFilters">
+        <WhichUnit Value="Caster"/>
+        <Filters value="-;Stasis,Dead,Hidden,Stunned"/>
+    </CValidatorUnitFilters>
+    <CValidatorLocationCompareRange id="AP_SH_LockOnCasterNearTargetUpgraded">
+        <WhichLocation Value="TargetUnit"/>
+        <Compare value="LT"/>
+        <Range value="15"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorCombine id="AP_SH_LockOnGroundAirPeriodicValidators">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_LockOnCasterNearTargetUpgraded"/>
+        <CombineArray value="AP_SH_LockOnTargetFilters"/>
+        <CombineArray value="AP_SH_LockOnCasterFilters"/>
+        <CombineArray value="AP_SH_CasterLockingOn"/>
+    </CValidatorCombine>
+    <CValidatorUnitFilters id="AP_SH_LockOnTargetFilters">
+        <Filters value="Visible;Player,Ally,Stasis,Dead,Hidden,Invulnerable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="AP_SH_LockOnTargetNotDead">
+        <WhichUnit Effect="AP_SH_LockOnFireSet"/>
+        <Filters value="-;Dead"/>
+    </CValidatorUnitFilters>
+    <CValidatorCombine id="AP_SH_LockOnTargetNotDeadSet">
+        <CombineArray value="AP_SH_LockOnTargetNotDead"/>
+        <CombineArray value="AP_SH_LockOnAirTargetNotDead"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoAllPurposeLaserBatteryTarget1">
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget1"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoAllPurposeLaserBatteryTarget2">
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget2"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoAllPurposeLaserBatteryTarget3">
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget3"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoAllPurposeLaserBatteryTarget4">
+        <Behavior value="AP_SH_AllPurposeLaserBatteryTarget4"/>
+        <RequireCasterUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoDarkArchonMindControlPrevention">
+        <ResultFailed value="Error,Slay/StukovHeart/Error/MindControlImmune"/>
+        <Behavior value="DarkArchonMindControlPrevention"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_NoDarkProtoss">
+        <Value value="AP_SH_UseDarkProtoss"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoPurificationNova">
+        <Behavior value="AP_SH_PurificationNova"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoQueenBurstHeal">
+        <Behavior value="AP_SH_QueenBurstHeal"/>
+        <ResultFailed value="Error,Slay/StukovHeart/Error/AlreadyHealing"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_NoShapedBlast">
+        <Find value="1"/>
+        <Value value="AP_SH_NoShapedBlast"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoTerrazineShadow">
+        <ResultFailed value="Error,Slay/StukovHeart/Error/MindControlImmune"/>
+        <Behavior value="AP_SH_TerrazineShadow"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoYoink">
+        <Behavior value="AP_SH_YoinkMarker"/>
+        <ResultFailed value="Error,Slay/StukovHeart/Error/AlreadyAbducted"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NotAbducted">
+        <Compare value="LE"/>
+        <Behavior value="AP_SH_Yoink"/>
+        <ResultFailed value="Error,Slay/StukovHeart/Error/NotAbducted"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareOrderCount id="AP_SH_NotAttacking">
+        <WhichUnit Value="Target"/>
+        <AbilLink value="attack"/>
+    </CValidatorUnitCompareOrderCount>
+    <CValidatorUnitType id="AP_SH_NotBroodling">
+        <Value value="AP_SH_Broodling"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotBroodlord">
+        <Value value="AP_SH_BroodLord"/>
+        <WhichUnit Value="Caster"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotBroodlordCocoon">
+        <Value value="AP_SH_BroodLordCocoon"/>
+        <WhichUnit Value="Caster"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NotBurrowCharging">
+        <Behavior value="AP_SH_BurrowCharging"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NotBurrowChargingRevD">
+        <Behavior value="AP_SH_BurrowChargingRevD"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="AP_SH_NotCreepTumorBurrowed">
+        <ResultNoUnit value="CantTargetThatUnit"/>
+        <Value value="AP_SH_CreepTumorBurrowed"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareVital id="AP_SH_NotFullLife">
+        <ResultFailed value="TooMuchLife"/>
+        <Compare value="LT"/>
+        <Value value="1"/>
+        <Type value="Fraction"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorPlayerRequirement id="AP_SH_NotHaveHeroicShieldCleanUp">
+        <Value value="AP_SH_HaveHeroicShieldCleanUp"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_NotHaveHotSMonarchBlades">
+        <Value value="AP_SH_HaveHotSMonarchBlades"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_NotHaveLiberatorSmartServos">
+        <Value value="AP_SH_HaveMultiTaskMAFServosLiberator"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SH_NotHaveVoidCasualRallyBlock">
+        <ResultNoPlayer value="Error"/>
+        <Value value="AP_SH_NotHaveVoidCasualRallyBlock"/>
+        <Find value="1"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitFilters id="AP_SH_NotHeroic">
+        <Filters value="-;Heroic"/>
+    </CValidatorUnitFilters>
+    <CValidatorPlayerRequirement id="AP_SH_NotHotSExplosiveGlaive">
+        <Value value="AP_SH_HaveHotSExplosiveGlaive"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorCombine id="AP_SH_NotHotSExplosiveGlaiveAndHaveHotSViciousGlaive">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NotHotSExplosiveGlaive"/>
+        <CombineArray value="AP_SH_HaveHotSViciousGlaive"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="AP_SH_NotHotSExplosiveGlaiveAndNotHotSViciousGlaive">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NotHotSExplosiveGlaive"/>
+        <CombineArray value="AP_SH_NotHotSViciousGlaive"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_SH_NotHotSNoxious">
+        <Value value="AP_SH_HotSNoxious"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotHotSNoxiousBurrowed">
+        <Value value="AP_SH_HotSNoxiousBurrowed"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotHotSTorrasque">
+        <Value value="AP_SH_HotSTorrasque"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotHotSTorrasqueBurrowed">
+        <Value value="AP_SH_HotSTorrasqueBurrowed"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorPlayerRequirement id="AP_SH_NotHotSViciousGlaive">
+        <Value value="AP_SH_HaveHotSViciousGlaive"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitType id="AP_SH_NotInfestedSpire">
+        <Value value="InfestationSpire"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotInfestedTerran">
+        <Value value="AP_SH_InfestedTerran"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotInfestedTerranCampaign">
+        <Value value="AP_SH_InfestedTerranCampaign"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotInfestedTerranCampaignBurrowed">
+        <Value value="AP_SH_InfestedTerranCampaignBurrowed"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotKerriganBroodling">
+        <Value value="KerriganBroodling"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotKerriganInfestedTerran">
+        <Value value="KerriganInfestedTerran"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotKerriganInfestedTerranBurrowed">
+        <Value value="KerriganInfestedTerranBurrowed"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotKerriganNydusWyrm">
+        <Value value="KerriganNydusWyrm"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotKerriganNydusWyrmBroodling">
+        <Value value="KerriganNydusWyrmBroodling"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotLocust">
+        <Value value="AP_SH_Locust"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareVital id="AP_SH_NotMaxHP">
+        <ResultFailed value="TooMuchLife"/>
+        <Compare value="LT"/>
+        <Value value="1"/>
+        <Type value="Fraction"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NotOracleStasisTrapped">
+        <Behavior value="AP_SH_OracleStasisTrapTarget"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="AP_SH_NotStasis">
+        <Filters value="-;Stasis"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitType id="AP_SH_NotStukovInfestedTerran">
+        <Value value="AP_SH_StukovInfestedTerran"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_NotTimedLifeUnitAndNotLarva">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NotInfestedTerran"/>
+        <CombineArray value="AP_SH_NotInfestedTerranCampaign"/>
+        <CombineArray value="AP_SH_NotInfestedTerranCampaignBurrowed"/>
+        <CombineArray value="AP_SH_NotStukovInfestedTerran"/>
+        <CombineArray value="AP_SH_NotKerriganInfestedTerran"/>
+        <CombineArray value="AP_SH_NotKerriganInfestedTerranBurrowed"/>
+        <CombineArray value="AP_SH_NotLocust"/>
+        <CombineArray value="AP_SH_NotBroodling"/>
+        <CombineArray value="AP_SH_NotKerriganNydusWyrm"/>
+        <CombineArray value="AP_SH_NotKerriganNydusWyrmBroodling"/>
+        <CombineArray value="AP_SH_NotKerriganBroodling"/>
+        <CombineArray value="NotLarva"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_SH_NotUltralisk">
+        <Value value="AP_SH_Ultralisk"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_NotUltraliskBurrowed">
+        <Value value="AP_SH_UltraliskBurrowed"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_NotUltraliskVars">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NotUltralisk"/>
+        <CombineArray value="AP_SH_NotUltraliskBurrowed"/>
+        <CombineArray value="AP_SH_NotHotSTorrasque"/>
+        <CombineArray value="AP_SH_NotHotSTorrasqueBurrowed"/>
+        <CombineArray value="AP_SH_NotHotSNoxious"/>
+        <CombineArray value="AP_SH_NotHotSNoxiousBurrowed"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NotWidowMineTarget">
+        <Behavior value="MineDroneCountdown"/>
+        <ResultFailed value="Error,Slay/StukovHeart/Error/AlreadyMineTarget"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorLocationCompareRange id="AP_SH_NovaRavenSeekerMissileMaxLaunchRange">
+        <WhichLocation Effect="AP_SH_NovaRavenSeekerMissileLaunchMissile"/>
+        <Compare value="GE"/>
+        <Range value="13"/>
+        <Value Value="SourceUnit"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorPlayerRequirement id="AP_SH_ProjectileAcceleratorsPurchased">
+        <Find value="1"/>
+        <Value value="AP_SH_ProjectileAcceleratorsPurchased"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitType id="AP_SH_RequiresCivilian">
+        <Value value="Civilian"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_RequiresCivilianAll">
+        <CombineArray value="AP_SH_RequiresCivilian"/>
+        <CombineArray value="AP_SH_RequiresCivilianFemale"/>
+        <CombineArray value="AP_SH_RequiresColonist"/>
+        <CombineArray value="AP_SH_RequiresColonistFemale"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="AP_SH_RequiresCivilianFemale">
+        <Value value="CivilianFemale"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_RequiresColonist">
+        <Value value="Colonist"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_RequiresColonistFemale">
+        <Value value="ColonistFemale"/>
+    </CValidatorUnitType>
+    <CValidatorPlayerRequirement id="AP_SH_SCVUpgraded">
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+        <Value value="AP_SH_HaveFusionWelder"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorLocationCompareRange id="AP_SH_SeekerMissileMaxLaunchRange">
+        <WhichLocation Effect="AP_SH_SeekerMissileLaunchMissile"/>
+        <Compare value="GE"/>
+        <Range value="13"/>
+        <Value Value="SourceUnit"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorCombine id="AP_SH_SeekerMissileValidators">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_SeekerMissileMaxLaunchRange"/>
+        <!--CombineArray value="SeekerMissileTargetNotDead"/>
+        <CombineArray value="SeekerMissileTargetNotHidden"/-->
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_SelfNotMutaliskOutOfCombat2">
+        <Behavior value="AP_SH_MutaliskOutOfCombat2"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_SelfNotUltraliskOutOfCombat2">
+        <Behavior value="AP_SH_UltraliskOutOfCombat2"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="AP_SH_SiegeTankLoadTargetIsSiegedTank">
+        <Value value="AP_SH_SiegeTankSieged"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_SourceIsNotHellion">
+        <WhichUnit Value="Source"/>
+        <Value value="AP_SH_Hellion"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_SwarmHostBurrowed">
+        <Behavior value="AP_SH_LocustLaunchDisabled"/>
+        <WhichUnit Value="Caster"/>
+        <ResultFailed value="Error,Slay/StukovHeart/Error/SwarmHostBurrowed"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitInWeaponRange id="AP_SH_TargetInWeaponRange">
+        <ResultFailed value="TargetIsOutOfRange"/>
+    </CValidatorUnitInWeaponRange>
+    <CValidatorCombine id="AP_SH_TargetIsAirAndHaveExplosiveSpines">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_HaveHotSExplosiveSpines"/>
+        <CombineArray value="TargetIsAir"/>
+    </CValidatorCombine>
+    <CValidatorUnitFilters id="AP_SH_TargetIsEnemyOrNeutral">
+        <Filters value="-;Player,Ally"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="AP_SH_TargetIsNotUnstoppable">
+        <Filters value="-;Unstoppable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_TargetNotHarmless">
+        <Behavior value="AP_SH_Harmless"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorLocationCompareRange id="AP_SH_TornadoMaxDistance">
+        <WhichLocation Value="TargetUnit"/>
+        <Compare value="LT"/>
+        <Range value="10"/>
+        <ResultFailed value="TargetIsOutOfRange"/>
+        <!--Pathing value="1"/-->
+    </CValidatorLocationCompareRange>
+    <CValidatorCombine id="AP_SH_UltraliskBurrowChargeRangeFinder">
+        <!--Type value="And"/-->
+        <CombineArray value="AP_SH_UltraliskBurrowChargeRangeFinderMaxRange"/>
+        <CombineArray value="AP_SH_UltraliskOutOfCombat3"/>
+        <!--Negate value="1"/-->
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="AP_SH_UltraliskBurrowChargeRangeFinderMaxRange">
+        <WhichLocation Value="TargetUnit"/>
+        <Compare value="LT"/>
+        <Range value="5.1"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_UltraliskHasntRecentlyAttacked">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_UltraliskBurrowChargeHold"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_UltraliskOutOfCombat3">
+        <WhichUnit Value="Caster"/>
+        <!--Compare value="NE"/-->
+        <Behavior value="AP_SH_UltraliskOutOfCombat3"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_Unrepairable">
+        <ResultFailed value="CantTargetThatUnit,Slay/StukovHeart/Error/Unrepairable"/>
+        <Behavior value="AP_SH_Unrepairable"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="AP_SH_UseParalyticSpines">
+        <Value value="AP_SH_HaveHotSParalyticSpines"/>
+        <Find value="1"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_ZHybridDoesNotHaveControllerBehavior">
+        <Behavior value="AP_SH_ZHybridPsionicShockwaveBehaviorController"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoMothershipCoreRecalled">
+        <Behavior value="AP_SH_MothershipCoreRecalled"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_NoMothershipRecalled">
+        <Behavior value="AP_SH_MothershipRecalled"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_NoRecallingBehaviors">
+        <Type value="And"/>
+        <CombineArray value="AP_SH_NoMothershipCoreRecalled"/>
+        <CombineArray value="AP_SH_NoMothershipRecalled"/>
+    </CValidatorCombine>
+    <CValidatorUnitFilters id="AP_SH_HybridDominatorVoidPlasmaBlastLaunchMissileTargetFilters">
+        <Filters value="-;Self,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitFilters id="AP_SH_YamatoTargetFilters">
+        <Filters value="-;Self,Stasis,Dead,Hidden,Invulnerable"/>
+    </CValidatorUnitFilters>
+    <CValidatorUnitCompareVital id="AP_SH_CasterMaxShieldEQ0">
+        <WhichUnit Value="Caster"/>
+        <Type value="Maximum"/>
+        <Vital value="Shields"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorPlayerRequirement id="AP_SH_HaveVoidStalkerMultishot">
+        <Value value="AP_SH_HaveVoidStalkerMultishot"/>
+        <Find value="1"/>
+        <ResultNoPlayer value="Error"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitType id="AP_SH_IsHHStarport">
+        <Value value="HHStarport"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="AP_SH_IsStukovInfestedBanshee">
+        <Value value="AP_SH_StukovInfestedBanshee"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="AP_SH_TempShieldsNotEmptyOrNoTempShields">
+        <CombineArray value="hasShields"/>
+        <CombineArray value="AP_SH_CasterMaxShieldEQ0"/>
+    </CValidatorCombine>
+    <CValidatorPlayerRequirement id="AP_SH_BearclawNozzlesPurchased">
+        <Value value="AP_SH_BearclawNozzlesResearched"/>
+        <ResultNoPlayer value="Error"/>
+        <Find value="1"/>
+    </CValidatorPlayerRequirement>
+    </Catalog>

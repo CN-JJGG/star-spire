@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CUpgrade id="APRG_SH_RevivePendingUndying">
+        <MaxLevel value="16" />
+        <Name value="Upgrade/Name/APRG_SH_RevivePendingUndying" />
+        <Flags index="UpgradeCheat" value="0" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRG_SH_RevivePendingUndyingCount">
+        <Count Link="APRG_SH_RevivePendingUndying" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementConst id="APRG_SH_RevivePendingUndyingBatch">
+        <Value value="4" />
+    </CRequirementConst>
+    <CRequirementGTE id="APRG_SH_RevivePendingUndyingEnough">
+        <OperandArray value="APRG_SH_RevivePendingUndyingCount" index="0" />
+        <OperandArray value="APRG_SH_RevivePendingUndyingBatch" index="1" />
+    </CRequirementGTE>
+    <CRequirement id="APRG_SH_RevivePendingUndyingRequired">
+        <NodeArray index="Use" Link="APRG_SH_RevivePendingUndyingEnough" />
+    </CRequirement>
+    <CAbilEffectInstant id="AP_SH_RespawnUndyingMercs">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SH_RespawnUndyingMarines" Requirements="APRG_SH_RevivePendingUndyingRequired" />
+        <Cost>
+            <Charge>
+                <TimeUse value="0" />
+            </Charge>
+        </Cost>
+    </CAbilEffectInstant>
+    <CUpgrade id="APRG_SH_RevivePendingMutalisk">
+        <MaxLevel value="16" />
+        <Name value="Upgrade/Name/APRG_SH_RevivePendingMutalisk" />
+        <Flags index="UpgradeCheat" value="0" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRG_SH_RevivePendingMutaliskCount">
+        <Count Link="APRG_SH_RevivePendingMutalisk" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementConst id="APRG_SH_RevivePendingMutaliskBatch">
+        <Value value="3" />
+    </CRequirementConst>
+    <CRequirementGTE id="APRG_SH_RevivePendingMutaliskEnough">
+        <OperandArray value="APRG_SH_RevivePendingMutaliskCount" index="0" />
+        <OperandArray value="APRG_SH_RevivePendingMutaliskBatch" index="1" />
+    </CRequirementGTE>
+    <CRequirement id="APRG_SH_RevivePendingMutaliskRequired">
+        <NodeArray index="Use" Link="APRG_SH_RevivePendingMutaliskEnough" />
+        <NodeArray index="Show" Link="AP_SH_AllowAbilSummonInfestedMercenaries5" />
+    </CRequirement>
+    <CAbilEffectInstant id="AP_SH_RespawnEnthralledMutalisks">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SH_RespawnEnthralledMutalisks" Requirements="APRG_SH_RevivePendingMutaliskRequired" />
+        <Cost>
+            <Charge>
+                <TimeUse value="0" />
+            </Charge>
+        </Cost>
+    </CAbilEffectInstant>
+    <CAbilBuild id="AP_SH_InfestedBuildSCV">
+        <InfoArray index="Build22">
+            <Button DefaultButtonFace="AP_SH_MorphtoPerditionTurret" State="Restricted" Requirements="APRG_SH_NoStandalonePerditionRequired" />
+        </InfoArray>
+    </CAbilBuild>
+    <CRequirementConst id="APRG_SH_NoStandalonePerdition">
+        <Value value="0" />
+    </CRequirementConst>
+    <CRequirement id="APRG_SH_NoStandalonePerditionRequired">
+        <NodeArray index="Use" Link="APRG_SH_NoStandalonePerdition" />
+        <NodeArray index="Show" Link="APRG_SH_NoStandalonePerdition" />
+    </CRequirement>
+    <CActorTurret id="AP_SH_PerditionTurretTurret">
+        <On Terms="TurretEnable.AP_SH_PerditionTurret" Send="Create" />
+    </CActorTurret>
+</Catalog>

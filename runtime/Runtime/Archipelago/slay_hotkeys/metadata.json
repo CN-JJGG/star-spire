@@ -1,0 +1,4078 @@
+{
+  "version": 1,
+  "build_id": "b72a18475ab7462983b13cf2be989c6f",
+  "source_db": "C:\\Program Files (x86)\\StarCraft II\\星际尖塔工作区\\翻译准备\\1.3.0验证\\感染部队攻击炮塔触须与变异修复-20261030\\catalog-query\\catalog.sqlite",
+  "counts": {
+    "units": 833,
+    "reachable_clickable_rows": 6219,
+    "unique_buttons": 1509,
+    "new_defaults": 301,
+    "button_patches": 501,
+    "unit_alias_patches": 4,
+    "submenu_clickable_rows": 483
+  },
+  "unit_alias_overrides": {
+    "AP_DH_DehakaCoop": "AP_DH_DehakaCoop",
+    "AP_RG_HellionMengskTank": "AP_RG_HellionMengsk",
+    "AP_SpineCrawlerUprooted": "AP_SpineCrawler",
+    "AP_InfestedStukov": "AP_InfestedStukov"
+  },
+  "button_alias_overrides": {
+    "AP_WidowMineAttack": "AP_WidowMineAttack",
+    "AP_SH_SiegeTankJumpJet": "AP_SH_SiegeTankJumpJet",
+    "APRogueIG_EquipTrooperswithWeapons": "APRogueIG_EquipTrooperswithWeapons",
+    "AP_BM_Tarrasque_DevourTorrasque": "AP_BM_Tarrasque_DevourTorrasque",
+    "AP_CarrierRepairDroneHeal": "AP_CarrierRepairDroneHeal",
+    "AP_RG_HellionMengskSpeedBoostDisable": "AP_RG_HellionMengskSpeedBoost",
+    "AP_RG_DisableLoadAbilities": "AP_RG_DisableLoadAbilities",
+    "AP_RG_EnableLoadAbilities": "AP_RG_EnableLoadAbilities",
+    "AP_RG_MengskReaperStash": "AP_RG_MengskReaperStash",
+    "AP_SH_ImmortalBarrierBase": "AP_SH_ImmortalBarrierBase",
+    "AP_SH_TrainInfestor": "AP_SH_TrainInfestor",
+    "SummonNydusCanalAttacker": "SummonNydusCanalAttacker",
+    "SummonNydusCanalCreeper": "SummonNydusCanalCreeper"
+  },
+  "invalid_alias_repairs": [
+    {
+      "button": "APRogueIG_EquipTrooperswithWeapons",
+      "before": "EquiperTrooperswithWeapons",
+      "after": "APRogueIG_EquipTrooperswithWeapons",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_BM_Tarrasque_DevourTorrasque",
+      "before": "Headbutt",
+      "after": "AP_BM_Tarrasque_DevourTorrasque",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_CarrierRepairDroneHeal",
+      "before": "CarrierRepairDroneHeal",
+      "after": "AP_CarrierRepairDroneHeal",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_RG_HellionMengskSpeedBoostDisable",
+      "before": "HellionMengskSpeedBoost",
+      "after": "AP_RG_HellionMengskSpeedBoost",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_RG_DisableLoadAbilities",
+      "before": "DisablefromArmySelect",
+      "after": "AP_RG_DisableLoadAbilities",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_RG_EnableLoadAbilities",
+      "before": "EnablefromArmySelect",
+      "after": "AP_RG_EnableLoadAbilities",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_RG_MengskReaperStash",
+      "before": "KD8Charge",
+      "after": "AP_RG_MengskReaperStash",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_SH_ImmortalBarrierBase",
+      "before": "AP_SH_ImmortalOverload",
+      "after": "AP_SH_ImmortalBarrierBase",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "AP_SH_TrainInfestor",
+      "before": "AP_SH_TrainInfestedTerran",
+      "after": "AP_SH_TrainInfestor",
+      "reason": "old alias target absent from active Button catalog"
+    },
+    {
+      "button": "SummonNydusCanalAttacker",
+      "before": "",
+      "after": "SummonNydusCanalAttacker",
+      "reason": "clickable user command has empty customization identity"
+    },
+    {
+      "button": "SummonNydusCanalCreeper",
+      "before": "",
+      "after": "SummonNydusCanalCreeper",
+      "reason": "clickable user command has empty customization identity"
+    }
+  ],
+  "new_default_conflicts": [],
+  "locale_added_anchors": {
+    "enUS": 422,
+    "zhCN": 422
+  },
+  "existing_authored_defaults_copied_to_native_GameHotkeys": {
+    "enUS": 123,
+    "zhCN": 123
+  },
+  "existing_nonempty_locale_defaults_preserved": true,
+  "uncovered_clickable_buttons": [],
+  "empty_editor_button_aliases": [],
+  "modified_fields": [
+    "CButton.Hotkey",
+    "CButton.HotkeyAlias",
+    "CUnit.HotkeyAlias"
+  ],
+  "preserved_fields": [
+    "CButton.HotkeySet",
+    "CButton.Universal",
+    "CUnit.HotkeyCategory",
+    "CUnit.GlossaryCategory",
+    "CUnit.SelectAlias"
+  ],
+  "scope": "Reviewed UI roster and its real forms, only reachable command-card pages and installed user commands.",
+  "runtime_validated": false,
+  "original_hotkey_reference": "C:\\Program Files (x86)\\StarCraft II\\StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\CM\\CM_Core_Base.SC2Mod\\zhCN.SC2Data\\LocalizedData\\GameHotkeys.txt",
+  "defaults": [
+    {
+      "button": "AP_PS_Move",
+      "anchor": "Button/Hotkey/AP_PS_Move",
+      "value": "M",
+      "basis": "native_basic_command",
+      "reference": "Button/Hotkey/Move",
+      "alias_before": "AP_PS_Move",
+      "alias_after": "AP_PS_Move"
+    },
+    {
+      "button": "AP_PS_Attack",
+      "anchor": "Button/Hotkey/AP_PS_Attack",
+      "value": "A",
+      "basis": "native_basic_command",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "AP_PS_Attack",
+      "alias_after": "AP_PS_Attack"
+    },
+    {
+      "button": "AP_DH_PrimalTraitsBack",
+      "anchor": "Button/Hotkey/AP_DH_PrimalTraitsBack",
+      "value": "Escape",
+      "basis": "submenu_back",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalTraitsBack",
+      "alias_after": "AP_DH_PrimalTraitsBack"
+    },
+    {
+      "button": "AP_DH_PrimalTraitsMenu",
+      "anchor": "Button/Hotkey/AP_DH_PrimalTraitsMenu",
+      "value": "D",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalTraitsMenu",
+      "alias_after": "AP_DH_PrimalTraitsMenu"
+    },
+    {
+      "button": "AP_PS_BurrowDown",
+      "anchor": "Button/Hotkey/AP_PS_BurrowDown",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BurrowDown",
+      "alias_after": "AP_PS_BurrowDown"
+    },
+    {
+      "button": "AP_PS_BurrowUp",
+      "anchor": "Button/Hotkey/AP_PS_BurrowUp",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BurrowUp",
+      "alias_after": "AP_PS_BurrowUp"
+    },
+    {
+      "button": "AP_SH_MoreCommands",
+      "anchor": "Button/Hotkey/AP_SH_MoreCommands",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_MoreCommands",
+      "alias_after": "AP_SH_MoreCommands"
+    },
+    {
+      "button": "AP_PS_Rally",
+      "anchor": "Button/Hotkey/AP_PS_Rally",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Rally",
+      "alias_after": "AP_PS_Rally"
+    },
+    {
+      "button": "AttackWorker",
+      "anchor": "Button/Hotkey/AttackWorker",
+      "value": "A",
+      "basis": "native_basic_command",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "AttackWorker",
+      "alias_after": "AttackWorker"
+    },
+    {
+      "button": "AttackGhost",
+      "anchor": "Button/Hotkey/AttackGhost",
+      "value": "A",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AttackGhost",
+      "alias_after": "AttackGhost"
+    },
+    {
+      "button": "APRogueSHMainPage",
+      "anchor": "Button/Hotkey/APRogueSHMainPage",
+      "value": "Escape",
+      "basis": "submenu_back",
+      "reference": "",
+      "alias_before": "Cancel",
+      "alias_after": "Cancel"
+    },
+    {
+      "button": "AP_HealMengsk",
+      "anchor": "Button/Hotkey/AP_HealMengsk",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_HealMengsk",
+      "alias_after": "AP_HealMengsk"
+    },
+    {
+      "button": "AP_PS_Explode",
+      "anchor": "Button/Hotkey/AP_PS_Explode",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Explode",
+      "alias_after": "AP_PS_Explode"
+    },
+    {
+      "button": "AttackRedirect",
+      "anchor": "Button/Hotkey/AttackRedirect",
+      "value": "A /// A",
+      "basis": "existing_alias_default",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "Attack",
+      "alias_after": "Attack"
+    },
+    {
+      "button": "APRogueBuildDrakkenLaserDrillButton",
+      "anchor": "Button/Hotkey/APRogueBuildDrakkenLaserDrillButton",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueBuildDrakkenLaserDrillButton",
+      "alias_after": "APRogueBuildDrakkenLaserDrillButton"
+    },
+    {
+      "button": "AP_DH_CommanderPrestigeDehakaPackLeadersRetreat",
+      "anchor": "Button/Hotkey/AP_DH_CommanderPrestigeDehakaPackLeadersRetreat",
+      "value": "K",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/CommanderPrestigeDehakaPackLeadersRetreat",
+      "alias_before": "AP_DH_CommanderPrestigeDehakaPackLeadersRetreat",
+      "alias_after": "AP_DH_CommanderPrestigeDehakaPackLeadersRetreat"
+    },
+    {
+      "button": "AP_MissilePodsUpgraded",
+      "anchor": "Button/Hotkey/AP_MissilePodsUpgraded",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_MissilePodsUpgraded",
+      "alias_after": "AP_MissilePodsUpgraded"
+    },
+    {
+      "button": "AP_PS_SwarmQueenParasiticInvasion",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenParasiticInvasion",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenParasiticInvasion",
+      "alias_after": "AP_PS_SwarmQueenParasiticInvasion"
+    },
+    {
+      "button": "AP_PS_SwarmQueenRaptor",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenRaptor",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenRaptor",
+      "alias_after": "AP_PS_SwarmQueenRaptor"
+    },
+    {
+      "button": "AP_PS_SwarmQueenSwarmling",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenSwarmling",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenSwarmling",
+      "alias_after": "AP_PS_SwarmQueenSwarmling"
+    },
+    {
+      "button": "AP_PS_SwarmQueenZergling",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenZergling",
+      "value": "E",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenZergling",
+      "alias_after": "AP_PS_SwarmQueenZergling"
+    },
+    {
+      "button": "AP_SH_HercGrapple",
+      "anchor": "Button/Hotkey/AP_SH_HercGrapple",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_HercGrapple",
+      "alias_after": "AP_SH_HercGrapple"
+    },
+    {
+      "button": "AP_SH_InfestedAbomination",
+      "anchor": "Button/Hotkey/AP_SH_InfestedAbomination",
+      "value": "B /// B",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/InfestedAbomination",
+      "alias_before": "AP_SH_InfestedAbomination",
+      "alias_after": "AP_SH_InfestedAbomination"
+    },
+    {
+      "button": "APRogueIG_ArtilleryMengsk",
+      "anchor": "Button/Hotkey/APRogueIG_ArtilleryMengsk",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryMengsk",
+      "alias_after": "APRogueIG_ArtilleryMengsk"
+    },
+    {
+      "button": "APRogueIG_BunkerMengsk",
+      "anchor": "Button/Hotkey/APRogueIG_BunkerMengsk",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_BunkerMengsk",
+      "alias_after": "APRogueIG_BunkerMengsk"
+    },
+    {
+      "button": "APRogueIG_BunkerMengskDepotDrop",
+      "anchor": "Button/Hotkey/APRogueIG_BunkerMengsk",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_BunkerMengsk",
+      "alias_after": "APRogueIG_BunkerMengsk"
+    },
+    {
+      "button": "APRogueIM_Indoctrinate",
+      "anchor": "Button/Hotkey/APRogueIM_Indoctrinate",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_Indoctrinate",
+      "alias_after": "APRogueIM_Indoctrinate"
+    },
+    {
+      "button": "AP_250mmStrikeCannonsMengsk",
+      "anchor": "Button/Hotkey/AP_250mmStrikeCannonsMengsk",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_250mmStrikeCannonsMengsk",
+      "alias_after": "AP_250mmStrikeCannonsMengsk"
+    },
+    {
+      "button": "AP_330mmBarrageCannonsMengskTargetUnit",
+      "anchor": "Button/Hotkey/AP_330mmBarrageCannonsMengskTargetUnit",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_330mmBarrageCannonsMengskTargetUnit",
+      "alias_after": "AP_330mmBarrageCannonsMengskTargetUnit"
+    },
+    {
+      "button": "AP_DH_DehakaSpawnLocusts",
+      "anchor": "Button/Hotkey/AP_DH_DehakaSpawnLocusts",
+      "value": "C",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaSpawnLocusts",
+      "alias_before": "AP_DH_DehakaSpawnLocusts",
+      "alias_after": "AP_DH_DehakaSpawnLocusts"
+    },
+    {
+      "button": "AP_DH_DehakaSpawnLocustsBomb",
+      "anchor": "Button/Hotkey/AP_DH_DehakaSpawnLocustsBomb",
+      "value": "C",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaSpawnLocustsBomb",
+      "alias_before": "AP_DH_DehakaSpawnLocustsBomb",
+      "alias_after": "AP_DH_DehakaSpawnLocustsBomb"
+    },
+    {
+      "button": "AP_DH_PrimalBuildingRoot",
+      "anchor": "Button/Hotkey/AP_DH_PrimalBuildingRoot",
+      "value": "R",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/PrimalBuildingRoot",
+      "alias_before": "AP_DH_PrimalBuildingRoot",
+      "alias_after": "AP_DH_PrimalBuildingRoot"
+    },
+    {
+      "button": "AP_DH_SwarmHostBurrowDown",
+      "anchor": "Button/Hotkey/AP_DH_SwarmHostBurrowDown",
+      "value": "R /// R",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/SwarmHostBurrowDown",
+      "alias_before": "AP_DH_SwarmHostBurrowDown",
+      "alias_after": "AP_DH_SwarmHostBurrowDown"
+    },
+    {
+      "button": "AP_DH_SwarmHostBurrowUp",
+      "anchor": "Button/Hotkey/AP_DH_SwarmHostBurrowUp",
+      "value": "R /// R",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/SwarmHostBurrowUp",
+      "alias_before": "AP_DH_SwarmHostBurrowUp",
+      "alias_after": "AP_DH_SwarmHostBurrowUp"
+    },
+    {
+      "button": "AP_MagrailMunitionsMengsk",
+      "anchor": "Button/Hotkey/AP_MagrailMunitionsMengsk",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_MagrailMunitionsMengsk",
+      "alias_after": "AP_MagrailMunitionsMengsk"
+    },
+    {
+      "button": "AP_PS_Baneling",
+      "anchor": "Button/Hotkey/AP_PS_Baneling",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Baneling",
+      "alias_after": "AP_PS_Baneling"
+    },
+    {
+      "button": "AP_PS_DisableBuildingAttack",
+      "anchor": "Button/Hotkey/AP_PS_DisableBuildingAttack",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_DisableBuildingAttack",
+      "alias_after": "AP_PS_DisableBuildingAttack"
+    },
+    {
+      "button": "AP_PS_EnableBuildingAttack",
+      "anchor": "Button/Hotkey/AP_PS_EnableBuildingAttack",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_EnableBuildingAttack",
+      "alias_after": "AP_PS_EnableBuildingAttack"
+    },
+    {
+      "button": "AP_PS_HydraliskFrenzy",
+      "anchor": "Button/Hotkey/AP_PS_HydraliskFrenzy",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_HydraliskFrenzy",
+      "alias_after": "AP_PS_HydraliskFrenzy"
+    },
+    {
+      "button": "AP_PS_PlanetCracker",
+      "anchor": "Button/Hotkey/AP_PS_PlanetCracker",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_PlanetCracker",
+      "alias_after": "AP_PS_PlanetCracker"
+    },
+    {
+      "button": "AP_PS_StopRoachBurrowed",
+      "anchor": "Button/Hotkey/AP_PS_StopRoachBurrowed",
+      "value": "S /// S",
+      "basis": "existing_alias_default",
+      "reference": "Button/Hotkey/Stop",
+      "alias_before": "Stop",
+      "alias_after": "Stop"
+    },
+    {
+      "button": "AP_PS_SwarmQueenCorpser",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenCorpser",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenCorpser",
+      "alias_after": "AP_PS_SwarmQueenCorpser"
+    },
+    {
+      "button": "AP_PS_SwarmQueenRoach",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenRoach",
+      "value": "R",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenRoach",
+      "alias_after": "AP_PS_SwarmQueenRoach"
+    },
+    {
+      "button": "AP_PS_SwarmQueenVile",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenVile",
+      "value": "T",
+      "basis": "reviewed_basic_attack_conflict_resolution",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "AP_PS_SwarmQueenVile",
+      "alias_after": "AP_PS_SwarmQueenVile"
+    },
+    {
+      "button": "AP_RG_ReaperMengskAttackSpeedBoost",
+      "anchor": "Button/Hotkey/AP_RG_ReaperMengskAttackSpeedBoost",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_RG_ReaperMengskAttackSpeedBoost",
+      "alias_after": "AP_RG_ReaperMengskAttackSpeedBoost"
+    },
+    {
+      "button": "AP_Repair",
+      "anchor": "Button/Hotkey/AP_Repair",
+      "value": "R /// R",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/Repair",
+      "alias_before": "AP_Repair",
+      "alias_after": "AP_Repair"
+    },
+    {
+      "button": "AP_SH_DOMGhostPersonalDefensiveMatrix",
+      "anchor": "Button/Hotkey/AP_SH_DOMGhostPersonalDefensiveMatrix",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_DOMGhostPersonalDefensiveMatrix",
+      "alias_after": "AP_SH_DOMGhostPersonalDefensiveMatrix"
+    },
+    {
+      "button": "AP_SH_DeploySpiderMines",
+      "anchor": "Button/Hotkey/AP_SH_DeploySpiderMines",
+      "value": "R",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DeploySpiderMines",
+      "alias_before": "AP_SH_DeploySpiderMines",
+      "alias_after": "AP_SH_DeploySpiderMines"
+    },
+    {
+      "button": "AP_SH_Hyperjump",
+      "anchor": "Button/Hotkey/AP_SH_Hyperjump",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_Hyperjump",
+      "alias_after": "AP_SH_Hyperjump"
+    },
+    {
+      "button": "AP_SH_LiberatorAGMode",
+      "anchor": "Button/Hotkey/AP_SH_LiberatorAGMode",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_LiberatorAGMode",
+      "alias_after": "AP_SH_LiberatorAGMode"
+    },
+    {
+      "button": "AP_SH_Overlord",
+      "anchor": "Button/Hotkey/AP_SH_Overlord",
+      "value": "V /// V",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/Overlord",
+      "alias_before": "AP_SH_Overlord",
+      "alias_after": "AP_SH_Overlord"
+    },
+    {
+      "button": "AP_SH_ProductRecruit_Adrian",
+      "anchor": "Button/Hotkey/AP_SH_ProductRecruit_Adrian",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductRecruit_Adrian",
+      "alias_after": "AP_SH_ProductRecruit_Adrian"
+    },
+    {
+      "button": "AP_SH_ProductRecruit_BrocktheHERC",
+      "anchor": "Button/Hotkey/AP_SH_ProductRecruit_BrocktheHERC",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductRecruit_BrocktheHERC",
+      "alias_after": "AP_SH_ProductRecruit_BrocktheHERC"
+    },
+    {
+      "button": "AP_SH_ProductRecruit_ZaGara",
+      "anchor": "Button/Hotkey/AP_SH_ProductRecruit_ZaGara",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductRecruit_ZaGara",
+      "alias_after": "AP_SH_ProductRecruit_ZaGara"
+    },
+    {
+      "button": "AP_SH_ProductTrain_InfestedHERC",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_InfestedHERC",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductTrain_InfestedHERC",
+      "alias_after": "AP_SH_ProductTrain_InfestedHERC"
+    },
+    {
+      "button": "AP_SH_ProductTrain_InfestedThor",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_InfestedThor",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_ProductTrain_InfestedThor",
+      "alias_after": "AP_SH_ProductTrain_InfestedThor"
+    },
+    {
+      "button": "AP_SH_Queen",
+      "anchor": "Button/Hotkey/AP_SH_Queen",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_Queen",
+      "alias_after": "AP_SH_Queen"
+    },
+    {
+      "button": "AP_SH_SiegeTankJumpJet",
+      "anchor": "Button/Hotkey/DeploySpiderMines",
+      "value": "B",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/SiegeTankJumpJet",
+      "alias_before": "AP_SH_DeploySpiderMines",
+      "alias_after": "AP_SH_SiegeTankJumpJet"
+    },
+    {
+      "button": "AP_SH_SpiderMine",
+      "anchor": "Button/Hotkey/AP_SH_SpiderMine",
+      "value": "E /// E",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/SpiderMine",
+      "alias_before": "AP_SH_SpiderMine",
+      "alias_after": "AP_SH_SpiderMine"
+    },
+    {
+      "button": "AttackBuildingPFort",
+      "anchor": "Button/Hotkey/AttackBuildingPFort",
+      "value": "A /// A",
+      "basis": "existing_alias_default",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "Attack",
+      "alias_after": "Attack"
+    },
+    {
+      "button": "APRogueBoyfriend_Consumption",
+      "anchor": "Button/Hotkey/APRogueBoyfriend_Consumption",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueBoyfriend_Consumption",
+      "alias_after": "APRogueBoyfriend_Consumption"
+    },
+    {
+      "button": "APRogueBoyfriend_MindBlast",
+      "anchor": "Button/Hotkey/APRogueBoyfriend_MindBlast",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueBoyfriend_MindBlast",
+      "alias_after": "APRogueBoyfriend_MindBlast"
+    },
+    {
+      "button": "APRogueBoyfriend_VoodooShield",
+      "anchor": "Button/Hotkey/APRogueBoyfriend_VoodooShield",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueBoyfriend_VoodooShield",
+      "alias_after": "APRogueBoyfriend_VoodooShield"
+    },
+    {
+      "button": "APRogueHTXL_ChargeGG",
+      "anchor": "Button/Hotkey/APRogueHTXL_ChargeGG",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueHTXL_ChargeGG",
+      "alias_after": "APRogueHTXL_ChargeGG"
+    },
+    {
+      "button": "APRogueHTXL_VoidZealotWhirlwindG",
+      "anchor": "Button/Hotkey/APRogueHTXL_VoidZealotWhirlwindG",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueHTXL_VoidZealotWhirlwindG",
+      "alias_after": "APRogueHTXL_VoidZealotWhirlwindG"
+    },
+    {
+      "button": "APRogueHTXL_ZealotShieldCapacitorG",
+      "anchor": "Button/Hotkey/APRogueHTXL_ZealotShieldCapacitorG",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueHTXL_ZealotShieldCapacitorG",
+      "alias_after": "APRogueHTXL_ZealotShieldCapacitorG"
+    },
+    {
+      "button": "APRogueHybrid_HydraliskBlinkMultipleG",
+      "anchor": "Button/Hotkey/APRogueHybrid_HydraliskBlinkMultipleG",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueHybrid_HydraliskBlinkMultipleG",
+      "alias_after": "APRogueHybrid_HydraliskBlinkMultipleG"
+    },
+    {
+      "button": "APRogueHybrid_RoachOverloadG",
+      "anchor": "Button/Hotkey/APRogueHybrid_RoachOverloadG",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueHybrid_RoachOverloadG",
+      "alias_after": "APRogueHybrid_RoachOverloadG"
+    },
+    {
+      "button": "APRogueIG_ArtilleryHoldFire",
+      "anchor": "Button/Hotkey/APRogueIG_ArtilleryHoldFire",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryHoldFire",
+      "alias_after": "APRogueIG_ArtilleryHoldFire"
+    },
+    {
+      "button": "APRogueIG_ArtilleryMengskBombardment",
+      "anchor": "Button/Hotkey/APRogueIG_ArtilleryMengskBombardment",
+      "value": "E",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryMengskBombardment",
+      "alias_after": "APRogueIG_ArtilleryMengskBombardment"
+    },
+    {
+      "button": "APRogueIG_ArtilleryMengskExperimentalStrike",
+      "anchor": "Button/Hotkey/APRogueIG_ArtilleryMengskExperimentalStrike",
+      "value": "R",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryMengskExperimentalStrike",
+      "alias_after": "APRogueIG_ArtilleryMengskExperimentalStrike"
+    },
+    {
+      "button": "APRogueIG_ArtilleryMengskLoad",
+      "anchor": "Button/Hotkey/APRogueIG_ArtilleryMengskLoad",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryMengskLoad",
+      "alias_after": "APRogueIG_ArtilleryMengskLoad"
+    },
+    {
+      "button": "APRogueIG_ArtilleryMengskUnloadAll",
+      "anchor": "Button/Hotkey/APRogueIG_ArtilleryMengskUnloadAll",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryMengskUnloadAll",
+      "alias_after": "APRogueIG_ArtilleryMengskUnloadAll"
+    },
+    {
+      "button": "APRogueIG_BunkerDepotMengskLoad",
+      "anchor": "Button/Hotkey/APRogueIG_BunkerDepotMengskLoad",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_BunkerDepotMengskLoad",
+      "alias_after": "APRogueIG_BunkerDepotMengskLoad"
+    },
+    {
+      "button": "APRogueIG_BunkerDepotMengskUnloadAll",
+      "anchor": "Button/Hotkey/APRogueIG_BunkerDepotMengskUnloadAll",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_ArtilleryMengskUnloadAll",
+      "alias_after": "APRogueIG_ArtilleryMengskUnloadAll"
+    },
+    {
+      "button": "APRogueIG_BunkerMengskSalvage",
+      "anchor": "Button/Hotkey/APRogueIG_BunkerMengskSalvage",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_BunkerMengskSalvage",
+      "alias_after": "APRogueIG_BunkerMengskSalvage"
+    },
+    {
+      "button": "APRogueIG_EquipTrooperswithWeapons",
+      "anchor": "Button/Hotkey/APRogueIG_EquipTrooperswithWeapons",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "EquiperTrooperswithWeapons",
+      "alias_after": "APRogueIG_EquipTrooperswithWeapons"
+    },
+    {
+      "button": "APRogueIG_MengskSalvage",
+      "anchor": "Button/Hotkey/APRogueIG_MengskSalvage",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_BunkerMengskSalvage",
+      "alias_after": "APRogueIG_BunkerMengskSalvage"
+    },
+    {
+      "button": "APRogueIG_SCVMengskEnlist",
+      "anchor": "Button/Hotkey/APRogueIG_SCVMengskEnlist",
+      "value": "G",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_SCVMengskEnlist",
+      "alias_after": "APRogueIG_SCVMengskEnlist"
+    },
+    {
+      "button": "APRogueIG_SCVMengskEnlistCC",
+      "anchor": "Button/Hotkey/APRogueIG_SCVMengskEnlistCC",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIG_SCVMengskEnlistCC",
+      "alias_after": "APRogueIG_SCVMengskEnlistCC"
+    },
+    {
+      "button": "APRogueIG_SetArtilleryMengskRallyPoint",
+      "anchor": "Button/Hotkey/APRogueIG_SetArtilleryMengskRallyPoint",
+      "value": "G",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_SetArtilleryMengskRallyPoint",
+      "alias_after": "APRogueIG_SetArtilleryMengskRallyPoint"
+    },
+    {
+      "button": "APRogueIG_SetSupplyBunkerRallyPoint",
+      "anchor": "Button/Hotkey/APRogueIG_SetSupplyBunkerRallyPoint",
+      "value": "G",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_SetArtilleryMengskRallyPoint",
+      "alias_after": "APRogueIG_SetArtilleryMengskRallyPoint"
+    },
+    {
+      "button": "APRogueIG_TrooperDisengageCQC",
+      "anchor": "Button/Hotkey/APRogueIG_TrooperDisengageCQC",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperDisengageCQC",
+      "alias_after": "APRogueIG_TrooperDisengageCQC"
+    },
+    {
+      "button": "APRogueIG_TrooperEngageCQCOn",
+      "anchor": "Button/Hotkey/TrooperEngageCQQOn",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperEngageCQCOn",
+      "alias_after": "APRogueIG_TrooperEngageCQCOn"
+    },
+    {
+      "button": "APRogueIG_TrooperMengskEnlistCC",
+      "anchor": "Button/Hotkey/APRogueIG_TrooperMengskEnlistCC",
+      "value": "E",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperMengskEnlistCC",
+      "alias_after": "APRogueIG_TrooperMengskEnlistCC"
+    },
+    {
+      "button": "APRogueIG_TrooperMengskSpecializeAA2",
+      "anchor": "Button/Hotkey/APRogueIG_TrooperMengskSpecializeAA2",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperMengskSpecializeAA",
+      "alias_after": "APRogueIG_TrooperMengskSpecializeAA"
+    },
+    {
+      "button": "APRogueIG_TrooperMengskSpecializeFlamethrower2",
+      "anchor": "Button/Hotkey/APRogueIG_TrooperMengskSpecializeFlamethrower2",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperMengskSpecializeFlamethrower",
+      "alias_after": "APRogueIG_TrooperMengskSpecializeFlamethrower"
+    },
+    {
+      "button": "APRogueIG_TrooperMengskSpecializeImproved2",
+      "anchor": "Button/Hotkey/APRogueIG_TrooperMengskSpecializeImproved2",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperMengskSpecializeImproved",
+      "alias_after": "APRogueIG_TrooperMengskSpecializeImproved"
+    },
+    {
+      "button": "APRogueIG_TrooperMengskSpecializeSonicGun2",
+      "anchor": "Button/Hotkey/APRogueIG_TrooperMengskSpecializeSonicGun2",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_TrooperMengskSpecializeSonicGun",
+      "alias_after": "APRogueIG_TrooperMengskSpecializeSonicGun"
+    },
+    {
+      "button": "APRogueIG_WeaponsFreeArtillery",
+      "anchor": "Button/Hotkey/APRogueIG_WeaponsFreeArtillery",
+      "value": "D",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIG_WeaponsFreeArtillery",
+      "alias_after": "APRogueIG_WeaponsFreeArtillery"
+    },
+    {
+      "button": "APRogueIM_ArtilleryMengskBombardment",
+      "anchor": "Button/Hotkey/APRogueIM_ArtilleryMengskBombardment",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_ArtilleryMengskBombardment",
+      "alias_after": "APRogueIM_ArtilleryMengskBombardment"
+    },
+    {
+      "button": "APRogueIM_EquipSniper",
+      "anchor": "Button/Hotkey/APRogueIM_EquipSniper",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIM_EquipSniper",
+      "alias_after": "APRogueIM_EquipSniper"
+    },
+    {
+      "button": "APRogueIM_EquipSonic",
+      "anchor": "Button/Hotkey/APRogueIM_EquipSonic",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_EquipSonic",
+      "alias_after": "APRogueIM_EquipSonic"
+    },
+    {
+      "button": "APRogueIM_EquipVanguard",
+      "anchor": "Button/Hotkey/APRogueIM_EquipVanguard",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_EquipVanguard",
+      "alias_after": "APRogueIM_EquipVanguard"
+    },
+    {
+      "button": "APRogueIM_Load",
+      "anchor": "Button/Hotkey/APRogueIM_Load",
+      "value": "L /// L",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/Load",
+      "alias_before": "APRogueIM_Load",
+      "alias_after": "APRogueIM_Load"
+    },
+    {
+      "button": "APRogueIM_Overload",
+      "anchor": "Button/Hotkey/APRogueIM_Overload",
+      "value": "D",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_Overload",
+      "alias_after": "APRogueIM_Overload"
+    },
+    {
+      "button": "APRogueIM_Pollution",
+      "anchor": "Button/Hotkey/APRogueIM_Pollution",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_Pollution",
+      "alias_after": "APRogueIM_Pollution"
+    },
+    {
+      "button": "APRogueIM_RavenMengsk",
+      "anchor": "Button/Hotkey/APRogueIM_RavenMengsk",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIM_RavenMengsk",
+      "alias_after": "APRogueIM_RavenMengsk"
+    },
+    {
+      "button": "APRogueIM_Requisition",
+      "anchor": "Button/Hotkey/APRogueIM_Requisition",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIM_Requisition",
+      "alias_after": "APRogueIM_Requisition"
+    },
+    {
+      "button": "APRogueIM_SupportUnits",
+      "anchor": "Button/Hotkey/APRogueIM_SupportUnits",
+      "value": "R",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "APRogueIM_SupportUnits",
+      "alias_after": "APRogueIM_SupportUnits"
+    },
+    {
+      "button": "APRogueIM_Unload",
+      "anchor": "Button/Hotkey/APRogueIM_Unload",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIM_Unload",
+      "alias_after": "APRogueIM_Unload"
+    },
+    {
+      "button": "APRogueIronNestDogs1",
+      "anchor": "Button/Hotkey/APRogueIronNestDogs1",
+      "value": "R",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "APRogueIronNestDogs1",
+      "alias_after": "APRogueIronNestDogs1"
+    },
+    {
+      "button": "AP_BM_LB_Bunker",
+      "anchor": "Button/Hotkey/AP_BM_LB_Bunker",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_Bunker",
+      "alias_after": "AP_BM_LB_Bunker"
+    },
+    {
+      "button": "AP_BM_LB_CommandCenter",
+      "anchor": "Button/Hotkey/AP_BM_LB_CommandCenter",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_CommandCenter",
+      "alias_after": "AP_BM_LB_CommandCenter"
+    },
+    {
+      "button": "AP_BM_LB_DevastatorTurret",
+      "anchor": "Button/Hotkey/AP_BM_LB_DevastatorTurret",
+      "value": "R",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_DevastatorTurret",
+      "alias_after": "AP_BM_LB_DevastatorTurret"
+    },
+    {
+      "button": "AP_BM_LB_Hatchery",
+      "anchor": "Button/Hotkey/AP_BM_LB_Hatchery",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_Hatchery",
+      "alias_after": "AP_BM_LB_Hatchery"
+    },
+    {
+      "button": "AP_BM_LB_InfestedBunker",
+      "anchor": "Button/Hotkey/AP_BM_LB_InfestedBunker",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_InfestedBunker",
+      "alias_after": "AP_BM_LB_InfestedBunker"
+    },
+    {
+      "button": "AP_BM_LB_InfestedCommandCenter",
+      "anchor": "Button/Hotkey/AP_BM_LB_InfestedCommandCenter",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_InfestedCommandCenter",
+      "alias_after": "AP_BM_LB_InfestedCommandCenter"
+    },
+    {
+      "button": "AP_BM_LB_InfestedMissileTurret",
+      "anchor": "Button/Hotkey/AP_BM_LB_InfestedMissileTurret",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_InfestedMissileTurret",
+      "alias_after": "AP_BM_LB_InfestedMissileTurret"
+    },
+    {
+      "button": "AP_BM_LB_KhaydarinMonolith",
+      "anchor": "Button/Hotkey/AP_BM_LB_KhaydarinMonolith",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_KhaydarinMonolith",
+      "alias_after": "AP_BM_LB_KhaydarinMonolith"
+    },
+    {
+      "button": "AP_BM_LB_MissileTurret",
+      "anchor": "Button/Hotkey/AP_BM_LB_MissileTurret",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_MissileTurret",
+      "alias_after": "AP_BM_LB_MissileTurret"
+    },
+    {
+      "button": "AP_BM_LB_Nexus",
+      "anchor": "Button/Hotkey/AP_BM_LB_Nexus",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_Nexus",
+      "alias_after": "AP_BM_LB_Nexus"
+    },
+    {
+      "button": "AP_BM_LB_PerditionTurret",
+      "anchor": "Button/Hotkey/AP_BM_LB_PerditionTurret",
+      "value": "T",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_PerditionTurret",
+      "alias_after": "AP_BM_LB_PerditionTurret"
+    },
+    {
+      "button": "AP_BM_LB_PhotonCannon",
+      "anchor": "Button/Hotkey/AP_BM_LB_PhotonCannon",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_PhotonCannon",
+      "alias_after": "AP_BM_LB_PhotonCannon"
+    },
+    {
+      "button": "AP_BM_LB_SpineCrawler",
+      "anchor": "Button/Hotkey/AP_BM_LB_SpineCrawler",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_SpineCrawler",
+      "alias_after": "AP_BM_LB_SpineCrawler"
+    },
+    {
+      "button": "AP_BM_LB_SporeCrawler",
+      "anchor": "Button/Hotkey/AP_BM_LB_SporeCrawler",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_LB_SporeCrawler",
+      "alias_after": "AP_BM_LB_SporeCrawler"
+    },
+    {
+      "button": "AP_BM_Tarrasque_DevourTorrasque",
+      "anchor": "Button/Hotkey/AP_BM_Tarrasque_DevourTorrasque",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "Headbutt",
+      "alias_after": "AP_BM_Tarrasque_DevourTorrasque"
+    },
+    {
+      "button": "AP_BM_Tarrasque_DevoursChildrenConsume",
+      "anchor": "Button/Hotkey/AP_BM_Tarrasque_DevoursChildrenConsume",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_Tarrasque_DevoursChildrenConsume",
+      "alias_after": "AP_BM_Tarrasque_DevoursChildrenConsume"
+    },
+    {
+      "button": "AP_BM_Tarrasque_SymbioteCarapace",
+      "anchor": "Button/Hotkey/AP_BM_Tarrasque_SymbioteCarapace",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_Tarrasque_SymbioteCarapace",
+      "alias_after": "AP_BM_Tarrasque_SymbioteCarapace"
+    },
+    {
+      "button": "AP_BM_Tarrasque_SymbioteSpikeBurst",
+      "anchor": "Button/Hotkey/AP_BM_Tarrasque_SymbioteSpikeBurst",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_BM_Tarrasque_SymbioteSpikeBurst",
+      "alias_after": "AP_BM_Tarrasque_SymbioteSpikeBurst"
+    },
+    {
+      "button": "AP_BansheeMengsk_BlackOpsAirstrike",
+      "anchor": "Button/Hotkey/AP_BansheeMengsk_BlackOpsAirstrike",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_BansheeMengsk_BlackOpsAirstrike",
+      "alias_after": "AP_BansheeMengsk_BlackOpsAirstrike"
+    },
+    {
+      "button": "AP_CarrierRepairDroneHeal",
+      "anchor": "Button/Hotkey/CarrierRepairDroneHeal",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "CarrierRepairDroneHeal",
+      "alias_after": "AP_CarrierRepairDroneHeal"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_10",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_10",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_10",
+      "alias_after": "AP_DH_AdvancedArmy_10"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_11",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_11",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_11",
+      "alias_after": "AP_DH_AdvancedArmy_11"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_3",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_3",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_3",
+      "alias_after": "AP_DH_AdvancedArmy_3"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_5",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_5",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_5",
+      "alias_after": "AP_DH_AdvancedArmy_5"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_6",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_6",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_6",
+      "alias_after": "AP_DH_AdvancedArmy_6"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_8",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_8",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_8",
+      "alias_after": "AP_DH_AdvancedArmy_8"
+    },
+    {
+      "button": "AP_DH_AdvancedArmy_9",
+      "anchor": "Button/Hotkey/AP_DH_AdvancedArmy_9",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_AdvancedArmy_9",
+      "alias_after": "AP_DH_AdvancedArmy_9"
+    },
+    {
+      "button": "AP_DH_BuildDehakaExtractor",
+      "anchor": "Button/Hotkey/AP_DH_BuildDehakaExtractor",
+      "value": "E",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/BuildDehakaExtractor",
+      "alias_before": "AP_DH_BuildDehakaExtractor",
+      "alias_after": "AP_DH_BuildDehakaExtractor"
+    },
+    {
+      "button": "AP_DH_CoopMurvarSpawnCreepers",
+      "anchor": "Button/Hotkey/AP_DH_CoopMurvarSpawnCreepers",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/CoopMurvarSpawnCreepers",
+      "alias_before": "AP_DH_CoopMurvarSpawnCreepers",
+      "alias_after": "AP_DH_CoopMurvarSpawnCreepers"
+    },
+    {
+      "button": "AP_DH_DakrunCrashingCharge",
+      "anchor": "Button/Hotkey/AP_DH_DakrunCrashingCharge",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DakrunCrashingCharge",
+      "alias_before": "AP_DH_DakrunCrashingCharge",
+      "alias_after": "AP_DH_DakrunCrashingCharge"
+    },
+    {
+      "button": "AP_DH_DehakaBarracks",
+      "anchor": "Button/Hotkey/AP_DH_DehakaBarracks",
+      "value": "B",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaBarracks",
+      "alias_before": "AP_DH_DehakaBarracks",
+      "alias_after": "AP_DH_DehakaBarracks"
+    },
+    {
+      "button": "AP_DH_DehakaConsume",
+      "anchor": "Button/Hotkey/AP_DH_DehakaConsume",
+      "value": "E",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaConsume",
+      "alias_before": "AP_DH_DehakaConsume",
+      "alias_after": "AP_DH_DehakaConsume"
+    },
+    {
+      "button": "AP_DH_DehakaDakrunStructure",
+      "anchor": "Button/Hotkey/AP_DH_DehakaDakrunStructure",
+      "value": "D",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaDakrunStructure",
+      "alias_before": "AP_DH_DehakaDakrunStructure",
+      "alias_after": "AP_DH_DehakaDakrunStructure"
+    },
+    {
+      "button": "AP_DH_DehakaDakrunTopBar",
+      "anchor": "Button/Hotkey/AP_DH_DehakaDakrunTopBar",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaDakrunTopBar",
+      "alias_after": "AP_DH_DehakaDakrunTopBar"
+    },
+    {
+      "button": "AP_DH_DehakaDeepTunnel",
+      "anchor": "Button/Hotkey/AP_DH_DehakaDeepTunnel",
+      "value": "D",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaDeepTunnel",
+      "alias_before": "AP_DH_DehakaDeepTunnel",
+      "alias_after": "AP_DH_DehakaDeepTunnel"
+    },
+    {
+      "button": "AP_DH_DehakaDrone",
+      "anchor": "Button/Hotkey/AP_DH_DehakaDrone",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaDrone",
+      "alias_after": "AP_DH_DehakaDrone"
+    },
+    {
+      "button": "AP_DH_DehakaGlevigStructure",
+      "anchor": "Button/Hotkey/AP_DH_DehakaGlevigStructure",
+      "value": "A",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaGlevigStructure",
+      "alias_before": "AP_DH_DehakaGlevigStructure",
+      "alias_after": "AP_DH_DehakaGlevigStructure"
+    },
+    {
+      "button": "AP_DH_DehakaGlevigTopBar",
+      "anchor": "Button/Hotkey/AP_DH_DehakaGlevigTopBar",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaGlevigTopBar",
+      "alias_after": "AP_DH_DehakaGlevigTopBar"
+    },
+    {
+      "button": "AP_DH_DehakaGuardianMineCharge",
+      "anchor": "Button/Hotkey/AP_DH_DehakaGuardianMineCharge",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaGuardianMineCharge",
+      "alias_after": "AP_DH_DehakaGuardianMineCharge"
+    },
+    {
+      "button": "AP_DH_DehakaHatchery",
+      "anchor": "Button/Hotkey/AP_DH_DehakaHatchery",
+      "value": "H",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaHatchery",
+      "alias_before": "AP_DH_DehakaHatchery",
+      "alias_after": "AP_DH_DehakaHatchery"
+    },
+    {
+      "button": "AP_DH_DehakaHydralisk",
+      "anchor": "Button/Hotkey/AP_DH_DehakaHydralisk",
+      "value": "H",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaHydralisk",
+      "alias_before": "AP_DH_DehakaHydralisk",
+      "alias_after": "AP_DH_DehakaHydralisk"
+    },
+    {
+      "button": "AP_DH_DehakaHydraliskImpalerMerge",
+      "anchor": "Button/Hotkey/AP_DH_DehakaHydraliskImpalerMerge",
+      "value": "V",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaHydraliskImpalerMerge",
+      "alias_before": "AP_DH_DehakaHydraliskImpalerMerge",
+      "alias_after": "AP_DH_DehakaHydraliskImpalerMerge"
+    },
+    {
+      "button": "AP_DH_DehakaIntimidatingRoar",
+      "anchor": "Button/Hotkey/AP_DH_DehakaIntimidatingRoar",
+      "value": "W",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaIntimidatingRoar",
+      "alias_before": "AP_DH_DehakaIntimidatingRoar",
+      "alias_after": "AP_DH_DehakaIntimidatingRoar"
+    },
+    {
+      "button": "AP_DH_DehakaLeapStomp",
+      "anchor": "Button/Hotkey/AP_DH_DehakaLeapStomp",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaLeapStomp",
+      "alias_before": "AP_DH_DehakaLeapStomp",
+      "alias_after": "AP_DH_DehakaLeapStomp"
+    },
+    {
+      "button": "AP_DH_DehakaMurvarStructure",
+      "anchor": "Button/Hotkey/AP_DH_DehakaMurvarStructure",
+      "value": "S",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaMurvarStructure",
+      "alias_before": "AP_DH_DehakaMurvarStructure",
+      "alias_after": "AP_DH_DehakaMurvarStructure"
+    },
+    {
+      "button": "AP_DH_DehakaMurvarTopBar",
+      "anchor": "Button/Hotkey/AP_DH_DehakaMurvarTopBar",
+      "value": "G",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaMurvarTopBar",
+      "alias_after": "AP_DH_DehakaMurvarTopBar"
+    },
+    {
+      "button": "AP_DH_DehakaNydusDestroyer",
+      "anchor": "Button/Hotkey/AP_DH_DehakaNydusDestroyer",
+      "value": "Z",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaNydusDestroyer",
+      "alias_before": "AP_DH_DehakaNydusDestroyer",
+      "alias_after": "AP_DH_DehakaNydusDestroyer"
+    },
+    {
+      "button": "AP_DH_DehakaNydusDestroyerTimedNoFoodBeam",
+      "anchor": "Button/Hotkey/AP_DH_DehakaNydusDestroyerTimedNoFoodBeam",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaNydusDestroyerTimedNoFoodBeam",
+      "alias_before": "AP_DH_DehakaNydusDestroyerTimedNoFoodBeam",
+      "alias_after": "AP_DH_DehakaNydusDestroyerTimedNoFoodBeam"
+    },
+    {
+      "button": "AP_DH_DehakaNydusDestroyerTopBar",
+      "anchor": "Button/Hotkey/AP_DH_DehakaNydusDestroyerTopBar",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaNydusDestroyerTopBar",
+      "alias_after": "AP_DH_DehakaNydusDestroyerTopBar"
+    },
+    {
+      "button": "AP_DH_DehakaRavasaurMerge",
+      "anchor": "Button/Hotkey/AP_DH_DehakaRavasaurMerge",
+      "value": "V",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaRavasaurMerge",
+      "alias_before": "AP_DH_DehakaRavasaurMerge",
+      "alias_after": "AP_DH_DehakaRavasaurMerge"
+    },
+    {
+      "button": "AP_DH_DehakaRoach",
+      "anchor": "Button/Hotkey/AP_DH_DehakaRoach",
+      "value": "C",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaRoach",
+      "alias_before": "AP_DH_DehakaRoach",
+      "alias_after": "AP_DH_DehakaRoach"
+    },
+    {
+      "button": "AP_DH_DehakaRoachMerge",
+      "anchor": "Button/Hotkey/AP_DH_DehakaRoachMerge",
+      "value": "C",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaRoachMerge",
+      "alias_before": "AP_DH_DehakaRoachMerge",
+      "alias_after": "AP_DH_DehakaRoachMerge"
+    },
+    {
+      "button": "AP_DH_DehakaSwarmHost",
+      "anchor": "Button/Hotkey/AP_DH_DehakaSwarmHost",
+      "value": "W",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaSwarmHost",
+      "alias_before": "AP_DH_DehakaSwarmHost",
+      "alias_after": "AP_DH_DehakaSwarmHost"
+    },
+    {
+      "button": "AP_DH_DehakaSwarmHostMerge",
+      "anchor": "Button/Hotkey/AP_DH_DehakaSwarmHostMerge",
+      "value": "V",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaSwarmHostMerge",
+      "alias_before": "AP_DH_DehakaSwarmHostMerge",
+      "alias_after": "AP_DH_DehakaSwarmHostMerge"
+    },
+    {
+      "button": "AP_DH_DehakaTyrannozorFanOfKnives",
+      "anchor": "Button/Hotkey/AP_DH_DehakaTyrannozorFanOfKnives",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaTyrannozorFanOfKnives",
+      "alias_before": "AP_DH_DehakaTyrannozorFanOfKnives",
+      "alias_after": "AP_DH_DehakaTyrannozorFanOfKnives"
+    },
+    {
+      "button": "AP_DH_DehakaUltralisk",
+      "anchor": "Button/Hotkey/AP_DH_DehakaUltralisk",
+      "value": "U",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaUltralisk",
+      "alias_before": "AP_DH_DehakaUltralisk",
+      "alias_after": "AP_DH_DehakaUltralisk"
+    },
+    {
+      "button": "AP_DH_DehakaUltraliskMerge",
+      "anchor": "Button/Hotkey/AP_DH_DehakaUltraliskMerge",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_DehakaUltraliskMerge",
+      "alias_after": "AP_DH_DehakaUltraliskMerge"
+    },
+    {
+      "button": "AP_DH_DehakaZergling",
+      "anchor": "Button/Hotkey/AP_DH_DehakaZergling",
+      "value": "Z",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/DehakaZergling",
+      "alias_before": "AP_DH_DehakaZergling",
+      "alias_after": "AP_DH_DehakaZergling"
+    },
+    {
+      "button": "AP_DH_EvolveToLeviathan",
+      "anchor": "Button/Hotkey/AP_DH_EvolveToLeviathan",
+      "value": "L",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/EvolveToLeviathan",
+      "alias_before": "AP_DH_EvolveToLeviathan",
+      "alias_after": "AP_DH_EvolveToLeviathan"
+    },
+    {
+      "button": "AP_DH_GlevigFirebreath",
+      "anchor": "Button/Hotkey/AP_DH_GlevigFirebreath",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/GlevigFirebreath",
+      "alias_before": "AP_DH_GlevigFirebreath",
+      "alias_after": "AP_DH_GlevigFirebreath"
+    },
+    {
+      "button": "AP_DH_GlevigTunnel",
+      "anchor": "Button/Hotkey/AP_DH_GlevigTunnel",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_GlevigTunnel",
+      "alias_after": "AP_DH_GlevigTunnel"
+    },
+    {
+      "button": "AP_DH_GreaterNydusDestroyerDeepTunnel",
+      "anchor": "Button/Hotkey/AP_DH_GreaterNydusDestroyerDeepTunnel",
+      "value": "D",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/GreaterNydusDestroyerDeepTunnel",
+      "alias_before": "AP_DH_GreaterNydusDestroyerDeepTunnel",
+      "alias_after": "AP_DH_GreaterNydusDestroyerDeepTunnel"
+    },
+    {
+      "button": "AP_DH_InfoGenome",
+      "anchor": "Button/Hotkey/AP_DH_InfoGenome",
+      "value": "G",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_InfoGenome",
+      "alias_after": "AP_DH_InfoGenome"
+    },
+    {
+      "button": "AP_DH_MammothBreath",
+      "anchor": "Button/Hotkey/AP_DH_MammothBreath",
+      "value": "R",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/MammothBreath",
+      "alias_before": "AP_DH_MammothBreath",
+      "alias_after": "AP_DH_MammothBreath"
+    },
+    {
+      "button": "AP_DH_MurvarPukeCoop",
+      "anchor": "Button/Hotkey/AP_DH_MurvarPukeCoop",
+      "value": "W",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/MurvarPukeCoop",
+      "alias_before": "AP_DH_MurvarPukeCoop",
+      "alias_after": "AP_DH_MurvarPukeCoop"
+    },
+    {
+      "button": "AP_DH_NydusDestroyerBeam",
+      "anchor": "Button/Hotkey/AP_DH_NydusDestroyerBeam",
+      "value": "Q",
+      "basis": "official_original_hotkey_reference",
+      "reference": "Button/Hotkey/NydusDestroyerBeam",
+      "alias_before": "AP_DH_NydusDestroyerBeam",
+      "alias_after": "AP_DH_NydusDestroyerBeam"
+    },
+    {
+      "button": "AP_DH_NydusDestroyerDeepTunnel",
+      "anchor": "Button/Hotkey/AP_DH_NydusDestroyerDeepTunnel",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_DH_NydusDestroyerDeepTunnel",
+      "alias_after": "AP_DH_NydusDestroyerDeepTunnel"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_10_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_10_Button",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_10_Button",
+      "alias_after": "AP_DH_PrimalDuel_10_Button"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_11_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_11_Button",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_11_Button",
+      "alias_after": "AP_DH_PrimalDuel_11_Button"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_3_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_3_Button",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_3_Button",
+      "alias_after": "AP_DH_PrimalDuel_3_Button"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_5_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_5_Button",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_5_Button",
+      "alias_after": "AP_DH_PrimalDuel_5_Button"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_6_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_6_Button",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_6_Button",
+      "alias_after": "AP_DH_PrimalDuel_6_Button"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_8_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_8_Button",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_8_Button",
+      "alias_after": "AP_DH_PrimalDuel_8_Button"
+    },
+    {
+      "button": "AP_DH_PrimalDuel_9_Button",
+      "anchor": "Button/Hotkey/AP_DH_PrimalDuel_9_Button",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_PrimalDuel_9_Button",
+      "alias_after": "AP_DH_PrimalDuel_9_Button"
+    },
+    {
+      "button": "AP_DH_RallySCV",
+      "anchor": "Button/Hotkey/AP_DH_RallySCV",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_DH_RallySCV",
+      "alias_after": "AP_DH_RallySCV"
+    },
+    {
+      "button": "AP_EchidnaWormRally",
+      "anchor": "Button/Hotkey/AP_EchidnaWormRally",
+      "value": "G",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_EchidnaWormRally",
+      "alias_after": "AP_EchidnaWormRally"
+    },
+    {
+      "button": "AP_EchidnaWormRallyWorker",
+      "anchor": "Button/Hotkey/AP_EchidnaWormRallyWorker",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_EchidnaWormRallyWorker",
+      "alias_after": "AP_EchidnaWormRallyWorker"
+    },
+    {
+      "button": "AP_HealMengskPlusMech",
+      "anchor": "Button/Hotkey/AP_HealMengskPlusMech",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_HealMengskPlusMech",
+      "alias_after": "AP_HealMengskPlusMech"
+    },
+    {
+      "button": "AP_LiberatorMengskAAMode",
+      "anchor": "Button/Hotkey/AP_LiberatorMengskAAMode",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_LiberatorMengskAAMode",
+      "alias_after": "AP_LiberatorMengskAAMode"
+    },
+    {
+      "button": "AP_LiberatorMengskAGMode",
+      "anchor": "Button/Hotkey/AP_LiberatorMengskAGMode",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_LiberatorMengskAGMode",
+      "alias_after": "AP_LiberatorMengskAGMode"
+    },
+    {
+      "button": "AP_PE_NebulaMovingStorm",
+      "anchor": "Button/Hotkey/AP_PE_NebulaMovingStorm",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PE_NebulaMovingStorm",
+      "alias_after": "AP_PE_NebulaMovingStorm"
+    },
+    {
+      "button": "AP_PE_ReaffirmerAmmo",
+      "anchor": "Button/Hotkey/AP_PE_ReaffirmerAmmo",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PE_ReaffirmerAmmo",
+      "alias_after": "AP_PE_ReaffirmerAmmo"
+    },
+    {
+      "button": "AP_PE_ReaffirmerSwitchToReaffirmer",
+      "anchor": "Button/Hotkey/AP_PE_ReaffirmerSwitchToReaffirmer",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PE_ReaffirmerSwitchToReaffirmer",
+      "alias_after": "AP_PE_ReaffirmerSwitchToReaffirmer"
+    },
+    {
+      "button": "AP_PE_ReaffirmerTechnologies",
+      "anchor": "Button/Hotkey/AP_PE_ReaffirmerTechnologies",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PE_ReaffirmerTechnologies",
+      "alias_after": "AP_PE_ReaffirmerTechnologies"
+    },
+    {
+      "button": "AP_PS_AlarakDeadlyCharge",
+      "anchor": "Button/Hotkey/AP_PS_AlarakDeadlyCharge",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_AlarakDeadlyCharge",
+      "alias_after": "AP_PS_AlarakDeadlyCharge"
+    },
+    {
+      "button": "AP_PS_AlarakKnockback",
+      "anchor": "Button/Hotkey/AP_PS_AlarakKnockback",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_AlarakKnockback",
+      "alias_after": "AP_PS_AlarakKnockback"
+    },
+    {
+      "button": "AP_PS_ArtanisAstralWind",
+      "anchor": "Button/Hotkey/AP_PS_ArtanisAstralWind",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_ArtanisAstralWind",
+      "alias_after": "AP_PS_ArtanisAstralWind"
+    },
+    {
+      "button": "AP_PS_ArtanisLightningDash",
+      "anchor": "Button/Hotkey/AP_PS_ArtanisLightningDash",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_ArtanisLightningDash",
+      "alias_after": "AP_PS_ArtanisLightningDash"
+    },
+    {
+      "button": "AP_PS_AttackAllowsInvulnerable",
+      "anchor": "Button/Hotkey/AP_PS_AttackAllowsInvulnerable",
+      "value": "A",
+      "basis": "native_basic_command",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "AP_PS_AttackAllowsInvulnerable",
+      "alias_after": "AP_PS_AttackAllowsInvulnerable"
+    },
+    {
+      "button": "AP_PS_BioPlasmidDischarge",
+      "anchor": "Button/Hotkey/AP_PS_BioPlasmidDischarge",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BioPlasmidDischarge",
+      "alias_after": "AP_PS_BioPlasmidDischarge"
+    },
+    {
+      "button": "AP_PS_BioStasis",
+      "anchor": "Button/Hotkey/AP_PS_BioStasis",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BioStasis",
+      "alias_after": "AP_PS_BioStasis"
+    },
+    {
+      "button": "AP_PS_BuildCreepTumor",
+      "anchor": "Button/Hotkey/AP_PS_BuildCreepTumor",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BuildCreepTumor",
+      "alias_after": "AP_PS_BuildCreepTumor"
+    },
+    {
+      "button": "AP_PS_Consumption",
+      "anchor": "Button/Hotkey/AP_PS_Consumption",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Consumption",
+      "alias_after": "AP_PS_Consumption"
+    },
+    {
+      "button": "AP_PS_DeepTunnel",
+      "anchor": "Button/Hotkey/AP_PS_DeepTunnel",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_DeepTunnel",
+      "alias_after": "AP_PS_DeepTunnel"
+    },
+    {
+      "button": "AP_PS_DehakaHeal",
+      "anchor": "Button/Hotkey/AP_PS_DehakaHeal",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_DehakaHeal",
+      "alias_after": "AP_PS_DehakaHeal"
+    },
+    {
+      "button": "AP_PS_DehakaMirrorImage",
+      "anchor": "Button/Hotkey/AP_PS_DehakaMirrorImage",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_DehakaMirrorImage",
+      "alias_after": "AP_PS_DehakaMirrorImage"
+    },
+    {
+      "button": "AP_PS_Drag",
+      "anchor": "Button/Hotkey/AP_PS_Drag",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Drag",
+      "alias_after": "AP_PS_Drag"
+    },
+    {
+      "button": "AP_PS_DutchPlaceTurret",
+      "anchor": "Button/Hotkey/AP_PS_DutchPlaceTurret",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_DutchPlaceTurret",
+      "alias_after": "AP_PS_DutchPlaceTurret"
+    },
+    {
+      "button": "AP_PS_FenixSOACharge",
+      "anchor": "Button/Hotkey/AP_PS_FenixSOACharge",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_FenixSOACharge",
+      "alias_after": "AP_PS_FenixSOACharge"
+    },
+    {
+      "button": "AP_PS_FenixWhirlwind",
+      "anchor": "Button/Hotkey/AP_PS_FenixWhirlwind",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_FenixWhirlwind",
+      "alias_after": "AP_PS_FenixWhirlwind"
+    },
+    {
+      "button": "AP_PS_GenerateCreep",
+      "anchor": "Button/Hotkey/AP_PS_GenerateCreep",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_GenerateCreep",
+      "alias_after": "AP_PS_GenerateCreep"
+    },
+    {
+      "button": "AP_PS_GravitonBeam",
+      "anchor": "Button/Hotkey/AP_PS_GravitonBeam",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_GravitonBeam",
+      "alias_after": "AP_PS_GravitonBeam"
+    },
+    {
+      "button": "AP_PS_GrowHugeQueen",
+      "anchor": "Button/Hotkey/AP_PS_GrowHugeQueen",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_GrowHugeQueen",
+      "alias_after": "AP_PS_GrowHugeQueen"
+    },
+    {
+      "button": "AP_PS_GrowLargeQueen",
+      "anchor": "Button/Hotkey/AP_PS_GrowLargeQueen",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_GrowLargeQueen",
+      "alias_after": "AP_PS_GrowLargeQueen"
+    },
+    {
+      "button": "AP_PS_HeroNukeCalldown",
+      "anchor": "Button/Hotkey/AP_PS_HeroNukeCalldown",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_HeroNukeCalldown",
+      "alias_after": "AP_PS_HeroNukeCalldown"
+    },
+    {
+      "button": "AP_PS_HyperionYamatoGun",
+      "anchor": "Button/Hotkey/AP_PS_HyperionYamatoGun",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_HyperionYamatoGun",
+      "alias_after": "AP_PS_HyperionYamatoGun"
+    },
+    {
+      "button": "AP_PS_Impaler",
+      "anchor": "Button/Hotkey/AP_PS_Impaler",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Impaler",
+      "alias_after": "AP_PS_Impaler"
+    },
+    {
+      "button": "AP_PS_Interceptor",
+      "anchor": "Button/Hotkey/AP_PS_Interceptor",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Interceptor",
+      "alias_after": "AP_PS_Interceptor"
+    },
+    {
+      "button": "AP_PS_KarassPlasmaSurge",
+      "anchor": "Button/Hotkey/AP_PS_KarassPlasmaSurge",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_KarassPlasmaSurge",
+      "alias_after": "AP_PS_KarassPlasmaSurge"
+    },
+    {
+      "button": "AP_PS_LeviathanSpawnMutalisk",
+      "anchor": "Button/Hotkey/AP_PS_LeviathanSpawnMutalisk",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_LeviathanSpawnMutalisk",
+      "alias_after": "AP_PS_LeviathanSpawnMutalisk"
+    },
+    {
+      "button": "AP_PS_Lurker",
+      "anchor": "Button/Hotkey/AP_PS_Lurker",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Lurker",
+      "alias_after": "AP_PS_Lurker"
+    },
+    {
+      "button": "AP_PS_MindBlast",
+      "anchor": "Button/Hotkey/AP_PS_MindBlast",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_MindBlast",
+      "alias_after": "AP_PS_MindBlast"
+    },
+    {
+      "button": "AP_PS_MohandarOmnislash",
+      "anchor": "Button/Hotkey/AP_PS_MohandarOmnislash",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_MohandarOmnislash",
+      "alias_after": "AP_PS_MohandarOmnislash"
+    },
+    {
+      "button": "AP_PS_MorphMorphalisk",
+      "anchor": "Button/Hotkey/AP_PS_MorphMorphalisk",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_MorphMorphalisk",
+      "alias_after": "AP_PS_MorphMorphalisk"
+    },
+    {
+      "button": "AP_PS_MorphToOverseer",
+      "anchor": "Button/Hotkey/AP_PS_MorphToOverseer",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_MorphToOverseer",
+      "alias_after": "AP_PS_MorphToOverseer"
+    },
+    {
+      "button": "AP_PS_OdinBarrage",
+      "anchor": "Button/Hotkey/AP_PS_OdinBarrage",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_OdinBarrage",
+      "alias_after": "AP_PS_OdinBarrage"
+    },
+    {
+      "button": "AP_PS_OverlordTransportLoad",
+      "anchor": "Button/Hotkey/AP_PS_OverlordTransportLoad",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BunkerLoad",
+      "alias_after": "AP_PS_BunkerLoad"
+    },
+    {
+      "button": "AP_PS_OverlordTransportUnload",
+      "anchor": "Button/Hotkey/AP_PS_OverlordTransportUnload",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_BunkerUnloadAll",
+      "alias_after": "AP_PS_BunkerUnloadAll"
+    },
+    {
+      "button": "AP_PS_PhaseCannon",
+      "anchor": "Button/Hotkey/AP_PS_PhaseCannon",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_PhaseCannon",
+      "alias_after": "AP_PS_PhaseCannon"
+    },
+    {
+      "button": "AP_PS_PsiStorm",
+      "anchor": "Button/Hotkey/AP_PS_PsiStorm",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_PsiStorm",
+      "alias_after": "AP_PS_PsiStorm"
+    },
+    {
+      "button": "AP_PS_PurifierPowerDown",
+      "anchor": "Button/Hotkey/AP_PS_PurifierPowerDown",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_PurifierPowerDown",
+      "alias_after": "AP_PS_PurifierPowerDown"
+    },
+    {
+      "button": "AP_PS_PurifierPowerUp",
+      "anchor": "Button/Hotkey/AP_PS_PurifierPowerUp",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_PurifierPowerUp",
+      "alias_after": "AP_PS_PurifierPowerUp"
+    },
+    {
+      "button": "AP_PS_RaynorSnipe",
+      "anchor": "Button/Hotkey/AP_PS_RaynorSnipe",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_RaynorSnipe",
+      "alias_after": "AP_PS_RaynorSnipe"
+    },
+    {
+      "button": "AP_PS_Reclamation",
+      "anchor": "Button/Hotkey/AP_PS_Reclamation",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Reclamation",
+      "alias_after": "AP_PS_Reclamation"
+    },
+    {
+      "button": "AP_PS_SpawnBroodLord",
+      "anchor": "Button/Hotkey/AP_PS_SpawnBroodLord",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_SpawnBroodLord",
+      "alias_after": "AP_PS_SpawnBroodLord"
+    },
+    {
+      "button": "AP_PS_StopGenerateCreep",
+      "anchor": "Button/Hotkey/AP_PS_StopGenerateCreep",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_StopGenerateCreep",
+      "alias_after": "AP_PS_StopGenerateCreep"
+    },
+    {
+      "button": "AP_PS_SwarmQueenHydralisk",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenHydralisk",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenHydralisk",
+      "alias_after": "AP_PS_SwarmQueenHydralisk"
+    },
+    {
+      "button": "AP_PS_SwarmQueenHydraliskImpaler",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenHydraliskImpaler",
+      "value": "D",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenHydraliskImpaler",
+      "alias_after": "AP_PS_SwarmQueenHydraliskImpaler"
+    },
+    {
+      "button": "AP_PS_SwarmQueenHydraliskLurker",
+      "anchor": "Button/Hotkey/AP_PS_SwarmQueenHydraliskLurker",
+      "value": "F",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_PS_SwarmQueenHydraliskLurker",
+      "alias_after": "AP_PS_SwarmQueenHydraliskLurker"
+    },
+    {
+      "button": "AP_PS_TossGrenadeTychus",
+      "anchor": "Button/Hotkey/AP_PS_TossGrenadeTychus",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_TossGrenadeTychus",
+      "alias_after": "AP_PS_TossGrenadeTychus"
+    },
+    {
+      "button": "AP_PS_Transfusion",
+      "anchor": "Button/Hotkey/AP_PS_Transfusion",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Transfusion",
+      "alias_after": "AP_PS_Transfusion"
+    },
+    {
+      "button": "AP_PS_VoidShieldCapacitor",
+      "anchor": "Button/Hotkey/AP_PS_VoidShieldCapacitor",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_VoidShieldCapacitor",
+      "alias_after": "AP_PS_VoidShieldCapacitor"
+    },
+    {
+      "button": "AP_PS_VoodooShield",
+      "anchor": "Button/Hotkey/AP_PS_VoodooShield",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_VoodooShield",
+      "alias_after": "AP_PS_VoodooShield"
+    },
+    {
+      "button": "AP_PS_VorazunBlink",
+      "anchor": "Button/Hotkey/AP_PS_VorazunBlink",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_VorazunBlink",
+      "alias_after": "AP_PS_VorazunBlink"
+    },
+    {
+      "button": "AP_PS_Vortex",
+      "anchor": "Button/Hotkey/AP_PS_Vortex",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_Vortex",
+      "alias_after": "AP_PS_Vortex"
+    },
+    {
+      "button": "AP_PS_ZeratulBlink",
+      "anchor": "Button/Hotkey/AP_PS_ZeratulBlink",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_ZeratulBlink",
+      "alias_after": "AP_PS_ZeratulBlink"
+    },
+    {
+      "button": "AP_PS_ZeratulStun",
+      "anchor": "Button/Hotkey/AP_PS_ZeratulStun",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_PS_ZeratulStun",
+      "alias_after": "AP_PS_ZeratulStun"
+    },
+    {
+      "button": "AP_RG_BulwarkCompanyBattenArmor",
+      "anchor": "Button/Hotkey/AP_RG_BulwarkCompanyBattenArmor",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_RG_BulwarkCompanyBattenArmor",
+      "alias_after": "AP_RG_BulwarkCompanyBattenArmor"
+    },
+    {
+      "button": "AP_RG_BulwarkCompanyBattenServos",
+      "anchor": "Button/Hotkey/AP_RG_BulwarkCompanyBattenServos",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_RG_BulwarkCompanyBattenServos",
+      "alias_after": "AP_RG_BulwarkCompanyBattenServos"
+    },
+    {
+      "button": "AP_RG_DisableLoadAbilities",
+      "anchor": "Button/Hotkey/AP_RG_DisableLoadAbilities",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "DisablefromArmySelect",
+      "alias_after": "AP_RG_DisableLoadAbilities"
+    },
+    {
+      "button": "AP_RG_EnableLoadAbilities",
+      "anchor": "Button/Hotkey/AP_RG_EnableLoadAbilities",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "EnablefromArmySelect",
+      "alias_after": "AP_RG_EnableLoadAbilities"
+    },
+    {
+      "button": "AP_RG_FirebatMengskAttackSpeedBoost",
+      "anchor": "Button/Hotkey/AP_RG_FirebatMengskAttackSpeedBoost",
+      "value": "D",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_RG_FirebatMengskAttackSpeedBoost",
+      "alias_after": "AP_RG_FirebatMengskAttackSpeedBoost"
+    },
+    {
+      "button": "AP_RG_HellionMengskSpeedBoost",
+      "anchor": "Button/Hotkey/HellionMengskTarBomb2",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_RG_HellionMengskSpeedBoost",
+      "alias_after": "AP_RG_HellionMengskSpeedBoost"
+    },
+    {
+      "button": "AP_RG_HellionMengskSpeedBoostDisable",
+      "anchor": "Button/Hotkey/HellionMengskTarBomb2",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "HellionMengskSpeedBoost",
+      "alias_after": "AP_RG_HellionMengskSpeedBoost"
+    },
+    {
+      "button": "AP_RG_PredatorMengskSwiftStrikes",
+      "anchor": "Button/Hotkey/PredatorMengskChargeWithStun2",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_RG_PredatorMengskSwiftStrikes",
+      "alias_after": "AP_RG_PredatorMengskSwiftStrikes"
+    },
+    {
+      "button": "AP_SC_T_RecoilBraces",
+      "anchor": "Button/Hotkey/AP_SC_T_RecoilBraces",
+      "value": "B",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SC_T_RecoilBraces",
+      "alias_after": "AP_SC_T_RecoilBraces"
+    },
+    {
+      "button": "AP_SC_T_ReleaseBraces",
+      "anchor": "Button/Hotkey/AP_SC_T_ReleaseBraces",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SC_T_ReleaseBraces",
+      "alias_after": "AP_SC_T_ReleaseBraces"
+    },
+    {
+      "button": "AP_SH_BurrowLurkerMP",
+      "anchor": "Button/Hotkey/AP_SH_BurrowLurkerMP",
+      "value": "R /// R",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/BurrowLurkerMP",
+      "alias_before": "AP_SH_BurrowLurkerMP",
+      "alias_after": "AP_SH_BurrowLurkerMP"
+    },
+    {
+      "button": "AP_SH_ColonistTransportUnloadAll",
+      "anchor": "Button/Hotkey/AP_SH_ColonistTransportUnloadAll",
+      "value": "O",
+      "basis": "original_donor_hotkey",
+      "reference": "Button/Hotkey/ColonistTransportUnloadAll",
+      "alias_before": "AP_SH_ColonistTransportUnloadAll",
+      "alias_after": "AP_SH_ColonistTransportUnloadAll"
+    },
+    {
+      "button": "AP_SH_Compat_ZaGaraInfestedTerrans",
+      "anchor": "Button/Hotkey/AP_SH_Compat_ZaGaraInfestedTerrans",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_StukovInfestedTerrans",
+      "alias_after": "AP_SH_StukovInfestedTerrans"
+    },
+    {
+      "button": "AP_SH_DeepTunnel",
+      "anchor": "Button/Hotkey/AP_SH_DeepTunnel",
+      "value": "D /// D",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/DeepTunnel",
+      "alias_before": "AP_SH_DeepTunnel",
+      "alias_after": "AP_SH_DeepTunnel"
+    },
+    {
+      "button": "AP_SH_GravitonPrison",
+      "anchor": "Button/Hotkey/AP_SH_GravitonPrison",
+      "value": "G /// G",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/GravitonPrison",
+      "alias_before": "AP_SH_GravitonPrison",
+      "alias_after": "AP_SH_GravitonPrison"
+    },
+    {
+      "button": "AP_SH_HybridCPlasmaBlast",
+      "anchor": "Button/Hotkey/AP_SH_HybridCPlasmaBlast",
+      "value": "D",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_HybridCPlasmaBlast",
+      "alias_after": "AP_SH_HybridCPlasmaBlast"
+    },
+    {
+      "button": "AP_SH_HydraliskFrenzy",
+      "anchor": "Button/Hotkey/AP_SH_HydraliskFrenzy",
+      "value": "T /// T",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/HydraliskFrenzy",
+      "alias_before": "AP_SH_HydraliskFrenzy",
+      "alias_after": "AP_SH_HydraliskFrenzy"
+    },
+    {
+      "button": "AP_SH_ImmortalBarrierBase",
+      "anchor": "Button/Hotkey/AP_SH_ImmortalBarrierBase",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_ImmortalOverload",
+      "alias_after": "AP_SH_ImmortalBarrierBase"
+    },
+    {
+      "button": "AP_SH_InfestorConsumption",
+      "anchor": "Button/Hotkey/AP_SH_InfestorConsumption",
+      "value": "C /// C",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/InfestorConsumption",
+      "alias_before": "AP_SH_InfestorConsumption",
+      "alias_after": "AP_SH_InfestorConsumption"
+    },
+    {
+      "button": "AP_SH_LiberatorAAMode",
+      "anchor": "Button/Hotkey/AP_SH_LiberatorAAMode",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_LiberatorAAMode",
+      "alias_after": "AP_SH_LiberatorAAMode"
+    },
+    {
+      "button": "AP_SH_MagrailMunitions",
+      "anchor": "Button/Hotkey/AP_SH_MagrailMunitions",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_MagrailMunitions",
+      "alias_after": "AP_SH_MagrailMunitions"
+    },
+    {
+      "button": "AP_SH_NPSwarm",
+      "anchor": "Button/Hotkey/AP_SH_NPSwarm",
+      "value": "E /// E",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/NPSwarm",
+      "alias_before": "AP_SH_NPSwarm",
+      "alias_after": "AP_SH_NPSwarm"
+    },
+    {
+      "button": "AP_SH_ProductBarracksPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductBarracksPage",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductBarracksPage",
+      "alias_after": "AP_SH_ProductBarracksPage"
+    },
+    {
+      "button": "AP_SH_ProductCerberusMercenaries",
+      "anchor": "Button/Hotkey/AP_SH_ProductCerberusMercenaries",
+      "value": "V",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductCerberusMercenaries",
+      "alias_after": "AP_SH_ProductCerberusMercenaries"
+    },
+    {
+      "button": "AP_SH_ProductEliteMercenaryPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductEliteMercenaryPage",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductEliteMercenaryPage",
+      "alias_after": "AP_SH_ProductEliteMercenaryPage"
+    },
+    {
+      "button": "AP_SH_ProductFactoryPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductFactoryPage",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductFactoryPage",
+      "alias_after": "AP_SH_ProductFactoryPage"
+    },
+    {
+      "button": "AP_SH_ProductInfestedElitePage",
+      "anchor": "Button/Hotkey/AP_SH_ProductInfestedElitePage",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_ProductInfestedElitePage",
+      "alias_after": "AP_SH_ProductInfestedElitePage"
+    },
+    {
+      "button": "AP_SH_ProductStarportPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductStarportPage",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductStarportPage",
+      "alias_after": "AP_SH_ProductStarportPage"
+    },
+    {
+      "button": "AP_SH_ProductTrain_StukovCivilian",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_StukovCivilian",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ProductTrain_StukovCivilian",
+      "alias_after": "AP_SH_ProductTrain_StukovCivilian"
+    },
+    {
+      "button": "AP_SH_ProductTrain_StukovInfestedSiegeTank",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_StukovInfestedSiegeTank",
+      "value": "E",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_ProductTrain_StukovInfestedSiegeTank",
+      "alias_after": "AP_SH_ProductTrain_StukovInfestedSiegeTank"
+    },
+    {
+      "button": "AP_SH_PsionicShockwave",
+      "anchor": "Button/Hotkey/AP_SH_PsionicShockwave",
+      "value": "V /// V",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/PsionicShockwave",
+      "alias_before": "AP_SH_PsionicShockwave",
+      "alias_after": "AP_SH_PsionicShockwave"
+    },
+    {
+      "button": "AP_SH_QueenBurstHeal",
+      "anchor": "Button/Hotkey/AP_SH_QueenBurstHeal",
+      "value": "T /// T",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/QueenBurstHeal",
+      "alias_before": "AP_SH_QueenBurstHeal",
+      "alias_after": "AP_SH_QueenBurstHeal"
+    },
+    {
+      "button": "AP_SH_QueenMPSpawnBroodlings",
+      "anchor": "Button/Hotkey/AP_SH_QueenMPSpawnBroodlings",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_QueenMPSpawnBroodlings",
+      "alias_after": "AP_SH_QueenMPSpawnBroodlings"
+    },
+    {
+      "button": "AP_SH_RavagerCorrosiveBile",
+      "anchor": "Button/Hotkey/AP_SH_RavagerCorrosiveBile",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "AP_SH_RavagerCorrosiveBile",
+      "alias_after": "AP_SH_RavagerCorrosiveBile"
+    },
+    {
+      "button": "AP_SH_SuperStimpackMarine",
+      "anchor": "Button/Hotkey/AP_SH_SuperStimpackMarine",
+      "value": "T /// T",
+      "basis": "existing_alias_default",
+      "reference": "Button/Hotkey/Stim",
+      "alias_before": "Stim",
+      "alias_after": "Stim"
+    },
+    {
+      "button": "AP_SH_SuperStimpackReaper",
+      "anchor": "Button/Hotkey/AP_SH_SuperStimpackReaper",
+      "value": "T /// T",
+      "basis": "existing_alias_default",
+      "reference": "Button/Hotkey/Stim",
+      "alias_before": "Stim",
+      "alias_after": "Stim"
+    },
+    {
+      "button": "AP_SH_SwarmHost",
+      "anchor": "Button/Hotkey/AP_SH_SwarmHost",
+      "value": "C /// C",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/SwarmHost",
+      "alias_before": "AP_SH_SwarmHost",
+      "alias_after": "AP_SH_SwarmHost"
+    },
+    {
+      "button": "AP_SH_SwarmHostBurrowDown",
+      "anchor": "Button/Hotkey/AP_SH_SwarmHostBurrowDown",
+      "value": "R /// R",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/SwarmHostBurrowDown",
+      "alias_before": "AP_SH_SwarmHostBurrowDown",
+      "alias_after": "AP_SH_SwarmHostBurrowDown"
+    },
+    {
+      "button": "AP_SH_SwarmHostRoot",
+      "anchor": "Button/Hotkey/AP_SH_SwarmHostRoot",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_SwarmHostRoot",
+      "alias_after": "AP_SH_SwarmHostRoot"
+    },
+    {
+      "button": "AP_SH_SwarmQueenParasiticInvasion",
+      "anchor": "Button/Hotkey/AP_SH_SwarmQueenParasiticInvasion",
+      "value": "Q /// Q",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/SwarmQueenParasiticInvasion",
+      "alias_before": "AP_SH_SwarmQueenParasiticInvasion",
+      "alias_after": "AP_SH_SwarmQueenParasiticInvasion"
+    },
+    {
+      "button": "AP_SH_TrainHERC",
+      "anchor": "Button/Hotkey/AP_SH_TrainHERC",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_TrainHERC",
+      "alias_after": "AP_SH_TrainHERC"
+    },
+    {
+      "button": "AP_SH_TrainInfestor",
+      "anchor": "Button/Hotkey/AP_SH_TrainInfestor",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_TrainInfestedTerran",
+      "alias_after": "AP_SH_TrainInfestor"
+    },
+    {
+      "button": "AP_SH_WraithCloakOff",
+      "anchor": "Button/Hotkey/AP_SH_WraithCloakOff",
+      "value": "D /// D",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/WraithCloakOff",
+      "alias_before": "AP_SH_WraithCloakOff",
+      "alias_after": "AP_SH_WraithCloakOff"
+    },
+    {
+      "button": "AP_SH_WraithCloakOn",
+      "anchor": "Button/Hotkey/AP_SH_WraithCloakOn",
+      "value": "C /// C",
+      "basis": "existing_original_default",
+      "reference": "Button/Hotkey/WraithCloakOn",
+      "alias_before": "AP_SH_WraithCloakOn",
+      "alias_after": "AP_SH_WraithCloakOn"
+    },
+    {
+      "button": "AP_SH_ZHybridPsychicClones",
+      "anchor": "Button/Hotkey/AP_SH_ZHybridPsychicClones",
+      "value": "F",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AP_SH_ZHybridPsychicClones",
+      "alias_after": "AP_SH_ZHybridPsychicClones"
+    },
+    {
+      "button": "AshWormBurrowMove",
+      "anchor": "Button/Hotkey/AshWormBurrowMove",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "AshWormBurrowMove",
+      "alias_after": "AshWormBurrowMove"
+    },
+    {
+      "button": "Dance",
+      "anchor": "Button/Hotkey/Dance",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "Dance",
+      "alias_after": "Dance"
+    },
+    {
+      "button": "HireAPRogueMercHS16",
+      "anchor": "Button/Hotkey/HireAPRogueMercHS16",
+      "value": "R",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "HireAPRogueMercHS16",
+      "alias_after": "HireAPRogueMercHS16"
+    },
+    {
+      "button": "HireAPRogueMercRI13",
+      "anchor": "Button/Hotkey/HireAPRogueMercRI13",
+      "value": "E",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "HireAPRogueMercRI13",
+      "alias_after": "HireAPRogueMercRI13"
+    },
+    {
+      "button": "HireAPRogueMercZZ14",
+      "anchor": "Button/Hotkey/HireAPRogueMercZZ14",
+      "value": "W",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "HireAPRogueMercZZ14",
+      "alias_after": "HireAPRogueMercZZ14"
+    },
+    {
+      "button": "HybridCPlasmaBlast",
+      "anchor": "Button/Hotkey/HybridCPlasmaBlast",
+      "value": "C",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "HybridCPlasmaBlast",
+      "alias_after": "HybridCPlasmaBlast"
+    },
+    {
+      "button": "InfestedCivilian",
+      "anchor": "Button/Hotkey/InfestedCivilian",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "InfestedCivilian",
+      "alias_after": "InfestedCivilian"
+    },
+    {
+      "button": "InfestedTerranCampaign",
+      "anchor": "Button/Hotkey/InfestedTerranCampaign",
+      "value": "D",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "InfestedTerranCampaign",
+      "alias_after": "InfestedTerranCampaign"
+    },
+    {
+      "button": "LocustMPFlyingSwoop",
+      "anchor": "Button/Hotkey/LocustMPFlyingSwoop",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "LocustMPFlyingSwoop",
+      "alias_after": "LocustMPFlyingSwoop"
+    },
+    {
+      "button": "MothershipCoreAttack",
+      "anchor": "Button/Hotkey/MothershipCoreAttack",
+      "value": "A",
+      "basis": "native_basic_command",
+      "reference": "Button/Hotkey/Attack",
+      "alias_before": "MothershipCoreAttack",
+      "alias_after": "MothershipCoreAttack"
+    },
+    {
+      "button": "ProtossFrigateUndock",
+      "anchor": "Button/Hotkey/ProtossFrigateUndock",
+      "value": "Q",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "ProtossFrigateUndock",
+      "alias_after": "ProtossFrigateUndock"
+    },
+    {
+      "button": "SJGriffon",
+      "anchor": "Button/Hotkey/SJGriffon",
+      "value": "Z",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "SJGriffon",
+      "alias_after": "SJGriffon"
+    },
+    {
+      "button": "SJPirateLightningStorm",
+      "anchor": "Button/Hotkey/SJPirateLightningStorm",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "SJPirateLightningStorm",
+      "alias_after": "SJPirateLightningStorm"
+    },
+    {
+      "button": "SJValkyrie",
+      "anchor": "Button/Hotkey/SJValkyrie",
+      "value": "X",
+      "basis": "free_command_card_position",
+      "reference": "",
+      "alias_before": "SJValkyrie",
+      "alias_after": "SJValkyrie"
+    },
+    {
+      "button": "SummonNydusCanalAttacker",
+      "anchor": "Button/Hotkey/SummonNydusCanalAttacker",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "",
+      "alias_after": "SummonNydusCanalAttacker"
+    },
+    {
+      "button": "SummonNydusCanalCreeper",
+      "anchor": "Button/Hotkey/SummonNydusCanalCreeper",
+      "value": "W",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "",
+      "alias_after": "SummonNydusCanalCreeper"
+    },
+    {
+      "button": "ZHybridPsychicClones",
+      "anchor": "Button/Hotkey/ZHybridPsychicClones",
+      "value": "Q",
+      "basis": "free_same_page_letter",
+      "reference": "",
+      "alias_before": "ZHybridPsychicClones",
+      "alias_after": "ZHybridPsychicClones"
+    }
+  ],
+  "excluded_counts": {
+    "passive_or_empty": 1892,
+    "ability_not_installed_on_unit": 134,
+    "button_not_in_active_catalog": 8,
+    "IgnoreUser": 4
+  },
+  "orphan_page_count": 15,
+  "preexisting_conflict_count_preserved": 154,
+  "submenu_identity_coverage": {
+    "rows": 483,
+    "covered": 483
+  },
+  "audit_report": "C:\\Program Files (x86)\\StarCraft II\\星际尖塔工作区\\翻译准备\\1.3.0验证\\感染部队攻击炮塔触须与变异修复-20261030\\hotkeys\\final-build-report.json",
+  "reviewed_basic_command_default_fix": {
+    "AP_PS_Move": {
+      "value": "M",
+      "basis": "native_basic_command"
+    },
+    "AP_PS_Attack": {
+      "value": "A",
+      "basis": "native_basic_command"
+    },
+    "AP_PS_AttackAllowsInvulnerable": {
+      "value": "A",
+      "basis": "native_basic_command"
+    },
+    "AttackWorker": {
+      "value": "A",
+      "basis": "native_basic_command"
+    },
+    "MothershipCoreAttack": {
+      "value": "A",
+      "basis": "native_basic_command"
+    },
+    "AP_PS_SwarmQueenVile": {
+      "value": "T",
+      "basis": "reviewed_basic_attack_conflict_resolution"
+    }
+  },
+  "native_install_mode": "Merge reviewed fields into registered native providers; unregister legacy presentation catalogs.",
+  "runtime_failure_followup": {
+    "status": "source fix; game retest pending",
+    "real_commander": "AP_InfestedStukov",
+    "former_prototype_alias": "AP_SH_InfestedStukov",
+    "explicit_authored_faces": [
+      "APRogueSHAbilityPage",
+      "APRogueSHHeroAcidWave",
+      "APRogueSHHeroAssimilationStrike",
+      "APRogueSHHeroDeployRevitalizer",
+      "APRogueSHHeroDevastatingShot",
+      "APRogueSHHeroDynamicAssault",
+      "APRogueSHHeroFieldPromotion",
+      "APRogueSHHeroInfestedDominance",
+      "APRogueSHHeroMassFrenzy",
+      "APRogueSHHeroMassInfestation",
+      "APRogueSHHeroStukovInfestedTerrans",
+      "APRogueSHHeroTacticalNydusWorm",
+      "APRogueSHMainPage",
+      "APRogueSHPassivePage"
+    ],
+    "existing_defaults_unchanged": true,
+    "game_run": false,
+    "explicit_stukov_button_count": 232,
+    "bounded_audit": {
+      "owners": 132,
+      "clickable_rows": 822,
+      "missing_defaults": 0,
+      "actual_commander_clickable_rows": 20,
+      "actual_commander_same_page_conflicts": 0,
+      "new_same_page_conflicts": 0,
+      "preserved_preexisting_shared_groups": 20,
+      "game_run": false
+    }
+  },
+  "explicit_native_hotkey_anchors": [
+    {
+      "button": "APRogueSHAbilityPage",
+      "anchor": "Button/Hotkey/APRogueSHAbilityPage",
+      "value": "G"
+    },
+    {
+      "button": "APRogueSHHeroAcidWave",
+      "anchor": "Button/Hotkey/APRogueSHHeroAcidWave",
+      "value": "X"
+    },
+    {
+      "button": "APRogueSHHeroAssimilationStrike",
+      "anchor": "Button/Hotkey/APRogueSHHeroAssimilationStrike",
+      "value": "R"
+    },
+    {
+      "button": "APRogueSHHeroDeployRevitalizer",
+      "anchor": "Button/Hotkey/APRogueSHHeroDeployRevitalizer",
+      "value": "Z"
+    },
+    {
+      "button": "APRogueSHHeroDevastatingShot",
+      "anchor": "Button/Hotkey/APRogueSHHeroDevastatingShot",
+      "value": "Q"
+    },
+    {
+      "button": "APRogueSHHeroDynamicAssault",
+      "anchor": "Button/Hotkey/APRogueSHHeroDynamicAssault",
+      "value": "E"
+    },
+    {
+      "button": "APRogueSHHeroFieldPromotion",
+      "anchor": "Button/Hotkey/APRogueSHHeroFieldPromotion",
+      "value": "Q"
+    },
+    {
+      "button": "APRogueSHHeroInfestedDominance",
+      "anchor": "Button/Hotkey/APRogueSHHeroInfestedDominance",
+      "value": "E"
+    },
+    {
+      "button": "APRogueSHHeroMassFrenzy",
+      "anchor": "Button/Hotkey/APRogueSHHeroMassFrenzy",
+      "value": "C"
+    },
+    {
+      "button": "APRogueSHHeroMassInfestation",
+      "anchor": "Button/Hotkey/APRogueSHHeroMassInfestation",
+      "value": "W"
+    },
+    {
+      "button": "APRogueSHHeroStukovInfestedTerrans",
+      "anchor": "Button/Hotkey/APRogueSHHeroStukovInfestedTerrans",
+      "value": "W"
+    },
+    {
+      "button": "APRogueSHHeroTacticalNydusWorm",
+      "anchor": "Button/Hotkey/APRogueSHHeroTacticalNydusWorm",
+      "value": "V"
+    },
+    {
+      "button": "APRogueSHMainPage",
+      "anchor": "Button/Hotkey/APRogueSHMainPage",
+      "value": "Escape"
+    },
+    {
+      "button": "APRogueSHPassivePage",
+      "anchor": "Button/Hotkey/APRogueSHPassivePage",
+      "value": "B"
+    },
+    {
+      "button": "AP_AttackChampions",
+      "anchor": "Button/Hotkey/Attack",
+      "value": "A /// A"
+    },
+    {
+      "button": "AP_BanelingLaunch",
+      "anchor": "Button/Hotkey/AP_BanelingLaunch",
+      "value": "Q"
+    },
+    {
+      "button": "AP_CloakOnBanshee_Stukov",
+      "anchor": "Button/Hotkey/AP_CloakOnBanshee_Stukov",
+      "value": "C"
+    },
+    {
+      "button": "AP_InfestedBullfrog",
+      "anchor": "Button/Hotkey/AP_InfestedBullfrog",
+      "value": "F"
+    },
+    {
+      "button": "AP_Repair",
+      "anchor": "Button/Hotkey/AP_Repair",
+      "value": "R /// R"
+    },
+    {
+      "button": "AP_SH_330mmBarrageCannons",
+      "anchor": "Button/Hotkey/250mmStrikeCannons",
+      "value": "C /// C"
+    },
+    {
+      "button": "AP_SH_BileBomb",
+      "anchor": "Button/Hotkey/AP_SH_BileBomb",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_BioGrowth",
+      "anchor": "Button/Hotkey/AP_SH_BioGrowth",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_BioGrowthTargeted",
+      "anchor": "Button/Hotkey/AP_SH_BioGrowthTargeted",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_Bolster",
+      "anchor": "Button/Hotkey/AP_SH_Bolster",
+      "value": "T"
+    },
+    {
+      "button": "AP_SH_BroodQueens",
+      "anchor": "Button/Hotkey/AP_SH_BroodQueens",
+      "value": "U"
+    },
+    {
+      "button": "AP_SH_BuildAutoSpine",
+      "anchor": "Button/Hotkey/AP_SH_BuildAutoSpine",
+      "value": "T"
+    },
+    {
+      "button": "AP_SH_BuildInfestedAutomatedRefinery",
+      "anchor": "Button/Hotkey/Refinery",
+      "value": "R /// R"
+    },
+    {
+      "button": "AP_SH_BuildInfestedFusionCore",
+      "anchor": "Button/Hotkey/AP_SH_BuildInfestedFusionCore",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_BuildNydusCanal",
+      "anchor": "Button/Hotkey/AP_SH_BuildNydusCanal",
+      "value": "N"
+    },
+    {
+      "button": "AP_SH_BuildSITechLabFactory",
+      "anchor": "Button/Hotkey/AP_SH_BuildSITechLabFactory",
+      "value": "X"
+    },
+    {
+      "button": "AP_SH_BuildSITechLabStarport",
+      "anchor": "Button/Hotkey/AP_SH_BuildSITechLabStarport",
+      "value": "X"
+    },
+    {
+      "button": "AP_SH_CloudDispersal",
+      "anchor": "Button/Hotkey/AP_SH_CloudDispersal",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_ColonistTransportUnloadAll",
+      "anchor": "Button/Hotkey/AP_SH_ColonistTransportUnloadAll",
+      "value": "O"
+    },
+    {
+      "button": "AP_SH_Compat_ZaGaraInfestedTerrans",
+      "anchor": "Button/Hotkey/AP_SH_Compat_ZaGaraInfestedTerrans",
+      "value": "Q"
+    },
+    {
+      "button": "AP_SH_ConsumeBiomass",
+      "anchor": "Button/Hotkey/AP_SH_ConsumeBiomass",
+      "value": "B"
+    },
+    {
+      "button": "AP_SH_ConsumeInfestedInfantry",
+      "anchor": "Button/Hotkey/AP_SH_ConsumeInfestedInfantry",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_DeepTunnel",
+      "anchor": "Button/Hotkey/AP_SH_DeepTunnel",
+      "value": "D /// D"
+    },
+    {
+      "button": "AP_SH_DefensiveTransfusion",
+      "anchor": "Button/Hotkey/AP_SH_DefensiveTransfusion",
+      "value": "D"
+    },
+    {
+      "button": "AP_SH_DeployPsiEmitter",
+      "anchor": "Button/Hotkey/AP_SH_DeployPsiEmitter",
+      "value": "F4"
+    },
+    {
+      "button": "AP_SH_EnthralledInfestors",
+      "anchor": "Button/Hotkey/AP_SH_EnthralledInfestors",
+      "value": "K"
+    },
+    {
+      "button": "AP_SH_EnthralledMutalisks",
+      "anchor": "Button/Hotkey/AP_SH_EnthralledMutalisks",
+      "value": "A"
+    },
+    {
+      "button": "AP_SH_EnthralledRavagers",
+      "anchor": "Button/Hotkey/AP_SH_EnthralledRavagers",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_ExitDispersal",
+      "anchor": "Button/Hotkey/AP_SH_ExitDispersal",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_GrowHugergeAdriana",
+      "anchor": "Button/Hotkey/AP_SH_GrowHugergeAdriana",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_GrowLargeAdriana",
+      "anchor": "Button/Hotkey/AP_SH_GrowLargeAdriana",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_HercGrapple",
+      "anchor": "Button/Hotkey/AP_SH_HercGrapple",
+      "value": "Z"
+    },
+    {
+      "button": "AP_SH_HideDeadMechanicalUnits",
+      "anchor": "Button/Hotkey/AP_SH_HideDeadMechanicalUnits",
+      "value": "I"
+    },
+    {
+      "button": "AP_SH_HireInfestedGhosts",
+      "anchor": "Button/Hotkey/AP_SH_HireInfestedGhosts",
+      "value": "H"
+    },
+    {
+      "button": "AP_SH_HireTheUndying",
+      "anchor": "Button/Hotkey/AP_SH_HireTheUndying",
+      "value": "P"
+    },
+    {
+      "button": "AP_SH_Hyperjump",
+      "anchor": "Button/Hotkey/AP_SH_Hyperjump",
+      "value": "X"
+    },
+    {
+      "button": "AP_SH_ImplantParasite",
+      "anchor": "Button/Hotkey/AP_SH_ImplantParasite",
+      "value": "Q"
+    },
+    {
+      "button": "AP_SH_Infect",
+      "anchor": "Button/Hotkey/AP_SH_Infect",
+      "value": "F"
+    },
+    {
+      "button": "AP_SH_InfestedAbomination",
+      "anchor": "Button/Hotkey/AP_SH_InfestedAbomination",
+      "value": "B /// B"
+    },
+    {
+      "button": "AP_SH_InfestedMilitaryTransport",
+      "anchor": "Button/Hotkey/AP_SH_InfestedMilitaryTransport",
+      "value": "I"
+    },
+    {
+      "button": "AP_SH_InfestorConsumption",
+      "anchor": "Button/Hotkey/AP_SH_InfestorConsumption",
+      "value": "C /// C"
+    },
+    {
+      "button": "AP_SH_IrradiateRaven",
+      "anchor": "Button/Hotkey/AP_SH_IrradiateRaven",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_LiberatorAAMode",
+      "anchor": "Button/Hotkey/AP_SH_LiberatorAAMode",
+      "value": "Z"
+    },
+    {
+      "button": "AP_SH_LiberatorAGMode",
+      "anchor": "Button/Hotkey/AP_SH_LiberatorAGMode",
+      "value": "Z"
+    },
+    {
+      "button": "AP_SH_Mitosis",
+      "anchor": "Button/Hotkey/AP_SH_Mitosis",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_MoreCommands",
+      "anchor": "Button/Hotkey/AP_SH_MoreCommands",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_MorphtoInfestedSiegeTank",
+      "anchor": "Button/Hotkey/AP_SH_MorphtoInfestedSiegeTank",
+      "value": "T"
+    },
+    {
+      "button": "AP_SH_MorphtoInfestedThor",
+      "anchor": "Button/Hotkey/AP_SH_MorphtoInfestedThor",
+      "value": "T"
+    },
+    {
+      "button": "AP_SH_MorphtoPerditionTurret",
+      "anchor": "Button/Hotkey/AP_SH_MorphtoPerditionTurret",
+      "value": "F"
+    },
+    {
+      "button": "AP_SH_MorphtoPerditionWalker",
+      "anchor": "Button/Hotkey/AP_SH_MorphtoPerditionWalker",
+      "value": "F"
+    },
+    {
+      "button": "AP_SH_MorphtoVolatileInfested",
+      "anchor": "Button/Hotkey/AP_SH_MorphtoVolatileInfested",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_NPSwarm",
+      "anchor": "Button/Hotkey/AP_SH_NPSwarm",
+      "value": "E /// E"
+    },
+    {
+      "button": "AP_SH_Overclock",
+      "anchor": "Button/Hotkey/AP_SH_Overclock",
+      "value": "F"
+    },
+    {
+      "button": "AP_SH_Overlord",
+      "anchor": "Button/Hotkey/AP_SH_Overlord",
+      "value": "V /// V"
+    },
+    {
+      "button": "AP_SH_PerditionWalkers",
+      "anchor": "Button/Hotkey/AP_SH_PerditionWalkers",
+      "value": "L"
+    },
+    {
+      "button": "AP_SH_PlaceScourgeNest",
+      "anchor": "Button/Hotkey/AP_SH_PlaceScourgeNest",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_ProductBarracksPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductBarracksPage",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_ProductEliteMercenaryPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductEliteMercenaryPage",
+      "value": "F"
+    },
+    {
+      "button": "AP_SH_ProductFactoryPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductFactoryPage",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_ProductRecruit_Adrian",
+      "anchor": "Button/Hotkey/AP_SH_ProductRecruit_Adrian",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_ProductStarportPage",
+      "anchor": "Button/Hotkey/AP_SH_ProductStarportPage",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_ProductTrain_InfestedHERC",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_InfestedHERC",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_ProductTrain_InfestedThor",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_InfestedThor",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_ProductTrain_StukovCivilian",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_StukovCivilian",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_ProductTrain_StukovInfestedSiegeTank",
+      "anchor": "Button/Hotkey/AP_SH_ProductTrain_StukovInfestedSiegeTank",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_Queen",
+      "anchor": "Button/Hotkey/AP_SH_Queen",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_QueenBurstHeal",
+      "anchor": "Button/Hotkey/AP_SH_QueenBurstHeal",
+      "value": "T /// T"
+    },
+    {
+      "button": "AP_SH_QueenMPSpawnBroodlings",
+      "anchor": "Button/Hotkey/AP_SH_QueenMPSpawnBroodlings",
+      "value": "Q"
+    },
+    {
+      "button": "AP_SH_RapidGestation",
+      "anchor": "Button/Hotkey/AP_SH_RapidGestation",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_RavagerCorrosiveBile",
+      "anchor": "Button/Hotkey/AP_SH_RavagerCorrosiveBile",
+      "value": "Q"
+    },
+    {
+      "button": "AP_SH_Reanimate",
+      "anchor": "Button/Hotkey/AP_SH_Reanimate",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_RespawnEnthralledMutalisks",
+      "anchor": "Button/Hotkey/AP_SH_RespawnEnthralledMutalisks",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_RespawnUndyingMarines",
+      "anchor": "Button/Hotkey/AP_SH_RespawnUndyingMarines",
+      "value": "M"
+    },
+    {
+      "button": "AP_SH_Restock",
+      "anchor": "Button/Hotkey/AP_SH_Restock",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_SIArmory",
+      "anchor": "Button/Hotkey/Armory",
+      "value": "A /// A"
+    },
+    {
+      "button": "AP_SH_SIBarracks",
+      "anchor": "Button/Hotkey/Barracks",
+      "value": "B /// B"
+    },
+    {
+      "button": "AP_SH_SICivilianStructure",
+      "anchor": "Button/Hotkey/AP_SH_SICivilianStructure",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_SICommandCenter",
+      "anchor": "Button/Hotkey/CommandCenter",
+      "value": "C /// C"
+    },
+    {
+      "button": "AP_SH_SIEngineeringBay",
+      "anchor": "Button/Hotkey/AP_SH_SIEngineeringBay",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_SIFactory",
+      "anchor": "Button/Hotkey/Factory",
+      "value": "F /// F"
+    },
+    {
+      "button": "AP_SH_SIInfestedBunker",
+      "anchor": "Button/Hotkey/AP_SH_SIInfestedBunker",
+      "value": "U"
+    },
+    {
+      "button": "AP_SH_SIInfestedBunkerRoot",
+      "anchor": "Button/Hotkey/AP_SH_SIInfestedBunkerRoot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_SIInfestedBunkerUproot",
+      "anchor": "Button/Hotkey/AP_SH_SIInfestedBunkerUproot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_SIMissileTurret",
+      "anchor": "Button/Hotkey/AP_SH_SIMissileTurret",
+      "value": "T"
+    },
+    {
+      "button": "AP_SH_SIRefinery",
+      "anchor": "Button/Hotkey/Refinery",
+      "value": "R /// R"
+    },
+    {
+      "button": "AP_SH_SIRoot",
+      "anchor": "Button/Hotkey/AP_SH_SIRoot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_SIStarport",
+      "anchor": "Button/Hotkey/Starport",
+      "value": "S /// S"
+    },
+    {
+      "button": "AP_SH_SITechLabBarracks",
+      "anchor": "Button/Hotkey/AP_SH_SITechLabBarracks",
+      "value": "X"
+    },
+    {
+      "button": "AP_SH_SITechLabFactory",
+      "anchor": "Button/Hotkey/AP_SH_SITechLabFactory",
+      "value": "X"
+    },
+    {
+      "button": "AP_SH_SITechLabStarport",
+      "anchor": "Button/Hotkey/AP_SH_SITechLabStarport",
+      "value": "X"
+    },
+    {
+      "button": "AP_SH_SIUproot",
+      "anchor": "Button/Hotkey/AP_SH_SIUproot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_ScattershotYamatoCannon",
+      "anchor": "Button/Hotkey/AP_SH_ScattershotYamatoCannon",
+      "value": "Y"
+    },
+    {
+      "button": "AP_SH_ShowDeadMechanicalUnits",
+      "anchor": "Button/Hotkey/AP_SH_ShowDeadMechanicalUnits",
+      "value": "I"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedBattlecruiser",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedBattlecruiser",
+      "value": "B"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedCivilian",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedCivilian",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedCivilians",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedCivilians",
+      "value": "A"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedDiamondback",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedDiamondback",
+      "value": "D"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedGoliath",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedGoliath",
+      "value": "G"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedLiberator",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedLiberator",
+      "value": "N"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedMarauder",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedMarauder",
+      "value": "D"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedMarine",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedMarine",
+      "value": "A"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedMarineAdrian",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedMarineAdrian",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedMarineBunker",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedMarineBunker",
+      "value": "J"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedRaven",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedRaven",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedReaper",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedReaper",
+      "value": "S"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedSCV",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedSCV",
+      "value": "S"
+    },
+    {
+      "button": "AP_SH_SpawnInfestedVulture",
+      "anchor": "Button/Hotkey/AP_SH_SpawnInfestedVulture",
+      "value": "V"
+    },
+    {
+      "button": "AP_SH_SpawnMiniMutalisk",
+      "anchor": "Button/Hotkey/AP_SH_SpawnMiniMutalisk",
+      "value": "D"
+    },
+    {
+      "button": "AP_SH_SpiderMine",
+      "anchor": "Button/Hotkey/AP_SH_SpiderMine",
+      "value": "E /// E"
+    },
+    {
+      "button": "AP_SH_StukovInfestedDiamondbackSnare",
+      "anchor": "Button/Hotkey/AP_SH_StukovInfestedDiamondbackSnare",
+      "value": "Q"
+    },
+    {
+      "button": "AP_SH_StukovInfestedSiegeTankDeepTunnel",
+      "anchor": "Button/Hotkey/AP_SH_StukovInfestedSiegeTankDeepTunnel",
+      "value": "D"
+    },
+    {
+      "button": "AP_SH_StukovInfestedSiegeTankRoot",
+      "anchor": "Button/Hotkey/AP_SH_StukovInfestedSiegeTankRoot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_StukovInfestedSiegeTankUproot",
+      "anchor": "Button/Hotkey/AP_SH_StukovInfestedSiegeTankUproot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SH_SwarmQueenParasiticInvasion",
+      "anchor": "Button/Hotkey/AP_SH_SwarmQueenParasiticInvasion",
+      "value": "Q /// Q"
+    },
+    {
+      "button": "AP_SH_SynthesizeInfestedHERC",
+      "anchor": "Button/Hotkey/AP_SH_SynthesizeInfestedHERC",
+      "value": "Q"
+    },
+    {
+      "button": "AP_SH_TrainHERC",
+      "anchor": "Button/Hotkey/AP_SH_TrainHERC",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_TrainInfestedBanshee",
+      "anchor": "Button/Hotkey/AP_SH_TrainInfestedBanshee",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_TrainInfestor",
+      "anchor": "Button/Hotkey/AP_SH_TrainInfestor",
+      "value": "W"
+    },
+    {
+      "button": "AP_SH_UpgradeBiologicalArmorLevel1",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiologicalArmorLevel1",
+      "value": "A"
+    },
+    {
+      "button": "AP_SH_UpgradeBiologicalArmorLevel2",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiologicalArmorLevel2",
+      "value": "A"
+    },
+    {
+      "button": "AP_SH_UpgradeBiologicalArmorLevel3",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiologicalArmorLevel3",
+      "value": "A"
+    },
+    {
+      "button": "AP_SH_UpgradeBiologicalWeaponsLevel1",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiologicalWeaponsLevel1",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_UpgradeBiologicalWeaponsLevel2",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiologicalWeaponsLevel2",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_UpgradeBiologicalWeaponsLevel3",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiologicalWeaponsLevel3",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_UpgradeBiomechanicalPlatingLevel1",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiomechanicalPlatingLevel1",
+      "value": "V"
+    },
+    {
+      "button": "AP_SH_UpgradeBiomechanicalPlatingLevel2",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiomechanicalPlatingLevel2",
+      "value": "V"
+    },
+    {
+      "button": "AP_SH_UpgradeBiomechanicalPlatingLevel3",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiomechanicalPlatingLevel3",
+      "value": "V"
+    },
+    {
+      "button": "AP_SH_UpgradeBiomechanicalWeaponsLevel1",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiomechanicalWeaponsLevel1",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_UpgradeBiomechanicalWeaponsLevel2",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiomechanicalWeaponsLevel2",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_UpgradeBiomechanicalWeaponsLevel3",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeBiomechanicalWeaponsLevel3",
+      "value": "E"
+    },
+    {
+      "button": "AP_SH_UpgradeColonistCompound1",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeColonistCompound1",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_UpgradeColonistCompound2",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeColonistCompound2",
+      "value": "C"
+    },
+    {
+      "button": "AP_SH_UpgradeColonistCompound3",
+      "anchor": "Button/Hotkey/AP_SH_UpgradeColonistCompound3",
+      "value": "C"
+    },
+    {
+      "button": "AP_SIBanshee",
+      "anchor": "Button/Hotkey/AP_SIBanshee",
+      "value": "E"
+    },
+    {
+      "button": "AP_SIBarracks",
+      "anchor": "Button/Hotkey/Barracks",
+      "value": "B /// B"
+    },
+    {
+      "button": "AP_SIDiamondBack",
+      "anchor": "Button/Hotkey/AP_SIDiamondBack",
+      "value": "B"
+    },
+    {
+      "button": "AP_SIFactory",
+      "anchor": "Button/Hotkey/Factory",
+      "value": "F /// F"
+    },
+    {
+      "button": "AP_SIInfestedBunker",
+      "anchor": "Button/Hotkey/AP_SIInfestedBunker",
+      "value": "U"
+    },
+    {
+      "button": "AP_SIInfestedBunkerRoot",
+      "anchor": "Button/Hotkey/AP_SIInfestedBunkerRoot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SIInfestedBunkerSpawnInfestedMarine",
+      "anchor": "Button/Hotkey/AP_SIInfestedBunkerSpawnInfestedMarine",
+      "value": "E"
+    },
+    {
+      "button": "AP_SIInfestedBunkerUproot",
+      "anchor": "Button/Hotkey/AP_SIInfestedBunkerUproot",
+      "value": "R"
+    },
+    {
+      "button": "AP_SIInfestedMarine",
+      "anchor": "Button/Hotkey/AP_SIInfestedMarine",
+      "value": "A"
+    },
+    {
+      "button": "AP_SILiberator",
+      "anchor": "Button/Hotkey/AP_SILiberator",
+      "value": "N"
+    },
+    {
+      "button": "AP_SILiberatorAAMode",
+      "anchor": "Button/Hotkey/AP_SILiberatorAAMode",
+      "value": "D"
+    },
+    {
+      "button": "AP_SILiberatorAGMode",
+      "anchor": "Button/Hotkey/AP_SILiberatorAGMode",
+      "value": "E"
+    },
+    {
+      "button": "AP_SILiberatorBaseAttackDisable",
+      "anchor": "Button/Hotkey/AP_SILiberatorBaseAttackDisable",
+      "value": "G"
+    },
+    {
+      "button": "AP_SILiberatorBaseAttackEnable",
+      "anchor": "Button/Hotkey/AP_SILiberatorBaseAttackEnable",
+      "value": "F"
+    },
+    {
+      "button": "AP_SIMissileTurret",
+      "anchor": "Button/Hotkey/AP_SIMissileTurret",
+      "value": "T"
+    },
+    {
+      "button": "AP_SISiegeTank",
+      "anchor": "Button/Hotkey/SiegeTank",
+      "value": "S /// S"
+    },
+    {
+      "button": "AP_SIStarport",
+      "anchor": "Button/Hotkey/Starport",
+      "value": "S /// S"
+    },
+    {
+      "button": "AP_SITechLabFactory",
+      "anchor": "Button/Hotkey/AP_SITechLabFactory",
+      "value": "X"
+    },
+    {
+      "button": "AP_SITechLabStarport",
+      "anchor": "Button/Hotkey/AP_SITechLabStarport",
+      "value": "X"
+    },
+    {
+      "button": "AP_SIUproot",
+      "anchor": "Button/Hotkey/AP_SIUproot",
+      "value": "R"
+    },
+    {
+      "button": "AP_Salvage",
+      "anchor": "Button/Hotkey/AP_Salvage",
+      "value": "V"
+    },
+    {
+      "button": "AP_StimLarge",
+      "anchor": "Button/Hotkey/AP_StimLarge",
+      "value": "T"
+    },
+    {
+      "button": "AP_StukovInfestedDiamondbackSnare",
+      "anchor": "Button/Hotkey/AP_StukovInfestedDiamondbackSnare",
+      "value": "Q"
+    },
+    {
+      "button": "AP_StukovInfestedSiegeTankDeepTunnel",
+      "anchor": "Button/Hotkey/AP_StukovInfestedSiegeTankDeepTunnel",
+      "value": "R"
+    },
+    {
+      "button": "AP_StukovInfestedSiegeTankRoot",
+      "anchor": "Button/Hotkey/AP_StukovInfestedSiegeTankRoot",
+      "value": "E"
+    },
+    {
+      "button": "AP_StukovInfestedSiegeTankUproot",
+      "anchor": "Button/Hotkey/AP_StukovInfestedSiegeTankUproot",
+      "value": "D"
+    },
+    {
+      "button": "AP_SuperStimpackLarge",
+      "anchor": "Button/Hotkey/AP_SuperStimpackLarge",
+      "value": "T"
+    },
+    {
+      "button": "AP_ZergMercenaryCompound",
+      "anchor": "Button/Hotkey/AP_ZergMercenaryCompound",
+      "value": "M"
+    },
+    {
+      "button": "AcquireMove",
+      "anchor": "Button/Hotkey/AcquireMove",
+      "value": "A /// A"
+    },
+    {
+      "button": "Attack",
+      "anchor": "Button/Hotkey/Attack",
+      "value": "A /// A"
+    },
+    {
+      "button": "AttackBuilding",
+      "anchor": "Button/Hotkey/AttackBuilding",
+      "value": "A /// A"
+    },
+    {
+      "button": "AttackGhost",
+      "anchor": "Button/Hotkey/AttackGhost",
+      "value": "A"
+    },
+    {
+      "button": "AttackRedirect",
+      "anchor": "Button/Hotkey/AttackRedirect",
+      "value": "A /// A"
+    },
+    {
+      "button": "AttackWorker",
+      "anchor": "Button/Hotkey/AttackWorker",
+      "value": "A"
+    },
+    {
+      "button": "Blink",
+      "anchor": "Button/Hotkey/Blink",
+      "value": "B /// B"
+    },
+    {
+      "button": "BuildCreepTumor",
+      "anchor": "Button/Hotkey/BuildCreepTumor",
+      "value": "C /// C"
+    },
+    {
+      "button": "BuildCreepTumorPropagate",
+      "anchor": "Button/Hotkey/BuildCreepTumorPropagate",
+      "value": "C /// C"
+    },
+    {
+      "button": "BunkerLoad",
+      "anchor": "Button/Hotkey/BunkerLoad",
+      "value": "L /// L"
+    },
+    {
+      "button": "BunkerUnloadAll",
+      "anchor": "Button/Hotkey/BunkerUnloadAll",
+      "value": "D /// D"
+    },
+    {
+      "button": "BurrowDown",
+      "anchor": "Button/Hotkey/BurrowDown",
+      "value": "R /// R"
+    },
+    {
+      "button": "BurrowMove",
+      "anchor": "Button/Hotkey/BurrowDown",
+      "value": "R /// R"
+    },
+    {
+      "button": "BurrowUp",
+      "anchor": "Button/Hotkey/BurrowUp",
+      "value": "R /// R"
+    },
+    {
+      "button": "Cancel",
+      "anchor": "Button/Hotkey/Cancel",
+      "value": "Escape"
+    },
+    {
+      "button": "CancelBuilding",
+      "anchor": "Button/Hotkey/CancelBuilding",
+      "value": "Escape /// Escape"
+    },
+    {
+      "button": "CancelCocoon",
+      "anchor": "Button/Hotkey/Cancel",
+      "value": "Escape"
+    },
+    {
+      "button": "CancelCocoonMorph",
+      "anchor": "Button/Hotkey/Cancel",
+      "value": "Escape"
+    },
+    {
+      "button": "CloakOff",
+      "anchor": "Button/Hotkey/CloakOff",
+      "value": "D /// D"
+    },
+    {
+      "button": "CloakOnBanshee",
+      "anchor": "Button/Hotkey/CloakOnBanshee",
+      "value": "C /// C"
+    },
+    {
+      "button": "CommandCenterLoad",
+      "anchor": "Button/Hotkey/CommandCenterLoad",
+      "value": "O /// O"
+    },
+    {
+      "button": "CommandCenterUnloadAll",
+      "anchor": "Button/Hotkey/CommandCenterUnloadAll",
+      "value": "D /// D"
+    },
+    {
+      "button": "Contaminate",
+      "anchor": "Button/Hotkey/Contaminate",
+      "value": "E /// E"
+    },
+    {
+      "button": "DisableBuildingAttack",
+      "anchor": "Button/Hotkey/DisableBuildingAttack",
+      "value": "G /// G"
+    },
+    {
+      "button": "EnableBuildingAttack",
+      "anchor": "Button/Hotkey/EnableBuildingAttack",
+      "value": "F /// F"
+    },
+    {
+      "button": "Explode",
+      "anchor": "Button/Hotkey/Explode",
+      "value": "X /// X"
+    },
+    {
+      "button": "FungalGrowth",
+      "anchor": "Button/Hotkey/FungalGrowth",
+      "value": "F /// F"
+    },
+    {
+      "button": "GatherTerr",
+      "anchor": "Button/Hotkey/GatherTerr",
+      "value": "G /// G"
+    },
+    {
+      "button": "GenerateCreep",
+      "anchor": "Button/Hotkey/GenerateCreep",
+      "value": "G /// G"
+    },
+    {
+      "button": "GhostHoldFire",
+      "anchor": "Button/Hotkey/GhostHoldFire",
+      "value": "F /// F"
+    },
+    {
+      "button": "Halt",
+      "anchor": "Button/Hotkey/Halt",
+      "value": "T /// T"
+    },
+    {
+      "button": "HunterSeekerMissile",
+      "anchor": "Button/Hotkey/HunterSeekerMissile",
+      "value": "R /// R"
+    },
+    {
+      "button": "InfestedTerrans",
+      "anchor": "Button/Hotkey/InfestedTerrans",
+      "value": "T /// T"
+    },
+    {
+      "button": "Load",
+      "anchor": "Button/Hotkey/Load",
+      "value": "L /// L"
+    },
+    {
+      "button": "Move",
+      "anchor": "Button/Hotkey/Move",
+      "value": "M"
+    },
+    {
+      "button": "MoveHoldPosition",
+      "anchor": "Button/Hotkey/MoveHoldPosition",
+      "value": "H /// H"
+    },
+    {
+      "button": "MovePatrol",
+      "anchor": "Button/Hotkey/MovePatrol",
+      "value": "P /// P"
+    },
+    {
+      "button": "NeuralParasite",
+      "anchor": "Button/Hotkey/NeuralParasite",
+      "value": "E /// E"
+    },
+    {
+      "button": "NydusCanalLoad",
+      "anchor": "Button/Hotkey/NydusCanalLoad",
+      "value": "L /// L"
+    },
+    {
+      "button": "NydusCanalUnloadAll",
+      "anchor": "Button/Hotkey/NydusCanalUnloadAll",
+      "value": "D /// D"
+    },
+    {
+      "button": "OverlordTransportLoad",
+      "anchor": "Button/Hotkey/OverlordTransportLoad",
+      "value": "L /// L"
+    },
+    {
+      "button": "Rally",
+      "anchor": "Button/Hotkey/Rally",
+      "value": "Y /// Y"
+    },
+    {
+      "button": "ResearchBattlecruiserEnergyUpgrade",
+      "anchor": "Button/Hotkey/ResearchBattlecruiserEnergyUpgrade",
+      "value": "B /// B"
+    },
+    {
+      "button": "ResearchBattlecruiserSpecializations",
+      "anchor": "Button/Hotkey/ResearchBattlecruiserSpecializations",
+      "value": "R /// R"
+    },
+    {
+      "button": "ReturnCargo",
+      "anchor": "Button/Hotkey/ReturnCargo",
+      "value": "C /// C"
+    },
+    {
+      "button": "Salvage",
+      "anchor": "Button/Hotkey/Salvage",
+      "value": "V /// V"
+    },
+    {
+      "button": "Scan",
+      "anchor": "Button/Hotkey/Scan",
+      "value": "C /// C"
+    },
+    {
+      "button": "SelectBuilder",
+      "anchor": "Button/Hotkey/SelectBuilder",
+      "value": "Q /// Q"
+    },
+    {
+      "button": "SetBunkerRallyPoint",
+      "anchor": "Button/Hotkey/SetBunkerRallyPoint",
+      "value": "Y /// Y"
+    },
+    {
+      "button": "SetRallyPoint",
+      "anchor": "Button/Hotkey/SetRallyPoint",
+      "value": "Y /// Y"
+    },
+    {
+      "button": "SpawnChangeling",
+      "anchor": "Button/Hotkey/SpawnChangeling",
+      "value": "C /// C"
+    },
+    {
+      "button": "Stop",
+      "anchor": "Button/Hotkey/Stop",
+      "value": "S /// S"
+    },
+    {
+      "button": "StopGenerateCreep",
+      "anchor": "Button/Hotkey/StopGenerateCreep",
+      "value": "C /// C"
+    },
+    {
+      "button": "TerranBuild",
+      "anchor": "Button/Hotkey/TerranBuild",
+      "value": "B /// B"
+    },
+    {
+      "button": "TerranBuildAdvanced",
+      "anchor": "Button/Hotkey/TerranBuildAdvanced",
+      "value": "V /// V"
+    },
+    {
+      "button": "WeaponsFree",
+      "anchor": "Button/Hotkey/WeaponsFree",
+      "value": "G /// G"
+    },
+    {
+      "button": "YamatoGun",
+      "anchor": "Button/Hotkey/YamatoGun",
+      "value": "Y /// Y"
+    }
+  ],
+  "counts_scope": "Full-roster coverage counts are retained from the prior b72a catalog build; native installation and real Stukov follow-up are verified separately without rebuilding that DB."
+}

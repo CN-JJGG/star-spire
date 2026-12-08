@@ -1,0 +1,376 @@
+// Native upgrades own every stat; this bridge only selects max levels.
+bool g_aprgSHCompatInitialized = false;
+trigger g_aprgSHCompatTick;
+trigger g_aprgSHCompatChanged;
+void APSH_CompatMercenaryCatalog(int player);
+bool APSH_CompatIsInfested(string t) {
+    if (t == "AP_SH_Adrian") { return true; }
+    if (t == "AP_SH_AdrianBurrowed") { return true; }
+    if (t == "AP_SH_BrocktheHERC") { return true; }
+    if (t == "AP_SH_Broodling") { return true; }
+    if (t == "AP_SH_Compat_NovaInfestedBansheeBurrowed") { return true; }
+    if (t == "AP_SH_EnthralledInfestor") { return true; }
+    if (t == "AP_SH_EnthralledInfestorBurrowed") { return true; }
+    if (t == "AP_SH_EnthralledMutalisk") { return true; }
+    if (t == "AP_SH_InfestedAbomination") { return true; }
+    if (t == "AP_SH_InfestedAbominationBurrowed") { return true; }
+    if (t == "AP_SH_InfestedBattlecruiser") { return true; }
+    if (t == "AP_SH_InfestedCivilian") { return true; }
+    if (t == "AP_SH_InfestedCivilianBurrowed") { return true; }
+    if (t == "AP_SH_InfestedColonistTransportNova") { return true; }
+    if (t == "AP_SH_InfestedDiamondback") { return true; }
+    if (t == "AP_SH_InfestedExploder") { return true; }
+    if (t == "AP_SH_InfestedExploderBurrowed") { return true; }
+    if (t == "AP_SH_InfestedFirebat") { return true; }
+    if (t == "AP_SH_InfestedFusionCore") { return true; }
+    if (t == "AP_SH_InfestedGhost") { return true; }
+    if (t == "AP_SH_InfestedGoliath") { return true; }
+    if (t == "AP_SH_InfestedHERC") { return true; }
+    if (t == "AP_SH_InfestedLiberator") { return true; }
+    if (t == "AP_SH_InfestedLiberatorAG") { return true; }
+    if (t == "AP_SH_InfestedMarauder") { return true; }
+    if (t == "AP_SH_InfestedMarineStukov") { return true; }
+    if (t == "AP_SH_InfestedMercCompound") { return true; }
+    if (t == "AP_SH_InfestedPerditionTurret") { return true; }
+    if (t == "AP_SH_InfestedRaven") { return true; }
+    if (t == "AP_SH_InfestedReaper") { return true; }
+    if (t == "AP_SH_InfestedSCV") { return true; }
+    if (t == "AP_SH_InfestedTerranCampaign") { return true; }
+    if (t == "AP_SH_InfestedTerranCampaignBurrowed") { return true; }
+    if (t == "AP_SH_InfestedThor") { return true; }
+    if (t == "AP_SH_InfestedVulture") { return true; }
+    if (t == "AP_SH_InfestorTerran") { return true; }
+    if (t == "AP_SH_InfestorTerranBurrowed") { return true; }
+    if (t == "AP_SH_MZAleksander") { return true; }
+    if (t == "AP_SH_MZAleksanderCrashed") { return true; }
+    if (t == "AP_SH_Marauderling") { return true; }
+    if (t == "AP_SH_MiniMutalisk") { return true; }
+    if (t == "AP_SH_NovaInfestedBanshee") { return true; }
+    if (t == "AP_SH_NydusNetworkStukov") { return true; }
+    if (t == "AP_SH_Queen") { return true; }
+    if (t == "AP_SH_QueenBurrowed") { return true; }
+    if (t == "AP_SH_QueenMP") { return true; }
+    if (t == "AP_SH_Ravager") { return true; }
+    if (t == "AP_SH_RavagerBurrowed") { return true; }
+    if (t == "AP_SH_SIArmory") { return true; }
+    if (t == "AP_SH_SIBarracks") { return true; }
+    if (t == "AP_SH_SIBarracksFlying") { return true; }
+    if (t == "AP_SH_SIBarracksTechLab") { return true; }
+    if (t == "AP_SH_SICivilianStructure") { return true; }
+    if (t == "AP_SH_SICivilianStructureFlying") { return true; }
+    if (t == "AP_SH_SICommandCenter") { return true; }
+    if (t == "AP_SH_SICommandCenterFlying") { return true; }
+    if (t == "AP_SH_SIEngineeringBay") { return true; }
+    if (t == "AP_SH_SIFactory") { return true; }
+    if (t == "AP_SH_SIFactoryFlying") { return true; }
+    if (t == "AP_SH_SIFactoryTechLab") { return true; }
+    if (t == "AP_SH_SIInfestedBunker") { return true; }
+    if (t == "AP_SH_SIInfestedBunkerUprooted") { return true; }
+    if (t == "AP_SH_SIMissileTurret") { return true; }
+    if (t == "AP_SH_SIMissileTurretFlying") { return true; }
+    if (t == "AP_SH_SIPerditionTurretUnderground") { return true; }
+    if (t == "AP_SH_SIRefinery") { return true; }
+    if (t == "AP_SH_SIStarport") { return true; }
+    if (t == "AP_SH_SIStarportFlying") { return true; }
+    if (t == "AP_SH_SIStarportTechLab") { return true; }
+    if (t == "AP_SH_SITechLab") { return true; }
+    if (t == "AP_SH_ScourgeNest") { return true; }
+    if (t == "AP_SH_StukovApocalisk") { return true; }
+    if (t == "AP_SH_StukovCivilian") { return true; }
+    if (t == "AP_SH_StukovInfestedSiegeTank") { return true; }
+    if (t == "AP_SH_StukovInfestedSiegeTankUprooted") { return true; }
+    if (t == "AP_SH_StukovInfestedTerran") { return true; }
+    if (t == "AP_SH_TheUndying") { return true; }
+    if (t == "AP_SH_ZaGara") { return true; }
+    if (t == "AP_SH_ZaGaraBurrowed") { return true; }
+    return false;
+}
+bool APSH_CompatIsInfestedBase(string t) {
+    if (t == "AP_SH_SICommandCenter") { return true; }
+    return false;
+}
+bool APSH_CompatIsMercenary(string t) {
+    if (t == "AP_SH_Adrian") { return true; }
+    if (t == "AP_SH_AdrianBurrowed") { return true; }
+    if (t == "AP_SH_BrocktheHERC") { return true; }
+    if (t == "AP_SH_EnthralledInfestor") { return true; }
+    if (t == "AP_SH_EnthralledInfestorBurrowed") { return true; }
+    if (t == "AP_SH_EnthralledMutalisk") { return true; }
+    if (t == "AP_SH_InfestedColonistTransportNova") { return true; }
+    if (t == "AP_SH_InfestedFirebat") { return true; }
+    if (t == "AP_SH_InfestedGhost") { return true; }
+    if (t == "AP_SH_QueenMP") { return true; }
+    if (t == "AP_SH_Ravager") { return true; }
+    if (t == "AP_SH_RavagerBurrowed") { return true; }
+    if (t == "AP_SH_TheUndying") { return true; }
+    if (t == "AP_SH_ZaGara") { return true; }
+    if (t == "AP_SH_ZaGaraBurrowed") { return true; }
+    return false;
+}
+bool APSH_CompatIsSingleStockMercAbility(string t) {
+    if (t == "AP_SH_ProductEliteMercenaries") { return true; }
+    return false;
+}
+int APRG_SH_CompatMax(int a, int b) {
+    if (a > b) { return a; }
+    return b;
+}
+int APRG_SH_CompatTerranInfantryArmors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel5", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsPreplacedNoBuild", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingPreplacedNoBuild", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranInfantryArmorsVanadiumPlating(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryArmorsVanadiumPlatingPreplacedNoBuild", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranInfantryWeapons(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel5", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsPreplacedNoBuild", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsPreplacedNoBuild", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranInfantryWeaponsUltraCapacitors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranInfantryWeaponsUltraCapacitorsPreplacedNoBuild", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranShipArmors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranShipArmorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel5", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranShipArmorsVanadiumPlating(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipArmorsVanadiumPlatingLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatTerranShipWeapons(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranShipWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel5", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranShipWeaponsUltraCapacitors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranShipWeaponsUltraCapacitorsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatTerranVehicleArmors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel5", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranVehicleArmorsVanadiumPlating(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleArmorsVanadiumPlatingLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatTerranVehicleWeapons(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsLevel5", c_techCountCompleteOnly);
+    level = APRG_SH_CompatMax(level, TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel5", c_techCountCompleteOnly));
+    return level;
+}
+int APRG_SH_CompatTerranVehicleWeaponsUltraCapacitors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_TerranVehicleWeaponsUltraCapacitorsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatZergFlyerArmors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_ZergFlyerArmorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerArmorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerArmorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerArmorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerArmorsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatZergFlyerWeapons(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_ZergFlyerWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerWeaponsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerWeaponsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergFlyerWeaponsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatZergGroundArmors(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_ZergGroundArmorsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergGroundArmorsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergGroundArmorsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergGroundArmorsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergGroundArmorsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatZergMeleeWeapons(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_ZergMeleeWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMeleeWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMeleeWeaponsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMeleeWeaponsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMeleeWeaponsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+int APRG_SH_CompatZergMissileWeapons(int player) {
+    int level;
+    level = TechTreeUpgradeCount(player, "AP_ZergMissileWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMissileWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMissileWeaponsLevel3", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMissileWeaponsLevel4", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_ZergMissileWeaponsLevel5", c_techCountCompleteOnly);
+    return level;
+}
+void APRG_SH_CompatSync(int player) {
+    int level;
+    int sourceLevel;
+    if (player < 1 || player >= 16 || !g_aprgSHActive[player]) { return; }
+    APSH_CompatMercenaryCatalog(player);
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergFlyerWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal1", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal1", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergMissileWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeapons1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal2", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal2", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergMissileWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal3", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal3", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergMissileWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeapons1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel3", c_techCountCompleteOnly));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal4", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal4", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergMeleeWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeapons1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal5", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal5", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergFlyerWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeapons1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal6", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal6", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergMissileWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeapons1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalWeaponsLevel3", c_techCountCompleteOnly));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal7", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal7", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergMeleeWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal8", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal8", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipWeapons(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergFlyerWeapons(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    level = level - sourceLevel;
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal9", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal9", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryArmors(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergGroundArmors(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal10", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal10", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryArmorsVanadiumPlating(player));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal11", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal11", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleArmors(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergGroundArmors(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal12", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal12", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleArmorsVanadiumPlating(player));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal13", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal13", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipArmors(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergFlyerArmors(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal14", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal14", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipArmorsVanadiumPlating(player));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal15", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal15", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryArmors(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergGroundArmors(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel3", c_techCountCompleteOnly));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal16", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal16", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleArmors(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergGroundArmors(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel3", c_techCountCompleteOnly));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmorLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal17", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal17", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipArmors(player));
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatZergFlyerArmors(player));
+    sourceLevel = APRG_SH_CompatMax(sourceLevel, TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel1", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel2", c_techCountCompleteOnly) + TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmorLevel3", c_techCountCompleteOnly));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal18", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal18", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranShipWeaponsUltraCapacitors(player));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal19", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal19", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranInfantryWeaponsUltraCapacitors(player));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal20", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal20", level); }
+    level = 0;
+    sourceLevel = 0;
+    level = APRG_SH_CompatMax(level, APRG_SH_CompatTerranVehicleWeaponsUltraCapacitors(player));
+    level = APRG_SH_CompatMax(level, sourceLevel);
+    if (TechTreeUpgradeCount(player, "APRogueSHCompatGlobal21", c_techCountCompleteOnly) != level) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCompatGlobal21", level); }
+}
+bool APRG_SH_CompatTick_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions) { return true; }
+    player = 1;
+    while (player < 16) { APRG_SH_CompatSync(player); player = player + 1; }
+    return true;
+}
+void APRG_SH_CompatInit() {
+    if (g_aprgSHCompatInitialized) { return; }
+    g_aprgSHCompatInitialized = true;
+    g_aprgSHCompatTick = TriggerCreate("APRG_SH_CompatTick_Func");
+    TriggerAddEventTimePeriodic(g_aprgSHCompatTick, 1.0, c_timeGame);
+    g_aprgSHCompatChanged = TriggerCreate("APRG_SH_CompatTick_Func");
+    TriggerAddEventUpgradeLevelChanged(g_aprgSHCompatChanged, c_playerAny);
+}
+include "Scripts/SlayStukovMercenaryCompat"

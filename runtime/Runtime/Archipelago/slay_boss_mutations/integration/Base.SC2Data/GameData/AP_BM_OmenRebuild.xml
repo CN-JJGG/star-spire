@@ -1,0 +1,358 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUnit id="AP_BM_OmenLeviathanV2">
+        <Race value="Zerg"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoDeathEvent" value="1"/>
+        <FlagArray index="AIThreatGround" value="1"/>
+        <FlagArray index="AIThreatAir" value="1"/>
+        <PlaneArray index="Air" value="1"/>
+        <Collide index="Flying" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Heroic" value="1"/>
+        <Attributes index="Massive" value="1"/>
+        <Attributes index="MapBoss" value="1"/>
+        <LifeStart value="12000"/>
+        <LifeMax value="12000"/>
+        <LifeArmor value="3"/>
+        <LifeArmorName value="Unit/LifeArmorName/ZergAirArmor"/>
+        <Mover value="Fly"/>
+        <Speed value="2.15"/>
+        <Acceleration value="2.5"/>
+        <LateralAcceleration value="35"/>
+        <TurningRate value="150"/>
+        <StationaryTurningRate value="180"/>
+        <Sight value="13"/>
+        <Height value="3.2"/>
+        <VisionHeight value="4"/>
+        <Radius value="1.65"/>
+        <InnerRadius value="1.35"/>
+        <SeparationRadius value="1.65"/>
+        <AttackTargetPriority value="25"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <Name value="Unit/Name/AP_BM_OmenLeviathanV2"/>
+        <Description value="Unit/Tooltip/AP_BM_OmenLeviathanV2"/>
+        <ShieldsStart value="3600"/>
+        <ShieldsMax value="3600"/>
+        <ShieldRegenRate value="0"/>
+        <PlaneArray index="Ground" value="1"/>
+        <AbilArray Link="AP_BM_OmenV2Hangar"/>
+        <BehaviorArray Link="AP_BM_OmenV2RiftAura"/>
+        <BehaviorArray Link="AP_BM_OmenV2FatalGuard"/>
+        <WeaponArray Link="AP_BM_OmenV2Launch"/>
+        <WeaponArray Link="AP_BM_OmenV2Thrasher"/>
+        <EquipmentArray Weapon="AP_InterceptorsDummy"/>
+        <CardLayouts>
+            <LayoutButtons Face="AP_BM_OmenV2PassiveRift" Type="Passive" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_BM_OmenV2PassiveSoul" Type="Passive" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_BM_OmenV2Ascend" Type="Passive" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_BM_OmenV2Lightning" Type="Passive" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_BM_OmenV2Orbital" Type="Passive" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_BM_OmenV2Hour" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_BM_OmenV2Fatal" Type="Passive" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_BM_OmenV2Eyes" Type="Passive" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_BM_OmenV2Belly" Type="Passive" Row="1" Column="3"/>
+        </CardLayouts>
+    </CUnit>
+    <CModel id="AP_BM_OmenV2Hull" parent="Unit">
+        <Model value="Assets\Units\Zerg\NemesisEnforcer\Nemesis Enforcer.m3"/>
+        <ScaleMin value="1.85,1.85,1.85"/>
+        <ScaleMax value="1.85,1.85,1.85"/>
+    </CModel>
+    <CActorUnit id="AP_BM_OmenLeviathanV2" parent="GenericUnitStandardNoAutoSoundLinks" unitName="AP_BM_OmenLeviathanV2">
+        <Model value="AP_BM_OmenV2Hull"/>
+        <PortraitModel value="HybridNemesisPortrait"/>
+        <UnitIcon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+        <HeroIcon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\AP_BM_OmenWire.dds"/>
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\AP_BM_OmenWire.dds"/>
+        </Wireframe>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-flyercarapace-level0.dds"/>
+        <BarWidth value="95"/>
+        <DeathArray index="Normal" ModelLink="Invisible" SoundLink="" VoiceLink=""/>
+    </CActorUnit>
+    <CUnit id="AP_BM_OmenV2Interceptor" parent="AP_Interceptor">
+        <Name value="Unit/Name/AP_Interceptor"/>
+    </CUnit>
+    <CActorUnit id="AP_BM_OmenV2Interceptor" parent="GenericUnitStandardNoAutoSoundLinks" unitName="AP_BM_OmenV2Interceptor">
+        <Model value="Interceptor"/>
+        <Aliases value="_UnitSmall"/>
+        <Aliases value="_NoGlaze"/>
+        <On Terms="ActorCreation" Send="SetTintColor 185,143,255"/>
+        <DeathArray index="Normal" ModelLink="Invisible" SoundLink="" VoiceLink=""/>
+    </CActorUnit>
+    <CAbilArmMagazine id="AP_BM_OmenV2Hangar">
+        <Flags index="Retarget" value="1"/>
+        <Leash value="12"/>
+        <InfoArray index="Ammo1" Time="14" CountStart="4" Manage="Recall" Unit="AP_BM_OmenV2Interceptor">
+            <Flags index="AutoBuild" value="1"/>
+            <Flags index="AutoBuildOn" value="1"/>
+            <Flags index="LeashRetarget" value="1"/>
+        </InfoArray>
+        <EffectArray index="Death" value="AP_KillRemove"/>
+        <MaxCount value="8"/>
+        <EffectArray index="Create" value="AP_BM_OmenV2InterceptorBuff"/>
+    </CAbilArmMagazine>
+    <CEffectApplyBehavior id="AP_BM_OmenV2InterceptorBuff">
+        <Behavior value="SpireVoidConstructPermanent"/>
+    </CEffectApplyBehavior>
+    <CWeaponLegacy id="AP_BM_OmenV2Launch" parent="AP_InterceptorLaunch">
+        <Effect value="AP_BM_OmenV2Salvo"/>
+        <Options index="LinkedCooldown" value="0"/>
+    </CWeaponLegacy>
+    <CEffectCreatePersistent id="AP_BM_OmenV2Salvo" parent="AP_InterceptorLaunchPersistent">
+        <PeriodicEffectArray index="0" value="AP_BM_OmenV2UseMagazine"/>
+    </CEffectCreatePersistent>
+    <CEffectUseMagazine id="AP_BM_OmenV2UseMagazine">
+        <MagazineAbil value="AP_BM_OmenV2Hangar"/>
+    </CEffectUseMagazine>
+    <CWeaponLegacy id="AP_BM_OmenV2Thrasher">
+        <Name value="Weapon/Name/AP_BM_OmenV2Thrasher"/>
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds"/>
+        <Range value="22"/>
+        <Period value="4"/>
+        <Arc value="360"/>
+        <DamagePoint value="0.1"/>
+        <Effect value="AP_BM_OmenV2ThrasherVolley"/>
+        <TargetFilters value="Visible;Missile,Item,Dead,Hidden,Invulnerable,Stasis"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <DisplayEffect value="AP_BM_OmenV2ThrasherDamage"/>
+        <DisplayAttackCount value="4"/>
+    </CWeaponLegacy>
+    <CEffectDamage id="AP_BM_OmenV2ThrasherDamage">
+        <Amount value="10"/>
+        <Kind value="Ranged"/>
+        <ValidatorArray value="CasterNotDead"/>
+    </CEffectDamage>
+    <CEffectDamage id="AP_BM_OmenV2Lightning">
+        <Amount value="10"/>
+        <Kind value="Spell"/>
+    </CEffectDamage>
+    <CEffectDamage id="AP_BM_OmenV2HourDamage">
+        <Amount value="22"/>
+        <Kind value="Spell"/>
+    </CEffectDamage>
+    <CBehaviorBuff id="AP_BM_OmenV2RiftAura">
+        <Period value="1"/>
+        <PeriodicEffect value="AP_BM_OmenV2AuraSearch"/>
+        <InfoIcon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-amoncloud.dds"/>
+    </CBehaviorBuff>
+    <CEffectEnumArea id="AP_BM_OmenV2AuraSearch" parent="SpireVoidRiftAura">
+        <AreaArray index="0" Radius="17" Effect="SpireVoidRiftAuraApply"/>
+    </CEffectEnumArea>
+    <CBehaviorBuff id="AP_BM_OmenV2HybridMark">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_BM_OmenV2FatalSignal">
+        <InfoFlags index="Hidden" value="1"/>
+        <TimeScaleSource Value="Global"/>
+        <Duration value="1"/>
+        <MaxStackCount value="1"/>
+        <BuffFlags index="RefreshStack" value="0"/>
+        <ExpireEffect value="AP_BM_OmenV2FatalExpire"/>
+    </CBehaviorBuff>
+    <CEffectSet id="AP_BM_OmenV2FatalExpire">
+        <EffectArray index="0" value="AP_BM_OmenV2DisarmFatalGuard"/>
+        <EffectArray index="1" value="AP_BM_OmenV2FinalKill"/>
+    </CEffectSet>
+    <CEffectRemoveBehavior id="AP_BM_OmenV2DisarmFatalGuard">
+        <WhichUnit Value="Target"/>
+        <BehaviorLink value="AP_BM_OmenV2FatalGuard"/>
+    </CEffectRemoveBehavior>
+    <CEffectDamage id="AP_BM_OmenV2FinalKill">
+        <ImpactLocation Value="TargetUnit"/>
+        <Flags index="Kill" value="1"/>
+        <Flags index="NoKillCredit" value="1"/>
+    </CEffectDamage>
+    <CBehaviorBuff id="AP_BM_OmenV2FatalGuard">
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse Fatal="1" Location="Defender" Handled="AP_BM_OmenV2FatalSignalApply" ModifyFraction="0" ModifyMinimumDamage="0" Chance="1"/>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_BM_OmenV2FatalSignalApply">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_BM_OmenV2FatalSignal"/>
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="AP_BM_OmenV2HourTime" parent="AP_SOATimeFreeze">
+        <Duration value="3"/>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="AP_BM_OmenV2HourApply">
+        <Behavior value="AP_BM_OmenV2HourTime"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="AP_BM_OmenV2HourHit">
+        <EffectArray index="0" value="AP_BM_OmenV2HourDamage"/>
+        <EffectArray index="1" value="AP_BM_OmenV2HourApply"/>
+    </CEffectSet>
+    <CEffectCreatePersistent id="AP_BM_OmenV2Orbital" parent="AP_SOAOrbitalStrikeCP">
+        <ExpireEffect value="AP_BM_OmenV2OrbitalSearch"/>
+        <RevealRadius value="0"/>
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="AP_BM_OmenV2OrbitalSearch" parent="AP_SOAOrbitalStrikeImpactSearch">
+        <ValidatorArray value="CasterNotDead"/>
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Structure,MapBoss,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray index="0" Radius="1.65" Effect="AP_SOAOrbitalStrikeDamage"/>
+    </CEffectEnumArea>
+    <CEffectCreatePersistent id="AP_BM_OmenV2OrbitalWarning">
+        <WhichLocation Value="TargetPoint"/>
+        <PeriodCount value="1"/>
+        <PeriodicPeriodArray value="0.125"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="AP_BM_OmenV2AscendVisual">
+        <WhichLocation Value="TargetPoint"/>
+        <PeriodCount value="1"/>
+        <PeriodicPeriodArray value="0.125"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="AP_BM_OmenV2SacrificeVisual">
+        <WhichLocation Value="TargetPoint"/>
+        <PeriodCount value="1"/>
+        <PeriodicPeriodArray value="0.125"/>
+    </CEffectCreatePersistent>
+    <CUnit id="AP_BM_OmenV2Rift">
+        <Race value="Zerg"/>
+        <LifeMax value="550"/>
+        <LifeStart value="550"/>
+        <Radius value="0.8"/>
+        <Sight value="8"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <BehaviorArray Link="AP_BM_OmenV2RiftLife"/>
+    </CUnit>
+    <CBehaviorBuff id="AP_BM_OmenV2RiftLife">
+        <Duration value="24"/>
+        <ExpireEffect value="AP_KillRemove"/>
+    </CBehaviorBuff>
+    <CActorUnit id="AP_BM_OmenV2Rift" parent="GenericUnitStandard" unitName="AP_BM_OmenV2Rift">
+        <Model value="SpireVoidRiftOverlay"/>
+        <DeathArray index="Normal" ModelLink="Invisible"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart Rift Birth Stand Death"/>
+        <On Terms="UnitDeath.AP_BM_OmenV2Rift" Send="Destroy"/>
+    </CActorUnit>
+    <CActorModel id="AP_BM_OmenV2OrbitalWarn" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_BM_MADWarningModel"/>
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+        <On Terms="Effect.AP_BM_OmenV2OrbitalWarning.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="SetTintColor 255,103,188 0"/>
+        <On Terms="ActorCreation" Send="SetScale 0.55"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.9 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+    <CActorModel id="AP_BM_OmenV2OrbitalImpact" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_HybridDAttackImpact"/>
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+        <On Terms="Effect.AP_BM_OmenV2OrbitalSearch.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="SetTintColor 247,150,255 0"/>
+        <On Terms="ActorCreation" Send="SetScale 1.0"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.9 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+    <CActorModel id="AP_BM_OmenV2AscendFlash" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridPsionicShockwave"/>
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+        <On Terms="Effect.AP_BM_OmenV2AscendVisual.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="SetTintColor 181,115,255 0"/>
+        <On Terms="ActorCreation" Send="SetScale 0.72"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.9 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+    <CActorModel id="AP_BM_OmenV2SacrificeFlash" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_ZHybridPsionicShockwave"/>
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+        <On Terms="Effect.AP_BM_OmenV2SacrificeVisual.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="SetTintColor 255,110,180 0"/>
+        <On Terms="ActorCreation" Send="SetScale 1.6"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.9 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+    <CActorBeamSimple id="AP_BM_OmenV2LightningBeam">
+        <Model value="AP_SH_VoidThrasherLightningAoE"/>
+        <HostLaunch Subject="_Unit" Scope="Caster"/>
+        <HostLaunchSiteOps Ops="SOpAttachCenter"/>
+        <HostImpact Scope="Target"/>
+        <HostImpactSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+        <Supporter Subject="_Unit" Scope="Caster"/>
+        <On Terms="Effect.AP_BM_OmenV2LightningGround.Start; At Caster" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart Impact Birth Stand Death"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.23 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+        <On Terms="SupporterDestruction" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorBeamSimple>
+    <CButton id="AP_BM_OmenV2PassiveRift">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2PassiveSoul">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Ascend">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Lightning">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Orbital">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Hour">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Fatal">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Eyes">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CButton id="AP_BM_OmenV2Belly">
+        <Icon value="Assets\Textures\AP_BM_OmenIcon.dds"/>
+    </CButton>
+    <CModel id="AP_BM_OmenV2DestructionWave" parent="AlarakDestructionWave"/>
+    <CUnit id="AP_BM_OmenV2NativeHullUnit" parent="AP_BM_OmenLeviathanV2"/>
+    <CActorUnit id="AP_BM_OmenV2NativeHullActor" parent="AP_BM_OmenLeviathanV2" unitName="AP_BM_OmenV2NativeHullUnit">
+        <Model value="AP_SH_VoidThrasherWalker"/>
+    </CActorUnit>
+    <CEffectCreatePersistent id="AP_BM_OmenV2ThrasherVolley" parent="AP_SH_KaiserWormScourgeMissilePersistent">
+        <PeriodicEffectArray index="0" value="AP_BM_OmenV2ThrasherMissile"/>
+        <PeriodicValidator value="CasterNotDead"/>
+    </CEffectCreatePersistent>
+    <CEffectLaunchMissile id="AP_BM_OmenV2ThrasherMissile" parent="AP_SH_KaiserWormScourgeMissileLaunch">
+        <ImpactEffect value="AP_BM_OmenV2ThrasherDamage"/>
+    </CEffectLaunchMissile>
+    <CActorAction id="AP_BM_OmenV2ThrasherMissileAction" parent="GenericAttack" effectImpact="AP_BM_OmenV2ThrasherDamage" effectLaunch="AP_BM_OmenV2ThrasherMissile">
+        <LaunchAttachQuery Methods="Weapon 1" Fallback="Weapon"/>
+        <LaunchAssets Sound="AP_SH_VoidThrasherMissile_AttackLaunch2"/>
+        <ImpactMap index="None" Model="AP_SH_KaiserWormScourgeMissileImpact" Sound="AP_SH_VoidThrasherMissileImpact"/>
+    </CActorAction>
+    <CEffectCreatePersistent id="AP_BM_OmenV2LightningTelegraph">
+        <WhichLocation Value="TargetPoint"/>
+        <PeriodCount value="1"/>
+        <PeriodicPeriodArray value="0.55"/>
+        <PeriodicValidator value="CasterNotDead"/>
+        <PeriodicEffectArray value="AP_BM_OmenV2LightningGround"/>
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="AP_BM_OmenV2LightningGround">
+        <ImpactLocation Value="TargetPoint"/>
+        <SearchFilters value="Enemy;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Stasis,Invulnerable,MapBoss,Structure"/>
+        <AreaArray Radius="2.2" Effect="AP_BM_OmenV2Lightning"/>
+    </CEffectEnumArea>
+    <CActorModel id="AP_BM_OmenV2LightningGroundIndicator" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SH_VoidThrasherLightningAoEIndicator"/>
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+        <Supporter Subject="_Unit" Scope="Caster"/>
+        <On Terms="Effect.AP_BM_OmenV2LightningTelegraph.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart ThrasherWarning Birth Stand Death"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.60 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+        <On Terms="SupporterDestruction" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+</Catalog>

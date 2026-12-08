@@ -1,0 +1,100 @@
+<Catalog>
+    <CModel id="APRogueBoyfriend_ToshDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Terran\ToshDeath\ToshDeath.m3" />
+    </CModel>
+    <CModel id="APRogueBoyfriend_ToshTeleportIn" parent="APRogueNovaTosh">
+        <Model value="Assets\Effects\Terran\ToshTeleportIn\ToshTeleportIn.m3" />
+        <Flags index="AutoUnload" value="0" />
+        <TechPurchaseCamera value="Star2Camera01" />
+        <UnitGlossaryCamera value="Star2Camera01" />
+        <PlanetPanelCamera value="Star2Camera01" />
+    </CModel>
+    <CModel id="APRogueNovaTosh" parent="Unit">
+        <Model value="Assets\Units\Terran\Tosh\Tosh.m3" />
+        <Lighting value="SpecterUnit" />
+        <Occlusion value="Show" />
+        <Radius value="0.375000" />
+        <SelectionRadius value="0.375000" />
+        <EditorCategories value="Race:Terran" />
+        <Flags index="AutoUnload" value="1" />
+        <ShadowRadius value="0.375000" />
+        <TechPurchaseCamera value="Star2CameraMid04" />
+        <UnitGlossaryCamera value="Star2CameraMid04" />
+        <PlanetPanelCamera value="Star2CameraMid04" />
+    </CModel>
+    <CModel id="APRogueRomance_ArchonMergeStart" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Protoss\ArchonMergeStart\ArchonMergeStart.m3" />
+        <EditorCategories value="Race:Protoss" />
+    </CModel>
+    <CModel id="APRogueRomance_ArchonMerge" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Protoss\ArchonMerge\ArchonMerge.m3" />
+        <EditorCategories value="Race:Protoss" />
+        <LowQualityModel value="ArchonMergeLow" />
+    </CModel>
+    <CModel id="APRogueRomance_ArtanisVoid" parent="Unit" Race="Protoss">
+        <Model value="Assets\Units\Protoss\Artanis\Artanis.m3" />
+        <Occlusion value="Show" />
+        <Radius value="0.400000" />
+        <SquibTypeDefault value="LightArmor" />
+        <TechPurchaseCamera value="Star2CameraHigh05" />
+        <UnitGlossaryCamera value="Star2CameraHigh05" />
+        <PlanetPanelCamera value="Star2CameraHigh05" />
+        <SelectionRadius value="0.750000" />
+        <ShadowRadius value="0.750000" />
+    </CModel>
+    <CModel id="APRogueRomance_ArtanisResurgenceChargeModel" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Protoss\Artanis_Resurgence\Artanis_Resurgence.m3" />
+        <EditorCategories value="Race:Protoss" />
+        <RadiusLoose value="1.000000" />
+    </CModel>
+    <CModel id="APRogueRomance_ArtanisVoidUlnarDeath" parent="UnitDeath" Race="Protoss">
+        <Model value="Assets\Units\Protoss\Artanis_Death\Artanis_Death.m3" />
+        <LowQualityModel value="ProtossLargeUnitDeathLow" />
+        <Occlusion value="Show" />
+    </CModel>
+    <CModel id="APRogueBoyfriend_MindBlastImpact" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Terran\MindBlastImpact\MindBlastImpact.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueBoyfriend_MindBlastExplosion" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\MindSplatterImpact\MindSplatterImpact.m3" />
+        <EditorCategories value="Race:Terran" />
+        <ScaleMax value="0.750000,0.750000,0.750000" />
+        <ScaleMin value="0.750000,0.750000,0.750000" />
+        <SelectionRadius value="0.200000" />
+        <ShadowRadius value="0.200000" />
+    </CModel>
+    <CModel id="APRogueBoyfriend_VoodooShield" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Protoss\NullField\NullField.m3" />
+        <EditorCategories value="Race:Terran" />
+        <ScaleMax value="0.250000,0.250000,0.250000" />
+        <ScaleMin value="0.250000,0.250000,0.250000" />
+        <Radius value="2.000000" />
+        <SelectionRadius value="0.555400" />
+        <ShadowRadius value="0.555400" />
+    </CModel>
+    <CModel id="APRogueBoyfriend_ConsumptionLaunchModel" parent="LaunchFX">
+        <Model value="Assets\Effects\Protoss\EnergyTransferLaunch\EnergyTransferLaunch.m3" />
+        <EditorCategories value="Race:Terran" />
+        <ScaleMax value="0.500000,0.500000,0.500000" />
+        <ScaleMin value="0.500000,0.500000,0.500000" />
+        <SelectionRadius value="1.000000" />
+        <ShadowRadius value="1.000000" />
+    </CModel>
+    <CModel id="APRogueBoyfriend_ConsumptionImpactModel" parent="ImpactFX">
+        <Model value="Assets\Effects\Protoss\EnergyTransferImpact\EnergyTransferImpact.m3" />
+        <EditorCategories value="Race:Terran" />
+        <Lighting value="ConsumptionModel" />
+        <ScaleMax value="0.800000,0.800000,0.800000" />
+        <ScaleMin value="0.800000,0.800000,0.800000" />
+        <SelectionRadius value="0.625000" />
+        <ShadowRadius value="0.625000" />
+    </CModel>
+    <CModel id="APRogueSpine_MZMiniTentacle" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Zerg\LeviathanTentacle\LeviathanTentacle.m3" />
+        <EditorCategories value="Race:Zerg" />
+        <Lighting value="" />
+        <ScaleMax value="0.600000,0.600000,0.600000" />
+        <ScaleMin value="0.600000,0.600000,0.600000" />
+    </CModel>
+</Catalog>

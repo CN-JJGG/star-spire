@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CUpgrade id="APRogueSHCommander" />
+    <CRequirement id="APRogueSHCommanderRequired">
+        <NodeArray index="Use" Link="APRogueSHCommanderCount" />
+        <NodeArray index="Show" Link="APRogueSHCommanderCount" />
+    </CRequirement>
+    <CRequirementCountUpgrade id="APRogueSHCommanderCount">
+        <Count Link="APRogueSHCommander" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CAbilEffectTarget id="AP_SH_PlaceInfestedBeacon">
+        <CmdButtonArray index="Execute" />
+        <Flags index="Smart" value="0" />
+        <Flags index="Transient" value="1" />
+    </CAbilEffectTarget>
+    <CUpgrade id="APRogueSHPointLife">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeMax" Value="20" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeStart" Value="20" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHPointDamage">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Effect,AP_SH_InfestedStukovDamage,Amount" Value="2" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHPointArmor">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeArmor" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHPointEnergy">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,EnergyRegenRate" Value="0.15" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHPointRegen">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeRegenRate" Value="0.2" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHPointSpeed">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="14" />
+        <EffectArray Operation="Add" Reference="Weapon,AP_SH_InfestedStukov,Period" Value="-0.1" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHHeroLevel">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeMax" Value="8" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeStart" Value="8" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,EnergyMax" Value="0.25" />
+        <EffectArray Operation="Add" Reference="Effect,AP_SH_InfestedStukovDamage,Amount" Value="0.5" />
+    </CUpgrade>
+    <CUpgrade id="APRogueSHHeroArmor">
+        <AffectedUnitArray value="AP_InfestedStukov" />
+        <MaxLevel value="100" />
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeArmor" Value="1" />
+    </CUpgrade>
+    <CBehaviorBuff id="AP_SH_StukovSummonApocaliskTimedLife">
+        <DisplayDuration index="Self" value="1" />
+        <InfoFlags index="Hidden" value="0" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_MZSummonAleksanderTimedLife">
+        <DisplayDuration index="Self" value="1" />
+        <InfoFlags index="Hidden" value="0" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueSHDropPodVisualTimedLife" parent="TimedLife">
+        <Duration value="5" />
+        <ExpireEffect value="TimedLifeFate" />
+    </CBehaviorBuff>
+    <CEffectSet id="AP_SH_StukovSummonApocaliskSet">
+        <EffectArray index="1" value="AP_SH_StukovSummonApocaliskTimedLifeAB" />
+    </CEffectSet>
+    <CButton id="APRogueSHAbilityPage">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corrosiveblast.dds" />
+        <Name value="Button/Name/APRogueSHAbilityPage" />
+        <Tooltip value="Button/Tooltip/APRogueSHAbilityPage" />
+        <HotkeyAlias value="APRogueSHAbilityPage" />
+    </CButton>
+    <CButton id="APRogueSHMainPage">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-command-cancel.dds" />
+        <Name value="Button/Name/APRogueSHMainPage" />
+        <Tooltip value="Button/Tooltip/APRogueSHMainPage" />
+        <HotkeyAlias value="Cancel" />
+    </CButton>
+    <CButton id="APRogueSHPassivePage">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-regenaura.dds" />
+        <Name value="Button/Name/APRogueSHPassivePage" />
+        <Tooltip value="Button/Tooltip/APRogueSHPassivePage" />
+        <HotkeyAlias value="APRogueSHPassivePage" />
+    </CButton>
+    <CButton id="AP_SH_AcidWave">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-hydriaticacid.dds" />
+        <Name value="Button/Name/AP_SH_AcidWave" />
+        <Tooltip value="Button/Tooltip/AP_SH_AcidWave" />
+    </CButton>
+    <CButton id="AP_SH_AdrenalPathogen">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-genemutation-frenzied.dds" />
+        <Name value="Button/Name/AP_SH_AdrenalPathogen" />
+        <Tooltip value="Button/Tooltip/AP_SH_AdrenalPathogen" />
+    </CButton>
+    <CButton id="AP_SH_AssimilationStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/AP_SH_AssimilationStrike" />
+        <Tooltip value="Button/Tooltip/AP_SH_AssimilationStrike" />
+    </CButton>
+    <CButton id="AP_SH_BiomassRecovery">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-siegetankammoregen.dds" />
+        <Name value="Button/Name/AP_SH_BiomassRecovery" />
+        <Tooltip value="Button/Tooltip/AP_SH_BiomassRecovery" />
+    </CButton>
+    <CButton id="AP_SH_DeployRevitalizer">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-tychus-marauder-deployrevitalizer.dds" />
+        <Name value="Button/Name/AP_SH_DeployRevitalizer" />
+        <Tooltip value="Button/Tooltip/AP_SH_DeployRevitalizer" />
+    </CButton>
+    <CButton id="AP_SH_DevastatingShot">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corrosiveblast.dds" />
+        <Name value="Button/Name/AP_SH_DevastatingShot" />
+        <Tooltip value="Button/Tooltip/AP_SH_DevastatingShot" />
+    </CButton>
+    <CButton id="AP_SH_DynamicAssault">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-alarak-supplicantsacrifice-lightingstrike.dds" />
+        <Name value="Button/Name/AP_SH_DynamicAssault" />
+        <Tooltip value="Button/Tooltip/AP_SH_DynamicAssault" />
+    </CButton>
+    <CButton id="AP_SH_EnergySiphon">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-regenrate.dds" />
+        <Name value="Button/Name/AP_SH_EnergySiphon" />
+        <Tooltip value="Button/Tooltip/AP_SH_EnergySiphon" />
+    </CButton>
+    <CButton id="AP_SH_FieldPromotion">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-progression-mengsk-15-promotiongranted.dds" />
+        <Name value="Button/Name/AP_SH_FieldPromotion" />
+        <Tooltip value="Button/Tooltip/AP_SH_FieldPromotion" />
+    </CButton>
+    <CButton id="AP_SH_IndignantCreep">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-creepspread.dds" />
+        <Name value="Button/Name/AP_SH_IndignantCreep" />
+        <Tooltip value="Button/Tooltip/AP_SH_IndignantCreep" />
+    </CButton>
+    <CButton id="AP_SH_InfestedDominance">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-parasiticinvasion.dds" />
+        <Name value="Button/Name/AP_SH_InfestedDominance" />
+        <Tooltip value="Button/Tooltip/AP_SH_InfestedDominance" />
+    </CButton>
+    <CButton id="AP_SH_K5GasBonuses">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-kerrigan-vespeneefficiency.dds" />
+        <Name value="Button/Name/AP_SH_K5GasBonuses" />
+        <Tooltip value="Button/Tooltip/AP_SH_K5GasBonuses" />
+    </CButton>
+    <CButton id="AP_SH_K5ImprovedOverlords">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-kerrigan-improvedoverlords.dds" />
+        <Name value="Button/Name/AP_SH_K5ImprovedOverlords" />
+        <Tooltip value="Button/Tooltip/AP_SH_K5ImprovedOverlords" />
+    </CButton>
+    <CButton id="AP_SH_MassFrenzy">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-frenzy.dds" />
+        <Name value="Button/Name/AP_SH_MassFrenzy" />
+        <Tooltip value="Button/Tooltip/AP_SH_MassFrenzy" />
+    </CButton>
+    <CButton id="AP_SH_MassInfestation">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
+        <Name value="Button/Name/AP_SH_MassInfestation" />
+        <Tooltip value="Button/Tooltip/AP_SH_MassInfestation" />
+    </CButton>
+    <CButton id="AP_SH_ResearchGrants">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-stetmann-dualqueue.dds" />
+        <Name value="Button/Name/AP_SH_ResearchGrants" />
+        <Tooltip value="Button/Tooltip/AP_SH_ResearchGrants" />
+    </CButton>
+    <CButton id="AP_SH_StukovInfestedTerrans">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedmarine.dds" />
+        <Name value="Button/Name/AP_SH_StukovInfestedTerrans" />
+        <Tooltip value="Button/Tooltip/AP_SH_StukovInfestedTerrans" />
+    </CButton>
+    <CButton id="AP_SH_StukovRegenAura">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-regenaura.dds" />
+        <Name value="Button/Name/AP_SH_StukovRegenAura" />
+        <Tooltip value="Button/Tooltip/AP_SH_StukovRegenAura" />
+    </CButton>
+    <CButton id="AP_SH_TacticalNydusWorm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\talent-kerrigan-level08-greaternydusworm.dds" />
+        <Name value="Button/Name/AP_SH_TacticalNydusWorm" />
+        <Tooltip value="Button/Tooltip/AP_SH_TacticalNydusWorm" />
+    </CButton>
+    <CButton id="AP_SH_VolunteerRecruits">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-stukov-unlockresearchbundle_infestedcivilianmarines_07.dds" />
+        <Name value="Button/Name/AP_SH_VolunteerRecruits" />
+        <Tooltip value="Button/Tooltip/AP_SH_VolunteerRecruits" />
+    </CButton>
+    <CButton id="APRogueSHHeroDevastatingShot" parent="AP_SH_DevastatingShot">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corrosiveblast.dds" />
+        <Name value="Button/Name/AP_SH_DevastatingShot" />
+        <Tooltip value="Button/Tooltip/AP_SH_DevastatingShot" />
+        <HotkeyAlias value="APRogueSHHeroDevastatingShot" />
+    </CButton>
+    <CButton id="APRogueSHHeroStukovInfestedTerrans" parent="AP_SH_StukovInfestedTerrans">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedmarine.dds" />
+        <Name value="Button/Name/AP_SH_StukovInfestedTerrans" />
+        <Tooltip value="Button/Tooltip/AP_SH_StukovInfestedTerrans" />
+        <HotkeyAlias value="APRogueSHHeroStukovInfestedTerrans" />
+    </CButton>
+    <CButton id="APRogueSHHeroDynamicAssault" parent="AP_SH_DynamicAssault">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-alarak-supplicantsacrifice-lightingstrike.dds" />
+        <Name value="Button/Name/AP_SH_DynamicAssault" />
+        <Tooltip value="Button/Tooltip/AP_SH_DynamicAssault" />
+        <HotkeyAlias value="APRogueSHHeroDynamicAssault" />
+    </CButton>
+    <CButton id="APRogueSHHeroAssimilationStrike" parent="AP_SH_AssimilationStrike">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
+        <Name value="Button/Name/AP_SH_AssimilationStrike" />
+        <Tooltip value="Button/Tooltip/AP_SH_AssimilationStrike" />
+        <HotkeyAlias value="APRogueSHHeroAssimilationStrike" />
+    </CButton>
+    <CButton id="APRogueSHHeroDeployRevitalizer" parent="AP_SH_DeployRevitalizer">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-tychus-marauder-deployrevitalizer.dds" />
+        <Name value="Button/Name/AP_SH_DeployRevitalizer" />
+        <Tooltip value="Button/Tooltip/AP_SH_DeployRevitalizer" />
+        <HotkeyAlias value="APRogueSHHeroDeployRevitalizer" />
+    </CButton>
+    <CButton id="APRogueSHHeroAcidWave" parent="AP_SH_AcidWave">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-hydriaticacid.dds" />
+        <Name value="Button/Name/AP_SH_AcidWave" />
+        <Tooltip value="Button/Tooltip/AP_SH_AcidWave" />
+        <HotkeyAlias value="APRogueSHHeroAcidWave" />
+    </CButton>
+    <CButton id="APRogueSHHeroMassFrenzy" parent="AP_SH_MassFrenzy">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-frenzy.dds" />
+        <Name value="Button/Name/AP_SH_MassFrenzy" />
+        <Tooltip value="Button/Tooltip/AP_SH_MassFrenzy" />
+        <HotkeyAlias value="APRogueSHHeroMassFrenzy" />
+    </CButton>
+    <CButton id="APRogueSHHeroTacticalNydusWorm" parent="AP_SH_TacticalNydusWorm">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\talent-kerrigan-level08-greaternydusworm.dds" />
+        <Name value="Button/Name/AP_SH_TacticalNydusWorm" />
+        <Tooltip value="Button/Tooltip/AP_SH_TacticalNydusWorm" />
+        <HotkeyAlias value="APRogueSHHeroTacticalNydusWorm" />
+    </CButton>
+    <CButton id="APRogueSHHeroFieldPromotion" parent="AP_SH_FieldPromotion">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-progression-mengsk-15-promotiongranted.dds" />
+        <Name value="Button/Name/AP_SH_FieldPromotion" />
+        <Tooltip value="Button/Tooltip/AP_SH_FieldPromotion" />
+        <HotkeyAlias value="APRogueSHHeroFieldPromotion" />
+    </CButton>
+    <CButton id="APRogueSHHeroMassInfestation" parent="AP_SH_MassInfestation">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
+        <Name value="Button/Name/AP_SH_MassInfestation" />
+        <Tooltip value="Button/Tooltip/AP_SH_MassInfestation" />
+        <HotkeyAlias value="APRogueSHHeroMassInfestation" />
+    </CButton>
+    <CButton id="APRogueSHHeroInfestedDominance" parent="AP_SH_InfestedDominance">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-parasiticinvasion.dds" />
+        <Name value="Button/Name/AP_SH_InfestedDominance" />
+        <Tooltip value="Button/Tooltip/AP_SH_InfestedDominance" />
+        <HotkeyAlias value="APRogueSHHeroInfestedDominance" />
+    </CButton>
+    <CUnit id="APRogueSHRallyCaster">
+        <Race value="Zerg" />
+        <FlagArray index="NoDraw" value="1" />
+        <LifeMax value="1" />
+        <LifeStart value="1" />
+        <Radius value="0" />
+        <SeparationRadius value="0" />
+        <FlagArray index="Uncommandable" value="0" />
+        <FlagArray index="Unselectable" value="1" />
+        <FlagArray index="Untargetable" value="1" />
+        <FlagArray index="Invulnerable" value="1" />
+        <FlagArray index="KillCredit" value="0" />
+        <FlagArray index="ArmySelect" value="0" />
+        <FlagArray index="PreventDefeat" value="0" />
+        <AbilArray index="0" Link="AP_SH_PlaceInfestedBeacon" />
+        <CardLayouts index="0">
+            <LayoutButtons index="0" Face="AP_SH_DeployPsiEmitter" Type="AbilCmd" AbilCmd="AP_SH_PlaceInfestedBeacon,Execute" Row="0" Column="0" />
+        </CardLayouts>
+        <Name value="Unit/Name/APRogueSHRallyCaster" />
+        <BehaviorArray index="99" Link="AP_SH_PsiMarkerProtection" />
+        <FlagArray index="Missile" value="1" />
+        <FlagArray index="AIMakeIgnore" value="1" />
+        <FlagArray index="AIThreatAir" value="0" />
+        <FlagArray index="AIThreatGround" value="0" />
+        <FlagArray index="NoScore" value="1" />
+        <FlagArray index="NoDeathEvent" value="1" />
+        <FlagArray index="Undetectable" value="1" />
+        <FlagArray index="Unradarable" value="1" />
+        <Sight value="0" />
+    </CUnit>
+    <CUnit id="AP_SIStukovRallyBeaconPsiEmitterPoint">
+        <FlagArray index="Untargetable" value="1" />
+        <FlagArray index="Invulnerable" value="1" />
+        <FlagArray index="Unselectable" value="1" />
+        <FlagArray index="ArmySelect" value="0" />
+        <FlagArray index="AIThreatAir" value="0" />
+        <FlagArray index="AIThreatGround" value="0" />
+        <FlagArray index="KillCredit" value="0" />
+        <BehaviorArray index="99" Link="AP_SH_PsiMarkerProtection" />
+    </CUnit>
+    <CUpgrade id="APRG_SH_RevivePendingUndying">
+        <MaxLevel value="16" />
+        <Name value="Upgrade/Name/APRG_SH_RevivePendingUndying" />
+        <Flags index="UpgradeCheat" value="0" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRG_SH_RevivePendingUndyingCount">
+        <Count Link="APRG_SH_RevivePendingUndying" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementConst id="APRG_SH_RevivePendingUndyingBatch">
+        <Value value="4" />
+    </CRequirementConst>
+    <CRequirementGTE id="APRG_SH_RevivePendingUndyingEnough">
+        <OperandArray value="APRG_SH_RevivePendingUndyingCount" index="0" />
+        <OperandArray value="APRG_SH_RevivePendingUndyingBatch" index="1" />
+    </CRequirementGTE>
+    <CRequirement id="APRG_SH_RevivePendingUndyingRequired">
+        <NodeArray index="Use" Link="APRG_SH_RevivePendingUndyingEnough" />
+    </CRequirement>
+    <CAbilEffectInstant id="AP_SH_RespawnUndyingMercs">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SH_RespawnUndyingMarines" Requirements="APRG_SH_RevivePendingUndyingRequired" />
+        <Cost>
+            <Charge>
+                <TimeUse value="0" />
+            </Charge>
+        </Cost>
+    </CAbilEffectInstant>
+    <CUpgrade id="APRG_SH_RevivePendingMutalisk">
+        <MaxLevel value="16" />
+        <Name value="Upgrade/Name/APRG_SH_RevivePendingMutalisk" />
+        <Flags index="UpgradeCheat" value="0" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRG_SH_RevivePendingMutaliskCount">
+        <Count Link="APRG_SH_RevivePendingMutalisk" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirementConst id="APRG_SH_RevivePendingMutaliskBatch">
+        <Value value="3" />
+    </CRequirementConst>
+    <CRequirementGTE id="APRG_SH_RevivePendingMutaliskEnough">
+        <OperandArray value="APRG_SH_RevivePendingMutaliskCount" index="0" />
+        <OperandArray value="APRG_SH_RevivePendingMutaliskBatch" index="1" />
+    </CRequirementGTE>
+    <CRequirement id="APRG_SH_RevivePendingMutaliskRequired">
+        <NodeArray index="Use" Link="APRG_SH_RevivePendingMutaliskEnough" />
+        <NodeArray index="Show" Link="AP_SH_AllowAbilSummonInfestedMercenaries5" />
+    </CRequirement>
+    <CAbilEffectInstant id="AP_SH_RespawnEnthralledMutalisks">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SH_RespawnEnthralledMutalisks" Requirements="APRG_SH_RevivePendingMutaliskRequired" />
+        <Cost>
+            <Charge>
+                <TimeUse value="0" />
+            </Charge>
+        </Cost>
+    </CAbilEffectInstant>
+    <CAbilBuild id="AP_SH_InfestedBuildSCV">
+        <InfoArray index="Build22">
+            <Button DefaultButtonFace="AP_SH_MorphtoPerditionTurret" State="Restricted" Requirements="APRG_SH_NoStandalonePerditionRequired" />
+        </InfoArray>
+    </CAbilBuild>
+    <CRequirementConst id="APRG_SH_NoStandalonePerdition">
+        <Value value="0" />
+    </CRequirementConst>
+    <CRequirement id="APRG_SH_NoStandalonePerditionRequired">
+        <NodeArray index="Use" Link="APRG_SH_NoStandalonePerdition" />
+        <NodeArray index="Show" Link="APRG_SH_NoStandalonePerdition" />
+    </CRequirement>
+    <CActorTurret id="AP_SH_PerditionTurretTurret">
+        <On Terms="TurretEnable.AP_SH_PerditionTurret" Send="Create" />
+    </CActorTurret>
+    <CUnit id="AP_SH_InfestedBattlecruiser">
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4" />
+            <LayoutButtons Face="YamatoGun" Type="AbilCmd" AbilCmd="AP_SH_InfestedYamato,Execute" Row="1" Column="0" index="5" />
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBattlecruiser,Execute" Row="1" Column="4" index="6" />
+            <LayoutButtons Face="APRogueSHBCScattershot" Type="AbilCmd" AbilCmd="AP_SH_YamatoScattershot,Execute" Row="1" Column="1" index="7" />
+            <LayoutButtons Face="AP_SH_Hyperjump" Type="AbilCmd" AbilCmd="AP_SH_Hyperjump,Execute" Row="1" Column="2" index="8" />
+            <LayoutButtons Face="AP_SH_DefensiveTransfusion" Type="AbilCmd" AbilCmd="AP_SH_DefensiveTransfusion,Execute" Row="1" Column="3" index="9" />
+            <LayoutButtons Face="APRogueSHBCMutalisks" Type="AbilCmd" AbilCmd="AP_SH_LeviathanSpawnMutalisk,Execute" Row="2" Column="0" index="10" />
+            <LayoutButtons Face="BunkerLoad" Type="AbilCmd" AbilCmd="AP_SH_InfestedBattlecruiserTransport,Load" Row="2" Column="2" index="11" />
+            <LayoutButtons Face="APRogueSHBCUnload" Type="AbilCmd" AbilCmd="AP_SH_InfestedBattlecruiserTransport,UnloadAt" Row="2" Column="3" index="12" />
+            <LayoutButtons Face="APRogueSHBCScan" Type="AbilCmd" AbilCmd="AP_SH_SIScannerSweep,Execute" Row="2" Column="1" index="13" />
+            <LayoutButtons Face="AP_SH_MoreCommands" Type="Submenu" SubmenuCardId="PF001" Row="2" Column="4" index="14" SubmenuIsSticky="1" />
+        </CardLayouts>
+        <CardLayouts index="1" CardId="PF001">
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_SH_MobileFortressStrain" Type="Passive" Requirements="AP_SH_HavePsionicSporeStrain" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_SH_ScattershotStrain" Type="Passive" Requirements="AP_SH_HaveScattershotYamatoStrain" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="4" />
+        </CardLayouts>
+    </CUnit>
+    <CButton id="APRogueSHBCScattershot" parent="AP_SH_ScattershotYamatoCannon">
+        <Name value="Button/Name/AP_SH_ScattershotYamatoCannon" />
+        <Tooltip value="Button/Tooltip/AP_SH_ScattershotYamatoCannon" />
+        <HotkeyAlias value="APRogueSHBCScattershot" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCScattershot" />
+    </CButton>
+    <CButton id="APRogueSHBCMutalisks" parent="AP_SH_SpawnMiniMutalisk">
+        <Name value="Button/Name/AP_SH_SpawnMiniMutalisk" />
+        <Tooltip value="Button/Tooltip/AP_SH_SpawnMiniMutalisk" />
+        <HotkeyAlias value="APRogueSHBCMutalisks" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCMutalisks" />
+    </CButton>
+    <CButton id="APRogueSHBCUnload" parent="BunkerUnloadAll">
+        <Name value="Button/Name/BunkerUnloadAll" />
+        <Tooltip value="Button/Tooltip/BunkerUnloadAll" />
+        <HotkeyAlias value="APRogueSHBCUnload" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCUnload" />
+    </CButton>
+    <CButton id="APRogueSHBCScan" parent="Scan">
+        <Name value="Button/Name/Scan" />
+        <Tooltip value="Button/Tooltip/Scan" />
+        <HotkeyAlias value="APRogueSHBCScan" />
+        <Hotkey value="Button/Hotkey/APRogueSHBCScan" />
+    </CButton>
+</Catalog>

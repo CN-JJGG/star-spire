@@ -1,0 +1,110 @@
+"""Desktop inventory projection. The owning game rules validate every use."""
+from secrets import token_hex
+from slay_performance import ui_read
+from slay_assets_resolver import local_item_icon
+
+def item_visuals(s,name):
+    from slay_adventure_gear import catalog_entry
+    from slay_item_quality import grade
+    icon = catalog_entry(name).get("icon") if name.startswith(("potion::","relic::")) else None
+    return dict(quality=grade(s,name), icon=local_item_icon(name, str(icon or s.shop_entry_icon(name) or "")))
+
+class Inventory:
+    def __init__(self, rules, ctx):
+        self.rules = rules
+        self.ctx = ctx
+        self.tokens = {}
+
+    @ui_read
+    def snapshot(self):
+        import slay_adventure_gear as gear
+        from slay_run_options import disabled_items
+        self.tokens.clear()
+        from slay_consumable_actions import owned_selection
+        from slay_expedition import UNIT_CATEGORIES
+        from slay_run_options import disable_key
+        from slay_zhcn import tr
+        data = gear.gear(self.rules, self.ctx) if gear.enabled(self.ctx) else {}
+        disabled = set(disabled_items(self.rules, self.ctx))
+        rows = []
+        groups = (("support","战斗支援"),("relics","持有遗物"))
+        for storage, label in groups:
+            for index, effect in enumerate(data.get(storage, [])):
+                name = (gear.RELIC if storage == "relics" else gear.POTION) + effect
+                action = "toggle" if storage == "relics" else "arm"
+                token = token_hex(12)
+                frozen, reason = owned_selection(self.rules,self.ctx,name,index,storage) if storage in ("potions","support") else (None,"")
+                self.tokens[token] = (storage,index,effect,action,frozen if not reason else None)
+                from slay_initial_relics import relic_counter
+                description=gear.effect_description(self.rules,name)
+                title=gear.title(self.rules,name)
+                commander=__import__("slay_commanders").definition(self.ctx) or {}
+                if effect==commander.get("relic") and __import__("slay_overmind").has(self.rules,self.ctx,"sequence"):
+                    title+=" · 已进化"
+                    description+="\n\n超级进化序列　"+__import__("slay_overmind").EVOLUTION[self.ctx.slay_config["commander_id"]]
+                rows.append(dict(counter=relic_counter(self.rules,self.ctx,effect) if storage=="relics" else "",name=title,group=label,category="遗物" if storage=="relics" else "消耗品",
+                                 description=description,token=token,action=action,
+                                 discard=bool(frozen and not reason),disabled=name in disabled,related=[],count=1,**item_visuals(self.rules,name)))
+        from slay_commanders import recruit_roster, recruitment_id, BUILDING_TECH, RECRUIT_LABELS
+        roster=recruit_roster(self.rules,recruitment_id(self.ctx.slay_config))
+        from slay_meta_tech import TECH
+        from slay_local_item_ids import RESEARCH_NAMES
+        import slay_dehaka_genetics as primal
+        chamber=primal.enabled(self.ctx)
+        modules=primal.module_rows() if chamber else {}
+        inventory = list(self.rules.inventory_rows(self.ctx))
+        present = {row.get("canonical_name", row["name"]) for row in inventory}
+        for tech in RESEARCH_NAMES:
+            if tech not in present and self.rules.basic_research_level(self.ctx, tech):
+                inventory.append(dict(name=tech, section=self.rules.shop_category_for_item(tech,self.ctx)))
+        from slay_balance import innate_for
+        inherent = set(innate_for(self.ctx))
+        from slay_expedition import records
+        commander = records(self.rules, self.ctx).get("commander", {})
+        inherent.update(entry["technology"] for entry in commander.get("talent_history", ()) if entry.get("technology"))
+        for row in inventory:
+            canonical=row.get("canonical_name",row["name"])
+            if canonical in inherent or canonical in self.rules.RETIRED_BASIC_RESEARCH or canonical.startswith((gear.RELIC,gear.POTION)):continue
+            if canonical in RESEARCH_NAMES:
+                row = dict(row, display_name=RESEARCH_NAMES[canonical], total=self.rules.basic_research_level(self.ctx, canonical))
+            section=row.get("section","General Upgrades")
+            module=modules.get(canonical.removeprefix(primal.MODULE_PREFIX)) if canonical.startswith(primal.MODULE_PREFIX) else None
+            effect_type={"Permanent Mutations":"诅咒","Permanent Blessings":"祝福","Permanent Boons":"祝福"}.get(row.get("category"))
+            if effect_type and not module:
+                rows.append(dict(name=tr(row["name"]),group=effect_type,category="战斗效果",description=tr(row.get("description","")),
+                                 icon=row.get("icon") or "",quality=1,count=row.get("total",1),token="",action="",discard=False,disabled=False,related=[]))
+                continue
+            from slay_balance import unit
+            from slay_features import related_tech
+            category="单位" if canonical not in BUILDING_TECH and (canonical in roster or section in UNIT_CATEGORIES or unit(self.rules,canonical)) else "科技"
+            if module:category="器官" if module["kind"]=="organ" else "基因"
+            related = []
+            if category=="单位":
+                for tech, count in related_tech(self.ctx,canonical):
+                    related.append(dict(name=tr(self.rules.shop_entry_display_name(tech)),
+                                        description=tr(self.rules.shop_entry_description(tech) or ""),owned=count>0,
+                                        **item_visuals(self.rules,tech)))
+            name=disable_key(self.rules,canonical)
+            token=token_hex(12);action="toggle" if category=="科技" else ""
+            self.tokens[token]=("inventory",0,name,action,None)
+            rows.append(dict(name=TECH[canonical][0] if canonical in TECH else RECRUIT_LABELS.get(canonical,tr(row.get("display_name",row["name"]))),group=tr(section),category=category,
+                             description=TECH[canonical][1] if canonical in TECH else tr(row.get("description") or self.rules.shop_entry_description(canonical) or ""),related=related,count=row.get("total",1),**item_visuals(self.rules,canonical),token=token,action=action,discard=False,disabled=name in disabled))
+        return dict(rows=rows,primal=chamber,summary="　".join(f"{label} {len(data.get(key,[]))}" for key,label in groups))
+
+    def use(self,token,discard=False):
+        import slay_adventure_gear as gear
+        from slay_consumable_actions import discard_owned
+        from slay_run_options import toggle_disabled,disable_key
+        record=self.tokens.pop(token,None)
+        if record is None:return False
+        storage,index,effect,action,frozen=record
+        if discard:return bool(frozen) and discard_owned(self.rules,self.ctx,frozen)[0]
+        if storage=="inventory":
+            if action!="toggle":return False
+            if not any(disable_key(self.rules,r.get("canonical_name",r["name"]))==effect for r in self.rules.inventory_rows(self.ctx)):return False
+            return toggle_disabled(self.rules,self.ctx,effect)
+        values=gear.gear(self.rules,self.ctx).get(storage,[])
+        if not 0<=index<len(values) or values[index]!=effect:return False
+        if action=="toggle":return toggle_disabled(self.rules,self.ctx,gear.RELIC+effect)
+        from slay_battle_potions import select_combat
+        return action=="arm" and select_combat(self.ctx,index)

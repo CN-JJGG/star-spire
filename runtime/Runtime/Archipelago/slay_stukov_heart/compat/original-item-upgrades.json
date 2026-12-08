@@ -1,0 +1,1126 @@
+{
+  "schema_version": 1,
+  "read_only_evidence": true,
+  "source_files": {
+    "Slay the StarCraft v1.3.0\\Runtime\\Archipelago\\worlds\\sc2\\item\\item_names.py": "2bfa2fb92ec2c099206d9d00767b9e5d98695cae52f735da5b98a16a9c0a668f",
+    "Slay the StarCraft v1.3.0\\Runtime\\Archipelago\\worlds\\sc2\\item\\item_tables.py": "5401f5a3a72e09414634b417ae45706b95b63f7d551c9feeeb7eb52a0bfd4c54",
+    "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy": "ad298d9b0b363d492ef170876731a7ba9969f8a2f9393cb2b86e37c225854bf1"
+  },
+  "unit_scope": [
+    "Infested Marine",
+    "Infested Siege Tank",
+    "Infested Diamondback",
+    "Infested Banshee",
+    "Infested Liberator",
+    "Aberration",
+    "Infested Bunker",
+    "Infested Missile Turret"
+  ],
+  "additional_units": [
+    "Infested SCV",
+    "Bullfrog"
+  ],
+  "counts": {
+    "items": 37,
+    "requested_items": 32,
+    "additional_items": 5,
+    "unmapped": 0
+  },
+  "unmapped": [],
+  "items": {
+    "Monstrous Resilience (Aberration)": {
+      "unit": "Aberration",
+      "code": 2281,
+      "type": "ZergItemType.Mutation_3",
+      "number": 21,
+      "quantity": 1,
+      "item_table_line": 1377,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AberrationMonstrousResilience",
+      "native_upgrades": [
+        "AP_AberrationMonstrousResilience"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AberrationMonstrousResilience",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationMonstrousResilience",
+          "line": 6448
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationMonstrousResilience",
+          "line": 6445,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AberrationMonstrousResilience (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationMonstrousResilience\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Construct Regeneration (Aberration)": {
+      "unit": "Aberration",
+      "code": 2282,
+      "type": "ZergItemType.Mutation_3",
+      "number": 22,
+      "quantity": 1,
+      "item_table_line": 1379,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AberrationConstructRegeneration",
+      "native_upgrades": [
+        "AP_AberrationConstructRegeneration"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AberrationConstructRegeneration",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationConstructRegeneration",
+          "line": 6454
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationConstructRegeneration",
+          "line": 6451,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AberrationConstructRegeneration (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationConstructRegeneration\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Baneling Incubation (Aberration)": {
+      "unit": "Aberration",
+      "code": 2283,
+      "type": "ZergItemType.Mutation_3",
+      "number": 23,
+      "quantity": 1,
+      "item_table_line": 1381,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AberrationBanelingIncubation",
+      "native_upgrades": [
+        "AP_AberrationBanelingIncubation"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AberrationBanelingIncubation",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationBanelingIncubation",
+          "line": 6460
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationBanelingIncubation",
+          "line": 6457,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AberrationBanelingIncubation (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationBanelingIncubation\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Protective Cover (Aberration)": {
+      "unit": "Aberration",
+      "code": 2284,
+      "type": "ZergItemType.Mutation_3",
+      "number": 24,
+      "quantity": 1,
+      "item_table_line": 1383,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProtectiveCover",
+      "native_upgrades": [
+        "AP_AberrationArmorAura"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AberrationArmorAura",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProtectiveCover",
+          "line": 6466
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProtectiveCover",
+          "line": 6463,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AberrationProtectiveCover (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationArmorAura\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Resource Efficiency (Aberration)": {
+      "unit": "Aberration",
+      "code": 2285,
+      "type": "ZergItemType.Mutation_3",
+      "number": 25,
+      "quantity": 1,
+      "item_table_line": 1385,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AberrationResourceEfficiency",
+      "native_upgrades": [
+        "AP_AberrationResourceEfficiency"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AberrationResourceEfficiency",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationResourceEfficiency",
+          "line": 6472
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationResourceEfficiency",
+          "line": 6469,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AberrationResourceEfficiency (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationResourceEfficiency\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Sustained Cultivation Ventricles (Infested SCV)": {
+      "unit": "Infested SCV",
+      "code": 2292,
+      "type": "ZergItemType.Mutation_4",
+      "number": 2,
+      "quantity": 1,
+      "item_table_line": 1399,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SISCVChargeCount",
+      "native_upgrades": [
+        "AP_SISCVBuildChargeCount"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SISCVBuildChargeCount",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SISCVChargeCount",
+          "line": 6515
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SISCVChargeCount",
+          "line": 6512,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_SISCVChargeCount (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SISCVBuildChargeCount\", 1);\n}"
+        }
+      ],
+      "scope": "additional_existing_infected"
+    },
+    "Plagued Munitions (Infested Marine)": {
+      "unit": "Infested Marine",
+      "code": 2293,
+      "type": "ZergItemType.Mutation_4",
+      "number": 3,
+      "quantity": 1,
+      "item_table_line": 1401,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SIPlaguedMunitions",
+      "native_upgrades": [
+        "AP_SIMarinePlaguedMunitions"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SIMarinePlaguedMunitions",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIPlaguedMunitions",
+          "line": 6521
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIPlaguedMunitions",
+          "line": 6518,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_SIPlaguedMunitions (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIMarinePlaguedMunitions\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Retinal Augmentation (Infested Marine)": {
+      "unit": "Infested Marine",
+      "code": 2294,
+      "type": "ZergItemType.Mutation_4",
+      "number": 4,
+      "quantity": 1,
+      "item_table_line": 1403,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SIMarineRangeUpgrade",
+      "native_upgrades": [
+        "AP_SIMarineTrooperRange"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SIMarineTrooperRange",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIMarineRangeUpgrade",
+          "line": 6527
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIMarineRangeUpgrade",
+          "line": 6524,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_SIMarineRangeUpgrade (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIMarineTrooperRange\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Calcified Armor (Infested Bunker)": {
+      "unit": "Infested Bunker",
+      "code": 2295,
+      "type": "ZergItemType.Mutation_4",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 1405,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerArmor",
+      "native_upgrades": [
+        "AP_SIBunkerArmor"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SIBunkerArmor",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerArmor",
+          "line": 6539
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerArmor",
+          "line": 6536,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_SIBunkerArmor (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIBunkerArmor\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Regenerative Plating (Infested Bunker)": {
+      "unit": "Infested Bunker",
+      "code": 2296,
+      "type": "ZergItemType.Mutation_4",
+      "number": 5,
+      "quantity": 1,
+      "item_table_line": 1407,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerRegen",
+      "native_upgrades": [
+        "AP_SIBunkerLifeRegen"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SIBunkerLifeRegen",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerRegen",
+          "line": 6533
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerRegen",
+          "line": 6530,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_SIBunkerRegen (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIBunkerLifeRegen\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Engorged Bunkers (Infested Bunker)": {
+      "unit": "Infested Bunker",
+      "code": 2297,
+      "type": "ZergItemType.Mutation_4",
+      "number": 7,
+      "quantity": 1,
+      "item_table_line": 1409,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerCargo",
+      "native_upgrades": [
+        "AP_SIInfestedBunkerImprovedCargo"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SIInfestedBunkerImprovedCargo",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerCargo",
+          "line": 6545
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SIBunkerCargo",
+          "line": 6542,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_SIBunkerCargo (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIInfestedBunkerImprovedCargo\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Bioelectric Payload (Infested Missile Turret)": {
+      "unit": "Infested Missile Turret",
+      "code": 2298,
+      "type": "ZergItemType.Mutation_5",
+      "number": 6,
+      "quantity": 1,
+      "item_table_line": 1411,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_BioelectricPayload",
+      "native_upgrades": [
+        "AP_BioelectricPayload"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_BioelectricPayload",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BioelectricPayload",
+          "line": 6551
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BioelectricPayload",
+          "line": 6548,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_BioelectricPayload (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_BioelectricPayload\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Acid Spore Vents (Infested Missile Turret)": {
+      "unit": "Infested Missile Turret",
+      "code": 2299,
+      "type": "ZergItemType.Mutation_5",
+      "number": 7,
+      "quantity": 1,
+      "item_table_line": 1413,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AcidSporeVents",
+      "native_upgrades": [
+        "AP_AcidSporeVents"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AcidSporeVents",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AcidSporeVents",
+          "line": 6557
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AcidSporeVents",
+          "line": 6554,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AcidSporeVents (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AcidSporeVents\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Progressive Automated Mitosis (Infested Siege Tank)": {
+      "unit": "Infested Siege Tank",
+      "code": 2359,
+      "type": "ZergItemType.Progressive",
+      "number": 0,
+      "quantity": 2,
+      "item_table_line": 1467,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveAutomatedMitosis",
+      "native_upgrades": [
+        "AP_AutomatedMitosis",
+        "AP_AutomatedMitosisTierTwo"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AutomatedMitosis",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveAutomatedMitosis",
+          "line": 6564
+        },
+        {
+          "id": "AP_AutomatedMitosisTierTwo",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveAutomatedMitosis",
+          "line": 6566
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveAutomatedMitosis",
+          "line": 6560,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_ProgressiveAutomatedMitosis (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AutomatedMitosis\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AutomatedMitosisTierTwo\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Acidic Enzymes (Infested Siege Tank)": {
+      "unit": "Infested Siege Tank",
+      "code": 2360,
+      "type": "ZergItemType.Mutation_4",
+      "number": 17,
+      "quantity": 1,
+      "item_table_line": 1470,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AcidicEnzymes",
+      "native_upgrades": [
+        "AP_AcidicEnzymes"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AcidicEnzymes",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AcidicEnzymes",
+          "line": 6576
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AcidicEnzymes",
+          "line": 6573,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AcidicEnzymes (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AcidicEnzymes\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Deep Tunnel (Infested Siege Tank)": {
+      "unit": "Infested Siege Tank",
+      "code": 2361,
+      "type": "ZergItemType.Mutation_4",
+      "number": 18,
+      "quantity": 1,
+      "item_table_line": 1472,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankDeepTunnel",
+      "native_upgrades": [
+        "AP_SISiegeTankDeepTunnel"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SISiegeTankDeepTunnel",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankDeepTunnel",
+          "line": 6582
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankDeepTunnel",
+          "line": 6579,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankDeepTunnel (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SISiegeTankDeepTunnel\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Caustic Mucus (Infested Diamondback)": {
+      "unit": "Infested Diamondback",
+      "code": 2362,
+      "type": "ZergItemType.Mutation_4",
+      "number": 19,
+      "quantity": 1,
+      "item_table_line": 1474,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_CausticMucus",
+      "native_upgrades": [
+        "AP_SIDiamondbackSnailTrail"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SIDiamondbackSnailTrail",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_CausticMucus",
+          "line": 6606
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_CausticMucus",
+          "line": 6603,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_CausticMucus (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIDiamondbackSnailTrail\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Violent Enzymes (Infested Diamondback)": {
+      "unit": "Infested Diamondback",
+      "code": 2363,
+      "type": "ZergItemType.Mutation_4",
+      "number": 20,
+      "quantity": 1,
+      "item_table_line": 1476,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_ViolentEnzymes",
+      "native_upgrades": [
+        "AP_InfestedDiamondbackViolentEnzymes"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfestedDiamondbackViolentEnzymes",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ViolentEnzymes",
+          "line": 6612
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ViolentEnzymes",
+          "line": 6609,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_ViolentEnzymes (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfestedDiamondbackViolentEnzymes\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Braced Exoskeleton (Infested Banshee)": {
+      "unit": "Infested Banshee",
+      "code": 2364,
+      "type": "ZergItemType.Mutation_4",
+      "number": 21,
+      "quantity": 1,
+      "item_table_line": 1478,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_Braced_Exoskeleton",
+      "native_upgrades": [
+        "AP_StukovInfestedBansheeInfestedLife"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_StukovInfestedBansheeInfestedLife",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Braced_Exoskeleton",
+          "line": 6667
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Braced_Exoskeleton",
+          "line": 6664,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_Braced_Exoskeleton (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_StukovInfestedBansheeInfestedLife\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Rapid Hibernation (Infested Banshee)": {
+      "unit": "Infested Banshee",
+      "code": 2365,
+      "type": "ZergItemType.Mutation_4",
+      "number": 22,
+      "quantity": 1,
+      "item_table_line": 1480,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_Rapid_Hibernation",
+      "native_upgrades": [
+        "AP_StukovInfestedBansheeBurrowRegeneration"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_StukovInfestedBansheeBurrowRegeneration",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Rapid_Hibernation",
+          "line": 6673
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Rapid_Hibernation",
+          "line": 6670,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_Rapid_Hibernation (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_StukovInfestedBansheeBurrowRegeneration\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Cloud Dispersal (Infested Liberator)": {
+      "unit": "Infested Liberator",
+      "code": 2366,
+      "type": "ZergItemType.Mutation_4",
+      "number": 23,
+      "quantity": 1,
+      "item_table_line": 1482,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_Cloud_Dispersal",
+      "native_upgrades": [
+        "AP_LiberatorInfestedBecomeSwarm"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_LiberatorInfestedBecomeSwarm",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Cloud_Dispersal",
+          "line": 6691
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Cloud_Dispersal",
+          "line": 6688,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_Cloud_Dispersal (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_LiberatorInfestedBecomeSwarm\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Viral Contamination (Infested Liberator)": {
+      "unit": "Infested Liberator",
+      "code": 2367,
+      "type": "ZergItemType.Mutation_4",
+      "number": 24,
+      "quantity": 1,
+      "item_table_line": 1484,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_Viral_Contamination",
+      "native_upgrades": [
+        "AP_SILiberatorImprovedAoeAttack"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SILiberatorImprovedAoeAttack",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Viral_Contamination",
+          "line": 6697
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_Viral_Contamination",
+          "line": 6694,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_Viral_Contamination (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SILiberatorImprovedAoeAttack\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Seismic Sonar (Infested Siege Tank)": {
+      "unit": "Infested Siege Tank",
+      "code": 2371,
+      "type": "ZergItemType.Mutation_4",
+      "number": 28,
+      "quantity": 1,
+      "item_table_line": 1492,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankSeismicSonar",
+      "native_upgrades": [
+        "AP_InfestedSiegeTankSeismicSonar"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfestedSiegeTankSeismicSonar",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankSeismicSonar",
+          "line": 6588
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankSeismicSonar",
+          "line": 6585,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankSeismicSonar (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfestedSiegeTankSeismicSonar\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Fleshfused Targeting Optics (Infested Banshee)": {
+      "unit": "Infested Banshee",
+      "code": 2372,
+      "type": "ZergItemType.Mutation_4",
+      "number": 29,
+      "quantity": 1,
+      "item_table_line": 1494,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AdvancedTargetingOptics",
+      "native_upgrades": [
+        "AP_InfestedBansheeAdvancedOptics"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfestedBansheeAdvancedOptics",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AdvancedTargetingOptics",
+          "line": 6679
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AdvancedTargetingOptics",
+          "line": 6676,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AdvancedTargetingOptics (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfestedBansheeAdvancedOptics\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Balanced Roots (Infested Siege Tank)": {
+      "unit": "Infested Siege Tank",
+      "code": 2373,
+      "type": "ZergItemType.Mutation_5",
+      "number": 0,
+      "quantity": 1,
+      "item_table_line": 1496,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankBalancedRoots",
+      "native_upgrades": [
+        "AP_InfestedSiegeTankBalancedRoots"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfestedSiegeTankBalancedRoots",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankBalancedRoots",
+          "line": 6594
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankBalancedRoots",
+          "line": 6591,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankBalancedRoots (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfestedSiegeTankBalancedRoots\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Progressive Fungal Snare (Infested Diamondback)": {
+      "unit": "Infested Diamondback",
+      "code": 2374,
+      "type": "ZergItemType.Progressive",
+      "number": 2,
+      "quantity": 2,
+      "item_table_line": 1498,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveFungalSnare",
+      "native_upgrades": [
+        "AP_InfestedDiamondbackBasicEnsnare",
+        "AP_SIDiamondbackImprovedEnsnare"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfestedDiamondbackBasicEnsnare",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveFungalSnare",
+          "line": 6625
+        },
+        {
+          "id": "AP_SIDiamondbackImprovedEnsnare",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveFungalSnare",
+          "line": 6627
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ProgressiveFungalSnare",
+          "line": 6621,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_ProgressiveFungalSnare (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfestedDiamondbackBasicEnsnare\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SIDiamondbackImprovedEnsnare\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Concentrated Spew (Infested Diamondback)": {
+      "unit": "Infested Diamondback",
+      "code": 2375,
+      "type": "ZergItemType.Mutation_5",
+      "number": 1,
+      "quantity": 1,
+      "item_table_line": 1501,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_ConcentratedSpew",
+      "native_upgrades": [
+        "AP_InfestedDiamondbackConcentratedSpew"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfestedDiamondbackConcentratedSpew",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ConcentratedSpew",
+          "line": 6618
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_ConcentratedSpew",
+          "line": 6615,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_ConcentratedSpew (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfestedDiamondbackConcentratedSpew\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Frightful Fleshwelder (Infested Siege Tank)": {
+      "unit": "Infested Siege Tank",
+      "code": 2376,
+      "type": "ZergItemType.Mutation_5",
+      "number": 2,
+      "quantity": 1,
+      "item_table_line": 1503,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankFrightfulFleshwelder",
+      "native_upgrades": [
+        "AP_FrightfulFleshwelderInfestedSiegeTank"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FrightfulFleshwelderInfestedSiegeTank",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankFrightfulFleshwelder",
+          "line": 6600
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankFrightfulFleshwelder",
+          "line": 6597,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedSiegeTankFrightfulFleshwelder (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FrightfulFleshwelderInfestedSiegeTank\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Frightful Fleshwelder (Infested Diamondback)": {
+      "unit": "Infested Diamondback",
+      "code": 2377,
+      "type": "ZergItemType.Mutation_5",
+      "number": 3,
+      "quantity": 1,
+      "item_table_line": 1505,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedDiamondbackFrightfulFleshwelder",
+      "native_upgrades": [
+        "AP_FrightfulFleshwelderInfestedDiamondBack"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FrightfulFleshwelderInfestedDiamondBack",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedDiamondbackFrightfulFleshwelder",
+          "line": 6637
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedDiamondbackFrightfulFleshwelder",
+          "line": 6634,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedDiamondbackFrightfulFleshwelder (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FrightfulFleshwelderInfestedDiamondBack\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Frightful Fleshwelder (Infested Banshee)": {
+      "unit": "Infested Banshee",
+      "code": 2378,
+      "type": "ZergItemType.Mutation_5",
+      "number": 4,
+      "quantity": 1,
+      "item_table_line": 1507,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedBansheeFrightfulFleshwelder",
+      "native_upgrades": [
+        "AP_FrightfulFleshwelderInfestedBanshee"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FrightfulFleshwelderInfestedBanshee",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedBansheeFrightfulFleshwelder",
+          "line": 6685
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedBansheeFrightfulFleshwelder",
+          "line": 6682,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedBansheeFrightfulFleshwelder (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FrightfulFleshwelderInfestedBanshee\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Frightful Fleshwelder (Infested Liberator)": {
+      "unit": "Infested Liberator",
+      "code": 2379,
+      "type": "ZergItemType.Mutation_5",
+      "number": 5,
+      "quantity": 1,
+      "item_table_line": 1509,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorFrightfulFleshwelder",
+      "native_upgrades": [
+        "AP_FrightfulFleshwelderInfestedLiberator"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_FrightfulFleshwelderInfestedLiberator",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorFrightfulFleshwelder",
+          "line": 6703
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorFrightfulFleshwelder",
+          "line": 6700,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorFrightfulFleshwelder (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FrightfulFleshwelderInfestedLiberator\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Defender Mode (Infested Liberator)": {
+      "unit": "Infested Liberator",
+      "code": 2380,
+      "type": "ZergItemType.Mutation_5",
+      "number": 8,
+      "quantity": 1,
+      "item_table_line": 1511,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorDefenderMode",
+      "native_upgrades": [
+        "AP_SILiberatorDefenderMode"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_SILiberatorDefenderMode",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorDefenderMode",
+          "line": 6709
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorDefenderMode",
+          "line": 6706,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_InfestedLiberatorDefenderMode (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SILiberatorDefenderMode\", 1);\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Progressive Baneling Launch (Aberration)": {
+      "unit": "Aberration",
+      "code": 2381,
+      "type": "ZergItemType.Progressive",
+      "number": 4,
+      "quantity": 2,
+      "item_table_line": 1514,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProgressiveBanelingLaunch",
+      "native_upgrades": [
+        "AP_AberrationBanelingLaunch",
+        "AP_AberrationBanelingLaunchLevel2"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_AberrationBanelingLaunch",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProgressiveBanelingLaunch",
+          "line": 6479
+        },
+        {
+          "id": "AP_AberrationBanelingLaunchLevel2",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProgressiveBanelingLaunch",
+          "line": 6481
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_AberrationProgressiveBanelingLaunch",
+          "line": 6475,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_AberrationProgressiveBanelingLaunch (int lp_player, int lp_level) {\n    // Automatic Variable Declarations\n    // Implementation\n    if ((lp_level >= 1)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationBanelingLaunch\", 1);\n        if ((lp_level >= 2)) {\n            libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_AberrationBanelingLaunchLevel2\", 1);\n        }\n\n    }\n\n}"
+        }
+      ],
+      "scope": "requested"
+    },
+    "Mutagen Vents (Bullfrog)": {
+      "unit": "Bullfrog",
+      "code": 2387,
+      "type": "ZergItemType.Mutation_5",
+      "number": 14,
+      "quantity": 1,
+      "item_table_line": 1526,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogWildMutation",
+      "native_upgrades": [
+        "AP_InfBullfrogWildMutation"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfBullfrogWildMutation",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogWildMutation",
+          "line": 6643
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogWildMutation",
+          "line": 6640,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_BullfrogWildMutation (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfBullfrogWildMutation\", 1);\n}"
+        }
+      ],
+      "scope": "additional_existing_infected"
+    },
+    "Suffused With Vermin (Bullfrog)": {
+      "unit": "Bullfrog",
+      "code": 2388,
+      "type": "ZergItemType.Mutation_5",
+      "number": 15,
+      "quantity": 1,
+      "item_table_line": 1528,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogBroodlings",
+      "native_upgrades": [
+        "AP_InfBullfrogBroodlings"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfBullfrogBroodlings",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogBroodlings",
+          "line": 6649
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogBroodlings",
+          "line": 6646,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_BullfrogBroodlings (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfBullfrogBroodlings\", 1);\n}"
+        }
+      ],
+      "scope": "additional_existing_infected"
+    },
+    "Lethal Impact (Bullfrog)": {
+      "unit": "Bullfrog",
+      "code": 2389,
+      "type": "ZergItemType.Mutation_5",
+      "number": 16,
+      "quantity": 1,
+      "item_table_line": 1530,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogHardImpact",
+      "native_upgrades": [
+        "AP_InfBullfrogHardImpact"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfBullfrogHardImpact",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogHardImpact",
+          "line": 6655
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogHardImpact",
+          "line": 6652,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_BullfrogHardImpact (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfBullfrogHardImpact\", 1);\n}"
+        }
+      ],
+      "scope": "additional_existing_infected"
+    },
+    "Catalytic Boosters (Bullfrog)": {
+      "unit": "Bullfrog",
+      "code": 2390,
+      "type": "ZergItemType.Mutation_5",
+      "number": 17,
+      "quantity": 1,
+      "item_table_line": 1532,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogRange",
+      "native_upgrades": [
+        "AP_InfBullfrogRange"
+      ],
+      "upgrade_grants": [
+        {
+          "id": "AP_InfBullfrogRange",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogRange",
+          "line": 6661
+        }
+      ],
+      "native_operations": [],
+      "functions": [
+        {
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_BullfrogRange",
+          "line": 6658,
+          "code": "void libABFE498B_gf_AP_Triggers_Zerg_BullfrogRange (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_InfBullfrogRange\", 1);\n}"
+        }
+      ],
+      "scope": "additional_existing_infected"
+    }
+  }
+}

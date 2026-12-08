@@ -1,0 +1,468 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUnit id="AP_TrooperMengsk">
+        <AbilArray Link="APRogueIM_EquipSonic" />
+        <AbilArray Link="APRogueIM_EquipVanguard" />
+        <CardLayouts>
+            <LayoutButtons Face="APRogueIM_EquipSonic" Type="AbilCmd" AbilCmd="APRogueIM_EquipSonic,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="APRogueIM_EquipVanguard" Type="AbilCmd" AbilCmd="APRogueIM_EquipVanguard,Execute" Row="2" Column="2" />
+            <LayoutButtons Face="APRogueIM_EquipSniper" Type="AbilCmd" AbilCmd="APRogueIM_EquipSniper,Execute" Row="2" Column="3" />
+        </CardLayouts>
+        <AbilArray Link="APRogueIM_EquipSniper" />
+    </CUnit>
+    <CUnit id="AP_SCV">
+        <AbilArray Link="APRogueIM_EarthBuild" />
+        <CardLayouts CardId="TBl2">
+            <LayoutButtons Face="APRogueIM_ArtilleryMengsk" Type="AbilCmd" AbilCmd="APRogueIM_EarthBuild,Build1" Row="0" Column="2" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_Starport">
+        <AbilArray Link="APRogueIM_WitnessTrain" />
+        <CardLayouts>
+            <LayoutButtons Face="APRogueIM_SupportUnits" Type="Submenu" SubmenuCardId="IMSP" SubmenuIsSticky="1" Row="2" Column="2" />
+        </CardLayouts>
+        <CardLayouts CardId="IMSP">
+            <LayoutButtons Face="APRogueIM_RavenMengsk" Type="AbilCmd" AbilCmd="APRogueIM_WitnessTrain,Train1" Row="0" Column="0" />
+            <LayoutButtons Face="AP_ValkyrieSCBW" Type="AbilCmd" AbilCmd="AP_StarportTrain,9" Row="0" Column="1" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" />
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel1">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsUltraCapacitorsLevel1">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,RateMultiplier" Value="0.05" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel1.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,RateMultiplier" Value="0.05" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel1">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsVanadiumPlatingLevel1">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeMax" Value="1.05" Operation="Multiply" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel2">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsUltraCapacitorsLevel2">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,RateMultiplier" Value="0.05" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel2.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,RateMultiplier" Value="0.05" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel2">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsVanadiumPlatingLevel2">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeMax" Value="1.05" Operation="Multiply" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel3">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsUltraCapacitorsLevel3">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,RateMultiplier" Value="0.05" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel3.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,RateMultiplier" Value="0.05" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel3">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsVanadiumPlatingLevel3">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeMax" Value="1.05" Operation="Multiply" />
+    </CUpgrade>
+    <CUpgrade id="AP_TrooperMengskWeaponDrop">
+        <EffectArray Operation="Set" Reference="Unit,APRogueIM_DominionSonicTrooper,CostResource[Vespene]" Value="0" />
+        <EffectArray Operation="Set" Reference="Unit,APRogueIM_DominionVanguardTrooper,CostResource[Vespene]" Value="0" />
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskSpecializeAA,Cost.Resource[Vespene]" Value="0" />
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskSpecializeImproved,Cost.Resource[Vespene]" Value="0" />
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskSpecializeFlamethrower,Cost.Resource[Vespene]" Value="0" />
+        <EffectArray Operation="Set" Reference="Abil,APRogueIM_EquipSonic,Cost.Resource[Vespene]" Value="0" />
+        <EffectArray Operation="Set" Reference="Abil,APRogueIM_EquipVanguard,Cost.Resource[Vespene]" Value="0" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,CostResource[Vespene]" Value="0" Operation="Set" />
+        <EffectArray Reference="Abil,APRogueIM_EquipSniper,Cost.Resource[Vespene]" Value="0" Operation="Set" />
+    </CUpgrade>
+    <CActorUnit id="AP_TrooperMengsk">
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengsk; MorphTo APRogueIM_DominionSonicTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengsk; MorphTo APRogueIM_DominionVanguardTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengskImproved; MorphTo APRogueIM_DominionSonicTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengskImproved; MorphTo APRogueIM_DominionVanguardTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengskFlamethrower; MorphTo APRogueIM_DominionSonicTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengskFlamethrower; MorphTo APRogueIM_DominionVanguardTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengskAA; MorphTo APRogueIM_DominionSonicTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengskAA; MorphTo APRogueIM_DominionVanguardTrooper" Send="Destroy" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_TrooperMengsk; MorphTo APRogueIM_DominionSniperTrooper" Send="Destroy" />
+    </CActorUnit>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel4">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel5">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsUltraCapacitorsLevel4">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,RateMultiplier" Value="0.05" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel4.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,RateMultiplier" Value="0.05" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsUltraCapacitorsLevel5">
+        <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,RateMultiplier" Value="0.05" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryweaponslevel5.dds" Operation="Set" />
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,RateMultiplier" Value="0.05" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,RateMultiplier" Value="0.05" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel4">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel5">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsVanadiumPlatingLevel4">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeMax" Value="1.05" Operation="Multiply" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsVanadiumPlatingLevel5">
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <AffectedUnitArray value="APRogueIM_DominionSniperTrooper" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeMax" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeStart" Value="1.05" Operation="Multiply" />
+        <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeMax" Value="1.05" Operation="Multiply" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsLevel1">
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsVanadiumPlatingLevel1">
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsLevel2">
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsVanadiumPlatingLevel2">
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsLevel3">
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsVanadiumPlatingLevel3">
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsLevel4">
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsVanadiumPlatingLevel4">
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsLevel5">
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmorLevel" Value="1" />
+        <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmor" Value="1" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranShipArmorsVanadiumPlatingLevel5">
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengsk,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengsk" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeMax" Value="1.05" />
+        <EffectArray Operation="Multiply" Reference="Unit,APRogueIM_RavenMengskSieged,LifeStart" Value="1.05" />
+        <AffectedUnitArray value="APRogueIM_RavenMengskSieged" />
+    </CUpgrade>
+    <CUpgrade id="AP_MercenaryMunitions">
+        <EffectArray Reference="Weapon,APRogueIM_SonicCannon,RateMultiplier" Value="0.15" />
+        <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,RateMultiplier" Value="0.15" />
+        <EffectArray Reference="Weapon,APRogueIM_SniperRifle,RateMultiplier" Value="0.15" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,RateMultiplier" Value="0.15" />
+    </CUpgrade>
+</Catalog>

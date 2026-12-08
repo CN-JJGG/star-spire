@@ -1,0 +1,982 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAbilEffectInstant id="AP_SC_A_CineratorNitrous" parent="Stimpack">
+        <Name value="Abil/Name/AP_SC_A_CineratorNitrous"/>
+        <Effect index="0" value="AP_SC_A_NitrousTorrentApplyBuff"/>
+        <Cost index="0">
+            <Display index="Life" value="1"/>
+            <Vital index="Life" value="0"/>
+            <VitalFraction index="Life" value="0.1"/>
+        </Cost>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SC_A_NitrusTorrent" Requirements=""/>
+    </CAbilEffectInstant>
+    <CAbilMorph id="AP_SC_A_MorphToCinerator">
+        <AbilSetId value="HellionMode"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:MorphsandBurrows"/>
+        <DataCollection value="MorphToHellion"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SC_A_MorphToCinerator">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <InfoArray Unit="AP_SC_MengskHellion" RandomDelayMax="0.25">
+            <SectionArray index="Actor">
+                <DurationArray index="Delay" value="0.33"/>
+                <DurationArray index="Duration" value="3.67"/>
+                <EffectArray index="Finish" value="AP_SC_T_MorphToHellionSet"/>
+            </SectionArray>
+            <SectionArray index="Collide">
+                <DurationArray index="Delay" value="3"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="0.33"/>
+                <DurationArray index="Duration" value="2.67"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="AP_SC_A_MorphToVastatorTankHellion">
+        <AbilSetId value="TankMode"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:MorphsandBurrows"/>
+        <DataCollection value="MorphToHellionTank"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SC_A_MorphtoVastator">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="IgnoreUnitCost" value="1"/>
+        <InfoArray Unit="AP_SC_VastatorHellbat" RandomDelayMax="0.25">
+            <SectionArray index="Actor">
+                <DurationArray index="Delay" value="0.33"/>
+                <DurationArray index="Duration" value="2.67"/>
+                <EffectArray index="Finish" value="AP_SC_T_MorphToHellbatSet"/>
+            </SectionArray>
+            <SectionArray index="Collide">
+                <DurationArray index="Delay" value="3"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="0.33"/>
+                <DurationArray index="Duration" value="2.67"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CActorUnit id="AP_SC_A_CineratorHellionTank" parent="GenericUnitBase" unitName="AP_SC_VastatorHellbat">
+        <Aliases value="_UnitMedium"/>
+        <Macros value="UnloadDropAnim"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <Macros value="PhysicsDeathsSwarmGround"/>
+        <Macros value="PhysicsDeathsVoidGround"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimPlay CoverB Cover,B PlayForever"/>
+        <On Terms="WeaponStop.*.AttackStop" Send="AnimClear CoverB"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo AP_SC_VastatorHellbat" Send="Create"/>
+        <On Terms="AbilMorph.*.Start; MorphFrom AP_SC_VastatorHellbat" Send="Destroy"/>
+        <On Terms="UnitMovementUpdate.*.Walk" Send="TimerSet 0.250000 KillBeam"/>
+        <On Terms="Abil.attack.ReadyStop" Send="TimerSet 0.250000 KillBeam"/>
+        <On Terms="TimerExpired; TimerName KillBeam" Target="HellionAttackBeam" Send="Destroy"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="AnimPlay Visor Morph,Stand PlayForever 0.000000"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Hellion_Land"/>
+        <Model value="Hellion_Junker_Hellbat"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <BuildModel value="Hellion_Junker_Hellbat"/>
+        <DeathArray index="Normal" ModelLink="HellionTankDeath" SoundLink="Hellion_Explode" VoiceLink="HellionTankDeathVoice"/>
+        <DeathCustoms ModelLink="HellionTankDeathRagdoll" Name="RagdollBasic">
+            <BodySquibs Name="Basic" Model="TerranSquibDeathRagdoll"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollSiegeTank" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollNuke" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollFire" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollAcid" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollBaneling" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollUltraUnburrow" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDPRH" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDOI" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollMidair" InheritsFrom="RagdollBasic"/>
+        <PlacementModel value="Hellion_Junker_Hellbat"/>
+        <PortraitActor value="HellionPortrait"/>
+        <PortraitModel value="Hellion_Junker_Morph_Portrait"/>
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="1.000000"/>
+            <RangeDown value="1.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleLarge"/>
+        </TerrainSquibs>
+        <WalkAnimMoveSpeed value="2.25"/>
+        <BarOffset value="50"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-terran-helliontank-junker.dds"/>
+        </GroupIcon>
+        <GroupSoundArray index="What" value="HellbatBlackOps_GroupWhat"/>
+        <GroupSoundArray index="Yes" value="HellbatBlackOps_GroupYes"/>
+        <GroupSoundArray index="Attack" value="HellbatBlackOps_GroupAttack"/>
+        <GroupSoundArray index="Board" value="HellbatBlackOps_GroupBoard"/>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-hellionbattlemode.dds"/>
+        <HighlightTooltip value="Unit/Name/AP_SC_VastatorHellbat"/>
+        <LifeArmorIcon value="Assets\Textures\btn-ability-hornerhan-mechbioarmorupgrades-c.dds"/>
+        <SoundArray index="Birth" value="HellionTank_Birth"/>
+        <SoundArray index="Ready" value="HellionTank_Ready"/>
+        <SoundArray index="Help" value="HellionTank_Help"/>
+        <SoundArray index="What" value="HellionTank_What"/>
+        <SoundArray index="Yes" value="HellionTank_Yes"/>
+        <SoundArray index="Attack" value="HellionTank_Attack"/>
+        <SoundArray index="Pissed" value="HellionTank_Pissed"/>
+        <SoundArray index="Movement" value="HellionTank_Movement"/>
+        <SoundArray index="Turning" value="HellionTank_Turning"/>
+        <SoundArray index="Board" value="HellionTank_Board"/>
+        <SoundArray index="Click" value="HellionTank_Click"/>
+        <SoundArray index="ClickError" value="HellionTank_ClickError"/>
+        <SoundArray index="Highlight" value="HellionTank_Highlight"/>
+        <UnitFlags index="StandAnimBirthVariation" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-helliontank-junker.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-helliontank-junker.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorModel id="AP_SC_A_CineratorMolationDebuff" parent="ModelAddition">
+        <On Terms="Behavior.AP_SC_A_CineratorMolationFluid.On" Send="Create"/>
+        <On Terms="Behavior.AP_SC_A_CineratorMolationFluid.On" Target="_Selectable" Send="SetTintColor 255,128,0 0.500000"/>
+        <On Terms="Behavior.AP_SC_A_CineratorMolationFluid.Off" Target="_Selectable" Send="SetTintColor 255,255,255 0.500000"/>
+        <On Terms="Behavior.AP_SC_A_CineratorMolationFluid.Off" Send="AnimBracketStop BSD"/>
+        <HostSiteOps Ops="SOpAttachCenterSoft"/>
+        <MaxScale value="2.500000"/>
+        <Model value="WallOfFireDebuff"/>
+        <AutoScaleFactor value="1.000000"/>
+    </CActorModel>
+    <CActorUnit id="AP_SC_A_CineratorMorphModel" parent="GenericUnitBaseMorphTransition" unitName="TankModeMorphModel">
+        <Aliases value="_UnitMedium"/>
+        <Remove Terms="AbilMorph.*.Start; MorphTo Hellion" Send="Create"/>
+        <Remove Terms="AbilMorph.*.Start; MorphTo Hellion" Send="AnimPlay End Morph,End"/>
+        <Remove Terms="AbilMorph.*.Finish; MorphFrom Hellion" Send="Destroy"/>
+        <Remove Terms="AbilMorph.*.Finish; MorphFrom HellionTank" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Start; MorphTo AP_SC_MengskHellion" Send="Create"/>
+        <On Terms="AbilMorph.*.Start; MorphTo AP_SC_MengskHellion" Send="AnimPlay End Morph,End"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_SC_MengskHellion" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_SC_VastatorHellbat" Send="Destroy"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="AnimPlay Visor Morph,End PlayForever,NonLooping 0.250000 0.250000 3.660000 AsDuration"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="PortraitAnimSetTimeFrom Visor MorphStart"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Hellion_Land"/>
+        <On Terms="ActorCreation; ValidateUnit AP_HaveMultiTaskMAFServosHellion" Send="AnimGroupApply Upgrade"/>
+        <On Terms="Upgrade.AP_MultiTaskMAFServosHellion.Add" Send="AnimGroupApply Upgrade"/>
+        <Model value="Hellion_Junker_Collection_Morph"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <DeathArray index="Normal" ModelLink="TerranLargeUnitDeath" SoundLink="Hellion_Explode"/>
+        <PortraitActor value="HellionPortrait"/>
+        <PortraitModel value="Hellion_Junker_Portrait"/>
+        <BarOffset value="50"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-hellionex1.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-hellion-junker.dds"/>
+        <HighlightTooltip value="Unit/Name/AP_SC_MengskHellion"/>
+        <LifeArmorIcon value="Assets\Textures\btn-ability-hornerhan-mechbioarmorupgrades-c.dds"/>
+        <SoundArray index="Ready" value="Hellion_Ready"/>
+        <SoundArray index="Help" value="Hellion_Help"/>
+        <SoundArray index="What" value="Hellion_What"/>
+        <SoundArray index="Yes" value="Hellion_Yes"/>
+        <SoundArray index="Attack" value="Hellion_Attack"/>
+        <SoundArray index="Pissed" value="Hellion_Pissed"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-hellion-junker.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-hellion-junker.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorModel id="AP_SC_A_Cinerator_Fear_Impact" parent="ModelAnimationStyleContinuous">
+        <On Terms="Behavior.AP_SC_A_CineratorDeathWhiskyCoating.On" Send="Create"/>
+        <On Terms="Behavior.AP_SC_A_CineratorDeathWhiskyCoating.Off" Send="AnimBracketStop BSD"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="AP_SC_A_HHHellionDoTImpact"/>
+        <AutoScaleFactor value="1.000000"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+    </CActorModel>
+    <CActorModelMaterial id="AP_SC_A_Cinerator_Glaze_Deathrattle" parent="BehaviorGlaze" buff="AP_SC_A_CineratorDeathWhiskyCoating">
+        <Model value="AP_SC_A_Glaze_MiraHorner_Hellbat_Deathrattle"/>
+    </CActorModelMaterial>
+    <CActorModel id="AP_SC_A_Cinerator_Hellion_DeathRattle_Fear" parent="ModelAnimationStyleContinuous">
+        <On Terms="Behavior.AP_SC_A_CineratorDeathWhiskyCoating.On" Send="Create"/>
+        <On Terms="Behavior.AP_SC_A_CineratorDeathWhiskyCoating.Off" Send="AnimBracketStop BSD"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="AP_SC_A_MiraHorner_Hellbat_Coop_DeathRattle_Fear"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorModel>
+    <CActorSound id="AP_SC_A_HellionAttackLaunchSound" parent="SoundOneShot">
+        <On Terms="Effect.AP_SC_A_ACMengskHellionInfernalFlameThrowerCP.Start; At Caster" Send="Create"/>
+        <Sound value="Hellion_AttackLaunch"/>
+    </CActorSound>
+    <CActorSite id="AP_SC_A_HellionMercACAttackBeamImpactSite">
+        <HostSiteOps Ops="SOpTargetPoint SOpShadow SOpHeightLaunch"/>
+        <On Terms="Effect.AP_SC_A_ACMengskHellionInfernalFlameThrowerSearch.Start; At Caster" Send="Create"/>
+        <On Terms="ActorCreation" Send="Create AP_SC_A_HellionMercAttackBeamACLeft"/>
+        <On Terms="ActorCreation" Send="Create AP_SC_A_HellionMercAttackBeamACRight"/>
+    </CActorSite>
+    <CActorBeamSimple id="AP_SC_A_HellionMercAttackBeamACLeft" parent="GenericAttackBeam">
+        <On Terms="ActorCreation; ValidateUnit HasHighCapacityBarrels" Send="ModelSwap HellionUpgradeAttackBeam"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+        <HostLaunch Subject="_Selectable" Actor="Find"/>
+        <HostLaunchSiteOps Ops="SOpAttachWeapon01"/>
+        <HostImpact Subject="::Creator" Actor="Find"/>
+        <Model value="HellionAttackBeam"/>
+    </CActorBeamSimple>
+    <CActorBeamSimple id="AP_SC_A_HellionMercAttackBeamACRight" parent="GenericAttackBeam">
+        <On Terms="ActorCreation; ValidateUnit HasHighCapacityBarrels" Send="ModelSwap HellionUpgradeAttackBeam"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+        <HostLaunch Subject="_Selectable" Actor="Find"/>
+        <HostLaunchSiteOps Ops="SOpAttachWeapon01"/>
+        <HostImpact Subject="::Creator" Actor="Find"/>
+        <Model value="HellionAttackBeam"/>
+    </CActorBeamSimple>
+    <CActorUnit id="AP_SC_A_MengskHellion" parent="GenericUnitBase" unitName="AP_SC_MengskHellion">
+        <On Terms="ActorCreation" Send="SetScale 1.100000"/>
+        <On Terms="UnitMovementUpdate.*.Walk" Send="TimerSet 0.250000 KillBeam"/>
+        <On Terms="Abil.attack.ReadyStop" Send="TimerSet 0.250000 KillBeam"/>
+        <On Terms="TimerExpired; TimerName KillBeam" Target="AP_SC_A_MengskHellionAttackBeam" Send="Destroy"/>
+        <On Terms="TimerExpired; TimerName KillBeam" Target="MengskHellionAttackSecondaryBeam" Send="Destroy"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Hellion_Land"/>
+        <DeathArray index="Normal" ModelLink="HellionHellbat_Junkers_Deluxe_Collection_Death" SoundLink="Hellion_Explode"/>
+        <PortraitModel value="HellionMorph_Junker_Portrait"/>
+        <Macros value="UnloadDropAnim"/>
+        <BarOffset value="50"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-hellion-junker.dds"/>
+        <HeroIcon value="Assets\Textures\wireframe-terran-hellion-junker.dds"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-Hellion-Mercenary.dds"/>
+            <Image index="0" value="Assets\Textures\wireframe-terran-hellion-junker.dds"/>
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-Hellion-Mercenary.dds"/>
+            <Image index="0" value="Assets\Textures\wireframe-terran-hellion-junker.dds"/>
+        </Wireframe>
+        <LifeArmorIcon value="Assets\Textures\btn-ability-hornerhan-mechbioarmorupgrades-c.dds"/>
+        <SoundArray index="Ready" value="Hellion_Ready"/>
+        <SoundArray index="Help" value="Hellion_Help"/>
+        <SoundArray index="What" value="Hellion_What"/>
+        <SoundArray index="Yes" value="Hellion_Yes"/>
+        <SoundArray index="Attack" value="Hellion_Attack"/>
+        <SoundArray index="Pissed" value="Hellion_Pissed"/>
+        <SoundArray index="Movement" value="Hellion_Movement"/>
+        <Aliases value="_UnitMedium"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <Model value="HellionHellbat_Junkers_Deluxe_Collection"/>
+        <ShieldArmorIcon value="Assets\Textures\btn-ability-terran-defensivematrix.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo AP_SC_MengskHellion" Send="Create"/>
+        <On Terms="AbilMorph.*.Start; MorphFrom AP_SC_MengskHellion" Send="Destroy"/>
+        <HighlightTooltip value="Unit/Name/AP_SC_MengskHellion"/>
+    </CActorUnit>
+    <CActorAction id="AP_SC_A_MengskHellionAttack" parent="AP_SC_A_MengskHellionAttackBase">
+        <ImpactMap index="None" Model="" Sound="Hellion_AttackImpact"/>
+        <On Terms="Effect.AP_SC_A_MengskHellionInfernalFlameThrowerCP.Start; At Caster" Send="Create"/>
+    </CActorAction>
+    <CActorAction id="AP_SC_A_MengskHellionAttackBase" parent="GenericAttackBase">
+        <Beam value="AP_SC_A_MengskHellionAttackBeam"/>
+        <BeamScope value="Caster"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <LaunchAssets Model="" Sound="Hellion_AttackLaunch"/>
+        <ImpactAttachQuery Methods="AMFilterTargetVolumes AMPreferGround AMArcTestWeapon AMVolumesWeightedPick"/>
+        <ImpactMap index="Flesh" Model="IGNORE" ModelReaction="IGNORE"/>
+        <ImpactMap index="Metal" Model="IGNORE" ModelReaction="IGNORE"/>
+        <ImpactMap index="Shield" Model="IGNORE" ModelReaction="IGNORE"/>
+        <DamageMap index="Flesh" Model="IGNORE" ModelReaction="IGNORE"/>
+        <DamageMap index="Metal" Model="IGNORE" ModelReaction="IGNORE"/>
+        <DamageMap index="Shield" Model="IGNORE" ModelReaction="IGNORE"/>
+        <DamageSite value="AP_SC_A_MengskHellionAttackDamageSite"/>
+        <ShieldFlashType value="Header"/>
+        <On Terms="Effect.AP_SC_A_MengskHellionInfernalFlameThrower.Start; At Caster; FromEffectTreeDescendant" Send="ActionDamage"/>
+    </CActorAction>
+    <CActorBeamSimple id="AP_SC_A_MengskHellionAttackBeam" parent="GenericAttackBeam">
+        <On Terms="ActorCreation; ValidateUnit HasHighCapacityBarrels" Send="ModelSwap HellionUpgradeAttackBeam"/>
+        <On Terms="Effect.AP_SC_A_MengskHellionInfernalFlameThrowerE.Start; EffectExecuteIndex 24" Send="RefSet ::HostImpact AP_SC_A_MengskHellionAttackBeamImpactSite"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+        <On index="3" Terms="ActorCreation"/>
+    </CActorBeamSimple>
+    <CActorSite id="AP_SC_A_MengskHellionAttackBeamImpactSite">
+        <HostSiteOps Ops="SOpTargetPoint SOpShadow SOpHeightLaunch"/>
+        <On Terms="Effect.AP_SC_A_MengskHellionInfernalFlameThrowerE.Start; EffectExecuteIndex 24; At Caster" Send="Create"/>
+    </CActorSite>
+    <CActorSite id="AP_SC_A_MengskHellionAttackDamageSite" parent="SiteUNIT">
+        <HostSiteOps Ops="AP_SC_A_MengskHellionAttackDamageSiteOpForward" HoldRotation="1"/>
+    </CActorSite>
+    <CActorSiteOpForward id="AP_SC_A_MengskHellionAttackDamageSiteOpForward">
+        <HostForward Subject="AP_SC_A_MengskHellionAttackBeam" Actor="Find"/>
+        <Invert value="1"/>
+    </CActorSiteOpForward>
+    <CActorRegionCircle id="AP_SC_A_VastatorGrenadeDoodadKiller">
+        <On Terms="Effect.AP_SC_A_FlakGrenadeDamage.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="QueryRegion ::Self DoodadKillQuery AgainstCenter"/>
+        <On Terms="Effect.AP_SC_A_FlakGrenadeDamage.Start; At Effect" Send="Destroy"/>
+        <Radius value="2.000000"/>
+    </CActorRegionCircle>
+    <CActorUnit id="AP_SC_A_VastatorMorphModel" parent="GenericUnitBaseMorphTransition" unitName="SiegeModeMorphModel">
+        <Aliases value="_UnitMedium"/>
+        <Remove Terms="AbilMorph.*.Start; MorphTo HellionTank" Send="Create"/>
+        <Remove Terms="AbilMorph.*.Start; MorphTo HellionTank" Send="AnimPlay Start Morph,Start"/>
+        <Remove Terms="AbilMorph.*.Finish; MorphFrom HellionTank" Send="Destroy"/>
+        <Remove Terms="AbilMorph.*.Finish; MorphFrom Hellion" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Start; MorphTo AP_SC_VastatorHellbat" Send="Create"/>
+        <On Terms="AbilMorph.*.Start; MorphTo AP_SC_VastatorHellbat" Send="AnimPlay Start Morph,Start"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_SC_VastatorHellbat" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom AP_SC_MengskHellion" Send="Destroy"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="AnimPlay Visor Morph,Start PlayForever,NonLooping 0.250000 0.250000 3.660000 AsDuration"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="PortraitAnimSetTimeFrom Visor MorphStart"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Hellion_Land"/>
+        <On Terms="ActorCreation; ValidateUnit AP_HaveMultiTaskMAFServosHellion" Send="AnimGroupApply Upgrade"/>
+        <On Terms="Upgrade.AP_MultiTaskMAFServosHellion.Add" Send="AnimGroupApply Upgrade"/>
+        <Model value="Hellion_Junker_Morph"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <DeathArray index="Normal" ModelLink="TerranLargeUnitDeath" SoundLink="Hellion_Explode"/>
+        <PortraitActor value="HellionPortrait"/>
+        <PortraitModel value="Hellion_Junker_Morph_Portrait"/>
+        <BarOffset value="50"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-terran-helliontank-junker.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-helliontank-junker.dds"/>
+        <HighlightTooltip value="Unit/Name/AP_SC_VastatorHellbat"/>
+        <LifeArmorIcon value="Assets\Textures\btn-ability-hornerhan-mechbioarmorupgrades-c.dds"/>
+        <SoundArray index="Ready" value="Hellion_Ready"/>
+        <SoundArray index="Help" value="Hellion_Help"/>
+        <SoundArray index="What" value="Hellion_What"/>
+        <SoundArray index="Yes" value="Hellion_Yes"/>
+        <SoundArray index="Attack" value="Hellion_Attack"/>
+        <SoundArray index="Pissed" value="Hellion_Pissed"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-helliontank-junker.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-helliontank-junker.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorModel id="AP_SC_A_VastatorStimDeathStartBuff" parent="ModelAnimationStyleContinuous">
+        <Inherits index="CloakEffect" value="1"/>
+        <On Terms="Behavior.AP_SC_A_VastatorDeodorantStimEmitters.On" Send="Create"/>
+        <On Terms="Behavior.AP_SC_A_VastatorDeodorantStimEmitters.Off; ValidateUnit NotDead" Send="AnimBracketStop BSD"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="AP_SC_A_HHHellionStimDeathStartBuff"/>
+    </CActorModel>
+    <CActorModel id="AP_SC_A_VastatorStimDeathStartFinish">
+        <Inherits index="CloakEffect" value="1"/>
+        <On Terms="Behavior.AP_SC_A_VastatorDeodorantStimEmitters.Off; ValidateUnit NotDead" Send="Create"/>
+        <On Terms="ActorCreation" Send="$Death"/>
+        <On Terms="AnimDone; AnimName Death" Send="Destroy"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="AP_SC_A_HHHellionStimDeathStartImpact"/>
+    </CActorModel>
+    <CActorModel id="AP_SC_A_VastatorStimDeathStartImpact">
+        <Inherits index="CloakEffect" value="1"/>
+        <On Terms="Effect.AP_SC_A_VastatorStimDeathAB.Start; At Target" Send="Create"/>
+        <On Terms="ActorCreation" Send="$Birth"/>
+        <On Terms="AnimDone; AnimName Birth" Send="Destroy"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="AP_SC_A_HHHellionStimDeathStartImpact"/>
+    </CActorModel>
+    <CActorAction id="AP_SC_A_VastatorTossGrenade" parent="GenericAttack" effectImpact="AP_SC_A_FlakGrenadeDamage" effectLaunch="AP_SC_A_VastatorFlakGrenadeLaunchMissile">
+        <LaunchAttachQuery Methods="Weapon 1"/>
+        <LaunchAssets Sound="TychusTossGrenadeLaunch"/>
+        <ImpactMap index="None" Model="TychusTossGrenadeImpact" Sound="TychusTossGrenadeImpact"/>
+        <ImpactMap index="Shield" Sound="TychusTossGrenadeImpactShield"/>
+        <DamageMap index="None" Sound="TychusTossGrenadeDamage"/>
+        <DamageMap index="Shield" Sound="TychusTossGrenadeDamageShield"/>
+    </CActorAction>
+    <CActorMissile id="AP_SC_A_VastatorTossGrenadeMissile" parent="GenericAttackMissile" unitName="AP_SC_A_VastatorGrenadeWeapon">
+        <Model value="TychusGrenadeWeapon"/>
+    </CActorMissile>
+    <CBehaviorBuff id="AP_SC_A_BitumenCoatingSlow">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-hornerhan-hellion-slowbomb.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <BuffFlags index="Extend" value="0"/>
+        <BuffFlags index="RefreshStack" value="1"/>
+        <MaxStackCount value="1"/>
+        <Duration value="1.5"/>
+        <Modification MoveSpeedBonus="-0.3007" AccelerationMultiplier="0.8"/>
+        <Name value="Behavior/Name/AP_SC_A_BitumenCoatingSlow"/>
+        <Tooltip value="Behavior/Tooltip/AP_SC_A_BitumenCoatingSlow"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SC_A_CineratorDeathWhiskyCoating">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-hornerhan-hellbat-fear.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <Modification>
+            <ModifyFlags index="DisableWeapons" value="1"/>
+            <StateFlags index="HideWaypoints" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+        </Modification>
+        <Name value="Behavior/Name/AP_SC_A_CineratorDeathWhiskyCoating"/>
+        <Tooltip value="Behavior/Tooltip/AP_SC_A_CineratorDeathWhiskyCoating"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SC_A_CineratorMolationFluid">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-hornerhan-hellbat-dot.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <MaxStackCount value="1"/>
+        <Duration value="3"/>
+        <Period value="0.4865"/>
+        <InitialEffect value="AP_SC_A_MolationFluidDamage"/>
+        <RefreshEffect value="AP_SC_A_MolationFluidDamage"/>
+        <PeriodicEffect value="AP_SC_A_MolationFluidDamage"/>
+        <PeriodicEffectRateMultiplier value="1"/>
+        <BuffFlags index="RefreshStack" value="1"/>
+        <Name value="Behavior/Name/AP_SC_A_CineratorMolationFluid"/>
+        <Tooltip value="Behavior/Tooltip/AP_SC_A_CineratorMolationFluid"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SC_A_NitrousTorrentBehavior">
+        <Alignment value="Positive"/>
+        <Cost>
+            <Charge Link="Behavior/Stimpack22"/>
+            <Cooldown Link="Behavior/Stimpack22"/>
+        </Cost>
+        <InfoIcon value="Assets\Textures\btn-ability-terran-stimpack.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <Modification MoveSpeedMultiplier="1.3" AttackSpeedMultiplier="1.25">
+            <DamageDealtFraction index="Melee" value="0.1"/>
+            <DamageDealtFraction index="Ranged" value="0.1"/>
+            <DamageDealtFraction index="Splash" value="0.1"/>
+            <DamageDealtUnscaled index="Melee" value="9"/>
+            <DamageDealtUnscaled index="Ranged" value="9"/>
+            <DamageDealtUnscaled index="Splash" value="9"/>
+        </Modification>
+        <DamageResponse>
+            <Cost>
+                <Charge Link="Behavior/Stimpack22"/>
+                <Cooldown Link="Behavior/Stimpack22"/>
+            </Cost>
+        </DamageResponse>
+        <TechAliasArray value="Alias_Stimpack"/>
+        <StackAlias value="Alias_Stimpack"/>
+        <Name value="Behavior/Name/AP_SC_A_NitrousTorrentBehavior"/>
+        <Tooltip value="Behavior/Tooltip/AP_SC_A_NitrousTorrentBehavior"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SC_A_VastatorDeodorantStimEmitters">
+        <Alignment value="Positive"/>
+        <InfoIcon value="Assets\Textures\btn-ability-hornerhan-hellion-stim.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <MaxStackCount value="1"/>
+        <Duration value="15"/>
+        <Modification MoveSpeedMultiplier="1.1" AttackSpeedMultiplier="1.125">
+            <DamageDealtFraction index="Spell" value="0"/>
+            <DamageDealtFraction index="Melee" value="0"/>
+            <DamageDealtFraction index="Ranged" value="0"/>
+            <DamageDealtFraction index="Splash" value="0"/>
+        </Modification>
+        <BuffFlags index="RefreshStack" value="1"/>
+        <Name value="Behavior/Name/AP_SC_A_VastatorDeodorantStimEmitters"/>
+        <Tooltip value="Behavior/Tooltip/AP_SC_A_VastatorDeodorantStimEmitters"/>
+    </CBehaviorBuff>
+    <CButton id="AP_SC_A_MorphToCinerator">
+        <Icon value="Assets\Textures\btn-unit-terran-hellion-junker.dds"/>
+        <AlertIcon value="Assets\Textures\btn-unit-terran-hellion-junker.dds"/>
+        <EditorCategories value="Race:Terran"/>
+        <HotkeySet value="HellionModes"/>
+        <Name value="Button/Name/AP_SC_A_MorphToCinerator"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_MorphToCinerator"/>
+    </CButton>
+    <CButton id="AP_SC_A_MorphtoVastator">
+        <Icon value="Assets\Textures\btn-unit-terran-helliontank-junker.dds"/>
+        <AlertIcon value="Assets\Textures\btn-unit-terran-helliontank-junker.dds"/>
+        <EditorCategories value="Race:Terran"/>
+        <Name value="Button/Name/AP_SC_A_MorphtoVastator"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_MorphtoVastator"/>
+    </CButton>
+    <CButton id="AP_SC_A_NitrusTorrent">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellion-stim.dds"/>
+        <AlertIcon value="Assets\Textures\btn-ability-hornerhan-hellion-stim.dds"/>
+        <EditorCategories value="Race:Terran"/>
+        <HotkeyAlias value="Stim"/>
+        <Name value="Button/Name/AP_SC_A_NitrusTorrent"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_NitrusTorrent"/>
+    </CButton>
+    <CEffectCreatePersistent id="AP_SC_A_ACMengskHellionInfernalFlameThrowerCP">
+        <EditorCategories value="Race:Terran"/>
+        <PeriodCount value="1"/>
+        <WhichLocation Value="SourcePoint"/>
+        <PeriodicEffectArray value="AP_SC_A_ACMengskHellionInfernalFlameThrowerSearch"/>
+        <PeriodicOffsetArray value="0,-6.65,0"/>
+        <PeriodicPeriodArray value="0"/>
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="AP_SC_A_ACMengskHellionInfernalFlameThrowerSearch">
+        <EditorCategories value="Race:Terran"/>
+        <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray RectangleWidth="0.3" RectangleHeight="6.65" Effect="AP_SC_A_MengskHellionInfernalFlameThrower"/>
+        <ExcludeArray Value="Target"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <ImpactLocation Value="TargetPoint"/>
+        <AreaRelativeOffset value="0,3.2"/>
+        <AreaArray index="0" Effect="AP_SC_A_NitrateFlamethrowerImpactSet"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="AP_SC_A_CineratorDeathFearAB">
+        <ValidatorArray value="AP_SC_A_NotUltraliskFrenzy"/>
+        <Behavior value="AP_SC_A_CineratorDeathWhiskyCoating"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="AP_SC_A_CineratorDeathFearSearch">
+        <ImpactLocation Value="SourceUnit"/>
+        <SearchFilters value="-;Player,Ally,Air,Structure,Heroic,Missile,Item,Uncommandable,Stasis,Dead,Hidden"/>
+        <AreaArray Radius="4" Effect="AP_SC_A_CineratorDeathFearAB"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+        <ValidatorArray value="AP_SC_A_HaveJunkerCineratorFearDeath"/>
+    </CEffectEnumArea>
+    <CEffectDamage id="AP_SC_A_FlakGrenadeDamage">
+        <EditorCategories value="Race:Terran"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <AttributeFactor index="Massive" value="0.25"/>
+        <ArmorReduction value="1"/>
+        <Kind value="Splash"/>
+        <Amount value="28"/>
+    </CEffectDamage>
+    <CEffectEnumArea id="AP_SC_A_FlakGrenadeSearch">
+        <EditorCategories value="Race:Terran"/>
+        <SearchFilters value="Air;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="2" Effect="AP_SC_A_FlakGrenadeSet"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+    </CEffectEnumArea>
+    <CEffectSet id="AP_SC_A_FlakGrenadeSet">
+        <EditorCategories value="Race:Terran"/>
+        <EffectArray value="AP_SC_A_FlakGrenadeDamage"/>
+        <EffectArray value="AP_SC_A_FlakGrenadeSlow"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="AP_SC_A_FlakGrenadeSlow">
+        <ValidatorArray index="0" value="AP_SC_A_HaveJunkerVastatorSlowUpgrade"/>
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="AP_SC_A_BitumenCoatingSlow"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="AP_SC_A_MengskHellionInfernalFlameThrower" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Splash"/>
+        <Amount value="22"/>
+        <ValidatorArray value="noMarkers"/>
+        <Death value="Fire"/>
+        <AttributeBonus index="Light" value="20"/>
+        <AttributeBonus index="Biological" value="20"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="AP_SC_A_MengskHellionInfernalFlameThrowerCP">
+        <EditorCategories value="Race:Terran"/>
+        <InitialEffect value="AP_SC_A_MengskHellionInfernalFlameThrower"/>
+        <PeriodCount value="24"/>
+        <WhichLocation Value="SourcePoint"/>
+        <PeriodicEffectArray value="AP_SC_A_MengskHellionInfernalFlameThrowerE"/>
+        <PeriodicOffsetArray value="0,-0.25,0"/>
+        <PeriodicOffsetArray value="0,-0.5,0"/>
+        <PeriodicOffsetArray value="0,-0.75,0"/>
+        <PeriodicOffsetArray value="0,-1,0"/>
+        <PeriodicOffsetArray value="0,-1.25,0"/>
+        <PeriodicOffsetArray value="0,-1.5,0"/>
+        <PeriodicOffsetArray value="0,-1.75,0"/>
+        <PeriodicOffsetArray value="0,-2,0"/>
+        <PeriodicOffsetArray value="0,-2.25,0"/>
+        <PeriodicOffsetArray value="0,-2.5,0"/>
+        <PeriodicOffsetArray value="0,-2.75,0"/>
+        <PeriodicOffsetArray value="0,-3,0"/>
+        <PeriodicOffsetArray value="0,-3.25,0"/>
+        <PeriodicOffsetArray value="0,-3.5,0"/>
+        <PeriodicOffsetArray value="0,-3.75,0"/>
+        <PeriodicOffsetArray value="0,-4,0"/>
+        <PeriodicOffsetArray value="0,-4.25,0"/>
+        <PeriodicOffsetArray value="0,-4.5,0"/>
+        <PeriodicOffsetArray value="0,-4.75,0"/>
+        <PeriodicOffsetArray value="0,-5,0"/>
+        <PeriodicOffsetArray value="0,-5.25,0"/>
+        <PeriodicOffsetArray value="0,-5.5,0"/>
+        <PeriodicOffsetArray value="0,-5.75,0"/>
+        <PeriodicOffsetArray value="0,-6,0"/>
+        <PeriodicPeriodArray value="0"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="AP_SC_A_MengskHellionInfernalFlameThrowerDummyDamage">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Splash"/>
+        <Death value="Fire"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="AP_SC_A_MengskHellionInfernalFlameThrowerDummyPersistent">
+        <EditorCategories value="Race:Terran"/>
+        <InitialEffect value="AP_SC_A_MengskHellionInfernalFlameThrowerDummyDamage"/>
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="AP_SC_A_MengskHellionInfernalFlameThrowerE">
+        <EditorCategories value="Race:Terran"/>
+        <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <ExcludeArray Value="Target"/>
+        <AreaArray Radius="0.15" Effect="AP_SC_A_MengskHellionInfernalFlameThrower"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <IncludeArray Effect="AP_SC_A_MengskHellionInfernalFlameThrowerCP" Value="Target"/>
+        <AreaArray index="0" Radius="0.5"/>
+    </CEffectEnumArea>
+    <CEffectSet id="AP_SC_A_MengskHellionInfernalFlameThrowerSet">
+        <EditorCategories value="Race:Terran"/>
+        <EffectArray value="AP_SC_A_MengskHellionInfernalFlameThrowerCP"/>
+        <EffectArray value="AP_SC_A_MengskHellionInfernalFlameThrowerDummyPersistent"/>
+        <EffectArray index="0" value="AP_SC_A_ACMengskHellionInfernalFlameThrowerCP"/>
+        <EffectArray index="1" value="AP_SC_A_NitrateFlamethrowerImpactSet"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="AP_SC_A_MolationFluidApplyBehaviour">
+        <ValidatorArray index="0" value="AP_SC_A_HaveJunkerCineratorFireDoT"/>
+        <EditorCategories value="Race:Zerg"/>
+        <Behavior value="AP_SC_A_CineratorMolationFluid"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="AP_SC_A_MolationFluidDamage">
+        <ValidatorArray value="NotInvulnerable"/>
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Light" value="48"/>
+        <AttributeBonus index="Biological" value="48"/>
+        <Flags index="Notification" value="1"/>
+        <Amount value="40"/>
+        <Death value="Disintegrate"/>
+        <Fraction value="0.125"/>
+    </CEffectDamage>
+    <CEffectSet id="AP_SC_A_NitrateFlamethrowerImpactSet">
+        <EditorCategories value="Race:Terran"/>
+        <EffectArray value="AP_SC_A_MengskHellionInfernalFlameThrower"/>
+        <EffectArray value="AP_SC_A_MolationFluidApplyBehaviour"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="AP_SC_A_NitrousTorrentApplyBuff">
+        <ValidatorArray index="0" removed="1"/>
+        <EditorCategories value="Race:Terran"/>
+        <Marker Link="Effect/StimPackApplyBuff"/>
+        <Behavior value="AP_SC_A_NitrousTorrentBehavior"/>
+    </CEffectApplyBehavior>
+    <CEffectLaunchMissile id="AP_SC_A_VastatorFlakGrenadeLaunchMissile">
+        <ValidatorArray index="0" value="HasVision"/>
+        <EditorCategories value="Race:Terran"/>
+        <ImpactLocation Value="TargetPoint"/>
+        <ImpactEffect value="AP_SC_A_FlakGrenadeSearch"/>
+        <AmmoUnit value="AP_SC_A_VastatorGrenadeWeapon"/>
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="AP_SC_A_VastatorStimDeathAB">
+        <Behavior value="AP_SC_A_VastatorDeodorantStimEmitters"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="AP_SC_A_VastatorStimSearch">
+        <ImpactLocation Value="SourceUnit"/>
+        <ExcludeArray Value="Source"/>
+        <SearchFilters value="-;Neutral,Enemy,Structure,Missile,Item,Uncommandable,Stasis,Dead,Hidden"/>
+        <AreaArray Radius="3.5" Effect="AP_SC_A_VastatorStimDeathAB"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+        <ValidatorArray value="AP_SC_A_HaveJunkerVastatorDeathStimUpgrade"/>
+    </CEffectEnumArea>
+    <CModel id="AP_SC_A_Glaze_MiraHorner_Hellbat_Deathrattle" parent="Glaze">
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="AP_SC_A_HHHellionDoTImpact" parent="ImpactFX">
+        <Model value="Assets\Effects\Protoss\Colossus_FireBeam_Unit_Impact\Colossus_FireBeam_Unit_Impact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="AP_SC_A_HHHellionStimDeathStartBuff">
+        <Model value="Assets\Effects\Terran\MiraHorner_Hellion_DeathRattle_Coop_Impact\MiraHorner_Hellion_DeathRattle_Coop_Impact.m3"/>
+    </CModel>
+    <CModel id="AP_SC_A_HHHellionStimDeathStartImpact">
+        <Model value="Assets\Effects\Terran\MiraHorner_Hellion_DeathRattle_Coop\MiraHorner_Hellion_DeathRattle_Coop.m3"/>
+    </CModel>
+    <CModel id="AP_SC_A_MengskHellion" parent="Unit" Race="Terran">
+        <Model value="Assets\Units\Terran\HellionMercenary\HellionMercenary.m3"/>
+        <Occlusion value="Show"/>
+        <ScaleMax value="0.750000,0.750000,0.750000"/>
+        <ScaleMin value="0.750000,0.750000,0.750000"/>
+        <SelectionRadius value="0.866400"/>
+        <Tipability value="0.750000"/>
+        <TipabilityWidth value="0.400000"/>
+        <TipabilityLength value="0.600000"/>
+        <AttachProps Id="Ref_TurretZ">
+            <Keys index="Turret" value="0"/>
+        </AttachProps>
+        <SquibTypeDefault value="Metal"/>
+        <Radius value="0.650000"/>
+        <TechPurchaseCamera value="TechPurchaseVehicle"/>
+        <UnitGlossaryCamera value="Star2CameraMid06"/>
+        <PlanetPanelCamera value="Star2CameraMid06"/>
+        <ShadowRadius value="0.866400"/>
+    </CModel>
+    <CModel id="AP_SC_A_MengskHellionAttackBeam" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Terran\HellionBeam\HellionBeam.m3"/>
+        <EditorCategories value="Race:Terran"/>
+        <LowQualityModel value="HellionAttackBeamLow"/>
+    </CModel>
+    <CModel id="AP_SC_A_MiraHorner_Hellbat_Coop_DeathRattle_Fear" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Terran\MiraHorner_Hellbat_Coop_DeathRattle_Fear\MiraHorner_Hellbat_Coop_DeathRattle_Fear.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CRequirement id="AP_SC_A_HaveCineratorFearDeath">
+        <NodeArray index="Use" Link="AP_SC_A_CountUpgradeNuclearWhiskyFuelCompleteOnly2639225851"/>
+    </CRequirement>
+    <CRequirement id="AP_SC_A_HaveCineratorFireDoT">
+        <NodeArray index="Use" Link="AP_SC_A_CountUpgradeJunkerHellionMolationFluidCompleteOnly2639225851"/>
+    </CRequirement>
+    <CRequirement id="AP_SC_A_HaveVastatorSlowingAttacks">
+        <NodeArray index="Use" Link="AP_SC_A_CountUpgradeJunkerHellbatSlowBitumenFragCompleteOnly2911520670"/>
+    </CRequirement>
+    <CRequirement id="AP_SC_A_HaveVastatorStimDeath">
+        <NodeArray index="Use" Link="AP_SC_A_CountUpgradeJunkerAerosolStimEmittersCompleteOnly4084213960"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SC_A_CountUpgradeJunkerAerosolStimEmittersCompleteOnly4084213960">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SC_A_JunkerAerosolStimEmitters" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementCountUpgrade id="AP_SC_A_CountUpgradeJunkerHellbatSlowBitumenFragCompleteOnly2911520670">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SC_A_JunkerHellbatSlowBitumenFrag" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementCountUpgrade id="AP_SC_A_CountUpgradeJunkerHellionMolationFluidCompleteOnly2639225851">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SC_A_JunkerHellionMolationFluid" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementCountUpgrade id="AP_SC_A_CountUpgradeNuclearWhiskyFuelCompleteOnly2639225851">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SC_A_NuclearWhiskyFuel" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CUnit id="AP_SC_MengskHellion">
+        <DeathRevealRadius value="3"/>
+        <Race value="Terr"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="150"/>
+        <LifeMax value="150"/>
+        <LifeArmor value="-5"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <Speed value="5"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46"/>
+        <StationaryTurningRate value="1499.9414"/>
+        <Sight value="9"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="120"/>
+        <RepairTime value="20"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="0"/>
+        <DamageTakenXP value="0"/>
+        <KillXP value="30"/>
+        <WeaponArray Link="AP_SC_A_MengskHellion" Turret="Hellion"/>
+        <Radius value="0.625"/>
+        <SeparationRadius value="0.625"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="2"/>
+        <ScoreMake value="0"/>
+        <ScoreKill value="0"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="8"/>
+        <MinimapRadius value="0.625"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <LeaderAlias value="Hellion"/>
+        <SelectAlias value="Hellion"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <GlossaryPriority value="80"/>
+        <Collide index="Locust" value="1"/>
+        <HotkeyCategory value="Unit/Category/TerranJunker"/>
+        <CostResource index="Vespene" value="30"/>
+        <EffectArray index="Death" value="AP_SC_A_CineratorDeathFearSearch"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SC_A_CineratorNitrous"/>
+        <AbilArray Link="AP_SC_A_MorphToVastatorTankHellion"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SC_A_NitrusTorrent" Type="AbilCmd" AbilCmd="AP_SC_A_CineratorNitrous,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_SC_A_MorphtoVastator" Type="AbilCmd" AbilCmd="AP_SC_A_MorphToVastatorTankHellion,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_SC_A_CineratorTraits" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SC_A_JunkerHellionMolationFluid" Type="Passive" Requirements="AP_SC_A_HaveCineratorFireDoT" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_SC_A_NuclearWhiskyFuel" Type="Passive" Requirements="AP_SC_A_HaveCineratorFearDeath" Row="1" Column="3"/>
+        </CardLayouts>
+        <Name value="Unit/Name/AP_SC_MengskHellion"/>
+        <Description value="Unit/Tooltip/AP_SC_MengskHellion"/>
+    </CUnit>
+    <CUnit id="AP_SC_A_VastatorGrenadeWeapon" parent="MISSILE">
+        <Race value="Terr"/>
+        <Mover value="TossGrenade"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <TacticalAI value="BonesTossGrenadeWeapon"/>
+    </CUnit>
+    <CUnit id="AP_SC_VastatorHellbat">
+        <DeathRevealRadius value="3"/>
+        <Race value="Terr"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="225"/>
+        <LifeMax value="225"/>
+        <LifeArmor value="-5"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <Speed value="2.125"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46"/>
+        <StationaryTurningRate value="1499.9414"/>
+        <Sight value="10"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="120"/>
+        <CostResource index="Vespene" value="30"/>
+        <RepairTime value="30"/>
+        <AttackTargetPriority value="20"/>
+        <WeaponArray Link="AP_SC_A_VastatorTankAAFlak"/>
+        <Radius value="0.625"/>
+        <SeparationRadius value="0.75"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="2"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="112"/>
+        <MinimapRadius value="0.625"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <HotkeyAlias value="AP_SC_MengskHellion"/>
+        <SubgroupAlias value="Hellion"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <GlossaryPriority value="81"/>
+        <HotkeyCategory value="Unit/Category/TerranJunker"/>
+        <AlliedPushPriority value="22"/>
+        <EffectArray index="Death" value="AP_SC_A_VastatorStimSearch"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="AP_SC_A_CineratorNitrous"/>
+        <AbilArray Link="AP_SC_A_MorphToCinerator"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SC_A_NitrusTorrent" Type="AbilCmd" AbilCmd="AP_SC_A_CineratorNitrous,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_SC_A_MorphToCinerator" Type="AbilCmd" AbilCmd="AP_SC_A_MorphToCinerator,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_SC_A_VastatorTraits" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SC_A_JunkerHellbatSlowBitumenFrag" Type="Passive" Requirements="AP_SC_A_HaveVastatorSlowingAttacks" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_SC_A_JunkerAerosolStimEmitters" Type="Passive" Requirements="AP_SC_A_HaveVastatorStimDeath" Row="1" Column="3"/>
+        </CardLayouts>
+        <Name value="Unit/Name/AP_SC_VastatorHellbat"/>
+        <Description value="Unit/Tooltip/AP_SC_VastatorHellbat"/>
+    </CUnit>
+    <CUpgrade id="AP_SC_A_JunkerAerosolStimEmitters">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellion-stim.dds"/>
+        <AffectedUnitArray value="AP_SC_MengskHellion"/>
+        <AffectedUnitArray value="AP_SC_VastatorHellbat"/>
+        <Name value="Upgrade/Name/AP_SC_A_JunkerAerosolStimEmitters"/>
+    </CUpgrade>
+    <CUpgrade id="AP_SC_A_JunkerHellbatSlowBitumenFrag">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellion-slowbomb.dds"/>
+        <AffectedUnitArray value="AP_SC_VastatorHellbat"/>
+        <Name value="Upgrade/Name/AP_SC_A_JunkerHellbatSlowBitumenFrag"/>
+    </CUpgrade>
+    <CUpgrade id="AP_SC_A_JunkerHellionMolationFluid">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellbat-dot.dds"/>
+        <AffectedUnitArray value="AP_SC_MengskHellion"/>
+        <Name value="Upgrade/Name/AP_SC_A_JunkerHellionMolationFluid"/>
+    </CUpgrade>
+    <CUpgrade id="AP_SC_A_NuclearWhiskyFuel">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellbat-fear.dds"/>
+        <EffectArray Operation="Multiply" Reference="Unit,AP_SC_MengskHellion,Speed" Value="1.250000"/>
+        <Name value="Upgrade/Name/AP_SC_A_NuclearWhiskyFuel"/>
+    </CUpgrade>
+    <CValidatorPlayerRequirement id="AP_SC_A_HaveJunkerCineratorFearDeath">
+        <Find value="1"/>
+        <Value value="AP_SC_A_HaveCineratorFearDeath"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SC_A_HaveJunkerCineratorFireDoT">
+        <Find value="1"/>
+        <Value value="AP_SC_A_HaveCineratorFireDoT"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SC_A_HaveJunkerVastatorDeathStimUpgrade">
+        <Find value="1"/>
+        <Value value="AP_SC_A_HaveVastatorStimDeath"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="AP_SC_A_HaveJunkerVastatorSlowUpgrade">
+        <Find value="1"/>
+        <Value value="AP_SC_A_HaveVastatorSlowingAttacks"/>
+        <WhichPlayer Value="Caster"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SC_A_NotUltraliskFrenzy">
+        <Behavior value="Frenzy"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CWeaponLegacy id="AP_SC_A_MengskHellion">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <TargetFilters value="Ground,Visible;Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1.9"/>
+        <DamagePoint value="0.25"/>
+        <Backswing value="0.75"/>
+        <DisplayEffect value="AP_SC_A_MengskHellionInfernalFlameThrower"/>
+        <LegacyOptions index="LockTurretWhileFiring" value="1"/>
+        <Effect value="AP_SC_A_MengskHellionInfernalFlameThrowerSet"/>
+        <Marker>
+            <MatchFlags index="Id" value="1"/>
+        </Marker>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Range value="4"/>
+        <Arc value="360"/>
+        <AllowedMovement value="Moving"/>
+        <MinScanRange value="5.5"/>
+        <Cost>
+            <Vital index="Life" value="1"/>
+        </Cost>
+        <Options index="ContinuousScan" value="1"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="AP_SC_A_VastatorTankAAFlak">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="AP_SC_A_FlakGrenadeDamage"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Period value="2"/>
+        <Effect value="AP_SC_A_VastatorFlakGrenadeLaunchMissile"/>
+    </CWeaponLegacy>
+    <CButton id="AP_SC_A_CineratorTraits">
+        <Icon value="Assets\Textures\btn-unit-terran-hellion-junker.dds"/>
+        <Name value="Button/Name/AP_SC_A_CineratorTraits"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_CineratorTraits"/>
+    </CButton>
+    <CButton id="AP_SC_A_JunkerHellionMolationFluid">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellbat-dot.dds"/>
+        <Name value="Button/Name/AP_SC_A_JunkerHellionMolationFluid"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_JunkerHellionMolationFluid"/>
+    </CButton>
+    <CButton id="AP_SC_A_NuclearWhiskyFuel">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellbat-fear.dds"/>
+        <Name value="Button/Name/AP_SC_A_NuclearWhiskyFuel"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_NuclearWhiskyFuel"/>
+    </CButton>
+    <CButton id="AP_SC_A_VastatorTraits">
+        <Icon value="Assets\Textures\btn-unit-terran-helliontank-junker.dds"/>
+        <Name value="Button/Name/AP_SC_A_VastatorTraits"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_VastatorTraits"/>
+    </CButton>
+    <CButton id="AP_SC_A_JunkerHellbatSlowBitumenFrag">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellion-slowbomb.dds"/>
+        <Name value="Button/Name/AP_SC_A_JunkerHellbatSlowBitumenFrag"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_JunkerHellbatSlowBitumenFrag"/>
+    </CButton>
+    <CButton id="AP_SC_A_JunkerAerosolStimEmitters">
+        <Icon value="Assets\Textures\btn-ability-hornerhan-hellion-stim.dds"/>
+        <Name value="Button/Name/AP_SC_A_JunkerAerosolStimEmitters"/>
+        <Tooltip value="Button/Tooltip/AP_SC_A_JunkerAerosolStimEmitters"/>
+    </CButton>
+</Catalog>

@@ -1,0 +1,1537 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+  <CBehaviorBuff id="AP_DH_COOPHeroJustRevive">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Duration value="1"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_COOPHeroJustRevive"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_COOPHeroJustRevive"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_CarryHighYieldMineralFieldMinerals">
+    <InfoFlags index="Hidden" value="1"/>
+    <BehaviorCategories index="User6" value="1"/>
+    <Name value="Behavior/Name/AP_DH_CarryHighYieldMineralFieldMinerals"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CarryHighYieldMineralFieldMinerals"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_CarryMediumCarcass">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <BuffFlags index="Channeled" value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <Player>
+      <Value value="Caster"/>
+    </Player>
+    <Modification>
+      <MoveSpeedBonus value="2.8125"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_CarryMediumCarcass"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CarryMediumCarcass"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_CarryMineralFieldMinerals">
+    <InfoFlags index="Hidden" value="1"/>
+    <BehaviorCategories index="User6" value="1"/>
+    <Name value="Behavior/Name/AP_DH_CarryMineralFieldMinerals"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CarryMineralFieldMinerals"/>
+  </CBehaviorBuff>
+  <CBehaviorUnitTracker id="AP_DH_CommanderPrestigeDehakaCloneSpawnTracker">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_CommanderPrestigeDehakaCloneSpawnTracker"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CommanderPrestigeDehakaCloneSpawnTracker"/>
+  </CBehaviorUnitTracker>
+  <CBehaviorBuff id="AP_DH_CommanderPrestigeDehakaPackLeaders">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <InitialEffect value="AP_DH_CommanderPrestigeDehakaPackLeadersSet"/>
+    <FinalEffect value="AP_DH_CommanderPrestigeDehakaPackLeadersTrackIterate"/>
+    <Name value="Behavior/Name/AP_DH_CommanderPrestigeDehakaPackLeaders"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CommanderPrestigeDehakaPackLeaders"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_CommanderPrestigeDehakaPackLeadersDamageHealthBuff">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Modification>
+      <DamageDealtFraction index="Spell" value="0.5"/>
+      <DamageDealtFraction index="Melee" value="0.5"/>
+      <DamageDealtFraction index="Ranged" value="0.5"/>
+      <DamageDealtFraction index="Splash" value="0.5"/>
+      <DamageDealtFraction index="NoProc" value="0.5"/>
+      <VitalMaxFractionArray index="Life" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_CommanderPrestigeDehakaPackLeadersDamageHealthBuff"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CommanderPrestigeDehakaPackLeadersDamageHealthBuff"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_CommanderPrestigeDehakaPackLeadersExitGame">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="Stun" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+    </Modification>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <FinalEffect value="AP_DH_CommanderPrestigeDehakaPackLeadersExitGameEnd"/>
+    <RemoveValidatorArray index="0" value="CasterNotDead"/>
+    <Name value="Behavior/Name/AP_DH_CommanderPrestigeDehakaPackLeadersExitGame"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CommanderPrestigeDehakaPackLeadersExitGame"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_CommanderPrestigeDehakaPackLeadersExitGameEnd">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="Stun" value="1"/>
+    </Modification>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <Duration value="1"/>
+    <Name value="Behavior/Name/AP_DH_CommanderPrestigeDehakaPackLeadersExitGameEnd"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CommanderPrestigeDehakaPackLeadersExitGameEnd"/>
+  </CBehaviorBuff>
+  <CBehaviorUnitTracker id="AP_DH_CommanderPrestigeDehakaPackLeadersTracker">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Name value="Behavior/Name/AP_DH_CommanderPrestigeDehakaPackLeadersTracker"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CommanderPrestigeDehakaPackLeadersTracker"/>
+  </CBehaviorUnitTracker>
+  <CBehaviorBuff id="AP_DH_CoopMurvarPukePuddleDisable">
+    <Alignment value="Negative"/>
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-slivan-disablingcloud.dds"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="0.625"/>
+    <Modification>
+      <MoveSpeedMultiplier value="0.5"/>
+      <StateFlags index="SuppressAttack" value="1"/>
+      <StateFlags index="SuppressEnergy" value="1"/>
+      <AbilClassDisableArray index="CAbilAttack" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_CoopMurvarPukePuddleDisable"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_CoopMurvarPukePuddleDisable"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DakrunLairCheck">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <RemoveValidatorArray index="0" value="AP_DH_DakrunLairCheck"/>
+    <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+    <FinalEffect value="AP_DH_TimedLifeFate"/>
+    <Name value="Behavior/Name/AP_DH_DakrunLairCheck"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DakrunLairCheck"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaAirUnkillable">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <DisableValidatorArray index="0" value="AP_DH_DehakaJumping"/>
+    <DamageResponse>
+      <Fatal value="1"/>
+      <Handled value="AP_DH_SetMyHPto1"/>
+      <ModifyFraction value="0"/>
+      <Chance value="1"/>
+    <Kind index="NoProc" value="1"/></DamageResponse>
+    <Name value="Behavior/Name/AP_DH_DehakaAirUnkillable"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaAirUnkillable"/>
+  </CBehaviorBuff>
+  <CBehaviorAttribute id="AP_DH_DehakaAttEssence">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoIcon value="Assets\Textures\btn-tips-sellzergbiosamples.dds"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <MaxPoints value="65535"/>
+    <Name value="Behavior/Name/AP_DH_DehakaAttEssence"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaAttEssence"/>
+  </CBehaviorAttribute>
+  <CBehaviorBuff id="AP_DH_DehakaBossesSummonDelay">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+    <Duration value="1"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <AbilClassEnableArray index="CAbilBuildable" value="1"/>
+      <BehaviorLinkDisableArray index="0" value="AP_DH_DehakaTopBarSummonTimedLife"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaBossesSummonDelay"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaBossesSummonDelay"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaConsume">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <Modification>
+      <StateFlags index="Stun" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaConsume"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaConsume"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaConsumeDisableCommandCard">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="1.5"/>
+    <RemoveValidatorArray index="0" value="AP_DH_DehakaConsumeTargetNotDead"/>
+    <BuffFlags index="Channeled" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaConsumeDisableCommandCard"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaConsumeDisableCommandCard"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaConsumeStunned">
+    <Alignment value="Negative"/>
+    <InfoIcon value="assets\textures\DH_-ability-terran-ultrasonicpulse.dds"/>
+    <BehaviorCategories index="Stun" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <Modification>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <StateFlags index="Stun" value="1"/>
+      <StateFlags index="SuppressCloak" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+      <StateFlags index="SuppressPassenger" value="1"/>
+      <AbilClassDisableArray index="CAbilBuild" value="1"/>
+      <AbilLinkDisableArray index="0" value="AP_WidowMineAttack"/>
+      <BehaviorClassDisableArray index="CBehaviorJump" value="1"/>
+    </Modification>
+    <InfoFlags index="Hidden" value="1"/>
+    <BuffFlags index="Channeled" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaConsumeStunned"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaConsumeStunned"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaConsumeTentacle">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaConsumeTentacle"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaConsumeTentacle"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaCoopAirTargetable">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Modification>
+      <PlaneDelta index="Air" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaCoopAirTargetable"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaCoopAirTargetable"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaCoopReviveEatKill">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="0.0625"/>
+    <InitialEffect value="AP_DH_DehakaCoopReviveEatKillSet"/>
+    <Name value="Behavior/Name/AP_DH_DehakaCoopReviveEatKill"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaCoopReviveEatKill"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaCreeperStun">
+    <InfoFlags index="Hidden" value="1"/>
+    <FinalEffect value="AP_DH_DehakaCreeperReady"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="0.1"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="Stun" value="1"/>
+      <StateFlags index="Unselectable" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+    <BehaviorCategories index="Stun" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaCreeperStun"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaCreeperStun"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaCreeperTimedLife">
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaCreeperTimedLife"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-explode.dds"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="25"/>
+    <DurationRandomMax value="0.5"/>
+    <DisplayDuration index="Self" value="1"/>
+    <DisplayDuration index="Ally" value="1"/>
+    <ExpireEffect value="AP_DH_TimedLifeFate"/>
+    <KillCredit>
+      <Value value="Caster"/>
+    </KillCredit>
+    <Modification>
+      <StateFlags index="Summoned" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaCreeperTimedLife"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaDakrunInPlay">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="AP_DH_DehakaDakrunInPlay"/>
+    <Name value="Behavior/Name/AP_DH_DehakaDakrunInPlay"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaDakrunInPlay"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaDakrunThorns">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="AP_DH_HaveDehakaPrimalBossUpgrades"/>
+    <DamageResponse>
+      <Handled value="AP_DH_DehakaDakrunThornsLMSwitch"/>
+      <Chance value="1"/>
+      <DamageType index="Magic" value="0"/>
+    </DamageResponse>
+    <Name value="Behavior/Name/AP_DH_DehakaDakrunThorns"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaDakrunThorns"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaDeepTunnelStunCaster">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="4"/>
+    <Modification>
+      <StateFlags index="Stun" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaDeepTunnelStunCaster"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaDeepTunnelStunCaster"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaDenDevourDroneDisabler">
+    <Alignment value="Positive"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="6"/>
+    <Modification>
+      <AbilLinkDisableArray index="0" value="AP_DH_DehakaCoopReviveEat"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaDenDevourDroneDisabler"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaDenDevourDroneDisabler"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaDisableBarracksTrain">
+    <Modification>
+      <RateMultiplierArray index="Charge" value="0.001"/>
+    </Modification>
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaDisableBarracksTrain"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaDisableBarracksTrain"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaDisableCoopReviveEat">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <AbilLinkDisableArray index="0" value="AP_DH_DehakaCoopReviveEat"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaDisableCoopReviveEat"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaDisableCoopReviveEat"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaEggPopStun">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <TimeScale value="0.01"/>
+      <StateFlags index="Stun" value="1"/>
+    </Modification>
+    <Duration value="0.0625"/>
+    <TimeScaleSource>
+      <Value value="Global"/>
+    </TimeScaleSource>
+    <Name value="Behavior/Name/AP_DH_DehakaEggPopStun"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaEggPopStun"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGene4Creepers">
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGene4Creepers"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGene4Creepers"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneAttackSpeed">
+    <Modification>
+      <AttackSpeedMultiplier value="1.2"/>
+    </Modification>
+    <BehaviorCategories index="Fast" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneAttackSpeed"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneAttackSpeed"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneCarapace">
+    <Modification>
+      <VitalMaxAdditiveMultiplierArray index="Life" value="0.5"/>
+    </Modification>
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneCarapace"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneCarapace"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneCreeperHostGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneCreeperHostGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneCreeperHostGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneCreeperHostGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneFireRoachGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneFireRoachGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneFireRoachGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneFireRoachGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneGuardianGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneGuardianGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneGuardianGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneGuardianGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneImpalerGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneImpalerGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneImpalerGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneImpalerGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneLifeLeech">
+    <Modification>
+      <VitalDamageLeechArray index="Life">
+        <KindArray index="Spell" value="0.2"/>
+        <KindArray index="Melee" value="0.2"/>
+        <KindArray index="Ranged" value="0.2"/>
+        <KindArray index="Splash" value="0.2"/>
+        <KindArray index="NoProc" value="0.2"/>
+      </VitalDamageLeechArray>
+    </Modification>
+    <InfoFlags index="Hidden" value="1"/>
+    <DamageResponse>
+      <Handled value="AP_DH_DehakaGeneLifeLeechDummy"/>
+      <Location value="Attacker"/>
+      <Chance value="1"/>
+    </DamageResponse>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneLifeLeech"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneLifeLeech"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneMutaliskGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneMutaliskGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneMutaliskGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneMutaliskGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneRavasaurGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneRavasaurGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneRavasaurGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneRavasaurGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneThorns">
+    <InfoFlags index="Hidden" value="1"/>
+    <DamageResponse>
+      <Handled value="AP_DH_DehakaGeneThornsLMSwitch"/>
+      <ExcludeEffectArray index="0" value="AP_DH_DehakaGeneThornsDamage"/>
+      <Chance value="1"/>
+    </DamageResponse>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneThorns"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneThorns"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGeneTyrannosaurGeneApply">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="NotUnderConstruction"/>
+    <FinalEffect value="AP_DH_DehakaGeneTyrannosaurGeneApplySet"/>
+    <Duration value="0.1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGeneTyrannosaurGeneApply"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGeneTyrannosaurGeneApply"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGlevigEggSummonTimedLife">
+    <InfoFlags index="Hidden" value="1"/>
+    <DurationRandomMax value="0.3"/>
+    <DisplayDuration index="Self" value="1"/>
+    <DisplayDuration index="Ally" value="1"/>
+    <ExpireEffect value="AP_DH_TimedLifeFate"/>
+    <KillCredit>
+      <Value value="Caster"/>
+    </KillCredit>
+    <Modification>
+      <StateFlags index="Summoned" value="1"/>
+      <AbilClassDisableArray index="CAbilMerge" value="1"/>
+    </Modification>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Duration value="60"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGlevigEggSummonTimedLife"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGlevigEggSummonTimedLife"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGlevigInPlay">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="AP_DH_DehakaGlevigInPlay"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGlevigInPlay"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGlevigInPlay"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianFightMorphToDehakaGuardian">
+    <InfoFlags index="Hidden" value="1"/>
+    <Period value="0.125"/>
+    <PeriodicEffect value="AP_DH_DehakaGuardianFightMorphToDehakaGuardian"/>
+    <InitialEffect value="AP_DH_DehakaGuardianFightMorphToDehakaGuardian"/>
+    <RemoveValidatorArray index="0" value="AP_DH_NotDehakaGuardian"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianFightMorphToDehakaGuardian"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianFightMorphToDehakaGuardian"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianMineChargeFate">
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="0"/>
+    <FinalEffect value="AP_DH_DehakaGuardianMineChargeInitialSet"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianMineChargeFate"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianMineChargeFate"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianMineKnockback">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianMineKnockback"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianMineKnockback"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianMinePrecursorUnitKnockback">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="1.0625"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <ModifyFlags index="SuppressTurning" value="1"/>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+      <StateFlags index="Uncommandable" value="1"/>
+      <StateFlags index="Unselectable" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+    <FinalEffect value="AP_SuicideRemove"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianMinePrecursorUnitKnockback"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianMinePrecursorUnitKnockback"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianRage1">
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-guardian-primordialfury.dds"/>
+    <Duration value="5"/>
+    <Modification>
+      <AttackSpeedMultiplier value="1.1"/>
+    </Modification>
+    <BehaviorCategories index="Fast" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianRage1"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianRage1"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianRage2">
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-guardian-primordialfury.dds"/>
+    <Duration value="5"/>
+    <Modification>
+      <AttackSpeedMultiplier value="1.2"/>
+    </Modification>
+    <BehaviorCategories index="Fast" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianRage2"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianRage2"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianRage3">
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-guardian-primordialfury.dds"/>
+    <Duration value="5"/>
+    <Modification>
+      <AttackSpeedMultiplier value="1.3"/>
+    </Modification>
+    <BehaviorCategories index="Fast" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianRage3"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianRage3"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianRage4">
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-guardian-primordialfury.dds"/>
+    <Duration value="5"/>
+    <Modification>
+      <AttackSpeedMultiplier value="1.4"/>
+    </Modification>
+    <BehaviorCategories index="Fast" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianRage4"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianRage4"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaGuardianRage5">
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-guardian-primordialfury.dds"/>
+    <Duration value="5"/>
+    <Modification>
+      <AttackSpeedMultiplier value="1.5"/>
+    </Modification>
+    <BehaviorCategories index="Fast" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_DehakaGuardianRage5"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaGuardianRage5"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaIntimidatingRoar">
+    <Alignment value="Negative"/>
+    <InfoIcon value="Assets\Textures\fear_coop.dds"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="15"/>
+    <Modification>
+      <AdditiveMoveSpeedFactor value="-0.75"/>
+      <AdditiveAttackSpeedFactor value="-0.25"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaIntimidatingRoar"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaIntimidatingRoar"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaIntimidatingRoarLv2">
+    <Alignment value="Negative"/>
+    <InfoIcon value="Assets\Textures\fear_coop.dds"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="15"/>
+    <Modification>
+      <StateFlags index="SuppressEnergy" value="1"/>
+      <AdditiveMoveSpeedFactor value="-0.75"/>
+      <AdditiveAttackSpeedFactor value="-0.25"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaIntimidatingRoarLv2"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaIntimidatingRoarLv2"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaIntimidatingRoarLv3">
+    <Alignment value="Negative"/>
+    <InfoIcon value="Assets\Textures\fear_coop.dds"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Duration value="15"/>
+    <Modification>
+      <StateFlags index="SuppressEnergy" value="1"/>
+      <AdditiveMoveSpeedFactor value="-0.75"/>
+      <AdditiveAttackSpeedFactor value="-0.25"/>
+      <LifeArmorBonus value="-2"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaIntimidatingRoarLv3"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaIntimidatingRoarLv3"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaLeapStompArmor">
+    <Alignment value="Positive"/>
+    <BuffFlags index="RefreshStack" value="1"/>
+    <MaxStackCount value="20"/>
+    <Duration value="2"/>
+    <Modification>
+      <LifeArmorBonus value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaLeapStompArmor"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaLeapStompArmor"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaLeapStompPrecursor">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="0.5"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <ModifyFlags index="SuppressTurning" value="1"/>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+      <StateFlags index="Uncommandable" value="1"/>
+      <StateFlags index="Unselectable" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+    <FinalEffect value="AP_SuicideRemove"/>
+    <Name value="Behavior/Name/AP_DH_DehakaLeapStompPrecursor"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaLeapStompPrecursor"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaLocustEggAnimation">
+    <Duration value="29"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaLocustEggAnimation"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaLocustEggAnimation"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaLocustStun">
+    <InfoFlags index="Hidden" value="1"/>
+    <FinalEffect value="AP_DH_DehakaLocustReady"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="Stun" value="1"/>
+      <StateFlags index="Unselectable" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+    <BehaviorCategories index="Stun" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaLocustStun"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaLocustStun"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaLocustTimedLife">
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaLocustTimedLife"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-explode.dds"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="25"/>
+    <DurationRandomMax value="0.5"/>
+    <DisplayDuration index="Self" value="1"/>
+    <DisplayDuration index="Ally" value="1"/>
+    <ExpireEffect value="AP_DH_TimedLifeFate"/>
+    <KillCredit>
+      <Value value="Caster"/>
+    </KillCredit>
+    <Modification>
+      <StateFlags index="Summoned" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaLocustTimedLife"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaMassive">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Modification>
+      <StateFlags index="UnitAttrOnMassive" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaMassive"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaMassive"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaMurvarInPlay">
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="AP_DH_DehakaMurvarInPlay"/>
+    <Name value="Behavior/Name/AP_DH_DehakaMurvarInPlay"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaMurvarInPlay"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaMutaliskDamageReduction">
+    <InfoIcon value="Assets\Textures\btn-ability-dehaka-damagereductionwhilemoving.dds"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <DisableValidatorArray index="0" value="AP_DH_DehakaMutaliskIsMoving"/>
+    <DisableValidatorArray index="1" value="AP_DH_HaveDehakaMutaliskDamageReduction"/>
+    <Modification>
+      <DamageTakenFraction index="Spell" value="-0.5"/>
+      <DamageTakenFraction index="Melee" value="-0.5"/>
+      <DamageTakenFraction index="Ranged" value="-0.5"/>
+      <DamageTakenFraction index="Splash" value="-0.5"/>
+      <DamageTakenFraction index="NoProc" value="-0.5"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaMutaliskDamageReduction"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaMutaliskDamageReduction"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk">
+    <InfoFlags index="Hidden" value="1"/>
+    <Period value="0.125"/>
+    <PeriodicEffect value="AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk"/>
+    <InitialEffect value="AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk"/>
+    <RemoveValidatorArray index="0" value="AP_DH_NotDehakaMutaliskLevel3"/>
+    <Name value="Behavior/Name/AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaMutaliskTimerBehavior">
+    <Alignment value="Negative"/>
+    <Cost>
+      <Cooldown>
+        <TimeStart value="60"/>
+      </Cooldown>
+    </Cost>
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-mutalisk-primalreconstitution.dds"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="60"/>
+    <Name value="Behavior/Name/AP_DH_DehakaMutaliskTimerBehavior"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaMutaliskTimerBehavior"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaPlacementRemove">
+    <Duration value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <FinalEffect value="AP_SuicideRemove"/>
+    <Name value="Behavior/Name/AP_DH_DehakaPlacementRemove"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaPlacementRemove"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaTopBarPrimalWurmSummonTimedLife">
+    <InfoFlags index="Hidden" value="1"/>
+    <DurationRandomMax value="0.3"/>
+    <DisplayDuration index="Self" value="1"/>
+    <DisplayDuration index="Ally" value="1"/>
+    <ExpireEffect value="AP_DH_TimedLifeFate"/>
+    <KillCredit>
+      <Value value="Caster"/>
+    </KillCredit>
+    <Modification>
+      <StateFlags index="Summoned" value="1"/>
+    </Modification>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Duration value="60"/>
+    <Name value="Behavior/Name/AP_DH_DehakaTopBarPrimalWurmSummonTimedLife"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaTopBarPrimalWurmSummonTimedLife"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaTopBarSummonTimedLife">
+    <InfoFlags index="Hidden" value="1"/>
+    <DurationRandomMax value="0.3"/>
+    <DisplayDuration index="Self" value="1"/>
+    <DisplayDuration index="Ally" value="1"/>
+    <ExpireEffect value="AP_DH_TimedLifeFate"/>
+    <KillCredit>
+      <Value value="Caster"/>
+    </KillCredit>
+    <Modification>
+      <StateFlags index="Summoned" value="1"/>
+      <StateFlags index="SuppressFoodUsed" value="1"/>
+    </Modification>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Duration value="60"/>
+    <Name value="Behavior/Name/AP_DH_DehakaTopBarSummonTimedLife"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaTopBarSummonTimedLife"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaTrainPrecursor">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+      <RateMultiplierArray index="Progress" value="0.1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaTrainPrecursor"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaTrainPrecursor"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaTyrannozorArmorAuraCaster">
+    <InfoFlags index="Hidden" value="1"/>
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-rapidregeneration.dds"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <DisableValidatorArray index="0" value="AP_DH_HaveDehakaTyrannozorArmorAura"/>
+    <Period value="0.5"/>
+    <PeriodicEffect value="AP_DH_DehakaTyrannozorArmorAuraSearch"/>
+    <Name value="Behavior/Name/AP_DH_DehakaTyrannozorArmorAuraCaster"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaTyrannozorArmorAuraCaster"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaTyrannozorArmorAuraTarget">
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-tyrannozor-tyrantprotection.dds"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Duration value="0.6"/>
+    <Modification>
+      <LifeArmorBonus value="2"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaTyrannozorArmorAuraTarget"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaTyrannozorArmorAuraTarget"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaUltraliskBash">
+    <DamageResponse>
+      <Handled value="AP_DH_DehakaUltraliskBashStunAB"/>
+      <Location value="Attacker"/>
+      <RequireEffectArray index="0" value="AP_HotSUltraliskKaiserBladesDamage"/>
+      <RequireEffectArray index="1" value="AP_HotSUltraliskKaiserBladesDamage"/>
+      <RequireEffectArray index="2" value="AP_DH_DehakaKaiserBladesLevel3Damage"/>
+      <RequireEffectArray index="3" value="AP_DH_DehakaKaiserBladesLevel3SecondaryDamage"/>
+      <Chance value="0.2"/>
+    </DamageResponse>
+    <InfoFlags index="Hidden" value="1"/>
+    <DisableValidatorArray index="0" value="AP_DH_HaveDehakaUltraliskBash"/>
+    <Name value="Behavior/Name/AP_DH_DehakaUltraliskBash"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaUltraliskBash"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaUltraliskBashStun">
+    <Alignment value="Negative"/>
+    <BehaviorCategories index="Stun" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Duration value="2"/>
+    <Modification>
+      <StateFlags index="Stun" value="1"/>
+    </Modification>
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-dehaka-ultralisk-impalingstrike.dds"/>
+    <Name value="Behavior/Name/AP_DH_DehakaUltraliskBashStun"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaUltraliskBashStun"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_DehakaUltraliskCrashingChargePrecursor">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="0.5"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <ModifyFlags index="SuppressTurning" value="1"/>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+      <StateFlags index="Uncommandable" value="1"/>
+      <StateFlags index="Unselectable" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+    <FinalEffect value="AP_SuicideRemove"/>
+    <Name value="Behavior/Name/AP_DH_DehakaUltraliskCrashingChargePrecursor"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaUltraliskCrashingChargePrecursor"/>
+  </CBehaviorBuff>
+  <CBehaviorVeterancy id="AP_DH_DehakaVeterancyCoopFullValues">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <VeterancyLevelArray index="0"/>
+    <VeterancyLevelArray index="1">
+      <MinVeterancyXP value="15"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="2">
+      <MinVeterancyXP value="30"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="3">
+      <MinVeterancyXP value="45"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="4">
+      <MinVeterancyXP value="60"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="5">
+      <MinVeterancyXP value="75"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="6">
+      <MinVeterancyXP value="90"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="7">
+      <MinVeterancyXP value="105"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="8">
+      <MinVeterancyXP value="120"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="9">
+      <MinVeterancyXP value="135"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="10">
+      <MinVeterancyXP value="150"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="11">
+      <MinVeterancyXP value="165"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="12">
+      <MinVeterancyXP value="180"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="13">
+      <MinVeterancyXP value="195"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="14">
+      <MinVeterancyXP value="210"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="15">
+      <MinVeterancyXP value="225"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="16">
+      <MinVeterancyXP value="240"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="17">
+      <MinVeterancyXP value="255"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="18">
+      <MinVeterancyXP value="270"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <VeterancyLevelArray index="19">
+      <MinVeterancyXP value="285"/>
+      <LevelGainEffect value="AP_DH_DehakaLevelUpDummyMU"/>
+    </VeterancyLevelArray>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <XPFraction index="Kills" value="0"/>
+    <Name value="Behavior/Name/AP_DH_DehakaVeterancyCoopFullValues"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaVeterancyCoopFullValues"/>
+  </CBehaviorVeterancy>
+  <CBehaviorBuff id="AP_DH_DehhakaCreeperLocustDehakaDeathExplode">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Modification>
+      <DeathResponse>
+        <Chance value="1"/>
+        <Effect value="AP_DH_DehakaCreeperExplodeSearch"/>
+        <Relationship index="Self" value="0"/>
+      </DeathResponse>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_DehhakaCreeperLocustDehakaDeathExplode"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehhakaCreeperLocustDehakaDeathExplode"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_FuelCellPickupUnit">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <StateFlags index="SuppressPassenger" value="1"/>
+      <AbilLinkDisableArray index="0" value="AP_TerranBuild"/>
+      <AbilLinkDisableArray index="1" value="AP_TerranBuildDrop"/>
+      <AbilLinkDisableArray index="2" value="AP_ProtossBuild"/>
+      <AbilLinkDisableArray index="3" value="AP_ZergBuild"/>
+      <AbilLinkDisableArray index="4" value="AP_SCVHarvest"/>
+      <AbilLinkDisableArray index="5" value="AP_ProbeHarvest"/>
+      <AbilLinkDisableArray index="6" value="AP_DroneHarvest"/>
+      <AbilLinkDisableArray index="7" value="AP_Repair"/>
+      <AbilLinkDisableArray index="8" value="AP_BurrowDroneDown"/>
+      <AbilLinkDisableArray index="9" value="AP_SIAdvancedBuild"/>
+      <AbilLinkDisableArray index="13" value="AP_DH_DehakaDroneMorph"/>
+      <AbilLinkDisableArray index="14" value="AP_DH_BurrowDehakaDroneDown"/>
+      <DeathResponse>
+        <Chance value="1"/>
+        <Effect value="AP_DH_FuelCellPickupUnitCUSet"/>
+        <Cost>
+          <Charge>
+            <CountMax value="1"/>
+            <CountStart value="1"/>
+            <CountUse value="1"/>
+            <Location value="Behavior"/>
+          </Charge>
+        </Cost>
+      </DeathResponse>
+    </Modification>
+    <BehaviorCategories index="User6" value="1"/>
+    <Name value="Behavior/Name/AP_DH_FuelCellPickupUnit"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_FuelCellPickupUnit"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_GlevigLairCheck">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <RemoveValidatorArray index="0" value="AP_DH_GlevigLairCheck"/>
+    <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+    <FinalEffect value="AP_DH_TimedLifeFate"/>
+    <Name value="Behavior/Name/AP_DH_GlevigLairCheck"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_GlevigLairCheck"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_GlevigUnturnable">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Modification>
+      <ModifyFlags index="SuppressTurning" value="1"/>
+    </Modification>
+    <Duration value="6"/>
+    <Name value="Behavior/Name/AP_DH_GlevigUnturnable"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_GlevigUnturnable"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_ImpalerDehakaTenderize">
+    <Duration value="10"/>
+    <Period value="1"/>
+    <PeriodCount value="10"/>
+    <PeriodicEffect value="AP_DH_ImpalerDehakaTenderizeDamage"/>
+    <InfoIcon value="Assets\Textures\BTN-Ability-Zerg-Dehaka-Impaler-Tenderize.dds"/>
+    <Name value="Behavior/Name/AP_DH_ImpalerDehakaTenderize"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_ImpalerDehakaTenderize"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_InstantUnburrowDehaka">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <TimeScaleSource>
+      <Value value="Global"/>
+    </TimeScaleSource>
+    <Duration value="5"/>
+    <Modification>
+      <StateFlags index="TransientMorph" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_InstantUnburrowDehaka"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_InstantUnburrowDehaka"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_KraithCrashingChargeKnockback">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Modification>
+      <Height value="2"/>
+      <MoveSpeedMultiplier value="4"/>
+      <StateFlags index="Uncommandable" value="1"/>
+      <HeightTime index="Start" value="0.312"/>
+      <HeightTime index="Stop" value="0.25"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_KraithCrashingChargeKnockback"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_KraithCrashingChargeKnockback"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_KraithCrashingChargeSpeed">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Modification>
+      <MoveSpeedMultiplier value="7.5"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_KraithCrashingChargeSpeed"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_KraithCrashingChargeSpeed"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_LocustMPFlyingSwoopPrecursor">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <SightMaximum value="0"/>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="SuppressFoodUsed" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+      <StateFlags index="Uncommandable" value="1"/>
+      <StateFlags index="Unselectable" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_LocustMPFlyingSwoopPrecursor"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_LocustMPFlyingSwoopPrecursor"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MapObjectInteractable">
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_MapObjectInteractable"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MapObjectInteractable"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn00">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn00"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn00"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn00"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn01">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn01"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn01"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn01"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn02">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn02"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn02"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn02"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn03">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn03"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn03"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn03"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn04">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn04"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn04"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn04"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn05">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn05"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn05"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn05"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn12">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn12"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn12"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn12"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn13">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn13"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn13"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn13"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn14">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn14"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn14"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn14"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreepSpawn15">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <MaxStackCount value="50"/>
+    <Duration value="2.3"/>
+    <DurationRandomMax value="0.5"/>
+    <FinalEffect value="AP_DH_MurvarCreepSpawn15"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreepSpawn15"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreepSpawn15"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarCreeperOwner">
+    <InfoFlags index="Hidden" value="1"/>
+    <Name value="Behavior/Name/AP_DH_MurvarCreeperOwner"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarCreeperOwner"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MurvarLairCheck">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <RemoveValidatorArray index="0" value="AP_DH_MurvarLairCheck"/>
+    <BuffFlags index="DisableWhileUnderConstruction" value="1"/>
+    <FinalEffect value="AP_DH_TimedLifeFate"/>
+    <Name value="Behavior/Name/AP_DH_MurvarLairCheck"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MurvarLairCheck"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_MutatorWorkerSleep">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="DisableWeapons" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <AbilLinkEnableArray index="0" value="AP_DH_MutatorRemoveWorkerSleep"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_MutatorWorkerSleep"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_MutatorWorkerSleep"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_NoBiomassDrop">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_NoBiomassDrop"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_NoBiomassDrop"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_NoScrapDrop">
+    <InfoFlags index="Hidden" value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Name value="Behavior/Name/AP_DH_NoScrapDrop"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_NoScrapDrop"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_NydusDestroyerDeepTunnelPlacementRemove">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="0.5"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <ModifyFlags index="SuppressTurning" value="1"/>
+      <StateFlags index="SuppressCollision" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+    </Modification>
+    <FinalEffect value="AP_SuicideRemove"/>
+    <Name value="Behavior/Name/AP_DH_NydusDestroyerDeepTunnelPlacementRemove"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_NydusDestroyerDeepTunnelPlacementRemove"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_NydusDestroyerDeepTunnelSuppressDetection">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="3"/>
+    <Modification>
+      <StateFlags index="SuppressDetection" value="1"/>
+      <BehaviorLinkDisableArray index="0" value="Detector11"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_NydusDestroyerDeepTunnelSuppressDetection"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_NydusDestroyerDeepTunnelSuppressDetection"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_PermanentSuppressFoodUsed">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <StateFlags index="SuppressFoodUsed" value="1"/>
+    </Modification>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Name value="Behavior/Name/AP_DH_PermanentSuppressFoodUsed"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_PermanentSuppressFoodUsed"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_PrimalReconstitutionCooldownIndicator">
+    <Cost>
+      <Cooldown>
+        <TimeUse value="60"/>
+      </Cooldown>
+    </Cost>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_PrimalReconstitutionCooldownIndicator"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_PrimalReconstitutionCooldownIndicator"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_TrainInfestedTerran">
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_TrainInfestedTerran"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_TrainInfestedTerran"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_TriggerInheritsParentBuffs">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Name value="Behavior/Name/AP_DH_TriggerInheritsParentBuffs"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_TriggerInheritsParentBuffs"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_Unfollowable">
+    <BehaviorFlags index="Permanent" value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <StateFlags index="UnitAttrOnHover" value="1"/>
+    </Modification>
+    <Name value="Behavior/Name/AP_DH_Unfollowable"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_Unfollowable"/>
+  </CBehaviorBuff>
+<CBehaviorVeterancy id="AP_DH_DehakaGrowth">
+    <Flags index="CombineNumericModifications" value="0"/>
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <VeterancyLevelArray index="0"/>
+    <VeterancyLevelArray index="1">
+      <MinVeterancyXP value="15"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel2"/>
+    <Modification><VitalMaxArray index="Life" value="11.25"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="2">
+      <MinVeterancyXP value="30"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel3"/>
+    <Modification><VitalMaxArray index="Life" value="22.5"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="3">
+      <MinVeterancyXP value="45"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel4"/>
+    <Modification><VitalMaxArray index="Life" value="33.75"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="4">
+      <MinVeterancyXP value="60"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel5"/>
+    <Modification><VitalMaxArray index="Life" value="45.0"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="5">
+      <MinVeterancyXP value="75"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel6"/>
+    <Modification><VitalMaxArray index="Life" value="56.25"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="6">
+      <MinVeterancyXP value="90"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel7"/>
+    <Modification><VitalMaxArray index="Life" value="67.5"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="7">
+      <MinVeterancyXP value="105"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel8"/>
+    <Modification><VitalMaxArray index="Life" value="78.75"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="8">
+      <MinVeterancyXP value="120"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel9"/>
+    <Modification><VitalMaxArray index="Life" value="90.0"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="9">
+      <MinVeterancyXP value="135"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel10"/>
+    <Modification><VitalMaxArray index="Life" value="101.25"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="10">
+      <MinVeterancyXP value="150"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel11"/>
+    <Modification><VitalMaxArray index="Life" value="112.5"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="11">
+      <MinVeterancyXP value="165"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel12"/>
+    <Modification><VitalMaxArray index="Life" value="123.75"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="12">
+      <MinVeterancyXP value="180"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel13"/>
+    <Modification><VitalMaxArray index="Life" value="135.0"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="13">
+      <MinVeterancyXP value="195"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel14"/>
+    <Modification><VitalMaxArray index="Life" value="146.25"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="14">
+      <MinVeterancyXP value="210"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel15"/>
+    <Modification><VitalMaxArray index="Life" value="157.5"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="15">
+      <MinVeterancyXP value="225"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel16"/>
+    <Modification><VitalMaxArray index="Life" value="168.75"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="16">
+      <MinVeterancyXP value="240"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel17"/>
+    <Modification><VitalMaxArray index="Life" value="180.0"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="17">
+      <MinVeterancyXP value="255"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel18"/>
+    <Modification><VitalMaxArray index="Life" value="191.25"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="18">
+      <MinVeterancyXP value="270"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel19"/>
+    <Modification><VitalMaxArray index="Life" value="202.5"/></Modification></VeterancyLevelArray>
+    <VeterancyLevelArray index="19">
+      <MinVeterancyXP value="285"/>
+      <LevelGainEffect value="AP_DH_GrowthLevel20"/>
+    <Modification><VitalMaxArray index="Life" value="213.75"/></Modification></VeterancyLevelArray>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Name value="Behavior/Name/AP_DH_DehakaVeterancyCoopFullValues"/>
+    <Tooltip value="Behavior/Tooltip/AP_DH_DehakaVeterancyCoopFullValues"/>
+  <XPFraction index="Kills" value="0.1"/><SharedXPFraction index="Kills" value="0.1"/><SharedXPRadius index="Kills" value="10"/><ShareFilters index="Kills" value="-;Self,Ally,Neutral,Enemy,Hallucination"/><TargetFilters index="Kills" value="-;Player,Ally,Neutral,Hallucination,Structure,Missile"/></CBehaviorVeterancy>
+  <CBehaviorBuff id="AP_DH_DehakaMutaliskLevel3FightMorph_AutoFinish"><InfoFlags index="Hidden" value="1"/><InitialEffect value="AP_DH_DehakaMutaliskLevel3FightMorph_Finish"/></CBehaviorBuff><CBehaviorBuff id="AP_DH_DehakaGuardianFightMorph_AutoFinish"><InfoFlags index="Hidden" value="1"/><InitialEffect value="AP_DH_DehakaGuardianFightMorph_Finish"/></CBehaviorBuff><CBehaviorBuff id="AP_DH_DehakaNormalReviveTimer">
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <BuffFlags index="Countdown" value="0"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <DisplayDuration index="Enemy" value="1"/>
+        <Duration value="90"/>
+        <Modification>
+            <AbilLinkEnableArray value="AP_DH_DehakaCoopReviveEat"/>
+        </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaNormalReviveTimer"/></CBehaviorBuff>
+    <CBehaviorBuff id="AP_DH_DehakaModelSwapStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    <Name value="Behavior/Name/AP_DH_DehakaModelSwapStun"/></CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit0">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="1"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit1">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="2"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit2">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="4"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit3">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="8"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit4">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="16"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit5">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="32"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit6">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="64"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit7">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="128"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit8">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="256"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit9">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="512"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit10">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="1024"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit11">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="2048"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit12">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="4096"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit13">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="8192"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit14">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="16384"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="AP_DH_EssenceDisplayBit15">
+    <InfoFlags index="Hidden" value="1"/>
+    <MaxStackCount value="1"/>
+    <MaxStackCountPerCaster value="1"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <BehaviorFlags index="EnabledWhileDead" value="1"/>
+    <Modification>
+      <AttributeChangeArray Attribute="AP_DH_DehakaAttEssence" Points="32768"/>
+    </Modification>
+  </CBehaviorBuff>
+</Catalog>

@@ -1,0 +1,1387 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUnit id="APRogueIronNest">
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="Turnable" value="0" />
+        <FlagArray index="PreventDefeat" value="1" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="PenaltyRevealed" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="TownAlert" value="1" />
+        <FlagArray index="NoPortraitTalk" value="1" />
+        <FlagArray index="AIDefense" value="1" />
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1" />
+        <ResourceDropOff index="Minerals" value="1" />
+        <ResourceDropOff index="Vespene" value="1" />
+        <ResourceDropOff index="Terrazine" value="1" />
+        <ResourceDropOff index="Custom" value="1" />
+        <FogVisibility value="Snapshot" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Burrow" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="Structure" value="1" />
+        <Collide index="RoachBurrow" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Armored" value="1" />
+        <Attributes index="Mechanical" value="1" />
+        <Attributes index="Structure" value="1" />
+        <Attributes index="Heroic" value="1" />
+        <Attributes index="User1" value="1" />
+        <LifeStart value="1200" />
+        <LifeMax value="1200" />
+        <LifeArmor value="3" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranBuildingPlating" />
+        <EnergyMax value="200" />
+        <Sight value="11" />
+        <CostCategory value="Economy" />
+        <RepairTime value="50" />
+        <AttackTargetPriority value="19" />
+        <Radius value="2.5" />
+        <SeparationRadius value="2.5" />
+        <Footprint value="Slay_NoCreep_Footprint5x5Contour" />
+        <PlacementFootprint value="Slay_NoCreep_Footprint5x5DropOff" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="20" />
+        <MinimapRadius value="1.25" />
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:Melee" />
+        <GlossaryPriority value="310" />
+        <EnergyRegenRate value="0.5625" />
+        <KillXP value="250" />
+        <CostResource index="Minerals" value="400" />
+        <Food value="11" />
+        <Name value="Unit/Name/APRogueIronNest" />
+        <Description value="Button/Tooltip/APRogueIronNest" />
+        <TechAliasArray value="AP_CommandCenter" />
+        <TechAliasArray value="Alias_CCAddable" />
+        <SubgroupAlias value="APRogueIronNest" />
+        <AbilArray Link="BuildInProgress" />
+        <AbilArray Link="APRogueIronNestStop" />
+        <AbilArray Link="que5CancelToSelection" />
+        <AbilArray Link="APRogueIronNestTrain" />
+        <AbilArray Link="APRogueIronNestRally" />
+        <AbilArray Link="AP_SupplyDrop" />
+        <AbilArray Link="AP_ScannerSweep" />
+        <AbilArray Link="AP_CalldownMULE" />
+        <AbilArray Link="APRogueBlink" />
+        <AbilArray Link="attack" />
+        <BehaviorArray Link="AP_TerranBuildingBurnDown" />
+        <BehaviorArray Link="AP_FireSuppressionSystem" />
+        <BehaviorArray Link="AP_CommandCenterQueue" />
+        <BehaviorArray Link="AP_TownHall" />
+        <BehaviorArray Link="APRogueIronNestVeterancy" />
+        <EffectArray index="Create" value="AP_CCCreateSet" />
+        <EffectArray index="Birth" value="AP_CCBirthSet" />
+        <TurretArray value="APRogueIronNestTurret" />
+        <CardLayouts>
+            <LayoutButtons Face="SCV" Type="AbilCmd" AbilCmd="APRogueIronNestTrain,Train1" Row="0" Column="0" />
+            <LayoutButtons Face="AP_TrooperMengsk" Type="AbilCmd" AbilCmd="APRogueIronNestTrain,Train2" Row="0" Column="1" />
+            <LayoutButtons Face="APRogueIronNestBombardment" Type="AbilCmd" AbilCmd="attack,Barrage" Row="2" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="APRogueIronNestStop,Stop" Row="2" Column="3" />
+            <LayoutButtons Face="APRogueIronNestRallyMenu" Type="Submenu" SubmenuCardId="Rlys" Row="1" Column="4" />
+            <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="que5CancelToSelection,CancelLast" Row="2" Column="4" />
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" />
+            <LayoutButtons Face="APRogueIronNestVeterancy" Type="Passive" Row="1" Column="0" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="APRogueIronNestGuardTrain" Type="AbilCmd" AbilCmd="APRogueIronNestTrain,Train3" Row="0" Column="2" />
+            <LayoutButtons Face="APRogueIronNestOrbitalMenu" Type="Submenu" SubmenuCardId="OrbS" Requirements="AP_HaveOrbitalRelay" Row="1" Column="1" />
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="2" />
+        </CardLayouts>
+        <CardLayouts CardId="OrbS">
+            <LayoutButtons Face="AP_SupplyDrop" Type="AbilCmd" AbilCmd="AP_SupplyDrop,Execute" Row="0" Column="0" />
+            <LayoutButtons Face="Scan" Type="AbilCmd" AbilCmd="AP_ScannerSweep,Execute" Row="0" Column="1" />
+            <LayoutButtons Face="CalldownMULE" Type="AbilCmd" AbilCmd="AP_CalldownMULE,Execute" Row="0" Column="2" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" />
+        </CardLayouts>
+        <CardLayouts CardId="Rlys">
+            <LayoutButtons Face="APRogueIronNestArmyRally" Type="AbilCmd" AbilCmd="APRogueIronNestRally,Rally1" Row="0" Column="0" />
+            <LayoutButtons Face="AP_DH_RallySCV" Type="AbilCmd" AbilCmd="APRogueIronNestRally,Rally2" Row="0" Column="1" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" />
+        </CardLayouts>
+        <WeaponArray Link="APRogueIronNestBombardment" />
+        <TechAliasArray value="Alias_CommandCenter" />
+        <TechAliasArray value="CommandCenter" />
+        <EnergyStart value="50" />
+        <AbilArray Link="APRogueIronNestDogs1" />
+        <AbilArray Link="APRogueIM_Requisition" />
+        <AbilArray Link="APRogueIM_Overload" />
+        <AbilArray Link="APRogueIM_Pollution" />
+        <GlossaryCategory value="Unit/Category/Slay_TerranBuildings_02" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranBuildings_02" />
+    </CUnit>
+    <CButton id="APRogueIronNestOrbitalMenu">
+        <Name value="Upgrade/Name/AP_OrbitalRelay" />
+        <Tooltip value="Unit/Name/AP_CommandCenter" />
+        <Icon value="Assets\Textures\btn-building-terran-surveillancestation.dds" />
+    </CButton>
+    <CUpgrade id="AP_TerranBuildingArmor">
+        <EffectArray Reference="Unit,APRogueIronNest,LifeArmor" Value="2" />
+        <EffectArray Reference="Unit,APRogueIronNest,LifeArmorLevel" Value="2" />
+        <AffectedUnitArray value="APRogueIronNest" />
+    </CUpgrade>
+    <CButton id="APRogueIronNestRallyMenu" parent="SetRallyPoint">
+        <Name value="Button/Name/APRogueIronNestRallyMenu" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestRallyMenu" />
+        <Hotkey value="Button/Hotkey/SetRallyPoint" />
+    </CButton>
+    <CButton id="APRogueIronNestArmyRally" parent="SetRallyPoint">
+        <Name value="Button/Name/APRogueIronNestArmyRally" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestArmyRally" />
+        <Hotkey value="Button/Hotkey/SetRallyPoint" />
+    </CButton>
+    <CAbilRally id="APRogueIronNestRally">
+        <CmdButtonArray index="Rally1" DefaultButtonFace="APRogueIronNestArmyRally" />
+        <CmdButtonArray index="Rally2" DefaultButtonFace="AP_DH_RallySCV" />
+        <InfoArray index="0" UseFilters="-;Worker">
+            <SetValidators value="NotResourcesOrEnemyTargetType" />
+        </InfoArray>
+        <InfoArray index="1" SetOnGround="0" UseFilters="Worker;-" />
+    </CAbilRally>
+    <CAbilTrain id="APRogueIronNestTrain">
+        <Alert value="TrainWorkerComplete" />
+        <InfoArray index="Train1" Time="17">
+            <Button DefaultButtonFace="SCV" State="Available" />
+            <Unit value="AP_SCV" />
+        </InfoArray>
+        <InfoArray index="Train2" Time="25">
+            <Button DefaultButtonFace="AP_TrooperMengsk" State="Available" />
+            <Unit value="AP_TrooperMengsk" />
+        </InfoArray>
+        <InfoArray index="Train3" Time="30">
+            <Button DefaultButtonFace="APRogueIronNestGuardTrain" State="Available" Requirements="APRogueIronNestGuardUnlocked" />
+            <Unit value="APRogueIronNestGuard" />
+        </InfoArray>
+    </CAbilTrain>
+    <CWeaponLegacy id="APRogueIronNestBombardment" parent="AP_TwinIbiksCannon">
+        <EditorCategories value="Race:Terran" />
+        <Options index="DisplayCooldown" value="1" />
+        <DisplayAttackCount value="6" />
+        <TargetFilters value="Visible;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AcquireFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AcquireScanFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <MinScanRange value="0" />
+        <MinimumRange value="12" />
+        <ArcSlop value="0" />
+        <Period value="30" />
+        <Backswing value="0" />
+        <Range value="30" />
+        <Effect value="APRogueIronNestSalvoSwitch" />
+        <DisplayEffect value="APRogueIronNestDamage" />
+        <Name value="Weapon/Name/APRogueIronNestBombardment" />
+        <Icon value="Assets\Textures\btn-ability-mengsk-earthsplitterordnance-earthsplitterbombardment.dds" />
+        <Options value="0" index="Disabled" />
+        <Options value="0" index="Hidden" />
+        <Options value="1" index="CanInitiateAttackOrder" />
+        <Options value="1" index="RequireEnabledAttackAbil" />
+        <Arc value="360" />
+        <Options index="OnlyFireWhileInAttackOrder" value="0" />
+        <Options index="OnlyFireAtAttackOrderTarget" value="0" />
+        <DisplayName value="Weapon/Name/APRogueIronNestBombardment" />
+    </CWeaponLegacy>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank1">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank1" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank2">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank2" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank3">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank3" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank4">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank4" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank5">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank5" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank6">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank6" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank7">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank7" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestRank8">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank8" />
+        <Compare value="GE" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectSwitch id="APRogueIronNestSalvoSwitch">
+        <CaseArray Validator="APRogueIronNestRank3" Effect="APRogueIronNestSalvo12" />
+        <CaseDefault value="APRogueIronNestSalvo6" />
+        <ValidatorArray value="APRogueIronNestMinimumRange" />
+        <TargetLocationType value="Point" />
+    </CEffectSwitch>
+    <CEffectCreatePersistent id="APRogueIronNestSalvo6">
+        <InitialEffect value="APRogueIronNestFirePair" />
+        <PeriodCount value="2" />
+        <PeriodicEffectArray value="APRogueIronNestFirePair" />
+        <PeriodicPeriodArray value="3" />
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="APRogueIronNestSalvo12">
+        <InitialEffect value="APRogueIronNestFirePair" />
+        <PeriodCount value="5" />
+        <PeriodicEffectArray value="APRogueIronNestFirePair" />
+        <PeriodicPeriodArray value="3" />
+    </CEffectCreatePersistent>
+    <CEffectSwitch id="APRogueIronNestAccuracySwitch">
+        <CaseArray Validator="APRogueIronNestRank6" Effect="APRogueIronNestScatterAccurate" />
+        <CaseDefault value="APRogueIronNestScatter" />
+    </CEffectSwitch>
+    <CEffectRandomPointInCircle id="APRogueIronNestScatter">
+        <WhichLocation Value="TargetPoint" />
+        <Effect value="APRogueIronNestDropDelay" />
+        <Radius value="7.5" />
+    </CEffectRandomPointInCircle>
+    <CEffectRandomPointInCircle id="APRogueIronNestScatterAccurate">
+        <WhichLocation Value="TargetPoint" />
+        <Effect value="APRogueIronNestDropDelay" />
+        <Radius value="3.75" />
+    </CEffectRandomPointInCircle>
+    <CEffectCreatePersistent id="APRogueIronNestDropDelay">
+        <EditorCategories value="Race:Terran" />
+        <InitialDelay value="3" />
+        <PeriodCount value="1" />
+        <PeriodicEffectArray value="APRogueIronNestImpactSearch" />
+        <RevealRadius value="4" />
+        <RevealFlags index="Unfog" value="1" />
+        <ExpireDelay value="3" />
+        <PeriodicPeriodArray value="1.5" />
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="APRogueIronNestImpactSearch">
+        <SearchFilters value="-;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AreaArray Radius="3" Effect="APRogueIronNestDamage" />
+    </CEffectEnumArea>
+    <CEffectDamage id="APRogueIronNestDamage" parent="DU_WEAP">
+        <EditorCategories value="Race:Zerg" />
+        <Kind value="Splash" />
+        <Amount value="100" />
+        <ResponseFlags index="Acquire" value="0" />
+        <SearchFlags index="CallForHelp" value="0" />
+    </CEffectDamage>
+    <CBehaviorVeterancy id="APRogueIronNestVeterancy">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
+        <VeterancyLevelArray>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest0" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="4000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest1" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="8000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest2" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="12000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest3" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="16000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest4" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="20000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest5" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="24000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest6" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray MinVeterancyXP="30000">
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest7" />
+        </VeterancyLevelArray>
+        <VeterancyLevelArray>
+            <MinVeterancyXP value="36000" />
+            <Modification>
+                <LifeArmorBonus value="1" />
+                <VitalMaxArray index="Life" value="120" />
+                <DamageDealtFraction index="Melee" value="0.25" />
+                <DamageDealtFraction index="Ranged" value="0.25" />
+                <DamageDealtFraction index="Spell" value="0.25" />
+                <DamageDealtFraction index="Splash" value="0.25" />
+            </Modification>
+            <RankNameSchema value="Behavior/RankName/APRogueIronNest8" />
+        </VeterancyLevelArray>
+        <BehaviorFlags index="Permanent" value="1" />
+        <BehaviorFlags index="EnabledWhileDead" value="1" />
+        <XPFraction index="Kills" value="0" />
+        <InfoIcon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <Name value="Behavior/Name/APRogueIronNestVeterancy" />
+        <Tooltip value="Behavior/Tooltip/APRogueIronNestVeterancy" />
+    </CBehaviorVeterancy>
+    <CEffectSet id="APRogueIronNestDogsCast">
+        <TargetLocationType value="Point" />
+    </CEffectSet>
+    <CAbilEffectTarget id="APRogueIronNestDogs1">
+        <Flags index="RequireTargetVision" value="0" />
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
+        <Flags index="Transient" value="1" />
+        <Range value="500" />
+        <Arc value="360" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIronNestDogs1" Requirements="APRogueIM_DogsPurchased" />
+        <LevelButtonImage index="0" value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level02.dds" />
+        <LevelButtonImage index="1" value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level03.dds" />
+        <LevelButtonImage index="2" value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level04.dds" />
+        <LevelButtonName index="0" value="Button/Name/APRogueIronNestDogs2" />
+        <LevelButtonName index="1" value="Button/Name/APRogueIronNestDogs3" />
+        <LevelButtonName index="2" value="Button/Name/APRogueIronNestDogs4" />
+        <LevelButtonTooltip index="0" value="Button/Tooltip/APRogueIronNestDogs2" />
+        <LevelButtonTooltip index="1" value="Button/Tooltip/APRogueIronNestDogs3" />
+        <LevelButtonTooltip index="2" value="Button/Tooltip/APRogueIronNestDogs4" />
+        <Effect index="0" value="APRogueIronNestDogsCast" />
+        <Cost index="0">
+            <Vital index="Energy" value="25" />
+            <Charge>
+                <CountMax value="1" />
+                <CountStart value="1" />
+                <CountUse value="1" />
+                <HideCount value="1" />
+                <Link value="Abil/APRogueIronNestDogs" />
+                <Location value="Unit" />
+                <TimeUse value="180" />
+            </Charge>
+            <Cooldown Link="Abil/APRogueIronNestDogs" Location="Unit" />
+        </Cost>
+        <Effect index="1" value="APRogueIronNestDogsCast2" />
+        <Cost index="1">
+            <Vital index="Energy" value="50" />
+            <Charge>
+                <CountMax value="1" />
+                <CountStart value="1" />
+                <CountUse value="1" />
+                <HideCount value="1" />
+                <Link value="Abil/APRogueIronNestDogs" />
+                <Location value="Unit" />
+                <TimeUse value="180" />
+            </Charge>
+            <Cooldown Link="Abil/APRogueIronNestDogs" Location="Unit" />
+        </Cost>
+        <Effect index="2" value="APRogueIronNestDogsCast3" />
+        <Cost index="2">
+            <Vital index="Energy" value="75" />
+            <Charge>
+                <CountMax value="1" />
+                <CountStart value="1" />
+                <CountUse value="1" />
+                <HideCount value="1" />
+                <Link value="Abil/APRogueIronNestDogs" />
+                <Location value="Unit" />
+                <TimeUse value="180" />
+            </Charge>
+            <Cooldown Link="Abil/APRogueIronNestDogs" Location="Unit" />
+        </Cost>
+        <Effect index="3" value="APRogueIronNestDogsCast4" />
+        <Cost index="3">
+            <Vital index="Energy" value="100" />
+            <Charge>
+                <CountMax value="1" />
+                <CountStart value="1" />
+                <CountUse value="1" />
+                <HideCount value="1" />
+                <Link value="Abil/APRogueIronNestDogs" />
+                <Location value="Unit" />
+                <TimeUse value="180" />
+            </Charge>
+            <Cooldown Link="Abil/APRogueIronNestDogs" Location="Unit" />
+        </Cost>
+        <Levels value="4" />
+    </CAbilEffectTarget>
+    <CBehaviorBuff id="APRogueIronNestDogsReady1">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIronNestDogsReadyCount1">
+        <Count Link="APRogueIronNestDogsReady1" State="CompleteOnlyAtUnit" />
+        <Tooltip value="Requirement/Tooltip/APRogueIronNestDogsPurchase" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIronNestDogsTier1">
+        <NodeArray index="Show" Link="APRogueIronNestDogsFirstTierOrLocked" />
+        <NodeArray index="Use" Link="APRogueIM_DogsUnlocked" />
+    </CRequirement>
+    <CBehaviorBuff id="APRogueIronNestDogsReady2">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIronNestDogsReadyCount2">
+        <Count Link="APRogueIronNestDogsReady2" State="CompleteOnlyAtUnit" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIronNestDogsTier2">
+        <NodeArray index="Show" Link="APRogueIronNestDogsReadyCount2" />
+        <NodeArray index="Use" Link="APRogueIM_DogsUnlocked" />
+    </CRequirement>
+    <CBehaviorBuff id="APRogueIronNestDogsReady3">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIronNestDogsReadyCount3">
+        <Count Link="APRogueIronNestDogsReady3" State="CompleteOnlyAtUnit" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIronNestDogsTier3">
+        <NodeArray index="Show" Link="APRogueIronNestDogsReadyCount3" />
+        <NodeArray index="Use" Link="APRogueIM_DogsUnlocked" />
+    </CRequirement>
+    <CBehaviorBuff id="APRogueIronNestDogsReady4">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIronNestDogsReadyCount4">
+        <Count Link="APRogueIronNestDogsReady4" State="CompleteOnlyAtUnit" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIronNestDogsTier4">
+        <NodeArray index="Show" Link="APRogueIronNestDogsReadyCount4" />
+        <NodeArray index="Use" Link="APRogueIM_DogsUnlocked" />
+    </CRequirement>
+    <CBehaviorBuff id="APRogueIronNestDogsTimedLife">
+        <InfoFlags index="Hidden" value="0" />
+        <Duration value="60" />
+        <ExpireEffect value="APRogueIronNestDogsExpire" />
+        <Modification>
+            <StateFlags index="SuppressFoodUsed" value="1" />
+            <StateFlags index="SuppressFoodMade" value="1" />
+            <StateFlags index="Uncommandable" value="0" />
+            <StateFlags index="Unselectable" value="1" />
+        </Modification>
+        <Name value="Behavior/Name/APRogueIronNestDogsTimedLife" />
+        <Tooltip value="Behavior/Tooltip/APRogueIronNestDogsTimedLife" />
+        <InfoIcon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level04.dds" />
+    </CBehaviorBuff>
+    <CEffectDamage id="APRogueIronNestDogsExpire">
+        <Death value="Timeout" />
+        <Fraction value="1" />
+        <ArmorReduction value="0" />
+        <Flags index="Kill" value="1" />
+        <Flags index="NoKillCredit" value="1" />
+    </CEffectDamage>
+    <CModel id="APRogueIronNest" parent="BuildingEx" Race="Terran">
+        <Model value="Assets\COOP\Mengsk\Buildings\Artillery_Mengsk_COOP\Artillery_Mengsk_COOP.m3" />
+        <AttachProps Id="Ref_Weapon 01">
+            <Keys index="SetA" value="0" />
+        </AttachProps>
+        <PlanetPanelCamera value="Star2CameraHigh05" />
+        <Radius value="0.750000" />
+        <ScaleMax value="2.916667,2.916667,2.916667" />
+        <ScaleMin value="2.916667,2.916667,2.916667" />
+        <SelectionRadius value="1.000000" />
+        <ShadowRadius value="1.000000" />
+        <SquibTypeDefault value="Metal" />
+        <TechPurchaseCamera value="TechPurchaseMissileTurret" />
+        <UnitGlossaryCamera value="Star2CameraHigh05" />
+    </CModel>
+    <CModel id="APRogueIronNestDeath" parent="MissileTurretDeathBase">
+        <Model value="Assets\COOP\Mengsk\Buildings\Artillery_Mengsk_COOP_Death\Artillery_Mengsk_COOP_Death.m3" />
+        <ScaleMax value="2.916667,2.916667,2.916667" />
+        <ScaleMin value="2.916667,2.916667,2.916667" />
+    </CModel>
+    <CModel id="APRogueIronNestPlacement" parent="Placement" Race="Terran">
+        <Model value="Assets\COOP\Mengsk\Buildings\Artillery_Mengsk_COOP_Placement\Artillery_Mengsk_COOP_Placement.m3" />
+        <ScaleMax value="2.916667,2.916667,2.916667" />
+        <ScaleMin value="2.916667,2.916667,2.916667" />
+        <SelectionRadius value="0.000000" />
+        <ShadowRadius value="0.000000" />
+    </CModel>
+    <CModel id="APRogueIronNestImpact" parent="OneShotSpellFX">
+        <Model value="Assets\COOP\Mengsk\Effects\Artillery_Mengsk_COOP_Impact\Artillery_Mengsk_COOP_Impact.m3" />
+        <EditorCategories value="Race:Terran" />
+        <RadiusLoose value="1.000000" />
+        <ScaleMax value="1.600000,1.600000,1.600000" />
+        <ScaleMin value="1.600000,1.600000,1.600000" />
+    </CModel>
+    <CModel id="APRogueIronNestDrop" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Terran\NukeFalling\NukeFalling.m3" />
+        <EditorCategories value="Race:Terran" />
+        <RadiusLoose value="1.000000" />
+    </CModel>
+    <CModel id="APRogueIronNestTargetSplat" parent="UI">
+        <Model value="Assets\COOP\Mengsk\Splats\Artillery_Mengsk_COOP_Splat\Artillery_Mengsk_COOP_Splat.m3" />
+        <EditorCategories value="Race:Terran" />
+        <SelectionRadius value="2.500000" />
+        <ShadowRadius value="2.500000" />
+        <ScaleMax value="0.750000,0.750000,0.750000" />
+        <ScaleMin value="0.750000,0.750000,0.750000" />
+    </CModel>
+    <CActorUnit id="APRogueIronNest" parent="TerranBuildingEx" unitName="APRogueIronNest">
+        <Aliases value="_UnitHuge" />
+        <Model value="APRogueIronNest" />
+        <CopySource value="" />
+        <Scale value="1" />
+        <CreepHeightClass value="Small" />
+        <BuildModel value="CommandCenterBuild" />
+        <DeathArray index="Normal" ModelLink="APRogueIronNestDeath" />
+        <DeathArray index="UnderConstruction" ModelLink="TerranBuildingDeath" SoundLink="MissileTurret_Explode" />
+        <PlacementModel value="APRogueIronNestPlacement" />
+        <PlacementSound value="Terran_BuildingPlacementSmall" />
+        <PlacementActorModel value="APRogueIronNestPlacement" />
+        <PortraitModel value="AdjutantPortrait" />
+        <BarOffset value="165" />
+        <BarWidth value="120" />
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-terran-artillerymengsk.dds" />
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <UnitFlags index="ShowBlobShadow" value="0" />
+        <UnitIcon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-artillerymengsk.dds" />
+        </Wireframe>
+        <StatusBarOn index="Energy" value="1" />
+        <StatusHarvesterData Text="UI/HarvesterCountMinerals" SearchFilters="HarvestableResource;Player,Ally,Enemy" SearchRadius="8" />
+        <StatusColors index="Energy" BackgroundColor="255,227,210,0" EmptyColor="255,227,210,0">
+            <ColorArray index="0" value="255,128,64,64" />
+        </StatusColors>
+        <VitalColors index="Energy">
+            <ColorArray value="255,128,64,64" />
+        </VitalColors>
+        <VitalNames index="Energy" value="Unit/Energy/APRogueIronNest" />
+        <SoundArray index="What" value="CommandCenter_What" />
+        <SoundArray index="Ready" value="CommandCenter_Ready" />
+        <StatusBarOn value="1" index="Workers" />
+        <StatusBarOn value="1" index="Life" />
+        <StatusBarOn value="1" index="Progress" />
+        <StatusBarOn value="0" index="Shields" />
+        <On Terms="ActorCreation" Send="HideWorkerCount 0" />
+        <On Terms="AbilMorph.APRogueIronNestMorph.Finish; MorphTo APRogueIronNest" Send="Create" />
+        <Remove Terms="WeaponStart.*.AttackStart" Send="AnimBracketStart Attack Attack" />
+        <Baselines index="Stand" AnimProps="Stand" BlendIn="0" BlendOut="0" />
+        <Remove Terms="UnitBirth.*.Normal" Send="$Birth 0 0.000000" />
+        <Remove Terms="UnitFidget" Send="AnimPlay Fidget Fidget" />
+        <Remove Terms="UnitConstruction.##unitName##.Finish" Send="AnimPlay ConstructionDeath Stand,Birth,Death FullMatch" />
+        <Remove Terms="AnimDone.*.Missing; AnimName ConstructionDeath" Send="Destroy" />
+        <UnitFlags index="StandAnimBirthVariation" value="0" />
+        
+        
+        <On Terms="UnitRevive.APRogueIronNest" Send="Signal IronNestIdle" />
+        <On Terms="AbilMorph.APRogueIronNestMorph.Finish; MorphTo APRogueIronNest" Send="Signal IronNestIdle" />
+        <On Terms="UnitConstruction.APRogueIronNest.Finish" Send="Signal IronNestIdle" />
+        <On Terms="Abil.APRogueIronNestStop.SourceCastStart" Send="Signal IronNestIdle" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimClear IronNestAttack" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimClear IronNestIdle" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimClear Birth" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimClear Fidget" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimClear ConstructionDeath" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBracketClear Build Instant" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBracketClear Cover Instant" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove Build" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove Birth" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove Cover" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove A" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove B" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove C" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove D" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove Jump" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove Fly" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimGroupRemove Ready" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimClear Morph" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBracketClear Attack Instant" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBaselineStop" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.On" Send="StatusSet PropagandaActive 1" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.On; !ScopeContains APRogueIM_RavenMengskPropaganda" Send="TimerSet 0.100000 PropagandaDelay" />
+        <On Terms="Signal.*.PropagandaDone; IsStatus PropagandaActive 1" Send="TimerSet 0.100000 PropagandaDelay" />
+        <On Terms="TimerExpired; TimerName PropagandaDelay; IsStatus PropagandaActive 1; !ScopeContains APRogueIM_RavenMengskPropaganda" Send="Create APRogueIM_RavenMengskPropaganda" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.Off" Send="StatusSet PropagandaActive 0" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.Off" Send="TimerKill PropagandaDelay" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.Off" Send="Destroy" Target="APRogueIM_RavenMengskPropaganda" />
+        <On Terms="UnitDeath" Send="StatusSet PropagandaActive 0" />
+        <On Terms="UnitDeath" Send="TimerKill PropagandaDelay" />
+        <On Terms="UnitDeath" Send="Destroy" Target="APRogueIM_RavenMengskPropaganda" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBracketClear IronNestAttack Instant" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBracketClear IronNestVisual Instant" />
+        <On Terms="Signal.*.IronNestIdle" Send="AnimBracketStart IronNestVisual {} Stand {} FullMatch,DontResetOnUnhide" />
+        <On Terms="Effect.APRogueIronNestFirePair.Start; At Caster" Send="Signal IronNestFirePair" />
+        <On Terms="WeaponStart.*.AttackStart" Send="Signal IronNestFirePair" />
+        <On Terms="Signal.*.IronNestFirePair" Send="AnimBaselineStop" />
+        <On Terms="Signal.*.IronNestFirePair" Send="AnimClear IronNestIdle" />
+        <On Terms="Signal.*.IronNestFirePair" Send="AnimBracketClear IronNestAttack Instant" />
+        <On Terms="Signal.*.IronNestFirePair" Send="AnimBracketClear IronNestVisual Instant" />
+        <On Terms="Signal.*.IronNestFirePair" Send="AnimBracketStart IronNestVisual Attack Stand {} FullMatch,DontResetOnUnhide" />
+        <On Terms="Effect.APRogueIM_ContaminatedIronNestFirePair.Start; At Caster" Send="Signal IronNestFirePair" />
+    </CActorUnit>
+    <CActorModel id="APRogueIronNestImpactActor" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueIronNestImpact" />
+        <On Terms="Effect.APRogueIronNestImpactSearch.Start; At Effect" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary" />
+    </CActorModel>
+    <CActorModel id="APRogueIronNestDropActor" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueIronNestDrop" />
+        <On Terms="Effect.APRogueIronNestDropDelay.Initial; At Effect" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary" />
+    </CActorModel>
+    <CActorModel id="APRogueIronNestTargetActor" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueIronNestTargetSplat" />
+        <On Terms="Effect.APRogueIronNestDropDelay.Start; At Effect" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary" />
+        <On Terms="Effect.APRogueIronNestDropDelay.Initial" Send="Destroy" />
+    </CActorModel>
+    <CActorRange id="APRogueIronNestRange" parent="RangeWeapon" weapon="APRogueIronNestBombardment">
+        <On Terms="SelectionLocalUpdate.APRogueIronNest.Start" Send="Create" />
+        <On Terms="SelectionLocalUpdate.APRogueIronNest.StartEditorGround" Send="Create" />
+        <On Terms="SelectionLocalUpdate.APRogueIronNest.Stop" Send="Destroy" />
+    </CActorRange>
+    <CButton id="APRogueIronNestBombardment">
+        <Icon value="Assets\Textures\btn-ability-mengsk-earthsplitterordnance-earthsplitterbombardment.dds" />
+        <Name value="Button/Name/APRogueIronNestBombardment" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestBombardment" />
+        <Hotkey value="B" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-earthsplitterordnance-earthsplitterbombardment.dds" />
+    </CButton>
+    <CButton id="APRogueIronNestVeterancy">
+        <Icon value="Assets\Textures\btn-upgrade-mengsk-veterancy.dds" />
+        <Name value="Button/Name/APRogueIronNestVeterancy" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestVeterancy" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank1" Text="Button/Tooltip/APRogueIronNestRank1Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank1" Text="Button/Tooltip/APRogueIronNestRank1" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank2" Text="Button/Tooltip/APRogueIronNestRank2Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank2" Text="Button/Tooltip/APRogueIronNestRank2" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank3" Text="Button/Tooltip/APRogueIronNestRank3Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank3" Text="Button/Tooltip/APRogueIronNestRank3" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank4" Text="Button/Tooltip/APRogueIronNestRank4Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank4" Text="Button/Tooltip/APRogueIronNestRank4" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank5" Text="Button/Tooltip/APRogueIronNestRank5Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank5" Text="Button/Tooltip/APRogueIronNestRank5" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank6" Text="Button/Tooltip/APRogueIronNestRank6Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank6" Text="Button/Tooltip/APRogueIronNestRank6" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank7" Text="Button/Tooltip/APRogueIronNestRank7Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank7" Text="Button/Tooltip/APRogueIronNestRank7" />
+        <TooltipAppender Validator="APRogueIronNestBelowRank8" Text="Button/Tooltip/APRogueIronNestRank8Preview" />
+        <TooltipAppender Validator="APRogueIronNestRank8" Text="Button/Tooltip/APRogueIronNestRank8" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-veterancy.dds" />
+    </CButton>
+    <CButton id="APRogueIronNestDogs1">
+        <Icon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level01.dds" />
+        <Name value="Button/Name/APRogueIronNestDogs1" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestDogs1" />
+        <Hotkey value="Button/Hotkey/APRogueIronNestDogs1" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level01.dds" />
+    </CButton>
+    <CButton id="APRogueIronNestDogs2">
+        <Icon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level02.dds" />
+        <Name value="Button/Name/APRogueIronNestDogs2" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestDogs2" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level02.dds" />
+    </CButton>
+    <CButton id="APRogueIronNestDogs3">
+        <Icon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level03.dds" />
+        <Name value="Button/Name/APRogueIronNestDogs3" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestDogs3" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level03.dds" />
+    </CButton>
+    <CButton id="APRogueIronNestDogs4">
+        <Icon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level04.dds" />
+        <Name value="Button/Name/APRogueIronNestDogs4" />
+        <Tooltip value="Button/Tooltip/APRogueIronNestDogs4" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-topbar-dogsofwar-level04.dds" />
+    </CButton>
+    <CActorSound id="APRogueIronNestLaunchSound" parent="SoundOneShot">
+        <Sound value="APRogueIronNestSoundFire" />
+        <On Terms="Effect.APRogueIronNestAccuracySwitch.Start; At Caster" Send="Create" />
+        <Layers Sound="APRogueIronNestSoundMech" />
+        <Layers Sound="APRogueIronNestSoundShell" />
+    </CActorSound>
+    <CActorSound id="APRogueIronNestImpactSound" parent="SoundOneShot">
+        <Sound value="APRogueIronNestSoundExplode" />
+        <On Terms="Effect.APRogueIronNestImpactSearch.Start; At Effect" Send="Create" />
+    </CActorSound>
+    <CAbilMorph id="APRogueIronNestMorph">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_CommandCenter">
+            <Flags index="Hidden" value="1" />
+        </CmdButtonArray>
+        <Flags index="Birth" value="0" />
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Flags index="IgnoreFood" value="1" />
+        <Flags index="IgnorePlacement" value="1" />
+        <Flags index="IgnoreFacing" value="1" />
+        <InfoArray Unit="APRogueIronNest">
+            <SectionArray index="Abils">
+                <DurationArray index="Delay" value="0" />
+                <DurationArray index="Duration" value="0" />
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="0" />
+                <DurationArray index="Duration" value="0" />
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Delay" value="0" />
+                <DurationArray index="Duration" value="0.0625" />
+            </SectionArray>
+            <SectionArray index="Collide">
+                <DurationArray index="Delay" value="0" />
+                <DurationArray index="Duration" value="0" />
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0" />
+                <DurationArray index="Duration" value="0" />
+            </SectionArray>
+            <SectionArray index="Facing">
+                <DurationArray index="Delay" value="0" />
+                <DurationArray index="Duration" value="0" />
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CTurret id="APRogueIronNestTurret" parent="FreeRotate">
+        <Idle value="Spin" />
+        <YawArc value="360" />
+        <YawRate value="180" />
+        <YawIdleRate value="2.461" />
+        <YawStart value="135" />
+    </CTurret>
+    <CActorTurret id="APRogueIronNestTurretActor">
+        <On Terms="TurretEnable.APRogueIronNestTurret" Send="Create" />
+    </CActorTurret>
+    <CValidatorLocationCompareRange id="APRogueIronNestMinimumRange">
+        <Compare value="GE" />
+        <Range value="12" />
+        <WhichLocation Value="CasterPoint" />
+        <Value Value="TargetPoint" />
+        <ResultFailed value="TargetIsTooClose" />
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank1">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank1" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank2">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank2" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank3">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank3" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank4">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank4" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank5">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank5" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank6">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank6" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank7">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank7" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIronNestBelowRank8">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIronNestReachedRank8" />
+        <Compare value="LT" />
+        <Value value="1" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CSound id="APRogueIronNestSoundFire" parent="Combat">
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1a.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1b.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1c.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1d.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2a.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2b.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2c.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2d.wav" FacialGroup="" />
+        <Pitch value="-4.000000,-2.000000" />
+        <Volume value="3,4" />
+        <Spread value="15.000000" />
+        <PlayDelay value="0,0" />
+        <DupeMuteCount value="64" />
+        <DupeDestroyCount value="64" />
+    </CSound>
+    <CSound id="APRogueIronNestSoundMech" parent="Combat">
+        <EditorCategories value="Race:Terran" />
+        <AssetArray File="Assets\Sounds\Eradicator_RailGun_Mech_04.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Eradicator_RailGun_Mech_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Eradicator_RailGun_Mech_03.wav" FacialGroup="" />
+        <DupeMaximumMethod value="Replace" />
+        <DupePrioritization value="Oldest" />
+        <Pitch value="-12.000000,-10.000000" />
+        <Select value="Random" />
+        <Volume value="-1,1" />
+        <PlayDelay value="0,0" />
+        <DupeMuteCount value="64" />
+        <DupeDestroyCount value="64" />
+    </CSound>
+    <CSound id="APRogueIronNestSoundShell" parent="Combat">
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_01.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_03.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_04.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_05.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_06.wav" FacialGroup="" />
+        <Pitch value="-3.000000,-2.000000" />
+        <Spread value="10.000000" />
+        <Volume value="-8,-4" />
+        <SustainFade index="1" Time="1000" />
+        <VolumeRolloffPoints Distance="10.000000" />
+        <VolumeRolloffPoints Distance="20.000000" Volume="-96.000000" />
+        <PlayDelay value="0,0" />
+        <DupeMuteCount value="64" />
+        <DupeDestroyCount value="64" />
+    </CSound>
+    <CSound id="APRogueIronNestSoundExplode" parent="Death">
+        <AssetArray File="Assets\Sounds\Explo_Lrg_Distant_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Colossus_Explode_Large_01.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Colossus_Explode_Large_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Colossus_Explode_Large_03.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Colossus_Explode_Large_04.wav" FacialGroup="" />
+        <AssetArray>
+            <File value="Assets\Sounds\Mengsk_ExpStrike_Explo_RockHeavy.wav" />
+            <Pitch value="3.000000,3.000000" />
+            <Volume value="-2.000000,-2.000000" />
+            <FacialGroup value="" />
+        </AssetArray>
+        <Pitch value="-2.000000,1.000000" />
+        <Select value="Random" />
+        <Spread value="15.000000" />
+        <SustainFade index="1" Time="1500" />
+        <Volume value="3,5" />
+        <PlayDelay value="0,0" />
+        <DupeMuteCount value="64" />
+        <DupeDestroyCount value="64" />
+    </CSound>
+    <CAbilStop id="APRogueIronNestStop">
+        <AbilSetId value="APRogueIronNestStop" />
+        <CmdButtonArray index="Stop" DefaultButtonFace="Stop" State="Available">
+            <Flags index="Hidden" value="0" />
+            <Flags index="IgnoreUser" value="0" />
+        </CmdButtonArray>
+    </CAbilStop>
+    <CEffectCreatePersistent id="APRogueIronNestFirePair">
+        <PeriodCount value="2" />
+        <PeriodicEffectArray value="APRogueIronNestAccuracySwitch" />
+        <PeriodicPeriodArray value="1" />
+    </CEffectCreatePersistent>
+    <CAbilMorph id="AP_TrooperMengskSpecializeAA">
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Cost>
+            <Resource index="Minerals" value="75" />
+            <Resource index="Vespene" value="0" />
+        </Cost>
+    </CAbilMorph>
+    <CAbilMorph id="AP_TrooperMengskSpecializeImproved">
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Cost>
+            <Resource index="Minerals" value="75" />
+            <Resource index="Vespene" value="0" />
+        </Cost>
+    </CAbilMorph>
+    <CAbilMorph id="AP_TrooperMengskSpecializeFlamethrower">
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Cost>
+            <Resource index="Minerals" value="75" />
+            <Resource index="Vespene" value="0" />
+        </Cost>
+    </CAbilMorph>
+    <CUpgrade id="APRogueIronNestGuardUnlocked" />
+    <CRequirementCountUpgrade id="APRogueIronNestGuardUnlocked">
+        <Count Link="APRogueIronNestGuardUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIronNestGuardUnlocked">
+        <NodeArray index="Use" Link="APRogueIronNestGuardUnlocked">
+            </NodeArray>
+    </CRequirement>
+    <CButton id="APRogueIronNestGuardTrain">
+        <Icon value="Assets\Textures\btn-terran-Trooper-Max-mengsk-collection.dds" />
+        <Name value="Button/Name/APRogueIronNestGuardTrain" />
+        <Tooltip value="Unit/Info/APRogueIronNestGuard" />
+        <Hotkey value="G" />
+        <AlertIcon value="Assets\Textures\btn-terran-Trooper-Max-mengsk-collection.dds" />
+    </CButton>
+    <CBehaviorBuff id="APRogueIronNestReachedRank1">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank2">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank3">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank4">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank5">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank6">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank7">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIronNestReachedRank8">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CUpgrade id="AP_TrooperMengskWeaponDrop">
+        </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel1">
+        <AffectedUnitArray value="APRogueIronNestGuard" />
+        <EffectArray Reference="Unit,APRogueIronNestGuard,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIronNestGuard,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel1">
+        <AffectedUnitArray value="APRogueIronNestGuard" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMaxInfernalFlamethrowerDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskFlamethrowerDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskFlamethrowerFireDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskImprovedSonicGun,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskRocketDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicEnergyDrainDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskMaxInfernalFlamethrower,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMaxMengskFlamethrower,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskImprovedMax,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskRocketMax,Level" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel2">
+        <AffectedUnitArray value="APRogueIronNestGuard" />
+        <EffectArray Reference="Unit,APRogueIronNestGuard,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIronNestGuard,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel2">
+        <AffectedUnitArray value="APRogueIronNestGuard" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMaxInfernalFlamethrowerDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskFlamethrowerDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskFlamethrowerFireDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskImprovedSonicGun,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskRocketDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicEnergyDrainDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskMaxInfernalFlamethrower,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMaxMengskFlamethrower,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskImprovedMax,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskRocketMax,Level" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel3">
+        <AffectedUnitArray value="APRogueIronNestGuard" />
+        <EffectArray Reference="Unit,APRogueIronNestGuard,LifeArmor" Value="1" />
+        <EffectArray Reference="Unit,APRogueIronNestGuard,LifeArmorLevel" Value="1" />
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryWeaponsLevel3">
+        <AffectedUnitArray value="APRogueIronNestGuard" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMaxInfernalFlamethrowerDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskFlamethrowerDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskFlamethrowerFireDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskImprovedSonicGun,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskRocketDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicEnergyDrainDamage,Amount" Value="1" />
+        <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskMaxInfernalFlamethrower,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMaxMengskFlamethrower,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskImprovedMax,Level" Value="1" />
+        <EffectArray Reference="Weapon,APRogueIG_TrooperMengskRocketMax,Level" Value="1" />
+    </CUpgrade>
+    <CActorModel id="APRogueIronNestPlacement">
+        <Aliases value="_Main" />
+        <Aliases value="_Unit" />
+        <Aliases value="_Selectable" />
+        <Filter index="Neutral" value="1" />
+        <Filter index="Enemy" value="1" />
+        <FogVisibility value="Visible" />
+        <On Terms="ActorCreation; ModelIsLowQuality" Send="SetOpacity 0.300000" />
+        <On Terms="ActorCreation" Send="AnimGroupApply Placement" />
+        <On Terms="ActorCreation" Send="$Stand PlayForever" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="Signal.*.HidePlacement" Send="SetVisibility" />
+        <On Terms="Signal.*.ShowPlacement" Send="SetVisibility 1" />
+        <HostSiteOps Ops="SOpTipabilityFloorScope" />
+        <Model value="APRogueIronNestPlacement" />
+    </CActorModel>
+    <CRequirementOr id="APRogueIronNestDogsHigherTier">
+        <OperandArray value="APRogueIronNestDogsReadyCount2" />
+        <OperandArray value="APRogueIronNestDogsReadyCount3" />
+        <OperandArray value="APRogueIronNestDogsReadyCount4" />
+    </CRequirementOr>
+    <CRequirementNot id="APRogueIronNestDogsFirstTierOrLocked">
+        <OperandArray value="APRogueIronNestDogsHigherTier" />
+    </CRequirementNot>
+    <CUpgrade id="APRogueIM_DogsUnlocked">
+        <MaxLevel value="4" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_DogsUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_DogsUnlocked" State="CompleteOnly" />
+        <Tooltip value="Requirement/Tooltip/APRogueIronNestDogsPurchase" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_DogsPurchased">
+        <NodeArray index="Show" Link="APRogueIM_DogsUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_DogsUnlocked" />
+    </CRequirement>
+    <CEffectSet id="APRogueIronNestDogsCast2">
+        <TargetLocationType value="Point" />
+    </CEffectSet>
+    <CEffectSet id="APRogueIronNestDogsCast3">
+        <TargetLocationType value="Point" />
+    </CEffectSet>
+    <CEffectSet id="APRogueIronNestDogsCast4">
+        <TargetLocationType value="Point" />
+    </CEffectSet>
+    <CAbilMorph id="AP_RefineryToAutomatedRefinery">
+        <Flags index="IgnoreUnitCost" value="1" />
+    </CAbilMorph>
+    <CCommander id="Mengsk"><ConsoleSkin value="ConsoleTerran_Imperial"/></CCommander>
+    <CRace id="ZerP" parent="Zerg">
+        <DefaultConsoleSkin value="ConsoleZerg_Dehaka"/>
+        <AttributeId value="Zerg"/>
+        <Flags index="Selectable" value="0"/>
+        <StartingUnitArray index="0" Unit="AP_DH_DehakaHatchery"/>
+        <StartingUnitArray index="1" Unit="AP_Drone"/>
+    </CRace>
+    <CRace id="ZerI" parent="Zerg">
+        <DefaultConsoleSkin value="ConsoleZerg_RCZ"/>
+        <AttributeId value="Zerg"/>
+        <Flags index="Selectable" value="0"/>
+    </CRace>
+    <CUnit id="CommandCenter"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="AP_CommandCenter"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="OrbitalCommand"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="AP_OrbitalCommand"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="PlanetaryFortress"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="AP_PlanetaryFortress"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="Nexus"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CUnit id="AP_Nexus"><AbilArray Link="AP_DH_StartingHQMorph"/></CUnit>
+    <CRace id="TerM" parent="Terr">
+        <DefaultConsoleSkin value="ConsoleTerran_Imperial"/>
+        <AttributeId value="Terr"/>
+        <Flags index="Selectable" value="0"/>
+    </CRace>
+    <CUpgrade id="SpireImperialConstruction"/>
+    <CRequirementCountUpgrade id="SpireImperialEnabled"><Count Link="SpireImperialConstruction" State="CompleteOnly"/></CRequirementCountUpgrade>
+    <CRequirementNot id="SpireImperialDisabled"><OperandArray value="SpireImperialEnabled"/></CRequirementNot>
+    <CRequirement id="SpireBasicMercShortcut"><NodeArray index="Show" Link="SpireImperialDisabled"/></CRequirement>
+    <CRequirementCountUnit id="SpireIronNestCount"><Count Link="APRogueIronNest" State="QueuedOrBetter"/></CRequirementCountUnit>
+    <CUpgrade id="SpireSecondIronNest"/>
+    <CRequirementConst id="SpireIronNestBaseCap"><Value value="1"/></CRequirementConst>
+    <CRequirementCountUpgrade id="SpireIronNestExtraCap"><Count Link="SpireSecondIronNest" State="CompleteOnly"/></CRequirementCountUpgrade>
+    <CRequirementSum id="SpireIronNestCap">
+        <OperandArray index="0" value="SpireIronNestBaseCap"/>
+        <OperandArray index="1" value="SpireIronNestExtraCap"/>
+    </CRequirementSum>
+    <CRequirementLT id="SpireIronNestVacant">
+        <Tooltip value="RequirementNode/Tooltip/SpireIronNestVacant"/>
+        <OperandArray index="0" value="SpireIronNestCount"/>
+        <OperandArray index="1" value="SpireIronNestCap"/>
+    </CRequirementLT>
+    <CRequirement id="SpireBuildIronNest">
+        <NodeArray index="Show" Link="SpireImperialEnabled"/>
+        <NodeArray index="Use" Link="SpireIronNestVacant"/>
+    </CRequirement>
+    <CButton id="SpireBuildIronNest">
+        <Icon value="Assets/Textures/btn-building-terran-artillerymengsk.dds"/>
+        <Name value="Unit/Name/APRogueIronNest"/>
+        <Tooltip value="Button/Tooltip/SpireBuildIronNest"/>
+    </CButton>
+    <CAbilBuild id="SpireIronNestConstruction">
+        <FlagArray index="Interruptible" value="1"/>
+        <FlagArray index="PeonDisableCollision" value="1"/>
+        <ConstructionMover value="Construction"/>
+        <FidgetDelayMin value="5"/><FidgetDelayMax value="10"/>
+        <InfoArray index="Build1" Unit="APRogueIronNest" Time="100">
+            <Button DefaultButtonFace="SpireBuildIronNest" State="Available" Requirements="SpireBuildIronNest"/>
+        </InfoArray>
+    </CAbilBuild>
+
+    <CActorModel id="APRogueIronNestBuild" parent="TerranBuildingBuild"><Model value="CommandCenterBuild"/></CActorModel>
+    <CUnit id="SpireImperialCaster">
+        <Race value="Terr"/><LifeStart value="1"/><LifeMax value="1"/><EnergyMax value="100"/><Sight value="0"/>
+        <FlagArray index="Invulnerable" value="1"/><FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Untargetable" value="1"/><FlagArray index="NoDraw" value="1"/>
+        <FlagArray index="Uncommandable" value="0"/>
+        <AbilArray Link="APRogueIronNestDogs1"/><AbilArray Link="APRogueIM_Requisition"/>
+        <AbilArray Link="APRogueIM_Overload"/><AbilArray Link="APRogueIM_Pollution"/>
+        <CardLayouts>
+            <LayoutButtons Face="APRogueIronNestDogs1" Type="AbilCmd" AbilCmd="APRogueIronNestDogs1,Execute" Row="0" Column="3" Requirements="APRogueIM_DogsPurchased"/>
+            <LayoutButtons Face="APRogueIM_Requisition" Type="AbilCmd" AbilCmd="APRogueIM_Requisition,Execute" Row="0" Column="4" Requirements="APRogueIM_RequisitionUnlocked"/>
+            <LayoutButtons Face="APRogueIM_Overload" Type="AbilCmd" AbilCmd="APRogueIM_Overload,Execute" Row="1" Column="2" Requirements="APRogueIM_OverloadUnlocked"/>
+            <LayoutButtons Face="APRogueIM_Pollution" Type="AbilCmd" AbilCmd="APRogueIM_Pollution,Execute" Row="1" Column="3" Requirements="APRogueIM_PollutionUnlocked"/>
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="SpireSupplyBunker">
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build7].Unit" Value="APRogueIG_BunkerDepotMengsk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build23].Unit" Value="APRogueIG_BunkerDepotMengsk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build7].Unit" Value="APRogueIG_BunkerDepotMengsk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build23].Unit" Value="APRogueIG_BunkerDepotMengsk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build7].Time" Value="20"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build23].Time" Value="20"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build7].Time" Value="20"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build23].Time" Value="20"/>
+        <EffectArray Operation="Set" Reference="Button,AP_Bunker,Icon" Value="Assets\Textures\btn-building-terran-supplybunkermengsk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_Bunker,Name" Value="Unit/Name/APRogueIG_BunkerDepotMengsk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_Bunker,Tooltip" Value="Button/Tooltip/SpireSupplyBunker"/>
+        <EffectArray Operation="Set" Reference="Button,AP_BunkerFortified,Icon" Value="Assets\Textures\btn-building-terran-supplybunkermengsk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_BunkerFortified,Name" Value="Unit/Name/APRogueIG_BunkerDepotMengsk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_BunkerFortified,Tooltip" Value="Button/Tooltip/SpireSupplyBunker"/>
+    </CUpgrade>
+    <CUpgrade id="SpireOrbitalBunker">
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build7].Unit" Value="APRogueIG_BunkerDepotMengskDrop"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build23].Unit" Value="APRogueIG_BunkerDepotMengskDrop"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build7].Unit" Value="APRogueIG_BunkerDepotMengskDrop"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build23].Unit" Value="APRogueIG_BunkerDepotMengskDrop"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build7].Time" Value="3"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TerranBuild,InfoArray[Build23].Time" Value="3"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build7].Time" Value="3"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_TrooperMengskBuild,InfoArray[Build23].Time" Value="3"/>
+    </CUpgrade>
+    <CUpgrade id="SpireBunkerFortification">
+        <EffectArray Reference="Unit,APRogueIG_BunkerDepotMengsk,LifeArmor" Value="2"/>
+        <EffectArray Reference="Unit,APRogueIG_BunkerDepotMengsk,LifeRegenRate" Value="3"/>
+    </CUpgrade>
+    <CUpgrade id="SpireBunkerFirepower">
+        <EffectArray Reference="Weapon,APRogueIG_ShrikeTurretMengsk,Range" Value="1"/>
+        <EffectArray Reference="Behavior,APRogueIG_BunkerMengskWeaponRangeBonus,Modification.WeaponRange" Value="1"/>
+    </CUpgrade>
+    <CUpgrade id="AP_FortifiedBunkerCarapace">
+        <EffectArray Reference="Unit,APRogueIG_BunkerDepotMengsk,LifeMax" Value="200"/>
+        <EffectArray Reference="Unit,APRogueIG_BunkerDepotMengsk,LifeStart" Value="200"/>
+    </CUpgrade>
+    <CUpgrade id="AP_TerranBuildingArmor">
+        <EffectArray Reference="Unit,APRogueIG_BunkerDepotMengsk,LifeArmor" Value="2"/>
+        <EffectArray Reference="Unit,APRogueIG_BunkerDepotMengsk,LifeArmorLevel" Value="2"/>
+    </CUpgrade>
+    <CUpgrade id="AP_NeoSteelFrame">
+        <EffectArray Reference="Abil,APRogueIG_BunkerMengskTransport,MaxCargoCount" Value="2"/>
+        <EffectArray Reference="Abil,APRogueIG_BunkerMengskTransport,TotalCargoSpace" Value="2"/>
+    </CUpgrade>
+    <CModel id="APRogueIG_BunkerDepotMengskBuild" parent="BunkerBuildBase">
+        <ScaleMin value="0.45,0.45,0.45"/>
+        <ScaleMax value="0.45,0.45,0.45"/>
+    </CModel>
+    <CActorModel id="APRogueIG_BunkerDepotMengskBuild" parent="TerranBuildingBuild"/>
+    <CRequirementOr id="SpireBunkerHasWeapons">
+        <OperandArray index="0" value="AP_CountUpgradeTrooperMengskImprovedCompleteOnly"/>
+        <OperandArray index="1" value="AP_CountUpgradeTrooperMengskFlamethrowerCompleteOnly"/>
+        <OperandArray index="2" value="AP_CountUpgradeTrooperMengskAACompleteOnly"/>
+        <OperandArray index="3" value="APRogueIM_SonicUnlocked"/>
+        <OperandArray index="4" value="APRogueIM_SniperUnlocked"/>
+    </CRequirementOr>
+    <CRequirement id="SpireBunkerHasWeapons">
+        <NodeArray index="Show" Link="SpireBunkerHasWeapons"/>
+    </CRequirement>
+    <CAbilRedirectInstant id="SpireBunkerEquipLMG">
+        <Abil value="AP_TrooperMengskSpecializeImproved"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_TrooperMengskSpecializeImproved" Requirements="AP_HaveTrooperMengskImproved">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+    </CAbilRedirectInstant>
+    <CAbilRedirectInstant id="SpireBunkerEquipFlame">
+        <Abil value="AP_TrooperMengskSpecializeFlamethrower"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_TrooperMengskSpecializeFlamethrower" Requirements="AP_HaveMengskFlamethrower">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+    </CAbilRedirectInstant>
+    <CAbilRedirectInstant id="SpireBunkerEquipMissile">
+        <Abil value="AP_TrooperMengskSpecializeAA"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_TrooperMengskSpecializeAA" Requirements="AP_HaveTrooperMengskAA">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+    </CAbilRedirectInstant>
+    <CAbilRedirectInstant id="SpireBunkerEquipSonic">
+        <Abil value="APRogueIM_EquipSonic"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipSonic" Requirements="APRogueIM_SonicUnlocked">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+    </CAbilRedirectInstant>
+    <CAbilRedirectInstant id="SpireBunkerEquipSniper">
+        <Abil value="APRogueIM_EquipSniper"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipSniper" Requirements="APRogueIM_SniperUnlocked">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+    </CAbilRedirectInstant>
+    <CButton id="SpireBunkerTech">
+        <Icon value="Assets/Textures/btn-upgrade-terran-buildingarmor.dds"/>
+        <Name value="Button/Name/SpireBunkerTech"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTech"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechCargo">
+        <Count Link="AP_NeoSteelFrame" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechCargo">
+        <NodeArray index="Show" Link="SpireBunkerTechCargo"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechCargo">
+        <Icon value="Assets/Textures/btn-upgrade-terran-neosteelframe.dds"/>
+        <Name value="Button/Name/SpireBunkerTechCargo"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechCargo"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechFortified">
+        <Count Link="AP_FortifiedBunkerCarapace" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechFortified">
+        <NodeArray index="Show" Link="SpireBunkerTechFortified"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechFortified">
+        <Icon value="Assets/Textures/btn-building-terran-bunkerneosteel.dds"/>
+        <Name value="Button/Name/SpireBunkerTechFortified"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechFortified"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechArmor">
+        <Count Link="AP_TerranBuildingArmor" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechArmor">
+        <NodeArray index="Show" Link="SpireBunkerTechArmor"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechArmor">
+        <Icon value="Assets/Textures/btn-upgrade-terran-buildingarmor.dds"/>
+        <Name value="Button/Name/SpireBunkerTechArmor"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechArmor"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechRange">
+        <Count Link="AP_ProjectileAccelerators" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechRange">
+        <NodeArray index="Show" Link="SpireBunkerTechRange"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechRange">
+        <Icon value="Assets/Textures/btn-upgrade-mengsk-engineeringbay-improvedbunkersights.dds"/>
+        <Name value="Button/Name/SpireBunkerTechRange"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechRange"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechTurret">
+        <Count Link="AP_ShrikeTurret" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechTurret">
+        <NodeArray index="Show" Link="SpireBunkerTechTurret"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechTurret">
+        <Icon value="Assets/Textures/btn-research-zerg-shriketurret.dds"/>
+        <Name value="Button/Name/SpireBunkerTechTurret"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechTurret"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechFire">
+        <Count Link="AP_FireSuppressionSystems" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechFire">
+        <NodeArray index="Show" Link="SpireBunkerTechFire"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechFire">
+        <Icon value="Assets/Textures/btn-upgrade-mengsk-engineeringbay-neosteelfortifiedarmor.dds"/>
+        <Name value="Button/Name/SpireBunkerTechFire"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechFire"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechOrbital">
+        <Count Link="SpireOrbitalBunker" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechOrbital">
+        <NodeArray index="Show" Link="SpireBunkerTechOrbital"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechOrbital">
+        <Icon value="Assets/Textures/btn-upgrade-mengsk-engineeringbay-orbitaldrop.dds"/>
+        <Name value="Button/Name/SpireBunkerTechOrbital"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechOrbital"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechRegen">
+        <Count Link="SpireBunkerFortification" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechRegen">
+        <NodeArray index="Show" Link="SpireBunkerTechRegen"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechRegen">
+        <Icon value="Assets/Textures/btn-upgrade-mengsk-engineeringbay-neosteelfortifiedarmor.dds"/>
+        <Name value="Button/Name/SpireBunkerTechRegen"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechRegen"/>
+    </CButton>
+    <CRequirementCountUpgrade id="SpireBunkerTechReach">
+        <Count Link="SpireBunkerFirepower" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBunkerTechReach">
+        <NodeArray index="Show" Link="SpireBunkerTechReach"/>
+    </CRequirement>
+    <CButton id="SpireBunkerTechReach">
+        <Icon value="Assets/Textures/btn-upgrade-mengsk-engineeringbay-dominionweaponslevel0.dds"/>
+        <Name value="Button/Name/SpireBunkerTechReach"/>
+        <Tooltip value="Button/Tooltip/SpireBunkerTechReach"/>
+    </CButton>
+    <CRequirementOr id="SpireBunkerHasTech">
+        <OperandArray index="0" value="SpireBunkerTechCargo"/>
+        <OperandArray index="1" value="SpireBunkerTechFortified"/>
+        <OperandArray index="2" value="SpireBunkerTechArmor"/>
+        <OperandArray index="3" value="SpireBunkerTechRange"/>
+        <OperandArray index="4" value="SpireBunkerTechTurret"/>
+        <OperandArray index="5" value="SpireBunkerTechFire"/>
+        <OperandArray index="6" value="SpireBunkerTechOrbital"/>
+        <OperandArray index="7" value="SpireBunkerTechRegen"/>
+        <OperandArray index="8" value="SpireBunkerTechReach"/>
+    </CRequirementOr>
+    <CRequirement id="SpireBunkerHasTech">
+        <NodeArray index="Show" Link="SpireBunkerHasTech"/>
+    </CRequirement>
+</Catalog>

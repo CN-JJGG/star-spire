@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CAbilAugment id="APRogueHTXL_ChargeGG">
+    <Alignment value="Negative"/>
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueHTXL_ChargeGG"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <AbilCmd value="attack,Execute"/>
+    <Cost>
+      <Cooldown Link="ChargeCharge2ChargeChargeGChargeCharge2ChargeChargeG2ChargeCharge2ChargeChargeGChargeCharge2ChargeChargeGG" Location="Unit" TimeUse="10"/>
+    </Cost>
+    <AutoCastValidatorArray value="CasterNotHoldingPosition"/>
+    <Effect value="APRogueHTXL_ChargeGG"/>
+  </CAbilAugment>
+  <CAbilEffectInstant id="APRogueHTXL_VoidZealotWhirlwindG">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Effect index="0" value="APRogueHTXL_VoidZealotWhirlwindSetG"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="TransientPreferred" value="1"/>
+    <Cost>
+      <Cooldown TimeUse="10"/>
+    </Cost>
+    <AutoCastRange value="1.5"/>
+    <AutoCastValidatorArray value="AP_VoidZealotWhirlwindCheck"/>
+    <CastOutroTime value="0"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueHTXL_VoidZealotWhirlwindG"/>
+  </CAbilEffectInstant>
+  <CAbilEffectInstant id="APRogueHTXL_ZealotShieldCapacitorG">
+    <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <Cost>
+      <Cooldown TimeUse="60"/>
+    </Cost>
+    <AutoCastRange value="1"/>
+    <AutoCastValidatorArray value="CasterShieldsLT1"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueHTXL_ZealotShieldCapacitorG"/>
+    <Effect index="0" value="APRogueHTXL_ZealotShieldCapacitorG"/>
+  </CAbilEffectInstant>
+  <CAbilAugment id="APRogueMercWardenCharge">
+    <Alignment value="Negative"/>
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueHTXL_ChargeGG"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <AbilCmd value="attack,Execute"/>
+    <Cost>
+      <Cooldown Link="ChargeCharge2ChargeChargeGChargeCharge2ChargeChargeG2ChargeCharge2ChargeChargeGChargeCharge2ChargeChargeGG" Location="Unit" TimeUse="10"/>
+    </Cost>
+    <AutoCastValidatorArray value="CasterNotHoldingPosition"/>
+    <Effect value="APRogueMercWardenChargeApply"/>
+  </CAbilAugment>
+  <CAbilTrain id="APRogueSummonProtossMercenaries">
+    <Flags index="BestUnit" value="1"/>
+    <InfoArray index="Train1" Effect="APRogueMercWardenWarpApply">
+      <Charge>
+        <CountMax value="1"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <Link value="APRogueTemplarWardensGlobal"/>
+        <Location value="Player"/>
+      </Charge>
+      <Button DefaultButtonFace="APRogueHireTemplarWardens" State="Restricted" Requirements="APRogueHaveTemplarWardens"/>
+      <Unit value="APRogueMercZealotTemplarWarden"/>
+      <Unit value="APRogueMercZealotTemplarWarden"/>
+      <Location value="Source"/>
+    </InfoArray>
+    <InfoArray index="Train2" Effect="APRogueMercWardenWarpApply">
+      <Charge>
+        <CountMax value="2"/>
+        <CountStart value="2"/>
+        <CountUse value="1"/>
+        <Link value="APRogueMercZZ14Charges"/>
+        <Location value="Player"/>
+      </Charge>
+      <Cooldown Link="APRogueMercZZ14Cooldown" Location="Player" TimeUse="180"/>
+      <Button DefaultButtonFace="HireAPRogueMercZZ14" State="Restricted" Requirements="HaveAPRogueMercZZ14"/>
+      <Unit value="APRogueMercZZ14"/>
+      <Unit value="APRogueMercZZ14"/>
+      <Unit value="APRogueMercZZ14"/>
+      <Unit value="APRogueMercZZ14"/>
+      <Location value="Source"/>
+    </InfoArray>
+    <InfoArray index="Train3" Effect="APRogueMercWardenWarpApply">
+      <Charge>
+        <CountMax value="2"/>
+        <CountStart value="2"/>
+        <CountUse value="1"/>
+        <Link value="APRogueMercRI13Charges"/>
+        <Location value="Player"/>
+      </Charge>
+      <Cooldown Link="APRogueMercRI13Cooldown" Location="Player" TimeUse="180"/>
+      <Button DefaultButtonFace="HireAPRogueMercRI13" State="Restricted" Requirements="HaveAPRogueMercRI13"/>
+      <Unit value="APRogueMercRI13"/>
+      <Unit value="APRogueMercRI13"/>
+      <Location value="Source"/>
+      <Resource index="Vespene" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train4" Effect="APRogueMercWardenWarpApply">
+      <Charge>
+        <CountMax value="2"/>
+        <CountStart value="2"/>
+        <CountUse value="1"/>
+        <Link value="APRogueMercHS16Charges"/>
+        <Location value="Player"/>
+      </Charge>
+      <Cooldown Link="APRogueMercHS16Cooldown" Location="Player" TimeUse="180"/>
+      <Button DefaultButtonFace="HireAPRogueMercHS16" State="Restricted" Requirements="HaveAPRogueMercHS16"/>
+      <Unit value="APRogueMercHS16"/>
+      <Unit value="APRogueMercHS16"/>
+      <Location value="Source"/>
+    </InfoArray>
+  </CAbilTrain>
+  <CAbilBuild id="APRogueBuildProtossMercenaryStructure">
+    <SharedFlags index="IgnoreProduceLimit" value="1"/>
+    <Range value="20"/>
+    <FlagArray index="PeonMaintained" value="0"/>
+    <FlagArray index="PeonDisableCollision" value="0"/>
+    <FlagArray index="PeonDisableAbils" value="0"/>
+    <FlagArray index="RequireFacing" value="0"/>
+    <FlagArray index="ShowProgress" value="1"/>
+    <InfoArray index="Build1">
+      <Unit value="APRogueProtossMercenaryStructure"/>
+      <Time value="30"/>
+      <Button DefaultButtonFace="APRogueBuildProtossMercenaryStructure" State="Restricted"/>
+    </InfoArray>
+  </CAbilBuild>
+  <CAbilBuild id="APRogueBuildMercenaryContracts">
+    <FlagArray index="PeonDisableCollision" value="1"/>
+    <FlagArray index="PeonMaintained" value="0"/>
+    <InfoArray index="Build1" Unit="AP_MercCompound" Time="30">
+      <Button DefaultButtonFace="AP_MercCompound" State="Restricted" Requirements="APRogueCanBuildTerranMercenaryStructure"/>
+    </InfoArray>
+    <InfoArray index="Build2" Unit="AP_ZergMercenaryCompound" Time="30">
+      <Button DefaultButtonFace="AP_ZergMercenaryCompound" State="Restricted" Requirements="APRogueCanBuildZergMercenaryStructure"/>
+    </InfoArray>
+  </CAbilBuild>
+  <CAbilBuild id="AP_YggdrasilBuild">
+    <InfoArray index="Build22" Unit="AP_ZergMercenaryCompound" Time="12">
+      <Cooldown TimeStart="1" TimeUse="3"/>
+      <Button DefaultButtonFace="AP_YggdrasilPredatorNest" Requirements="APRogueCanBuildZergMercenaryStructure"/>
+    </InfoArray>
+  </CAbilBuild>
+</Catalog>

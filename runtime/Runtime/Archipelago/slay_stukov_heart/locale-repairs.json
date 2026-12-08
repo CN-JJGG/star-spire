@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "purpose": "Reviewed locale-only native tooltip repairs; numeric values remain catalog expressions.",
+  "locales": {
+    "zhCN": [
+      {
+        "key": "Behavior/Tooltip/AP_SH_GhostHoldFire",
+        "mode": "fill",
+        "value": "该单位正在停火，不会自动攻击。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_LurkerHoldFire",
+        "mode": "fill",
+        "value": "该单位正在停火，不会自动攻击。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_LurkerHoldFireB",
+        "mode": "fill",
+        "value": "该单位正在停火，不会自动攻击。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_MZAleksanderAirMindControl",
+        "mode": "fill",
+        "value": "该单位已被亚历山大号控制。超出控制范围或亚历山大号坠毁时，控制效果结束。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_MZAleksanderInfestedSwarmTarget",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,StukovAleksanderInfestedSwarmTarget,",
+            "Behavior,MZAleksanderInfestedSwarmTarget,"
+          ]
+        ],
+        "basis": "Actual MZAleksanderInfestedSwarmTarget buff: DamageTakenFraction[Melee] = -0.2."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_NeuralTimedLife",
+        "mode": "fill",
+        "value": "代谢停止效果结束后，该单位将死亡。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_Recovering",
+        "mode": "fill",
+        "value": "该单位正在恢复，恢复结束后将复活。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SOAMapWideChronoPassiveTarget",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,SOAMapWideChronoPassiveTarget,Modification.RateMultiplierArray[Progress]-1*100",
+            "(Behavior,SOAMapWideChronoPassiveTarget,Modification.RateMultiplierArray[Progress]-1)*100"
+          ],
+          [
+            "Behavior,AP_SH_SOAMapWideChronoPassiveTarget,Modification.RateMultiplierArray[Progress]-1*100",
+            "(Behavior,AP_SH_SOAMapWideChronoPassiveTarget,Modification.RateMultiplierArray[Progress]-1)*100"
+          ]
+        ],
+        "basis": "A 1.15 rate multiplier means (rate-1)*100, not rate-100."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_CloakOnBattlecruiser",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,ReaperCloak,",
+            "Behavior,BattlecruiserCloak,"
+          ],
+          [
+            "Unit,AP_SH_Reaper,",
+            "Unit,AP_SH_InfestedBattlecruiser,"
+          ],
+          [
+            "Unit,Reaper,",
+            "Unit,InfestedBattlecruiser,"
+          ]
+        ],
+        "basis": "BattlecruiserrCloak applies BattlecruiserCloak; infested battlecruiser EnergyRegenRate is 0.5625."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_Irradiate",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Effect,AP_SH_IrradiatePeriodicDamage,Amount*Behavior,Irradiate,Duration)",
+            "Effect,IrradiatePeriodicDamage,Amount*Behavior,Irradiate,Duration/Behavior,Irradiate,Period"
+          ],
+          [
+            "Effect,IrradiatePeriodicDamage,Amount*Behavior,Irradiate,Duration)",
+            "Effect,IrradiatePeriodicDamage,Amount*Behavior,Irradiate,Duration/Behavior,Irradiate,Period"
+          ]
+        ],
+        "basis": "Remove unmatched parenthesis and calculate periodic damage using actual Duration/Period."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderInfestedMissilePods",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Effect,InfestedMissilePodsDamage,AttributeBonus[0]",
+            "Effect,MZAleksanderInfestedMissilePodsDamage,AttributeBonus[Light]"
+          ],
+          [
+            "Effect,InfestedMissilePodsDamage,",
+            "Effect,MZAleksanderInfestedMissilePodsDamage,"
+          ],
+          [
+            "Effect,InfestedMissilePodsCreatePersistent,",
+            "Effect,MZAleksanderInfestedMissilePodsCreatePersistent,"
+          ]
+        ],
+        "basis": "Actual ability Effect -> MZAleksanderInfestedMissilePodsCreatePersistent -> damage; 8 pulses, 6 damage, +4 Light per pulse."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderInfestedSwarmTarget",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,StukovAleksanderInfestedSwarmTarget,",
+            "Behavior,MZAleksanderInfestedSwarmTarget,"
+          ]
+        ],
+        "basis": "Actual MZAleksanderInfestedSwarmTarget buff: DamageTakenFraction[Melee] = -0.2."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderNeuralParasite",
+        "mode": "fill",
+        "value": "触须可控制被缠绕的非英雄敌方空中单位；目标超出控制范围或亚历山大号坠毁时，控制效果结束。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderYamatoCannon",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Effect,StukovAleksanderYamatoCannonDamage,",
+            "Effect,MZAleksanderYamatoCannonDamage,"
+          ],
+          [
+            "corrupted Tamato blast",
+            "corrupted Yamato blast"
+          ]
+        ],
+        "basis": "Actual ability effect chain ends in MZAleksanderYamatoCannonDamage (Amount 600)."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_NoxiousCloud",
+        "mode": "replace",
+        "replacements": [
+          [
+            "(Effect,NoxiousFumesDamage,Amount) / Behavior,TimeScaleConversionBehavior,Duration)",
+            "(Effect,NoxiousFumesDamage,Amount) / Behavior,TimeScaleConversionBehavior,Duration"
+          ]
+        ],
+        "basis": "Remove donor unmatched closing parenthesis without changing values."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_ParalyticSpines",
+        "mode": "replace",
+        "replacements": [
+          [
+            "刺蛇的攻击将导致目标的移动和攻击速度减慢",
+            "刺蛇的攻击将导致目标的攻击速度减慢"
+          ],
+          [
+            "Modification.MoveSpeedMultiplier",
+            "Modification.AttackSpeedMultiplier"
+          ]
+        ],
+        "basis": "Native ParalyticSpines only modifies AttackSpeedMultiplier (0.8)."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_ProductEliteMercenaryPage",
+        "mode": "fill",
+        "value": "查看可雇佣的精英感染部队。",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_QueenMPSpawnBroodlings",
+        "mode": "replace",
+        "replacements": [
+          [
+            "击杀敌方地面或空中单位",
+            "击杀敌方生物地面单位"
+          ],
+          [
+            "<n/></n><c val=\"#ColorAttackInfo\">巨型和英雄单位免疫。",
+            "<n/><n/><c val=\"#ColorAttackInfo\">巨型和英雄单位免疫。</c>"
+          ]
+        ],
+        "basis": "Actual target filters exclude Air and Mechanical; repair malformed closing markup."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_WraithCloak",
+        "mode": "replace",
+        "replacements": [
+          [
+            "VitalRegenArray[2]",
+            "VitalRegenArray[Energy]"
+          ]
+        ],
+        "basis": "Catalog.xsd VitalRegenArray.index is simple_EUnitVital; use the named Energy index."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_CloakOnBattlecruiser",
+        "mode": "replace",
+        "replacements": [
+          [
+            "VitalRegenArray[2]",
+            "VitalRegenArray[Energy]"
+          ]
+        ],
+        "basis": "Catalog.xsd VitalRegenArray.index is simple_EUnitVital; use the named Energy index."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_CloakOnLiberator",
+        "mode": "replace",
+        "replacements": [
+          [
+            "VitalRegenArray[2]",
+            "VitalRegenArray[Energy]"
+          ]
+        ],
+        "basis": "Catalog.xsd VitalRegenArray.index is simple_EUnitVital; use the named Energy index."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_InfestedPerditionTurret",
+        "mode": "exact",
+        "value": "末日行者的潜地炮塔形态。敌人靠近时出土，以火焰攻击地面目标；可恢复为末日行者。",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "自动防御炮塔。附近无敌人时钻地。<n/><n/><c val=\"#ColorAttackInfo\">可以对地。</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_SIPerditionTurretUnderground",
+        "mode": "exact",
+        "value": "末日行者的潜地炮塔形态。敌人靠近时出土，以火焰攻击地面目标；可恢复为末日行者。",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "自动防御炮塔。附近无敌人时钻地。<n/><n/><c val=\"#ColorAttackInfo\">可以对地。</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MorphtoPerditionTurret",
+        "mode": "exact",
+        "value": "潜地部署为末日炮塔，以火焰攻击地面目标。",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "自动防御炮塔。附近无敌人时钻地。<n/><n/><c val=\"#ColorAttackInfo\">可以对地。</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MorphtoPerditionWalker",
+        "mode": "exact",
+        "value": "恢复为末日行者，可移动并以火焰攻击地面目标。",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "专精的反步兵攻击者。<n/><n/><c val=\"#ColorAttackInfo\">可以对地。</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_InfestedFirebat",
+        "mode": "exact",
+        "value": "对地火焰步兵，可潜地部署为末日炮塔。",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "专精的反步兵攻击者。可变异为被感染的末日炮塔。<n/><n/><c val=\"#ColorAttackInfo\">可以对地。</c>"
+      }
+    ],
+    "enUS": [
+      {
+        "key": "Behavior/Name/AP_SH_330mmBarrageCannons",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "330mmBarrageCannons",
+        "value": "330mm Barrage Cannon"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_BansheeCloak",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "BansheeCloak",
+        "value": "Cloak"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_DevastatingShotExtraDamage",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "DevastatingShotExtraDamage",
+        "value": "Corrosive Blast"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_FungalGrowth",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "FungalGrowth",
+        "value": "Fungal Growth"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_GhostHoldFire",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "GhostHoldFire",
+        "value": "Hold Fire"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_HydraliskFrenzy",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "HydraliskFrenzy",
+        "value": "Frenzy"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_Irradiate",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "Irradiate",
+        "value": "Irradiated"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_LockOn",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "LockOn",
+        "value": "Lock On Target"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_LurkerHoldFire",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "LurkerHoldFire",
+        "value": "Lurker Hold Fire"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_LurkerHoldFireB",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "LurkerHoldFireB",
+        "value": "Hold Fire"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_NPSwarm",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "NPSwarm",
+        "value": "Parasitic Domination"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_NeuralParasite",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "NeuralParasite",
+        "value": "Neural Parasite"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_NeuralTimedLife",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "NeuralTimedLife",
+        "value": "Metabolic Shutdown"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_PersonalCloakingFree",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "PersonalCloakingFree",
+        "value": "Cloak"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_QueenBurstHeal",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "QueenBurstHeal",
+        "value": "Rapid Transfusion"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_QueenMPEnsnare",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "QueenMPEnsnare",
+        "value": "Ensnare"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_QueenSpawnLarvaTimer",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "QueenSpawnLarvaTimer",
+        "value": "Spawn Larvae"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_SOAHeroicShieldImmunity",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SOAHeroicShieldImmunity",
+        "value": "Guardian Shell"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_SOAHeroicShieldWeakness",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SOAHeroicShieldWeakness",
+        "value": "Recently Protected"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_SOARepairBeam",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SOARepairBeam",
+        "value": "Reconstruction Beam"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_SeekerMissile",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SeekerMissile",
+        "value": "Seeker Missile"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_Stimpack",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "Stimpack",
+        "value": "Stimpack"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_StukovRegenAuraTarget",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "StukovRegenAuraTarget",
+        "value": "Stukov Regeneration Aura"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_SuperStim",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SuperStim",
+        "value": "Super Stimpack"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_SwarmQueenParasiticInvasion",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SwarmQueenParasiticInvasion",
+        "value": "Consume Host"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_UltraliskBurrowChargeStun",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "UltraliskBurrowChargeStun",
+        "value": "Burrow Charge Stun"
+      },
+      {
+        "key": "Behavior/Name/AP_SH_ZerglingSunder",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "ZerglingSunder",
+        "value": "Sundered"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_330mmBarrageCannons",
+        "mode": "fill",
+        "value": "Target is currently stunned and unable to use any abilities.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\liberty.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_BansheeCloak",
+        "mode": "fill",
+        "value": "This unit is cloaked and will only be revealed by detectors or effects.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\liberty.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_BansheePermanentCloak",
+        "mode": "fill",
+        "value": "This unit is cloaked and will only be revealed by detectors or effects.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_BattlecruiserCloak",
+        "mode": "fill",
+        "value": "This unit is cloaked and will only be revealed by detectors or effects.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_DevastatingShotExtraDamage",
+        "mode": "fill",
+        "value": "Taking extra damage.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_FungalGrowth",
+        "mode": "fill",
+        "value": "Target is affected by Fungal Growth. Target is detected and cannot move.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\liberty.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_GhostHoldFire",
+        "mode": "fill",
+        "value": "This unit is holding fire and will not attack automatically.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_HydraliskFrenzy",
+        "mode": "fill",
+        "value": "Attack speed increased.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_Irradiate",
+        "mode": "fill",
+        "value": "Irradiated unit. All Biological units in or near the radiation field will take damage.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\liberty.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_LiberatorCloak",
+        "mode": "fill",
+        "value": "This unit is cloaked and will only be revealed by detectors or effects.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_LockOn",
+        "mode": "fill",
+        "value": "This unit has been targeted by a Cyclone's Lock On ability.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\void.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_LurkerHoldFire",
+        "mode": "fill",
+        "value": "This unit is holding fire and will not attack automatically.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_LurkerHoldFireB",
+        "mode": "fill",
+        "value": "This unit is holding fire and will not attack automatically.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_MZAleksanderAirMindControl",
+        "mode": "fill",
+        "value": "This unit is controlled by the Aleksander. Control ends if it moves out of range or the Aleksander crashes.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_MZAleksanderInfestedSwarmTarget",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,StukovAleksanderInfestedSwarmTarget,",
+            "Behavior,MZAleksanderInfestedSwarmTarget,"
+          ]
+        ],
+        "basis": "Actual MZAleksanderInfestedSwarmTarget buff: DamageTakenFraction[Melee] = -0.2."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_NPSwarm",
+        "mode": "fill",
+        "value": "This unit is being controlled by the Swarm.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_NeuralParasite",
+        "mode": "fill",
+        "value": "This unit is being controlled through Neural Parasite.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\liberty.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_NeuralTimedLife",
+        "mode": "fill",
+        "value": "This unit will die when Metabolic Shutdown expires.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_PersonalCloakingFree",
+        "mode": "fill",
+        "value": "This unit is cloaked and will only be revealed by detectors or effects.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\liberty.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_QueenBurstHeal",
+        "mode": "fill",
+        "value": "Regenerating life.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_QueenMPEnsnare",
+        "mode": "fill",
+        "value": "Unit's movement speed is slowed.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\void.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_QueenSpawnLarvaTimer",
+        "mode": "fill",
+        "value": "This structure is spawning additional Larvae.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\liberty.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_Recovering",
+        "mode": "fill",
+        "value": "This unit is recovering and will revive when recovery ends.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_RegenerativeBioSteelBanshee",
+        "mode": "fill",
+        "value": "This unit is regenerating life.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_RegenerativeBioSteelBattlecruiser",
+        "mode": "fill",
+        "value": "This unit is regenerating life.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_RegenerativeBioSteelLiberator",
+        "mode": "fill",
+        "value": "This unit is regenerating life.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_RegenerativeBioSteelSiegeTank",
+        "mode": "fill",
+        "value": "This unit is regenerating life.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SOAHeroicShieldImmunity",
+        "mode": "fill",
+        "value": "This unit is immune to damage.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\void.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SOAHeroicShieldWeakness",
+        "mode": "fill",
+        "value": "This unit cannot be affected by Guardian Shell.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\void.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SOAMapWideChronoPassiveTarget",
+        "mode": "fill",
+        "value": "Production speed increased by <d ref=\"(Behavior,SOAMapWideChronoPassiveTarget,Modification.RateMultiplierArray[Progress]-1)*100\"/>%.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SOARepairBeam",
+        "mode": "fill",
+        "value": "This unit or structure is being healed.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\void.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SeekerMissile",
+        "mode": "fill",
+        "value": "This unit is being targeted by a Seeker Missile.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\void.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_Stimpack",
+        "mode": "fill",
+        "value": "This unit moves and attacks more quickly while under the effects of Stimpack.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\liberty.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_StukovInfestedDiamondbackSnare",
+        "mode": "fill",
+        "value": "This unit is grounded and cannot move.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_StukovRegenAuraTarget",
+        "mode": "fill",
+        "value": "Life regeneration increased.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SuperStim",
+        "mode": "fill",
+        "value": "This unit moves and attacks more quickly while under the effects of Super Stimpack.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_SwarmQueenParasiticInvasion",
+        "mode": "fill",
+        "value": "This unit is being controlled through Parasitic Invasion.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_UltraliskBurrowChargeStun",
+        "mode": "fill",
+        "value": "This unit is stunned.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Behavior/Tooltip/AP_SH_ZerglingSunder",
+        "mode": "fill",
+        "value": "This unit receives extra damage from ranged attacks.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Name/AP_SH_330mmBarrageCannons",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "330mmBarrageCannons",
+        "value": "330mm Barrage Cannon"
+      },
+      {
+        "key": "Button/Name/AP_SH_AresClassWeaponsSystem",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "AresClassWeaponsSystem",
+        "value": "Ares-Class Targeting System"
+      },
+      {
+        "key": "Button/Name/AP_SH_HercGrapple",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "HercGrapple",
+        "value": "Grapple"
+      },
+      {
+        "key": "Button/Name/AP_SH_Hyperjump",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "Hyperjump",
+        "value": "Tactical Jump"
+      },
+      {
+        "key": "Button/Name/AP_SH_NPSwarm",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "NPSwarm",
+        "value": "Parasitic Domination"
+      },
+      {
+        "key": "Button/Name/AP_SH_QueenMPSpawnBroodlings",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "QueenMPSpawnBroodlings",
+        "value": "Spawn Broodlings"
+      },
+      {
+        "key": "Button/Name/AP_SH_RavagerCorrosiveBile",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "RavagerCorrosiveBile",
+        "value": "Corrosive Bile"
+      },
+      {
+        "key": "Button/Name/AP_SH_SpiderMine",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SpiderMine",
+        "value": "Deploy Spider Mine"
+      },
+      {
+        "key": "Button/Name/AP_SH_SwarmQueenParasiticInvasion",
+        "mode": "exact",
+        "basis": "Restore same-locale official name from fallback ID.",
+        "expected": "SwarmQueenParasiticInvasion",
+        "value": "Parasitic Invasion"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_330mmBarrageCannons",
+        "mode": "fill",
+        "value": "Stuns all enemies in a small area. Deals <d ref=\"Effect,330mmBarrageCannonsPersistent,PeriodCount * Effect,330mmBarrageCannonsDamage,Amount\"/> damage over <d ref=\"Effect,330mmBarrageCannonsPersistent,PeriodCount * Effect,330mmBarrageCannonsPersistent,PeriodicPeriodArray[0]\"/> seconds in a larger area.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\liberty.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_AresClassWeaponsSystem",
+        "mode": "fill",
+        "value": "Increases missile range by 3 and Autocannon range by 1.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\liberty.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_CloakOnBattlecruiser",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,ReaperCloak,",
+            "Behavior,BattlecruiserCloak,"
+          ],
+          [
+            "Unit,AP_SH_Reaper,",
+            "Unit,AP_SH_InfestedBattlecruiser,"
+          ],
+          [
+            "Unit,Reaper,",
+            "Unit,InfestedBattlecruiser,"
+          ]
+        ],
+        "basis": "BattlecruiserrCloak applies BattlecruiserCloak; infested battlecruiser EnergyRegenRate is 0.5625."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_HercGrapple",
+        "mode": "fill",
+        "value": "Pulls the HERC to the target location.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\void.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_Hyperjump",
+        "mode": "fill",
+        "value": "Warps to the target location. The Battlecruiser is invulnerable while warping.<n/><n/><c val=\"#ColorAttackInfo\">Does not require vision.</c>",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\void.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderInfestedMissilePods",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Effect,InfestedMissilePodsDamage,AttributeBonus[0]",
+            "Effect,MZAleksanderInfestedMissilePodsDamage,AttributeBonus[Light]"
+          ],
+          [
+            "Effect,InfestedMissilePodsDamage,",
+            "Effect,MZAleksanderInfestedMissilePodsDamage,"
+          ],
+          [
+            "Effect,InfestedMissilePodsCreatePersistent,",
+            "Effect,MZAleksanderInfestedMissilePodsCreatePersistent,"
+          ]
+        ],
+        "basis": "Actual ability Effect -> MZAleksanderInfestedMissilePodsCreatePersistent -> damage; 8 pulses, 6 damage, +4 Light per pulse."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderInfestedSwarmTarget",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Behavior,StukovAleksanderInfestedSwarmTarget,",
+            "Behavior,MZAleksanderInfestedSwarmTarget,"
+          ]
+        ],
+        "basis": "Actual MZAleksanderInfestedSwarmTarget buff: DamageTakenFraction[Melee] = -0.2."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderNeuralParasite",
+        "mode": "fill",
+        "value": "Takes control of eligible non-heroic enemy air units caught by its tentacles. Control ends if the target moves out of range or the Aleksander crashes.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MZAleksanderYamatoCannon",
+        "mode": "replace",
+        "replacements": [
+          [
+            "Effect,StukovAleksanderYamatoCannonDamage,",
+            "Effect,MZAleksanderYamatoCannonDamage,"
+          ],
+          [
+            "corrupted Tamato blast",
+            "corrupted Yamato blast"
+          ]
+        ],
+        "basis": "Actual ability effect chain ends in MZAleksanderYamatoCannonDamage (Amount 600)."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_NPSwarm",
+        "mode": "fill",
+        "value": "Target unit is permanently controlled by the Swarm.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_Overlord",
+        "mode": "fill",
+        "value": "Increases supply. Supply allows you to create more units.<n/><n/><c val=\"ffff8a\">Cannot attack.</c>",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_ProductEliteMercenaryPage",
+        "mode": "fill",
+        "value": "View the elite infested mercenaries available for hire.",
+        "basis": "Native behavior state/effect/command-card chain; reviewed same-locale wording."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_QueenMPSpawnBroodlings",
+        "mode": "fill",
+        "value": "Kills target biological unit and spawns <d ref=\"Effect,QueenMPSpawnBroodlingsCreate,SpawnCount\"/> Broodlings.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\void.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_RavagerCorrosiveBile",
+        "mode": "fill",
+        "value": "Launch a missile at the target location, dealing <d ref=\"Effect,RavagerCorrosiveBileDamage,Amount\"/> damage to all units in the area upon impact.<n/><n/><c val=\"#ColorAttackInfo\">Can destroy Protoss Force Fields.</c>",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\mods\\void.sc2mod\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_SpiderMine",
+        "mode": "fill",
+        "value": "Spider Mines pursue enemy units that come in range, and detonate for heavy area damage. Buried Spider Mines can only be seen by enemy Detectors.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\liberty.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_SwarmQueenParasiticInvasion",
+        "mode": "fill",
+        "value": "Infests target with a parasite that devours the unit so the Swarm Queen gains biomass.",
+        "basis": "StarCraftIIAgent\\DataEditorXML\\SC2GameDataComponents\\campaigns\\swarm.sc2campaign\\enUS.SC2Data\\LocalizedData\\GameStrings.txt"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_WraithCloak",
+        "mode": "replace",
+        "replacements": [
+          [
+            "VitalRegenArray[2]",
+            "VitalRegenArray[Energy]"
+          ]
+        ],
+        "basis": "Catalog.xsd VitalRegenArray.index is simple_EUnitVital; use the named Energy index."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_CloakOnBattlecruiser",
+        "mode": "replace",
+        "replacements": [
+          [
+            "VitalRegenArray[2]",
+            "VitalRegenArray[Energy]"
+          ]
+        ],
+        "basis": "Catalog.xsd VitalRegenArray.index is simple_EUnitVital; use the named Energy index."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_CloakOnLiberator",
+        "mode": "replace",
+        "replacements": [
+          [
+            "VitalRegenArray[2]",
+            "VitalRegenArray[Energy]"
+          ]
+        ],
+        "basis": "Catalog.xsd VitalRegenArray.index is simple_EUnitVital; use the named Energy index."
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_InfestedPerditionTurret",
+        "mode": "exact",
+        "value": "Burrowed turret form of the Perdition Walker. Emerges to burn nearby ground enemies and can return to walker form.",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "Automated defensive turret. Burrows when there are no enemies nearby.<n/><n/><c val=\"#ColorAttackInfo\">Can attack ground units.</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_SIPerditionTurretUnderground",
+        "mode": "exact",
+        "value": "Burrowed turret form of the Perdition Walker. Emerges to burn nearby ground enemies and can return to walker form.",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "Automated defensive turret. Burrows when there are no enemies nearby.<n/><n/><c val=\"#ColorAttackInfo\">Can attack ground units.</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MorphtoPerditionTurret",
+        "mode": "exact",
+        "value": "Burrow and deploy as an Infested Perdition Turret to burn ground enemies.",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "Automated defensive turret. Burrows when there are no enemies nearby.<n/><n/><c val=\"#ColorAttackInfo\">Can attack ground units.</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_MorphtoPerditionWalker",
+        "mode": "exact",
+        "value": "Return to Perdition Walker form, able to move and burn ground enemies.",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "Specialized anti-infantry attacker.<n/><n/><c val=\"#ColorAttackInfo\">Can attack ground units.</c>"
+      },
+      {
+        "key": "Button/Tooltip/AP_SH_InfestedFirebat",
+        "mode": "exact",
+        "value": "Flame infantry that can burrow and deploy as Perdition Turrets.",
+        "basis": "InfestedFirebat -> PerditionTurretMorphPlacement -> InfestedPerditionTurret <-> SIPerditionTurretUnderground; both turret forms -> MorphtoPerditionWalker -> InfestedFirebat.",
+        "expected": "Specialized anti-infantry attacker. Can morph to Infested Perdition Turrets.<n/><n/><c val=\"#ColorAttackInfo\">Can attack ground units.</c>"
+      }
+    ]
+  }
+}

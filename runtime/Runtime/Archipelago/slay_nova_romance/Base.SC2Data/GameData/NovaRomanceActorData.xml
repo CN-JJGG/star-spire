@@ -1,0 +1,484 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CActorModel default="1" id="APRogueSpineTentacleAnimationBase">
+        <Model value="LeviathanTentacle"/>
+        <Host Subject="_Selectable"/>
+        <HostedAttaches Name="TentacleAttack">
+            <AttachQuery Methods="Weapon"/>
+        </HostedAttaches>
+        <Inherits index="BaseModelScale" value="1"/>
+        <Inherits index="CloakEffect" value="1"/>
+        <Inherits index="Opacity" value="1"/>
+        <Inherits index="Scale" value="1"/>
+        <Inherits index="Visibility" value="1"/>
+        <On Terms="ActorCreation" Send="$Stand PlayForever"/>
+        <!--On Terms="ActorCreation" Send="SetScale 0.5"/-->
+        <On Terms="Signal.*.Attack" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="Signal.*.TentacleRetracted" Send="AnimBracketStop Attack"/>
+        <On Terms="Signal.*.TentacleRetracted" Send="RefClear TentacleAttack"/>
+        <On Terms="UnitDeath" Send="$Death"/>
+        <On Terms="UnitDeath" Send="Create TentacleDeathSound"/>
+        <On Terms="AnimDone; AnimName Death" Send="Destroy"/>
+    </CActorModel>
+    <CActorUnit id="APRogueLoveCrystal" parent="GenericUnitStandard" unitName="APRogueLoveCrystal">
+        <Model value="APRogueRomance_ArchonMerge"/>
+        <PortraitModel value="ArchonPortrait"/>
+        <UnitIcon value="Assets\Textures\btn-unit-protoss-archon.dds"/>
+        <BarWidth value="60"/>
+        <BarHeight value="4"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart Merging Birth Stand Death"/>
+        <StatusBarFlags index="Duration" value="1"/>
+    </CActorUnit>
+    <CActorSound id="APRogueLoveStartSound" parent="SoundOneShot">
+        <Sound value="APRogueRomance_HighTemplar_ArchonWarp"/>
+        <On Terms="UnitBirth.APRogueLoveCrystal" Send="Create"/>
+    </CActorSound>
+    <CActorModel id="APRogueLoveStartModel" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueRomance_ArchonMergeStart"/>
+        <On Terms="UnitBirth.APRogueLoveCrystal" Send="Create"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachOrigin"/>
+    </CActorModel>
+    <CActorUnit id="APRogueNovaTosh" parent="GenericUnitBase" unitName="APRogueNovaTosh">
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Work"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="WeaponStop.*.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Work"/>
+        <On Terms="Abil.APRogueBoyfriend_MindBlast.SourceCastStart" Send="$Spell,B NonLooping"/>
+        <On Terms="Abil.APRogueBoyfriend_Consumption.SourceCastStart" Send="$Spell"/>
+        <On Terms="Abil.APRogueBoyfriend_Consumption.SourceCastStart" Send="Create APRogueBoyfriend_ConsumptionSound"/>
+        <DeathArray index="Normal" ModelLink="APRogueBoyfriend_ToshDeath" SoundLink="Tosh_Death"/>
+        <PortraitModel value="ToshPortrait"/>
+        <WalkAnimMoveSpeed value="3"/>
+        <BuildModel value="APRogueBoyfriend_ToshTeleportIn"/>
+        <BarWidth value="40"/>
+        <BarOffset value="40"/>
+        <UnitIcon value="Assets\Textures\BTN-Unit-Terran-Tosh.dds"/>
+        <HeroIcon value="Assets\Textures\ui-heroicon-tosh.dds"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-Tosh.dds"/>
+        </GroupIcon>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-Tosh.dds"/>
+        </Wireframe>
+        <UnitBorderNormalColor value="150,150,150"/>
+        <UnitBorderSubgroupColor value="255,255,255"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel0.dds"/>
+        <ShieldArmorIcon value="Assets\Textures\btn-ability-terran-defensivematrix.dds"/>
+        <UnitKillRank Text="UnitKillRank/APRogueNovaTosh"/>
+        <Aliases value="_UnitSmall"/>
+        <Model value="APRogueNovaTosh"/>
+        <SoundArray index="What" value="Tosh_What"/>
+        <SoundArray index="Yes" value="Tosh_Yes"/>
+        <SoundArray index="Pissed" value="Tosh_Pissed"/>
+        <SoundArray index="Ready" value="Tosh_Ready"/>
+        <SoundArray index="Attack" value="Tosh_Attack"/>
+    </CActorUnit>
+    <CActorModel id="APRogueBoyfriend_MindBlastImpact" parent="ModelAnimationStyleOneShot">
+        <On Terms="Effect.APRogueBoyfriend_MindBlastSearch.Start" Send="Create"/>
+        <Model value="APRogueBoyfriend_MindBlastImpact"/>
+    </CActorModel>
+    <CActorSound id="APRogueBoyfriend_MindSplatterExplodeSound" parent="SoundOneShot">
+        <On Terms="Effect.APRogueBoyfriend_MindBlast.Start" Send="Create"/>
+        <Sound value="MindSplatterExplodeSound"/>
+    </CActorSound>
+    <CActorModel id="APRogueBoyfriend_MindBlastExplosion" parent="ModelAnimationStyleOneShot">
+        <On Terms="Effect.APRogueBoyfriend_MindBlast.Start; At Target" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachHead"/>
+        <Model value="APRogueBoyfriend_MindBlastExplosion"/>
+    </CActorModel>
+    <CActorSound id="APRogueBoyfriend_ConsumptionSound" parent="SoundOneShot">
+        <Sound value="ConsumptionSound"/>
+    </CActorSound>
+    <CActorList id="APRogueBoyfriend_HeroDetectorList">
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadar.On" Send="Create"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadar.Off" Send="Destroy"/>
+        <On Terms="Signal.*.AddMe" Send="RefSetFromMsg ::actor.DetectorToAdd ::Sender"/>
+        <On Terms="Signal.*.AddMe" Send="ListAdd ::actor.DetectorToAdd"/>
+        <On Terms="Signal.*.AddMe; Selected" Target="::actor.DetectorToAdd" Send="SetVisibility 1"/>
+        <On Terms="Signal.*.RemoveMe" Send="RefSetFromMsg ::actor.DetectorToRemove ::Sender"/>
+        <On Terms="Signal.*.RemoveMe" Send="ListRemove ::actor.DetectorToRemove"/>
+        <On Terms="SelectionLocalUpdate.*.Start" Target="::Contents" Send="SetVisibility 1"/>
+        <On Terms="SelectionLocalUpdate.*.Stop" Target="::Contents" Send="SetVisibility"/>
+    </CActorList>
+    <CActorRange id="APRogueBoyfriend_HeroDetectorRadarRange_Detector12">
+        <Behavior value="Detector12"/>
+        <Terms value="Cap 1"/>
+        <IconArcLength value="1.250000"/>
+        <On Terms="Effect.APRogueBoyfriend_HeroDetectorRadarDetected.Start; At Target; ValidateUnit HasDetector12" Send="Create"/>
+        <On Terms="Effect.APRogueBoyfriend_HeroDetectorRadarDetected.Start" Send="RefSetFromRequest ::actor.TargetList APRogueBoyfriend_HeroDetectorList Implicit Find"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadarDetected.Off" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="SetVisibility"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadarDetected.On" Target="::actor.TargetList" Send="Signal AddMe"/>
+        <On Terms="ActorDestruction" Target="::actor.TargetList" Send="Signal RemoveMe"/>
+    </CActorRange>
+    <CActorRange id="APRogueBoyfriend_HeroDetectorRadarRange_Detector11">
+        <Behavior value="Detector11"/>
+        <Terms value="Cap 1"/>
+        <IconArcLength value="1.250000"/>
+        <On Terms="Effect.APRogueBoyfriend_HeroDetectorRadarDetected.Start; At Target; ValidateUnit HasDetector11" Send="Create"/>
+        <On Terms="Effect.APRogueBoyfriend_HeroDetectorRadarDetected.Start" Send="RefSetFromRequest ::actor.TargetList APRogueBoyfriend_HeroDetectorList Implicit Find"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadarDetected.Off" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="SetVisibility"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadarDetected.On" Target="::actor.TargetList" Send="Signal AddMe"/>
+        <On Terms="ActorDestruction" Target="::actor.TargetList" Send="Signal RemoveMe"/>
+    </CActorRange>
+    <CActorRange id="APRogueBoyfriend_HeroDetectorRadarRange_Detector10">
+        <Behavior value="Detector10"/>
+        <Terms value="Cap 1"/>
+        <IconArcLength value="1.250000"/>
+        <On Terms="Effect.APRogueBoyfriend_HeroDetectorRadarDetected.Start; At Target; ValidateUnit HasDetector10" Send="Create"/>
+        <On Terms="Effect.APRogueBoyfriend_HeroDetectorRadarDetected.Start" Send="RefSetFromRequest ::actor.TargetList APRogueBoyfriend_HeroDetectorList Implicit Find"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadarDetected.Off" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="SetVisibility"/>
+        <On Terms="Behavior.APRogueBoyfriend_HeroDetectorRadarDetected.On" Target="::actor.TargetList" Send="Signal AddMe"/>
+        <On Terms="ActorDestruction" Target="::actor.TargetList" Send="Signal RemoveMe"/>
+    </CActorRange>
+    <CActorSound id="APRogueBoyfriend_VoodooShieldDeath" parent="SoundOneShot">
+        <On Terms="Behavior.APRogueBoyfriend_VoodooShield.Off" Send="Create"/>
+        <Sound value="Tosh_PsiShieldDeath"/>
+    </CActorSound>
+    <CActorSound id="APRogueBoyfriend_VoodooShieldBirth" parent="SoundOneShot">
+        <On Terms="Behavior.APRogueBoyfriend_VoodooShield.On" Send="Create"/>
+        <On Terms="Behavior.APRogueBoyfriend_VoodooShield.Off" Send="Destroy"/>
+        <Sound value="Tosh_PsiShieldBirth"/>
+    </CActorSound>
+    <CActorModel id="APRogueBoyfriend_VoodooShield" parent="ModelAnimationStyleContinuous">
+        <On Terms="Behavior.APRogueBoyfriend_VoodooShield.On" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart $BSD"/>
+        <On Terms="ActorCreation" Send="SetOpacity 0.500000"/>
+        <On Terms="Behavior.APRogueBoyfriend_VoodooShield.Off" Send="AnimBracketStop BSD"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="APRogueBoyfriend_VoodooShield"/>
+    </CActorModel>
+    <CActorSound id="APRogueBoyfriend_ConsumptionImpactSound" parent="SoundOneShot">
+        <Sound value="Tosh_ConsumptionImpact"/>
+        <On Terms="Effect.APRogueBoyfriend_ConsumptionDamage.Start" Send="Create"/>
+    </CActorSound>
+    <CActorModel id="APRogueBoyfriend_ConsumptionLaunchModel" parent="ModelAnimationStyleOneShot">
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachOrigin"/>
+        <On Terms="ActorCreation" Send="SetTintColor 255,0,150"/>
+        <On Terms="Effect.APRogueBoyfriend_ConsumptionDamage.Start; At Caster" Send="Create"/>
+        <Model value="APRogueBoyfriend_ConsumptionLaunchModel"/>
+    </CActorModel>
+    <CActorModel id="APRogueBoyfriend_ConsumptionImpactModel" parent="ModelAnimationStyleOneShot">
+        <On Terms="ActorCreation" Send="SetTintColor 255,0,0"/>
+        <On Terms="Effect.APRogueBoyfriend_ConsumptionDamage.Start" Send="Create"/>
+        <Model value="APRogueBoyfriend_ConsumptionImpactModel"/>
+    </CActorModel>
+    <CActorAction id="APRogueBoyfriend_ToshAttack" parent="GenericAttack" effectAttack="APRogueBoyfriend_ToshU">
+        <LaunchAssets Sound="Tosh_AttackLaunch"/>
+        <ContainerAssets Sound="Tosh_AttackLaunch"/>
+        <ImpactMap index="None" Sound="Tosh_AttackImpact"/>
+    </CActorAction>
+    <CActorUnit id="APRogueArtanisResurgenceUnit" parent="GenericUnitStandard" unitName="APRogueArtanisResurgenceUnit">
+        <Model value="APRogueRomance_ArtanisVoid"/>
+        <UnitIcon value="Assets\Textures\btn-unit-protoss-artanis.dds"/>
+        <DeathArray index="Normal" ModelLink="APRogueRomance_ArtanisVoidUlnarDeath"/>
+        <On Terms="Behavior.APRogueAiurResurgenceInvulnerable.On" Send="AnimBracketStart Work Spell,F,Start Spell,F Spell,F,End"/>
+        <On Terms="Behavior.APRogueAiurResurgenceStun.Off" Send="AnimBracketStop Work"/>
+    </CActorUnit>
+    <CActorModel id="APRogueAiurResurgenceVisual" parent="ModelAnimationStyleOneShotNoOrphan">
+        <Model value="APRogueRomance_ArtanisResurgenceChargeModel"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary SOp2DRotation"/>
+        <On Terms="Behavior.APRogueAiurResurgenceStun.Off" Send="Create"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+    </CActorModel>
+    <CActorSound id="APRogueAiurResurgenceSound" parent="SoundOneShot">
+        <Sound value="APRogueRomance_Artanis_ResurgenceExplode"/>
+        <On Terms="Behavior.APRogueAiurResurgenceStun.Off" Send="Create"/>
+    </CActorSound>
+    <CActorSound id="APRogueAiurResurgenceChargeSound" parent="SoundOneShot">
+        <Sound value="APRogueRomance_Artanis_ResurgenceCharge"/>
+        <On Terms="Behavior.APRogueAiurResurgenceStun.On" Send="Create"/>
+    </CActorSound>
+    <CActorMissile id="APRogueArtanisMissile" parent="GenericAttackMissile" unitName="APRogueArtanisMissile">
+        <Model value="APRogueRomance_ArtanisVoid"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorMissile>
+    <CActorMissile id="APRogueAiurReaverMissile" parent="GenericAttackMissile" unitName="APRogueAiurReaverMissile">
+        <Model value="AP_Reaver"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorMissile>
+    <CActorMissile id="APRogueAiurScarabMissile" parent="GenericAttackMissile" unitName="APRogueAiurScarabMissile">
+        <Model value="APRogueRomance_ArtanisVoid"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorMissile>
+    <CActorMissile id="APRogueAiurNativeScarabMissile" parent="GenericAttackMissile" unitName="APRogueAiurNativeScarabMissile">
+        <Model value="APRogueRomance_ArtanisVoid"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorMissile>
+    <CActorAction id="APRogueAiurAttack" parent="GenericAttack" effectLaunch="APRogueAiurLauncher" effectImpact="APRogueAiurLand">
+        <Missile value="APRogueArtanisMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <ImpactMap index="None"/>
+        <LaunchAssets Sound="APRogueRomance_Tempest_AirAttackLaunch"/>
+    </CActorAction>
+    <CActorAction id="APRogueAiurReaverAttack" parent="GenericAttack" effectLaunch="APRogueAiurReaverLauncher" effectImpact="APRogueAiurReaverLand">
+        <Missile value="APRogueAiurReaverMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <ImpactMap index="None"/>
+        <LaunchAssets Sound="APRogueRomance_Tempest_AirAttackLaunch"/>
+    </CActorAction>
+    <CActorAction id="APRogueAiurScarabAttack" parent="GenericAttack" effectLaunch="APRogueAiurScarabLauncher" effectImpact="APRogueAiurLand">
+        <Missile value="APRogueAiurScarabMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <ImpactMap index="None"/>
+        <LaunchAssets Sound="AP_Reaver_AttackLaunch"/>
+    </CActorAction>
+    <CActorAction id="APRogueAiurNativeScarabAttack" parent="GenericAttack" effectLaunch="APRogueAiurNativeScarabLauncher" effectImpact="APRogueAiurLand">
+        <Missile value="APRogueAiurNativeScarabMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <ImpactMap index="None"/>
+        <LaunchAssets Sound="AP_Reaver_AttackLaunch"/>
+    </CActorAction>
+    <CActorAction id="APRogueAiurScatterAttack" parent="GenericAttack" effectLaunch="APRogueAiurScatterLauncher" effectImpact="APRogueAiurLand">
+        <Missile value="APRogueAiurScarabMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <ImpactMap index="None"/>
+        <LaunchAssets Sound="AP_Reaver_AttackLaunch"/>
+    </CActorAction>
+    <CActorUnit id="APRogueAiurPayloadReaver" parent="GenericUnitStandard" unitName="APRogueAiurPayloadReaver">
+        <Model value="AP_Reaver"/>
+        <DeathArray index="Normal" ModelLink="AP_ReaverDeath" SoundLink="AP_Reaver_Death"/>
+    </CActorUnit>
+    <CActorUnit id="APRogueAiurScatterDummy" parent="GenericUnitStandard" unitName="APRogueAiurScatterDummy">
+        <Model value="AP_Reaver"/>
+        <On Terms="ActorCreation" Send="SetOpacity 0"/>
+        <BarHeight value="0"/>
+        <BarWidth value="0"/>
+    </CActorUnit>
+    <CActorMissile id="APRogueGloryMissile" parent="GenericAttackMissile" unitName="APRogueGloryMissile">
+        <Model value="AP_ZealotAiur"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+        <On Terms="ActorCreation" Send="SetOpacity 0"/>
+        <On Terms="ActorCreation" Send="Create APRogueGloryFlightBody"/>
+        <On Terms="ActorCreation" Send="Create APRogueGloryFlightWind"/>
+    </CActorMissile>
+    <CActorModel id="APRogueGloryFlightBody" parent="ModelAnimationStyleContinuous">
+        <Model value="AP_ZealotAiur"/>
+        <Host Subject="_Missile"/>
+        <Inherits index="Opacity" value="0"/>
+        <HostSiteOps Ops="SOpAttachOrigin SOpForwardNorth AP_ZealotWhirlwindRotator"/>
+        <On index="0" Terms="ActorCreation" Send="AnimPlay Whirlwind Attack,03 PlayForever"/>
+    </CActorModel>
+    <CActorModel id="APRogueGloryFlightWind" parent="ModelAnimationStyleContinuous">
+        <Model value="AP_VoidZealotWhirlwindSearchModel"/>
+        <Host Subject="_Missile"/>
+        <Inherits index="Opacity" value="0"/>
+        <HostSiteOps Ops="SOpAttachOrigin SOpForwardNorth"/>
+        <On index="0" Terms="ActorCreation" Send="AnimPlay Wind Birth PlayForever"/>
+    </CActorModel>
+    <CActorAction id="APRogueGloryAttack" parent="GenericAttack" effectLaunch="APRogueGloryLaunch" effectImpact="APRogueGloryLand">
+        <Missile value="APRogueGloryMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <LaunchAssets Sound="AP_DragoonVoid_AttackLaunch"/>
+        <ImpactMap index="None"/>
+    </CActorAction>
+    <CActorAction id="APRogueGloryBuildingAttack" parent="GenericAttack" effectLaunch="APRogueGloryBuildingLaunch" effectImpact="APRogueGloryBuildingSolarDamage">
+        <Missile value="APRogueGloryMissile"/>
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <ActionFlags index="LaunchForceSite" value="1"/>
+        <ImpactPointSiteOps Ops="SOpTargetPointStationary SOpUpDefault"/>
+        <LaunchAssets Sound="AP_DragoonVoid_AttackLaunch"/>
+        <ImpactMap index="None"/>
+    </CActorAction>
+    <CActorUnit id="AP_Dragoon">
+        <On Terms="WeaponStart.APRogueGloryGround.AttackStart" Send="TimerKill CoverDelay"/>
+        <On Terms="WeaponStart.APRogueGloryGround.AttackStart" Send="AnimClear CoverStand"/>
+        <On Terms="WeaponStart.APRogueGloryGround.AttackStart" Send="AnimPlay Cover Cover PlayForever"/>
+        <On Terms="WeaponStop.APRogueGloryGround.AttackStop" Send="TimerSet 4.000000 CoverDelay"/>
+    </CActorUnit>
+    <CActorUnit id="Dragoon">
+        <On Terms="WeaponStart.APRogueGloryNativeGround.AttackStart" Send="TimerKill CoverDelay"/>
+        <On Terms="WeaponStart.APRogueGloryNativeGround.AttackStart" Send="AnimClear CoverStand"/>
+        <On Terms="WeaponStart.APRogueGloryNativeGround.AttackStart" Send="AnimPlay Cover Cover PlayForever"/>
+        <On Terms="WeaponStop.APRogueGloryNativeGround.AttackStop" Send="TimerSet 4.000000 CoverDelay"/>
+    </CActorUnit>
+    <CActorUnit id="APRogueGloryZealot" parent="GenericUnitStandard" unitName="APRogueGloryZealot">
+        <Model value="AP_ZealotAiur"/>
+        <BarHeight value="0"/>
+        <BarWidth value="0"/>
+        <On Terms="ActorCreation" Send="HostSiteOpsSet ::Host AP_ZealotWhirlwindRotator"/>
+        <On Terms="UnitBirth" Send="AnimPlay Whirlwind Attack,03 PlayForever"/>
+        <On Terms="Behavior.APRogueGloryWhirlwind.On" Send="HostSiteOpsSet ::Host AP_ZealotWhirlwindRotator"/>
+        <On Terms="Effect.APRogueGloryWhirlSearch.Start" Send="AnimPlay Attack Attack,03"/>
+        <On Terms="Behavior.APRogueGloryWhirlwind.Off" Send="HostSiteOpsSet ::Host"/>
+        <On Terms="Behavior.APRogueGloryWhirlwind.Off" Send="AnimClear Attack"/>
+        <DeathArray index="Normal" ModelLink="AP_ZealotAiurDeath"/>
+    </CActorUnit>
+    <CActorModel id="APRogueGloryWhirlVisual" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_VoidZealotWhirlwindSearchModel"/>
+        <On Terms="Effect.APRogueGloryWhirlSearch.Start; At Caster" Send="Create"/>
+        <On Terms="AnimDone; AnimName Birth" Send="Destroy"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachCenter SOpForwardNorth"/>
+    </CActorModel>
+    <CActorAction id="APRogueGloryWhirlHit" parent="GenericAttack" effectAttack="APRogueGloryWhirlDamage">
+        <ImpactMap index="None" Model="AP_VoidZealotWhirlwindImpact" Sound="AP_ZealotAiur_AttackImpact"/>
+    </CActorAction>
+    <CActorModel id="APRogueGlorySolarImpact" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_SOAStrafeAttackImpact"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+        <On Terms="Effect.APRogueGlorySolarDamage.Start" Send="Create"/>
+        <On Terms="Effect.APRogueGloryBuildingSolarDamage.Start; At Target" Send="Create"/>
+    </CActorModel>
+    <CActorSound id="APRogueGlorySolarLaunchSound" parent="SoundOneShot">
+        <On Terms="Effect.APRogueGlorySolarDamage.Start" Send="Create"/>
+        <Sound value="AP_SOA_SolarBombardment_Launch"/>
+        <On Terms="Effect.APRogueGloryBuildingSolarDamage.Start; At Target" Send="Create"/>
+    </CActorSound>
+    <CActorSound id="APRogueGlorySolarImpactSound" parent="SoundOneShot">
+        <On Terms="Effect.APRogueGlorySolarDamage.Start" Send="Create"/>
+        <Sound value="AP_SOA_SolarBombardment_Impact"/>
+        <On Terms="Effect.APRogueGloryBuildingSolarDamage.Start; At Target" Send="Create"/>
+    </CActorSound>
+    <CActorUnit id="APRogueGlorySolarEmitter" parent="GenericUnitStandard" unitName="APRogueGlorySolarEmitter">
+        <Model value="AP_ZealotAiur"/>
+        <BarHeight value="0"/>
+        <BarWidth value="0"/>
+        <On Terms="ActorCreation" Send="SetOpacity 0"/>
+    </CActorUnit>
+    <CActorSiteOpLocalOffset id="APRogueSpine_SOpMoveForwardByDot35">
+        <LocalOffset value="0.000000,0.350000,0.000000"/>
+    </CActorSiteOpLocalOffset>
+    <CActorSiteOpLocalOffset id="APRogueSpine_SOpMoveRightByDot3">
+        <LocalOffset value="0.300000,0.000000,0.000000"/>
+    </CActorSiteOpLocalOffset>
+    <CActorAction id="APRogueSpine_MZSpineCrawlerSecondaryTentacleBAttack" parent="GenericAttack" effectImpact="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage" effectLaunch="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniLaunchMissileB">
+        <LaunchSite value="APRogueSpine_MZSpineCrawlerSecondaryTentacleBLaunchSite"/>
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Leviathan_GroundAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactSiteOpsReaction Ops="SOp2DRotation SOp180" HoldPosition="1" HoldRotation="1"/>
+        <ImpactAttachQuery Methods="AMFilterTarget AMProximityAll"/>
+        <ImpactMap index="None" Model="HotSLeviathanGroundAttackImpact" Sound="Leviathan_GroundAttackImpact"/>
+        <ImpactPhysics Name="ImpalerTentacleImpact" MatchKeys="Basic" Physics="SpineCrawlerAttackDeathForce"/>
+    <Missile value="APRogueSpine_MZSpineCrawlerSecondaryTentacleBAttackMissile"/><AttackAnimSource value="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleB"/></CActorAction>
+    <CActorMissile id="APRogueSpine_MZSpineCrawlerSecondaryTentacleBAttackMissile" parent="GenericTentacleMissile" unitName="APRogueSpine_MZSpineCrawlerSecondaryTentacleBMissile">
+        <Supporter>
+            <Subject value="APRogueSpine_MZSpineCrawlerSecondaryTentacleB"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniLaunchMissileB"/>
+        </Supporter>
+        <On Terms="MotionPhaseStart; MotionPhase" Target="::Supporter" Send="RefSet TentacleAttack ::Self"/>
+        <On Terms="ActorDestruction" Target="::Supporter" Send="Signal TentacleRetracted"/>
+        <Model value="Invisible"/>
+        <HostReturn>
+            <Subject value="APRogueSpine_MZSpineCrawlerSecondaryTentacleB"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniLaunchMissileB"/>
+        </HostReturn>
+        <HostReturnSiteOps Ops="SOpAttachHardPoint"/>
+    </CActorMissile>
+    <CActorSite id="APRogueSpine_MZSpineCrawlerSecondaryTentacleBLaunchSite">
+        <Host Subject="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleB"/>
+    </CActorSite>
+    <CActorSiteOpLocalOffset id="APRogueSpine_SOpMoveLeftByDot2">
+        <LocalOffset value="-0.200000,0.000000,0.000000"/>
+    </CActorSiteOpLocalOffset>
+    <CActorModel id="APRogueSpine_MZSpineCrawlerSecondaryTentacleB" parent="APRogueSpineTentacleAnimationBase">
+        <On Terms="ActorCreation" Send="RefSet ::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleB ::Self"/>
+        <On Terms="ActorCreation" Send="SetOpacity"/>
+        <On Terms="ActorCreation" Send="SetOpacity 1.000000 0.500000"/>
+        <HostSiteOps Ops="SOpAttachTurret APRogueSpine_SOpMoveLeftByDot2 SOp180"/>
+        <Model value="APRogueSpine_MZMiniTentacle"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+    <On Terms="WeaponStart.APRogueSpine_MZSpineCrawlerTertiaryTentacle.AttackStart" Send="AnimBracketStart Attack Attack"/></CActorModel>
+    <CActorModel id="APRogueSpine_MZSpineCrawlerSecondaryTentacleC" parent="APRogueSpineTentacleAnimationBase">
+        <On Terms="ActorCreation" Send="RefSet ::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleC ::Self"/>
+        <On Terms="ActorCreation" Send="SetOpacity"/>
+        <On Terms="ActorCreation" Send="SetOpacity 1.000000 0.500000"/>
+        <HostSiteOps Ops="SOpAttachTurret APRogueSpine_SOpMoveRightByDot3 SOp180"/>
+        <Model value="APRogueSpine_MZMiniTentacle"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+    <On Terms="WeaponStart.APRogueSpine_MZSpineCrawlerExtraTentacle.AttackStart" Send="AnimBracketStart Attack Attack"/></CActorModel>
+    <CActorSite id="APRogueSpine_MZSpineCrawlerSecondaryTentacleCLaunchSite">
+        <Host Subject="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleC"/>
+    </CActorSite>
+    <CActorAction id="APRogueSpine_MZSpineCrawlerSecondaryTentacleCAttack" parent="GenericAttack" effectImpact="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage" effectLaunch="APRogueSpine_MZSpineCrawlerSecondaryTentacleLaunchMissileC">
+        <LaunchSite value="APRogueSpine_MZSpineCrawlerSecondaryTentacleCLaunchSite"/>
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Leviathan_GroundAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactSiteOpsReaction Ops="SOp2DRotation SOp180" HoldPosition="1" HoldRotation="1"/>
+        <ImpactAttachQuery Methods="AMFilterTarget AMProximityAll"/>
+        <ImpactMap index="None" Model="HotSLeviathanGroundAttackImpact" Sound="Leviathan_GroundAttackImpact"/>
+        <ImpactPhysics Name="ImpalerTentacleImpact" MatchKeys="Basic" Physics="SpineCrawlerAttackDeathForce"/>
+    <Missile value="APRogueSpine_MZSpineCrawlerSecondaryTentacleCAttackMissile"/><AttackAnimSource value="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleC"/></CActorAction>
+    <CActorMissile id="APRogueSpine_MZSpineCrawlerSecondaryTentacleCAttackMissile" parent="GenericTentacleMissile" unitName="APRogueSpine_MZSpineCrawlerSecondaryTentacleCMissile">
+        <Supporter>
+            <Subject value="APRogueSpine_MZSpineCrawlerSecondaryTentacleC"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleLaunchMissileC"/>
+        </Supporter>
+        <On Terms="MotionPhaseStart; MotionPhase" Target="::Supporter" Send="RefSet TentacleAttack ::Self"/>
+        <On Terms="ActorDestruction" Target="::Supporter" Send="Signal TentacleRetracted"/>
+        <Model value="Invisible"/>
+        <HostReturn>
+            <Subject value="APRogueSpine_MZSpineCrawlerSecondaryTentacleC"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleLaunchMissileC"/>
+        </HostReturn>
+        <HostReturnSiteOps Ops="SOpAttachHardPoint"/>
+    </CActorMissile>
+    <CActorSite id="APRogueSpine_MZSpineCrawlerSecondaryTentacleDLaunchSite">
+        <Host Subject="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleD"/>
+    </CActorSite>
+    <CActorAction id="APRogueSpine_MZSpineCrawlerSecondaryTentacleDAttack" parent="GenericAttack" effectImpact="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage" effectLaunch="APRogueSpine_MZSecondaryTentacleLaunchMissileD">
+        <LaunchSite value="APRogueSpine_MZSpineCrawlerSecondaryTentacleDLaunchSite"/>
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Leviathan_GroundAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactSiteOpsReaction Ops="SOp2DRotation SOp180" HoldPosition="1" HoldRotation="1"/>
+        <ImpactAttachQuery Methods="AMFilterTarget AMProximityAll"/>
+        <ImpactMap index="None" Model="HotSLeviathanGroundAttackImpact" Sound="Leviathan_GroundAttackImpact"/>
+        <ImpactPhysics Name="ImpalerTentacleImpact" MatchKeys="Basic" Physics="SpineCrawlerAttackDeathForce"/>
+    <Missile value="APRogueSpine_MZSpineCrawlerSecondaryTentacleDAttackMissile"/><AttackAnimSource value="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleD"/></CActorAction>
+    <CActorMissile id="APRogueSpine_MZSpineCrawlerSecondaryTentacleDAttackMissile" parent="GenericTentacleMissile" unitName="APRogueSpine_MZSpineCrawlerSecondaryTentacleDMissile">
+        <Supporter>
+            <Subject value="APRogueSpine_MZSpineCrawlerSecondaryTentacleD"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="APRogueSpine_MZSecondaryTentacleLaunchMissileD"/>
+        </Supporter>
+        <On Terms="MotionPhaseStart; MotionPhase" Target="::Supporter" Send="RefSet TentacleAttack ::Self"/>
+        <On Terms="ActorDestruction" Target="::Supporter" Send="Signal TentacleRetracted"/>
+        <Model value="Invisible"/>
+        <HostReturn>
+            <Subject value="APRogueSpine_MZSpineCrawlerSecondaryTentacleD"/>
+            <Scope value="Caster"/>
+            <Actor value="Find"/>
+            <Effect value="APRogueSpine_MZSecondaryTentacleLaunchMissileD"/>
+        </HostReturn>
+        <HostReturnSiteOps Ops="SOpAttachHardPoint"/>
+    </CActorMissile>
+    <CActorModel id="APRogueSpine_MZSpineCrawlerSecondaryTentacleD" parent="APRogueSpineTentacleAnimationBase">
+        <On Terms="ActorCreation" Send="RefSet ::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleD ::Self"/>
+        <On Terms="ActorCreation" Send="SetOpacity"/>
+        <On Terms="ActorCreation" Send="SetOpacity 1.000000 0.500000"/>
+        <HostSiteOps Ops="SOpAttachTurret APRogueSpine_SOpMoveForwardByDot35 SOp180"/>
+        <Model value="APRogueSpine_MZMiniTentacle"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+    <On Terms="WeaponStart.APRogueSpine_MZSpineCrawlerBonusTentacle.AttackStart" Send="AnimBracketStart Attack Attack"/></CActorModel>
+<CActorUnit id="AP_SpineCrawler"><On Terms="Behavior.APRogueSpine_MZSpineCrawlerBabyTentacle.On" Send="Create APRogueSpine_MZSpineCrawlerSecondaryTentacleB"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerBabyTentacle.Off" Target="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleB" Send="Destroy"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerToddlerTentacle.On" Send="Create APRogueSpine_MZSpineCrawlerSecondaryTentacleC"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerToddlerTentacle.Off" Target="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleC" Send="Destroy"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerInfantTentacle.On" Send="Create APRogueSpine_MZSpineCrawlerSecondaryTentacleD"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerInfantTentacle.Off" Target="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleD" Send="Destroy"/></CActorUnit><CActorUnit id="SpineCrawler"><On Terms="Behavior.APRogueSpine_MZSpineCrawlerBabyTentacle.On" Send="Create APRogueSpine_MZSpineCrawlerSecondaryTentacleB"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerBabyTentacle.Off" Target="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleB" Send="Destroy"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerToddlerTentacle.On" Send="Create APRogueSpine_MZSpineCrawlerSecondaryTentacleC"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerToddlerTentacle.Off" Target="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleC" Send="Destroy"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerInfantTentacle.On" Send="Create APRogueSpine_MZSpineCrawlerSecondaryTentacleD"/><On Terms="Behavior.APRogueSpine_MZSpineCrawlerInfantTentacle.Off" Target="::scope.APRogueSpine_MZSpineCrawlerSecondaryTentacleD" Send="Destroy"/></CActorUnit></Catalog>

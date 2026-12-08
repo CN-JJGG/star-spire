@@ -1,0 +1,518 @@
+{
+  "items": {
+    "PROGRESSION::scavenger_cinerator": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "焚化者",
+        "enUS": "Cinerator"
+      },
+      "description": {
+        "zhCN": "高速对地喷焰车，可移动射击。可切换为使用范围防空炮的毁灭者。在重工厂的特种载具页面训练。",
+        "enUS": "Fast flame vehicle that fires while moving. Morphs into an anti-air Vastator. Trained from Special Vehicles at the Factory."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_SC_UnlockCinerator",
+      "unit_id": "AP_SC_MengskHellion",
+      "forms": [
+        "AP_SC_MengskHellion",
+        "AP_SC_VastatorHellbat"
+      ],
+      "production": "factory",
+      "icon": "Assets\\Textures\\btn-unit-terran-hellion-junker.dds",
+      "train_button": "AP_SC_TrainCinerator",
+      "train_time": 30,
+      "ui_icon": "slay_assets/icons/sc-cinerator.png"
+    },
+    "PROGRESSION::scavenger_pipsqueak_goliath": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "小不点歌利亚",
+        "enUS": "Pipsqueak Goliath"
+      },
+      "description": {
+        "zhCN": "轻型导弹机甲。发射范围火箭，能够同时攻击地面和空中目标。在重工厂的特种载具页面训练。",
+        "enUS": "Light missile walker. Fires area rockets and can attack ground and air targets simultaneously. Trained at the Factory."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_SC_UnlockPipsqueakGoliath",
+      "unit_id": "AP_SC_PipsqueakGoliath",
+      "forms": [
+        "AP_SC_PipsqueakGoliath"
+      ],
+      "production": "factory",
+      "icon": "Assets\\Textures\\btn-unit-terran-goliath-junker.dds",
+      "train_button": "AP_SC_TrainPipsqueakGoliath",
+      "train_time": 25,
+      "ui_icon": "slay_assets/icons/sc-pipsqueak_goliath.png"
+    },
+    "PROGRESSION::scavenger_paper_ass_diamondback": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "纸糊响尾蛇",
+        "enUS": "Paper-Ass Diamondback"
+      },
+      "description": {
+        "zhCN": "飞行轨道炮平台，可移动射击。只能攻击空中目标。在重工厂的特种载具页面训练。",
+        "enUS": "Flying railgun platform that fires while moving. Attacks air only. Trained at the Factory."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_SC_UnlockPaperAssDiamondback",
+      "unit_id": "AP_SC_PaperAssDiamondback",
+      "forms": [
+        "AP_SC_PaperAssDiamondback"
+      ],
+      "production": "factory",
+      "icon": "Assets\\Textures\\btn-unit-terran-diamondback-junker.dds",
+      "train_button": "AP_SC_TrainPaperAssDiamondback",
+      "train_time": 50,
+      "ui_icon": "slay_assets/icons/sc-paper_ass_diamondback.png"
+    },
+    "PROGRESSION::scavenger_scouser": {
+      "kind": "unit",
+      "name": {
+        "zhCN": "利物浦佬",
+        "enUS": "Scouser"
+      },
+      "description": {
+        "zhCN": "地面火力支援单位。每轮攻击发射4发炮弹，基础有5%几率改为24发。可以对地和对空。在重工厂的特种载具页面训练。",
+        "enUS": "Ground fire-support walker. Fires 4 shots per attack, with a base 5% chance to fire 24 instead. Attacks ground and air. Trained at the Factory."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [],
+      "native_upgrade": "AP_SC_UnlockScouser",
+      "unit_id": "AP_SC_ScouserJunkerViking",
+      "forms": [
+        "AP_SC_ScouserJunkerViking"
+      ],
+      "production": "factory",
+      "icon": "Assets\\Textures\\btn-unit-collection-vikingassault-junker.dds",
+      "train_button": "AP_SC_TrainScouser",
+      "train_time": 41.6667,
+      "ui_icon": "slay_assets/icons/sc-scouser.png"
+    },
+    "PROGRESSION::scavenger_a__junker_hellion_molation_fluid": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "莫拉辛液体（焚化者）",
+        "enUS": "Molation Fluid (Cinerator)"
+      },
+      "description": {
+        "zhCN": "攻击附加3秒燃烧，施加时及每0.49秒造成5点伤害，对轻甲和生物目标各额外造成6点。",
+        "enUS": "Attacks burn targets for 3 seconds, dealing 5 damage immediately and every 0.49 seconds, +6 versus Light and +6 versus Biological."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator"
+      ],
+      "native_upgrade": "AP_SC_A_JunkerHellionMolationFluid",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleweaponslevel1.dds",
+      "design_origin": "source research adapted",
+      "ui_icon": "slay_assets/icons/sc-a__junker_hellion_molation_fluid.png"
+    },
+    "PROGRESSION::scavenger_a__nuclear_whisky_fuel": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "核子威士忌燃料（焚化者）",
+        "enUS": "Nuclear Whisky Fuel (Cinerator)"
+      },
+      "description": {
+        "zhCN": "焚化者移动速度提高25%。死亡时使4范围内非英雄地面敌军恐惧3秒，无法操控或攻击。",
+        "enUS": "Increases Cinerator movement speed by 25%. Its death frightens non-Heroic ground enemies within 4 range for 3 seconds, preventing control and attacks."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator"
+      ],
+      "native_upgrade": "AP_SC_A_NuclearWhiskyFuel",
+      "icon": "Assets\\Textures\\btn-upgrade-mengsk-engineeringbay-orbitaldrop.dds",
+      "design_origin": "source research adapted",
+      "ui_icon": "slay_assets/icons/sc-a__nuclear_whisky_fuel.png"
+    },
+    "PROGRESSION::scavenger_a__junker_hellbat_slow_bitumen_frag": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "沥青破片（焚化者）",
+        "enUS": "Bitumen Fragments (Cinerator)"
+      },
+      "description": {
+        "zhCN": "毁灭者的防空炮命中后使敌方移动速度降低0.3，持续1.5秒，不叠加。",
+        "enUS": "Vastator anti-air hits reduce enemy movement speed by 0.3 for 1.5 seconds. Does not stack."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator"
+      ],
+      "native_upgrade": "AP_SC_A_JunkerHellbatSlowBitumenFrag",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleweaponslevel1.dds",
+      "design_origin": "source research adapted",
+      "ui_icon": "slay_assets/icons/sc-a__junker_hellbat_slow_bitumen_frag.png"
+    },
+    "PROGRESSION::scavenger_a__junker_aerosol_stim_emitters": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "气雾兴奋剂发射器（焚化者）",
+        "enUS": "Aerosol Stim Emitters (Cinerator)"
+      },
+      "description": {
+        "zhCN": "毁灭者死亡时使3.5范围内友军移动速度提高10%、攻击速度提高12.5%，持续15秒，不叠加。",
+        "enUS": "On Vastator death, allies within 3.5 range gain 10% movement speed and 12.5% attack speed for 15 seconds. Does not stack."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator"
+      ],
+      "native_upgrade": "AP_SC_A_JunkerAerosolStimEmitters",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-reapercombatdrugs.dds",
+      "design_origin": "source research adapted",
+      "ui_icon": "slay_assets/icons/sc-a__junker_aerosol_stim_emitters.png"
+    },
+    "PROGRESSION::scavenger_t__morph_heat_exchange": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "形态热交换（焚化者）",
+        "enUS": "Morph Heat Exchange (Cinerator)"
+      },
+      "description": {
+        "zhCN": "变形后，焚化者移动速度提高25%，或毁灭者攻击速度提高20%，持续6秒。两形态共享12秒冷却。",
+        "enUS": "After transforming, Cinerator gains 25% movement speed or Vastator gains 20% attack speed for 6 seconds. Shared cooldown: 12 seconds."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator"
+      ],
+      "native_upgrade": "AP_SC_T_MorphHeatExchange",
+      "icon": "assets\\textures\\btn-ability-terran-electricfield.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__morph_heat_exchange.png"
+    },
+    "PROGRESSION::scavenger_t__scrap_guidance_chips": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "废料制导芯片（小不点歌利亚）",
+        "enUS": "Scrap Guidance Chips (Pipsqueak Goliath)"
+      },
+      "description": {
+        "zhCN": "对地和对空火箭散布半径降低35%：3.5→2.275。",
+        "enUS": "Reduces ground and air rocket scatter radius by 35% (3.5 to 2.275)."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_pipsqueak_goliath"
+      ],
+      "native_upgrade": "AP_SC_T_ScrapGuidanceChips",
+      "icon": "AP\\Assets\\Custom\\Textures\\btn-upgrade-terran-trilithium-power-cell.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__scrap_guidance_chips.png"
+    },
+    "PROGRESSION::scavenger_t__cluster_warheads": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "分簇战斗部（小不点歌利亚）",
+        "enUS": "Cluster Warheads (Pipsqueak Goliath)"
+      },
+      "description": {
+        "zhCN": "对地和对空火箭的各档爆炸半径提高30%，保留原伤害比例。",
+        "enUS": "Increases all ground and air rocket explosion radii by 30%. Damage fractions are unchanged."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_pipsqueak_goliath"
+      ],
+      "native_upgrade": "AP_SC_T_ClusterWarheads",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleweaponslevel1.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__cluster_warheads.png"
+    },
+    "PROGRESSION::scavenger_t__thermal_feed_cycle": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "热循环供弹（小不点歌利亚）",
+        "enUS": "Thermal Feed Cycle (Pipsqueak Goliath)"
+      },
+      "description": {
+        "zhCN": "开火获得1层热量，每层攻击速度提高5%，最多5层，每0.5秒至多获得1层。停火3秒后热量全部消失。",
+        "enUS": "Firing grants 5% attack speed per heat level, up to 5 levels. Gains at most one level every 0.5 seconds. All heat is lost after 3 seconds without firing."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_pipsqueak_goliath"
+      ],
+      "native_upgrade": "AP_SC_T_ThermalFeedCycle",
+      "icon": "assets\\textures\\btn-ability-terran-electricfield.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__thermal_feed_cycle.png"
+    },
+    "PROGRESSION::scavenger_t__koleran_walker_plating": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "科勒兰防护板（小不点歌利亚）",
+        "enUS": "Koleran Walker Plating (Pipsqueak Goliath)"
+      },
+      "description": {
+        "zhCN": "受到的远程伤害降低10%。已有小额伤害保护的阈值由5点提高至8点，符合条件的伤害降至1点。",
+        "enUS": "Reduces ranged damage taken by 10%. Improves the existing small-hit protection threshold from 5 to 8 damage; qualifying hits are reduced to 1."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_pipsqueak_goliath"
+      ],
+      "native_upgrade": "AP_SC_T_KoleranWalkerPlating",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleplatinglevel1.dds",
+      "design_origin": "source research adapted",
+      "ui_icon": "slay_assets/icons/sc-t__koleran_walker_plating.png"
+    },
+    "PROGRESSION::scavenger_t__exhaust_turbulence_rockets": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "尾焰扰流弹（小不点歌利亚）",
+        "enUS": "Exhaust Turbulence Rockets (Pipsqueak Goliath)"
+      },
+      "description": {
+        "zhCN": "对空火箭爆炸使敌方空军移动速度降低20%，持续1.5秒。不叠加，同类减速取最强。",
+        "enUS": "Air rocket explosions slow enemy air movement by 20% for 1.5 seconds. Does not stack; the strongest unified slow applies."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_pipsqueak_goliath"
+      ],
+      "native_upgrade": "AP_SC_T_ExhaustTurbulenceRockets",
+      "icon": "Assets\\Textures\\btn-upgrade-mengsk-engineeringbay-orbitaldrop.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__exhaust_turbulence_rockets.png"
+    },
+    "PROGRESSION::scavenger_t__graphite_penetrator_core": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "石墨穿甲芯（纸糊响尾蛇）",
+        "enUS": "Graphite Penetrator Core (Paper-Ass Diamondback)"
+      },
+      "description": {
+        "zhCN": "每次攻击对重甲空中单位额外造成12点伤害。",
+        "enUS": "Increases damage against Armored air units by 12 per hit."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_paper_ass_diamondback"
+      ],
+      "native_upgrade": "AP_SC_T_GraphitePenetratorCore",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleweaponslevel1.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__graphite_penetrator_core.png"
+    },
+    "PROGRESSION::scavenger_t__heat_reflux": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "散热回流器（纸糊响尾蛇）",
+        "enUS": "Heat Reflux (Paper-Ass Diamondback)"
+      },
+      "description": {
+        "zhCN": "开火后移动速度提高25%，持续2秒。",
+        "enUS": "Firing increases movement speed by 25% for 2 seconds."
+      },
+      "quality": 2,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_paper_ass_diamondback"
+      ],
+      "native_upgrade": "AP_SC_T_HeatReflux",
+      "icon": "Assets\\Textures\\btn-upgrade-mengsk-engineeringbay-orbitaldrop.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__heat_reflux.png"
+    },
+    "PROGRESSION::scavenger_t__scrap_guard_layers": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "废料防护层（纸糊响尾蛇）",
+        "enUS": "Scrap Guard Layers (Paper-Ass Diamondback)"
+      },
+      "description": {
+        "zhCN": "移动时受到的远程伤害降低20%。",
+        "enUS": "Reduces ranged damage taken by 20% while moving."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_paper_ass_diamondback"
+      ],
+      "native_upgrade": "AP_SC_T_ScrapGuardLayers",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleplatinglevel1.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__scrap_guard_layers.png"
+    },
+    "PROGRESSION::scavenger_t__deimos_class_weapon_systems": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "德摩斯级武器系统（利物浦佬）",
+        "enUS": "Deimos-Class Weapon Systems (Scouser)"
+      },
+      "description": {
+        "zhCN": "攻击速度提高15%；对生物目标的伤害系数由125%提高至135%。",
+        "enUS": "Increases attack speed by 15% and damage against Biological targets from 125% to 135%."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_scouser"
+      ],
+      "native_upgrade": "AP_SC_T_DeimosClassWeaponSystems",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleweaponslevel1.dds",
+      "design_origin": "source research",
+      "ui_icon": "slay_assets/icons/sc-t__deimos_class_weapon_systems.png"
+    },
+    "PROGRESSION::scavenger_t__full_bore_armor_piercing_rounds": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "扩径破甲弹（利物浦佬）",
+        "enUS": "Full-Bore Armor Piercing Rounds (Scouser)"
+      },
+      "description": {
+        "zhCN": "每发炮弹对重甲目标额外造成4点伤害。",
+        "enUS": "Each shot deals 4 additional damage against Armored targets."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_scouser"
+      ],
+      "native_upgrade": "AP_SC_T_FullBoreArmorPiercingRounds",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleweaponslevel1.dds",
+      "design_origin": "source effect rebalanced",
+      "ui_icon": "slay_assets/icons/sc-t__full_bore_armor_piercing_rounds.png"
+    },
+    "PROGRESSION::scavenger_t__burst_feed": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "渐进式暴发供弹（利物浦佬）",
+        "enUS": "Progressive Burst Feed (Scouser)"
+      },
+      "description": {
+        "zhCN": "将常规4连射替换为24连射的概率依次提高：5%→10%→15%。最高2级。",
+        "enUS": "Increases the chance to replace the normal 4 shots with 24 shots: 5% to 10% to 15%. Maximum level: 2."
+      },
+      "quality": 4,
+      "max_level": 2,
+      "requires_any": [
+        "PROGRESSION::scavenger_scouser"
+      ],
+      "native_upgrade": "AP_SC_T_BurstFeed",
+      "icon": "assets\\textures\\btn-ability-terran-electricfield.dds",
+      "design_origin": "source growth adapted",
+      "ui_icon": "slay_assets/icons/sc-t__burst_feed.png"
+    },
+    "PROGRESSION::scavenger_t__nano_fire_control_relay": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "纳米火控接力（利物浦佬）",
+        "enUS": "Nano Fire-Control Relay (Scouser)"
+      },
+      "description": {
+        "zhCN": "死亡火控支援的范围由5提高至7，持续时间由20秒提高至30秒，仍最多叠加10层。",
+        "enUS": "Increases death fire-control support radius from 5 to 7 and duration from 20 to 30 seconds. The 10-level limit is unchanged."
+      },
+      "quality": 3,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_scouser"
+      ],
+      "native_upgrade": "AP_SC_T_NanoFireControlRelay",
+      "icon": "AP\\Assets\\Custom\\Textures\\btn-upgrade-terran-trilithium-power-cell.dds",
+      "design_origin": "source mechanic enhanced",
+      "ui_icon": "slay_assets/icons/sc-t__nano_fire_control_relay.png"
+    },
+    "PROGRESSION::scavenger_t__recoil_braces": {
+      "kind": "technology",
+      "name": {
+        "zhCN": "制退支架（利物浦佬）",
+        "enUS": "Recoil Braces (Scouser)"
+      },
+      "description": {
+        "zhCN": "解锁支援姿态：固定不动，武器射程提高2。可随时解除并恢复移动。",
+        "enUS": "Unlocks a toggleable support stance: cannot move, but gains 2 weapon range. Cancel at any time to move again."
+      },
+      "quality": 4,
+      "max_level": 1,
+      "requires_any": [
+        "PROGRESSION::scavenger_scouser"
+      ],
+      "native_upgrade": "AP_SC_T_RecoilBraces",
+      "icon": "Assets\\Textures\\btn-upgrade-terran-vehicleplatinglevel1.dds",
+      "design_origin": "new",
+      "ui_icon": "slay_assets/icons/sc-t__recoil_braces.png"
+    }
+  },
+  "shared": {
+    "Progressive Tri-Lithium Power Cell (Diamondback)": {
+      "requires_any": [
+        "PROGRESSION::scavenger_paper_ass_diamondback"
+      ],
+      "name": {
+        "zhCN": "渐进式三锂能源（响尾蛇、纸糊响尾蛇）",
+        "enUS": "Progressive Tri-Lithium Power Cell (Diamondback, Paper-Ass Diamondback)"
+      },
+      "description": {
+        "zhCN": "响尾蛇和纸糊响尾蛇的武器射程第一级提高1，第二级额外提高2，总计提高3。",
+        "enUS": "Increases Diamondback and Paper-Ass Diamondback weapon range by 1, then by an additional 2. Maximum bonus: 3."
+      }
+    },
+    "Burst Capacitors (Diamondback)": {
+      "requires_any": [
+        "PROGRESSION::scavenger_paper_ass_diamondback"
+      ],
+      "name": {
+        "zhCN": "爆发电容（响尾蛇、纸糊响尾蛇）",
+        "enUS": "Burst Capacitors (Diamondback, Paper-Ass Diamondback)"
+      },
+      "description": {
+        "zhCN": "响尾蛇和纸糊响尾蛇停止射击2秒后开始充能，充能5秒使下一次攻击额外造成40点伤害。",
+        "enUS": "Diamondbacks and Paper-Ass Diamondbacks begin charging after 2 seconds without firing. After 5 seconds of charging, their next attack deals 40 additional damage."
+      }
+    },
+    "Combat Drugs (Reaper)": {
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator",
+        "PROGRESSION::scavenger_pipsqueak_goliath",
+        "PROGRESSION::scavenger_paper_ass_diamondback",
+        "PROGRESSION::scavenger_scouser"
+      ],
+      "name": {
+        "zhCN": "战斗药物（收割者、拾荒者载具）",
+        "enUS": "Combat Drugs (Reaper, Scavenger Vehicles)"
+      },
+      "description": {
+        "zhCN": "收割者10秒内未受伤时每秒恢复2点生命。焚化者、毁灭者、小不点歌利亚、纸糊响尾蛇和利物浦佬脱战10秒后每秒恢复5点生命；后三种单位同时每秒恢复1点能量。",
+        "enUS": "Reapers regenerate 2 life per second after 10 seconds without damage. Cinerators, Vastators, Pipsqueak Goliaths, Paper-Ass Diamondbacks and Scousers regenerate 5 life per second after 10 seconds out of combat; the latter three also regenerate 1 energy per second."
+      }
+    },
+    "Smart Servos (Hellion)": {
+      "requires_any": [
+        "PROGRESSION::scavenger_cinerator"
+      ],
+      "name": {
+        "zhCN": "智能伺服系统（恶火、焚化者）",
+        "enUS": "Smart Servos (Hellion, Cinerator)"
+      },
+      "description": {
+        "zhCN": "恶火、恶蝠、焚化者和毁灭者的变形速度提高300%。恶火和焚化者可在移动时射击。",
+        "enUS": "Hellions, Hellbats, Cinerators and Vastators transform 300% faster. Hellions and Cinerators can fire while moving."
+      }
+    }
+  }
+}

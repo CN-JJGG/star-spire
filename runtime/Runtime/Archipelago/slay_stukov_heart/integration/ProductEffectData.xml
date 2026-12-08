@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CEffectModifyPlayer id="AP_SH_CerberusMercSelect">
+        <WhichPlayer Value="Caster"/>
+        <Upgrades Upgrade="AP_ZergMercCompoundBroodWarSelected" Count="-1"/>
+        <Upgrades Upgrade="AP_ZergMercCompoundSC2Selected" Count="-1"/>
+        <Upgrades Upgrade="AP_ZergMercCompoundInfestedSelected" Count="-1"/>
+        <Upgrades Upgrade="AP_SH_ZergMercCompoundCerberusSelected" Count="1"/>
+    </CEffectModifyPlayer>
+    <CEffectModifyPlayer id="AP_SH_CerberusMercDeselect">
+        <WhichPlayer Value="Caster"/>
+        <Upgrades Upgrade="AP_SH_ZergMercCompoundCerberusSelected" Count="-1"/>
+    </CEffectModifyPlayer>
+    <CEffectSet id="AP_ZergMercCompoundBroodWarTabSet">
+        <EffectArray index="0" value="AP_SH_CerberusMercDeselect"/>
+    </CEffectSet>
+    <CEffectSet id="AP_ZergMercCompoundSC2TabSet">
+        <EffectArray index="0" value="AP_SH_CerberusMercDeselect"/>
+    </CEffectSet>
+    <CEffectSet id="AP_ZergMercCompoundInfestedTabSet">
+        <EffectArray index="0" value="AP_SH_CerberusMercDeselect"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="AP_SH_SpawnMutantLarvaApplyTimerBehavior">
+        <ValidatorArray index="3" value="AP_SH_V7_NotSpawningPrivateMutantLarva"/>
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="AP_SH_NeuralParasiteDroneRemoveCheck">
+        <ValidatorArray index="0" value="AP_SH_V7_NeuralParasiteDroneChecks"/>
+    </CEffectRemoveBehavior>
+</Catalog>

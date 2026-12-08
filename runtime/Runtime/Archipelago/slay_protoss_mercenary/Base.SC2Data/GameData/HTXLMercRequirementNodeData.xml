@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CRequirementCountUpgrade id="APRogueCountTemplarWardens">
+    <Count Link="APRogueUnlockTemplarWardens" State="CompleteOnly"/>
+    <Tooltip value="RequirementNode/Tooltip/APRogueCountTemplarWardens"/>
+  </CRequirementCountUpgrade>
+  <CRequirementCountUpgrade id="APRogueCountProtossContracts">
+    <Count Link="APRogueUnlockProtossContracts" State="CompleteOnly"/>
+    <Tooltip value="RequirementNode/Tooltip/APRogueCountProtossContracts"/>
+  </CRequirementCountUpgrade>
+  <CRequirementCountUpgrade id="APRogueCountTerranContracts">
+    <Count Link="APRogueUnlockTerranContracts" State="CompleteOnly"/>
+  </CRequirementCountUpgrade>
+  <CRequirementCountUpgrade id="APRogueCountZergContracts">
+    <Count Link="APRogueUnlockZergContracts" State="CompleteOnly"/>
+  </CRequirementCountUpgrade>
+  <CRequirementOr id="APRogueAnyMercenaryContracts">
+    <OperandArray value="APRogueCountTerranContracts"/>
+    <OperandArray value="APRogueCountZergContracts"/>
+    <OperandArray value="APRogueCountProtossContracts"/>
+  </CRequirementOr>
+  <CRequirementCountUnit id="APRogueCountTerranMercenaryStructures">
+    <Flags index="TechTreeCheat" value="0"/>
+    <Count Link="AP_MercCompound" State="QueuedOrBetter"/>
+  </CRequirementCountUnit>
+  <CRequirementNot id="APRogueNoTerranMercenaryStructure">
+    <Tooltip value="RequirementNode/Tooltip/APRogueNoTerranMercenaryStructure"/>
+    <OperandArray value="APRogueCountTerranMercenaryStructures"/>
+  </CRequirementNot>
+  <CRequirementAnd id="APRogueCanBuildTerranMercenaryStructure">
+    <OperandArray value="APRogueCountTerranContracts"/>
+    <OperandArray value="APRogueNoTerranMercenaryStructure"/>
+  </CRequirementAnd>
+  <CRequirementCountUnit id="APRogueCountZergMercenaryStructures">
+    <Flags index="TechTreeCheat" value="0"/>
+    <Count Link="AP_ZergMercenaryCompound" State="QueuedOrBetter"/>
+  </CRequirementCountUnit>
+  <CRequirementNot id="APRogueNoZergMercenaryStructure">
+    <Tooltip value="RequirementNode/Tooltip/APRogueNoZergMercenaryStructure"/>
+    <OperandArray value="APRogueCountZergMercenaryStructures"/>
+  </CRequirementNot>
+  <CRequirementAnd id="APRogueCanBuildZergMercenaryStructure">
+    <OperandArray value="APRogueCountZergContracts"/>
+    <OperandArray value="APRogueNoZergMercenaryStructure"/>
+  </CRequirementAnd>
+  <CRequirementAnd id="APRogueCanBuildProtossMercenaryStructure">
+    <OperandArray value="APRogueCountProtossContracts"/>
+  </CRequirementAnd>
+</Catalog>

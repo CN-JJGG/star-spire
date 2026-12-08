@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "state": "awaiting root mercenary predicate and affordable-field idempotence hooks",
+  "scope": "Authored Payload and temporary staging only; running Mods and generated Galaxy were not edited.",
+  "launcher_hooks": [
+    {
+      "after": "slay_stukov_heart_products.install(s) and slay_stukov_hero.install(s)",
+      "code": "__import__(\"slay_stukov_heart_compat\").install(__import__(\"sys\").modules[__name__])"
+    }
+  ],
+  "installer_hooks": [
+    {
+      "after": "all native import, products and hero installer calls",
+      "code": "__import__(\"slay_stukov_heart_compat\").install_native(player_mod, trigger_mod)",
+      "order": "LAST",
+      "reason": "Merges into the actual staged upgrade/unit/effect/actor records, then installs the single compatibility catalog and authored Galaxy module."
+    }
+  ],
+  "galaxy_hooks": [
+    {
+      "after": "include \"Scripts/SlayStukovHeart\"",
+      "code": "include \"Scripts/SlayStukovCompat\""
+    },
+    {
+      "after": "APRG_SH_Init();",
+      "code": "APRG_SH_CompatInit();"
+    },
+    {
+      "file": "APRogueStukov.galaxy:forward declarations",
+      "code": "bool APSH_CompatIsInfested(string t);\nbool APSH_CompatIsInfestedBase(string t);"
+    },
+    {
+      "file": "APRG_StukovApplyTroop whitelist",
+      "code": "existing_old_type_test || APSH_CompatIsInfested(link)"
+    },
+    {
+      "file": "APRG_StukovBase return expression",
+      "code": "existing_old_base_test || APSH_CompatIsInfestedBase(link)"
+    }
+  ],
+  "copy_payload": [
+    "slay_stukov_heart_compat.py",
+    "slay_stukov_heart/compat/compatibility.json",
+    "slay_stukov_heart/compat/adapters.json",
+    "slay_stukov_heart/compat/mercenary-compatibility.json",
+    "slay_stukov_heart/compat/Base.SC2Data/",
+    "slay_stukov_heart/compat/enUS.SC2Data/",
+    "slay_stukov_heart/compat/zhCN.SC2Data/"
+  ],
+  "generated_stage_catalog": "Base.SC2Data/GameData/SlayStukovCompat.xml",
+  "generated_stage_script": "Base.SC2Data/Scripts/SlayStukovCompat.galaxy",
+  "actual_unit_aliases": {
+    "AP_StukovInfestedBansheeBurrowed": "AP_SH_Compat_NovaInfestedBansheeBurrowed"
+  },
+  "classification_aliases": {
+    "AP_SH_Compat_NovaInfestedBansheeBurrowed": "AP_SH_NovaInfestedBanshee",
+    "AP_StukovInfestedBansheeBurrowed": "AP_SH_NovaInfestedBanshee"
+  },
+  "classification_scope": "Use only for commander/owned-unit/family/upgrade/pool lookup. Native Down/Up morph destinations stay the two private actual forms.",
+  "variant_product_owner": {
+    "AP_SH_Compat_NovaInfestedBansheeBurrowed": "Infested Banshee"
+  },
+  "runtime_table_aliases": [
+    {
+      "file": "Scripts/SlayStukovHeart.galaxy",
+      "function": "APRG_SH_BiomassAbility",
+      "after": "t = UnitGetType(u);",
+      "append": "if (t == \"AP_SH_Compat_NovaInfestedBansheeBurrowed\") { t = \"AP_SH_NovaInfestedBanshee\"; }"
+    },
+    {
+      "file": "Scripts/SlayStukovHeartUnitTable.galaxy",
+      "function": "APRG_SH_HarvestAbility",
+      "at_function_start": "if (t == \"AP_SH_Compat_NovaInfestedBansheeBurrowed\") { t = \"AP_SH_NovaInfestedBanshee\"; }"
+    },
+    {
+      "file": "Scripts/SlayStukovHeartUnitTable.galaxy",
+      "function": "APRG_SH_UnitModel",
+      "at_function_start": "if (t == \"AP_SH_Compat_NovaInfestedBansheeBurrowed\") { t = \"AP_SH_NovaInfestedBanshee\"; }"
+    }
+  ],
+  "source_upgrade_variant_rows": [
+    {
+      "upgrade": "AP_SH_PhantasmalStrain",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyMax",
+          "Value": "0"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyRegenRate",
+          "Value": "0.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SH_Compat_NovaInfestedBansheeBurrowed,EnergyStart",
+          "Value": "0"
+        }
+      ]
+    }
+  ],
+  "infested_predicate": {
+    "function": "APSH_CompatIsInfested",
+    "units": [
+      "AP_SH_Adrian",
+      "AP_SH_AdrianBurrowed",
+      "AP_SH_BrocktheHERC",
+      "AP_SH_Broodling",
+      "AP_SH_Compat_NovaInfestedBansheeBurrowed",
+      "AP_SH_EnthralledInfestor",
+      "AP_SH_EnthralledInfestorBurrowed",
+      "AP_SH_EnthralledMutalisk",
+      "AP_SH_InfestedAbomination",
+      "AP_SH_InfestedAbominationBurrowed",
+      "AP_SH_InfestedBattlecruiser",
+      "AP_SH_InfestedCivilian",
+      "AP_SH_InfestedCivilianBurrowed",
+      "AP_SH_InfestedColonistTransportNova",
+      "AP_SH_InfestedDiamondback",
+      "AP_SH_InfestedExploder",
+      "AP_SH_InfestedExploderBurrowed",
+      "AP_SH_InfestedFirebat",
+      "AP_SH_InfestedFusionCore",
+      "AP_SH_InfestedGhost",
+      "AP_SH_InfestedGoliath",
+      "AP_SH_InfestedHERC",
+      "AP_SH_InfestedLiberator",
+      "AP_SH_InfestedLiberatorAG",
+      "AP_SH_InfestedMarauder",
+      "AP_SH_InfestedMarineStukov",
+      "AP_SH_InfestedMercCompound",
+      "AP_SH_InfestedPerditionTurret",
+      "AP_SH_InfestedRaven",
+      "AP_SH_InfestedReaper",
+      "AP_SH_InfestedSCV",
+      "AP_SH_InfestedTerranCampaign",
+      "AP_SH_InfestedTerranCampaignBurrowed",
+      "AP_SH_InfestedThor",
+      "AP_SH_InfestedVulture",
+      "AP_SH_InfestorTerran",
+      "AP_SH_InfestorTerranBurrowed",
+      "AP_SH_MZAleksander",
+      "AP_SH_MZAleksanderCrashed",
+      "AP_SH_Marauderling",
+      "AP_SH_MiniMutalisk",
+      "AP_SH_NovaInfestedBanshee",
+      "AP_SH_NydusNetworkStukov",
+      "AP_SH_Queen",
+      "AP_SH_QueenBurrowed",
+      "AP_SH_QueenMP",
+      "AP_SH_Ravager",
+      "AP_SH_RavagerBurrowed",
+      "AP_SH_SIArmory",
+      "AP_SH_SIBarracks",
+      "AP_SH_SIBarracksFlying",
+      "AP_SH_SIBarracksTechLab",
+      "AP_SH_SICivilianStructure",
+      "AP_SH_SICivilianStructureFlying",
+      "AP_SH_SICommandCenter",
+      "AP_SH_SICommandCenterFlying",
+      "AP_SH_SIEngineeringBay",
+      "AP_SH_SIFactory",
+      "AP_SH_SIFactoryFlying",
+      "AP_SH_SIFactoryTechLab",
+      "AP_SH_SIInfestedBunker",
+      "AP_SH_SIInfestedBunkerUprooted",
+      "AP_SH_SIMissileTurret",
+      "AP_SH_SIMissileTurretFlying",
+      "AP_SH_SIPerditionTurretUnderground",
+      "AP_SH_SIRefinery",
+      "AP_SH_SIStarport",
+      "AP_SH_SIStarportFlying",
+      "AP_SH_SIStarportTechLab",
+      "AP_SH_SITechLab",
+      "AP_SH_ScourgeNest",
+      "AP_SH_StukovApocalisk",
+      "AP_SH_StukovCivilian",
+      "AP_SH_StukovInfestedSiegeTank",
+      "AP_SH_StukovInfestedSiegeTankUprooted",
+      "AP_SH_StukovInfestedTerran",
+      "AP_SH_TheUndying",
+      "AP_SH_ZaGara",
+      "AP_SH_ZaGaraBurrowed"
+    ],
+    "base_function": "APSH_CompatIsInfestedBase",
+    "bases": [
+      "AP_SH_SICommandCenter"
+    ],
+    "excluded_candidates": {},
+    "rule": "Positive product/mercenary/commander-army seeds plus native morph closure; source projectile/cocoon excluded. Reviewed Brock/Adrian/ZaGara elite products qualify explicitly; other official support or campaign bodies do not enter by namespace."
+  },
+  "elite_ability_adaptations": [
+    {
+      "unit": "AP_SH_ZaGara",
+      "display_name": {
+        "enUS": "Morton",
+        "zhCN": "莫顿"
+      },
+      "original": "AP_SH_StukovInfestedTerrans",
+      "ability": "AP_SH_Compat_ZaGaraInfestedTerrans",
+      "effect": "AP_SH_StukovInfestedTerrans",
+      "energy": 35,
+      "cooldown": 15,
+      "gate": "Innate on the purchased elite; isolated from the player hero talent."
+    }
+  ],
+  "global_progression": {
+    "rule": "For each private damage/weapon/armor field apply exactly max(AP equivalent levels, donor Biological/Biomechanical levels), not their sum. Already-native source increments contribute first; compatibility applies only missing levels.",
+    "profiles": 54,
+    "native_property_owners": 385,
+    "groups": 21,
+    "source_flags": 12,
+    "all_AP_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "selection": "max of corresponding AP Terran, AP Zerg and source levels; variant AP upgrades also contribute their inherited base progression",
+    "source_native_delta": "Existing ViralSwarmDebuffDamage +0.5 counts first; hidden native upgrade supplies only missing AP levels."
+  },
+  "shared_products": "products.json:product_aliases; seven source technologies retain existing saved SKU identities. Compatibility supplies only the specifically recorded differential/gate adaptation.",
+  "mercenary_compatibility": {
+    "policy": "mercenary-compatibility.json",
+    "predicate": {
+      "function": "APSH_CompatIsMercenary",
+      "units": [
+        "AP_SH_Adrian",
+        "AP_SH_AdrianBurrowed",
+        "AP_SH_BrocktheHERC",
+        "AP_SH_EnthralledInfestor",
+        "AP_SH_EnthralledInfestorBurrowed",
+        "AP_SH_EnthralledMutalisk",
+        "AP_SH_InfestedColonistTransportNova",
+        "AP_SH_InfestedFirebat",
+        "AP_SH_InfestedGhost",
+        "AP_SH_QueenMP",
+        "AP_SH_Ravager",
+        "AP_SH_RavagerBurrowed",
+        "AP_SH_TheUndying",
+        "AP_SH_ZaGara",
+        "AP_SH_ZaGaraBurrowed"
+      ],
+      "single_stock_function": "APSH_CompatIsSingleStockMercAbility",
+      "single_stock_abilities": [
+        "AP_SH_ProductEliteMercenaries"
+      ]
+    },
+    "required_root_hooks": [
+      {
+        "function": "APRG_IsMercenaryUnitType",
+        "at_start": "if (APSH_CompatIsMercenary(unitType)) { return true; }"
+      },
+      {
+        "function": "APRG_ApplyRepeatContractorCooldowns",
+        "after": "abilityType = CatalogEntryGet(c_gameCatalogAbil, i);",
+        "append": "if (APSH_CompatIsSingleStockMercAbility(abilityType)) { continue; }"
+      },
+      {
+        "function": "APRG_ScaleMercenaryAbilityResourceField",
+        "required": "Add a DataTable bool guard keyed exactly by player, abilityType and numeric canonical field before scaling; mark after a successful positive-field scale. This helper is shared by the original sweep and explicit source fallback."
+      },
+      {
+        "function": "APRG_ApplyMercenaryRecruitCatalog",
+        "before": "g_aprgMercenaryCatalogApplied = true;",
+        "append": "APSH_CompatMercenaryCatalog(player);"
+      }
+    ],
+    "single_stock_policy": "The three new elites do not receive extra units, charge changes, initial-delay/replenishment changes or Repeat Contractor. They retain combat local perks, affordable purchase cost and the actual Self-Sufficient zero-food effect."
+  },
+  "shop_policy": {
+    "covered_innate": [
+      "Deep Tunnel (Infested Siege Tank)",
+      "Defender Mode (Infested Liberator)"
+    ],
+    "commander_max_level": {
+      "Progressive Fungal Snare (Infested Diamondback)": 1
+    }
+  },
+  "validation": "compat-validation.json",
+  "policy": "compatibility.json",
+  "mechanic_adapters": "adapters.json",
+  "editor_accepted": false,
+  "packaged_runtime_passed": false
+}

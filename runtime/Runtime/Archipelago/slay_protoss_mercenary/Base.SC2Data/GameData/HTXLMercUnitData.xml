@@ -1,0 +1,319 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CUnit id="APRogueMercZealotTemplarWarden">
+    <DeathRevealRadius value="3"/>
+    <Race value="Prot"/>
+    <Mob value="Multiplayer"/>
+    <FlagArray index="PreventDestroy" value="1"/>
+    <FlagArray index="UseLineOfSight" value="1"/>
+    <FlagArray index="ArmySelect" value="1"/>
+    <PlaneArray index="Ground" value="1"/>
+    <Collide index="Ground" value="1"/>
+    <Collide index="ForceField" value="1"/>
+    <Collide index="Locust" value="1"/>
+    <Collide index="Small" value="1"/>
+    <Attributes index="Biological" value="1"/>
+    <Attributes index="Heroic" value="0"/>
+    <LifeStart value="150"/>
+    <LifeMax value="150"/>
+    <LifeArmor value="2"/>
+    <LifeArmorName value="Unit/LifeArmorName/APRogueTemplarWarden"/>
+    <ShieldsStart value="75"/>
+    <ShieldsMax value="75"/>
+    <ShieldArmor value="1"/>
+    <ShieldRegenRate value="1"/>
+    <ShieldArmorName value="Unit/ShieldArmorName/APRogueTemplarWarden"/>
+    <Speed value="2.75"/>
+    <Acceleration value="1000"/>
+    <LateralAcceleration value="46.0625"/>
+    <Sight value="12"/>
+    <Food value="-4"/>
+    <CostCategory value="Army"/>
+    <CostResource index="Minerals" value="400"/>
+    <CostResource index="Vespene" value="75"/>
+    <AttackTargetPriority value="20"/>
+    <DamageDealtXP value="1"/>
+    <DamageTakenXP value="1"/>
+    <KillXP value="20"/>
+    <AbilArray Link="stop"/>
+    <AbilArray Link="attack"/>
+    <AbilArray Link="move"/>
+    <AbilArray Link="APRogueMercWardenCharge"/>
+    <AbilArray Link="APRogueHTXL_VoidZealotWhirlwindG"/>
+    <AbilArray Link="APRogueHTXL_ZealotShieldCapacitorG"/>
+    <BehaviorArray Link="APRogueHTXL_stjwxw"/>
+    <BehaviorArray Link="APRogueHTXL_PowerOfWillShieldG"/>
+    <BehaviorArray Link="APRogueHTXL_cqbhGG"/>
+    <WeaponArray Link="APRogueMercWardenWeapon"/>
+    <CardLayouts>
+      <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+      <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+      <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+      <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+      <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+      <LayoutButtons Face="APRogueHTXL_ZealotForceOfWillG" Type="Passive" Row="2" Column="4"/>
+      <LayoutButtons Face="APRogueHTXL_ChargeGG" Type="AbilCmd" AbilCmd="APRogueMercWardenCharge,Execute" Row="2" Column="0"/>
+      <LayoutButtons Face="APRogueHTXL_VoidZealotWhirlwindG" Type="AbilCmd" AbilCmd="APRogueHTXL_VoidZealotWhirlwindG,Execute" Row="2" Column="1"/>
+      <LayoutButtons Face="APRogueHTXL_GoldenShieldGU" Type="Passive" Row="1" Column="0"/>
+      <LayoutButtons Face="APRogueHTXL_sjbzGG" Type="Passive" Row="1" Column="2"/>
+      <LayoutButtons Face="APRogueHTXL_ZealotShieldCapacitorG" Type="AbilCmd" AbilCmd="APRogueHTXL_ZealotShieldCapacitorG,Execute" Row="2" Column="2"/>
+      <LayoutButtons Face="APRogueHTXL_yygyGZ" Type="Passive" Row="1" Column="4"/>
+    </CardLayouts>
+    <SeparationRadius value="0.375"/>
+    <InnerRadius value="0.375"/>
+    <CargoSize value="2"/>
+    <ScoreMake value="250"/>
+    <ScoreKill value="250"/>
+    <ScoreResult value="BuildOrder"/>
+    <SubgroupPriority value="5"/>
+    <MinimapRadius value="0.375"/>
+    <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+    <GlossaryCategory value="Unit/Category/GoldenProtoss"/>
+    <GlossaryPriority value="21"/>
+    <GlossaryStrongArray value="Marauder"/>
+    <GlossaryStrongArray value="Zergling"/>
+    <GlossaryStrongArray value="Immortal"/>
+    <GlossaryWeakArray value="Hellion"/>
+    <GlossaryWeakArray value="Roach"/>
+    <GlossaryWeakArray value="Colossus"/>
+    <HotkeyCategory value="Unit/Category/GoldenProtoss"/>
+    <AIEvaluateAlias value="Zealot"/>
+    <Fidget>
+      <ChanceArray index="Anim" value="20"/>
+      <ChanceArray index="Idle" value="70"/>
+      <ChanceArray index="Turn" value="10"/>
+    </Fidget>
+    <StationaryTurningRate value="999.8437"/>
+    <TurningRate value="999.8437"/>
+    <LifeRegenRate value="0"/>
+    <ShieldRegenDelay value="5"/>
+    <Attributes index="Light" value="1"/>
+  </CUnit>
+  <CUnit id="APRogueProtossMercenaryStructure">
+    <DeathRevealRadius value="3"/>
+    <Facing value="315"/>
+    <Race value="Prot"/>
+    <Mob value="Multiplayer"/>
+    <FlagArray index="Turnable" value="0"/>
+    <FlagArray index="PreventDefeat" value="1"/>
+    <FlagArray index="PreventDestroy" value="1"/>
+    <FlagArray index="PenaltyRevealed" value="1"/>
+    <FlagArray index="UseLineOfSight" value="1"/>
+    <FlagArray index="TownAlert" value="1"/>
+    <FlagArray index="NoPortraitTalk" value="1"/>
+    <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+    <FogVisibility value="Snapshot"/>
+    <PlaneArray index="Ground" value="1"/>
+    <Collide index="Burrow" value="1"/>
+    <Collide index="Ground" value="1"/>
+    <Collide index="Structure" value="1"/>
+    <Collide index="Small" value="1"/>
+    <Attributes index="Armored" value="1"/>
+    <Attributes index="Mechanical" value="1"/>
+    <Attributes index="Structure" value="1"/>
+    <LifeStart value="500"/>
+    <LifeMax value="500"/>
+    <LifeArmor value="1"/>
+    <LifeArmorName value="Unit/LifeArmorName/APRogueProtossMercenaryStructure"/>
+    <EnergyRegenRate value="1"/>
+    <StationaryTurningRate value="719.4726"/>
+    <TurningRate value="719.4726"/>
+    <Sight value="9"/>
+    <CostResource index="Minerals" value="250"/>
+    <CostResource index="Vespene" value="50"/>
+    <RepairTime value="75"/>
+    <AttackTargetPriority value="11"/>
+    <Radius value="1.5"/>
+    <SeparationRadius value="1.5"/>
+    <Footprint value="Slay_NoCreep_Footprint4x4Contour"/>
+    <PlacementFootprint value="Slay_NoCreep_Footprint4x4"/>
+    <ScoreMake value="100"/>
+    <ScoreKill value="300"/>
+    <ScoreResult value="BuildOrder"/>
+    <SubgroupPriority value="3"/>
+    <MinimapRadius value="1.5"/>
+    <EditorCategories value="ObjectType:Structure,ObjectFamily:Melee"/>
+    <GlossaryPriority value="31"/>
+    <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround"/>
+    <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround"/>
+    <TechTreeUnlockedUnitArray value=""/>
+    <ShieldsStart value="500"/>
+    <ShieldsMax value="500"/>
+    <ShieldRegenRate value="2"/>
+    <ShieldRegenDelay value="10"/>
+    <AbilArray Link="BuildInProgress"/>
+    <AbilArray Link="que1"/>
+    <AbilArray Link="Rally"/>
+    <AbilArray Link="APRogueSummonProtossMercenaries"/>
+    <BehaviorArray Link="UnderConstruction"/>
+    <CardLayouts index="0">
+      <LayoutButtons Face="APRogueHireTemplarWardens" Type="AbilCmd" AbilCmd="APRogueSummonProtossMercenaries,Train1" Row="0" Column="0" index="0"/>
+      <LayoutButtons Face="HireAPRogueMercZZ14" Type="AbilCmd" AbilCmd="APRogueSummonProtossMercenaries,Train2" Row="0" Column="1" index="1"/>
+      <LayoutButtons Face="HireAPRogueMercRI13" Type="AbilCmd" AbilCmd="APRogueSummonProtossMercenaries,Train3" Row="0" Column="2" index="2"/>
+      <LayoutButtons Face="HireAPRogueMercHS16" Type="AbilCmd" AbilCmd="APRogueSummonProtossMercenaries,Train4" Row="0" Column="3" index="3"/>
+      <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="Rally,Rally" Row="1" Column="4" index="4"/>
+      <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" index="5"/>
+      <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="que1,CancelLast" Row="2" Column="4" index="6"/>
+    </CardLayouts>
+    <Description value="Unit/Tooltip/APRogueProtossMercenaryStructure"/>
+    <BehaviorArray Link="AP_PowerSource"/>
+    <ShieldArmorName value="Unit/ShieldArmorName/APRogueProtossMercenaryStructure"/>
+  </CUnit>
+  <CUnit id="AP_Nexus">
+    <AbilArray Link="BuildInProgress" index="0"/>
+    <AbilArray Link="AP_TimeWarp" index="1"/>
+    <AbilArray Link="que5Passive" index="2"/>
+    <AbilArray Link="AP_NexusTrain" index="3"/>
+    <AbilArray Link="AP_ProbeWarpin" index="4"/>
+    <AbilArray Link="AP_ElderProbeWarpin" index="5"/>
+    <AbilArray Link="AP_ElderProbeWarpinBackground" index="6"/>
+    <AbilArray Link="AP_RallyNexus" index="7"/>
+    <AbilArray Link="AP_stopProtossBuilding" index="8"/>
+    <AbilArray Link="AP_NexusInvulnerability" index="9"/>
+    <AbilArray Link="AP_NexusTrainMothership" index="10"/>
+    <AbilArray Link="AP_NexusTrainMothershipCore" index="11"/>
+    <AbilArray Link="AP_attackProtossBuilding" index="12"/>
+    <AbilArray Link="AP_ChampionWarpTrain" index="13"/>
+    <AbilArray Link="AP_ZerglingRespawnPrimary" index="14"/>
+    <AbilArray Link="AP_ZerglingRespawnDeath" index="15"/>
+    <AbilArray Link="AP_ZerglingRespawn" index="16"/>
+    <AbilArray Link="AP_ZerglingRespawnCounter" index="17"/>
+    <AbilArray Link="AP_ZerglingRespawnTrain" index="18"/>
+    <AbilArray Link="AP_WarpRelocate" index="19"/>
+    <AbilArray Link="AP_ElderProbeReconstruction" index="20"/>
+    <AbilArray Link="APRogueBlink" index="21"/>
+    <AbilArray Link="APRogueBuildProtossMercenaryStructure" index="22"/>
+    <CardLayouts index="0">
+      <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="que5Passive,CancelLast" Row="2" Column="4" index="0"/>
+      <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" index="1"/>
+      <LayoutButtons Face="AP_BuildProbe" Type="AbilCmd" AbilCmd="AP_NexusTrain,1" Row="0" Column="0" index="2"/>
+      <LayoutButtons Face="AP_Probe" Type="AbilCmd" AbilCmd="AP_NexusTrain,0" Row="0" Column="0" index="3"/>
+      <LayoutButtons Face="AP_ProbeWarpin" Type="AbilCmd" AbilCmd="AP_ProbeWarpin,Train1" Row="0" Column="1" index="4"/>
+      <LayoutButtons Face="AP_ReconstructElderProbe" Type="AbilCmd" AbilCmd="AP_ElderProbeReconstruction,Execute" Row="0" Column="2" index="5"/>
+      <LayoutButtons Face="AP_ElderProbes" Type="AbilCmd" AbilCmd="AP_ElderProbeWarpin,Execute" Row="0" Column="2" index="6"/>
+      <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_RallyNexus,0" Row="1" Column="4" index="7"/>
+      <LayoutButtons Face="AP_TimeWarp" Type="AbilCmd" AbilCmd="AP_TimeWarp,0" Row="2" Column="0" index="8"/>
+      <LayoutButtons Face="AP_TimeWarp" Type="AbilCmd" AbilCmd="AP_TimeWarp,0" Row="2" Column="0" index="9"/>
+      <LayoutButtons Face="AttackBuildingPFort" Type="AbilCmd" AbilCmd="AP_attackProtossBuilding,Execute" Row="0" Column="4" index="10"/>
+      <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="AP_stopProtossBuilding,Stop" Row="0" Column="3" index="11"/>
+      <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="AP_RallyNexus,1" Row="1" Column="4" index="12"/>
+      <LayoutButtons Face="AP_SOARadarNexus" Type="Passive" Requirements="AP_HaveSOARadar" Row="2" Column="3" index="13"/>
+      <LayoutButtons Face="AP_KaraxTurretRange" Type="Passive" Requirements="AP_HaveSOARadarAndKaraxTurretRange" Row="2" Column="1" index="14"/>
+      <LayoutButtons Face="AP_KaraxTurretAttackSpeed" Type="Passive" Requirements="AP_HaveSOARadarAndKaraxTurretAttackSpeed" Row="2" Column="2" index="15"/>
+      <LayoutButtons Face="AP_WarpRelocateNexus" Type="AbilCmd" AbilCmd="AP_WarpRelocate,Build1" Row="2" Column="4" index="16"/>
+      <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="4" index="17"/>
+      <LayoutButtons Face="APRogueBuildProtossMercenaryStructure" Type="AbilCmd" AbilCmd="APRogueBuildProtossMercenaryStructure,Build1" Row="1" Column="0" index="18"/>
+    </CardLayouts>
+  </CUnit>
+  <CUnit id="AP_SCV">
+    <AbilArray Link="APRogueBuildMercenaryContracts"/>
+    <CardLayouts CardId="TBl1" index="1">
+      <LayoutButtons Face="AP_CommandCenter" Type="AbilCmd" AbilCmd="AP_TerranBuild,0" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_Refinery" Type="AbilCmd" AbilCmd="AP_TerranBuild,2" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_SupplyDepot" Type="AbilCmd" AbilCmd="AP_TerranBuild,1" Row="0" Column="2"/>
+      <LayoutButtons Face="AP_Barracks" Type="AbilCmd" AbilCmd="AP_TerranBuild,3" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_EngineeringBay" Type="AbilCmd" AbilCmd="AP_TerranBuild,4" Row="1" Column="1"/>
+      <LayoutButtons Face="AP_PerditionTurret" Type="AbilCmd" AbilCmd="AP_TerranBuild,19" Row="1" Column="2"/>
+      <LayoutButtons Face="AP_PsiDisruptor" Type="AbilCmd" AbilCmd="AP_TerranBuild,7" Row="1" Column="3"/>
+      <LayoutButtons Face="AP_BuildDevastatorTurret" Type="AbilCmd" AbilCmd="AP_TerranBuild,Build25" Row="1" Column="4"/>
+      <LayoutButtons Face="AP_Bunker" Type="AbilCmd" AbilCmd="AP_TerranBuild,6" Row="2" Column="0"/>
+      <LayoutButtons Face="AP_MissileTurret" Type="AbilCmd" AbilCmd="AP_TerranBuild,5" Row="2" Column="1"/>
+      <LayoutButtons Face="AP_SensorTower" Type="AbilCmd" AbilCmd="AP_TerranBuild,8" Row="2" Column="2"/>
+      <LayoutButtons Face="AP_HiveMindEmulator" Type="AbilCmd" AbilCmd="AP_TerranBuild,21" Row="2" Column="3"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+      <LayoutButtons Face="AP_CommandCenterOrbRelay" Type="AbilCmd" AbilCmd="AP_TerranBuild,20" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_AutomatedRefinery" Type="AbilCmd" AbilCmd="AP_TerranBuild,18" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_SupplyDepotDrop" Type="AbilCmd" AbilCmd="AP_TerranBuildDrop,0" Row="0" Column="2"/>
+      <LayoutButtons Face="AP_BunkerFortified" Type="AbilCmd" AbilCmd="AP_TerranBuild,22" Row="2" Column="0"/>
+      <LayoutButtons Face="AP_BarracksMengsk" Type="AbilCmd" AbilCmd="AP_TerranBuild,Build28" Row="0" Column="3"/>
+      <LayoutButtons Face="AP_MercCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build1" Row="0" Column="4"/>
+    </CardLayouts>
+    <CardLayouts CardId="TBl2" index="2">
+      <LayoutButtons Face="AP_GhostAcademy" Type="AbilCmd" AbilCmd="AP_TerranBuild,9" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_Factory" Type="AbilCmd" AbilCmd="AP_TerranBuild,10" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_Armory" Type="AbilCmd" AbilCmd="AP_TerranBuild,13" Row="1" Column="1"/>
+      <LayoutButtons Face="AP_Starport" Type="AbilCmd" AbilCmd="AP_TerranBuild,11" Row="2" Column="0"/>
+      <LayoutButtons Face="AP_FusionCore" Type="AbilCmd" AbilCmd="AP_TerranBuild,15" Row="2" Column="1"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+      <LayoutButtons Face="AP_MercCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build1" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_Thor" Type="AbilCmd" AbilCmd="AP_TerranBuild,Build24" Row="1" Column="2"/>
+      <LayoutButtons Face="AP_FactoryMengsk" Type="AbilCmd" AbilCmd="AP_TerranBuild,Build27" Row="1" Column="3"/>
+      <LayoutButtons Face="AP_StarportMengsk" Type="AbilCmd" AbilCmd="AP_TerranBuild,Build26" Row="2" Column="3"/>
+      <LayoutButtons Face="AP_TradeStructure" Type="AbilCmd" AbilCmd="AP_TerranBuild,Build29" Row="0" Column="4"/>
+      <LayoutButtons Face="APRogueMercenaryBuildings" Type="Submenu" SubmenuCardId="APRogueMercenaryBuildings" Requirements="APRogueHaveAnyMercenaryContracts" Row="2" Column="2"/>
+    </CardLayouts>
+    <CardLayouts index="3" CardId="APRogueMercenaryBuildings">
+      <LayoutButtons Face="AP_MercCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build1" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build2" Row="0" Column="1"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+    </CardLayouts>
+  </CUnit>
+  <CUnit id="AP_Drone">
+    <AbilArray Link="APRogueBuildMercenaryContracts"/>
+    <CardLayouts CardId="ZBl1" index="1">
+      <LayoutButtons Face="AP_Hatchery" Type="AbilCmd" AbilCmd="AP_ZergBuild,0" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_Extractor" Type="AbilCmd" AbilCmd="AP_ZergBuild,2" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_SpawningPool" Type="AbilCmd" AbilCmd="AP_ZergBuild,3" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_EvolutionChamber" Type="AbilCmd" AbilCmd="AP_ZergBuild,4" Row="1" Column="1"/>
+      <LayoutButtons Face="AP_BanelingNest" Type="AbilCmd" AbilCmd="AP_ZergBuild,10" Row="1" Column="3"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+      <LayoutButtons Face="AP_RoachWarren" Type="AbilCmd" AbilCmd="AP_ZergBuild,13" Row="1" Column="2"/>
+      <LayoutButtons Face="AP_SpineCrawler" Type="AbilCmd" AbilCmd="AP_ZergBuild,14" Row="2" Column="0"/>
+      <LayoutButtons Face="AP_SporeCrawler" Type="AbilCmd" AbilCmd="AP_ZergBuild,15" Row="2" Column="1"/>
+      <LayoutButtons Face="AP_BuildBileLauncher" Type="AbilCmd" AbilCmd="AP_ZergBuild,19" Row="2" Column="2"/>
+      <LayoutButtons Face="AP_AutomatedExtractor" Type="AbilCmd" AbilCmd="AP_ZergBuild,18" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build2" Row="2" Column="3"/>
+    </CardLayouts>
+    <CardLayouts CardId="ZBl2" index="2">
+      <LayoutButtons Face="AP_Spire" Type="AbilCmd" AbilCmd="AP_ZergBuild,6" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_UltraliskCavern" Type="AbilCmd" AbilCmd="AP_ZergBuild,7" Row="2" Column="0"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+      <LayoutButtons Face="AP_NydusNetwork" Type="AbilCmd" AbilCmd="AP_ZergBuild,9" Row="1" Column="1"/>
+      <LayoutButtons Face="AP_InfestationPit" Type="AbilCmd" AbilCmd="AP_ZergBuild,8" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_HydraliskDen" Type="AbilCmd" AbilCmd="AP_ZergBuild,5" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build2" Row="0" Column="2"/>
+      <LayoutButtons Face="AP_TradeStructure" Type="AbilCmd" AbilCmd="AP_ZergBuild,Build23" Row="0" Column="4"/>
+      <LayoutButtons Face="APRogueMercenaryBuildings" Type="Submenu" SubmenuCardId="APRogueMercenaryBuildings" Requirements="APRogueHaveAnyMercenaryContracts" Row="2" Column="3"/>
+    </CardLayouts>
+    <CardLayouts index="3" CardId="APRogueMercenaryBuildings">
+      <LayoutButtons Face="AP_MercCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build1" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build2" Row="0" Column="1"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+    </CardLayouts>
+  </CUnit>
+  <CUnit id="AP_Probe">
+    <AbilArray Link="APRogueBuildMercenaryContracts"/>
+    <CardLayouts CardId="PBl1" index="1">
+      <LayoutButtons Face="AP_Nexus" Type="AbilCmd" AbilCmd="AP_ProtossBuild,0" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_Assimilator" Type="AbilCmd" AbilCmd="AP_ProtossBuild,2" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_Pylon" Type="AbilCmd" AbilCmd="AP_ProtossBuild,1" Row="0" Column="2"/>
+      <LayoutButtons Face="AP_Gateway" Type="AbilCmd" AbilCmd="AP_ProtossBuild,3" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_Forge" Type="AbilCmd" AbilCmd="AP_ProtossBuild,4" Row="1" Column="1"/>
+      <LayoutButtons Face="AP_CyberneticsCore" Type="AbilCmd" AbilCmd="AP_ProtossBuild,14" Row="2" Column="0"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+      <LayoutButtons Face="AP_PhotonCannon" Type="AbilCmd" AbilCmd="AP_ProtossBuild,7" Row="2" Column="1"/>
+      <LayoutButtons Face="AP_AutomatedAssimilator" Type="AbilCmd" AbilCmd="AP_ProtossBuild,23" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_WarpInWarpGate" Type="AbilCmd" AbilCmd="AP_ProtossBuild,25" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_KhaydarinMonolith" Type="AbilCmd" AbilCmd="AP_ProtossBuild,24" Row="2" Column="2"/>
+      <LayoutButtons Face="AP_ShieldBattery" Type="AbilCmd" AbilCmd="AP_ProtossBuild,21" Row="1" Column="2"/>
+    </CardLayouts>
+    <CardLayouts CardId="PBl2" index="2">
+      <LayoutButtons Face="AP_Stargate" Type="AbilCmd" AbilCmd="AP_ProtossBuild,9" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_TemplarArchive" Type="AbilCmd" AbilCmd="AP_ProtossBuild,10" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_RoboticsFacility" Type="AbilCmd" AbilCmd="AP_ProtossBuild,13" Row="0" Column="2"/>
+      <LayoutButtons Face="AP_FleetBeacon" Type="AbilCmd" AbilCmd="AP_ProtossBuild,5" Row="1" Column="1"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+      <LayoutButtons Face="AP_DarkShrine" Type="AbilCmd" AbilCmd="AP_ProtossBuild,11" Row="1" Column="0"/>
+      <LayoutButtons Face="AP_RoboticsBay" Type="AbilCmd" AbilCmd="AP_ProtossBuild,12" Row="1" Column="2"/>
+      <LayoutButtons Face="AP_WarpInStarWarpGate" Type="AbilCmd" AbilCmd="AP_ProtossBuild,26" Row="0" Column="1"/>
+      <LayoutButtons Face="AP_WarpInRoboticsWarpFacility" Type="AbilCmd" AbilCmd="AP_ProtossBuild,27" Row="0" Column="2"/>
+      <LayoutButtons Face="AP_TradeStructure" Type="AbilCmd" AbilCmd="AP_ProtossBuild,Build29" Row="0" Column="4"/>
+      <LayoutButtons Face="APRogueMercenaryBuildings" Type="Submenu" SubmenuCardId="APRogueMercenaryBuildings" Requirements="APRogueHaveAnyMercenaryContracts" Row="2" Column="3"/>
+    </CardLayouts>
+    <CardLayouts index="3" CardId="APRogueMercenaryBuildings">
+      <LayoutButtons Face="AP_MercCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build1" Row="0" Column="0"/>
+      <LayoutButtons Face="AP_ZergMercenaryCompound" Type="AbilCmd" AbilCmd="APRogueBuildMercenaryContracts,Build2" Row="0" Column="1"/>
+      <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
+    </CardLayouts>
+  </CUnit>
+</Catalog>

@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CValidatorUnitFilters id="APRogueHybrid_AirUnitFilterI">
+    <Filters value="Air;-"/>
+  </CValidatorUnitFilters>
+  <CValidatorUnitCompareDamageTakenTime id="APRogueHybrid_CasterInCombatG">
+    <WhichUnit Value="Caster"/>
+    <Compare value="LT"/>
+    <Value value="1"/>
+  </CValidatorUnitCompareDamageTakenTime>
+  <CValidatorUnitOrderQueue id="APRogueHybrid_CasterIsAttackingIO">
+    <AbilLink value="attack"/>
+    <Queued value="1"/>
+  </CValidatorUnitOrderQueue>
+  <CValidatorUnitCompareBehaviorCount id="APRogueHybrid_NotFrenziedO">
+    <ResultFailed value="CantTargetThatUnit,Error/CantTargetFrenziedUnits"/>
+    <Behavior value="Frenzy"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitFilters id="APRogueHybrid_NotMapBossAndUnstoppableO">
+    <Filters value="-;Unstoppable,MapBoss"/>
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="APRogueHybrid_StarWindTargetFiltII">
+    <CombineArray value="APRogueHybrid_AirUnitFilterI"/>
+    <CombineArray value="APRogueHybrid_TargetHasStarWindII"/>
+  </CValidatorCombine>
+  <CValidatorUnitCompareBehaviorCount id="APRogueHybrid_TargetHasStarWindII">
+    <Value value="1"/>
+    <Behavior value="APRogueHybrid_GravitonBeamII"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorLocationEnumArea id="APRogueHybrid_VoidZealotWhirlwindCheckII">
+    <WhichLocation Value="CasterUnit"/>
+    <AreaArray Compare="GE" Count="2" Radius="2.5"/>
+    <Compare value="GE"/>
+    <Count value="2"/>
+    <SearchFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <SearchFlags index="SameCliff" value="1"/>
+  </CValidatorLocationEnumArea>
+</Catalog>

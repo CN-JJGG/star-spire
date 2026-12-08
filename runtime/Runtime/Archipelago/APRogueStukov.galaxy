@@ -1,0 +1,437 @@
+// Stukov's worker path is the original AP charge/cocoon/morph path.
+trigger g_aprgStukovTrigger;
+trigger g_aprgStukovCreepTrigger;
+trigger g_aprgStukovTechTrigger;
+bool g_aprgStukovConfigured = false;
+bool[16] g_aprgStukovActive;
+trigger g_aprgStukovBorn;
+int[16] g_aprgStukovTerran;
+int[16] g_aprgStukovZerg;
+int[16] g_aprgStukovInfested;
+void APRG_StukovReapply(int player);
+
+bool APRG_StukovBase(string link) {
+    if (APSH_CompatIsInfestedBase(link)) { return true; }
+    if (link == "AP_CommandCenter") { return true; }
+    if (link == "AP_OrbitalCommand") { return true; }
+    if (link == "AP_PlanetaryFortress") { return true; }
+    if (link == "CommandCenter") { return true; }
+    if (link == "OrbitalCommand") { return true; }
+    if (link == "PlanetaryFortress") { return true; }
+    if (link == "AP_Hatchery") { return true; }
+    if (link == "AP_Lair") { return true; }
+    if (link == "AP_Hive") { return true; }
+    if (link == "Hatchery") { return true; }
+    if (link == "Lair") { return true; }
+    if (link == "Hive") { return true; }
+    if (link == "AP_InfestedCommandCenter") { return true; }
+    if (link == "AP_SICommandCenter") { return true; }
+    if (link == "SICommandCenter") { return true; }
+    if (link == "InfestedCommandCenter") { return true; }
+    return false;
+}
+
+void APRG_StukovRestrictions(int player) {
+    // Stukov queens may place tumors, and those tumors retain propagation.
+    TechTreeAbilityAllow(player, AbilityCommand("AP_TrainQueen", 0), false);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_OverseerBuild", 0), false);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_EchidnaCreepBuild", 0), false);
+}
+
+bool APRG_StukovCreep_Func(bool testConds, bool runActions) {
+    int player;
+    int i;
+    int age;
+    int created;
+    int angle;
+    unitgroup units;
+    unitgroup neighbors;
+    unit u;
+    string link;
+    string key;
+    point candidate;
+    if (!runActions || !g_aprgStukovConfigured) { return true; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        APRG_StukovReapply(player);
+        created = 0;
+        units = UnitGroup(null, player, RegionPlayableMap(), UnitFilter(0,0,0,0), 0);
+        i = 1;
+        while (i <= UnitGroupCount(units, c_unitCountAll)) {
+            u = UnitGroupUnit(units, i);
+            i += 1;
+            if (u != null && UnitIsAlive(u)) {
+                link = UnitGetType(u);
+                if ((APRG_StukovBase(link) && !libNtve_gf_UnitIsUnderConstruction(u)) || link == "AP_Core_StukovCreepNode") {
+                    if (UnitBehaviorCount(u, "APRogueStukovCreep") == 0) { UnitBehaviorAdd(u, "APRogueStukovCreep", u, 1); }
+                    key = "APRG_StukovCreep_" + IntToString(UnitGetTag(u));
+                    if (!DataTableValueExists(true,key)) {
+                        DataTableSetInt(true,key,0);
+                        DataTableSetInt(true,key + "Angle",RandomInt(0,359));
+                    }
+                    age = DataTableGetInt(true,key) + 10;
+                    DataTableSetInt(true,key,age);
+                    // Native timings: 75s maturity, radius 13, exclusion 12.
+                    // Throttling delays a scan; it never retires the source.
+                    if (age >= 75 && created < 4) {
+                        angle = DataTableGetInt(true,key + "Angle");
+                        candidate = PointWithOffsetPolar(UnitGetPosition(u),13.0,IntToFixed(angle));
+                        angle = (angle + 10) % 360;
+                        DataTableSetInt(true,key + "Angle",angle);
+                        if (RegionContainsPoint(RegionPlayableMap(),candidate) && CreepIsPresent(candidate) && PointPathingPassable(candidate)) {
+                            neighbors = UnitGroup("AP_Core_StukovCreepNode",player,RegionCircle(candidate,12.0),UnitFilter(0,0,0,0),0);
+                            if (UnitGroupCount(neighbors,c_unitCountAlive) == 0) {
+                                UnitCreate(1,"AP_Core_StukovCreepNode",0,player,candidate,0.0);
+                                created += 1;
+                            }
+                        }
+                    }
+                }
+                else if (UnitBehaviorCount(u,"APRogueStukovCreep") > 0) { UnitBehaviorRemove(u,"APRogueStukovCreep",c_unitBehaviorCountAll); }
+            }
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers,player);
+    }
+    return true;
+}
+
+bool APRG_StukovTech_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions || !g_aprgStukovConfigured) { return true; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        APRG_StukovRestrictions(player);
+        APRG_StukovReapply(player);
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+bool APRG_StukovIsTroop(string link) {
+    if (APSH_CompatIsInfested(link)) { return true; }
+    if (link == "AP_SISCV") { return true; }
+    if (link == "AP_InfestedCivilian" || link == "AP_InfestedCivilianBurrowed" ||
+        link == "AP_StukovInfestedTerran" || link == "AP_StukovInfestedMarine") { return true; }
+    if (link == "AP_SIInfestedMarine") { return true; }
+    if (link == "AP_SIInfestedMarineBurrowed") { return true; }
+    if (link == "AP_SIInfestedTrooper") { return true; }
+    if (link == "AP_SIInfestedTrooperBurrowed") { return true; }
+    if (link == "AP_StukovInfestedSiegeTank") { return true; }
+    if (link == "AP_StukovInfestedSiegeTankUprooted") { return true; }
+    if (link == "AP_StukovInfestedDiamondBack") { return true; }
+    if (link == "AP_InfestedBullfrog") { return true; }
+    if (link == "AP_StukovInfestedBanshee") { return true; }
+    if (link == "AP_StukovInfestedBansheeBurrowed") { return true; }
+    if (link == "AP_SILiberator") { return true; }
+    if (link == "AP_SILiberatorAG") { return true; }
+    if (link == "AP_SILiberatorCloud") { return true; }
+    if (link == "AP_SIInfestedBunker") { return true; }
+    if (link == "AP_SIInfestedBunkerUprooted") { return true; }
+    if (link == "AP_SIInfestedBunkerRootableAnywhere") { return true; }
+    if (link == "AP_SIMissileTurret") { return true; }
+    if (link == "AP_SIMissileTurretFlying") { return true; }
+    if (link == "AP_SIMissileTurretRootableAnywhere") { return true; }
+    if (link == "AP_SIVolatileInfested") { return true; }
+    if (link == "AP_SIVolatileInfestedBurrowed") { return true; }
+    if (link == "AP_InfestedMedic") { return true; }
+    if (link == "AP_InfestedSiegeBreaker") { return true; }
+    if (link == "AP_InfestedSiegeBreakerSieged") { return true; }
+    if (link == "AP_InfestedSiegeBreakerSiegedTransportable") { return true; }
+    if (link == "AP_InfestedDuskWing") { return true; }
+    return false;
+}
+
+void APRG_StukovApplyTroop(unit u) {
+    int player;
+    int current;
+    string link;
+    if (u == null || !UnitIsAlive(u)) { return; }
+    player = UnitGetOwner(u);
+    if (!g_aprgStukovActive[player]) { return; }
+    link = UnitGetType(u);
+    if (!APRG_StukovIsTroop(link)) { return; }
+    current = UnitBehaviorCount(u,"APRogueStukovDamage");
+    if (current > g_aprgStukovTerran[player]) { UnitBehaviorRemove(u,"APRogueStukovDamage",current-g_aprgStukovTerran[player]); }
+    if (current < g_aprgStukovTerran[player]) { UnitBehaviorAdd(u,"APRogueStukovDamage",u,g_aprgStukovTerran[player]-current); }
+    current = UnitBehaviorCount(u,"APRogueStukovHealth");
+    if (current > g_aprgStukovZerg[player]) { UnitBehaviorRemove(u,"APRogueStukovHealth",current-g_aprgStukovZerg[player]); }
+    if (current < g_aprgStukovZerg[player]) { UnitBehaviorAdd(u,"APRogueStukovHealth",u,g_aprgStukovZerg[player]-current); }
+}
+
+bool APRG_StukovBorn_Func(bool testConds,bool runActions) {
+    if (runActions) { APRG_StukovApplyTroop(EventUnitCreatedUnit()); }
+    return true;
+}
+
+void APRG_StukovRefreshTroops(int player) {
+    unitgroup troops;
+    int i;
+    troops = UnitGroup(null,player,RegionPlayableMap(),UnitFilter(0,0,0,0),0);
+    i = 1;
+    while (i <= UnitGroupCount(troops,c_unitCountAll)) {
+        APRG_StukovApplyTroop(UnitGroupUnit(troops,i));
+        i += 1;
+    }
+}
+
+void APRG_StukovDiscount(int player) {
+    int i;
+    int desired;
+    string upgrade;
+    if (!g_aprgStukovActive[player]) { return; }
+    // Each tier subtracts its rounded native integer discount once. Never
+    // overwrite catalog prices or repeatedly multiply a 3 percent factor.
+    i = 1;
+    while (i <= 11) {
+        upgrade = "APRogueStukovCostTier" + IntToString(i);
+        desired = BoolToInt(i == g_aprgStukovInfested[player]);
+        if (TechTreeUpgradeCount(player,upgrade,c_techCountCompleteOnly) != desired) {
+            libNtve_gf_SetUpgradeLevelForPlayer(player,upgrade,desired);
+        }
+        i += 1;
+    }
+}
+
+void APRG_StukovReapply(int player) {
+    bool changed;
+    // AP can resend its race technology after our initial configuration.
+    // Restore native upgrade levels only when needed; never remove active buffs.
+    changed = TechTreeUpgradeCount(player,"APRogueStukovEnabled",c_techCountCompleteOnly) != 1 ||
+        TechTreeUpgradeCount(player,"APRogueStukovDamageLevels",c_techCountCompleteOnly) != g_aprgStukovTerran[player] ||
+        TechTreeUpgradeCount(player,"APRogueStukovHealthLevels",c_techCountCompleteOnly) != g_aprgStukovZerg[player] ||
+        TechTreeUpgradeCount(player,"APRogueStukovCosts",c_techCountCompleteOnly) != g_aprgStukovInfested[player];
+    APRG_StukovRefreshTroops(player);
+    APRG_StukovDiscount(player);
+    if (!changed) { return; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player,"APRogueStukovEnabled",1);
+    libNtve_gf_SetUpgradeLevelForPlayer(player,"APRogueStukovDamageLevels",g_aprgStukovTerran[player]);
+    libNtve_gf_SetUpgradeLevelForPlayer(player,"APRogueStukovHealthLevels",g_aprgStukovZerg[player]);
+    libNtve_gf_SetUpgradeLevelForPlayer(player,"APRogueStukovCosts",g_aprgStukovInfested[player]);
+    APRG_StukovRefreshTroops(player);
+}
+
+// BEGIN STUKOV CONSTRUCTION BRIDGE V8
+bool APRG_StukovConstructionPacketValid(string packet) {
+    int i;
+    string digit;
+    if (StringLength(packet) != 17 && StringLength(packet) != 25) { return false; }
+    i = 1;
+    while (i <= StringLength(packet)) {
+        digit = StringSub(packet, i, i);
+        if (digit != "0" && digit != "1") { return false; }
+        if (i > 1 && StringSub(packet,1,1) == "0" && digit != "0") { return false; }
+        i = i + 1;
+    }
+    return StringSub(packet,3,3) == StringSub(packet,13,13);
+}
+void APRG_StukovConstructionSetLevel(int player, string upgrade, int level) {
+    TechTreeUpgradeAddLevel(player, upgrade, level - TechTreeUpgradeCount(player, upgrade, c_techCountCompleteOnly));
+}
+void APRG_StukovApplyConstruction(int player, bool active, string flags) {
+    bool allow;
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductsEnabled", BoolToInt(active));
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductProductionRedirect", BoolToInt(active));
+    allow = StringSub(flags, 1, 1) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SICommandCenter", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SICommandCenter", allow);
+    TechTreeUnitAllow(player, "AP_SH_SICommandCenterFlying", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 0), allow);
+    allow = StringSub(flags, 2, 2) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIRefinery", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIRefinery", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 2), false);
+    allow = StringSub(flags, 3, 3) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIBarracks", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIBarracks", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIBarracksFlying", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 3), allow);
+    allow = StringSub(flags, 4, 4) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIEngineeringBay", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIEngineeringBay", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 4), allow);
+    allow = StringSub(flags, 5, 5) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIMissileTurret", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIMissileTurret", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIMissileTurretFlying", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 5), allow);
+    allow = StringSub(flags, 6, 6) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIInfestedBunker", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIInfestedBunker", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIInfestedBunkerUprooted", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 6), allow);
+    allow = StringSub(flags, 7, 7) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIFactory", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIFactory", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIFactoryFlying", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 10), allow);
+    allow = StringSub(flags, 8, 8) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIStarport", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIStarport", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIStarportFlying", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 11), allow);
+    allow = StringSub(flags, 9, 9) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SIArmory", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIArmory", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 13), allow);
+    allow = StringSub(flags, 10, 10) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SICivilianStructure", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_InfestationSite", allow);
+    TechTreeUnitAllow(player, "AP_SH_InfestedBeaconDummy", allow);
+    TechTreeUnitAllow(player, "AP_SH_SICivilianStructure", allow);
+    TechTreeUnitAllow(player, "AP_SH_SICivilianStructureFlying", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 14), allow);
+    allow = StringSub(flags, 11, 11) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedFusionCore", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_InfestedFusionCore", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 15), allow);
+    allow = StringSub(flags, 12, 12) == "1";
+    TechTreeUnitAllow(player, "AP_SH_AutomatedRefinery", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIRefinery", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 18), allow);
+    allow = StringSub(flags, 13, 13) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_NydusNetworkStukov", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_NydusNetworkStukov", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 19), allow);
+    allow = StringSub(flags, 14, 14) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_ScourgeNest", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_ScourgeNest", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 20), false);
+    // The turret is a mercenary morph form, never an SCV construction product.
+    allow = TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedFirebat", c_techCountCompleteOnly) > 0;
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedPerditionTurret", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_InfestedPerditionTurret", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIPerditionTurretUnderground", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 21), false);
+    allow = StringSub(flags, 16, 16) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_SITechLab", BoolToInt(allow));
+    TechTreeUnitAllow(player, "AP_SH_SIBarracksTechLab", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIFactoryTechLab", allow);
+    TechTreeUnitAllow(player, "AP_SH_SIStarportTechLab", allow);
+    TechTreeUnitAllow(player, "AP_SH_SITechLab", allow);
+    if (active) { TechTreeUnitAllow(player, "AP_SIFactoryTechLab", allow); }
+    if (active) { TechTreeUnitAllow(player, "AP_SIStarportTechLab", allow); }
+    if (active) { TechTreeUnitAllow(player, "AP_SITechLab", allow); }
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SIBarracksAddOns", 0), allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SIFactoryAddOns", 0), allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SIStarportAddOns", 0), allow);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_V6_LegacyBarracksAddOns", 0), allow);
+    if (active) { TechTreeAbilityAllow(player, AbilityCommand("AP_SIFactoryAddOns", 0), allow); }
+    if (active) { TechTreeAbilityAllow(player, AbilityCommand("AP_SIStarportAddOns", 0), allow); }
+    allow = APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS);
+    TechTreeUnitAllow(player, "AP_ZergMercenaryCompound", allow);
+    TechTreeAbilityAllow(player, AbilityCommand("APRogueBuildMercenaryContracts", 1), allow);
+}
+void APRG_StukovApplyMercenaryPermissions(int player, bool active, string flags) {
+    bool owned;
+    owned = active && StringSub(flags,1,1) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_TheUndying", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_TheUndying", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",0), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,2,2) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedFirebat", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_InfestedFirebat", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",1), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,3,3) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_Ravager", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_Ravager", owned);
+    TechTreeUnitAllow(player, "AP_SH_RavagerBurrowed", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",2), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,4,4) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedGhost", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_InfestedGhost", owned);
+    TechTreeUnitAllow(player, "AP_SH_InfestedGhostClone", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",3), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,5,5) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_EnthralledInfestor", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_EnthralledInfestor", owned);
+    TechTreeUnitAllow(player, "AP_SH_EnthralledInfestorBurrowed", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",4), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,6,6) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_EnthralledMutalisk", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_EnthralledMutalisk", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",5), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,7,7) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_InfestedColonistTransportNova", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",6), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    owned = active && StringSub(flags,8,8) == "1";
+    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_QueenMP", BoolToInt(owned));
+    TechTreeUnitAllow(player, "AP_SH_QueenMP", owned);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",7), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+}
+// END STUKOV CONSTRUCTION BRIDGE V8
+
+bool APRG_Stukov_Func(bool testConds, bool runActions) {
+    string message;
+    string constructionPacket;
+    int enabled;
+    int terran;
+    int zerg;
+    int infested;
+    int player;
+    bool firstConfiguration;
+    string configKey;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message, 1) != "?SlayStukov") { return true; }
+    enabled = StringToInt(StringWord(message, 2));
+    terran = StringToInt(StringWord(message, 3));
+    zerg = StringToInt(StringWord(message, 4));
+    infested = StringToInt(StringWord(message, 5));
+    // Optional extension: legacy four-integer packets keep their old behavior.
+    constructionPacket = StringWord(message, 6);
+    if (constructionPacket != "") {
+        if (StringWord(message, 7) != "" || !APRG_StukovConstructionPacketValid(constructionPacket)) { return true; }
+        if (IntToString(enabled) != StringWord(message, 2) || IntToString(terran) != StringWord(message, 3) || IntToString(zerg) != StringWord(message, 4) || IntToString(infested) != StringWord(message, 5)) { return true; }
+        if ((enabled != 0 && enabled != 1) || terran < 0 || terran > 512 || zerg < 0 || zerg > 512 || infested < 0 || infested > 11) { return true; }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+        while (player >= 0) {
+            APRG_StukovApplyConstruction(player, StringSub(constructionPacket, 1, 1) == "1", StringSub(constructionPacket, 2, 17));
+            if (StringLength(constructionPacket) == 25) { APRG_StukovApplyMercenaryPermissions(player, StringSub(constructionPacket,1,1) == "1", StringSub(constructionPacket,18,25)); }
+            player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+        }
+    }
+    if (enabled != 1 || terran < 0 || terran > 512 || zerg < 0 || zerg > 512 || infested < 0 || infested > 11) { return true; }
+    // Commit every affected player's state before optional unlock/restriction work.
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        g_aprgStukovActive[player] = true;
+        g_aprgStukovTerran[player] = terran;
+        g_aprgStukovZerg[player] = zerg;
+        g_aprgStukovInfested[player] = infested;
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    firstConfiguration = !g_aprgStukovConfigured;
+    g_aprgStukovConfigured = true;
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        // Keep the original AP worker production path.
+        libABFE498B_gf_AP_Triggers_Zerg_unlockInfestedSCV(player);
+        APRG_StukovRestrictions(player);
+        configKey = "APRG_StukovConfig_" + IntToString(player);
+        if (!DataTableValueExists(true,configKey) || DataTableGetString(true,configKey) != message) {
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueStukovEnabled", 1);
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueStukovDamageLevels", terran);
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueStukovHealthLevels", zerg);
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueStukovCosts", infested);
+            APRG_StukovRefreshTroops(player);
+            APRG_StukovDiscount(player);
+            DataTableSetString(true,configKey,message);
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    if (firstConfiguration) { APRG_StukovCreep_Func(false,true); }
+    return true;
+}
+
+void APRG_StukovInit() {
+    if (g_aprgStukovTrigger != null) { return; }
+    g_aprgStukovBorn = TriggerCreate("APRG_StukovBorn_Func");
+    TriggerAddEventUnitCreated(g_aprgStukovBorn,null,null,null);
+    g_aprgStukovTrigger = TriggerCreate("APRG_Stukov_Func");
+    TriggerAddEventChatMessage(g_aprgStukovTrigger, c_playerAny, "?SlayStukov", false);
+    g_aprgStukovCreepTrigger = TriggerCreate("APRG_StukovCreep_Func");
+    TriggerAddEventTimePeriodic(g_aprgStukovCreepTrigger,10.0,c_timeGame);
+    g_aprgStukovTechTrigger = TriggerCreate("APRG_StukovTech_Func");
+    TriggerAddEventChatMessage(g_aprgStukovTechTrigger,c_playerAny,"?GiveZergTech",false);
+}

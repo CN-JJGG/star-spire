@@ -1,0 +1,2986 @@
+{
+  "scope": "UI anatomical landmarks from each original M3 skeleton and skinning. These are separate from SC2 native attachment definitions. Gland/carapace markers are connector landmarks, not claims of modeled internal organs or surface raycast locations.",
+  "coordinates": "Average the listed nodes current world origins; project through the preview camera. No invented spatial offset.",
+  "units": {
+    "primalzergling": {
+      "head": {
+        "nodes": [
+          "Unit_Zerg_PrimalZergling_Jaw_L007",
+          "Unit_Zerg_PrimalZergling_Jaw_R007"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_L007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              0.18883180618286133,
+              -0.2714028060436249,
+              0.8442378044128418
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          },
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_R007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              -0.034132372587919235,
+              -0.3106845021247864,
+              0.8335820436477661
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.03420346975326538,
+              0.31428956985473633,
+              0.54619300365448
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box04"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box04",
+            "source_parent": "Dummy05",
+            "idle_source_origin": [
+              -0.05693555995821953,
+              0.6528120040893555,
+              0.5463379621505737
+            ],
+            "skin_vertices_above_0_2": 523,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Box06",
+          "Box07"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box06",
+            "source_parent": "Dummy09",
+            "idle_source_origin": [
+              0.3530985713005066,
+              -0.12767016887664795,
+              0.14935053884983063
+            ],
+            "skin_vertices_above_0_2": 111,
+            "native_attachment": null
+          },
+          {
+            "node": "Box07",
+            "source_parent": "Dummy08",
+            "idle_source_origin": [
+              -0.29482442140579224,
+              -0.3018016815185547,
+              0.15432977676391602
+            ],
+            "skin_vertices_above_0_2": 110,
+            "native_attachment": null
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Dummy013",
+          "Dummy014"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Dummy013",
+            "source_parent": "Dummy02",
+            "idle_source_origin": [
+              0.20545761287212372,
+              0.7016306519508362,
+              0.16120822727680206
+            ],
+            "skin_vertices_above_0_2": 82,
+            "native_attachment": null
+          },
+          {
+            "node": "Dummy014",
+            "source_parent": "Dummy01",
+            "idle_source_origin": [
+              -0.3111487030982971,
+              0.5774165987968445,
+              0.16120828688144684
+            ],
+            "skin_vertices_above_0_2": 94,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "GutBox"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "GutBox",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.03573065996170044,
+              0.2189824879169464,
+              0.41931602358818054
+            ],
+            "skin_vertices_above_0_2": 95,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalroach": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "BoneHead",
+            "idle_source_origin": [
+              0.029951220378279686,
+              -0.45758330821990967,
+              0.42116180062294006
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "bone root",
+            "idle_source_origin": [
+              1.6182661056518555e-05,
+              -0.16649961471557617,
+              0.43151336908340454
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "bone root"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "bone root",
+            "source_parent": "Main",
+            "idle_source_origin": [
+              0.0030467291362583637,
+              -0.1761864423751831,
+              0.47787126898765564
+            ],
+            "skin_vertices_above_0_2": 182,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon Left",
+          "Ref_Weapon Right"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon Left",
+            "source_parent": "BoneHead",
+            "idle_source_origin": [
+              0.05862598493695259,
+              -0.45410847663879395,
+              0.43422287702560425
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Left"
+          },
+          {
+            "node": "Ref_Weapon Right",
+            "source_parent": "BoneHead",
+            "idle_source_origin": [
+              0.0036428887397050858,
+              -0.4612216651439667,
+              0.43575331568717957
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Right"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "BoneBackLeg_L02",
+          "BoneBackLeg_R02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "BoneBackLeg_L02",
+            "source_parent": "BoneBackLeg_L01",
+            "idle_source_origin": [
+              0.35803860425949097,
+              0.26909351348876953,
+              0.3007000684738159
+            ],
+            "skin_vertices_above_0_2": 36,
+            "native_attachment": null
+          },
+          {
+            "node": "BoneBackLeg_R02",
+            "source_parent": "BoneBackLeg_R01",
+            "idle_source_origin": [
+              -0.2961965799331665,
+              0.3136226534843445,
+              0.27341708540916443
+            ],
+            "skin_vertices_above_0_2": 36,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "BoneHead"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "BoneHead",
+            "source_parent": "bone root",
+            "idle_source_origin": [
+              -0.0012556016445159912,
+              -0.1852477788925171,
+              0.40528205037117004
+            ],
+            "skin_vertices_above_0_2": 62,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalhydralisk": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Neck02",
+            "idle_source_origin": [
+              -0.0028970863204449415,
+              -0.4744722843170166,
+              1.0503662824630737
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Dummy03",
+            "idle_source_origin": [
+              0.02287151850759983,
+              0.05585682392120361,
+              0.8879047632217407
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Karapis_Bone01",
+          "Karapis_Bone02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Karapis_Bone01",
+            "source_parent": "Neck02",
+            "idle_source_origin": [
+              0.06946656107902527,
+              -0.12761572003364563,
+              1.1207956075668335
+            ],
+            "skin_vertices_above_0_2": 53,
+            "native_attachment": null
+          },
+          {
+            "node": "Karapis_Bone02",
+            "source_parent": "Neck02",
+            "idle_source_origin": [
+              -0.09056811034679413,
+              -0.12713642418384552,
+              1.11538565158844
+            ],
+            "skin_vertices_above_0_2": 61,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Neck02",
+            "idle_source_origin": [
+              -0.04198566824197769,
+              -0.07507673650979996,
+              1.4034640789031982
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Tail04",
+          "Tail05"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Tail04",
+            "source_parent": "Tail03",
+            "idle_source_origin": [
+              0.032936837524175644,
+              0.22045046091079712,
+              0.06063432991504669
+            ],
+            "skin_vertices_above_0_2": 58,
+            "native_attachment": null
+          },
+          {
+            "node": "Tail05",
+            "source_parent": "Tail04",
+            "idle_source_origin": [
+              0.09771707653999329,
+              0.47874540090560913,
+              0.05895853787660599
+            ],
+            "skin_vertices_above_0_2": 62,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Neck01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Neck01",
+            "source_parent": "SpineUp03",
+            "idle_source_origin": [
+              0.006231601350009441,
+              0.14282454550266266,
+              0.9766563177108765
+            ],
+            "skin_vertices_above_0_2": 43,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primaligniter": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "BoneHead",
+            "idle_source_origin": [
+              0.029951218515634537,
+              -0.4575832784175873,
+              0.42116183042526245
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "bone root",
+            "idle_source_origin": [
+              1.6182661056518555e-05,
+              -0.16649961471557617,
+              0.43151333928108215
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "bone root"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "bone root",
+            "source_parent": "Main",
+            "idle_source_origin": [
+              0.0030467291362583637,
+              -0.1761864423751831,
+              0.47787126898765564
+            ],
+            "skin_vertices_above_0_2": 512,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon Left",
+          "Ref_Weapon Right"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon Left",
+            "source_parent": "BoneHead",
+            "idle_source_origin": [
+              0.058625977486371994,
+              -0.45410847663879395,
+              0.434222936630249
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Left"
+          },
+          {
+            "node": "Ref_Weapon Right",
+            "source_parent": "BoneHead",
+            "idle_source_origin": [
+              0.0036428922321647406,
+              -0.46122169494628906,
+              0.43575334548950195
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Right"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "BoneBackLeg_L02",
+          "BoneBackLeg_R02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "BoneBackLeg_L02",
+            "source_parent": "BoneBackLeg_L01",
+            "idle_source_origin": [
+              0.35803866386413574,
+              0.26909345388412476,
+              0.30070003867149353
+            ],
+            "skin_vertices_above_0_2": 60,
+            "native_attachment": null
+          },
+          {
+            "node": "BoneBackLeg_R02",
+            "source_parent": "BoneBackLeg_R01",
+            "idle_source_origin": [
+              -0.2961965799331665,
+              0.3136225938796997,
+              0.27341708540916443
+            ],
+            "skin_vertices_above_0_2": 60,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "BoneButt"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "BoneButt",
+            "source_parent": "bone root",
+            "idle_source_origin": [
+              -0.0023474018089473248,
+              0.18364985287189484,
+              0.4942559599876404
+            ],
+            "skin_vertices_above_0_2": 111,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalultralisk": {
+      "head": {
+        "nodes": [
+          "Unit_Zerg_PrimalZergling_Jaw_L007",
+          "Unit_Zerg_PrimalZergling_Jaw_R007"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_L007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              0.18883180618286133,
+              -0.2714028060436249,
+              0.8442378044128418
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          },
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_R007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              -0.034132372587919235,
+              -0.3106845021247864,
+              0.8335820436477661
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.03420346975326538,
+              0.31428956985473633,
+              0.54619300365448
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box01",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.0326652005314827,
+              0.00255778431892395,
+              0.835357129573822
+            ],
+            "skin_vertices_above_0_2": 396,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Box06",
+          "Box07"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box06",
+            "source_parent": "Dummy09",
+            "idle_source_origin": [
+              0.3530985713005066,
+              -0.12767016887664795,
+              0.14935053884983063
+            ],
+            "skin_vertices_above_0_2": 111,
+            "native_attachment": null
+          },
+          {
+            "node": "Box07",
+            "source_parent": "Dummy08",
+            "idle_source_origin": [
+              -0.29482442140579224,
+              -0.3018016815185547,
+              0.15432977676391602
+            ],
+            "skin_vertices_above_0_2": 110,
+            "native_attachment": null
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Dummy013",
+          "Dummy014"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Dummy013",
+            "source_parent": "Dummy02",
+            "idle_source_origin": [
+              0.20545761287212372,
+              0.7016306519508362,
+              0.16120822727680206
+            ],
+            "skin_vertices_above_0_2": 82,
+            "native_attachment": null
+          },
+          {
+            "node": "Dummy014",
+            "source_parent": "Dummy01",
+            "idle_source_origin": [
+              -0.3111487030982971,
+              0.5774165987968445,
+              0.16120828688144684
+            ],
+            "skin_vertices_above_0_2": 94,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "GutBox"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "GutBox",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.03573065996170044,
+              0.2189824879169464,
+              0.41931602358818054
+            ],
+            "skin_vertices_above_0_2": 96,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "ravasaur": {
+      "head": {
+        "nodes": [
+          "Unit_Zerg_PrimalZergling_Jaw_L007",
+          "Unit_Zerg_PrimalZergling_Jaw_R007"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_L007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              0.18883201479911804,
+              -0.27140283584594727,
+              0.8442378640174866
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          },
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_R007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              -0.034132227301597595,
+              -0.310684472322464,
+              0.8335820436477661
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.03420346975326538,
+              0.31428956985473633,
+              0.54619300365448
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box04"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box04",
+            "source_parent": "Dummy05",
+            "idle_source_origin": [
+              -0.05693555995821953,
+              0.6528120040893555,
+              0.5463379621505737
+            ],
+            "skin_vertices_above_0_2": 304,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone03",
+            "idle_source_origin": [
+              0.06102931126952171,
+              -0.29508331418037415,
+              0.8644037246704102
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Dummy013",
+          "Dummy014"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Dummy013",
+            "source_parent": "Dummy02",
+            "idle_source_origin": [
+              0.20545759797096252,
+              0.701630711555481,
+              0.16120822727680206
+            ],
+            "skin_vertices_above_0_2": 82,
+            "native_attachment": null
+          },
+          {
+            "node": "Dummy014",
+            "source_parent": "Dummy01",
+            "idle_source_origin": [
+              -0.3111487030982971,
+              0.5774165987968445,
+              0.16120828688144684
+            ],
+            "skin_vertices_above_0_2": 94,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "GutBox"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "GutBox",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.035730667412281036,
+              0.2189824879169464,
+              0.41931602358818054
+            ],
+            "skin_vertices_above_0_2": 96,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "impaler": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              0.00037792412331327796,
+              -1.027469277381897,
+              0.5334400534629822
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Bone_Base",
+            "idle_source_origin": [
+              -2.6141222519981966e-10,
+              2.6645352591003757e-15,
+              0.4604560434818268
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Butt"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Butt",
+            "source_parent": "Bone_Base",
+            "idle_source_origin": [
+              -2.6142465969769546e-10,
+              0.0152750164270401,
+              0.32901495695114136
+            ],
+            "skin_vertices_above_0_2": 204,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon Left",
+          "Ref_Weapon Right"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon Left",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.30777373909950256,
+              -0.8436955213546753,
+              0.0
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Left"
+          },
+          {
+            "node": "Ref_Weapon Right",
+            "source_parent": null,
+            "idle_source_origin": [
+              -0.48769575357437134,
+              -0.8436955213546753,
+              0.0
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Right"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone11",
+          "Bone02(mirrored)01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone11",
+            "source_parent": "Bone10",
+            "idle_source_origin": [
+              -0.5507348775863647,
+              -0.19750645756721497,
+              0.47483721375465393
+            ],
+            "skin_vertices_above_0_2": 90,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone02(mirrored)01",
+            "source_parent": "Bone01(mirrored)01",
+            "idle_source_origin": [
+              0.5581207275390625,
+              -0.2007015347480774,
+              0.46139827370643616
+            ],
+            "skin_vertices_above_0_2": 91,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Torso"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Torso",
+            "source_parent": "Bone_Base",
+            "idle_source_origin": [
+              7.189156825404552e-09,
+              -0.22735778987407684,
+              0.35717320442199707
+            ],
+            "skin_vertices_above_0_2": 92,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "swarmhost": {
+      "head": {
+        "nodes": [
+          "Box001"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box001",
+            "source_parent": "Box002",
+            "idle_source_origin": [
+              -0.08382002264261246,
+              -0.5734636187553406,
+              0.4742366075515747
+            ],
+            "skin_vertices_above_0_2": 161,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.0,
+              0.0,
+              0.7781445384025574
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box012"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box012",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.09290914982557297,
+              0.6865227818489075,
+              0.901053249835968
+            ],
+            "skin_vertices_above_0_2": 378,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.12066999822854996,
+              0.7192364931106567,
+              1.032827615737915
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone004",
+          "Bone004(mirrored)"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone004",
+            "source_parent": "Bone003",
+            "idle_source_origin": [
+              -0.5602117776870728,
+              -0.9997915029525757,
+              0.6732916831970215
+            ],
+            "skin_vertices_above_0_2": 292,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone004(mirrored)",
+            "source_parent": "Bone003(mirrored)",
+            "idle_source_origin": [
+              0.6352423429489136,
+              -0.9003702402114868,
+              0.6368931531906128
+            ],
+            "skin_vertices_above_0_2": 242,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Box013"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Box013",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.11623190343379974,
+              0.8538859486579895,
+              1.063273310661316
+            ],
+            "skin_vertices_above_0_2": 93,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "creeperhost": {
+      "head": {
+        "nodes": [
+          "Box001"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box001",
+            "source_parent": "Box002",
+            "idle_source_origin": [
+              -0.08382002264261246,
+              -0.5734636187553406,
+              0.4742366075515747
+            ],
+            "skin_vertices_above_0_2": 208,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Box007",
+            "idle_source_origin": [
+              -0.13470277190208435,
+              -0.20820729434490204,
+              1.0349619388580322
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box012"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box012",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.09290914982557297,
+              0.6865227818489075,
+              0.901053249835968
+            ],
+            "skin_vertices_above_0_2": 966,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon 03"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon 03",
+            "source_parent": "Box033",
+            "idle_source_origin": [
+              0.06000761315226555,
+              0.40505167841911316,
+              1.3405681848526
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon 03"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone004",
+          "Bone004(mirrored)"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone004",
+            "source_parent": "Bone003",
+            "idle_source_origin": [
+              -0.5602116584777832,
+              -0.9997915625572205,
+              0.6732918620109558
+            ],
+            "skin_vertices_above_0_2": 292,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone004(mirrored)",
+            "source_parent": "Bone003(mirrored)",
+            "idle_source_origin": [
+              0.6352423429489136,
+              -0.9003702402114868,
+              0.6368931531906128
+            ],
+            "skin_vertices_above_0_2": 242,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Box013"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Box013",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.11623190343379974,
+              0.8538859486579895,
+              1.063273310661316
+            ],
+            "skin_vertices_above_0_2": 387,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalmutalisk": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "HeadBone",
+            "idle_source_origin": [
+              0.016569506376981735,
+              -0.10453569889068604,
+              1.5203375816345215
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.0,
+              0.4093165099620819,
+              0.8379863500595093
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "NeckBone"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "NeckBone",
+            "source_parent": "RootDummy",
+            "idle_source_origin": [
+              0.0013739147689193487,
+              0.30659979581832886,
+              1.3874080181121826
+            ],
+            "skin_vertices_above_0_2": 430,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon Bottom"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon Bottom",
+            "source_parent": "TailBox05",
+            "idle_source_origin": [
+              -0.022114776074886322,
+              -0.19542649388313293,
+              -0.116391122341156
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Bottom"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "WingLBone02",
+          "WingRBone02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "WingLBone02",
+            "source_parent": "WingLBone01",
+            "idle_source_origin": [
+              0.712297797203064,
+              0.3494187295436859,
+              1.1909838914871216
+            ],
+            "skin_vertices_above_0_2": 58,
+            "native_attachment": null
+          },
+          {
+            "node": "WingRBone02",
+            "source_parent": "WingRBone01",
+            "idle_source_origin": [
+              -0.7033336758613586,
+              0.28956449031829834,
+              1.2896530628204346
+            ],
+            "skin_vertices_above_0_2": 55,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Body01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Body01",
+            "source_parent": "RootDummy",
+            "idle_source_origin": [
+              -0.002913470147177577,
+              0.44054514169692993,
+              1.1762205362319946
+            ],
+            "skin_vertices_above_0_2": 66,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalguardian": {
+      "head": {
+        "nodes": [
+          "Box02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box02",
+            "source_parent": "Box01",
+            "idle_source_origin": [
+              3.917387221008539e-05,
+              -0.30320870876312256,
+              0.053021661937236786
+            ],
+            "skin_vertices_above_0_2": 309,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.0306987464427948,
+              -0.02219800092279911,
+              0.0369747169315815
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box01",
+            "source_parent": null,
+            "idle_source_origin": [
+              -0.0018487214110791683,
+              0.33100393414497375,
+              0.23988288640975952
+            ],
+            "skin_vertices_above_0_2": 643,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon Left",
+          "Ref_Weapon Right"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon Left",
+            "source_parent": null,
+            "idle_source_origin": [
+              -0.027382202446460724,
+              -0.7069464921951294,
+              -0.033850159496068954
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Left"
+          },
+          {
+            "node": "Ref_Weapon Right",
+            "source_parent": null,
+            "idle_source_origin": [
+              -0.015961304306983948,
+              -0.7168458700180054,
+              -0.03385015204548836
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon Right"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone01",
+          "Bone01(mirrored)"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone01",
+            "source_parent": "Box01",
+            "idle_source_origin": [
+              -0.5942658185958862,
+              0.3058210015296936,
+              0.10794255137443542
+            ],
+            "skin_vertices_above_0_2": 99,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone01(mirrored)",
+            "source_parent": "Box01",
+            "idle_source_origin": [
+              0.5857341885566711,
+              0.3058210015296936,
+              0.107942596077919
+            ],
+            "skin_vertices_above_0_2": 99,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Box03"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Box03",
+            "source_parent": "Box01",
+            "idle_source_origin": [
+              -0.0018487215274944901,
+              0.670031726360321,
+              0.23635978996753693
+            ],
+            "skin_vertices_above_0_2": 188,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "tyrannozor": {
+      "head": {
+        "nodes": [
+          "Unit_Zerg_PrimalZergling_Jaw_L007",
+          "Unit_Zerg_PrimalZergling_Jaw_R007"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_L007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              0.18883201479911804,
+              -0.27140283584594727,
+              0.8442378640174866
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          },
+          {
+            "node": "Unit_Zerg_PrimalZergling_Jaw_R007",
+            "source_parent": "Bone05",
+            "idle_source_origin": [
+              -0.034132227301597595,
+              -0.310684472322464,
+              0.8335820436477661
+            ],
+            "skin_vertices_above_0_2": 256,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.03420346975326538,
+              0.31428956985473633,
+              0.54619300365448
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box01",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.032665204256772995,
+              0.00255778431892395,
+              0.835357129573822
+            ],
+            "skin_vertices_above_0_2": 292,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone03",
+            "idle_source_origin": [
+              0.04410598427057266,
+              -0.417572945356369,
+              0.7317766547203064
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Dummy013",
+          "Dummy014"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Dummy013",
+            "source_parent": "Dummy02",
+            "idle_source_origin": [
+              0.20545759797096252,
+              0.701630711555481,
+              0.16120822727680206
+            ],
+            "skin_vertices_above_0_2": 82,
+            "native_attachment": null
+          },
+          {
+            "node": "Dummy014",
+            "source_parent": "Dummy01",
+            "idle_source_origin": [
+              -0.3111487030982971,
+              0.5774165987968445,
+              0.16120828688144684
+            ],
+            "skin_vertices_above_0_2": 94,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "GutBox"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "GutBox",
+            "source_parent": "Dummy06",
+            "idle_source_origin": [
+              0.035730667412281036,
+              0.2189824879169464,
+              0.41931602358818054
+            ],
+            "skin_vertices_above_0_2": 92,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalviper": {
+      "head": {
+        "nodes": [
+          "BoneHead"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "BoneHead",
+            "source_parent": "BoneNeck",
+            "idle_source_origin": [
+              1.9712571486252273e-07,
+              -0.38562697172164917,
+              0.10345746576786041
+            ],
+            "skin_vertices_above_0_2": 179,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Bone012Tail",
+            "idle_source_origin": [
+              -8.13181912917571e-08,
+              0.2264118492603302,
+              0.09936600178480148
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "BoneNeck"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "BoneNeck",
+            "source_parent": "Dummy001",
+            "idle_source_origin": [
+              -4.3061927357257446e-09,
+              -0.1265551894903183,
+              0.10453727096319199
+            ],
+            "skin_vertices_above_0_2": 343,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone040HeadTip",
+            "idle_source_origin": [
+              2.306086912540195e-07,
+              -0.6781761050224304,
+              -0.1792733073234558
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Unit_Zerg_SnakeCaster_Wing_02_R",
+          "Unit_Zerg_SnakeCaster_Wing_01_L001"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Unit_Zerg_SnakeCaster_Wing_02_R",
+            "source_parent": null,
+            "idle_source_origin": [
+              -0.6231627464294434,
+              0.43848833441734314,
+              0.5790196061134338
+            ],
+            "skin_vertices_above_0_2": 136,
+            "native_attachment": null
+          },
+          {
+            "node": "Unit_Zerg_SnakeCaster_Wing_01_L001",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.4905271530151367,
+              -0.0037503924686461687,
+              0.7597302794456482
+            ],
+            "skin_vertices_above_0_2": 145,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Sphere01"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Sphere01",
+            "source_parent": "Dummy001",
+            "idle_source_origin": [
+              -1.862645149230957e-09,
+              -0.06831222772598267,
+              0.05141105502843857
+            ],
+            "skin_vertices_above_0_2": 182,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "dehaka": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              0.5616626739501953,
+              -1.3300644159317017,
+              2.0232625007629395
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Bone_Root",
+            "idle_source_origin": [
+              0.1020241528749466,
+              -0.16790790855884552,
+              1.752076268196106
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Plate_01",
+          "Bone_Plate_02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Plate_01",
+            "source_parent": "Bone_Neck_03",
+            "idle_source_origin": [
+              0.7205275893211365,
+              -0.8819214105606079,
+              2.336982011795044
+            ],
+            "skin_vertices_above_0_2": 120,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone_Plate_02",
+            "source_parent": "Bone_Neck_02",
+            "idle_source_origin": [
+              0.5938907265663147,
+              -0.6626996397972107,
+              2.43992018699646
+            ],
+            "skin_vertices_above_0_2": 140,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone_Arm_01_FingerA_02_R",
+            "idle_source_origin": [
+              -0.555103063583374,
+              -1.1238820552825928,
+              1.2432548999786377
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone_LegFoot_L",
+          "Bone_LegFoot_R"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_LegFoot_L",
+            "source_parent": "Bone_LegAnkle_L",
+            "idle_source_origin": [
+              0.5544018745422363,
+              0.5149690508842468,
+              0.16298292577266693
+            ],
+            "skin_vertices_above_0_2": 248,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone_LegFoot_R",
+            "source_parent": "Bone_LegAnkle_R",
+            "idle_source_origin": [
+              -0.34294596314430237,
+              -0.26205337047576904,
+              0.16731572151184082
+            ],
+            "skin_vertices_above_0_2": 245,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Torso"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Torso",
+            "source_parent": "Bone_Spine",
+            "idle_source_origin": [
+              0.2973422706127167,
+              -0.017421983182430267,
+              1.6393682956695557
+            ],
+            "skin_vertices_above_0_2": 563,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalhatchery": {
+      "head": {
+        "nodes": [
+          "Bone_Head"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Head",
+            "source_parent": "Bone_Neck",
+            "idle_source_origin": [
+              -2.396112286362495e-08,
+              -0.8829281330108643,
+              1.274609923362732
+            ],
+            "skin_vertices_above_0_2": 342,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.0,
+              -3.044531737828038e-08,
+              1.5762362480163574
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Shell002"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Shell002",
+            "source_parent": "Bone_Neck",
+            "idle_source_origin": [
+              2.5361188704664528e-08,
+              -0.3766903877258301,
+              2.202716827392578
+            ],
+            "skin_vertices_above_0_2": 679,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              -3.034004336655016e-08,
+              -0.8226580023765564,
+              1.0827724933624268
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone_Root"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Root",
+            "source_parent": "Bone_Fat Main",
+            "idle_source_origin": [
+              3.31249943030798e-08,
+              0.5904684066772461,
+              -0.2952890396118164
+            ],
+            "skin_vertices_above_0_2": 498,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Brain001"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Brain001",
+            "source_parent": "Bone_Brain",
+            "idle_source_origin": [
+              -3.8530089341293206e-07,
+              0.7722293138504028,
+              2.212189197540283
+            ],
+            "skin_vertices_above_0_2": 123,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalbarracks": {
+      "head": {
+        "nodes": [
+          "Bone_Head"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Head",
+            "source_parent": "Bone_Neck",
+            "idle_source_origin": [
+              -2.1815676376490956e-08,
+              -0.419026643037796,
+              1.6998991966247559
+            ],
+            "skin_vertices_above_0_2": 293,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.0,
+              -3.0601359668480654e-08,
+              1.5798059701919556
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Shell002"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Shell002",
+            "source_parent": "Bone_Neck",
+            "idle_source_origin": [
+              -8.888884295288335e-09,
+              0.4713124930858612,
+              1.7692053318023682
+            ],
+            "skin_vertices_above_0_2": 403,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              -4.5830411465885845e-08,
+              -0.6164674162864685,
+              1.460361123085022
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone_Root"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Root",
+            "source_parent": "Bone_Fat Main",
+            "idle_source_origin": [
+              3.31249943030798e-08,
+              0.5904684066772461,
+              -0.2952890396118164
+            ],
+            "skin_vertices_above_0_2": 498,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Brain002"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Brain002",
+            "source_parent": "Bone_Brain001",
+            "idle_source_origin": [
+              -3.2555828965996625e-07,
+              0.7669841051101685,
+              0.9040448665618896
+            ],
+            "skin_vertices_above_0_2": 249,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "primalwurm": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              -0.04075317457318306,
+              -0.8638489842414856,
+              4.898497104644775
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Bone_Tail002",
+            "idle_source_origin": [
+              -0.11644608527421951,
+              1.4040716886520386,
+              2.9626729488372803
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Chest"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Chest",
+            "source_parent": "Bone_Tail001",
+            "idle_source_origin": [
+              0.0366758294403553,
+              1.4759823083877563,
+              3.633906841278076
+            ],
+            "skin_vertices_above_0_2": 900,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone_Neck_01",
+            "idle_source_origin": [
+              0.0060477061197161674,
+              -0.8677032589912415,
+              3.949638843536377
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone_Tail005",
+          "Bone_Tail006"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Tail005",
+            "source_parent": "Bone_Tail006",
+            "idle_source_origin": [
+              -0.19395121932029724,
+              0.14376328885555267,
+              0.9694927930831909
+            ],
+            "skin_vertices_above_0_2": 56,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone_Tail006",
+            "source_parent": "Bone_Tail007",
+            "idle_source_origin": [
+              -0.15185876190662384,
+              -0.23504823446273804,
+              0.2623111605644226
+            ],
+            "skin_vertices_above_0_2": 81,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Neck_00"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Neck_00",
+            "source_parent": "Bone_Chest",
+            "idle_source_origin": [
+              0.05506414920091629,
+              0.5993921160697937,
+              5.036290168762207
+            ],
+            "skin_vertices_above_0_2": 201,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "glevig": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              -0.010179685428738594,
+              -1.0610756874084473,
+              3.795297622680664
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Ctrl_Root",
+            "idle_source_origin": [
+              0.035834960639476776,
+              1.4033443927764893,
+              2.952235698699951
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Chest"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Chest",
+            "source_parent": "Bone_Tail001",
+            "idle_source_origin": [
+              0.06724943220615387,
+              1.2787553071975708,
+              2.5307109355926514
+            ],
+            "skin_vertices_above_0_2": 992,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone033",
+            "idle_source_origin": [
+              -0.0019631877075880766,
+              -0.9521387815475464,
+              3.042393684387207
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone_Tail005",
+          "Bone_Tail006"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Tail005",
+            "source_parent": "Bone_Tail004",
+            "idle_source_origin": [
+              -0.19395145773887634,
+              0.14376318454742432,
+              0.9694918394088745
+            ],
+            "skin_vertices_above_0_2": 54,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone_Tail006",
+            "source_parent": "Bone_Tail005",
+            "idle_source_origin": [
+              -0.15185900032520294,
+              -0.2350483238697052,
+              0.26231035590171814
+            ],
+            "skin_vertices_above_0_2": 81,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Neck_00"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Bone_Neck_00",
+            "source_parent": "Bone_Chest",
+            "idle_source_origin": [
+              0.08563772588968277,
+              0.4021652936935425,
+              3.9330921173095703
+            ],
+            "skin_vertices_above_0_2": 214,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "murvar": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Box001",
+            "idle_source_origin": [
+              -0.09165883809328079,
+              -0.6287930607795715,
+              0.3676230013370514
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": null,
+            "idle_source_origin": [
+              0.0,
+              0.0,
+              0.7781445384025574
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box012"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box012",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.09290914982557297,
+              0.6865224242210388,
+              0.9010531902313232
+            ],
+            "skin_vertices_above_0_2": 379,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon 03"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon 03",
+            "source_parent": "Box033",
+            "idle_source_origin": [
+              0.060007695108652115,
+              0.4050515294075012,
+              1.3405681848526
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon 03"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone004",
+          "Bone004(mirrored)"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone004",
+            "source_parent": "Bone003",
+            "idle_source_origin": [
+              -0.5602100491523743,
+              -0.9997921586036682,
+              0.6732927560806274
+            ],
+            "skin_vertices_above_0_2": 378,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone004(mirrored)",
+            "source_parent": "Bone003(mirrored)",
+            "idle_source_origin": [
+              0.6352418065071106,
+              -0.9003707766532898,
+              0.6368935108184814
+            ],
+            "skin_vertices_above_0_2": 225,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Box013",
+          "Box034"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "Box013",
+            "source_parent": "Dummy005",
+            "idle_source_origin": [
+              0.11623188108205795,
+              0.8538855910301208,
+              1.063273310661316
+            ],
+            "skin_vertices_above_0_2": 93,
+            "native_attachment": null
+          },
+          {
+            "node": "Box034",
+            "source_parent": "Box013",
+            "idle_source_origin": [
+              0.117159903049469,
+              0.8068915009498596,
+              1.1386560201644897
+            ],
+            "skin_vertices_above_0_2": 16,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "dakrun": {
+      "head": {
+        "nodes": [
+          "Bone_Head"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone_Head",
+            "source_parent": "Box009",
+            "idle_source_origin": [
+              0.003483287990093231,
+              -1.7010961771011353,
+              1.8997160196304321
+            ],
+            "skin_vertices_above_0_2": 285,
+            "native_attachment": null
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "bREATH",
+            "idle_source_origin": [
+              0.0016482432838529348,
+              -0.4753477871417999,
+              1.6854441165924072
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Box015"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Box015",
+            "source_parent": "root",
+            "idle_source_origin": [
+              0.00946727953851223,
+              -1.1035314798355103,
+              2.7507970333099365
+            ],
+            "skin_vertices_above_0_2": 1218,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original M3 attachment table maps these names to the preserved GLB nodes.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Box017",
+            "idle_source_origin": [
+              -0.010207170620560646,
+              -2.2112340927124023,
+              1.4872877597808838
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone003",
+          "Bone003(mirrored)"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment.",
+        "details": [
+          {
+            "node": "Bone003",
+            "source_parent": "Bone002",
+            "idle_source_origin": [
+              -1.454912781715393,
+              -1.0698789358139038,
+              1.1521183252334595
+            ],
+            "skin_vertices_above_0_2": 168,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone003(mirrored)",
+            "source_parent": "Bone002(mirrored)",
+            "idle_source_origin": [
+              1.2680045366287231,
+              -1.1230109930038452,
+              1.191877841949463
+            ],
+            "skin_vertices_above_0_2": 170,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "bREATH"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Model-specific original bone hierarchy and weighted skin region support this UI landmark; it is not an additional SC2 attachment. Gland uses a nearby body/organ connector; no anatomical gland mesh or gland attachment is claimed.",
+        "details": [
+          {
+            "node": "bREATH",
+            "source_parent": "root",
+            "idle_source_origin": [
+              -0.013104706071317196,
+              -0.574863612651825,
+              1.2213090658187866
+            ],
+            "skin_vertices_above_0_2": 335,
+            "native_attachment": null
+          }
+        ]
+      }
+    },
+    "dehaka-mammoth": {
+      "head": {
+        "nodes": [
+          "Ref_Head"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original Mammoth M3 skeleton, weighted regions and attachment table. Gland is a UI connector landmark, not a native gland attachment.",
+        "details": [
+          {
+            "node": "Ref_Head",
+            "source_parent": "Bone_Head",
+            "idle_source_origin": [
+              0.5616626739501953,
+              -1.3300644159317017,
+              2.0232625007629395
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Head"
+          }
+        ]
+      },
+      "body": {
+        "nodes": [
+          "Ref_Center"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original Mammoth M3 skeleton, weighted regions and attachment table. Gland is a UI connector landmark, not a native gland attachment.",
+        "details": [
+          {
+            "node": "Ref_Center",
+            "source_parent": "Bone_Root",
+            "idle_source_origin": [
+              0.1020241528749466,
+              -0.16790790855884552,
+              1.752076268196106
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Center"
+          }
+        ]
+      },
+      "carapace": {
+        "nodes": [
+          "Bone_Plate_01",
+          "Bone_Plate_02"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Original Mammoth M3 skeleton, weighted regions and attachment table. Gland is a UI connector landmark, not a native gland attachment.",
+        "details": [
+          {
+            "node": "Bone_Plate_01",
+            "source_parent": "Bone_Neck_03",
+            "idle_source_origin": [
+              0.7205275893211365,
+              -0.8819214105606079,
+              2.336982011795044
+            ],
+            "skin_vertices_above_0_2": 144,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone_Plate_02",
+            "source_parent": "Bone_Neck_02",
+            "idle_source_origin": [
+              0.5938907265663147,
+              -0.6626996397972107,
+              2.43992018699646
+            ],
+            "skin_vertices_above_0_2": 156,
+            "native_attachment": null
+          }
+        ]
+      },
+      "weapon": {
+        "nodes": [
+          "Ref_Weapon"
+        ],
+        "kind": "native_attachment",
+        "evidence": "Original Mammoth M3 skeleton, weighted regions and attachment table. Gland is a UI connector landmark, not a native gland attachment.",
+        "details": [
+          {
+            "node": "Ref_Weapon",
+            "source_parent": "Bone_Arm_01_FingerA_02_R",
+            "idle_source_origin": [
+              -0.3838340938091278,
+              -1.4687519073486328,
+              0.46247050166130066
+            ],
+            "skin_vertices_above_0_2": 0,
+            "native_attachment": "Ref_Weapon"
+          }
+        ]
+      },
+      "mobility": {
+        "nodes": [
+          "Bone_LegFoot_L",
+          "Bone_LegFoot_R"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Original Mammoth M3 skeleton, weighted regions and attachment table. Gland is a UI connector landmark, not a native gland attachment.",
+        "details": [
+          {
+            "node": "Bone_LegFoot_L",
+            "source_parent": "Bone_LegAnkle_L",
+            "idle_source_origin": [
+              0.5544018745422363,
+              0.5149690508842468,
+              0.16298292577266693
+            ],
+            "skin_vertices_above_0_2": 222,
+            "native_attachment": null
+          },
+          {
+            "node": "Bone_LegFoot_R",
+            "source_parent": "Bone_LegAnkle_R",
+            "idle_source_origin": [
+              -0.34294596314430237,
+              -0.26205337047576904,
+              0.16731572151184082
+            ],
+            "skin_vertices_above_0_2": 222,
+            "native_attachment": null
+          }
+        ]
+      },
+      "gland": {
+        "nodes": [
+          "Bone_Torso"
+        ],
+        "kind": "skinned_bone_ui_inference",
+        "evidence": "Original Mammoth M3 skeleton, weighted regions and attachment table. Gland is a UI connector landmark, not a native gland attachment.",
+        "details": [
+          {
+            "node": "Bone_Torso",
+            "source_parent": "Bone_Spine",
+            "idle_source_origin": [
+              0.2973422706127167,
+              -0.017421983182430267,
+              1.6393682956695557
+            ],
+            "skin_vertices_above_0_2": 921,
+            "native_attachment": null
+          }
+        ]
+      }
+    }
+  },
+  "source_evidence": {
+    "primalzergling": "anatomy-evidence-primalzergling.json and attachment-map-primalzergling-all.json",
+    "primalroach": "anatomy-evidence-primalroach.json and attachment-map-primalroach-all.json",
+    "primalhydralisk": "anatomy-evidence-primalhydralisk.json and attachment-map-primalhydralisk-all.json",
+    "primaligniter": "anatomy-evidence-primaligniter.json and attachment-map-primaligniter-all.json",
+    "primalultralisk": "anatomy-evidence-primalultralisk.json and attachment-map-primalultralisk-all.json",
+    "ravasaur": "anatomy-evidence-ravasaur.json and attachment-map-ravasaur-all.json",
+    "impaler": "anatomy-evidence-impaler.json and attachment-map-impaler-all.json",
+    "swarmhost": "anatomy-evidence-swarmhost.json and attachment-map-swarmhost-all.json",
+    "creeperhost": "anatomy-evidence-creeperhost.json and attachment-map-creeperhost-all.json",
+    "primalmutalisk": "anatomy-evidence-primalmutalisk.json and attachment-map-primalmutalisk-all.json",
+    "primalguardian": "anatomy-evidence-primalguardian.json and attachment-map-primalguardian-all.json",
+    "tyrannozor": "anatomy-evidence-tyrannozor.json and attachment-map-tyrannozor-all.json",
+    "primalviper": "anatomy-evidence-primalviper.json and attachment-map-primalviper-all.json",
+    "dehaka": "anatomy-evidence-dehaka.json and attachment-map-dehaka-all.json",
+    "primalhatchery": "anatomy-evidence-primalhatchery.json and attachment-map-primalhatchery-all.json",
+    "primalbarracks": "anatomy-evidence-primalbarracks.json and attachment-map-primalbarracks-all.json",
+    "primalwurm": "anatomy-evidence-primalwurm.json and attachment-map-primalwurm-all.json",
+    "glevig": "anatomy-evidence-glevig.json and attachment-map-glevig-all.json",
+    "murvar": "anatomy-evidence-murvar.json and attachment-map-murvar-all.json",
+    "dakrun": "anatomy-evidence-dakrun.json and attachment-map-dakrun-all.json"
+  }
+}

@@ -1,0 +1,889 @@
+int[16] g_aprgSHDeadUndying;
+int[16] g_aprgSHDeadMutalisk;
+trigger g_aprgSHMercenaryRevived;
+// Hand-authored bridge. Include after APRogue helper declarations.
+bool[16] g_aprgSHActive;
+bool[16] g_aprgSHHeroUnlocked;
+int[16] g_aprgSHLevel;
+int[16][6] g_aprgSHPoints;
+int[16] g_aprgSHAbilityMask;
+unit[16] g_aprgSHHero;
+fixed[16] g_aprgSHReviveAt;
+unit[16] g_aprgSHReviveEgg;
+point[16] g_aprgSHReviveHome;
+timer[16] g_aprgSHReviveTimer;
+bool[16] g_aprgSHReviveIssued;
+fixed[16] g_aprgSHEggRetryAt;
+fixed[16] g_aprgSHVerifyAt;
+point[16] g_aprgSHRallyPoint;
+unit[16] g_aprgSHRallyMarker;
+actor[16] g_aprgSHRallyVisual;
+int[16] g_aprgSHRallyPing;
+unitgroup[16] g_aprgSHPromoted;
+unitgroup[16] g_aprgSHNydus;
+int[16] g_aprgSHScrap;
+bool[16] g_aprgSHDiamondbackBonusGiven;
+bool[16] g_aprgSHApocaliskLoadout;
+bool[16] g_aprgSHAleksanderLoadout;
+// V6 native rally HUD. No actor or selected-unit command interception.
+int g_aprgSHRallyPanel = 0;
+int[16] g_aprgSHRallyCommands;
+unit[16] g_aprgSHRallyCaster;
+unitgroup[16] g_aprgSHRallyCasterGroup;
+unitgroup g_aprgSHCorpses;
+unitgroup g_aprgSHBosses;
+bool g_aprgSHInitialized = false;
+bool g_aprgSHBiomassUpdating = false;
+trigger g_aprgSHCreated;
+trigger g_aprgSHDeath;
+trigger g_aprgSHHeroRevived;
+trigger g_aprgSHHeroReviveDue;
+trigger g_aprgSHBiomass;
+trigger g_aprgSHRally;
+trigger g_aprgSHPromotion;
+trigger g_aprgSHTactical;
+trigger g_aprgSHMitosis;
+trigger g_aprgSHBiomechanical;
+trigger g_aprgSHScrapPickup;
+trigger g_aprgSHRestock;
+trigger g_aprgSHDropPods;
+trigger g_aprgSHBunker;
+trigger g_aprgSHMorph;
+trigger g_aprgSHTick;
+trigger g_aprgSHChat;
+trigger g_aprgSHRefund;
+trigger g_aprgSHScaler;
+
+include "Scripts/SlayStukovHeartTalents"
+include "Scripts/SlayStukovHeartUnitTable"
+
+void APRG_SH_ShowDropPod(int player, point p) {
+    unit pod;
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, "ZergDropPod")) { return; }
+    UnitCreate(1, "ZergDropPod", c_unitCreateIgnorePlacement, player, p, 270.0);
+    pod = UnitLastCreated();
+    if (pod == null) { return; }
+    UnitSetState(pod, c_unitStateUsingSupply, false);
+    UnitSetState(pod, c_unitStateInvulnerable, true);
+    UnitBehaviorAdd(pod, "APRogueSHDropPodVisualTimedLife", pod, 1);
+}
+
+bool APRG_SH_OwnerEnabled(unit u) {
+    int player;
+    if (u == null) { return false; }
+    player = UnitGetOwner(u);
+    return player > 0 && player < 16 && g_aprgSHActive[player];
+}
+
+string APRG_SH_BiomassAbility(unit u) {
+    string t;
+    t = UnitGetType(u);
+    if (t == "AP_SH_InfestedLiberator" || t == "AP_SH_InfestedLiberatorAG") { return "AP_SH_BiomassStatusTest3"; }
+    if (t == "AP_SH_InfestedDiamondback") { return "AP_SH_BiomassStatusTestDiamondback"; }
+    if (t == "AP_SH_InfestedGoliath") { return "AP_SH_BiomassStatusTest4"; }
+    if (t == "AP_SH_NovaInfestedBanshee") { return "AP_SH_BiomassStatusTest5"; }
+    if (t == "AP_SH_Ravager" || t == "AP_SH_RavagerBurrowed" || t == "AP_SH_InfestedRaven" || t == "AP_SH_InfestedVulture") { return "AP_SH_BiomassStatusTest6"; }
+    if (t == "AP_SH_InfestedThor" || t == "AP_SH_StukovInfestedSiegeTank" || t == "AP_SH_StukovInfestedSiegeTankUprooted" || t == "AP_SH_EnthralledInfestor" || t == "AP_SH_EnthralledInfestorBurrowed" || t == "AP_SH_InfestedGhost") { return "AP_SH_BiomassStatusTest10"; }
+    if (t == "AP_SH_InfestedBattlecruiser") { return "AP_SH_BiomassStatusTestBattlecruiser"; }
+    if (t == "AP_SH_InfestedColonistTransportNova" || t == "AP_SH_HybridScienceFacility") { return "AP_SH_BiomassStatusTest20"; }
+    return "";
+}
+
+int APRG_SH_BaseBiomassCapacity(unit u) {
+    string ability;
+    ability = APRG_SH_BiomassAbility(u);
+    if (ability == "AP_SH_BiomassStatusTest3") { return 3; }
+    if (ability == "AP_SH_BiomassStatusTest4") { return 4; }
+    if (ability == "AP_SH_BiomassStatusTest5" || ability == "AP_SH_BiomassStatusTestDiamondback") { return 5; }
+    if (ability == "AP_SH_BiomassStatusTest6") { return 6; }
+    if (ability == "AP_SH_BiomassStatusTest10") { return 10; }
+    if (ability == "AP_SH_BiomassStatusTest20") { return 20; }
+    if (ability == "AP_SH_BiomassStatusTestBattlecruiser") {
+        if (TechTreeUpgradeCount(UnitGetOwner(u), "AP_SH_ScattershotYamatoStrain", c_techCountCompleteOnly) > 0) { return 15; }
+        return 10;
+    }
+    return 0;
+}
+
+int APRG_SH_BiomassCapacity(unit u) {
+    int cap = APRG_SH_BaseBiomassCapacity(u);
+    string type = UnitGetType(u);
+    // The imported infested vehicles use Robotic even when Mechanical is absent.
+    if (SpireHasEconomy(4096) && UnitGetOwner(u)==APRG_GetPrimaryPlayer() &&
+        (UnitTypeTestAttribute(type,c_unitAttributeMechanical) ||
+         (UnitTypeTestAttribute(type,c_unitAttributeRobotic) &&
+          type!="AP_SH_Ravager" && type!="AP_SH_RavagerBurrowed" &&
+          type!="AP_SH_EnthralledInfestor" && type!="AP_SH_EnthralledInfestorBurrowed"))) {
+        return cap*2;
+    }
+    return cap;
+}
+
+void APRG_SH_SyncBiomass(unit u) {
+    int count;
+    int capacity;
+    string ability;
+    if (u == null || !UnitIsAlive(u) || g_aprgSHBiomassUpdating) { return; }
+    ability = APRG_SH_BiomassAbility(u);
+    if (ability == "" || !UnitAbilityExists(u, ability)) { return; }
+    capacity = APRG_SH_BiomassCapacity(u);
+    if (capacity > APRG_SH_BaseBiomassCapacity(u) &&
+        StringToInt(CatalogFieldValueGet(c_gameCatalogAbil,ability,"MaxCount",UnitGetOwner(u))) < capacity) {
+        CatalogFieldValueSet(c_gameCatalogAbil,ability,"MaxCount",UnitGetOwner(u),IntToString(capacity));
+    }
+    count = UnitBehaviorCount(u, "AP_SH_Biomass");
+    g_aprgSHBiomassUpdating = true;
+    if (count > capacity) {
+        UnitBehaviorRemove(u, "AP_SH_Biomass", count - capacity);
+        count = capacity;
+    }
+    UnitCreateEffectUnit(u, "AP_SH_RemoveAllBiomassMagazine", u);
+    UnitMagazineArm(u, AbilityCommand(ability, 0), count);
+    g_aprgSHBiomassUpdating = false;
+}
+
+bool APRG_SH_Biomass_Func(bool testConds, bool runActions) {
+    if (runActions && APRG_SH_OwnerEnabled(EventUnit())) { APRG_SH_SyncBiomass(EventUnit()); }
+    return true;
+}
+
+// Native command panel: the engine owns targeting, cancellation and F4.
+void APRG_SH_UpdateRallyHud(int player) {
+    playergroup viewers;
+    unitgroup created;
+    unit caster;
+    bool rebind;
+    if (player < 1 || player >= 16) { return; }
+    viewers = PlayerGroupSingle(player);
+    rebind = false;
+    if (!g_aprgSHActive[player]) {
+        if (g_aprgSHRallyCasterGroup[player] != null) { UnitGroupClear(g_aprgSHRallyCasterGroup[player]); }
+        if (g_aprgSHRallyCommands[player] > 0 && DialogControlGetType(g_aprgSHRallyCommands[player]) == c_triggerControlTypeCommandPanel) {
+            if (g_aprgSHRallyCasterGroup[player] != null) { libNtve_gf_SetDialogItemUnitGroup(g_aprgSHRallyCommands[player], g_aprgSHRallyCasterGroup[player], viewers); }
+            DialogControlSetVisible(g_aprgSHRallyCommands[player], viewers, false);
+        }
+        if (g_aprgSHRallyPanel > 0 && DialogControlGetType(g_aprgSHRallyPanel) == c_triggerControlTypePanel) { DialogControlSetVisible(g_aprgSHRallyPanel, viewers, false); }
+        if (g_aprgSHRallyCaster[player] != null && UnitIsValid(g_aprgSHRallyCaster[player])) { UnitRemove(g_aprgSHRallyCaster[player]); }
+        g_aprgSHRallyCaster[player] = null;
+        if (g_aprgSHRallyVisual[player] != null) { ActorSend(g_aprgSHRallyVisual[player], "Destroy"); }
+        g_aprgSHRallyVisual[player] = null;
+        if (g_aprgSHRallyPing[player] != 0) { PingDestroy(g_aprgSHRallyPing[player]); }
+        g_aprgSHRallyPing[player] = 0;
+        return;
+    }
+    if (g_aprgSHRallyPanel > 0 && DialogControlGetType(g_aprgSHRallyPanel) != c_triggerControlTypePanel) { g_aprgSHRallyPanel = 0; }
+    if (g_aprgSHRallyPanel <= 0) {
+        g_aprgSHRallyPanel = DialogControlHookupStandard(c_triggerControlTypePanel, "UIContainer/ConsoleUIContainer/APRogueSHRallyPanel");
+    }
+    if (g_aprgSHRallyPanel <= 0) { return; }
+    if (g_aprgSHRallyCommands[player] > 0 && DialogControlGetType(g_aprgSHRallyCommands[player]) != c_triggerControlTypeCommandPanel) { g_aprgSHRallyCommands[player] = 0; }
+    if (g_aprgSHRallyCommands[player] <= 0) {
+        DialogControlCreateInPanelFromTemplate(g_aprgSHRallyPanel, c_triggerControlTypeCommandPanel, "APRogueSHRallyHud/RallyCommandPanelTemplate");
+        g_aprgSHRallyCommands[player] = DialogControlLastCreated();
+        if (g_aprgSHRallyCommands[player] <= 0) { return; }
+        DialogControlSetVisible(g_aprgSHRallyCommands[player], PlayerGroupAll(), false);
+        rebind = true;
+    }
+    if (g_aprgSHRallyCaster[player] == null || !UnitIsValid(g_aprgSHRallyCaster[player]) || !UnitIsAlive(g_aprgSHRallyCaster[player])) {
+        created = UnitCreate(1, "APRogueSHRallyCaster", c_unitCreateIgnorePlacement, player, RegionGetCenter(RegionPlayableMap()), 0.0);
+        caster = UnitGroupUnitFromEnd(created, 1);
+        if (caster == null) { return; }
+        g_aprgSHRallyCaster[player] = caster;
+        UnitSetState(caster, c_unitStateInvulnerable, true);
+        UnitSetState(caster, c_unitStateTargetable, false);
+        UnitSetState(caster, c_unitStateSelectable, false);
+        UnitSetState(caster, c_unitStateHighlightable, false);
+        UnitSetState(caster, c_unitStateTooltipable, false);
+        rebind = true;
+    }
+    if (g_aprgSHRallyCasterGroup[player] == null) { rebind = true; }
+    if (rebind) {
+        if (g_aprgSHRallyCasterGroup[player] == null) { g_aprgSHRallyCasterGroup[player] = UnitGroupEmpty(); }
+        UnitGroupClear(g_aprgSHRallyCasterGroup[player]);
+        UnitGroupAdd(g_aprgSHRallyCasterGroup[player], g_aprgSHRallyCaster[player]);
+        libNtve_gf_SetDialogItemUnitGroup(g_aprgSHRallyCommands[player], g_aprgSHRallyCasterGroup[player], viewers);
+    }
+    DialogControlSetVisible(g_aprgSHRallyPanel, viewers, true);
+    DialogControlSetVisible(g_aprgSHRallyCommands[player], viewers, true);
+}
+
+
+void APRG_SH_SetRally(int player, point target) {
+    unitgroup units;
+    unit u;
+    int i;
+    if (player < 1 || player >= 16 || target == null) { return; }
+    g_aprgSHRallyPoint[player] = target;
+    if (lib15EF4C78_gv_stukov_RallyBeaconUnit[player] != null && lib15EF4C78_gv_stukov_RallyBeaconUnit[player] != g_aprgSHRallyMarker[player]) { UnitRemove(lib15EF4C78_gv_stukov_RallyBeaconUnit[player]); }
+    if (g_aprgSHRallyMarker[player] != null) { UnitRemove(g_aprgSHRallyMarker[player]); }
+    // The rally point is visual-only: no simulation unit can trip beacons or aggro.
+    g_aprgSHRallyMarker[player] = null;
+    if (g_aprgSHRallyVisual[player] != null) { ActorSend(g_aprgSHRallyVisual[player], "Destroy"); }
+    g_aprgSHRallyVisual[player] = libNtve_gf_CreateModelAtPoint("AP_SH_BeaconRally_Stukov", target);
+    if (g_aprgSHRallyPing[player] != 0) { PingDestroy(g_aprgSHRallyPing[player]); }
+    PingCreate(PlayerGroupSingle(player), "BeaconRallyPing", target, Color(7.0, 93.0, 33.0), 999999.0);
+    g_aprgSHRallyPing[player] = PingLastCreated();
+    lib15EF4C78_gv_stukov_RallyTarget[player] = null;
+    lib15EF4C78_gv_stukov_RallyPoint[player] = target;
+    lib15EF4C78_gv_stukov_RallyBeaconUnit[player] = g_aprgSHRallyMarker[player];
+    lib15EF4C78_gf_Stukov_HordeGoToRally(player);
+    // Native horde and donor helpers follow the same point; no unit target is needed.
+    DataTableSetPoint(true, "RallyPoint" + IntToString(player), target);
+    DataTableSetUnit(true, "RallyUnit" + IntToString(player), g_aprgSHRallyMarker[player]);
+    units = UnitGroup(null, player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(units, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(units, i);
+        i = i - 1;
+        if (UnitIsAlive(u) && (UnitBehaviorCount(u, "AP_SH_InfestedCivilianTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedMarineTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_VolatileInfestedTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_MiniMutaliskTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedAdvancedTimedLife") > 0 || UnitBehaviorCount(u, "AP_InfestedTerranTimedLife") > 0 || UnitGetType(u) == "AP_SIInfestedTrooper" || UnitGetType(u) == "AP_SIVolatileInfested")) {
+            UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("attack", 0), target), c_orderQueueReplace);
+        }
+    }
+}
+
+bool APRG_SH_Rally_Func(bool testConds, bool runActions) {
+    if (runActions) { APRG_SH_SetRally(EventPlayer(), EventPlayerEffectUsedPoint(c_effectLocationTargetPoint)); }
+    return true;
+}
+
+void APRG_SH_RallyCreated(unit u) {
+    int player;
+    player = UnitGetOwner(u);
+    if (g_aprgSHRallyPoint[player] == null) { return; }
+    if (UnitBehaviorCount(u, "AP_SH_InfestedCivilianTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedMarineTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_VolatileInfestedTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_MiniMutaliskTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedAdvancedTimedLife") > 0 || UnitBehaviorCount(u, "AP_InfestedTerranTimedLife") > 0 || UnitGetType(u) == "AP_SIInfestedTrooper" || UnitGetType(u) == "AP_SIVolatileInfested") {
+        UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("attack", 0), g_aprgSHRallyPoint[player]), c_orderQueueReplace);
+    }
+}
+
+void APRG_SH_TryScrap(int player) {
+    unitgroup factories;
+    unit factory;
+    if (g_aprgSHScrap[player] < 3) { return; }
+    factories = UnitGroup("AP_SH_SIFactory", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+    factory = UnitGroupUnitFromEnd(factories, 1);
+    if (factory == null || !UnitIsAlive(factory)) {
+        factories = UnitGroup("AP_SIFactory", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+        factory = UnitGroupUnitFromEnd(factories, 1);
+    }
+    if (factory == null || !UnitIsAlive(factory)) { return; }
+    while (g_aprgSHScrap[player] >= 3) {
+        g_aprgSHScrap[player] = g_aprgSHScrap[player] - 3;
+        UnitCreate(1, "AP_SH_SICocoonVulture", 0, player, UnitGetPosition(factory), 0.0);
+        UnitIssueOrder(UnitLastCreated(), Order(AbilityCommand("AP_SH_MorphtoInfestedUnit", 8)), c_orderQueueReplace);
+    }
+}
+
+bool APRG_SH_ScrapPickup_Func(bool testConds, bool runActions) {
+    int player;
+    unit target;
+    if (!runActions || UnitGetType(EventUnit()) != "AP_SH_PickupPlasmaGun") { return true; }
+    target = EventUnitTargetUnit();
+    player = UnitGetOwner(target);
+    if (player < 1 || player >= 16 || !g_aprgSHActive[player]) { return true; }
+    UnitRemove(EventUnit());
+    g_aprgSHScrap[player] = g_aprgSHScrap[player] + 1;
+    APRG_SH_TryScrap(player);
+    return true;
+}
+
+void APRG_SH_ApplyCreated(unit u) {
+    string t;
+    string harvest;
+    string key;
+    int player;
+    int i;
+    if (!APRG_SH_OwnerEnabled(u) || !UnitIsAlive(u)) { return; }
+    player = UnitGetOwner(u);
+    t = UnitGetType(u);
+    key = "APRG_SH_Created_" + IntToString(UnitGetTag(u));
+    if (DataTableGetBool(true, key)) { return; }
+    DataTableSetBool(true, key, true);
+    APRG_SH_RallyCreated(u);
+    if (StringSub(t, 1, 6) != "AP_SH_") { return; }
+    if (UnitTypeTestAttribute(t, c_unitAttributeRobotic) && UnitBehaviorCount(u, "AP_SH_BiomechanicalDamageCheck") == 0) { UnitBehaviorAdd(u, "AP_SH_BiomechanicalDamageCheck", u, 1); }
+    // Every imported cocoon retains its native train ability and duration.
+    // Direct creation must start the same train slot as source production.
+    i = APRG_SH_CocoonCommand(t);
+    if (t == "AP_SH_SICocoonInfestedSiegeTank") { UnitIssueOrder(u, Order(AbilityCommand("AP_SH_SIMorphtoInfestedSiegeTank", 0)), c_orderQueueReplace); }
+    else if (i >= 0) { UnitIssueOrder(u, Order(AbilityCommand("AP_SH_MorphtoInfestedUnit", i)), c_orderQueueReplace); }
+    harvest = APRG_SH_HarvestAbility(t);
+    if (harvest != "" && UnitAbilityExists(u, harvest)) {
+        UnitIssueOrder(u, OrderSetAutoCast(AbilityCommand(harvest, 0), true), c_orderQueueAddToFront);
+    }
+    if (t == "AP_SH_InfestedVulture") {
+        if (TechTreeUpgradeCount(player, "AP_SH_BiomassSynthesizer", c_techCountCompleteOnly) > 0) { UnitBehaviorAdd(u, "AP_SH_Biomass", u, 6); }
+        if (TechTreeUpgradeCount(player, "AP_SH_CarrionThrusterPack", c_techCountCompleteOnly) > 0) { UnitBehaviorAdd(u, "ReaperJump", u, 1); }
+    }
+    APRG_SH_SyncBiomass(u);
+}
+
+bool APRG_SH_Created_Func(bool testConds, bool runActions) {
+    if (runActions) { APRG_SH_ApplyCreated(EventUnitCreatedUnit()); }
+    return true;
+}
+
+bool APRG_SH_Morph_Func(bool testConds, bool runActions) {
+    unit u;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    u = EventUnit();
+    DataTableSetBool(true, "APRG_SH_Created_" + IntToString(UnitGetTag(u)), false);
+    APRG_SH_ApplyCreated(u);
+    return true;
+}
+
+fixed APRG_SH_PromotionSupply(unit u) {
+    fixed food;
+    food = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, UnitGetType(u), "Food", UnitGetOwner(u)));
+    if (food < 0.0) { return -food; }
+    return 0.5;
+}
+
+void APRG_SH_UpdatePromotion(int player) {
+    int i;
+    unit u;
+    fixed used;
+    unit oldest;
+    i = UnitGroupCount(g_aprgSHPromoted[player], c_unitCountAll);
+    used = 0.0;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_aprgSHPromoted[player], i);
+        i = i - 1;
+        if (u == null || !UnitIsAlive(u) || UnitBehaviorCount(u, "AP_SH_Promoted") == 0) { UnitGroupRemove(g_aprgSHPromoted[player], u); }
+        else { used = used + APRG_SH_PromotionSupply(u); }
+    }
+    while (used > 6.0 && UnitGroupCount(g_aprgSHPromoted[player], c_unitCountAll) > 0) {
+        oldest = UnitGroupUnit(g_aprgSHPromoted[player], 1);
+        used = used - APRG_SH_PromotionSupply(oldest);
+        UnitBehaviorRemove(oldest, "AP_SH_Promoted", c_unitBehaviorCountAll);
+        libNtve_gf_SendActorMessageToUnit(oldest, "SetScale 1.000000 1.000000");
+        UnitGroupRemove(g_aprgSHPromoted[player], oldest);
+    }
+    if (g_aprgSHHero[player] != null && UnitIsAlive(g_aprgSHHero[player])) {
+        libNtve_gf_SetBehaviorCount(g_aprgSHHero[player], "AP_SH_PromotionTracker", g_aprgSHHero[player], FixedToInt(used));
+    }
+}
+
+bool APRG_SH_Promotion_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    player = UnitGetOwner(EventUnit());
+    if (!UnitGroupHasUnit(g_aprgSHPromoted[player], EventUnit())) { UnitGroupAdd(g_aprgSHPromoted[player], EventUnit()); }
+    libNtve_gf_SendActorMessageToUnit(EventUnit(), "SetScale 1.350000 1.000000");
+    APRG_SH_UpdatePromotion(player);
+    return true;
+}
+
+bool APRG_SH_Tactical_Func(bool testConds, bool runActions) {
+    int player;
+    unit old;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    player = UnitGetOwner(EventUnit());
+    UnitCreate(1, "NydusCanal", c_unitCreateIgnoreBirth, player, EventUnitTargetPoint(), 0.0);
+    UnitGroupAdd(g_aprgSHNydus[player], UnitLastCreated());
+    while (UnitGroupCount(g_aprgSHNydus[player], c_unitCountAlive) > 2) {
+        old = UnitGroupUnit(g_aprgSHNydus[player], 1);
+        UnitGroupRemove(g_aprgSHNydus[player], old);
+        if (UnitIsAlive(old)) { UnitKill(old); }
+    }
+    return true;
+}
+
+string APRG_SH_DamageKind(string effect, int player) {
+    string kind;
+    kind = CatalogFieldValueGet(c_gameCatalogEffect, effect, "Kind", player);
+    if (kind == "Melee") { return "AP_SH_DummyTriggerDamageMelee"; }
+    if (kind == "Ranged") { return "AP_SH_DummyTriggerDamageRanged"; }
+    if (kind == "Splash") { return "AP_SH_DummyTriggerDamageSplash"; }
+    if (kind == "Spell") { return "AP_SH_DummyTriggerDamageSpell"; }
+    return "AP_SH_DummyTriggerDamageNoProc";
+}
+
+bool APRG_SH_Mitosis_Func(bool testConds, bool runActions) {
+    if (runActions && APRG_SH_OwnerEnabled(EventUnit())) {
+        UnitDamage(EventUnitDamageSourceUnit(), APRG_SH_DamageKind(EventUnitDamageEffect(), EventUnitDamageSourcePlayer()), EventUnit(), EventUnitDamageAbsorbed());
+    }
+    return true;
+}
+
+bool APRG_SH_Biomechanical_Func(bool testConds, bool runActions) {
+    int amount;
+    int other;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    amount = StringToInt(CatalogFieldValueGet(c_gameCatalogEffect, EventUnitDamageEffect(), "AttributeBonus[2]", EventUnitDamageSourcePlayer()));
+    other = StringToInt(CatalogFieldValueGet(c_gameCatalogEffect, EventUnitDamageEffect(), "AttributeBonus[3]", EventUnitDamageSourcePlayer()));
+    if (other > amount) { amount = other; }
+    if (amount > 0) { UnitDamage(EventUnitDamageSourceUnit(), APRG_SH_DamageKind(EventUnitDamageEffect(), EventUnitDamageSourcePlayer()), EventUnit(), IntToFixed(amount)); }
+    return true;
+}
+
+void APRG_SH_CreateDropPod(int player, point p) {
+    unitgroup units;
+    unit u;
+    int i;
+    int marines;
+    units = UnitGroupEmpty();
+    UnitCreate(5, "AP_SH_StukovCivilian", 0, player, p, 0.0);
+    UnitGroupAddUnitGroup(units, UnitLastCreatedGroup());
+    marines = 2;
+    if (TechTreeUpgradeCount(player, "AP_SH_EndlessHordeStrain", c_techCountCompleteOnly) > 0) { marines = 3; }
+    UnitCreate(marines, "AP_SH_InfestedMarineStukov", 0, player, p, 0.0);
+    UnitGroupAddUnitGroup(units, UnitLastCreatedGroup());
+    UnitCreate(1, "AP_SH_InfestedReaper", 0, player, p, 0.0);
+    UnitGroupAdd(units, UnitLastCreated());
+    UnitCreate(1, "AP_SH_InfestedMarauder", 0, player, p, 0.0);
+    UnitGroupAdd(units, UnitLastCreated());
+    APRG_SH_ShowDropPod(player, p);
+    i = UnitGroupCount(units, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(units, i);
+        i = i - 1;
+        UnitBehaviorAdd(u, "AP_SH_InfestedDropPodsTimedLife", u, 1);
+        UnitBehaviorRemove(u, "AP_SH_InfestedMarineTimedLife", c_unitBehaviorCountAll);
+        UnitBehaviorRemove(u, "AP_SH_InfestedCivilianTimedLife", c_unitBehaviorCountAll);
+    }
+}
+
+bool APRG_SH_DropPods_Func(bool testConds, bool runActions) {
+    int player;
+    point p;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    player = UnitGetOwner(EventUnit());
+    p = EventUnitTargetPoint();
+    APRG_SH_CreateDropPod(player, PointWithOffset(p, 2.0, 2.0));
+    APRG_SH_CreateDropPod(player, PointWithOffset(p, -2.0, 2.0));
+    APRG_SH_CreateDropPod(player, PointWithOffset(p, 0.0, -1.0));
+    return true;
+}
+
+bool APRG_SH_Restock_Func(bool testConds, bool runActions) {
+    unit target;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    target = EventUnitTargetUnit();
+    if (target == null) { return true; }
+    if (UnitGetType(target) == "AP_InfestedStukov" || UnitGetType(target) == "AP_SH_InfestedStukov") {
+        UnitAbilityAddCooldown(target, "AP_SH_AcidWave", "(Abil/AcidWave)", -10.0);
+        UnitAbilityAddCooldown(target, "AP_SH_AssimilationStrike", "Abil/AssimilationStrike", -10.0);
+        UnitAbilityAddCooldown(target, "AP_SH_DevastatingShot", "Abil/DevastatingShot", -7.5);
+        UnitAbilityAddCooldown(target, "AP_SH_DeployRevitalizer", "Abil/DeployRevitalizer", -30.0);
+        UnitAbilityAddChargeUsed(target, "AP_SH_DynamicAssault", "Abil/DynamicAssault", -1.0);
+        UnitAbilityAddCooldown(target, "AP_SH_InfestedDominance", "Abil/InfestedDominance", -6.0);
+        UnitAbilityAddCooldown(target, "AP_SH_MassFrenzy", "Abil/MassFrenzy", -15.0);
+        UnitAbilityAddCooldown(target, "AP_SH_MassInfestation", "Abil/MassInfestation", -30.0);
+        UnitAbilityAddCooldown(target, "AP_SH_StukovInfestedTerrans", "Abil/StukovInfestedTerrans", -7.5);
+        UnitAbilityAddCooldown(target, "AP_SH_StukovSummonApocalisk", "Abil/StukovSummonApocalisk", -30.0);
+    }
+    else { UnitClearCooldowns(target, false); }
+    return true;
+}
+
+bool APRG_SH_Bunker_Func(bool testConds, bool runActions) {
+    int player;
+    int count;
+    if (!runActions || !APRG_SH_OwnerEnabled(EventUnit())) { return true; }
+    player = UnitGetOwner(EventUnit());
+    count = 1;
+    if (TechTreeUpgradeCount(player, "AP_SH_EndlessHordeStrain", c_techCountCompleteOnly) > 0) { count = 2; }
+    while (count > 0) {
+        if (UnitCargoValue(EventUnit(), c_unitCargoSpaceUsed) < 4) {
+            UnitCargoCreate(EventUnit(), "AP_SH_InfestedMarineStukov", 1);
+            UnitBehaviorAddPlayer(UnitCargoLastCreated(), "AP_SH_SuppressSupplyUsed", player, 1);
+        }
+        else {
+            UnitCreate(1, "AP_SH_InfestedMarineStukov", 0, player, UnitGetPosition(EventUnit()), 0.0);
+            UnitBehaviorAddPlayer(UnitLastCreated(), "AP_SH_SuppressSupplyUsed", player, 1);
+        }
+        count = count - 1;
+    }
+    return true;
+}
+
+// The shop's purchased Stukov bonus is capped at 100 levels. Synchronize
+// player upgrades before birth so the created hero uses upgraded catalog data.
+void APRG_SH_SyncPlayerGrowth(int player) {
+    if (player < 1 || player >= 16 || !g_aprgSHActive[player] || !g_aprgSHHeroUnlocked[player]) { return; }
+    if (TechTreeUpgradeCount(player, "APRogueSHPointLife", c_techCountCompleteOnly) != g_aprgSHPoints[player][0]) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHPointLife", g_aprgSHPoints[player][0]);
+    }
+    if (TechTreeUpgradeCount(player, "APRogueSHPointDamage", c_techCountCompleteOnly) != g_aprgSHPoints[player][1]) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHPointDamage", g_aprgSHPoints[player][1]);
+    }
+    if (TechTreeUpgradeCount(player, "APRogueSHPointArmor", c_techCountCompleteOnly) != g_aprgSHPoints[player][2]) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHPointArmor", g_aprgSHPoints[player][2]);
+    }
+    if (TechTreeUpgradeCount(player, "APRogueSHPointEnergy", c_techCountCompleteOnly) != g_aprgSHPoints[player][3]) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHPointEnergy", g_aprgSHPoints[player][3]);
+    }
+    if (TechTreeUpgradeCount(player, "APRogueSHPointRegen", c_techCountCompleteOnly) != g_aprgSHPoints[player][4]) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHPointRegen", g_aprgSHPoints[player][4]);
+    }
+    if (TechTreeUpgradeCount(player, "APRogueSHPointSpeed", c_techCountCompleteOnly) != g_aprgSHPoints[player][5]) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHPointSpeed", g_aprgSHPoints[player][5]);
+    }
+}
+
+void APRG_SH_ApplyHero(int player, unit hero) {
+    string commandsKey;
+    if (player < 1 || player >= 16 || hero == null || !UnitIsAlive(hero) || UnitGetOwner(hero) != player || UnitGetType(hero) != "AP_InfestedStukov") { return; }
+    APRG_SH_SyncPlayerGrowth(player);
+    commandsKey = "APRG_SH_CommandsReady_" + IntToString(UnitGetTag(hero));
+    // Phantoms can reset campaign technology after adopting the starting
+    // hero. Restore purchased commands once more after Base Established.
+    if ((g_aprgMissionFlags & APRG_MISSION_FLAG_PHANTOMS_AIR_EXCLUSION) != 0 &&
+        lib5BD4895D_gf_AP_Core_isLocationSent(4)) { commandsKey = commandsKey + "_BaseEstablished"; }
+    if (!DataTableGetBool(true, commandsKey)) {
+        APRG_SH_SyncTalents(player);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_StukovInfestedTerrans", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_StukovInfestedTerrans", true);
+        UnitAbilityShow(hero, "AP_SH_StukovInfestedTerrans", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_DevastatingShot", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_DevastatingShot", true);
+        UnitAbilityShow(hero, "AP_SH_DevastatingShot", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_DynamicAssault", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_DynamicAssault", true);
+        UnitAbilityShow(hero, "AP_SH_DynamicAssault", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_AssimilationStrike", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_AssimilationStrike", true);
+        UnitAbilityShow(hero, "AP_SH_AssimilationStrike", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_DeployRevitalizer", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_DeployRevitalizer", true);
+        UnitAbilityShow(hero, "AP_SH_DeployRevitalizer", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_AcidWave", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_AcidWave", true);
+        UnitAbilityShow(hero, "AP_SH_AcidWave", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_MassFrenzy", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_MassFrenzy", true);
+        UnitAbilityShow(hero, "AP_SH_MassFrenzy", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_FieldPromotion", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_FieldPromotion", true);
+        UnitAbilityShow(hero, "AP_SH_FieldPromotion", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_TacticalNydus", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_TacticalNydus", true);
+        UnitAbilityShow(hero, "AP_SH_TacticalNydus", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_TacticalNydusDummy", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_TacticalNydusDummy", true);
+        UnitAbilityShow(hero, "AP_SH_TacticalNydusDummy", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_StukovSummonApocalisk", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_StukovSummonApocalisk", true);
+        UnitAbilityShow(hero, "AP_SH_StukovSummonApocalisk", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedDominance", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_InfestedDominance", true);
+        UnitAbilityShow(hero, "AP_SH_InfestedDominance", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_MassInfestation", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_MassInfestation", true);
+        UnitAbilityShow(hero, "AP_SH_MassInfestation", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_MZSummonAleksander", 0), true);
+        UnitAbilityEnable(hero, "AP_SH_MZSummonAleksander", true);
+        UnitAbilityShow(hero, "AP_SH_MZSummonAleksander", true);
+        DataTableSetBool(true, commandsKey, true);
+    }
+    UnitSetInfoText2(hero, StringExternal("Slay/StukovHeart/Level") + IntToText(MinI(100, MaxI(0, g_aprgSHLevel[player]))));
+}
+
+void APRG_SH_ClearReviveEgg(int player) {
+    unit egg;
+    egg = g_aprgSHReviveEgg[player];
+    g_aprgSHReviveEgg[player] = null;
+    g_aprgSHReviveIssued[player] = false;
+    // Removal cancels a pending native order and is a lifecycle event, not a
+    // combat death. APRogue's common gameplay-death guard excludes Remove.
+    if (UnitIsValid(egg)) { UnitRemove(egg); }
+}
+
+void APRG_SH_FinishHeroRevive(int player, fixed now) {
+    unit hero;
+    unit egg;
+    hero = g_aprgSHHero[player];
+    if (g_aprgSHReviveAt[player] <= 0.0 || now < g_aprgSHReviveAt[player]) { return; }
+    if (!UnitIsValid(hero) || !UnitIsAlive(hero) || UnitGetOwner(hero) != player) { return; }
+    if (UnitGetType(hero) != "AP_InfestedStukov") { return; }
+    egg = g_aprgSHReviveEgg[player];
+    if (UnitIsValid(egg) && UnitIsAlive(egg)) {
+        g_aprgSHReviveHome[player] = UnitGetPosition(egg);
+        UnitSetPosition(hero, g_aprgSHReviveHome[player], false);
+    }
+    APRG_SH_SyncTalents(player);
+    APRG_SH_ApplyHero(player, hero);
+    UnitSetPropertyFixed(hero, c_unitPropLifePercent, 100.0);
+    UnitSetPropertyFixed(hero, c_unitPropEnergyPercent, 100.0);
+    APRG_MarkExplicitHeroRevive(hero);
+    // Clear the cycle before removing the egg or announcing it. A native
+    // revive event and the periodic fallback can finish on the same frame.
+    g_aprgSHReviveAt[player] = 0.0;
+    g_aprgSHVerifyAt[player] = now + 1.0;
+    APRG_SH_ClearReviveEgg(player);
+    if (g_aprgSHReviveTimer[player] != null) {
+        TimerPause(g_aprgSHReviveTimer[player], true);
+        g_aprgSHReviveTimer[player] = null;
+    }
+    UIDisplayMessage(PlayerGroupSingle(player), c_messageAreaSubtitle, StringExternal("Slay/StukovHeart/HeroRevived"));
+}
+
+unit APRG_SH_EnsureReviveEgg(int player, fixed now) {
+    unit egg;
+    unit candidate;
+    unitgroup eggs;
+    unitgroup created;
+    point p;
+    int i;
+    egg = g_aprgSHReviveEgg[player];
+    if (UnitIsValid(egg) && UnitIsAlive(egg) && UnitGetOwner(egg) == player) { return egg; }
+    // Recover a surviving private egg before creating another instance.
+    eggs = UnitGroup("AP_SH_HeroReviveEgg", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(eggs, c_unitCountAll);
+    while (i > 0) {
+        candidate = UnitGroupUnitFromEnd(eggs, i);
+        i = i - 1;
+        if (UnitIsAlive(candidate)) {
+            if (egg == null || !UnitIsAlive(egg)) { egg = candidate; }
+            else if (candidate != egg) { UnitRemove(candidate); }
+        }
+    }
+    if (UnitIsValid(egg) && UnitIsAlive(egg)) { g_aprgSHReviveEgg[player] = egg; return egg; }
+    p = APRG_KerriganSafeHomePoint(player);
+    // Hero-only missions and a destroyed last base may have no living anchor.
+    // After ten seconds, reuse the last validated home (or retained corpse)
+    // through the same safe placement helper instead of blocking forever.
+    if (p == null && now >= g_aprgSHReviveAt[player] - 50.0) {
+        p = APRG_PlayerSafeSpawnPoint(player, g_aprgSHReviveHome[player]);
+    }
+    if (p == null) { return null; }
+    created = UnitCreate(1, "AP_SH_HeroReviveEgg", c_unitCreateIgnorePlacement, player, p, 45.0);
+    egg = UnitGroupUnitFromEnd(created, 1);
+    if (!UnitIsValid(egg) || !UnitIsAlive(egg)) { return null; }
+    g_aprgSHReviveEgg[player] = egg;
+    g_aprgSHReviveHome[player] = p;
+    g_aprgSHReviveIssued[player] = false;
+    DataTableSetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(egg)), true);
+    UnitSetState(egg, c_unitStateUsingSupply, false);
+    UnitBehaviorSetDurationRemaining(egg, "AP_CocoonReviveTimer", MaxF(0.0625, g_aprgSHReviveAt[player] - now));
+    UnitSetInfoText2(egg, StringExternal("Slay/StukovHeart/HeroEggProgress"));
+    return egg;
+}
+
+void APRG_SH_ScheduleHeroRevive(int player, fixed now) {
+    if (g_aprgSHReviveAt[player] > 0.0) { return; }
+    g_aprgSHReviveAt[player] = now + 60.0;
+    g_aprgSHReviveIssued[player] = false;
+    if (g_aprgSHReviveHome[player] == null && UnitIsValid(g_aprgSHHero[player])) {
+        g_aprgSHReviveHome[player] = UnitGetPosition(g_aprgSHHero[player]);
+    }
+    g_aprgSHReviveTimer[player] = TimerCreate();
+    TimerStart(g_aprgSHReviveTimer[player], 60.0, false, c_timeGame);
+    TriggerAddEventTimer(g_aprgSHHeroReviveDue, g_aprgSHReviveTimer[player]);
+    UIDisplayMessage(PlayerGroupSingle(player), c_messageAreaSubtitle, StringExternal("Slay/StukovHeart/HeroDeath"));
+}
+
+void APRG_SH_TickHero(int player, fixed now) {
+    unitgroup heroes;
+    unit u;
+    unit egg;
+    point p;
+    order reviveOrder;
+    int i;
+    if (!g_aprgSHActive[player] || !g_aprgSHHeroUnlocked[player]) { return; }
+    if (!lib5BD4895D_gv_aP_Core_initFinished) { return; }
+    APRG_SH_SyncPlayerGrowth(player);
+    if (g_aprgSHHero[player] != null && UnitGetType(g_aprgSHHero[player]) != "AP_InfestedStukov") { g_aprgSHHero[player] = null; }
+    if (g_aprgSHHero[player] != null && !UnitIsAlive(g_aprgSHHero[player]) && g_aprgSHReviveAt[player] <= 0.0) { APRG_SH_ScheduleHeroRevive(player, now); }
+    if (g_aprgSHReviveAt[player] > 0.0) {
+        if (!UnitIsAlive(g_aprgSHHero[player])) {
+            heroes = UnitGroup("AP_InfestedStukov", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+            i = UnitGroupCount(heroes, c_unitCountAll);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(heroes, i);
+                i = i - 1;
+                if (UnitIsAlive(u)) { g_aprgSHHero[player] = u; i = 0; }
+            }
+        }
+        egg = APRG_SH_EnsureReviveEgg(player, now);
+        if (UnitIsAlive(g_aprgSHHero[player])) { APRG_SH_FinishHeroRevive(player, now); return; }
+        if (!UnitIsValid(egg) || !UnitIsAlive(egg)) { return; }
+        if (UnitBehaviorCount(egg, "AP_CocoonReviveTimer") == 0) { UnitBehaviorAdd(egg, "AP_CocoonReviveTimer", egg, 1); }
+        UnitBehaviorSetDurationRemaining(egg, "AP_CocoonReviveTimer", MaxF(0.0625, g_aprgSHReviveAt[player] - now));
+        // The game-clock deadline, not a train/ability speed multiplier,
+        // authorizes hatching. The native revive order is issued only once.
+        if (now < g_aprgSHReviveAt[player]) { return; }
+        if (!g_aprgSHReviveIssued[player]) {
+            g_aprgSHReviveIssued[player] = true;
+            g_aprgSHEggRetryAt[player] = now + 2.0;
+            if (UnitIsValid(g_aprgSHHero[player])) {
+                reviveOrder = Order(AbilityCommand("AP_SH_StukovEggRevive", 0));
+                OrderSetTargetItem(reviveOrder, g_aprgSHHero[player]);
+                UnitIssueOrder(egg, reviveOrder, c_orderQueueReplace);
+            }
+            return;
+        }
+        if (now < g_aprgSHEggRetryAt[player]) { return; }
+        // The native controller can lose a mission-owned corpse. Cancel its
+        // egg order before the same-handle fallback or exact Stukov recreate.
+        p = UnitGetPosition(egg);
+        APRG_SH_ClearReviveEgg(player);
+        if (UnitIsValid(g_aprgSHHero[player])) { UnitRevive(g_aprgSHHero[player]); }
+        if (!UnitIsAlive(g_aprgSHHero[player])) {
+            heroes = APRG_CreatePlayerUnitsAtPoint(1, "AP_InfestedStukov", player, p, 270.0);
+            g_aprgSHHero[player] = UnitGroupUnitFromEnd(heroes, 1);
+        }
+        if (UnitIsAlive(g_aprgSHHero[player])) { UnitSetPosition(g_aprgSHHero[player], p, false); APRG_SH_FinishHeroRevive(player, now); }
+        return;
+    }
+    // Initial purchase uses its existing direct birth path and has no death
+    // cycle, egg, timer, or resurrection announcement.
+    if (g_aprgSHHero[player] == null || !UnitIsAlive(g_aprgSHHero[player])) {
+        heroes = UnitGroup("AP_InfestedStukov", player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+        i = UnitGroupCount(heroes, c_unitCountAll);
+        while (i > 0) {
+            u = UnitGroupUnitFromEnd(heroes, i);
+            i = i - 1;
+            if (UnitIsAlive(u)) { g_aprgSHHero[player] = u; i = 0; }
+        }
+        if (g_aprgSHHero[player] == null || !UnitIsAlive(g_aprgSHHero[player])) {
+            p = APRG_KerriganSafeHomePoint(player);
+            if (p == null) { return; }
+            heroes = APRG_CreatePlayerUnitsSafe(1, "AP_InfestedStukov", player, p, 270.0);
+            g_aprgSHHero[player] = UnitGroupUnitFromEnd(heroes, 1);
+            if (g_aprgSHHero[player] == null) { return; }
+            g_aprgSHReviveHome[player] = p;
+            UnitSetPropertyFixed(g_aprgSHHero[player], c_unitPropLifePercent, 100.0);
+        }
+    }
+    APRG_SH_ApplyHero(player, g_aprgSHHero[player]);
+}
+
+bool APRG_SH_UseBossPotion(int player, int index, point p) {
+    unitgroup created;
+    unit boss;
+    string type;
+    string behavior;
+    timer countdown;
+    string key;
+    fixed duration;
+    if (index != 2701 && index != 2702) { return false; }
+    if (player < 1 || player >= 16 || !g_aprgSHActive[player] || p == null) { return false; }
+    type = "AP_SH_StukovApocalisk";
+    behavior = "AP_SH_StukovSummonApocaliskTimedLife";
+    if (index == 2702) { type = "AP_SH_MZAleksander"; behavior = "AP_SH_MZSummonAleksanderTimedLife"; }
+    created = APRG_CreatePlayerUnitsSafe(1, type, player, p, 270.0);
+    boss = UnitGroupUnitFromEnd(created, 1);
+    if (boss == null || !UnitIsAlive(boss)) { return false; }
+    duration = StringToFixed(CatalogFieldValueGet(c_gameCatalogBehavior, behavior, "Duration", player));
+    if (index == 2701) {
+        // Source birth expires into landing damage and the sixty-second life.
+        UnitCreateEffectUnit(boss, "AP_SH_StukovSummonApocaliskBirthingAB", boss);
+        duration = duration + StringToFixed(CatalogFieldValueGet(c_gameCatalogBehavior, "AP_SH_StukovSummonApocaliskBirthing", "Duration", player));
+    }
+    else { UnitBehaviorAdd(boss, behavior, boss, 1); }
+    if (index == 2701) { g_aprgSHApocaliskLoadout[player] = true; libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_StukovApocaliskUpgrades", 1); }
+    if (index == 2702) {
+        g_aprgSHAleksanderLoadout[player] = true;
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MZInfestedAleksanderMindControl", 1);
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MZInfestedAleksanderTacticalJump", 1);
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MZInfestedAleksanderInfestedMissilePods", 1);
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MZInfestedAleksanderCorruptedYamatoCannon", 1);
+    }
+    countdown = TimerCreate();
+    TimerStart(countdown, duration, false, c_timeGame);
+    key = "APRG_SH_Boss_" + IntToString(UnitGetTag(boss));
+    DataTableSetTimer(true, key + "Timer", countdown);
+    UnitGroupAdd(g_aprgSHBosses, boss);
+    return true;
+}
+
+bool APRG_SH_Chat_Func(bool testConds, bool runActions) {
+    int player;
+    string message;
+    int i;
+    int available;
+    unitgroup units;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    player = EventPlayer();
+    if (player < 1 || player >= 16) { return true; }
+    g_aprgSHActive[player] = StringToInt(StringWord(message, 2)) > 0;
+    if (g_aprgSHActive[player]) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCommander", 1); }
+    else { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCommander", 0); }
+    g_aprgSHHeroUnlocked[player] = g_aprgSHActive[player] && StringToInt(StringWord(message, 3)) > 0;
+    g_aprgSHLevel[player] = StringToInt(StringWord(message, 4));
+    if (g_aprgSHLevel[player] < 0) { g_aprgSHLevel[player] = 0; }
+    if (g_aprgSHLevel[player] > 100) { g_aprgSHLevel[player] = 100; }
+    g_aprgSHAbilityMask[player] = StringToInt(StringWord(message, 5));
+    available = g_aprgSHLevel[player];
+    i = 0;
+    while (i < 6) {
+        g_aprgSHPoints[player][i] = MaxI(0, MinI(available, StringToInt(StringWord(message, 6 + i))));
+        if (i == 5) { g_aprgSHPoints[player][i] = MinI(14, g_aprgSHPoints[player][i]); }
+        available = available - g_aprgSHPoints[player][i];
+        i = i + 1;
+    }
+    APRG_SH_SyncPlayerGrowth(player);
+    APRG_SH_SyncTalents(player);
+    APRG_SH_UpdateRallyHud(player);
+    if (!g_aprgSHActive[player]) { return true; }
+    APRG_SH_ApplyHero(player, g_aprgSHHero[player]);
+    units = UnitGroup(null, player, RegionEntireMap(), UnitFilter(0, 0, 0, 0), 0);
+    i = UnitGroupCount(units, c_unitCountAll);
+    while (i > 0) { APRG_SH_ApplyCreated(UnitGroupUnitFromEnd(units, i)); i = i - 1; }
+    return true;
+}
+
+include "Scripts/SlayStukovHeartEvents"
+
+void APRG_SH_Init() {
+    int player;
+    if (g_aprgSHInitialized) { return; }
+    g_aprgSHInitialized = true;
+    g_aprgSHCorpses = UnitGroupEmpty();
+    g_aprgSHBosses = UnitGroupEmpty();
+    player = 0;
+    while (player < 16) {
+        g_aprgSHDeadUndying[player] = 0;
+        g_aprgSHDeadMutalisk[player] = 0;
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRG_SH_RevivePendingUndying", 0);
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "APRG_SH_RevivePendingMutalisk", 0);
+        PlayerAddChargeUsed(player, "RespawnUndying", 16.0 - PlayerGetChargeUsed(player, "RespawnUndying"));
+        PlayerAddChargeUsed(player, "RespawnMutalisk", 16.0 - PlayerGetChargeUsed(player, "RespawnMutalisk"));
+        g_aprgSHPromoted[player] = UnitGroupEmpty();
+        g_aprgSHNydus[player] = UnitGroupEmpty();
+        player = player + 1;
+    }
+    g_aprgSHChat = TriggerCreate("APRG_SH_Chat_Func");
+    TriggerAddEventChatMessage(g_aprgSHChat, c_playerAny, "?SlayStukovHero ", false);
+    g_aprgSHCreated = TriggerCreate("APRG_SH_Created_Func");
+    TriggerAddEventUnitCreated(g_aprgSHCreated, null, null, null);
+    g_aprgSHMercenaryRevived = TriggerCreate("APRG_SH_MercenaryRevived_Func");
+    TriggerAddEventUnitAbility(g_aprgSHMercenaryRevived, null, AbilityCommand("AP_SH_RespawnUndyingMercs", 0), c_abilEffectStageFinish, false);
+    TriggerAddEventUnitAbility(g_aprgSHMercenaryRevived, null, AbilityCommand("AP_SH_RespawnEnthralledMutalisks", 0), c_abilEffectStageFinish, false);
+    g_aprgSHDeath = TriggerCreate("APRG_SH_Death_Func");
+    TriggerAddEventUnitDied(g_aprgSHDeath, null);
+    g_aprgSHHeroRevived = TriggerCreate("APRG_SH_HeroRevived_Func");
+    TriggerAddEventUnitRevive(g_aprgSHHeroRevived, null);
+    g_aprgSHHeroReviveDue = TriggerCreate("APRG_SH_HeroReviveDue_Func");
+    g_aprgSHBiomass = TriggerCreate("APRG_SH_Biomass_Func");
+    TriggerAddEventUnitBehaviorChange(g_aprgSHBiomass, null, "AP_SH_Biomass", c_unitBehaviorChangeIncrease);
+    g_aprgSHRally = TriggerCreate("APRG_SH_Rally_Func");
+    TriggerAddEventPlayerEffectUsed(g_aprgSHRally, c_playerAny, "AP_SH_InfestedBeaconCP");
+    g_aprgSHPromotion = TriggerCreate("APRG_SH_Promotion_Func");
+    TriggerAddEventUnitBehaviorChange(g_aprgSHPromotion, null, "AP_SH_Promoted", c_unitBehaviorChangeIncrease);
+    g_aprgSHTactical = TriggerCreate("APRG_SH_Tactical_Func");
+    TriggerAddEventUnitAbility(g_aprgSHTactical, null, AbilityCommand("AP_SH_TacticalNydusDummy", 0), c_abilEffectStageFinish, false);
+    g_aprgSHMitosis = TriggerCreate("APRG_SH_Mitosis_Func");
+    TriggerAddEventUnitDamageAbsorbed(g_aprgSHMitosis, null, "AP_SH_KineticMitosis");
+    g_aprgSHBiomechanical = TriggerCreate("APRG_SH_Biomechanical_Func");
+    TriggerAddEventUnitDamageAbsorbed(g_aprgSHBiomechanical, null, "AP_SH_BiomechanicalDamageCheck");
+    g_aprgSHScrapPickup = TriggerCreate("APRG_SH_ScrapPickup_Func");
+    TriggerAddEventUnitAbility(g_aprgSHScrapPickup, null, AbilityCommand("AP_SH_Pickup", 0), c_unitAbilStageComplete, false);
+    g_aprgSHRestock = TriggerCreate("APRG_SH_Restock_Func");
+    TriggerAddEventUnitAbility(g_aprgSHRestock, null, AbilityCommand("AP_SH_Restock", 0), c_abilEffectStageFinish, false);
+    g_aprgSHDropPods = TriggerCreate("APRG_SH_DropPods_Func");
+    TriggerAddEventUnitAbility(g_aprgSHDropPods, null, AbilityCommand("AP_SH_DropPodsNuke", 0), c_abilEffectStageChannel, false);
+    g_aprgSHBunker = TriggerCreate("APRG_SH_Bunker_Func");
+    TriggerAddEventUnitAbility(g_aprgSHBunker, null, AbilityCommand("AP_SH_SpawnInfestedMarine", 0), c_unitAbilStageComplete, false);
+    g_aprgSHMorph = TriggerCreate("APRG_SH_Morph_Func");
+    TriggerAddEventUnitAbility(g_aprgSHMorph, null, AbilityCommand("AP_SH_MorphtoVolatileInfested", 0), c_abilMorphStageUnitEnd, false);
+    TriggerAddEventUnitBehaviorChange(g_aprgSHMorph, null, "AP_SH_ReanimateCreationVisual", c_unitBehaviorChangeDestroy);
+    g_aprgSHRefund = TriggerCreate("APRG_SH_Refund_Func");
+    TriggerAddEventUnitTrainProgress(g_aprgSHRefund, null, c_unitProgressStageCancel);
+    g_aprgSHScaler = TriggerCreate("APRG_SH_Scaler_Func");
+    TriggerAddEventUnitBehaviorChange(g_aprgSHScaler, null, "AP_SH_AberrationConsumption", c_unitBehaviorChangeIncrease);
+    g_aprgSHTick = TriggerCreate("APRG_SH_Tick_Func");
+    TriggerAddEventTimePeriodic(g_aprgSHTick, 1.0, c_timeGame);
+}

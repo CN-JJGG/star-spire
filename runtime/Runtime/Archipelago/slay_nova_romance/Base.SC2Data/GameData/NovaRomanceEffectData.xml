@@ -1,0 +1,509 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CEffectModifyUnit id="APRogueNovaCombineMarker"/>
+    <CEffectLaunchMissile id="APRogueAiurLauncher">
+        <AmmoUnit value="APRogueArtanisMissile"/>
+        <ImpactEffect value="APRogueAiurLand"/>
+        <LaunchLocation Value="CasterUnit"/>
+    </CEffectLaunchMissile>
+    <CEffectEnumArea id="APRogueAiurBurst">
+        <ImpactLocation Value="TargetPoint"/>
+        <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="3" Effect="APRogueAiurImpact"/>
+    </CEffectEnumArea>
+    <CEffectSet id="APRogueAiurImpact">
+        <EffectArray value="APRogueAiurDamage"/>
+        <EffectArray value="APRogueAiurKnockback"/>
+    </CEffectSet>
+    <CEffectDamage id="APRogueAiurDamage">
+        <Name value="Effect/Name/APRogueAiurDamage"/>
+        <Amount value="40"/>
+        <Kind value="Spell"/>
+    </CEffectDamage>
+    <CEffectSet id="APRogueAiurKnockback">
+        <ValidatorArray value="APRogueAiurKnockable"/>
+        <EffectArray value="UnitKnockbackBy5"/>
+    </CEffectSet>
+    <CEffectEnumArea id="APRogueBoyfriend_MindBlastSearch">
+        <EditorCategories value="Race:Terran"/>
+        <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="2" Effect="APRogueBoyfriend_MindBlastSet"/>
+        <ImpactLocation Value="TargetPoint"/>
+    </CEffectEnumArea>
+    <CEffectSet id="APRogueBoyfriend_MindBlastSet">
+        <EditorCategories value="Race:Terran"/>
+        <EffectArray value="APRogueBoyfriend_MindBlast"/>
+        <EffectArray value="APRogueBoyfriend_MindBlastStun"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="APRogueBoyfriend_MindBlastStun">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="APRogueBoyfriend_MindBlastStun"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="APRogueBoyfriend_MindBlast">
+        <EditorCategories value="Race:Terran"/>
+        <Amount value="35"/>
+        <Kind value="Splash"/>
+        <KindSplash value="Splash"/>
+        <Death value="Blast"/>
+        <ImpactLocation Value="TargetUnit"/>
+    </CEffectDamage>
+    <CEffectEnumArea id="APRogueBoyfriend_HeroDetectorRadar">
+        <EditorCategories value="Race:Terran"/>
+        <SearchFilters value="Visible,Detector;Player,Ally,Neutral"/>
+        <AreaArray Radius="25" Effect="APRogueBoyfriend_HeroDetectorRadarDetected"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="APRogueBoyfriend_HeroDetectorRadarDetected">
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="APRogueBoyfriend_HeroDetectorRadarDetected"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="APRogueBoyfriend_ToshU" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Ranged"/>
+        <Amount value="35"/>
+    </CEffectDamage>
+    <CEffectSet id="APRogueBoyfriend_VoodooShieldSet">
+        <EditorCategories value="Race:Terran"/>
+        <EffectArray value="APRogueBoyfriend_VoodooShieldApplyDummy"/>
+        <EffectArray value="APRogueBoyfriend_VoodooShieldModifyUnit"/>
+        <EffectArray value="APRogueBoyfriend_VoodooShieldApplyBehavior"/>
+        <EffectArray value="APRogueBoyfriend_VoodooShieldRemoveDummy"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="APRogueBoyfriend_VoodooShieldApplyBehavior">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="APRogueBoyfriend_VoodooShield"/>
+    </CEffectApplyBehavior>
+    <CEffectRemoveBehavior id="APRogueBoyfriend_VoodooShieldRemoveDummy">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Terran"/>
+        <BehaviorLink value="APRogueBoyfriend_VoodooShieldDummy"/>
+    </CEffectRemoveBehavior>
+    <CEffectModifyUnit id="APRogueBoyfriend_VoodooShieldModifyUnit">
+        <EditorCategories value="Race:Terran"/>
+        <VitalArray index="Shields" ChangeFraction="1"/>
+    </CEffectModifyUnit>
+    <CEffectApplyBehavior id="APRogueBoyfriend_VoodooShieldApplyDummy">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="APRogueBoyfriend_VoodooShieldDummy"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="APRogueBoyfriend_ConsumptionDamage">
+        <EditorCategories value="Race:Terran"/>
+        <VitalFractionCurrent index="Life" value="0.5"/>
+        <LeechFraction index="Energy" value="2"/>
+        <ImpactLocation Value="TargetUnit"/>
+        <Flags index="Live" value="1"/>
+    </CEffectDamage>
+    <CEffectCreateUnit id="APRogueAiurLand">
+        <SpawnUnit value="APRogueArtanisResurgenceUnit"/>
+        <SpawnCount value="1"/>
+        <WhichLocation Value="TargetPoint"/>
+        <SpawnOwner Value="Caster"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnEffect value="APRogueAiurFatalHit"/>
+    </CEffectCreateUnit>
+    <CEffectDamage id="APRogueAiurFatalHit">
+        <Amount value="100000"/>
+        <Kind value="Spell"/>
+    </CEffectDamage>
+    <CEffectSet id="APRogueAiurResurgenceSet">
+        <EffectArray value="APRogueAiurResurgenceInvulnerableAB"/>
+        <EffectArray value="APRogueAiurResurgenceDisableAB"/>
+        <EffectArray value="APRogueAiurResurgenceStunAB"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="APRogueAiurResurgenceStunAB">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="APRogueAiurResurgenceStun"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="APRogueAiurResurgenceInvulnerableAB">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="APRogueAiurResurgenceInvulnerable"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="APRogueAiurResurgenceDisableAB">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="APRogueAiurResurgenceDisable"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="APRogueAiurResurgenceExplodeSet">
+        <EffectArray value="APRogueAiurResurgenceHeal"/>
+        <EffectArray value="APRogueAiurResurgenceSearch"/>
+        <EffectArray value="APRogueAiurFinalDelay"/>
+    </CEffectSet>
+    <CEffectModifyUnit id="APRogueAiurResurgenceHeal">
+        <EditorCategories value="Race:Protoss"/>
+        <VitalArray index="Life" ChangeFraction="1"/>
+        <VitalArray index="Shields" ChangeFraction="1"/>
+    </CEffectModifyUnit>
+    <CEffectEnumArea id="APRogueAiurResurgenceSearch">
+        <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="3" Effect="APRogueAiurResurgenceEnemyImpactSet"/>
+    </CEffectEnumArea>
+    <CEffectSet id="APRogueAiurResurgenceEnemyImpactSet">
+        <EffectArray value="APRogueAiurKnockback"/>
+        <EffectArray value="APRogueAiurResurgenceEnemyImpactCP"/>
+    </CEffectSet>
+    <CEffectCreatePersistent id="APRogueAiurResurgenceEnemyImpactCP">
+        <WhichLocation Value="TargetUnit"/>
+        <PeriodicPeriodArray value="0.0625"/>
+        <PeriodicPeriodArray value="0.125"/>
+        <PeriodicPeriodArray value="0.1875"/>
+        <Flags index="RandomPeriod" value="1"/>
+        <PeriodicEffectArray value="APRogueAiurDamage"/>
+        <PeriodCount value="1"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="APRogueAiurFinalDelay">
+        <WhichLocation Value="CasterUnit"/>
+        <PeriodCount value="1"/>
+        <PeriodicPeriodArray value="0.25"/>
+        <PeriodicEffectArray value="APRogueAiurFinalDeath"/>
+    </CEffectCreatePersistent>
+    <CEffectSet id="APRogueAiurFinalDeath">
+        <EffectArray value="APRogueAiurRemoveProtection"/>
+        <EffectArray value="APRogueAiurRemoveRevive"/>
+        <EffectArray value="APRogueAiurKill"/>
+    </CEffectSet>
+    <CEffectRemoveBehavior id="APRogueAiurRemoveProtection">
+        <WhichUnit Value="Caster"/>
+        <BehaviorLink value="APRogueAiurResurgenceInvulnerable"/>
+        <Count value="1"/>
+    </CEffectRemoveBehavior>
+    <CEffectRemoveBehavior id="APRogueAiurRemoveRevive">
+        <WhichUnit Value="Caster"/>
+        <BehaviorLink value="APRogueAiurResurgence"/>
+        <Count value="1"/>
+    </CEffectRemoveBehavior>
+    <CEffectDamage id="APRogueAiurKill">
+        <ImpactLocation Value="CasterUnit"/>
+        <Flags index="Kill" value="1"/>
+        <Flags index="NoBehaviorResponse" value="1"/>
+        <Flags index="NoKillCredit" value="1"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="APRogueAiurReaverLauncher">
+        <LaunchLocation Value="CasterUnit"/>
+        <AmmoUnit value="APRogueAiurReaverMissile"/>
+        <ImpactEffect value="APRogueAiurReaverLand"/>
+    </CEffectLaunchMissile>
+    <CEffectLaunchMissile id="APRogueAiurScarabLauncher">
+        <LaunchLocation Value="CasterUnit"/>
+        <AmmoUnit value="APRogueAiurScarabMissile"/>
+        <ImpactEffect value="APRogueAiurLand"/>
+    </CEffectLaunchMissile>
+    <CEffectLaunchMissile id="APRogueAiurNativeScarabLauncher">
+        <LaunchLocation Value="CasterUnit"/>
+        <AmmoUnit value="APRogueAiurNativeScarabMissile"/>
+        <ImpactEffect value="APRogueAiurLand"/>
+    </CEffectLaunchMissile>
+    <CEffectLaunchMissile id="APRogueAiurScatterLauncher">
+        <LaunchLocation Value="CasterUnit"/>
+        <AmmoUnit value="APRogueAiurScarabMissile"/>
+        <ImpactEffect value="APRogueAiurLand"/>
+        <ImpactLocation Value="TargetPoint"/>
+        <RetargetRange value="0"/>
+        <Flags index="ValidateAbil" value="0"/>
+        <Flags index="ValidateBenign" value="0"/>
+        <Flags index="ValidateWeapon" value="0"/>
+        <Flags index="ValidateTeleport" value="0"/>
+        <ValidatorArray index="0" value=""/>
+        <AmmoOwner Value="Caster"/>
+    </CEffectLaunchMissile>
+    <CEffectEnumMagazine id="APRogueAiurScatterMagazine">
+        <WhichUnit Value="Caster"/>
+        <SearchFilters value="-;Dead"/>
+        <EffectInternal value="APRogueAiurCreateScatterDummy"/>
+    </CEffectEnumMagazine>
+    <CEffectRandomPointInCircle id="APRogueAiurScatterPoint">
+        <WhichLocation Value="CasterUnit"/>
+        <Count value="1"/>
+        <Radius value="5"/>
+        <Effect value="APRogueAiurScatterLauncher"/>
+        <RestrictToCircumference value="0"/>
+    </CEffectRandomPointInCircle>
+    <CEffectCreateUnit id="APRogueAiurReaverLand">
+        <SpawnUnit value="APRogueAiurPayloadReaver"/>
+        <SpawnCount value="1"/>
+        <WhichLocation Value="TargetPoint"/>
+        <SpawnOwner Value="Caster"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnEffect value="APRogueAiurFixedScatterFive"/>
+    </CEffectCreateUnit>
+    <CEffectApplyBehavior id="APRogueAiurReaverLandingDelay">
+        <Behavior value="APRogueAiurReaverLandingDelay"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="APRogueAiurReaverFatalHit">
+        <Amount value="100000"/>
+        <Kind value="Spell"/>
+        <Flags index="NoKillCredit" value="1"/>
+    </CEffectDamage>
+    <CEffectCreateUnit id="APRogueAiurCreateScatterDummy">
+        <SpawnUnit value="APRogueAiurScatterDummy"/>
+        <SpawnCount value="1"/>
+        <WhichLocation Effect="APRogueAiurScatterMagazine" Value="CasterUnit"/>
+        <SpawnOwner Value="Caster"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnRange value="0"/>
+    </CEffectCreateUnit>
+    <CEffectSet id="APRogueAiurScatterDummyFire">
+        <EffectArray value="APRogueAiurScatterPoint"/>
+        <EffectArray value="APRogueAiurRemoveScatterDummy"/>
+    </CEffectSet>
+    <CEffectCreateUnit id="APRogueAiurFixedScatterFive">
+        <SpawnUnit value="APRogueAiurScatterDummy"/>
+        <SpawnCount value="5"/>
+        <WhichLocation Value="TargetUnit"/>
+        <SpawnOwner Value="Target"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnRange value="0"/>
+    </CEffectCreateUnit>
+    <CEffectModifyUnit id="APRogueAiurRemoveScatterDummy">
+        <ImpactUnit Value="Caster"/>
+        <ModifyFlags index="Remove" value="1"/>
+    </CEffectModifyUnit>
+    <CEffectSwitch id="APRogueGloryTargetSwitch">
+        <CaseArray Validator="APRogueGloryTargetStructure" Effect="APRogueGloryBuildingTargetPoint"/>
+        <CaseDefault value="APRogueGloryTargetPoint"/>
+    </CEffectSwitch>
+    <CEffectCreatePersistent id="APRogueGloryBuildingTargetPoint">
+        <WhichLocation Value="TargetUnit"/>
+        <PeriodCount value="1"/>
+        <PeriodicOffsetArray value="0,0,0"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicEffectArray value="APRogueGloryBuildingLaunch"/>
+    </CEffectCreatePersistent>
+    <CEffectLaunchMissile id="APRogueGloryBuildingLaunch">
+        <AmmoUnit value="APRogueGloryMissile"/>
+        <ImpactEffect value="APRogueGloryBuildingSolarDamage"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactLocation Effect="APRogueGloryBuildingTargetPoint" Value="TargetPoint"/>
+        <RetargetRange value="0"/>
+    </CEffectLaunchMissile>
+    <CEffectCreatePersistent id="APRogueGloryTargetPoint">
+        <WhichLocation Value="TargetUnit"/>
+        <PeriodCount value="1"/>
+        <PeriodicOffsetArray value="0,0,0"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicEffectArray value="APRogueGloryLaunch"/>
+    </CEffectCreatePersistent>
+    <CEffectLaunchMissile id="APRogueGloryLaunch">
+        <AmmoUnit value="APRogueGloryMissile"/>
+        <ImpactEffect value="APRogueGloryLand"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactLocation Effect="APRogueGloryTargetPoint" Value="TargetPoint"/>
+        <RetargetRange value="0"/>
+    </CEffectLaunchMissile>
+    <CEffectCreateUnit id="APRogueGloryLand">
+        <SpawnUnit value="APRogueGloryZealot"/>
+        <SpawnCount value="1"/>
+        <WhichLocation Effect="APRogueGloryLaunch" Value="TargetPoint"/>
+        <SpawnOwner Value="Caster"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnRange value="0"/>
+    </CEffectCreateUnit>
+    <CEffectEnumArea id="APRogueGloryWhirlSearch">
+        <EditorCategories value=""/>
+        <SearchFilters value="Ground;Player,Ally,Neutral,Structure,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1.5" Effect="APRogueGloryWhirlDamage"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <SearchFlags index="SameCliff" value="1"/>
+        <ImpactLocation Value="CasterUnit"/>
+    </CEffectEnumArea>
+    <CEffectDamage id="APRogueGloryWhirlDamage" parent="DU_WEAP">
+        <Name value="Effect/Name/APRogueGloryWhirlDamage"/>
+        <ArmorReduction value="0"/>
+        <Amount value="5"/>
+        <Death value="Eviscerate"/>
+    </CEffectDamage>
+    <CEffectSet id="APRogueGloryFinish">
+        <EffectArray value="APRogueGloryRemoveProtection"/>
+        <EffectArray value="APRogueGlorySolarDelay"/>
+        <EffectArray value="APRogueGloryKill"/>
+    </CEffectSet>
+    <CEffectRemoveBehavior id="APRogueGloryRemoveProtection">
+        <WhichUnit Value="Caster"/>
+        <BehaviorLink value="APRogueGloryProtection"/>
+    </CEffectRemoveBehavior>
+    <CEffectDamage id="APRogueGloryKill">
+        <ImpactLocation Value="CasterUnit"/>
+        <Amount value="100000"/>
+        <Kind value="Spell"/>
+        <Flags index="NoKillCredit" value="1"/>
+        <Flags index="Kill" value="1"/>
+        <Flags index="NoBehaviorResponse" value="1"/>
+    </CEffectDamage>
+    <CEffectCreateUnit id="APRogueGlorySolarDelay">
+        <SpawnUnit value="APRogueGlorySolarEmitter"/>
+        <SpawnCount value="1"/>
+        <WhichLocation Value="CasterPoint"/>
+        <SpawnOwner Value="Caster"/>
+        <SpawnRange value="0"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <CreateFlags index="UseFood" value="0"/>
+    </CEffectCreateUnit>
+    <CEffectSet id="APRogueGlorySolarFire">
+        <EffectArray value="APRogueGlorySolarDamage"/>
+        <EffectArray value="APRogueGloryRemoveEmitter"/>
+    </CEffectSet>
+    <CEffectModifyUnit id="APRogueGloryRemoveEmitter">
+        <ImpactUnit Value="Caster"/>
+        <ModifyFlags index="Remove" value="1"/>
+    </CEffectModifyUnit>
+    <CEffectDamage id="APRogueGlorySolarDamage">
+        <EditorCategories value="Race:Protoss"/>
+        <Amount value="7.5"/>
+        <AttributeBonus index="Armored" value="7.5"/>
+        <AreaArray Radius="1" Fraction="1"/>
+        <AreaArray Radius="2" Fraction="0.5"/>
+        <SearchFilters value="-;Self,Player,Ally,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ImpactLocation Value="CasterPoint"/>
+    </CEffectDamage>
+    <CEffectDamage id="APRogueGloryBuildingSolarDamage">
+        <EditorCategories value="Race:Protoss"/>
+        <Amount value="7.5"/>
+        <AttributeBonus index="Armored" value="7.5"/>
+        <AreaArray Radius="1" Fraction="1"/>
+        <AreaArray Radius="2" Fraction="0.5"/>
+        <SearchFilters value="-;Self,Player,Ally,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ImpactLocation Value="TargetPoint" Effect="APRogueGloryBuildingLaunch"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniLaunchMissileB">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Zerg"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactEffect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+        <Flags index="Return" value="1"/>
+        <AmmoUnit value="APRogueSpine_MZSpineCrawlerSecondaryTentacleBMissile"/>
+        <ReturnDelay value="0.125"/>
+        <ReturnMovers Link="SpineCrawlerTentacleRetractShort" IfRangeLTE="2"/>
+        <ReturnMovers Link="SpineCrawlerTentacleRetractLong" IfRangeLTE="5"/>
+        <ReturnMovers Link="APRogueSpine_MZSpineCrawlerTentacleRetractVeryLong" IfRangeLTE="15"/>
+        <Movers Link="SpineCrawlerTentacleExtendShort" IfRangeLTE="2"/>
+        <Movers Link="SpineCrawlerTentacleExtendLong" IfRangeLTE="5"/>
+        <Movers Link="APRogueSpine_MZSpineCrawlerTentacleExtendVeryLong" IfRangeLTE="15"/>
+        <RetargetFilters value="Ground,Visible;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <RetargetRange value="3"/>
+        <MoverExecuteJump value="1"/>
+        </CEffectLaunchMissile>
+    <CEffectLaunchMissile id="APRogueSpine_MZSpineCrawlerSecondaryTentacleLaunchMissileC">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Zerg"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactEffect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+        <Flags index="Return" value="1"/>
+        <AmmoUnit value="APRogueSpine_MZSpineCrawlerSecondaryTentacleCMissile"/>
+        <RetargetFilters value="Ground,Visible;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <RetargetRange value="3"/>
+        <ReturnDelay value="0.125"/>
+        <ReturnMovers Link="SpineCrawlerTentacleRetractShort" IfRangeLTE="2"/>
+        <ReturnMovers Link="SpineCrawlerTentacleRetractLong" IfRangeLTE="5"/>
+        <ReturnMovers Link="APRogueSpine_MZSpineCrawlerTentacleRetractVeryLong" IfRangeLTE="15"/>
+        <Movers Link="SpineCrawlerTentacleExtendShort" IfRangeLTE="2"/>
+        <Movers Link="SpineCrawlerTentacleExtendLong" IfRangeLTE="5"/>
+        <Movers Link="APRogueSpine_MZSpineCrawlerTentacleExtendVeryLong" IfRangeLTE="15"/>
+        <MoverExecuteJump value="1"/>
+        </CEffectLaunchMissile>
+    <CEffectLaunchMissile id="APRogueSpine_MZSecondaryTentacleLaunchMissileD">
+        <ValidatorArray index="0" value=""/>
+        <EditorCategories value="Race:Zerg"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactEffect value="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+        <Flags index="Return" value="1"/>
+        <AmmoUnit value="APRogueSpine_MZSpineCrawlerSecondaryTentacleDMissile"/>
+        <RetargetFilters value="Ground,Visible;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <RetargetRange value="3"/>
+        <ReturnDelay value="0.125"/>
+        <ReturnMovers Link="SpineCrawlerTentacleRetractShort" IfRangeLTE="2"/>
+        <ReturnMovers Link="SpineCrawlerTentacleRetractLong" IfRangeLTE="5"/>
+        <ReturnMovers Link="APRogueSpine_MZSpineCrawlerTentacleRetractVeryLong" IfRangeLTE="15"/>
+        <Movers Link="SpineCrawlerTentacleExtendShort" IfRangeLTE="2"/>
+        <Movers Link="SpineCrawlerTentacleExtendLong" IfRangeLTE="5"/>
+        <Movers Link="APRogueSpine_MZSpineCrawlerTentacleExtendVeryLong" IfRangeLTE="15"/>
+        <MoverExecuteJump value="1"/>
+        </CEffectLaunchMissile>
+    <CEffectDamage id="APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage">
+        <EditorCategories value="Race:Zerg"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <AttributeFactor index="Light" value="0.2"/>
+        <ArmorReduction value="1"/>
+        <Kind value="Ranged"/>
+        <Amount value="10"/>
+        <Death value="Eviscerate"/>
+        <Name value="Effect/Name/APRogueSpine_MZSpineCrawlerSecondaryTentacleMiniAttackDamage"/>
+    </CEffectDamage>
+    <CEffectSet id="APRogueColossusShadowAura">
+        <EffectArray value="APRogueColossusShadowAuraEnemy"/>
+        <EffectArray value="APRogueColossusShadowAuraAlly"/>
+    </CEffectSet>
+    <CEffectEnumArea id="APRogueColossusShadowAuraEnemy">
+        <SearchFilters value="Ground;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1" Effect="APRogueColossusShadowApplyAuraEnemy"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="APRogueColossusShadowApplyAuraEnemy">
+        <Behavior value="APRogueColossusShadowEnemy"/>
+        <Flags value="1" index="UseDuration"/>
+        <Duration value="0.5"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="APRogueColossusShadowAuraAlly">
+        <SearchFilters value="Ground;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1" Effect="APRogueColossusShadowApplyAuraAlly"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="APRogueColossusShadowApplyAuraAlly">
+        <Behavior value="APRogueColossusShadowAlly"/>
+        <Flags value="1" index="UseDuration"/>
+        <Duration value="0.5"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="APRogueColossusShadowImpact">
+        <EffectArray value="APRogueColossusShadowImpactEnemy"/>
+        <EffectArray value="APRogueColossusShadowImpactAlly"/>
+        <ValidatorArray value="APRogueColossusShadowReady"/>
+    </CEffectSet>
+    <CEffectEnumArea id="APRogueColossusShadowImpactEnemy">
+        <SearchFilters value="Ground;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1.5" Effect="APRogueColossusShadowApplyImpactEnemy"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="APRogueColossusShadowApplyImpactEnemy">
+        <Behavior value="APRogueColossusShadowEnemy"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="APRogueColossusShadowImpactAlly">
+        <SearchFilters value="Ground;Self,Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1.5" Effect="APRogueColossusShadowApplyImpactAlly"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="APRogueColossusShadowApplyImpactAlly">
+        <Behavior value="APRogueColossusShadowAlly"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="APRogueColossusHitNormal">
+        <EffectArray value="AP_ThermalLancesMU"/>
+        <EffectArray value="APRogueColossusShadowImpact"/>
+    </CEffectSet>
+    <CEffectCreatePersistent id="AP_ThermalLancesDamageDelay">
+        <FinalEffect value="APRogueColossusHitNormal"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="AP_ThermalLancesForward">
+        <ExpireEffect value="APRogueColossusHitNormal"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="AP_ThermalLancesReverse">
+        <ExpireEffect value="APRogueColossusHitNormal"/>
+    </CEffectCreatePersistent>
+    <CEffectSet id="APRogueColossusHitPurifier">
+        <EffectArray value="AP_ColossusPurifierThermalLancesDamage"/>
+        <EffectArray value="APRogueColossusShadowImpact"/>
+    </CEffectSet>
+    <CEffectCreatePersistent id="AP_ColossusPurifierThermalLancesDamageDelay">
+        <FinalEffect value="APRogueColossusHitPurifier"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="AP_ColossusPurifierThermalLancesForward">
+        <ExpireEffect value="APRogueColossusHitPurifier"/>
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="AP_ColossusPurifierThermalLancesReverse">
+        <ExpireEffect value="APRogueColossusHitPurifier"/>
+    </CEffectCreatePersistent>
+    </Catalog>

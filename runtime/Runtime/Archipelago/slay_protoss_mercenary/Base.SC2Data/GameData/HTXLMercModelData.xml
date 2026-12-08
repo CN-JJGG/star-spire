@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+  <CModel id="APRogueHTXL_NexusBuildG" parent="NexusBuildBase" />
+  <CModel id="APRogueHTXL_NexusPortraitG" parent="ProtossBuildingPortraitBase">
+    <Model value="GoldenBuildings\Executor_Golden_Portrait_DS_New.m3" />
+    <Flags index="Download" value="1" />
+    <Image value="Assets\Textures\Executor_Golden_DS_Portrait_New_Static.dds" />
+    <Lighting value="Phoenix_Golden_Portrait" />
+  </CModel>
+  <CModel id="APRogueHTXL_PowerOfWillShieldG" parent="PersistentSpellFX">
+    <Model value="Assets\Effects\Protoss\Sentry_HealingBeam_Impact\Sentry_HealingBeam_Impact.m3" />
+    <EditorCategories value="Race:Protoss" />
+  </CModel>
+  <CModel id="APRogueHTXL_ProtossRadioTowerDeathG" parent="Unit">
+    <Model value="Assets\Buildings\Protoss\ProtossRadioTowerDeath\ProtossRadioTowerDeath.m3" />
+    <EditorCategories value="Race:Protoss" />
+    <Events>
+      <Anim value="Death" />
+      <Name value="Protoss_PreExplosionSmall" />
+      <Type value="Sound" />
+      <Time value="0.010000" />
+      <Payload value="Protoss_PreExplosionSmall" />
+    </Events>
+    <Events>
+      <Anim value="Death" />
+      <Name value="Protoss_PreExplosionSmall" />
+      <Type value="Sound" />
+      <Time value="0.670000" />
+      <Payload value="Protoss_PreExplosionSmall" />
+    </Events>
+    <Events>
+      <Anim value="Death" />
+      <Name value="Protoss_PreExplosionSmall" />
+      <Type value="Sound" />
+      <Time value="0.920000" />
+      <Payload value="Protoss_PreExplosionSmall" />
+    </Events>
+    <Events>
+      <Anim value="Death" />
+      <Name value="Protoss_ExplosionLarge" />
+      <Type value="Sound" />
+      <Time value="1.500000" />
+      <Payload value="Protoss_ExplosionLarge" />
+    </Events>
+    <Events>
+      <Anim value="Death" />
+      <Name value="Doodad_ProtossRadioTower_Dead_Fade" />
+      <Type value="Sound" />
+      <Time value="8.000000" />
+      <Payload value="Doodad_ProtossRadioTower_Dead_Fade" />
+    </Events>
+  </CModel>
+  <CModel id="APRogueProtossMercenaryStructure" parent="Building" Race="Protoss">
+    <Model value="GoldenBuildings\ProtossRadioTowerG0.m3" />
+    <Events>
+      <Anim value="Stand,Work,Start,A,00" />
+      <Name value="StandWorkStartAStart" />
+      <Type value="Sound" />
+      <Time value="0.010000" />
+    </Events>
+    <Events>
+      <Anim value="Stand,Work,Start,A,00" />
+      <Name value="StandWorkStartAEnd" />
+      <Type value="Sound" />
+      <Time value="9.900000" />
+    </Events>
+    <Events>
+      <Anim value="Stand,Work,Start,B,00" />
+      <Name value="StandWorkStartBStart" />
+      <Type value="Sound" />
+      <Time value="0.010000" />
+    </Events>
+    <Events>
+      <Anim value="Stand,Work,Start,B,00" />
+      <Name value="StandWorkStartBEnd" />
+      <Type value="Sound" />
+      <Time value="9.900000" />
+    </Events>
+    <Radius value="2.000000" />
+    <SelectionLayer value="2" />
+    <SelectionRadius value="2.500000" />
+    <ShadowRadius value="2.500000" />
+    <SquibTypeDefault value="Metal" />
+  </CModel>
+  <CModel id="APRogueHTXL_VoidZealotShadowChargeImpactModelGG" parent="OneShotSpellFX">
+    <Model value="Assets\Effects\Protoss\Artanis_Resurgence\Artanis_Resurgence.m3" />
+    <EditorCategories value="Race:Protoss" />
+    <ScaleMax value="0.220000,0.220000,0.220000" />
+    <ScaleMin value="0.220000,0.220000,0.220000" />
+  </CModel>
+  <CModel id="APRogueHTXL_VoidZealotWhirlwindImpactG" parent="ImpactFX">
+    <Model value="Assets\Effects\Protoss\Zealot_Aiur_Whirlwind_Impact\Zealot_Aiur_Whirlwind_Impact.m3" />
+    <EditorCategories value="Race:Protoss" />
+    <ScaleMax value="1.300000,1.300000,1.300000" />
+    <ScaleMin value="1.300000,1.300000,1.300000" />
+  </CModel>
+  <CModel id="APRogueHTXL_VoidZealotWhirlwindSearchModelG" parent="ImpactFX">
+    <Model value="Assets\Effects\Protoss\Zealot_Aiur_Whirlwind\Zealot_Aiur_Whirlwind.m3" />
+    <EditorCategories value="Race:Protoss" />
+    <ScaleMax value="2.000000,2.000000,1.000000" />
+    <ScaleMin value="2.000000,2.000000,1.000000" />
+  </CModel>
+  <CModel id="APRogueHTXL_VoidZealotWhirlwindSearchModelGG" parent="ImpactFX">
+    <Model value="Effect\Zeratul_ShadowBladeG.m3" />
+    <EditorCategories value="Race:Protoss" />
+  </CModel>
+  <CModel id="APRogueHTXL_ZealotAiurDeathG" parent="UnitDeath" Race="Protoss">
+    <Model value="Assets\Units\Protoss\ZealotDeath\ZealotDeath.m3" />
+    <Events>
+      <Anim value="Death,00" />
+      <Name value="ZealotAiur_DeathSweetener" />
+      <Type value="Sound" />
+      <Time value="0.024000" />
+      <Payload value="ZealotAiur_DeathSweetener" />
+    </Events>
+    <Events>
+      <Anim value="Death,03" />
+      <Name value="ZealotAiur_DeathSweetener" />
+      <Type value="Sound" />
+      <Time value="0.024000" />
+      <Payload value="ZealotAiur_DeathSweetener" />
+    </Events>
+    <Events>
+      <Anim value="Death,04" />
+      <Name value="ZealotAiur_DeathSweetener" />
+      <Type value="Sound" />
+      <Time value="0.024000" />
+      <Payload value="ZealotAiur_DeathSweetener" />
+    </Events>
+    <Occlusion value="Show" />
+    <SelectionRadius value="0.555400" />
+    <ShadowRadius value="0.555400" />
+  </CModel>
+  <CModel id="APRogueMercZealotTemplarWarden">
+    <Model value="Golden\Zealot_Aiur_Golden.m3" />
+    <RequiredAnims value="Assets\Units\Protoss\Zealot_SwarmAnims\Zealot_SwarmAnims.m3a" />
+    <Events>
+      <Anim value="Attack,00" />
+      <Name value="APRogueHTXL_ZealotAiur_AttackSweetener" />
+      <Type value="Sound" />
+      <Time value="0.018000" />
+      <Payload value="APRogueHTXL_ZealotAiur_AttackSweetener" />
+    </Events>
+    <Events>
+      <Anim value="Attack,03" />
+      <Name value="APRogueHTXL_ZealotAiur_AttackSweetener" />
+      <Type value="Sound" />
+      <Time value="0.012000" />
+      <Payload value="APRogueHTXL_ZealotAiur_AttackSweetener" />
+    </Events>
+    <Events>
+      <Anim value="Attack,04" />
+      <Name value="APRogueHTXL_ZealotAiur_AttackSweetener" />
+      <Type value="Sound" />
+      <Time value="0.012000" />
+      <Payload value="APRogueHTXL_ZealotAiur_AttackSweetener" />
+    </Events>
+    <Occlusion value="Show" />
+    <PlanetPanelCamera value="Star2CameraMid05" />
+    <Radius value="0.375000" />
+    <SelectionRadius value="0.416500" />
+    <ShadowRadius value="0.416500" />
+    <SquibTypeDefault value="Metal" />
+    <TechPurchaseCamera value="Star2CameraMid05" />
+    <TextureDeclares Prefix="zealot_">
+      <Adaptions TriggerOnSubstring="_Diffuse" Slot="main" />
+    </TextureDeclares>
+    <UnitGlossaryCamera value="Star2CameraMid05" />
+    <AttachProps Id="Ref_Weapon Left">
+      <Keys index="SetA" value="0" />
+    </AttachProps>
+    <AttachProps Id="Ref_Weapon Right">
+      <Keys index="SetA" value="0" />
+    </AttachProps>
+    <EditorCategories value="Race:Protoss" />
+    <ScaleMax value="1.020000,1.020000,1.020000" />
+    <ScaleMin value="1.020000,1.020000,1.020000" />
+  </CModel>
+  <CModel id="APRogueHTXL_ZealotAiurPlacementG" parent="Placement" Race="Protoss">
+    <Model value="Assets\Units\Protoss\Zealot_Aiur_Placement\Zealot_Aiur_Placement.m3" />
+    <Lighting value="Zealot" />
+    <Occlusion value="Show" />
+    <Radius value="-1.000000" />
+    <ScaleMax value="0.960000,0.960000,0.960000" />
+    <ScaleMin value="0.960000,0.960000,0.960000" />
+    <SelectionRadius value="0.416500" />
+    <ShadowRadius value="0.416500" />
+  </CModel>
+  <CModel id="APRogueHTXL_ZealotAiurPortraitG" parent="Portrait" Race="Protoss">
+    <Model value="Assets\COOP\Zeratul\Portraits\ZealotGrunt_Zeratul_COOP_Portrait\ZealotGrunt_Zeratul_COOP_Portrait.m3" />
+    <Image value="Assets\Textures\zealotgrunt_zeratul_coop_portrait_static.dds" />
+    <Lighting value="ZealotAiurPortrait" />
+  </CModel>
+  <CModel id="APRogueHTXL_ZealotAiurWarpInG" parent="OneShotSpellFX">
+    <Model value="Assets\Units\Protoss\Zealot_Aiur_WarpIn\Zealot_Aiur_WarpIn.m3" />
+    <EditorCategories value="Race:Protoss" />
+    <Occlusion value="Show" />
+    <ScaleMax value="0.960000,0.960000,0.960000" />
+    <ScaleMin value="0.960000,0.960000,0.960000" />
+    <SelectionRadius value="0.555400" />
+    <ShadowRadius value="0.555400" />
+  </CModel>
+  <CModel id="APRogueHTXL_ZealotChargeEffectG" parent="OneShotSpellFX">
+    <Model value="Assets\Effects\Terran\Nova_DashAttack\Nova_DashAttack.m3" />
+    <EditorCategories value="Race:Protoss" />
+  </CModel>
+  <CModel id="APRogueHTXL_ZealotShieldCapacitorG" parent="OneShotSpellFX">
+    <Model value="Assets\Effects\Protoss\SOA_ShieldOvercharge_Impact\SOA_ShieldOvercharge_Impact.m3" />
+    <EditorCategories value="Race:Protoss" />
+    <Events>
+      <Anim value="Birth,00" />
+      <Name value="APRogueHTXL_Fenix_VoidShieldCapacitor_Launch" />
+      <Type value="Sound" />
+      <Time value="0.001000" />
+      <Payload value="APRogueHTXL_Fenix_VoidShieldCapacitor_Launch" />
+    </Events>
+    <ScaleMax value="1.500000,1.500000,1.000000" />
+    <ScaleMin value="1.500000,1.500000,1.000000" />
+  </CModel>
+</Catalog>

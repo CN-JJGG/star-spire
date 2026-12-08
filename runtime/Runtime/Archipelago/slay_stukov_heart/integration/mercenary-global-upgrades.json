@@ -1,0 +1,1524 @@
+{
+  "schema_version": 1,
+  "read_only_evidence": true,
+  "state": "complete_dispatch_evidence",
+  "source_hashes": {
+    "Slay the StarCraft v1.3.0\\Runtime\\Archipelago\\worlds\\sc2\\item\\item_names.py": "2bfa2fb92ec2c099206d9d00767b9e5d98695cae52f735da5b98a16a9c0a668f",
+    "Slay the StarCraft v1.3.0\\Runtime\\Archipelago\\worlds\\sc2\\item\\item_tables.py": "5401f5a3a72e09414634b417ae45706b95b63f7d551c9feeeb7eb52a0bfd4c54",
+    "Slay the StarCraft v1.3.0\\Payload\\slay_the_starcraft.py": "ae617feadd79b94248214327b6c7937419bb02590d2414cfe18c5fc1083a5108",
+    "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy": "ad298d9b0b363d492ef170876731a7ba9969f8a2f9393cb2b86e37c225854bf1",
+    "Mods\\ArchipelagoPlayer.SC2Mod\\Base.SC2Data\\Lib15EF4C78.galaxy": "8da4acbe3fb4474f82c4f90a19be73660f455eaa5627ffb5f0c82bafe0a51ca4",
+    "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy": "07cd30fd6594a70f2551eda91c2b8c6adf620baed12093fe65e1c06c9dd335ff",
+    "Mods\\ArchipelagoPlayer.SC2Mod\\Base.SC2Data\\GameData\\UpgradeData.xml": "f30e69c902db7929e64990d677ed6e3024f021106ee9b09b5e7f123ab265968e"
+  },
+  "ap_general_items": {
+    "Rogue Forces (Terran)": {
+      "code": 1623,
+      "type": "TerranItemType.Laboratory",
+      "number": 12,
+      "race": "SC2Race.TERRAN",
+      "quantity": 1,
+      "table_line": 908,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRogueForces",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 4967,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Terran_unlockRogueForces (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RogueForces\", 1);\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRogueForces"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_RogueForces",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRogueForces"
+        }
+      ],
+      "native_upgrades": [
+        "AP_RogueForces"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_RogueForces",
+          "class_name": "CUpgrade",
+          "source_line": 14901,
+          "effects": [
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train1].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train1].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train1].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train2].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train2].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train2].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train3].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train3].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train3].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train4].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train4].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train4].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train5].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train5].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train5].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train6].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train6].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train6].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train7].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train7].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train7].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train8].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train8].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train8].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train9].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train9].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train9].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train10].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train10].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train10].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train11].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train11].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train11].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train12].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train12].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train12].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train13].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train13].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train13].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train14].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train14].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train14].Charge.CountMax",
+              "Value": "0"
+            }
+          ]
+        }
+      ]
+    },
+    "Progressive Fast Delivery (Terran)": {
+      "code": 1626,
+      "type": "TerranItemType.Progressive_2",
+      "number": 8,
+      "race": "SC2Race.TERRAN",
+      "quantity": 2,
+      "table_line": 914,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockProgressiveFastDelivery",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 4985,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Terran_unlockProgressiveFastDelivery (int lp_player, int lp_level) {\n    // Variable Declarations\n    int lv_index;\n    int lv_upgradeLevel2;\n    int lv_upgradeLevel;\n\n    // Automatic Variable Declarations\n    // Variable Initialization\n\n    // Implementation\n    lv_upgradeLevel = TechTreeUpgradeCount(lp_player, \"AP_FastDeliveryLevel1\", c_techCountQueuedOrBetter);\n    lv_upgradeLevel2 = TechTreeUpgradeCount(lp_player, \"AP_FastDelivery\", c_techCountQueuedOrBetter);\n    if ((lp_level >= 1) && (lv_upgradeLevel == 0)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FastDeliveryLevel1\", 1);\n        lib15EF4C78_gf_AP_Player_ClearMercenaryCooldownsTerran(lp_player);\n    }\n\n    if ((lp_level >= 2) && (lv_upgradeLevel2 == 0)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FastDelivery\", 1);\n        lib15EF4C78_gf_AP_Player_ClearMercenaryCooldownsTerran(lp_player);\n    }\n\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_FastDeliveryCharges\", lib15EF4C78_gf_AP_Player_MercCompoundGetInstantUses(lp_player));\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockProgressiveFastDelivery"
+        },
+        {
+          "file": "Mods\\ArchipelagoPlayer.SC2Mod\\Base.SC2Data\\Lib15EF4C78.galaxy",
+          "line": 3735,
+          "code": "\nvoid lib15EF4C78_gf_AP_Player_ClearMercenaryCooldownsTerran (int lp_player) {\n    // Variable Declarations\n    int lv_index;\n\n    // Automatic Variable Declarations\n    const int autoC941E96C_ae = lib15EF4C78_gv_aP_Player_MERC_COOLDOWN_LINK_SIZE;\n    const int autoC941E96C_ai = 1;\n\n    // Variable Initialization\n\n    // Implementation\n    lv_index = 0;\n    for ( ; ( (autoC941E96C_ai >= 0 && lv_index <= autoC941E96C_ae) || (autoC941E96C_ai < 0 && lv_index >= autoC941E96C_ae) ) ; lv_index += autoC941E96C_ai ) {\n        if (((lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_INFANTRY) || (lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_VEHICLE) || (lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_STARSHIP))) {\n            libNtve_gf_PlayerRemoveCooldown(lp_player, lib15EF4C78_gv_aP_Player_MercCooldownLinks[lv_index]);\n        }\n\n    }\n}",
+          "function": "lib15EF4C78_gf_AP_Player_ClearMercenaryCooldownsTerran"
+        },
+        {
+          "file": "Mods\\ArchipelagoPlayer.SC2Mod\\Base.SC2Data\\Lib15EF4C78.galaxy",
+          "line": 3551,
+          "code": "\nint lib15EF4C78_gf_AP_Player_MercCompoundGetInstantUses (int lp_player) {\n    // Variable Declarations\n    int lv_usesTotal;\n    int lv_usesLeft;\n\n    // Automatic Variable Declarations\n    // Variable Initialization\n\n    // Implementation\n    if ((TechTreeUpgradeCount(lp_player, \"AP_FastDeliveryLevel1\", c_techCountCompleteOnly) >= 1)) {\n        if ((TechTreeUpgradeCount(lp_player, \"AP_FastDelivery\", c_techCountCompleteOnly) >= 1)) {\n            lv_usesTotal = lib15EF4C78_gv_aP_Player_MercInstantUsesLevel2;\n        }\n        else {\n            lv_usesTotal = lib15EF4C78_gv_aP_Player_MercInstantUsesLevel1;\n        }\n    }\n\n    lv_usesLeft = (lv_usesTotal - lib15EF4C78_gv_aP_Player_MercInstantUsesUsed);\n    return lv_usesLeft;\n}",
+          "function": "lib15EF4C78_gf_AP_Player_MercCompoundGetInstantUses"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_FastDeliveryLevel1",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockProgressiveFastDelivery"
+        },
+        {
+          "upgrade": "AP_FastDelivery",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockProgressiveFastDelivery"
+        },
+        {
+          "upgrade": "AP_FastDeliveryCharges",
+          "level_expression": "lib15EF4C78_gf_AP_Player_MercCompoundGetInstantUses(lp_player)",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockProgressiveFastDelivery"
+        }
+      ],
+      "native_upgrades": [
+        "AP_FastDelivery",
+        "AP_FastDeliveryCharges",
+        "AP_FastDeliveryLevel1"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_FastDelivery",
+          "class_name": "CUpgrade",
+          "source_line": 17075,
+          "effects": []
+        },
+        {
+          "upgrade": "AP_FastDeliveryCharges",
+          "class_name": "CUpgrade",
+          "source_line": 19385,
+          "effects": []
+        },
+        {
+          "upgrade": "AP_FastDeliveryLevel1",
+          "class_name": "CUpgrade",
+          "source_line": 19280,
+          "effects": []
+        }
+      ]
+    },
+    "Rapid Reinforcement (Terran)": {
+      "code": 1627,
+      "type": "TerranItemType.Laboratory",
+      "number": 16,
+      "race": "SC2Race.TERRAN",
+      "quantity": 1,
+      "table_line": 916,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockRapidReinforcement",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 5010,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Terran_unlockRapidReinforcement (int lp_player) {\n    // Variable Declarations\n    int lv_index;\n    int lv_upgradeLevels;\n    string lv_cooldownLink;\n\n    // Automatic Variable Declarations\n    const int auto270CB00B_ae = lib15EF4C78_gv_aP_Player_MERC_COOLDOWN_LINK_SIZE;\n    const int auto270CB00B_ai = 1;\n\n    // Variable Initialization\n    lv_cooldownLink = \"\";\n\n    // Implementation\n    lv_upgradeLevels = TechTreeUpgradeCount(lp_player, \"AP_RapidReinforcement\", c_techCountQueuedOrBetter);\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_RapidReinforcement\", 1);\n    if ((lv_upgradeLevels == 0)) {\n        lv_index = 0;\n        for ( ; ( (auto270CB00B_ai >= 0 && lv_index <= auto270CB00B_ae) || (auto270CB00B_ai < 0 && lv_index >= auto270CB00B_ae) ) ; lv_index += auto270CB00B_ai ) {\n            if (((lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_INFANTRY) || (lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_VEHICLE) || (lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_STARSHIP))) {\n                lv_cooldownLink = lib15EF4C78_gv_aP_Player_MercCooldownLinks[lv_index];\n                PlayerAddCooldown(lp_player, lv_cooldownLink, -60.0);\n            }\n\n        }\n    }\n\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRapidReinforcement"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_RapidReinforcement",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockRapidReinforcement"
+        }
+      ],
+      "native_upgrades": [
+        "AP_RapidReinforcement"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_RapidReinforcement",
+          "class_name": "CUpgrade",
+          "source_line": 17101,
+          "effects": [
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train1].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train1].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train2].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train2].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train3].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train3].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train4].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train4].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train5].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train5].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train6].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train6].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train7].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train7].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train8].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train8].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train9].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train9].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train10].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train10].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train11].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train11].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train12].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train12].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train13].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train13].Cooldown.TimeStart",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train14].Cooldown.TimeUse",
+              "Value": "60"
+            },
+            {
+              "Operation": "Subtract",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train14].Cooldown.TimeStart",
+              "Value": "60"
+            }
+          ]
+        }
+      ]
+    },
+    "Signal Beacon (Terran)": {
+      "code": 1633,
+      "type": "TerranItemType.Laboratory",
+      "number": 24,
+      "race": "SC2Race.TERRAN",
+      "quantity": 1,
+      "table_line": 932,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Terran_unlockSignalBeacon",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 5039,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Terran_unlockSignalBeacon (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SignalBeacon\", 1);\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSignalBeacon"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_SignalBeacon",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Terran_unlockSignalBeacon"
+        }
+      ],
+      "native_upgrades": [
+        "AP_SignalBeacon"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_SignalBeacon",
+          "class_name": "CUpgrade",
+          "source_line": 19330,
+          "effects": [
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train1].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train2].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train3].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train4].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train5].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train6].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train7].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train8].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train9].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train10].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train11].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train12].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train13].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train14].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train15].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train16].Location",
+              "Value": "Rally"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonMercenaries,InfoArray[Train17].Location",
+              "Value": "Rally"
+            }
+          ]
+        }
+      ]
+    },
+    "Cell Division (Zerg)": {
+      "code": 2710,
+      "type": "ZergItemType.Evolution_Pit",
+      "number": 16,
+      "race": "SC2Race.ZERG",
+      "quantity": 1,
+      "table_line": 1600,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_CellDivision",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 7269,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Zerg_CellDivision (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_CellDivision\", 1);\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_CellDivision"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_CellDivision",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_CellDivision"
+        }
+      ],
+      "native_upgrades": [
+        "AP_CellDivision"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_CellDivision",
+          "class_name": "CUpgrade",
+          "source_line": 19166,
+          "effects": [
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train1].Unit[3]",
+              "Value": "AP_InfestedMedic"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train2].Unit[2]",
+              "Value": "AP_InfestedSiegeBreaker"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train3].Unit[2]",
+              "Value": "AP_InfestedDuskWing"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train4].Unit[4]",
+              "Value": "AP_MercZergling"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train4].Unit[5]",
+              "Value": "AP_MercZergling"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train5].Unit[2]",
+              "Value": "AP_HunterKiller"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train7].Unit[2]",
+              "Value": "AP_Hunterling"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Unit[7]",
+              "Value": "AP_MercZergling"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Unit[8]",
+              "Value": "AP_MercZergling"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Unit[9]",
+              "Value": "AP_MercZergling"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train10].Unit[3]",
+              "Value": "AP_MercRoach"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[0]",
+              "Value": "1.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[1]",
+              "Value": "1.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[2]",
+              "Value": "1.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[3]",
+              "Value": "2.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[4]",
+              "Value": "1.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[5]",
+              "Value": "0.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[6]",
+              "Value": "1.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[7]",
+              "Value": "3.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[8]",
+              "Value": "0.000000"
+            },
+            {
+              "Reference": "Effect,AP_SummonZergMercenaryDummy,PeriodicPeriodArray[9]",
+              "Value": "1.000000"
+            }
+          ]
+        }
+      ]
+    },
+    "Self-Sufficient (Zerg)": {
+      "code": 2711,
+      "type": "ZergItemType.Evolution_Pit",
+      "number": 17,
+      "race": "SC2Race.ZERG",
+      "quantity": 1,
+      "table_line": 1601,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_SelfSufficient",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 7263,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Zerg_SelfSufficient (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_SelfSufficient\", 1);\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SelfSufficient"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_SelfSufficient",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_SelfSufficient"
+        }
+      ],
+      "native_upgrades": [
+        "AP_SelfSufficient"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_SelfSufficient",
+          "class_name": "CUpgrade",
+          "source_line": 19281,
+          "effects": [
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_InfestedMedic,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_InfestedSiegeBreaker,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_InfestedSiegeBreakerSieged,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_InfestedSiegeBreakerSiegedTransportable,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_InfestedDuskWing,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_MercZergling,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_MercZerglingBurrowed,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_HunterKiller,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_HunterKillerBurrowed,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_Hunterling,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_HunterlingBurrowed,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_MercUltralisk,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_MercUltraliskBurrowed,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_MercRoach,Food",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Unit,AP_MercRoachBurrowed,Food",
+              "Value": "0"
+            }
+          ]
+        }
+      ]
+    },
+    "Unrestricted Mutation (Zerg)": {
+      "code": 2712,
+      "type": "ZergItemType.Evolution_Pit",
+      "number": 18,
+      "race": "SC2Race.ZERG",
+      "quantity": 1,
+      "table_line": 1602,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_UnrestrictedMutation",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 7275,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Zerg_UnrestrictedMutation (int lp_player) {\n    // Automatic Variable Declarations\n    // Implementation\n    libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_UnrestrictedMutation\", 1);\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_UnrestrictedMutation"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_UnrestrictedMutation",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_UnrestrictedMutation"
+        }
+      ],
+      "native_upgrades": [
+        "AP_UnrestrictedMutation"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_UnrestrictedMutation",
+          "class_name": "CUpgrade",
+          "source_line": 19298,
+          "effects": [
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train1].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train1].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train1].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train2].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train2].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train2].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train3].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train3].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train3].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train4].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train4].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train4].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train5].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train5].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train5].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train6].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train6].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train6].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train7].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train7].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train7].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train9].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train9].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train9].Charge.CountMax",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train10].Charge.CountUse",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train10].Charge.CountStart",
+              "Value": "0"
+            },
+            {
+              "Operation": "Set",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train10].Charge.CountMax",
+              "Value": "0"
+            }
+          ]
+        }
+      ]
+    },
+    "Evolutionary Leap (Zerg)": {
+      "code": 2713,
+      "type": "ZergItemType.Evolution_Pit",
+      "number": 19,
+      "race": "SC2Race.ZERG",
+      "quantity": 1,
+      "table_line": 1603,
+      "dispatcher": "libABFE498B_gf_AP_Triggers_Zerg_EvolutionaryLeap",
+      "functions": [
+        {
+          "file": "Mods\\ArchipelagoTriggers.SC2Mod\\Base.SC2Data\\LibABFE498B.galaxy",
+          "line": 7237,
+          "code": "\nvoid libABFE498B_gf_AP_Triggers_Zerg_EvolutionaryLeap (int lp_player) {\n    // Variable Declarations\n    int lv_index;\n    fixed lv_cooldown;\n\n    // Automatic Variable Declarations\n    const int autoB3E284BB_ae = lib15EF4C78_gv_aP_Player_MERC_COOLDOWN_LINK_SIZE;\n    const int autoB3E284BB_ai = 1;\n\n    // Variable Initialization\n\n    // Implementation\n    if ((TechTreeUpgradeCount(lp_player, \"AP_EvolutionaryLeapLevel1\", c_techCountCompleteOnly) == 0)) {\n        libNtve_gf_SetUpgradeLevelForPlayer(lp_player, \"AP_EvolutionaryLeapLevel1\", 1);\n        lv_index = 0;\n        for ( ; ( (autoB3E284BB_ai >= 0 && lv_index <= autoB3E284BB_ae) || (autoB3E284BB_ai < 0 && lv_index >= autoB3E284BB_ae) ) ; lv_index += autoB3E284BB_ai ) {\n            if (((lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_BROODWAR) || (lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_INFESTED) || (lib15EF4C78_gv_aP_Player_MercType[lv_index] == lib15EF4C78_ge_AP_Player_MercenaryType_SCTWO))) {\n                lv_cooldown = libNtve_gf_CatalogFieldValueGetAsReal(c_gameCatalogAbil, lib15EF4C78_gv_aP_Player_MercAbility[lv_index], \"InfoArray[\" + IntToString(lib15EF4C78_gv_aP_Player_MercAbilityInfoArrayIndex[lv_index]) + \"].Cooldown.TimeStart\", lp_player);\n                PlayerAddCooldown(lp_player, lib15EF4C78_gv_aP_Player_MercCooldownLinks[lv_index], (0.0 - lv_cooldown));\n            }\n\n        }\n    }\n\n}",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_EvolutionaryLeap"
+        }
+      ],
+      "upgrade_grants": [
+        {
+          "upgrade": "AP_EvolutionaryLeapLevel1",
+          "level_expression": "1",
+          "function": "libABFE498B_gf_AP_Triggers_Zerg_EvolutionaryLeap"
+        }
+      ],
+      "native_upgrades": [
+        "AP_EvolutionaryLeapLevel1"
+      ],
+      "native_definitions": [
+        {
+          "upgrade": "AP_EvolutionaryLeapLevel1",
+          "class_name": "CUpgrade",
+          "source_line": 19252,
+          "effects": [
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train1].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train2].Cooldown.TimeStart",
+              "Value": "2.000000"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train3].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train4].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train5].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train6].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train7].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train8].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train9].Cooldown.TimeStart",
+              "Value": "2"
+            },
+            {
+              "Operation": "Divide",
+              "Reference": "Abil,AP_SummonZergMercs,InfoArray[Train10].Cooldown.TimeStart",
+              "Value": "2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "local_packed_items": {
+    "PROGRESSION::mercenary_upgrade::elite_mercenaries": {
+      "title": "Elite Mercenaries",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed",
+      "slot": 0,
+      "word_slot": 0,
+      "shift": 0,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::armored_mercenaries": {
+      "title": "Armored Mercenaries",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed",
+      "slot": 1,
+      "word_slot": 1,
+      "shift": 5,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::regenerative_mercenaries": {
+      "title": "Regenerative Mercenaries",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed",
+      "slot": 2,
+      "word_slot": 2,
+      "shift": 10,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::sniper_mercenaries": {
+      "title": "Sniper Mercenaries",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed",
+      "slot": 3,
+      "word_slot": 3,
+      "shift": 15,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::affordable_mercenaries": {
+      "title": "Affordable Mercenaries",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed",
+      "slot": 4,
+      "word_slot": 4,
+      "shift": 20,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::repeat_contractor": {
+      "title": "Repeat Contractor",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed",
+      "slot": 5,
+      "word_slot": 5,
+      "shift": 25,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::spotters": {
+      "title": "Spotters",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed2",
+      "slot": 6,
+      "word_slot": 0,
+      "shift": 0,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    },
+    "PROGRESSION::mercenary_upgrade::support_crew": {
+      "title": "Support Crew",
+      "code": null,
+      "type": "launcher local pseudo-item; not an AP ItemData bit",
+      "packed_field": "mercenary_upgrade_packed2",
+      "slot": 7,
+      "word_slot": 1,
+      "shift": 5,
+      "width": 5,
+      "native_decoder": "APRG_MercenaryUpgradeStacks",
+      "consumers": [
+        "APRG_ApplyMercenaryUnitUpgrades",
+        "APRG_ApplyMercenaryRecruitCatalog",
+        "APRG_ApplyRepeatContractorCooldowns",
+        "APRG_MercenaryDamage_Func",
+        "APRG_TickMercenaryUpgrades"
+      ]
+    }
+  },
+  "python_packing": [
+    {
+      "function": "mercenary_upgrade_packed",
+      "file": "Slay the StarCraft v1.3.0\\Payload\\slay_the_starcraft.py",
+      "line": 5185,
+      "code": "def mercenary_upgrade_packed(ctx: Any) -> int:\n\n\n\n    if not enabled(ctx) or not state_ready(ctx):\n\n        return 0\n\n    packed = 0\n\n    for index, item_name in enumerate(MERCENARY_CUSTOM_UPGRADE_ITEMS[:6]):\n\n        stacks = min(__import__(\"slay_balance\").mercenary_cap(__import__(\"sys\").modules[__name__],item_name), max(0, _purchased_count(ctx, item_name)))\n\n        packed |= stacks << (5 * index)\n\n    return packed"
+    },
+    {
+      "function": "mercenary_upgrade_packed2",
+      "file": "Slay the StarCraft v1.3.0\\Payload\\slay_the_starcraft.py",
+      "line": 5207,
+      "code": "def mercenary_upgrade_packed2(ctx: Any) -> int:\n\n\n\n    if not enabled(ctx) or not state_ready(ctx):\n\n        return 0\n\n    packed = 0\n\n    for index, item_name in enumerate(MERCENARY_CUSTOM_UPGRADE_ITEMS[6:]):\n\n        stacks = min(__import__(\"slay_balance\").mercenary_cap(__import__(\"sys\").modules[__name__],item_name), max(0, _purchased_count(ctx, item_name)))\n\n        packed |= stacks << (5 * index)\n\n    return packed"
+    }
+  ],
+  "native_runtime_functions": {
+    "APRG_KnownPlayerAPType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 2637,
+      "code": "string APRG_KnownPlayerAPType(string unitType) {\n    if (unitType == \"DrakkenLaserDrill\" || unitType == \"DrakkenLaserDrillCoop\") { return \"AP_DrakkenLaserDrill\"; }\n    if (unitType == \"LargeSwarmQueen\") { return \"AP_PS_LargeSwarmQueen\"; }\n    if (unitType == \"HugeSwarmQueen\") { return \"AP_PS_HugeSwarmQueen\"; }\n    if (unitType == \"Observer\") { return \"AP_Observer\"; }\n    if (unitType == \"Arbiter\") { return \"AP_ArbiterMP\"; }\n    if (unitType == \"Centurion\") { return \"AP_ZealotShakuras\"; }\n    if (unitType == \"Sentinel\") { return \"AP_ZealotPurifier\"; }\n    if (unitType == \"SCV\") { return \"AP_SCV\"; }\n    if (unitType == \"Drone\") { return \"AP_Drone\"; }\n    if (unitType == \"Probe\") { return \"AP_Probe\"; }\n    if (unitType == \"MULE\") { return \"AP_MULE\"; }\n    if (unitType == \"Marine\") { return \"AP_Marine\"; }\n    if (unitType == \"Marauder\") { return \"AP_Marauder\"; }\n    if (unitType == \"Reaper\") { return \"AP_Reaper\"; }\n    if (unitType == \"Firebat\") { return \"AP_Firebat\"; }\n    if (unitType == \"Medic\") { return \"AP_Medic\"; }\n    if (unitType == \"Hellion\") { return \"AP_Hellion\"; }\n    if (unitType == \"HellionTank\") { return \"AP_HellionTank\"; }\n    if (unitType == \"Hellbat\") { return \"AP_HellionTank\"; }\n    if (unitType == \"Goliath\") { return \"AP_Goliath\"; }\n    if (unitType == \"SiegeTank\") { return \"AP_SiegeTank\"; }\n    if (unitType == \"SiegeTankSieged\") { return \"AP_SiegeTankSieged\"; }\n    if (unitType == \"SiegeTankSiegedTransportable\") { return \"AP_SiegeTankSiegedTransportable\"; }\n    if (unitType == \"VikingFighter\") { return \"AP_VikingFighter\"; }\n    if (unitType == \"VikingAssault\") { return \"AP_VikingAssault\"; }\n    if (unitType == \"Banshee\") { return \"AP_Banshee\"; }\n    if (unitType == \"Thor\") { return \"AP_Thor\"; }\n    if (unitType == \"ThorAP\") { return \"AP_ThorAP\"; }\n    if (unitType == \"Battlecruiser\") { return \"AP_Battlecruiser\"; }\n    if (unitType == \"Medivac\") { return \"AP_Medivac\"; }\n    if (unitType == \"Hercules\") { return \"AP_Hercules\"; }\n    if (unitType == \"Raven\") { return \"AP_Raven\"; }\n    if (unitType == \"ScienceVessel\") { return \"AP_ScienceVessel\"; }\n    if (unitType == \"Ghost\") { return \"AP_Ghost\"; }\n    if (unitType == \"Spectre\") { return \"AP_Spectre\"; }\n    if (unitType == \"Diamondback\") { return \"AP_Diamondback\"; }\n    if (unitType == \"Cyclone\") { return \"AP_Cyclone\"; }\n    if (unitType == \"Liberator\") { return \"AP_Liberator\"; }\n    if (unitType == \"LiberatorAG\") { return \"AP_LiberatorAG\"; }\n    if (unitType == \"Vulture\") { return \"AP_Vulture\"; }\n    if (unitType == \"WidowMine\") { return \"AP_WidowMine\"; }\n    if (unitType == \"WidowMineBurrowed\") { return \"AP_WidowMineBurrowed\"; }\n    if (unitType == \"Zergling\") { return \"AP_Zergling\"; }\n    if (unitType == \"ZerglingBurrowed\") { return \"AP_ZerglingBurrowed\"; }\n    if (unitType == \"Baneling\") { return \"AP_Baneling\"; }\n    if (unitType == \"BanelingBurrowed\") { return \"AP_BanelingBurrowed\"; }\n    if (unitType == \"Roach\") { return \"AP_Roach\"; }\n    if (unitType == \"RoachBurrowed\") { return \"AP_RoachBurrowed\"; }\n    if (unitType == \"Hydralisk\") { return \"AP_Hydralisk\"; }\n    if (unitType == \"HydraliskBurrowed\") { return \"AP_HydraliskBurrowed\"; }\n    if (unitType == \"Mutalisk\") { return \"AP_Mutalisk\"; }\n    if (unitType == \"Ultralisk\") { return \"AP_Ultralisk\"; }\n    if (unitType == \"UltraliskBurrowed\") { return \"AP_UltraliskBurrowed\"; }\n    if (unitType == \"Infestor\") { return \"AP_Infestor\"; }\n    if (unitType == \"InfestorBurrowed\") { return \"AP_InfestorBurrowed\"; }\n    if (unitType == \"Viper\") { return \"AP_Viper\"; }\n    if (unitType == \"Queen\") { return \"AP_Queen\"; }\n    if (unitType == \"QueenBurrowed\") { return \"AP_QueenBurrowed\"; }\n    if (unitType == \"SwarmQueen\") { return \"AP_Niadra\"; }\n    if (unitType == \"BroodQueen\") { return \"AP_SIQueen\"; }\n    if (unitType == \"DefilerMP\") { return \"AP_DefilerSCBW\"; }\n    if (unitType == \"Defiler\") { return \"AP_DefilerSCBW\"; }\n    if (unitType == \"DefilerBurrowed\") { return \"AP_DefilerSCBW@Burrowed\"; }\n    if (unitType == \"Lurker\") { return \"AP_Lurker\"; }\n    if (unitType == \"LurkerMP\") { return \"AP_Lurker\"; }\n    if (unitType == \"LurkerBurrowed\") { return \"AP_LurkerBurrowed\"; }\n    if (unitType == \"LurkerMPBurrowed\") { return \"AP_LurkerBurrowed\"; }\n    if (unitType == \"Impaler\") { return \"AP_Impaler\"; }\n    if (unitType == \"ImpalerBurrowed\") { return \"AP_ImpalerBurrowed\"; }\n    if (unitType == \"Guardian\") { return \"AP_GuardianSCBW\"; }\n    if (unitType == \"BroodLord\") { return \"AP_BroodLord\"; }\n    if (unitType == \"Corruptor\") { return \"AP_Corruptor\"; }\n    if (unitType == \"Ravager\") { return \"AP_Ravager\"; }\n    if (unitType == \"RavagerBurrowed\") { return \"AP_RavagerBurrowed\"; }\n    if (unitType == \"SwarmHost\") { return \"AP_SwarmHost\"; }\n    if (unitType == \"SwarmHostBurrowed\") { return \"AP_SwarmHostBurrowed\"; }\n    if (unitType == \"Broodling\") { return \"AP_Broodling\"; }\n    if (unitType == \"Roachling\") { return \"AP_Roachling\"; }\n    if (unitType == \"Overlord\") { return \"AP_Overlord\"; }\n    if (unitType == \"Overseer\") { return \"AP_Overseer\"; }\n    if (unitType == \"Zealot\") { return \"AP_ZealotAiur\"; }\n    if (unitType == \"ZealotAiur\") { return \"AP_ZealotAiur\"; }\n    if (unitType == \"ZealotShakuras\") { return \"AP_ZealotShakuras\"; }\n    if (unitType == \"ZealotPurifier\") { return \"AP_ZealotPurifier\"; }\n    if (unitType == \"Stalker\") { return \"AP_StalkerShakuras\"; }\n    if (unitType == \"StalkerShakuras\") { return \"AP_StalkerShakuras\"; }\n    if (unitType == \"StalkerPurifier\") { return \"AP_StalkerPurifier\"; }\n    if (unitType == \"Dragoon\") { return \"AP_Dragoon\"; }\n    if (unitType == \"HighTemplar\") { return \"AP_HighArchonTemplar\"; }\n    if (unitType == \"HighTemplarShakuras\") { return \"AP_HighTemplarShakuras\"; }\n    if (unitType == \"HighTemplarTaldarim\") { return \"AP_HighTemplarTaldarim\"; }\n    if (unitType == \"DarkTemplar\") { return \"AP_DarkTemplarShakuras\"; }\n    if (unitType == \"DarkTemplarShakuras\") { return \"AP_DarkTemplarShakuras\"; }\n    if (unitType == \"DarkTemplarAiur\") { return \"AP_DarkTemplarAiur\"; }\n    if (unitType == \"DarkTemplarTaldarim\") { return \"AP_DarkTemplarTaldarim\"; }\n    if (unitType == \"Archon\") { return \"AP_Archon\"; }\n    if (unitType == \"DarkArchon\") { return \"AP_DarkArchon\"; }\n    if (unitType == \"Sentry\") { return \"AP_SentryAiur\"; }\n    if (unitType == \"SentryAiur\") { return \"AP_SentryAiur\"; }\n    if (unitType == \"Immortal\") { return \"AP_ImmortalAiur\"; }\n    if (unitType == \"ImmortalAiur\") { return \"AP_ImmortalAiur\"; }\n    if (unitType == \"Colossus\") { return \"AP_ColossusPurifier\"; }\n    if (unitType == \"ColossusPurifier\") { return \"AP_ColossusPurifier\"; }\n    if (unitType == \"ColossusTaldarim\") { return \"AP_ColossusTaldarim\"; }\n    if (unitType == \"Carrier\") { return \"AP_CarrierAiur\"; }\n    if (unitType == \"CarrierAiur\") { return \"AP_CarrierAiur\"; }\n    if (unitType == \"VoidRay\") { return \"AP_VoidRayShakuras\"; }\n    if (unitType == \"VoidRayShakuras\") { return \"AP_VoidRayShakuras\"; }\n    if (unitType == \"Phoenix\") { return \"AP_PhoenixAiur\"; }\n    if (unitType == \"Scout\") { return \"AP_ScoutMP\"; }\n    if (unitType == \"Tempest\") { return \"AP_TempestPurifier\"; }\n    if (unitType == \"Oracle\") { return \"AP_Oracle\"; }\n    if (unitType == \"Mothership\") { return \"AP_SOAMothershipv4\"; }\n    if (unitType == \"WarpPrism\") { return \"AP_WarpPrism\"; }\n    if (unitType == \"WarpPrismPhasing\") { return \"AP_WarpPrismPhasing\"; }\n    if (unitType == \"Reaver\") { return \"AP_Reaver\"; }\n    if (unitType == \"Disruptor\") { return \"AP_Disruptor\"; }\n    if (unitType == \"Adept\") { return \"AP_Adept\"; }\n    if (unitType == \"WarPig\") { return \"AP_WarPig\"; }\n    if (unitType == \"DevilDog\") { return \"AP_DevilDog\"; }\n    if (unitType == \"HammerSecurity\") { return \"AP_HammerSecurity\"; }\n    if (unitType == \"SpartanCompany\") { return \"AP_SpartanCompany\"; }\n    if (unitType == \"SiegeBreaker\") { return \"AP_SiegeBreaker\"; }\n    if (unitType == \"SiegeBreakerSieged\") { return \"AP_SiegeBreakerSieged\"; }\n    if (unitType == \"SiegeBreakerSiegedTransportable\") { return \"AP_SiegeBreakerSiegedTransportable\"; }\n    if (unitType == \"HelsAngelFighter\") { return \"AP_HelsAngelFighter\"; }\n    if (unitType == \"HelsAngelAssault\") { return \"AP_HelsAngelAssault\"; }\n    if (unitType == \"DuskWing\") { return \"AP_DuskWing\"; }\n    if (unitType == \"JacksonsRevenge\") { return \"AP_DukesRevenge\"; }\n    if (unitType == \"DukesRevenge\") { return \"AP_DukesRevenge\"; }\n    if (unitType == \"SkibisAngel\") { return \"AP_MercMedic\"; }\n    if (unitType == \"DeathHead\") { return \"AP_MercReaper\"; }\n    if (unitType == \"WingedNightmare\") { return \"AP_MercWraith\"; }\n    if (unitType == \"MidnightRider\") { return \"AP_MercLiberator\"; }\n    if (unitType == \"Brynhild\") { return \"AP_BrynhildFighter\"; }\n    if (unitType == \"BrynhildFighter\") { return \"AP_BrynhildFighter\"; }\n    if (unitType == \"Jotun\") { return \"AP_MercThor\"; }\n    if (unitType == \"DevouringOne\") { return \"AP_MercZergling\"; }\n    if (unitType == \"HunterKiller\") { return \"AP_HunterKiller\"; }\n    if (unitType == \"Torrasque\") { return \"AP_MercUltralisk\"; }\n    if (unitType == \"CausticHorror\") { return \"AP_MercRoach\"; }\n    if (unitType == \"Yggdrasil\") { return \"AP_Yggdrasil\"; }\n    if (unitType == \"InfestedSiegeBreaker\") { return \"AP_InfestedSiegeBreaker\"; }\n    if (unitType == \"InfestedSiegeBreakerSieged\") { return \"AP_InfestedSiegeBreakerSieged\"; }\n    if (unitType == \"InfestedDuskWing\") { return \"AP_InfestedDuskWing\"; }\n    if (unitType == \"InfestedMedic\") { return \"AP_InfestedMedic\"; }\n    if (unitType == \"CommandCenterFlying\") { return \"AP_CommandCenterFlying\"; }\n    if (unitType == \"CommandCenter\") { return \"AP_CommandCenter\"; }\n    if (unitType == \"Nexus\") { return \"AP_Nexus\"; }\n    if (unitType == \"Hatchery\") { return \"AP_Hatchery\"; }\n    if (unitType == \"GhostAcademy\") { return \"AP_GhostAcademy\"; }\n    if (unitType == \"MercCompound\") { return \"AP_MercCompound\"; }\n    if (unitType == \"MercenaryFortress\") { return \"AP_MercCompound\"; }\n    if (unitType == \"ZergMercenaryCompound\") { return \"AP_ZergMercenaryCompound\"; }\n    if (unitType == \"PredatorNest\") { return \"AP_ZergMercenaryCompound\"; }\n    if (unitType == \"ZergPredatorNest\") { return \"AP_ZergMercenaryCompound\"; }\n    if (unitType == \"SpineCrawler\") { return \"AP_SpineCrawler\"; }\n    if (unitType == \"SpineCrawlerUprooted\") { return \"AP_SpineCrawlerUprooted\"; }\n    if (unitType == \"Nova\") { return \"AP_NovaHero\"; }\n    if (unitType == \"K5Kerrigan\") { return \"AP_K5Kerrigan\"; }\n    if (unitType == \"Kerrigan\") { return \"AP_K5Kerrigan\"; }\n    if (unitType == \"KerriganInfested\") { return \"AP_K5Kerrigan\"; }\n    if (unitType == \"KerriganVoid\") { return \"AP_K5Kerrigan\"; }\n    if (unitType == \"K5KerriganBurrowed\") { return \"AP_K5KerriganBurrowed\"; }\n    if (unitType == \"K5KerriganPsiStrike\") { return \"AP_K5KerriganPsiStrike\"; }\n    if (unitType == \"RaynorCommando\") { return \"AP_RaynorCommando\"; }\n    if (unitType == \"Swann\") { return \"AP_Swann\"; }\n    if (unitType == \"Zeratul\") { return \"AP_Zeratul\"; }\n    if (unitType == \"ArtanisVoid\") { return \"AP_ArtanisVoid\"; }\n    if (unitType == \"AlarakChampion\") { return \"AP_AlarakChampion\"; }\n    if (unitType == \"Mohandar\") { return \"AP_Mohandar\"; }\n    if (unitType == \"Selendis\") { return \"AP_Selendis\"; }\n    if (unitType == \"Karax\") { return \"AP_KaraxChampion\"; }\n    if (unitType == \"ZaGara\") { return \"AP_ZaGara\"; }\n    if (unitType == \"Dehaka\") { return \"AP_Dehaka\"; }\n    if (unitType == \"Tosh\") { return \"AP_Tosh\"; }\n    if (unitType == \"Stukov\") { return \"AP_InfestedStukov\"; }\n    if (unitType == \"Fenix\") { return \"AP_FenixChampion\"; }\n    if (unitType == \"VorazunChampion\") { return \"AP_VorazunChampion\"; }\n    if (unitType == \"Urun\") { return \"AP_Urun\"; }\n    if (unitType == \"Niadra\") { return \"AP_Niadra\"; }\n    if (unitType == \"Karass\") { return \"AP_Karass\"; }\n    if (unitType == \"TychusCommando\") { return \"AP_TychusCommando\"; }\n    if (unitType == \"Odin\") { return \"AP_Odin\"; }\n    if (unitType == \"Hyperion\") { return \"AP_Hyperion\"; }\n    if (unitType == \"Leviathan\") { return \"AP_WoLLeviathan\"; }\n    if (unitType == \"GehennaCruiser\") { return \"AP_GehennaCruiser\"; }\n    if (unitType == \"Purifier\") { return \"AP_Purifier\"; }\n    if (unitType == \"InfestedCivilian\") { return \"AP_InfestedCivilian\"; }\n    if (unitType == \"FlamingBetty\") { return \"AP_FlamingBetty\"; }\n    if (unitType == \"OverlordTransport\") { return \"AP_OverlordTransport\"; }\n    if (unitType == \"Raynor\") { return \"AP_RaynorCommando\"; }\n    if (unitType == \"SwannCommando\") { return \"AP_Swann\"; }\n    if (unitType == \"ZeratulVoid\") { return \"AP_Zeratul\"; }\n    if (unitType == \"Artanis\") { return \"AP_ArtanisVoid\"; }\n    if (unitType == \"AlarakCoop\") { return \"AP_AlarakChampion\"; }\n    if (unitType == \"Alarak\") { return \"AP_AlarakChampion\"; }\n    if (unitType == \"PitAlarak\") { return \"AP_AlarakChampion\"; }\n    if (unitType == \"KaraxChampion\") { return \"AP_KaraxChampion\"; }\n    if (unitType == \"Zagara\") { return \"AP_ZaGara\"; }\n    if (unitType == \"InfestedStukov\") { return \"AP_InfestedStukov\"; }\n    if (unitType == \"InfestedStukovCoop\") { return \"AP_InfestedStukov\"; }\n    if (unitType == \"FenixChampion\") { return \"AP_FenixChampion\"; }\n    if (unitType == \"FenixCoop\") { return \"AP_FenixChampion\"; }\n    if (unitType == \"SMX2ProtossVorazun\") { return \"AP_VorazunChampion\"; }\n    if (unitType == \"LeviathanHOTS\") { return \"AP_WoLLeviathan\"; }\n    return \"\";\n}"
+    },
+    "APRG_IsMercenaryUnitType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11703,
+      "code": "\nbool APRG_IsMercenaryUnitType(string unitType) {\n    if (unitType == \"AP_PE_NebulaTemplar\") { return true; }\n    if (unitType == \"\") { return false; }\n    if (\n        StringContains(unitType, \"Compound\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"PredatorNest\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"MercenaryStructure\", c_stringAnywhere, c_stringNoCase)\n    ) { return false; }\n    return StringContains(unitType, \"Merc\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"WarPig\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"DevilDog\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Hammer\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Spartan\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"SiegeBreaker\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"HelsAngel\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"DuskWing\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Jackson\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"DukesRevenge\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Skibi\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"DeathHead\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"WingedNightmare\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"MidnightRider\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Brynhild\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Jotun\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"InfestedMedic\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"InfestedSiegeBreaker\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"InfestedDuskWing\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"DevouringOne\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"HunterKiller\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Torrasque\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Hunterling\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"Yggdrasil\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(unitType, \"CausticHorror\", c_stringAnywhere, c_stringNoCase);\n}"
+    },
+    "APRG_MercenaryCommandProducesUnit": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11738,
+      "code": "\nbool APRG_MercenaryCommandProducesUnit(string abilityType, int commandIndex, int player) {\n    string basePath;\n    string candidateUnitType;\n    int producedCount;\n    int producedIndex;\n    bool namedMercAbility;\n    bool sawNonStructure = false;\n    if (\n        abilityType == \"\" || commandIndex < 0 ||\n        !CatalogEntryIsValid(c_gameCatalogAbil, abilityType)\n    ) { return false; }\n\n    basePath = \"InfoArray[\" + IntToString(commandIndex) + \"]\";\n    namedMercAbility =\n        StringContains(abilityType, \"Hire\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(abilityType, \"Recruit\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(abilityType, \"Merc\", c_stringAnywhere, c_stringNoCase) ||\n        StringContains(abilityType, \"Mercenary\", c_stringAnywhere, c_stringNoCase);\n\n    candidateUnitType = CatalogFieldValueGet(c_gameCatalogAbil, abilityType, basePath + \".Unit\", player);\n    if (candidateUnitType != \"\" && CatalogEntryIsValid(c_gameCatalogUnit, candidateUnitType)) {\n        if (APRG_IsMercenaryUnitType(candidateUnitType)) { return true; }\n        if (!UnitTypeTestAttribute(candidateUnitType, c_unitAttributeStructure)) { sawNonStructure = true; }\n    }\n\n    producedCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, basePath + \".Unit\", player);\n    for (producedIndex = 0; producedIndex < producedCount; producedIndex += 1) {\n        candidateUnitType = CatalogFieldValueGet(\n            c_gameCatalogAbil, abilityType,\n            basePath + \".Unit[\" + IntToString(producedIndex) + \"]\", player\n        );\n        if (candidateUnitType == \"\" || !CatalogEntryIsValid(c_gameCatalogUnit, candidateUnitType)) { continue; }\n        if (APRG_IsMercenaryUnitType(candidateUnitType)) { return true; }\n        if (!UnitTypeTestAttribute(candidateUnitType, c_unitAttributeStructure)) { sawNonStructure = true; }\n    }\n\n    return namedMercAbility && sawNonStructure;\n}"
+    },
+    "APRG_IsMercenaryRecruitAbility": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11777,
+      "code": "\nbool APRG_IsMercenaryRecruitAbility(string abilityType, int player) {\n    int infoCount;\n    int infoIndex;\n    if (abilityType == \"\" || !CatalogEntryIsValid(c_gameCatalogAbil, abilityType)) { return false; }\n    infoCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"InfoArray\", player);\n    if (infoCount > 64) { infoCount = 64; }\n    for (infoIndex = 0; infoIndex < infoCount; infoIndex += 1) {\n        if (APRG_MercenaryCommandProducesUnit(abilityType, infoIndex, player)) { return true; }\n    }\n    return false;\n}"
+    },
+    "APRG_MercenaryUpgradeStacks": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11789,
+      "code": "\nint APRG_MercenaryUpgradeStacks(int slot) {\n    int divisor = 1;\n    int i = 0;\n    int packed = g_aprgMercenaryUpgradePacked;\n    if (slot < 0 || slot > 7) { return 0; }\n    if (slot >= 6) {\n        slot -= 6;\n        packed = g_aprgMercenaryUpgradePacked2;\n    }\n    for (; i < slot; i += 1) { divisor *= 32; }\n    return MinI(3, (packed / divisor) % 32);\n}"
+    },
+    "APRG_ClampMercenaryCooldownField": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11807,
+      "code": "void APRG_ClampMercenaryCooldownField(int player, string abilityType, string field) {\n    fixed value;\n    fixed unmodified;\n    if (abilityType == \"\" || field == \"\") { return; }\n    value = StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil, abilityType, field, player));\n    if (value > 500.0) {\n        // Preserve the existing overflow recovery instead of clamping a bad\n        // thousands-of-seconds value to one second.\n        CatalogFieldValueSet(c_gameCatalogAbil, abilityType, field, player, \"10\");\n        return;\n    }\n    // TimeStart=0 and unused cooldown slots are legitimate. Only enforce the\n    // one-second minimum on positive timers, or a timer reduced to <=0 whose\n    // original (neutral-player) catalog duration was positive. In particular,\n    // do NOT force a currently ready *instance* cooldown to one second.\n    unmodified = StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil, abilityType, field, 0));\n    if ((value > 0.0 && value < 1.0) || (value <= 0.0 && unmodified > 0.0)) {\n        CatalogFieldValueSet(c_gameCatalogAbil, abilityType, field, player, \"1\");\n    }\n}"
+    },
+    "APRG_ReduceMercenaryCooldownField": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11827,
+      "code": "\nvoid APRG_ReduceMercenaryCooldownField(int player, string abilityType, string field, fixed reduction) {\n    fixed value;\n    if (abilityType == \"\" || field == \"\") { return; }\n    // Sanitize the incoming AP/campaign value before applying Slay reductions.\n    APRG_ClampMercenaryCooldownField(player, abilityType, field);\n    value = StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil, abilityType, field, player));\n    if (reduction > 0.0 && value > 0.0) {\n        CatalogFieldValueSet(\n            c_gameCatalogAbil, abilityType, field, player,\n            FixedToString(MaxF(1.0, value - reduction), c_fixedPrecisionAny)\n        );\n    }\n}"
+    },
+    "APRG_ApplyRepeatContractorCooldowns": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11841,
+      "code": "\nvoid APRG_ApplyRepeatContractorCooldowns(int player, int repeatStacks) {\n    int count;\n    int i;\n    int infoCount;\n    int infoIndex;\n    int producedCount;\n    int producedIndex;\n    int costCount;\n    int costIndex;\n    string abilityType;\n    string basePath;\n    string costPath;\n    string trainedUnitType;\n    string candidateUnitType;\n    fixed reduction;\n    bool mercAbility;\n    bool infoProducesMerc;\n    reduction = 30.0 * IntToFixed(MaxI(0, repeatStacks));\n\n    count = CatalogEntryCount(c_gameCatalogAbil);\n    for (i = 1; i <= count; i += 1) {\n        abilityType = CatalogEntryGet(c_gameCatalogAbil, i);\n        if (abilityType == \"\" || !CatalogEntryIsValid(c_gameCatalogAbil, abilityType)) { continue; }\n        mercAbility = APRG_IsMercenaryRecruitAbility(abilityType, player);\n        if (!mercAbility) { continue; }\n        infoCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"InfoArray\", player);\n        for (infoIndex = 0; infoIndex < infoCount; infoIndex += 1) {\n            basePath = \"InfoArray[\" + IntToString(infoIndex) + \"]\";\n            infoProducesMerc = APRG_MercenaryCommandProducesUnit(abilityType, infoIndex, player);\n            if (!infoProducesMerc) { continue; }\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cooldown.TimeUse\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cooldown.TimeStart\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Cooldown.TimeUse\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Cooldown.TimeStart\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Charge.TimeUse\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Charge.TimeStart\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Charge.TimeUse\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Charge.TimeStart\", reduction);\n        }\n        if (!mercAbility) { continue; }\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cooldown.TimeUse\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cooldown.TimeStart\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Cooldown.TimeUse\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Cooldown.TimeStart\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Charge.TimeUse\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Charge.TimeStart\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Charge.TimeUse\", reduction);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Charge.TimeStart\", reduction);\n        costCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"Cost\", player);\n        for (costIndex = 0; costIndex < costCount; costIndex += 1) {\n            costPath = \"Cost[\" + IntToString(costIndex) + \"]\";\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Cooldown.TimeUse\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Cooldown.TimeStart\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Charge.TimeUse\", reduction);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Charge.TimeStart\", reduction);\n        }\n    }\n}"
+    },
+    "APRG_ClearSuspiciousMercenaryTimerLink": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11900,
+      "code": "\nvoid APRG_ClearSuspiciousMercenaryTimerLink(unit structure, int player, string abilityType, string field) {\n    string link;\n    fixed remaining;\n    if (structure == null || !UnitIsAlive(structure) || abilityType == \"\" || field == \"\") { return; }\n    link = CatalogFieldValueGet(c_gameCatalogAbil, abilityType, field, player);\n    if (link == \"\" || link == \"Abil/AP_MercCooldownDummy\") { return; }\n\n    // Recruitment cooldowns are commonly player-scoped. Unit-only checks miss\n    // a corrupt shared timer. Do not change the AP dummy clock used by resets.\n    remaining = PlayerGetCooldown(player, link);\n    if (remaining > 500.0) {\n        PlayerAddCooldown(player, link, -remaining);\n    }\n\n    remaining = UnitAbilityGetCooldown(structure, abilityType, link);\n    if (remaining > 500.0) {\n        UnitModifyCooldown(structure, link, 10.0, c_cooldownOperationSet);\n    }\n\n    remaining = UnitAbilityGetChargeRegen(structure, abilityType, link);\n    if (remaining > 500.0) {\n        UnitAbilityAddChargeRegen(structure, abilityType, link, 10.0 - remaining);\n    }\n}"
+    },
+    "APRG_SanitizeContractStructureTimers": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11925,
+      "code": "\nvoid APRG_SanitizeContractStructureTimers(unit structure, int player) {\n    int abilityCount;\n    int abilityIndex;\n    int infoCount;\n    int infoIndex;\n    int costCount;\n    int costIndex;\n    string abilityType;\n    string basePath;\n    string costPath;\n    if (structure == null || !UnitIsAlive(structure)) { return; }\n\n    abilityCount = MinI(64, UnitAbilityCount(structure));\n    for (abilityIndex = 1; abilityIndex <= abilityCount; abilityIndex += 1) {\n        abilityType = UnitAbilityGet(structure, abilityIndex);\n        if (abilityType == \"\" || !APRG_IsMercenaryRecruitAbility(abilityType, player)) { continue; }\n\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cooldown.TimeUse\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cooldown.TimeStart\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Charge.TimeUse\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Charge.TimeStart\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Cooldown.TimeUse\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Cooldown.TimeStart\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Charge.TimeUse\", 0.0);\n        APRG_ReduceMercenaryCooldownField(player, abilityType, \"Cost.Charge.TimeStart\", 0.0);\n        APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, \"Cooldown.Link\");\n        APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, \"Charge.Link\");\n        APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, \"Cost.Cooldown.Link\");\n        APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, \"Cost.Charge.Link\");\n\n        costCount = MinI(8, CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"Cost\", player));\n        for (costIndex = 0; costIndex < costCount; costIndex += 1) {\n            costPath = \"Cost[\" + IntToString(costIndex) + \"]\";\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Cooldown.TimeUse\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Cooldown.TimeStart\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Charge.TimeUse\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Charge.TimeStart\", 0.0);\n            APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, costPath + \".Cooldown.Link\");\n            APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, costPath + \".Charge.Link\");\n        }\n\n        infoCount = MinI(64, CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"InfoArray\", player));\n        for (infoIndex = 0; infoIndex < infoCount; infoIndex += 1) {\n            if (!APRG_MercenaryCommandProducesUnit(abilityType, infoIndex, player)) { continue; }\n            basePath = \"InfoArray[\" + IntToString(infoIndex) + \"]\";\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cooldown.TimeUse\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cooldown.TimeStart\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Charge.TimeUse\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Charge.TimeStart\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Cooldown.TimeUse\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Cooldown.TimeStart\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Charge.TimeUse\", 0.0);\n            APRG_ReduceMercenaryCooldownField(player, abilityType, basePath + \".Cost.Charge.TimeStart\", 0.0);\n            APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, basePath + \".Cooldown.Link\");\n            APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, basePath + \".Charge.Link\");\n            APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, basePath + \".Cost.Cooldown.Link\");\n            APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, basePath + \".Cost.Charge.Link\");\n            costCount = MinI(8, CatalogFieldValueCount(c_gameCatalogAbil, abilityType, basePath + \".Cost\", player));\n            for (costIndex = 0; costIndex < costCount; costIndex += 1) {\n                costPath = basePath + \".Cost[\" + IntToString(costIndex) + \"]\";\n                APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Cooldown.TimeUse\", 0.0);\n                APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Cooldown.TimeStart\", 0.0);\n                APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Charge.TimeUse\", 0.0);\n                APRG_ReduceMercenaryCooldownField(player, abilityType, costPath + \".Charge.TimeStart\", 0.0);\n                APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, costPath + \".Cooldown.Link\");\n                APRG_ClearSuspiciousMercenaryTimerLink(structure, player, abilityType, costPath + \".Charge.Link\");\n            }\n        }\n    }\n}"
+    },
+    "APRG_ScaleMercenaryUnitCost": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 11996,
+      "code": "\nvoid APRG_ScaleMercenaryUnitCost(int player, string unitType, fixed factor) {\n    int resourceIndex;\n    fixed value;\n    string field;\n    string key;\n    if (unitType == \"\" || factor >= 1.0 || !CatalogEntryIsValid(c_gameCatalogUnit, unitType)) { return; }\n    key = \"APRG_AffordableMercUnit_\" + IntToString(player) + \"_\" + unitType;\n    if (DataTableGetBool(true, key)) { return; }\n    for (resourceIndex = 0; resourceIndex < 2; resourceIndex += 1) {\n        field = \"CostResource[\" + IntToString(resourceIndex) + \"]\";\n        value = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, field, player));\n        if (value > 0.0) {\n            CatalogFieldValueSet(\n                c_gameCatalogUnit, unitType, field, player,\n                IntToString(MaxI(1, FixedToInt(RoundI(value * factor))))\n            );\n        }\n    }\n    DataTableSetBool(true, key, true);\n}"
+    },
+    "APRG_ScaleMercenaryAbilityResourceField": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12017,
+      "code": "\nvoid APRG_ScaleMercenaryAbilityResourceField(int player, string abilityType, string field, fixed factor) {\n    fixed value;\n    if (abilityType == \"\" || field == \"\" || factor >= 1.0) { return; }\n    value = StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil, abilityType, field, player));\n    if (value <= 0.0) { return; }\n    CatalogFieldValueSet(\n        c_gameCatalogAbil, abilityType, field, player,\n        IntToString(MaxI(1, FixedToInt(RoundI(value * factor))))\n    );\n}"
+    },
+    "APRG_ApplyMercenaryRecruitCatalog": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12028,
+      "code": "\nvoid APRG_ApplyMercenaryRecruitCatalog(int player) {\n    int affordableStacks = APRG_MercenaryUpgradeStacks(4);\n    int repeatStacks = APRG_MercenaryUpgradeStacks(5);\n    int count;\n    int i;\n    int infoCount;\n    int infoIndex;\n    int producedCount;\n    int producedIndex;\n    int costCount;\n    int costIndex;\n    string unitType;\n    string abilityType;\n    string candidateUnitType;\n    string basePath;\n    string costPath;\n    fixed factor = 1.0;\n    fixed value;\n    if (g_aprgMercenaryCatalogApplied) { return; }\n\n    for (i = 0; i < affordableStacks; i += 1) { factor *= 0.5; }\n\n    if (affordableStacks > 0) {\n        count = CatalogEntryCount(c_gameCatalogUnit);\n        if (count > 4096) { count = 4096; }\n        for (i = 1; i <= count; i += 1) {\n            unitType = CatalogEntryGet(c_gameCatalogUnit, i);\n            if (!APRG_IsMercenaryUnitType(unitType)) { continue; }\n            APRG_ScaleMercenaryUnitCost(player, unitType, factor);\n        }\n\n        count = CatalogEntryCount(c_gameCatalogAbil);\n        if (count > 4096) { count = 4096; }\n        for (i = 1; i <= count; i += 1) {\n            abilityType = CatalogEntryGet(c_gameCatalogAbil, i);\n            if (!APRG_IsMercenaryRecruitAbility(abilityType, player)) { continue; }\n            infoCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"InfoArray\", player);\n            if (infoCount > 64) { infoCount = 64; }\n            for (infoIndex = 0; infoIndex < infoCount; infoIndex += 1) {\n                basePath = \"InfoArray[\" + IntToString(infoIndex) + \"]\";\n                if (!APRG_MercenaryCommandProducesUnit(abilityType, infoIndex, player)) { continue; }\n                APRG_ScaleMercenaryAbilityResourceField(player, abilityType, basePath + \".Resource[0]\", factor);\n                APRG_ScaleMercenaryAbilityResourceField(player, abilityType, basePath + \".Resource[1]\", factor);\n                APRG_ScaleMercenaryAbilityResourceField(player, abilityType, basePath + \".Cost.Resource[0]\", factor);\n                APRG_ScaleMercenaryAbilityResourceField(player, abilityType, basePath + \".Cost.Resource[1]\", factor);\n\n                candidateUnitType = CatalogFieldValueGet(c_gameCatalogAbil, abilityType, basePath + \".Unit\", player);\n                if (candidateUnitType != \"\") { APRG_ScaleMercenaryUnitCost(player, candidateUnitType, factor); }\n                producedCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, basePath + \".Unit\", player);\n                if (producedCount > 16) { producedCount = 16; }\n                for (producedIndex = 0; producedIndex < producedCount; producedIndex += 1) {\n                    candidateUnitType = CatalogFieldValueGet(\n                        c_gameCatalogAbil, abilityType,\n                        basePath + \".Unit[\" + IntToString(producedIndex) + \"]\", player\n                    );\n                    if (candidateUnitType != \"\") { APRG_ScaleMercenaryUnitCost(player, candidateUnitType, factor); }\n                }\n\n                costCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, basePath + \".Cost\", player);\n                if (costCount > 8) { costCount = 8; }\n                for (costIndex = 0; costIndex < costCount; costIndex += 1) {\n                    costPath = basePath + \".Cost[\" + IntToString(costIndex) + \"]\";\n                    APRG_ScaleMercenaryAbilityResourceField(player, abilityType, costPath + \".Resource[0]\", factor);\n                    APRG_ScaleMercenaryAbilityResourceField(player, abilityType, costPath + \".Resource[1]\", factor);\n                }\n            }\n            APRG_ScaleMercenaryAbilityResourceField(player, abilityType, \"Resource[0]\", factor);\n            APRG_ScaleMercenaryAbilityResourceField(player, abilityType, \"Resource[1]\", factor);\n            APRG_ScaleMercenaryAbilityResourceField(player, abilityType, \"Cost.Resource[0]\", factor);\n            APRG_ScaleMercenaryAbilityResourceField(player, abilityType, \"Cost.Resource[1]\", factor);\n            costCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"Cost\", player);\n            if (costCount > 8) { costCount = 8; }\n            for (costIndex = 0; costIndex < costCount; costIndex += 1) {\n                costPath = \"Cost[\" + IntToString(costIndex) + \"]\";\n                APRG_ScaleMercenaryAbilityResourceField(player, abilityType, costPath + \".Resource[0]\", factor);\n                APRG_ScaleMercenaryAbilityResourceField(player, abilityType, costPath + \".Resource[1]\", factor);\n            }\n        }\n    }\n\n    APRG_ApplyRepeatContractorCooldowns(player, repeatStacks);\n    g_aprgMercenaryCatalogApplied = true;\n}"
+    },
+    "APRG_ApplyMercenaryUnitUpgrades": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12112,
+      "code": "\nvoid APRG_ApplyMercenaryUnitUpgrades(unit u, int player) {\n    int eliteStacks = APRG_MercenaryUpgradeStacks(0);\n    int armoredStacks = APRG_MercenaryUpgradeStacks(1);\n    int regenStacks = APRG_MercenaryUpgradeStacks(2);\n    int sniperStacks = APRG_MercenaryUpgradeStacks(3);\n    int spotterStacks = APRG_MercenaryUpgradeStacks(6);\n    string unitType;\n    string weaponType;\n    string key;\n    int wi;\n    int wc;\n    fixed maximum;\n    fixed life;\n    fixed ratio;\n    fixed value;\n    if (u == null || !UnitIsAlive(u)) { return; }\n    unitType = UnitGetType(u);\n    if (!APRG_IsMercenaryUnitType(unitType)) { return; }\n\n    if (spotterStacks > 0) {\n        key = \"APRG_MercSight_\" + IntToString(player) + \"_\" + unitType;\n        if (!DataTableGetBool(true, key)) {\n            value = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"Sight\", player));\n            if (value > 0.0) {\n                CatalogFieldValueSet(\n                    c_gameCatalogUnit, unitType, \"Sight\", player,\n                    FixedToString(value + 5.0 * IntToFixed(spotterStacks), c_fixedPrecisionAny)\n                );\n            }\n            DataTableSetBool(true, key, true);\n        }\n    }\n\n    if (armoredStacks > 0) {\n        key = \"APRG_MercArmor_\" + IntToString(player) + \"_\" + unitType;\n        if (!DataTableGetBool(true, key)) {\n            CatalogFieldValueModify(c_gameCatalogUnit, unitType, \"LifeArmor\", player, FixedToString(1.0 * IntToFixed(armoredStacks), c_fixedPrecisionAny), c_upgradeOperationAdd);\n            DataTableSetBool(true, key, true);\n        }\n    }\n    if (sniperStacks > 0) {\n        if (unitType == \"DukesRevenge\" || unitType == \"AP_DukesRevenge\") {\n            // Jackson's Revenge can use weapons that the shared catalog upgrade\n            // does not reliably affect. Give THIS UNIT the same +50% per stack\n            // using our existing 0.05-range behavior. Never apply both paths.\n            key = \"APRG_JacksonSniper_\" + IntToString(UnitGetTag(u));\n            if (!DataTableGetBool(true, key + \"_Initialized\")) {\n                maximum = 0.0;\n                wc = UnitWeaponCount(u);\n                for (wi = 1; wi <= wc; wi += 1) {\n                    value = UnitWeaponRange(u, wi);\n                    if (value > maximum) { maximum = value; }\n                }\n                // Campaign unit may not expose its weapon array until initialized.\n                if (maximum <= 0.0) { maximum = 6.0; }\n                DataTableSetFixed(true, key + \"_OriginalRange\", maximum);\n                DataTableSetBool(true, key + \"_Initialized\", true);\n            }\n            value = DataTableGetFixed(true, key + \"_OriginalRange\");\n            wc = MaxI(1, FixedToInt(RoundI(value * 10.0 * IntToFixed(sniperStacks))));\n            wi = DataTableGetInt(true, key + \"_AppliedStacks\");\n            if (wc > wi && CatalogEntryIsValid(c_gameCatalogBehavior, \"APRogueSupportCrewRange005\")) {\n                UnitBehaviorAdd(u, \"APRogueSupportCrewRange005\", u, wc - wi);\n                DataTableSetInt(true, key + \"_AppliedStacks\", wc);\n            }\n        }\n        else {\n            wc = UnitWeaponCount(u);\n            for (wi = 1; wi <= wc; wi += 1) {\n                weaponType = UnitWeaponGet(u, wi);\n                if (weaponType == \"\") { continue; }\n                key = \"APRG_MercRange_\" + IntToString(player) + \"_\" + weaponType;\n                if (DataTableGetBool(true, key)) { continue; }\n                value = StringToFixed(CatalogFieldValueGet(c_gameCatalogWeapon, weaponType, \"Range\", player));\n                if (value > 0.0) {\n                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, \"Range\", player, FixedToString(value * 0.5 * IntToFixed(sniperStacks), c_fixedPrecisionAny), c_upgradeOperationAdd);\n                }\n                DataTableSetBool(true, key, true);\n            }\n        }\n    }\n    if (eliteStacks > 0 && !UnitGroupHasUnit(g_aprgMercenaryHpProcessed, u)) {\n        maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);\n        life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);\n        if (maximum > 0.0) {\n            ratio = life / maximum;\n            maximum = maximum * (1.0 + 0.25 * IntToFixed(eliteStacks));\n            UnitSetPropertyFixed(u, c_unitPropLifeMax, maximum);\n            UnitSetPropertyFixed(u, c_unitPropLife, maximum * ratio);\n        }\n        UnitGroupAdd(g_aprgMercenaryHpProcessed, u);\n    }\n    if (regenStacks > 0) {\n        maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);\n        life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);\n        if (maximum > 0.0 && life < maximum) {\n            UnitSetPropertyFixed(u, c_unitPropLife, MinF(maximum, life + 1.0 * IntToFixed(regenStacks)));\n        }\n    }\n}"
+    },
+    "APRG_UnitNearMercenary": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12213,
+      "code": "\nbool APRG_UnitNearMercenary(unit target, unitgroup playerUnits) {\n    int i;\n    unit candidate;\n    if (target == null || playerUnits == null) { return false; }\n    for (i = UnitGroupCount(playerUnits, c_unitCountAlive); i > 0; i -= 1) {\n        candidate = UnitGroupUnitFromEnd(playerUnits, i);\n        if (candidate == null || candidate == target || !UnitIsAlive(candidate)) { continue; }\n        if (!APRG_IsMercenaryUnitType(UnitGetType(candidate))) { continue; }\n        if (DistanceBetweenPoints(UnitGetPosition(target), UnitGetPosition(candidate)) <= 8.0) { return true; }\n    }\n    return false;\n}"
+    },
+    "APRG_SetSupportCrewAura": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12226,
+      "code": "\nvoid APRG_SetSupportCrewAura(unit u, int player, int supportStacks, bool shouldHave) {\n    string key;\n    string unitType;\n    bool hasAura;\n    fixed factor;\n    fixed maximum;\n    fixed current;\n    fixed ratio;\n    fixed maxRange = 0.0;\n    fixed weaponRange;\n    fixed lifeArmor;\n    fixed shieldArmor;\n    int wi;\n    int wc;\n    int behaviorStacks;\n    if (u == null || !UnitIsAlive(u) || supportStacks <= 0) { return; }\n    if (APRG_IsMercenaryUnitType(UnitGetType(u))) { return; }\n    key = \"APRG_SupportCrewActive_\" + IntToString(UnitGetTag(u));\n    hasAura = DataTableGetBool(true, key);\n    if (hasAura == shouldHave) { return; }\n    factor = 1.0 + 0.15 * IntToFixed(supportStacks);\n    unitType = UnitGetType(u);\n\n    maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);\n    current = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);\n    if (maximum > 0.0) {\n        ratio = current / maximum;\n        if (shouldHave) { maximum *= factor; }\n        else { maximum /= factor; }\n        UnitSetPropertyFixed(u, c_unitPropLifeMax, maximum);\n        UnitSetPropertyFixed(u, c_unitPropLife, MinF(maximum, maximum * ratio));\n    }\n\n    if (shouldHave) {\n        if (CatalogEntryIsValid(c_gameCatalogBehavior, \"APRogueSupportCrewDamage\")) {\n            UnitBehaviorAdd(u, \"APRogueSupportCrewDamage\", u, supportStacks);\n        }\n        wc = UnitWeaponCount(u);\n        for (wi = 1; wi <= wc; wi += 1) {\n            weaponRange = UnitWeaponRange(u, wi);\n            if (weaponRange > maxRange) { maxRange = weaponRange; }\n        }\n        if (maxRange > 0.0 && CatalogEntryIsValid(c_gameCatalogBehavior, \"APRogueSupportCrewRange005\")) {\n            behaviorStacks = MaxI(1, FixedToInt(RoundI(maxRange * 3.0 * IntToFixed(supportStacks))));\n            UnitBehaviorAdd(u, \"APRogueSupportCrewRange005\", u, behaviorStacks);\n        }\n        lifeArmor = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"LifeArmor\", player));\n        if (lifeArmor > 0.0 && CatalogEntryIsValid(c_gameCatalogBehavior, \"APRogueSupportCrewLifeArmor005\")) {\n            behaviorStacks = MaxI(1, FixedToInt(RoundI(lifeArmor * 3.0 * IntToFixed(supportStacks))));\n            UnitBehaviorAdd(u, \"APRogueSupportCrewLifeArmor005\", u, behaviorStacks);\n        }\n        shieldArmor = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"ShieldArmor\", player));\n        if (shieldArmor > 0.0 && CatalogEntryIsValid(c_gameCatalogBehavior, \"APRogueSupportCrewShieldArmor005\")) {\n            behaviorStacks = MaxI(1, FixedToInt(RoundI(shieldArmor * 3.0 * IntToFixed(supportStacks))));\n            UnitBehaviorAdd(u, \"APRogueSupportCrewShieldArmor005\", u, behaviorStacks);\n        }\n        DataTableSetBool(true, key, true);\n    }\n    else {\n        UnitBehaviorRemove(u, \"APRogueSupportCrewDamage\", c_unitBehaviorCountAll);\n        UnitBehaviorRemove(u, \"APRogueSupportCrewRange005\", c_unitBehaviorCountAll);\n        UnitBehaviorRemove(u, \"APRogueSupportCrewLifeArmor005\", c_unitBehaviorCountAll);\n        UnitBehaviorRemove(u, \"APRogueSupportCrewShieldArmor005\", c_unitBehaviorCountAll);\n        DataTableSetBool(true, key, false);\n    }\n}"
+    },
+    "APRG_TickSupportCrew": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12293,
+      "code": "\nvoid APRG_TickSupportCrew(int player, unitgroup playerUnits) {\n    int supportStacks = APRG_MercenaryUpgradeStacks(7);\n    int i;\n    unit u;\n    bool nearMerc;\n    if (supportStacks <= 0 || playerUnits == null) { return; }\n    for (i = UnitGroupCount(playerUnits, c_unitCountAlive); i > 0; i -= 1) {\n        u = UnitGroupUnitFromEnd(playerUnits, i);\n        if (u == null || !UnitIsAlive(u) || APRG_IsMercenaryUnitType(UnitGetType(u))) { continue; }\n        nearMerc = APRG_UnitNearMercenary(u, playerUnits);\n        APRG_SetSupportCrewAura(u, player, supportStacks, nearMerc);\n    }\n}"
+    },
+    "APRG_TickMercenaryUpgrades": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12307,
+      "code": "\nvoid APRG_TickMercenaryUpgrades(int player) {\n    unitgroup units;\n    int i;\n    unit u;\n    if (g_aprgMercenaryUpgradePacked <= 0 && g_aprgMercenaryUpgradePacked2 <= 0) { return; }\n    APRG_ApplyMercenaryRecruitCatalog(player);\n    units = APRG_PlayerMobileUnits(player);\n    for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {\n        u = UnitGroupUnitFromEnd(units, i);\n        APRG_ApplyMercenaryUnitUpgrades(u, player);\n    }\n    APRG_TickSupportCrew(player, units);\n}"
+    },
+    "APRG_MercenaryDamage_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12341,
+      "code": "\nbool APRG_MercenaryDamage_Func(bool testConds, bool runActions) {\n    int eliteStacks;\n    int player;\n    int owner;\n    unit source;\n    unit victim;\n    fixed damage;\n    if (!runActions || !g_aprgStarted || g_aprgMercenaryDamageBusy) { return true; }\n    eliteStacks = APRG_MercenaryUpgradeStacks(0);\n    if (eliteStacks <= 0) { return true; }\n    source = EventUnitDamageSourceUnit();\n    victim = EventUnit();\n    if (source == null || victim == null || source == victim || !APRG_IsMercenaryUnitType(UnitGetType(source))) { return true; }\n    player = APRG_GetPrimaryPlayer();\n    if (UnitGetOwner(source) != player) { return true; }\n    owner = UnitGetOwner(victim);\n    if (owner < 0 || !libNtve_gf_PlayerIsEnemy(owner, player, libNtve_ge_PlayerRelation_Enemy)) { return true; }\n    damage = EventUnitDamageAmount();\n    if (damage <= 0.0) { return true; }\n    g_aprgMercenaryDamageBusy = true;\n    APRG_DealDirectDamage(victim, damage * 0.25 * IntToFixed(eliteStacks));\n    g_aprgMercenaryDamageBusy = false;\n    return true;\n}"
+    },
+    "APRG_HordeCreated_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12628,
+      "code": "\nbool APRG_HordeCreated_Func(bool testConds, bool runActions) {\n    int player;\n    unit creator;\n    unit created;\n    string createdType;\n    string abilityType;\n    bool structureSource = false;\n    bool mercenarySource = false;\n    if (!runActions || !g_aprgStarted || !APRG_HasExtension(APRG_EXT_BLESS_HORDE_MODE)) { return true; }\n    player = APRG_GetPrimaryPlayer();\n    created = EventUnitCreatedUnit();\n    creator = EventUnit();\n    if (created == null || UnitGetOwner(created) != player) { return true; }\n    createdType = UnitGetType(created);\n    if (!APRG_HordeUnitTypeQualifies(player, createdType) || APRG_HordeProductionIntermediateType(createdType)) { return true; }\n\n    abilityType = EventUnitCreatedAbil();\n    if (creator != null && UnitGetOwner(creator) == player && UnitTypeTestAttribute(UnitGetType(creator), c_unitAttributeStructure)) {\n        structureSource = true;\n    }\n    mercenarySource = APRG_IsMercenaryRecruitAbility(abilityType, player);\n    if (!structureSource && !mercenarySource) { return true; }\n    APRG_ApplyHordeProducedUnit(created, player);\n    return true;\n}"
+    },
+    "APRG_HordeHalveAbilityField": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12654,
+      "code": "\nvoid APRG_HordeHalveAbilityField(int player, string abilityType, string fieldPath) {\n    fixed value;\n    value = StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil, abilityType, fieldPath, player));\n    if (value > 0.0) {\n        // Mercenary recruitment cooldowns must never underflow below 1 second,\n        // even when Horde Mode and AP reductions are both present.\n        if (APRG_IsMercenaryRecruitAbility(abilityType, player) && (\n            StringContains(fieldPath, \".Cooldown.Time\", c_stringAnywhere, c_stringNoCase) ||\n            StringContains(fieldPath, \".Charge.Time\", c_stringAnywhere, c_stringNoCase) ||\n            StringContains(fieldPath, \"Cooldown.Time\", c_stringAnywhere, c_stringNoCase) ||\n            StringContains(fieldPath, \"Charge.Time\", c_stringAnywhere, c_stringNoCase)\n        )) {\n            CatalogFieldValueSet(c_gameCatalogAbil, abilityType, fieldPath, player, FixedToString(MaxF(1.0, value * 0.5), c_fixedPrecisionAny));\n        }\n        else { CatalogFieldValueSet(c_gameCatalogAbil, abilityType, fieldPath, player, FixedToString(value * 0.5, c_fixedPrecisionAny)); }\n    }\n}"
+    },
+    "APRG_ApplyHordeCatalog": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 12682,
+      "code": "\nvoid APRG_ApplyHordeCatalog(int player) {\n    int count;\n    int i;\n    int infoCount;\n    int infoIndex;\n    int producedCount;\n    int producedIndex;\n    int sectionCount;\n    int sectionIndex;\n    int durationCount;\n    int durationIndex;\n    int costCount;\n    int costIndex;\n    string unitType;\n    string abilityType;\n    string trainedUnitType;\n    string candidateUnitType;\n    string basePath;\n    string sectionPath;\n    string durationPath;\n    string costPath;\n    fixed food;\n    fixed mineralCost;\n    fixed gasCost;\n    fixed unitBuildTime;\n    fixed originalSupply;\n    bool infoProducesUnit;\n    bool producesUnit;\n    bool mercAbility;\n    if (g_aprgHordeCatalogApplied) { return; }\n\n    count = CatalogEntryCount(c_gameCatalogUnit);\n    for (i = 1; i <= count; i += 1) {\n        unitType = CatalogEntryGet(c_gameCatalogUnit, i);\n        if (!APRG_HordeUnitTypeQualifies(player, unitType)) { continue; }\n\n        originalSupply = UnitTypeGetProperty(unitType, c_unitPropSuppliesUsed);\n        if (originalSupply > 0.0) {\n            DataTableSetFixed(true, \"APRG_HordeOriginalSupply_\" + IntToString(player) + \"_\" + unitType, originalSupply);\n        }\n\n        mineralCost = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"CostResource[0]\", player));\n        gasCost = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"CostResource[1]\", player));\n        if (mineralCost > 0.0) { CatalogFieldValueSet(c_gameCatalogUnit, unitType, \"CostResource[0]\", player, IntToString(MaxI(1, FixedToInt(RoundI(mineralCost * 0.5))))); }\n        if (gasCost > 0.0) { CatalogFieldValueSet(c_gameCatalogUnit, unitType, \"CostResource[1]\", player, IntToString(MaxI(1, FixedToInt(RoundI(gasCost * 0.5))))); }\n\n        food = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"Food\", player));\n        if (food < 0.0) { CatalogFieldValueSet(c_gameCatalogUnit, unitType, \"Food\", player, FixedToString(food * 0.5, c_fixedPrecisionAny)); }\n\n        unitBuildTime = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, \"BuildTime\", player));\n        if (unitBuildTime > 0.0) {\n            CatalogFieldValueSet(c_gameCatalogUnit, unitType, \"BuildTime\", player, FixedToString(unitBuildTime * 0.5, c_fixedPrecisionAny));\n        }\n    }\n\n    count = CatalogEntryCount(c_gameCatalogAbil);\n    for (i = 1; i <= count; i += 1) {\n        abilityType = CatalogEntryGet(c_gameCatalogAbil, i);\n        if (abilityType == \"\" || !CatalogEntryIsValid(c_gameCatalogAbil, abilityType)) { continue; }\n        // ArchonWarp consumes/merges units rather than training a normal unit.\n        // Halving its resource/cost fields can create refunds when Horde Mode\n        // and Power Overwhelming are combined, so leave this ability untouched.\n        if (abilityType == \"ArchonWarp\") { continue; }\n        producesUnit = false;\n        mercAbility = StringContains(abilityType, \"Hire\", c_stringAnywhere, c_stringNoCase) ||\n            StringContains(abilityType, \"Merc\", c_stringAnywhere, c_stringNoCase) ||\n            StringContains(abilityType, \"Mercenary\", c_stringAnywhere, c_stringNoCase);\n        infoCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"InfoArray\", player);\n        for (infoIndex = 0; infoIndex < infoCount; infoIndex += 1) {\n            basePath = \"InfoArray[\" + IntToString(infoIndex) + \"]\";\n            infoProducesUnit = false;\n\n            trainedUnitType = CatalogFieldValueGet(c_gameCatalogAbil, abilityType, basePath + \".Unit\", player);\n            if (APRG_HordeUnitTypeQualifies(player, trainedUnitType)) {\n                infoProducesUnit = true;\n                if (APRG_IsMercenaryUnitType(trainedUnitType)) { mercAbility = true; }\n            }\n            producedCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, basePath + \".Unit\", player);\n            for (producedIndex = 0; producedIndex < producedCount; producedIndex += 1) {\n                candidateUnitType = CatalogFieldValueGet(c_gameCatalogAbil, abilityType, basePath + \".Unit[\" + IntToString(producedIndex) + \"]\", player);\n                if (!APRG_HordeUnitTypeQualifies(player, candidateUnitType)) { continue; }\n                infoProducesUnit = true;\n                if (APRG_IsMercenaryUnitType(candidateUnitType)) { mercAbility = true; }\n            }\n            if (!infoProducesUnit) { continue; }\n            producesUnit = true;\n\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Time\");\n\n            sectionCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, basePath + \".SectionArray\", player);\n            for (sectionIndex = 0; sectionIndex < sectionCount; sectionIndex += 1) {\n                sectionPath = basePath + \".SectionArray[\" + IntToString(sectionIndex) + \"]\";\n                durationCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, sectionPath + \".DurationArray\", player);\n                for (durationIndex = 0; durationIndex < durationCount; durationIndex += 1) {\n                    durationPath = sectionPath + \".DurationArray[\" + IntToString(durationIndex) + \"]\";\n                    APRG_HordeHalveAbilityField(player, abilityType, durationPath);\n                }\n            }\n\n            APRG_HordeHalveAbilityResourceField(player, abilityType, basePath + \".Resource[0]\");\n            APRG_HordeHalveAbilityResourceField(player, abilityType, basePath + \".Resource[1]\");\n            APRG_HordeHalveAbilityResourceField(player, abilityType, basePath + \".Cost.Resource[0]\");\n            APRG_HordeHalveAbilityResourceField(player, abilityType, basePath + \".Cost.Resource[1]\");\n\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Cooldown.TimeUse\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Cooldown.TimeStart\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Cost.Cooldown.TimeUse\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Cost.Cooldown.TimeStart\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Charge.TimeUse\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Charge.TimeStart\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Cost.Charge.TimeUse\");\n            APRG_HordeHalveAbilityField(player, abilityType, basePath + \".Cost.Charge.TimeStart\");\n        }\n\n        if (producesUnit || mercAbility) {\n            APRG_HordeHalveAbilityResourceField(player, abilityType, \"Resource[0]\");\n            APRG_HordeHalveAbilityResourceField(player, abilityType, \"Resource[1]\");\n            APRG_HordeHalveAbilityResourceField(player, abilityType, \"Cost.Resource[0]\");\n            APRG_HordeHalveAbilityResourceField(player, abilityType, \"Cost.Resource[1]\");\n            APRG_HordeHalveAbilityField(player, abilityType, \"Cost.Cooldown.TimeUse\");\n            APRG_HordeHalveAbilityField(player, abilityType, \"Cost.Cooldown.TimeStart\");\n            APRG_HordeHalveAbilityField(player, abilityType, \"Cost.Charge.TimeUse\");\n            APRG_HordeHalveAbilityField(player, abilityType, \"Cost.Charge.TimeStart\");\n\n            costCount = CatalogFieldValueCount(c_gameCatalogAbil, abilityType, \"Cost\", player);\n            for (costIndex = 0; costIndex < costCount; costIndex += 1) {\n                costPath = \"Cost[\" + IntToString(costIndex) + \"]\";\n                APRG_HordeHalveAbilityResourceField(player, abilityType, costPath + \".Resource[0]\");\n                APRG_HordeHalveAbilityResourceField(player, abilityType, costPath + \".Resource[1]\");\n                APRG_HordeHalveAbilityField(player, abilityType, costPath + \".Cooldown.TimeUse\");\n                APRG_HordeHalveAbilityField(player, abilityType, costPath + \".Cooldown.TimeStart\");\n                APRG_HordeHalveAbilityField(player, abilityType, costPath + \".Charge.TimeUse\");\n                APRG_HordeHalveAbilityField(player, abilityType, costPath + \".Charge.TimeStart\");\n            }\n        }\n    }\n    g_aprgHordeCatalogApplied = true;\n}"
+    },
+    "APRG_AddMiraMercenaryType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 14568,
+      "code": "\nvoid APRG_AddMiraMercenaryType(int owner, string unitType, int count, point p, int player) {\n    unitgroup created;\n    int i;\n    unit u;\n    if (count <= 0 || p == null || !CatalogEntryIsValid(c_gameCatalogUnit, unitType)) { return; }\n    created = UnitCreate(count, unitType, c_unitCreateIgnorePlacement, owner, p, libNtve_gf_RandomAngle());\n    UnitGroupAddUnitGroup(g_aprgMiraMercenaries, created);\n    for (i = UnitGroupCount(created, c_unitCountAlive); i > 0; i -= 1) {\n        u = UnitGroupUnitFromEnd(created, i);\n        if (u == null) { break; }\n        AISetUnitScriptControlled(u, true);\n    }\n}"
+    },
+    "APRG_SpawnMiraMercenaries": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 14582,
+      "code": "\nvoid APRG_SpawnMiraMercenaries(int player) {\n    int owner;\n    point campPoint;\n    if (!APRG_MutationSpawnsReady()) { return; }\n    if (g_aprgMiraMercenariesSpawned || !APRG_PlayerMacroBaseReady(player)) { return; }\n    campPoint = APRG_FindMiraCampPoint(player);\n    if (campPoint == null) { return; }\n    owner = APRG_FindHostileOwnerNearPoint(player, campPoint);\n    if (owner < 0) { return; }\n\n    APRG_AddMiraMercenaryType(owner, \"SiegeBreaker\", 6, campPoint, player);\n    APRG_AddMiraMercenaryType(owner, \"SpartanCompany\", 10, campPoint, player);\n    APRG_AddMiraMercenaryType(owner, \"WarPig\", 20, campPoint, player);\n    APRG_AddMiraMercenaryType(owner, \"HammerSecurity\", 10, campPoint, player);\n    APRG_AddMiraMercenaryType(owner, \"HelsAngelFighter\", 5, campPoint, player);\n    APRG_AddMiraMercenaryType(owner, \"DevilDog\", 5, campPoint, player);\n    APRG_AddMiraMercenaryType(owner, \"DuskWing\", 2, campPoint, player);\n    // A missing catalog unit must not mark an entirely empty camp as ready.\n    // That otherwise prevents the mutation from ever trying again.\n    if (UnitGroupCount(g_aprgMiraMercenaries, c_unitCountAlive) <= 0) { return; }\n    g_aprgMiraMercenariesSpawned = true;\n    g_aprgNextMiraAttackTime = GameGetMissionTime() + 60.0;\n}"
+    },
+    "APRG_ProductionCreated_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 16975,
+      "code": "\nbool APRG_ProductionCreated_Func(bool testConds, bool runActions) {\n    int player;\n    unit creator;\n    unit created;\n    string createdType;\n    string abilityType;\n    bool structureSource = false;\n    bool mercenarySource = false;\n    if (!runActions || !g_aprgStarted) { return true; }\n    if (\n        !APRG_HasExtension2(APRG_EXT2_BOON_CLONING_TECHNOLOGY) &&\n        !APRG_HasExtension2(APRG_EXT2_BOON_SHIELDS_FOR_ALL) &&\n        !APRG_HasExtension3(APRG_EXT3_BOON_GARGANTUAN_UNITS) &&\n        !APRG_HasExtension4(APRG_EXT4_BOON_GOLIATHS_ONLINE) &&\n        !APRG_HasExtension4(APRG_EXT4_BOON_MEAT_GRINDER) &&\n        !APRG_HasBlessing(APRG_BLESS_ELITE_SOLDIERS)\n    ) { return true; }\n    player = APRG_GetPrimaryPlayer();\n    created = EventUnitCreatedUnit();\n    creator = EventUnit();\n    if (created == null || UnitGetOwner(created) != player) { return true; }\n    createdType = UnitGetType(created);\n    if (createdType == \"\" || APRG_HordeProductionIntermediateType(createdType)) { return true; }\n    abilityType = EventUnitCreatedAbil();\n    if (creator != null && UnitGetOwner(creator) == player && UnitTypeTestAttribute(UnitGetType(creator), c_unitAttributeStructure)) {\n        structureSource = abilityType == \"\" || APRG_HordeAbilityInfoProducesUnit(player, abilityType, createdType);\n        if (!structureSource && !CatalogEntryIsValid(c_gameCatalogAbil, abilityType)) { structureSource = true; }\n    }\n    mercenarySource = APRG_IsMercenaryRecruitAbility(abilityType, player);\n    if (!structureSource && !mercenarySource) { return true; }\n    APRG_TryProductionBoons(created, player);\n    return true;\n}"
+    },
+    "APRG_TerranMercenaryStructureType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17429,
+      "code": "\nstring APRG_TerranMercenaryStructureType() {\n    return APRG_PlayerSpawnCatalogType(\"AP_MercCompound\");\n}"
+    },
+    "APRG_ZergMercenaryStructureType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17433,
+      "code": "\nstring APRG_ZergMercenaryStructureType() {\n    return APRG_PlayerSpawnCatalogType(\"AP_ZergMercenaryCompound\");\n}"
+    },
+    "APRG_IsTerranContractStructureType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17446,
+      "code": "\nbool APRG_IsTerranContractStructureType(string unitType) {\n    if (unitType == \"\") { return false; }\n    return StringContains(unitType, \"MercCompound\", c_stringAnywhere, c_stringNoCase)\n        || StringContains(unitType, \"MercenaryCompound\", c_stringAnywhere, c_stringNoCase);\n}"
+    },
+    "APRG_IsZergContractStructureType": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17452,
+      "code": "\nbool APRG_IsZergContractStructureType(string unitType) {\n    if (unitType == \"\") { return false; }\n    return StringContains(unitType, \"PredatorNest\", c_stringAnywhere, c_stringNoCase)\n        || StringContains(unitType, \"ZergMercenaryCompound\", c_stringAnywhere, c_stringNoCase);\n}"
+    },
+    "APRG_FilterContractStructureCommandCard": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17497,
+      "code": "\nvoid APRG_FilterContractStructureCommandCard(int player, string unitType) {\n    int cardCount;\n    int cardIndex;\n    int buttonCount;\n    int buttonIndex;\n    int commandIndex;\n    string buttonPath;\n    string abilCmdText;\n    string abilityType;\n    string trainedUnitType;\n    abilcmd command;\n\n    if (unitType == \"\" || !CatalogEntryIsValid(c_gameCatalogUnit, unitType)) { return; }\n    cardCount = CatalogFieldValueCount(c_gameCatalogUnit, unitType, \"CardLayouts\", player);\n    if (cardCount > 8) { cardCount = 8; }\n    for (cardIndex = 0; cardIndex < cardCount; cardIndex += 1) {\n        buttonPath = \"CardLayouts[\" + IntToString(cardIndex) + \"].LayoutButtons\";\n        buttonCount = CatalogFieldValueCount(c_gameCatalogUnit, unitType, buttonPath, player);\n        if (buttonCount > 64) { buttonCount = 64; }\n        for (buttonIndex = 0; buttonIndex < buttonCount; buttonIndex += 1) {\n            abilCmdText = CatalogFieldValueGet(\n                c_gameCatalogUnit, unitType,\n                buttonPath + \"[\" + IntToString(buttonIndex) + \"].AbilCmd\",\n                player\n            );\n            if (abilCmdText == \"\") { continue; }\n            command = StringToAbilCmd(abilCmdText);\n            abilityType = AbilityCommandGetAbility(command);\n            commandIndex = AbilityCommandGetCommand(command);\n            if (\n                abilityType == \"\" ||\n                commandIndex < 0 ||\n                !CatalogEntryIsValid(c_gameCatalogAbil, abilityType)\n            ) { continue; }\n\n            if (!APRG_MercenaryCommandProducesUnit(abilityType, commandIndex, player)) { continue; }\n\n            trainedUnitType = CatalogFieldValueGet(\n                c_gameCatalogAbil, abilityType,\n                \"InfoArray[\" + IntToString(commandIndex) + \"].Unit\",\n                player\n            );\n            if (trainedUnitType == \"\" || APRG_ContractProducedUnitAllowed(player, trainedUnitType)) { continue; }\n\n            CatalogFieldValueSet(\n                c_gameCatalogUnit, unitType,\n                buttonPath + \"[\" + IntToString(buttonIndex) + \"].AbilCmd\",\n                player, \"\"\n            );\n            CatalogFieldValueSet(\n                c_gameCatalogUnit, unitType,\n                buttonPath + \"[\" + IntToString(buttonIndex) + \"].Face\",\n                player, \"\"\n            );\n        }\n    }\n}"
+    },
+    "APRG_TransformContractStructureToAP": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17555,
+      "code": "\nunit APRG_TransformContractStructureToAP(int player, unit source, bool terran) {\n    string targetType;\n    unit replacement;\n    if (source == null || !UnitIsAlive(source)) { return source; }\n    targetType = APRG_TerranMercenaryStructureType();\n    if (!terran) { targetType = APRG_ZergMercenaryStructureType(); }\n    if (targetType == \"\" || UnitGetType(source) == targetType) {\n        APRG_FilterContractStructureCommandCard(player, UnitGetType(source));\n        return source;\n    }\n    if (!CatalogEntryIsValid(c_gameCatalogUnit, targetType)) {\n        APRG_FilterContractStructureCommandCard(player, UnitGetType(source));\n        return source;\n    }\n\n    libNtve_gf_ReplaceUnit(source, targetType, libNtve_ge_ReplaceUnitOptions_OldUnitsRelative);\n    replacement = libNtve_gf_LastReplacedUnit();\n    if (replacement != null && UnitIsAlive(replacement)) {\n        APRG_FilterContractStructureCommandCard(player, UnitGetType(replacement));\n        return replacement;\n    }\n    APRG_FilterContractStructureCommandCard(player, UnitGetType(source));\n    return source;\n}"
+    },
+    "APRG_CreateZergContractStructure": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 17696,
+      "code": "\nunit APRG_CreateZergContractStructure(int player) {\n    unit result;\n    result = APRG_CreateContractStructure(player, \"PredatorNest\");\n    if (result != null) { return APRG_TransformContractStructureToAP(player, result, false); }\n    result = APRG_CreateContractStructure(player, \"ZergPredatorNest\");\n    if (result != null) { return APRG_TransformContractStructureToAP(player, result, false); }\n    result = APRG_CreateContractStructure(player, \"ZergMercenaryCompound\");\n    if (result != null) { return APRG_TransformContractStructureToAP(player, result, false); }\n    result = APRG_CreateContractStructure(player, \"AP_PredatorNest\");\n    if (result != null) { return APRG_TransformContractStructureToAP(player, result, false); }\n    result = APRG_CreateContractStructure(player, \"AP_ZergPredatorNest\");\n    if (result != null) { return APRG_TransformContractStructureToAP(player, result, false); }\n    result = APRG_CreateContractStructure(player, \"AP_ZergMercenaryCompound\");\n    if (result != null) { return APRG_TransformContractStructureToAP(player, result, false); }\n    return null;\n}"
+    },
+    "APRG_EnsureProtossMercenaryCommands": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18199,
+      "code": "\nvoid APRG_EnsureProtossMercenaryCommands(int player) {\n    if (!CatalogEntryIsValid(c_gameCatalogUnit, \"APRogueProtossMercenaryStructure\")) { return; }\n    APRG_AddCommandCardButton(player, \"APRogueProtossMercenaryStructure\", \"HireAPRogueMercZZ14\", \"APRogueSummonProtossMercenaries,Train2\", 0, 1);\n    // The Use requirement gates payment/recruitment; permission must not hide it.\n    TechTreeAbilityAllow(player, AbilityCommand(\"APRogueSummonProtossMercenaries\", 1), true);\n    TechTreeUnitAllow(player, \"APRogueMercZZ14\", true);\n    APRG_AddCommandCardButton(player, \"APRogueProtossMercenaryStructure\", \"HireAPRogueMercRI13\", \"APRogueSummonProtossMercenaries,Train3\", 0, 2);\n    // The Use requirement gates payment/recruitment; permission must not hide it.\n    TechTreeAbilityAllow(player, AbilityCommand(\"APRogueSummonProtossMercenaries\", 2), true);\n    TechTreeUnitAllow(player, \"APRogueMercRI13\", true);\n    APRG_AddCommandCardButton(player, \"APRogueProtossMercenaryStructure\", \"HireAPRogueMercHS16\", \"APRogueSummonProtossMercenaries,Train4\", 0, 3);\n    // The Use requirement gates payment/recruitment; permission must not hide it.\n    TechTreeAbilityAllow(player, AbilityCommand(\"APRogueSummonProtossMercenaries\", 3), true);\n    TechTreeUnitAllow(player, \"APRogueMercHS16\", true);\n}"
+    },
+    "APRG_BindProtossMercenaryStructure": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18215,
+      "code": "\nvoid APRG_BindProtossMercenaryStructure(unit tower, int player) {\n    if (tower == null || !UnitIsAlive(tower) || UnitGetOwner(tower) != player) { return; }\n    if (UnitGetType(tower) != \"APRogueProtossMercenaryStructure\") { return; }\n    APRG_EnsureProtossMercenaryCommands(player);\n    if (UnitAbilityExists(tower, \"APRogueSummonProtossMercenaries\")) { UnitAbilityEnable(tower, \"APRogueSummonProtossMercenaries\", true); }\n    UnitAbilityShow(tower, \"APRogueSummonProtossMercenaries\", true);\n    UnitAbilityEnable(tower, \"APRogueSummonProtossMercenaries\", true);\n}"
+    },
+    "APRG_RefreshProtossMercenaryStructures": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18224,
+      "code": "\nvoid APRG_RefreshProtossMercenaryStructures(int player) {\n    unitgroup towers;\n    int i;\n    APRG_EnsureProtossMercenaryCommands(player);\n    towers = UnitGroup(\"APRogueProtossMercenaryStructure\", player, null, UnitFilter(0, 0, 0, 0), 0);\n    i = UnitGroupCount(towers, c_unitCountAlive);\n    while (i > 0) { APRG_BindProtossMercenaryStructure(UnitGroupUnitFromEnd(towers, i), player); i -= 1; }\n}"
+    },
+    "APRG_SyncProtossContractPermission": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18233,
+      "code": "\nvoid APRG_SyncProtossContractPermission(int player) {\n    bool unlocked;\n    unlocked = APRG_HasProgression(APRG_PROGRESSION_PROTOSS_CONTRACTS);\n    // Spires have no building limit. The contract still authorizes construction.\n    // Native command permission is the contract gate, just like AP_TerranBuild.\n    // Do not key command repair to an unrelated upgrade counter becoming zero.\n    TechTreeAbilityAllow(player, AbilityCommand(\"APRogueBuildProtossMercenaryStructure\", 0), unlocked);\n    TechTreeUnitAllow(player, \"APRogueProtossMercenaryStructure\", unlocked);\n}"
+    },
+    "APRG_TickContractStructures": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18243,
+      "code": "\nvoid APRG_TickContractStructures(int player) {\n    string race;\n    unit existing;\n    APRG_SyncProtossContractPermission(player);\n    race = APRG_ContractMissionRace(player);\n    if (race != \"Terr\" && race != \"Zerg\" && race != \"Prot\") { return; }\n    if (APRG_HasProgression(APRG_PROGRESSION_PROTOSS_CONTRACTS) &&\n        TechTreeUpgradeCount(player, \"APRogueUnlockProtossContracts\", c_techCountCompleteOnly) < 1) {\n        TechTreeUpgradeAllow(player, \"APRogueUnlockProtossContracts\", true);\n        TechTreeUpgradeAddLevel(player, \"APRogueUnlockProtossContracts\", 1);\n        TechTreeUnitAllow(player, \"APRogueProtossMercenaryStructure\", true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueBuildProtossMercenaryStructure\", 0), true);\n    }\n    if (APRG_HasProgression(APRG_PROGRESSION_TEMPLAR_WARDENS) &&\n        TechTreeUpgradeCount(player, \"APRogueUnlockTemplarWardens\", c_techCountCompleteOnly) < 1) {\n        TechTreeUpgradeAllow(player, \"APRogueUnlockTemplarWardens\", true);\n        TechTreeUpgradeAddLevel(player, \"APRogueUnlockTemplarWardens\", 1);\n        TechTreeUnitAllow(player, \"APRogueMercZealotTemplarWarden\", true);\n    }\n    if (APRG_HasProgression(APRG_PROGRESSION_MERC_ZZ14)) {\n        if (TechTreeUpgradeCount(player, \"UnlockAPRogueMercZZ14\", c_techCountCompleteOnly) < 1) {\n            TechTreeUpgradeAllow(player, \"UnlockAPRogueMercZZ14\", true);\n            TechTreeUpgradeAddLevel(player, \"UnlockAPRogueMercZZ14\", 1);\n        }\n        TechTreeUnitAllow(player, \"APRogueMercZZ14\", true);\n        TechTreeUnitAllow(player, \"APRogueMercZZ14Burrowed\", true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueMercZZ14BurrowDown\", 0), TechTreeAbilityIsAllowed(player, AbilityCommand(\"AP_BurrowZerglingDown\", 0)));\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueMercZZ14BurrowUp\", 0), true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueSummonProtossMercenaries\", 1), true);\n    }\n    if (APRG_HasProgression(APRG_PROGRESSION_MERC_RI13)) {\n        if (TechTreeUpgradeCount(player, \"UnlockAPRogueMercRI13\", c_techCountCompleteOnly) < 1) {\n            TechTreeUpgradeAllow(player, \"UnlockAPRogueMercRI13\", true);\n            TechTreeUpgradeAddLevel(player, \"UnlockAPRogueMercRI13\", 1);\n        }\n        TechTreeUnitAllow(player, \"APRogueMercRI13\", true);\n        TechTreeUnitAllow(player, \"APRogueMercRI13Burrowed\", true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueMercRI13BurrowDown\", 0), TechTreeAbilityIsAllowed(player, AbilityCommand(\"AP_BurrowRoachDown\", 0)));\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueMercRI13BurrowUp\", 0), true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueSummonProtossMercenaries\", 2), true);\n    }\n    if (APRG_HasProgression(APRG_PROGRESSION_MERC_HS16)) {\n        if (TechTreeUpgradeCount(player, \"UnlockAPRogueMercHS16\", c_techCountCompleteOnly) < 1) {\n            TechTreeUpgradeAllow(player, \"UnlockAPRogueMercHS16\", true);\n            TechTreeUpgradeAddLevel(player, \"UnlockAPRogueMercHS16\", 1);\n        }\n        TechTreeUnitAllow(player, \"APRogueMercHS16\", true);\n        TechTreeUnitAllow(player, \"APRogueMercHS16Burrowed\", true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueMercHS16BurrowDown\", 0), TechTreeAbilityIsAllowed(player, AbilityCommand(\"AP_BurrowHydraliskDown\", 0)));\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueMercHS16BurrowUp\", 0), true);\n        TechTreeAbilityAllow(player, AbilityCommand(\"APRogueSummonProtossMercenaries\", 3), true);\n    }\n    if (!g_aprgMercenaryBuildsInitialized) {\n        if (race == \"Terr\" && APRG_HasProgression(APRG_PROGRESSION_TERRAN_CONTRACTS)) {\n            TechTreeUnitAllow(player, \"AP_MercCompound\", true);\n            TechTreeAbilityAllow(player, AbilityCommand(\"APRogueBuildMercenaryContracts\", 0), true);\n            libNtve_gf_SetUpgradeLevelForPlayer(player, \"APRogueUnlockTerranContracts\", 1);\n        }\n        if (race == \"Zerg\" && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS)) {\n            TechTreeUnitAllow(player, \"AP_ZergMercenaryCompound\", true);\n            TechTreeAbilityAllow(player, AbilityCommand(\"APRogueBuildMercenaryContracts\", 1), true);\n            libNtve_gf_SetUpgradeLevelForPlayer(player, \"APRogueUnlockZergContracts\", 1);\n        }\n        // Only a Nexus can now place this building, so contract ownership is\n        // sufficient even when the campaign/API faction metadata disagrees.\n        if (APRG_HasProgression(APRG_PROGRESSION_PROTOSS_CONTRACTS)) {\n            TechTreeUnitAllow(player, \"APRogueProtossMercenaryStructure\", true);\n            TechTreeAbilityAllow(player, AbilityCommand(\"APRogueBuildProtossMercenaryStructure\", 0), true);\n            TechTreeUnitAllow(player, \"APRogueMercZealotTemplarWarden\", APRG_HasProgression(APRG_PROGRESSION_TEMPLAR_WARDENS));\n            libNtve_gf_SetUpgradeLevelForPlayer(player, \"APRogueUnlockProtossContracts\", 1);\n            if (APRG_HasProgression(APRG_PROGRESSION_TEMPLAR_WARDENS)) {\n                libNtve_gf_SetUpgradeLevelForPlayer(player, \"APRogueUnlockTemplarWardens\", 1);\n            }\n        }\n        g_aprgMercenaryBuildsInitialized = true;\n    }\n    if (!APRG_PlayerMacroBaseReady(player)) { return; }\n    // The map's Starting Units group owns placement and race cleanup. Adopt\n    // its surviving camp once; never create an extra camp at a guessed offset.\n    if (race == \"Terr\" && !g_aprgTerranContractStructureResolved) {\n        existing = APRG_FindExistingContractStructure(player, true);\n        if (existing != null) { g_aprgTerranContractStructure = APRG_TransformContractStructureToAP(player, existing, true); }\n        g_aprgTerranContractStructureResolved = true;\n    }\n    if (race == \"Zerg\" && !g_aprgZergContractStructureResolved) {\n        existing = APRG_FindExistingContractStructure(player, false);\n        if (existing != null) { g_aprgZergContractStructure = APRG_TransformContractStructureToAP(player, existing, false); }\n        g_aprgZergContractStructureResolved = true;\n    }\n    if (race == \"Prot\" && !g_aprgProtossContractStructureResolved) {\n        g_aprgProtossContractStructure = APRG_FindOwnedUnitOfType(player, \"APRogueProtossMercenaryStructure\");\n        g_aprgProtossContractStructureResolved = true;\n    }\n    if (g_aprgTerranContractStructure != null && UnitIsAlive(g_aprgTerranContractStructure)) {\n        APRG_FilterContractStructureCommandCard(player, UnitGetType(g_aprgTerranContractStructure));\n        APRG_SanitizeContractStructureTimers(g_aprgTerranContractStructure, player);\n    }\n    if (g_aprgZergContractStructure != null && UnitIsAlive(g_aprgZergContractStructure)) {\n        APRG_FilterContractStructureCommandCard(player, UnitGetType(g_aprgZergContractStructure));\n        APRG_SanitizeContractStructureTimers(g_aprgZergContractStructure, player);\n    }\n}"
+    },
+    "APRG_ContractSync_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18672,
+      "code": "\nbool APRG_ContractSync_Func(bool testConds, bool runActions) {\n    int flags;\n    int race;\n    if (!runActions) { return true; }\n    flags = StringToInt(StringWord(EventChatMessage(false), 2));\n    race = StringToInt(StringWord(EventChatMessage(false), 3));\n    if (flags < 0 || race < 1 || race > 3) { return false; }\n    // This short, independent startup message repairs the contract bits while\n    // preserving every unrelated progression bit from the main handshake.\n    g_aprgProgressionFlags = (g_aprgProgressionFlags & ~992) | (flags & 992);\n    g_aprgMissionRaceCode = race;\n    g_aprgMercenaryBuildsInitialized = false;\n    APRG_TickContractStructures(APRG_GetPrimaryPlayer());\n    return true;\n}"
+    },
+    "APRG_Config_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18688,
+      "code": "\nbool APRG_Config_Func(bool testConds, bool runActions) {\n    if (!runActions) {\n        return true;\n    }\n    g_aprgMaskA = StringToInt(StringWord(EventChatMessage(false), 2));\n    g_aprgMaskB = StringToInt(StringWord(EventChatMessage(false), 3));\n    g_aprgMaskC = StringToInt(StringWord(EventChatMessage(false), 4));\n    g_aprgMaskD = StringToInt(StringWord(EventChatMessage(false), 5));\n    g_aprgMaskE = StringToInt(StringWord(EventChatMessage(false), 6));\n    g_aprgMaskF = StringToInt(StringWord(EventChatMessage(false), 7));\n    g_aprgAutoRepairStacks = StringToInt(StringWord(EventChatMessage(false), 8));\n    g_aprgProgressionFlags = StringToInt(StringWord(EventChatMessage(false), 9));\n    g_aprgSpearEnergyRegenStacks = StringToInt(StringWord(EventChatMessage(false), 10));\n    g_aprgMercenaryUpgradePacked = StringToInt(StringWord(EventChatMessage(false), 11));\n    g_aprgSpearCooldownReductionStacks = StringToInt(StringWord(EventChatMessage(false), 12));\n    g_aprgKerriganUpgradeFlags = StringToInt(StringWord(EventChatMessage(false), 13));\n    g_aprgDeadlyWeaponsStacks = StringToInt(StringWord(EventChatMessage(false), 14));\n    g_aprgCommanderHeroIndex = StringToInt(StringWord(EventChatMessage(false), 15));\n    g_aprgGodMode = StringToInt(StringWord(EventChatMessage(false), 16)) > 0;\n    g_aprgMissionLayer = StringToInt(StringWord(EventChatMessage(false), 17));\n    g_aprgMissionFlags = StringToInt(StringWord(EventChatMessage(false), 18));\n    g_aprgMercenaryUpgradePacked2 = StringToInt(StringWord(EventChatMessage(false), 19));\n    g_aprgTestPotionRunToken = StringToInt(StringWord(EventChatMessage(false), 20));\n    g_aprgPotionType[0] = StringToInt(StringWord(EventChatMessage(false), 21));\n    g_aprgPotionSerial[0] = StringToInt(StringWord(EventChatMessage(false), 22));\n    g_aprgPotionType[1] = StringToInt(StringWord(EventChatMessage(false), 23));\n    g_aprgPotionSerial[1] = StringToInt(StringWord(EventChatMessage(false), 24));\n    g_aprgPotionMercMask = StringToInt(StringWord(EventChatMessage(false), 25));\n    g_aprgCoopExtraFlags = StringToInt(StringWord(EventChatMessage(false), 27));\n    g_aprgMissionRaceCode = StringToInt(StringWord(EventChatMessage(false), 28));\n    g_aprgSpawnOpeningRegion = StringToInt(StringWord(EventChatMessage(false), 29));\n    g_aprgSpawnStageObjective = StringWord(EventChatMessage(false), 30);\n    if (g_aprgSpawnOpeningRegion < 0 || g_aprgSpawnOpeningRegion > 256) { g_aprgSpawnOpeningRegion = 0; }\n    // Preserve the two existing opening protections for older handshakes.\n    if (g_aprgSpawnOpeningRegion == 0 && (g_aprgMissionFlags & APRG_MISSION_FLAG_PHANTOMS_AIR_EXCLUSION) != 0) { g_aprgSpawnOpeningRegion = 18; }\n    if (g_aprgSpawnOpeningRegion == 0 && (g_aprgMissionFlags & APRG_MISSION_FLAG_LAB_RAT_OPENING) != 0) { g_aprgSpawnOpeningRegion = 47; }\n    g_aprgMercenaryBuildsInitialized = false;\n    if (g_aprgMissionRaceCode < 0 || g_aprgMissionRaceCode > 3) { g_aprgMissionRaceCode = 0; }\n    APRG_EraInit();\n\n    g_aprgGodModeCatalogApplied = false;\n    if (g_aprgAutoRepairStacks < 0) { g_aprgAutoRepairStacks = 0; }\n    if (g_aprgDeadlyWeaponsStacks < 0) { g_aprgDeadlyWeaponsStacks = 0; }\n    if (g_aprgCommanderHeroIndex < -1 || g_aprgCommanderHeroIndex >= APRG_HERO_CANDIDATE_COUNT) { g_aprgCommanderHeroIndex = -1; }\n    if (g_aprgProgressionFlags < 0) { g_aprgProgressionFlags = 0; }\n    if (g_aprgSpearEnergyRegenStacks < 0) { g_aprgSpearEnergyRegenStacks = 0; }\n    if (g_aprgMercenaryUpgradePacked < 0) { g_aprgMercenaryUpgradePacked = 0; }\n    if (g_aprgSpearCooldownReductionStacks < 0) { g_aprgSpearCooldownReductionStacks = 0; }\n    if (g_aprgKerriganUpgradeFlags < 0) { g_aprgKerriganUpgradeFlags = 0; }\n    if (g_aprgMissionLayer < 1) { g_aprgMissionLayer = 1; }\n    if (g_aprgMissionFlags < 0) { g_aprgMissionFlags = 0; }\n    if (g_aprgMercenaryUpgradePacked2 < 0) { g_aprgMercenaryUpgradePacked2 = 0; }\n    if (g_aprgTestPotionRunToken < 0) { g_aprgTestPotionRunToken = 0; }\n    return true;\n}"
+    },
+    "APRG_Load_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 18765,
+      "code": "\nbool APRG_Load_Func(bool testConds, bool runActions) {\n    fixed now;\n    if (!runActions || g_aprgStarted) {\n        return true;\n    }\n\n    g_aprgStarted = true;\n    APRG_CaptureMutatorHomeCenters();\n    APRG_ProtectGatesSupplyToken();\n    if ((g_aprgMissionFlags & APRG_MISSION_FLAG_INITIAL_CONCH) != 0 && !g_aprgInitialConchBonusGiven) {\n        PlayerModifyPropertyInt(APRG_GetPrimaryPlayer(), c_playerPropMinerals, c_playerPropOperAdd, 500);\n        PlayerModifyPropertyInt(APRG_GetPrimaryPlayer(), c_playerPropVespene, c_playerPropOperAdd, 500);\n        g_aprgInitialConchBonusGiven = true;\n    }\n    g_aprgEffectsSummaryDisplayed = false;\n    g_aprgEffectsSummaryAfterBaseDisplayed = false;\n    g_aprgPointDefenseSpawned = false;\n    g_aprgNextAirBogieTime = -1.0;\n    g_aprgAirBogieWaveNumber = 0;\n    g_aprgAirBogieBroodLords = 0;\n    g_aprgAirBogieLastBroodMinute = 10;\n    g_aprgCovertTosh = null;\n    g_aprgCovertToshSpawned = false;\n    g_aprgCovertToshRetreating = false;\n    g_aprgCovertToshLastTick = -1.0;\n    g_aprgCovertToshNextOrder = -1.0;\n    g_aprgNydusSlotCount = 0;\n    g_aprgNydusSpawnCount = 0;\n    g_aprgNextNydusSpawnTime = -1.0;\n    g_aprgPendingNydusSpawnPoint = null;\n    g_aprgPendingNydusSpawnOwner = -1;\n    g_aprgPendingNydusBirthTime = -1.0;\n    g_aprgLastNydusThreeWormVOTime = -10000.0;\n    g_aprgNextNydusThreeWormVOCheck = -1.0;\n    now = GameGetMissionTime();\n    g_aprgActivationTime = now + 2.0;\n    g_aprgMacroBaseReady = false;\n    g_aprgLabRatHordeMineralsGiven = false;\n    g_aprgSmashGrabExtraWorkersGiven = false;\n    g_aprgLabRatMineralsCollectedStart = -1;\n    g_aprgLabRatCompletedSupplyProvidersStart = -1;\n    g_aprgLabRatSupplyCompletedTime = -1.0;\n    g_aprgMacroReadyTicks = 0;\n    g_aprgMacroPlayer = -1;\n    g_aprgMacroReadyTime = -1.0;\n    g_aprgTerranContractStructure = null;\n    g_aprgZergContractStructure = null;\n    g_aprgProtossContractStructure = null;\n    g_aprgAllInSawEnemyStructure = false;\n    g_aprgAllInVictoryTriggered = false;\n    g_aprgDevilsZergBaselineCaptured = false;\n    g_aprgDevilsZergVictoryTriggered = false;\n    g_aprgDevilsZergBaselineCount = 0;\n    g_aprgDevilsOriginalZergStructures = UnitGroupEmpty();\n    g_aprgNextHellionRunByTime = -1.0;\n    g_aprgHellionRunByWave = 0;\n    g_aprgDiamondbackWanderersSpawned = false;\n    g_aprgDiamondbackWanderCursor = 0;\n    g_aprgNextDiamondbackWanderTime = -1.0;\n    g_aprgBaseLeviathan = null;\n    g_aprgBaseLeviathanPositioned = false;\n    g_aprgBaseLeviathanFirstDamageTriggered = false;\n    g_aprgBaseLeviathanHalfBurstTriggered = false;\n    g_aprgBaseLeviathanBurstRemaining = 0;\n    g_aprgNextBaseLeviathanBurstTime = -1.0;\n    g_aprgNextBaseLeviathanMutaliskTime = -1.0;\n    g_aprgNextBaseLeviathanBroodLordTime = -1.0;\n    g_aprgDelayedOdin = null;\n    g_aprgDelayedOdinSpawned = false;\n    g_aprgDelayedOdinAttacking = false;\n    g_aprgNextDelayedOdinBarrageTime = -1.0;\n    g_aprgNextDelayedOdinRetargetTime = -1.0;\n    g_aprgDelayedOdinProgressPoint = null;\n    g_aprgDelayedOdinProgressTime = -1.0;\n    g_aprgCombinedNextWraithTime = -1.0;\n    g_aprgCombinedNextVikingTime = -1.0;\n    g_aprgCombinedNextHellionTime = -1.0;\n    g_aprgCombinedHellionWave = 0;\n    g_aprgBrakkArmySpawned = false;\n    g_aprgBrakkArmyAttacking = false;\n    g_aprgOrlanFortress = null;\n    g_aprgOrlanFortressSpawned = false;\n    g_aprgNextOrlanRangeTime = -1.0;\n    g_aprgNextOrlanSCVReplacementTime = -1.0;\n    g_aprgTosh = null;\n    g_aprgToshSpawned = false;\n    g_aprgNextToshPatrolTime = -1.0;\n    g_aprgNextToshAbilityTime = -1.0;\n    g_aprgNextToshSpectreTime = -1.0;\n    for (g_aprgGoldenRetries = 0; g_aprgGoldenRetries < APRG_MAX_TOSH_SPECTRES; g_aprgGoldenRetries += 1) {\n        g_aprgToshSpectres[g_aprgGoldenRetries] = null;\n        g_aprgToshSpectreNukePoint[g_aprgGoldenRetries] = null;\n        g_aprgToshSpectreApproachPoint[g_aprgGoldenRetries] = null;\n        g_aprgToshSpectreNukeTime[g_aprgGoldenRetries] = -1.0;\n        g_aprgToshSpectreNextOrderTime[g_aprgGoldenRetries] = -1.0;\n        g_aprgToshSpectreNukeIndicator[g_aprgGoldenRetries] = null;\n        g_aprgToshSpectreNukeSilo[g_aprgGoldenRetries] = null;\n        g_aprgToshSpectreNukeOrderSeen[g_aprgGoldenRetries] = false;\n        g_aprgToshSpectrePhase[g_aprgGoldenRetries] = 0;\n    }\n    g_aprgEnemySpearCaster = null;\n    g_aprgEnemySpearSecondaryCaster = null;\n    g_aprgNextEnemySpearNormalTime = -1.0;\n    g_aprgNextEnemySpearSpecialTime = -1.0;\n    g_aprgNextEnemyGuardianShellRefresh = -1.0;\n    g_aprgImmortalZergling = null;\n    g_aprgImmortalZerglingSpawned = false;\n    g_aprgNextImmortalZerglingTargetTime = -1.0;\n    g_aprgTestPotionDialog = 0;\n    g_aprgTestPotionButton = 0;\n    g_aprgTestPotionTrigger = null;\n    g_aprgTestPotionBank = null;\n    g_aprgTestPotionBankLoaded = false;\n    g_aprgTestPotionConsumed = false;\n    g_aprgPotionDialog = 0;\n    g_aprgPotionMinimizeButton = 0;\n    g_aprgPotionMinimized = false;\n    g_aprgPotionMinimizeTrigger = null;\n    g_aprgPotionButton[0] = 0;\n    g_aprgPotionButton[1] = 0;\n    g_aprgPotionClickTrigger = null;\n    g_aprgPotionCancelTrigger = null;\n    g_aprgPotionDamageTrigger = null;\n    g_aprgPotionPendingSlot = -1;\n    g_aprgPotionUsed[0] = false;\n    g_aprgPotionUsed[1] = false;\n    g_aprgPotionCorruptTargets = UnitGroupEmpty();\n    g_aprgPotionMatrixTargets = UnitGroupEmpty();\n    g_aprgPotionDamageBusy = false;\n    g_aprgPotionDecloakUntil = -1.0;\n    g_aprgPotionStealthUntil = -1.0;\n    g_aprgPotionStimUntil = -1.0;\n    g_aprgPotionStimDrainAt = -1.0;\n    g_aprgPotionTargetCaster = null;\n    g_aprgPotionTargetCasterGroup = UnitGroupEmpty();\n    g_aprgPotionOrderTrigger = null;\n    g_aprgPotionDropPoint = null;\n    g_aprgPotionDropsLeft = 0;\n    g_aprgPotionNextDropTime = -1.0;\n    g_aprgPotionQueueKind[0] = 0;\n    g_aprgPotionQueueKind[1] = 0;\n    g_aprgPotionQueueResolvedUnitType[0] = \"\";\n    g_aprgPotionQueueResolvedUnitType[1] = \"\";\n    g_aprgPotionQueueTotal[0] = 0;\n    g_aprgPotionQueueTotal[1] = 0;\n    g_aprgPotionQueueDone[0] = 0;\n    g_aprgPotionQueueDone[1] = 0;\n    g_aprgPotionQueueStarted[0] = 0.0;\n    g_aprgPotionQueueStarted[1] = 0.0;\n    g_aprgPotionAutoUnits = UnitGroupEmpty();\n    g_aprgPotionAutoSpellcasters = UnitGroupEmpty();\n    g_aprgPotionAutoLeviathans = UnitGroupEmpty();\n    g_aprgPotionLeviathanSpawnTrigger = null;\n    g_aprgPotionAutoCursor = 0;\n    g_aprgPotionAutoNextRetarget = 0.0;\n\n    g_aprgTerranContractStructureResolved = false;\n    g_aprgZergContractStructureResolved = false;\n    g_aprgProtossContractStructureResolved = false;\n    g_aprgMercenaryBuildsInitialized = false;\n    g_aprgShopKerrigan = null;\n    g_aprgShopKerriganType = \"\";\n    g_aprgShopKerriganDeathTime = -1.0;\n    g_aprgShopKerriganDeathPoint = null;\n    g_aprgShopKerriganRespawnPoint = null;\n    g_aprgShopKerriganPositioned = false;\n    g_aprgShopNova = null;\n    g_aprgShopNovaGiven = false;\n    g_aprgShopKerriganVerifyAt = -1.0;\n    g_aprgShopKerriganNextRetryAt = -1.0;\n    g_aprgMeatGrinderHead = 0;\n    g_aprgMeatGrinderTail = 0;\n    g_aprgMeatGrinderQueued = 0;\n    g_aprgCloneRetargetRemaining = 0;\n    g_aprgCloneTargetCacheActive = false;\n    g_aprgCloneTargetBuildings = UnitGroupEmpty();\n    g_aprgCloneTargetMobile = UnitGroupEmpty();\n    g_aprgNextGeneratedHeroAbilityTime = now + 3.0;\n    g_aprgNextEnemyZagaraFatalCheckTime = now + 0.5;\n    g_aprgNextFriendlyAutonomousAbilityTime = now + 0.5;\n    g_aprgFriendlyAirAbilityCursor = 0;\n    g_aprgFriendlyCloneAbilityCursor = 0;\n    g_aprgFriendlySupportAbilityCursor = 0;\n    g_aprgFriendlyZombieAbilityCursor = 0;\n    g_aprgNextEnemyAbilityTime = now + 1.0;\n    g_aprgEnemyAbilityCursor = 0;\n    g_aprgNextQueenAbilityTime = now + 1.0;\n    g_aprgNextMineralThiefTime = now + RandomFixed(1.0, 30.0);\n    g_aprgNextActiveEnemyScanTime = now + 5.0;\n    g_aprgNextJetpackWaveTime = 120.0;\n    g_aprgJetpackWaveIndex = 0;\n    g_aprgNextZagaraBanelingTime = 600.0;\n    g_aprgNextZagaraBanelingRetargetTime = now + 1.0;\n    g_aprgZagaraBanelingRetargetCursor = 0;\n    g_aprgZagaraBanelingWaveIndex = 0;\n    g_aprgFarseersGiven = false;\n    g_aprgFarseersMacroRefreshGiven = false;\n    g_aprgAlwaysVisibleCount = 0;\n    g_aprgActiveEnemyCursor = 0;\n    g_aprgNextActiveEnemyOrderTime = now + 120.0;\n\n    g_aprgGoldenFleet = UnitGroupEmpty();\n    g_aprgTrueGoldenFleet = UnitGroupEmpty();\n    g_aprgTrueGoldenPhoenixes = UnitGroupEmpty();\n    g_aprgTrueGoldenOracles = UnitGroupEmpty();\n    g_aprgTrueGoldenSpawned = false;\n    g_aprgTrueGoldenAttackingBase = false;\n    g_aprgTrueGoldenRetries = 0;\n    g_aprgTrueGoldenMothership = null;\n    g_aprgDiamondbackWanderers = UnitGroupEmpty();\n    g_aprgBrakkArmy = UnitGroupEmpty();\n    g_aprgBaseLeviathanSpawnedUnits = UnitGroupEmpty();\n    g_aprgOrlanSCVs = UnitGroupEmpty();\n    g_aprgHostileRaiders = UnitGroupEmpty();\n    g_aprgHostilePatrollers = UnitGroupEmpty();\n    g_aprgHeroesOfStormUnits = UnitGroupEmpty();\n    g_aprgSlaySpawnedEnemies = UnitGroupEmpty();\n    g_aprgBanelingStreamUnits = UnitGroupEmpty();\n    g_aprgZagaraBanelingUnits = UnitGroupEmpty();\n    g_aprgNextBanelingStreamRetargetTime = now + 8.0;\n    g_aprgVoidThrashers = UnitGroupEmpty();\n    g_aprgVoidThrasherVisionCount = 0;\n    g_aprgClonedUnits = UnitGroupEmpty();\n    g_aprgNextCloneRetargetTime = now + 10.0;\n    g_aprgBuildingOverchargeProcessed = UnitGroupEmpty();\n    g_aprgMiraMercenaries = UnitGroupEmpty();\n    g_aprgAlliedSupport = UnitGroupEmpty();\n    g_aprgPurifierAllianceReinforcements = UnitGroupEmpty();\n    g_aprgAirSupportUnits = UnitGroupEmpty();\n    g_aprgAlliedZombies = UnitGroupEmpty();\n    g_aprgZombieSpawnHead = 0;\n    g_aprgZombieSpawnTail = 0;\n    g_aprgZombieSpawnCount = 0;\n    g_aprgSpeedyProcessed = UnitGroupEmpty();\n    g_aprgEnergyOverloadProcessed = UnitGroupEmpty();\n    g_aprgEliteProcessed = UnitGroupEmpty();\n    g_aprgJuggernautProcessed = UnitGroupEmpty();\n    g_aprgMercenaryHpProcessed = UnitGroupEmpty();\n    g_aprgBurrowedZerglings = UnitGroupEmpty();\n    g_aprgBlinkBlessProcessed = UnitGroupEmpty();\n    g_aprgBlinkCatalogPrepared = false;\n    g_aprgBlinkMutProcessed = UnitGroupEmpty();\n    g_aprgPowerOverwhelmingProcessed = UnitGroupEmpty();\n    g_aprgDrakkenDrillProcessed = UnitGroupEmpty();\n    g_aprgDrakkenDataUnlocked = false;\n    g_aprgEnemyMutationDrill = null;\n    g_aprgEnemyDrillNextInterrupt = -1.0;\n    g_aprgEnemyDrillResumeTime = -1.0;\n    g_aprgJetpacksProcessed = UnitGroupEmpty();\n    g_aprgTowerDefenseProbes = UnitGroupEmpty();\n    g_aprgAirSupportCarriers = UnitGroupEmpty();\n    g_aprgArchonCannonArchons = UnitGroupEmpty();\n    g_aprgMaddeningShadeUnits = UnitGroupEmpty();\n    g_aprgTaldarimRaiders = UnitGroupEmpty();\n    g_aprgAlliedTargetsThisMinute = UnitGroupEmpty();\n    g_aprgAlliedTargetBlacklist = UnitGroupEmpty();\n    g_aprgCombatWorkersProcessed = UnitGroupEmpty();\n    g_aprgGlassCannonsProcessed = UnitGroupEmpty();\n    g_aprgNexusShieldProcessed = UnitGroupEmpty();\n    g_aprgNexusShieldFirstDamageWarped = false;\n    g_aprgNexusShieldHalfShieldsWarped = false;\n    g_aprgNexusShieldDepletedWarped = false;\n    g_aprgTorrasque = null;\n    g_aprgTorrasqueRespawnTime = -1.0;\n    g_aprgTorrasqueFirstTime = -1.0;\n    g_aprgTorrasqueNextRetargetTime = -1.0;\n    g_aprgTorrasqueProgressPoint = null;\n    g_aprgTorrasqueProgressTime = -1.0;\n    g_aprgTorrasqueDeaths = 0;\n    g_aprgGargantuanProcessed = UnitGroupEmpty();\n    g_aprgBroodEvolutionStage1 = UnitGroupEmpty();\n    g_aprgBroodEvolutionStage2 = UnitGroupEmpty();\n    g_aprgRaynorRepairSCVs = UnitGroupEmpty();\n    g_aprgPurifier = null;\n    g_aprgPurifierEscort = UnitGroupEmpty();\n    g_aprgPurifierSpawned = false;\n    g_aprgPurifierCrackerIssued = false;\n    g_aprgPurifierHalfHealthWarped = false;\n    g_aprgPurifierBeamStopTime = -1.0;\n    g_aprgNextPurifierEscortTime = -1.0;\n    g_aprgNextPurifierGroundWaveTime = -1.0;\n    g_aprgNextPurifierMoveRefreshTime = -1.0;\n    g_aprgPurifierRevealRegion = null;\n    g_aprgPurifierRevealer = null;\n    g_aprgPurifierAlliance = null;\n    g_aprgPurifierAllianceOwner = -1;\n    g_aprgPurifierAllianceSpawned = false;\n    g_aprgPurifierAllianceHalfHealthWarped = false;\n    g_aprgNextPurifierAllianceEscortTime = -1.0;\n    g_aprgNextPurifierAllianceGroundWaveTime = -1.0;\n    g_aprgNextPurifierAllianceMoveTime = -1.0;\n    g_aprgNextPurifierAllianceCrackerTime = -1.0;\n    g_aprgPurifierAllianceBeamStopTime = -1.0;\n    g_aprgReaperBlitzBusy = false;\n    g_aprgDehakaPackUnits = UnitGroupEmpty();\n    g_aprgDehakaPackHero = null;\n    g_aprgNextDehakaPackTime = -1.0;\n    g_aprgNextDehakaRetargetTime = -1.0;\n    g_aprgNextDehakaHeroCheckTime = -1.0;\n    g_aprgNextArgumentsTime = -1.0;\n    g_aprgNextMiraAttackTime = -1.0;\n    g_aprgMiraMercenariesSpawned = false;\n    g_aprgMiraMercenariesPurchased = false;\n    g_aprgRichMineralsApplied = false;\n    g_aprgRichVespeneApplied = false;\n    g_aprgNextRichResourceRefreshTime = now + 5.0;\n    g_aprgResourceSwapBusy = false;\n    g_aprgResourceSwapInitialized = false;\n    g_aprgResourceSwapMinerals = 0;\n    g_aprgResourceSwapVespene = 0;\n    g_aprgGargantuanPlayerProcessed = UnitGroupEmpty();\n    g_aprgPermanentStimProcessed = UnitGroupEmpty();\n    g_aprgImmortalImmortalsProcessed = UnitGroupEmpty();\n    g_aprgNextInvasionFleetDropTime = 300.0;\n    g_aprgHyperionUsed = false;\n    g_aprgLeviathanUsed = false;\n    g_aprgLurkerDefenseGiven = false;\n    g_aprgOdinGiven = false;\n    g_aprgNextPlayerOdinNukeCheckTime = 0.0;\n    g_aprgAssemblyCatalogApplied = false;\n    g_aprgHordeCatalogApplied = false;\n    g_aprgMutationCatalogApplied = false;\n    g_aprgUnlimitedPowerCatalogApplied = false;\n    g_aprgNextMercenaryCooldownWatchTime = 0.0;\n    g_aprgMercenaryCatalogApplied = false;\n    g_aprgMercenaryDamageBusy = false;\n    g_aprgConcussedShellsApplied = false;\n    g_aprgTaldarimAnnounced = false;\n    g_aprgTaldarimAlarakSpawned = false;\n    g_aprgNextTaldarimWaveTime = 1200.0;\n    g_aprgNextTaldarimRetargetTime = 1200.0;\n    g_aprgTaldarimWaveIndex = 0;\n    g_aprgBurrowedZerglingsSpawned = 0;\n    g_aprgBurrowedZerglingAttempts = 0;\n    g_aprgSniperThorSpawned = false;\n    g_aprgSniperThorRetries = 0;\n    g_aprgSniperThor = null;\n    g_aprgSniperThorDefenseAttackOrdered = false;\n    g_aprgTowerDefenseAttempts = 0;\n\n    g_aprgNextDestructionTime = 600.0;\n    g_aprgDestructionStarted = false;\n    g_aprgNextGoldenRetargetTime = now;\n    g_aprgGoldenPatrolIndex = 0;\n    g_aprgGoldenSafetyRetreatCooldown = now;\n    g_aprgNextTrueGoldenRetargetTime = now;\n    g_aprgTrueGoldenPatrolIndex = 0;\n    g_aprgTrueGoldenSafetyRetreatCooldown = now;\n    g_aprgNextTrueGoldenPhoenixOrbitTime = now;\n    g_aprgNextTrueGoldenOracleTime = now;\n    g_aprgNextRaidRetargetTime = now;\n    g_aprgNextHeroesOfStormDefenseAttackTime = 240.0;\n    g_aprgNextHeroesOfStormPatrolTime = 300.0;\n    g_aprgNextDropPodTime = now + RandomFixed(20.0, 40.0);\n    g_aprgNextDarkTemplarTime = now + RandomFixed(60.0, 160.0);\n    g_aprgDarkTemplarWaveIndex = 0;\n    g_aprgNextEnergyLeakTime = now + 3.0;\n    g_aprgNextLeviathanTime = 0.0;\n    g_aprgLeviathanRampStartTime = -1.0;\n    g_aprgNextAirSupportTime = now + 60.0;\n    g_aprgNextLostVikingTime = now + 60.0;\n    g_aprgNextWarfieldTime = now + 30.0;\n    g_aprgNextWarfieldBurstTime = now + 60.0;\n    g_aprgWarfieldNormalDropCount = 0;\n    g_aprgFriendlyDrillVOCued = false;\n    g_aprgOrlanFirstHitVOCued = false;\n    g_aprgOrlanDestroyedVOCued = false;\n    g_aprgPurifierApproachVOCued = false;\n    g_aprgPurifierAllyVOCued = false;\n    g_aprgLeviathanApproachVOCued = false;\n    g_aprgLeviathanParkVOCued = false;\n    g_aprgHostileZombieVOCued = false;\n    g_aprgAirSupportVOCued = false;\n    g_aprgDropPodVOCount = 0;\n    g_aprgDropPodVOChoice = RandomInt(0, 5);\n    g_aprgDropPodVOPending = false;\n    g_aprgDropPodVORelease = -1.0;\n    g_aprgDropPodVOPoint = null;\n    g_aprgDropPodVOOwner = -1;\n    g_aprgWarfieldVOHead = 0;\n    g_aprgWarfieldVOTail = 0;\n    g_aprgWarfieldVOCount = 0;\n    g_aprgWarfieldVONextTime = now;\n    g_aprgVOTestRunning = false;\n    g_aprgVOTestStartedOnce = false;\n    g_aprgVOTestStartTicks = 0;\n    g_aprgVOStopAt = -1.0;\n    g_aprgVOStopTransmission = -1;\n    g_aprgVOStopSound = null;\n    g_aprgNextDecayTime = now + 1.0;\n    g_aprgNextRapidEvolutionTime = now + 5.0;\n    g_aprgNextCompoundTime = now + 30.0;\n    g_aprgNextWraithTime = now + 60.0;\n    g_aprgNextVoidThrasherTime = -1.0;\n    g_aprgNextVikingRaidTime = now + RandomFixed(20.0, 180.0);\n    g_aprgResourcePickupsSpawned = false;\n    g_aprgResourcePickupCount = 0;\n    g_aprgMarauderKillTeamsSpawned = false;\n    g_aprgMarauderKillTeamUnits = UnitGroupEmpty();\n    g_aprgMarauderKillTeamOne = UnitGroupEmpty();\n    g_aprgMarauderKillTeamTwo = UnitGroupEmpty();\n    g_aprgNextMarauderKillTeamRetargetTime = -1.0;\n    g_aprgNextNukeTime = now + 30.0;\n    g_aprgNukePending = false;\n    g_aprgNukeFinalWarningShown = false;\n    g_aprgPendingNukePoint = null;\n    g_aprgPendingNukeOwner = -1;\n    g_aprgNukeIndicator = null;\n    for (g_aprgGoldenRetries = 0; g_aprgGoldenRetries < APRG_MAX_DEAD_MAN_NUKES; g_aprgGoldenRetries += 1) {\n        g_aprgDeadManNukeState[g_aprgGoldenRetries] = 0;\n        g_aprgDeadManNukePoint[g_aprgGoldenRetries] = null;\n        g_aprgDeadManNukeTime[g_aprgGoldenRetries] = 0.0;\n        g_aprgDeadManNukeIndicator[g_aprgGoldenRetries] = null;\n    }\n    g_aprgGoldenRetries = 0;\n    g_aprgNextArmsRaceTime = now + 120.0;\n    g_aprgNextHeroRegenerationTime = now + 1.0;\n    g_aprgNextHordeLarvaTime = now + 33.0;\n    g_aprgArmsRaceStacks = 0;\n    g_aprgNextGorgonBlessingTime = now + 60.0;\n    g_aprgNextGorgonMutationTime = now + 60.0;\n    g_aprgNextTowerDefenseTime = now + 30.0;\n    g_aprgTychusDeathTime = -1.0;\n    g_aprgNextEnemyRapidEvolutionTime = now + 5.0;\n    g_aprgNextAlliedTargetRotationTime = now + 180.0;\n    g_aprgNextInflatableTime = now + 12.0;\n    g_aprgRaynorHyperion = null;\n    g_aprgRaynorHomePoint = null;\n    g_aprgRaynorNextFlybyTime = -1.0;\n    g_aprgRaynorFlybyDeadline = -1.0;\n    g_aprgRaynorNextRepairDropTime = -1.0;\n    g_aprgRaynorFlybyActive = false;\n    g_aprgRaynorStarted = false;\n    g_aprgRaynorDestroyed = false;\n    g_aprgRaynorFlybyState = 0;\n    g_aprgRaynorTargetPoint = null;\n    g_aprgRaynorSafePoint = null;\n    g_aprgRaynorEarliestNextFlybyTime = -1.0;\n    g_aprgRaynorNextMoveRefreshTime = -1.0;\n    g_aprgRaynorLastObservedLife = -1.0;\n    g_aprgRaynorFlybyStartLife = -1.0;\n    g_aprgRaynorRepairStallTicks = 0;\n    g_aprgFirePowerStacks = 0;\n    g_aprgDefenderBonusDamageBusy = false;\n\n    APRG_CacheFixedPatrolPoints(APRG_GetPrimaryPlayer());\n\n    g_aprgTickTrigger = TriggerCreate(\"APRG_Tick_Func\");\n    TriggerAddEventTimePeriodic(g_aprgTickTrigger, 1.0, c_timeGame);\n    return true;\n}"
+    },
+    "APRG_FastBoonTick_Func": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 20007,
+      "code": "\nbool APRG_FastBoonTick_Func(bool testConds, bool runActions) {\n    int player;\n    fixed now;\n    if (!runActions || !g_aprgStarted) { return true; }\n    player = APRG_GetPrimaryPlayer();\n    now = GameGetMissionTime();\n    APRG_CaptureMutatorHomeCenters();\n    APRG_ProtectGatesSupplyToken();\n\n    if (APRG_PlayerMacroBaseReady(player) && (g_aprgMissionFlags & APRG_MISSION_FLAG_LEVIATHAN_OUTSIDE_BASE) != 0) { APRG_TickBaseLeviathanBurst(player, now); }\n    if (APRG_HasExtension2(APRG_EXT2_BOON_AIUR_RECRUITMENT)) { APRG_TickForAiurPending(player, now); }\n    if (APRG_HasExtension4(APRG_EXT4_BOON_HIT_AND_RUN)) { APRG_TickHitAndRun(player); }\n    if (\n        APRG_HasExtension2(APRG_EXT2_BOON_AIUR_RECRUITMENT) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_PURIFIER_ALLIANCE)\n    ) { APRG_ProcessAllyWarpQueue(player, now); }\n    if (APRG_PlayerMacroBaseReady(player) && (APRG_HasExtension3(APRG_EXT3_MUT_PURIFIER) || APRG_HasExtension2(APRG_EXT2_MUT_NEXUS_SHIELD))) { APRG_ProcessPurifierHostileWarpQueue(player, now); }\n    APRG_TickRegenerativeAberrations(player, now);\n    APRG_TickInvasionFleet(player, now);\n    APRG_TickPotionSpawnQueues(player, now);\n    APRG_TickSoft(player, now);\n    APRG_SyncBoyfriendCloak();\n    APRG_TickTransferredTechs(player, now);\n    if (g_aprgLoveGathering || g_aprgLoveEndTime >= 0.0) { APRG_TickNovaRomance(player, now); }\n    APRG_ExtraTick(player, now);\n    APRG_TickNydusWorms(player, now);\n    if (g_aprgMeatGrinderQueued > 0) { APRG_ProcessMeatGrinderQueue(); }\n    if (g_aprgZombieSpawnCount > 0) { APRG_ProcessZombieSpawnQueue(player); }\n\n    if (g_aprgFastPhase == 0) { APRG_TickContractStructures(player); APRG_TickFastDelivery(player); }\n    else if (g_aprgFastPhase == 1) { APRG_TickMercenaryUpgrades(player); }\n    else if (g_aprgFastPhase == 2) { APRG_TickShopKerrigan(player, now); APRG_TickShopNova(player); APRG_TickNovaRomance(player, now); }\n    else if (g_aprgFastPhase == 3) { APRG_TickFriendlyAutonomousAbilities(player, now); }\n    else if (g_aprgFastPhase == 4) {\n        if (now >= g_aprgNextVoidEntityReconcileTime) {\n            APRG_ReconcileMutationEnemyVoidEntity();\n            g_aprgNextVoidEntityReconcileTime = now + 2.0;\n        }\n        APRG_TickEnemyCombatAbilities(player, now);\n    }\n    else if (g_aprgFastPhase == 5) { APRG_TickQueenTransfusions(player, now); APRG_TickEnergizedQueens(player, now); }\n    else if (g_aprgFastPhase == 6) {\n        if (APRG_HasExtension(APRG_EXT_BLESS_BLINK)) { APRG_ApplyBlinkBlessing(player); }\n        if (APRG_HasExtension3(APRG_EXT3_BOON_MOBILE_SIEGE)) { APRG_ApplyMobileSiege(player); }\n    }\n    else if (g_aprgFastPhase == 7 && APRG_PlayerMacroBaseReady(player) && APRG_HasExtension2(APRG_EXT2_MUT_GARGANTUAN_ENEMIES)) { APRG_ApplyGargantuanEnemies(player); }\n    else if (g_aprgFastPhase == 8 && g_aprgMaskF != 0 && now >= g_aprgNextNewBoonStatsTime) {\n        APRG_ApplyNewBoonStats(player);\n        g_aprgNextNewBoonStatsTime = now + 2.0;\n    }\n    else if (g_aprgFastPhase == 9) { APRG_TickPermanentStimpack(player); }\n    APRG_EraFlushDirty();\n    g_aprgFastPhase = (g_aprgFastPhase + 1) % 10;\n    return true;\n}"
+    },
+    "APRG_ActivateEffects": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 20145,
+      "code": "\nvoid APRG_ActivateEffects(int player) {\n    if (g_aprgEffectsActivated) {\n        return;\n    }\n    g_aprgEffectsActivated = true;\n    APRG_RepairMissionObjectiveVisibility();\n    APRG_CoopInit();\n    APRG_ExtraInit();\n    APRG_EraInit();\n    APRG_FastDeliveryInit();\n\n    APRG_EnsurePlayerInterceptorCost(player);\n    APRG_EnableLeviathanArmySelection(player);\n\n    // Karass is a campaign hero whose catalog entry does not consistently carry\n    // the ArmySelect flag. Campaign F2 logic reads the base catalog through\n    // c_playerAny, so set both that value and the player-specific override.\n    if (CatalogEntryIsValid(c_gameCatalogUnit, \"AP_Karass\")) {\n        CatalogFieldValueSet(c_gameCatalogUnit, \"AP_Karass\", \"FlagArray[ArmySelect]\", c_playerAny, \"1\");\n        CatalogFieldValueSet(c_gameCatalogUnit, \"AP_Karass\", \"FlagArray[ArmySelect]\", player, \"1\");\n    }\n\n    g_aprgFastPhase = 0;\n    g_aprgNextVoidEntityReconcileTime = 0.0;\n    g_aprgNextBoonCombatStatsTime = 0.0;\n    g_aprgNextNewBoonStatsTime = 0.0;\n    g_aprgFastBoonTrigger = TriggerCreate(\"APRG_FastBoonTick_Func\");\n    TriggerAddEventTimePeriodic(g_aprgFastBoonTrigger, 0.1, c_timeGame);\n\n    if (APRG_HasExtension(APRG_EXT_MUT_NUCLEAR_WORKERS)) {\n        // Exact expiry effects only: ordinary combat damage adds no new work.\n        g_aprgWorkerExpiryTrigger = TriggerCreate(\"APRG_KillTrackerDamage_Func\");\n        TriggerAddEventUnitDamaged(g_aprgWorkerExpiryTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, \"MULEFate\");\n        TriggerAddEventUnitDamaged(g_aprgWorkerExpiryTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, \"AP_MULEFate\");\n    }\n    if (\n        APRG_HasExtension2(APRG_EXT2_BOON_FIRE_POWER) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_BROODLING_EVOLUTION) ||\n        APRG_HasExtension3(APRG_EXT3_BOON_STRETCHY_SPINES) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_KILL_STREAK)\n    ) {\n        g_aprgKillTrackerTrigger = TriggerCreate(\"APRG_KillTrackerDamage_Func\");\n        TriggerAddEventUnitDamaged(g_aprgKillTrackerTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (\n        APRG_HasExtension4(APRG_EXT4_BOON_REFLECTIVE_CARAPACE) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_ZERGLING_INFESTATION) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_REAPER_BLITZ) || APRG_HasExtension3(APRG_EXT3_BOON_UNSTABLE_COLOSSI)\n    ) {\n        g_aprgNewBoonDamageTrigger = TriggerCreate(\"APRG_NewBoonDamage_Func\");\n        TriggerAddEventUnitDamaged(g_aprgNewBoonDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (\n        APRG_HasExtension4(APRG_EXT4_BOON_GOLIATHS_ONLINE) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_HYPERION) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_LEVIATHAN)\n    ) {\n        g_aprgNewBoonTrainTrigger = TriggerCreate(\"APRG_NewBoonTrain_Func\");\n        TriggerAddEventUnitTrainProgress(g_aprgNewBoonTrainTrigger, null, c_unitProgressStageComplete);\n    }\n\n    if (\n        APRG_HasMutation(APRG_MUT_ZOMBIES) ||\n        APRG_HasBlessing(APRG_BLESS_ZOMBIES) ||\n        APRG_HasBlessing(APRG_BLESS_EXPLOSIVE_ARMOR) ||\n        APRG_HasExtension(APRG_EXT_MUT_NO_DEATHS_ALLOWED) ||\n        APRG_HasExtension(APRG_EXT_MUT_VICTORY_TEMPORARY) ||\n        APRG_HasExtension(APRG_EXT_MUT_NUCLEAR_WORKERS) ||\n        APRG_HasBlessing(APRG_BLESS_INSTANT_WORKERS) ||\n        (g_aprgMissionFlags & APRG_MISSION_FLAG_INITIAL_CONCH) != 0 ||\n        APRG_HasExtension(APRG_EXT_BLESS_BOUNTY_KILLS) ||\n        APRG_HasExtension(APRG_EXT_BLESS_ANOTHER_GORGON) ||\n        APRG_HasExtension(APRG_EXT_MUT_ANOTHER_GORGON) ||\n        APRG_HasExtension2(APRG_EXT2_BLESS_GLORIOUS_MARTYRS) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_CHAIN_REACTION) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_AIUR_RECRUITMENT) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_FIRE_POWER) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_ROACHLING_MINES) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_BROODLING_EVOLUTION) ||\n        APRG_HasExtension3(APRG_EXT3_BOON_MADDENING_SHADES) ||\n        APRG_HasExtension3(APRG_EXT3_MUT_NUCLEAR_STRUCTURES) ||\n        APRG_HasExtension3(APRG_EXT3_MUT_HYBRID_RESEARCH) ||\n        APRG_HasExtension3(APRG_EXT3_MUT_ZOMBIE_APOCALYPSE) ||\n        APRG_HasExtension3(APRG_EXT3_MUT_COMBAT_PAY) ||\n        APRG_HasExtension3(APRG_EXT3_BOON_STRETCHY_SPINES) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_INFANTRY_REINFORCEMENTS) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_ACIDIC_LANDING_MARKERS) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_RECYCLED_ARMOR) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_DEAD_MAN_SWITCH) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_CELL_DIVISION) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_ZERGLING_INFESTATION) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_KILL_STREAK)\n    ) {\n        g_aprgDeathTrigger = TriggerCreate(\"APRG_Death_Func\");\n        TriggerAddEventUnitDied(g_aprgDeathTrigger, null);\n        g_aprgTimedLifeCreatedTrigger = TriggerCreate(\"APRG_TimedLifeCreated_Func\");\n        TriggerAddEventUnitCreated(g_aprgTimedLifeCreatedTrigger, null, null, null);\n    }\n    if (APRG_HasExtension(APRG_EXT_BLESS_HORDE_MODE)) {\n        g_aprgHordeTrainTrigger = TriggerCreate(\"APRG_HordeTrain_Func\");\n        TriggerAddEventUnitTrainProgress(g_aprgHordeTrainTrigger, null, c_unitProgressStageComplete);\n        g_aprgHordeCreatedTrigger = TriggerCreate(\"APRG_HordeCreated_Func\");\n        TriggerAddEventUnitCreated(g_aprgHordeCreatedTrigger, null, null, null);\n    }\n    if (APRG_HasMutation(APRG_MUT_FORCED_VARIETY)) {\n        g_aprgForcedVarietyTrigger = TriggerCreate(\"APRG_ForcedVariety_Func\");\n        TriggerAddEventUnitTrainProgress(g_aprgForcedVarietyTrigger, null, c_unitProgressStageComplete);\n    }\n    if (\n        APRG_HasExtension(APRG_EXT_BLESS_OCCASIONAL_THOR) ||\n        APRG_HasExtension(APRG_EXT_BLESS_OCCASIONAL_ULTRALISK) ||\n        APRG_HasExtension(APRG_EXT_BLESS_OCCASIONAL_COLOSSUS) ||\n        APRG_HasExtension(APRG_EXT_BLESS_UNEXPECTED_EVOLUTION)\n    ) {\n        g_aprgOccasionalBlessingTrigger = TriggerCreate(\"APRG_OccasionalBlessing_Func\");\n        TriggerAddEventUnitTrainProgress(g_aprgOccasionalBlessingTrigger, null, c_unitProgressStageComplete);\n    }\n    if (APRG_HasExtension2(APRG_EXT2_BLESS_REFLECTIVE_ARMOR)) {\n        g_aprgReflectiveArmorTrigger = TriggerCreate(\"APRG_ReflectiveArmor_Func\");\n        TriggerAddEventUnitDamaged(g_aprgReflectiveArmorTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (APRG_HasExtension2(APRG_EXT2_MUT_TORRASQUE)) {\n        g_aprgTorrasqueDamageTrigger = TriggerCreate(\"APRG_TorrasqueDamage_Func\");\n        TriggerAddEventUnitDamaged(g_aprgTorrasqueDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (APRG_MercenaryUpgradeStacks(0) > 0) {\n        g_aprgMercenaryDamageTrigger = TriggerCreate(\"APRG_MercenaryDamage_Func\");\n        TriggerAddEventUnitDamaged(g_aprgMercenaryDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (APRG_HasExtension2(APRG_EXT2_BOON_DEFENDER) || APRG_HasExtension3(APRG_EXT3_BOON_MISSILE_DEFENSE)) {\n        g_aprgDefenderDamageTrigger = TriggerCreate(\"APRG_DefenderDamage_Func\");\n        TriggerAddEventUnitDamaged(g_aprgDefenderDamageTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (\n        APRG_HasExtension2(APRG_EXT2_BOON_CLONING_TECHNOLOGY) ||\n        APRG_HasExtension2(APRG_EXT2_BOON_SHIELDS_FOR_ALL) ||\n        APRG_HasExtension3(APRG_EXT3_BOON_GARGANTUAN_UNITS) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_GOLIATHS_ONLINE) ||\n        APRG_HasExtension4(APRG_EXT4_BOON_MEAT_GRINDER)\n    ) {\n        g_aprgCloningTrigger = TriggerCreate(\"APRG_Cloning_Func\");\n        TriggerAddEventUnitTrainProgress(g_aprgCloningTrigger, null, c_unitProgressStageComplete);\n        g_aprgProductionCreatedTrigger = TriggerCreate(\"APRG_ProductionCreated_Func\");\n        TriggerAddEventUnitCreated(g_aprgProductionCreatedTrigger, null, null, null);\n    }\n    if (APRG_HasBlessing(APRG_BOON_ENHANCED_CONTROL)) {\n        g_aprgEnhancedControlTrigger = TriggerCreate(\"APRG_EnhancedControl_Func\");\n        TriggerAddEventUnitChangeOwner(g_aprgEnhancedControlTrigger, null);\n    }\n    if (APRG_HasBlessing(APRG_BOON_BANSHEE_SWARM)) {\n        g_aprgBansheeSwarmTrigger = TriggerCreate(\"APRG_BansheeSwarm_Func\");\n        TriggerAddEventUnitTrainProgress(g_aprgBansheeSwarmTrigger, null, c_unitProgressStageComplete);\n    }\n    if (APRG_HasExtension3(APRG_EXT3_BOON_CORROSIVE_CLAWS)) {\n        g_aprgCorrosiveClawsTrigger = TriggerCreate(\"APRG_CorrosiveClaws_Func\");\n        TriggerAddEventUnitDamaged(g_aprgCorrosiveClawsTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (APRG_HasExtension3(APRG_EXT3_BOON_ARCHON_CANNONS)) {\n        g_aprgArchonCannonsTrigger = TriggerCreate(\"APRG_ArchonCannons_Func\");\n        TriggerAddEventUnitDamaged(g_aprgArchonCannonsTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (APRG_HasExtension3(APRG_EXT3_BOON_HYRDA_STORMS)) {\n        g_aprgHydraStormsTrigger = TriggerCreate(\"APRG_HydraStorms_Func\");\n        TriggerAddEventUnitDamaged(g_aprgHydraStormsTrigger, null, c_unitDamageTypeAny, c_unitDamageEither, null);\n    }\n    if (APRG_HasExtension3(APRG_EXT3_BOON_UNLIMITED_POWER)) {\n        APRG_ApplyUnlimitedPowerCatalog(player);\n    }\n    if (APRG_HasExtension2(APRG_EXT2_BOON_ROACH_INFESTATION)) { APRG_ApplyRoachInfestation(player); }\n    if (APRG_HasMutation(APRG_MUT_RISING_GAS_PRICES)) {\n        APRG_ApplyRisingGasPrices(player);\n    }\n    if (APRG_HasBlessing(APRG_BLESS_ASSEMBLY_LINE)) {\n        APRG_ApplyAssemblyCatalog(player);\n    }\n    if (APRG_HasExtension(APRG_EXT_BLESS_HORDE_MODE)) {\n        APRG_ApplyHordeCatalog(player);\n    }\n    if (g_aprgMercenaryUpgradePacked > 0 || g_aprgMercenaryUpgradePacked2 > 0) {\n        APRG_ApplyMercenaryRecruitCatalog(player);\n    }\n    if (APRG_HasMutation(APRG_MUT_LOW_QUALITY_MINERALS)) {\n        APRG_ApplyLowQualityMinerals();\n    }\n    if (APRG_HasBlessing(APRG_BLESS_FARSEERS)) {\n        APRG_GiveFarseers(player);\n    }\n    if (APRG_HasExtension3(APRG_EXT3_MUT_RESOURCE_SWAP)) {\n        APRG_InitializeResourceSwap(player);\n        g_aprgResourceSwapTrigger = TriggerCreate(\"APRG_ResourceSwap_Func\");\n        TriggerAddEventPlayerPropChange(g_aprgResourceSwapTrigger, player, c_playerPropMinerals);\n        TriggerAddEventPlayerPropChange(g_aprgResourceSwapTrigger, player, c_playerPropVespene);\n    }\n    if (APRG_HasExtension3(APRG_EXT3_BLESS_RICH_MINERALS) || APRG_HasExtension3(APRG_EXT3_BLESS_RICH_VESPENE)) {\n        APRG_ApplyRichResources(\n            player,\n            APRG_HasExtension3(APRG_EXT3_BLESS_RICH_MINERALS),\n            APRG_HasExtension3(APRG_EXT3_BLESS_RICH_VESPENE)\n        );\n        g_aprgRichMineralsApplied = APRG_HasExtension3(APRG_EXT3_BLESS_RICH_MINERALS);\n        g_aprgRichVespeneApplied = APRG_HasExtension3(APRG_EXT3_BLESS_RICH_VESPENE);\n    }\n}"
+    },
+    "APRG_PotionName": {
+      "file": "Slay the StarCraft v1.3.0\\Payload\\APRogue.galaxy",
+      "line": 22083,
+      "code": "string APRG_PotionName(int kind) {\n    if (kind == 2701) { return \"Apocalisk Support\"; }\n    if (kind == 2702) { return \"Aleksander Support\"; }\n    if (kind == 1) { return \"Mineral Reserves\"; }\n    if (kind == 2) { return \"Gas Reserves\"; }\n    if (kind == 3) { return \"Odin in a Bottle\"; }\n    if (kind == 4) { return \"Leviathan in a Bottle\"; }\n    if (kind == 5) { return \"Hyperion in a Bottle\"; }\n    if (kind == 6) { return \"Drop Pod Wave\"; }\n    if (kind == 7) { return \"Mass EMP\"; }\n    if (kind == 8) { return \"Tactical Nuke\"; }\n    if (kind == 9) { return \"Tosh's Miners\"; }\n    if (kind == 10) { return \"Stealth Protocol\"; }\n    if (kind == 11) { return \"Mass Stimpack\"; }\n    if (kind == 12) { return \"Spear of Adun Recharge\"; }\n    if (kind == 13) { return \"Second Kerrigan\"; }\n    if (kind == 14) { return \"Mercenary Favor\"; }\n    if (kind == 15) { return \"Guardian Matrix\"; }\n    if (kind == 16) { return \"Corruption Spores\"; }\n    if (kind == 17) { return \"Mass Marines\"; }\n    if (kind == 18) { return \"Mass Spellcasters\"; }\n    if (kind == 1901) { return \"Spawn 40 Marines\"; }\n    if (kind == 1902) { return \"Spawn 16 Marauders\"; }\n    if (kind == 1903) { return \"Spawn 20 Reapers\"; }\n    if (kind == 1904) { return \"Spawn 20 Hellions\"; }\n    if (kind == 1905) { return \"Spawn 7 Siege Tanks\"; }\n    if (kind == 1906) { return \"Spawn 8 Vikings\"; }\n    if (kind == 1907) { return \"Spawn 8 Banshees\"; }\n    if (kind == 1908) { return \"Spawn 4 Thors\"; }\n    if (kind == 1909) { return \"Spawn 20 Roaches\"; }\n    if (kind == 1910) { return \"Spawn 13 Hydralisks\"; }\n    if (kind == 1911) { return \"Spawn 10 Mutalisks\"; }\n    if (kind == 1912) { return \"Spawn 4 Ultralisks\"; }\n    if (kind == 1913) { return \"Spawn 20 Zealots\"; }\n    if (kind == 1914) { return \"Spawn 11 Stalkers\"; }\n    if (kind == 1915) { return \"Spawn 5 Immortals\"; }\n    if (kind == 1916) { return \"Spawn 5 Void Rays\"; }\n    if (kind == 1917) { return \"Spawn 4 Colossi\"; }\n    if (kind == 20) { return \"Mysterious Little Slime\"; }\n    if (kind == 21) { return \"Reverse Propagator\"; }\n    if (kind == 22) { return \"Royal Experience Cache (Small)\"; }\n    if (kind == 23) { return \"Royal Experience Cache (Medium)\"; }\n    if (kind == 24) { return \"Royal Experience Cache (Large)\"; }\n    if (kind == 1918) { return \"Spawn 10 High Templar\"; }\n    return \"Empty\";\n}"
+    }
+  },
+  "missing": [],
+  "source_scope": "All 8 current MERCENARY_GENERAL_UPGRADE_ITEMS and all 8 actual packed custom upgrades; no display-name inference.",
+  "stock_policy": "New 3 elite contracts retain one player-scoped non-replenishing stock. Any old stock/cooldown/squad duplication modifier needs an explicit exclusion for this owner decision."
+}

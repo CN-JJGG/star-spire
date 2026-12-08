@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CModel id="SpireOdinCoopBody" parent="AP_PS_Odin">
+        <Model value="Assets\COOP\Tychus\Units\Odin_Heavens_COOP\Odin_Heavens_COOP.m3"/>
+    </CModel>
+    <CActorEventMacro id="SpireOdinTouchdown">
+        <On Terms="Behavior.SpireOdinSling.On" Send="ModelSwap SpireOdinCoopBody"/>
+        <On Terms="Behavior.SpireOdinSling.Off" Send="AnimPlay Touchdown Birth NonLooping"/>
+        <On Terms="AnimPlay; AnimName Touchdown" Send="AnimSetTime Touchdown 0.875"/>
+    </CActorEventMacro>
+    <CActorUnit id="Odin">
+        <Macros value="SpireOdinTouchdown"/>
+    </CActorUnit>
+    <CActorUnit id="AP_Odin">
+        <Macros value="SpireOdinTouchdown"/>
+        <On index="70" Terms="Abil.AP_PS_OdinBarrage.SourceChannelStart" Send="AnimPlay LoopA Spell,00"/>
+        <On index="72" Terms="AnimDone; AnimName LoopA" Send="AnimPlay LoopB Spell,00"/>
+        <On index="73" Terms="AnimDone; AnimName LoopB" Send="AnimPlay LoopC Spell,00"/>
+        <On index="74" Terms="AnimDone; AnimName LoopC" Send="AnimPlay LoopD Spell,00"/>
+    </CActorUnit>
+</Catalog>

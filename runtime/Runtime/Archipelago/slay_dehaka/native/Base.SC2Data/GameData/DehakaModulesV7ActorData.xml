@@ -1,0 +1,425 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+  <CActorModel id="AP_DH_Proc_54_Zone_GroundVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_DH_YagdraFirebreathImpactSplat"/>
+    <Scale value="0.5,0.5,1"/>
+    <On Terms="Effect.AP_DH_Proc_54_Zone.Start; At Target" Send="Create"/>
+    <On Terms="Effect.AP_DH_Proc_54_Zone.Stop; At Target" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="TimerSet 3 ProcZoneEnd"/>
+    <On Terms="TimerExpired.ProcZoneEnd" Send="Destroy"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_93_Zone_GroundVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <Scale value="0.6666666666666666,0.6666666666666666,1"/>
+    <On Terms="Effect.AP_DH_Proc_93_Zone.Start; At Target" Send="Create"/>
+    <On Terms="Effect.AP_DH_Proc_93_Zone.Stop; At Target" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="TimerSet 3 ProcZoneEnd"/>
+    <On Terms="TimerExpired.ProcZoneEnd" Send="Destroy"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_95_Zone_GroundVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_DH_YagdraFirebreathImpactSplat"/>
+    <Scale value="0.6666666666666666,0.6666666666666666,1"/>
+    <On Terms="Effect.AP_DH_Proc_95_Zone.Start; At Target" Send="Create"/>
+    <On Terms="Effect.AP_DH_Proc_95_Zone.Stop; At Target" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="TimerSet 3 ProcZoneEnd"/>
+    <On Terms="TimerExpired.ProcZoneEnd" Send="Destroy"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_106_Zone_GroundVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_DH_YagdraFirebreathImpactSplat"/>
+    <Scale value="1.0,1.0,1"/>
+    <On Terms="Effect.AP_DH_Proc_106_Zone.Start; At Target" Send="Create"/>
+    <On Terms="Effect.AP_DH_Proc_106_Zone.Stop; At Target" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="TimerSet 4 ProcZoneEnd"/>
+    <On Terms="TimerExpired.ProcZoneEnd" Send="Destroy"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_28_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_28_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_50_ChainDamage2_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_50_ChainDamage2.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_50_ChainDamage1_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_50_ChainDamage1.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_50_ChainDamage0_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_50_ChainDamage0.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_51_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_51_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_52_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaAttackImpact"/>
+    <On Terms="Effect.AP_DH_Proc_52_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_54_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact"/>
+    <On Terms="Effect.AP_DH_Proc_54_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_58_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_58_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_65_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_65_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_70_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_70_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_93_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_93_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_94_NthDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_94_NthDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_95_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact"/>
+    <On Terms="Effect.AP_DH_Proc_95_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_96_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_96_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_100_ChainDamage1_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_100_ChainDamage1.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_100_ChainDamage0_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_100_ChainDamage0.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_106_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact"/>
+    <On Terms="Effect.AP_DH_Proc_106_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_107_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_107_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_127_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_127_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_127_Half_TickDamage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_127_Half_TickDamage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_131_ChainDamage1_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_131_ChainDamage1.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_131_ChainDamage0_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_131_ChainDamage0.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_131_Half_ChainDamage1_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_131_Half_ChainDamage1.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_131_Half_ChainDamage0_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_131_Half_ChainDamage0.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_132_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_132_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_132_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_132_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_142_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_142_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_142_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_142_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_149_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_149_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_149_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_149_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_150_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_150_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_150_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact"/>
+    <On Terms="Effect.AP_DH_Proc_150_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_151_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_151_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_151_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_151_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_152_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_152_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_152_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_152_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_154_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_154_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_154_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact"/>
+    <On Terms="Effect.AP_DH_Proc_154_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_155_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_155_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorModel id="AP_DH_Proc_155_Half_Damage_Visual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact"/>
+    <On Terms="Effect.AP_DH_Proc_155_Half_Damage.Start; At Target" Send="Create"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+  </CActorModel>
+  <CActorBeamSimple id="AP_DH_Proc_50_ChainDamage0_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_50_ChainDamage0_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_50_ChainDamage0" effectLaunch="AP_DH_Proc_50_ChainDamage0">
+    <Beam value="AP_DH_Proc_50_ChainDamage0_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_50_ChainDamage0.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_50_ChainDamage1_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_50_ChainDamage1_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_50_ChainDamage1" effectLaunch="AP_DH_Proc_50_ChainDamage1">
+    <Beam value="AP_DH_Proc_50_ChainDamage1_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_50_ChainDamage1.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_50_ChainDamage2_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_50_ChainDamage2_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_50_ChainDamage2" effectLaunch="AP_DH_Proc_50_ChainDamage2">
+    <Beam value="AP_DH_Proc_50_ChainDamage2_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_50_ChainDamage2.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_100_ChainDamage0_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_100_ChainDamage0_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_100_ChainDamage0" effectLaunch="AP_DH_Proc_100_ChainDamage0">
+    <Beam value="AP_DH_Proc_100_ChainDamage0_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_100_ChainDamage0.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_100_ChainDamage1_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_100_ChainDamage1_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_100_ChainDamage1" effectLaunch="AP_DH_Proc_100_ChainDamage1">
+    <Beam value="AP_DH_Proc_100_ChainDamage1_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_100_ChainDamage1.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_131_ChainDamage0_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_131_ChainDamage0_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_131_ChainDamage0" effectLaunch="AP_DH_Proc_131_ChainDamage0">
+    <Beam value="AP_DH_Proc_131_ChainDamage0_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_131_ChainDamage0.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_131_ChainDamage1_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_131_ChainDamage1_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_131_ChainDamage1" effectLaunch="AP_DH_Proc_131_ChainDamage1">
+    <Beam value="AP_DH_Proc_131_ChainDamage1_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_131_ChainDamage1.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_131_Half_ChainDamage0_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_131_Half_ChainDamage0_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_131_Half_ChainDamage0" effectLaunch="AP_DH_Proc_131_Half_ChainDamage0">
+    <Beam value="AP_DH_Proc_131_Half_ChainDamage0_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_131_Half_ChainDamage0.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorBeamSimple id="AP_DH_Proc_131_Half_ChainDamage1_Beam" parent="BeamSimpleAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcBeam"/>
+  </CActorBeamSimple>
+  <CActorAction id="AP_DH_Proc_131_Half_ChainDamage1_Arc" parent="GenericAttack" effectImpact="AP_DH_Proc_131_Half_ChainDamage1" effectLaunch="AP_DH_Proc_131_Half_ChainDamage1">
+    <Beam value="AP_DH_Proc_131_Half_ChainDamage1_Beam"/>
+    <BeamScope value="Effect"/>
+    <LaunchSiteOps Ops="SOpAttachCenter"/>
+    <ImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.AP_DH_Proc_131_Half_ChainDamage1.Start; At Caster" Send="Create"/>
+    <On Terms="ActorCreation" Send="TimerSet 0.25 ProcArcEnd"/>
+    <On Terms="TimerExpired.ProcArcEnd" Send="Destroy"/>
+  </CActorAction>
+  <CActorSimple id="AP_DH_V7_HeartTint">
+    <On Terms="Behavior.AP_DH_Module_0_Equipped.On; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartTint" Send="Create"/>
+    <On Terms="UnitBirth.*; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartTint" Send="Create"/>
+    <On Terms="UnitRevive.*; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartTint" Send="Create"/>
+    <On Terms="AbilMorph.*.Finish; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartTint" Send="Create"/>
+    <On Terms="Behavior.AP_DH_Module_0_Equipped.Off; ValidateUnit AP_DH_Module_0_Equipped_InfoAbsent" Send="Destroy"/>
+    <On Terms="AbilMorph.*.Finish; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types" Send="Destroy"/>
+    <On Terms="UnitDeath.*" Send="Destroy"/>
+    <On Terms="ActorOrphan" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetTintColor 255,226,205 0.2 OneShot APDH7Heart" Target="_Unit"/>
+    <On Terms="AbilMorph.*.Finish; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types" Send="SetTintColor 255,226,205 0.2 OneShot APDH7Heart" Target="_Unit"/>
+    <On Terms="UnitRevive.*; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types" Send="SetTintColor 255,226,205 0.2 OneShot APDH7Heart" Target="_Unit"/>
+    <On Terms="ActorDestruction" Send="ClearTintColor 0.2 APDH7Heart" Target="_Unit"/>
+  </CActorSimple>
+  <CActorModel id="AP_DH_V7_HeartGlow" parent="ModelAddition">
+    <Model value="AP_KerriganHeroGlowPurple"/>
+    <Scale value="0.16"/>
+    <Host Subject="_Unit"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Behavior.AP_DH_Module_0_Equipped.On; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartGlow" Send="Create"/>
+    <On Terms="UnitBirth.*; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartGlow" Send="Create"/>
+    <On Terms="UnitRevive.*; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartGlow" Send="Create"/>
+    <On Terms="AbilMorph.*.Finish; ValidateUnit AP_DH_Module_0_Equipped_InfoPresent; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; !ScopeContains AP_DH_V7_HeartGlow" Send="Create"/>
+    <On Terms="Behavior.AP_DH_Module_0_Equipped.Off; ValidateUnit AP_DH_Module_0_Equipped_InfoAbsent" Send="Destroy"/>
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types" Send="Destroy"/>
+    <On Terms="UnitDeath.*" Send="Destroy"/>
+    <On Terms="ActorOrphan" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetTintColor 255,150,80 0.2"/>
+  </CActorModel>
+  <CActorSimple id="AP_DH_V7_CarapaceTint">
+    <On Terms="Behavior.AP_DH_Module_1_Equipped.On; ValidateUnit AP_DH_Module_1_Equipped_InfoPresent; !ScopeContains AP_DH_V7_CarapaceTint" Send="Create"/>
+    <On Terms="UnitBirth.*; ValidateUnit AP_DH_Module_1_Equipped_InfoPresent; !ScopeContains AP_DH_V7_CarapaceTint" Send="Create"/>
+    <On Terms="UnitRevive.*; ValidateUnit AP_DH_Module_1_Equipped_InfoPresent; !ScopeContains AP_DH_V7_CarapaceTint" Send="Create"/>
+    <On Terms="AbilMorph.*.Finish; ValidateUnit AP_DH_Module_1_Equipped_InfoPresent; !ScopeContains AP_DH_V7_CarapaceTint" Send="Create"/>
+    <On Terms="Behavior.AP_DH_Module_1_Equipped.Off; ValidateUnit AP_DH_Module_1_Equipped_InfoAbsent" Send="Destroy"/>
+    <On Terms="UnitDeath.*" Send="Destroy"/>
+    <On Terms="ActorOrphan" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetTintColor 205,230,205 0.2 OneShot APDH7Carapace" Target="_Unit"/>
+    <On Terms="AbilMorph.*.Finish; ValidateUnit AP_DH_Module_1_Equipped_InfoPresent" Send="SetTintColor 205,230,205 0.2 OneShot APDH7Carapace" Target="_Unit"/>
+    <On Terms="UnitRevive.*; ValidateUnit AP_DH_Module_1_Equipped_InfoPresent" Send="SetTintColor 205,230,205 0.2 OneShot APDH7Carapace" Target="_Unit"/>
+    <On Terms="ActorDestruction" Send="ClearTintColor 0.2 APDH7Carapace" Target="_Unit"/>
+  </CActorSimple>
+</Catalog>

@@ -1,0 +1,695 @@
+{
+  "schema_version": 1,
+  "public_unit": "AP_InfestedStukov",
+  "prototype": "AP_SH_InfestedStukov",
+  "protocol": "?SlayStukovHero enabled unlock level ability_mask life damage armor energy_regen life_regen attack_speed",
+  "items": {
+    "slay_stukov_hero::unlock": {
+      "kind": "unlock",
+      "max_level": 1,
+      "price": 225,
+      "quality": 4,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "name": {
+        "enUS": "Unlock Stukov",
+        "zhCN": "解锁斯托科夫"
+      },
+      "description": {
+        "enUS": "Stukov joins each mission at your base and revives after 60 seconds. Each level grants an attribute point.",
+        "zhCN": "斯托科夫在己方基地加入战斗，阵亡后60秒复活。每提升一级获得1个属性点，可在进化腔分配。"
+      },
+      "ui_icon": "slay_assets/commanders/stukov_icon.png"
+    },
+    "slay_stukov_hero::K5Apocalypse": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 225,
+      "quality": 4,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5Apocalypse",
+      "upgrades": [
+        "AP_SH_MassInfestation"
+      ],
+      "required_level": 60,
+      "tier": 7,
+      "bit": 0,
+      "name": {
+        "enUS": "Mass Infestation (Stukov Ability)",
+        "zhCN": "群体寄生（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Creates one persistent infestation site that spawns infested infantry and damages nearby enemies. A new site replaces the previous one. Energy: 100. Cooldown: 180s. Starts on a 300s cooldown. Requires level 60; permanently unlocks this ability.",
+        "zhCN": "在目标位置建立持续产出被感染的步兵、伤害附近敌人的寄生点；同时最多存在一个，新建会替换旧点。 能量消耗：100；冷却：180秒。 初始冷却：300秒。 需要等级60；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_MassInfestation",
+      "energy_cost": 100.0,
+      "cooldown_seconds": 180.0,
+      "initial_cooldown_seconds": 300.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-mengsk-topbar-contaminatedstrike.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5Apocalypse",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-mengsk-topbar-contaminatedstrike.png"
+    },
+    "slay_stukov_hero::K5AutoExtractor": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5AutoExtractor",
+      "upgrades": [
+        "AP_SH_VolunteerRecruits"
+      ],
+      "required_level": 10,
+      "tier": 3,
+      "bit": 1,
+      "name": {
+        "enUS": "Volunteer Recruits (Stukov Ability)",
+        "zhCN": "志愿征召（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Raises the infested colonist-compound cap to 10 and halves its supply cost. Requires level 10; permanently unlocks this ability.",
+        "zhCN": "被感染的移民营数量上限提高至10个，人口消耗降低50%。 需要等级10；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-zerg-stukov-unlockresearchbundle_infestedcivilianmarines_07.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5AutoExtractor",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-zerg-stukov-unlockresearchbundle_infestedcivilianmarines_07.png"
+    },
+    "slay_stukov_hero::K5ChainLightning": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5ChainLightning",
+      "upgrades": [
+        "AP_SH_Inspire"
+      ],
+      "required_level": 0,
+      "tier": 2,
+      "bit": 2,
+      "name": {
+        "enUS": "Deploy Revitalizer (Stukov Ability)",
+        "zhCN": "部署活化器（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Deploys a beacon that restores 100 life to nearby allies over 10 seconds. Energy: 35. Cooldown: 60s. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "部署活化信标，在10秒内为附近友军恢复100点生命。 能量消耗：35；冷却：60秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_DeployRevitalizer",
+      "energy_cost": 35.0,
+      "cooldown_seconds": 60.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-tychus-marauder-deployrevitalizer.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5ChainLightning",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-tychus-marauder-deployrevitalizer.png"
+    },
+    "slay_stukov_hero::K5Cooldowns": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5Cooldowns",
+      "upgrades": [
+        "AP_SH_AdrenalPathogen"
+      ],
+      "required_level": 50,
+      "tier": 6,
+      "bit": 3,
+      "name": {
+        "enUS": "Adrenal Pathogen (Stukov Ability)",
+        "zhCN": "腺体病原体（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Kills empower nearby allies; empowered units spread the same effect when they kill enemies. Requires level 50; permanently unlocks this ability.",
+        "zhCN": "斯托科夫击杀敌人后强化附近友军；强化中的友军取得击杀时会继续扩散强化效果。 需要等级50；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-zerg-genemutation-frenzied.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5Cooldowns",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-zerg-genemutation-frenzied.png"
+    },
+    "slay_stukov_hero::K5CreepBonuses": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5CreepBonuses",
+      "upgrades": [
+        "AP_SH_IndignantCreep"
+      ],
+      "required_level": 35,
+      "tier": 5,
+      "bit": 4,
+      "name": {
+        "enUS": "Indignant Creep (Stukov Ability)",
+        "zhCN": "愤怒菌毯（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Friendly creep slows enemies by 30% and reduces their healing. Requires level 35; permanently unlocks this ability.",
+        "zhCN": "友方菌毯使敌人移动速度降低30%，并降低其受到的治疗效果。 需要等级35；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-zerg-stukov-creepspread.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5CreepBonuses",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-zerg-stukov-creepspread.png"
+    },
+    "slay_stukov_hero::K5CrushingGrip": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5CrushingGrip",
+      "upgrades": [
+        "AP_SH_SpawnInfestedTerrans"
+      ],
+      "required_level": 0,
+      "tier": 2,
+      "bit": 5,
+      "name": {
+        "enUS": "Spawn Infested Terrans (Stukov Ability)",
+        "zhCN": "召唤被感染的人类（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Summons four temporary infested marines at the target point. Energy: 35. Cooldown: 15s. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "在目标位置召唤4名具有持续时间的被感染的陆战队员。 能量消耗：35；冷却：15秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_StukovInfestedTerrans",
+      "energy_cost": 35.0,
+      "cooldown_seconds": 15.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-unit-zerg-infestedmarine.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5CrushingGrip",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-unit-zerg-infestedmarine.png"
+    },
+    "slay_stukov_hero::K5Fury": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5Fury",
+      "upgrades": [
+        "AP_SH_BewilderingCombo"
+      ],
+      "required_level": 50,
+      "tier": 6,
+      "bit": 6,
+      "name": {
+        "enUS": "Energy Siphon (Stukov Ability)",
+        "zhCN": "能量虹吸（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "When energy is insufficient, native switches replace the appropriate spell energy cost with life. Attacks also siphon energy from targets that have energy. Requires level 50; permanently unlocks this ability.",
+        "zhCN": "能量不足时，按技能档位用生命值代替相应能量消耗；攻击还可从有能量的目标身上虹吸能量。 需要等级50；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-zerg-stukov-regenrate.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5Fury",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-zerg-stukov-regenrate.png"
+    },
+    "slay_stukov_hero::K5GasBonuses": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5GasBonuses",
+      "upgrades": [
+        "AP_SH_BiomassRecovery"
+      ],
+      "required_level": 35,
+      "tier": 5,
+      "bit": 7,
+      "name": {
+        "enUS": "Biomass Recovery (Stukov Ability)",
+        "zhCN": "生物质回收（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Biomechanical units automatically regenerate one biomass every 30 seconds. Requires level 35; permanently unlocks this ability.",
+        "zhCN": "生物机械单位每30秒自动生成1点生物质。 需要等级35；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-zerg-stukov-siegetankammoregen.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5GasBonuses",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-zerg-stukov-siegetankammoregen.png"
+    },
+    "slay_stukov_hero::K5HeroicFortitude": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5HeroicFortitude",
+      "upgrades": [
+        "AP_SH_DynamicAssault"
+      ],
+      "required_level": 0,
+      "tier": 1,
+      "bit": 8,
+      "name": {
+        "enUS": "Dynamic Assault (Stukov Ability)",
+        "zhCN": "动态突击（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Damages the target and grants nearby allies +1 armor for 10 seconds, stacking up to five times. Stores three charges. Energy: 20. Cooldown: 0s. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "伤害目标，并使附近友军护甲提高1点，持续10秒、最多叠加5层；最多储存3次充能。 能量消耗：20；冷却：0秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_DynamicAssault",
+      "energy_cost": 20.0,
+      "cooldown_seconds": 0.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-protoss-alarak-supplicantsacrifice-lightingstrike.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5HeroicFortitude",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-protoss-alarak-supplicantsacrifice-lightingstrike.png"
+    },
+    "slay_stukov_hero::K5ImprovedOverlords": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5ImprovedOverlords",
+      "upgrades": [
+        "AP_SH_ImprovedOverlords"
+      ],
+      "required_level": 10,
+      "tier": 3,
+      "bit": 9,
+      "name": {
+        "enUS": "Improved Overlords (Stukov Ability)",
+        "zhCN": "强化王虫（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Improves Overlord supply and greatly shortens its cocoon hatch time. Requires level 10; permanently unlocks this ability.",
+        "zhCN": "提高王虫的人口供给，并大幅缩短其感染茧孵化时间。 需要等级10；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\ui-kerriganupgrades-improvedoverlords.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5ImprovedOverlords",
+      "ui_icon": "slay_stukov_heart/icons/hero/ui-kerriganupgrades-improvedoverlords.png"
+    },
+    "slay_stukov_hero::K5InfestBroodlings": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5InfestBroodlings",
+      "upgrades": [
+        "AP_SH_RegenerationAura"
+      ],
+      "required_level": 50,
+      "tier": 6,
+      "bit": 10,
+      "name": {
+        "enUS": "Regeneration Aura (Stukov Ability)",
+        "zhCN": "再生光环（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Stukov periodically restores life to nearby allied units. Requires level 50; permanently unlocks this ability.",
+        "zhCN": "斯托科夫周期性恢复附近友方单位的生命值。 需要等级50；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-zerg-regenaura.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5InfestBroodlings",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-zerg-regenaura.png"
+    },
+    "slay_stukov_hero::K5Mend": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5Mend",
+      "upgrades": [
+        "AP_SH_FieldPromotion"
+      ],
+      "required_level": 20,
+      "tier": 4,
+      "bit": 11,
+      "name": {
+        "enUS": "Field Promotion (Stukov Ability)",
+        "zhCN": "战场晋升（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Permanently promotes allied units, granting +50% maximum life and damage. Up to six supply can remain promoted; the oldest promotion is removed when the cap is exceeded. Energy: 20. Cooldown: 0s. Requires level 20; permanently unlocks this ability.",
+        "zhCN": "永久晋升友军，使最大生命和伤害提高50%。最多保留6人口的晋升单位；超额时移除最早的晋升。 能量消耗：20；冷却：0秒。 需要等级20；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_FieldPromotion",
+      "energy_cost": 20.0,
+      "cooldown_seconds": 0.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-progression-mengsk-15-promotiongranted.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5Mend",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-progression-mengsk-15-promotiongranted.png"
+    },
+    "slay_stukov_hero::K5MindBolt": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5MindBolt",
+      "upgrades": [
+        "AP_SH_CorrosiveBlast"
+      ],
+      "required_level": 0,
+      "tier": 1,
+      "bit": 12,
+      "name": {
+        "enUS": "Devastating Shot (Stukov Ability)",
+        "zhCN": "毁灭射击（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Deals 150 damage, plus 50 against armored targets. The target takes 50% more damage for five seconds. Energy: 35. Cooldown: 8s. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "造成150点伤害，对重甲额外造成50点；使目标在5秒内受到的伤害提高50%。 能量消耗：35；冷却：8秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_DevastatingShot",
+      "energy_cost": 35.0,
+      "cooldown_seconds": 8.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-zerg-corrosiveblast.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5MindBolt",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-zerg-corrosiveblast.png"
+    },
+    "slay_stukov_hero::K5PrimalSlash": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5PrimalSlash",
+      "upgrades": [
+        "AP_SH_AssimilationStrike"
+      ],
+      "required_level": 0,
+      "tier": 1,
+      "bit": 13,
+      "name": {
+        "enUS": "Assimilation Strike (Stukov Ability)",
+        "zhCN": "同化打击（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Deals 100 damage. If the marked target dies within five seconds, returns its mineral and gas costs to the caster. Energy: 35. Cooldown: 20s. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "造成100点伤害；标记目标若在5秒内死亡，则向施法者返还其晶体矿和瓦斯消耗。 能量消耗：35；冷却：20秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_AssimilationStrike",
+      "energy_cost": 35.0,
+      "cooldown_seconds": 20.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-protoss-feedbackaoe-color.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5PrimalSlash",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-protoss-feedbackaoe-color.png"
+    },
+    "slay_stukov_hero::K5PsiStrike": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5PsiStrike",
+      "upgrades": [
+        "AP_SH_AcidWave"
+      ],
+      "required_level": 0,
+      "tier": 2,
+      "bit": 14,
+      "name": {
+        "enUS": "Acid Wave (Stukov Ability)",
+        "zhCN": "酸液波（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Launches an acid wave that slows movement by 75% and attack speed by 25% for eight seconds; heroic targets are affected for 3.5 seconds. Energy: 35. Cooldown: 20s. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "释放酸液波，使敌人移动速度降低75%、攻击速度降低25%，持续8秒；英雄目标持续3.5秒。 能量消耗：35；冷却：20秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_AcidWave",
+      "energy_cost": 35.0,
+      "cooldown_seconds": 20.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-zerg-hydriaticacid.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5PsiStrike",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-zerg-hydriaticacid.png"
+    },
+    "slay_stukov_hero::K5SpawnBanelings": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5SpawnBanelings",
+      "upgrades": [
+        "AP_SH_TacticalRetreat"
+      ],
+      "required_level": 20,
+      "tier": 4,
+      "bit": 15,
+      "name": {
+        "enUS": "Tactical Nydus (Stukov Ability)",
+        "zhCN": "战术坑道（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Creates a tactical Nydus at the target point. At most two remain active; creating another removes the oldest. Energy: 35. Cooldown: 0s. Requires level 20; permanently unlocks this ability.",
+        "zhCN": "在目标位置创建战术坑道，最多同时存在2个；再次创建会移除最早的坑道。 能量消耗：35；冷却：0秒。 需要等级20；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_TacticalNydusDummy",
+      "energy_cost": 35.0,
+      "cooldown_seconds": 0.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\talent-kerrigan-level08-greaternydusworm.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5SpawnBanelings",
+      "ui_icon": "slay_stukov_heart/icons/hero/talent-kerrigan-level08-greaternydusworm.png"
+    },
+    "slay_stukov_hero::K5TwoDrones": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5TwoDrones",
+      "upgrades": [
+        "AP_SH_ResearchGrants"
+      ],
+      "required_level": 35,
+      "tier": 5,
+      "bit": 16,
+      "name": {
+        "enUS": "Research Grants (Stukov Ability)",
+        "zhCN": "研究补助（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Reduces supported infested research resource costs and research time by 20%. Requires level 35; permanently unlocks this ability.",
+        "zhCN": "使支持的感染科技研究资源消耗与研发时间降低20%。 需要等级35；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-progression-stetmann-09-dualqueue.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5TwoDrones",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-progression-stetmann-09-dualqueue.png"
+    },
+    "slay_stukov_hero::K5WildMutation": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 125,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5WildMutation",
+      "upgrades": [
+        "AP_SH_MassFrenzy"
+      ],
+      "required_level": 20,
+      "tier": 4,
+      "bit": 17,
+      "name": {
+        "enUS": "Mass Frenzy (Stukov Ability)",
+        "zhCN": "群体狂暴（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Grants all temporary allied infested infantry +50% movement and attack speed for 15 seconds. Energy: 100. Cooldown: 60s. Requires level 20; permanently unlocks this ability.",
+        "zhCN": "使地图上所有临时友方被感染的步兵的攻击与移动速度提高50%，持续15秒。 能量消耗：100；冷却：60秒。 需要等级20；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_MassFrenzy",
+      "energy_cost": 100.0,
+      "cooldown_seconds": 60.0,
+      "initial_cooldown_seconds": 0.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-upgrade-zerg-frenzy.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5WildMutation",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-upgrade-zerg-frenzy.png"
+    },
+    "slay_stukov_hero::K5ZerglingRespawn": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": "AP_SH_K5ZerglingRespawn",
+      "upgrades": [
+        "AP_SH_VespeneEfficiency"
+      ],
+      "required_level": 10,
+      "tier": 3,
+      "bit": 18,
+      "name": {
+        "enUS": "Vespene Efficiency (Stukov Ability)",
+        "zhCN": "瓦斯效率（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Infested SCVs harvest 1 additional vespene gas per trip. Requires level 10; permanently unlocks this ability.",
+        "zhCN": "被感染的SCV每次采集高能瓦斯时额外获得1点高能瓦斯。 需要等级10；购买后永久解锁。"
+      },
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-kerrigan-vespeneefficiency.dds",
+      "source_icon_catalog": "HeroAbil,AP_SH_K5ZerglingRespawn",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-kerrigan-vespeneefficiency.png"
+    },
+    "slay_stukov_hero::InfestedDominance": {
+      "kind": "ability",
+      "max_level": 1,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "hero_abil": null,
+      "upgrades": [
+        "AP_SH_InfestedDominance"
+      ],
+      "required_level": 0,
+      "tier": 0,
+      "bit": 19,
+      "name": {
+        "enUS": "Infested Dominance (Stukov Ability)",
+        "zhCN": "感染统治（斯托科夫技能）"
+      },
+      "description": {
+        "enUS": "Permanently takes control of a visible enemy unit. Cannot target structures, heroic units or invulnerable targets. Energy: 50. Cooldown: 30s. Starts on a 30s cooldown. Requires level 0; permanently unlocks this ability.",
+        "zhCN": "永久夺取可见敌方单位的控制权；不能以建筑、英雄或无敌单位为目标。 能量消耗：50；冷却：30秒。 初始冷却：30秒。 需要等级0；购买后永久解锁。"
+      },
+      "native_ability": "AP_SH_InfestedDominance",
+      "energy_cost": 50.0,
+      "cooldown_seconds": 30.0,
+      "initial_cooldown_seconds": 30.0,
+      "source_icon": "AP_SH\\Official\\8b04c27bdbbe\\btn-ability-zerg-parasiticinvasion.dds",
+      "source_icon_catalog": "Button,AP_SH_InfestedDominance",
+      "ui_icon": "slay_stukov_heart/icons/hero/btn-ability-zerg-parasiticinvasion.png"
+    },
+    "slay_stukov_hero::level_1": {
+      "kind": "level",
+      "max_level": 32767,
+      "level_amount": 1,
+      "price": 15,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "name": {
+        "enUS": "1 Stukov Levels",
+        "zhCN": "斯托科夫等级 +1"
+      },
+      "description": {
+        "enUS": "Gain 1 levels and attribute points, up to level 100.",
+        "zhCN": "斯托科夫提升1级，每级获得1个属性点，最高100级。"
+      },
+      "ui_icon": "slay_assets/commanders/stukov_icon.png"
+    },
+    "slay_stukov_hero::level_2": {
+      "kind": "level",
+      "max_level": 32767,
+      "level_amount": 2,
+      "price": 30,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "name": {
+        "enUS": "2 Stukov Levels",
+        "zhCN": "斯托科夫等级 +2"
+      },
+      "description": {
+        "enUS": "Gain 2 levels and attribute points, up to level 100.",
+        "zhCN": "斯托科夫提升2级，每级获得1个属性点，最高100级。"
+      },
+      "ui_icon": "slay_assets/commanders/stukov_icon.png"
+    },
+    "slay_stukov_hero::level_5": {
+      "kind": "level",
+      "max_level": 32767,
+      "level_amount": 5,
+      "price": 75,
+      "quality": 3,
+      "category": "Infested Terran",
+      "unit_id": "AP_InfestedStukov",
+      "name": {
+        "enUS": "5 Stukov Levels",
+        "zhCN": "斯托科夫等级 +5"
+      },
+      "description": {
+        "enUS": "Gain 5 levels and attribute points, up to level 100.",
+        "zhCN": "斯托科夫提升5级，每级获得1个属性点，最高100级。"
+      },
+      "ui_icon": "slay_assets/commanders/stukov_icon.png"
+    }
+  },
+  "comparison": {
+    "kerrigan_level_70_additions": {
+      "Life": 500,
+      "Energy": 10,
+      "Damage": 30,
+      "Armor": 3
+    },
+    "stukov_level_70_additions": {
+      "unallocated_points": 70
+    },
+    "source_stukov_base": {
+      "life": 300,
+      "energy": 200,
+      "energy_regen": 1.5
+    },
+    "target_stukov_base": {
+      "life": 500,
+      "energy": 200,
+      "energy_regen": 1.5
+    },
+    "respawn_seconds": 60,
+    "weapon_period_scaling": 0,
+    "evidence": "Official KerriganLevels UserData; canonical APRogue ApplyKerriganShopUpgrades; KERRIGAN_SHOP_CATALOG.csv; donor HeroAbilData and UnitData"
+  },
+  "compatibility": "Replace old AP_InfestedStukov unit at install time with complete AP_SH prototype; retain existing standard actor; append renamed spell actor events.",
+  "progression_semantics": {
+    "talent_sync": "Purchased skill bits and required level are applied immediately on the guarded chat synchronization; hero creation, revival and stat display retry on the 1-second tick.",
+    "boss_slots": {
+      "2701": {
+        "native_active_seconds": 60,
+        "birth_seconds": 0.5,
+        "window_seconds": 60.5
+      },
+      "2702": {
+        "native_active_seconds": 60,
+        "birth_seconds": 0,
+        "window_seconds": 60
+      }
+    },
+    "initial_level": 1,
+    "native_xp_progression": false,
+    "level_formula": "One starting level plus completed checkpoints and purchased levels, capped at 100. Each level grants one assignable attribute point.",
+    "per_point": {
+      "life": 20,
+      "damage": 2,
+      "armor": 1,
+      "energy_regen": 0.15,
+      "life_regen": 0.2,
+      "weapon_period": -0.1
+    },
+    "speed_point_cap": 14
+  }
+}

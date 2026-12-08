@@ -1,0 +1,66 @@
+// Hero talent order and level thresholds come from hero-interface.json.
+void APRG_SH_SyncTalents(int player) {
+    int enabled;
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_SummonApocalisk", 0);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_Aleksander", 0);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 60 && (g_aprgSHAbilityMask[player] & 1) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MassInfestation", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 10 && (g_aprgSHAbilityMask[player] & 2) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_VolunteerRecruits", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 4) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_Inspire", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 50 && (g_aprgSHAbilityMask[player] & 8) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_AdrenalPathogen", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 35 && (g_aprgSHAbilityMask[player] & 16) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_IndignantCreep", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 32) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_SpawnInfestedTerrans", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 50 && (g_aprgSHAbilityMask[player] & 64) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_BewilderingCombo", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 35 && (g_aprgSHAbilityMask[player] & 128) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_BiomassRecovery", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 256) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_DynamicAssault", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 10 && (g_aprgSHAbilityMask[player] & 512) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_ImprovedOverlords", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 50 && (g_aprgSHAbilityMask[player] & 1024) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_RegenerationAura", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 20 && (g_aprgSHAbilityMask[player] & 2048) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_FieldPromotion", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 4096) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_CorrosiveBlast", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 8192) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_AssimilationStrike", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 16384) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_AcidWave", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 20 && (g_aprgSHAbilityMask[player] & 32768) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_TacticalRetreat", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 35 && (g_aprgSHAbilityMask[player] & 65536) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_ResearchGrants", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 20 && (g_aprgSHAbilityMask[player] & 131072) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MassFrenzy", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 10 && (g_aprgSHAbilityMask[player] & 262144) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_VespeneEfficiency", enabled);
+    enabled = 0;
+    if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 524288) != 0) { enabled = 1; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_InfestedDominance", enabled);
+}

@@ -1,0 +1,2244 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAttachMethodPattern id="APRogueIM_AMPatternSonicTrooper">
+        <Keyword value="Weapon" />
+        <Base value="::RollingIndex" />
+        <Driver value="APRogueIM_SonicTrooperWeaponLM" />
+    </CAttachMethodPattern>
+    <CAttachMethodPattern id="APRogueIM_AMPatternSonicTrooperDirect">
+        <Keyword value="Weapon" />
+        <Base value="::RollingIndex" />
+        <Driver value="APRogueIM_SonicTrooperWeaponLMNoSearch" />
+    </CAttachMethodPattern>
+    <CActorAction id="APRogueIM_SonicTrooperWeaponAttack" parent="GenericAttack" effectImpact="APRogueIM_SonicTrooperWeaponSearch" effectLaunch="APRogueIM_SonicTrooperWeaponLM">
+        <LaunchAttachQuery Methods="APRogueIM_AMPatternSonicTrooper" />
+        <LaunchAssets Sound="AP_ImmortalTaldarim_ScatterCannon_AttackLaunch" />
+        <Missile value="APRogueIM_SonicTrooperWeaponMissile" />
+        <ImpactMap index="None" Model="APRogueIM_SonicTrooperWeaponImpact" Sound="AP_ImmortalTaldarim_ScatterCannon_AttackImpact" />
+    </CActorAction>
+    <CActorAction id="APRogueIM_SonicTrooperWeaponAttackDirect" parent="GenericAttack" effectImpact="AP_RGX_SonicDirectImpact" effectLaunch="APRogueIM_SonicTrooperWeaponLMNoSearch">
+        <LaunchAttachQuery Methods="APRogueIM_AMPatternSonicTrooperDirect" />
+        <LaunchAssets Sound="AP_ImmortalTaldarim_ScatterCannon_AttackLaunch" />
+        <Missile value="APRogueIM_SonicTrooperWeaponMissile" />
+        <ImpactMap index="None" Model="APRogueIM_SonicTrooperWeaponImpact" Sound="AP_ImmortalTaldarim_ScatterCannon_AttackImpact" />
+    </CActorAction>
+    <CActorModel id="APRogueIM_SonicTrooperWeaponMissileTrail" parent="ModelAnimationStyleContinuous">
+        <Model value="APRogueIM_SonicTrooperWeaponMissile" />
+        <Host Subject="_Missile" />
+        <HostSiteOps Ops="AP_ImmortalTaldarimWeaponMissileAOffset" />
+    </CActorModel>
+    <CActorForceSphere id="APRogueIM_SonicTrooperWeaponAttackImpactForceUnnamed">
+        <On Terms="Effect.APRogueIM_SonicTrooperWeaponSearch.Start" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPoint SOpForwardLaunchGuide SOp2DRotation SOpRandomPointInCircleDot35" />
+        <Duration value="0.150000" />
+        <Magnitude value="25.000000,12.000000" />
+        <Radius value="2.150000,0.200000" />
+    </CActorForceSphere>
+    <CActorMissile id="APRogueIM_SonicTrooperWeaponMissile" parent="GenericAttackMissileWithDeathAnim" unitName="APRogueIM_SonicTrooperWeaponMissile">
+        <On Terms="ActorCreation" Send="Create APRogueIM_SonicTrooperWeaponMissileTrail" />
+        <Model value="APRogueIM_SonicTrooperWeaponMissile" />
+    </CActorMissile>
+    <CActorModel id="APRogueIM_SonicTrooperWeaponAttackLaunchModelLeftUnnamed" parent="ModelAnimationStyleOneShot">
+        <On Terms="Effect.APRogueIM_SonicTrooperWeaponRandomLarge.Start" Send="Create" />
+        <Host Subject="_Unit" />
+        <HostSiteOps Ops="SOpAttachWeaponLeft SOpPointUp1By1" />
+        <Model value="APRogueIM_SonicTrooperWeaponAttackLaunchModelUnnamed" />
+    </CActorModel>
+    <CActorModel id="APRogueIM_SonicTrooperWeaponAttackLaunchModelRightUnnamed" parent="ModelAnimationStyleOneShot">
+        <On Terms="Effect.APRogueIM_SonicTrooperWeaponRandomLarge.Start" Send="Create" />
+        <Host Subject="_Unit" />
+        <HostSiteOps Ops="SOpAttachWeaponRight SOpPointUp1By1" />
+        <Model value="APRogueIM_SonicTrooperWeaponAttackLaunchModelUnnamed" />
+    </CActorModel>
+    <CBehaviorBuff id="APRogueIM_ArtilleryMengskCloudSickness">
+        <Name value="Behavior/Name/APRogueIM_ArtilleryMengskCloudSickness" />
+        <Tooltip value="Behavior/Tooltip/APRogueIM_ArtilleryMengskCloudSickness" />
+        <Alignment value="Negative" />
+        <InfoIcon value="Assets\Textures\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
+        <DisplayDuration index="Self" value="1" />
+        <DisplayDuration index="Ally" value="1" />
+        <DisplayDuration index="Enemy" value="1" />
+        <BuffFlags index="Extend" value="0" />
+        <BuffFlags index="RefreshStack" value="0" />
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <TimeScaleSource Value="Global" />
+        <Duration value="20" />
+        <Period value="1" />
+        <PeriodicEffect value="APRogueIM_ArtilleryMengskExperimentalStrikePeriodicDamage" />
+        <Modification>
+            <StateFlags index="SuppressCloak" value="1" />
+        </Modification>
+        <DamageResponse>
+            <ExcludeEffectArray value="APRogueIM_ArtilleryMengskExperimentalStrikePeriodicDamage" index="0" />
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIM_ArtilleryMengskFear">
+        <Name value="Behavior/Name/APRogueIM_ArtilleryMengskFear" />
+        <Tooltip value="Behavior/Tooltip/APRogueIM_ArtilleryMengskFear" />
+        <Alignment value="Negative" />
+        <InfoIcon value="Assets\Textures\fearex3_coop.dds" />
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
+        <DisplayDuration index="Self" value="1" />
+        <DisplayDuration index="Ally" value="1" />
+        <DisplayDuration index="Enemy" value="1" />
+        <BuffFlags index="Extend" value="0" />
+        <BuffFlags index="RefreshStack" value="0" />
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <TimeScaleSource Value="Global" />
+        <Duration value="20" />
+        <Period value="0.5" />
+        <InitialEffect value="APRogueIM_ContaminatedFearWander" />
+        <PeriodicEffect value="APRogueIM_ContaminatedFearWander" />
+        <FinalEffect value="APRogueIM_ContaminatedFearStop" />
+        <Modification>
+            <ModifyFlags index="DisableWeapons" value="1" />
+            <StateFlags index="HideWaypoints" value="1" />
+            <StateFlags index="Uncommandable" value="1" />
+        </Modification>
+    </CBehaviorBuff>
+    <CButton id="APRogueIM_ArtilleryMengsk">
+        <Icon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <AlertIcon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <EditorCategories value="Race:Terran" />
+        <Name value="Button/Name/APRogueIM_ArtilleryMengsk" />
+        <Tooltip value="Button/Tooltip/APRogueIM_ArtilleryMengsk" />
+    </CButton>
+    <CButton id="APRogueIM_ArtilleryMengskBombardment">
+        <Icon value="Assets\Textures\btn-ability-mengsk-earthsplitterordnance-earthsplitterbombardment.dds" />
+        <EditorCategories value="Race:Terran" />
+        <Name value="Button/Name/APRogueIM_ArtilleryMengskBombardment" />
+        <Tooltip value="Button/Tooltip/APRogueIM_ArtilleryMengskBombardment" />
+    </CButton>
+    <CButton id="APRogueIM_RavenMengsk">
+        <Icon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+        <AlertIcon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+        <EditorCategories value="Race:Terran" />
+        <Name value="Button/Name/APRogueIM_RavenMengsk" />
+        <Tooltip value="Button/Tooltip/APRogueIM_RavenMengsk" />
+    </CButton>
+    <CEffectApplyBehavior id="APRogueIM_ArtilleryMengskExperimentalStrikeCouldSicknessAB">
+        <EditorCategories value="Race:Terran" />
+        <ValidatorArray index="0" value="APRogueIM_ContaminatedNotSick" />
+        <WhichUnit Value="Target" />
+        <Behavior value="APRogueIM_ArtilleryMengskCloudSickness" />
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="APRogueIM_ArtilleryMengskExperimentalStrikeFearAB">
+        <EditorCategories value="Race:Terran" />
+        <ValidatorArray index="0" value="APRogueIM_ContaminatedNotAfraid" />
+        <WhichUnit Value="Target" />
+        <Behavior value="APRogueIM_ArtilleryMengskFear" />
+    </CEffectApplyBehavior>
+    <CEffectCreatePersistent id="APRogueIM_ArtilleryMengskBombardmentDropDelayCP">
+        <EditorCategories value="Race:Terran" />
+        <InitialDelay value="3" />
+        <PeriodCount value="1" />
+        <PeriodicEffectArray value="APRogueIM_ArtilleryMengskBombardmentDamageSearch" index="0" />
+        <PeriodicPeriodArray value="1.25" index="0" />
+        <PeriodicPeriodArray value="1.3125" index="1" />
+        <PeriodicPeriodArray value="1.375" index="2" />
+        <PeriodicPeriodArray value="1.4375" index="3" />
+        <PeriodicPeriodArray value="1.5" index="4" />
+        <PeriodicPeriodArray value="1.5625" index="5" />
+        <PeriodicPeriodArray value="1.625" index="6" />
+        <PeriodicPeriodArray value="1.6875" index="7" />
+        <PeriodicPeriodArray value="1.75" index="8" />
+        <RevealRadius value="4" />
+        <RevealFlags index="Unfog" value="1" />
+        <Flags index="RandomPeriod" value="1" />
+        <ExpireDelay value="3" />
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP">
+        <EditorCategories value="Race:Terran" />
+        <TimeScaleSource Value="Global" />
+        <!-- Preserve the native five-second cloud visuals; apply statuses only in the first two. -->
+        <PeriodCount value="5" />
+        <PeriodicPeriodArray value="1" index="0" />
+        <InitialDelay value="1.25" />
+        <InitialEffect value="APRogueIM_ContaminatedImpactStatuses" />
+        <ExpireDelay value="3" />
+        <RevealRadius value="4" />
+        <RevealFlags index="Unfog" value="1" />
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="APRogueIM_BombardmentCreatePersistent">
+        <EditorCategories value="Race:Terran" />
+        <Flags index="RandomPeriod" value="1" />
+        <PeriodCount value="2" />
+        <PeriodicEffectArray value="APRogueIM_ArtilleryMengskBombardmentRandomInRadius" index="0" />
+        <PeriodicPeriodArray value="0.0625" index="0" />
+        <PeriodicPeriodArray value="0.125" index="1" />
+        <PeriodicPeriodArray value="0.1875" index="2" />
+    </CEffectCreatePersistent>
+    <CEffectCreatePersistent id="APRogueIM_SonicTrooperWeaponRandomLarge">
+        <EditorCategories value="Race:Protoss" />
+        <WhichLocation Value="TargetUnit" />
+        <InitialEffect value="APRogueIM_SonicTrooperWeaponLMNoSearch" />
+        <PeriodCount value="3" />
+        <PeriodicEffectArray value="APRogueIM_SonicTrooperWeaponLMSetUnnamed" index="0" />
+        <PeriodicOffsetArray value="0,0,0" index="0" />
+        <PeriodicOffsetArray value="-0.75,0,0" index="1" />
+        <PeriodicOffsetArray value="0.75,0,0" index="2" />
+        <PeriodicPeriodArray value="0" index="0" />
+        <PeriodicPeriodArray value="0.0312" index="1" />
+        <PeriodicPeriodArray value="0.0312" index="2" />
+    </CEffectCreatePersistent>
+    <CEffectDamage id="APRogueIM_ArtilleryMengskBombardmentDamage">
+        <EditorCategories value="Race:Zerg" />
+        <Kind value="Splash" />
+        <Amount value="50">
+            </Amount>
+        <ResponseFlags index="Acquire" value="0" />
+        <SearchFlags index="CallForHelp" value="0" />
+    </CEffectDamage>
+    <CEffectDamage id="APRogueIM_ArtilleryMengskExperimentalStrikePeriodicDamage">
+        <EditorCategories value="Race:Zerg" />
+        <Kind value="Spell" />
+        <Amount value="5" />
+        <ResponseFlags index="Acquire" value="0" />
+        <ResponseFlags index="Flee" value="0" />
+        <Death value="Disintegrate" />
+        <SearchFlags index="CallForHelp" value="0" />
+        <ArmorReduction value="0" />
+    </CEffectDamage>
+    <CEffectDamage id="APRogueIM_MengskHERCWeaponDamage">
+        <KindSplash value="Splash" />
+        <Amount value="13" />
+        <AreaArray Arc="39.9792" Radius="2.1" Fraction="1" index="0" />
+        <ExcludeArray Value="Target" index="0" />
+        <SearchFilters value="Ground;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable" />
+        <SearchFlags index="CenterAtLaunch" value="1" />
+        <SearchFlags index="OffsetByUnitRadius" value="0" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CEffectDamage id="APRogueIM_SonicTrooperWeaponDamage">
+        <EditorCategories value="Race:Protoss" />
+        <AttributeBonus index="Biological" value="2" />
+        <Amount value="3" />
+        <Kind value="Ranged" />
+    </CEffectDamage>
+    <CEffectEnumArea id="APRogueIM_ArtilleryMengskBombardmentDamageSearch">
+        <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AreaArray Radius="3" Effect="APRogueIM_ArtilleryMengskBombardmentDamage" index="0" />
+    </CEffectEnumArea>
+    <CEffectEnumArea id="APRogueIM_ArtilleryMengskExperimentalStrikeCloudSearch">
+        <EditorCategories value="Race:Zerg" />
+        <SearchFilters value="-;Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AreaArray Radius="3" Effect="APRogueIM_ArtilleryMengskExperimentalStrikeCouldSicknessAB" index="0" />
+    </CEffectEnumArea>
+    <CEffectEnumArea id="APRogueIM_ArtilleryMengskExperimentalStrikeInitialSearch">
+        <SearchFilters value="-;Player,Ally,Neutral,Structure,Heroic,User1,Missile,Destructible,Stasis,Dead,Hidden,Invulnerable,MapBoss" />
+        <AreaArray Radius="3" Effect="APRogueIM_ArtilleryMengskExperimentalStrikeFearAB" index="0" />
+    </CEffectEnumArea>
+    <CEffectEnumArea id="APRogueIM_SonicTrooperWeaponSearch">
+        <EditorCategories value="Race:Protoss" />
+        <IncludeArray Effect="AP_ImmortalTaldarimWeaponRandomLarge" Value="Target" index="0" />
+        <SearchFilters value="Ground;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AreaArray Radius="0.75" Effect="APRogueIM_SonicTrooperWeaponDamageSetUnnamed" index="0" />
+    </CEffectEnumArea>
+    <CEffectLaunchMissile id="APRogueIM_SonicTrooperWeaponLM">
+        <EditorCategories value="Race:Protoss" />
+        <ImpactLocation Value="TargetPoint" />
+        <ImpactEffect value="APRogueIM_SonicTrooperWeaponSearch" />
+        <AmmoUnit value="APRogueIM_SonicTrooperWeaponMissile" />
+        <Movers Link="AP_ImmortalTaldarimWeaponMover" IfRangeLTE="500" />
+    </CEffectLaunchMissile>
+    <CEffectLaunchMissile id="APRogueIM_SonicTrooperWeaponLMNoSearch">
+        <EditorCategories value="Race:Protoss" />
+        <ImpactEffect value="AP_RGX_SonicDirectImpact" />
+        <AmmoUnit value="APRogueIM_SonicTrooperWeaponMissile" />
+        <Movers Link="AP_ImmortalTaldarimWeaponMover" IfRangeLTE="500" />
+    </CEffectLaunchMissile>
+    <CEffectRandomPointInCircle id="APRogueIM_ArtilleryMengskBombardmentRandomInRadius">
+        <EditorCategories value="Race:Terran" />
+        <WhichLocation Value="TargetPoint" />
+        <Effect value="APRogueIM_ArtilleryMengskBombardmentDropDelayCP" />
+        <Radius value="7.5" />
+    </CEffectRandomPointInCircle>
+    <CEffectSet id="APRogueIM_SonicTrooperWeaponDamageSetUnnamed">
+        <EditorCategories value="Race:Protoss" />
+        <EffectArray value="APRogueIM_SonicTrooperWeaponDamage" />
+    </CEffectSet>
+    <CEffectSet id="APRogueIM_SonicTrooperWeaponLMSetUnnamed">
+        <EditorCategories value="Race:Protoss" />
+        <EffectArray value="APRogueIM_SonicTrooperWeaponLM" />
+    </CEffectSet>
+    <CFootprint id="APRogueIM_Footprint3x3CreepNormalContour">
+        <Layers index="Check" Area="-1,-1,2,2">
+            <Sets index="0">
+                <Negative index="Creep" value="0" />
+            </Sets>
+            <Rows value="xxx" />
+            <Rows value="xxx" />
+            <Rows value="xxx" />
+        </Layers>
+        <Layers index="Place" Area="-1,-1,2,2">
+            <Rows value="xxx" />
+            <Rows value="xxx" />
+            <Rows value="xxx" />
+        </Layers>
+        <Shape>
+            <Radius value="1.803" />
+            <Offsets value="-1.5,-1;-1.5,1;-1,1.5;1,1.5;1.5,1;1.5,-1;1,-1.5;-1,-1.5" />
+            <Borders value="7,0,2;0,1,2;1,2,2;2,3,2;3,4,2;4,5,2;5,6,2;6,7,2" />
+        </Shape>
+    </CFootprint>
+    <CModel id="APRogueIM_HydraliskMengsk" parent="HydraliskBase">
+        <Model value="Assets\Units\Zerg\Hydralisk_RCZ\Hydralisk_RCZ.m3" />
+    </CModel>
+    <CModel id="APRogueIM_MutaliskMengsk" parent="MutaliskBase">
+        <Model value="Assets\Units\Zerg\Mutalisk_RCZ\Mutalisk_RCZ.m3" />
+    </CModel>
+    <CModel id="APRogueIM_SonicTrooperWeaponAttackLaunchModelUnnamed" parent="LaunchFX">
+        <Model value="Assets\Effects\Protoss\ScatterCannonLaunch_COOP\ScatterCannonLaunch_COOP.m3" />
+        <EditorCategories value="Race:Protoss" />
+    </CModel>
+    <CModel id="APRogueIM_SonicTrooperWeaponMissile" parent="MissileFX">
+        <Model value="Assets\Effects\Protoss\ScatterCannonMissile_COOP\ScatterCannonMissile_COOP.m3" />
+        <EditorCategories value="Race:Protoss" />
+    </CModel>
+    <CModel id="APRogueIM_SonicTrooperWeaponImpact" parent="ImpactFX">
+        <Model value="Assets\Effects\Protoss\ScatterCannonMissileImpact_COOP\ScatterCannonMissileImpact_COOP.m3" />
+        <EditorCategories value="Race:Protoss" />
+    </CModel>
+    <CModel id="APRogueIM_Trooper_HERC" parent="Unit" Race="Terran">
+        <Model value="Assets\Assets\Units\RoyalGuard\RoyalGuard_SuperTrooper\RoyalGuard_SuperTrooper.m3" />
+        <Events>
+            <Anim value="Death,Silentkill,00" />
+            <Name value="Body_Fall_Weapon" />
+            <Type value="Sound" />
+            <Time value="1.219000" />
+            <Payload value="Body_Fall_Weapon" />
+        </Events>
+        <Occlusion value="Show" />
+        <PlanetPanelCamera value="Star2CameraMid03" />
+        <Radius value="0.375000" />
+        <SelectionRadius value="0.375000" />
+        <ShadowRadius value="0.375000" />
+        <SquibTypeDefault value="Flesh" />
+        <TechPurchaseCamera value="TechPurchaseInfantry" />
+        <UnitGlossaryCamera value="Star2CameraMid03" />
+    </CModel>
+    <CModel id="APRogueIM_Trooper_Sonic" parent="Unit" Race="Terran">
+        <Model value="Assets\Assets\Units\Trooper_Mengsk_COOP_Sonic.m3" />
+        <Events>
+            <Anim value="Death,Silentkill,00" />
+            <Name value="Body_Fall_Weapon" />
+            <Type value="Sound" />
+            <Time value="1.219000" />
+            <Payload value="Body_Fall_Weapon" />
+        </Events>
+        <Occlusion value="Show" />
+        <PlanetPanelCamera value="Star2CameraMid03" />
+        <Radius value="0.375000" />
+        <SelectionRadius value="0.375000" />
+        <ShadowRadius value="0.375000" />
+        <SquibTypeDefault value="Flesh" />
+        <TechPurchaseCamera value="TechPurchaseInfantry" />
+        <UnitGlossaryCamera value="Star2CameraMid03" />
+    </CModel>
+    <CModel id="APRogueIM_UltraliskMengsk" parent="UltraliskBase">
+        <Model value="Assets\Units\Zerg\Ultralisk_RCZ\Ultralisk_RCZ.m3" />
+    </CModel>
+    <CModel id="APRogueIM_ZerglingMengsk" parent="ZerglingBase">
+        <Model value="Assets\Units\Zerg\Zergling_RCZ_Upgrade\Zergling_RCZ_Upgrade.m3" />
+        <ScaleMax value="0.840000,0.840000,0.840000" />
+        <ScaleMin value="0.700000,0.700000,0.700000" />
+    </CModel>
+    <CTurret id="APRogueIM_ArtilleryMengsk" parent="FreeRotate">
+        <Idle value="Spin" />
+        <YawIdleRate value="2.461" />
+        <YawRate value="180" />
+        <YawStart value="135" />
+    </CTurret>
+    <CUnit id="APRogueIM_ArtilleryMengsk">
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="Turnable" value="0" />
+        <FlagArray index="PreventDefeat" value="1" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="PenaltyRevealed" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="TownAlert" value="1" />
+        <FlagArray index="NoPortraitTalk" value="1" />
+        <FlagArray index="AIDefense" value="1" />
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1" />
+        <FogVisibility value="Snapshot" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Burrow" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="Structure" value="1" />
+        <Collide index="RoachBurrow" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Armored" value="1" />
+        <Attributes index="Mechanical" value="1" />
+        <Attributes index="Structure" value="1" />
+        <LifeStart value="400" />
+        <LifeMax value="400" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranBuildingPlating" />
+        <Sight value="11" />
+        <CostCategory value="Technology" />
+        <CostResource index="Minerals" value="150" />
+        <CostResource index="Vespene" value="100" />
+        <RepairTime value="25" />
+        <AttackTargetPriority value="19" />
+        <TurretArray value="APRogueIM_ArtilleryMengsk" index="0" />
+        <WeaponArray Link="APRogueIM_ArtilleryMengskBombardment" Turret="APRogueIM_ArtilleryMengsk" index="0" />
+        <Radius value="0.75" />
+        <SeparationRadius value="0.75" />
+        <Footprint value="AP_Footprint3x3CreepNormal" />
+        <PlacementFootprint value="AP_Footprint3x3CreepNormal" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="19" />
+        <MinimapRadius value="0.75" />
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:Melee" />
+        <GlossaryCategory value="Unit/Category/TerranUnits" />
+        <GlossaryPriority value="310" />
+        <HotkeyCategory value="Unit/Category/MengskUnits" />
+        <KillXP value="50" />
+        <AbilArray Link="BuildInProgress" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="Rally" />
+        <Name value="Unit/Name/APRogueIM_ArtilleryMengsk" />
+        <Description value="Button/Tooltip/APRogueIM_ArtilleryMengsk" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="APRogueIM_ArtilleryCargo" />
+        <CardLayouts>
+            <LayoutButtons Face="APRogueIM_ArtilleryMengskBombardment" Type="AbilCmd" AbilCmd="attack,Barrage" Row="2" Column="0" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="2" Column="2" />
+            <LayoutButtons Face="APRogueIM_Load" Type="AbilCmd" AbilCmd="APRogueIM_ArtilleryCargo,Load" Row="0" Column="0" />
+            <LayoutButtons Face="APRogueIM_Unload" Type="AbilCmd" AbilCmd="APRogueIM_ArtilleryCargo,UnloadAll" Row="0" Column="1" />
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" />
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="APRogueIM_RavenMengsk">
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="TurnBeforeMove" value="1" />
+        <FlagArray index="AlwaysThreatens" value="1" />
+        <FlagArray index="AIThreatGround" value="1" />
+        <FlagArray index="AIThreatAir" value="1" />
+        <FlagArray index="AICaster" value="1" />
+        <FlagArray index="AISupport" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Air" value="1" />
+        <Collide index="Flying" value="1" />
+        <Attributes index="Mechanical" value="1" />
+        <LifeStart value="350" />
+        <LifeMax value="350" />
+        <LifeArmor value="1" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranShipPlating" />
+        <Mover value="Fly" />
+        <Speed value="2.25" />
+        <Acceleration value="0.75" />
+        <StationaryTurningRate value="99.8437" />
+        <TurningRate value="999.8437" />
+        <Sight value="11" />
+        <Height value="3.75" />
+        <VisionHeight value="4" />
+        <Food value="-2" />
+        <CostCategory value="Army" />
+        <CostResource index="Minerals" value="100" />
+        <CostResource index="Vespene" value="100" />
+        <RepairTime value="60" />
+        <AttackTargetPriority value="20" />
+        <Radius value="0.625" />
+        <SeparationRadius value="1.2" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="1" />
+        <MinimapRadius value="0.625" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <GlossaryCategory value="Unit/Category/TerranUnits" />
+        <GlossaryPriority value="70" />
+        <KillDisplay value="Always" />
+        <RankDisplay value="Always" />
+        <Fidget>
+            <ChanceArray index="Anim" value="33" />
+            <ChanceArray index="Idle" value="33" />
+        </Fidget>
+        <HotkeyCategory value="Unit/Category/MengskUnits" />
+        <Attributes index="Robotic" value="1" />
+        <KillXP value="30" />
+        <AbilArray Link="move" />
+        <AbilArray Link="stop" />
+        <BehaviorArray Link="Detector11" />
+        <Name value="Unit/Name/APRogueIM_RavenMengsk" />
+        <Description value="Button/Tooltip/APRogueIM_RavenMengsk" />
+        <FogVisibility value="Visible" />
+        <AbilArray Link="APRogueIM_PatriotOn" />
+        <AbilArray Link="APRogueIM_Indoctrinate" />
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="APRogueIM_PatriotOn" Type="AbilCmd" AbilCmd="APRogueIM_PatriotOn,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="APRogueIM_Indoctrinate" Type="AbilCmd" AbilCmd="APRogueIM_Indoctrinate,Execute" Row="2" Column="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" />
+        </CardLayouts>
+        <FlagArray value="0" index="PreventDefeat" />
+        <LeaderAlias value="APRogueIM_RavenMengsk" />
+        <HotkeyAlias value="APRogueIM_RavenMengsk" />
+        <SelectAlias value="APRogueIM_RavenMengsk" />
+        <SubgroupAlias value="APRogueIM_RavenMengsk" />
+    </CUnit>
+    <CUnit id="APRogueIM_RavenMengskSieged">
+        <Name value="Unit/Name/APRogueIM_RavenMengsk" />
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="AlwaysThreatens" value="1" />
+        <FlagArray index="AIThreatGround" value="1" />
+        <FlagArray index="AIThreatAir" value="1" />
+        <FlagArray index="AICaster" value="1" />
+        <FlagArray index="AISupport" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Air" value="1" />
+        <Collide index="Flying" value="1" />
+        <Attributes index="Mechanical" value="1" />
+        <LifeStart value="350" />
+        <LifeMax value="350" />
+        <LifeArmor value="1" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranShipPlating" />
+        <Mover value="Fly" />
+        <StationaryTurningRate value="119.8828" />
+        <TurningRate value="999.8437" />
+        <Sight value="15" />
+        <Height value="5" />
+        <VisionHeight value="4" />
+        <Food value="-2" />
+        <CostCategory value="Army" />
+        <CostResource index="Minerals" value="100" />
+        <CostResource index="Vespene" value="100" />
+        <RepairTime value="60" />
+        <AttackTargetPriority value="20" />
+        <Radius value="0.625" />
+        <SeparationRadius value="1.2" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="1" />
+        <MinimapRadius value="0.625" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <LeaderAlias value="APRogueIM_RavenMengsk" />
+        <HotkeyAlias value="APRogueIM_RavenMengsk" />
+        <SelectAlias value="APRogueIM_RavenMengsk" />
+        <SubgroupAlias value="APRogueIM_RavenMengsk" />
+        <GlossaryCategory value="Unit/Category/TerranUnits" />
+        <GlossaryPriority value="190" />
+        <KillDisplay value="Always" />
+        <RankDisplay value="Always" />
+        <Fidget>
+            <ChanceArray index="Anim" value="33" />
+            <ChanceArray index="Idle" value="33" />
+        </Fidget>
+        <ReviveInfoBase>
+            <Charge Link="APRogueIM_RavenMengsk/Revive" />
+            <Cooldown Link="APRogueIM_RavenMengsk/Revive" />
+        </ReviveInfoBase>
+        <HotkeyCategory value="Unit/Category/MengskUnits" />
+        <Attributes index="Robotic" value="1" />
+        <KillXP value="30" />
+        <AbilArray Link="stop" />
+        <BehaviorArray Link="APRogueIM_WitnessDetector15" />
+        <Description value="Button/Tooltip/APRogueIM_RavenMengsk" />
+        <FogVisibility value="Visible" />
+        <AbilArray Link="APRogueIM_PatriotOff" />
+        <AbilArray Link="APRogueIM_Indoctrinate" />
+        <CardLayouts>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" />
+            <LayoutButtons Face="APRogueIM_PatriotOff" Type="AbilCmd" AbilCmd="APRogueIM_PatriotOff,Execute" Row="2" Column="0" />
+            <LayoutButtons Face="APRogueIM_Indoctrinate" Type="AbilCmd" AbilCmd="APRogueIM_Indoctrinate,Execute" Row="2" Column="1" />
+        </CardLayouts>
+        <FlagArray value="0" index="PreventDefeat" />
+    </CUnit>
+    <CUnit id="APRogueIM_SonicTrooperWeaponMissile" parent="MISSILE">
+        <Race value="Prot" />
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee" />
+    </CUnit>
+    <CWeaponLegacy id="APRogueIM_ArtilleryMengskBombardment">
+        <EditorCategories value="Race:Terran" />
+        <Options index="DisplayCooldown" value="1" />
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds" />
+        <DisplayEffect value="APRogueIM_ArtilleryMengskBombardmentDamage" />
+        <TargetFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AcquireFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AcquireScanFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <MinScanRange value="0" />
+        <Range value="75" />
+        <Period value="30" />
+        <Backswing value="0" />
+        <Effect value="APRogueIM_BombardmentCreatePersistent" />
+        <MinimumRange value="7" />
+        <ArcSlop value="0" />
+        <RandomDelayMin value="-0.25" />
+        <RandomDelayMax value="0.5" />
+        <DisplayAttackCount value="2" />
+        <Name value="Weapon/Name/APRogueIM_ArtilleryMengskBombardment" />
+        <Options value="0" index="OnlyFireWhileInAttackOrder" />
+        <Options value="1" index="CanInitiateAttackOrder" />
+    </CWeaponLegacy>
+    <CWeaponLegacy id="APRogueIM_MengskHercShoot">
+        <EditorCategories value="Race:Terran" />
+        <Icon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
+        <DisplayEffect value="APRogueIM_MengskHERCWeaponDamage" />
+        <TargetFilters value="Ground,Visible;Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <Range value="1" />
+        <Period value="0.8608" />
+        <DamagePoint value="0.2" />
+        <Effect value="APRogueIM_MengskHERCWeaponDamage" />
+        <Name value="Weapon/Name/APRogueIM_MengskHercShoot" />
+    </CWeaponLegacy>
+    <CWeaponLegacy id="APRogueIM_SonicCannon">
+        <EditorCategories value="Race:Terran" />
+        <Icon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
+        <DisplayEffect value="APRogueIM_SonicTrooperWeaponDamage" />
+        <DisplayAttackCount value="8" />
+        <TargetFilters value="Ground,Visible;Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <Range value="6" />
+        <Period value="0.8608" />
+        <Effect value="APRogueIM_SonicTrooperWeaponRandomLarge" />
+        <Name value="Weapon/Name/APRogueIM_SonicCannon" />
+    </CWeaponLegacy>
+    <CUpgrade id="APRogueIM_WitnessUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_WitnessUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_WitnessUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_WitnessUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_WitnessUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_WitnessUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_EarthUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_EarthUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_EarthUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_EarthUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_EarthUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_EarthUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_AmplifiedUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_AmplifiedUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_AmplifiedUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_AmplifiedUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_AmplifiedUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_AmplifiedUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_IndoctrinationUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_IndoctrinationUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_IndoctrinationUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_IndoctrinationUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_IndoctrinationUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_IndoctrinationUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_SonicUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_SonicUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_SonicUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_SonicUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_SonicUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_SonicUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_VanguardUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_VanguardUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_VanguardUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_VanguardUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_VanguardUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_VanguardUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_EarthRangeUnlocked">
+        <MaxLevel value="1" />
+        <EffectArray Operation="Add" Reference="Weapon,APRogueIM_ArtilleryMengskBombardment,Range" Value="25" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_EarthRangeUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_EarthRangeUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_EarthRangeUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_EarthRangeUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_EarthRangeUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_EarthReloadUnlocked">
+        <MaxLevel value="1" />
+        <EffectArray Operation="Multiply" Reference="Weapon,APRogueIM_ArtilleryMengskBombardment,Period" Value="0.8" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_EarthReloadUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_EarthReloadUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_EarthReloadUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_EarthReloadUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_EarthReloadUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_EarthDamageUnlocked">
+        <MaxLevel value="1" />
+        <EffectArray Operation="Multiply" Reference="Effect,APRogueIM_ArtilleryMengskBombardmentDamage,Amount" Value="1.25" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_EarthDamageUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_EarthDamageUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_EarthDamageUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_EarthDamageUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_EarthDamageUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_RequisitionUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_RequisitionUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_RequisitionUnlocked" State="CompleteOnly" />
+        <Tooltip value="Requirement/Tooltip/APRogueIM_RequisitionPurchase" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_RequisitionUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_RequisitionUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_RequisitionUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_OverloadUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_OverloadUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_OverloadUnlocked" State="CompleteOnly" />
+        <Tooltip value="Requirement/Tooltip/APRogueIM_OverloadPurchase" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_OverloadUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_OverloadUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_OverloadUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_PollutionUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_PollutionUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_PollutionUnlocked" State="CompleteOnly" />
+        <Tooltip value="Requirement/Tooltip/APRogueIM_PollutionPurchase" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_PollutionUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_PollutionUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_PollutionUnlocked" />
+    </CRequirement>
+    <CUpgrade id="APRogueIM_BuildingAuraUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_BuildingAuraUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_BuildingAuraUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_BuildingAuraUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_BuildingAuraUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_BuildingAuraUnlocked" />
+    </CRequirement>
+    <CUnit id="APRogueIM_DominionSonicTrooper">
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Light" value="1" />
+        <Attributes index="Biological" value="1" />
+        <LifeStart value="100" />
+        <LifeMax value="100" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranInfantryArmor" />
+        <Speed value="2.9492" />
+        <Acceleration value="1000" />
+        <LateralAcceleration value="46.0625" />
+        <StationaryTurningRate value="999.8437" />
+        <TurningRate value="999.8437" />
+        <Sight value="9" />
+        <Food value="-1" />
+        <CostCategory value="Army" />
+        <CostResource index="Minerals" value="50" />
+        <RepairTime value="20" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_TrooperMengskBuild" />
+        <Radius value="0.375" />
+        <SeparationRadius value="0.375" />
+        <InnerRadius value="0.375" />
+        <CargoSize value="1" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="18" />
+        <MinimapRadius value="0.375" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <GlossaryPriority value="21" />
+        <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround" />
+        <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround" />
+        <Fidget>
+            <ChanceArray index="Anim" value="33" />
+            <ChanceArray index="Idle" value="33" />
+            <ChanceArray index="Turn" value="33" />
+        </Fidget>
+        <TauntDuration index="Cheer" value="5" />
+        <TauntDuration index="Dance" value="5" />
+        <AcquireLeashRadius value="500" />
+        <LifeArmor value="1" />
+        <Name value="Unit/Name/APRogueIM_DominionSonicTrooper" />
+        <Description value="Button/Tooltip/APRogueIM_DominionSonicTrooper" />
+        <TechAliasArray value="AP_TrooperMengsk" />
+        <WeaponArray Link="APRogueIM_SonicCannon" />
+        <CostResource index="Vespene" value="0" />
+        <LifeArmorDisplayFlags index="ExpandUpgraded" value="1" />
+        <LifeArmorDisplayFlags index="DisplayRounded" value="1" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="AP_TrooperMengskBuild" Type="Submenu" SubmenuCardId="0002" Row="2" Column="0" index="5" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,30" Row="2" Column="4" index="6" />
+            <LayoutButtons Face="AP_RGX_Armaments" Type="Submenu" SubmenuCardId="RGX1" SubmenuIsSticky="1" Row="1" Column="3" index="7" />
+            <LayoutButtons Face="AP_RGX_trooper_stim" Type="AbilCmd" AbilCmd="AP_RGX_trooper_stim,Execute" Row="1" Column="4" index="8" />
+        </CardLayouts>
+        <CardLayouts index="1" CardId="0002">
+            <LayoutButtons Face="AP_TrooperMengskBuildThor" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,Build24" Row="1" Column="1" index="0" />
+            <LayoutButtons Face="AP_PerditionTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,19" Row="1" Column="2" index="1" />
+            <LayoutButtons Face="AP_PsiDisruptor" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,7" Row="1" Column="3" index="2" />
+            <LayoutButtons Face="AP_BuildDevastatorTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,Build25" Row="1" Column="4" index="3" />
+            <LayoutButtons Face="AP_Bunker" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,6" Row="2" Column="0" index="4" />
+            <LayoutButtons Face="AP_MissileTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,5" Row="2" Column="1" index="5" />
+            <LayoutButtons Face="AP_SensorTower" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,8" Row="2" Column="2" index="6" />
+            <LayoutButtons Face="AP_HiveMindEmulator" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,21" Row="2" Column="3" index="7" />
+            <LayoutButtons Face="AP_BunkerFortified" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,22" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="9" />
+        </CardLayouts>
+        <CardLayouts index="2" CardId="RGX1">
+            <LayoutButtons Face="AP_AdvancedConstruction" Type="Passive" Requirements="AP_HaveAdvancedConstruction" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_TrooperMengskWeaponDrop" Type="Passive" Requirements="AP_HaveTrooperMengskWeaponDrop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_RGX_trooper_tungsten" Type="Passive" Requirements="AP_RGX_trooper_tungstenReq" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_RGX_trooper_white_phosphorus" Type="Passive" Requirements="AP_RGX_trooper_white_phosphorusReq" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="AP_RGX_trooper_hailstorm_guidance" Type="Passive" Requirements="AP_RGX_trooper_hailstorm_guidanceReq" Row="0" Column="4" index="4" />
+            <LayoutButtons Face="AP_RGX_trooper_sonic_disruption" Type="Passive" Requirements="AP_RGX_trooper_sonic_disruptionReq" Row="1" Column="0" index="5" />
+            <LayoutButtons Face="AP_RGX_trooper_combat_suit" Type="Passive" Requirements="AP_RGX_trooper_combat_suitReq" Row="1" Column="1" index="6" />
+            <LayoutButtons Face="AP_RGX_imperial_munitions" Type="Passive" Requirements="AP_RGX_imperial_munitionsReq" Row="1" Column="2" index="7" />
+            <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="1" index="9" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="10" />
+        </CardLayouts>
+        <AbilArray Link="AP_RGX_trooper_stim" />
+        <AbilArray Link="APRogueBlink" />
+        <AbilArray Link="APRogueRelicIceStim" />
+        <BehaviorArray Link="AP_RGX_imperial_munitions" />
+        <LeaderAlias value="AP_TrooperMengsk" />
+        <HotkeyAlias value="AP_TrooperMengsk" />
+        <SubgroupAlias value="AP_TrooperMengsk" />
+    </CUnit>
+    <CAbilMorph id="APRogueIM_EquipSonic">
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipSonic" Requirements="APRogueIM_SonicUnlocked" />
+        <Flags value="1" index="BestUnit" />
+        <Flags value="1" index="IgnoreFacing" />
+        <Flags value="1" index="Transient" />
+        <Flags value="0" index="WaitUntilStopped" />
+        <InfoArray Unit="APRogueIM_DominionSonicTrooper">
+            <SectionArray index="Stats">
+                <EffectArray index="Finish" value="AP_TrooperMengskWeaponPickerupperUnregister" />
+            </SectionArray>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Cost>
+            <Resource index="Minerals" value="100" />
+            <Resource index="Vespene" value="0" />
+        </Cost>
+        <ValidatorArray value="APRogueIM_UnarmedEquipmentCaster" />
+    </CAbilMorph>
+    <CButton id="APRogueIM_EquipSonic">
+        <Icon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
+        <Name value="Button/Name/APRogueIM_EquipSonic" />
+        <Tooltip value="Button/Tooltip/APRogueIM_EquipSonic" />
+    </CButton>
+    <CButton id="APRogueIM_DominionSonicTrooper">
+        <Icon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
+        <Name value="Button/Name/APRogueIM_DominionSonicTrooper" />
+        <Tooltip value="Button/Tooltip/APRogueIM_DominionSonicTrooper" />
+    </CButton>
+    <CActorUnit id="APRogueIM_DominionSonicTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionSonicTrooper">
+        <Model value="APRogueIM_Trooper_Sonic" />
+        <UnitIcon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
+        <On Terms="UnitBirth.APRogueIM_DominionSonicTrooper" Send="Create" />
+        <On Terms="AbilMorph.*.Finish; MorphTo APRogueIM_DominionSonicTrooper" Send="Create" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIM_DominionSonicTrooper; !MorphTo APRogueIM_DominionSonicTrooper" Send="Destroy" />
+        <On Terms="WeaponStart.APRogueIM_SonicCannon.AttackStart" Send="AnimPlay Attack Attack NonLooping" />
+        <SoundArray index="Ready" value="AP_TrooperMengsk_Ready" />
+        <SoundArray index="Help" value="AP_TrooperMengsk_Help" />
+        <SoundArray index="What" value="AP_TrooperMengsk_What" />
+        <SoundArray index="Yes" value="AP_TrooperMengsk_Yes" />
+        <SoundArray index="Attack" value="AP_TrooperMengsk_Attack" />
+        <SoundArray index="Pissed" value="AP_TrooperMengsk_Pissed" />
+        <SoundArray index="Movement" value="AP_TrooperMengsk_Fidget" />
+        <SoundArray index="Turning" value="Marine_Turning" />
+        <SoundArray index="Board" value="Marine_Board" />
+        <SoundArray index="Click" value="Marine_Click" />
+        <SoundArray index="ClickError" value="Marine_ClickError" />
+        <SoundArray index="Highlight" value="Marine_Highlight" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireTroopers\wireframe-sonic.dds" />
+        </Wireframe>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireTroopers\wireframe-sonic.dds" />
+        </GroupIcon>
+        <PortraitModel value="AP_Trooper_Mengsk_COOP_Portrait" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel0.dds" />
+        <On Terms="ActorCreation" Send="Create APRogueIM_EquipSonicFX" />
+    </CActorUnit>
+    <CUnit id="APRogueIM_DominionVanguardTrooper">
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Light" value="0" />
+        <Attributes index="Biological" value="1" />
+        <LifeStart value="135" />
+        <LifeMax value="135" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranInfantryArmor" />
+        <Speed value="2.25" />
+        <Acceleration value="1000" />
+        <LateralAcceleration value="46.0625" />
+        <StationaryTurningRate value="999.8437" />
+        <TurningRate value="999.8437" />
+        <Sight value="9" />
+        <Food value="-1" />
+        <CostCategory value="Army" />
+        <CostResource index="Minerals" value="50" />
+        <RepairTime value="20" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_TrooperMengskBuild" />
+        <Radius value="0.375" />
+        <SeparationRadius value="0.375" />
+        <InnerRadius value="0.375" />
+        <CargoSize value="1" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="18" />
+        <MinimapRadius value="0.375" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <GlossaryPriority value="21" />
+        <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround" />
+        <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround" />
+        <Fidget>
+            <ChanceArray index="Anim" value="33" />
+            <ChanceArray index="Idle" value="33" />
+            <ChanceArray index="Turn" value="33" />
+        </Fidget>
+        <TauntDuration index="Cheer" value="5" />
+        <TauntDuration index="Dance" value="5" />
+        <AcquireLeashRadius value="500" />
+        <LifeArmor value="1" />
+        <Name value="Unit/Name/APRogueIM_DominionVanguardTrooper" />
+        <Description value="Button/Tooltip/APRogueIM_DominionVanguardTrooper" />
+        <TechAliasArray value="AP_TrooperMengsk" />
+        <WeaponArray Link="APRogueIM_MengskHercShoot" />
+        <CostResource index="Vespene" value="0" />
+        <Attributes index="Armored" value="1" />
+        <LifeArmorDisplayFlags index="ExpandUpgraded" value="1" />
+        <LifeArmorDisplayFlags index="DisplayRounded" value="1" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="AP_TrooperMengskBuild" Type="Submenu" SubmenuCardId="0002" Row="2" Column="0" index="5" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,30" Row="2" Column="4" index="6" />
+            <LayoutButtons Face="AP_RGX_Armaments" Type="Submenu" SubmenuCardId="RGX1" SubmenuIsSticky="1" Row="1" Column="3" index="7" />
+            <LayoutButtons Face="AP_RGX_trooper_stim" Type="AbilCmd" AbilCmd="AP_RGX_trooper_stim,Execute" Row="1" Column="4" index="8" />
+        </CardLayouts>
+        <CardLayouts index="1" CardId="0002">
+            <LayoutButtons Face="AP_TrooperMengskBuildThor" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,Build24" Row="1" Column="1" index="0" />
+            <LayoutButtons Face="AP_PerditionTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,19" Row="1" Column="2" index="1" />
+            <LayoutButtons Face="AP_PsiDisruptor" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,7" Row="1" Column="3" index="2" />
+            <LayoutButtons Face="AP_BuildDevastatorTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,Build25" Row="1" Column="4" index="3" />
+            <LayoutButtons Face="AP_Bunker" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,6" Row="2" Column="0" index="4" />
+            <LayoutButtons Face="AP_MissileTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,5" Row="2" Column="1" index="5" />
+            <LayoutButtons Face="AP_SensorTower" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,8" Row="2" Column="2" index="6" />
+            <LayoutButtons Face="AP_HiveMindEmulator" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,21" Row="2" Column="3" index="7" />
+            <LayoutButtons Face="AP_BunkerFortified" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,22" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="9" />
+        </CardLayouts>
+        <CardLayouts index="2" CardId="RGX1">
+            <LayoutButtons Face="AP_AdvancedConstruction" Type="Passive" Requirements="AP_HaveAdvancedConstruction" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_TrooperMengskWeaponDrop" Type="Passive" Requirements="AP_HaveTrooperMengskWeaponDrop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_RGX_trooper_tungsten" Type="Passive" Requirements="AP_RGX_trooper_tungstenReq" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_RGX_trooper_white_phosphorus" Type="Passive" Requirements="AP_RGX_trooper_white_phosphorusReq" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="AP_RGX_trooper_hailstorm_guidance" Type="Passive" Requirements="AP_RGX_trooper_hailstorm_guidanceReq" Row="0" Column="4" index="4" />
+            <LayoutButtons Face="AP_RGX_trooper_sonic_disruption" Type="Passive" Requirements="AP_RGX_trooper_sonic_disruptionReq" Row="1" Column="0" index="5" />
+            <LayoutButtons Face="AP_RGX_trooper_combat_suit" Type="Passive" Requirements="AP_RGX_trooper_combat_suitReq" Row="1" Column="1" index="6" />
+            <LayoutButtons Face="AP_RGX_imperial_munitions" Type="Passive" Requirements="AP_RGX_imperial_munitionsReq" Row="1" Column="2" index="7" />
+            <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="1" index="9" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="10" />
+        </CardLayouts>
+        <AbilArray Link="AP_RGX_trooper_stim" />
+        <AbilArray Link="APRogueBlink" />
+        <AbilArray Link="APRogueRelicIceStim" />
+        <BehaviorArray Link="AP_RGX_imperial_munitions" />
+        <LeaderAlias value="AP_TrooperMengsk" />
+        <HotkeyAlias value="AP_TrooperMengsk" />
+        <SubgroupAlias value="AP_TrooperMengsk" />
+    </CUnit>
+    <CAbilMorph id="APRogueIM_EquipVanguard">
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipVanguard" Requirements="APRogueIM_VanguardUnlocked" />
+        <Flags value="1" index="BestUnit" />
+        <Flags value="1" index="IgnoreFacing" />
+        <Flags value="1" index="Transient" />
+        <Flags value="0" index="WaitUntilStopped" />
+        <InfoArray Unit="APRogueIM_DominionVanguardTrooper">
+            <SectionArray index="Stats">
+                <EffectArray index="Finish" value="AP_TrooperMengskWeaponPickerupperUnregister" />
+            </SectionArray>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Cost>
+            <Resource index="Minerals" value="100" />
+            <Resource index="Vespene" value="0" />
+        </Cost>
+        <ValidatorArray value="APRogueIM_UnarmedEquipmentCaster" />
+    </CAbilMorph>
+    <CButton id="APRogueIM_EquipVanguard">
+        <Icon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
+        <Name value="Button/Name/APRogueIM_EquipVanguard" />
+        <Tooltip value="Button/Tooltip/APRogueIM_EquipVanguard" />
+    </CButton>
+    <CButton id="APRogueIM_DominionVanguardTrooper">
+        <Icon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
+        <Name value="Button/Name/APRogueIM_DominionVanguardTrooper" />
+        <Tooltip value="Button/Tooltip/APRogueIM_DominionVanguardTrooper" />
+    </CButton>
+    <CActorUnit id="APRogueIM_DominionVanguardTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionVanguardTrooper">
+        <Model value="APRogueIM_Trooper_HERC" />
+        <UnitIcon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
+        <On Terms="UnitBirth.APRogueIM_DominionVanguardTrooper" Send="Create" />
+        <On Terms="AbilMorph.*.Finish; MorphTo APRogueIM_DominionVanguardTrooper" Send="Create" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIM_DominionVanguardTrooper; !MorphTo APRogueIM_DominionVanguardTrooper" Send="Destroy" />
+        <On Terms="WeaponStart.APRogueIM_MengskHercShoot.AttackStart" Send="AnimPlay Attack Attack NonLooping" />
+        <SoundArray index="Ready" value="AP_TrooperMengsk_Ready" />
+        <SoundArray index="Help" value="AP_TrooperMengsk_Help" />
+        <SoundArray index="What" value="AP_TrooperMengsk_What" />
+        <SoundArray index="Yes" value="AP_TrooperMengsk_Yes" />
+        <SoundArray index="Attack" value="AP_TrooperMengsk_Attack" />
+        <SoundArray index="Pissed" value="AP_TrooperMengsk_Pissed" />
+        <SoundArray index="Movement" value="AP_TrooperMengsk_Fidget" />
+        <SoundArray index="Turning" value="Marine_Turning" />
+        <SoundArray index="Board" value="Marine_Board" />
+        <SoundArray index="Click" value="Marine_Click" />
+        <SoundArray index="ClickError" value="Marine_ClickError" />
+        <SoundArray index="Highlight" value="Marine_Highlight" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireTroopers\wireframe-vanguard.dds" />
+        </Wireframe>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireTroopers\wireframe-vanguard.dds" />
+        </GroupIcon>
+        <PortraitModel value="AP_Trooper_Mengsk_COOP_Portrait" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel0.dds" />
+        <On Terms="ActorCreation" Send="Create AP_TrooperMengskEquipFlamethrower" />
+    </CActorUnit>
+    <CButton id="APRogueIM_PatriotOn">
+        <Icon value="Assets\Textures\btn-upgrade-mengsk-blimp-propagandaamplification.dds" />
+        <Name value="Button/Name/APRogueIM_PatriotOn" />
+        <Tooltip value="Button/Tooltip/APRogueIM_PatriotOn" />
+        <Hotkey value="D" />
+    </CButton>
+    <CButton id="APRogueIM_PatriotOff">
+        <Icon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+        <Name value="Button/Name/APRogueIM_PatriotOff" />
+        <Tooltip value="Button/Tooltip/APRogueIM_PatriotOff" />
+        <Hotkey value="D" />
+    </CButton>
+    <CValidatorUnitCompareVital id="APRogueIM_TargetLowLife">
+        <Compare value="LE" />
+        <Type value="Fraction" />
+        <Vital value="Life" />
+        <Value value="0.1" />
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIM_NoControlledUnit">
+        <WhichUnit Value="Caster" />
+        <Behavior value="APRogueIM_ControlOccupied" />
+        <Value value="0" />
+        <Compare value="Eq" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CBehaviorBuff id="APRogueIM_ControlOccupied">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <InfoFlags value="1" index="Hidden" />
+    </CBehaviorBuff>
+    <CEffectSet id="APRogueIM_IndoctrinateEffect">
+        <ValidatorArray value="APRogueIM_TargetLowLife" />
+        <ValidatorArray value="APRogueIM_NoControlledUnit" />
+    </CEffectSet>
+    <CAbilEffectTarget id="APRogueIM_Indoctrinate">
+        <Effect value="APRogueIM_IndoctrinateEffect" index="0" />
+        <Range value="9" />
+        <AutoCastRange value="9" />
+        <Flags value="1" index="AutoCast" />
+        <Flags value="1" index="AutoCastOn" />
+        <TargetFilters value="Visible;Player,Ally,Neutral,Structure,Heroic,Missile,Stasis,Dead,Invulnerable" />
+        <Cost>
+            <Cooldown TimeUse="300" />
+        </Cost>
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_Indoctrinate" Requirements="APRogueIM_IndoctrinationUnlocked" />
+    </CAbilEffectTarget>
+    <CButton id="APRogueIM_Indoctrinate">
+        <Icon value="Assets\Textures\btn-ability-protoss-mindcontrol.dds" />
+        <Name value="Button/Name/APRogueIM_Indoctrinate" />
+        <Tooltip value="Button/Tooltip/APRogueIM_Indoctrinate" />
+    </CButton>
+    <CBehaviorBuff id="APRogueIM_Propaganda">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <Duration value="6" />
+        <Modification MoveSpeedMultiplier="1.2">
+            <AttackSpeedMultiplier value="1.2" />
+        </Modification>
+        <Name value="Behavior/Name/APRogueIM_Propaganda" />
+        <Tooltip value="Behavior/Tooltip/APRogueIM_Propaganda" />
+        <InfoIcon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIM_BuildingPropaganda">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <Duration value="6" />
+        <Modification>
+            <AttackSpeedMultiplier value="1.2" />
+            <RateMultiplierArray value="1.2" index="Queueable" />
+        </Modification>
+        <Name value="Behavior/Name/APRogueIM_BuildingPropaganda" />
+        <Tooltip value="Behavior/Tooltip/APRogueIM_BuildingPropaganda" />
+        <InfoIcon value="Assets\Textures\btn-upgrade-mengsk-blimp-propagandaamplification.dds" />
+    </CBehaviorBuff>
+    <CAbilTransport id="APRogueIM_ArtilleryCargo">
+        <Range value="1" />
+        <MaxCargoCount value="4" />
+        <MaxCargoSize value="1" />
+        <TotalCargoSpace value="4" />
+        <TargetFilters value="Biological,Visible;Ally,Neutral,Enemy,Dead,Hidden,Structure" />
+        <CmdButtonArray index="Load" DefaultButtonFace="APRogueIM_Load" />
+        <CmdButtonArray index="UnloadAll" DefaultButtonFace="APRogueIM_Unload" />
+        <LoadValidatorArray value="APRogueIM_CrewAllowed" />
+    </CAbilTransport>
+    <CButton id="APRogueIM_Load">
+        <Icon value="Assets\Textures\btn-ability-terran-load.dds" />
+        <Name value="Button/Name/APRogueIM_Load" />
+        <Tooltip value="Button/Tooltip/APRogueIM_Load" />
+    </CButton>
+    <CButton id="APRogueIM_Unload">
+        <Icon value="Assets\Textures\btn-ability-terran-unloadall.dds" />
+        <Name value="Button/Name/APRogueIM_Unload" />
+        <Tooltip value="Button/Tooltip/APRogueIM_Unload" />
+    </CButton>
+    <CBehaviorBuff id="APRogueIM_CrewRate">
+        <MaxStackCount value="4" />
+        <MaxStackCountPerCaster value="4" />
+        <InfoFlags value="1" index="Hidden" />
+        <Modification>
+            <AttackSpeedMultiplier value="1.25" />
+        </Modification>
+    </CBehaviorBuff>
+    <CAbilEffectTarget id="APRogueIM_Requisition">
+        <Effect value="APRogueIM_RequisitionCast" index="0" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_Requisition" Requirements="APRogueIM_RequisitionReady" />
+        <Cost>
+            <Vital value="25" index="Energy" />
+            <Cooldown TimeUse="120" />
+        </Cost>
+        <Range value="500" />
+        <Arc value="360" />
+        <Flags value="0" index="RequireTargetVision" />
+        <Flags index="Transient" value="1" />
+        <PlaceUnit value="AP_Bunker" />
+    </CAbilEffectTarget>
+    <CEffectSet id="APRogueIM_RequisitionCast">
+        <TargetLocationType value="Point" />
+        <EffectArray value="APRogueIM_MarkCast" />
+        <ValidatorArray value="APRogueIM_BunkerPlacement" />
+    </CEffectSet>
+    <CButton id="APRogueIM_Requisition">
+        <Icon value="Assets\Textures\btn-building-terran-bunker.dds" />
+        <Name value="Button/Name/APRogueIM_Requisition" />
+        <Tooltip value="Button/Tooltip/APRogueIM_Requisition" />
+    </CButton>
+    <CAbilEffectInstant id="APRogueIM_Overload">
+        <Effect value="APRogueIM_OverloadCast" index="0" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_Overload" Requirements="APRogueIM_OverloadReady" />
+        <Cost>
+            <Vital value="50" index="Energy" />
+            <Cooldown TimeUse="120" />
+        </Cost>
+        <Flags index="Transient" value="1" />
+    </CAbilEffectInstant>
+    <CEffectSet id="APRogueIM_OverloadCast">
+        <EffectArray value="APRogueIM_MarkCast" />
+    </CEffectSet>
+    <CButton id="APRogueIM_Overload">
+        <Icon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-improvedartilleryrange.dds" />
+        <Name value="Button/Name/APRogueIM_Overload" />
+        <Tooltip value="Button/Tooltip/APRogueIM_Overload" />
+    </CButton>
+    <CAbilEffectTarget id="APRogueIM_Pollution">
+        <Effect value="APRogueIM_PollutionCast" index="0" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_Pollution" Requirements="APRogueIM_PollutionReady" />
+        <Cost>
+            <Vital value="25" index="Energy" />
+            <Cooldown TimeUse="30" />
+        </Cost>
+        <Range value="500" />
+        <Arc value="360" />
+        <Flags value="0" index="RequireTargetVision" />
+        <Flags index="Transient" value="1" />
+    </CAbilEffectTarget>
+    <CEffectSet id="APRogueIM_PollutionCast">
+        <TargetLocationType value="Point" />
+        <EffectArray value="APRogueIM_MarkCast" />
+    </CEffectSet>
+    <CButton id="APRogueIM_Pollution">
+        <Icon value="Assets\Textures\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
+        <Name value="Button/Name/APRogueIM_Pollution" />
+        <Tooltip value="Button/Tooltip/APRogueIM_Pollution" />
+    </CButton>
+    <CBehaviorBuff id="APRogueIM_Overdrive">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <Modification>
+            <AttackSpeedMultiplier value="2" />
+        </Modification>
+        <Name value="Behavior/Name/APRogueIM_Overdrive" />
+        <Tooltip value="Behavior/Tooltip/APRogueIM_Overdrive" />
+        <InfoIcon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-improvedartilleryrange.dds" />
+        <Duration value="30" />
+        <ExpireEffect value="APRogueIM_ApplyExhausted" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIM_Exhausted">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <Modification>
+            <AttackSpeedMultiplier value="0.5" />
+        </Modification>
+        <Name value="Behavior/Name/APRogueIM_Exhausted" />
+        <Tooltip value="Behavior/Tooltip/APRogueIM_Exhausted" />
+        <InfoIcon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-improvedartilleryrange.dds" />
+        <Duration value="60" />
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueIM_SkinZergling">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <InfoFlags value="1" index="Hidden" />
+    </CBehaviorBuff>
+    <CActorUnit id="AP_Zergling">
+        <On Terms="Behavior.APRogueIM_SkinZergling.On" Send="ModelSwap APRogueIM_ZerglingMengsk" />
+    </CActorUnit>
+    <CBehaviorBuff id="APRogueIM_SkinHydralisk">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <InfoFlags value="1" index="Hidden" />
+    </CBehaviorBuff>
+    <CActorUnit id="AP_Hydralisk">
+        <On Terms="Behavior.APRogueIM_SkinHydralisk.On" Send="ModelSwap APRogueIM_HydraliskMengsk" />
+    </CActorUnit>
+    <CBehaviorBuff id="APRogueIM_SkinMutalisk">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <InfoFlags value="1" index="Hidden" />
+    </CBehaviorBuff>
+    <CActorUnit id="AP_Mutalisk">
+        <On Terms="Behavior.APRogueIM_SkinMutalisk.On" Send="ModelSwap APRogueIM_MutaliskMengsk" />
+    </CActorUnit>
+    <CBehaviorBuff id="APRogueIM_SkinUltralisk">
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+        <InfoFlags value="1" index="Hidden" />
+    </CBehaviorBuff>
+    <CActorUnit id="AP_Ultralisk">
+        <On Terms="Behavior.APRogueIM_SkinUltralisk.On" Send="ModelSwap APRogueIM_UltraliskMengsk" />
+    </CActorUnit>
+    <CAbilBuild id="APRogueIM_EarthBuild">
+        <InfoArray index="Build1" Unit="APRogueIM_ArtilleryMengsk" Time="50">
+            <Button DefaultButtonFace="APRogueIM_ArtilleryMengsk" State="Available" Requirements="APRogueIM_EarthUnlocked" />
+        </InfoArray>
+        <FlagArray index="Interruptible" value="1" />
+        <FlagArray index="PeonDisableCollision" value="1" />
+    </CAbilBuild>
+    <CButton id="APRogueIM_SupportUnits">
+        <Icon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+        <Name value="Button/Name/APRogueIM_SupportUnits" />
+        <Tooltip value="Button/Tooltip/APRogueIM_SupportUnits" />
+    </CButton>
+    <CAbilTrain id="APRogueIM_WitnessTrain">
+        <InfoArray index="Train1" Time="40">
+            <Button DefaultButtonFace="APRogueIM_RavenMengsk" State="Available" Requirements="APRogueIM_WitnessUnlocked" />
+            <Unit value="APRogueIM_RavenMengsk" />
+        </InfoArray>
+    </CAbilTrain>
+    <CBehaviorBuff id="APRogueIM_AmplifiedSupport">
+        <InfoFlags index="Hidden" value="1" />
+        <Duration value="6" />
+        <MaxStackCount value="1" />
+        <MaxStackCountPerCaster value="1" />
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="APRogueIM_ApplyExhausted">
+        <Behavior value="APRogueIM_Exhausted" />
+    </CEffectApplyBehavior>
+    <CActorModel id="APRogueIM_RequisitionDrop" parent="ModelAnimationStyleOneShot">
+        <Model value="APRogueIM_RequisitionDrop" />
+        <On Terms="Effect.APRogueIM_RequisitionCast.Start; At Effect" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPoint" />
+        <InheritType value="OneShot" />
+        <On Terms="ActorCreation" Send="Create AP_SupplyDropPodFall" />
+        <On Terms="ActorCreation" Send="$Spell 0 -1.000000 -1.000000 1.600000 AsDuration" />
+        <On Terms="AnimDone; AnimName Spell" Send="Destroy" />
+    </CActorModel>
+    <CUnit id="APRogueIM_SonicPickup" parent="ITEM">
+        <FlagArray index="Untooltipable" value="0" />
+        <FlagArray index="NoScore" value="1" />
+        <BehaviorArray Link="AP_TrooperMengskWeaponTimedLife" />
+        <AbilArray Link="APRogueIM_SonicPickup" />
+        <Name value="Unit/Name/APRogueIM_SonicPickup" />
+    </CUnit>
+    <CModel id="APRogueIM_SonicPickup">
+        <Model value="Assets\Assets\Units\TrooperPickup_Mengsk_COOP_Sonic.m3" />
+    </CModel>
+    <CActorUnit id="APRogueIM_SonicPickup" parent="GenericUnitStandardNoAutoSoundLinks" unitName="APRogueIM_SonicPickup">
+        <Model value="APRogueIM_SonicPickup" />
+        <On Terms="UnitBirth.APRogueIM_SonicPickup" Send="Create" />
+        <HighlightTooltip value="Unit/Highlight/APRogueIM_SonicPickup" />
+        <InfoText value="Unit/InfoText/APRogueIM_SonicPickup" />
+        <UnitIcon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
+    </CActorUnit>
+    <CValidatorUnitType id="APRogueIM_UnarmedTrooper">
+        <Value value="AP_TrooperMengsk" />
+    </CValidatorUnitType>
+    <CEffectMorph id="APRogueIM_PickupMorph">
+        <MorphUnit value="APRogueIM_DominionSonicTrooper" />
+        <AbilKeyFallback value="APRogueIM_EquipSonic" />
+        <MorphFlags index="IgnoreFacing" value="1" />
+        <MorphFlags index="IgnorePlacement" value="1" />
+        <WhichUnit Value="Target" />
+    </CEffectMorph>
+    <CEffectDamage id="APRogueIM_RemovePickup">
+        <ImpactLocation Value="CasterUnit" />
+        <Kind value="Spell" />
+        <Amount value="1000000" />
+        <Flags index="Kill" value="1" />
+    </CEffectDamage>
+    <CEffectSet id="APRogueIM_PickupSet">
+        <ValidatorArray value="APRogueIM_UnarmedTrooper" />
+        <EffectArray value="APRogueIM_PickupMorph" />
+        <EffectArray value="APRogueIM_RemovePickup" />
+    </CEffectSet>
+    <CAbilEffectTarget id="APRogueIM_SonicPickup">
+        <Effect index="0" value="APRogueIM_PickupSet" />
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <Flags index="ReExecutable" value="1" />
+        <Flags index="RequireTargetVision" value="0" />
+        <Range value="1" />
+        <AutoCastRange value="1" />
+        <Arc value="360" />
+        <AutoCastFilters value="Ground;Ally,Neutral,Enemy,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <TargetFilters value="Ground;Ally,Neutral,Enemy,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AutoCastValidatorArray value="APRogueIM_UnarmedTrooper" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipSonic" />
+    </CAbilEffectTarget>
+    <CValidatorCombine id="APRogueIM_CrewAllowed">
+        <Type value="Or" />
+        <CombineArray value="APRogueIM_CrewType0" />
+        <CombineArray value="APRogueIM_CrewType1" />
+        <CombineArray value="APRogueIM_CrewType2" />
+        <CombineArray value="APRogueIM_CrewType3" />
+        <CombineArray value="APRogueIM_CrewType4" />
+        <CombineArray value="APRogueIM_CrewType5" />
+        <CombineArray value="APRogueIM_CrewType6" />
+    </CValidatorCombine>
+    <CValidatorUnitType id="APRogueIM_CrewType0">
+        <Value value="AP_SCV" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_CrewType1">
+        <Value value="AP_TrooperMengsk" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_CrewType2">
+        <Value value="AP_TrooperMengskImproved" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_CrewType3">
+        <Value value="AP_TrooperMengskFlamethrower" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_CrewType4">
+        <Value value="AP_TrooperMengskAA" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_CrewType5">
+        <Value value="APRogueIM_DominionSonicTrooper" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_CrewType6">
+        <Value value="APRogueIM_DominionVanguardTrooper" />
+    </CValidatorUnitType>
+    <CButton id="APRogueIM_TopAbilities">
+        <Icon value="Assets\Textures\btn-ability-mengsk-royalguard-mightoftheempire.dds" />
+        <Name value="Button/Name/APRogueIM_TopAbilities" />
+        <Tooltip value="Button/Tooltip/APRogueIM_TopAbilities" />
+    </CButton>
+    <CActorSound id="APRogueIM_ArtilleryMengskBombardment_Launch_AS" parent="SoundOneShot">
+        <Sound value="APRogueIM_Stock_ArtilleryMengsk_ExpStrike_Load" />
+        <Layers Sound="APRogueIM_Stock_ArtilleryMengsk_RailGun_Launch_Mech" />
+        <Layers Sound="APRogueIM_Stock_ArtilleryMengsk_ExpStrike_LoadShell" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskBombardmentRandomInRadius.Start; At Caster" Send="Create" />
+    </CActorSound>
+    <CActorModel id="APRogueIM_ArtilleryMengskExperimentalStrikeImpact" parent="ModelAnimationStyleContinuous">
+        <On Terms="Effect.APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP.Start; At Effect" Send="Create" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP.Stop" Send="AnimBracketStop BSD" />
+        <ModelFlags index="AutomateGlobalLoops" value="1" />
+    </CActorModel>
+    <CActorSound id="APRogueIM_ArtilleryMengsk_ExpStrike_Click" parent="SoundOneShot">
+        <EditorCategories value="" />
+        <Host Subject="APRogueIM_ArtilleryMengsk_ExpStrike_Macro" Actor="Find" />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorSound id="APRogueIM_ArtilleryMengsk_ExpStrike_GasRelease" parent="SoundOneShot">
+        <EditorCategories value="" />
+        <Host Subject="APRogueIM_ArtilleryMengsk_ExpStrike_Macro" Actor="Find" />
+        <Layers />
+        <Layers />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorSound id="APRogueIM_ArtilleryMengsk_ExpStrike_Impact" parent="SoundOneShot">
+        <EditorCategories value="" />
+        <Host Subject="APRogueIM_ArtilleryMengsk_ExpStrike_Macro" Actor="Find" />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorSound id="APRogueIM_ArtilleryMengsk_ExpStrike_Klaxon" parent="SoundOneShot">
+        <EditorCategories value="" />
+        <On Terms="Abil.APRogueIM_Pollution.SourcePrepStart" Send="Create" />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorModel id="APRogueIM_ArtilleryMengsk_ExpStrike_Macro">
+        <EditorCategories value="" />
+        <On Terms="ActorCreation" Send="TimerSet 0.900000 Impact" />
+        <On Terms="ActorCreation" Send="TimerSet 1.090000 Click" />
+        <On Terms="ActorCreation" Send="TimerSet 1.100000 GasRelease" />
+        <On Terms="TimerExpired; TimerName Impact" Send="Create APRogueIM_ArtilleryMengsk_ExpStrike_Impact" />
+        <On Terms="TimerExpired; TimerName Click" Send="Create APRogueIM_ArtilleryMengsk_ExpStrike_Click" />
+        <On Terms="TimerExpired; TimerName GasRelease" Send="Create APRogueIM_ArtilleryMengsk_ExpStrike_GasRelease" />
+        <On Terms="TimerExpired; TimerName GasRelease" Send="Destroy" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP.Start; At Effect" Send="Create" />
+        <Model value="Invisible" />
+    </CActorModel>
+    <CActorModel id="APRogueIM_ArtilleryMengskExperimentalStrikeTargetingSplat">
+        <On Terms="Effect.ArtilleryMengskExperimentalStrikeDropDeplayCP.Start; At Effect" Send="Create" />
+        <On Terms="Effect.ArtilleryMengskExperimentalStrikeDropDeplayCP.Stop; FromEffectTreeDescendant" Send="Destroy" />
+        <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+    </CActorModel>
+    <CActorModel id="APRogueIM_ArtilleryMengskFear" parent="ModelAnimationStyleContinuous">
+        <On Terms="Behavior.APRogueIM_ArtilleryMengskFear.On" Send="Create" />
+        <On Terms="Behavior.APRogueIM_ArtilleryMengskFear.Off" Send="Destroy" />
+        <On Terms="ActorCreation" Send="SetTintColor 37,220,100 0.000000 OneShot GasTint" />
+        <Host Subject="_Selectable" />
+        <HostSiteOps Ops="SOpAttachOverhead" />
+    </CActorModel>
+    <CActorModel id="APRogueIM_ArtilleryMengskExperimentalStrikeCloud" parent="ModelAnimationStyleContinuous">
+        <On Terms="Effect.APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP.Start; At Effect" Send="Create" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP.Stop" Send="Destroy" />
+        <ModelFlags index="AutomateGlobalLoops" value="1" />
+    </CActorModel>
+    <CActorModel id="APRogueIM_ArtilleryMengskCloudSickness">
+        <Inherits index="CloakEffect" value="1" />
+        <Inherits index="Visibility" value="1" />
+        <On Terms="Behavior.APRogueIM_ArtilleryMengskCloudSickness.On" Send="Create" />
+        <On Terms="Behavior.APRogueIM_ArtilleryMengskCloudSickness.Off" Send="Destroy" />
+        <On Terms="ActorCreation" Send="$Stand PlayForever" />
+        <On Terms="ActorCreation" Send="SetOpacity 0.750000" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <Host Subject="_Selectable" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+    </CActorModel>
+    <CActorSound id="APRogueIM_ArtilleryMengskFearHit" parent="SoundOneShot">
+        <On Terms="Behavior.APRogueIM_ArtilleryMengskFear.On" Send="Create" />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorModel id="APRogueIM_ArtilleryMengskBombardmentTargetingSplat">
+        <On Terms="Effect.APRogueIM_ArtilleryMengskBombardmentDropDelayCP.Start; At Effect" Send="Create" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskBombardmentDropDelayCP.Initial" Send="Destroy" />
+        <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+    </CActorModel>
+    <CActorRange id="APRogueIM_ArtilleryMengskBombardmentWeaponRange" parent="RangeWeapon" weapon="APRogueIM_ArtilleryMengskBombardment">
+        <On Terms="SelectionLocalUpdate.APRogueIM_ArtilleryMengsk.Start" Send="Create" />
+        <On Terms="SelectionLocalUpdate.APRogueIM_ArtilleryMengsk.StartEditorGround" Send="Create" />
+        <On Terms="SelectionLocalUpdate.APRogueIM_ArtilleryMengsk.StartEditorFlyer" Send="Create" />
+        <On Terms="SelectionLocalUpdate.APRogueIM_ArtilleryMengsk.Stop" Send="Destroy" />
+        <IconArcLength value="3.250000" />
+    </CActorRange>
+    <CActorSplat id="APRogueIM_ArtilleryMengskSplat" parent="GenericUnitSplat" unitName="APRogueIM_ArtilleryMengsk" />
+    <CActorUnit id="APRogueIM_ArtilleryMengsk" parent="TerranBuildingEx" unitName="APRogueIM_ArtilleryMengsk">
+        <Aliases value="_UnitHuge" />
+        <CreepHeightClass value="Small" />
+        <DeathArray index="Normal" VoiceLink="##unitName##DeathVoice" />
+        <DeathArray index="UnderConstruction" ModelLink="TerranBuildingDeath" SoundLink="MissileTurret_Explode" />
+        <PlacementSound value="Terran_BuildingPlacementSmall" />
+        <PlacementActorModel value="APRogueIM_ArtilleryMengskPlacement" />
+        <BarOffset value="90" />
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-terran-artillerymengsk.dds" />
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <UnitFlags index="ShowBlobShadow" value="0" />
+        <UnitIcon value="Assets\Textures\btn-building-terran-artillerymengsk.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-artillerymengsk.dds" />
+        </Wireframe>
+        <BarWidth value="120" />
+        <On Terms="Abil.APRogueIM_Pollution.SourceCastStart" Send="AnimBracketStart SpecialAttack Attack,01 {} {} ContentPlayOnce" />
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimBracketClear SpecialAttack Instant" />
+        <On Terms="Abil.APRogueIM_Pollution.SourcePrepStart" Send="AnimBracketStart Cover Cover {} {} OpeningPlayForever" />
+        <On Terms="Abil.APRogueIM_Pollution.SourceFinishStop" Send="AnimBracketStop Cover" />
+        <On Terms="Abil.APRogueIM_Pollution.SourceCancel" Send="AnimBracketStop Cover" />
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimBracketStart Attack Attack {} {} FullMatch" />
+        <Remove Terms="WeaponStart.*.AttackStart" Send="AnimBracketStart Attack Attack" />
+        <GroupSoundArray index="What" value="##unitName##_GroupWhat" />
+        <GroupSoundArray index="Yes" value="##unitName##_GroupYes" />
+        <GroupSoundArray index="Attack" value="##unitName##_GroupAttack" />
+        <GroupSoundArray index="Board" value="##unitName##_GroupBoard" />
+        <SoundArray index="Birth" value="##unitName##_Birth" />
+        <SoundArray index="Help" value="##unitName##_Help" />
+        <SoundArray index="Yes" value="##unitName##_Yes" />
+        <SoundArray index="Attack" value="##unitName##_Attack" />
+        <SoundArray index="Pissed" value="##unitName##_Pissed" />
+        <SoundArray index="Movement" value="##unitName##_Movement" />
+        <SoundArray index="Turning" value="##unitName##_Turning" />
+        <SoundArray index="Board" value="##unitName##_Board" />
+        <SoundArray index="Click" value="##unitName##_Click" />
+        <SoundArray index="ClickError" value="##unitName##_ClickError" />
+        <SoundArray index="Highlight" value="##unitName##_Highlight" />
+        <LifeArmorIcon value="Assets\Textures\btn-progression-mengsk-14-advancedroyalguardupgradecache.dds" />
+        <ShieldArmorIcon value="Assets\Textures\btn-techupgrade-terran-defensivematrix.dds" />
+        <Model value="APRogueIM_ArtilleryMengsk" />
+        <BuildModel value="APRogueIM_ArtilleryMengsk" />
+        <PortraitModel value="APRogueIM_ArtilleryMengskPortrait" />
+        <PlacementModel value="APRogueIM_ArtilleryMengskPlacement" />
+        <DeathArray index="Normal" ModelLink="APRogueIM_ArtilleryMengskDeath" />
+        <On Terms="Effect.APRogueIM_ContaminatedEarthSalvo.Start; At Caster" Send="AnimBracketStart Attack Attack {} {} FullMatch" />
+    </CActorUnit>
+    <CActorModel id="APRogueIM_ArtilleryMengskBuild" parent="TerranBuildingBuildSmall">
+        <Model value="APRogueIM_ArtilleryMengskBuild" />
+    </CActorModel>
+    <CActorSound id="APRogueIM_ArtilleryMengsk_ExpStrike_Drop_AS" parent="SoundOneShot">
+        <On Terms="Effect.APRogueIM_ArtilleryMengskExperimentalStrikeCloudCP.Start; At Effect" Send="Create" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskBombardmentDropDelayCP.Initial; At Effect" Send="Create" />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorSquib id="APRogueIM_ArtilleryMengskBombardmentExplode">
+        <On Terms="Effect.APRogueIM_ArtilleryMengskBombardmentDamageSearch.Start; At Effect" Send="Create" />
+        <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" />
+        <Map index="None" Sound="##id##" />
+    </CActorSquib>
+    <CActorTurret id="APRogueIM_ArtilleryMengskTurret">
+        <On Terms="TurretEnable.APRogueIM_ArtilleryMengsk" Send="Create" />
+    </CActorTurret>
+    <CActorSound id="APRogueIM_ArtilleryMengskTurret_AS" parent="SoundOneShot">
+        <On Terms="TurretEnable.APRogueIM_ArtilleryMengsk" Send="Create" />
+        <Sound value="##id##" />
+    </CActorSound>
+    <CActorModel id="APRogueIM_ArtilleryMengskPlacement">
+        <Aliases value="_Main" />
+        <Aliases value="_Unit" />
+        <Aliases value="_Selectable" />
+        <Filter index="Neutral" value="1" />
+        <Filter index="Enemy" value="1" />
+        <FogVisibility value="Visible" />
+        <On Terms="ActorCreation; ModelIsLowQuality" Send="SetOpacity 0.300000" />
+        <On Terms="ActorCreation" Send="AnimGroupApply Placement" />
+        <On Terms="ActorCreation" Send="$Stand PlayForever" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+        <On Terms="Signal.*.HidePlacement" Send="SetVisibility" />
+        <On Terms="Signal.*.ShowPlacement" Send="SetVisibility 1" />
+        <HostSiteOps Ops="SOpTipabilityFloorScope" />
+        <Model value="APRogueIM_ArtilleryMengskPlacement" />
+    </CActorModel>
+    <CModel id="APRogueIM_ArtilleryMengskGlobalExperimentalStrikeSplat" parent="UI">
+        <Model value="Assets\UI\Cursors\TerranAOECursor\TerranAOECursor.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskExperimentalStrikeImpact" parent="OneShotSpellFX">
+        <Model value="Assets\COOP\Mengsk\Effects\Artillery_Mengsk_COOP_DirtyBomb_Land\Artillery_Mengsk_COOP_DirtyBomb_Land.m3" />
+        <EditorCategories value="Race:Terran" />
+        <RadiusLoose value="1.000000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskExperimentalStrikeTargetingSplat" parent="UI">
+        <Model value="Assets\COOP\Mengsk\Splats\DirtyBomb_Mengsk_COOP_Splat\DirtyBomb_Mengsk_COOP_Splat.m3" />
+        <EditorCategories value="Race:Terran" />
+        <SelectionRadius value="2.500000" />
+        <ShadowRadius value="2.500000" />
+        <ScaleMax value="0.750000,0.750000,0.750000" />
+        <ScaleMin value="0.750000,0.750000,0.750000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskFear" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Neutral\Fear_Coop\Fear_Coop.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskExperimentalStrikeCloud" parent="PersistentSpellFX">
+        <Model value="Assets\COOP\Mengsk\Effects\Artillery_Mengsk_COOP_DirtyBomb_Impact\Artillery_Mengsk_COOP_DirtyBomb_Impact.m3" />
+        <EditorCategories value="Race:Terran" />
+        <ScaleMax value="0.700000,0.700000,0.700000" />
+        <ScaleMin value="0.700000,0.700000,0.700000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskCloudSickness" parent="PersistentSpellFX">
+        <Model value="Assets\Effects\Zerg\DiseaseCloud\DiseaseCloud.m3" />
+        <EditorCategories value="Race:Zerg" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskFearGlaze" parent="Glaze">
+        <Model value="Assets\Effects\Glaze\Glaze_MiraHorner_Hellbat_Deathrattle\Glaze_MiraHorner_Hellbat_Deathrattle.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskSplat" parent="Splat">
+        <Model value="Assets\Splats\Splat_Bunker\Splat_Bunker.m3" />
+        <EditorCategories value="Race:Terran" />
+        <ScaleMax value="1.050000,1.050000,1.050000" />
+        <ScaleMin value="1.050000,1.050000,1.050000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengsk" parent="BuildingEx" Race="Terran">
+        <Model value="Assets\COOP\Mengsk\Buildings\Artillery_Mengsk_COOP\Artillery_Mengsk_COOP.m3" />
+        <AttachProps Id="Ref_Weapon 01">
+            <Keys index="SetA" value="0" />
+        </AttachProps>
+        <PlanetPanelCamera value="Star2CameraHigh05" />
+        <Radius value="0.750000" />
+        <ScaleMax value="1.750000,1.750000,1.750000" />
+        <ScaleMin value="1.750000,1.750000,1.750000" />
+        <SelectionRadius value="1.000000" />
+        <ShadowRadius value="1.000000" />
+        <SquibTypeDefault value="Metal" />
+        <TechPurchaseCamera value="TechPurchaseMissileTurret" />
+        <UnitGlossaryCamera value="Star2CameraHigh05" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskDeath" parent="MissileTurretDeathBase">
+        <Model value="Assets\COOP\Mengsk\Buildings\Artillery_Mengsk_COOP_Death\Artillery_Mengsk_COOP_Death.m3" />
+        <ScaleMax value="1.750000,1.750000,1.750000" />
+        <ScaleMin value="1.750000,1.750000,1.750000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskPlacement" parent="Placement" Race="Terran">
+        <Model value="Assets\COOP\Mengsk\Buildings\Artillery_Mengsk_COOP_Placement\Artillery_Mengsk_COOP_Placement.m3" />
+        <ScaleMax value="1.750000,1.750000,1.750000" />
+        <ScaleMin value="1.750000,1.750000,1.750000" />
+        <SelectionRadius value="0.000000" />
+        <ShadowRadius value="0.000000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskPortrait" parent="AdjutantPortrait" />
+    <CModel id="APRogueIM_ArtilleryMengskBuild" parent="MissileTurretBuildBase">
+        <ScaleMax value="0.930000,0.930000,0.930000" />
+        <ScaleMin value="0.930000,0.930000,0.930000" />
+        <Model value="Assets\Buildings\Terran\TerranBuildSmall\TerranBuildSmall.m3" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskBombardmentDrop" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Terran\NukeFalling\NukeFalling.m3" />
+        <EditorCategories value="Race:Terran" />
+        <RadiusLoose value="1.000000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskBombardmentExplode" parent="OneShotSpellFX">
+        <Model value="Assets\COOP\Mengsk\Effects\Artillery_Mengsk_COOP_Impact\Artillery_Mengsk_COOP_Impact.m3" />
+        <EditorCategories value="Race:Terran" />
+        <RadiusLoose value="1.000000" />
+        <ScaleMax value="1.600000,1.600000,1.600000" />
+        <ScaleMin value="1.600000,1.600000,1.600000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskBombardmentLaunch" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Terran\NukeRising\NukeRising.m3" />
+        <EditorCategories value="Race:Terran" />
+        <RadiusLoose value="1.000000" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskBombardmentSplat" parent="UI">
+        <Model value="Assets\UI\Cursors\TerranAOECursor\TerranAOECursor.m3" />
+        <EditorCategories value="Race:Terran" />
+    </CModel>
+    <CModel id="APRogueIM_ArtilleryMengskBombardmentTargetingSplat" parent="UI">
+        <Model value="Assets\COOP\Mengsk\Splats\Artillery_Mengsk_COOP_Splat\Artillery_Mengsk_COOP_Splat.m3" />
+        <EditorCategories value="Race:Terran" />
+        <SelectionRadius value="2.500000" />
+        <ShadowRadius value="2.500000" />
+        <ScaleMax value="0.750000,0.750000,0.750000" />
+        <ScaleMin value="0.750000,0.750000,0.750000" />
+    </CModel>
+    <CSound id="APRogueIM_ArtilleryMengsk_What" parent="Voice">
+        <EditorCategories value="Race:Terran" />
+        <AssetArray File="Assets\Sounds\Terran\Armory\Armory_What.ogg" />
+        <Pitch value="-2.000000,-2.000000" />
+        <Volume value="-9.000000,-9.000000" />
+    </CSound>
+    <CSound id="APRogueIM_ArtilleryMengsk_Ready" parent="Voice">
+        <EditorCategories value="Race:Terran" />
+        <AssetArray File="Assets\Sounds\HH_Armory_What00.ogg" FacialGroup="" />
+        <Pitch value="-1.000000,-1.000000" />
+        <Volume value="-9.000000,-9.000000" />
+    </CSound>
+    <CBehaviorBuff id="APRogueIM_CastMarker">
+        <Duration value="0.0625" />
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="APRogueIM_MarkCast">
+        <Behavior value="APRogueIM_CastMarker" />
+        <WhichUnit Value="Caster" />
+    </CEffectApplyBehavior>
+    <CActorUnit id="APRogueIM_RavenMengsk" parent="GenericUnitStandard" unitName="APRogueIM_RavenMengsk">
+        <Macros value="BuildAnim" />
+        <Macros value="RavenSpellAnim" />
+        <Macros value="TerrainSquibAnimations" />
+        <Aliases value="_UnitLarge" />
+        <On Terms="UnitBirth.APRogueIM_RavenMengskSieged" Send="Create" />
+        <On Terms="UnitBirth.APRogueIM_RavenMengskSieged" Send="Signal PropagandaOn" />
+        <On Terms="AbilMorph.*.Start; MorphTo APRogueIM_RavenMengskSieged" Send="Signal PropagandaOn" />
+        <On Terms="AbilMorph.*.Start; MorphFrom APRogueIM_RavenMengskSieged" Send="Signal PropagandaOff" />
+        <On Terms="Signal.*.PropagandaOn" Send="StatusSet PropagandaActive 1" />
+        <On Terms="Signal.*.PropagandaOff" Send="StatusSet PropagandaActive 0" />
+        <On Terms="Signal.*.PropagandaOn" Send="AnimBracketStart Work Work,Start Work Work,End" />
+        <On Terms="Signal.*.PropagandaOff" Send="AnimBracketStop Work" />
+        <On Terms="Signal.*.PropagandaOn; !ScopeContains APRogueIM_RavenMengskPropaganda; ValidateUnit APRogueIM_HasAmplified" Send="TimerSet 1.500000 PropagandaDelay" />
+        <On Terms="Signal.*.PropagandaDone; IsStatus PropagandaActive 1" Send="TimerSet 0.100000 PropagandaDelay" />
+        <On Terms="TimerExpired; IsStatus PropagandaActive 1; !ScopeContains APRogueIM_RavenMengskPropaganda; TimerName PropagandaDelay" Send="Create APRogueIM_RavenMengskPropaganda" />
+        <On Terms="Signal.*.PropagandaOff" Send="TimerKill PropagandaDelay" />
+        <On Terms="Signal.*.PropagandaOff" Target="APRogueIM_RavenMengskPropaganda" Send="Signal PropagandaKill" />
+        <On Terms="UnitDeath" Target="APRogueIM_RavenMengskPropaganda" Send="Destroy" />
+        <On Terms="Signal.*.PropagandaOn; ValidateUnit APRogueIM_HasAmplified" Send="Create APRogueIM_RavenMengskHologram" />
+        <On Terms="Signal.*.PropagandaOff" Target="APRogueIM_RavenMengskHologram" Send="AnimBracketStop BSD" />
+        <On Terms="Upgrade.APRogueIM_AmplifiedUnlocked.Add; HasStatus PropagandaActive" Send="Create APRogueIM_RavenMengskHologram" />
+        <On Terms="Upgrade.APRogueIM_AmplifiedUnlocked.Add; HasStatus PropagandaActive" Send="Create APRogueIM_RavenMengskPropaganda" />
+        <ModelFlags index="OutlineEmitter" value="1" />
+        <DeathArray index="Normal" ModelLink="APRogueIM_RavenMengskDeath" SoundLink="APRogueIM_RavenMengsk_Explosion_Death" VoiceLink="APRogueIM_RavenMengsk_VxFx_Propaganda_Death" />
+        <DeathActorModel value="UnitDeathModelWithDeathMotionFlier" />
+        <PortraitModel value="APRogueIM_RavenMengskPortrait" />
+        <StandAnimTurnTime value="3" />
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000" />
+            <IdlePeriod value="0.250000,0.500000" />
+            <RangeDown value="5.000000" />
+            <RangeDownFade value="1.000000" />
+            <AttachQuery Methods="AMFilterCenter" />
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleMassive15" />
+        </TerrainSquibs>
+        <BarOffset value="55" />
+        <ErrorArray Error="CantBuildLocationInvalid" Sound="e_cmdBuildTechRequirementsNotMet_Terr" />
+        <ErrorArray Error="CantFindPlacementLocation" Sound="e_cmdBuildTechRequirementsNotMet_Terr" />
+        <ErrorArray Error="CantBuildOnThat" Sound="e_cmdBuildTechRequirementsNotMet_Terr" />
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-terran-blimp-ads.dds" />
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-blimp-ads.dds" />
+        </Wireframe>
+        <SoundArray index="What" value="APRogueIM_Mengsk_Raven_What" />
+        <SoundArray index="Yes" value="APRogueIM_Mengsk_Raven_Yes" />
+        <SoundArray index="Movement" value="APRogueIM_Mengsk_Raven_Movement" />
+        <HostSiteOps Ops="APRogueIM_SOpBankerRavenMengsk" />
+        <Model value="APRogueIM_RavenMengsk" />
+    </CActorUnit>
+    <CActorModel id="APRogueIM_RavenMengskHologram" parent="ModelAnimationStyleContinuous">
+        <EditorCategories value="" />
+        <On Terms="ActorCreation" Send="SetScale 0.400000,0.400000,0.100000 0.000000 BirthDeathScale" />
+        <On Terms="ActorCreation" Send="ClearScale 0.250000 BirthDeathScale" />
+        <On Terms="ActorCreation" Send="SetOpacity 0.500000 0.000000 BirthDeathOpacity" />
+        <On Terms="ActorCreation" Send="ClearOpacity 0.250000 BirthDeathOpacity" />
+        <HostSiteOps Ops="SOpAttachHardPoint APRogueIM_WitnessHologramOffset" />
+        <Model value="APRogueIM_Blimp_Mengsk_COOP_Hologram" />
+    </CActorModel>
+    <CActorSound id="APRogueIM_RavenMengskPropaganda" parent="SoundOneShot">
+        <On Terms="SoundDone; SoundIsFinalSound" Target="_Unit" Send="Signal PropagandaDone" />
+        <On Terms="Signal.*.PropagandaKill; !HasStatus PropagandaKilled" Send="SoundSetVolume Logarithmic 0.000000@0.000000,-96.000000@3300.000000" />
+        <On Terms="Signal.*.PropagandaKill" Send="StatusSet PropagandaKilled 1" />
+        <Host Subject="_Unit" />
+        <Sound value="APRogueIM_MengskCommander_RavenPropaganda" />
+    </CActorSound>
+    <CActorSiteOpBankerUnit id="APRogueIM_SOpBankerRavenMengsk" parent="SOpBankerUnit">
+        <RollMax value="10.000000" />
+        <RollInActivationAngle value="20.000000" />
+        <RollInArc value="100.000000" />
+    </CActorSiteOpBankerUnit>
+    <CModel id="APRogueIM_RavenMengsk" parent="Unit" Race="Terran">
+        <Model value="Assets\COOP\Mengsk\Units\Blimp_Mengsk_COOP\Blimp_Mengsk_COOP.m3" />
+        <Occlusion value="Show" />
+        <PlanetPanelCamera value="Star2CameraLow09" />
+        <Radius value="0.625000" />
+        <SelectionRadius value="1.200000" />
+        <ShadowRadius value="1.200000" />
+        <TechPurchaseCamera value="Star2CameraLow09" />
+        <UnitGlossaryCamera value="Star2CameraLow09" />
+    </CModel>
+    <CModel id="APRogueIM_RavenMengskDeath" parent="UnitDeath">
+        <Model value="Assets\COOP\Mengsk\Units\Blimp_Mengsk_COOP_Death\Blimp_Mengsk_COOP_Death.m3" />
+        <LowQualityModel value="TerranLargeUnitDeathLow" />
+        <EditorCategories value="Race:Terran" />
+        <Occlusion value="Show" />
+        <Events>
+            <Anim value="Death,00" />
+            <Name value="APRogueIM_TerranMengsk_UnitDeath_Ronks" />
+            <Type value="Sound" />
+            <Time value="0.012000" />
+            <Payload value="APRogueIM_TerranMengsk_UnitDeath_Ronks" />
+        </Events>
+        <Events>
+            <Anim value="Death,00" />
+            <Name value="APRogueIM_TerranMengsk_UnitDeath_ExploHits" />
+            <Type value="Sound" />
+            <Time value="0.416000" />
+            <Payload value="APRogueIM_TerranMengsk_UnitDeath_ExploHits" />
+        </Events>
+    </CModel>
+    <CModel id="APRogueIM_RavenMengskPortrait" parent="RavenPortraitBase">
+        <Model value="Assets\Portraits\Terran\RavenPortrait\RavenPortrait.m3" />
+        <Image value="Assets\Textures\RavenPortrait_Static.dds" />
+        <Lighting value="RavenPortrait" />
+    </CModel>
+    <CModel id="APRogueIM_Blimp_Mengsk_COOP_Hologram" parent="PersistentSpellFX">
+        <Model value="Assets\COOP\Mengsk\Units\Blimp_Mengsk_COOP_Hologram\Blimp_Mengsk_COOP_Hologram.m3" />
+        <ScaleMax value="0.750000,0.750000,0.750000" />
+        <ScaleMin value="0.750000,0.750000,0.750000" />
+    </CModel>
+    <CSound id="APRogueIM_RavenMengsk_Explosion_Death" parent="Death">
+        <AssetArray File="Assets\Sounds\Explosion_Metal_Impact_DebrisFly_01.wav" FacialGroup="" />
+        <Pitch value="-2.000000,-1.000000" />
+        <Spread value="20.000000" />
+        <SustainFade index="1" Time="1500" />
+        <Volume value="-6.000000,-4.000000" />
+    </CSound>
+    <CSound id="APRogueIM_RavenMengsk_VxFx_Propaganda_Death" parent="DeathVoice">
+        <AssetArray File="Assets\Sounds\Mengsk_Propaganda_Die_01.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Propaganda_Die_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Propaganda_Die_03.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Propaganda_Die_04.wav" FacialGroup="" />
+        <Chance value="100" />
+        <Spread value="20.000000" />
+        <Pitch value="-4.000000,-2.000000" />
+    </CSound>
+    <CSound id="APRogueIM_Mengsk_Raven_What" parent="TerranAck">
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_01.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_02.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_03.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_04.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_05.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_06.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_07.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_08.ogg" FacialGroup="" />
+        <Pitch value="-3.000000,-2.000000" />
+        <Volume value="-8.000000,-8.000000" />
+        <Flags index="Stream" value="0" />
+    </CSound>
+    <CSound id="APRogueIM_Mengsk_Raven_Yes" parent="TerranAck">
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_01.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_02.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_03.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_04.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_05.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_06.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_07.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_What_08.ogg" FacialGroup="" />
+        <Pitch value="-3.000000,-2.000000" />
+        <Volume value="-8.000000,-8.000000" />
+        <Flags index="Stream" value="0" />
+    </CSound>
+    <CSound id="APRogueIM_Mengsk_Raven_Movement" parent="Movement">
+        <EditorCategories value="Race:Terran" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_01.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_03.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_04.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_05.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_05a.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_06.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Raven_MvStart_07.wav" FacialGroup="" />
+        <Pitch value="-2.000000,0.000000" />
+        <Volume value="-3.000000,-3.000000" />
+    </CSound>
+    <CSound id="APRogueIM_TerranMengsk_UnitDeath_Ronks" parent="UmojanLabTestTubeDeath">
+        <EditorCategories value="Race:Terran" />
+        <AssetArray index="0" File="Assets\Sounds\Metal_Structure_Wronk_03.wav" FacialGroup="" />
+        <AssetArray index="1" File="Assets\Sounds\Metal_Structure_Wronk_04.wav" FacialGroup="" />
+        <AssetArray index="2" removed="1" />
+        <Volume value="-6.000000,-4.000000" />
+    </CSound>
+    <CSound id="APRogueIM_TerranMengsk_UnitDeath_ExploHits" parent="Terran_ExplosionMedium">
+        <AssetArray index="0">
+            <File value="Assets\Sounds\Tychus_WH_AutoTurret_Death_01.wav" />
+            <Pitch value="-2.000000,-2.000000" />
+            <Volume value="-3.000000,-3.000000" />
+            <FacialGroup value="" />
+        </AssetArray>
+        <AssetArray index="1">
+            <File value="Assets\Sounds\Tychus_WH_AutoTurret_Death_01a.wav" />
+            <Pitch value="-2.000000,-2.000000" />
+            <Volume value="-3.000000,-3.000000" />
+            <FacialGroup value="" />
+        </AssetArray>
+        <AssetArray index="2">
+            <File value="Assets\Sounds\Tychus_WH_AutoTurret_Death_01b.wav" />
+            <Pitch value="-2.000000,-2.000000" />
+            <Volume value="-3.000000,-3.000000" />
+            <FacialGroup value="" />
+        </AssetArray>
+        <AssetArray index="3" File="Assets\Sounds\SeigeTank_Explosion_Add_01.wav" FacialGroup="" />
+        <AssetArray index="4" File="Assets\Sounds\SeigeTank_Explosion_Add_02.wav" FacialGroup="" />
+        <AssetArray index="5" File="Assets\Sounds\SeigeTank_Explosion_Add_03.wav" FacialGroup="" />
+        <AssetArray index="6" File="Assets\Sounds\SeigeTank_Explosion_Add_04.wav" FacialGroup="" />
+        <AssetArray index="7" File="Assets\Sounds\SeigeTank_Explosion_Add_05.wav" FacialGroup="" />
+        <AssetArray index="8" File="Assets\Sounds\SiegeTank_Explosion_Add_01.wav" FacialGroup="" />
+        <AssetArray index="9" File="Assets\Sounds\SiegeTank_Explosion_Add_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\SiegeTank_Explosion_Add_03.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\SiegeTank_Explosion_Add_04.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\SiegeTank_Explosion_Add_05.wav" FacialGroup="" />
+        <Flags index="VariationFallback" value="0" />
+        <DupeDestroyCount value="4" />
+        <DupeMuteCount value="3" />
+        <Pitch value="-3.000000,-1.000000" />
+        <Volume value="-6.000000,-4.000000" />
+        <VolumeRolloffPoints Distance="12.000000" />
+        <VolumeRolloffPoints Distance="25.000000" Volume="-96.000000" />
+    </CSound>
+    <CSound id="APRogueIM_MengskCommander_RavenPropaganda" parent="Spell">
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda00.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda01.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda02.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda03.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda04.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda05.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda06.ogg" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\APRogueIM\MengskCommander_RavenPropaganda07.ogg" Weight="7" FacialGroup="" />
+        <Select value="Random" />
+        <DupeMuteCount value="1" />
+        <Volume value="6.000000,6.000000" />
+        <VolumeRolloffPoints Distance="12.000000" Volume="0.000000" />
+        <VolumeRolloffPoints Distance="40.000000" Volume="-18.000000" />
+        <VolumeRolloffPoints Distance="65.000000" Volume="-96.000000" />
+    </CSound>
+    <CValidatorPlayerRequirement id="APRogueIM_HasAmplified">
+        <Find value="1" />
+        <Value value="APRogueIM_AmplifiedUnlocked" />
+    </CValidatorPlayerRequirement>
+    <CAbilMorph id="APRogueIM_PatriotOn">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_PatriotOn">
+            <Flags index="ToSelection" value="1" />
+        </CmdButtonArray>
+        <Flags index="BestUnit" value="1" />
+        <Flags index="DisableAbils" value="1" />
+        <Flags index="FastBuild" value="1" />
+        <Flags index="IgnoreFacing" value="1" />
+        <Flags index="WaitUntilStopped" value="0" />
+        <RefundFraction>
+            <Resource index="Minerals" value="0" />
+            <Resource index="Vespene" value="0" />
+            <Resource index="Terrazine" value="0" />
+            <Resource index="Custom" value="0" />
+        </RefundFraction>
+        <InfoArray Score="1" Unit="APRogueIM_RavenMengskSieged">
+            <SectionArray index="Abils">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Collide">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Duration" value="0.75" />
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="APRogueIM_PatriotOff">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_PatriotOff">
+            <Flags index="ToSelection" value="1" />
+        </CmdButtonArray>
+        <Flags index="BestUnit" value="1" />
+        <Flags index="DisableAbils" value="1" />
+        <Flags index="FastBuild" value="1" />
+        <Flags index="IgnoreFacing" value="1" />
+        <RefundFraction>
+            <Resource index="Minerals" value="0" />
+            <Resource index="Vespene" value="0" />
+            <Resource index="Terrazine" value="0" />
+            <Resource index="Custom" value="0" />
+        </RefundFraction>
+        <InfoArray Score="1" Unit="APRogueIM_RavenMengsk">
+            <SectionArray index="Abils">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Collide">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Duration" value="0.75" />
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Duration" value="0.5" />
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CActorSiteOpLocalOffset id="APRogueIM_HQHologramOffset">
+        <LocalOffset value="0,-0.6,10.0" />
+    </CActorSiteOpLocalOffset>
+    <CActorModel id="APRogueIM_HQHologram" parent="ModelAnimationStyleContinuous">
+        <Model value="APRogueIM_Blimp_Mengsk_COOP_Hologram" />
+        <Host Subject="_Unit" />
+        <HostSiteOps Ops="SOpAttachOrigin APRogueIM_HQHologramOffset" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.On; At Host" Send="Create" />
+        <On Terms="Behavior.APRogueIronNestReachedRank1.Off; At Host" Send="Destroy" />
+        <On Terms="UnitDeath.APRogueIronNest" Send="Destroy" />
+        <On Terms="ActorOrphan" Send="Destroy" />
+    </CActorModel>
+    <CValidatorUnitType id="APRogueIM_UnarmedEquipmentCaster">
+        <WhichUnit Value="Caster" />
+        <Value value="AP_TrooperMengsk" />
+    </CValidatorUnitType>
+    <CValidatorLocationPlacement id="APRogueIM_BunkerPlacement">
+        <Unit value="AP_Bunker" />
+        <Range value="0" />
+        <WhichLocation Value="TargetPoint" />
+        <ResultFailed value="CantFindPlacementLocation" />
+    </CValidatorLocationPlacement>
+    <CModel id="APRogueIM_RequisitionDrop" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Terran\OrbitalDepot\OrbitalDepot.m3" />
+        <ScaleMin value="1.000000,1.000000,1.000000" />
+        <ScaleMax value="1.000000,1.000000,1.000000" />
+        <EditorCategories value="Race:Terran" />
+        <Events>
+            <Anim value="Death,00" />
+            <Name value="OrbitalCommandDropPodDeathA" />
+            <Type value="Sound" />
+            <Time value="0.010000" />
+            <Payload value="OrbitalCommand_DropPodDeathA" />
+        </Events>
+        <Events>
+            <Anim value="Death,00" />
+            <Name value="OrbitalCommandDropPodDeathB" />
+            <Type value="Sound" />
+            <Time value="1.600000" />
+            <Payload value="OrbitalCommand_DropPodDeathB" />
+        </Events>
+    </CModel>
+    <CBehaviorBuff id="APRogueIM_RequisitionReady">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIM_RequisitionReadyCount">
+        <Count Link="APRogueIM_RequisitionReady" State="CompleteOnlyAtUnit" />
+        <Tooltip value="Requirement/Tooltip/APRogueIM_RequisitionPurchase" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIM_RequisitionReady">
+        <NodeArray index="Use" Link="APRogueIM_RequisitionUnlocked" />
+        <NodeArray index="Show" Link="APRogueIM_RequisitionUnlocked" />
+    </CRequirement>
+    <CBehaviorBuff id="APRogueIM_OverloadReady">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIM_OverloadReadyCount">
+        <Count Link="APRogueIM_OverloadReady" State="CompleteOnlyAtUnit" />
+        <Tooltip value="Requirement/Tooltip/APRogueIM_OverloadPurchase" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIM_OverloadReady">
+        <NodeArray index="Use" Link="APRogueIM_OverloadUnlocked" />
+        <NodeArray index="Show" Link="APRogueIM_OverloadUnlocked" />
+    </CRequirement>
+    <CBehaviorBuff id="APRogueIM_PollutionReady">
+        <InfoFlags index="Hidden" value="1" />
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="APRogueIM_PollutionReadyCount">
+        <Count Link="APRogueIM_PollutionReady" State="CompleteOnlyAtUnit" />
+        <Tooltip value="Requirement/Tooltip/APRogueIM_PollutionPurchase" />
+    </CRequirementCountBehavior>
+    <CRequirement id="APRogueIM_PollutionReady">
+        <NodeArray index="Use" Link="APRogueIM_PollutionUnlocked" />
+        <NodeArray index="Show" Link="APRogueIM_PollutionUnlocked" />
+    </CRequirement>
+    <CActorSiteOpLocalOffset id="APRogueIM_WitnessHologramOffset">
+        <LocalOffset value="0,0,2.8" />
+    </CActorSiteOpLocalOffset>
+    <CSound id="APRogueIM_Stock_ArtilleryMengsk_ExpStrike_Load" parent="Combat">
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1a.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1b.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1c.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v1d.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2a.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2b.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2c.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\tMengskPalace_cannonGunFire_v2d.wav" FacialGroup="" />
+        <Pitch value="-4.000000,-2.000000" />
+        <Volume value="-2.000000,-1.000000" />
+        <Spread value="15.000000" />
+    </CSound>
+    <CSound id="APRogueIM_Stock_ArtilleryMengsk_RailGun_Launch_Mech" parent="Combat">
+        <EditorCategories value="Race:Terran" />
+        <AssetArray File="Assets\Sounds\Eradicator_RailGun_Mech_04.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Eradicator_RailGun_Mech_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Eradicator_RailGun_Mech_03.wav" FacialGroup="" />
+        <DupeDestroyCount value="8" />
+        <DupeMaximumMethod value="Replace" />
+        <DupeMuteCount value="8" />
+        <DupeThresholdPoints />
+        <DupeThresholdPoints Count="4" Volume="-4.000000" />
+        <DupePrioritization value="Oldest" />
+        <Pitch value="-12.000000,-10.000000" />
+        <Select value="Random" />
+        <Volume value="-6.000000,-4.000000" />
+    </CSound>
+    <CSound id="APRogueIM_Stock_ArtilleryMengsk_ExpStrike_LoadShell" parent="Combat">
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_01.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_02.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_03.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_04.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_05.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\Mengsk_Artillery_ShellDrop_06.wav" FacialGroup="" />
+        <Pitch value="-3.000000,-2.000000" />
+        <Spread value="10.000000" />
+        <Volume value="-20.000000,-12.000000" />
+        <PlayDelay value="100,500" />
+        <DupeMuteCount value="6" />
+        <SustainFade index="1" Time="1000" />
+        <VolumeRolloffPoints Distance="10.000000" />
+        <VolumeRolloffPoints Distance="20.000000" Volume="-96.000000" />
+    </CSound>
+    <CSound id="APRogueIM_Stock_KorhalSporeCannon_AttackImpact" parent="Combat">
+        <EditorCategories value="Race:Zerg" />
+        <AssetArray File="Assets\Sounds\BileLauncher_impact00.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\BileLauncher_impact01.wav" FacialGroup="" />
+        <AssetArray File="Assets\Sounds\BileLauncher_impact02.wav" FacialGroup="" />
+        <Volume value="3.000000,5.000000" />
+        <VolumeRolloffPoints Distance="23.259054" />
+        <VolumeRolloffPoints Distance="36.072426" Volume="-96.000000" />
+        <Pitch value="-2.000000,1.000000" />
+    </CSound>
+    <CActorSound id="APRogueIM_StockArtilleryImpact" parent="SoundOneShot">
+        <Sound value="APRogueIM_Stock_KorhalSporeCannon_AttackImpact" />
+        <On Terms="Effect.APRogueIM_ArtilleryMengskBombardmentDamageSearch.Start; At Effect" Send="Create" />
+    </CActorSound>
+    <CActorModel id="APRogueIM_EquipSonicFX" parent="ModelAdditionNoAnims">
+        <Host Subject="_Unit" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <Model value="APRogueIM_SonicPickup" />
+        <On Terms="ActorCreation" Send="$Death" />
+        <On Terms="AnimDone; AnimName Death" Send="Destroy" />
+    </CActorModel>
+    <CRequirementConst id="APRogueIM_ShowSupport">
+        <Value value="1" />
+    </CRequirementConst>
+    <!-- Buff callbacks treat Source as the buff owner, matching native Reaper morph callbacks. -->
+    <CEffectRandomPointInCircle id="APRogueIM_ContaminatedFearWander">
+        <WhichLocation Value="SourceUnit" />
+        <Effect value="APRogueIM_ContaminatedFearMove" />
+        <Count value="1" />
+        <Radius value="3" />
+    </CEffectRandomPointInCircle>
+    <CEffectIssueOrder id="APRogueIM_ContaminatedFearMove">
+        <WhichUnit Value="Source" />
+        <Abil value="move" />
+        <AbilCmdIndex value="0" />
+        <CmdFlags index="Preempt" value="1" />
+        <CmdFlags index="Script" value="1" />
+        <Player Value="Source" />
+        <Target Value="TargetPoint" />
+    </CEffectIssueOrder>
+    <CEffectIssueOrder id="APRogueIM_ContaminatedFearStop">
+        <WhichUnit Value="Source" />
+        <Abil value="stop" />
+        <AbilCmdIndex value="0" />
+        <CmdFlags index="Preempt" value="1" />
+        <CmdFlags index="Script" value="1" />
+        <Player Value="Source" />
+    </CEffectIssueOrder>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIM_ContaminatedNotSick">
+        <WhichUnit Value="Target" />
+        <Compare value="Eq" />
+        <Value value="0" />
+        <Behavior value="APRogueIM_ArtilleryMengskCloudSickness" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="APRogueIM_ContaminatedNotAfraid">
+        <WhichUnit Value="Target" />
+        <Compare value="Eq" />
+        <Value value="0" />
+        <Behavior value="APRogueIM_ArtilleryMengskFear" />
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectSet id="APRogueIM_ContaminatedImpactStatuses">
+        <TargetLocationType value="Point" />
+        <EffectArray index="0" value="APRogueIM_ArtilleryMengskExperimentalStrikeInitialSearch" />
+        <EffectArray index="1" value="APRogueIM_ContaminatedCloudApplyWindow" />
+    </CEffectSet>
+    <CEffectCreatePersistent id="APRogueIM_ContaminatedCloudApplyWindow">
+        <WhichLocation Value="TargetPoint" />
+        <TimeScaleSource Value="Global" />
+        <InitialEffect value="APRogueIM_ArtilleryMengskExperimentalStrikeCloudSearch" />
+        <PeriodCount value="2" />
+        <PeriodicEffectArray index="0" value="APRogueIM_ArtilleryMengskExperimentalStrikeCloudSearch" />
+        <PeriodicPeriodArray index="0" value="1" />
+    </CEffectCreatePersistent>
+    <CActorAction id="APRogueIM_MengskHercAttack" parent="GenericAttack" effectAttack="APRogueIM_MengskHERCWeaponDamage">
+        <LaunchAssets Model="AP_HERCAttackLaunch" Sound="AP_Herc_AttackLaunch" />
+        <LaunchModel value="AP_HERCAttackLaunch" />
+        <ContainerAssets Model="AP_HERCAttackLaunch" Sound="AP_Herc_AttackLaunch" />
+        <ImpactMap index="None" Model="GhostAttackImpact" Sound="Ghost_AttackImpact" />
+    </CActorAction>
+    <CBehaviorBuff id="APRogueIM_WitnessDetector15" parent="Detector11">
+        <Name value="Behavior/Name/APRogueIM_WitnessDetector15"/>
+        <Modification Detect="15"/>
+    </CBehaviorBuff>
+    <CUpgrade id="AP_RegenerativeBioSteel">
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengsk,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengskSieged,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengsk,LifeRegenRate" Value="0.601500" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengskSieged,LifeRegenRate" Value="0.601500" />
+  </CUpgrade>
+    <CUpgrade id="AP_RegenerativeBioSteelLevel2">
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengsk,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengskSieged,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengsk,LifeRegenRate" Value="2" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengskSieged,LifeRegenRate" Value="2" />
+  </CUpgrade>
+    <CUpgrade id="AP_RegenerativeBioSteelLevel3">
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengsk,LifeRegenDelay" Value="2" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengskSieged,LifeRegenDelay" Value="2" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengsk,LifeRegenRate" Value="10" />
+    <EffectArray Operation="Set" Reference="Unit,APRogueIM_RavenMengskSieged,LifeRegenRate" Value="10" />
+  </CUpgrade>
+</Catalog>

@@ -1,0 +1,1111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog><CRequirement id="AP_SH_AbominationConsumptionRequirement">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeAbominationStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_AndLTCountBehaviorAberrationConsumptionCompleteOnlyAtUnit10CountUpgradeAbominationStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_AdrianMarineBehavior">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountBehaviorAdrianCanSpawnMarinesCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_AdrianMarauderBehavior">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountBehaviorAdrianCanSpawnMaraudersCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_AdrianNoMarine">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountBehaviorAdrianCanSpawnMarinesCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_AdrianYesMarineNoMarauder">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_AndNotCountBehaviorAdrianCanSpawnMaraudersCompleteOnlyAtUnitCountBehaviorAdrianCanSpawnMarinesCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_BaseFungalSnareRequirement">
+        <NodeArray index="Use" Link="AP_SH_AndGTECountBehaviorBiomassCompleteOnlyAtUnit1"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_BioGrowthUseRequirement">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeOrganicTransmissionCompleteOnly0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CloudDispersalCancel">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_AndEqCountBehaviorDispersedCompleteOnlyAtUnit1CountUpgradeDispersionStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CocoonTraining">
+        <NodeArray index="Use" Link="AP_SH_CountAbilMorphtoInfestedUnitQueuedOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_ColonistCompoundNotUprooted">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountBehaviorOnCreepCompleteOnlyAtUnit2134993424"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DiamondbackHarvestRequirement">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit5"/>
+        <EditorCategories value="Race:InfestedTerran"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DiamondbackReanimateRequirement">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFungalBarrageStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DiamondbackShowCorpse">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_AndCountUpgradeFungalBarrageStrainCompleteOnlyEqCountUpgradeShowReanimatedCorpseCompleteOnly0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DiamondbackHideCorpse">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_AndCountUpgradeFungalBarrageStrainCompleteOnlyEqCountUpgradeShowReanimatedCorpseCompleteOnly1"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DontHaveAutomatedRefinery">
+        <NodeArray index="Use" Link="AP_SH_EqCountUpgradeVespeneEfficiencyCompleteOnly0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_Have5Biomass">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit5"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_Have1Biomass">
+        <NodeArray index="Use" Link="AP_SH_LTCountBehaviorBiomassCompleteOnlyAtUnit5"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_ColonistCompoundBuild">
+        <EditorCategories value="Race:InfestedTerran,TechType:Unit"/>
+        <NodeArray index="Use" Link="AP_SH_Or1789193310LT3512318998SumCountUnitSICivilianStructureFlyingQueuedOrBetterCountUnitSICivilianStructureQueuedOrBetter5And1226328069CountUpgradeVolunteerRecruitsCompleteOnlyLTSumCountUnitSICivilianStru3097366727"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAleksander">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_Eq251782925CountUnitMZAleksanderQueuedOrBetter2517829250"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAleksanderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HavePestilenceStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradePestilenceStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradePestilenceStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSiphoningBulwarkStrain">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSiphoningBulwarkStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMechanicalCorpseNoDraw">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMechanicalCorpseNoDrawCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveRevealBiomass">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeRevealBiomassCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveatLeast4Biomass">
+        <NodeArray index="Use" Link="AP_SH_GTE3479093579CountBehaviorBiomassCompleteOnlyAtUnit4"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_IrradiateRequirement">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSpineStabilizationStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MZHaveAleksanderMindControl">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMZInfestedAleksanderMindControlCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMZInfestedAleksanderMindControlCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MartinLessThan4WarPigs">
+        <EditorCategories value="Race:Terran"/>
+        <NodeArray index="Use" Link="AP_SH_LTCountUnitWarPigSummonCompleteOnly4"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MassFrenzyActivated">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedFrenzyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_Maximumof20Biomass">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit20"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveD8Charge">
+        <NodeArray index="Use" Link="AP_SH_EqCountUpgradeReaperD8ChargeCompleteOnly0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveStarportTechLabAndInfestedFusionCore">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndCountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheatCountUnitInfestedFusionCoreCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMassInfestation">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMassInfestationCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSummonApocalisk">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSummonApocaliskCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBroodlingArmor">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAdrenalPathogenCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBewilderingCombo">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBewilderingComboCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveResearchGrants">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeResearchGrantsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInspire">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInspireCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveDynamicAssault">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDynamicAssaultCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAssimilationStrike">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAssimilationStrikeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAutomatedRefinery">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVespeneEfficiencyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBiomassRecovery">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBiomassRecoveryCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBiomassRecoveryCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAcidWave">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAcidWaveCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveColonistCompound1">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedColonistCompoundLevel1CompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedColonistCompoundLevel1CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveColonistCompound2">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedColonistCompoundLevel2CompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedColonistCompoundLevel2CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveColonistCompound3">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedColonistCompoundLevel3CompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedColonistCompoundLevel3CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveCorrosiveBlast">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCorrosiveBlastCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveImprovedOverlords">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeImprovedOverlordsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMassFrenzy">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMassFrenzyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFieldPromotion">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFieldPromotionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveNydusWorm">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeTacticalRetreatCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveIndignantCreep">
+        <EditorCategories value="Race:InfestedTerran" />
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeIndignantCreepCompleteOnly" />
+    <NodeArray index="Use" Link="AP_SH_CountUpgradeIndignantCreepCompleteOnly" /></CRequirement>
+    <CRequirement id="AP_SH_HavePsionicSporeStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradePsionicSporeStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradePsionicSporeStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInfestedDominance">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedDominanceCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVolunteerRecruits">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVolunteerRecruitsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveScattershotYamatoStrain">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeScattershotYamatoStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSpawnInfestedTerran">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSpawnInfestedTerransCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveatLeast5Biomass">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit5"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_InfestedBattlecruiserHarvest">
+        <NodeArray index="Use" Link="AP_SH_Or2790062557AndCountUpgradeScattershotYamatoStrainCompleteOnlyLTCountBehaviorBiomassCompleteOnlyAtUnit15AndNotCountUpgradeScattershotYamatoStrainCompleteOnlyLTCountBehaviorBiomassCompleteOnlyAtUnit10"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiomechanicalWeapons3">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq3297408266CountUpgradeStukovBiomechanicalWeaponsLevel2CompleteOnly1"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiomechanicalWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiomechanicalWeapons2">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq96085666CountUpgradeStukovBiomechanicalWeaponsLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiomechanicalWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiomechanicalWeapons1">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiomechanicalWeaponsLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiomechanicalArmor3">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq2670471184CountUpgradeStukovBiomechanicalArmorLevel2CompleteOnly1"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiomechanicalArmorLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiomechanicalArmor2">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq694644975CountUpgradeStukovBiomechanicalArmorLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiomechanicalArmorLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiomechanicalArmor1">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiomechanicalArmorLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiologicalWeapons1">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiologicalWeapons1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiologicalArmor1">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiologicalArmorLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiologicalWeapons2">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq130776953CountUpgradeStukovBiologicalWeapons1CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiologicalWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiologicalArmor2">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq4187637582CountUpgradeStukovBiologicalArmorLevel1CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiologicalArmorLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiologicalWeapons3">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq3717026549CountUpgradeStukovBiologicalWeaponsLevel2CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiologicalWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnBiologicalArmor3">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq1036937706CountUpgradeStukovBiologicalArmorLevel2CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeStukovBiologicalArmorLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_Maximumof6Biomass">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit6"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAbominationStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeAbominationStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAbominationStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAdvancedImpalement">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAdvancedImpalementTechniquesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAngledCannons">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAngledCannonsCompleteOnly"/>
+        <EditorCategories value="Race:InfestedTerran"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAresTargetingSystem">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAresClassTargetingSystemCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveArmorShredder">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeShredderMissilesCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeShredderMissilesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBacteriumSyndicateStrain">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBacteriumSyndicateStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBioMechanicalInstability">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBiomechanicalInstabilityStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBiomechanicalInstabilityStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBioShrapnel">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBioShrapnelStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBioShrapnelStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBiomassSynthesizer">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBiomassSynthesizerCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveCatalystCompund">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeCatalystCompoundCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCatalystCompoundCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveCellularDivision">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeCellularDivisionCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCellularDivisionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveCloudDispersal">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDispersionStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveCreepAbsorption">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCreepAbsorptionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveD8Charge">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeReaperD8ChargeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveDefensiveBioShields">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDefensiveBioShieldsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveDefensiveCloakingModule">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeDefensiveCloakingModuleCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDefensiveCloakingModuleCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveDistortionMissiles">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDistortionMissilesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveEndlessReconstructionStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeEndlessReconstitutionStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeEndlessReconstitutionStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFungalBarrageStrain">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFungalBarrageStrainCompleteOnly"/>
+        <EditorCategories value="Race:InfestedTerran"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHealingBile">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeHealingBileCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHealingBileCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHunterSeekerStrain">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAdvancedWeaponryRavenCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInfDiamondbackCapacity">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBiomassCapacityCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBiomassCapacityCompleteOnly"/>
+        <EditorCategories value="Race:InfestedTerran"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveJumpPack">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeCarrionThrusterPackCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCarrionThrusterPackCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveKineticFoam">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeKineticFoamCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMicrobicInfection">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMicrobicInfectionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMitosisStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMitosisStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMitosisStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMuscularAugments">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCivilianSpeedCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveNeosteelFrame">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeNeosteelFrameGoliathCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMarineReclamation">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMineralReclamationCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveRapidGestation">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRapidGestationStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveOrganicTransmission">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeOrganicTransmissionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HavePhantasmalStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradePhantasmalStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradePhantasmalStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HavePlaguebringerStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradePlaguebringerStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradePlaguebringerStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveRapidMorph">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeBattleReadyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveRelentlessSwarmStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeRelentlessSwarmStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRelentlessSwarmStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSaturatedCultures">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSaturatedCulturesCompleteOnly"/>
+        <EditorCategories value="Race:InfestedTerran"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSepsisStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeSepticInfectionStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSepticInfectionStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveShockwaveMissileBattery">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeClusterWarheadsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSiegeTankStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedTankMorphCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedTankMorphCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSpineStabilization">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeSpineStabilizationStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSpineStabilizationStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveStabilizationCompound">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCivilianAgeSerumCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveStabilizerCompound">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMarineAgeSerumCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveStrandEfficiency">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeStrandEfficiencyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveRegenerationAura">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRegenerationAuraCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveThorStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveTissueAssimilation">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeTissueAssimilationCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveToweringShield">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeToweringShieldCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeToweringShieldCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveU238Rounds">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeReaperU238RoundsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveUnstableFormulaStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeUnstableFormulaCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeUnstableFormulaCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVileStrain">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeVileMarauderCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVileMarauderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveViralContamination">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeViralContaminationCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVolatileRevenge">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeVolatileRevengeCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVolatileRevengeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVultureReconstitution">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVultureReconstitutionStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveatLeast2Biomass">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit2"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveatLeast3Biomass">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit3"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveatLeast1Biomass">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit1"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnColonistCompoundLevel2">
+        <NodeArray index="Use" Link="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel1QueuedOrBetter"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel1QueuedOrBetter"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnColonistCompoundLevel3">
+        <NodeArray index="Use" Link="AP_SH_AndCountUnitSIArmoryCompleteOnlyNotCountUpgradeInfestedColonistCompoundLevel2QueuedOrBetter"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel2QueuedOrBetter"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LearnColonistCompoundLevel4">
+        <NodeArray index="Use" Link="AP_SH_AndCountUnitSIArmoryCompleteOnlyNotCountUpgradeInfestedColonistCompoundLevel3QueuedOrBetter"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel3QueuedOrBetter"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_Maximumof10Biomass">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit10"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_Maximumof3Biomass">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit3"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInfestedArmory">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_CountUnitSIArmoryCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInfestedEngineeringBay">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMarineHordeStrain">
+        <EditorCategories value="TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeEndlessHordeStrainCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeEndlessHordeStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveLiberatorSyndicateStrain">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_NotCountUpgradeBacteriumSyndicateStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHavePhantasmalStrain">
+        <NodeArray index="Use" Link="AP_SH_EqCountUpgradePhantasmalStrainCompleteOnly0"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradePhantasmalStrainCompleteOnly0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_OrganicTransmissionUseRequirement">
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeOrganicTransmissionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_RespawnEnthralledMuta">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Show" Link="AP_SH_AllowAbilSummonInfestedMercenaries5"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_SeekerMissileRequirement">
+        <NodeArray index="Use" Link="AP_SH_AndEqCountUpgradeAdvancedWeaponryRavenCompleteOnly0GTECountBehaviorBiomassCompleteOnlyAtUnit3"/>
+        <NodeArray index="Show" Link="AP_SH_EqCountUpgradeAdvancedWeaponryRavenCompleteOnly0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LiberatorHarvestRequirement">
+        <NodeArray index="Use" Link="AP_SH_LT2790062557CountBehaviorBiomassCompleteOnlyAtUnit3"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_StukovEnergySiphon50">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeStukovEnergySiphonCost35CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_StukovEnergySiphon100">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeStukovEnergySiphonCost100CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_StukovEnergySiphon35">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeStukovEnergySiphonCost20CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseBaseYamato">
+        <NodeArray index="Use" Link="AP_SH_AndNotCountUpgradeScattershotYamatoStrainCompleteOnlyGTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit3"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeScattershotYamatoStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseInfection">
+        <EditorCategories value="Race:InfestedTerran"/>
+        <NodeArray index="Use" Link="AP_SH_GTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit2"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradePestilenceStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseScattershotYamato">
+        <NodeArray index="Use" Link="AP_SH_AndCountUpgradeScattershotYamatoStrainCompleteOnlyGTE2877556110CountBehaviorBiomassCompleteOnlyAtUnit3"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeScattershotYamatoStrainCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseBattlecruiserScannerSweep">
+        <NodeArray index="Use" Link="AP_SH_And2877556110CountUpgradeAdvancedRadarCompleteOnlyGTECountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAdvancedRadarCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseCerberusMines">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCerberusMinesCompleteOnly"/>
+    <NodeArray index="Use" Link="AP_SH_CountUpgradeCerberusMinesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseCloudDispersal">
+        <NodeArray index="Use" Link="AP_SH_And2877556110GTECountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_NotAndCountUpgradeDispersionStrainCompleteOnlyGTECountBehaviorDispersedCompleteOnlyAtUnit1"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseDefensiveTransfusion">
+        <NodeArray index="Use" Link="AP_SH_And2877556110CountUpgradeDefensiveTranfusionCompleteOnlyGTECountBehaviorBiomassCompleteOnlyAtUnit2"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDefensiveTranfusionCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UsePunisherGrenades2">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="CountUpgradePunisherGrenadesCompleteOnly679349TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseSpawnMiniMutalisk">
+        <NodeArray index="Use" Link="AP_SH_And2877556110CountUpgradeMutaliskSpawnCompleteOnlyGTECountBehaviorBiomassCompleteOnlyAtUnit1"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMutaliskSpawnCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MZAleksanderAirStunAndMCLessThan5">
+        <NodeArray index="Use" Link="AP_SH_LTSumCountBehaviorMZAleksanderAirDamageCompleteOnlyCountBehaviorMZAleksanderAirMindControlDamageQueuedOnly5"/>
+        <NodeArray index="Show" Link="AP_SH_LTSumCountBehaviorMZAleksanderAirDamageCompleteOnlyCountBehaviorMZAleksanderAirMindControlDamageCompleteOnly5"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseMZAleksanderHyperjump">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMZInfestedAleksanderTacticalJumpCompleteOnly4169934866TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseMZAleksanderInfestedMissilePods">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMZInfestedAleksanderInfestedMissilePodsCompleteOnly1083329467TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseMZAleksanderCorruptedYamato">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMZInfestedAleksanderCorruptedYamatoCannonCompleteOnly3156028902TechTreeCheat"/>
+    </CRequirement>
+<CRequirement id="AP_SH_HaveSIPlaguedMunitions">
+        <EditorCategories value="Race:InfestedTerran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeSIMarinePlaguedMunitionsCompleteOnly533383902"/>
+        <NodeArray index="Show" Link="AP_SH_AndCountUpgradeStukovCommanderCompleteOnlyGTECountUpgradeCommanderLevelCompleteOnly7"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HavePlayerCommander">
+        <EditorCategories value="Race:Zerg,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradePlayerCommanderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveKaraxSOAChronoPassive">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeKaraxSOAChronoPassiveCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MutatorIsPlayer1">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMutatorIsPlayer1CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MutatorIsPlayer2">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeMutatorIsPlayer2CompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveStukovInfestedCivilianSpawnBroodlingOnDeath">
+        <EditorCategories value="Race:Zerg"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeStukovInfestedCivilianSpawnBroodlingOnDeathCompleteOnly4086928988TechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_AndCountUpgradeStukovCommanderCompleteOnlyGTECountUpgradeCommanderLevelCompleteOnly7"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHornerCommander">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHornerCommanderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveNovaCommander">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeNovaCommanderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CloakDistortionFieldResearched">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCloakDistortionFieldCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CloakingTechnologyBanshee">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCloakingTechnologyBansheeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CloakingTechnologyBattlecruiser">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCloakingTechnologyBattlecruiserCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CloakingTechnologyLiberator">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCloakingTechnologyLiberatorCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CloakingTechnologyReaper">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCloakingTechnologyReaperCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_ClusterWarheadsResearched">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeClusterWarheadsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_CrossSpectrumDampenersResearched">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCrossSpectrumDampenersCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_D8ChargeShow">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeReaperD8ChargeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DistortionBlastersResearched">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBansheeCloakedDamageCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DistortionSensorsResearched">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDistortionSensorsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DontHaveCommandCenter">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Use" Link="AP_SH_Not1610623376CountUnitAlias_CommandCenterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_DynamicPowerRoutingResearched">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDynamicPowerRoutingCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_FireSuppressionSystemsNotResearched">
+        <NodeArray index="Use" Link="AP_SH_NotCountUpgradeFireSuppressionSystemsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_FireSuppressionSystemsResearched">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeFireSuppressionSystemsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HasDOMSnipe">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDOMSnipeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HasNoDOMSnipe">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_NotCountUpgradeDOMSnipeCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeDOMSnipeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveAdvancedWeaponryBattlecruiser">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAdvancedWeaponryBattlecruiserCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveBlackOps">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBlackOpsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveCreepTumorHidden">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeCreepTumorHiddenCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveDOM">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDOMCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveDestroyerChainTransfusion">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeDestroyerChainTransfusionCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveEfficiencyModuleBattlecruiser">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeEfficiencyModuleBattlecuiserCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFastBuildBattlecruiser">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFastBuildBattlecruiserCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFastBuildLiberator">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFastBuildLiberatorCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFastBuildMarine">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFastBuildMarineCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFlyingLocusts">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeFlyingLocustsCompleteOnly3740435714"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveFusionWelder">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeDualFusionWeldersCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHeroicShieldCleanUp">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHeroicShieldCleanUpCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSBanelingCorrosiveBile">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSBanelingCorrosiveBileCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSBanelingHeal">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSBanelingHealCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSBurrowSwarmHost">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSBurrowSwarmHostCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSCentrificalHooks">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotsCentrifugalHooksCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSEngorgedAppendages">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSEngorgedAppendagesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSExplosiveGlaive">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSExplosiveGlaiveCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSExplosiveSpines">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSExplosiveSpinesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSGroovedSpines">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSGroovedSpinesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSHaveSwarmling">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHaveSwarmlingCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSHunter">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHunterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSHydraliskFrenzy">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHydraliskFrenzyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSHydraliskHealth">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHydraliskHealthCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSLocustSpeed">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSLocustSpeedCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSMetabolicBoost">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSMetabolicBoostCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSMonarchBlades">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSMonarchBladesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSParalyticSpines">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeHotSParalyticSpinesCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSParalyticSpinesCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSPressurizedGlands">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSPressurizedGlandsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSRapidIncubation">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSRapidIncubationCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSRapidRegeneration">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSRapidRegenerationCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSRupture">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotsRuptureCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSTissueAssimilation">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSTissueAssimilationCompleteOnly"/>
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSUltraliskBurrowCharge">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSUltraliskBurrowChargeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSViciousGlaive">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSViciousGlaiveCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSZerglingFrenzy">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSZerglingFrenzyCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSZerglingHealth">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSZerglingHealthCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHotSZerglingSunder">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSZerglingSunderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveHoverSiegeTank">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHoverSiegeTankCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInfestedSiegeTankAmmo">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeInfestedSiegeTankAmmoCompleteOnly1628736832"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveInternalizedTechModuleSiegeTank">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInternalizedTechModuleSiegeTankCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveK5CreepBonuses">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeK5CreepBonusesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveK5ImprovedOverlords">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeK5ImprovedOverlordsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveLaserTargetingSystemBanshee">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeLaserTargetingSystemBansheeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveLaserTargetingSystemMarine">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeLaserTargetingSystemMarineCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveLaserTargetingSystemReaper">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeLaserTargetingSystemReaperCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveLaserTargetingSystemSiegeTank">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeLaserTargetingSystemSiegeTankCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMasteryStukovApocaliskCDR">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMasteryStukovApocaliskCDRCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMicroFiltering">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMicroFilteringCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMultiTaskMAFServosLiberator">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMultiTaskMAFServosLiberatorCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveMultiTaskMAFServosSiegeTank">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMultiTaskMAFServosSiegeTankCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveReaperSpiderMines">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeReaperSpiderMinesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSISiegeTankAmmoCapacity">
+        <EditorCategories value="Race:Zerg"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeSISiegeTankAmmoCapacityCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSISiegeTankTentacleWhileSieged">
+        <EditorCategories value="Race:Zerg"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeSISiegeTankTentacleWhileSiegedCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSOAHeroicShield">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSOAHeroicShieldCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSpiderMinesSiegeTank">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSiegeSpiderMinesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveStukovApocaliskUpgrades">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeStukovApocaliskUpgradesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSuperStimpackMarauder">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSuperStimpackMarauderCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSuperStimpackMarine">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSuperStimpackMarineCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSuperStimpackReaper">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSuperStimpackReaperCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSwarmQueenVisual">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHaveSwarmQueenVisualCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVoidCarrierBombingRun">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVoidCarrierBombingRunCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVoidCasualRallyBlock">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVoidCasualRallyBlockCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVoidConsume">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeConsumeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVoidImmortalWeaponSplash">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVoidImmortalWeaponSplashCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveZagaraVoidCoopCreepMaster">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeZagaraVoidCoopCreepMasterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveZerglingRespawnPrimaryAndUpgrade">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_AndCountBehaviorZerglingRespawnPrimaryCompleteOnlyAtUnitCountUpgradeK5ZerglingRespawnCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HideRefinery">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeAutoHarvesterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HideSupplyDepot">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeSupplyDepotDropCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HotSHaveBaneling">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="CountUnitBanelingNestCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_AndNotCountUpgradeHotSHaveSplitterlingCompleteOnlyNotCountUpgradeHotSHunterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HotSHaveHunterAndBanelingNest">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="CountUnitBanelingNestCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHunterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HotSHaveSplitterling">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHaveSplitterlingCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HotSHaveSplitterlingAndBanelingNest">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="CountUnitBanelingNestCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeHotSHaveSplitterlingCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LurkerHoldingFire">
+        <EditorCategories value="Race:Zerg,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountBehaviorLurkerHoldFireBCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_LurkerNotHoldingFire">
+        <EditorCategories value="Race:Zerg,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountBehaviorLurkerHoldFireBCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_MagrailMunitionsMarine">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMagrailMunitionsMarineCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NoShapedBlast">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_NotCountUpgradeSiegeTankShapedBlastCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveCloakingTechnologyBanshee">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeCloakingTechnologyBansheeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveHotSBurrowSwarmHost">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeHotSBurrowSwarmHostCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveK5CreepBonuses">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeK5CreepBonusesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveVoidCasualRallyBlock">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeVoidCasualRallyBlockCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_NotHaveZagaraVoidCoopCreepMaster">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeZagaraVoidCoopCreepMasterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_ProjectileAcceleratorsPurchased">
+        <EditorCategories value="Race:Terran"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeProjectileAcceleratorsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_RegenerativeBioSteelBanshee">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRegenerativeBioSteelBansheeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_RegenerativeBioSteelBattlecruiser">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRegenerativeBioSteelBattlecruiserCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_RegenerativeBioSteelLiberator">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRegenerativeBioSteelLiberatorCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_RegenerativeBioSteelSiegeTank">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeRegenerativeBioSteelSiegeTankCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_SwarmHostSpawn">
+        <EditorCategories value="Race:Zerg,TechType:Unit"/>
+        <NodeArray index="Use" Link="AP_SH_CountBehaviorTrainInfestedTerranCompleteOnlyAtUnit129547670TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseAutomatedRefinery">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAutoHarvesterCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseDarkMarineArmor">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeDarkMarineArmorCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseDarkProtoss">
+        <EditorCategories value="Race:Zerg,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeDarkProtossCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseFortifiedBunker">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFortifiedBunkerCarapaceCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseMaelstromRounds">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMaelstromRoundsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseMultilockTargetingSystems">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeMultilockTargetingSystemsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseNeuralParasite">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeNeuralParasiteCompleteOnly598353696TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UsePurifierProtoss">
+        <EditorCategories value="Race:Zerg,TechType:Ability"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradePurifierProtossCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseSeveredCords">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeSeveredCordsCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseShapedBlast">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSiegeTankShapedBlastCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseShapedBlastReq">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeNotPossibleSiegeModeCompleteOnly"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSiegeTankShapedBlastCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_UseSupplyDepotDrop">
+        <EditorCategories value="Race:Terran,TechType:Unit"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSupplyDepotDropCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_ZerglingRespawnEnabled">
+        <EditorCategories value="Race:Protoss,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="AP_SH_AllowAbilZerglingRespawn0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveVoidStalkerMultishot">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeVoidStalkerMultishotCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_BearclawNozzlesResearched">
+        <NodeArray index="Use" Link="AP_SH_CountUpgradeBearclawNozzlesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_HaveSOADragoonRevive">
+        <EditorCategories value="Race:Protoss,TechType:Ability"/>
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeSOADragoonReviveCompleteOnly"/>
+    </CRequirement>
+    </Catalog>

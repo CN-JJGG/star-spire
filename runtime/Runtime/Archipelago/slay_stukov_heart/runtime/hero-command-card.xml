@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<HeroCommandCards>
+    <CardLayouts index="0">
+        <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+        <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+        <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+        <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3" />
+        <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4" />
+        <LayoutButtons Face="APRogueSHHeroDevastatingShot" Type="AbilCmd" AbilCmd="AP_SH_DevastatingShot,Execute" Row="1" Column="0" index="5" />
+        <LayoutButtons Face="APRogueSHHeroStukovInfestedTerrans" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedTerrans,Execute" Row="1" Column="1" index="6" />
+        <LayoutButtons Face="APRogueSHHeroDynamicAssault" Type="AbilCmd" AbilCmd="AP_SH_DynamicAssault,Execute" Row="1" Column="2" index="7" />
+        <LayoutButtons Face="APRogueSHHeroAssimilationStrike" Type="AbilCmd" AbilCmd="AP_SH_AssimilationStrike,Execute" Row="1" Column="3" index="8" />
+        <LayoutButtons Face="APRogueSHHeroDeployRevitalizer" Type="AbilCmd" AbilCmd="AP_SH_DeployRevitalizer,Execute" Row="2" Column="0" index="9" />
+        <LayoutButtons Face="APRogueSHHeroAcidWave" Type="AbilCmd" AbilCmd="AP_SH_AcidWave,Execute" Row="2" Column="1" index="10" />
+        <LayoutButtons Face="APRogueSHHeroMassFrenzy" Type="AbilCmd" AbilCmd="AP_SH_MassFrenzy,Execute" Row="2" Column="2" index="11" />
+        <LayoutButtons Face="APRogueSHHeroTacticalNydusWorm" Type="AbilCmd" AbilCmd="AP_SH_TacticalNydusDummy,Execute" Row="2" Column="3" index="12" />
+        <LayoutButtons Face="APRogueSHAbilityPage" Type="Submenu" SubmenuCardId="SHAB" SubmenuIsSticky="1" SubmenuFullSubCmdValidation="0" Row="1" Column="4" index="13" />
+        <LayoutButtons Face="APRogueSHPassivePage" Type="Submenu" SubmenuCardId="SHPV" SubmenuIsSticky="1" SubmenuFullSubCmdValidation="0" Row="2" Column="4" index="14" />
+    </CardLayouts>
+    <CardLayouts index="1" CardId="SHAB">
+        <LayoutButtons Face="APRogueSHHeroFieldPromotion" Type="AbilCmd" AbilCmd="AP_SH_FieldPromotion,Execute" Row="1" Column="0" index="0" />
+        <LayoutButtons Face="APRogueSHHeroMassInfestation" Type="AbilCmd" AbilCmd="AP_SH_MassInfestation,Build1" Row="1" Column="1" index="1" />
+        <LayoutButtons Face="APRogueSHHeroInfestedDominance" Type="AbilCmd" AbilCmd="AP_SH_InfestedDominance,Execute" Row="1" Column="2" index="2" />
+        <LayoutButtons Face="APRogueSHMainPage" Type="CancelSubmenu" Row="2" Column="4" index="3" />
+    </CardLayouts>
+    <CardLayouts index="2" CardId="SHPV">
+        <LayoutButtons Face="AP_SH_StukovRegenAura" Type="Passive" Row="0" Column="0" Requirements="AP_SH_HaveRegenerationAura" index="0" />
+        <LayoutButtons Face="AP_SH_EnergySiphon" Type="Passive" Requirements="AP_SH_HaveBewilderingCombo" Row="0" Column="1" index="1" />
+        <LayoutButtons Face="AP_SH_AdrenalPathogen" Type="Passive" Requirements="AP_SH_HaveBroodlingArmor" Row="0" Column="2" index="2" />
+        <LayoutButtons Face="AP_SH_K5ImprovedOverlords" Type="Passive" Requirements="AP_SH_HaveImprovedOverlords" Row="0" Column="3" index="3" />
+        <LayoutButtons Face="AP_SH_K5GasBonuses" Type="Passive" Requirements="AP_SH_HaveAutomatedRefinery" Row="1" Column="0" index="4" />
+        <LayoutButtons Face="AP_SH_VolunteerRecruits" Type="Passive" Requirements="AP_SH_HaveVolunteerRecruits" Row="1" Column="1" index="5" />
+        <LayoutButtons Face="AP_SH_ResearchGrants" Type="Passive" Requirements="AP_SH_HaveResearchGrants" Row="1" Column="2" index="6" />
+        <LayoutButtons Face="AP_SH_IndignantCreep" Type="Passive" Requirements="AP_SH_HaveIndignantCreep" Row="1" Column="3" index="7" />
+        <LayoutButtons Face="AP_SH_BiomassRecovery" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="2" Column="0" index="8" />
+        <LayoutButtons Face="APRogueSHMainPage" Type="CancelSubmenu" Row="2" Column="4" index="9" />
+    </CardLayouts>
+</HeroCommandCards>

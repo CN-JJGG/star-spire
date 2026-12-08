@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "state": "static validation passed",
+  "source_only": true,
+  "native_installer": {
+    "plan": "slay_stukov_heart_products.materialized_native(trigger_mod, player_mod)",
+    "apply": "slay_stukov_heart_products.install_native(trigger_mod, player_mod)",
+    "order": "Complete donor import, then products, then hero runtime and compatibility adapters.",
+    "include": "include \"Scripts/APStukovHeartProducts\"",
+    "initialize": "APSH_ProductsInit();",
+    "source": "slay_stukov_heart/integration/APStukovHeartProducts.galaxy",
+    "interface": "slay_stukov_heart/integration/native-products-interface.json",
+    "validation": "slay_stukov_heart/integration/native-products-validation.json",
+    "economy_evidence": "slay_stukov_heart/integration/economy-adaptation.json",
+    "economy_validation": "slay_stukov_heart/integration/economy-validation.json"
+  },
+  "hooks": [
+    {
+      "file": "slay_the_starcraft.py",
+      "anchor": "__import__(\"slay_scavengers\").install(__import__(\"sys\").modules[__name__])",
+      "append": "__import__(\"slay_stukov_heart_products\").install(__import__(\"sys\").modules[__name__])",
+      "reason": "Register after existing item, shop, gear, commander, balance, Royal Guard and Scavenger wrappers so all new products use their final public interfaces."
+    },
+    {
+      "file": "client extension guarded purchase synchronization step",
+      "append": "await __import__('slay_stukov_heart_products').sync(self)",
+      "reason": "Execute beside existing live purchase synchronization after setup_done, slay_engine_ready and slay_extensions_ready. Failed sends retain the revision for retry."
+    },
+    {
+      "file": "installer payload-copy registry",
+      "copy": [
+        "slay_stukov_heart_products.py",
+        "slay_stukov_heart/products.json",
+        "slay_stukov_heart/localization.json",
+        "slay_stukov_heart/icons/"
+      ],
+      "reason": "Copy these source files to the same runtime directory as the other slay extensions; do not import the development builder or tests at runtime."
+    }
+  ],
+  "native_bridge": {
+    "command": "?SlayStukovHeartProducts",
+    "version": 2,
+    "order": "products.json:protocol_order",
+    "values": "108 integer values; committed original 105 indices unchanged, elite contracts append at 105,106,107.",
+    "plan_api": "slay_stukov_heart_products.native_plan(owned, disabled=disabled_items, config=ctx.slay_config)",
+    "ordinary_upgrade": "Set each listed native_upgrades entry to the purchased level.",
+    "cumulative_tiers": "Set native_upgrades[0:level] to 1 and later tiers to 0.",
+    "unit_unlock": "Expose the imported unit production/build/morph route; use products.json existing_unit_replacements for the existing canonical unit cards.",
+    "mercenary_unlock": "Wire source_slot from AP_SH_SummonInfestedMercenaries into the existing Zerg mercenary structure, retaining source squad size, costs, cooldown and charge metadata. Require the existing Zerg mercenary contract plus the Stukov commander.",
+    "stacking": "Every mutation and both strains are independent. Do not import campaign selection callbacks that reset the other strain or mutation.",
+    "special_source_scripts": [
+      "MineralReclamation",
+      "BiomassSynthesizer",
+      "VultureReconstitutionStrain",
+      "BiomassCapacity",
+      "CellularDivision",
+      "MitosisStrain"
+    ],
+    "special_source_scripts_note": "The dedicated hero runtime supplies these behaviors. InfestedFrenzy is only the temporary activation flag managed by the Mass Frenzy visual behavior. The compatibility adapter materializes the four source general weapon/armor tracks that originally used EZupgrade helper scripts.",
+    "duplicate_technology_aliases": {
+      "stukov_heart::upgrade::ReaperU238Rounds": "U-238 Rounds (Reaper)",
+      "stukov_heart::upgrade::ToweringShield": "Protective Cover (Aberration)",
+      "stukov_heart::upgrade::StrandEfficiency": "Resource Efficiency (Aberration)",
+      "stukov_heart::upgrade::ClusterWarheads": "Shockwave Missile Battery (Banshee)",
+      "stukov_heart::upgrade::AdvancedWeaponryRaven": "Hunter-Seeker Weapon (Raven)",
+      "stukov_heart::upgrade::SaturatedCultures": "Progressive Fungal Snare (Infested Diamondback)",
+      "stukov_heart::upgrade::ViralContamination": "Viral Contamination (Infested Liberator)"
+    },
+    "max_command_characters": 242,
+    "legacy_prefix": "protocol-v1-order.json",
+    "elite_contracts": {
+      "BrocktheHERC": 105,
+      "Adrian": 106,
+      "ZaGara": 107
+    }
+  },
+  "boss_consumables": {
+    "existing_support_slots": true,
+    "existing_game_bank_serial_acknowledgement": true,
+    "function": "APRG_SH_UseBossPotion(player, native_index, target_point)",
+    "2701": "AP_SH_StukovApocalisk",
+    "2702": "AP_SH_MZAleksander",
+    "quality": 4,
+    "price": 225,
+    "successful_cast_consumes": true,
+    "failed_cast_consumes": false
+  },
+  "validation": "Run StarCraftIIAgent/.venv/Scripts/python.exe slay_stukov_heart/test_products.py from Payload. This does not establish Editor accepted or packaged runtime passed.",
+  "economy": {
+    "basis": "Existing AP actual Train/Build/egg orders; new commodities retain donor values.",
+    "integer_rounding": "ROUND_HALF_UP",
+    "marine_batch": "15 minerals, or 23 for two with Endless Horde; 10-second free hatch, one paid egg.",
+    "rapid_metamorphosis": "Replenishment interval 5 -> 2.5 seconds; stock 10 -> 15 on both production paths.",
+    "strand_efficiency": "Reuse original Resource Efficiency purchase, 200/75 -> 150/50; no duplicate subtraction.",
+    "cancellation": "Only the paid producer stage may refund its transaction; the free egg hatch has explicit zero resource and refund fractions.",
+    "scope": "Integration patches only; keep donor/native source immutable."
+  },
+  "availability_policy": {
+    "normal_products": 105,
+    "protocol_rows": 108,
+    "development_only": [
+      "stukov_heart::mercenary::BrocktheHERC",
+      "stukov_heart::mercenary::Adrian",
+      "stukov_heart::mercenary::ZaGara"
+    ],
+    "developer_config": "developer_mode",
+    "ordinary_unlock_all_reveals_preview": false,
+    "existing_owned_records": "retained without modification"
+  }
+}

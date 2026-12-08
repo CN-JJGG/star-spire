@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CValidatorPlayerRequirement id="AP_SH_NotCerberusMercTabSelected">
+        <Value value="AP_SH_CerberusTabSelectedRequirement"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_V7_NotSpawningPrivateMutantLarva">
+        <ResultFailed value="AlreadySpawningLarva"/>
+        <WhichUnit Value="Target"/>
+        <Compare value="Eq"/>
+        <Value value="0"/>
+        <Behavior value="AP_SH_QueenSpawnLarvaTimer"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="AP_SH_V7_IsNotNeuralParasited">
+        <WhichUnit Value="Target"/>
+        <Compare value="Eq"/>
+        <Value value="0"/>
+        <Behavior value="AP_SH_NeuralParasite"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="AP_SH_V7_NeuralParasiteDroneChecks">
+        <Type value="And"/>
+        <CombineArray index="0" value="NotHidden"/>
+        <CombineArray index="1" value="AP_SH_V7_IsNotNeuralParasited"/>
+    </CValidatorCombine>
+    <CValidatorUnitWeaponFiring id="AP_SH_V7_ChargeTargetAttacked" parent="ChargeTargetAttacked">
+        <Weapon value="AP_SH_PsiBlades"/>
+    </CValidatorUnitWeaponFiring>
+</Catalog>

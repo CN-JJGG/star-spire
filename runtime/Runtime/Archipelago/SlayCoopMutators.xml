@@ -1,0 +1,184 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CBehaviorBuff id="SlayCoopBarrier">
+        <Name value="Slay/Coop/Barrier"/>
+        <Tooltip value="Slay/Coop/BarrierTip"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-invulnerabilityshield.dds"/>
+        <Duration value="10"/>
+        <MaxStackCount value="1"/>
+        <DamageResponse ModifyFraction="0" ModifyLimit="200" ModifyMinimumDamage="1" Exhausted="SlayCoopBarrierRemove">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopConcussive">
+        <Name value="Slay/Coop/Concussive"/>
+        <Tooltip value="Slay/Coop/ConcussiveTip"/>
+        <InfoIcon value="Assets\Textures\btn-upgrade-terran-concussiveshells.dds"/>
+        <Duration value="5"/>
+        <MaxStackCount value="1"/>
+        <Modification MoveSpeedMultiplier="0.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopBlinkCooldown">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="5"/>
+        <MaxStackCount value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopFear">
+        <Name value="Slay/Coop/Fear"/>
+        <Tooltip value="Slay/Coop/FearTip"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-stasisward.dds"/>
+        <Duration value="3"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <StateFlags index="SuppressAttack" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopAvenger">
+        <Name value="Slay/Coop/Avenger"/>
+        <Tooltip value="Slay/Coop/AvengerTip"/>
+        <InfoIcon value="Assets\Textures\btn-ability-terran-stimpack.dds"/>
+        <MaxStackCount value="10"/>
+        <MaxStackCountPerCaster value="10"/>
+        <Modification AdditiveAttackSpeedFactor="0.1" LifeArmorBonus="1" ShieldArmorBonus="1">
+            <DamageDealtFraction index="Melee" value="0.1"/>
+            <DamageDealtFraction index="Ranged" value="0.1"/>
+            <DamageDealtFraction index="Spell" value="0.1"/>
+            <DamageDealtFraction index="Splash" value="0.1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopPullStun">
+        <Name value="Slay/Coop/PullStun"/>
+        <Tooltip value="Slay/Coop/PullStunTip"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-stasisward.dds"/>
+        <Duration value="1"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopPlague">
+        <Name value="Slay/Coop/Plague"/>
+        <Tooltip value="Slay/Coop/PlagueTip"/>
+        <InfoIcon value="Assets\Textures\btn-ability-zerg-fungalgrowth.dds"/>
+        <MaxStackCount value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SlayCoopSilence">
+        <Name value="Slay/Coop/Silence"/>
+        <Tooltip value="Slay/Coop/SilenceTip"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-feedback.dds"/>
+        <Duration value="3"/>
+        <MaxStackCount value="1"/>
+        <Modification>
+            <StateFlags index="SuppressAttack" value="1"/>
+            <StateFlags index="Silence" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectDamage id="SlayCoopDiffusionDamage">
+        <Amount value="0"/>
+        <ArmorReduction value="0"/>
+        <Kind value="Spell"/>
+    </CEffectDamage>
+    <CEffectApplyForce id="SlayCoopDeathPullForce">
+        <WhichLocation Effect="SlayCoopDeathPullPersistent" Value="TargetPoint"/>
+        <Amount value="-1"/>
+    </CEffectApplyForce>
+    <CEffectCreatePersistent id="SlayCoopDeathPullPersistent">
+        <PeriodCount value="6"/>
+        <PeriodicEffectArray value="SlayCoopDeathPullSearch"/>
+        <PeriodicPeriodArray value="0.0625"/>
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="SlayCoopDeathPullSearch">
+        <SearchFilters value=";Player,Ally,Neutral,Structure,Missile,Destructible,Stasis,Dead,Hidden,Invulnerable,Unstoppable"/>
+        <AreaArray Radius="6" Effect="SlayCoopDeathPullSet"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SlayCoopDeathPullAB">
+        <EditorCategories value=""/>
+        <Behavior value="SlayCoopDeathPullModifySpeed"/>
+        <Flags index="UseDuration" value="1"/>
+        <Duration value="0.2"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="SlayCoopDeathPullSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SlayCoopDeathPullAB"/>
+        <EffectArray value="SlayCoopDeathPullForce"/>
+    </CEffectSet>
+    <CBehaviorBuff id="SlayCoopDeathPullModifySpeed">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Modification MoveSpeedMinimum="10">
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="DisableWeapons" value="1"/>
+            <StateFlags index="Uncommandable" value="1"/>
+            <AbilClassEnableArray index="CAbilArmMagazine" value="1"/>
+        </Modification>
+        <Alignment value="Negative"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CModel id="SlayCoopDeathPull" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Neutral\PulloftheVoid_Coop\PulloftheVoid_Coop.m3"/>
+    </CModel>
+    <CActorModel id="SlayCoopDeathPull" parent="ModelAnimationStyleOneShot">
+        <On Terms="Effect.SlayCoopDeathPullPersistent.Start" Send="Create"/>
+        <HostSiteOps Ops="SOpShadow SOpMoveUpBy1"/>
+        <Model value="SlayCoopDeathPull"/>
+    </CActorModel>
+    <CEffectRemoveBehavior id="SlayCoopBarrierRemove">
+        <WhichUnit Value="Source"/>
+        <BehaviorLink value="SlayCoopBarrier"/>
+        <Count value="1"/>
+    </CEffectRemoveBehavior>
+    <CActorModel id="SlayCoopBarrierVisual" parent="ModelAddition">
+        <Model value="AP_DefensiveMatrixModel"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <AutoScaleFactor value="2.1"/>
+        <On Terms="Behavior.SlayCoopBarrier.On" Send="Create"/>
+        <On Terms="Behavior.SlayCoopBarrier.Off" Send="Destroy"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+    </CActorModel>
+    <CActorModelMaterial id="SlayCoopPlagueVisualGlaze" parent="GlazeParent">
+        <On Terms="Behavior.SlayCoopPlague.On" Send="Create"/>
+        <On Terms="ActorCreation" Send="ModelMaterialApplyTo ::Main"/>
+        <On Terms="Behavior.SlayCoopPlague.Off" Send="AnimBracketStop BSD"/>
+        <On Terms="AnimDone; AnimName Death" Send="ModelMaterialRemoveFrom ::Main"/>
+        <On Terms="AnimDone; AnimName Death" Send="Destroy"/>
+        <On Terms="ActorCreation" Target="_Unit" Send="SetTintColor 255,200,200 0.000000 OneShot Plaguuu"/>
+        <On Terms="ActorDestruction" Target="_Unit" Send="SetTintColor 255,255,255 0.000000 OneShot Plaguuu"/>
+        <Model value="SlayCoopBlackDeathGlaze"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorModelMaterial>
+    <CActorModel id="SlayCoopPlagueVisualLarge" parent="ModelAddition">
+        <On Terms="Behavior.SlayCoopPlague.On" Send="Create"/>
+        <On Terms="ActorCreation; ScopeContains _UnitSmall" Send="Destroy"/>
+        <On Terms="ActorCreation; ScopeContains _UnitMedium" Send="Destroy"/>
+        <On Terms="Behavior.SlayCoopPlague.Off" Send="AnimBracketStop BSD"/>
+        <On Terms="UnitDeath" Send="AnimBracketStop BSD"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="DefilerMPPlagueTargetModel"/>
+        <AutoScaleFactor value="0.500000"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorModel>
+    <CActorModel id="SlayCoopPlagueVisualMedium" parent="ModelAddition">
+        <On Terms="Behavior.SlayCoopPlague.On; ScopeContains _UnitMedium" Send="Create"/>
+        <On Terms="Behavior.SlayCoopPlague.Off" Send="AnimBracketStop BSD"/>
+        <On Terms="UnitDeath" Send="AnimBracketStop BSD"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="DefilerMPPlagueTargetModelMedium"/>
+        <AutoScaleFactor value="0.750000"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorModel>
+    <CActorModel id="SlayCoopPlagueVisualSmall" parent="ModelAddition">
+        <On Terms="Behavior.SlayCoopPlague.On; ScopeContains _UnitSmall" Send="Create"/>
+        <On Terms="Behavior.SlayCoopPlague.Off" Send="AnimBracketStop BSD"/>
+        <On Terms="UnitDeath" Send="AnimBracketStop BSD"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="DefilerMPPlagueTargetModelSmall"/>
+        <AutoScaleFactor value="1.000000"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorModel>
+    <CModel id="SlayCoopBlackDeathGlaze" parent="Glaze">
+        <Model value="Assets\Effects\Glaze\Glaze_BlackDeath_Coop\Glaze_BlackDeath_Coop.m3"/>
+    </CModel>
+</Catalog>

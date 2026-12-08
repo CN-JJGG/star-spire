@@ -1,0 +1,350 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUnit id="APRogueLoveCrystal">
+        <Attributes index="Heroic" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
+        <Name value="Unit/Name/APRogueLoveCrystal"/>
+        <LifeStart value="1"/>
+        <LifeMax value="1"/>
+        <Race value="Terr"/>
+        <Speed value="0"/>
+        <Sight value="1"/>
+        <Radius value="0.5"/>
+        <Food value="0"/>
+        <Description value="Unit/Tooltip/APRogueLoveCrystal"/>
+        <FlagArray value="1" index="Invulnerable"/>
+        <FlagArray value="1" index="Uncommandable"/>
+        <FlagArray value="1" index="NoScore"/>
+        <PlaneArray value="1" index="Ground"/>
+        <BehaviorArray Link="APRogueLoveTimer"/>
+    </CUnit>
+    <CUnit id="AP_NovaHero">
+        <AbilArray Link="attack" index="0"/>
+        <AbilArray Link="stop" index="1"/>
+        <AbilArray Link="move" index="2"/>
+        <AbilArray Link="AP_NovaWeaponCanisterRifleSnipe" index="3"/>
+        <AbilArray Link="AP_NovaWeaponHellfireShotgunBlast" index="4"/>
+        <AbilArray Link="AP_NovaPsiStrike" index="5"/>
+        <AbilArray Link="AP_NovaWeaponCanisterRifleSwap" index="6"/>
+        <AbilArray Link="AP_NovaWeaponHellfireShotgunSwap" index="7"/>
+        <AbilArray Link="AP_NovaWeaponPlasmaRifleSwap" index="8"/>
+        <AbilArray Link="AP_NovaWeaponBlazefireBladeSwap" index="9"/>
+        <AbilArray Link="AP_NovaWeaponPsiBladeSwap" index="10"/>
+        <AbilArray Link="AP_NovaGadgetPulseGrenades" index="11"/>
+        <AbilArray Link="AP_NovaGadgetFlashBangGrenades" index="12"/>
+        <AbilArray Link="AP_NovaGadgetHolographicDecoy" index="13"/>
+        <AbilArray Link="AP_NovaHelmetHiveMindAmplifier" index="14"/>
+        <AbilArray Link="AP_HeroNuclearStrike" index="15"/>
+        <AbilArray Link="AP_SuperStimpackNova" index="16"/>
+        <AbilArray Link="AP_NovaWeaponsFree" index="17"/>
+        <AbilArray Link="AP_NovaHoldFire" index="18"/>
+        <AbilArray Link="AP_NovaNukeTimer" index="19"/>
+        <AbilArray Link="AP_NovaApolloCloak" index="20"/>
+        <AbilArray Link="AP_NovaHelmetDomination" index="21"/>
+        <AbilArray Link="AP_NovaReleaseMinion" index="22"/>
+        <AbilArray Link="AP_NovaArmorBlinkSuitBlink" index="23"/>
+        <AbilArray Link="AP_NovaGadgetDefensiveDroneSummon" index="24"/>
+        <AbilArray Link="AP_NovaWeaponPlasmaBlastNew" index="25"/>
+        <AbilArray Link="AP_NovaWeaponBlazefireBladeShadowFury" index="26"/>
+        <AbilArray Link="AP_NovaPersonalDefensiveMatrix" index="27"/>
+        <AbilArray Link="APRogueBlink" index="28"/>
+        <AbilArray Link="APRogueNovaCombine" index="29"/>
+        <CardLayouts CardId="WPN1" index="1">
+            <LayoutButtons Face="AP_NovaWeaponCanisterRifleSwap" Type="AbilCmd" AbilCmd="AP_NovaWeaponCanisterRifleSwap,Execute" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="AP_NovaWeaponHellfireShotgunSwap" Type="AbilCmd" AbilCmd="AP_NovaWeaponHellfireShotgunSwap,Execute" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="AP_NovaWeaponPlasmaRifleSwap" Type="AbilCmd" AbilCmd="AP_NovaWeaponPlasmaRifleSwap,Execute" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="AP_NovaWeaponPsiBladeSwap" Type="AbilCmd" AbilCmd="AP_NovaWeaponPsiBladeSwap,Execute" Row="0" Column="3" index="3"/>
+            <LayoutButtons Face="AP_NovaWeaponBlazefireBladeSwap" Type="AbilCmd" AbilCmd="AP_NovaWeaponBlazefireBladeSwap,Execute" Row="0" Column="4" index="4"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="5"/>
+            <LayoutButtons Face="AP_HeroNukeCalldown" Type="AbilCmd" AbilCmd="AP_NovaNukeTimer,Execute" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_HeroNukeCalldown" Type="AbilCmd" AbilCmd="AP_HeroNuclearStrike,Execute" Row="1" Column="0" index="7"/>
+            <LayoutButtons Face="AP_GhostHoldFire" Type="AbilCmd" AbilCmd="AP_NovaHoldFire,Execute" Row="1" Column="2" index="8"/>
+            <LayoutButtons Face="AP_WeaponsFree" Type="AbilCmd" AbilCmd="AP_NovaWeaponsFree,Execute" Row="1" Column="3" index="9"/>
+            <LayoutButtons Face="APRogueNovaCombine" Type="AbilCmd" AbilCmd="APRogueNovaCombine,Execute" Row="1" Column="1" index="10"/>
+        </CardLayouts>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_MoveChampions" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="3"/>
+            <LayoutButtons Face="AP_AttackChampions" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="4"/>
+            <LayoutButtons Face="AP_ApolloCloakOnNova" Type="AbilCmd" AbilCmd="AP_NovaApolloCloak,Execute" Row="2" Column="2" index="5"/>
+            <LayoutButtons Face="AP_PermanentlyCloakedNova" Type="Passive" Requirements="AP_HaveNovaArmorStealthSuit" Row="2" Column="2" index="6"/>
+            <LayoutButtons Face="AP_NovaArmorBlinkSuitBlink" Type="AbilCmd" AbilCmd="AP_NovaArmorBlinkSuitBlink,Execute" Row="2" Column="3" index="7"/>
+            <LayoutButtons Face="AP_NovaDomination" Type="AbilCmd" AbilCmd="AP_NovaHelmetDomination,Execute" Row="2" Column="4" index="8"/>
+            <LayoutButtons Face="AP_NovaReleaseMinion" Type="AbilCmd" AbilCmd="AP_NovaReleaseMinion,Execute" Row="2" Column="4" index="9"/>
+            <LayoutButtons Face="AP_NovaWeaponCanisterRifleSnipe" Type="AbilCmd" AbilCmd="AP_NovaWeaponCanisterRifleSnipe,Execute" Row="2" Column="0" index="10"/>
+            <LayoutButtons Face="AP_NovaWeaponBlazefireBladeShadowFury" Type="AbilCmd" AbilCmd="AP_NovaWeaponBlazefireBladeShadowFury,Execute" Row="2" Column="0" index="11"/>
+            <LayoutButtons Face="AP_NovaWeaponPlasmaBlastNew" Type="AbilCmd" AbilCmd="AP_NovaWeaponPlasmaBlastNew,Execute" Row="2" Column="0" index="12"/>
+            <LayoutButtons Face="AP_NovaWeaponHellfireShotgunBlast" Type="AbilCmd" AbilCmd="AP_NovaWeaponHellfireShotgunBlast,Execute" Row="2" Column="0" index="13"/>
+            <LayoutButtons Face="AP_NovaWeaponPsiBlade" Type="AbilCmd" AbilCmd="AP_NovaPsiStrike,Execute" Row="2" Column="0" index="14"/>
+            <LayoutButtons Face="AP_SuperStimpackNova" Type="AbilCmd" AbilCmd="AP_SuperStimpackNova,Execute" Row="1" Column="0" index="15"/>
+            <LayoutButtons Face="AP_NovaGadgetPulseGrenades" Type="AbilCmd" AbilCmd="AP_NovaGadgetPulseGrenades,Execute" Row="1" Column="1" index="16"/>
+            <LayoutButtons Face="AP_NovaGadgetFlashBangGrenades" Type="AbilCmd" AbilCmd="AP_NovaGadgetFlashBangGrenades,Execute" Row="1" Column="2" index="17"/>
+            <LayoutButtons Face="AP_PersonalDefensiveMatrix" Type="AbilCmd" AbilCmd="AP_NovaPersonalDefensiveMatrix,Execute" Row="1" Column="3" index="18"/>
+            <LayoutButtons Face="AP_NovaGadgetHolographicDecoy" Type="AbilCmd" AbilCmd="AP_NovaGadgetHolographicDecoy,Execute" Row="1" Column="4" index="19"/>
+            <LayoutButtons Face="AP_NovaWeaponSwap" Type="Submenu" SubmenuCardId="WPN1" Row="2" Column="1" index="20"/>
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="3" index="21"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="APRogueNovaTosh">
+        <DeathRevealRadius value="3"/>
+        <Race value="Terr"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Psionic" value="1"/>
+        <BehaviorArray Link="APRogueBoyfriend_HeroDetectorRadar"/>
+        <LifeStart value="300"/>
+        <LifeMax value="300"/>
+        <LifeArmor value="2"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranInfantryArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ToshShields"/>
+        <EnergyStart value="75"/>
+        <EnergyMax value="250"/>
+        <EnergyRegenRate value="0.5625"/>
+        <Speed value="3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="13"/>
+        <RepairTime value="41.667"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="APRogueBoyfriend_Consumption"/>
+        <AbilArray Link="APRogueBoyfriend_MindBlast"/>
+        <AbilArray Link="APRogueBoyfriend_VoodooShield"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="APRogueBoyfriend_MindBlast" Type="AbilCmd" AbilCmd="APRogueBoyfriend_MindBlast,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="APRogueBoyfriend_VoodooShield" Type="AbilCmd" AbilCmd="APRogueBoyfriend_VoodooShield,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="APRogueBoyfriend_Consumption" Type="AbilCmd" AbilCmd="APRogueBoyfriend_Consumption,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <ScoreMake value="500"/>
+        <ScoreKill value="1000"/>
+        <SubgroupPriority value="25"/>
+        <EditorCategories value="ObjectType:Hero,ObjectFamily:Campaign"/>
+        <LeaderAlias value="Spectre"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <HotkeyCategory value="Unit/Category/TerranStory"/>
+        <GlossaryPriority value="350"/>
+        <WeaponArray Link="APRogueNovaTosh"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+        <GlossaryWeakArray value="Raven"/>
+        <GlossaryWeakArray value="MissileTurret"/>
+        <CostCategory value="Army"/>
+        <Name value="Unit/Name/APRogueNovaTosh"/>
+        <FlagArray value="0" index="Cloaked"/>
+        <FlagArray value="1" index="Uncommandable"/>
+        <FlagArray value="1" index="Unselectable"/>
+        <FlagArray value="0" index="ArmySelect"/>
+        <FlagArray value="1" index="Hero"/>
+        <Attributes value="1" index="Heroic"/>
+        <Food value="0"/>
+        <Description value="Unit/Tooltip/APRogueNovaTosh"/>
+    </CUnit>
+    <CUnit id="APRogueArtanisResurgenceUnit">
+        <Name value="Unit/Name/APRogueArtanisResurgenceUnit"/>
+        <Description value="Unit/Tooltip/APRogueArtanisResurgenceUnit"/>
+        <Race value="Prot"/>
+        <LifeStart value="100"/>
+        <LifeMax value="100"/>
+        <LifeArmor value="0"/>
+        <Food value="0"/>
+        <Speed value="0"/>
+        <Radius value="0.1"/>
+        <DeathTime value="0"/>
+        <FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Uncommandable" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="PreventDestroy" value="0"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Attributes index="Heroic" value="1"/>
+        <BehaviorArray Link="APRogueAiurResurgence"/>
+    </CUnit>
+    <CUnit id="APRogueArtanisMissile" parent="MISSILE">
+        <Name value="Unit/Name/APRogueArtanisMissile"/>
+        <Race value="Prot"/>
+        <Mover value="MissileDefault"/>
+        <Food value="0"/>
+        <Attributes index="Heroic" value="0"/>
+    </CUnit>
+    <CUnit id="APRogueAiurReaverMissile" parent="MISSILE">
+        <Name value="Unit/Name/APRogueAiurReaverMissile"/>
+        <Race value="Prot"/>
+        <Mover value="MissileDefault"/>
+        <Food value="0"/>
+        <Attributes index="Heroic" value="0"/>
+    </CUnit>
+    <CUnit id="APRogueAiurScarabMissile" parent="MISSILE">
+        <Name value="Unit/Name/APRogueAiurScarabMissile"/>
+        <Race value="Prot"/>
+        <Mover value="AP_ScarabWeapon"/>
+        <Food value="0"/>
+        <Attributes index="Heroic" value="0"/>
+    </CUnit>
+    <CUnit id="APRogueAiurNativeScarabMissile" parent="MISSILE">
+        <Name value="Unit/Name/APRogueAiurNativeScarabMissile"/>
+        <Race value="Prot"/>
+        <Mover value="APRogueAiurNativeScarabMover"/>
+        <Food value="0"/>
+        <Attributes index="Heroic" value="0"/>
+    </CUnit>
+    <CUnit id="APRogueAiurPayloadReaver">
+        <Name value="Unit/Name/APRogueAiurPayloadReaver"/>
+        <Description value="Unit/Tooltip/APRogueAiurPayloadReaver"/>
+        <Race value="Prot"/>
+        <LifeStart value="100"/>
+        <LifeMax value="100"/>
+        <Food value="0"/>
+        <Speed value="0"/>
+        <Radius value="0.1"/>
+        <DeathTime value="0"/>
+        <AbilArray Link="APRogueAiurPayloadHangar"/>
+        <FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Uncommandable" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="PreventDestroy" value="0"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Attributes index="Heroic" value="0"/>
+        <BehaviorArray Link="APRogueAiurReaverLandingDelay"/>
+    </CUnit>
+    <CUnit id="APRogueAiurScatterDummy" parent="MISSILE">
+        <Name value="Unit/Name/APRogueAiurScatterDummy"/>
+        <Race value="Prot"/>
+        <Food value="0"/>
+        <LifeStart value="1"/>
+        <LifeMax value="1"/>
+        <Speed value="0"/>
+        <Radius value="0.01"/>
+        <Height value="0"/>
+        <DeathTime value="0"/>
+        <BehaviorArray Link="APRogueAiurScatterDummyLife"/>
+        <FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Uncommandable" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="PreventDestroy" value="0"/>
+        <Mover value="Fly"/>
+        <FlagArray index="Untargetable" value="1"/>
+        <FlagArray index="Unclickable" value="1"/>
+        <MinimapRadius value="0"/>
+        <Sight value="0"/>
+        <FlagArray index="Untooltipable" value="1"/>
+    </CUnit>
+    <CUnit id="APRogueGloryMissile" parent="MISSILE">
+        <Name value="Unit/Name/APRogueGloryZealot"/>
+        <Race value="Prot"/>
+        <Mover value="APRogueGloryFlightMover"/>
+        <Food value="0"/>
+    </CUnit>
+    <CUnit id="APRogueGloryZealot">
+        <Name value="Unit/Name/APRogueGloryZealot"/>
+        <Description value="Unit/Tooltip/APRogueGloryZealot"/>
+        <Race value="Prot"/>
+        <LifeStart value="1"/>
+        <LifeMax value="1"/>
+        <Food value="0"/>
+        <Speed value="0"/>
+        <Radius value="0.1"/>
+        <DeathTime value="1"/>
+        <Sight value="0"/>
+        <FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Uncommandable" value="1"/>
+        <FlagArray index="Untargetable" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="PreventDestroy" value="0"/>
+        <PlaneArray index="Ground" value="1"/>
+    </CUnit>
+    <CUnit id="APRogueGlorySolarEmitter" parent="MISSILE">
+        <Name value="Unit/Name/APRogueGlorySolarEmitter"/>
+        <Race value="Prot"/>
+        <LifeStart value="1"/>
+        <LifeMax value="1"/>
+        <Food value="0"/>
+        <Speed value="0"/>
+        <Mover value="Fly"/>
+        <Height value="0"/>
+        <Sight value="0"/>
+        <Radius value="0.01"/>
+        <FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Uncommandable" value="1"/>
+        <FlagArray index="Untargetable" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
+        <FlagArray index="PreventDestroy" value="0"/>
+    </CUnit>
+    <CUnit id="APRogueSpine_MZSpineCrawlerSecondaryTentacleBMissile" parent="MISSILE_INVULNERABLE">
+        <ReviveType value=""/>
+        <Race value="Zerg"/>
+        <Mover value=""/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <TacticalAI value=""/>
+        <AIEvaluateAlias value=""/>
+    </CUnit>
+    <CUnit id="APRogueSpine_MZSpineCrawlerSecondaryTentacleCMissile" parent="MISSILE_INVULNERABLE">
+        <ReviveType value=""/>
+        <Race value="Zerg"/>
+        <Mover value=""/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <TacticalAI value=""/>
+        <AIEvaluateAlias value=""/>
+    </CUnit>
+    <CUnit id="APRogueSpine_MZSpineCrawlerSecondaryTentacleDMissile" parent="MISSILE_INVULNERABLE">
+        <ReviveType value=""/>
+        <Race value="Zerg"/>
+        <Mover value=""/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <TacticalAI value=""/>
+        <AIEvaluateAlias value=""/>
+    </CUnit>
+    <CUnit id="SpineCrawler">
+        <CardLayouts index="0">
+            <LayoutButtons Face="APRogueSpineGrowth" Type="Passive" Requirements="APRogueSpineGrowthVisible" Row="1" Column="0"/>
+        </CardLayouts>
+    <WeaponArray index="1" Link="APRogueSpine_MZSpineCrawlerTertiaryTentacle" Turret="SpineCrawler"/><WeaponArray index="2" Link="APRogueSpine_MZSpineCrawlerExtraTentacle" Turret="SpineCrawler"/><WeaponArray index="3" Link="APRogueSpine_MZSpineCrawlerBonusTentacle" Turret="SpineCrawler"/></CUnit>
+    <CUnit id="AP_SpineCrawlerRootableAnywhere">
+        <CardLayouts index="0">
+            <LayoutButtons Face="APRogueSpineGrowth" Type="Passive" Requirements="APRogueSpineGrowthVisible" Row="1" Column="1"/>
+        </CardLayouts>
+    <WeaponArray index="1" Link="APRogueSpine_MZSpineCrawlerTertiaryTentacle" Turret="AP_SpineCrawler"/><WeaponArray index="2" Link="APRogueSpine_MZSpineCrawlerExtraTentacle" Turret="AP_SpineCrawler"/><WeaponArray index="3" Link="APRogueSpine_MZSpineCrawlerBonusTentacle" Turret="AP_SpineCrawler"/></CUnit>
+    <CUnit id="AP_Colossus">
+        <BehaviorArray Link="APRogueColossusShadowAura"/>
+        <BehaviorArray Link="APRogueColossusTerror"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="APRogueColossus_lance" Type="Passive" Requirements="APRogueColossusHave_lance" Row="1" Column="0"/>
+            <LayoutButtons Face="APRogueColossus_shadow" Type="Passive" Requirements="APRogueColossusHave_shadow" Row="1" Column="1"/>
+            <LayoutButtons Face="APRogueColossus_terror" Type="Passive" Requirements="APRogueColossusHave_terror" Row="1" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_ColossusPurifier">
+        <BehaviorArray Link="APRogueColossusShadowAura"/>
+        <BehaviorArray Link="APRogueColossusTerror"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="APRogueColossus_lance" Type="Passive" Requirements="APRogueColossusHave_lance" Row="1" Column="0"/>
+            <LayoutButtons Face="APRogueColossus_shadow" Type="Passive" Requirements="APRogueColossusHave_shadow" Row="1" Column="1"/>
+            <LayoutButtons Face="APRogueColossus_terror" Type="Passive" Requirements="APRogueColossusHave_terror" Row="1" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+<CUnit id="AP_SpineCrawler"><WeaponArray index="1" Link="APRogueSpine_MZSpineCrawlerTertiaryTentacle" Turret="AP_SpineCrawler"/><WeaponArray index="2" Link="APRogueSpine_MZSpineCrawlerExtraTentacle" Turret="AP_SpineCrawler"/><WeaponArray index="3" Link="APRogueSpine_MZSpineCrawlerBonusTentacle" Turret="AP_SpineCrawler"/></CUnit></Catalog>

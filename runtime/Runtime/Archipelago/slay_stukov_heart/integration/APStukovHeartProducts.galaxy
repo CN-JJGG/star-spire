@@ -1,0 +1,964 @@
+// Hand-authored generator output: product purchases and native production gates.
+int[16][108] g_apshProductCounts;
+bool g_apshProductsInitialized = false;
+void APSH_ProductSetLevel(int player, string id, int level) {
+    TechTreeUpgradeAddLevel(player, id, level - TechTreeUpgradeCount(player, id, c_techCountCompleteOnly));
+}
+// STUKOV_VARIANT_NAMES_V1
+void APSH_ProductApplyVariantNames(int player) {
+    int state;
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][35] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][36] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarineStukov_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarineStukov_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarineStukov_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarineStukov_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarineStukov_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarineStukov_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][40] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][41] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_StukovCivilian_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_StukovCivilian_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_StukovCivilian_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_StukovCivilian_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_StukovCivilian_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_StukovCivilian_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][44] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][45] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedReaper_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedReaper_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedReaper_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedReaper_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedReaper_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedReaper_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][49] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][50] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarauder_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarauder_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarauder_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarauder_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarauder_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedMarauder_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][52] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][53] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][57] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][58] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][62] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][63] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedVulture_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedVulture_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedVulture_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedVulture_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedVulture_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedVulture_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][67] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][68] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedDiamondback_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedDiamondback_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedDiamondback_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedDiamondback_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedDiamondback_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedDiamondback_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][72] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][91] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedRaven_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedRaven_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedRaven_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedRaven_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedRaven_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedRaven_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][76] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][77] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedLiberator_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedLiberator_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedLiberator_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedLiberator_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedLiberator_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedLiberator_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][80] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][81] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_NovaInfestedBanshee_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_NovaInfestedBanshee_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_NovaInfestedBanshee_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_NovaInfestedBanshee_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_NovaInfestedBanshee_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_NovaInfestedBanshee_3", 1); }
+    state = 0;
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][85] > 0) { state = state + 1; }
+    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][86] > 0) { state = state + 2; }
+    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedBattlecruiser_1", 0); }
+    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedBattlecruiser_2", 0); }
+    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedBattlecruiser_3", 0); }
+    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedBattlecruiser_1", 1); }
+    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedBattlecruiser_2", 1); }
+    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedBattlecruiser_3", 1); }
+}
+// END_STUKOV_VARIANT_NAMES_V1
+bool APSH_ProductHasMercenaryFavor(int player) {
+    if (player < 0 || player >= 16 || TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) == 0 || !APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS)) { return false; }
+    return g_apshProductCounts[player][97] > 0 || g_apshProductCounts[player][98] > 0 || g_apshProductCounts[player][99] > 0 || g_apshProductCounts[player][100] > 0 || g_apshProductCounts[player][101] > 0 || g_apshProductCounts[player][102] > 0 || g_apshProductCounts[player][103] > 0 || g_apshProductCounts[player][104] > 0 || g_apshProductCounts[player][106] > 0;
+}
+int APSH_ProductMercenaryFavor(int player, unit contractBuilding) {
+    point p;
+    unitgroup created;
+    unit u;
+    int i;
+    int spawned;
+    spawned = 0;
+    if (!APSH_ProductHasMercenaryFavor(player) || contractBuilding == null || !UnitIsAlive(contractBuilding) || UnitGetOwner(contractBuilding) != player) { return 0; }
+    if (g_apshProductCounts[player][97] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(4, "AP_SH_TheUndying", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][98] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(2, "AP_SH_InfestedFirebat", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][99] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(3, "AP_SH_Ravager", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][100] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(2, "AP_SH_InfestedGhost", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][101] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(1, "AP_SH_EnthralledInfestor", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][102] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(3, "AP_SH_EnthralledMutalisk", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][103] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(1, "AP_SH_InfestedColonistTransportNova", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][104] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(2, "AP_SH_QueenMP", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    if (g_apshProductCounts[player][106] > 0) {
+        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
+        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
+        if (p != null) {
+            created = APRG_CreatePlayerUnitsAtPoint(1, "AP_SH_Adrian", player, p, 0.0);
+            i = UnitGroupCount(created, c_unitCountAlive);
+            while (i > 0) {
+                u = UnitGroupUnitFromEnd(created, i);
+                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
+                i = i - 1;
+            }
+        }
+    }
+    return spawned;
+}
+bool APSH_ProductsConfig_Func(bool testConds, bool runActions) {
+    int player;
+    int i;
+    int level;
+    int derived;
+    bool enabled;
+    string message;
+    string word;
+    string version;
+    string payload;
+    int[108] values;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message, 1) != "?SlayStukovHeartProducts") { return true; }
+    version = StringWord(message, 2);
+    payload = StringWord(message, 3);
+    if (version == "3") {
+        if (StringWord(message, 4) != "" || StringLength(payload) != 108) { return true; }
+    }
+    else {
+        if (version != "2" || StringWord(message, 111) != "") { return true; }
+    }
+    i = 0;
+    enabled = false;
+    while (i < 108) {
+        if (version == "3") {
+            word = StringSub(payload, i + 1, i + 1);
+        }
+        else {
+            word = StringWord(message, i + 3);
+        }
+        if (word != "0" && word != "1" && word != "2" && word != "3") { return true; }
+        values[i] = StringToInt(word);
+        if (i == 105 || i == 107) { values[i] = 0; }
+        if (i == 30) { values[i] = 0; }
+        if (values[i] > 0) { enabled = true; }
+        i = i + 1;
+    }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        if (enabled) { APSH_ProductSetLevel(player, "AP_SH_ProductsEnabled", 1); APSH_ProductSetLevel(player, "AP_SH_ProductProductionRedirect", 1); }
+        else { APSH_ProductSetLevel(player, "AP_SH_ProductsEnabled", 0); APSH_ProductSetLevel(player, "AP_SH_ProductProductionRedirect", 0); }
+        level = MinI(1, values[0]);
+        g_apshProductCounts[player][0] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedMarineStukov", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedMarineStukov", level > 0 || values[96] >= 2);
+        level = MinI(1, values[1]);
+        g_apshProductCounts[player][1] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_StukovCivilian", level);
+        TechTreeUnitAllow(player, "AP_SH_StukovCivilian", level > 0 || values[25] > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedExploder", level > 0 || values[25] > 0);
+        level = MinI(1, values[2]);
+        g_apshProductCounts[player][2] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedReaper", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedReaper", level > 0);
+        level = MinI(1, values[3]);
+        g_apshProductCounts[player][3] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedMarauder", level);
+        TechTreeUnitAllow(player, "AP_SH_Marauderling", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedMarauder", level > 0);
+        level = MinI(1, values[4]);
+        g_apshProductCounts[player][4] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedAbomination", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedAbomination", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedAbominationBurrowed", level > 0);
+        level = MinI(1, values[5]);
+        g_apshProductCounts[player][5] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedGoliath", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedGoliath", level > 0);
+        level = MinI(1, values[6]);
+        g_apshProductCounts[player][6] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedVulture", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedVulture", level > 0);
+        level = MinI(1, values[7]);
+        g_apshProductCounts[player][7] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedDiamondback", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedDiamondback", level > 0);
+        level = MinI(1, values[8]);
+        g_apshProductCounts[player][8] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedRaven", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedRaven", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_AutoSpine", level > 0);
+        level = MinI(1, values[9]);
+        g_apshProductCounts[player][9] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedLiberator", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedLiberator", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedLiberatorAG", level > 0);
+        level = MinI(1, values[10]);
+        g_apshProductCounts[player][10] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_NovaInfestedBanshee", level);
+        TechTreeUnitAllow(player, "AP_SH_NovaInfestedBanshee", level > 0);
+        level = MinI(1, values[11]);
+        g_apshProductCounts[player][11] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedBattlecruiser", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedBattlecruiser", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_MiniMutalisk", level > 0);
+        level = MinI(1, values[12]);
+        g_apshProductCounts[player][12] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedHERC", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedHERC", level > 0);
+        level = MinI(1, values[13]);
+        g_apshProductCounts[player][13] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_StukovInfestedSiegeTank", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedSiegeTankCocoon", level > 0 || values[57] > 0);
+        TechTreeUnitAllow(player, "AP_SH_StukovInfestedSiegeTank", level > 0 || values[57] > 0);
+        TechTreeUnitAllow(player, "AP_SH_StukovInfestedSiegeTankUprooted", level > 0 || values[57] > 0);
+        level = MinI(1, values[14]);
+        g_apshProductCounts[player][14] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedThor", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedThor", level > 0 || values[58] > 0);
+        level = MinI(1, values[15]);
+        g_apshProductCounts[player][15] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedSCV", level);
+        TechTreeUnitAllow(player, "AP_SISCV", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedSCV", false);
+        level = MinI(1, values[16]);
+        g_apshProductCounts[player][16] = level;
+        derived = level;
+        derived = MaxI(derived, values[0]);
+        derived = MaxI(derived, values[1]);
+        derived = MaxI(derived, values[2]);
+        derived = MaxI(derived, values[3]);
+        derived = MaxI(derived, values[4]);
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[6]);
+        derived = MaxI(derived, values[7]);
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[9]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[12]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        derived = MaxI(derived, values[15]);
+        derived = MaxI(derived, values[17]);
+        derived = MaxI(derived, values[18]);
+        derived = MaxI(derived, values[19]);
+        derived = MaxI(derived, values[20]);
+        derived = MaxI(derived, values[21]);
+        derived = MaxI(derived, values[22]);
+        derived = MaxI(derived, values[23]);
+        derived = MaxI(derived, values[24]);
+        derived = MaxI(derived, values[25]);
+        derived = MaxI(derived, values[26]);
+        derived = MaxI(derived, values[27]);
+        derived = MaxI(derived, values[28]);
+        derived = MaxI(derived, values[29]);
+        derived = MaxI(derived, values[30]);
+        derived = MaxI(derived, values[31]);
+        derived = MaxI(derived, values[92]);
+        derived = MaxI(derived, values[93]);
+        derived = MaxI(derived, values[94]);
+        derived = MaxI(derived, values[95]);
+        derived = MaxI(derived, values[96]);
+        derived = MaxI(derived, values[97]);
+        derived = MaxI(derived, values[98]);
+        derived = MaxI(derived, values[99]);
+        derived = MaxI(derived, values[100]);
+        derived = MaxI(derived, values[101]);
+        derived = MaxI(derived, values[102]);
+        derived = MaxI(derived, values[103]);
+        derived = MaxI(derived, values[104]);
+        derived = MaxI(derived, values[105]);
+        derived = MaxI(derived, values[106]);
+        derived = MaxI(derived, values[107]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SICommandCenter", level);
+        TechTreeUnitAllow(player, "AP_SH_SICommandCenter", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SICommandCenterFlying", level > 0);
+        level = MinI(1, values[17]);
+        g_apshProductCounts[player][17] = level;
+        derived = level;
+        derived = MaxI(derived, values[0]);
+        derived = MaxI(derived, values[1]);
+        derived = MaxI(derived, values[2]);
+        derived = MaxI(derived, values[3]);
+        derived = MaxI(derived, values[4]);
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[6]);
+        derived = MaxI(derived, values[7]);
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[9]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[12]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        derived = MaxI(derived, values[15]);
+        derived = MaxI(derived, values[16]);
+        derived = MaxI(derived, values[18]);
+        derived = MaxI(derived, values[19]);
+        derived = MaxI(derived, values[20]);
+        derived = MaxI(derived, values[21]);
+        derived = MaxI(derived, values[22]);
+        derived = MaxI(derived, values[23]);
+        derived = MaxI(derived, values[24]);
+        derived = MaxI(derived, values[25]);
+        derived = MaxI(derived, values[26]);
+        derived = MaxI(derived, values[27]);
+        derived = MaxI(derived, values[28]);
+        derived = MaxI(derived, values[29]);
+        derived = MaxI(derived, values[30]);
+        derived = MaxI(derived, values[31]);
+        derived = MaxI(derived, values[92]);
+        derived = MaxI(derived, values[93]);
+        derived = MaxI(derived, values[94]);
+        derived = MaxI(derived, values[95]);
+        derived = MaxI(derived, values[96]);
+        derived = MaxI(derived, values[97]);
+        derived = MaxI(derived, values[98]);
+        derived = MaxI(derived, values[99]);
+        derived = MaxI(derived, values[100]);
+        derived = MaxI(derived, values[101]);
+        derived = MaxI(derived, values[102]);
+        derived = MaxI(derived, values[103]);
+        derived = MaxI(derived, values[104]);
+        derived = MaxI(derived, values[105]);
+        derived = MaxI(derived, values[106]);
+        derived = MaxI(derived, values[107]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIRefinery", level);
+        TechTreeUnitAllow(player, "AP_SH_SIRefinery", level > 0);
+        level = MinI(1, values[18]);
+        g_apshProductCounts[player][18] = level;
+        derived = level;
+        derived = MaxI(derived, values[0]);
+        derived = MaxI(derived, values[2]);
+        derived = MaxI(derived, values[3]);
+        derived = MaxI(derived, values[4]);
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[6]);
+        derived = MaxI(derived, values[7]);
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[9]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[12]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        derived = MaxI(derived, values[20]);
+        derived = MaxI(derived, values[21]);
+        derived = MaxI(derived, values[22]);
+        derived = MaxI(derived, values[23]);
+        derived = MaxI(derived, values[24]);
+        derived = MaxI(derived, values[26]);
+        derived = MaxI(derived, values[30]);
+        derived = MaxI(derived, values[31]);
+        derived = MaxI(derived, values[92]);
+        derived = MaxI(derived, values[93]);
+        derived = MaxI(derived, values[94]);
+        derived = MaxI(derived, values[95]);
+        derived = MaxI(derived, values[96]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIBarracks", level);
+        TechTreeUnitAllow(player, "AP_SH_SIBarracks", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIBarracksFlying", level > 0);
+        level = MinI(1, values[19]);
+        g_apshProductCounts[player][19] = level;
+        derived = level;
+        derived = MaxI(derived, values[1]);
+        derived = MaxI(derived, values[25]);
+        derived = MaxI(derived, values[26]);
+        derived = MaxI(derived, values[27]);
+        derived = MaxI(derived, values[28]);
+        derived = MaxI(derived, values[92]);
+        derived = MaxI(derived, values[93]);
+        derived = MaxI(derived, values[94]);
+        derived = MaxI(derived, values[95]);
+        derived = MaxI(derived, values[96]);
+        derived = MaxI(derived, values[98]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIEngineeringBay", level);
+        TechTreeUnitAllow(player, "AP_SH_SIEngineeringBay", level > 0);
+        level = MinI(1, values[20]);
+        g_apshProductCounts[player][20] = level;
+        derived = level;
+        derived = MaxI(derived, values[4]);
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[6]);
+        derived = MaxI(derived, values[7]);
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[9]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        derived = MaxI(derived, values[21]);
+        derived = MaxI(derived, values[22]);
+        derived = MaxI(derived, values[23]);
+        derived = MaxI(derived, values[31]);
+        derived = MaxI(derived, values[92]);
+        derived = MaxI(derived, values[93]);
+        derived = MaxI(derived, values[94]);
+        derived = MaxI(derived, values[95]);
+        derived = MaxI(derived, values[96]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIFactory", level);
+        TechTreeUnitAllow(player, "AP_SH_SIFactory", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIFactoryFlying", level > 0);
+        level = MinI(1, values[21]);
+        g_apshProductCounts[player][21] = level;
+        derived = level;
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[9]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[23]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIStarport", level);
+        TechTreeUnitAllow(player, "AP_SH_SIStarport", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIStarportFlying", level > 0);
+        level = MinI(1, values[22]);
+        g_apshProductCounts[player][22] = level;
+        derived = level;
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        derived = MaxI(derived, values[92]);
+        derived = MaxI(derived, values[93]);
+        derived = MaxI(derived, values[94]);
+        derived = MaxI(derived, values[95]);
+        derived = MaxI(derived, values[96]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIArmory", level);
+        TechTreeUnitAllow(player, "AP_SH_SIArmory", level > 0);
+        level = MinI(1, values[23]);
+        g_apshProductCounts[player][23] = level;
+        derived = level;
+        derived = MaxI(derived, values[11]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedFusionCore", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedFusionCore", level > 0);
+        level = MinI(1, values[24]);
+        g_apshProductCounts[player][24] = level;
+        derived = level;
+        derived = MaxI(derived, values[2]);
+        derived = MaxI(derived, values[3]);
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[7]);
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SITechLab", level);
+        TechTreeUnitAllow(player, "AP_SH_SITechLab", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIBarracksTechLab", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIFactoryTechLab", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIStarportTechLab", level > 0);
+        level = MinI(1, values[25]);
+        g_apshProductCounts[player][25] = level;
+        derived = level;
+        derived = MaxI(derived, values[1]);
+        derived = MaxI(derived, values[96]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SICivilianStructure", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestationSite", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedBeaconDummy", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SICivilianStructure", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SICivilianStructureFlying", level > 0);
+        level = MinI(1, values[26]);
+        g_apshProductCounts[player][26] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIInfestedBunker", level);
+        TechTreeUnitAllow(player, "AP_SH_SIInfestedBunker", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIInfestedBunkerUprooted", level > 0);
+        level = MinI(1, values[27]);
+        g_apshProductCounts[player][27] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_SIMissileTurret", level);
+        TechTreeUnitAllow(player, "AP_SH_SIMissileTurret", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIMissileTurretFlying", level > 0);
+        level = MinI(1, values[28]);
+        g_apshProductCounts[player][28] = level;
+        derived = level;
+        derived = MaxI(derived, values[98]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedPerditionTurret", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedPerditionTurret", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIPerditionTurretUnderground", level > 0);
+        level = MinI(1, values[29]);
+        g_apshProductCounts[player][29] = level;
+        derived = level;
+        derived = MaxI(derived, values[0]);
+        derived = MaxI(derived, values[1]);
+        derived = MaxI(derived, values[2]);
+        derived = MaxI(derived, values[3]);
+        derived = MaxI(derived, values[4]);
+        derived = MaxI(derived, values[5]);
+        derived = MaxI(derived, values[6]);
+        derived = MaxI(derived, values[7]);
+        derived = MaxI(derived, values[8]);
+        derived = MaxI(derived, values[9]);
+        derived = MaxI(derived, values[10]);
+        derived = MaxI(derived, values[11]);
+        derived = MaxI(derived, values[12]);
+        derived = MaxI(derived, values[13]);
+        derived = MaxI(derived, values[14]);
+        derived = MaxI(derived, values[15]);
+        derived = MaxI(derived, values[97]);
+        derived = MaxI(derived, values[98]);
+        derived = MaxI(derived, values[99]);
+        derived = MaxI(derived, values[100]);
+        derived = MaxI(derived, values[101]);
+        derived = MaxI(derived, values[102]);
+        derived = MaxI(derived, values[103]);
+        derived = MaxI(derived, values[104]);
+        derived = MaxI(derived, values[105]);
+        derived = MaxI(derived, values[106]);
+        derived = MaxI(derived, values[107]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_NydusNetworkStukov", level);
+        TechTreeUnitAllow(player, "AP_SH_NydusNetworkStukov", level > 0);
+        level = MinI(1, values[30]);
+        g_apshProductCounts[player][30] = level;
+        derived = level;
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedMercCompound", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedMercCompound", level > 0);
+        level = MinI(1, values[31]);
+        g_apshProductCounts[player][31] = level;
+        derived = level;
+        derived = MaxI(derived, values[5]);
+        level = MinI(1, derived);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_ScourgeNest", level);
+        TechTreeUnitAllow(player, "AP_SH_ScourgeNest", level > 0);
+        level = MinI(1, values[32]);
+        g_apshProductCounts[player][32] = level;
+        APSH_ProductSetLevel(player, "AP_SH_MarineAgeSerum", level);
+        level = MinI(1, values[33]);
+        g_apshProductCounts[player][33] = level;
+        APSH_ProductSetLevel(player, "AP_SH_MineralReclamation", level);
+        level = MinI(1, values[34]);
+        g_apshProductCounts[player][34] = level;
+        APSH_ProductSetLevel(player, "AP_SH_BattleReady", level);
+        level = MinI(1, values[35]);
+        g_apshProductCounts[player][35] = level;
+        APSH_ProductSetLevel(player, "AP_SH_PlaguebringerStrain", level);
+        level = MinI(1, values[36]);
+        g_apshProductCounts[player][36] = level;
+        APSH_ProductSetLevel(player, "AP_SH_EndlessHordeStrain", level);
+        level = MinI(1, values[37]);
+        g_apshProductCounts[player][37] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CivilianAgeSerum", level);
+        level = MinI(1, values[38]);
+        g_apshProductCounts[player][38] = level;
+        APSH_ProductSetLevel(player, "AP_SH_UnstableFormula", level);
+        level = MinI(1, values[39]);
+        g_apshProductCounts[player][39] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CivilianSpeed", level);
+        level = MinI(1, values[40]);
+        g_apshProductCounts[player][40] = level;
+        APSH_ProductSetLevel(player, "AP_SH_RapidGestationStrain", level);
+        level = MinI(1, values[41]);
+        g_apshProductCounts[player][41] = level;
+        APSH_ProductSetLevel(player, "AP_SH_RelentlessSwarmStrain", level);
+        level = MinI(1, values[42]);
+        g_apshProductCounts[player][42] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ReaperD8Charge", level);
+        level = MinI(1, values[43]);
+        g_apshProductCounts[player][43] = level;
+        APSH_ProductSetLevel(player, "AP_SH_VolatileRevenge", level);
+        level = MinI(1, values[44]);
+        g_apshProductCounts[player][44] = level;
+        APSH_ProductSetLevel(player, "AP_SH_BioShrapnelStrain", level);
+        level = MinI(1, values[45]);
+        g_apshProductCounts[player][45] = level;
+        APSH_ProductSetLevel(player, "AP_SH_SepticInfectionStrain", level);
+        level = MinI(1, values[46]);
+        g_apshProductCounts[player][46] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CellularDivision", level);
+        level = MinI(1, values[47]);
+        g_apshProductCounts[player][47] = level;
+        APSH_ProductSetLevel(player, "AP_SH_HealingBile", level);
+        level = MinI(1, values[48]);
+        g_apshProductCounts[player][48] = level;
+        APSH_ProductSetLevel(player, "AP_SH_KineticFoam", level);
+        level = MinI(1, values[49]);
+        g_apshProductCounts[player][49] = level;
+        APSH_ProductSetLevel(player, "AP_SH_MitosisStrain", level);
+        level = MinI(1, values[50]);
+        g_apshProductCounts[player][50] = level;
+        APSH_ProductSetLevel(player, "AP_SH_VileMarauder", level);
+        level = MinI(1, values[51]);
+        g_apshProductCounts[player][51] = level;
+        APSH_ProductSetLevel(player, "AP_SH_TissueAssimilation", level);
+        level = MinI(1, values[52]);
+        g_apshProductCounts[player][52] = level;
+        APSH_ProductSetLevel(player, "AP_SH_EndlessReconstitutionStrain", level);
+        level = MinI(1, values[53]);
+        g_apshProductCounts[player][53] = level;
+        APSH_ProductSetLevel(player, "AP_SH_AbominationStrain", level);
+        level = MinI(1, values[54]);
+        g_apshProductCounts[player][54] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CatalystCompound", level);
+        level = MinI(1, values[55]);
+        g_apshProductCounts[player][55] = level;
+        APSH_ProductSetLevel(player, "AP_SH_NeosteelFrameGoliath", level);
+        level = MinI(1, values[56]);
+        g_apshProductCounts[player][56] = level;
+        APSH_ProductSetLevel(player, "AP_SH_AresClassTargetingSystem", level);
+        level = MinI(1, values[57]);
+        g_apshProductCounts[player][57] = level;
+        APSH_ProductSetLevel(player, "AP_SH_InfestedTankMorph", level);
+        level = MinI(1, values[58]);
+        g_apshProductCounts[player][58] = level;
+        APSH_ProductSetLevel(player, "AP_SH_InfestedThorMorph", level);
+        level = MinI(1, values[59]);
+        g_apshProductCounts[player][59] = level;
+        APSH_ProductSetLevel(player, "AP_SH_BiomassSynthesizer", level);
+        level = MinI(1, values[60]);
+        g_apshProductCounts[player][60] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CarrionThrusterPack", level);
+        level = MinI(1, values[61]);
+        g_apshProductCounts[player][61] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CreepAbsorption", level);
+        level = MinI(1, values[62]);
+        g_apshProductCounts[player][62] = level;
+        APSH_ProductSetLevel(player, "AP_SH_CerberusMines", level);
+        APSH_ProductSetLevel(player, "AP_SH_BiomechanicalInstabilityStrain", level);
+        level = MinI(1, values[63]);
+        g_apshProductCounts[player][63] = level;
+        APSH_ProductSetLevel(player, "AP_SH_VultureReconstitutionStrain", level);
+        level = MinI(1, values[64]);
+        g_apshProductCounts[player][64] = level;
+        APSH_ProductSetLevel(player, "AP_SH_AngledCannons", level);
+        level = MinI(1, values[65]);
+        g_apshProductCounts[player][65] = level;
+        APSH_ProductSetLevel(player, "AP_SH_SaturatedCultures", level);
+        level = MinI(1, values[66]);
+        g_apshProductCounts[player][66] = level;
+        APSH_ProductSetLevel(player, "AP_SH_BiomassCapacity", level);
+        level = MinI(1, values[67]);
+        g_apshProductCounts[player][67] = level;
+        APSH_ProductSetLevel(player, "AP_SH_FungalBarrageStrain", level);
+        level = MinI(1, values[68]);
+        g_apshProductCounts[player][68] = level;
+        APSH_ProductSetLevel(player, "AP_SH_SiphoningBulwarkStrain", level);
+        level = MinI(1, values[69]);
+        g_apshProductCounts[player][69] = level;
+        APSH_ProductSetLevel(player, "AP_SH_AdvancedImpalementTechniques", level);
+        level = MinI(1, values[70]);
+        g_apshProductCounts[player][70] = level;
+        APSH_ProductSetLevel(player, "AP_SH_DefensiveCloakingModule", level);
+        level = MinI(1, values[71]);
+        g_apshProductCounts[player][71] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ShredderMissiles", level);
+        level = MinI(1, values[72]);
+        g_apshProductCounts[player][72] = level;
+        APSH_ProductSetLevel(player, "AP_SH_SpineStabilizationStrain", level);
+        level = MinI(1, values[73]);
+        g_apshProductCounts[player][73] = level;
+        APSH_ProductSetLevel(player, "AP_SH_DefensiveBioShields", level);
+        level = MinI(1, values[74]);
+        g_apshProductCounts[player][74] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ViralContamination", level);
+        level = MinI(1, values[75]);
+        g_apshProductCounts[player][75] = level;
+        APSH_ProductSetLevel(player, "AP_SH_MicrobicInfection", level);
+        level = MinI(1, values[76]);
+        g_apshProductCounts[player][76] = level;
+        APSH_ProductSetLevel(player, "AP_SH_DispersionStrain", level);
+        level = MinI(1, values[77]);
+        g_apshProductCounts[player][77] = level;
+        APSH_ProductSetLevel(player, "AP_SH_BacteriumSyndicateStrain", level);
+        level = MinI(1, values[78]);
+        g_apshProductCounts[player][78] = level;
+        APSH_ProductSetLevel(player, "AP_SH_DistortionMissiles", level);
+        level = MinI(1, values[79]);
+        g_apshProductCounts[player][79] = level;
+        APSH_ProductSetLevel(player, "AP_SH_OrganicTransmission", level);
+        level = MinI(1, values[80]);
+        g_apshProductCounts[player][80] = level;
+        APSH_ProductSetLevel(player, "AP_SH_PhantasmalStrain", level);
+        level = MinI(1, values[81]);
+        g_apshProductCounts[player][81] = level;
+        APSH_ProductSetLevel(player, "AP_SH_PestilenceStrain", level);
+        level = MinI(1, values[82]);
+        g_apshProductCounts[player][82] = level;
+        APSH_ProductSetLevel(player, "AP_SH_DefensiveTranfusion", level);
+        level = MinI(1, values[83]);
+        g_apshProductCounts[player][83] = level;
+        APSH_ProductSetLevel(player, "AP_SH_MutaliskSpawn", level);
+        level = MinI(1, values[84]);
+        g_apshProductCounts[player][84] = level;
+        APSH_ProductSetLevel(player, "AP_SH_AdvancedRadar", level);
+        level = MinI(1, values[85]);
+        g_apshProductCounts[player][85] = level;
+        APSH_ProductSetLevel(player, "AP_SH_PsionicSporeStrain", level);
+        level = MinI(1, values[86]);
+        g_apshProductCounts[player][86] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ScattershotYamatoStrain", level);
+        level = MinI(1, values[87]);
+        g_apshProductCounts[player][87] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ReaperU238Rounds", level);
+        level = MinI(1, values[88]);
+        g_apshProductCounts[player][88] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ToweringShield", level);
+        level = MinI(1, values[89]);
+        g_apshProductCounts[player][89] = level;
+        APSH_ProductSetLevel(player, "AP_SH_StrandEfficiency", level);
+        level = MinI(1, values[90]);
+        g_apshProductCounts[player][90] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ClusterWarheads", level);
+        level = MinI(1, values[91]);
+        g_apshProductCounts[player][91] = level;
+        APSH_ProductSetLevel(player, "AP_SH_AdvancedWeaponryRaven", level);
+        level = MinI(3, values[92]);
+        g_apshProductCounts[player][92] = level;
+        if (level >= 1) { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalWeapons1", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalWeapons1", 0); }
+        if (level >= 2) { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalWeaponsLevel2", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalWeaponsLevel2", 0); }
+        if (level >= 3) { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalWeaponsLevel3", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalWeaponsLevel3", 0); }
+        level = MinI(3, values[93]);
+        g_apshProductCounts[player][93] = level;
+        if (level >= 1) { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalArmorLevel1", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalArmorLevel1", 0); }
+        if (level >= 2) { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalArmorLevel2", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalArmorLevel2", 0); }
+        if (level >= 3) { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalArmorLevel3", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiologicalArmorLevel3", 0); }
+        level = MinI(3, values[94]);
+        g_apshProductCounts[player][94] = level;
+        if (level >= 1) { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalWeaponsLevel1", 0); }
+        if (level >= 2) { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalWeaponsLevel2", 0); }
+        if (level >= 3) { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalWeaponsLevel3", 0); }
+        level = MinI(3, values[95]);
+        g_apshProductCounts[player][95] = level;
+        if (level >= 1) { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalArmorLevel1", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalArmorLevel1", 0); }
+        if (level >= 2) { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalArmorLevel2", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalArmorLevel2", 0); }
+        if (level >= 3) { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalArmorLevel3", 1); } else { APSH_ProductSetLevel(player, "AP_SH_StukovBiomechanicalArmorLevel3", 0); }
+        level = MinI(3, values[96]);
+        g_apshProductCounts[player][96] = level;
+        if (level >= 1) { APSH_ProductSetLevel(player, "AP_SH_InfestedColonistCompoundLevel1", 1); } else { APSH_ProductSetLevel(player, "AP_SH_InfestedColonistCompoundLevel1", 0); }
+        if (level >= 2) { APSH_ProductSetLevel(player, "AP_SH_InfestedColonistCompoundLevel2", 1); } else { APSH_ProductSetLevel(player, "AP_SH_InfestedColonistCompoundLevel2", 0); }
+        if (level >= 3) { APSH_ProductSetLevel(player, "AP_SH_InfestedColonistCompoundLevel3", 1); } else { APSH_ProductSetLevel(player, "AP_SH_InfestedColonistCompoundLevel3", 0); }
+        level = MinI(1, values[97]);
+        g_apshProductCounts[player][97] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_TheUndying", level);
+        TechTreeUnitAllow(player, "AP_SH_TheUndying", level > 0);
+        level = MinI(1, values[98]);
+        g_apshProductCounts[player][98] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedFirebat", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedFirebat", level > 0 || values[28] > 0);
+        level = MinI(1, values[99]);
+        g_apshProductCounts[player][99] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_Ravager", level);
+        TechTreeUnitAllow(player, "AP_SH_RavagerBurrowed", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_Ravager", level > 0);
+        level = MinI(1, values[100]);
+        g_apshProductCounts[player][100] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedGhost", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedGhostClone", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedGhost", level > 0);
+        level = MinI(1, values[101]);
+        g_apshProductCounts[player][101] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_EnthralledInfestor", level);
+        TechTreeUnitAllow(player, "AP_SH_EnthralledInfestor", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_EnthralledInfestorBurrowed", level > 0);
+        level = MinI(1, values[102]);
+        g_apshProductCounts[player][102] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_EnthralledMutalisk", level);
+        TechTreeUnitAllow(player, "AP_SH_EnthralledMutalisk", level > 0);
+        level = MinI(1, values[103]);
+        g_apshProductCounts[player][103] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", level);
+        TechTreeUnitAllow(player, "AP_SH_InfestedColonistTransportNova", level > 0);
+        level = MinI(1, values[104]);
+        g_apshProductCounts[player][104] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_QueenMP", level);
+        TechTreeUnitAllow(player, "AP_SH_QueenMP", level > 0);
+        level = 0;
+        g_apshProductCounts[player][105] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_BrocktheHERC", level);
+        TechTreeUnitAllow(player, "AP_SH_BrocktheHERC", false);
+        level = MinI(1, values[106]);
+        g_apshProductCounts[player][106] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_Adrian", level);
+        TechTreeUnitAllow(player, "AP_SH_Adrian", level > 0);
+        TechTreeUnitAllow(player, "AP_SH_AdrianBurrowed", level > 0);
+        level = 0;
+        g_apshProductCounts[player][107] = level;
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_ZaGara", level);
+        TechTreeUnitAllow(player, "AP_SH_ZaGara", false);
+        TechTreeUnitAllow(player, "AP_SH_ZaGaraBurrowed", false);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_ProductEliteMercenaries", 0), false);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_ProductEliteMercenaries", 2), false);
+        TechTreeUnitAllow(player, "AP_SH_SICommandCenterFlying", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SICommandCenter", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIBarracksFlying", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SIBarracks", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIFactoryFlying", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SIFactory", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIStarportFlying", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SIStarport", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestationSite", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SICivilianStructure", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_InfestedBeaconDummy", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SICivilianStructure", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SICivilianStructureFlying", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SICivilianStructure", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIBarracksTechLab", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SITechLab", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIFactoryTechLab", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SITechLab", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIStarportTechLab", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SITechLab", c_techCountCompleteOnly) > 0);
+        TechTreeUnitAllow(player, "AP_SH_SIPerditionTurretUnderground", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedPerditionTurret", c_techCountCompleteOnly) > 0);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 0), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_TheUndying", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 1), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedFirebat", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 2), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_Ravager", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 3), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedGhost", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 4), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledInfestor", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 5), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledMutalisk", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 6), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 7), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_QueenMP", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        APSH_ProductApplyVariantNames(player);
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+void APSH_ProductsInit() {
+    trigger config;
+    if (g_apshProductsInitialized) { return; }
+    g_apshProductsInitialized = true;
+    config = TriggerCreate("APSH_ProductsConfig_Func");
+    TriggerAddEventChatMessage(config, c_playerAny, "?SlayStukovHeartProducts", false);
+}

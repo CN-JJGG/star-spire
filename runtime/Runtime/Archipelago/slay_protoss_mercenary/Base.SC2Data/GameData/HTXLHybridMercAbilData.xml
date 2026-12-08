@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CAbilEffectTarget id="APRogueHybrid_HydraliskBlinkMultipleG">
+    <AbilSetId value="Blnk"/>
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="BestUnit" value="0"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Cost>
+      <Cooldown Link="Blink" TimeUse="8"/>
+    </Cost>
+    <Range value="8"/>
+    <Arc value="360"/>
+    <AutoCastFilters value="Visible;Player,Ally,Neutral,Enemy"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueHybrid_HydraliskBlinkMultipleG">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Effect index="0" value="APRogueHybrid_HydraliskBlinkMultipleG"/>
+  </CAbilEffectTarget>
+  <CAbilEffectInstant id="APRogueHybrid_RoachOverloadG">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Effect index="0" value="APRogueHybrid_RoachOverloadABG"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="TransientPreferred" value="1"/>
+    <Cost>
+      <Cooldown TimeUse="30"/>
+    </Cost>
+    <AutoCastAcquireLevel value="Defensive"/>
+    <AutoCastRange value="1"/>
+    <AutoCastValidatorArray value="APRogueHybrid_CasterInCombatG"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueHybrid_RoachOverloadG"/>
+  </CAbilEffectInstant>
+  <CAbilEffectInstant id="APRogueDeathWhirlwind">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Effect index="0" value="APRogueHybrid_VoidZealotWhirlwindSetII"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="TransientPreferred" value="1"/>
+    <Cost>
+      <Cooldown TimeUse="10"/>
+    </Cost>
+    <AutoCastRange value="2.5"/>
+    <AutoCastValidatorArray value="APRogueHybrid_VoidZealotWhirlwindCheckII"/>
+    <CastOutroTime value="1.2"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <CmdButtonArray index="Execute" DefaultButtonFace="APRogueDeathWhirlwind"/>
+    <AutoCastFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+  </CAbilEffectInstant>
+</Catalog>

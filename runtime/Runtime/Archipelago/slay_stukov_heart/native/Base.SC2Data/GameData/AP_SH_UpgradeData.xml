@@ -1,0 +1,604 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog><CUpgrade id="AP_SH_AbominationStrain"><LeaderAlias value="AP_SH_AbominationStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_InfestedFrenzy">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_InfestedFrenzy"/></CUpgrade>
+  <CUpgrade id="AP_SH_Aleksander">
+    <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+  <LeaderAlias value="AP_SH_Aleksander"/></CUpgrade>
+  <CUpgrade id="AP_SH_MassInfestation">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_MechanicalCorpseNoDraw">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_MechanicalCorpseNoDraw"/></CUpgrade>
+  <CUpgrade id="AP_SH_ReaperD8Charge">
+        <EditorCategories value="Race:Terran,UpgradeType:Talents"/>
+        <AffectedUnitArray value="AP_SH_Reaper"/>
+        <EffectArray Operation="Subtract" Reference="Weapon,AP_SH_D8Charge,Options[Hidden]" Value="1"/>
+        <Flags index="UpgradeCheat" value="0"/>
+    <LeaderAlias value="AP_SH_ReaperD8Charge"/></CUpgrade>
+    <CUpgrade id="AP_SH_RevealBiomass">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_RevealBiomass"/></CUpgrade>
+  <CUpgrade id="AP_SH_ShowReanimatedCorpse">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_ShowReanimatedCorpse"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovEnergySiphonCost100">
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_InfestedDominance,Cost[0].Vital[Energy]" Value="100"/>
+    <EffectArray Reference="Abil,AP_SH_InfestedDominance,Cost[0].Vital[Life]" Value="100"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_MassFrenzy,Cost[0].Vital[Energy]" Value="100"/>
+    <EffectArray Reference="Abil,AP_SH_MassFrenzy,Cost[0].Vital[Life]" Value="100"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_MassInfestation,InfoArray[Build1].Vital[Energy]" Value="100"/>
+    <EffectArray Reference="Abil,AP_SH_MassInfestation,InfoArray[Build10].Vital[Life]" Value="100"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_StukovSummonApocalisk,Cost[0].Vital[Energy]" Value="100"/>
+    <EffectArray Reference="Abil,AP_SH_StukovSummonApocalisk,Cost[0].Vital[Life]" Value="100"/>
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_StukovEnergySiphonCost20"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_StukovEnergySiphonCost35">
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_AcidWave,Cost[0].Vital[Energy]" Value="35"/>
+    <EffectArray Reference="Abil,AP_SH_AcidWave,Cost[0].Vital[Life]" Value="35"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_AssimilationStrike,Cost[0].Vital[Energy]" Value="35"/>
+    <EffectArray Reference="Abil,AP_SH_AssimilationStrike,Cost[0].Vital[Life]" Value="35"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_DevastatingShot,Cost[0].Vital[Energy]" Value="35"/>
+    <EffectArray Reference="Abil,AP_SH_DevastatingShot,Cost[0].Vital[Life]" Value="35"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_StukovInfestedTerrans,Cost[0].Vital[Energy]" Value="35"/>
+    <EffectArray Reference="Abil,AP_SH_StukovInfestedTerrans,Cost[0].Vital[Life]" Value="35"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_TacticalNydusDummy,Cost[0].Vital[Energy]" Value="35"/>
+    <EffectArray Reference="Abil,AP_SH_TacticalNydusDummy,Cost[0].Vital[Life]" Value="35"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_DeployRevitalizer,Cost[0].Vital[Energy]" Value="35"/>
+    <EffectArray Reference="Abil,AP_SH_DeployRevitalizer,Cost[0].Vital[Life]" Value="35"/>
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_StukovEnergySiphonCost35"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovEnergySiphonCost20">
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_DynamicAssault,Cost[0].Vital[Energy]" Value="20"/>
+    <EffectArray Reference="Abil,AP_SH_DynamicAssault,Cost[0].Vital[Life]" Value="20"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_FieldPromotion,Cost[0].Vital[Energy]" Value="20"/>
+    <EffectArray Reference="Abil,AP_SH_FieldPromotion,Cost[0].Vital[Life]" Value="20"/>
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_StukovEnergySiphonCost20"/></CUpgrade>
+  <CUpgrade id="AP_SH_SummonApocalisk">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_BewilderingCombo">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_InfestedStukovDamage,LeechFraction[Energy]" Value="0.25"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_InfestedStukovDamage,VitalFractionCurrent[Energy]" Value="0.25"/>
+  <LeaderAlias value="AP_SH_BewilderingCombo"/></CUpgrade>
+  <CUpgrade id="AP_SH_AdrenalPathogen">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_AdrenalPathogen"/></CUpgrade>
+  <CUpgrade id="AP_SH_IndignantCreep">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_MasteryStukovApocaliskCDR">
+    <Flags index="UpgradeCheat" value="0"/>
+    <Race value="AP_SH_InfT"/>
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_StukovSummonApocalisk,Cost[0].Cooldown.TimeUse" Value="3.000000"/>
+    <EffectArray Reference="Effect,AP_SH_MasteryStukovApocaliskCDRDisplayDummy,Amount" Value="3"/>
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:Talents"/>
+    <MaxLevel value="30"/>
+    <LeaderAlias value=""/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_ResearchGrants">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_MassFrenzy">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_AdvancedImpalementTechniques">
+    <EffectArray Reference="Effect,AP_SH_AutoSpineDamage,Amount" Value="5"/>
+    <EffectArray Reference="Effect,AP_SH_AutoSpineDamage,AttributeBonus[Armored]" Value="1"/>
+    <EffectArray Reference="Behavior,AP_SH_AutoSpineTimedLife,Duration" Value="60.000000"/>
+  <LeaderAlias value="AP_SH_AdvancedImpalementTechniques"/></CUpgrade>
+  <CUpgrade id="AP_SH_AdvancedRadar">
+    <EffectArray Reference="Weapon,AP_SH_ATASporeCannons,Range" Value="1"/>
+    <EffectArray Reference="Weapon,AP_SH_ATSSporeBattery,Range" Value="1"/>
+  <LeaderAlias value="AP_SH_AdvancedRadar"/></CUpgrade>
+  <CUpgrade id="AP_SH_AngledCannons">
+    <EffectArray Reference="Weapon,AP_SH_BileCannonsDiamondback,Range" Value="1"/>
+  <LeaderAlias value="AP_SH_AngledCannons"/></CUpgrade>
+  <CUpgrade id="AP_SH_AresClassTargetingSystem">
+    <EffectArray Reference="Weapon,AP_SH_GoliathGUpgraded,Range" Value="1"/>
+    <EffectArray Reference="Weapon,AP_SH_ScourgeHivePack,Range" Value="3"/>
+    <EffectArray Reference="Weapon,AP_SH_GoliathG,Range" Value="1"/>
+  <LeaderAlias value="AP_SH_AresClassTargetingSystem"/></CUpgrade>
+  <CUpgrade id="AP_SH_AcidWave">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_BiomassRecovery">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_ImprovedOverlords">
+    <EffectArray Operation="Subtract" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train2].Time" Value="24.000000"/>
+    <EffectArray Reference="Unit,AP_SH_Overlord,Food" Value="4"/>
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_StukovApocaliskUpgrades">
+    <EffectArray Reference="Effect,AP_SH_ApocaliskBladesDamageSecondary,Amount" Value="25"/>
+    <EffectArray Reference="Effect,AP_SH_ApocaliskBurrowChargeTargetDamage,Amount" Value="50"/>
+    <EffectArray Reference="Effect,AP_SH_ApocaliskBurrowChargeTargetDamage,Amount" Value="50"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_ApocaliskBladesDamageSecondary,Death" Value="Fire"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_ApocaliskBladesDamage,Death" Value="Fire"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_ApocaliskBurrowChargeTargetDamage,Death" Value="Fire"/>
+    <EditorCategories value="Race:Terran"/>
+    <AffectedUnitArray value="AP_SH_StukovApocalisk"/>
+    <LeaderAlias value=""/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_InfestedDominance">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_VespeneEfficiency">
+    <EffectArray Reference="Abil,AP_SH_SCVHarvest,ResourceAmountBonus[Vespene]" Value="1"/>
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_TacticalRetreat">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_SpawnInfestedTerrans">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_BacteriumSyndicateStrain">
+    <EffectArray Operation="Subtract" Reference="Weapon,AP_SH_ViralSwarmAGMode,Options[Hidden]" Value="1"/>
+  <LeaderAlias value="AP_SH_BacteriumSyndicateStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_BioShrapnelStrain">
+    <EffectArray Reference="Effect,AP_SH_TossGrenadeDamage,Amount" Value="30"/>
+  <LeaderAlias value="AP_SH_BioShrapnelStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_BiomassCapacity">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_BiomassCapacity"/></CUpgrade>
+  <CUpgrade id="AP_SH_BiomassSynthesizer">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_BiomassSynthesizer"/></CUpgrade>
+  <CUpgrade id="AP_SH_BiomechanicalInstabilityStrain">
+    <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Icon" Value="AP_SH\Assets\Textures\btn-unit-zerg-vulture-infested.dds"/>
+  <LeaderAlias value="AP_SH_BiomechanicalInstabilityStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_CarrionThrusterPack">
+    <EffectArray Reference="Unit,AP_SH_InfestedVulture,Speed" Value="1.000000"/>
+  <LeaderAlias value="AP_SH_CarrionThrusterPack"/></CUpgrade>
+  <CUpgrade id="AP_SH_CatalystCompound">
+    <EffectArray Reference="Effect,AP_SH_ScourgeArtilleryU,Amount" Value="4"/>
+    <EffectArray Reference="Effect,AP_SH_ScourgeArtilleryU,AttributeBonus[Armored]" Value="2"/>
+  <LeaderAlias value="AP_SH_CatalystCompound"/></CUpgrade>
+  <CUpgrade id="AP_SH_CellularDivision"><LeaderAlias value="AP_SH_CellularDivision"/></CUpgrade>
+  <CUpgrade id="AP_SH_CivilianSpeed">
+    <EffectArray Reference="Unit,AP_SH_StukovCivilian,Speed" Value="1.000000"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedHERC,Speed" Value="1.250000"/>
+  <LeaderAlias value="AP_SH_CivilianSpeed"/></CUpgrade>
+  <CUpgrade id="AP_SH_CorrosiveBlast">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_CorrosiveBlast"/></CUpgrade>
+  <CUpgrade id="AP_SH_DynamicAssault">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_CreepAbsorption">
+    <EffectArray Reference="Unit,AP_SH_InfestedVulture,AttackSpeedMultiplierCreep" Value="0.3"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedVulture,LifeRegenRateCreep" Value="0.824200"/>
+  <LeaderAlias value="AP_SH_CreepAbsorption"/></CUpgrade>
+  <CUpgrade id="AP_SH_DefensiveBioShields">
+    <EffectArray Reference="Unit,AP_SH_InfestedLiberatorAG,ShieldArmor" Value="3"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedLiberatorAG,ShieldsMax" Value="60"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedLiberatorAG,ShieldsStart" Value="60"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedLiberatorAG,ShieldRegenRate" Value="2.000000"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedLiberatorAG,ShieldRegenDelay" Value="10.000000"/>
+  <LeaderAlias value="AP_SH_DefensiveBioShields"/></CUpgrade>
+  <CUpgrade id="AP_SH_DefensiveCloakingModule"><LeaderAlias value="AP_SH_DefensiveCloakingModule"/></CUpgrade>
+  <CUpgrade id="AP_SH_DefensiveTranfusion"><LeaderAlias value="AP_SH_DefensiveTranfusion"/></CUpgrade>
+  <CUpgrade id="AP_SH_DispersionStrain">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_CloudDispersal,Cost[0].Cooldown.TimeUse" Value="45.000000"/>
+  <LeaderAlias value="AP_SH_DispersionStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_DistortionMissiles">
+    <EffectArray Reference="Behavior,AP_SH_BansheeCloak,Modification.WeaponRange" Value="2"/>
+    <EffectArray Reference="Behavior,AP_SH_BansheePermanentCloak,Modification.WeaponRange" Value="2"/>
+  <LeaderAlias value="AP_SH_DistortionMissiles"/></CUpgrade>
+  <CUpgrade id="AP_SH_AssimilationStrike">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_EndlessHordeStrain">
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedMarineStukov,Food" Value="-0.5"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_SICocoonMarine,CostResource[Minerals]" Value="30"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedMarineStukov,CostResource[Minerals]" Value="15"/>
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[1]" Value="AP_SH_InfestedMarineStukov"/>
+  <LeaderAlias value="AP_SH_EndlessHordeStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_BattleReady">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_InfestedBarracksTrain,InfoArray[Train1].Charge.CountMax" Value="10"/>
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_InfestedBarracksTrain,InfoArray[Train1].Charge.TimeUse" Value="10.000000"/>
+    <LeaderAlias value="AP_SH_EndlessHordeStrain"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_EndlessReconstitutionStrain"><LeaderAlias value="AP_SH_EndlessReconstitutionStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_FungalBarrageStrain"><LeaderAlias value="AP_SH_FungalBarrageStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_HealingBile">
+    <EffectArray Reference="Unit,AP_SH_InfestedMarauder,LifeRegenRate" Value="1.500000"/>
+    <EffectArray Reference="Unit,AP_SH_Marauderling,LifeRegenRate" Value="0.750000"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedMarauder,LifeMax" Value="25"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedMarauder,LifeStart" Value="25"/>
+    <EffectArray Reference="Unit,AP_SH_Marauderling,LifeMax" Value="12"/>
+    <EffectArray Reference="Unit,AP_SH_Marauderling,LifeStart" Value="12"/>
+  <LeaderAlias value="AP_SH_HealingBile"/></CUpgrade>
+  <CUpgrade id="AP_SH_InfestedColonistCompoundLevel1">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_SpawnInfestedCiviliansCompound,InfoArray[Train1].Unit[4]" Value="AP_SH_SICocoonCivilian"/>
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_SpawnInfestedCiviliansCompound,InfoArray[Train1].Unit[5]" Value="AP_SH_SICocoonCivilian"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructure,LifeMax" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructure,LifeStart" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructureFlying,LifeMax" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructureFlying,LifeStart" Value="50"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_ColonistCompoundRapidGestationCreate,SpawnCount" Value="8"/>
+    <EffectArray Reference="Abil,AP_SH_RapidGestation,Cost[0].Resource[Minerals]" Value="15"/>
+    <EffectArray Reference="Abil,AP_SH_RapidGestation,Cost[0].Resource[Vespene]" Value="15"/>
+  <LeaderAlias value="AP_SH_InfestedColonistCompoundLevel1"/></CUpgrade>
+  <CUpgrade id="AP_SH_MutaliskSpawn"><LeaderAlias value="AP_SH_MutaliskSpawn"/></CUpgrade>
+  <CUpgrade id="AP_SH_PsionicSporeStrain"><LeaderAlias value="AP_SH_PsionicSporeStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_ScattershotYamatoStrain">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_BiomassStatusTestBattlecruiser,MaxCount" Value="15"/>
+  <LeaderAlias value="AP_SH_ScattershotYamatoStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_Inspire">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiologicalArmorLevel2">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:ArmorBonus"/>
+    <AffectedUnitArray value="AP_SH_StukovCivilian"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarineStukov"/>
+    <AffectedUnitArray value="AP_SH_Queen"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+    <AffectedUnitArray value="AP_SH_InfestedReaper"/>
+    <AffectedUnitArray value="AP_SH_InfestedHERC"/>
+    <AffectedUnitArray value="AP_SH_InfestedAbomination"/>
+    <AffectedUnitArray value="AP_SH_TheUndying"/>
+    <AffectedUnitArray value="AP_SH_InfestedFirebat"/>
+    <AffectedUnitArray value="AP_SH_InfestedGhost"/>
+    <AffectedUnitArray value="AP_SH_Ravager"/>
+    <AffectedUnitArray value="AP_SH_Infestor"/>
+    <AffectedUnitArray value="AP_SH_QueenMP"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedTerran"/>
+    <AffectedUnitArray value="AP_SH_Broodling"/>
+    <AffectedUnitArray value="AP_SH_MiniMutalisk"/>
+    <AffectedUnitArray value="AP_SH_InfestedExploder"/>
+  <LeaderAlias value="AP_SH_StukovBiologicalArmorLevel2"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiologicalArmorLevel3">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:ArmorBonus"/>
+    <AffectedUnitArray value="AP_SH_StukovCivilian"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarineStukov"/>
+    <AffectedUnitArray value="AP_SH_Queen"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+    <AffectedUnitArray value="AP_SH_InfestedReaper"/>
+    <AffectedUnitArray value="AP_SH_InfestedHERC"/>
+    <AffectedUnitArray value="AP_SH_InfestedAbomination"/>
+    <AffectedUnitArray value="AP_SH_TheUndying"/>
+    <AffectedUnitArray value="AP_SH_InfestedFirebat"/>
+    <AffectedUnitArray value="AP_SH_InfestedGhost"/>
+    <AffectedUnitArray value="AP_SH_Ravager"/>
+    <AffectedUnitArray value="AP_SH_Infestor"/>
+    <AffectedUnitArray value="AP_SH_QueenMP"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedTerran"/>
+    <AffectedUnitArray value="AP_SH_Broodling"/>
+    <AffectedUnitArray value="AP_SH_MiniMutalisk"/>
+    <AffectedUnitArray value="AP_SH_InfestedExploder"/>
+  <LeaderAlias value="AP_SH_StukovBiologicalArmorLevel3"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiologicalWeapons1">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:AttackBonus"/>
+    <AffectedUnitArray value="AP_SH_StukovCivilian"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarineStukov"/>
+    <AffectedUnitArray value="AP_SH_Queen"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+    <AffectedUnitArray value="AP_SH_InfestedReaper"/>
+    <AffectedUnitArray value="AP_SH_InfestedHERC"/>
+    <AffectedUnitArray value="AP_SH_InfestedAbomination"/>
+    <AffectedUnitArray value="AP_SH_TheUndying"/>
+    <AffectedUnitArray value="AP_SH_InfestedFirebat"/>
+    <AffectedUnitArray value="AP_SH_InfestedGhost"/>
+    <AffectedUnitArray value="AP_SH_Ravager"/>
+    <AffectedUnitArray value="AP_SH_QueenMP"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedTerran"/>
+    <AffectedUnitArray value="AP_SH_Broodling"/>
+    <AffectedUnitArray value="AP_SH_MiniMutalisk"/>
+    <AffectedUnitArray value="AP_SH_InfestedExploder"/>
+  <LeaderAlias value="AP_SH_StukovBiologicalWeapons1"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiologicalWeaponsLevel3">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:AttackBonus"/>
+    <AffectedUnitArray value="AP_SH_StukovCivilian"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarineStukov"/>
+    <AffectedUnitArray value="AP_SH_Queen"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+    <AffectedUnitArray value="AP_SH_InfestedReaper"/>
+    <AffectedUnitArray value="AP_SH_InfestedHERC"/>
+    <AffectedUnitArray value="AP_SH_InfestedAbomination"/>
+    <AffectedUnitArray value="AP_SH_TheUndying"/>
+    <AffectedUnitArray value="AP_SH_InfestedFirebat"/>
+    <AffectedUnitArray value="AP_SH_InfestedGhost"/>
+    <AffectedUnitArray value="AP_SH_Ravager"/>
+    <AffectedUnitArray value="AP_SH_QueenMP"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedTerran"/>
+    <AffectedUnitArray value="AP_SH_Broodling"/>
+    <AffectedUnitArray value="AP_SH_MiniMutalisk"/>
+    <AffectedUnitArray value="AP_SH_InfestedExploder"/>
+  <LeaderAlias value="AP_SH_StukovBiologicalWeaponsLevel3"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiologicalWeaponsLevel2">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:AttackBonus"/>
+    <AffectedUnitArray value="AP_SH_StukovCivilian"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarineStukov"/>
+    <AffectedUnitArray value="AP_SH_Queen"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+    <AffectedUnitArray value="AP_SH_InfestedReaper"/>
+    <AffectedUnitArray value="AP_SH_InfestedHERC"/>
+    <AffectedUnitArray value="AP_SH_InfestedAbomination"/>
+    <AffectedUnitArray value="AP_SH_TheUndying"/>
+    <AffectedUnitArray value="AP_SH_InfestedFirebat"/>
+    <AffectedUnitArray value="AP_SH_InfestedGhost"/>
+    <AffectedUnitArray value="AP_SH_Ravager"/>
+    <AffectedUnitArray value="AP_SH_QueenMP"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedTerran"/>
+    <AffectedUnitArray value="AP_SH_Broodling"/>
+    <AffectedUnitArray value="AP_SH_MiniMutalisk"/>
+    <AffectedUnitArray value="AP_SH_InfestedExploder"/>
+  <LeaderAlias value="AP_SH_StukovBiologicalWeaponsLevel2"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiologicalArmorLevel1">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:ArmorBonus"/>
+    <AffectedUnitArray value="AP_SH_StukovCivilian"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarineStukov"/>
+    <AffectedUnitArray value="AP_SH_Queen"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+    <AffectedUnitArray value="AP_SH_InfestedReaper"/>
+    <AffectedUnitArray value="AP_SH_InfestedHERC"/>
+    <AffectedUnitArray value="AP_SH_InfestedAbomination"/>
+    <AffectedUnitArray value="AP_SH_TheUndying"/>
+    <AffectedUnitArray value="AP_SH_InfestedFirebat"/>
+    <AffectedUnitArray value="AP_SH_InfestedGhost"/>
+    <AffectedUnitArray value="AP_SH_Ravager"/>
+    <AffectedUnitArray value="AP_SH_Infestor"/>
+    <AffectedUnitArray value="AP_SH_QueenMP"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedTerran"/>
+    <AffectedUnitArray value="AP_SH_Broodling"/>
+    <AffectedUnitArray value="AP_SH_MiniMutalisk"/>
+    <AffectedUnitArray value="AP_SH_InfestedExploder"/>
+  <LeaderAlias value="AP_SH_StukovBiologicalArmorLevel1"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiomechanicalArmorLevel2">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:ArmorBonus"/>
+    <AffectedUnitArray value="AP_SH_InfestedDiamondback"/>
+    <AffectedUnitArray value="AP_SH_InfestedGoliath"/>
+    <AffectedUnitArray value="AP_SH_InfestedVulture"/>
+    <AffectedUnitArray value="AP_SH_NovaInfestedBanshee"/>
+    <AffectedUnitArray value="AP_SH_InfestedRaven"/>
+    <AffectedUnitArray value="AP_SH_InfestedLiberator"/>
+    <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedThor"/>
+    <AffectedUnitArray value="AP_SH_InfestedColonistTransportNova"/>
+    <AffectedUnitArray value="AP_SH_InfestedPerditionTurret"/>
+  <LeaderAlias value="AP_SH_StukovBiomechanicalArmorLevel2"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiomechanicalArmorLevel3">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:ArmorBonus"/>
+    <AffectedUnitArray value="AP_SH_InfestedDiamondback"/>
+    <AffectedUnitArray value="AP_SH_InfestedGoliath"/>
+    <AffectedUnitArray value="AP_SH_InfestedVulture"/>
+    <AffectedUnitArray value="AP_SH_NovaInfestedBanshee"/>
+    <AffectedUnitArray value="AP_SH_InfestedRaven"/>
+    <AffectedUnitArray value="AP_SH_InfestedLiberator"/>
+    <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedThor"/>
+    <AffectedUnitArray value="AP_SH_InfestedColonistTransportNova"/>
+    <AffectedUnitArray value="AP_SH_InfestedPerditionTurret"/>
+  <LeaderAlias value="AP_SH_StukovBiomechanicalArmorLevel3"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiomechanicalWeaponsLevel1">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:AttackBonus"/>
+    <AffectedUnitArray value="AP_SH_InfestedDiamondback"/>
+    <AffectedUnitArray value="AP_SH_InfestedGoliath"/>
+    <AffectedUnitArray value="AP_SH_InfestedVulture"/>
+    <AffectedUnitArray value="AP_SH_NovaInfestedBanshee"/>
+    <AffectedUnitArray value="AP_SH_InfestedRaven"/>
+    <AffectedUnitArray value="AP_SH_InfestedLiberator"/>
+    <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedThor"/>
+    <AffectedUnitArray value="AP_SH_SIInfestedBunkerUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedPerditionTurret"/>
+    <EffectArray Reference="Effect,AP_SH_ViralSwarmDebuffDamage,Amount" Value="0.5"/>
+  <LeaderAlias value="AP_SH_StukovBiomechanicalWeaponsLevel1"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiomechanicalArmorLevel1">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:ArmorBonus"/>
+    <AffectedUnitArray value="AP_SH_InfestedDiamondback"/>
+    <AffectedUnitArray value="AP_SH_InfestedGoliath"/>
+    <AffectedUnitArray value="AP_SH_InfestedVulture"/>
+    <AffectedUnitArray value="AP_SH_NovaInfestedBanshee"/>
+    <AffectedUnitArray value="AP_SH_InfestedRaven"/>
+    <AffectedUnitArray value="AP_SH_InfestedLiberator"/>
+    <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedThor"/>
+    <AffectedUnitArray value="AP_SH_InfestedColonistTransportNova"/>
+    <AffectedUnitArray value="AP_SH_InfestedPerditionTurret"/>
+  <LeaderAlias value="AP_SH_StukovBiomechanicalArmorLevel1"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiomechanicalWeaponsLevel2">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:AttackBonus"/>
+    <AffectedUnitArray value="AP_SH_InfestedDiamondback"/>
+    <AffectedUnitArray value="AP_SH_InfestedGoliath"/>
+    <AffectedUnitArray value="AP_SH_InfestedVulture"/>
+    <AffectedUnitArray value="AP_SH_NovaInfestedBanshee"/>
+    <AffectedUnitArray value="AP_SH_InfestedRaven"/>
+    <AffectedUnitArray value="AP_SH_InfestedLiberator"/>
+    <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedThor"/>
+    <AffectedUnitArray value="AP_SH_SIInfestedBunkerUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedPerditionTurret"/>
+    <EffectArray Reference="Effect,AP_SH_ViralSwarmDebuffDamage,Amount" Value="0.5"/>
+  <LeaderAlias value="AP_SH_StukovBiomechanicalWeaponsLevel2"/></CUpgrade>
+  <CUpgrade id="AP_SH_StukovBiomechanicalWeaponsLevel3">
+    <EditorCategories value="Race:InfestedTerran,UpgradeType:AttackBonus"/>
+    <AffectedUnitArray value="AP_SH_InfestedDiamondback"/>
+    <AffectedUnitArray value="AP_SH_InfestedGoliath"/>
+    <AffectedUnitArray value="AP_SH_InfestedVulture"/>
+    <AffectedUnitArray value="AP_SH_NovaInfestedBanshee"/>
+    <AffectedUnitArray value="AP_SH_InfestedRaven"/>
+    <AffectedUnitArray value="AP_SH_InfestedLiberator"/>
+    <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+    <AffectedUnitArray value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedThor"/>
+    <AffectedUnitArray value="AP_SH_SIInfestedBunkerUprooted"/>
+    <AffectedUnitArray value="AP_SH_InfestedPerditionTurret"/>
+    <EffectArray Reference="Effect,AP_SH_ViralSwarmDebuffDamage,Amount" Value="0.5"/>
+  <LeaderAlias value="AP_SH_StukovBiomechanicalWeaponsLevel3"/></CUpgrade>
+  <CUpgrade id="AP_SH_FieldPromotion">
+    <EditorCategories value="Race:InfestedTerran"/>
+    <LeaderAlias value="AP_SH_CorrosiveBlast"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_VolunteerRecruits">
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_SICivilianStructure,Food" Value="-2"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_SICivilianStructureFlying,Food" Value="-2"/>
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_VolunteerRecruits"/></CUpgrade>
+  <CUpgrade id="AP_SH_InfestedColonistCompoundLevel2">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_SpawnInfestedCiviliansCompound,InfoArray[Train1].Unit[6]" Value="AP_SH_SICocoonMarine"/>
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_SpawnInfestedCiviliansCompound,InfoArray[Train1].Unit[7]" Value="AP_SH_SICocoonMarine"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructure,LifeMax" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructure,LifeStart" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructureFlying,LifeMax" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructureFlying,LifeStart" Value="50"/>
+    <EffectArray Reference="Abil,AP_SH_RapidGestation,Cost[0].Resource[Minerals]" Value="15"/>
+    <EffectArray Reference="Abil,AP_SH_RapidGestation,Cost[0].Resource[Vespene]" Value="15"/>
+  <LeaderAlias value="AP_SH_InfestedColonistCompoundLevel2"/></CUpgrade>
+  <CUpgrade id="AP_SH_InfestedColonistCompoundLevel3">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_SpawnInfestedCiviliansCompound,InfoArray[Train1].Unit[8]" Value="AP_SH_SICocoonHERC"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructure,LifeMax" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructure,LifeStart" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructureFlying,LifeMax" Value="50"/>
+    <EffectArray Reference="Unit,AP_SH_SICivilianStructureFlying,LifeStart" Value="50"/>
+    <EffectArray Reference="Abil,AP_SH_RapidGestation,Cost[0].Resource[Minerals]" Value="20"/>
+    <EffectArray Reference="Abil,AP_SH_RapidGestation,Cost[0].Resource[Vespene]" Value="20"/>
+  <LeaderAlias value="AP_SH_InfestedColonistCompoundLevel3"/></CUpgrade>
+  <CUpgrade id="AP_SH_MineralReclamation"><LeaderAlias value="AP_SH_MineralReclamation"/></CUpgrade>
+  <CUpgrade id="AP_SH_InfestedTankMorph">
+    <EffectArray Reference="Effect,AP_SH_GoliathG,Amount" Value="2"/>
+    <EffectArray Reference="Effect,AP_SH_ScourgeHivePackU,Amount" Value="1"/>
+    <EffectArray Reference="Effect,AP_SH_ScourgeHivePackU,AttributeBonus[Armored]" Value="1"/>
+  <LeaderAlias value="AP_SH_InfestedTankMorph"/></CUpgrade>
+  <CUpgrade id="AP_SH_InfestedThorMorph">
+    <EffectArray Reference="Unit,AP_SH_InfestedGoliath,LifeStart" Value="25"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedGoliath,LifeMax" Value="25"/>
+  <LeaderAlias value="AP_SH_InfestedThorMorph"/></CUpgrade>
+  <CUpgrade id="AP_SH_KineticFoam">
+    <EffectArray Operation="Set" Reference="Weapon,AP_SH_RefluxGrenades,TargetFilters" Value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <EffectArray Operation="Set" Reference="Weapon,AP_SH_MiniGrenades,TargetFilters" Value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+  <LeaderAlias value="AP_SH_KineticFoam"/></CUpgrade>
+  <CUpgrade id="AP_SH_MarineAgeSerum">
+    <EffectArray Reference="Behavior,AP_SH_InfestedMarineTimedLife,Duration" Value="30.000000"/>
+  <LeaderAlias value="AP_SH_MarineAgeSerum"/></CUpgrade>
+  <CUpgrade id="AP_SH_CivilianAgeSerum">
+    <EffectArray Reference="Behavior,AP_SH_InfestedCivilianTimedLife,Duration" Value="30.000000"/>
+  <LeaderAlias value="AP_SH_CivilianAgeSerum"/></CUpgrade>
+  <CUpgrade id="AP_SH_MicrobicInfection"><LeaderAlias value="AP_SH_MicrobicInfection"/></CUpgrade>
+  <CUpgrade id="AP_SH_MitosisStrain"><LeaderAlias value="AP_SH_MitosisStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_NeosteelFrameGoliath">
+    <EffectArray Reference="Unit,AP_SH_InfestedGoliath,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedGoliath,LifeMax" Value="25"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedGoliath,LifeStart" Value="25"/>
+  <LeaderAlias value="AP_SH_NeosteelFrameGoliath"/></CUpgrade>
+  <CUpgrade id="AP_SH_OrganicTransmission"><LeaderAlias value="AP_SH_OrganicTransmission"/></CUpgrade>
+  <CUpgrade id="AP_SH_PhantasmalStrain">
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_NovaInfestedBanshee,EnergyMax" Value="0"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_NovaInfestedBanshee,EnergyRegenRate" Value="0.000000"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_NovaInfestedBanshee,EnergyStart" Value="0"/>
+    <EffectArray Operation="Set" Reference="Button,AP_SH_BioGrowth,Tooltip" Value="Button/Tooltip/AP_SH_BioGrowthPhantasmal"/>
+    <EffectArray Operation="Set" Reference="Button,AP_SH_BioGrowthTargeted,Tooltip" Value="Button/Tooltip/AP_SH_BioGrowthTargetedPhantasmal"/>
+  <LeaderAlias value="AP_SH_PhantasmalStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_PlaguebringerStrain"><LeaderAlias value="AP_SH_PlaguebringerStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_ReaperU238Rounds">
+        <EffectArray Reference="Weapon,AP_SH_P38ScytheGuassPistol,Range" Value="1.000000"/>
+        <EffectArray Reference="Effect,AP_SH_P38ScytheGuassPistol,AttributeBonus[Light]" Value="3.000000"/>
+        <EditorCategories value="Race:Terran,UpgradeType:Talents"/>
+        <Flags index="UpgradeCheat" value="0"/>
+    <EffectArray Reference="Weapon,AP_SH_D8Charge,Range" Value="1"/>
+  <LeaderAlias value="AP_SH_ReaperU238Rounds"/></CUpgrade>
+    <CUpgrade id="AP_SH_RelentlessSwarmStrain"><LeaderAlias value="AP_SH_RelentlessSwarmStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_SaturatedCultures">
+    <EffectArray Operation="Set" Reference="Abil,AP_SH_FungalSnare,Cost[0].Cooldown.TimeUse" Value="15.000000"/>
+  <LeaderAlias value="AP_SH_SaturatedCultures"/></CUpgrade>
+  <CUpgrade id="AP_SH_SepticInfectionStrain">
+    <EffectArray Reference="Unit,AP_SH_InfestedReaper,LifeMax" Value="40"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedReaper,LifeStart" Value="40"/>
+    <EffectArray Operation="Subtract" Reference="Unit,AP_SH_InfestedReaper,Speed" Value="0.648400"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedReaper,LifeArmor" Value="1"/>
+  <LeaderAlias value="AP_SH_SepticInfectionStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_ShredderMissiles">
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_HunterSeekerWeapon,Mover" Value="SeekerMissileUpgraded"/>
+  <LeaderAlias value="AP_SH_ShredderMissiles"/></CUpgrade>
+  <CUpgrade id="AP_SH_SiphoningBulwarkStrain">
+    <EffectArray Reference="Unit,AP_SH_InfestedDiamondback,ShieldsMax" Value="60"/>
+    <EffectArray Reference="Unit,AP_SH_InfestedDiamondback,ShieldsStart" Value="60"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedDiamondback,ShieldRegenDelay" Value="10.000000"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedDiamondback,ShieldRegenRate" Value="2.000000"/>
+  <LeaderAlias value="AP_SH_SiphoningBulwarkStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_SpineStabilizationStrain"><LeaderAlias value="AP_SH_SpineStabilizationStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_StrandEfficiency">
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedAbomination,CostResource[Minerals]" Value="150"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedAbomination,CostResource[Vespene]" Value="55"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedAbominationBurrowed,CostResource[Minerals]" Value="150"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedAbominationBurrowed,CostResource[Vespene]" Value="55"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_SICocoonAberration,CostResource[Minerals]" Value="150"/>
+    <EffectArray Operation="Set" Reference="Unit,AP_SH_SICocoonAberration,CostResource[Vespene]" Value="55"/>
+  <LeaderAlias value="AP_SH_StrandEfficiency"/></CUpgrade>
+  <CUpgrade id="AP_SH_RegenerationAura">
+    <EditorCategories value="Race:InfestedTerran"/>
+  <LeaderAlias value="AP_SH_RegenerationAura"/></CUpgrade>
+  <CUpgrade id="AP_SH_RapidGestationStrain"><LeaderAlias value="AP_SH_RapidGestationStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_TissueAssimilation">
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_InfestedAbomination,LeechFraction[Life]" Value="0.25"/>
+  <LeaderAlias value="AP_SH_TissueAssimilation"/></CUpgrade>
+  <CUpgrade id="AP_SH_ToweringShield"><LeaderAlias value="AP_SH_ToweringShield"/></CUpgrade>
+  <CUpgrade id="AP_SH_PestilenceStrain"><LeaderAlias value="AP_SH_PestilenceStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_UnstableFormula"><LeaderAlias value="AP_SH_UnstableFormula"/></CUpgrade>
+  <CUpgrade id="AP_SH_VileMarauder">
+    <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-terran-punishergrenade-color.dds"/>
+    <Alert value="ResearchComplete"/>
+    <Race value="Terr"/>
+    <ScoreAmount value="100"/>
+    <ScoreResult value="BuildOrder"/>
+    <EditorCategories value="Race:Terran,UpgradeType:Talents"/>
+    <AffectedUnitArray value="AP_SH_InfestedMarauder"/>
+  <LeaderAlias value="AP_SH_VileMarauder"/></CUpgrade>
+  <CUpgrade id="AP_SH_ViralContamination">
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_ViralSwarmTargetDamage,Amount" Value="2.5"/>
+    <EffectArray Reference="Effect,AP_SH_ViralSwarmMissileDamage,Amount" Value="5"/>
+  <LeaderAlias value="AP_SH_ViralContamination"/></CUpgrade>
+  <CUpgrade id="AP_SH_VolatileRevenge">
+    <EffectArray Operation="Subtract" Reference="Unit,AP_SH_InfestedReaper,CostResource[Vespene]" Value="15"/>
+    <EffectArray Operation="Subtract" Reference="Unit,AP_SH_SICocoonReaper,CostResource[Vespene]" Value="15"/>
+  <LeaderAlias value="AP_SH_VolatileRevenge"/></CUpgrade>
+  <CUpgrade id="AP_SH_VultureReconstitutionStrain"><LeaderAlias value="AP_SH_VultureReconstitutionStrain"/></CUpgrade>
+  <CUpgrade id="AP_SH_MZInfestedAleksanderTacticalJump">
+    <Flags index="UpgradeCheat" value="0"/>
+    <EditorCategories value="Race:Terran,UpgradeType:Talents"/>
+  <LeaderAlias value="AP_SH_MZInfestedAleksanderTacticalJump"/></CUpgrade>
+  <CUpgrade id="AP_SH_MZInfestedAleksanderInfestedMissilePods">
+    <Flags index="UpgradeCheat" value="0"/>
+    <EditorCategories value="Race:Terran,UpgradeType:Talents"/>
+    <LeaderAlias value="AP_SH_MZInfestedAleksanderCorruptedYamatoCannon"/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_MZInfestedAleksanderMindControl">
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_MZAleksanderTentacleStunSearchApplySet,EffectArray[2]" Value="AP_SH_StukovAleksanderAirMindControlAB"/>
+    <EffectArray Operation="Set" Reference="Effect,AP_SH_MZAleksanderTentacleStunSearchApplySet,EffectArray[1]" Value="AP_SH_StukovAleksanderAirMindControlDamageAB"/>
+    <EditorCategories value="Race:Terran"/>
+    <AffectedUnitArray value="AP_SH_MZAleksander"/>
+    <LeaderAlias value=""/>
+  </CUpgrade>
+  <CUpgrade id="AP_SH_MZInfestedAleksanderCorruptedYamatoCannon">
+    <Flags index="UpgradeCheat" value="0"/>
+    <EditorCategories value="Race:Terran,UpgradeType:Talents"/>
+  <LeaderAlias value="AP_SH_MZInfestedAleksanderCorruptedYamatoCannon"/></CUpgrade>
+</Catalog>

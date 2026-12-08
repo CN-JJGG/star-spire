@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "state": "static validation passed",
+  "scope": "Authored Payload only. No running Mods, game or Editor is touched.",
+  "public_hero": "AP_InfestedStukov",
+  "prototype": "AP_SH_InfestedStukov",
+  "hero_products": "hero-interface.json:items",
+  "hero_products_count": 24,
+  "hero_products_breakdown": "One hero unlock, three repeatable level packages, 19 permanent donor HotS talent slots and one separate InfestedDominance hero research. K5Leviathan/SummonApocalisk and K5DropPods/Aleksander are converted_to_commander_consumable and link to stukov_apocalisk index2701 and stukov_aleksander index2702. Native data remains complete, but the hero has no permanent repeat-summon product. InfestedFrenzy is a transient MassFrenzy activation counter, not a permanent purchase.",
+  "hooks": [
+    {
+      "file": "slay_the_starcraft.py",
+      "after": "slay_stukov_heart_products.install(s)",
+      "append": "__import__('slay_stukov_hero').install(__import__('sys').modules[__name__])"
+    },
+    {
+      "file": "guarded live purchase synchronization step",
+      "append": "await __import__('slay_stukov_hero').sync(self)",
+      "reason": "Uses the existing setup_done/slay_engine_ready/slay_extensions_ready/revision retry contract. Failed sends keep their revision pending."
+    },
+    {
+      "file": "install_slay.py:after native donor and player-summons installation",
+      "append": "__import__('slay_stukov_hero').install_native(player_mod, trigger_mod)",
+      "reason": "The complete AP_SH hero is copied to the established AP_InfestedStukov record. Its existing standard Unit actor receives only new spell events; no second persistent Unit actor is created. Native emitter buttons are appended in free slots on supported AP and AP_SH bases."
+    },
+    {
+      "file": "hand-authored APRogue.galaxy",
+      "after": "definitions of APRG_CreatePlayerUnitsSafe, APRG_PlayerMacroBaseReady and APRG_KerriganSafeHomePoint",
+      "append": "include \"Scripts/SlayStukovHeart\""
+    },
+    {
+      "file": "APRogue.galaxy:existing extension initialization",
+      "append": "APRG_SH_Init();",
+      "reason": "Registers its own chat, creation, death, native ability, damage-absorption, behavior and one-second timer events. Call once; the entry is idempotent."
+    },
+    {
+      "file": "APRogue native potion execution branch before fallback",
+      "when": "index == 2701 || index == 2702",
+      "return": "APRG_SH_UseBossPotion(player, index, targetPoint)",
+      "reason": "Return false without consuming or acknowledging the serial if creation fails. The existing potion Bank serial and support-slot lifecycle remains the consumer."
+    },
+    {
+      "file": "existing source or UI emitter callback, if any",
+      "replace_action_with": "APRG_SH_SetRally(player, targetPoint)",
+      "reason": "Native AP_SH_PlaceInfestedBeacon triggers the same public entry through AP_SH_InfestedBeaconCP. Both source and current AP temporary infested units use this single rally point and one marker per player."
+    },
+    {
+      "file": "random and starting hero candidate selection",
+      "exclude": [
+        "Stukov",
+        "InfestedStukov",
+        "InfestedStukovCoop",
+        "AP_InfestedStukov",
+        "AP_SH_InfestedStukov"
+      ],
+      "preserve": "Keep old alias RootMapping to AP_InfestedStukov for save compatibility; exclusion is at grant/candidate selection, not alias normalization."
+    }
+  ],
+  "installer_copy": [
+    "slay_stukov_hero.py",
+    "slay_stukov_heart/hero-interface.json",
+    "slay_stukov_heart/runtime/Base.SC2Data/",
+    "slay_stukov_heart/runtime/enUS.SC2Data/",
+    "slay_stukov_heart/runtime/zhCN.SC2Data/",
+    "slay_stukov_heart/runtime/hero-command-card.xml",
+    "slay_stukov_heart/runtime/Base.SC2Assets/"
+  ],
+  "gamedata_registration": "Register Base.SC2Data/GameData/SlayStukovHeartRuntime.xml after native AP_SH catalogs and native player summons. Merge runtime GameStrings by key; do not replace the complete locale file.",
+  "protocol": {
+    "command": "?SlayStukovHero enabled unlock level ability_mask",
+    "enabled": "1 only for the selected Stukov commander in expedition mode with the frozen commander relic source active",
+    "unlock": "1 only when the hero unlock is owned and enabled",
+    "level": "Sum of owned 5/10/70 level packages, clipped to 0..32767; never written into Kerrigan story globals",
+    "ability_mask": "Bit order is hero-interface.json rows of kind ability. Runtime enforces the original KerriganAbility UserData Cost thresholds as well as purchase ownership."
+  },
+  "hero_balance": {
+    "unlock_price": 225,
+    "level_pack_prices": {
+      "5": 75,
+      "10": 125,
+      "70": 750
+    },
+    "base_life": 500,
+    "base_energy": 200,
+    "energy_regen_per_second": 1.5,
+    "per_level": {
+      "life": 8,
+      "attack_damage": 0.5,
+      "maximum_energy": 0.25
+    },
+    "armor": "1 per 20 purchased levels",
+    "level_70_additions": {
+      "life": 560,
+      "attack_damage": 35,
+      "maximum_energy": 17.5,
+      "armor": 3
+    },
+    "official_kerrigan_level_70_additions": {
+      "life": 500,
+      "attack_damage": 30,
+      "maximum_energy": 10,
+      "armor": 3
+    },
+    "respawn_seconds": 60,
+    "spawn": "Uses the existing macro-base readiness and Kerrigan safe-home placement helpers; adopts a compatible existing owned hero after purchase before creating a replacement."
+  },
+  "source_mechanics": {
+    "MineralReclamation": "Native BiomassHarvestSwitch -> BiomassHarvestMarineReclamation validator -> MarineReclamationSet -> +10 minerals and BiomassHarvestGainBiomass. No duplicate script payout.",
+    "BiomassSynthesizer": "APRG_SH_ApplyCreated checks the owning player's upgrade and gives an InfestedVulture six native Biomass stacks; the behavior-change event rebuilds its magazine.",
+    "VultureReconstitutionStrain": "Owning-player death creates PickupPlasmaGun; Pickup completion adds one scrap to that player. Three scrap creates SICocoonVulture near a completed native or existing AP factory and starts MorphtoInfestedUnit Train9.",
+    "BiomassCapacity": "After the player's first completed source or AP infested factory is available, grants two supply-suppressed source InfestedDiamondbacks once per player. This also handles an already-existing factory when technology arrives.",
+    "CellularDivision": "Native InfestedMarauder -> CellularDivision behavior -> fatal DamageResponse Handled Create2Marauderlings -> two Marauderling units; upgrade requirement counters use AP_SH namespaced purchases.",
+    "MitosisStrain": "Native KineticMitosis behavior requires HaveMitosisStrain and consumes damage; its absorbed-damage event replays the absorbed amount using matching native DummyTriggerDamage kind. Excluded replay effects prevent recursive responses.",
+    "InfestedFrenzy": "Native MassFrenzyVisual lasts 15 seconds; InitialEffect increments InfestedFrenzy and FinalEffect decrements it. MassFrenzy behavior requirements gate 1.5 movement/attack multipliers. No permanent grant is sent.",
+    "Biomass": "Uses native harvesting, pickup, behavior consumption and AutomatedMitosis periodic effects. The bridge caps increases by unit class and synchronizes the magazine. Decreases are left to the donor's paired RemoveNBiomass/RemoveNMagazine effects to avoid double removal.",
+    "Cocoons": "Native Create effects and native Train autocast remain authoritative; fallback starter table exists only for cocoons lacking native Create wiring. Cancel refund preserves the source marine half-mineral rule.",
+    "Additional": "Assimilation resource reward credits the behavior caster; AdrenalPathogen kill proc, six-supply FieldPromotion FIFO, two TacticalNydus cap, Abomination scaling, infection-on-death, mechanical corpses/reanimation, Undying/Mutalisk charge recovery, Restock cooldown reductions, bunker spawning and infested drop pods all have real event handlers."
+  },
+  "boss_support": {
+    "2701": {
+      "unit": "AP_SH_StukovApocalisk",
+      "duration": 60,
+      "behavior": "AP_SH_StukovSummonApocaliskTimedLife",
+      "full_loadout": [
+        "AP_SH_StukovApocaliskUpgrades"
+      ]
+    },
+    "2702": {
+      "unit": "AP_SH_MZAleksander",
+      "duration": 60,
+      "behavior": "AP_SH_MZSummonAleksanderTimedLife",
+      "full_loadout": [
+        "AP_SH_MZInfestedAleksanderMindControl",
+        "AP_SH_MZInfestedAleksanderTacticalJump",
+        "AP_SH_MZInfestedAleksanderInfestedMissilePods",
+        "AP_SH_MZInfestedAleksanderCorruptedYamatoCannon"
+      ]
+    },
+    "ui": "Uses the native timed-life behavior and unit status bar, with no additional timer window. Aleksander's native crash and 30-second wreck chain stay intact."
+  },
+  "validation": "runtime/runtime-validation.json is authoritative. Strict checks include real packaged M3 paths, private portrait/sound resources, indexed-event safety, potion DDS/locale installation and temporary installer idempotence. Native data snapshots must be regenerated after final native changes.",
+  "native_model": "The one existing public Unit actor uses the final AP_SH_InfestedStukov private model wrapper and receives source Abil/Effect/Behavior aura events; it retains the existing standard UI and lifecycle.",
+  "boss_timer": "Reads native timed-life duration. Apocalisk additionally counts the source 0.5-second birth phase; its source BirthSet applies the sixty-second lifetime once and executes landing damage. Aleksander retains native sixty-second lifetime and crash path.",
+  "native_potion_ui": {
+    "ids": [
+      2701,
+      2702
+    ],
+    "locale_keys": [
+      "Slay/PotionName/{id}",
+      "Slay/PotionHelp/{id}",
+      "Slay/PotionTarget/{id}"
+    ],
+    "assets": "Base.SC2Assets/Assets/Textures/slay-consumable-button-{id}.dds",
+    "evidence": "runtime/boss-icon-evidence.json",
+    "installer_target": "trigger_mod",
+    "real_dds": true,
+    "null_target": "APRG_SH_UseBossPotion returns false before creation for a null point; root native potion consumer must not acknowledge or consume the serial when false."
+  },
+  "public_actor_resources": "Preserve the one existing AP_InfestedStukov Unit actor ID and standard UI. Point Model/Build/Placement to private AP_SH_InfestedStukov; copy final private portrait, sound, normal death, icons; rewrite existing PS hero glow/revive event references to native private definitions. Source Abil/Effect/Behavior events are appended.",
+  "attack_action_domain": "AP_SH_InfestedStukovAttack.effectLaunch references the same-named CEffectLaunchMissile, reached by the public hero private Weapon. It is not a unit filter; the generic ::Caster/_Unit action host resolves to the public actor.",
+  "legacy_ambient_policy": "Remove only the audited old PS UnitBirth Create SoundEmitter InfestedStukov_Ambience event: exact Sound ID and matching media do not exist in all enumerated official catalogs/CASC. The donor has no such ambient dependency; no unrelated casting loop is substituted."
+}

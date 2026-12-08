@@ -1,0 +1,275 @@
+// Generated from native unit abilities; native Create effects are retained.
+string APRG_SH_HarvestAbility(string t) {
+    if (t == "AP_SH_InfestedColonistTransportNova") { return "AP_SH_BiomassHarvestTruck"; }
+    if (t == "AP_SH_EnthralledInfestor") { return "AP_SH_BiomassHarvestInfestor"; }
+    if (t == "AP_SH_EnthralledInfestorBurrowed") { return "AP_SH_BiomassHarvestInfestor"; }
+    if (t == "AP_SH_NovaInfestedBanshee") { return "AP_SH_BiomassHarvestBanshee"; }
+    if (t == "AP_SH_RavagerBurrowed") { return "AP_SH_BiomassHarvestRavager"; }
+    if (t == "AP_SH_InfestedGhost") { return "AP_SH_BiomassHarvestInfestor"; }
+    if (t == "AP_SH_InfestedBattlecruiser") { return "AP_SH_BiomassHarvestBattlecruiser"; }
+    if (t == "AP_SH_InfestedGoliath") { return "AP_SH_BiomassHarvestGoliath"; }
+    if (t == "AP_SH_InfestedDiamondback") { return "AP_SH_BiomassHarvestDiamondback"; }
+    if (t == "AP_SH_InfestedLiberator") { return "AP_SH_BiomassHarvestLiberator"; }
+    if (t == "AP_SH_InfestedLiberatorAG") { return "AP_SH_BiomassHarvestLiberator"; }
+    if (t == "AP_SH_Ravager") { return "AP_SH_BiomassHarvestRavager"; }
+    if (t == "AP_SH_InfestedRaven") { return "AP_SH_BiomassHarvestRaven"; }
+    if (t == "AP_SH_InfestedVulture") { return "AP_SH_BiomassHarvestVulture"; }
+    if (t == "AP_SH_StukovInfestedSiegeTank") { return "AP_SH_BiomassHarvestSiegeTank"; }
+    if (t == "AP_SH_StukovInfestedSiegeTankUprooted") { return "AP_SH_BiomassHarvestSiegeTank"; }
+    if (t == "AP_SH_InfestedThor") { return "AP_SH_BiomassHarvestThor"; }
+    return "";
+}
+int APRG_SH_CocoonCommand(string t) {
+    if (t == "AP_SH_SICocoonEnthralledMuta") { return 21; }
+    if (t == "AP_SH_SICocoonHERC") { return 20; }
+    if (t == "AP_SH_SICocoonLiberator") { return 15; }
+    if (t == "AP_SH_SICocoonInfestor") { return 12; }
+    if (t == "AP_SH_SICocoonBanshee") { return 14; }
+    if (t == "AP_SH_SICocoonAberration") { return 11; }
+    if (t == "AP_SH_SICocoonRaven") { return 16; }
+    if (t == "AP_SH_SICocoonBattlecruiser") { return 17; }
+    if (t == "AP_SH_SICocoonUndying") { return 19; }
+    if (t == "AP_SH_SICocoon") { return 0; }
+    if (t == "AP_SH_SICocoonMarauder") { return 4; }
+    if (t == "AP_SH_SICocoonCivilian") { return 2; }
+    if (t == "AP_SH_SICocoonQueen") { return 6; }
+    if (t == "AP_SH_SICocoonDiamondback") { return 9; }
+    if (t == "AP_SH_SICocoonGoliath") { return 10; }
+    if (t == "AP_SH_SICocoonVulture") { return 8; }
+    if (t == "AP_SH_SICocoonReaper") { return 5; }
+    if (t == "AP_SH_SICocoonSCV") { return 0; }
+    if (t == "AP_SH_SICocoonOverlord") { return 1; }
+    if (t == "AP_SH_SICocoonMarine") { return 3; }
+    return -1;
+}
+string APRG_SH_UnitModel(string t) {
+    if (t == "AP_SH_AberrationCocoon") { return "AP_SH_TorrasqueChrysalis"; }
+    if (t == "AP_SH_Adrian") { return "AP_SH_Adrian"; }
+    if (t == "AP_SH_AutoSpine") { return "AP_SH_AutoSpine"; }
+    if (t == "AP_SH_AutoTurret") { return "AP_SH_AutoTurret"; }
+    if (t == "AP_SH_AutomatedRefinery") { return "AP_SH_AutomatedRefinery"; }
+    if (t == "AP_SH_Baneling") { return "AP_SH_Baneling"; }
+    if (t == "AP_SH_BanelingCocoon") { return "AP_SH_BanelingCocoon"; }
+    if (t == "AP_SH_Banshee") { return "AP_SH_Banshee"; }
+    if (t == "AP_SH_Battlecruiser") { return "AP_SH_Battlecruiser"; }
+    if (t == "AP_SH_BiomassPickup") { return "AP_SH_BiomassPickup"; }
+    if (t == "AP_SH_BrocktheHERC") { return "AP_SH_HERC3"; }
+    if (t == "AP_SH_Broodling") { return "AP_SH_Broodling"; }
+    if (t == "AP_SH_Carrier") { return "AP_SH_Carrier"; }
+    if (t == "AP_SH_Changeling") { return "AP_SH_Changeling"; }
+    if (t == "AP_SH_ChangelingMarine") { return "AP_SH_Marine"; }
+    if (t == "AP_SH_ChangelingMarineShield") { return "AP_SH_Marine"; }
+    if (t == "AP_SH_ChangelingZealot") { return "AP_SH_Zealot"; }
+    if (t == "AP_SH_ChangelingZergling") { return "AP_SH_Zergling"; }
+    if (t == "AP_SH_ChangelingZerglingWings") { return "ZerglingUpgrade"; }
+    if (t == "AP_SH_Colossus") { return "AP_SH_Colossus"; }
+    if (t == "AP_SH_CreepTumor") { return "AP_SH_CreepTumor"; }
+    if (t == "AP_SH_CreepTumorUsed") { return "AP_SH_CreepTumor"; }
+    if (t == "AP_SH_Egg") { return "AP_SH_Egg"; }
+    if (t == "AP_SH_EnthralledInfestor") { return "AP_SH_EnthralledInfestor"; }
+    if (t == "AP_SH_EnthralledMutalisk") { return "AP_SH_EnthralledMutalisk"; }
+    if (t == "AP_SH_Ghost") { return "AP_SH_Ghost"; }
+    if (t == "AP_SH_GreaterNydusWorm") { return "AP_SH_GreaterNydusWorm"; }
+    if (t == "AP_SH_HERC") { return "AP_SH_HERC"; }
+    if (t == "AP_SH_HERCPlacement") { return "AP_SH_HERC"; }
+    if (t == "AP_SH_HotSHunterPlaceholder") { return "AP_SH_Hunter"; }
+    if (t == "AP_SH_HotSSplitterlingBig") { return "AP_SH_HotSSplitterlingBig"; }
+    if (t == "AP_SH_HotSSplitterlingMedium") { return "AP_SH_HotSSplitterlingMedium"; }
+    if (t == "AP_SH_Hybrid") { return "AP_SH_Hybrid"; }
+    if (t == "AP_SH_HybridDestroyer") { return "AP_SH_HybridDestroyer"; }
+    if (t == "AP_SH_HybridDominator") { return "AP_SH_HybridDominator"; }
+    if (t == "AP_SH_Hydralisk") { return "AP_SH_Hydralisk"; }
+    if (t == "AP_SH_Immortal") { return "AP_SH_Immortal"; }
+    if (t == "AP_SH_InfestationPods") { return "AP_SH_CreepPodsUnit"; }
+    if (t == "AP_SH_InfestationSite") { return "AP_SH_InfestationSite"; }
+    if (t == "AP_SH_InfestedAbomination") { return "AP_SH_InfestedAbomination"; }
+    if (t == "AP_SH_InfestedBattlecruiser") { return "AP_SH_InfestedBattlecruiser"; }
+    if (t == "AP_SH_InfestedBeaconDummy") { return "AP_SH_BeaconRally_Stukov"; }
+    if (t == "AP_SH_InfestedCivilian") { return "AP_SH_InfestedCivilian"; }
+    if (t == "AP_SH_InfestedCivilianPlaceholder") { return "Invisible"; }
+    if (t == "AP_SH_InfestedColonistTransportNova") { return "AP_SH_InfestedColonistTransportNova"; }
+    if (t == "AP_SH_InfestedDiamondback") { return "AP_SH_InfestedDiamondback"; }
+    if (t == "AP_SH_InfestedExploder") { return "AP_SH_InfestedFatBomber_Civilian"; }
+    if (t == "AP_SH_InfestedFirebat") { return "AP_SH_InfestedFirebat"; }
+    if (t == "AP_SH_InfestedFusionCore") { return "AP_SH_FusionCore2"; }
+    if (t == "AP_SH_InfestedGhost") { return "AP_SH_InfestedGhost"; }
+    if (t == "AP_SH_InfestedGhostClone") { return "AP_SH_InfestedGhost"; }
+    if (t == "AP_SH_InfestedHERC") { return "AP_SH_InfestedHERC"; }
+    if (t == "AP_SH_InfestedLiberator") { return "AP_SH_InfestedLiberator"; }
+    if (t == "AP_SH_InfestedLiberatorAG") { return "AP_SH_InfestedLiberatorAG"; }
+    if (t == "AP_SH_InfestedMarauder") { return "AP_SH_InfestedMarauder"; }
+    if (t == "AP_SH_InfestedMarineStukov") { return "AP_SH_InfestedTerranCampaign"; }
+    if (t == "AP_SH_InfestedMercCompound") { return "AP_SH_MercCompound2"; }
+    if (t == "AP_SH_InfestedPerditionTurret") { return "AP_SH_PerditionTurret"; }
+    if (t == "AP_SH_InfestedRaven") { return "AP_SH_Raven2"; }
+    if (t == "AP_SH_InfestedSCV") { return "AP_SH_SCV2"; }
+    if (t == "AP_SH_InfestedSiegeTankCocoon") { return "RavagerCocoon"; }
+    if (t == "AP_SH_InfestedStukov") { return "AP_SH_InfestedStukov"; }
+    if (t == "AP_SH_InfestedTerran") { return "AP_SH_InfestedTerran"; }
+    if (t == "AP_SH_InfestedTerranCampaign") { return "AP_SH_InfestedTerranCampaign"; }
+    if (t == "AP_SH_InfestedTerransEgg") { return "AP_SH_InfestedTerransEgg"; }
+    if (t == "AP_SH_InfestedThor") { return "AP_SH_InfestedThor"; }
+    if (t == "AP_SH_InfestedVulture") { return "AP_SH_InfestedVulture"; }
+    if (t == "AP_SH_Infestor") { return "AP_SH_Infestor"; }
+    if (t == "AP_SH_InfestorTerran") { return "AP_SH_InfestorTerran"; }
+    if (t == "AP_SH_Interceptor") { return "AP_SH_Interceptor"; }
+    if (t == "AP_SH_InterceptorAiur") { return "AP_SH_Interceptor"; }
+    if (t == "AP_SH_Liberator") { return "AP_SH_Liberator"; }
+    if (t == "AP_SH_LiberatorAG") { return "AP_SH_LiberatorAG"; }
+    if (t == "AP_SH_Locust") { return "AP_SH_LocustMP"; }
+    if (t == "AP_SH_LocustMP") { return "AP_SH_LocustMP"; }
+    if (t == "AP_SH_LocustMPFlying") { return "AP_SH_LocustMPFlying"; }
+    if (t == "AP_SH_LocustMPPrecursor") { return "AP_SH_LocustMP"; }
+    if (t == "AP_SH_LurkerMP") { return "AP_SH_LurkerMP"; }
+    if (t == "AP_SH_MZAleksander") { return "AP_SH_Aleksander_MZ"; }
+    if (t == "AP_SH_MZAleksanderCrashed") { return "AP_SH_MZAleksanderCrashed"; }
+    if (t == "AP_SH_Marauderling") { return "AP_SH_Marauderling"; }
+    if (t == "AP_SH_Marine") { return "AP_SH_Marine"; }
+    if (t == "AP_SH_MartinPlaceholder") { return "AP_SH_Martin"; }
+    if (t == "AP_SH_MartintheMarine") { return "AP_SH_Martin"; }
+    if (t == "AP_SH_MechanicalScrap") { return "AP_SH_MechanicalScrap"; }
+    if (t == "AP_SH_MiniMutalisk") { return "AP_SH_Mutalisk2"; }
+    if (t == "AP_SH_Mutalisk") { return "AP_SH_Mutalisk"; }
+    if (t == "AP_SH_MutaliskEgg") { return "AP_SH_MutaliskEgg"; }
+    if (t == "AP_SH_NarudEpilogue") { return "AP_SH_NarudEpilogue"; }
+    if (t == "AP_SH_NarudXelNaga") { return "AP_SH_NarudXelNaga"; }
+    if (t == "AP_SH_NovaInfestedBanshee") { return "AP_SH_NovaInfestedBanshee"; }
+    if (t == "AP_SH_NovaPsiEmitter") { return "AP_SH_NovaPsiEmitter"; }
+    if (t == "AP_SH_NovaReviveCocoon") { return "AP_SH_NovaReviveCocoon"; }
+    if (t == "AP_SH_NydusCanal") { return "AP_SH_NydusCanal"; }
+    if (t == "AP_SH_NydusCanalAttacker") { return "AP_SH_NydusCanalAttacker"; }
+    if (t == "AP_SH_NydusNetworkStukov") { return "AP_SH_NydusNetwork_RCZ"; }
+    if (t == "AP_SH_Overlord") { return "AP_SH_Overlord"; }
+    if (t == "AP_SH_OverlordCocoon") { return "AP_SH_OverlordCocoon"; }
+    if (t == "AP_SH_Overseer") { return "AP_SH_Overseer"; }
+    if (t == "AP_SH_PerditionTurret") { return "AP_SH_PerditionTurret"; }
+    if (t == "AP_SH_PickupPlasmaGun") { return "AP_SH_PickupPlasmaGun"; }
+    if (t == "AP_SH_PointDefenseDrone") { return "AP_SH_PointDefenseDrone"; }
+    if (t == "AP_SH_Pygalisk") { return "AP_SH_Pygalisk"; }
+    if (t == "AP_SH_Queen") { return "AP_SH_Queen"; }
+    if (t == "AP_SH_QueenMP") { return "AP_SH_QueenMP"; }
+    if (t == "AP_SH_Ravager") { return "AP_SH_Ravager"; }
+    if (t == "AP_SH_ReaperPlaceholder") { return "AP_SH_Reaper"; }
+    if (t == "AP_SH_SIArmory") { return "AP_SH_Armory_Stukov_COOP"; }
+    if (t == "AP_SH_SIBarracks") { return "AP_SH_Barracks_Stukov_COOP"; }
+    if (t == "AP_SH_SIBarracksTechLab") { return "AP_SH_InfestedTechLab"; }
+    if (t == "AP_SH_SICivilianStructure") { return "AP_SH_InfestedColonist_Structure_Stukov_Coop"; }
+    if (t == "AP_SH_SICocoon") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonAberration") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonBaneling") { return "AP_SH_SICocoonVolatileInfested"; }
+    if (t == "AP_SH_SICocoonBanshee") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonBattlecruiser") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonCivilian") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonDiamondback") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonEnthralledMuta") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonFirebat") { return "SpineCrawlerBuild"; }
+    if (t == "AP_SH_SICocoonGoliath") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonHERC") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonInfestedSiegeTank") { return "AP_SH_SICocoonInfestedSiegeTank"; }
+    if (t == "AP_SH_SICocoonInfestor") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonLiberator") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonMarauder") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonMarine") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonOverlord") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonProxy") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonQueen") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonRaven") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonReaper") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonSCV") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonUndying") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICocoonVulture") { return "AP_SH_SICocoonInfestedAberration"; }
+    if (t == "AP_SH_SICommandCenter") { return "AP_SH_CommandCenter_Stukov_COOP"; }
+    if (t == "AP_SH_SIEngineeringBay") { return "AP_SH_EngineeringBay_Stukov_COOP"; }
+    if (t == "AP_SH_SIFactory") { return "AP_SH_Factory_Stukov_COOP"; }
+    if (t == "AP_SH_SIFactoryTechLab") { return "AP_SH_InfestedTechLab"; }
+    if (t == "AP_SH_SIInfestedBunker") { return "AP_SH_InfestedBunker_Coop_Structure"; }
+    if (t == "AP_SH_SIInfestedBunkerUprooted") { return "AP_SH_SIInfestedBunker"; }
+    if (t == "AP_SH_SIMissileTurret") { return "AP_SH_MissileTurret_Stukov_COOP"; }
+    if (t == "AP_SH_SIRefinery") { return "AP_SH_Refinery_Stukov_COOP"; }
+    if (t == "AP_SH_SIStarport") { return "AP_SH_Starport_Stukov_COOP"; }
+    if (t == "AP_SH_SIStarportTechLab") { return "AP_SH_InfestedTechLab"; }
+    if (t == "AP_SH_SITechLab") { return "AP_SH_TechLab_Stukov_COOP"; }
+    if (t == "AP_SH_SNARE_PLACEHOLDER") { return "Invisible"; }
+    if (t == "AP_SH_ScourgeNest") { return "AP_SH_GoliathScourgeNest"; }
+    if (t == "AP_SH_SelendisInterceptor") { return "AP_SH_SelendisInterceptor"; }
+    if (t == "AP_SH_SiegeTank") { return "AP_SH_SiegeTank"; }
+    if (t == "AP_SH_SiegeTankJumpJetPlaceholder") { return "Invisible"; }
+    if (t == "AP_SH_SiegeTankSieged") { return "AP_SH_SiegeTankSieged"; }
+    if (t == "AP_SH_SiegeTankSiegedJumpJetPlaceholder") { return "Invisible"; }
+    if (t == "AP_SH_SpiderMine") { return "AP_SH_SpiderMine"; }
+    if (t == "AP_SH_Stalker") { return "AP_SH_Stalker"; }
+    if (t == "AP_SH_StukovApocalisk") { return "AP_SH_StukovApocalisk"; }
+    if (t == "AP_SH_StukovCivilian") { return "AP_SH_InfestedCivilian2"; }
+    if (t == "AP_SH_StukovInfestedSiegeTank") { return "AP_SH_InfestedSiegeTank"; }
+    if (t == "AP_SH_StukovInfestedSiegeTankDeepTunnelPlacementUnit") { return "Invisible"; }
+    if (t == "AP_SH_StukovReviveCocoon") { return "AP_SH_StukovReviveCocoon"; }
+    if (t == "AP_SH_SupplyDepot") { return "AP_SH_SupplyDepot"; }
+    if (t == "AP_SH_SupplyDepotDrop") { return "AP_SH_SupplyDepotDrop"; }
+    if (t == "AP_SH_SupplyDepotLowered") { return "AP_SH_SupplyDepotLowered"; }
+    if (t == "AP_SH_SwarmHost") { return "AP_SH_SwarmHost"; }
+    if (t == "AP_SH_SwarmHostMP") { return "AP_SH_SwarmHostMP"; }
+    if (t == "AP_SH_SwarmQueenMorphing") { return "AP_SH_SwarmQueenMorphing"; }
+    if (t == "AP_SH_TheUndying") { return "AP_SH_InfestedMercMarine"; }
+    if (t == "AP_SH_Ultralisk") { return "AP_SH_Ultralisk"; }
+    if (t == "AP_SH_VoidThrasherWalker") { return "AP_SH_VoidThrasherWalker"; }
+    if (t == "AP_SH_WarPigSummon") { return "Marine_Merc"; }
+    if (t == "AP_SH_Wraith") { return "AP_SH_Wraith"; }
+    if (t == "AP_SH_ZaGara") { return "AP_SH_ZaGara"; }
+    if (t == "AP_SH_Zealot") { return "AP_SH_Zealot"; }
+    if (t == "AP_SH_Zergling") { return "AP_SH_Zergling"; }
+    return CatalogFieldValueGet(c_gameCatalogActor, t, "Model", 0);
+}
+void APRG_SH_ResearchField(int player, string ability, string field, string value) {
+    string key;
+    key = "APRG_SH_Research_" + IntToString(player) + ability + field;
+    if (!DataTableValueExists(true, key)) { DataTableSetString(true, key, CatalogFieldValueGet(c_gameCatalogAbil, ability, field, player)); }
+    if (TechTreeUpgradeCount(player, "AP_SH_ResearchGrants", c_techCountCompleteOnly) > 0) { CatalogFieldValueSet(c_gameCatalogAbil, ability, field, player, value); }
+    else { CatalogFieldValueSet(c_gameCatalogAbil, ability, field, player, DataTableGetString(true, key)); }
+}
+void APRG_SH_ResearchGrants(int player) {
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(2) + "].Resource[" + IntToString(0) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(2) + "].Resource[" + IntToString(1) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(2) + "].Time", "128");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(3) + "].Resource[" + IntToString(0) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(3) + "].Resource[" + IntToString(1) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(3) + "].Time", "152");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(4) + "].Resource[" + IntToString(0) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(4) + "].Resource[" + IntToString(1) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(4) + "].Time", "176");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(5) + "].Resource[" + IntToString(0) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(5) + "].Resource[" + IntToString(1) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(5) + "].Time", "128");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(6) + "].Resource[" + IntToString(0) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(6) + "].Resource[" + IntToString(1) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(6) + "].Time", "152");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(7) + "].Resource[" + IntToString(0) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(7) + "].Resource[" + IntToString(1) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ArmoryResearchInfested", "InfoArray[" + IntToString(7) + "].Time", "176");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(2) + "].Resource[" + IntToString(0) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(2) + "].Resource[" + IntToString(1) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(2) + "].Time", "128");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(3) + "].Resource[" + IntToString(0) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(3) + "].Resource[" + IntToString(1) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(3) + "].Time", "152");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(4) + "].Resource[" + IntToString(0) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(4) + "].Resource[" + IntToString(1) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(4) + "].Time", "176");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(6) + "].Resource[" + IntToString(0) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(6) + "].Resource[" + IntToString(1) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(6) + "].Time", "128");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(7) + "].Resource[" + IntToString(0) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(7) + "].Resource[" + IntToString(1) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(7) + "].Time", "152");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(8) + "].Resource[" + IntToString(0) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(8) + "].Resource[" + IntToString(1) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(8) + "].Time", "176");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(10) + "].Resource[" + IntToString(0) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(10) + "].Resource[" + IntToString(1) + "]", "80");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(10) + "].Time", "128");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(11) + "].Resource[" + IntToString(0) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(11) + "].Resource[" + IntToString(1) + "]", "140");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(11) + "].Time", "152");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(12) + "].Resource[" + IntToString(0) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(12) + "].Resource[" + IntToString(1) + "]", "200");
+    APRG_SH_ResearchField(player, "AP_SH_ResearchInfestedEngineeringBay", "InfoArray[" + IntToString(12) + "].Time", "176");
+}

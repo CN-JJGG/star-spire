@@ -1,0 +1,12 @@
+        if (lp_desiredFaction == "Terr" && DataTableGetBool(true,"SpireImperialStart") && (UnitGetType(lp_townHall) == "APRogueIronNest" || !DataTableGetBool(true,"SpireImperialStartTaken"))) {
+            if (UnitGetType(lp_townHall) == "APRogueIronNest") {
+                lv_replacedTownHall = lp_townHall;
+            }
+            else {
+                libNtve_gf_ReplaceUnit(lp_townHall, "APRogueIronNest", libNtve_ge_ReplaceUnitOptions_OldUnitsRelative);
+                lv_replacedTownHall = libNtve_gf_LastReplacedUnit();
+            }
+            if (lv_replacedTownHall != null) {
+                DataTableSetBool(true,"SpireImperialStartTaken",true);
+            }
+        }

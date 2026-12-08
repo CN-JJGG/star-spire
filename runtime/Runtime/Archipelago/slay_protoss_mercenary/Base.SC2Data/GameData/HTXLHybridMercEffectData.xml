@@ -1,0 +1,238 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CEffectLaunchMissile id="APRogueHybrid_AcidSalivaLMG">
+    <ValidatorArray index="0" value="RoachLMTargetFilters"/>
+    <EditorCategories value="Race:Protoss"/>
+    <ImpactEffect value="APRogueHybrid_AcidSalivaSetG"/>
+    <AmmoUnit value="APRogueHybrid_AcidSalivaWeaponG"/>
+  </CEffectLaunchMissile>
+  <CEffectSet id="APRogueHybrid_AcidSalivaSetG">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybrid_AcidSalivaUG"/>
+    <EffectArray value="AP_BileDuctsApplyBehavior"/>
+    <EffectArray value="APRogueHybridRoachVileHit"/>
+    <EffectArray value="APRogueHybridRoachCorpserHit"/>
+  </CEffectSet>
+  <CEffectDamage id="APRogueHybrid_AcidSalivaUG" parent="DU_WEAP_MISSILE">
+    <EditorCategories value="Race:Protoss"/>
+    <ArmorReduction value="0.5"/>
+    <Amount value="20"/>
+    <Death value="Electrocute"/>
+    <AreaArray Radius="0.5" Fraction="0.5"/>
+    <ExcludeArray Value="Target"/>
+    <SearchFilters value="Ground;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable"/>
+  </CEffectDamage>
+  <CEffectApplyBehavior id="APRogueHybrid_GravitonBeamBehaviorII">
+    <ValidatorArray index="0" value="APRogueHybrid_StarWindTargetFiltII"/>
+    <ValidatorArray value="APRogueHybrid_NotMapBossAndUnstoppableO"/>
+    <ValidatorArray value="APRogueHybrid_NotFrenziedO"/>
+    <EditorCategories value="Race:Protoss"/>
+    <Behavior value="APRogueHybrid_GravitonBeamII"/>
+  </CEffectApplyBehavior>
+  <CEffectTeleport id="APRogueHybrid_HydraliskBlinkMultipleG">
+    <ValidatorArray value="CasterNotFungalGrowthed"/>
+    <EditorCategories value="Race:Protoss"/>
+    <Marker Link="Effect/Blink"/>
+    <WhichUnit Value="Caster"/>
+    <ClearQueuedOrders value="0"/>
+    <PlacementAround Value="CasterUnit"/>
+    <PlacementRange value="8"/>
+    <Range value="8"/>
+    <TargetLocation Value="TargetPoint"/>
+    <TeleportFlags index="TestCliff" value="1"/>
+    <TeleportFlags index="TestZone" value="1"/>
+    <TeleportEffect value="APRogueHybrid_HydraliskBlinkSetG"/>
+  </CEffectTeleport>
+  <CEffectSet id="APRogueHybrid_HydraliskBlinkSetG">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybrid_sxtxssAGH"/>
+    <EffectArray value="APRogueHybrid_StalkerBlinkTargetSearchG"/>
+  </CEffectSet>
+  <CEffectDamage id="APRogueHybrid_HydraliskParticleBeamG" parent="DU_WEAP">
+    <EditorCategories value="Race:Protoss"/>
+    <ArmorReduction value="0"/>
+    <Kind value="Spell"/>
+    <Amount value="20"/>
+    <VitalFractionMax index="Life" value="0.01"/>
+    <Death value="Blast"/>
+    <AreaArray Radius="0.5" Fraction="1"/>
+    <ExcludeArray Value="Target"/>
+    <SearchFilters value="-;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <SearchFlags index="SameCliff" value="0"/>
+  </CEffectDamage>
+  <CEffectSet id="APRogueHybrid_ParticleBeamSetG">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybridHydraImpact"/>
+    <EffectArray value="AP_ParalyticSpines"/>
+  </CEffectSet>
+  <CEffectDamage id="APRogueHybrid_PhoenixWhirlwindFakeWeaponDummyI" parent="DU_WEAP">
+    <EditorCategories value="Race:Protoss"/>
+  </CEffectDamage>
+  <CEffectApplyBehavior id="APRogueHybrid_RoachOverloadABG">
+    <EditorCategories value="Race:Protoss"/>
+    <WhichUnit Value="Source"/>
+    <Behavior value="APRogueHybrid_RoachOverloadG"/>
+  </CEffectApplyBehavior>
+  <CEffectCreatePersistent id="APRogueHybrid_RoachPsiBladesBurstG">
+    <EditorCategories value="Race:Protoss"/>
+    <WhichLocation Value="TargetUnit"/>
+    <TimeScaleSource Value="Caster"/>
+    <Flags index="Channeled" value="1"/>
+    <PeriodCount value="2"/>
+    <PeriodicEffectArray value="APRogueHybrid_RoachPsiBladesG"/>
+    <PeriodicPeriodArray value="0.15"/>
+    <PeriodicPeriodArray value="0.1"/>
+  </CEffectCreatePersistent>
+  <CEffectSet id="APRogueHybrid_RoachPsiBladesCleaveSetG">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybrid_RoachPsiBladesBurstG"/>
+    <EffectArray value="AP_BileDuctsApplyBehavior"/>
+    <EffectArray value="APRogueHybridRoachVileHit"/>
+    <EffectArray value="APRogueHybridRoachCorpserHit"/>
+  </CEffectSet>
+  <CEffectDamage id="APRogueHybrid_RoachPsiBladesG" parent="DU_WEAP">
+    <ValidatorArray value="NotHidden"/>
+    <EditorCategories value="Race:Protoss"/>
+    <ArmorReduction value="0"/>
+    <Amount value="15"/>
+    <Death value="Eviscerate"/>
+    <AreaArray Arc="180" Radius="1.5" Fraction="0.5"/>
+    <ExcludeArray Value="Target"/>
+    <SearchFilters value="Ground;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable"/>
+  </CEffectDamage>
+  <CEffectDamage id="APRogueHybrid_StalkerBlinkDamageG">
+    <EditorCategories value="Race:Protoss"/>
+    <Amount value="25"/>
+    <Death value="Blast"/>
+  </CEffectDamage>
+  <CEffectEnumArea id="APRogueHybrid_StalkerBlinkTargetSearchG">
+    <EditorCategories value="Race:Protoss"/>
+    <ImpactLocation Value="TargetPoint"/>
+    <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AreaArray Radius="2.2" Effect="APRogueHybrid_StalkerBlinkDamageG"/>
+  </CEffectEnumArea>
+  <CEffectApplyBehavior id="APRogueHybrid_VoidZealotWhirlwindABII">
+    <EditorCategories value="Race:Protoss"/>
+    <WhichUnit Value="Caster"/>
+    <Behavior value="APRogueDeathWhirlwind"/>
+  </CEffectApplyBehavior>
+  <CEffectSet id="APRogueHybrid_VoidZealotWhirlwindBehaviorSetII">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybrid_VoidZealotWhirlwindSearchII"/>
+    <EffectArray value="APRogueHybrid_VoidZealotWhirlwindWindSearchII"/>
+    <EffectArray value="APRogueHybrid_VoidZealotWhirlwindCancelMoveI"/>
+    <EffectArray value="APRogueHybrid_VoidZealotWhirlwindMoveSearchII"/>
+  </CEffectSet>
+  <CEffectCancelOrder id="APRogueHybrid_VoidZealotWhirlwindCancelMoveI">
+    <EditorCategories value="Race:Protoss"/>
+    <WhichUnit Value="Source"/>
+    <AbilCmd value="move,Move"/>
+    <ValidatorArray value="APRogueHybrid_CasterIsAttackingIO"/>
+  </CEffectCancelOrder>
+  <CEffectDamage id="APRogueHybrid_VoidZealotWhirlwindDamageII" parent="DU_WEAP">
+    <EditorCategories value="Race:Protoss"/>
+    <ArmorReduction value="-1"/>
+    <Amount value="10"/>
+    <Death value="Eviscerate"/>
+  </CEffectDamage>
+  <CEffectCreatePersistent id="APRogueHybrid_VoidZealotWhirlwindMoveCPII">
+    <EditorCategories value="Race:Protoss"/>
+    <InitialEffect value="APRogueHybrid_VoidZealotWhirlwindMoveOrderII"/>
+    <InitialOffset value="0,-1,0"/>
+  </CEffectCreatePersistent>
+  <CEffectIssueOrder id="APRogueHybrid_VoidZealotWhirlwindMoveOrderII">
+    <ValidatorArray value="CasterIsStationary"/>
+    <ValidatorArray value="CasterNotHoldingPosition"/>
+    <EditorCategories value="Race:Protoss"/>
+    <WhichUnit Value="Source"/>
+    <Abil value="move"/>
+    <Player Value="Source"/>
+    <Target Value="TargetPoint"/>
+    <CmdFlags index="Preempt" value="1"/>
+  </CEffectIssueOrder>
+  <CEffectEnumArea id="APRogueHybrid_VoidZealotWhirlwindMoveSearchII">
+    <EditorCategories value="Race:Protoss"/>
+    <SearchFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <TargetSorts>
+      <SortArray value="TSRandom"/>
+    </TargetSorts>
+    <AreaArray MaxCount="1" Radius="3" Effect="APRogueHybrid_VoidZealotWhirlwindMoveCPII"/>
+  </CEffectEnumArea>
+  <CEffectEnumArea id="APRogueHybrid_VoidZealotWhirlwindSearchII">
+    <EditorCategories value="Race:Protoss"/>
+    <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AreaArray Radius="2.5" Effect="APRogueHybrid_VoidZealotWhirlwindDamageII"/>
+    <SearchFlags index="CallForHelp" value="1"/>
+    <SearchFlags index="SameCliff" value="1"/>
+  </CEffectEnumArea>
+  <CEffectSet id="APRogueHybrid_VoidZealotWhirlwindSetII">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybrid_VoidZealotWhirlwindSearchII"/>
+    <EffectArray value="APRogueHybrid_VoidZealotWhirlwindABII"/>
+  </CEffectSet>
+  <CEffectEnumArea id="APRogueHybrid_VoidZealotWhirlwindWindSearchII">
+    <EditorCategories value="Race:Protoss"/>
+    <SearchFilters value="-;Player,Ally,Massive,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AreaArray Radius="2.5" Effect="APRogueHybrid_GravitonBeamBehaviorII"/>
+    <SearchFlags index="CallForHelp" value="1"/>
+    <SearchFlags index="SameCliff" value="1"/>
+  </CEffectEnumArea>
+  <CEffectModifyUnit id="APRogueHybrid_ZealotWhirlwindHeightI">
+    <EditorCategories value="Race:Terran"/>
+    <Height value="-3.75"/>
+    <HeightTime value="1"/>
+  </CEffectModifyUnit>
+  <CEffectModifyUnit id="APRogueHybrid_ZealotWhirlwindHeightII">
+    <EditorCategories value="Race:Terran"/>
+    <Height value="3.75"/>
+    <HeightTime value="0.25"/>
+  </CEffectModifyUnit>
+  <CEffectCreatePersistent id="APRogueHybrid_ZerglingPsiBladesBurstG">
+    <EditorCategories value="Race:Protoss"/>
+    <WhichLocation Value="TargetUnit"/>
+    <TimeScaleSource Value="Caster"/>
+    <Flags index="Channeled" value="1"/>
+    <PeriodCount value="2"/>
+    <PeriodicEffectArray value="APRogueHybrid_ZerglingPsiBladesG"/>
+    <PeriodicPeriodArray value="0"/>
+    <PeriodicPeriodArray value="0.14"/>
+  </CEffectCreatePersistent>
+  <CEffectSet id="APRogueHybrid_ZerglingPsiBladesCleaveSetG">
+    <EditorCategories value="Race:Protoss"/>
+    <EffectArray value="APRogueHybrid_ZerglingPsiBladesBurstG"/>
+    <EffectArray value="AP_ZerglingFrenzy"/>
+    <EffectArray value="AP_ZerglingFurySwitch"/>
+    <EffectArray value="AP_ZerglingSunder"/>
+    <EffectArray value="AP_ZerglingRangeReapply"/>
+    <EffectArray value="AP_ZerglingArmorShredTargetAB"/>
+  </CEffectSet>
+  <CEffectDamage id="APRogueHybrid_ZerglingPsiBladesG" parent="DU_WEAP">
+    <ValidatorArray value="NotHidden"/>
+    <EditorCategories value="Race:Protoss"/>
+    <Amount value="10"/>
+    <Death value="Eviscerate"/>
+    <ArmorReduction value="0.1"/>
+  </CEffectDamage>
+  <CEffectEnumArea id="APRogueHybrid_sxtxssAGH">
+    <EditorCategories value="Race:Protoss"/>
+    <ImpactLocation Effect="APRogueHybrid_HydraliskBlinkMultipleG" Value="CasterPoint"/>
+    <SearchFilters value="Ground;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AreaArray Radius="2.2" Effect="APRogueHybrid_StalkerBlinkDamageG"/>
+  </CEffectEnumArea>
+  <CEffectDamage id="APRogueHybrid_HydraliskExplosiveBeamG" parent="DU_WEAP">
+    <EditorCategories value="Race:Protoss"/>
+    <ArmorReduction value="0"/>
+    <Kind value="Spell"/>
+    <Amount value="20"/>
+    <VitalFractionMax index="Life" value="0.01"/>
+    <Death value="Blast"/>
+    <AreaArray Radius="1.5" Fraction="0.333"/>
+    <ExcludeArray Value="Target"/>
+    <SearchFilters value="Air;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <SearchFlags index="SameCliff" value="0"/>
+  </CEffectDamage>
+  <CEffectSwitch id="APRogueHybridHydraImpact">
+    <CaseArray Validator="AP_TargetIsAirAndHaveExplosiveSpines" Effect="APRogueHybrid_HydraliskExplosiveBeamG"/>
+    <CaseDefault value="APRogueHybrid_HydraliskParticleBeamG"/>
+  </CEffectSwitch>
+</Catalog>

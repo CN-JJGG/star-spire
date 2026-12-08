@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="APRogueNovaBoyfriend">
+        <Name value="Upgrade/Name/APRogueNovaBoyfriend"/>
+        <MaxLevel value="3"/>
+    </CUpgrade>
+    <CUpgrade id="APRogueNovaCombineReady">
+        <Name value="Upgrade/Name/APRogueNovaCombineReady"/>
+        <MaxLevel value="1"/>
+    </CUpgrade>
+    <CUpgrade id="AP_DragoonRange">
+        <EffectArray Reference="Weapon,APRogueGloryGround,Range" Value="2"/>
+        <EffectArray Reference="Weapon,APRogueGloryGround,MinScanRange" Value="2"/>
+    </CUpgrade>
+    <CUpgrade id="AP_DragoonPhalanxSuit">
+        <EffectArray Reference="Weapon,APRogueGloryGround,Range" Value="1"/>
+        <EffectArray Reference="Weapon,APRogueGloryGround,MinScanRange" Value="1"/>
+    </CUpgrade>
+    <CUpgrade id="APRogueSpine_MZSpineCrawlerMutantGrowth">
+        <Flags index="UpgradeCheat" value="0"/>
+        <EffectArray Operation="Set" Reference="Weapon,APRogueSpine_MZSpineCrawlerTertiaryTentacle,Options[Hidden]" Value="0"/>
+        <EditorCategories value="Race:Zerg"/>
+        <AffectedUnitArray value="SpineCrawler"/>
+        <EffectArray Reference="Weapon,APRogueSpine_MZSpineCrawlerTertiaryTentacle,Options[Disabled]" Value="0" Operation="Set"/>
+    <AffectedUnitArray value="AP_SpineCrawler"/><AffectedUnitArray value="AP_SpineCrawlerRootableAnywhere"/></CUpgrade>
+    <CUpgrade id="APRogueSpine_MZSpineCrawlerSupplementaryGrowth">
+        <Flags index="UpgradeCheat" value="0"/>
+        <EffectArray Operation="Set" Reference="Weapon,APRogueSpine_MZSpineCrawlerExtraTentacle,Options[Hidden]" Value="0"/>
+        <EditorCategories value="Race:Zerg"/>
+        <AffectedUnitArray value="SpineCrawler"/>
+        <EffectArray Reference="Weapon,APRogueSpine_MZSpineCrawlerExtraTentacle,Options[Disabled]" Value="0" Operation="Set"/>
+    <AffectedUnitArray value="AP_SpineCrawler"/><AffectedUnitArray value="AP_SpineCrawlerRootableAnywhere"/></CUpgrade>
+    <CUpgrade id="APRogueSpine_MZSpineCrawlerEvenMoreGrowth">
+        <Flags index="UpgradeCheat" value="0"/>
+        <EffectArray Operation="Set" Reference="Weapon,APRogueSpine_MZSpineCrawlerBonusTentacle,Options[Hidden]" Value="0"/>
+        <EditorCategories value="Race:Zerg"/>
+        <AffectedUnitArray value="SpineCrawler"/>
+        <EffectArray Reference="Weapon,APRogueSpine_MZSpineCrawlerBonusTentacle,Options[Disabled]" Value="0" Operation="Set"/>
+    <AffectedUnitArray value="AP_SpineCrawler"/><AffectedUnitArray value="AP_SpineCrawlerRootableAnywhere"/></CUpgrade>
+    <CUpgrade id="APRogueColossus_lance">
+        <MaxLevel value="1"/>
+        <AffectedUnitArray value="AP_Colossus"/>
+        <AffectedUnitArray value="AP_ColossusPurifier"/>
+        <EffectArray Reference="Weapon,AP_ThermalLances,Range" Value="2"/>
+        <EffectArray Reference="Weapon,AP_ColossusPurifierThermalLances,Range" Value="2"/>
+        <EffectArray Reference="Weapon,AP_ColossusPurifierThermalLancesUpgraded,Range" Value="2"/>
+    </CUpgrade>
+    <CUpgrade id="APRogueColossus_shadow">
+        <MaxLevel value="1"/>
+        <AffectedUnitArray value="AP_Colossus"/>
+        <AffectedUnitArray value="AP_ColossusPurifier"/>
+    </CUpgrade>
+    <CUpgrade id="APRogueColossus_terror">
+        <MaxLevel value="1"/>
+        <AffectedUnitArray value="AP_Colossus"/>
+        <AffectedUnitArray value="AP_ColossusPurifier"/>
+        <EffectArray Reference="Unit,AP_Colossus,CostResource[Minerals]" Value="150"/>
+        <EffectArray Reference="Unit,AP_Colossus,CostResource[Vespene]" Value="100"/>
+        <EffectArray Reference="Unit,AP_Colossus,Food" Value="3" Operation="Subtract"/>
+        <EffectArray Reference="Unit,AP_Colossus,LifeMax" Value="200"/>
+        <EffectArray Reference="Unit,AP_Colossus,LifeStart" Value="200"/>
+        <EffectArray Reference="Unit,AP_Colossus,ShieldsMax" Value="150"/>
+        <EffectArray Reference="Unit,AP_Colossus,ShieldsStart" Value="150"/>
+        <EffectArray Reference="Unit,AP_Colossus,Sight" Value="3"/>
+        <EffectArray Reference="Actor,AP_Colossus,Scale" Value="1.6" Operation="Set"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,CostResource[Minerals]" Value="150"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,CostResource[Vespene]" Value="100"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,Food" Value="3" Operation="Subtract"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,LifeMax" Value="200"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,LifeStart" Value="200"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,ShieldsMax" Value="150"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,ShieldsStart" Value="150"/>
+        <EffectArray Reference="Unit,AP_ColossusPurifier,Sight" Value="3"/>
+        <EffectArray Reference="Actor,AP_ColossusPurifier,Scale" Value="1.6" Operation="Set"/>
+    </CUpgrade>
+</Catalog>

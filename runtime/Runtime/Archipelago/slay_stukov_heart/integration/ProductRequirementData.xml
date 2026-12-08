@@ -1,0 +1,2328 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CRequirementCountUpgrade id="AP_SH_CountProductsEnabled">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductsEnabled" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementCountUpgrade id="AP_SH_CountProductNever">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="RequirementNode/Tooltip/AP_SH_CountProductNever"/>
+        <Count Link="AP_SH_ProductNever" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="AP_SH_ProductNeverRequirement">
+        <NodeArray index="Show" Link="AP_SH_CountProductNever"/>
+    </CRequirement>
+    <CRequirementNot id="AP_SH_NotProductsEnabled">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <Tooltip value=""/>
+    </CRequirementNot>
+    <CRequirement id="AP_SH_ProductsEnabledRequirement">
+        <NodeArray index="Show" Link="AP_SH_CountProductsEnabled"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_ProductsDisabledRequirement">
+        <NodeArray index="Show" Link="AP_SH_NotProductsEnabled"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedMarineStukov_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedMarineStukov" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedMarineStukov_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedMarineStukov_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedMarineStukov_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarineStukov_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedMarineStukov_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedMarineStukov_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedMarineStukov_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedMarineStukov_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarineStukov_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedMarineStukov_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_StukovCivilian_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_StukovCivilian" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_StukovCivilian_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_StukovCivilian_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_StukovCivilian_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_StukovCivilian_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_StukovCivilian_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_StukovCivilian_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_StukovCivilian_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_StukovCivilian_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_StukovCivilian_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_StukovCivilian_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedReaper_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedReaper" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedReaper_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedReaper_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedReaper_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedReaper_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedReaper_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedReaper_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedReaper_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedReaper_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedReaper_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedReaper_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedMarauder_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedMarauder" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedMarauder_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedMarauder_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedMarauder_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarauder_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedMarauder_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedMarauder_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedMarauder_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedMarauder_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarauder_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedMarauder_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedAbomination_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedAbomination" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedAbomination_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedAbomination_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedAbomination_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedAbomination_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedAbomination_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedAbomination_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedAbomination_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedAbomination_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedAbomination_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedAbomination_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedGoliath_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedGoliath" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedGoliath_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedGoliath_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedGoliath_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedGoliath_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedGoliath_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedGoliath_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedGoliath_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedGoliath_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedGoliath_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedGoliath_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedVulture_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedVulture" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedVulture_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedVulture_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedVulture_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedVulture_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedVulture_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedVulture_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedVulture_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedVulture_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedVulture_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedVulture_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedDiamondback_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedDiamondback" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedDiamondback_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedDiamondback_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedDiamondback_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedDiamondback_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedDiamondback_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedDiamondback_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedDiamondback_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedDiamondback_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedDiamondback_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedDiamondback_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedRaven_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedRaven" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedRaven_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedRaven_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedRaven_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedRaven_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedRaven_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedRaven_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedRaven_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedRaven_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedRaven_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedRaven_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedLiberator_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedLiberator" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedLiberator_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedLiberator_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedLiberator_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedLiberator_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedLiberator_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedLiberator_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedLiberator_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedLiberator_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedLiberator_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedLiberator_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_NovaInfestedBanshee_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_NovaInfestedBanshee" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_NovaInfestedBanshee_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_NovaInfestedBanshee_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_NovaInfestedBanshee_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_NovaInfestedBanshee_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_NovaInfestedBanshee_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_NovaInfestedBanshee_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedBattlecruiser_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedBattlecruiser" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedBattlecruiser_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedBattlecruiser_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedBattlecruiser_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedBattlecruiser_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedBattlecruiser_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedHERC_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedHERC" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedHERC_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedHERC_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedHERC_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedHERC_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedHERC_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedHERC_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedHERC_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedHERC_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_StukovInfestedSiegeTank" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_StukovInfestedSiegeTank_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_StukovInfestedSiegeTank_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_StukovInfestedSiegeTank_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_StukovInfestedSiegeTank_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedThor_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedThor" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedThor_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedThor_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedThor_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedThor_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedThor_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedThor_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedThor_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedThor_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedThor_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedThor_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedSCV_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedSCV" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedSCV_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedSCV_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedSCV_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedSCV_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedSCV_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedSCV_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedSCV_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedSCV_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedSCV_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedSCV_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SICommandCenter_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SICommandCenter" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SICommandCenter_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SICommandCenter_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SICommandCenter_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICommandCenter_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SICommandCenter_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SICommandCenter_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SICommandCenter_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SICommandCenter_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICommandCenter_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SICommandCenter_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIRefinery_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIRefinery" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIRefinery_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIRefinery_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIRefinery_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIRefinery_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIRefinery_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIRefinery_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIRefinery_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIRefinery_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIRefinery_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIRefinery_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIBarracks_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIBarracks" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIBarracks_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIBarracks_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIBarracks_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIBarracks_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIBarracks_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIBarracks_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIBarracks_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIBarracks_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIBarracks_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIBarracks_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIEngineeringBay_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIEngineeringBay" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIEngineeringBay_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIEngineeringBay_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIEngineeringBay_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIEngineeringBay_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIEngineeringBay_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIEngineeringBay_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIEngineeringBay_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIEngineeringBay_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIEngineeringBay_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIEngineeringBay_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIFactory_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIFactory" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIFactory_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIFactory_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIFactory_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIFactory_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIFactory_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIFactory_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIFactory_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIFactory_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIFactory_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIFactory_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIStarport_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIStarport" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIStarport_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIStarport_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIStarport_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIStarport_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIStarport_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIStarport_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIStarport_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIStarport_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIStarport_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIStarport_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIArmory_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIArmory" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIArmory_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIArmory_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIArmory_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIArmory_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIArmory_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIArmory_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIArmory_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIArmory_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIArmory_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIArmory_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedFusionCore_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedFusionCore" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedFusionCore_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedFusionCore_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedFusionCore_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedFusionCore_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedFusionCore_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedFusionCore_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedFusionCore_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedFusionCore_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedFusionCore_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedFusionCore_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SITechLab_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SITechLab" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SITechLab_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SITechLab_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SITechLab_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SITechLab_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SITechLab_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SITechLab_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SITechLab_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SITechLab_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SITechLab_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SITechLab_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SICivilianStructure_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SICivilianStructure" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SICivilianStructure_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SICivilianStructure_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SICivilianStructure_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICivilianStructure_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SICivilianStructure_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SICivilianStructure_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SICivilianStructure_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SICivilianStructure_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICivilianStructure_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SICivilianStructure_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIInfestedBunker_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIInfestedBunker" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIInfestedBunker_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIInfestedBunker_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIInfestedBunker_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIInfestedBunker_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIInfestedBunker_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIInfestedBunker_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIInfestedBunker_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIInfestedBunker_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIInfestedBunker_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIInfestedBunker_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_SIMissileTurret_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_SIMissileTurret" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIMissileTurret_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIMissileTurret_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIMissileTurret_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIMissileTurret_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIMissileTurret_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_SIMissileTurret_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIMissileTurret_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_SIMissileTurret_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIMissileTurret_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIMissileTurret_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedPerditionTurret_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedPerditionTurret" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedPerditionTurret_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedPerditionTurret_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedPerditionTurret_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedPerditionTurret_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedPerditionTurret_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedPerditionTurret_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedPerditionTurret_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedPerditionTurret_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedPerditionTurret_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedPerditionTurret_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_NydusNetworkStukov_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_NydusNetworkStukov" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_NydusNetworkStukov_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_NydusNetworkStukov_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_NydusNetworkStukov_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NydusNetworkStukov_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_NydusNetworkStukov_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_NydusNetworkStukov_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_NydusNetworkStukov_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_NydusNetworkStukov_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NydusNetworkStukov_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_NydusNetworkStukov_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedMercCompound_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedMercCompound" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedMercCompound_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedMercCompound_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedMercCompound_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMercCompound_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedMercCompound_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedMercCompound_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedMercCompound_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedMercCompound_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMercCompound_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedMercCompound_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_ScourgeNest_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_ScourgeNest" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_ScourgeNest_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_ScourgeNest_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_ScourgeNest_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_ScourgeNest_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_ScourgeNest_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_ScourgeNest_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_ScourgeNest_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_ScourgeNest_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_ScourgeNest_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_ScourgeNest_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_TheUndying_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_TheUndying" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_TheUndying_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_TheUndying_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_TheUndying_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_TheUndying_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_TheUndying_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_TheUndying_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_TheUndying_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_TheUndying_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_TheUndying_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_TheUndying_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedFirebat_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedFirebat" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedFirebat_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedFirebat_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedFirebat_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedFirebat_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedFirebat_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedFirebat_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedFirebat_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedFirebat_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_Ravager_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_Ravager" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_Ravager_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_Ravager_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_Ravager_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_Ravager_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_Ravager_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_Ravager_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_Ravager_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_Ravager_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_Ravager_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_Ravager_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedGhost_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedGhost" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedGhost_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedGhost_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedGhost_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedGhost_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedGhost_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedGhost_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedGhost_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedGhost_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_EnthralledInfestor_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_EnthralledInfestor" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_EnthralledInfestor_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_EnthralledInfestor_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_EnthralledInfestor_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_EnthralledInfestor_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_EnthralledInfestor_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_EnthralledInfestor_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_EnthralledInfestor_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_EnthralledInfestor_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_EnthralledMutalisk_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_EnthralledMutalisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_EnthralledMutalisk_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_EnthralledMutalisk_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_EnthralledMutalisk_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_EnthralledMutalisk_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_EnthralledMutalisk_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_EnthralledMutalisk_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_EnthralledMutalisk_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_EnthralledMutalisk_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_InfestedColonistTransportNova" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedColonistTransportNova_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedColonistTransportNova_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedColonistTransportNova_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedColonistTransportNova_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_InfestedColonistTransportNova_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedColonistTransportNova_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedColonistTransportNova_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedColonistTransportNova_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_QueenMP_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_QueenMP" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_QueenMP_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_QueenMP_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_QueenMP_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_QueenMP_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_QueenMP_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_QueenMP_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_QueenMP_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_QueenMP_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_QueenMP_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_QueenMP_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_BrocktheHERC_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_BrocktheHERC" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_BrocktheHERC_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_BrocktheHERC_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_BrocktheHERC_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_BrocktheHERC_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_BrocktheHERC_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_BrocktheHERC_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_BrocktheHERC_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_BrocktheHERC_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_Adrian_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_Adrian" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_Adrian_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_Adrian_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_Adrian_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_Adrian_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_Adrian_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_Adrian_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_Adrian_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_Adrian_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_Adrian_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_Adrian_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_ProductUnlock_ZaGara_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="AP_SH_ProductUnlock_ZaGara" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_ZaGara_Visible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_ZaGara_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_ZaGara_Requirement_Contract_Show"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_ZaGara_Requirement_Contract_Use"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductUnlock_ZaGara_ExistingVisible">
+        <OperandArray index="0" value="AP_SH_NotProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductUnlock_ZaGara_ExistingRequirement">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_ZaGara_ExistingVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_ZaGara_ExistingVisible"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_InfestedBarracksTrain_SharedShow">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_AllowSwarmQueen"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_InfestedBarracksTrain_Shared_Train4">
+        <NodeArray index="Show" Link="AP_SH_InfestedBarracksTrain_SharedShow"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_InfestedFactoryTrain_SharedShow">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_CountUpgradeHotSHaveInfestorCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_InfestedFactoryTrain_Shared_Train5">
+        <NodeArray index="Show" Link="AP_SH_InfestedFactoryTrain_SharedShow"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedBattlecruiser_Requirement_AndUse_225">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+        <OperandArray index="1" value="AP_SH_AndCountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheatCountUnitInfestedFusionCoreCompleteOnlyTechTreeCheat"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_InfestedBattlecruiser_Requirement_Combined_226">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_Requirement_AndUse_225"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIRefinery_Requirement_AndUse_227">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIRefinery_Visible"/>
+        <OperandArray index="1" value="AP_SH_NotCountUpgradeAutoHarvesterCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIRefinery_Requirement_Combined_228">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIRefinery_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIRefinery_Requirement_AndUse_227"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SIMissileTurret_Requirement_AndUse_229">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIMissileTurret_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SIMissileTurret_Requirement_Combined_230">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIMissileTurret_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SIMissileTurret_Requirement_AndUse_229"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_ProductUnlock_SICivilianStructure_Requirement_AndUse_231">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SICivilianStructure_Visible"/>
+        <OperandArray index="1" value="AP_SH_Or1789193310LT3512318998SumCountUnitSICivilianStructureFlyingQueuedOrBetterCountUnitSICivilianStructureQueuedOrBetter5And1226328069CountUpgradeVolunteerRecruitsCompleteOnlyLTSumCountUnitSICivilianStru3097366727"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ProductUnlock_SICivilianStructure_Requirement_Combined_232">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICivilianStructure_Visible"/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_SICivilianStructure_Requirement_AndUse_231"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_AnyAdvancedBuilding">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIFactory_Count"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_SIStarport_Count"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedFusionCore_Count"/>
+        <OperandArray index="3" value="AP_SH_ProductUnlock_SIArmory_Count"/>
+        <OperandArray index="4" value="AP_SH_ProductUnlock_InfestedMercCompound_Count"/>
+        <OperandArray index="5" value="AP_SH_ProductUnlock_NydusNetworkStukov_Count"/>
+        <OperandArray index="6" value="AP_SH_ProductUnlock_ScourgeNest_Count"/>
+        <OperandArray index="7" value="AP_SH_ProductUnlock_InfestedPerditionTurret_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirementAnd id="AP_SH_AdvancedBuildingPageVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_AnyAdvancedBuilding"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_AdvancedBuildingPageRequirement">
+        <NodeArray index="Show" Link="AP_SH_AdvancedBuildingPageVisible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductBarracksPage_Visible">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedMarauder_Visible"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedReaper_Visible"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductBarracksPage_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductBarracksPage_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductFactoryPage_Visible">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedVulture_Visible"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedGoliath_Visible"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedAbomination_Visible"/>
+        <OperandArray index="3" value="AP_SH_ProductUnlock_InfestedThor_Visible"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductFactoryPage_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductFactoryPage_Visible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_ProductStarportPage_Visible">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedRaven_Visible"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_ProductStarportPage_Requirement">
+        <NodeArray index="Show" Link="AP_SH_ProductStarportPage_Visible"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="AP_SH_CountExistingZergContracts">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value=""/>
+        <Count Link="APRogueUnlockZergContracts" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementAnd id="AP_SH_ProductUnlock_TheUndying_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_TheUndying_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_TheUndying_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_TheUndying_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedFirebat_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedFirebat_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedFirebat_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedFirebat_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_Ravager_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_Ravager_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_Ravager_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_Ravager_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedGhost_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedGhost_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedGhost_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedGhost_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_EnthralledInfestor_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_EnthralledInfestor_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_EnthralledInfestor_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_EnthralledInfestor_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_EnthralledMutalisk_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_EnthralledMutalisk_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_EnthralledMutalisk_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_EnthralledMutalisk_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedColonistTransportNova_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_InfestedColonistTransportNova_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_QueenMP_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_QueenMP_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_QueenMP_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_QueenMP_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_BrocktheHERC_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_BrocktheHERC_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_BrocktheHERC_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_BrocktheHERC_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_Adrian_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_Adrian_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_Adrian_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_Adrian_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_ZaGara_Requirement_Contract_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_ZaGara_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ProductUnlock_ZaGara_Requirement_Contract_Use">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_ZaGara_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementCountUpgrade id="AP_SH_ZergMercCompoundCerberusSelected_Count">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="RequirementNode/Tooltip/AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+        <Count Link="AP_SH_ZergMercCompoundCerberusSelected" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementNot id="AP_SH_ZergMercCompoundCerberusSelected_Not">
+        <OperandArray index="0" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+        <Tooltip value=""/>
+    </CRequirementNot>
+    <CRequirement id="AP_SH_CerberusTabSelectedRequirement">
+        <NodeArray index="Show" Link="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_BroodWarMercAvailable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_QueenMP_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementOr id="AP_SH_BroodWarMercCategoryAvailable">
+        <OperandArray index="0" value="AP_CountUpgradeZergMercCompoundBroodWarCompleteOnly"/>
+        <OperandArray index="1" value="AP_SH_BroodWarMercAvailable"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_ZergMercCompoundCanSwitchBroodWar">
+        <NodeArray index="Show" Link="AP_SH_BroodWarMercCategoryAvailable"/>
+        <NodeArray index="Use" Link="AP_NotCountUpgradeZergMercCompoundBroodWarSelectedCompleteOnly"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_InfestedMercOwned">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_TheUndying_Count"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
+        <OperandArray index="3" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
+        <OperandArray index="4" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <OperandArray index="5" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirementAnd id="AP_SH_InfestedMercAvailable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_InfestedMercOwned"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementOr id="AP_SH_InfestedMercCategoryAvailable">
+        <OperandArray index="0" value="AP_CountUpgradeZergMercCompoundInfestedCompleteOnly"/>
+        <OperandArray index="1" value="AP_SH_InfestedMercAvailable"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirement id="AP_ZergMercCompoundCanSwitchInfested">
+        <NodeArray index="Show" Link="AP_SH_InfestedMercCategoryAvailable"/>
+        <NodeArray index="Use" Link="AP_NotCountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_CerberusMercOwned">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_Ravager_Count"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
+        <OperandArray index="3" value="AP_SH_ProductUnlock_Adrian_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirementAnd id="AP_SH_CerberusMercAvailable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_CerberusMercOwned"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_CerberusMercCanSelect">
+        <NodeArray index="Show" Link="AP_SH_CerberusMercAvailable"/>
+        <NodeArray index="Use" Link="AP_SH_ZergMercCompoundCerberusSelected_Not"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_TheUndyingMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_TheUndying_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_TheUndyingMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_TheUndying_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_TheUndyingMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_TheUndyingMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_TheUndyingMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_InfestedFirebatMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_InfestedFirebatMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_InfestedFirebatMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_InfestedFirebatMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_InfestedFirebatMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_RavagerMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_Ravager_Count"/>
+        <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_RavagerMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_Ravager_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_RavagerMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_RavagerMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_RavagerMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_InfestedGhostMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_InfestedGhostMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_InfestedGhostMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_InfestedGhostMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_InfestedGhostMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_EnthralledInfestorMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
+        <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_EnthralledInfestorMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_EnthralledInfestorMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_EnthralledInfestorMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_EnthralledInfestorMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_EnthralledMutaliskMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
+        <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_EnthralledMutaliskMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_EnthralledMutaliskMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_EnthralledMutaliskMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_EnthralledMutaliskMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_InfestedColonistTransportNovaMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_InfestedColonistTransportNovaMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_InfestedColonistTransportNovaMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_InfestedColonistTransportNovaMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_InfestedColonistTransportNovaMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_QueenMPMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_QueenMP_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundBroodWarSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_QueenMPMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_QueenMP_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_QueenMPMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_QueenMPMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_QueenMPMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_BrocktheHERCMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_BrocktheHERCMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_BrocktheHERCMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_BrocktheHERCMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_BrocktheHERCMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_AdrianMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_Adrian_Count"/>
+        <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_AdrianMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_Adrian_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_AdrianMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_AdrianMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_AdrianMercTabUsable"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_ZaGaraMercTabVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirementAnd id="AP_SH_ZaGaraMercTabUsable">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_ZaGaraMercTabRequirement">
+        <NodeArray index="Show" Link="AP_SH_ZaGaraMercTabVisible"/>
+        <NodeArray index="Use" Link="AP_SH_ZaGaraMercTabUsable"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_InfestedEliteOwned">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirementAnd id="AP_SH_InfestedEliteVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="2" value="AP_SH_InfestedEliteOwned"/>
+        <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_InfestedElitePageRequirement">
+        <NodeArray index="Show" Link="AP_SH_InfestedEliteVisible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_AnyEliteMercUnlocked">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_Adrian_Count"/>
+        <OperandArray index="2" value="AP_SH_ProductUnlock_ZaGara_Count"/>
+        <Tooltip value=""/>
+    </CRequirementOr>
+    <CRequirementAnd id="AP_SH_EliteMercenaryPageVisible">
+        <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
+        <OperandArray index="1" value="AP_SH_AnyEliteMercUnlocked"/>
+        <Tooltip value=""/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_EliteMercenaryPageRequirement">
+        <NodeArray index="Show" Link="AP_SH_EliteMercenaryPageVisible"/>
+    </CRequirement>
+    <CRequirementOr id="AP_SH_V6_OwnBarracksTechLab">
+        <OperandArray index="0" value="AP_SH_V6_Attached_AP_SH_SIBarracksTechLab"/>
+        <OperandArray index="1" value="AP_SH_V6_Attached_AP_SH_SIFactoryTechLab"/>
+        <OperandArray index="2" value="AP_SH_V6_Attached_AP_SH_SIStarportTechLab"/>
+        <OperandArray index="3" value="AP_SH_V6_Attached_AP_SH_SITechLab"/>
+        <OperandArray index="4" value="AP_SH_V6_Attached_AP_SIFactoryTechLab"/>
+        <OperandArray index="5" value="AP_SH_V6_Attached_AP_SIStarportTechLab"/>
+        <OperandArray index="6" value="AP_SH_V6_Attached_AP_SITechLab"/>
+        <Tooltip value="RequirementNode/Tooltip/AP_SH_V7_OwnProducerTechLab"/>
+    </CRequirementOr>
+    <CRequirementOr id="AP_SH_V6_OwnFactoryTechLab">
+        <OperandArray index="0" value="AP_SH_V6_Attached_AP_SH_SIBarracksTechLab"/>
+        <OperandArray index="1" value="AP_SH_V6_Attached_AP_SH_SIFactoryTechLab"/>
+        <OperandArray index="2" value="AP_SH_V6_Attached_AP_SH_SIStarportTechLab"/>
+        <OperandArray index="3" value="AP_SH_V6_Attached_AP_SH_SITechLab"/>
+        <OperandArray index="4" value="AP_SH_V6_Attached_AP_SIFactoryTechLab"/>
+        <OperandArray index="5" value="AP_SH_V6_Attached_AP_SIStarportTechLab"/>
+        <OperandArray index="6" value="AP_SH_V6_Attached_AP_SITechLab"/>
+        <Tooltip value="RequirementNode/Tooltip/AP_SH_V7_OwnProducerTechLab"/>
+    </CRequirementOr>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SH_SIBarracksTechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SH_SIBarracksTechLab"/>
+        <Count Link="AP_SH_SIBarracksTechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SH_SIFactoryTechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SH_SIFactoryTechLab"/>
+        <Count Link="AP_SH_SIFactoryTechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SH_SIStarportTechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SH_SIStarportTechLab"/>
+        <Count Link="AP_SH_SIStarportTechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SH_SITechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SH_SITechLab"/>
+        <Count Link="AP_SH_SITechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SIFactoryTechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SIFactoryTechLab"/>
+        <Count Link="AP_SIFactoryTechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SIStarportTechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SIStarportTechLab"/>
+        <Count Link="AP_SIStarportTechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="AP_SH_V6_Attached_AP_SITechLab">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Tooltip value="Unit/Name/AP_SITechLab"/>
+        <Count Link="AP_SITechLab" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountUnit>
+    <CRequirementOr id="AP_SH_V6_OwnStarportTechLab">
+        <OperandArray index="0" value="AP_SH_V6_Attached_AP_SH_SIBarracksTechLab"/>
+        <OperandArray index="1" value="AP_SH_V6_Attached_AP_SH_SIFactoryTechLab"/>
+        <OperandArray index="2" value="AP_SH_V6_Attached_AP_SH_SIStarportTechLab"/>
+        <OperandArray index="3" value="AP_SH_V6_Attached_AP_SH_SITechLab"/>
+        <OperandArray index="4" value="AP_SH_V6_Attached_AP_SIFactoryTechLab"/>
+        <OperandArray index="5" value="AP_SH_V6_Attached_AP_SIStarportTechLab"/>
+        <OperandArray index="6" value="AP_SH_V6_Attached_AP_SITechLab"/>
+        <Tooltip value="RequirementNode/Tooltip/AP_SH_V7_OwnProducerTechLab"/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarineStukov_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train2_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarauder_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedReaper_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train4_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBarracksTrain_Train4">
+        <NodeArray index="Show" Link="AP_SH_InfestedBarracksTrain_SharedShow"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedVulture_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train2_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedDiamondback_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedGoliath_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train4">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedAbomination_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train5_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedFactoryTrain_Train5">
+        <NodeArray index="Show" Link="AP_SH_InfestedFactoryTrain_SharedShow"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train1_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedLiberator_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedRaven_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train4_Use">
+        <OperandArray index="0" value="AP_SH_AndCountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheatCountUnitInfestedFusionCoreCompleteOnlyTechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train4">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V7_Starport_e0ac7edc2241a61a"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedCommandTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedSCV_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICommandCenter_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build2">
+        <NodeArray index="Show" Link="AP_SH_NotCountUpgradeSupplyDepotDropCompleteOnly"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build3_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIRefinery_Visible"/>
+        <OperandArray index="1" value="AP_SH_NotCountUpgradeAutoHarvesterCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build3">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build3_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build4">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIBarracks_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build5">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIEngineeringBay_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_CommandCenterCompleteOnly1610623376TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build6">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIMissileTurret_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build7">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIInfestedBunker_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build9">
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitEngineeringBayCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build10">
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build11">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIFactory_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build12">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIStarport_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_FactoryCompleteOnly96167438TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build13">
+        <NodeArray index="Show" Link="AP_SH_CountProductNever"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build14">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIArmory_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_FactoryCompleteOnly96167438TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build15">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SICivilianStructure_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_Or1789193310LT3512318998SumCountUnitSICivilianStructureFlyingQueuedOrBetterCountUnitSICivilianStructureQueuedOrBetter5And1226328069CountUpgradeVolunteerRecruitsCompleteOnlyLTSumCountUnitSICivilianStru3097366727"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build16">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedFusionCore_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_StarportCompleteOnly4195804750TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build19">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeAutoHarvesterCompleteOnly"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build20_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_NydusNetworkStukov_Visible"/>
+        <OperandArray index="1" value="AP_SH_CountUpgradeTacticalRetreatCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build20">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build20_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build23">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeFortifiedBunkerCarapaceCompleteOnly"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build30">
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_FactoryCompleteOnly96167438TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build21">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_ScourgeNest_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build22">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedPerditionTurret_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SIBarracksAddOns_Build1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SITechLab_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SIFactoryAddOns_Build1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SITechLab_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SIStarportAddOns_Build1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SITechLab_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductBarracksTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1_NonStukov_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1_NonStukov_Use"/>
+    <CanBeSuppressed index="Show" value="0"/></CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_Use">
+        <OperandArray index="0" value="AP_SH_V6_OwnFactoryTechLab"/>
+        <OperandArray index="1" value="AP_SH_CountUnitSIArmoryCompleteOnlyTechTreeCheat"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_NonStukov_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_NonStukov_Use"/>
+    <CanBeSuppressed index="Show" value="0"/></CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductCivilianTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_StukovCivilian_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductLegacyBarracksTrain_Train2_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyBarracksTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarauder_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductLegacyBarracksTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyBarracksTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedReaper_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedVulture_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedGoliath_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyFactoryTrain_Train4">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedAbomination_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedRaven_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train4_Use">
+        <OperandArray index="0" value="AP_SH_AndCountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheatCountUnitInfestedFusionCoreCompleteOnlyTechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train4">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedBattlecruiser_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V7_Starport_e0ac7edc2241a61a"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_EchidnaTrain_Train11">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedAbomination_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_LarvaTrainSwarm_Train28">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedAbomination_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIAdvancedBuild_Build4">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_9_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIAdvancedBuild_Build6">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_11_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIAdvancedBuild_Build11">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_12_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIAdvancedBuild_Build12">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_13_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_FactoryCompleteOnly96167438TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIAdvancedBuild_Build15">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_10_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIMorphtoInfestedMarine_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarineStukov_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIMorphtoInfestedDiamondBack_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedDiamondback_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIMorphtoInfestedBanshee_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIMorphtoInfestedLiberator_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedLiberator_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIBarracksTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedMarineStukov_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIFactoryTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SIFactoryTrain_Train2_NonStukov_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Production_AP_SIFactoryTrain_Train2_NonStukov_Use"/>
+    <CanBeSuppressed index="Show" value="0"/></CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SIFactoryTrain_Train3_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SIFactoryTrain_Train3">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedDiamondback_ExistingVisible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SIStarportTrain_Train1_Use">
+        <OperandArray index="0" value="CountUnitAlias_TechLabCompleteOnlyAtUnit2589852481TechTreeCheat"/>
+        <OperandArray index="1" value="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SIStarportTrain_Train1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_NovaInfestedBanshee_ExistingVisible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SIStarportTrain_Train2">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedLiberator_ExistingVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train1">
+        <NodeArray index="Show" Link="AP_SH_TheUndyingMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train2">
+        <NodeArray index="Show" Link="AP_SH_InfestedFirebatMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train3">
+        <NodeArray index="Show" Link="AP_SH_RavagerMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train4">
+        <NodeArray index="Show" Link="AP_SH_InfestedGhostMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train5">
+        <NodeArray index="Show" Link="AP_SH_EnthralledInfestorMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train6">
+        <NodeArray index="Show" Link="AP_SH_EnthralledMutaliskMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train7">
+        <NodeArray index="Show" Link="AP_SH_InfestedColonistTransportNovaMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_SummonInfestedMercenaries_Train8">
+        <NodeArray index="Show" Link="AP_SH_QueenMPMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductEliteMercenaries_Train1">
+        <NodeArray index="Show" Link="AP_SH_BrocktheHERCMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductEliteMercenaries_Train2">
+        <NodeArray index="Show" Link="AP_SH_AdrianMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductEliteMercenaries_Train3">
+        <NodeArray index="Show" Link="AP_SH_ZaGaraMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research3_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiomechanicalArmorLevel1QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research3">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research3_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research4_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiomechanicalArmorLevel2QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research4">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research4_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq694644975CountUpgradeStukovBiomechanicalArmorLevel1CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research5_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiomechanicalArmorLevel3QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research5">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research5_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq2670471184CountUpgradeStukovBiomechanicalArmorLevel2CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research6_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiomechanicalWeaponsLevel1QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research6">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research6_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research7_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiomechanicalWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research7">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research7_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq96085666CountUpgradeStukovBiomechanicalWeaponsLevel1CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research8_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiomechanicalWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research8">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research8_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq3297408266CountUpgradeStukovBiomechanicalWeaponsLevel2CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research9_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="EqCountUpgradeTerranShipArmorsLevel1QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research9">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research9_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research10_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="EqCountUpgradeTerranShipArmorsLevel2QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research10">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research10_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AndEq3052852033CountUpgradeTerranShipArmorsLevel1CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research11_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="EqCountUpgradeTerranShipArmorsLevel3QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research11">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research11_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AndEq1864353859CountUpgradeTerranShipArmorsLevel2CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research12_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="EqCountUpgradeTerranShipWeaponsLevel1QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research12">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research12_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research13_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="EqCountUpgradeTerranShipWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research13">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research13_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AndEq285961020CountUpgradeTerranShipWeaponsLevel1CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research14_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="EqCountUpgradeTerranShipWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research14">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ArmoryResearchInfested_Research14_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AndEq1004646809CountUpgradeTerranShipWeaponsLevel2CompleteOnly1"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research3_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiologicalWeapons1QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research3">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research3_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research4_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiologicalWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research4">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research4_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq130776953CountUpgradeStukovBiologicalWeapons1CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research5_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiologicalWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research5">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research5_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq3717026549CountUpgradeStukovBiologicalWeaponsLevel2CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research7_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiologicalArmorLevel1QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research7">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research7_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research8_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiologicalArmorLevel2QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research8">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research8_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq4187637582CountUpgradeStukovBiologicalArmorLevel1CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research9_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_EqCountUpgradeStukovBiologicalArmorLevel3QueuedOrBetter0"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research9">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research9_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndEq1036937706CountUpgradeStukovBiologicalArmorLevel2CompleteOnly1CountUnitSIArmoryCompleteOnly551619639TechTreeCheat"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research11_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel1QueuedOrBetter"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research11">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research11_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel1QueuedOrBetter"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research12_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel2QueuedOrBetter"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research12">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research12_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndCountUnitSIArmoryCompleteOnlyNotCountUpgradeInfestedColonistCompoundLevel2QueuedOrBetter"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research13_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="AP_SH_NotCountUpgradeInfestedColonistCompoundLevel3QueuedOrBetter"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research13">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ResearchInfestedEngineeringBay_Research13_Show"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_AndCountUnitSIArmoryCompleteOnlyNotCountUpgradeInfestedColonistCompoundLevel3QueuedOrBetter"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research1_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="NotCountUpgradeBattlecruiserEnableSpecializationsQueuedOrBetter"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research1">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research1_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research2_Show">
+        <OperandArray index="0" value="AP_SH_CountProductNever"/>
+        <OperandArray index="1" value="NotCountUpgradeBattlecruiserBehemothReactorQueuedOrBetter"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research2">
+        <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_FusionCoreResearch_Research2_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Production_AP_SH_InfestedGoliathMorphtoThor_Train1_Use">
+        <OperandArray index="0" value="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+        <OperandArray index="1" value="AP_SH_CountUnitSIArmoryCompleteOnlyTechTreeCheat"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedGoliathMorphtoThor_Train1">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Production_AP_SH_InfestedGoliathMorphtoThor_Train1_Use"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_V6_LegacyBarracksAddOns_Build1">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SITechLab_Visible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_BuildPredatorDen">
+        <NodeArray index="Show" Link="APRogueCountZergContracts"/>
+        <NodeArray index="Use" Link="APRogueNoZergMercenaryStructure"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SISCV_1_9_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIBarracks_ExistingVisible"/>
+        <OperandArray index="1" value="AP_SH_NotProductsEnabled"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SISCV_1_9">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_9_Show"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SISCV_1_10_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIInfestedBunker_ExistingVisible"/>
+        <OperandArray index="1" value="AP_SH_NotProductsEnabled"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SISCV_1_10">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_10_Show"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SISCV_1_11_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIMissileTurret_ExistingVisible"/>
+        <OperandArray index="1" value="AP_SH_NotProductsEnabled"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SISCV_1_11">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_11_Show"/>
+        <NodeArray index="Use" Link="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SISCV_1_12_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIFactory_ExistingVisible"/>
+        <OperandArray index="1" value="AP_SH_NotProductsEnabled"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SISCV_1_12">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_12_Show"/>
+        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SISCV_1_13_Show">
+        <OperandArray index="0" value="AP_SH_ProductUnlock_SIStarport_ExistingVisible"/>
+        <OperandArray index="1" value="AP_SH_NotProductsEnabled"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SISCV_1_13">
+        <NodeArray index="Show" Link="AP_SH_V6_Card_AP_SISCV_1_13_Show"/>
+        <NodeArray index="Use" Link="CountUnitAlias_FactoryCompleteOnly96167438TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SH_StukovInfestedSiegeTank_0_12_Use">
+        <OperandArray index="0" value="AP_SH_V6_Production_AP_SH_InfestedGoliathMorphtoThor_Train1_Use"/>
+        <OperandArray index="1" value="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SH_StukovInfestedSiegeTank_0_12">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Card_AP_SH_StukovInfestedSiegeTank_0_12_Use"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V6_Card_AP_SH_StukovInfestedSiegeTankUprooted_0_13_Use">
+        <OperandArray index="0" value="AP_SH_V6_Production_AP_SH_InfestedGoliathMorphtoThor_Train1_Use"/>
+        <OperandArray index="1" value="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Card_AP_SH_StukovInfestedSiegeTankUprooted_0_13">
+        <NodeArray index="Show" Link="AP_SH_CountUpgradeInfestedThorMorphCompleteOnly"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Card_AP_SH_StukovInfestedSiegeTankUprooted_0_13_Use"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_19">
+        <NodeArray index="Show" Link="AP_SH_TheUndyingMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_20">
+        <NodeArray index="Show" Link="AP_SH_InfestedFirebatMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_21">
+        <NodeArray index="Show" Link="AP_SH_RavagerMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_22">
+        <NodeArray index="Show" Link="AP_SH_InfestedGhostMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_23">
+        <NodeArray index="Show" Link="AP_SH_EnthralledInfestorMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_24">
+        <NodeArray index="Show" Link="AP_SH_EnthralledMutaliskMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_25">
+        <NodeArray index="Show" Link="AP_SH_InfestedColonistTransportNovaMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_26">
+        <NodeArray index="Show" Link="AP_SH_QueenMPMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_0_27">
+        <NodeArray index="Show" Link="AP_SH_AdrianMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Card_AP_ZergMercenaryCompound_1_4">
+        <NodeArray index="Show" Link="AP_SH_QueenMPMercTabVisible"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CRequirementAnd id="AP_SH_V7_Starport_e0ac7edc2241a61a">
+        <OperandArray index="0" value="AP_SH_V6_OwnStarportTechLab"/>
+        <OperandArray index="1" value="AP_SH_CountUnitInfestedFusionCoreCompleteOnlyTechTreeCheat"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_DisableCampaignBuildingDecay">
+        <NodeArray index="Use" Link="AP_SH_CountProductNever"/>
+    </CRequirement>
+    <CRequirementCountBehavior id="AP_SH_V7_GhostHoldFireCount">
+        <Count Link="AP_SH_GhostHoldFireB" State="CompleteOnlyAtUnit"/>
+        <Flags index="TechTreeCheat" value="0"/>
+    </CRequirementCountBehavior>
+    <CRequirementNot id="AP_SH_V7_GhostNotHoldingFireNode">
+        <OperandArray index="0" value="AP_SH_V7_GhostHoldFireCount"/>
+    </CRequirementNot>
+    <CRequirement id="AP_SH_V7_GhostHoldingFire">
+        <NodeArray index="Show" Link="AP_SH_V7_GhostHoldFireCount"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V7_GhostNotHoldingFire">
+        <NodeArray index="Show" Link="AP_SH_V7_GhostNotHoldingFireNode"/>
+    </CRequirement>
+<CRequirementNot id="AP_SH_NotStukovCommander"><OperandArray index="0" value="APRogueSHCommanderCount"/></CRequirementNot><CRequirement id="AP_SH_DirectInfestedMechNonStukov"><NodeArray index="Use" Link="AP_SH_NotStukovCommander"/><CanBeSuppressed index="Use" value="0"/><NodeArray index="Show" Link="AP_SH_NotStukovCommander"/><CanBeSuppressed index="Show" value="0"/></CRequirement><CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1_NonStukov_Use"><OperandArray index="0" value="AP_SH_V6_OwnFactoryTechLab"/><OperandArray index="1" value="AP_SH_NotStukovCommander"/></CRequirementAnd><CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1_NonStukov_Show"><OperandArray index="0" value="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Visible"/><OperandArray index="1" value="AP_SH_NotStukovCommander"/></CRequirementAnd><CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_NonStukov_Use"><OperandArray index="0" value="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_Use"/><OperandArray index="1" value="AP_SH_NotStukovCommander"/></CRequirementAnd><CRequirementAnd id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_NonStukov_Show"><OperandArray index="0" value="AP_SH_ProductUnlock_InfestedThor_Visible"/><OperandArray index="1" value="AP_SH_NotStukovCommander"/></CRequirementAnd><CRequirementAnd id="AP_SH_V6_Production_AP_SIFactoryTrain_Train2_NonStukov_Use"><OperandArray index="0" value="AP_SH_V6_OwnFactoryTechLab"/><OperandArray index="1" value="AP_SH_NotStukovCommander"/></CRequirementAnd><CRequirementAnd id="AP_SH_V6_Production_AP_SIFactoryTrain_Train2_NonStukov_Show"><OperandArray index="0" value="AP_SH_ProductUnlock_StukovInfestedSiegeTank_ExistingVisible"/><OperandArray index="1" value="AP_SH_NotStukovCommander"/></CRequirementAnd></Catalog>

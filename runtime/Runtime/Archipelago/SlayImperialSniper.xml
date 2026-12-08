@@ -1,0 +1,296 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUpgrade id="APRogueIM_SniperUnlocked">
+        <MaxLevel value="1" />
+    </CUpgrade>
+    <CRequirementCountUpgrade id="APRogueIM_SniperUnlocked">
+        <Flags index="TechTreeCheat" value="0" />
+        <Count Link="APRogueIM_SniperUnlocked" State="CompleteOnly" />
+    </CRequirementCountUpgrade>
+    <CRequirement id="APRogueIM_SniperUnlocked">
+        <NodeArray index="Show" Link="APRogueIM_SniperUnlocked" />
+        <NodeArray index="Use" Link="APRogueIM_SniperUnlocked" />
+    </CRequirement>
+    <CValidatorUnitType id="APRogueIM_SniperUnarmedCaster">
+        <WhichUnit Value="Caster" />
+        <Type value="Link" />
+        <Value value="AP_TrooperMengsk" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="APRogueIM_SniperUnarmedTarget">
+        <WhichUnit Value="Target" />
+        <Type value="Link" />
+        <Value value="AP_TrooperMengsk" />
+    </CValidatorUnitType>
+    <CUnit id="APRogueIM_DominionSniperTrooper">
+        <DeathRevealRadius value="3" />
+        <Race value="Terr" />
+        <Mob value="Multiplayer" />
+        <FlagArray index="PreventDestroy" value="1" />
+        <FlagArray index="UseLineOfSight" value="1" />
+        <FlagArray index="ArmySelect" value="1" />
+        <PlaneArray index="Ground" value="1" />
+        <Collide index="Ground" value="1" />
+        <Collide index="ForceField" value="1" />
+        <Collide index="Locust" value="1" />
+        <Collide index="Small" value="1" />
+        <Attributes index="Light" value="1" />
+        <Attributes index="Biological" value="1" />
+        <LifeStart value="45" />
+        <LifeMax value="45" />
+        <LifeArmorName value="Unit/LifeArmorName/TerranInfantryArmor" />
+        <Speed value="2.9492" />
+        <Acceleration value="1000" />
+        <LateralAcceleration value="46.0625" />
+        <StationaryTurningRate value="999.8437" />
+        <TurningRate value="999.8437" />
+        <Sight value="9" />
+        <Food value="-1" />
+        <CostCategory value="Army" />
+        <CostResource index="Minerals" value="50" />
+        <RepairTime value="20" />
+        <AttackTargetPriority value="20" />
+        <AbilArray Link="stop" />
+        <AbilArray Link="attack" />
+        <AbilArray Link="move" />
+        <AbilArray Link="AP_TrooperMengskBuild" />
+        <Radius value="0.375" />
+        <SeparationRadius value="0.375" />
+        <InnerRadius value="0.375" />
+        <CargoSize value="1" />
+        <ScoreResult value="BuildOrder" />
+        <SubgroupPriority value="18" />
+        <MinimapRadius value="0.375" />
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
+        <GlossaryPriority value="21" />
+        <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround" />
+        <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround" />
+        <Fidget>
+            <ChanceArray index="Anim" value="33" />
+            <ChanceArray index="Idle" value="33" />
+            <ChanceArray index="Turn" value="33" />
+        </Fidget>
+        <TauntDuration index="Cheer" value="5" />
+        <TauntDuration index="Dance" value="5" />
+        <AcquireLeashRadius value="500" />
+        <Name value="Unit/Name/APRogueIM_DominionSniperTrooper" />
+        <Description value="Button/Tooltip/APRogueIM_DominionSniperTrooper" />
+        <LifeArmor value="0" />
+        <CostResource index="Vespene" value="0" />
+        <TechAliasArray value="AP_TrooperMengsk" />
+        <WeaponArray Link="APRogueIM_SniperRifle" />
+        <EffectArray index="Death" value="APRogueIM_SniperDrop" />
+        <LifeArmorDisplayFlags index="ExpandUpgraded" value="1" />
+        <LifeArmorDisplayFlags index="DisplayRounded" value="1" />
+        <CardLayouts index="0">
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4" index="3" />
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3" index="4" />
+            <LayoutButtons Face="AP_TrooperMengskBuild" Type="Submenu" SubmenuCardId="0002" Row="2" Column="0" index="5" />
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,30" Row="2" Column="4" index="6" />
+            <LayoutButtons Face="AP_RGX_Armaments" Type="Submenu" SubmenuCardId="RGX1" SubmenuIsSticky="1" Row="1" Column="3" index="7" />
+            <LayoutButtons Face="AP_RGX_trooper_stim" Type="AbilCmd" AbilCmd="AP_RGX_trooper_stim,Execute" Row="1" Column="4" index="8" />
+        </CardLayouts>
+        <CardLayouts index="1" CardId="0002">
+            <LayoutButtons Face="AP_TrooperMengskBuildThor" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,Build24" Row="1" Column="1" index="0" />
+            <LayoutButtons Face="AP_PerditionTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,19" Row="1" Column="2" index="1" />
+            <LayoutButtons Face="AP_PsiDisruptor" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,7" Row="1" Column="3" index="2" />
+            <LayoutButtons Face="AP_BuildDevastatorTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,Build25" Row="1" Column="4" index="3" />
+            <LayoutButtons Face="AP_Bunker" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,6" Row="2" Column="0" index="4" />
+            <LayoutButtons Face="AP_MissileTurret" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,5" Row="2" Column="1" index="5" />
+            <LayoutButtons Face="AP_SensorTower" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,8" Row="2" Column="2" index="6" />
+            <LayoutButtons Face="AP_HiveMindEmulator" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,21" Row="2" Column="3" index="7" />
+            <LayoutButtons Face="AP_BunkerFortified" Type="AbilCmd" AbilCmd="AP_TrooperMengskBuild,22" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="9" />
+        </CardLayouts>
+        <CardLayouts index="2" CardId="RGX1">
+            <LayoutButtons Face="AP_AdvancedConstruction" Type="Passive" Requirements="AP_HaveAdvancedConstruction" Row="0" Column="0" index="0" />
+            <LayoutButtons Face="AP_TrooperMengskWeaponDrop" Type="Passive" Requirements="AP_HaveTrooperMengskWeaponDrop" Row="0" Column="1" index="1" />
+            <LayoutButtons Face="AP_RGX_trooper_tungsten" Type="Passive" Requirements="AP_RGX_trooper_tungstenReq" Row="0" Column="2" index="2" />
+            <LayoutButtons Face="AP_RGX_trooper_white_phosphorus" Type="Passive" Requirements="AP_RGX_trooper_white_phosphorusReq" Row="0" Column="3" index="3" />
+            <LayoutButtons Face="AP_RGX_trooper_hailstorm_guidance" Type="Passive" Requirements="AP_RGX_trooper_hailstorm_guidanceReq" Row="0" Column="4" index="4" />
+            <LayoutButtons Face="AP_RGX_trooper_sonic_disruption" Type="Passive" Requirements="AP_RGX_trooper_sonic_disruptionReq" Row="1" Column="0" index="5" />
+            <LayoutButtons Face="AP_RGX_trooper_combat_suit" Type="Passive" Requirements="AP_RGX_trooper_combat_suitReq" Row="1" Column="1" index="6" />
+            <LayoutButtons Face="AP_RGX_imperial_munitions" Type="Passive" Requirements="AP_RGX_imperial_munitionsReq" Row="1" Column="2" index="7" />
+            <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="2" Column="0" index="8" />
+            <LayoutButtons Face="Blink" Type="AbilCmd" AbilCmd="APRogueBlink,Execute" Requirements="APRogueHaveBlink" Row="2" Column="1" index="9" />
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="10" />
+        </CardLayouts>
+        <AbilArray Link="AP_RGX_trooper_stim" />
+        <AbilArray Link="APRogueBlink" />
+        <AbilArray Link="APRogueRelicIceStim" />
+        <BehaviorArray Link="AP_RGX_imperial_munitions" />
+        <LeaderAlias value="AP_TrooperMengsk" />
+        <HotkeyAlias value="AP_TrooperMengsk" />
+        <SubgroupAlias value="AP_TrooperMengsk" />
+    </CUnit>
+    <CAbilMorph id="APRogueIM_EquipSniper">
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipSniper" Requirements="APRogueIM_SniperUnlocked" />
+        <Flags value="1" index="BestUnit" />
+        <Flags value="1" index="IgnoreFacing" />
+        <Flags value="1" index="Transient" />
+        <Flags value="0" index="WaitUntilStopped" />
+        <InfoArray Unit="APRogueIM_DominionSniperTrooper">
+            <SectionArray index="Stats">
+                <EffectArray index="Finish" value="AP_TrooperMengskWeaponPickerupperUnregister" />
+            </SectionArray>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="1" />
+        <Cost>
+            <Resource index="Minerals" value="100" />
+            <Resource index="Vespene" value="0" />
+        </Cost>
+        <ValidatorArray value="APRogueIM_SniperUnarmedCaster" />
+    </CAbilMorph>
+    <CButton id="APRogueIM_EquipSniper">
+        <Icon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
+        <Name value="Button/Name/APRogueIM_EquipSniper" />
+        <Tooltip value="Button/Tooltip/APRogueIM_EquipSniper" />
+    </CButton>
+    <CButton id="APRogueIM_DominionSniperTrooper">
+        <Icon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
+        <Name value="Button/Name/APRogueIM_DominionSniperTrooper" />
+        <Tooltip value="Button/Tooltip/APRogueIM_DominionSniperTrooper" />
+    </CButton>
+    <CWeaponLegacy id="APRogueIM_SniperRifle">
+        <EditorCategories value="Race:Terran" />
+        <Icon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
+        <DisplayEffect value="APRogueIM_SniperRifleDamage" />
+        <TargetFilters value="Visible;Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <Range value="8" />
+        <Period value="0.8608" />
+        <DamagePoint value="0.083" />
+        <Backswing value="1.167" />
+        <Effect value="APRogueIM_SniperRifleDamage" />
+        <Name value="Weapon/Name/APRogueIM_SniperRifle" />
+    </CWeaponLegacy>
+    <CEffectDamage id="APRogueIM_SniperRifleDamage">
+        <EditorCategories value="Race:Terran" />
+        <AttributeBonus index="Light" value="5" />
+        <Kind value="Ranged" />
+        <Amount value="10" />
+    </CEffectDamage>
+    <CModel id="APRogueIM_Trooper_Sniper" parent="Unit">
+        <Model value="Assets\Assets\Units\Terran\Sc_Trooper_Mengsk_Sniper\Sc_Trooper_Mengsk_Sniper.m3" />
+        <Occlusion value="Show" />
+        <PlanetPanelCamera value="Star2CameraMid03" />
+        <Radius value="0.375000" />
+        <SelectionRadius value="0.375000" />
+        <ShadowRadius value="0.375000" />
+        <SquibTypeDefault value="Flesh" />
+        <TechPurchaseCamera value="TechPurchaseInfantry" />
+        <UnitGlossaryCamera value="Star2CameraMid03" />
+    </CModel>
+    <CActorUnit id="APRogueIM_DominionSniperTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionSniperTrooper">
+        <Model value="APRogueIM_Trooper_Sniper" />
+        <UnitIcon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
+        <On Terms="UnitBirth.APRogueIM_DominionSniperTrooper" Send="Create" />
+        <On Terms="AbilMorph.*.Finish; MorphTo APRogueIM_DominionSniperTrooper" Send="Create" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIM_DominionSniperTrooper; !MorphTo APRogueIM_DominionSniperTrooper" Send="Destroy" />
+        <On Terms="WeaponStart.APRogueIM_SniperRifle.AttackStart" Send="AnimPlay Attack Attack NonLooping" />
+        <SoundArray index="Ready" value="AP_TrooperMengsk_Ready" />
+        <SoundArray index="Help" value="AP_TrooperMengsk_Help" />
+        <SoundArray index="What" value="AP_TrooperMengsk_What" />
+        <SoundArray index="Yes" value="AP_TrooperMengsk_Yes" />
+        <SoundArray index="Attack" value="AP_TrooperMengsk_Attack" />
+        <SoundArray index="Pissed" value="AP_TrooperMengsk_Pissed" />
+        <SoundArray index="Movement" value="AP_TrooperMengsk_Fidget" />
+        <SoundArray index="Turning" value="Marine_Turning" />
+        <SoundArray index="Board" value="Marine_Board" />
+        <SoundArray index="Click" value="Marine_Click" />
+        <SoundArray index="ClickError" value="Marine_ClickError" />
+        <SoundArray index="Highlight" value="Marine_Highlight" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireTroopers\wireframe-sniper.dds" />
+        </Wireframe>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireTroopers\wireframe-sniper.dds" />
+        </GroupIcon>
+        <PortraitModel value="AP_Trooper_Mengsk_COOP_Portrait" />
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel0.dds" />
+        <On Terms="ActorCreation" Send="Create APRogueIM_EquipSniperFX" />
+    </CActorUnit>
+    <CActorAction id="APRogueIM_SniperAttack" parent="GenericAttack" effectAttack="APRogueIM_SniperRifleDamage">
+        <LaunchAssets Model="GhostAttackLaunch" Sound="Ghost_AttackLaunch" />
+        <ContainerAssets Model="GhostBunkerAttackLaunch" Sound="Ghost_BunkerAttackLaunch" />
+        <ImpactMap index="None" Model="GhostAttackImpact" Sound="Ghost_AttackImpact" />
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact" />
+        <AcquisitionYawHalfArc value="10.000000" />
+        <AcquisitionPitchHalfArc value="15.000000" />
+        <AccuracyHalfArc value="5.000000" />
+    </CActorAction>
+    <CEffectCreateUnit id="APRogueIM_SniperDrop">
+        <CreateFlags index="DropOff" value="0" />
+        <CreateFlags index="OffsetByRadius" value="0" />
+        <CreateFlags index="ProvideFood" value="0" />
+        <CreateFlags index="TechComplete" value="0" />
+        <CreateFlags index="UseFood" value="0" />
+        <CreateFlags index="NormalizeSpawnOffset" value="0" />
+        <SpawnUnit value="APRogueIM_SniperPickup" />
+        <WhichLocation Value="CasterUnit" />
+    </CEffectCreateUnit>
+    <CUnit id="APRogueIM_SniperPickup" parent="ITEM">
+        <FlagArray index="Untooltipable" value="0" />
+        <FlagArray index="NoScore" value="1" />
+        <BehaviorArray Link="APRogueIM_SniperPickupTimedLife" />
+        <AbilArray Link="APRogueIM_SniperPickup" />
+        <Name value="Unit/Name/APRogueIM_SniperPickup" />
+    </CUnit>
+    <CBehaviorBuff id="APRogueIM_SniperPickupTimedLife">
+        <InfoFlags index="Hidden" value="1" />
+        <Duration value="300" />
+        <ExpireEffect value="APRogueIM_SniperRemovePickup" />
+    </CBehaviorBuff>
+    <CModel id="APRogueIM_SniperPickup">
+        <Model value="Assets\Doodads\PickUp_Nova_SniperRifle\PickUp_Nova_SniperRifle.m3" />
+    </CModel>
+    <CActorUnit id="APRogueIM_SniperPickup" parent="GenericUnitStandardNoAutoSoundLinks" unitName="APRogueIM_SniperPickup">
+        <Model value="APRogueIM_SniperPickup" />
+        <On Terms="UnitBirth.APRogueIM_SniperPickup" Send="Create" />
+        <HighlightTooltip value="Unit/Highlight/APRogueIM_SniperPickup" />
+        <InfoText value="Unit/InfoText/APRogueIM_SniperPickup" />
+        <UnitIcon value="Assets\Textures\btn-upgrade-nova-equipment-canisterrifle.dds" />
+    </CActorUnit>
+    <CEffectMorph id="APRogueIM_SniperPickupMorph">
+        <MorphUnit value="APRogueIM_DominionSniperTrooper" />
+        <AbilKeyFallback value="APRogueIM_EquipSniper" />
+        <MorphFlags index="IgnoreFacing" value="1" />
+        <MorphFlags index="IgnorePlacement" value="1" />
+        <WhichUnit Value="Target" />
+        <ValidatorArray value="APRogueIM_SniperUnarmedTarget" />
+    </CEffectMorph>
+    <CEffectDamage id="APRogueIM_SniperRemovePickup">
+        <ImpactLocation Value="CasterUnit" />
+        <Kind value="Spell" />
+        <Amount value="1000000" />
+        <Flags index="Kill" value="1" />
+        <Death value="Timeout" />
+    </CEffectDamage>
+    <CEffectSet id="APRogueIM_SniperPickupSet">
+        <ValidatorArray value="APRogueIM_SniperUnarmedTarget" />
+        <EffectArray value="APRogueIM_SniperPickupMorph" />
+        <EffectArray value="APRogueIM_SniperRemovePickup" />
+    </CEffectSet>
+    <CAbilEffectTarget id="APRogueIM_SniperPickup">
+        <Effect index="0" value="APRogueIM_SniperPickupSet" />
+        <Flags index="AutoCast" value="1" />
+        <Flags index="AutoCastOn" value="1" />
+        <Flags index="ReExecutable" value="1" />
+        <Flags index="RequireTargetVision" value="0" />
+        <Range value="1" />
+        <AutoCastRange value="1" />
+        <Arc value="360" />
+        <AutoCastFilters value="Ground;Ally,Neutral,Enemy,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <TargetFilters value="Ground;Ally,Neutral,Enemy,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <AutoCastValidatorArray value="APRogueIM_SniperUnarmedTarget" />
+        <CmdButtonArray index="Execute" DefaultButtonFace="APRogueIM_EquipSniper" />
+    </CAbilEffectTarget>
+    <CActorModel id="APRogueIM_EquipSniperFX" parent="ModelAdditionNoAnims">
+        <Host Subject="_Unit" />
+        <HostSiteOps Ops="SOpAttachCenter" />
+        <Model value="APRogueIM_SniperPickup" />
+        <On Terms="ActorCreation" Send="$Death" />
+        <On Terms="AnimDone; AnimName Death" Send="Destroy" />
+    </CActorModel>
+</Catalog>

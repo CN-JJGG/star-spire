@@ -1,0 +1,201 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CBehaviorBuff id="APRogueLoveTimer">
+        <Name value="Behavior/Name/APRogueLoveTimer"/>
+        <Duration value="5"/>
+        <DisplayDuration value="1" index="Self"/>
+        <DisplayDuration value="1" index="Ally"/>
+        <InfoIcon value="Assets\Textures\btn-unit-protoss-archon.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueBoyfriendCloak">
+        <InfoFlags value="1" index="Hidden"/>
+        <Modification>
+            <StateFlags index="Cloak" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueBoyfriend_HeroDetectorRadar">
+        <InfoIcon value="Assets\Textures\btn-status-radar.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="APRogueBoyfriend_HeroDetectorRadar"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueBoyfriend_HeroDetectorRadarDetected">
+        <InfoIcon value="Assets\Textures\btn-status-radar.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueBoyfriend_VoodooShield">
+        <Alignment value="Positive"/>
+        <InfoIcon value="Assets\Textures\btn-ability-terran-defensivematrix.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="hasShields"/>
+        <Duration value="15"/>
+        <DamageResponse ModifyMinimumDamage="1"/>
+        <Modification>
+            <VitalMaxArray index="Shields" value="300"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueBoyfriend_VoodooShieldDummy">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <VitalMaxArray index="Shields" value="200"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueBoyfriend_MindBlastStun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-terran-tosh-mindblast.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="Reveal" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurResurgence">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units,Race:Protoss"/>
+        <DamageResponse>
+            <Chance value="1"/>
+            <Fatal value="1"/>
+            <Handled value="APRogueAiurResurgenceSet"/>
+            <ModifyFraction value="0"/>
+        </DamageResponse>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-resurgence.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurResurgenceInvulnerable">
+        <Alignment value="Positive"/>
+        <DisplayDuration index="Self" value="1"/>
+        <Duration value="3"/>
+        <DamageResponse Chance="1" ModifyFraction="0" ModifyMinimumDamage="1"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-resurgence.dds"/>
+        <ExpireEffect value="APRogueAiurResurgenceExplodeSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurResurgenceStun">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="3"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-resurgence.dds"/>
+        <BehaviorCategories index="Stun" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurResurgenceDisable">
+        <Alignment value="Negative"/>
+        <Duration value="60"/>
+        <Modification>
+            <BehaviorLinkDisableArray value="APRogueAiurResurgence"/>
+        </Modification>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-resurgence.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurReaverLandingDelay">
+        <Duration value="0.0625"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <ExpireEffect value="APRogueAiurReaverFatalHit"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurReaverDeath">
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse Chance="1" Fatal="1" Location="Defender" ModifyFraction="1" Handled="APRogueAiurScatterMagazine"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueAiurScatterDummyLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.125"/>
+        <DamageResponse Chance="1" ModifyFraction="0"/>
+        <ExpireEffect value="APRogueAiurScatterDummyFire"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueGloryEquipped">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <WeaponArray Link="APRogueGloryGround" Turret="AP_Dragoon"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueGloryNativeEquipped">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <WeaponArray Link="APRogueGloryNativeGround" Turret="Dragoon"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueGloryProtection">
+        <InfoFlags index="Hidden" value="1"/>
+        <DamageResponse Chance="1" ModifyFraction="0"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueGloryWhirlwind">
+        <Name value="Behavior/Name/APRogueGloryWhirlwind"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="3"/>
+        <Period value="0.5"/>
+        <InitialEffect value="APRogueGloryWhirlSearch"/>
+        <PeriodicEffect value="APRogueGloryWhirlSearch"/>
+        <ExpireEffect value="APRogueGloryFinish"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueGlorySolarWait">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.125"/>
+        <DamageResponse Chance="1" ModifyFraction="0"/>
+        <ExpireEffect value="APRogueGlorySolarFire"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueSpine_MZSpineCrawlerBabyTentacle">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <WeaponEnableArray value="APRogueSpine_MZSpineCrawlerTertiaryTentacle"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueSpine_MZSpineCrawlerToddlerTentacle">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <WeaponEnableArray value="APRogueSpine_MZSpineCrawlerExtraTentacle"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueSpine_MZSpineCrawlerInfantTentacle">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Modification>
+            <WeaponEnableArray value="APRogueSpine_MZSpineCrawlerBonusTentacle"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueColossusTerror">
+        <InfoFlags value="1" index="Hidden"/>
+        <Requirements value="APRogueColossusHave_terror"/>
+        <Modification>
+            <DamageDealtFraction value="1" index="Melee"/>
+            <DamageDealtFraction value="1" index="Ranged"/>
+            <DamageDealtFraction value="1" index="Splash"/>
+            <DamageDealtFraction value="1" index="Spell"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueColossusShadowEnemy">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-progression-protoss-fenix-14-colossusandcarrierchampionsresearch.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <Modification MoveSpeedMultiplier="0.7" AttackSpeedMultiplier="0.7"/>
+        <Name value="Behavior/Name/APRogueColossusShadowEnemy"/>
+        <Tooltip value="Behavior/Tooltip/APRogueColossusShadowEnemy"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueColossusShadowAlly">
+        <Alignment value="Positive"/>
+        <InfoIcon value="Assets\Textures\btn-progression-protoss-fenix-14-colossusandcarrierchampionsresearch.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <DamageResponse ModifyFraction="0.75">
+            <Kind index="Spell" value="0"/>
+            <Kind index="NoProc" value="0"/>
+            <Chance value="1"/>
+        </DamageResponse>
+        <Name value="Behavior/Name/APRogueColossusShadowAlly"/>
+        <Tooltip value="Behavior/Tooltip/APRogueColossusShadowAlly"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="APRogueColossusShadowAura">
+        <InfoFlags value="1" index="Hidden"/>
+        <Requirements value="APRogueColossusHave_shadow"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="APRogueColossusShadowAura"/>
+        <TimeScaleSource Value="Global"/>
+    </CBehaviorBuff>
+</Catalog>

@@ -1,0 +1,2369 @@
+{
+  "AP_Marine": [
+    {
+      "id": "AP_BaseTerranInfantryArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marine,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Marine,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_ShieldWall",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marine,LifeMax",
+          "Value": "10"
+        },
+        {
+          "Reference": "Unit,AP_Marine,LifeStart",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_CombatShield",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marine,LifeMax",
+          "Value": "10"
+        },
+        {
+          "Reference": "Unit,AP_Marine,LifeStart",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_LaserTargetingSystemMarine",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marine,SightBonus[Dusk]",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_Marine,SightBonus[Dawn]",
+          "Value": "2"
+        }
+      ]
+    }
+  ],
+  "AP_SIInfestedMarine": [
+    {
+      "id": "AP_BaseZergGroundArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_SIInfestedMarine,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_SIInfestedMarine,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    }
+  ],
+  "AP_Reaper": [
+    {
+      "id": "AP_BaseTerranInfantryArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Reaper,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Reaper,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_LaserTargetingSystemReaper",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Reaper,SightBonus[Dusk]",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_Reaper,SightBonus[Dawn]",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_ReaperSpeed",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Reaper,Speed",
+          "Value": "0.886700"
+        }
+      ]
+    },
+    {
+      "id": "AP_CombatDrugs",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Reaper,LifeRegenDelay",
+          "Value": "10"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Reaper,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_ResourceEfficiencyReaper",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Reaper,CostResource[Vespene]",
+          "Value": "50"
+        }
+      ]
+    },
+    {
+      "id": "AP_ReaperLifeBoost",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Reaper,LifeMax",
+          "Value": "10"
+        },
+        {
+          "Reference": "Unit,AP_Reaper,LifeStart",
+          "Value": "10"
+        }
+      ]
+    }
+  ],
+  "AP_Marauder": [
+    {
+      "id": "AP_BaseTerranInfantryArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marauder,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Marauder,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_JuggernautPlating",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marauder,LifeArmor",
+          "Value": "2.000000"
+        }
+      ]
+    },
+    {
+      "id": "AP_MarauderLifeBoost",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marauder,LifeMax",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_Marauder,LifeStart",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_LaserTargetingSystemMarauder",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marauder,SightBonus[Dusk]",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_Marauder,SightBonus[Dawn]",
+          "Value": "2"
+        }
+      ]
+    }
+  ],
+  "AP_Vulture": [
+    {
+      "id": "AP_BaseTerranVehicleArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Vulture,LifeArmor",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Unit,AP_Vulture,LifeArmorLevel",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_VultureIonThrusters",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Vulture,Speed",
+          "Value": "1.5"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Vulture,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Vulture,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_Goliath": [
+    {
+      "id": "AP_BaseTerranVehicleArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Goliath,LifeArmor",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Unit,AP_Goliath,LifeArmorLevel",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_GoliathJumpJet",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,Mover",
+          "Value": "CliffJumper"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_GoliathShapedHull",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Goliath,LifeStart",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_Goliath,LifeMax",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_ResourceEfficiencyGoliath",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Goliath,CostResource[Minerals]",
+          "Value": "50"
+        },
+        {
+          "Reference": "Unit,AP_Goliath,Food",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Goliath,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Goliath,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_Diamondback": [
+    {
+      "id": "AP_BaseTerranVehicleArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Diamondback,LifeArmor",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Unit,AP_Diamondback,LifeArmorLevel",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_ShapedHull",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Diamondback,LifeStart",
+          "Value": "50"
+        },
+        {
+          "Reference": "Unit,AP_Diamondback,LifeMax",
+          "Value": "50"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_DiamondbackIonThrusters",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Diamondback,Speed",
+          "Value": "1.5"
+        }
+      ]
+    },
+    {
+      "id": "AP_OptimizedLogisticsDiamondback",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Diamondback,CostResource[Vespene]",
+          "Value": "50"
+        },
+        {
+          "Reference": "Unit,AP_Diamondback,Food",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Diamondback,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Diamondback,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_StukovInfestedDiamondBack": [
+    {
+      "id": "AP_BaseZergGroundArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_StukovInfestedDiamondBack,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_StukovInfestedDiamondBack,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_FrightfulFleshwelderInfestedDiamondBack",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_StukovInfestedDiamondBack,CostResource[Minerals]",
+          "Value": "50"
+        }
+      ]
+    }
+  ],
+  "AP_Banshee": [
+    {
+      "id": "AP_BaseTerranShipArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Banshee,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Banshee,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_CellularReactors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Banshee,EnergyStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Banshee,EnergyMax",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_BansheeSpeed",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Banshee,Speed",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_LaserTargetingSystemBanshee",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Banshee,SightBonus[Dusk]",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_Banshee,SightBonus[Dawn]",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_BansheeShapedHull",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Banshee,LifeStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Banshee,LifeMax",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Banshee,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Banshee,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_StukovInfestedBanshee": [
+    {
+      "id": "AP_BaseZergFlyerArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_StukovInfestedBanshee,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_StukovInfestedBanshee,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_StukovInfestedBansheeInfestedLife",
+      "effects": [
+        {
+          "Reference": "Unit,AP_StukovInfestedBanshee,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_StukovInfestedBanshee,LifeStart",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_FrightfulFleshwelderInfestedBanshee",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_StukovInfestedBanshee,CostResource[Minerals]",
+          "Value": "25"
+        }
+      ]
+    }
+  ],
+  "AP_SILiberator": [
+    {
+      "id": "AP_BaseZergFlyerArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_SILiberator,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_SILiberator,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_FrightfulFleshwelderInfestedLiberator",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_SILiberator,CostResource[Vespene]",
+          "Value": "25"
+        }
+      ]
+    }
+  ],
+  "AP_SiegeTank": [
+    {
+      "id": "AP_BaseTerranVehicleArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_SiegeTank,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_SiegeTank,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_LaserTargetingSystemSiegeTank",
+      "effects": [
+        {
+          "Reference": "Unit,AP_SiegeTank,SightBonus[Dusk]",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_SiegeTank,SightBonus[Dawn]",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_SiegeTankShapedHull",
+      "effects": [
+        {
+          "Reference": "Unit,AP_SiegeTank,LifeStart",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_SiegeTank,LifeMax",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_ResourceEfficiencySiegeTank",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_SiegeTank,CostResource[Vespene]",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_SiegeTank,Food",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_SiegeTankEnhancedCombustionEngines",
+      "effects": [
+        {
+          "Reference": "Unit,AP_SiegeTank,Speed",
+          "Value": "0.375"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_SiegeTank,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_SiegeTank,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_StukovInfestedSiegeTank": [
+    {
+      "id": "AP_BaseZergGroundArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_StukovInfestedSiegeTank,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_StukovInfestedSiegeTank,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_FrightfulFleshwelderInfestedSiegeTank",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_StukovInfestedSiegeTank,CostResource[Vespene]",
+          "Value": "25"
+        }
+      ]
+    }
+  ],
+  "AP_Aberration": [],
+  "AP_InfestedAbomination": [
+    {
+      "id": "AP_BaseZergGroundArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_InfestedAbomination,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_InfestedAbomination,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_AberrationMonstrousResilience",
+      "effects": [
+        {
+          "Reference": "Unit,AP_InfestedAbomination,LifeMax",
+          "Value": "140"
+        },
+        {
+          "Reference": "Unit,AP_InfestedAbomination,LifeStart",
+          "Value": "140"
+        }
+      ]
+    },
+    {
+      "id": "AP_AberrationConstructRegeneration",
+      "effects": [
+        {
+          "Reference": "Unit,AP_InfestedAbomination,LifeRegenRate",
+          "Value": "3.000000"
+        }
+      ]
+    },
+    {
+      "id": "AP_AberrationResourceEfficiency",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_InfestedAbomination,CostResource[Minerals]",
+          "Value": "50"
+        },
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_InfestedAbomination,CostResource[Vespene]",
+          "Value": "25"
+        }
+      ]
+    }
+  ],
+  "AP_Raven": [
+    {
+      "id": "AP_BaseTerranShipArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Raven,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Raven,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_RavenCorvidReactor",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Raven,EnergyStart",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_CellularReactors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Raven,EnergyStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Raven,EnergyMax",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_ResourceEfficiencyRaven",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Raven,CostResource[Vespene]",
+          "Value": "50"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Raven,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Raven,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_Thor": [
+    {
+      "id": "AP_BaseTerranVehicleArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Thor,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Thor,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_330mmBarrageCannons",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,Description",
+          "Value": "Button/Tooltip/AP_ThorUpgraded"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_CellularReactors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Thor,EnergyStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Thor,EnergyMax",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_LaserTargetingSystemThor",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Thor,SightBonus[Dusk]",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_Thor,SightBonus[Dawn]",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Thor,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Thor,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    }
+  ],
+  "AP_Ghost": [
+    {
+      "id": "AP_BaseTerranInfantryArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ghost,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Ghost,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_GhostMoebiusReactor",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ghost,EnergyStart",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_OcularImplants",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ghost,SightBonus[Dusk]",
+          "Value": "3"
+        },
+        {
+          "Reference": "Unit,AP_Ghost,SightBonus[Dawn]",
+          "Value": "3"
+        }
+      ]
+    },
+    {
+      "id": "AP_RewardDanceGhost",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Ghost,TauntDuration[Dance]",
+          "Value": "5"
+        }
+      ]
+    },
+    {
+      "id": "AP_CellularReactors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ghost,EnergyStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Ghost,EnergyMax",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_ResourceEfficiencyGhost",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Ghost,CostResource[Minerals]",
+          "Value": "25"
+        },
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Ghost,CostResource[Vespene]",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_GhostBargainBinPrices",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Ghost,CostResource[Minerals]",
+          "Value": "100"
+        },
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Ghost,CostResource[Vespene]",
+          "Value": "50"
+        },
+        {
+          "Reference": "Unit,AP_Ghost,Food",
+          "Value": "1"
+        }
+      ]
+    }
+  ],
+  "AP_Battlecruiser": [
+    {
+      "id": "AP_BaseTerranShipArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Battlecruiser,LifeArmor",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel2",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenRate",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteelLevel3",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenDelay",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenRate",
+          "Value": "10"
+        }
+      ]
+    },
+    {
+      "id": "AP_CellularReactors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,EnergyStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Battlecruiser,EnergyMax",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_BattlecruiserAdvancedDefensiveMatrix",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldsMax",
+          "Value": "200"
+        },
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldsStart",
+          "Value": "200"
+        },
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldRegenRate",
+          "Value": "2"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,ShieldRegenDelay",
+          "Value": "10"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,ShieldArmorName",
+          "Value": "Unit/ShieldArmorName/AP_TerranShieldArmor"
+        }
+      ]
+    },
+    {
+      "id": "AP_BattlecruiserBehemothPlating",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,LifeArmor",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_BattlecruiserCovertOpsEngines",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,Speed",
+          "Value": "0.47"
+        }
+      ]
+    },
+    {
+      "id": "AP_MechanicalKnowHow",
+      "effects": [
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Battlecruiser,LifeMax",
+          "Value": "1.2001"
+        },
+        {
+          "Operation": "Multiply",
+          "Reference": "Unit,AP_Battlecruiser,LifeStart",
+          "Value": "1.2001"
+        }
+      ]
+    },
+    {
+      "id": "AP_ShieldRegenBonusBattlecruiser",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldRegenRate",
+          "Value": "0.05"
+        }
+      ]
+    },
+    {
+      "id": "AP_ShieldRegenBonusBattlecruiser100Stack",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Battlecruiser,ShieldRegenRate",
+          "Value": "5"
+        }
+      ]
+    }
+  ],
+  "AP_Roach": [
+    {
+      "id": "AP_BaseZergGroundArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Roach,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSHardenedCarapace",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSOrganicCarapace",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,LifeRegenRate",
+          "Value": "2.000000"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSRoachHealth",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,LifeMax",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_Roach,LifeStart",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSRoachSpeed",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,Speed",
+          "Value": "0.750000"
+        }
+      ]
+    },
+    {
+      "id": "AP_RoachCorpser",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Roach,Subtitle",
+          "Value": "UnitSubtitle/AP_RoachCorpser"
+        }
+      ]
+    },
+    {
+      "id": "AP_RoachVile",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Roach,Subtitle",
+          "Value": "UnitSubtitle/AP_RoachVile"
+        }
+      ]
+    },
+    {
+      "id": "AP_RoachVileCorpser",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Roach,Subtitle",
+          "Value": "UnitSubtitle/AP_RoachVileCorpser"
+        }
+      ]
+    }
+  ],
+  "AP_Ultralisk": [
+    {
+      "id": "AP_BaseZergGroundArmors",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeArmorLevel",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_ChitinousPlating",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeArmor",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_UltraliskOrganicCarapace",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeStart",
+          "Value": "100"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSTorrasque",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Ultralisk,Subtitle",
+          "Value": "UnitSubtitle/AP_UltraliskTorrasque"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSNoxious",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Ultralisk,Subtitle",
+          "Value": "UnitSubtitle/AP_UltraliskNoxious"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSNoxiousTorrasque",
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Ultralisk,Subtitle",
+          "Value": "UnitSubtitle/AP_UltraliskNoxiousTorrasque"
+        }
+      ]
+    },
+    {
+      "id": "AP_AnabolicSynthesis",
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ultralisk,Speed",
+          "Value": "0.687500"
+        }
+      ]
+    },
+    {
+      "id": "AP_ResourceEfficiencyUltralisk",
+      "effects": [
+        {
+          "Operation": "Subtract",
+          "Reference": "Unit,AP_Ultralisk,CostResource[Minerals]",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Ultralisk,Food",
+          "Value": "2"
+        }
+      ]
+    }
+  ],
+  "selected": [
+    {
+      "id": "AP_PunisherGrenades",
+      "parent": null,
+      "effects": []
+    },
+    {
+      "id": "AP_JackhammerConcussionGrenades",
+      "parent": null,
+      "effects": []
+    },
+    {
+      "id": "AP_MarauderStimpack",
+      "parent": null,
+      "effects": []
+    },
+    {
+      "id": "AP_MarauderLifeBoost",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Unit,AP_Marauder,LifeMax",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_Marauder,LifeStart",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_HammerSecurity,LifeMax",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_HammerSecurity,LifeStart",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_MarauderMengsk,LifeMax",
+          "Value": "25"
+        },
+        {
+          "Reference": "Unit,AP_MarauderMengsk,LifeStart",
+          "Value": "25"
+        }
+      ]
+    },
+    {
+      "id": "AP_ReaperU238Rounds",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Weapon,AP_P38ScytheGuassPistol,Range",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Weapon,AP_P38ScytheGuassPistolAir,Range",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Effect,AP_P38ScytheGuassPistol,AttributeBonus[Light]",
+          "Value": "3.000000"
+        },
+        {
+          "Reference": "Weapon,AP_MercReaperP38ScytheGuassPistol,Range",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Weapon,AP_MercReaperP38ScytheGuassPistolAir,Range",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Effect,AP_MercReaperP38ScytheGuassPistol,AttributeBonus[Light]",
+          "Value": "3.000000"
+        },
+        {
+          "Reference": "Weapon,AP_RG_MengskReaperP38EdgeGuassPistol,Range",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Weapon,AP_RG_MengskReaperP38ScytheGuassPistolFlightMode,Range",
+          "Value": "1.000000"
+        },
+        {
+          "Reference": "Effect,AP_RG_ReaperMengskP38ScytheGuassPistol2,AttributeBonus[Light]",
+          "Value": "3.000000"
+        }
+      ]
+    },
+    {
+      "id": "AP_ReaperSpiderMines",
+      "parent": null,
+      "effects": []
+    },
+    {
+      "id": "AP_ExtraMines",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Abil,AP_VultureSpiderMines,Cost[0].Charge.CountMax",
+          "Value": "2.000000"
+        },
+        {
+          "Reference": "Abil,AP_VultureSpiderMines,Cost[0].Charge.CountStart",
+          "Value": "2.000000"
+        }
+      ]
+    },
+    {
+      "id": "AP_RegenerativeBioSteel",
+      "parent": null,
+      "effects": [
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SCV,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SCV,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Hellion,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Hellion,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_HellionTank,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_HellionTank,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTank,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankSieged,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankSieged,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankSiegedTransportable,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankSiegedTransportable,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Thor,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorAP,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorAP,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercThor,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercThor,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercThorAP,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercThorAP,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Diamondback,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Goliath,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Predator,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Predator,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeBreaker,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeBreaker,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeBreakerSieged,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeBreakerSieged,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeBreakerSiegedTransportable,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeBreakerSiegedTransportable,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingAssault,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingAssault,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingFighter,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingFighter,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Banshee,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Medivac,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Medivac,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Battlecruiser,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Raven,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ScienceVessel,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ScienceVessel,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Hercules,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Hercules,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SpartanCompany,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SpartanCompany,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_HelsAngelAssault,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_HelsAngelAssault,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_HelsAngelFighter,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_HelsAngelFighter,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_DukesRevenge,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_DukesRevenge,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_DuskWing,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_DuskWing,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Wraith,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Wraith,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercWraith,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercWraith,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Liberator,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Liberator,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_LiberatorAG,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_LiberatorAG,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercLiberator,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercLiberator,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercLiberatorAG,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_MercLiberatorAG,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ValkyrieSCBW,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ValkyrieSCBW,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BrynhildFighter,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BrynhildFighter,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BrynhildAssault,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BrynhildAssault,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WidowMine,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WidowMine,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WidowMineBurrowed,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WidowMineBurrowed,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Cyclone,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_Cyclone,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WarHound,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WarHound,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BattlecruiserMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BattlecruiserMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingMengskAssault,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingMengskAssault,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingMengskFighter,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_VikingMengskFighter,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankMengskSieged,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankMengskSieged,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankMengskSiegedTransportable,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_SiegeTankMengskSiegedTransportable,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorMengskAP,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorMengskAP,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorMengskSieged,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_ThorMengskSieged,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_GoliathMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_GoliathMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_LiberatorMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_LiberatorMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_LiberatorMengskAG,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_LiberatorMengskAG,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WraithMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_WraithMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BansheeMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_BansheeMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_HellionMengskTank,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_HellionMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_HellionMengskTank,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_HellionMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_DiamondbackMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_DiamondbackMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_PredatorMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_PredatorMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_MedivacMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_MedivacMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_WarhoundMengsk,LifeRegenDelay",
+          "Value": "3.000000"
+        },
+        {
+          "Operation": "Set",
+          "Reference": "Unit,AP_RG_WarhoundMengsk,LifeRegenRate",
+          "Value": "0.601500"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSHardenedCarapace",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,LifeArmor",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_RoachBurrowed,LifeArmor",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_MercRoach,LifeArmor",
+          "Value": "1"
+        },
+        {
+          "Reference": "Unit,AP_MercRoachBurrowed,LifeArmor",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "id": "AP_HotSOrganicCarapace",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Unit,AP_Roach,LifeRegenRate",
+          "Value": "2.000000"
+        },
+        {
+          "Reference": "Unit,AP_RoachBurrowed,LifeRegenRate",
+          "Value": "2.000000"
+        },
+        {
+          "Reference": "Unit,AP_MercRoach,LifeRegenRate",
+          "Value": "2.000000"
+        },
+        {
+          "Reference": "Unit,AP_MercRoachBurrowed,LifeRegenRate",
+          "Value": "2.000000"
+        }
+      ]
+    },
+    {
+      "id": "AP_ChitinousPlating",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeArmor",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_UltraliskBurrowed,LifeArmor",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_UltraliskResourceEfficiency,LifeArmor",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_MercUltralisk,LifeArmor",
+          "Value": "2"
+        },
+        {
+          "Reference": "Unit,AP_MercUltraliskBurrowed,LifeArmor",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "id": "AP_UltraliskOrganicCarapace",
+      "parent": null,
+      "effects": [
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_Ultralisk,LifeStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_UltraliskBurrowed,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_UltraliskBurrowed,LifeStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_UltraliskResourceEfficiency,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_UltraliskResourceEfficiency,LifeStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_MercUltralisk,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_MercUltralisk,LifeStart",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_MercUltraliskBurrowed,LifeMax",
+          "Value": "100"
+        },
+        {
+          "Reference": "Unit,AP_MercUltraliskBurrowed,LifeStart",
+          "Value": "100"
+        }
+      ]
+    }
+  ]
+}

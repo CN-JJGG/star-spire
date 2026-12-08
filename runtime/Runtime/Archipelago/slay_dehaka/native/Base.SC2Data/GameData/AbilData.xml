@@ -1,0 +1,2191 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+  <CAbilMorph id="AP_DH_BurrowDehakaDroneDown">
+    <AbilSetId value="BrwD"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <ActorKey value="BurrowDown"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_BurrowDown"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaDroneBurrowed"/>
+      <CollideRange value="0"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_BurrowDehakaDroneDown"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowDehakaDroneUp">
+    <AbilSetId value="BrwU"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <ActorKey value="BurrowUp"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaDrone"/>
+      <RandomDelayMax value="0.25"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Duration" value="0.4443"/>
+      </SectionArray>
+    </InfoArray>
+    <AutoCastValidatorArray index="0" value="TargetNotChangeling"/>
+    <Name value="Abil/Name/AP_DH_BurrowDehakaDroneUp"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowDehakaRavasaurDown">
+    <AbilSetId value="BrwD"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <ActorKey value="BurrowDown"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_BurrowDown"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <Flags index="Interruptible" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnorePlacement" value="0"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaRavasaurBurrowed"/>
+      <RandomDelayMax value="0.1"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1.5556"/>
+      </SectionArray>
+      <SectionArray index="Collide">
+        <DurationArray index="Delay" value="1.5556"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="1.5556"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_BurrowDehakaRavasaurDown"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowDehakaRavasaurUp">
+    <AbilSetId value="BrwU"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <ActorKey value="BurrowUp"/>
+    <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral,Air,Missile,Stasis,Dead,Hidden"/>
+    <AutoCastRange value="2"/>
+    <AutoCastCountMin value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaRavasaur"/>
+      <RandomDelayMax value="0.1"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1.4443"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Duration" value="1.4443"/>
+      </SectionArray>
+    </InfoArray>
+    <AutoCastValidatorArray index="0" value="TargetNotChangeling"/>
+    <Name value="Abil/Name/AP_DH_BurrowDehakaRavasaurUp"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowDehakaUltraliskLevel3Down">
+    <AbilSetId value="BrwD"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <ActorKey value="BurrowDown"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_BurrowDown"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaUltraliskLevel3Burrowed"/>
+      <RandomDelayMax value="0.25"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="2"/>
+      </SectionArray>
+      <SectionArray index="Collide">
+        <DurationArray index="Delay" value="1.5"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="1.8332"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_BurrowDehakaUltraliskLevel3Down"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowDehakaUltraliskLevel3Up">
+    <AbilSetId value="BrwU"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <ActorKey value="BurrowUp"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaUltraliskLevel3"/>
+      <RandomDelayMax value="0.5"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="2"/>
+      </SectionArray>
+    </InfoArray>
+    <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral,Air,Missile,Stasis,Dead,Hidden"/>
+    <AutoCastRange value="2"/>
+    <AutoCastCountMin value="1"/>
+    <AutoCastValidatorArray index="0" value="TargetNotChangeling"/>
+    <Name value="Abil/Name/AP_DH_BurrowDehakaUltraliskLevel3Up"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowImpalerDehakaDown">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_BurrowDown"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <ActorKey value="BurrowDown"/>
+    <AbilSetId value="BrwDb"/>
+    <Flags index="Interruptible" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_ImpalerDehakaBurrowed"/>
+      <RandomDelayMax value="0.25"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="2"/>
+      </SectionArray>
+      <SectionArray index="Collide">
+        <DurationArray index="Delay" value="1.8332"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="1.8332"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_BurrowImpalerDehakaDown"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_BurrowImpalerDehakaUp">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <ActorKey value="BurrowUp"/>
+    <AbilSetId value="BrwUb"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_ImpalerDehaka"/>
+      <RandomDelayMax value="0.5"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_BurrowImpalerDehakaUp"/>
+  </CAbilMorph>
+  <CAbilEffectTarget id="AP_DH_CarryCarcass">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_CarryCarcassCreatePersistent"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Flags index="ReExecutable" value="1"/>
+    <Flags index="Smart" value="1"/>
+    <TargetFilters index="0" value="-;Ally,Enemy,Structure"/>
+    <Range index="0" value="0.5"/>
+    <RangeSlop value="4"/>
+    <SmartValidatorArray index="0" value="AP_DH_IsMediumTastyCorpse"/>
+    <AINotifyEffect value="AP_DH_CarryCarcassCreatePersistent"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_CarryCarcass"/>
+    </CmdButtonArray>
+    <ValidatedArray index="Approach" value="0"/>
+    <Name value="Abil/Name/AP_DH_CarryCarcass"/>
+  </CAbilEffectTarget>
+  <CAbilEffectInstant id="AP_DH_CommanderPrestigeDehakaPackLeadersRetreat">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_TimedLifeFate"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_CommanderPrestigeDehakaPackLeadersRetreat"/>
+      <Requirements value="AP_DH_CommanderPrestigeDehakaPackLeaders"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_CommanderPrestigeDehakaPackLeadersRetreat"/>
+  </CAbilEffectInstant>
+  <CAbilMorph id="AP_DH_CoopDehakaGlevigEggMorphHydralisk">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnoreFood" value="1"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_PrimalHydralisk"/>
+      <RandomDelayMax value="0.37"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="5"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Duration" value="5"/>
+        <EffectArray index="Start" value="AP_DH_PermanentSuppressFoodUsed"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="5"/>
+        <EffectArray index="Finish" value="AP_DH_DehakaGlevigEggSummonTimedLifeAB"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_CoopDehakaGlevigEggMorphHydralisk"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_CoopDehakaGlevigEggMorphRoach">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnoreFood" value="1"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_PrimalRoach"/>
+      <RandomDelayMax value="0.37"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="5"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Duration" value="5"/>
+        <EffectArray index="Start" value="AP_DH_PermanentSuppressFoodUsed"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="5"/>
+        <EffectArray index="Finish" value="AP_DH_DehakaGlevigEggSummonTimedLifeAB"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_CoopDehakaGlevigEggMorphRoach"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_CoopDehakaGlevigEggMorphZergling">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="BurrowUp"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnoreFood" value="1"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_PrimalZergling"/>
+      <RandomDelayMax value="0.37"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="5"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Duration" value="5"/>
+        <EffectArray index="Start" value="AP_DH_PermanentSuppressFoodUsed"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="5"/>
+        <EffectArray index="Finish" value="AP_DH_DehakaGlevigEggSummonTimedLifeAB"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_CoopDehakaGlevigEggMorphZergling"/>
+  </CAbilMorph>
+  <CAbilEffectInstant id="AP_DH_CoopMurvarSpawnCreepers">
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Arc value="360"/>
+    <AutoCastFilters value="Visible;Player,Ally,Neutral"/>
+    <AutoCastRange value="12"/>
+    <AutoCastValidatorArray index="0" value="AP_DH_EnemiesWithin12"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_CoopMurvarSpawnCreepers"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_CoopMurvarSpawnCreepers"/>
+  </CAbilEffectInstant>
+  <CAbilBehavior id="AP_DH_DehakaAirAttackUpgrade">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="On">
+      <DefaultButtonFace value="AP_DH_DehakaAirAttackUpgrade"/>
+    <Requirements value="AP_DH_ShopSkill_AirAttack_Purchased"/><Flags index="IgnoreUser" value="1"/></CmdButtonArray>
+    <CmdButtonArray index="Off">
+      <DefaultButtonFace value="Cancel"/>
+      <Flags index="IgnoreUser" value="1"/>
+    <Requirements value="AP_DH_ShopSkill_AirAttack_Purchased"/></CmdButtonArray>
+    <Flags index="Toggle" value="1"/>
+    <Flags index="ToggledOn" value="0"/>
+    <Flags index="Transient" value="1"/>
+    <BehaviorArray index="0" value="AP_DH_DehakaAirAttackUpgrade"/>
+    <Name value="Abil/Name/AP_DH_DehakaAirAttackUpgrade"/>
+  <Levels value="1"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilBehavior>
+  <CAbilBehavior id="AP_DH_DehakaArmorUpgrade">
+    <CmdButtonArray index="On">
+      <DefaultButtonFace value="AP_DH_LearnDehakaArmorUpgrade"/>
+    <Requirements value="AP_DH_ShopSkill_Armor_Purchased"/><Flags index="IgnoreUser" value="1"/></CmdButtonArray>
+    <CmdButtonArray index="Off">
+      <DefaultButtonFace value="Cancel"/>
+      <Flags index="IgnoreUser" value="1"/>
+    <Requirements value="AP_DH_ShopSkill_Armor_Purchased"/></CmdButtonArray>
+    <Flags index="Toggle" value="1"/>
+    <Flags index="ToggledOn" value="0"/>
+    <Flags index="Transient" value="1"/>
+    <BehaviorArray index="0" value="AP_DH_DehakaArmorUpgrade1"/>
+    <Name value="Abil/Name/AP_DH_DehakaArmorUpgrade"/>
+  <Levels value="1"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilBehavior>
+  <CAbilMorphPlacement id="AP_DH_DehakaBarracksRoot" unit="DehakaBarracks">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_PrimalBuildingRoot"/>
+    </CmdButtonArray>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="RallyReset" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaBarracks"/>
+      <CollideRange value="0"/>
+      <SectionArray index="Abils">
+        <DurationArray index="Delay" value="2"/>
+      <DurationArray index="Duration" value="0"/></SectionArray>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1.5"/>
+      </SectionArray>
+      <SectionArray index="Facing">
+        <DurationArray index="Duration" value="0.5"/>
+      <DurationArray index="Delay" value="0"/></SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="0.733"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="2"/>
+      <DurationArray index="Duration" value="0"/></SectionArray>
+    <SectionArray index="Collide"><DurationArray index="Delay" value="0"/><DurationArray index="Duration" value="0"/></SectionArray></InfoArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Name value="Abil/Name/AP_DH_DehakaBarracksRoot"/>
+  <Flags index="DisableAbils" value="0"/></CAbilMorphPlacement>
+  <CAbilTrain id="AP_DH_DehakaBarracksTrainEgg">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Structures"/>
+    <Flags index="UnitOrderQueue" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <Range value="5"/>
+    <InfoArray index="Train1">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaZergling"/>
+        <Flags index="ToSelection" value="1"/>
+        <Requirements value="AP_DH_UnitUnlocked_0_Req_da39a3ee"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaTrainEggZergling"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train2">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaRoach"/>
+        <Requirements value="AP_DH_UnitUnlocked_1_Req_1e997718"/>
+        <Flags index="ToSelection" value="1"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaTrainEggRoach"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train3">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaHydralisk"/>
+        <Requirements value="AP_DH_UnitUnlocked_2_Req_1e997718"/>
+        <Flags index="ToSelection" value="1"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaTrainEggHydralisk"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train4">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaSwarmHost"/>
+        <Requirements value="AP_DH_UnitUnlocked_7_Req_4ec3dfed"/>
+        <Flags index="ToSelection" value="1"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaTrainEggSwarmHost"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train5">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaUltralisk"/>
+        <Requirements value="AP_DH_UnitUnlocked_4_Req_6fd57b76"/>
+        <Flags index="ToSelection" value="1"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaTrainEggUltralisk"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaBarracksTrainEgg"/>
+  </CAbilTrain>
+  <CAbilMorph id="AP_DH_DehakaBarracksUproot" unit="DehakaBarracksUprooted">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_PrimalBuildingUproot"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="RallyReset" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaBarracksUprooted"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1.5"/>
+      <DurationArray index="Delay" value="0"/></SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Delay" value="0.6"/>
+        <DurationArray index="Duration" value="1.0332"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="2"/>
+      <DurationArray index="Duration" value="0"/></SectionArray>
+    <SectionArray index="Abils"><DurationArray index="Delay" value="2"/><DurationArray index="Duration" value="0"/></SectionArray><SectionArray index="Collide"><DurationArray index="Delay" value="0"/><DurationArray index="Duration" value="0"/></SectionArray><SectionArray index="Facing"><DurationArray index="Delay" value="0"/><DurationArray index="Duration" value="0"/></SectionArray></InfoArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Name value="Abil/Name/AP_DH_DehakaBarracksUproot"/>
+  <Flags index="DisableAbils" value="0"/></CAbilMorph>
+  <CAbilEffectInstant id="AP_DH_DehakaConcoonEatSearch">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_HybridConsumeZerg"/>
+      <Requirements value="AP_DH_NotHaveDehakaDisableCoopReviveEat"/>
+    </CmdButtonArray>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="0.0625"/>
+      </Cooldown>
+    </Cost>
+    <Name value="Abil/Name/AP_DH_DehakaConcoonEatSearch"/>
+  </CAbilEffectInstant>
+  <CAbilEffectTarget id="AP_DH_DehakaConsume">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaConsumeLaunchMissile"/>
+    <Flags index="NoDeceleration" value="1"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="0.125"/>
+      </Cooldown>
+    </Cost>
+    <TargetFilters index="0" value="Visible;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <Range index="0" value="6"/>
+    <Range index="1" value="9"/>
+    <Range index="2" value="12"/>
+    <UninterruptibleArray index="Prep" value="1"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaConsume"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaConsume"/>
+  <Levels value="3"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilEffectTarget>
+  <CAbilTransport id="AP_DH_DehakaCoopReviveEat">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Load">
+      <DefaultButtonFace value="MedivacLoad"/>
+      <Flags index="IgnoreUser" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="UnloadAll">
+      <Flags index="Hidden" value="1"/>
+      <Flags index="IgnoreUser" value="1"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="UnloadAt">
+      <DefaultButtonFace value="MedivacUnloadAll"/>
+      <Flags index="IgnoreUser" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="UnloadUnit">
+      <DefaultButtonFace value="AP_DH_ConsumeDrone"/>
+      <Flags index="IgnoreUser" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="LoadAll">
+      <DefaultButtonFace value="AP_DH_SICommandCenterLoad"/>
+      <Flags index="IgnoreUser" value="1"/>
+      <Flags index="ShowInGlossary" value="0"/>
+    </CmdButtonArray>
+    <Flags index="CargoDeath" value="1"/>
+    <Flags index="ShowCargoSize" value="0"/>
+    <Flags index="ShowStatus" value="0"/>
+    <MaxCargoCount value="5"/>
+    <MaxCargoSize value="1"/>
+    <TotalCargoSpace value="5"/>
+    <LoadCargoBehavior value="AP_DH_DehakaCoopReviveEatKill"/>
+    <UnloadPeriod value="1"/>
+    <LoadValidatorArray index="0" value="AP_DH_DehakaCoopReviveEatUnitType"/>
+    <LoadPeriod value="0.125"/>
+    <Range value="0"/>
+    <Name value="Abil/Name/AP_DH_DehakaCoopReviveEat"/>
+  </CAbilTransport>
+  
+  <CAbilEffectTarget id="AP_DH_DehakaDakrunTopBar">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaDakrunTopBarCU"/>
+    <Cost index="0">
+      <Cooldown>
+        <Location value="Player"/>
+        <TimeUse value="360"/>
+      </Cooldown>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+    </Cost>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CursorEffect index="0" value="AP_DH_DakrunSpawningTargetSearch"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaDakrunTopBar"/>
+      <Requirements value="AP_DH_DehakaDakrunSummonReady"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaDakrunTopBar"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_DehakaDeepTunnel">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaDeepTunnelCU"/>
+    <Flags index="BestUnit" value="0"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="60"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CastIntroTime index="0" value="0"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <ProgressButtonArray index="Cast" value="AP_DH_DehakaDeepTunnel"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaDeepTunnel"/>
+      <Flags index="ToSelection" value="1"/>
+    <Requirements value="AP_DH_ShopSkill_Tunnel_Purchased"/></CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaDeepTunnel"/>
+  <Levels value="1"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilEffectTarget>
+  <CAbilBehavior id="AP_DH_DehakaDetector">
+    <CmdButtonArray index="On">
+      <DefaultButtonFace value="AP_DH_DehakaDetector"/>
+    <Requirements value="AP_DH_ShopSkill_Detector_Purchased"/><Flags index="IgnoreUser" value="1"/></CmdButtonArray>
+    <CmdButtonArray index="Off">
+      <DefaultButtonFace value="Cancel"/>
+      <Flags index="IgnoreUser" value="1"/>
+    <Requirements value="AP_DH_ShopSkill_Detector_Purchased"/></CmdButtonArray>
+    <Flags index="Toggle" value="1"/>
+    <Flags index="ToggledOn" value="0"/>
+    <Flags index="Transient" value="1"/>
+    <BehaviorArray index="0" value="AP_DH_DehakaDetectorPassive"/>
+    <Name value="Abil/Name/AP_DH_DehakaDetector"/>
+  <Levels value="1"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilBehavior>
+  <CAbilBuild id="AP_DH_DehakaDroneMorph">
+    <EditorCategories value="AbilityorEffectType:MorphsandBurrows"/>
+    <FlagArray index="PeonHide" value="1"/>
+    <FlagArray index="PeonKillFinish" value="1"/>
+    <FlagArray index="RangeIncludesBuilding" value="0"/>
+    <InfoArray index="Build1">
+      <Unit value="AP_DH_DehakaHatchery"/>
+      <Time value="100"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaHatchery"/>
+      </Button>
+    </InfoArray>
+    <InfoArray index="Build2">
+      <Unit value="AP_DH_DehakaBarracks"/>
+      <Time value="60"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaBarracks"/>
+      </Button>
+    </InfoArray>
+    <InfoArray index="Build3">
+      <Unit value="AP_DH_DehakaGlevigStructure"/>
+      <Time value="90"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaGlevigStructure"/>
+        <Requirements value="AP_DH_DehakaGlevigBuild"/>
+      </Button>
+    </InfoArray>
+    <InfoArray index="Build4">
+      <Unit value="AP_DH_DehakaMurvarStructure"/>
+      <Time value="120"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaMurvarStructure"/>
+        <Requirements value="AP_DH_DehakaMurvarBuild"/>
+      </Button>
+    </InfoArray>
+    <InfoArray index="Build5">
+      <Unit value="AP_DH_DehakaDakrunStructure"/>
+      <Time value="120"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaDakrunStructure"/>
+        <Requirements value="AP_DH_DehakaDakrunBuild"/>
+      </Button>
+    </InfoArray>
+    <InfoArray index="Build6">
+      <Unit value="AP_DH_DehakaNydusDestroyer"/>
+      <Time value="40"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaNydusDestroyer"/>
+        <Requirements value="AP_DH_HaveDehakaGlevigStructure"/>
+      </Button>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaDroneMorph"/>
+    <InfoArray index="Build7" Unit="AP_Extractor" Time="30">
+      <Button DefaultButtonFace="AP_Extractor" Requirements="AP_HideExtractor"/>
+      <ValidatorArray value="HasVespene"/>
+    </InfoArray>
+  </CAbilBuild>
+  <CAbilEffectTarget id="AP_DH_DehakaGlevigFirebreath">
+    <Alignment value="Negative"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_Proc106_Cast_AP_DH_DehakaGlevigFirebreath0"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="DeferCooldown" value="1"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <TargetSorts>
+      <RequestCount value="1"/>
+      <SortArray index="0" value="TSLifeLargestFirst"/>
+    </TargetSorts>
+    <Range index="0" value="9"/>
+    <RangeSlop value="16"/>
+    <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral,Item,Buried,Stasis,Dead,Hidden,Invulnerable"/>
+    <AutoCastRange value="9"/>
+    <AutoCastValidatorArray index="0" value="AP_DH_TargetHasHealthGTE150"/>
+    <FinishTime index="0" value="1.5"/>
+    <CancelableArray index="Channel" value="1"/>
+    <UninterruptibleArray index="Approach" value="1"/>
+    <UninterruptibleArray index="Prep" value="1"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_YagdraFirebreath"/>
+      <State value="Restricted"/>
+    </CmdButtonArray>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="6"/>
+      </Cooldown>
+    </Cost>
+    <PreEffectBehavior>
+      <Behavior value="AP_DH_GlevigUnturnable"/>
+      <Count value="1"/>
+      <Duration value="6"/>
+    </PreEffectBehavior>
+    <Name value="Abil/Name/AP_DH_DehakaGlevigFirebreath"/>
+  </CAbilEffectTarget>
+  
+  <CAbilBuild id="AP_DH_DehakaGlevigTopBar">
+    <InfoArray index="Build1">
+      <Unit value="AP_DH_DehakaGlevig"/>
+      <Time value="0.0625"/>
+      <Cooldown>
+        <Location value="Player"/>
+        <TimeUse value="360"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaGlevigTopBar"/>
+        <Requirements value="AP_DH_DehakaGlevigSummonReady"/>
+      </Button>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+    </InfoArray>
+    <Range value="500"/>
+    <FlagArray index="IgnoreUnitCost" value="1"/>
+    <FlagArray index="PeonMaintained" value="0"/>
+    <EffectArray index="Start" value="AP_DH_DehakaGlevigTopBarInitialSet"/>
+    <Name value="Abil/Name/AP_DH_DehakaGlevigTopBar"/>
+  </CAbilBuild>
+  <CAbilMorph id="AP_DH_DehakaGuardianFightMorphToDehakaGuardian">
+    <AbilSetId value="FighterMode"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="FighterMode"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaGuardian"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Collide">
+        <DurationArray index="Delay" value="1"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaGuardianFightMorphToDehakaGuardian"/>
+  </CAbilMorph>
+  <CAbilEffectTarget id="AP_DH_DehakaGuardianMineCharge">
+    <Alignment value="Negative"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Cost index="0">
+      <Cooldown>
+        <Link value="DehakaGuardianMineCharge"/>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="9"/>
+    <CastOutroTime index="0" value="0.35"/>
+    <TargetFilters index="0" value="Ground,Visible;Self,Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaGuardianMineCharge"/>
+      <State value="Restricted"/>
+      <Requirements value="AP_DH_HaveDehakaGuardianExplosiveBomb"/>
+    </CmdButtonArray>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <TargetSorts>
+      <RequestCount value="1"/>
+      <SortArray index="0" value="TSDistance"/>
+    </TargetSorts>
+    <AutoCastFilters value="Ground,Visible;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AutoCastRange value="9"/>
+    <Effect index="0" value="AP_DH_DehakaGuardianMineChargeLaunch"/>
+    <Name value="Abil/Name/AP_DH_DehakaGuardianMineCharge"/>
+  </CAbilEffectTarget>
+  <CAbilBuild id="AP_DH_DehakaHatcheryBuild">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <FlagArray index="PeonMaintained" value="0"/>
+    <FlagArray index="RangeIncludesBuilding" value="0"/>
+    <InfoArray index="Build1">
+      <Unit value="AP_Extractor"/>
+      <Time value="30"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_BuildDehakaExtractor"/>
+      </Button>
+      <ValidatorArray index="0" value="HasVespene"/>
+    </InfoArray>
+    <Range value="9"/>
+    <EffectArray index="Start" value="AP_CreepTumorLaunchMissile"/>
+    <Name value="Abil/Name/AP_DH_DehakaHatcheryBuild"/>
+  </CAbilBuild>
+  
+  <CAbilMorphPlacement id="AP_DH_DehakaHatcheryRoot" unit="DehakaHatchery">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_PrimalBuildingRoot"/>
+    </CmdButtonArray>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="RallyReset" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaHatchery"/>
+      <CollideRange value="0"/>
+      <SectionArray index="Abils">
+        <DurationArray index="Delay" value="2"/>
+      <DurationArray index="Duration" value="0"/></SectionArray>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1.5"/>
+      </SectionArray>
+      <SectionArray index="Facing">
+        <DurationArray index="Duration" value="0.5"/>
+      <DurationArray index="Delay" value="0"/></SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="0.733"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="2"/>
+      <DurationArray index="Duration" value="0"/></SectionArray>
+    <SectionArray index="Collide"><DurationArray index="Delay" value="0"/><DurationArray index="Duration" value="0"/></SectionArray></InfoArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Name value="Abil/Name/AP_DH_DehakaHatcheryRoot"/>
+  <Flags index="DisableAbils" value="0"/></CAbilMorphPlacement>
+  <CAbilTrain id="AP_DH_DehakaHatcheryTrainEgg">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Structures"/>
+    <Flags index="UnitOrderQueue" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <Range value="5"/>
+    <InfoArray index="Train1">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="3"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaDrone"/>
+        <Flags index="ToSelection" value="1"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaTrainEggDrone"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaHatcheryTrainEgg"/>
+    <InfoArray index="Train2">
+      <Effect value="AP_DH_DehakaTrainInitialSet"/>
+      <Rotation value="Source"/>
+      <Charge>
+        <CountMax value="5"/>
+        <CountStart value="3"/>
+        <CountUse value="1"/>
+        <Location value="Unit"/>
+        <TimeStart value="16"/>
+        <TimeUse value="16"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <TimeStart value="20"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_Drone"/>
+        <Flags index="ToSelection" value="1"/>
+      </Button>
+      <Unit index="0" value="AP_DH_NormalDroneEgg"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+  </CAbilTrain>
+  <CAbilMorph id="AP_DH_DehakaHatcheryUproot" unit="DehakaHatcheryUprooted">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_PrimalBuildingUproot"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="RallyReset" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaHatcheryUprooted"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1.5"/>
+      <DurationArray index="Delay" value="0"/></SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Delay" value="0.6"/>
+        <DurationArray index="Duration" value="1.0332"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="2"/>
+      <DurationArray index="Duration" value="0"/></SectionArray>
+    <SectionArray index="Abils"><DurationArray index="Delay" value="2"/><DurationArray index="Duration" value="0"/></SectionArray><SectionArray index="Collide"><DurationArray index="Delay" value="0"/><DurationArray index="Duration" value="0"/></SectionArray><SectionArray index="Facing"><DurationArray index="Delay" value="0"/><DurationArray index="Duration" value="0"/></SectionArray></InfoArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Name value="Abil/Name/AP_DH_DehakaHatcheryUproot"/>
+  <Flags index="DisableAbils" value="0"/></CAbilMorph>
+  <CAbilEffectInstant id="AP_DH_DehakaIntimidatingRoar">
+    <EditorCategories value="AbilityorEffectType:Units,Race:PrimalZerg"/>
+    <Effect index="0" value="AP_DH_DehakaIntimidatingRoarSearch"/>
+    <Effect index="1" value="AP_DH_DehakaIntimidatingRoarSearchLv2"/>
+    <Effect index="2" value="AP_DH_DehakaIntimidatingRoarSearchLv3"/>
+    <Flags index="Transient" value="1"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="30"/>
+      </Cooldown>
+    </Cost>
+    <Cost index="1">
+      <Cooldown>
+        <TimeUse value="30"/>
+      </Cooldown>
+    </Cost>
+    <Cost index="2">
+      <Cooldown>
+        <TimeUse value="30"/>
+      </Cooldown>
+    </Cost>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaIntimidatingRoar"/>
+    <Requirements value="AP_DH_ShopSkill_Roar_Purchased"/></CmdButtonArray>
+    <CursorEffect index="0" value="AP_DH_DehakaIntimidatingRoar"/>
+    <CursorEffect index="1" value="AP_DH_DehakaIntimidatingRoarLv2"/>
+    <CursorEffect index="2" value="AP_DH_DehakaIntimidatingRoarLv3"/>
+    <LevelButtonTooltip index="0" value="Button/Tooltip/AP_DH_DehakaIntimidatingRoar"/>
+    <LevelButtonTooltip index="1" value="Button/Tooltip/AP_DH_DehakaIntimidatingRoar"/>
+    <Name value="Abil/Name/AP_DH_DehakaIntimidatingRoar"/>
+  <Levels value="3"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilEffectInstant>
+  <CAbilEffectTarget id="AP_DH_DehakaLeapStomp">
+    <EditorCategories value="AbilityorEffectType:Units,Race:PrimalZerg"/>
+    <Effect index="0" value="AP_DH_DehakaLeapStompPlacementCU"/>
+    <Flags index="AbortOnAllianceChange" value="0"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Cost index="1">
+      <Cooldown>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Cost index="2">
+      <Cooldown>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="6"/>
+    <Range index="1" value="12"/>
+    <Range index="2" value="12"/>
+    <CursorEffect index="0" value="AP_DH_DehakaStompSearchC"/>
+    <LevelButtonTooltip index="0" value="Button/Tooltip/AP_DH_DehakaLeapStomp"/>
+    <LevelButtonTooltip index="1" value="Button/Tooltip/AP_DH_DehakaLeapStomp"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaLeapStomp"/>
+    <Requirements value="AP_DH_ShopSkill_Leap_Purchased"/></CmdButtonArray>
+    <Arc value="299.9926"/>
+    <Name value="Abil/Name/AP_DH_DehakaLeapStomp"/>
+  <Levels value="3"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilEffectTarget>
+  
+  <CAbilMorph id="AP_DH_DehakaLocustFlyingMorphToGround">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaLocustSwoop"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <Flags index="WaitUntilStopped" value="0"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaLocust"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaLocustFlyingMorphToGround"/>
+  </CAbilMorph>
+  <CAbilEffectTarget id="AP_DH_DehakaLocustFlyingSwoopAttack">
+    <Alignment value="Negative"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaLocustFlyingSwoopCreatePrecursorOffset"/>
+    <Flags index="BestUnit" value="0"/>
+    <TargetFilters index="0" value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <Range index="0" value="6"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaLocustSwoop"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaLocustFlyingSwoopAttack"/>
+  </CAbilEffectTarget>
+  <CAbilMorph id="AP_DH_DehakaLocustMorphToAir">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="LocustMPFlyingSwoop"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="WaitUntilStopped" value="0"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaLocustFlying"/>
+      <SectionArray index="Mover">
+        <DurationArray index="Duration" value="0.5"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaLocustMorphToAir"/>
+  </CAbilMorph>
+  <CAbilBehavior id="AP_DH_DehakaMendingAura">
+    <CmdButtonArray index="On">
+      <DefaultButtonFace value="AP_DH_DehakaMendingAura"/>
+    <Requirements value="AP_DH_ShopSkill_Mending_Purchased"/><Flags index="IgnoreUser" value="1"/></CmdButtonArray>
+    <CmdButtonArray index="Off">
+      <DefaultButtonFace value="Cancel"/>
+      <Flags index="IgnoreUser" value="1"/>
+    <Requirements value="AP_DH_ShopSkill_Mending_Purchased"/></CmdButtonArray>
+    <Flags index="Toggle" value="1"/>
+    <Flags index="ToggledOn" value="0"/>
+    <Flags index="Transient" value="1"/>
+    <BehaviorArray index="0" value="AP_DH_DehakaMendingAuraCaster"/>
+    <BehaviorArray index="1" value="AP_DH_DehakaMendingAuraCaster"/>
+    <BehaviorArray index="2" value="AP_DH_DehakaMendingAuraCaster"/>
+    <LevelButtonOffTooltip index="0" value="Button/Tooltip/AP_DH_DehakaMendingAura"/>
+    <LevelButtonOffTooltip index="1" value="Button/Tooltip/AP_DH_DehakaMendingAura"/>
+    <Name value="Abil/Name/AP_DH_DehakaMendingAura"/>
+  <Levels value="3"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilBehavior>
+  <CAbilMorph id="AP_DH_DehakaMorphToPrimalSwarmHost">
+    <AbilSetId value="BrwU"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MorphToSwarmHostMP"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <ActorKey value="BurrowUp"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="RallyReset" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaPrimalSwarmHost"/>
+      <RandomDelayMax value="0.5"/>
+      <SectionArray index="Abils">
+        <DurationArray index="Delay" value="0.5"/>
+      </SectionArray>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaMorphToPrimalSwarmHost"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_DehakaMorphToPrimalSwarmHostBurrowed">
+    <AbilSetId value="BrwD"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MorphToSwarmHostBurrowedMP"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <ActorKey value="BurrowDown"/>
+    <Flags index="Interruptible" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="RallyReset" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaPrimalSwarmHostBurrowed"/>
+      <RallyResetPhase value="Delay"/>
+      <RandomDelayMax value="0.25"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="2.5"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="2.5"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaMorphToPrimalSwarmHostBurrowed"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_DehakaMorphToSwarmHost">
+    <AbilSetId value="BrwU"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MorphToSwarmHostMP"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <ActorKey value="BurrowUp"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="RallyReset" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaSwarmHost"/>
+      <RandomDelayMax value="0.5"/>
+      <SectionArray index="Abils">
+        <DurationArray index="Delay" value="0.5"/>
+      </SectionArray>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="0.5"/>
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaMorphToSwarmHost"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_DehakaMorphToSwarmHostBurrowed">
+    <AbilSetId value="BrwD"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MorphToSwarmHostBurrowedMP"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <ActorKey value="BurrowDown"/>
+    <Flags index="Interruptible" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnorePlacement" value="0"/>
+    <Flags index="RallyReset" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaSwarmHostBurrowed"/>
+      <RallyResetPhase value="Delay"/>
+      <RandomDelayMax value="0.25"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="2.5"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="2.5"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaMorphToSwarmHostBurrowed"/>
+  </CAbilMorph>
+  
+  <CAbilEffectTarget id="AP_DH_DehakaMurvarTopBar">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaMurvarTopBarCU"/>
+    <Cost index="0">
+      <Cooldown>
+        <Location value="Player"/>
+        <TimeUse value="360"/>
+      </Cooldown>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+    </Cost>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CursorEffect index="0" value="AP_DH_CoopMurvarLaunchPuddleSearch"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaMurvarTopBar"/>
+      <Requirements value="AP_DH_DehakaMurvarSummonReady"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaMurvarTopBar"/>
+  </CAbilEffectTarget>
+  <CAbilMorph id="AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk">
+    <AbilSetId value="FighterMode"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="FighterMode"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreFacing" value="1"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaMutaliskLevel3"/>
+      <SectionArray index="Actor">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Collide">
+        <DurationArray index="Delay" value="1"/>
+      </SectionArray>
+      <SectionArray index="Mover">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Duration" value="1"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaMutaliskFightMorphToDehakaMutalisk"/>
+  </CAbilMorph>
+  <CAbilMorph id="AP_DH_DehakaMutaliskRevive">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaMutalisk"/>
+    </CmdButtonArray>
+    <Flags index="BestUnit" value="1"/>
+    <Flags index="Birth" value="1"/>
+    <Flags index="DisableAbils" value="1"/>
+    <Flags index="FastBuild" value="1"/>
+    <Flags index="IgnoreFacing" value="1"/>
+    <Flags index="IgnoreFood" value="1"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Flags index="Produce" value="1"/>
+    <Flags index="Rally" value="1"/>
+    <Flags index="ShowProgress" value="1"/>
+    <Flags index="SuppressMovement" value="1"/>
+    <Flags index="WaitUntilStopped" value="0"/>
+    <InfoArray index="0">
+      <Unit value="AP_DH_DehakaMutaliskReviveEgg"/>
+      <RallyResetPhase value="Delay"/>
+      <SectionArray index="Abils">
+        <DurationArray index="Delay" value="0.5"/>
+      </SectionArray>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="0.5"/>
+      </SectionArray>
+      <SectionArray index="Facing">
+        <DurationArray index="Delay" value="0.5"/>
+        <EffectArray index="Finish" value="PostMorphHeal"/>
+      </SectionArray>
+    </InfoArray>
+    <InfoArray index="1">
+      <Score value="1"/>
+      <Unit value="AP_DH_DehakaMutaliskLevel3"/>
+      <SectionArray index="Abils">
+        <DurationArray index="Delay" value="9.5"/>
+      </SectionArray>
+      <SectionArray index="Actor">
+        <DurationArray index="Delay" value="9.5"/>
+      </SectionArray>
+      <SectionArray index="Stats">
+        <DurationArray index="Delay" value="9.5"/>
+        <EffectArray index="Finish" value="AP_DH_DehakaMutaliskReviveSet"/>
+      </SectionArray>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaMutaliskRevive"/>
+  </CAbilMorph>
+  <CAbilEffectTarget id="AP_DH_DehakaNydusDestroyerTimedNoFoodBeam">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaNydusDestroyerTimedNoFoodBeamCP"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="20"/>
+      </Cooldown>
+    </Cost>
+    <TargetFilters index="0" value="Visible;Self,Player,Ally,Stasis,Dead,Hidden,Invulnerable"/>
+    <Range index="0" value="9"/>
+    <Arc value="360"/>
+    <ArcSlop value="180"/>
+    <CancelableArray index="Channel" value="1"/>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <Flags index="DeferCooldown" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaNydusDestroyerTimedNoFoodBeam"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaNydusDestroyerTimedNoFoodBeam"/>
+  </CAbilEffectTarget>
+  <CAbilBuild id="AP_DH_DehakaNydusDestroyerTopBar">
+    <InfoArray index="Build1">
+      <Unit value="AP_DH_DehakaNydusDestroyerTimedNoFood"/>
+      <Time value="0.0625"/>
+      <Charge>
+        <CountMax value="3"/>
+        <CountUse value="1"/>
+        <Location value="Player"/>
+        <TimeStart value="120"/>
+        <TimeUse value="120"/>
+      </Charge>
+      <Cooldown>
+        <Location value="Player"/>
+      </Cooldown>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaNydusDestroyerTopBar"/>
+        <Requirements value="AP_DH_TopbarWurmReady"/>
+      </Button>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+    </InfoArray>
+    <Range value="500"/>
+    <FlagArray index="IgnoreUnitCost" value="1"/>
+    <FlagArray index="PeonMaintained" value="0"/>
+    <EffectArray index="Start" value="AP_DH_NydusDestroyerKnockbackSearch"/>
+    <Name value="Abil/Name/AP_DH_DehakaNydusDestroyerTopBar"/>
+  </CAbilBuild>
+  <CAbilRevive id="AP_DH_DehakaRevive">
+    <SharedFlags index="DisableWhileDead" value="0"/>
+    <SelfReviveCmd value="ReviveAtTarget1"/>
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="Revive1">
+      <DefaultButtonFace value="AP_KerriganRevive"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="ReviveAtTarget1">
+      <DefaultButtonFace value="AP_KerriganRevivePlacement"/>
+    </CmdButtonArray>
+    <Flags index="UnitOrderQueue" value="1"/>
+    <BaseInfo>
+      <Cooldown>
+        <Location value="Player"/>
+        <TimeUse value="0.1"/>
+      </Cooldown>
+    </BaseInfo>
+    <Effect value="AP_DH_DehakaReviveFirstTimeSet"/>
+    <Range value="10"/>
+    <Offset index="0" value="0,0"/>
+    <Alert value="AP_DH_KerriganReviveComplete"/>
+    <Name value="Abil/Name/AP_DH_DehakaRevive"/>
+  </CAbilRevive>
+  <CAbilEffectTarget id="AP_DH_DehakaSpawnCreeperTargeted">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaCreeperCreateSwitch"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="BestUnit" value="0"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaSpawnLocusts"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="30"/>
+      </Cooldown>
+    </Cost>
+    <AutoCastFilters value="Visible;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable"/>
+    <AutoCastRange value="12"/>
+    <AutoCastValidatorArray index="0" value="AP_DH_EnemiesWithin12"/>
+    <AbilSetId value="SpawnLocust"/>
+    <Name value="Abil/Name/AP_DH_DehakaSpawnCreeperTargeted"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_DehakaSpawnLocustsTargeted">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaLocustCreateSet"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="BestUnit" value="0"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaSpawnLocusts"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="30"/>
+      </Cooldown>
+    </Cost>
+    <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable"/>
+    <AutoCastRange value="14"/>
+    <AutoCastValidatorArray index="0" value="AP_DH_EnemiesWithin14"/>
+    <AbilSetId value="SpawnLocust"/>
+    <Name value="Abil/Name/AP_DH_DehakaSpawnLocustsTargeted"/>
+  </CAbilEffectTarget>
+  <CAbilTrain id="AP_DH_DehakaTrainEggMorphToDrone">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToDrone"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_DehakaTrainEggDrone"/>
+    <InfoArray index="Train1">
+      <Time value="17"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaDrone"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaDrone"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaTrainEggMorphToDrone"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilTrain id="AP_DH_DehakaTrainEggMorphToHydralisk">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToHydralisk"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_DehakaTrainEggHydralisk"/>
+    <InfoArray index="Train1">
+      <Time value="33"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaHydralisk"/>
+        <Requirements value="AP_DH_UnitUnlocked_2_Req_da39a3ee"/>
+      </Button>
+      <Unit index="0" value="AP_PrimalHydralisk"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaTrainEggMorphToHydralisk"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilTrain id="AP_DH_DehakaTrainEggMorphToRoach">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToRoach"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_DehakaTrainEggRoach"/>
+    <InfoArray index="Train1">
+      <Time value="27"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaRoach"/>
+        <Requirements value="AP_DH_UnitUnlocked_1_Req_da39a3ee"/>
+      </Button>
+      <Unit index="0" value="AP_PrimalRoach"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaTrainEggMorphToRoach"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilTrain id="AP_DH_DehakaTrainEggMorphToSwarmHost">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToSwarmHost"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_DehakaTrainEggSwarmHost"/>
+    <InfoArray index="Train1">
+      <Time value="40"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaSwarmHost"/>
+        <Requirements value="AP_DH_UnitUnlocked_7_Req_da39a3ee"/>
+      </Button>
+      <Unit index="0" value="AP_DH_DehakaSwarmHost"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaTrainEggMorphToSwarmHost"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilTrain id="AP_DH_DehakaTrainEggMorphToUltralisk">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToUltralisk"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_DehakaTrainEggUltralisk"/>
+    <InfoArray index="Train1">
+      <Time value="70"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Resource index="Vespene" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaUltralisk"/>
+        <Requirements value="AP_DH_UnitUnlocked_4_Req_da39a3ee"/>
+      </Button>
+      <Unit index="0" value="AP_PrimalUltralisk"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaTrainEggMorphToUltralisk"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilTrain id="AP_DH_DehakaTrainEggMorphToZergling">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToZergling"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_DehakaTrainEggZergling"/>
+    <InfoArray index="Train1">
+      <Time value="24"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_DehakaZergling"/>
+        <Requirements value="AP_DH_UnitUnlocked_0_Req_da39a3ee"/>
+      </Button>
+      <Unit index="0" value="AP_PrimalZergling"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_DehakaTrainEggMorphToZergling"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilEffectInstant id="AP_DH_DehakaTyrannozorFanOfKnives">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_DehakaTyrannozorFanOfKnivesSearch"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <Cost index="0">
+      <Charge>
+        <Link value="Abil/DehakaTyrannosaurFanOfKnives"/>
+      </Charge>
+      <Cooldown>
+        <Link value="Abil/DehakaTyrannosaurFanOfKnives"/>
+        <Location value="Unit"/>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Arc value="360"/>
+    <AutoCastRange value="2"/>
+    <AutoCastValidatorArray index="0" value="AP_DH_DehakaTyrannozorFanOfKnivesEnemiesNearby"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaTyrannozorFanOfKnives"/>
+      <Requirements value="AP_DH_HaveDehakaTyrannozorFanOfKnives"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaTyrannozorFanOfKnives"/>
+  </CAbilEffectInstant>
+  <CAbilEffectTarget id="AP_DH_DehakaUltraliskCrashingCharge">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_Module17_ChargeExecute"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Flags index="AutoCast" value="1"/>
+    <Flags index="AutoCastOn" value="1"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="10"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="9"/>
+    <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    <AutoCastRange value="9"/>
+    <AutoCastValidatorArray index="0" value="CasterNotHoldingPosition"/>
+    <AutoCastValidatorArray index="1" value="CasterIsAttacking"/>
+    <AutoCastValidatorArray index="2" value="AP_TargetNotHarmless"/>
+    <AutoCastValidatorArray index="3" value="AP_BurrowChargeMinimumRange"/>
+    <PrepTime index="0" value="0.5"/>
+    <FinishTime index="0" value="0.3"/>
+    <ShowProgressArray index="Prep" value="1"/>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <CursorEffect index="0" value="AP_DH_DehakaUltraliskCrashingChargeTargetSearch"/>
+    <ProgressButtonArray index="Prep" value="AP_DH_DehakaUltraliskCrashingCharge"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_DehakaUltraliskCrashingCharge"/>
+      <Requirements value="AP_DH_CommanderActive"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_DehakaUltraliskCrashingCharge"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_DroneCarcassHarvest">
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Activity value="UI/DroneCarcassHarvest/AP_DH_DroneCarcassHarvest"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Flags index="NoDeceleration" value="1"/>
+    <Flags index="ReExecutable" value="1"/>
+    <Flags index="Smart" value="1"/>
+    <TargetFilters index="0" value="Ground,Visible;Self,Enemy,Air,Structure,Missile,UnderConstruction,Dead,Hidden"/>
+    <Range index="0" value="0.3"/>
+    <SmartValidatorArray index="0" value="AP_DH_IsSpaceCowCorpse"/>
+    <CastIntroTime index="0" value="60"/>
+    <UseMarkerArray index="Approach" value="0"/>
+    <UseMarkerArray index="Prep" value="0"/>
+    <CancelableArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <ProgressButtonArray index="Cast" value="GatherZerg"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="GatherZerg"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <RangeSlop value="100"/>
+    <ValidatedArray index="Approach" value="0"/>
+    <Name value="Abil/Name/AP_DH_DroneCarcassHarvest"/>
+  </CAbilEffectTarget>
+  <CAbilTrain id="AP_DH_EvolveToLeviathanViper">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/Morphing/AP_DH_EvolveToLeviathanViper"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_LeviathanCocoon"/>
+    <InfoArray index="Train1">
+      <Time value="5"/>
+      <Alert value="AP_DH_MorphComplete_Leviathan"/>
+      <Button>
+        <DefaultButtonFace value="AP_DH_EvolveToLeviathan"/>
+        <Requirements value="AP_DH_LeviathanMorphAvailable"/>
+      </Button>
+      <Unit index="0" value="AP_HotSLeviathan"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_EvolveToLeviathanViper"/>
+  </CAbilTrain>
+  <CAbilEffectTarget id="AP_DH_GlevigDeepTunnel">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_Proc106_Cast_AP_DH_GlevigDeepTunnel0"/>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CastIntroTime index="0" value="2"/>
+    <CastOutroTime index="0" value="0"/>
+    <FinishTime index="0" value="3"/>
+    <ShowProgressArray index="Cast" value="1"/>
+    <ShowProgressArray index="Finish" value="1"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <ProgressButtonArray index="Cast" value="AP_DH_GlevigTunnel"/>
+    <ProgressButtonArray index="Channel" value="AP_DH_GlevigTunnel"/>
+    <ProgressButtonArray index="Finish" value="AP_DH_GlevigTunnel"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_GlevigTunnel"/>
+    </CmdButtonArray>
+    <PlaceUnit value="AP_DH_DehakaGlevigDeepTunnelPlacement"/>
+    <Name value="Abil/Name/AP_DH_GlevigDeepTunnel"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_GreaterNydusDestroyerDeepTunnel">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_GreaterNydusDestroyerDeepTunnelCU"/>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CastIntroTime index="0" value="2"/>
+    <CastOutroTime index="0" value="0"/>
+    <FinishTime index="0" value="3"/>
+    <ShowProgressArray index="Cast" value="1"/>
+    <ShowProgressArray index="Finish" value="1"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <ProgressButtonArray index="Cast" value="AP_DH_GreaterNydusDestroyerDeepTunnel"/>
+    <ProgressButtonArray index="Channel" value="AP_DH_GreaterNydusDestroyerDeepTunnel"/>
+    <ProgressButtonArray index="Finish" value="AP_DH_GreaterNydusDestroyerDeepTunnel"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_GreaterNydusDestroyerDeepTunnel"/>
+    </CmdButtonArray>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="60"/>
+      </Cooldown>
+    </Cost>
+    <PlaceUnit value="AP_DH_GreaterNydusDestroyerDeepTunnelPlacement"/>
+    <Name value="Abil/Name/AP_DH_GreaterNydusDestroyerDeepTunnel"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_KraithCrashingCharge">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Flags index="BestUnit" value="0"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="3"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="60"/>
+    <PrepTime index="0" value="2.5"/>
+    <FinishTime index="0" value="0.3"/>
+    <ShowProgressArray index="Prep" value="1"/>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_KraithCrashingCharge"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_KraithCrashingCharge"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_MammothBreath">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_MammothBreathStartSet"/>
+    <Flags index="RequireTargetVision" value="0"/>
+    <Cost index="0">
+      <Charge>
+        <CountMax value="3"/>
+        <CountStart value="1"/>
+        <CountUse value="1"/>
+        <TimeStart value="30"/>
+        <TimeUse value="30"/>
+        <Flags index="EnableChargeTimeQueuing" value="1"/>
+      </Charge>
+      <Cooldown>
+        <Location value="Unit"/>
+        <TimeUse value="2"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="11"/>
+    <CastIntroTime index="0" value="0.3"/>
+    <CursorEffect index="0" value="AP_DH_ChargedBusterSearch"/>
+    <CursorRangeMode value="Clamp"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MammothBreath"/>
+    <Requirements value="AP_DH_ShopSkill_Breath_Purchased"/></CmdButtonArray>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <Arc value="299.9926"/>
+    <Name value="Abil/Name/AP_DH_MammothBreath"/>
+  <Levels value="1"/><VeterancyLevelMin value="0"/><VeterancyLevelSkip value="0"/></CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_MapObjectInteract">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Flags index="NoDeceleration" value="1"/>
+    <Flags index="ReExecutable" value="1"/>
+    <Flags index="Smart" value="1"/>
+    <TargetFilters index="0" value="Visible;Self,Ally,Neutral,Enemy,Missile,Stasis,Dead"/>
+    <Range index="0" value="0.1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MapObjectInteract"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_MapObjectInteract"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_MurvarCoopPuke">
+    <Alignment value="Negative"/>
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_CoopMurvarPukeInitialSet"/>
+    <Flags index="AutoCast" value="1"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="3"/>
+      </Cooldown>
+    </Cost>
+    <Range index="0" value="7"/>
+    <Arc value="4.9987"/>
+    <ArcSlop value="180"/>
+    <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral"/>
+    <AutoCastRange value="7"/>
+    <AutoCastValidatorArray index="0" value="AP_UnitOrAttackingStructure"/>
+    <CancelableArray index="Channel" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MurvarPukeCoop"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <CursorEffect index="0" value="AP_DH_CoopMurvarPukePuddleSearch"/>
+    <Name value="Abil/Name/AP_DH_MurvarCoopPuke"/>
+  </CAbilEffectTarget>
+  <CAbilEffectInstant id="AP_DH_MutatorRemoveWorkerSleep">
+    <EditorCategories value="AbilityorEffectType:Units"/>
+    <Flags index="AllowMovement" value="1"/>
+    <Flags index="Transient" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_MutatorWorkerSleep"/>
+      <Requirements value="AP_DH_MutatorWorkerIsAsleep"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_MutatorRemoveWorkerSleep"/>
+  </CAbilEffectInstant>
+  <CAbilEffectTarget id="AP_DH_NydusDestroyerBeam">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_NydusDestroyerBeamCP"/>
+    <Range index="0" value="9"/>
+    <ArcSlop value="180"/>
+    <CancelableArray index="Channel" value="1"/>
+    <UninterruptibleArray index="Channel" value="1"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_NydusDestroyerBeam"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="Cancel">
+      <DefaultButtonFace value="Cancel"/>
+    </CmdButtonArray>
+    <TargetFilters index="0" value="Visible;Self,Player,Ally,Stasis,Dead,Hidden,Invulnerable"/>
+    <Flags index="DeferCooldown" value="1"/>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="60"/>
+      </Cooldown>
+    </Cost>
+    <Arc value="360"/>
+    <Name value="Abil/Name/AP_DH_NydusDestroyerBeam"/>
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_DH_NydusDestroyerDeepTunnel">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Effect index="0" value="AP_DH_NydusDestroyerDeepTunnelCU"/>
+    <Range index="0" value="500"/>
+    <Arc value="360"/>
+    <CastIntroTime index="0" value="2"/>
+    <CastOutroTime index="0" value="0"/>
+    <FinishTime index="0" value="3"/>
+    <ShowProgressArray index="Cast" value="1"/>
+    <ShowProgressArray index="Finish" value="1"/>
+    <UninterruptibleArray index="Cast" value="1"/>
+    <UninterruptibleArray index="Finish" value="1"/>
+    <ProgressButtonArray index="Cast" value="AP_DH_NydusDestroyerDeepTunnel"/>
+    <ProgressButtonArray index="Channel" value="AP_DH_NydusDestroyerDeepTunnel"/>
+    <ProgressButtonArray index="Finish" value="AP_DH_NydusDestroyerDeepTunnel"/>
+    <CmdButtonArray index="Execute">
+      <DefaultButtonFace value="AP_DH_NydusDestroyerDeepTunnel"/>
+    </CmdButtonArray>
+    <Cost index="0">
+      <Cooldown>
+        <TimeUse value="60"/>
+      </Cooldown>
+    </Cost>
+    <PlaceUnit value="AP_DH_NydusDestroyerDeepTunnelPlacement"/>
+    <Name value="Abil/Name/AP_DH_NydusDestroyerDeepTunnel"/>
+  </CAbilEffectTarget>
+  <CAbilBuildable id="AP_DH_PrimalBuildInProgress">
+    <Activity value="UI/Summoning/AP_DH_PrimalBuildInProgress"/>
+    <Name value="Abil/Name/AP_DH_PrimalBuildInProgress"/>
+  </CAbilBuildable>
+  <CAbilMerge id="AP_DH_PrimalHydraliskImpalerMerge">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaHydraliskImpalerMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_2_Req"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaHydraliskImpalerMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_2_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info>
+      <Unit value="AP_PrimalHydralisk"/>
+      <Time value="8"/>
+    </Info>
+    <Effect value="AP_DH_DuelVisual_2_Begin"/>
+    <Name value="Abil/Name/AP_DH_PrimalHydraliskImpalerMerge"/>
+  </CAbilMerge>
+  <CAbilMergeable id="AP_DH_PrimalHydraliskLevel2Mergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalHydraliskLevel2Mergeable"/>
+  </CAbilMergeable>
+  <CAbilMerge id="AP_DH_PrimalHydraliskToMutalisk">
+    <EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaMutaliskMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_2_Req"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaMutaliskMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_2_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Effect value="AP_DH_DuelVisual_2_Begin"/>
+    <Info>
+      <Unit value="AP_PrimalHydralisk"/>
+      <Time value="8"/>
+      <Resource index="Vespene" value="0"/>
+    </Info>
+    <Name value="Abil/Name/AP_DH_PrimalHydraliskToMutalisk"/>
+  </CAbilMerge>
+  <CAbilMergeable id="AP_DH_PrimalMutaliskLevel2Mergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalMutaliskLevel2Mergeable"/>
+  </CAbilMergeable>
+  <CAbilMerge id="AP_DH_PrimalRoachGuardianMerge">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaRoachGuardianMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_1_Req"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaRoachGuardianMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_1_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info>
+      <Unit value="AP_PrimalRoach"/>
+      <Time value="8"/>
+      <Resource index="Vespene" value="0"/>
+    </Info>
+    <Effect value="AP_DH_DuelVisual_1_Begin"/>
+    <Name value="Abil/Name/AP_DH_PrimalRoachGuardianMerge"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalRoachLevel2Merge">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaRoachMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_1_Req"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaRoachMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_1_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info>
+      <Unit value="AP_PrimalRoach"/>
+      <Time value="8"/>
+    </Info>
+    <Effect value="AP_DH_DuelVisual_1_Begin"/>
+    <Name value="Abil/Name/AP_DH_PrimalRoachLevel2Merge"/>
+  </CAbilMerge>
+  <CAbilMergeable id="AP_DH_PrimalRoachLevel2Mergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalRoachLevel2Mergeable"/>
+  </CAbilMergeable>
+  <CAbilMergeable id="AP_DH_PrimalRoachLevel3GuardianMergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalRoachLevel3GuardianMergeable"/>
+  </CAbilMergeable>
+  <CAbilMerge id="AP_DH_PrimalSwarmHostMerge">
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaSwarmHostMerge"/>
+      <State value="Available"/>
+      <Flags index="ToSelection" value="1"/>
+      <Requirements value="AP_DH_PrimalDuel_7_Req"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaSwarmHostMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_7_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info>
+      <Unit value="AP_DH_DehakaSwarmHost"/>
+      <Time value="8"/>
+    </Info>
+    <Effect value="AP_DH_DuelVisual_7_Begin"/>
+    <Name value="Abil/Name/AP_DH_PrimalSwarmHostMerge"/>
+  </CAbilMerge>
+  <CAbilMergeable id="AP_DH_PrimalSwarmHostMergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalSwarmHostMergeable"/>
+  </CAbilMergeable>
+  <CAbilMerge id="AP_DH_PrimalUltraliskLevel2Merge">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaUltraliskMerge"/>
+      <State value="Available"/>
+      <Flags index="ToSelection" value="1"/>
+      <Requirements value="AP_DH_PrimalDuel_4_Req"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaUltraliskMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_4_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info>
+      <Unit value="AP_PrimalUltralisk"/>
+      <Time value="8"/>
+    </Info>
+    <Effect value="AP_DH_DuelVisual_4_Begin"/>
+    <Name value="Abil/Name/AP_DH_PrimalUltraliskLevel2Merge"/>
+  </CAbilMerge>
+  <CAbilMergeable id="AP_DH_PrimalUltraliskLevel2Mergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalUltraliskLevel2Mergeable"/>
+  </CAbilMergeable>
+  <CAbilMergeable id="AP_DH_PrimalZerglingLevel2Mergeable">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <Cancelable value="0"/>
+    <Name value="Abil/Name/AP_DH_PrimalZerglingLevel2Mergeable"/>
+  </CAbilMergeable>
+  <CAbilMerge id="AP_DH_PrimalZerglingRavasaurMerge">
+    <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+    <CmdButtonArray index="SelectedUnits">
+      <DefaultButtonFace value="AP_DH_DehakaRavasaurMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_0_Req"/>
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget">
+      <DefaultButtonFace value="AP_DH_DehakaRavasaurMerge"/>
+      <State value="Available"/>
+      <Requirements value="AP_DH_PrimalDuel_0_Req"/>
+    </CmdButtonArray>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info>
+      <Unit value="AP_PrimalZergling"/>
+      <Time value="8"/>
+    </Info>
+    <Effect value="AP_DH_DuelVisual_0_Begin"/>
+    <Name value="Abil/Name/AP_DH_PrimalZerglingRavasaurMerge"/>
+  </CAbilMerge>
+  <CAbilRally id="AP_DH_Rally">
+    <EditorCategories value="Race:Neutral,AbilityorEffectType:Structures"/>
+    <CmdButtonArray index="Rally1">
+      <Requirements value="AP_DH_HideForNovaCommander"/>
+    </CmdButtonArray>
+    <Name value="Abil/Name/AP_DH_Rally"/>
+  </CAbilRally>
+  <CAbilQueue id="AP_DH_que5">
+    <EditorCategories value="Race:Neutral,AbilityorEffectType:Structures"/>
+    <QueueSize value="5"/>
+    <Flags index="Passive" value="0"/>
+    <Name value="Abil/Name/AP_DH_que5"/>
+  </CAbilQueue>
+  <CAbilTrain id="AP_DH_NormalDroneEggMorph">
+    <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+    <Activity value="UI/DehakaSpawning/AP_DH_DehakaTrainEggMorphToDrone"/>
+    <Flags index="KillOnCancel" value="1"/>
+    <Flags index="KillOnFinish" value="1"/>
+    <Flags index="Select" value="1"/>
+    <Flags index="WaitForFood" value="0"/>
+    <MorphUnit value="AP_DH_NormalDroneEgg"/>
+    <InfoArray index="Train1">
+      <Time value="17"/>
+      <Effect value="AP_DH_DehakaEggPopStun"/>
+      <Resource index="Minerals" value="0"/>
+      <Button>
+        <DefaultButtonFace value="AP_Drone"/>
+      </Button>
+      <Unit index="0" value="AP_Drone"/>
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <Flags index="IgnorePlacement" value="1"/>
+    </InfoArray>
+    <Name value="Abil/Name/AP_DH_NormalDroneEggMorph"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+  </CAbilTrain>
+  <CAbilTrain id="AP_DH_GlevigArmyTrain"><Name value="Abil/Name/AP_DH_GlevigArmyTrain"/><EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/><Flags index="UnitOrderQueue" value="0"/><Range value="5"/><InfoArray index="Train1" Time="27">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_3" Requirements="AP_DH_AdvancedArmy_3_Req"/>
+      <Unit value="AP_PrimalIgniter"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train2" Time="27">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_5" Requirements="AP_DH_AdvancedArmy_5_Req"/>
+      <Unit value="AP_DH_DehakaRavasaur"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train3" Time="42">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_6" Requirements="AP_DH_AdvancedArmy_6_Req"/>
+      <Unit value="AP_DH_ImpalerDehaka"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    </CAbilTrain>
+  <CAbilTrain id="AP_DH_MurvarArmyTrain"><Name value="Abil/Name/AP_DH_MurvarArmyTrain"/><EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/><Flags index="UnitOrderQueue" value="0"/><Range value="5"/><InfoArray index="Train1" Time="40">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_8" Requirements="AP_DH_AdvancedArmy_8_Req"/>
+      <Unit value="AP_DH_DehakaPrimalSwarmHost"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train2" Time="33">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_9" Requirements="AP_DH_AdvancedArmy_9_Req"/>
+      <Unit value="AP_DH_DehakaMutaliskLevel3"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    <InfoArray index="Train3" Time="48">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_10" Requirements="AP_DH_AdvancedArmy_10_Req"/>
+      <Unit value="AP_DH_DehakaGuardian"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+    </CAbilTrain>
+  <CAbilTrain id="AP_DH_DakrunArmyTrain"><Name value="Abil/Name/AP_DH_DakrunArmyTrain"/><EditorCategories value="Race:PrimalZerg,AbilityorEffectType:Units"/><Flags index="UnitOrderQueue" value="0"/><Range value="5"/><InfoArray index="Train1" Time="70">
+      <Button DefaultButtonFace="AP_DH_AdvancedArmy_11" Requirements="AP_DH_AdvancedArmy_11_Req"/>
+      <Unit value="AP_DH_DehakaUltraliskLevel3"/>
+      <Flags index="InheritRally" value="1"/>
+    </InfoArray>
+  </CAbilTrain>
+  <CAbilMergeable id="AP_DH_PrimalDuelMergeable">
+    <Cancelable value="0"/>
+  </CAbilMergeable>
+  <CAbilMerge id="AP_DH_PrimalDuel_3">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_3_Button" State="Available" Requirements="AP_DH_PrimalDuel_3_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_3_Button" State="Available" Requirements="AP_DH_PrimalDuel_3_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_PrimalIgniter" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_3_Begin"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalDuel_5">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_5_Button" State="Available" Requirements="AP_DH_PrimalDuel_5_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_5_Button" State="Available" Requirements="AP_DH_PrimalDuel_5_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_DH_DehakaRavasaur" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_5_Begin"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalDuel_6">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_6_Button" State="Available" Requirements="AP_DH_PrimalDuel_6_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_6_Button" State="Available" Requirements="AP_DH_PrimalDuel_6_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_DH_ImpalerDehaka" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_6_Begin"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalDuel_8">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_8_Button" State="Available" Requirements="AP_DH_PrimalDuel_8_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_8_Button" State="Available" Requirements="AP_DH_PrimalDuel_8_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_DH_DehakaPrimalSwarmHost" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_8_Begin"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalDuel_9">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_9_Button" State="Available" Requirements="AP_DH_PrimalDuel_9_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_9_Button" State="Available" Requirements="AP_DH_PrimalDuel_9_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_DH_DehakaMutaliskLevel3" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_9_Begin"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalDuel_10">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_10_Button" State="Available" Requirements="AP_DH_PrimalDuel_10_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_10_Button" State="Available" Requirements="AP_DH_PrimalDuel_10_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_DH_DehakaGuardian" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_10_Begin"/>
+  </CAbilMerge>
+  <CAbilMerge id="AP_DH_PrimalDuel_11">
+    <CmdButtonArray index="SelectedUnits" DefaultButtonFace="AP_DH_PrimalDuel_11_Button" State="Available" Requirements="AP_DH_PrimalDuel_11_Req">
+      <Flags index="ToSelection" value="1"/>
+    </CmdButtonArray>
+    <CmdButtonArray index="WithTarget" DefaultButtonFace="AP_DH_PrimalDuel_11_Button" State="Available" Requirements="AP_DH_PrimalDuel_11_Req"/>
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <Info Unit="AP_DH_DehakaUltraliskLevel3" Time="8"/>
+    <Effect value="AP_DH_DuelVisual_11_Begin"/>
+  </CAbilMerge>
+</Catalog>

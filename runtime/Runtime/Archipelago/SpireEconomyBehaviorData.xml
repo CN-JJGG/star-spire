@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CBehaviorBuff id="SpireConstruction">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification><RateMultiplierArray index="Progress" value="1.25"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireWorkerThrusters">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification MoveSpeedMultiplier="1.2"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireEmplacement">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification AttackSpeedMultiplier="1.15"/>
+    </CBehaviorBuff>
+    <CBehaviorResource id="AP_AutomaticHarvestableVespene"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="AP_HarvestableRichVespeneGeyserGas"><Capacity value="65535"/><HarvestAmount value="6"/></CBehaviorResource>
+    <CBehaviorResource id="AP_HarvestableRichVespeneGeyserGasProtoss"><Capacity value="65535"/><HarvestAmount value="6"/></CBehaviorResource>
+    <CBehaviorResource id="AP_HarvestableRichVespeneGeyserGasZerg"><Capacity value="65535"/><HarvestAmount value="6"/></CBehaviorResource>
+    <CBehaviorResource id="AP_HarvestableVespeneGeyserGas"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="AP_HarvestableVespeneGeyserGasProtoss"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="AP_HarvestableVespeneGeyserGasZerg"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="HarvestableRichVespeneGeyserGas"><Capacity value="65535"/><HarvestAmount value="6"/></CBehaviorResource>
+    <CBehaviorResource id="HarvestableRichVespeneGeyserGasProtoss"><Capacity value="65535"/><HarvestAmount value="6"/></CBehaviorResource>
+    <CBehaviorResource id="HarvestableRichVespeneGeyserGasZerg"><Capacity value="65535"/><HarvestAmount value="6"/></CBehaviorResource>
+    <CBehaviorResource id="HarvestableVespeneGeyserGas"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="HarvestableVespeneGeyserGasProtoss"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="HarvestableVespeneGeyserGasZerg"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="HighYieldMineralFieldMinerals"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="HighYieldMineralFieldMinerals750"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="MineralFieldMinerals"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="MineralFieldMinerals450"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="MineralFieldMinerals750"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="MineralFieldMineralsNoRemove"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="MineralFieldMineralsOpaque"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="MineralFieldMineralsOpaque900"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="RawRichVespeneGeyserGas"><Capacity value="65535"/></CBehaviorResource>
+    <CBehaviorResource id="RawVespeneGeyserGas"><Capacity value="65535"/></CBehaviorResource>
+    <CUnit id="SpireTassadarAircraft">
+        <PlaneArray index="Air" value="1"/>
+        <Mover value="Fly"/>
+        <Speed value="16"/>
+        <Acceleration value="4"/>
+        <LateralAcceleration value="60"/>
+        <TurningRate value="720"/>
+        <StationaryTurningRate value="240"/>
+        <Radius value="0.0625"/>
+        <SeparationRadius value="0"/>
+        <LifeStart value="1"/>
+        <LifeMax value="1"/>
+        <FlagArray index="Invulnerable" value="1"/>
+        <FlagArray index="Unselectable" value="1"/>
+        <FlagArray index="Untargetable" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="KillCredit" value="0"/>
+        <AbilArray Link="move"/>
+    </CUnit>
+    <CActorUnit id="SpireTassadarAircraft" parent="GenericUnitStandard" unitName="SpireTassadarAircraft">
+        <Model value="Invisible"/>
+    </CActorUnit>
+    <CMoverMissile id="SpireTassadarGuidance">
+        <MotionPhases>
+            <Driver value="Guidance"/>
+            <Acceleration value="4"/>
+            <MaxSpeed value="16"/>
+            <YawPitchRoll value="MAX"/>
+        </MotionPhases>
+    </CMoverMissile>
+    <CEffectLaunchMissile id="SpireTassadarPursuit">
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactLocation Value="TargetUnitOrPoint"/>
+        <Movers Link="SpireTassadarGuidance"/>
+        <ImpactEffect value="SpireTassadarLand"/>
+        <DeathType value="Unknown"/>
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="SpireTassadarLand">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireTassadarContact"/>
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireTassadarContact"><InfoFlags index="Hidden" value="1"/></CBehaviorBuff>
+    <CBehaviorBuff id="SpireTerranArrival">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="2.6"/>
+        <Modification>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectCreatePersistent id="SpireTerranArrival"><Location Value="TargetPoint"/></CEffectCreatePersistent>
+    <CActorModel id="SpireTerranArrival">
+        <Model value="DropPodFalling"/>
+        <HostSiteOps Ops="SOpTargetPointStationary"/>
+        <On Terms="Effect.SpireTerranArrival.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="$Birth"/>
+        <On Terms="ActorCreation" Send="Create AP_MercCalldownDrop"/>
+        <On Terms="ActorCreation" Send="TimerSet 2.1 Land"/>
+        <On Terms="TimerExpired; TimerName Land" Send="Create AP_MercCalldownImpact"/>
+        <On Terms="AnimDone; AnimName Birth" Send="$Death"/>
+        <On Terms="AnimDone; AnimName Death" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="TimerSet 6 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+    </CActorModel>
+    <CBehaviorBuff id="SpireZergArrival">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="2.6"/>
+        <Modification>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectCreatePersistent id="SpireZergArrival"><Location Value="TargetPoint"/></CEffectCreatePersistent>
+    <CActorModel id="SpireZergArrival">
+        <Model value="AP_ZergDropPod"/>
+        <HostSiteOps Ops="SOpTargetPointStationary"/>
+        <On Terms="Effect.SpireZergArrival.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="$Birth"/>
+        <On Terms="ActorCreation" Send="Create AP_ZergDropPod_Drop"/>
+        <On Terms="ActorCreation" Send="TimerSet 2.1 Land"/>
+        <On Terms="TimerExpired; TimerName Land" Send="Create AP_ZergDropPodImpact"/>
+        <On Terms="AnimDone; AnimName Birth" Send="$Death"/>
+        <On Terms="AnimDone; AnimName Death" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="TimerSet 6 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+    </CActorModel>
+    <CBehaviorBuff id="SpireProtossArrival">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.875"/>
+        <Modification>
+            <StateFlags index="NoDraw" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectCreatePersistent id="SpireProtossArrival"><Location Value="TargetPoint"/></CEffectCreatePersistent>
+    <CActorModel id="SpireProtossArrival">
+        <Model value="AP_SOAWarpInReinforcementsBeam"/>
+        <HostSiteOps Ops="SOpTargetPointStationary"/>
+        <On Terms="Effect.SpireProtossArrival.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart Warp Birth Stand Death"/>
+        <On Terms="ActorCreation" Send="TimerSet 0.875 EndWarp"/>
+        <On Terms="TimerExpired; TimerName EndWarp" Send="AnimBracketStop Warp"/>
+        <On Terms="ActorCreation" Send="TimerSet 6 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+    </CActorModel>
+    <CModel id="SpireOdinTransport" parent="OneShotSpellFX">
+        <Model value="Assets\COOP\Tychus\Effects\Odin_Heavens_COOP_Transport\Odin_Heavens_COOP_Transport.m3"/>
+    </CModel>
+    <!-- The hardpoint settles at 4.667 s. The aircraft exits at 8.334 s. -->
+    <CBehaviorBuff id="SpireOdinSling">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="4.6875"/>
+        <Modification><StateFlags index="NoDraw" value="1"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireOdinArrival">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="8.375"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+            <StateFlags index="Invulnerable" value="1"/>
+            <StateFlags index="Unselectable" value="1"/>
+            <StateFlags index="Untargetable" value="1"/>
+            <StateFlags index="SuppressCollision" value="1"/>
+            <StateFlags index="SuppressRadar" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireOdinArrival">
+        <WhichUnit Value="Target"/>
+        <Behavior value="SpireOdinSling"/>
+    </CEffectApplyBehavior>
+    <CActorModel id="SpireOdinArrival">
+        <HostSiteOps Ops="SOpSourceUnitStationary"/>
+        <Model value="SpireOdinTransport"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+        <On Terms="Effect.SpireOdinArrival.Start; At Effect" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimPlay Delivery Spell,00 NonLooping"/>
+        <On Terms="ActorCreation" Send="Create SpireOdinSlingBody"/>
+        <On Terms="AnimDone; AnimName Delivery" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="TimerSet 9 Cleanup"/>
+        <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+    </CActorModel>
+    <CActorModel id="SpireOdinSlingBody">
+        <Host Subject="::Creator"/>
+        <HostSiteOps Ops="SOpAttachHardPoint SOp270"/>
+        <Model value="SpireOdinCoopBody"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+        <Inherits index="TeamColor" value="1"/>
+        <On Terms="ActorCreation" Send="$Stand PlayForever"/>
+        <!-- Keep the proxy through the first rendered frame of the landed unit. -->
+        <On Terms="ActorCreation" Send="TimerSet 4.8125 Touchdown"/>
+        <On Terms="TimerExpired; TimerName Touchdown" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+    </CActorModel>
+    <CActorModel id="SpireTassadarImpactNuke" parent="ModelAnimationStyleOneShot">
+        <Model value="AP_HeroNukeExplode"/>
+        <HostSiteOps Ops="SOpTargetPointStationary"/>
+        <Scale value="0.625,0.625,0.625"/>
+        <On Terms="Effect.SpireTassadarBurst.Start; At Effect" Send="Create"/>
+    </CActorModel>
+    <CEffectCreatePersistent id="SpireTassadarBurst">
+        <Location Value="TargetPoint"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="SpireArtanisRelicSolarDamage" parent="AP_SOAStrafeAttackDamage">
+        <Amount value="20"/>
+    </CEffectDamage>
+    <CActorModel id="AP_SOAStrafeAttackImpact">
+        <On Terms="Effect.SpireArtanisRelicSolarDamage.Start" Send="Create"/>
+    </CActorModel>
+    <CActorSound id="AP_SOAStrafeAttackLaunchSound">
+        <On Terms="Effect.SpireArtanisRelicSolarDamage.Start" Send="Create"/>
+    </CActorSound>
+    <CActorSound id="AP_SOAStrafeAttackImpactSound">
+        <On Terms="Effect.SpireArtanisRelicSolarDamage.Start" Send="Create"/>
+    </CActorSound>
+    <CEffectDamage id="SpireTassadarImpactDamage">
+        <Amount value="0"/>
+        <Kind value="Spell"/>
+        <ArmorReduction value="0"/>
+    </CEffectDamage>
+    <CActorPortrait id="SpireCampaignStukovPortrait" parent="CompositePortrait"/>
+    <CActorModel id="SpireCampaignStukovPortraitAddition" parent="CompositePortraitAddition"/>
+    <CModel id="SpireCampaignStukovPortrait" parent="FXAPortrait" Race="Zerg">
+        <Model value="Assets\StoryModeCharacters\Zerg\SMX1_InfestedStukov_Background_Portrait\SMX1_InfestedStukov_Background_Portrait.m3" />
+        <Image value="Assets\Textures\SMX1_InfestedStukovPortrait_Static.dds" />
+        <FacialController value="LocalizedData\Facial\SMX1_InfestedStukov.fxa" />
+        <Flags index="Download" value="1" />
+    </CModel>
+    <CModel id="SpireCampaignStukovPortraitAddition" parent="FXAPortrait" Race="Zerg">
+        <Model value="Assets\StoryModeCharacters\Zerg\SMX1_InfestedStukov\SMX1_InfestedStukov.m3" />
+        <RequiredAnims value="Assets\StoryModeCharacters\Zerg\SMX1_InfestedStukov_FacialAnims\SMX1_InfestedStukov_FacialAnims.m3a" />
+        <RequiredAnims value="Assets\StoryModeCharacters\Zerg\SMX1_InfestedStukov_RequiredAnims_Portrait\SMX1_InfestedStukov_RequiredAnims_Portrait.m3a" />
+        <FacialController value="LocalizedData\Facial\SMX1_InfestedStukov.fxa" />
+        <Flags index="Download" value="1" />
+    </CModel>
+    <CBehaviorBuff id="SpireGhostKillStreak">
+        <InfoFlags index="Hidden" value="1"/>
+        <MaxStackCount value="100"/>
+        <MaxStackCountPerCaster value="100"/>
+        <Modification><DamageDealtUnscaled index="Ranged" value="1"/></Modification>
+    </CBehaviorBuff>
+    <CValidatorPlayerRequirement id="SpireCampCanBecomeNest">
+        <Find value="1"/>
+        <Value value="SpireInfestCampRequired"/>
+    </CValidatorPlayerRequirement>
+    <CEffectMorph id="SpireInfestCamp">
+        <ValidatorArray value="SpireCampCanBecomeNest"/>
+        <WhichUnit Value="Caster"/>
+        <MorphFlags index="IgnoreFacing" value="1"/>
+        <MorphFlags index="IgnorePlacement" value="1"/>
+        <MorphUnit value="AP_ZergMercenaryCompound"/>
+    </CEffectMorph>
+    <CAbilEffectInstant id="SpireInfestCamp">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_ZergMercenaryCompound" Requirements="SpireInfestCampRequired"/>
+        <Flags index="Transient" value="1"/>
+        <Cost index="0"/>
+        <Effect index="0" value="SpireInfestCamp"/>
+    </CAbilEffectInstant>
+    <CActorUnit id="AP_MercCompound">
+        <On Terms="Effect.SpireInfestCamp.Start; At Caster" Send="Destroy"/>
+    </CActorUnit>
+    <CActorUnit id="AP_ZergMercenaryCompound">
+        <On Terms="Effect.SpireInfestCamp.Start; At Caster" Send="Create"/>
+    </CActorUnit>
+    <CBehaviorBuff id="SpireSupportFlyIn">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="2"/>
+        <Modification><AbilClassDisableArray index="CAbilAttack" value="1"/></Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireSupportEntryHeight">
+        <InfoFlags index="Hidden" value="1"/>
+        <Duration value="0.125"/>
+        <Modification Height="9">
+            <HeightTime index="Start" value="0"/>
+            <HeightTime index="Stop" value="1.875"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CActorUnit id="AP_Mutalisk">
+        <On Terms="Behavior.SpireSupportFlyIn.On" Send="AnimPlay SpireFlyIn Walk PlayForever"/>
+        <On Terms="Behavior.SpireSupportFlyIn.Off" Send="AnimClear SpireFlyIn 0.3"/>
+    </CActorUnit>
+    <CActorUnit id="AP_VikingFighter">
+        <On Terms="Behavior.SpireSupportFlyIn.On" Send="AnimPlay SpireFlyIn Walk PlayForever"/>
+        <On Terms="Behavior.SpireSupportFlyIn.Off" Send="AnimClear SpireFlyIn 0.3"/>
+    </CActorUnit>
+</Catalog>

@@ -1,0 +1,598 @@
+// Boss factor lifecycle only. Combat, damage, autocast and detonation are native data.
+// Protocol: ?SlayBossFactors 1 MODE; 0=off, 1=MADZERG, 2=Tarrasque, 3=Last Bastion, 5=Omen Leviathan rebuild.
+// Include after APRogue's hand-authored helpers. Never include from generated maps.
+const fixed APBM_FIRST_SPAWN_TIME = 600.0;
+const fixed APBM_RESPAWN_DELAY = 600.0;
+const fixed APBM_MAD_HQ_RADIUS = 15.6;
+const fixed APBM_HQ_POSITION_TOLERANCE = 2.5;
+const fixed APBM_MAD_LOW_LIFE = 1000.0;
+const fixed APBM_COUNTDOWN_DURATION = 30.0;
+int APBM_Mode = 0;
+int APBM_Player = 1;
+point APBM_OpeningHQPoint;
+unit APBM_OpeningHQ;
+point APBM_EnemyHQPoint;
+int APBM_EnemyOwner = -1;
+unit[6] APBM_Unit;
+fixed[6] APBM_NextSpawn;
+fixed[6] APBM_NextOrder;
+int[6] APBM_Objective;
+bool[6] APBM_ObjectiveRegistered;
+int[6] APBM_Ping;
+int[6] APBM_SpawnCount;
+bool APBM_MADCountdownStarted = false;
+fixed APBM_MADCountdownEnds = -1.0;
+bool APBM_Initialized = false;
+bool APBM_Ended = false;
+bool APBM_RebuildDefeated = false;
+bool APBM_OmenNativeHull = false;
+fixed APBM_NextUIUpdate = 0.0;
+point APBM_FixedSpawn;
+int APBM_FixedSpawnOwner = -1;
+
+// Map-native points and the faction that attacks from each entrance.
+void APBM_InitFixedSpawn() {
+    string path = GameMapPath();
+    int lane;
+    region chasm;
+    if (StringContains(path, "ap_all_in", c_stringAnywhere, c_stringNoCase)) {
+        APBM_FixedSpawn = PointFromId(132); // Kerrigan Point
+        APBM_FixedSpawnOwner = 2;
+    } else if (StringContains(path, "ap_the_reckoning", c_stringAnywhere, c_stringNoCase)) {
+        APBM_FixedSpawn = PointFromId(460); // Odin deployment in front of the palace gate
+        APBM_FixedSpawnOwner = 2;
+    } else if (StringContains(path, "ap_into_the_void", c_stringAnywhere, c_stringNoCase)) {
+        APBM_FixedSpawn = PointFromId(678); // Narud's spawn
+        APBM_FixedSpawnOwner = 4;
+    } else if (StringContains(path, "ap_the_essence_of_eternity", c_stringAnywhere, c_stringNoCase)) {
+        lane = RandomInt(1, 3);
+        if (lane == 1) {
+            APBM_FixedSpawn = PointFromId(358); // Northwest
+            APBM_FixedSpawnOwner = 4;
+        } else if (lane == 2) {
+            APBM_FixedSpawn = PointFromId(357); // Southwest
+            APBM_FixedSpawnOwner = 5;
+        } else {
+            APBM_FixedSpawn = PointFromId(359); // Southeast
+            APBM_FixedSpawnOwner = 5;
+        }
+    } else if (StringContains(path, "ap_salvation", c_stringAnywhere, c_stringNoCase)) {
+        APBM_FixedSpawnOwner = RandomInt(2, 4);
+        if (APBM_FixedSpawnOwner == 2) { APBM_FixedSpawn = PointFromId(512); }
+        else if (APBM_FixedSpawnOwner == 3) { APBM_FixedSpawn = PointFromId(513); }
+        else { APBM_FixedSpawn = PointFromId(294); }
+    } else if (StringContains(path, "ap_amon_s_fall", c_stringAnywhere, c_stringNoCase)) {
+        APBM_FixedSpawnOwner = 4;
+        chasm = RegionFromName("Void Chasm Spawn Region " + IntToString(RandomInt(1, 7)));
+        if (chasm != null) { APBM_FixedSpawn = RegionGetCenter(chasm); }
+    }
+}
+
+string APBM_Type(int mode) {
+    if (mode == 5) {
+        if (APBM_OmenNativeHull) { return "AP_BM_OmenV2NativeHullUnit"; }
+        return "AP_BM_OmenLeviathanV2";
+    }
+    if (mode == 1) { return "AP_BM_MADZERG"; }
+    return "AP_BM_Tarrasque";
+}
+
+text APBM_Name(int mode) {
+    if (mode == 5) { return StringExternal("Unit/Name/AP_BM_OmenLeviathanV2"); }
+    if (mode == 3) { return StringExternal("Slay/BossFactors/LastBastionName"); }
+    if (mode == 1) { return StringExternal("Slay/BossFactors/MADName"); }
+    return StringExternal("Slay/BossFactors/TarrasqueName");
+}
+
+text APBM_TimeText(fixed seconds) {
+    int remaining;
+    int minutes;
+    int tail;
+    text suffix;
+    remaining = MaxI(0, FixedToInt(Ceiling(seconds)));
+    minutes = remaining / 60;
+    tail = remaining % 60;
+    suffix = IntToText(tail);
+    if (tail < 10) { suffix = StringToText("0") + suffix; }
+    return IntToText(minutes) + StringToText(":") + suffix;
+}
+
+void APBM_Notify(int mode, string key) {
+    text notice;
+    int index;
+    notice = StringExternal(key);
+    if (key != "Slay/BossFactors/LastBastionInitial") { notice = APBM_Name(mode) + notice; }
+    UIDisplayMessage(PlayerGroupSingle(APBM_Player), c_messageAreaSubtitle, notice);
+    UIDisplayMessage(PlayerGroupSingle(APBM_Player), c_messageAreaChat, notice);
+    // Use the existing AP message-history API, preserving its wrapping/scroll UI.
+    if (lib5BD4895D_gv_aP_Core_chatbox.lv_maxmessages > 0) {
+        // The AP history stores text already; preserve localization directly.
+        index = lib5BD4895D_gv_aP_Core_chatbox.lv_maxmessages - 1;
+        while (index > 0) {
+            lib5BD4895D_gv_aP_Core_chatbox.lv_chatmessage[index] = lib5BD4895D_gv_aP_Core_chatbox.lv_chatmessage[index - 1];
+            index = index - 1;
+        }
+        lib5BD4895D_gv_aP_Core_chatbox.lv_messagecount = lib5BD4895D_gv_aP_Core_chatbox.lv_messagecount + 1;
+        lib5BD4895D_gv_aP_Core_chatbox.lv_chatmessage[0] = IntToText(lib5BD4895D_gv_aP_Core_chatbox.lv_messagecount) + StringToText(": ") + notice;
+        libNtve_gf_SetDialogItemText(lib5BD4895D_gv_aP_Core_chatbox.lv_chatlabel, lib5BD4895D_gf_AP_Core_getChatboxContent(), PlayerGroupAll());
+        libNtve_gf_SetDialogItemText(lib5BD4895D_gv_aP_Core_chatbox.lv_countlabel, IntToText(lib5BD4895D_gv_aP_Core_chatbox.lv_messagecount) + StringToText(" Total"), PlayerGroupAll());
+        DialogControlSendAnimationEvent(lib5BD4895D_gv_aP_Core_chatbox.lv_chatlabel, PlayerGroupAll(), "TextChanged");
+        APRG_LocalizeMessagePanel();
+    }
+}
+
+bool APBM_IsHQType(string unitType) {
+    if (APRG_IsTownHallType(unitType)) { return true; }
+    // These native AP/infested/Hive variants can have arbitrary prefixes.
+    if (StringContains(unitType, "HiveMindEmulator", c_stringAnywhere, c_stringNoCase)) { return false; }
+    return StringContains(unitType, "InfestedCommand", c_stringAnywhere, c_stringNoCase) ||
+        StringContains(unitType, "Hive", c_stringAnywhere, c_stringNoCase);
+}
+
+void APBM_CaptureOpeningHQ() {
+    unitgroup bases;
+    unit candidate;
+    unit selected;
+    point reference;
+    fixed distance;
+    fixed best;
+    int i;
+    if (APBM_OpeningHQPoint != null || !g_aprgStarted || !lib5BD4895D_gv_aP_Core_initFinished) { return; }
+    APBM_Player = APRG_GetPrimaryPlayer();
+    selected = null;
+    reference = PlayerStartLocation(APBM_Player);
+    candidate = APRG_FindPlayerHomeStructure(APBM_Player);
+    if (candidate != null && APBM_IsHQType(UnitGetType(candidate))) {
+        selected = candidate;
+    }
+    else {
+        bases = APRG_PlayerStructures(APBM_Player);
+        best = 999999.0;
+        i = UnitGroupCount(bases, c_unitCountAlive);
+        while (i > 0) {
+            candidate = UnitGroupUnitFromEnd(bases, i);
+            if (candidate != null && APBM_IsHQType(UnitGetType(candidate))) {
+                distance = DistanceBetweenPoints(reference, UnitGetPosition(candidate));
+                if (selected == null || distance < best) {
+                    selected = candidate;
+                    best = distance;
+                }
+            }
+            i = i - 1;
+        }
+    }
+    if (selected != null) {
+        APBM_OpeningHQ = selected;
+        // Store an immutable coordinate, never the live position of a lifted HQ.
+        APBM_OpeningHQPoint = Point(PointGetX(UnitGetPosition(selected)), PointGetY(UnitGetPosition(selected)));
+    }
+}
+
+void APBM_CaptureEnemyHQ() {
+    unitgroup bases;
+    unit candidate;
+    unit selected;
+    fixed distance;
+    fixed farthest;
+    int i;
+    if (APBM_FixedSpawnOwner >= 0 || APBM_EnemyHQPoint != null || APBM_OpeningHQPoint == null || APRG_IsEpilogueBattle()) { return; }
+    bases = APRG_EnemyStructures(APBM_Player);
+    selected = null;
+    farthest = -1.0;
+    i = UnitGroupCount(bases, c_unitCountAlive);
+    while (i > 0) {
+        candidate = UnitGroupUnitFromEnd(bases, i);
+        if (candidate != null && APBM_IsHQType(UnitGetType(candidate))) {
+            distance = DistanceBetweenPoints(APBM_OpeningHQPoint, UnitGetPosition(candidate));
+            if (distance > farthest) {
+                selected = candidate;
+                farthest = distance;
+            }
+        }
+        i = i - 1;
+    }
+    if (selected != null) {
+        APBM_EnemyHQPoint = Point(PointGetX(UnitGetPosition(selected)), PointGetY(UnitGetPosition(selected)));
+        APBM_EnemyOwner = UnitGetOwner(selected);
+    }
+}
+
+include "Scripts/APLastBastion"
+include "Scripts/APOmenRebuild"
+
+bool APBM_OpeningHQInBlast(unit boss) {
+    unitgroup structures;
+    unit candidate;
+    int i;
+    if (APBM_OpeningHQPoint == null || boss == null) { return false; }
+    structures = APRG_PlayerStructures(APBM_Player);
+    i = UnitGroupCount(structures, c_unitCountAlive);
+    while (i > 0) {
+        candidate = UnitGroupUnitFromEnd(structures, i);
+        if (candidate != null && APBM_IsHQType(UnitGetType(candidate)) &&
+            DistanceBetweenPoints(UnitGetPosition(candidate), APBM_OpeningHQPoint) <= APBM_HQ_POSITION_TOLERANCE &&
+            DistanceBetweenPoints(UnitGetPosition(boss), UnitGetPosition(candidate)) <= APBM_MAD_HQ_RADIUS) {
+            return true;
+        }
+        i = i - 1;
+    }
+    return false;
+}
+
+void APBM_ClearUnitUI(int mode) {
+    if (APBM_Ping[mode] != c_invalidPingId) {
+        PingDestroy(APBM_Ping[mode]);
+        APBM_Ping[mode] = c_invalidPingId;
+    }
+}
+
+void APBM_ClearMode(int mode) {
+    unit boss;
+    boss = APBM_Unit[mode];
+    // Clear the tracked handle before removal so cleanup cannot schedule a respawn.
+    APBM_Unit[mode] = null;
+    if (boss != null) {
+        libNtve_gf_ShareVisionofUnit(boss, false, APBM_Player);
+        UnitRemove(boss);
+    }
+    APBM_ClearUnitUI(mode);
+    if (APBM_Objective[mode] != c_invalidObjectiveId) {
+        if (APBM_ObjectiveRegistered[mode]) {
+            lib5BD4895D_gf_AP_Core_deleteObjective(APBM_Objective[mode]);
+            APBM_ObjectiveRegistered[mode] = false;
+        }
+        ObjectiveDestroy(APBM_Objective[mode]);
+        APBM_Objective[mode] = c_invalidObjectiveId;
+    }
+    APBM_NextSpawn[mode] = -1.0;
+}
+
+void APBM_Stop() {
+    APBM_Mode = 0;
+    APLB_Stop();
+    APBM_ClearMode(1);
+    APBM_ClearMode(2);
+    APBM_ClearMode(APO2_MODE);
+    APO2_Stop();
+    APBM_RebuildDefeated = false;
+    APBM_MADCountdownStarted = false;
+    APBM_MADCountdownEnds = -1.0;
+}
+
+void APBM_MissionComplete() {
+    APBM_Ended = true;
+    APBM_Stop();
+}
+
+void APBM_RecordDeath(int mode, unit dead) {
+    if (dead == null || dead != APBM_Unit[mode]) { return; }
+    APBM_Unit[mode] = null;
+    if (mode == APO2_MODE) {
+        APO2_Boss = null;
+        APBM_NextSpawn[mode] = -1.0;
+        APBM_RebuildDefeated = true;
+        return;
+    }
+    libNtve_gf_ShareVisionofUnit(dead, false, APBM_Player);
+    APBM_ClearUnitUI(mode);
+    if (mode == 1) {
+        APBM_MADCountdownStarted = false;
+        APBM_MADCountdownEnds = -1.0;
+    }
+    if (APBM_Mode != mode || APBM_Ended) { return; }
+    APBM_NextSpawn[mode] = GameGetMissionTime() + APBM_RESPAWN_DELAY;
+    APBM_Notify(mode, "Slay/BossFactors/Death");
+}
+
+void APBM_Order(int mode) {
+    unit boss;
+    boss = APBM_Unit[mode];
+    if (boss == null || !UnitIsAlive(boss) || APBM_OpeningHQPoint == null) { return; }
+    if (mode == 1) {
+        if (APBM_MADCountdownStarted || UnitHasBehavior(boss, "AP_BM_MADImmobilizeRolgroz")) { return; }
+    }
+    // Both creatures need an attack order to acquire targets for native weapons.
+    // The MAD acid channel remains uninterrupted while advancing toward the HQ.
+    UnitIssueOrder(boss, OrderTargetingPoint(AbilityCommand("attack", 0), APBM_OpeningHQPoint), c_orderQueueReplace);
+}
+
+void APBM_Spawn(int mode) {
+    unitgroup created;
+    unit boss;
+    unit gate;
+    int owner = APBM_EnemyOwner;
+    int placement = 0;
+    point site;
+    point approach;
+    if (APBM_Unit[mode] != null || APBM_Mode != mode || APBM_Ended) { return; }
+    if (APBM_OpeningHQPoint == null) { return; }
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, APBM_Type(mode))) { return; }
+    if (APBM_FixedSpawnOwner >= 0) {
+        site = APBM_FixedSpawn;
+        owner = APBM_FixedSpawnOwner;
+        placement = c_unitCreateIgnorePlacement;
+    } else if (APRG_IsEpilogueBattle()) {
+        gate = APRG_EpilogueBossGate(APBM_Player);
+        if (gate != null) { owner = UnitGetOwner(gate); site = g_aprgEpilogueEntry; }
+    } else {
+        if (APBM_EnemyHQPoint != null && owner >= 0) {
+            site = APRG_FindConnectedBossPoint(APBM_EnemyHQPoint, APBM_OpeningHQPoint, 4.0, 24.0);
+        }
+    }
+    if (site == null) { APBM_NextSpawn[mode] = GameGetMissionTime() + 5.0; return; }
+    created = UnitCreate(1, APBM_Type(mode), placement, owner, site, 270.0);
+    boss = UnitGroupUnitFromEnd(created, 1);
+    if (boss == null) { return; }
+    if (APBM_FixedSpawnOwner < 0) {
+        approach = APRG_GroundApproach(APBM_OpeningHQPoint);
+        if (approach == null || !PointPathingIsConnected(UnitGetPosition(boss), approach)) {
+            UnitRemove(boss);
+            APBM_NextSpawn[mode] = GameGetMissionTime() + 5.0;
+            return;
+        }
+    }
+    APBM_Unit[mode] = boss;
+    APBM_NextSpawn[mode] = -1.0;
+    APBM_SpawnCount[mode] = APBM_SpawnCount[mode] + 1;
+    APBM_NextOrder[mode] = GameGetMissionTime() + 10.0;
+    if (mode == APO2_MODE) { APO2_Start(boss, GameGetMissionTime()); }
+    // Shares this unit's actual sight, including cliffs/obstructions. No map revealer.
+    libNtve_gf_ShareVisionofUnit(boss, true, APBM_Player);
+    APBM_Ping[mode] = PingCreate(PlayerGroupSingle(APBM_Player), "PingWarning", UnitGetPosition(boss), Color(100.0, 20.0, 0.0), 0.0);
+    PingSetUnit(APBM_Ping[mode], boss);
+    PingSetScale(APBM_Ping[mode], 1.5);
+    PingSetTooltip(APBM_Ping[mode], APBM_Name(mode));
+    PingSetUseUnitVisibility(APBM_Ping[mode], false);
+    APBM_Order(mode);
+    if (APBM_SpawnCount[mode] == 1) { APBM_Notify(mode, "Slay/BossFactors/Spawn"); }
+    else { APBM_Notify(mode, "Slay/BossFactors/Respawn"); }
+}
+
+void APBM_StartMADCountdown() {
+    unit boss;
+    boss = APBM_Unit[1];
+    if (boss == null || !UnitIsAlive(boss) || APBM_MADCountdownStarted) { return; }
+    if (!CatalogEntryIsValid(c_gameCatalogBehavior, "AP_BM_MADCountdown")) { return; }
+    APBM_MADCountdownStarted = true;
+    APBM_MADCountdownEnds = GameGetMissionTime() + APBM_COUNTDOWN_DURATION;
+    // This is the only runtime trigger. Never reapply the buff on later ticks.
+    UnitBehaviorAdd(boss, "AP_BM_MADCountdown", boss, 1);
+    APBM_Notify(1, "Slay/BossFactors/Countdown");
+}
+
+void APBM_UpdateObjective(int mode, fixed now) {
+    text status;
+    bool defeated;
+    unit boss;
+    int category;
+    int index;
+    int attempts;
+    defeated = mode == APO2_MODE && APBM_RebuildDefeated;
+    boss = APBM_Unit[mode];
+    if (APBM_Objective[mode] == c_invalidObjectiveId) {
+        APBM_Objective[mode] = ObjectiveCreateForPlayers(APBM_Name(mode), StringExternal("Slay/BossFactors/Initial"), c_objectiveStateActive, false, PlayerGroupSingle(APBM_Player));
+    }
+    if (defeated) {
+        status = StringExternal("Slay/BossFactors/OmenV2Defeated");
+    }
+    else if (mode != APO2_MODE && (APBM_OpeningHQPoint == null || (APBM_FixedSpawnOwner < 0 && APBM_EnemyHQPoint == null))) {
+        status = StringExternal("Slay/BossFactors/WaitingHQ");
+    }
+    else if (boss != null && UnitIsAlive(boss)) {
+        if (mode == 1 && APBM_MADCountdownStarted) {
+            status = StringExternal("Slay/BossFactors/CountdownLabel") + APBM_TimeText(APBM_MADCountdownEnds - now);
+        }
+        else {
+            status = StringExternal("Slay/BossFactors/AliveLabel") + IntToText(FixedToInt(UnitGetPropertyFixed(boss, c_unitPropLife, c_unitPropCurrent)));
+        }
+    }
+    else {
+        status = StringExternal("Slay/BossFactors/NextSpawnLabel") + APBM_TimeText(APBM_NextSpawn[mode] - now);
+    }
+    ObjectiveSetDescription(APBM_Objective[mode], status);
+    ObjectiveSetName(APBM_Objective[mode], APBM_Name(mode) + StringToText(" - ") + status);
+    ObjectiveShow(APBM_Objective[mode], PlayerGroupSingle(APBM_Player), true);
+    // AP hides the native ObjectivePanel. Register with the existing AP
+    // panel instead of making a valid but invisible engine objective.
+    if (!APBM_ObjectiveRegistered[mode] &&
+        lib5BD4895D_gv_aP_Core_objectivePanel.lv_dialogPanel != c_invalidDialogControlId) {
+        category = 1;
+        attempts = 0;
+        while (attempts < 4 && !APBM_ObjectiveRegistered[mode]) {
+            if (category < lib5BD4895D_gv_aP_Core_objectiveUsedCategories &&
+                lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_rollingIndex < 9) {
+                lib5BD4895D_gf_AP_Core_addCategoryObjectiveSimple(APBM_Objective[mode], lib5BD4895D_gf_AP_Core_objectiveIntegerToCategory(category), false);
+                APBM_ObjectiveRegistered[mode] = true;
+            }
+            category = (category + 1) % 4;
+            attempts = attempts + 1;
+        }
+    }
+    if (APBM_ObjectiveRegistered[mode]) {
+        category = lib5BD4895D_gf_AP_Core_objectiveCategoryIndex(APBM_Objective[mode]);
+        if (category >= 0) {
+            index = lib5BD4895D_gf_AP_Core_objectiveIndex(APBM_Objective[mode], category);
+            if (index >= 0) {
+                // A factor objective is HUD status, independent of the map's native victory.
+                if (defeated && !lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_objectives[index].lv_finished) {
+                    lib5BD4895D_gf_AP_Core_setObjectiveCompleted(APBM_Objective[mode]);
+                }
+                lib5BD4895D_gf_AP_Core_updateObjectiveText(category, index);
+            }
+        }
+    }
+}
+
+bool APBM_Tick(bool testConds, bool runActions) {
+    fixed now;
+    int mode;
+    unit boss;
+    if (!runActions || APBM_Ended) { return true; }
+    // Read the mission's existing AP victory flag. This does not register or
+    // award a checkpoint and stops native work before another spawn/order.
+    if (lib5BD4895D_gv_aP_Core_initFinished &&
+        lib5BD4895D_gf_AP_Core_isLocationSent(lib5BD4895D_gv_aP_Core_locationVictory)) {
+        APBM_MissionComplete();
+        return true;
+    }
+    // Snapshot the opening location as soon as the map creates an HQ, before
+    // the delayed optional-extension packet or any later base construction.
+    APBM_CaptureOpeningHQ();
+    if (APBM_Mode == 0) { return true; }
+    if (PlayerStatus(APBM_Player) == c_playerStatusLeft) {
+        APBM_Ended = true;
+        APBM_Stop();
+        return true;
+    }
+    now = GameGetMissionTime();
+    if (APBM_Mode == 3) {
+        APLB_Update(now);
+        return true;
+    }
+    mode = APBM_Mode;
+    if (mode == APO2_MODE && APBM_RebuildDefeated) {
+        APO2_Stop();
+        APBM_ClearUnitUI(mode);
+        APBM_UpdateObjective(mode, now);
+        APBM_Mode = 0;
+        return true;
+    }
+    boss = APBM_Unit[mode];
+    if (boss != null && !UnitIsAlive(boss)) {
+        APBM_RecordDeath(mode, boss);
+        boss = null;
+    }
+    APBM_CaptureEnemyHQ();
+    if (boss == null && APBM_NextSpawn[mode] >= 0.0 && now >= APBM_NextSpawn[mode]) {
+        APBM_Spawn(mode);
+        boss = APBM_Unit[mode];
+    }
+    if (boss != null && UnitIsAlive(boss)) {
+        if (mode == APO2_MODE) { APO2_Update(APBM_OpeningHQPoint, now); }
+        if (mode == 1 && !APBM_MADCountdownStarted &&
+            (UnitGetPropertyFixed(boss, c_unitPropLife, c_unitPropCurrent) < APBM_MAD_LOW_LIFE || APBM_OpeningHQInBlast(boss))) {
+            APBM_StartMADCountdown();
+        }
+        // Do not interrupt native casts/channels. Reissue only an idle order.
+        if (now >= APBM_NextOrder[mode]) {
+            if (UnitOrderCount(boss) == 0) { APBM_Order(mode); }
+            APBM_NextOrder[mode] = now + 10.0;
+        }
+    }
+    if (now >= APBM_NextUIUpdate) {
+        APBM_UpdateObjective(mode, now);
+        APBM_NextUIUpdate = now + 1.0;
+    }
+    return true;
+}
+
+bool APBM_Death(bool testConds, bool runActions) {
+    unit dead;
+    if (!runActions) { return true; }
+    dead = EventUnit();
+    APLB_OnUnitGone(dead);
+    if (dead == APBM_Unit[1]) { APBM_RecordDeath(1, dead); }
+    else if (dead == APBM_Unit[2]) { APBM_RecordDeath(2, dead); }
+    else if (dead == APBM_Unit[APO2_MODE]) { APBM_RecordDeath(APO2_MODE, dead); }
+    return true;
+}
+
+bool APBM_PlayerLeft(bool testConds, bool runActions) {
+    if (!runActions || EventPlayer() != APBM_Player) { return true; }
+    APBM_Ended = true;
+    APBM_Stop();
+    return true;
+}
+
+bool APBM_SpawnNow(bool testConds, bool runActions) {
+    fixed now;
+    int mode;
+    if (!runActions || APBM_Ended || EventPlayer() != APRG_GetPrimaryPlayer()) { return true; }
+    mode = APBM_Mode;
+    if (mode == 0) { return true; }
+    now = GameGetMissionTime();
+    if (mode == 3) {
+        if (APLB_Active && APLB_Serial == 0 && APLB_NextSpawn > now) {
+            APLB_NextSpawn = now;
+        }
+    } else if (APBM_Unit[mode] == null && APBM_SpawnCount[mode] == 0 && APBM_NextSpawn[mode] > now) {
+        // The normal tick still waits for initialized headquarters and a legal spawn site.
+        APBM_NextSpawn[mode] = now;
+        APBM_NextUIUpdate = 0.0;
+    }
+    return true;
+}
+
+bool APBM_OmenModelProbe(bool testConds, bool runActions) {
+    if (!runActions || APBM_Ended || EventPlayer() != APRG_GetPrimaryPlayer()) { return true; }
+    if (APBM_SpawnCount[APO2_MODE] == 0 && APBM_Unit[APO2_MODE] == null) { APBM_OmenNativeHull = true; }
+    return true;
+}
+
+bool APBM_Config(bool testConds, bool runActions) {
+    int mode;
+    string message;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message, 1) != "?SlayBossFactors" || StringToInt(StringWord(message, 2)) != 1) { return true; }
+    if (EventPlayer() != APRG_GetPrimaryPlayer()) { return true; }
+    mode = StringToInt(StringWord(message, 3));
+    if (mode < 0 || (mode > 3 && mode != APO2_MODE) || APBM_Ended) { return true; }
+    if (mode == 3 && (StringContains(GameMapPath(), "ap_salvation", c_stringAnywhere, c_stringNoCase) ||
+                      StringContains(GameMapPath(), "ap_the_essence_of_eternity", c_stringAnywhere, c_stringNoCase))) {
+        mode = 0;
+    }
+    if (mode == APBM_Mode) { return true; }
+    APBM_Stop();
+    APBM_Mode = mode;
+    if (mode == 0) { return true; }
+    if (APBM_FixedSpawnOwner < 0) { APBM_InitFixedSpawn(); }
+    APBM_Player = APRG_GetPrimaryPlayer();
+    APBM_CaptureOpeningHQ();
+    if (mode == 3) {
+        APLB_Start(GameGetMissionTime());
+        return true;
+    }
+    APBM_CaptureEnemyHQ();
+    APBM_NextSpawn[mode] = APBM_FIRST_SPAWN_TIME;
+    if (mode == APO2_MODE) {
+        APBM_SpawnCount[mode] = 0;
+        APBM_NextSpawn[mode] = APO2_FIRST;
+    }
+    APBM_NextUIUpdate = 0.0;
+    if (mode == APO2_MODE) { APBM_Notify(mode, "Slay/BossFactors/OmenV2Initial"); }
+    else { APBM_Notify(mode, "Slay/BossFactors/Initial"); }
+    return true;
+}
+
+void APBM_Init() {
+    trigger handler;
+    if (APBM_Initialized) { return; }
+    APBM_Initialized = true;
+    APO2_Init();
+    APBM_Objective[APO2_MODE] = c_invalidObjectiveId;
+    APBM_NextSpawn[APO2_MODE] = -1.0;
+    APBM_Ping[APO2_MODE] = c_invalidPingId;
+    APBM_Objective[1] = c_invalidObjectiveId;
+    APBM_Objective[2] = c_invalidObjectiveId;
+    APBM_NextSpawn[1] = -1.0;
+    APBM_NextSpawn[2] = -1.0;
+    handler = TriggerCreate("APBM_Config");
+    TriggerAddEventChatMessage(handler, c_playerAny, "?SlayBossFactors", false);
+    handler = TriggerCreate("APBM_SpawnNow");
+    TriggerAddEventChatMessage(handler, c_playerAny, "?SlayBossNow", true);
+    handler = TriggerCreate("APBM_OmenModelProbe");
+    TriggerAddEventChatMessage(handler, c_playerAny, "?SlayBossModelNative", true);
+    handler = TriggerCreate("APBM_Tick");
+    TriggerAddEventTimePeriodic(handler, 0.25, c_timeGame);
+    handler = TriggerCreate("APBM_Death");
+    TriggerAddEventUnitDied(handler, null);
+    TriggerAddEventUnitRemoved(handler, null);
+    handler = TriggerCreate("APLB_Created");
+    TriggerAddEventUnitCreated(handler, null, null, null);
+    handler = TriggerCreate("APBM_PlayerLeft");
+    TriggerAddEventPlayerLeft(handler, c_playerAny, c_gameResultUndecided);
+    TriggerAddEventPlayerLeft(handler, c_playerAny, c_gameResultVictory);
+    TriggerAddEventPlayerLeft(handler, c_playerAny, c_gameResultDefeat);
+    TriggerAddEventPlayerLeft(handler, c_playerAny, c_gameResultTie);
+}
