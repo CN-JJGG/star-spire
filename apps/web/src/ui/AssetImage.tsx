@@ -36,7 +36,12 @@ export function AssetImage({
   useEffect(() => setMissing(!path), [path]);
   if (missing) {
     // 缺图时登记缺口，并画一个**看得出是坏**的方块（红框 + 文件名）
-    if (path) reportGap({ kind: "asset", where: "AssetImage", expected: pub(path), got: "404" });
+    reportGap({
+      kind: "asset",
+      where: "AssetImage",
+      expected: path ? pub(path) : "(空 path：调用处没给图)",
+      got: path ? "404" : "未提供",
+    });
     return (
       <span
         role="img"

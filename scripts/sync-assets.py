@@ -151,14 +151,8 @@ def sync(force: bool = False, check_only: bool = False) -> int:
 
 
 # 六位指挥官的立绘：真图集里没有 commanders/ 目录，Wiki 资源里有零散的原图。
-COMMANDER_SOURCES = {
-    "raynor": "btn-hero-raynor.png",
-    "kerrigan": "btn-commander-kerrigan.png",
-    "artanis": "btn-unit-protoss-zealot.png",   # 唯一可用的星灵头像原图，见 docs/parity 的风险说明
-    "mengsk": "mengsk_icon.png",
-    "stukov": "stukov_icon.png",
-    "dehaka": "dehaka_icon.png",
-}
+# 六位指挥官；只用来**核对**图集里有没有对应文件，不再提供替补来源。
+COMMANDERS = ("raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka")
 WIKI_ICONS = ROOT.parent / "_素材库" / "assets" / "Wiki" / "assets" / "icons"
 
 
@@ -172,28 +166,23 @@ def sync_commanders(assets_dir: Path) -> int:
     out = assets_dir / "commanders"
     out.mkdir(parents=True, exist_ok=True)
     problems = 0
-    for name, source in COMMANDER_SOURCES.items():
-        src = WIKI_ICONS / source
-        dst = out / f"{name}_icon.png"
-        if not src.is_file():
-            print(f"MISS  commanders/{name}_icon.png（{source} 不存在）")
-            problems += 1
-            continue
-        # 只在**缺图**时补位。目标已存在就是游戏自己的 <id>_icon.png，不能覆盖：
-        # wiki 图标是替补不是替身——此前按文件大小差异覆盖，把 artanis 换成了狂热者单位图、
-        # raynor/kerrigan 换成了 100x100 与 76x76 的旧图。
-        if not dst.exists():
-            shutil.copyfile(src, dst)
-        # 设施/商店的横幅要 <id>.png（Facility.cs:185 的 ShopBust），同一张原图先顶上
-        bust = out / f"{name}.png"
-        if not bust.exists():
-            shutil.copyfile(src, bust)
+    # 指挥官的图必须来自游戏图集本身。**不做任何替补**：缺图就报出来，
+    # 让界面显示红叉占位（AssetImage + 缺口条），不要用 wiki 图标顶上——
+    # 替补只会把「图缺失」变成「图难看」，开发期看不出来（曾把 artanis 换成狂热者单位图）。
+    for name in COMMANDERS:
+        for wanted in (f"{name}_icon.png", f"{name}.png"):
+            if not (out / wanted).is_file():
+                print(f"MISS  commanders/{wanted}（图集里没有这张，界面会显示红叉）")
+                problems += 1
     # 阵营图标：真图集根目录里有 floatingraceicon_{terr,prot,zerg}.png，
     # 选角页要的是 commanders/race_<race>.png（CommanderScreen 的 raceIcon）。
     for race, file in (("terran", "terr"), ("protoss", "prot"), ("zerg", "zerg")):
         src = assets_dir / f"ui_battlenet_glue_campaign_floatingraceicon_{file}.png"
         dst = out / f"race_{race}.png"
-        if src.is_file() and not dst.exists():
+        if not src.is_file():
+            print(f"MISS  commanders/race_{race}.png（图集里没有 floatingraceicon_{file}.png）")
+            problems += 1
+        elif not dst.exists():
             shutil.copyfile(src, dst)
     # mod 数据：VERSION.txt 与 slay_assets/changelog.json（HomeMenu.cs:34 / :118 读的就是这两份）
     # 来源是基线发布目录；界面直接使用这些文件。
@@ -205,7 +194,7 @@ def sync_commanders(assets_dir: Path) -> int:
             print(f"MISS  {src}")
             problems += 1
 
-    print(f"OK    commanders/ ← {len(COMMANDER_SOURCES) - problems}/{len(COMMANDER_SOURCES)} 位 + 3 个阵营图标")
+    print(f"OK    commanders/ ← 6 位指挥官的图都在（缺 {problems} 项）")
     return problems
 
 

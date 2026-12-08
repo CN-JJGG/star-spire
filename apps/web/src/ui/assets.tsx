@@ -1,5 +1,6 @@
 import { makeStyles } from "@fluentui/react-components";
 import type { ReactNode } from "react";
+import { reportGap } from "../diag";
 import { pub } from "./paths";
 
 /**
@@ -26,8 +27,13 @@ export function itemArt(icon: string | null | undefined): string {
  * 所有「有图用图、没图用星空」的地方（RouteIcon、星图背景、空状态插画）都用这个拼路径。
  */
 export function routeIcon(path?: string): string {
-  // 数据里的 Icon 是 mod 内相对路径（"../slay_protoss_expansion/ui/x.png"，Windows 写法），走 itemArt 的取文件名规则
-  return path ? pub(itemArt(path)) : pub("theme/Blizzard/mainmenustars.png");
+  // 数据里的 Icon 是 mod 内相对路径（"../slay_protoss_expansion/ui/x.png"，Windows 写法），走 itemArt 的取文件名规则。
+  // 没有图就返回空串：让调用处显示占位并登记缺口，**不拿星空图顶上**——替补会把缺图藏起来。
+  if (!path) {
+    reportGap({ kind: "asset", where: "routeIcon", expected: "Icon 字段", got: "空" });
+    return "";
+  }
+  return pub(itemArt(path));
 }
 
 const useStyles = makeStyles({
