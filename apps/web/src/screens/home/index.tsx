@@ -19,15 +19,15 @@ const MONO_MENU: CSSProperties = {
   textAlign: "left",
   paddingInline: "20px",
   // 半透明底板：能透出后面的星空与星云
-  ["--mh-fill" as string]: "rgba(11, 26, 41, 0.52)",
-  ["--mh-fill-image" as string]: "linear-gradient(180deg, rgba(30,72,104,0.34), rgba(6,16,26,0.42))",
-  ["--mh-edge" as string]: "rgba(73, 166, 196, 0.55)",
+  ["--mh-fill" as string]: "rgba(11, 26, 41, 0.26)",
+  ["--mh-fill-image" as string]: "linear-gradient(180deg, rgba(30,72,104,0.18), rgba(6,16,26,0.24))",
+  ["--mh-edge" as string]: "rgba(73, 166, 196, 0.38)",
   ["--mh-cut" as string]: "10px",
   color: "var(--ss-home-command-fg)",
 };
 
-/** 一列菜单的行距、行宽、逐行右移步长（配合 HomeMenu.cs 的列宽缩放）。 */
-const MONO_ROW = { height: 46, gap: 8, width: 360, offset: 9 };
+/** 一列菜单的行距、行高与行宽（配合 HomeMenu.cs 的列宽缩放）。 */
+const MONO_ROW = { height: 46, gap: 8, width: 360 };
 
 import { announce } from "./notice";
 import { applyDisplay, readDisplay } from "../settings/display";
@@ -511,7 +511,6 @@ export default function HomeScreen() {
                   ? { width: "100%", justifyContent: "flex-start", textAlign: "left" as const, paddingInline: "20px", ["--mh-cut" as string]: "10px" }
                   : MONO_MENU),
                 width: MONO_ROW.width,
-                marginLeft: index * MONO_ROW.offset,
                 marginTop: index === 0 ? 0 : MONO_ROW.gap,
                 height: MONO_ROW.height,
                 fontSize: m.toolLink.fontSize,
