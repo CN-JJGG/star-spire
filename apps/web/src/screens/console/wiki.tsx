@@ -41,7 +41,7 @@ let wikiId: string | null = null;
 /**
  * WikiWindow.cs:20-24 的 File.Exists 判断。
  * 开发服务器对不存在的静态文件会回落到 SPA 首页（同样是 200 + text/html），
- * 所以除了 ok 还要排除「载到的其实是我们自己」这一种。
+ * 所以除响应 ok 之外，还要排除「载到的是本应用首页」这一种。
  */
 async function wikiExists(): Promise<boolean> {
   try {

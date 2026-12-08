@@ -94,7 +94,7 @@ export function useAudioDeck(own?: CommandDeck): CommandDeck {
 
 /**
  * 窗口焦点 = SetActive（BridgeWindow.xaml.cs:26-27）；首次按下鼠标放行一次 BGM（浏览器自动播放策略）。
- * App.tsx 与 src/ui/** 归别人，这里只导出，由接入方挂进树里。
+ * App.tsx 与 src/ui/** 不由本模块维护，这里只导出，由接入方挂进树里。
  */
 export function AudioHost() {
   const audio = useDeck();

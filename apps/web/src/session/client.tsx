@@ -9,7 +9,7 @@ import { frames } from "./store";
 /**
  * 一个 App 生命周期内只有一条会话（BridgeWindow.xaml.cs:51 EnterCampaign 的 client 字段）。
  * 屏幕通过 useSession().send(...) 发动作 —— 这是**唯一**允许的出口，
- * 屏幕里不许自己 fetch（路由壳如此，后续屏幕也是如此）。
+ * 屏幕不自行 fetch（路由壳如此，后续屏幕也是如此）。
  */
 export interface SessionApi {
   send(action: Action): void;

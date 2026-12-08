@@ -58,7 +58,7 @@ export default function FacilityScreen() {
   const { send } = useSession();
   const state = useFrames();
   const navigate = useNavigate();
-  // 帧是判别联合：读之前先判 commander，分派到各自的成员类型。
+  // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts:5）。
   const frame = latestOf(state, "facility");
   const [tabs, setTabs] = useState<FacilityTabs>(INITIAL_TABS);
 

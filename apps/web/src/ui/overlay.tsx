@@ -97,7 +97,7 @@ export const overlay = {
   /** OverlayPanel.Show() */
   push(entry: Omit<OverlayEntry, "id"> & { id?: string }): string {
     const id = entry.id ?? `overlay-${++seq}`;
-    // 焦点在 <body> 上时记 null —— body.focus() 不会成功，记了等于静默丢焦点
+    // 焦点在 <body> 上时记 null —— body.focus() 不会成功，记了等于丢失焦点且无提示
     const active = document.activeElement;
     previousFocus.set(id, active instanceof HTMLElement && active !== document.body ? active : null);
     state = { stack: [...state.stack, { ...entry, id }] };
@@ -115,7 +115,7 @@ export const overlay = {
     const [removed] = state.stack.splice(index, 1);
     state = { stack: [...state.stack] };
     emit();
-    removed.render.length; // 保留 render 形状，避免有人把它改成无参时静默不关
+    removed.render.length; // 保留 render 形状，避免改成无参时无提示地不关闭
     // OverlayPanel.cs:41 —— 栈空才解锁主视图
     if (state.stack.length === 0) setMainInert(false);
     // OverlayPanel.cs:44-45 —— 先发 Closed，再还原焦点；这次 close 时还没人拿到 handle，顺延到卸载之后

@@ -31,7 +31,7 @@ const BOTH = "消耗品与遗物";
 
 /**
  * Bag.cs:11-12 —— categorized / arsenalCategory 是 BridgeWindow 的字段，整局保留。
- * 屏幕卸载即丢 useState，所以这里按模块记住（刷新页面等价于重开一局）。
+ * 屏幕卸载即丢 useState，所以状态存在模块级变量里（刷新页面等价于重开一局）。
  */
 let remembered = { categorized: false, category: BOTH };
 

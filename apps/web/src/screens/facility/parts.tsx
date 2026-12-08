@@ -8,7 +8,7 @@ import type { FacilityShellFrame, QuoteRow } from "./types";
 
 /**
  * 设施族公共件 —— 头部条、栏目标题、卡片框、两栏布局、加点面板、货架卡片。
- * 行号一律指 基线源代码/Desktop/Facility.cs；标了别的文件的才算例外。
+ * 行号默认指 基线源代码/Desktop/Facility.cs；标注了其他文件的行号取自该文件。
  */
 
 /* ───── 指挥官外观：Facility.cs:13-21 / 34-40 / 167-193 ───── */

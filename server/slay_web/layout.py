@@ -74,7 +74,7 @@ def config_dir() -> Path:
 
 
 def dist_dir() -> Path:
-    """SLAY_DIST 可覆盖（自检用临时目录，部署时也可指到别处的构建产物）。"""
+    """SLAY_DIST 可覆盖（自检用临时目录，部署时可指向其他位置的构建产物）。"""
     return Path(os.environ["SLAY_DIST"]) if os.environ.get("SLAY_DIST") else REPO_ROOT / "apps" / "web" / "dist"
 
 

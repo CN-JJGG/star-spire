@@ -103,7 +103,7 @@ README_HEAD = [
     "- 基线源代码/Archipelago/*.py：session / route_view / shop / facility / primal_chamber / inventory /",
     "  rewards / event_copy / supply_cache（协议的唯一真源）",
     "- 基线源代码/Backend/*.py：slay_mengsk_statecraft / slay_mission_briefing / slay_commanders /",
-    "  slay_raynor_bounty / slay_dehaka_genetics（Archipelago 里没有的，取其实现）",
+    "  slay_raynor_bounty / slay_dehaka_genetics（Archipelago 中不存在，取本项目实现）",
     "- _素材库/Runtime/Archipelago/slay_events.py：effect_history（Backend 那份行号已漂移，取其正常版本）",
     "- 基线源代码/Desktop/*.cs：只作读取清单（BridgeWindow.xaml.cs 的 case 与 Field/GetProperty），",
     "  字段以 Python 发射点为准；MengskStatecraft.cs / Market.cs / Briefing.cs 在 BridgeWindow.xaml.cs:1-197",

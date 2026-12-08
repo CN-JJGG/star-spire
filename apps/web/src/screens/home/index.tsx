@@ -82,7 +82,7 @@ const useStyles = makeStyles({
   /** BridgeWindow.xaml:297 —— HomeOptions：Margin 0,10,0,0 */
   options: { display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: "10px" },
   // HomeMenu.cs:106 —— Option(): MinWidth 145 · Margin 0,4,0,4 · HorizontalAlignment=Left。
-  // StackPanel 里 HorizontalAlignment=Left 只收「按内容量宽」，不是「宽 145」（那会把按钮拉满）。外层 items 是 flex-start，这里不许 stretch。
+  // StackPanel 里 HorizontalAlignment=Left 取「按内容量宽」，不是「宽 145」（那样按钮会拉满）。外层 items 是 flex-start，此处 alignSelf 固定为 flex-start。
   option: { minWidth: "145px", margin: "4px 0", alignSelf: "flex-start" },
   /** HomeMenu.cs:145 —— 每条之间两次 LineBreak，继承 Brief 的行高与字号（bodySize） */
   gap: { whiteSpace: "pre" },

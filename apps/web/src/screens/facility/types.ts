@@ -2,7 +2,7 @@ import type { Action } from "../../protocol/actions";
 import type { ArtanisFacilityFrame, DehakaFacilityFrame, KerriganFacilityFrame, MengskFacilityFrame, RaynorFacilityFrame, StukovFacilityFrame } from "../../protocol/frames";
 
 /**
- * 设施屏的类型：帧一律用 protocol/frames.ts 的判别联合（按 commander 分六个成员），
+ * 设施屏的类型：帧取自 protocol/frames.ts 的判别联合（按 commander 分六个成员），
  * 本文件只留「屏幕自己的东西」—— 页签状态、页签入参。
  * 每个指挥官页收到的 `frame` 已经是它自己那个成员（stukov 页拿到的就是 StukovFacilityFrame）。
  */

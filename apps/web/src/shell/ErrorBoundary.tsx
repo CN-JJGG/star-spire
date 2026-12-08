@@ -2,10 +2,10 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { reportGap } from "../diag";
 
 /**
- * 崩溃边界：**先有它，才允许删回退**。
+ * 渲染边界：删除回退的前提是边界已就位。
  *
  * strict-ledger 的结论是——全仓原本没有 ErrorBoundary，所以「回退改成抛错」的结果是整页白屏，
- * 谁都看不出发生了什么。这个边界把崩溃变成一条可见的缺口 + 一份可读的堆栈。
+ * 页面不显示出错位置。这个边界把异常渲染成一条可见的缺口和一份可读的堆栈。
  */
 export class ErrorBoundary extends Component<
   { children: ReactNode; where?: string },
@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<
       got: error.message,
       source: (info.componentStack ?? "").split("\n")[1]?.trim(),
     });
-    console.error("[崩溃]", this.props.where ?? "渲染", error, info.componentStack);
+    console.error("[render]", this.props.where ?? "渲染", error, info.componentStack);
   }
 
   render() {

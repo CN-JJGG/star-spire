@@ -10,7 +10,7 @@ import type { CustomPreset } from "./journey";
  *
  * shortcut: server/slay_web/layout.py:56 的 CONFIG_FILES 目前只有 slay_display / slay_language /
  * slay_install / slay_hotkeys，这两个文件名会被 404 挡掉；读失败就退回缺省、写失败只留在本会话内存里。
- * 端点放行后删掉这里的 try/catch 兜底，其余不变。
+ * 端点放行后可移除这里的 try/catch 兜底，其余不变。
  */
 export interface SetupState {
   ready: boolean;

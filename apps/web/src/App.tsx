@@ -80,7 +80,7 @@ export default function App() {
   const rawRun = location.pathname.startsWith("/session/")
     ? decodeURIComponent(location.pathname.split("/")[2] ?? "")
     : "";
-  // 设置是浮窗（OptionsDialog.cs:163 的 ToolWindow），打开它**不能**把旅程关掉：
+  // 设置是浮窗（OptionsDialog.cs:163 的 ToolWindow），打开它**不**断开旅程：
   // 基线里会话是独立进程，翻设置页时游戏照常跑；这里用最后一次 run 续命。
   if (rawRun) lastSessionRun = rawRun;
   const sessionRun = rawRun || (location.pathname.startsWith("/settings") ? lastSessionRun : "");
@@ -91,7 +91,7 @@ export default function App() {
       <SessionProvider run={sessionRun} slot={sessionSlot}>
         <div className={s.app}>
           <div className={s.main} data-main>
-            {/* 崩溃要现形：先有边界，才允许把回退改成抛错 */}
+            {/* 渲染异常由边界接住，回退分支改为抛错 */}
             <ErrorBoundary where="路由">
             <Routes>
               <Route path="/" element={<HomeRoute />}>

@@ -55,7 +55,7 @@ describe("homeMetrics", () => {
     expect(homeMetrics(2400, 800)?.inset).toBeCloseTo(380, 6);
     // 内容按 safeWidth 排，不按窗口宽（HomeMenu.cs:58）
     expect(homeMetrics(2400, 800)?.layout.left).toBeCloseTo(527.6, 6); // 380 + 1640*.09
-    // clamp 下限：小窗口也不许小于 14
+    // clamp 下限：小窗口的字号下限是 14
     expect(homeMetrics(300, 300)?.brief.fontSize).toBe(14);
   });
 

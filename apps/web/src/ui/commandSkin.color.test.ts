@@ -3,7 +3,7 @@ import { skinFile } from "./commandSkin";
 
 /**
  * 纯色皮肤状态（SectorTab 的 Border 底色，BridgeWindow.xaml:21/:26/:28）：它们借 .ss-skin-layer 当色块，
- * 不能落到贴图路径上 —— 落到贴图路径就是一个静默 404（probe() 只 warn）+ 一块空底。
+ * 不会落到贴图路径上 —— 落到贴图路径就是一个无提示的 404（probe() 只 warn）+ 一块空底。
  */
 describe("纯色皮肤状态", () => {
   it("sector-bg / -hover / -selected 不映射到贴图文件", () => {

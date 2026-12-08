@@ -6,8 +6,8 @@
  *
  * 用法（后续美化时）：
  *   <MonohudProvider motion="full" theme="ion">…</MonohudProvider>
- * 注意：它自带一层世界观（Cockpit/Starfield/Hologram），与星际尖塔的原版皮肤是两套视觉语言；
- * 现在只把它按需挂在独立区域，**不要**直接替换 ui/ 里的贴皮控件。
+ * 它自带一层世界观（Cockpit/Starfield/Hologram），与星际尖塔的原版皮肤是两套视觉语言；
+ * 当前只按需挂在独立区域，ui/ 里的贴皮控件仍由自身皮肤渲染。
  */
 import "@monohud/css";
 

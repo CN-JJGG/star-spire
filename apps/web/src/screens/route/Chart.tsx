@@ -44,7 +44,7 @@ const useStyles = makeStyles({
   scroller: { position: "absolute", inset: "0", overflow: "auto", scrollbarWidth: "none" },
   /**
    * 视口内容层：在流内撑出 width×height 交给 scroller 滚（xaml:96 的 Canvas）。
-   * 不能 position:absolute —— 脱离流后父级算不出高度，滚动原点与横向居中一起失效。
+   * 不用 position:absolute —— 脱离流后父级算不出高度，滚动原点与横向居中一起失效。
    */
   content: { position: "relative" },
   /** xaml:96 —— Canvas 的 ScaleTransform（LayoutTransform），原点左上 */
@@ -332,7 +332,7 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
 }
 
 /**
- * RouteChart.cs:193-205 —— 一层连线（纯图形）。剧情屏的星图内容格直接复用它，不要再画一套。
+ * RouteChart.cs:193-205 —— 一层连线（纯图形）。剧情屏的星图内容格直接复用它，不另画一套。
  * hint = 指针悬停节点的 id（RouteChart.cs:209 inspectedLines）。
  */
 export function ChartLinks({ model, hint, className }: { model: Model; hint?: number | null; className?: string }) {

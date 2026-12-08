@@ -166,7 +166,7 @@ def sync_commanders(assets_dir: Path) -> int:
         if src.is_file() and not dst.exists():
             shutil.copyfile(src, dst)
     # mod 数据：VERSION.txt 与 slay_assets/changelog.json（HomeMenu.cs:34 / :118 读的就是这两份）
-    # 来源是基线发布目录 —— 界面用的就是它们，不要自己编。
+    # 来源是基线发布目录；界面直接使用这些文件。
     for src, dst in DATA_FILES:
         if src.is_file():
             dst.parent.mkdir(parents=True, exist_ok=True)

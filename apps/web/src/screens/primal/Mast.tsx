@@ -30,8 +30,8 @@ const useStyles = makeStyles({
     borderRadius: "4px",
     padding: "4px 10px",
     marginRight: "10px",
-    // WPF 文字默认 line-height=normal（≈1.32em）；body 的无单位 1.321 会按 13.5px 家族字号重算，
-    // 这里每块文字的 font-size 是 12.5/14.5，必须复位成 normal 才对得上行高
+    // WPF 文字默认 line-height=normal（≈1.32em）；body 的无单位 1.321 按 13.5px 家族字号重算，
+    // 这里每块文字的 font-size 是 12.5/14.5，line-height 复位成 normal 才与 WPF 行高一致
     lineHeight: "normal",
   },
   supplyTop: { display: "flex", alignItems: "center" },
@@ -86,7 +86,7 @@ export function Mast({
   const s = useStyles();
   const ready = used !== null && capacity !== null;
   return (
-    // 行 103 —— Grid Height=74；根节点自己带尺寸，别再套一层「高度填满格子」的 div（那层会让 74 失效）
+    // 行 103 —— Grid Height=74；根节点自带尺寸，再套一层「高度填满格子」的 div 会使 74 失效
     <div className={s.root} style={{ height }}>
       {/* 行 104-105 —— 底图 UniformToFill .68 + 罩色 Fill .78 */}
       <AssetImage

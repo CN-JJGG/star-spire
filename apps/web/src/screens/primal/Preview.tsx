@@ -97,7 +97,7 @@ export function Preview({
       page={SCENE}
       title="原始进化腔 3D 预览"
       style={{ position: "absolute", inset: 0, background: "#0d1d20" }} // PrimalPreview.cs:49 DefaultBackgroundColor(13,29,32)
-      // 页面背景是这同一张图的 radial-gradient 衬底（scene.html:5），兜底让它铺满整块，别丢给浏览器去放大一个半透明的 <img>
+      // 页面背景是这同一张图的 radial-gradient 衬底（scene.html:5）；兜底元素让背景铺满整块，不依赖浏览器放大一个半透明的 <img>
       fallback={<div style={{ position: "absolute", inset: 0, background: "url(" + pub("theme/Blizzard/sc2_ui_coop_detail_background_dehaka.png") + ") center/cover no-repeat" }} />}
       note={
         <span style={{ position: "absolute", left: 12, bottom: 10, padding: "2px 6px", fontSize: 12, color: "#a8c8da", background: "rgba(7,17,27,0.55)" }}>

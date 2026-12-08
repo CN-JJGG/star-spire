@@ -234,7 +234,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/VERSION.txt", lambda r: serve(layout.dist_dir(), "VERSION.txt"))
     app.router.add_get("/assets/{tail:.*}", lambda r: serve(layout.assets_dir(), r.match_info["tail"]))
     # SPA 回退：前端 BrowserRouter 的深链（/session/x/route）交给 index.html。
-    # /api、/static、/theme、/assets 的未知路径仍然 404，不能被回退吞掉。
+    # /api、/static、/theme、/assets 的未知路径返回 404，不进入回退分支。
     async def spa(request: web.Request) -> web.Response:
         if request.match_info["tail"].split("/", 1)[0] in ("api", "static", "theme", "assets"):
             raise web.HTTPNotFound()

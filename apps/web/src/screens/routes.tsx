@@ -2,7 +2,7 @@ import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "re
 
 /**
  * 屏幕表 —— 每一屏由负责它的代理实现，这里只登记名字与懒加载入口。
- * 新增/改名请改这张表，不要在各屏里互相 import（PORT-CONTRACT §5 屏幕归属）。
+ * 新增或改名只改这张表，屏幕之间不互相 import（PORT-CONTRACT §5 屏幕归属）。
  */
 export type ScreenName =
   | "home"

@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSP
 import { pub } from "../ui/paths";
 import { READY } from "./messages";
 
-/** CommanderStage.cs:90 —— 基线等 40 秒才认为舞台失败；这里照抄，别用更短的超时。 */
+/** CommanderStage.cs:90 —— 基线等 40 秒才判定舞台失败；这里沿用同一数值，超时不得短于它。 */
 const HANDSHAKE_MS = 40000;
 
 export type WebViewHostHandle = { postMessage: (data: unknown) => void };

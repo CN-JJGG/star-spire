@@ -1,6 +1,6 @@
 /**
  * story 屏的纯逻辑：Encounter.cs:82-111 的 markup 解析、Field() 取值、品级色与物品路径。
- * 与 React 无关，单测只加载这一个文件（src/ui 仍在别的代理手里改，别让测试拖它下水）。
+ * 与 React 无关，单测只加载这一个文件（src/ui 由其他分支改动，测试不依赖它）。
  */
 
 /** EventText 解析结果：一段同色、可能带链接的文本。 */
@@ -19,7 +19,7 @@ function cssColor(value: string): string {
   return value.length === 8 ? `#${value.slice(2)}${value.slice(0, 2)}` : `#${value}`;
 }
 
-/** Encounter.cs:93 —— &bl; / &br; / &amp; 三个转义，顺序不能换。 */
+/** Encounter.cs:93 —— &bl; / &br; / &amp; 三个转义，按此顺序替换。 */
 function unescapeMarkup(text: string): string {
   return text.replace(/&bl;/g, "[").replace(/&br;/g, "]").replace(/&amp;/g, "&");
 }

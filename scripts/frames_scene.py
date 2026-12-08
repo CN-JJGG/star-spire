@@ -116,7 +116,7 @@ def choices_event_frame():
             dict(id="c", title="献上一件遗物",
                  description="[color=EF8580]随机失去 1 项遗物[/color]\n"
                              "[color=94D8B6]获得事件遗物：[ref=item:relic::snake_bite]"
-                             "[color=C4D96C][u]蛇咬!?[/u][/color][/ref][/color]\n"
+                             "[color=C4D96C][u]蛇咬？[/u][/color][/ref][/color]\n"
                              "[color=94D8B6]选择所有部队也会选中工人。[/color]\n"
                              "[color=EF8580]已拥有该遗物或未启用遗物[/color]",
                  available=False),

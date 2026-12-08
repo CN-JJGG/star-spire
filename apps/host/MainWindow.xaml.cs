@@ -27,7 +27,7 @@ public partial class MainWindow : Window
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreDevToolsEnabled = true;
             core.Settings.IsZoomControlEnabled = false;
-            // 页面里的外链交给系统浏览器，不要把外壳自己导航走（AGENTS §15.3-4）。
+            // 页面外链交由系统浏览器打开；外壳自身不导航离开本地页面（AGENTS §15.3-4）。
             core.NewWindowRequested += (_, args) =>
             {
                 args.Handled = true;

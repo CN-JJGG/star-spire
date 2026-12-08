@@ -44,7 +44,7 @@ export function StukovFacility({ frame, accent, prefix, running, send, tabs, onT
   /** Facility.cs:376 cultureTab —— 状态在设施屏上（BridgeWindow 的实例字段），进出设施不重置 */
   const cultureTab = tabs.culture;
   const setCultureTab = (next: boolean) => onTabs({ ...tabs, culture: next });
-  // facility.py:121-128 —— 四个字段与 cultures 都在同一个 dict 里，键一定在；capacity 的真 0 不能改成 1
+  // facility.py:121-128 —— 四个字段与 cultures 同在一个 dict 里，键始终存在；capacity 的 0 保持原值。
   const bonuses = frame.bonuses as { terran: number; zerg: number; infested: number };
   const used = frame.used;
   const capacity = frame.capacity;

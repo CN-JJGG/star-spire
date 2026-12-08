@@ -104,8 +104,8 @@ class Session:
     def _fixture_action(self, action: dict) -> None:
         """fixture 模式下用一个最小模拟器应答动作。
 
-        之前只认 close/refresh，于是「点星图节点 → 什么都不发生」「买完不回星图」——
-        开发时看着像功能坏了，其实只是回放脚本不会对动作作出反应。
+        原先只认 close/refresh，「点星图节点 → 无响应」「买完不回星图」——
+        现象与功能故障相同，实际原因是回放脚本不对动作作出反应。
         这里按 event 建索引，把每个动作映射到脚本里对应的那一帧。
         """
         kind = action.get("action")
@@ -126,7 +126,7 @@ class Session:
 
         def for_commander(event: str) -> dict | None:
             """回放脚本里每个指挥官各有一条 facility 帧：要挑**这一局那个指挥官**的，
-            否则玩家点一次设施就被推一条别人的快照（dehaka 会连带触发进化腔入口）。"""
+            否则玩家点一次设施就会收到其他指挥官的快照（dehaka 会连带触发进化腔入口）。"""
             frames = by_event.get(event) or []
             route = last("route") or {}
             want = route.get("commander")

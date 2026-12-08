@@ -2,7 +2,7 @@ import { LAYER_COUNT, isPreviewOnly, MODES, raceOf, type Preset } from "./data";
 
 /**
  * 旅程设置 —— 照 JourneySetup.cs:51-57 的 SetupRequest 与 CustomDifficulty.cs 的预设结构。
- * 字段名一律照 generation_options()（Archipelago/generate.py:13-74）读的键，不许自造。
+ * 字段名一律照 generation_options()（Archipelago/generate.py:13-74）读的键，不另起名。
  */
 export type ModeId = (typeof MODES)[number]["id"];
 
@@ -104,7 +104,7 @@ export const seedValid = (seed: string) => /^[0-9]*$/.test(seed.trim());
 
 /**
  * CommanderLobby.cs:62-67 ValidateLobby + generate.py:36-41 validate_new_commander：
- * 预览指挥官 / 非法种子 / 没选模式都不能开始。
+ * 预览指挥官 / 非法种子 / 未选模式三种情况下不开始。
  */
 export function validateLobby(commander: string | undefined, seed: string, ready: boolean): string | null {
   if (!ready) return "正在读取旅程预设…";

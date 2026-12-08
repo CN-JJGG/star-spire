@@ -594,7 +594,7 @@ def local_type_events(text: str, protocol: dict[str, tuple[str, ...]]) -> dict[s
     认两种写法（协议类型没覆盖到 shop/facility/primal 等帧，屏幕只能就地声明）：
       interface FacilityView { event: "facility"; … }
       type X = ChoicesFrame;（别名到 protocol/frames.ts 的类型）
-    声明里既没有 event 字面量也不是 protocol 类型的，不绑 —— 宁可不查，不误报。
+    声明里既没有 event 字面量也不是 protocol 类型的，不建立绑定，以免误报。
     """
     out: dict[str, tuple[str, ...]] = {}
     for m in re.finditer(r"(?m)^\s*(?:export\s+)?(?:interface|type)\s+(\w+)\b", text):
@@ -740,12 +740,12 @@ def write_doc(frames, readers, fails, uncertain, notes) -> None:
     out: list[str] = [
         "# 帧字段对照（PARITY-FIELDS）",
         "",
-        "> 由 `python scripts/check-fields.py --write` 自动生成，**不要手改**。",
+        "> 由 `python scripts/check-fields.py --write` 自动生成，手工修改会在下次生成时丢失。",
         "> 后端字段来自 `../基线源代码/Archipelago/*.py` 里每个 `emit(...)` 的关键字参数",
         "> （`**snapshot()` 会追进对应模块的返回 dict）；前端读取来自",
         "> `apps/web/src/**/*.tsx`（screens 与 ui，跳过 fixtures/测试）里绑到帧上的变量（PORT-CONTRACT 第 5 节）。",
         "",
-        "字段集**不完整**的帧不能据此断定「字段不存在」，下表如实标注；",
+        "字段集**不完整**的帧不足以断定「字段不存在」，下表如实标注；",
         "这类帧在 check-fields.py 里只报 INFO，不会误判 FAIL。",
         "",
         "## 汇总",
@@ -801,7 +801,7 @@ def write_doc(frames, readers, fails, uncertain, notes) -> None:
         "",
         "- 只查**顶层**字段；嵌套结构（`chart[]`、`rows[]`、`options[]` 里的键）不查。",
         "- 只认这几类绑定：`useLatest(\"x\")`、`.latest[\"x\"]`、`变量: XFrame`、`变量 as XFrame`。",
-        "  用别的方式摸帧（`Object.keys(frame)`、转发未标注类型的对象）不会进表。",
+        "  其他读取方式（`Object.keys(frame)`、转发未标注类型的对象）不会进表。",
         "",
     ]
     DOC.parent.mkdir(parents=True, exist_ok=True)

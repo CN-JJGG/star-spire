@@ -176,7 +176,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
   const [installed, setInstalled] = useState("");
   const [freeChoice, setFreeChoice] = useState(Boolean(route?.freeSelect));
   const [capturing, setCapturing] = useState<Binding | null>(null);
-  /** OptionsDialog.cs:35 / :101 —— 只有被捕获的那一个按钮改成「已被占用」，别的按钮保持各自的键名 */
+  /** OptionsDialog.cs:35 / :101 —— 只有被捕获的那一个按钮显示「已被占用」，其余按钮保持各自的键名 */
   const [conflict, setConflict] = useState<Binding | null>(null);
   /** 浮窗栈深度：非空时 Esc 归浮窗（OverlayPanel.cs:61-66），设置自己不去抢。 */
   const [stack, setStack] = useState(() => overlay.size);
@@ -397,7 +397,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
                     <DefaultAction
                       style={ACTION_STYLE}
                       onClick={() => {
-                        // OptionsDialog.cs:82 —— 切到别处时，上一个按钮先还原成它自己的键名
+                        // OptionsDialog.cs:82 —— 切换到其他按钮时，上一个按钮先还原成它自己的键名
                         if (capturing && capturing !== field) setConflict(null);
                         setCapturing(field);
                       }}

@@ -2,7 +2,7 @@
  * public/ 下资源的 URL。
  *
  * 不用相对路径：屏幕挂在 /home 与 /session/:run/route 这类多级路由上，
- * 相对路径会被浏览器按当前页面解析成 /session/theme/... 而 404（PORT-CONTRACT §7「缺图不能看出来」）。
+ * 相对路径会被浏览器按当前页面解析成 /session/theme/... 而 404（PORT-CONTRACT §7「缺图不能被看出来」）。
  */
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 

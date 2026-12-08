@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useAudio } from "../audio";
 import { openWiki } from "../screens/console/wiki";
 
-/** 把 route 帧的 race 交给音频层（只认三个合法阵营，别的忽略）。 */
+/** 把 route 帧的 race 交给音频层（只认三个合法阵营，其余取值忽略）。 */
 function setRaceFromFrame(audio: ReturnType<typeof useAudio>, frame: unknown) {
   const race = (frame as { race?: unknown } | null)?.race;
   if (typeof race === "string" && ["terran", "zerg", "protoss"].includes(race)) audio.setRace(race);

@@ -5,7 +5,7 @@
  * - 必填 = 后端每个发射点都无条件带这个键。emit(**snapshot()) 的展开同样无条件，
  *   少一个键后端自己先 KeyError。
  * - 可选 = 只在某个分支 / 某个 commander 才带。读之前先判判别键（commander / scene / command），
- *   不许用 ?? 默认值兜底：那会把「后端没发」伪装成「军费 0」「背包为空」。
+ *   不使用 ?? 默认值兜底：那会把「后端没发」伪装成「军费 0」「背包为空」。
  */
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -296,7 +296,7 @@ export type BriefingCredits = Dict;
 
 /**
  * session.py:220-226 —— 战前简报。factors / equipment / events 来自 battle_rows()（恒为 list），
- * checkpoints 与 credits 来自 mission_model()；字段名一个都不许改（WPF 侧按名字读）。
+ * checkpoints 与 credits 来自 mission_model()；字段名与 WPF 侧逐字一致（WPF 按名字读）。
  */
 export interface BriefingFrame extends FrameBase {
   event: "briefing";
@@ -356,7 +356,7 @@ export interface FactionRow {
 
 /**
  * facility.py:89-143 的 snapshot —— 六指挥官共用同一个外壳（下面这层），
- * 按 commander 各自带字段，这正是判别联合存在的理由：
+ * 按 commander 各自带字段，判别联合由此而来：
  * 雷诺带 bounty，德哈卡带 services，斯托科夫带 used/capacity/fee/bonuses/cultures，
  * 凯瑞甘/斯托科夫带 level/levelCap/remaining/traits，阿塔尼斯带 factions。
  */

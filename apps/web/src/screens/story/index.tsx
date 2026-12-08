@@ -43,7 +43,7 @@ import { DefaultAction, EventText, ItemIcon, digitOf, field, itemArt, rankColor,
 
 type Sender = (action: Action) => void;
 
-/* ───────────── 帧字段：一律用 protocol/frames.ts 的判别联合 ───────────── */
+/* ───────────── 帧字段：取自 protocol/frames.ts 的判别联合 ───────────── */
 
 /**
  * Briefing.cs:49-82 的一行（因素 / 事件 / 遗物 / 检查点都用同一遍 Field()）。

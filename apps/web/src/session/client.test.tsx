@@ -7,7 +7,7 @@ import { frames } from "./store";
 /**
  * SessionProvider 的底线：没有 run 就没有会话。
  * 修之前 /home、/saves、/settings 会白开一个后端进程（POST /api/sessions），
- * 这条测试盯着那次请求不许再出现。不引 @testing-library —— 一个 createRoot 够用。
+ * 这条测试断言那次请求不再出现。不引 @testing-library —— 一个 createRoot 够用。
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -4,14 +4,14 @@
  * WPF 版把贴图切成 9 块再按 DrawCaps 的边宽铺开；浏览器里 border-image 做的是同一件事：
  * border-image-slice 取贴图上的 capX/capY（= GetSlices 的 capX/capY，CommandSkin.cs:44-49），
  * border-image-width 给铺开后的边宽（= DrawCaps 的 capX/capY，CommandSkin.cs:66-73）。
- * 两套 cap 不一样：切片是贴图像素，铺开是显示像素，这正是 MenuPlate.cs:6 那句注释的同一件事。
+ * 两套 cap 不一样：切片是贴图像素，铺开是显示像素，与 MenuPlate.cs:6 那句注释是同一件事。
  */
 
 export const SKIN_ROOT = "theme/Blizzard";
 
 /** CommandSkin.cs:13-19 —— 状态 → 贴图（相对 Theme/Blizzard）。 */
 export function skinFile(state: string): string {
-  // 纯色底的控件（SectorTab 的 Border 背景，BridgeWindow.xaml:21/:26/:28）借皮肤层叠色，没有贴图 —— 载入会静默 404
+  // 纯色底的控件（SectorTab 的 Border 背景，BridgeWindow.xaml:21/:26/:28）借皮肤层叠色，没有贴图 —— 载入会得到无提示的 404
   if (/^sector-bg(-hover|-selected)?$/.test(state)) return "__color";
   const panel = state === "panel" || state === "market-frame";
   const primal = state.startsWith("primal-");

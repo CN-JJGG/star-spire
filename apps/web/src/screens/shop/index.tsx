@@ -511,7 +511,7 @@ export default function ShopScreen() {
   const canDiscard = !running && discardOptions.length > 0;                              // Market.cs:269
   const canRefresh = !running && Boolean(frame.canRefresh);                              // Market.cs:263
 
-  // Market.cs:276 —— 卡片按整条 Offer（类别 + id）认，不只看 itemId。
+  // Market.cs:276 —— 卡片按整条 Offer（类别 + id）区分，不只用 itemId。
   const card = (row: ShopRow) => (
     <MarketCard
       key={row.category + ":" + row.itemId}

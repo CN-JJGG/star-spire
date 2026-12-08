@@ -1,11 +1,11 @@
-"""Windows 作业对象：让 session.py 子进程随服务端一起死。
+"""Windows 作业对象：让 session.py 子进程随服务端一同结束。
 
-关掉命令行窗口（或 Ctrl+C、或服务端崩溃）时，Windows 只会结束我们这个进程，
-子进程会成为孤儿继续占着旅程锁，下一次启动就会报「这个旅程已在另一个启动器中打开」。
-把每个子进程放进一个带 KILL_ON_JOB_CLOSE 的作业对象后，作业句柄随进程结束而关闭，
-系统会替我们把整棵树杀掉 —— 这是 Windows 上唯一可靠的做法（不依赖 pywin32）。
+命令行窗口关闭、Ctrl+C 或服务端异常退出时，Windows 只结束本进程；
+子进程成为孤儿并继续持有旅程锁，下一次启动会报「这个旅程已在另一个启动器中打开」。
+把每个子进程放进带 KILL_ON_JOB_CLOSE 的作业对象后，作业句柄随进程结束而关闭，
+系统随即终止整棵进程树，且不依赖 pywin32。
 
-非 Windows 平台什么都不做（Linux/macOS 有进程组与 SIGHUP，暂时不需要）。
+非 Windows 平台不做处理（Linux/macOS 使用进程组与 SIGHUP）。
 """
 from __future__ import annotations
 

@@ -9,13 +9,13 @@ import { CommandSkin, PlateStack, SkinStack } from "./Skin";
  * 外壳用 makeStyles 按 XAML Setter 写死尺寸与颜色，贴图用三层叠图（Skin.tsx 的 SkinStack / PlateStack），
  * hover / 按下 / 键盘焦点由 styles/base.css 的 .ss-skin 规则切换 —— WPF 的
  * IsMouseOver / IsPressed / IsKeyboardFocused 触发器在浏览器里就是这三个伪类。
- * **不要**给 Button 传函数 children：Fluent v9 不会把函数当 render-prop 调用。
+ * Button 的 children 为节点：Fluent v9 不会把函数当 render-prop 调用。
  * 行号一律指 基线源代码/Desktop/ 下的文件。
  */
 
 /**
  * 仅供尚未迁移的旧调用点：控件已不再回调 children（Fluent 不调用函数 children），
- * 状态一律走 .ss-skin 伪类。新代码不要用它。
+ * 状态一律走 .ss-skin 伪类。新代码不引用它。
  * @deprecated
  */
 export type RenderArgs = { state: { hovered: boolean; pressed: boolean; focused: boolean }; disabled: boolean };
@@ -46,7 +46,7 @@ type ButtonOnly = React.FC<ButtonOnlyProps>;
 
 /**
  * 贴皮控件的内核：所有皮肤与状态层都走这里 —— 只此一处对 Fluent 的联合类型收窄。
- * 屏幕与各控件里不要复制任何类型断言。
+ * 屏幕与各控件不复制类型断言。
  */
 export function ActionButton(
   props: Omit<ActionProps, "children"> & {

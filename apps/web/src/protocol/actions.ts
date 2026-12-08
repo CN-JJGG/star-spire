@@ -2,7 +2,7 @@ import type { Json } from "./frames";
 
 /**
  * 动作类型 —— 字段一律照 基线源代码/Archipelago/session.py 的 `command.get(...)` 分支；
- * 没在实现里出现的字段不要加，后端按 action 分支读键，多写无益（PORT-CONTRACT §3）。
+ * 只列实现里出现的字段：后端按 action 分支读键，多余字段不参与解析（PORT-CONTRACT §3）。
  */
 
 export interface Close {

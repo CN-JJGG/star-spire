@@ -111,8 +111,8 @@ def command(script: str, args: list[str]) -> list[str]:
 
 
 def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
-    # 子进程进作业对象：服务端一死（关窗口/Ctrl+C/崩溃）系统就把整棵树杀掉，
-    # 否则 session.py 会变成孤儿继续占着旅程锁。
+    # 子进程进作业对象：服务端退出（关窗口/Ctrl+C/异常）时系统终止整棵进程树，
+    # 否则 session.py 成为孤儿并继续持有旅程锁。
     try:
         proc = subprocess.Popen(
             command(script, args),
