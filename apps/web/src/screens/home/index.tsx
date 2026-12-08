@@ -17,13 +17,17 @@ const MONO_MENU: CSSProperties = {
   width: "100%",
   justifyContent: "flex-start",
   textAlign: "left",
-  paddingInline: "22px",
-  ["--mh-fill" as string]: "#0b1a29",
-  ["--mh-fill-image" as string]: "linear-gradient(180deg, rgba(30,72,104,0.95), rgba(6,16,26,0.95))",
-  ["--mh-edge" as string]: "#49a6c4",
+  paddingInline: "20px",
+  // 半透明底板：能透出后面的星空与星云
+  ["--mh-fill" as string]: "rgba(11, 26, 41, 0.52)",
+  ["--mh-fill-image" as string]: "linear-gradient(180deg, rgba(30,72,104,0.34), rgba(6,16,26,0.42))",
+  ["--mh-edge" as string]: "rgba(73, 166, 196, 0.55)",
   ["--mh-cut" as string]: "10px",
   color: "var(--ss-home-command-fg)",
 };
+
+/** 一列菜单的行距、行宽、逐行右移步长（配合 HomeMenu.cs 的列宽缩放）。 */
+const MONO_ROW = { height: 46, gap: 8, width: 360, offset: 9 };
 
 import { announce } from "./notice";
 import { applyDisplay, readDisplay } from "../settings/display";
@@ -485,43 +489,37 @@ export default function HomeScreen() {
 
         {/* BridgeWindow.xaml:287-290 / HomeMenu.cs:45-46 */}
         <div className={s.start} style={{ width: m.columnWidth, marginTop: m.startMarginTop }} ref={menuRef}>
-          <MonoButton
-            {...menu(() => go("/setup"))}
-            size="lg"
-            style={{ ...MONO_MENU, height: m.newJourney.height, fontSize: m.newJourney.fontSize }}
-          >
-            {local("开始冒险", "Start adventure")}
-          </MonoButton>
-          <MonoButton
-            {...menu(() => go("/saves"))}
-            size="lg"
-            disabled={!canLoad}
-            style={{ ...MONO_MENU, marginTop: m.readJourney.marginTop, height: m.readJourney.height, fontSize: m.readJourney.fontSize }}
-          >
-            {local("读取旅程", "Load journey")}
-          </MonoButton>
-        </div>
-
-        {/* BridgeWindow.xaml:300 / HomeMenu.cs:46-47 */}
-        <div className={s.tools} style={{ width: m.columnWidth }}>
-          <MonoButton {...menu(() => setPage("history"))} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
-            {local("更新日志", "Patch notes")}
-          </MonoButton>
-          <MonoButton {...menu(() => setPage("languages"))} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
-            语言 / Language
-          </MonoButton>
-          <MonoButton {...menu(() => setPage("credits"))} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
-            {local("制作", "Credits")}
-          </MonoButton>
-          <MonoButton
-            {...menu(() => go("/settings"))}
-            style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}
-          >
-            {local("设置 / 选项", "Options")}
-          </MonoButton>
-          <MonoButton {...menu(() => void openWiki())} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
-            Wiki
-          </MonoButton>
+          {[
+            { key: "start", label: local("开始冒险", "Start adventure"), run: () => go("/setup") },
+            { key: "load", label: local("读取旅程", "Load journey"), run: () => go("/saves"), disabled: !canLoad },
+            { key: "history", label: local("更新日志", "Patch notes"), run: () => setPage("history") },
+            { key: "languages", label: "语言 / Language", run: () => setPage("languages") },
+            { key: "credits", label: local("制作", "Credits"), run: () => setPage("credits") },
+            { key: "settings", label: local("设置 / 选项", "Options"), run: () => go("/settings") },
+            { key: "wiki", label: "Wiki", run: () => void openWiki() },
+            { key: "quit", label: local("退出", "Exit"), run: () => window.close(), danger: true },
+          ].map((row, index) => (
+            <MonoButton
+              key={row.key}
+              variant={row.danger ? "danger" : "secondary"}
+              size="lg"
+              {...menu(row.run)}
+              disabled={row.disabled}
+              style={{
+                // danger 行不覆盖 --mh-fill/--mh-edge，保留 monohud 自己的红色变体
+                ...(row.danger
+                  ? { width: "100%", justifyContent: "flex-start", textAlign: "left" as const, paddingInline: "20px", ["--mh-cut" as string]: "10px" }
+                  : MONO_MENU),
+                width: MONO_ROW.width,
+                marginLeft: index * MONO_ROW.offset,
+                marginTop: index === 0 ? 0 : MONO_ROW.gap,
+                height: MONO_ROW.height,
+                fontSize: m.toolLink.fontSize,
+              }}
+            >
+              {row.label}
+            </MonoButton>
+          ))}
         </div>
 
         {/* BridgeWindow.xaml:291-299 HomeConsole */}
@@ -601,17 +599,6 @@ export default function HomeScreen() {
           </div>
         )}
 
-        {/* BridgeWindow.xaml:301 QuitLink */}
-        <div className={s.quit} style={{ width: m.quit.width, height: m.quit.height, marginBottom: m.quit.marginBottom }}>
-          <MonoButton
-            variant="danger"
-            size="lg"
-            {...menu(() => window.close())}
-            style={{ width: "100%", height: "100%", fontSize: m.quit.fontSize, justifyContent: "center", ["--mh-cut" as string]: "10px" }}
-          >
-            {local("退出", "Exit")}
-          </MonoButton>
-        </div>
       </div>
     </div>
   );
