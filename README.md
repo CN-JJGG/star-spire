@@ -45,6 +45,9 @@ cd server && python -m slay_web --fixtures --port 8770
 
 # 3) 浏览器打开 http://127.0.0.1:8770/
 #    或跑 WPF 外壳：dotnet run --project apps/host
+#      ⚠ 外壳把自己的 server/slay_web 与 apps/web/dist 一起拷进 bin，运行时以 bin 为根，
+#        所以**改完前端要重新 `dotnet build apps/host`**，否则外壳里看到的还是上一份产物。
+#        只想看最新前端就用 `启动网页版.bat` 或直接 `python -m slay_web`（都读 apps/web/dist）。
 ```
 
 开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
