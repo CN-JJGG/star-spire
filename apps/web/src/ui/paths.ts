@@ -25,6 +25,10 @@ export const pub = (path: string): string => {
   // D:/…/slay_assets/icons/x.png）。原样拼进 URL 会变成 /D:/… 而 404，
   // 所以按文件名落到 assets/icons 或 assets/effects（与 itemArt 的规则一致）。
   // 有的调用处先拼了前缀（`assets/icons/${icon}`）再交出绝对路径，所以前缀也要一并吃掉。
+  // assets/ 下直接放一张图（没有 icons/ 或 effects/ 子目录）也是错的形状：图集里的图标都在
+  // assets/icons。有的调用处把目录拆丢了，只留下文件名。
+  const flat = /^assets\/([^/]+\.(?:png|jpg|jpeg|webp|gif))$/i.exec(clean);
+  if (flat) clean = `assets/icons/${flat[1]}`;
   const abs = /^(?:assets\/(icons|effects)\/)?[A-Za-z]:\//.exec(clean);
   if (abs) {
     const name = clean.slice(clean.lastIndexOf("/") + 1);
