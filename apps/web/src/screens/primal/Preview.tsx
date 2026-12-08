@@ -7,11 +7,35 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { pub } from "../../ui/paths";
+import { reportGap } from "../../diag";
 import { WebViewHost } from "../../stage3d/WebViewHost";
 import type { PrimalScene } from "../../stage3d/messages";
 
 /** PrimalPreview.cs:11-12 —— Page = .../Theme/Commanders/primal/scene.html */
 const SCENE = "theme/Commanders/primal/scene.html";
+
+/**
+ * 3D 预览打不开时的占位：红叉方块 + 缺口登记。
+ * **不拿星空图顶替** —— 替补会把缺图藏起来。
+ */
+function PreviewMissing() {
+  reportGap({ kind: "asset", where: "primal/preview", expected: pub(SCENE), got: "3D 预览未能打开" });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "repeating-linear-gradient(45deg, #3a1111 0 6px, #2a0c0c 6px 12px)",
+        border: "1px solid #FF6B6B",
+      }}
+    >
+      <span style={{ color: "#FFB4B4", fontSize: 12 }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
+    </div>
+  );
+}
 
 export interface PreviewCommand {
   op: string;
@@ -97,11 +121,11 @@ export function Preview({
       page={SCENE}
       title="原始进化腔 3D 预览"
       style={{ position: "absolute", inset: 0, background: "#0d1d20" }} // PrimalPreview.cs:49 DefaultBackgroundColor(13,29,32)
-      // 页面背景是这同一张图的 radial-gradient 衬底（scene.html:5）；兜底元素让背景铺满整块，不依赖浏览器放大一个半透明的 <img>
-      fallback={<div style={{ position: "absolute", inset: 0, background: "url(" + pub("theme/Blizzard/sc2_ui_coop_detail_background_dehaka.png") + ") center/cover no-repeat" }} />}
+      // 打不开就画红叉占位并登记缺口；拿星空图顶上会把缺图藏起来。
+      fallback={<PreviewMissing />}
       note={
         <span style={{ position: "absolute", left: 12, bottom: 10, padding: "2px 6px", fontSize: 12, color: "#a8c8da", background: "rgba(7,17,27,0.55)" }}>
-          模型预览无法打开，已显示静态背景。
+          3D 预览无法打开（缺口已登记）。
         </span>
       }
       onReady={() => setReady(true)}

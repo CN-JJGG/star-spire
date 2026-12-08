@@ -1,0 +1,35 @@
+/*
+ * cosmic-ui（vendor/cosmic-ui，MIT）的样式基座：只引 theme + utilities。
+ * **不引 preflight** —— 那套重置会把现有 Fluent / monohud 的排版一起推平。
+ * theme 里的语义色是 cosmic 组件读的名字（见 components/ui/button.tsx 的 --color-primary 等）。
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* 仓库根的 .gitignore 把 vendor/ 整个忽略了，Tailwind 的自动扫描跟着跳过它，
+   所以这里显式登记 —— 少这一句，cosmic 组件的工具类一个都不会生成。 */
+@source "../vendor/cosmic";
+
+@theme {
+  --color-primary: var(--ss-faction-accent, #45c2ff);
+  --color-primary-foreground: #dff4ff;
+  --color-accent: #49a6c4;
+  --color-accent-foreground: #dcf1f8;
+  --color-destructive: #c0392b;
+  --color-destructive-foreground: #ffe6e2;
+  --color-secondary: #a9c8de;
+  --color-secondary-foreground: #eaf4fb;
+  --color-success: #3fb950;
+  --color-success-foreground: #e2ffe8;
+}
+
+/* styles/base.css 的 button:not([class*="fui-"]) 是**未分层**规则，优先于 @layer utilities
+   （未分层永远压过分层），而 cosmic 按钮的排版全在工具类里。这里只把内边距与背景交还给它，
+   颜色继续继承 body —— 深色底上浅色字正好是这一屏要的效果。 */
+button[data-button] {
+  padding: var(--button-padding-y, 0.625rem) var(--button-padding-x, 1.25rem);
+  background: none;
+  border: none;
+}

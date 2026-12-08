@@ -9,7 +9,8 @@ __pycache__/
 # 素材：由 scripts/sync-assets.py 从 ../基线源代码 与发布包同步，不入库
 # monohud 是外部源码（MIT，未发布 npm），按需 clone：
 #   git clone --depth 1 https://github.com/jshguo-labs/monohud.git vendor/monohud
-vendor/
+# 只忽略仓库根下克隆的第三方源码；apps/web/src/vendor/ 是随应用编译的源码，必须入库
+/vendor/
 apps/web/public/theme
 apps/web/public/assets
 

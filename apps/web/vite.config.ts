@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 /**
  * Monohud（https://github.com/jshguo-labs/monohud，MIT）**没有发布到 npm**
@@ -14,7 +15,7 @@ const monohud = (pkg: string) =>
 
 // 开发时 /api 走本机 Python 服务；VITE_FIXTURES=1 时前端根本不发请求（见 src/session/connect.ts）。
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     port: 5183,
     proxy: { "/api": { target: "http://127.0.0.1:8770", changeOrigin: true } },

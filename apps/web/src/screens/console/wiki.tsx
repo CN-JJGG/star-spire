@@ -1,7 +1,8 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useRef, useState } from "react";
 import { DefaultAction } from "../../ui";
-import { overlay, type OverlayHandle } from "../../ui/overlay";
+import { overlay } from "../../ui/overlay";
+import { reportGap } from "../../diag";
 import { showNotice } from "../../ui/notify";
 
 /**
@@ -71,20 +72,21 @@ export function openWiki(): void {
       title: "星际尖塔 · 战术资料库 Wiki", // :36
       width,
       height,
-      render: (handle) => <WikiBody handle={handle} />,
+      render: () => <WikiBody />,
     });
   });
 }
 
-function WikiBody({ handle }: { handle: OverlayHandle }) {
+function WikiBody() {
   const s = useStyles();
   const [nonce, setNonce] = useState(0);
   const view = useRef<HTMLIFrameElement>(null);
 
-  /** WikiWindow.cs:122-127 —— WebView2/iframe 起不来：交给外部浏览器，然后关掉本窗，不留空窗。 */
-  const fallback = () => {
-    window.open(WIKI_INDEX, "_blank", "noopener");
-    handle.close();
+  /** iframe 加载失败：登记缺口，原位显示错误文案；**不替换成别的内容**。 */
+  const [failed, setFailed] = useState(false);
+  const onFrameError = () => {
+    reportGap({ kind: "asset", where: "console/wiki", expected: WIKI_INDEX, got: "iframe 加载失败" });
+    setFailed(true);
   };
 
   return (
@@ -103,14 +105,30 @@ function WikiBody({ handle }: { handle: OverlayHandle }) {
         </div>
       </div>
       <div className={s.frame}>
-        <iframe
-          key={nonce}
-          ref={view}
-          className={s.frameBody}
-          src={WIKI_INDEX}
-          title="星际尖塔 · 战术资料库"
-          onError={fallback}
-        />
+        {failed ? (
+          <div
+            className={s.frameBody}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 24,
+              color: "#FFB4B4",
+              background: "repeating-linear-gradient(45deg, #3a1111 0 6px, #2a0c0c 6px 12px)",
+            }}
+          >
+            wiki 页面加载失败：{WIKI_INDEX}
+          </div>
+        ) : (
+          <iframe
+            key={nonce}
+            ref={view}
+            className={s.frameBody}
+            src={WIKI_INDEX}
+            title="星际尖塔 · 战术资料库"
+            onError={onFrameError}
+          />
+        )}
       </div>
     </div>
   );
