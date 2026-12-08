@@ -960,8 +960,14 @@ export default function StoryScreen() {
     visible && !scene && choices && choicesSeq >= briefingSeq ? (choices as Exclude<CardChoices, { layout: "cards" }>) : undefined;
   const cards: Extract<CardChoices, { layout?: "cards" }> | undefined =
     visible && !scene && choices && choicesSeq >= briefingSeq ? (choices as Extract<CardChoices, { layout?: "cards" }>) : undefined;
-  /** xaml.cs:69 —— 简报只由 route 帧收起，与 Room / 卡片的先后无关。 */
-  const shownBriefing = visible && briefing && briefingSeq > (route?.seq ?? -1) ? briefing : undefined;
+  /**
+   * xaml.cs:69 —— 简报由 route 帧收起。
+   * 但只跟 route 比不够：`latest` 会永久保留旧的 briefing 帧，只要后到的 choices 是事件场景，
+   * 这份"上一场的简报"就会盖在事件上面（实测：点关卡进事件屏，看到的还是上一次的简报）。
+   * 所以要求简报比**最新的 route 与 choices 都新**。
+   */
+  const shownBriefing =
+    visible && briefing && briefingSeq > Math.max(route?.seq ?? -1, choicesSeq) ? briefing : undefined;
 
   /**
    * xaml.cs:80-84 —— route 帧到达时收起事件、渲染星图，然后把 lastScene 原样重开。
