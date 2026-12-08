@@ -17,8 +17,12 @@ BASELINE = REPO_ROOT.parent / "基线源代码"
 # （worlds/sc2/slay_launcher.py:459-467 硬性要求 Generate.py / SlayTheStarCraft.py）。
 _COMPLETE_MARKERS = ("Runtime/Archipelago/Generate.py", "Runtime/Python/python.exe")
 
-# 本机可能存在的完整安装（按优先级）。dev 机器上没有就不列。
+# 仓库自带的完整运行时（随仓库提供，启动器不依赖任何额外安装）。
+REPO_RUNTIME = REPO_ROOT / "runtime"
+
+# 其它可能存在的完整安装（按优先级）。本机没有就不列。
 _DETECT = (
+    REPO_RUNTIME,
     BASELINE / "星际尖塔重构版 (1)" / "星际尖塔重构版",
     BASELINE / "Desktop" / "bin" / "Release" / "net7.0-windows" / "win-x64" / "publish",
 )
@@ -33,6 +37,9 @@ def portable_root() -> Path:
     explicit = os.environ.get("SLAY_PORTABLE_ROOT")
     if explicit:
         return Path(explicit).resolve()
+    # 仓库自带的运行时优先：启动器应当"clone 下来就能跑"，不依赖机器上装过旧启动器。
+    if is_complete(REPO_RUNTIME):
+        return REPO_RUNTIME.resolve()
     if is_complete(ASSET_LIBRARY):
         return ASSET_LIBRARY
     for candidate in _DETECT:

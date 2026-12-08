@@ -89,12 +89,31 @@ def resolve_script(script: str) -> tuple[Path, Path]:
     )
 
 
+# 打包解释器是 isolated 的 _pth：sys.path 只有 Runtime/Python、Lib/site-packages 与 Runtime/Archipelago，
+# 不认 PYTHONPATH、不认 cwd、不认脚本所在目录 —— 而 mod 的脚本（session.py 等）与它们互相 import 的
+# 模块都在根目录。所以脚本落在根目录时必须经这层引导启动：先把根目录插进 sys.path，再 runpy 跑脚本。
+BOOT = (
+    "import sys,runpy; "
+    "sys.path.insert(0,{folder!r}); "
+    "sys.argv={argv!r}; "
+    "runpy.run_path({path!r},run_name='__main__')"
+)
+
+
+def command(script: str, args: list[str]) -> list[str]:
+    """解释器命令行：仓库/安装根目录里的脚本走引导，Archipelago 里的脚本（本身就在 sys.path）直接跑。"""
+    folder, path = resolve_script(script)
+    argv = [str(path), *map(str, args)]
+    if folder != layout.portable_root():
+        return [str(layout.python_exe()), *argv]
+    return [str(layout.python_exe()), "-c",
+            BOOT.format(folder=str(folder), argv=argv, path=str(path))]
+
+
 def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
-    _, path = resolve_script(script)
-    python = layout.python_exe()
     try:
         return subprocess.Popen(
-            [str(python), str(path), *map(str, args)],
+            command(script, args),
             # CampaignRuntime.cs:28 —— WorkingDirectory 恒为 Runtime/Archipelago（脚本按它解析 Theme/、Runs/ 等相对路径），
             # 而脚本本身在启动器根目录。以前把 cwd 设成"脚本所在目录"，真实安装里就错位。
             cwd=str(layout.ap_dir()),
@@ -110,7 +129,7 @@ def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
     except OSError as exc:
         raise RuntimeMissing(
             "PYTHON_FAILED",
-            f"无法启动 Python 解释器 {python}：{exc.strerror or exc}",
+            f"无法启动 Python 解释器 {layout.python_exe()}：{exc.strerror or exc}",
             "确认运行时自带的 Runtime/Python/python.exe 存在且可执行，或用 SLAY_PYTHON 指定解释器。",
         ) from exc
 

@@ -8,7 +8,7 @@ server/
 │   ├── __main__.py     python -m slay_web [--fixtures] [--host 127.0.0.1] [--port 8770]
 │   ├── app.py          aiohttp 路由、长轮询、静态托管（含路径穿越拦截）
 │   ├── session.py      会话：子进程 + 每会话帧缓冲（上限 5000，丢最旧、seq 不回退）
-│   ├── process.py      起 session.py / generate.py，环境变量照 CampaignRuntime.Start()
+│   ├── process.py      起 session.py / generate.py（根目录脚本走 runpy 引导），环境变量照 CampaignRuntime.Start()
 │   ├── store.py        旅程列表（CampaignRuntime.Saves）、存档槽、Config/*.json、安装探测
 │   ├── layout.py       目录约定（SLAY_PORTABLE_ROOT、apps/web/dist、public/theme|assets）
 │   └── fixtures/session.jsonl   离线回放帧（--fixtures 用，供前端联调）
@@ -22,10 +22,11 @@ server/
 cd server
 python -m slay_web --fixtures                  # 不连 SC2，/api/health 与 /api/sessions 都能用
 python selfcheck.py                            # 自检（全绿打印 SELFCHECK OK）
-python -m slay_web                             # 真会话：需要 SLAY_PORTABLE_ROOT 下有 Runtime/、Runs/
+python -m slay_web                             # 真会话：用仓库自带的 ../runtime/，无需任何安装
 ```
 
-`SLAY_PORTABLE_ROOT` 缺省是 `../_素材库`（与 `CampaignRuntime.Root` 同构：`Runtime/Archipelago`、`Runs/`、`Config/`）。
+根目录（与 `CampaignRuntime.Root` 同构：`Runtime/Archipelago`、`Runs/`、`Config/`）的查找顺序：
+`SLAY_PORTABLE_ROOT` → `../runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
 Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都没有就用当前解释器。
 
 ## 端点

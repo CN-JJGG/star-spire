@@ -47,19 +47,26 @@ cd server && python -m slay_web --fixtures --port 8770
 | 演示（fixtures） | `python -m slay_web --fixtures` | 只要仓库 | 12 屏、菜单、商店、建旅程、选关、简报、控制台；`launch` 是脚本里录好的样本 |
 | 真实 | `python -m slay_web` | 一份**完整安装**（见下） | 真生成旅程、真会话、真帧 |
 
-**完整安装 = 启动器根目录**，按下表核对（缺一不可）：
+**运行时随仓库提供**：完整安装根就是 `runtime/`（入库），真实模式**不需要**机器上装过启动器。
 
 ```
-<根>/ session.py generate.py route_view.py shop.py facility.py …   ← 11 个 mod 脚本
-<根>/ Runtime/Archipelago/Generate.py + SlayTheStarCraft.py + worlds/ + slay_assets/
-<根>/ Runtime/Python/python.exe
-<根>/ Runs/  Theme/  BattleUI/
+runtime/ session.py generate.py route_view.py shop.py facility.py …   ← 11 个 mod 脚本
+runtime/ Runtime/Archipelago/Generate.py + SlayTheStarCraft.py + worlds/ + slay_assets/   ← AP 核心
+runtime/ Runtime/Python/python.exe   Runtime/ Runs/  Theme/  BattleUI/  VERSION.txt
 ```
 
-后端按这个顺序找根：`SLAY_PORTABLE_ROOT` → `../_素材库`（只有素材，**不完整**）→ 本机已装的完整副本。
-找不到时 `/api/install` 的 `runtime` 为 `false`，建旅程会返回结构化错误（`RUNTIME_MISSING` / `RUNTIME_INCOMPLETE` + 人话 + 下一步）。
+`runtime/Runs/`、`runtime/Runtime/Logs/`、`runtime/Config/` 是运行状态，不入库（见 `.gitignore`）。
+
+后端找根的顺序：`SLAY_PORTABLE_ROOT`（显式覆盖）→ `runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
+任何一个都没有时 `/api/install` 的 `runtime` 为 `false`，建旅程返回结构化错误（`RUNTIME_MISSING` / `RUNTIME_INCOMPLETE` + 人话 + 下一步）。
 
 用别处的安装：`SLAY_PORTABLE_ROOT="D:/path/to/星际尖塔重构版" python -m slay_web`。
+
+> 打包解释器带 `python313._pth`（isolated）：`sys.path` 只有 `Runtime/Python`、`Lib/site-packages` 与
+> `Runtime/Archipelago`，不认 `PYTHONPATH`、不认 cwd、**不认脚本所在目录**。所以当脚本解析到根目录
+> （session.py / generate.py 与它们 import 的模块就住在那儿）时，`process.start` 用引导式启动
+> `python -c "import sys,runpy; sys.path.insert(0, <根>); sys.argv=[…]; runpy.run_path(<脚本>, run_name='__main__')"`，
+> `__file__` 仍是脚本真实路径；`Runtime/Archipelago` 里的脚本本来就在 `sys.path`，照旧直接跑。
 
 > 前端编译需要的三份目录数据（`commanders.json` / `mission-planets.json` / `lobby-catalog.json`）
 > 已放在 `apps/web/src/data/`，**随仓库提供**，不依赖素材同步——这也是 CI 能在空仓库里 build 的原因。
