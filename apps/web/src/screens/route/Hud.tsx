@@ -1,5 +1,5 @@
 import { makeStyles } from "@fluentui/react-components";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { AssetImage, DefaultAction, GameTooltip, NodeButton, RouteDestination, overlay } from "../../ui";
 import { dockRace } from "./layout";
 import { useSession } from "../../session/client";
@@ -176,6 +176,24 @@ export function Hud({
     </div>
   );
 
+  /**
+   * HomeMenu.cs:39-41 / OverlayPanel.cs:62-63 —— **没有浮窗时 Esc 打开菜单**。
+   * overlay 的监听挂在捕获阶段并 stopPropagation，所以浮窗开着时这里的冒泡监听不会触发，
+   * 不需要自己判栈深。事件屏（story）有自己的 Esc 语义（切航线/返回事件），跳过。
+   */
+  const latestOpenMenu = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.repeat) return;
+      const screen = document.querySelector("[data-screen]")?.getAttribute("data-screen");
+      if (screen === "story") return;
+      event.preventDefault();
+      latestOpenMenu.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   /** OptionsDialog.cs:183-193 OpenRouteMenu —— 菜单浮窗 330×370 */
   const openMenu = () =>
     overlay.push({
@@ -242,6 +260,8 @@ export function Hud({
         </div>
       ),
     });
+
+  latestOpenMenu.current = openMenu;
 
   return (
     <div className={s.bar}>
