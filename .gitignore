@@ -22,3 +22,12 @@ star-spire/.acceptance/
 # 源仍是 scripts/prepare-audio.py 从基线转出来的 PCM，重跑会覆盖同名文件。
 # 代理构建快照
 apps/web/distAlign/
+# 运行时里会变的运行状态（旅程、日志、配置）不入库
+runtime/Runs/
+runtime/Runtime/Logs/
+runtime/Config/
+# 运行时日志与"每次生成都会变"的状态，不入库
+runtime/Runtime/KivyHome/logs/
+runtime/Runtime/Archipelago/logs/
+runtime/Runtime/Archipelago/slay_the_starcraft_run.json
+runtime/Runtime/Archipelago/SlayTheStarCraftPlayers/*.yaml
