@@ -2,13 +2,29 @@ import { makeStyles } from "@fluentui/react-components";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
-import { AssetImage, CommandSkin, DefaultAction, HomeCommand, MenuLink } from "../../ui";
+import { AssetImage, CommandSkin, DefaultAction, MenuLink } from "../../ui";
+import { Button as MonoButton } from "../../ui/monohud";
 import { deck } from "./audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-import { MenuPlate } from "./menuplate";
+/**
+ * 主菜单按钮：monohud 的 Button，换成菜单原本的配色（深海军蓝斜切底板 + #49a6c4 边 + 浅蓝字）。
+ * 全部左对齐（按钮内 padding 22px，文字靠左），高度沿用 HomeMenu.cs 的实测值。
+ */
+const MONO_MENU: CSSProperties = {
+  width: "100%",
+  justifyContent: "flex-start",
+  textAlign: "left",
+  paddingInline: "22px",
+  ["--mh-fill" as string]: "#0b1a29",
+  ["--mh-fill-image" as string]: "linear-gradient(180deg, rgba(30,72,104,0.95), rgba(6,16,26,0.95))",
+  ["--mh-edge" as string]: "#49a6c4",
+  ["--mh-cut" as string]: "10px",
+  color: "var(--ss-home-command-fg)",
+};
+
 import { announce } from "./notice";
 import { applyDisplay, readDisplay } from "../settings/display";
 
@@ -469,41 +485,43 @@ export default function HomeScreen() {
 
         {/* BridgeWindow.xaml:287-290 / HomeMenu.cs:45-46 */}
         <div className={s.start} style={{ width: m.columnWidth, marginTop: m.startMarginTop }} ref={menuRef}>
-          <HomeCommand
+          <MonoButton
             {...menu(() => go("/setup"))}
-            style={{ height: m.newJourney.height, fontSize: m.newJourney.fontSize }}
+            size="lg"
+            style={{ ...MONO_MENU, height: m.newJourney.height, fontSize: m.newJourney.fontSize }}
           >
             {local("开始冒险", "Start adventure")}
-          </HomeCommand>
-          <HomeCommand
+          </MonoButton>
+          <MonoButton
             {...menu(() => go("/saves"))}
+            size="lg"
             disabled={!canLoad}
-            style={{ marginTop: m.readJourney.marginTop, height: m.readJourney.height, fontSize: m.readJourney.fontSize }}
+            style={{ ...MONO_MENU, marginTop: m.readJourney.marginTop, height: m.readJourney.height, fontSize: m.readJourney.fontSize }}
           >
             {local("读取旅程", "Load journey")}
-          </HomeCommand>
+          </MonoButton>
         </div>
 
         {/* BridgeWindow.xaml:300 / HomeMenu.cs:46-47 */}
         <div className={s.tools} style={{ width: m.columnWidth }}>
-          <HomeCommand {...menu(() => setPage("history"))} style={{ fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
+          <MonoButton {...menu(() => setPage("history"))} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
             {local("更新日志", "Patch notes")}
-          </HomeCommand>
-          <HomeCommand {...menu(() => setPage("languages"))} style={{ fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
+          </MonoButton>
+          <MonoButton {...menu(() => setPage("languages"))} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
             语言 / Language
-          </HomeCommand>
-          <HomeCommand {...menu(() => setPage("credits"))} style={{ fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
+          </MonoButton>
+          <MonoButton {...menu(() => setPage("credits"))} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
             {local("制作", "Credits")}
-          </HomeCommand>
-          <HomeCommand
+          </MonoButton>
+          <MonoButton
             {...menu(() => go("/settings"))}
-            style={{ fontSize: m.toolLink.fontSize, height: m.toolLink.height }}
+            style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}
           >
             {local("设置 / 选项", "Options")}
-          </HomeCommand>
-          <HomeCommand {...menu(() => void openWiki())} style={{ fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
+          </MonoButton>
+          <MonoButton {...menu(() => void openWiki())} style={{ ...MONO_MENU, fontSize: m.toolLink.fontSize, height: m.toolLink.height }}>
             Wiki
-          </HomeCommand>
+          </MonoButton>
         </div>
 
         {/* BridgeWindow.xaml:291-299 HomeConsole */}
@@ -585,16 +603,14 @@ export default function HomeScreen() {
 
         {/* BridgeWindow.xaml:301 QuitLink */}
         <div className={s.quit} style={{ width: m.quit.width, height: m.quit.height, marginBottom: m.quit.marginBottom }}>
-          <div style={{ position: "relative", width: "100%", height: "100%" }}>
-            {/* MenuPlate.cs:13-50 —— 主菜单里唯一带斜切框的那一枚（QuitLink，Primary 面） */}
-            <MenuPlate primary style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
-            <HomeCommand
-              {...menu(() => window.close())}
-              style={{ position: "relative", width: "100%", height: "100%", fontSize: m.quit.fontSize }}
-            >
-              {local("退出", "Exit")}
-            </HomeCommand>
-          </div>
+          <MonoButton
+            variant="danger"
+            size="lg"
+            {...menu(() => window.close())}
+            style={{ width: "100%", height: "100%", fontSize: m.quit.fontSize, justifyContent: "center", ["--mh-cut" as string]: "10px" }}
+          >
+            {local("退出", "Exit")}
+          </MonoButton>
         </div>
       </div>
     </div>
