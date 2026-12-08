@@ -24,9 +24,12 @@ export const pub = (path: string): string => {
   // 后端在真实模式下给的是**本机绝对路径**（inventory.py:10 local_item_icon，形如
   // D:/…/slay_assets/icons/x.png）。原样拼进 URL 会变成 /D:/… 而 404，
   // 所以按文件名落到 assets/icons 或 assets/effects（与 itemArt 的规则一致）。
-  if (/^[A-Za-z]:\//.test(clean)) {
+  // 有的调用处先拼了前缀（`assets/icons/${icon}`）再交出绝对路径，所以前缀也要一并吃掉。
+  const abs = /^(?:assets\/(icons|effects)\/)?[A-Za-z]:\//.exec(clean);
+  if (abs) {
     const name = clean.slice(clean.lastIndexOf("/") + 1);
-    clean = `assets/${/\/effects\//.test(clean) ? "effects" : "icons"}/${name}`;
+    const folder = abs[1] ?? (/\/effects\//.test(clean) ? "effects" : "icons");
+    clean = `assets/${folder}/${name}`;
   }
   return `${base}/${clean}`;
 };
