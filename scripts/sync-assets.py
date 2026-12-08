@@ -179,7 +179,10 @@ def sync_commanders(assets_dir: Path) -> int:
             print(f"MISS  commanders/{name}_icon.png（{source} 不存在）")
             problems += 1
             continue
-        if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+        # 只在**缺图**时补位。目标已存在就是游戏自己的 <id>_icon.png，不能覆盖：
+        # wiki 图标是替补不是替身——此前按文件大小差异覆盖，把 artanis 换成了狂热者单位图、
+        # raynor/kerrigan 换成了 100x100 与 76x76 的旧图。
+        if not dst.exists():
             shutil.copyfile(src, dst)
         # 设施/商店的横幅要 <id>.png（Facility.cs:185 的 ShopBust），同一张原图先顶上
         bust = out / f"{name}.png"
