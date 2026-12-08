@@ -1,6 +1,7 @@
 import { makeStyles, Tooltip } from "@fluentui/react-components";
 import type { ReactElement } from "react";
 import { AssetImage } from "../../ui";
+import { itemArt } from "../../ui/assets";
 
 /* ───────────── Market.cs:75-76 品质表 ───────────── */
 
@@ -36,13 +37,8 @@ export const rankName = (quality: number): string => RANK_NAME[quality] ?? "普�
  * Market.cs:79-91 —— ItemArt：后端（inventory.py:10 local_item_icon）给的是本机绝对路径，
  * 取文件名落到 public/assets/icons 或 public/assets/effects；找不到时由 AssetImage 兜底（PORT-CONTRACT §7.1）。
  */
-export function itemArt(icon: string | null | undefined): string {
-  if (!icon) return "";
-  const path = icon.replace(/\\/g, "/");
-  const name = path.slice(path.lastIndexOf("/") + 1);
-  if (/^https?:\/\//.test(path)) return `assets/icons/${name}`;
-  return `assets/${/\/effects\//.test(path) ? "effects" : "icons"}/${name}`;
-}
+// 取图规则已移到 ui/assets（ui/ 不再反向依赖 screens/）；这里保留导出，调用方不用改。
+export { itemArt } from "../../ui/assets";
 
 const useIcon = makeStyles({
   /** Market.cs:115-125 —— ItemIcon：BorderThickness 1.5 · Background #0B141D · CornerRadius 2 · 内 Margin 3 */

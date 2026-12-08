@@ -104,12 +104,17 @@ def sync(force: bool = False, check_only: bool = False) -> int:
             print(f"MISS  {rel_src} 不存在（素材没搬回来？）")
             problems += 1
             continue
+        # 「存在」不等于「对着当前来源」：junction 曾经指向旧发布包，图标一直是旧的 765 张
+        # （真图集 1031 张），而这里只看到目录存在就说 OK。
+        stale = target.is_dir() and not target.is_symlink() and (
+            target.stat().st_dev != source.stat().st_dev or target.stat().st_ino != source.stat().st_ino)
         exists = target.exists() or target.is_symlink()
-        if exists and not force:
+        if exists and not force and not stale:
             print(f"OK    {rel_dst} 已就位（--force 重做）")
             continue
         if check_only:
-            print(f"NEED  {rel_dst} 需要同步自 {rel_src}")
+            why = "指向旧来源" if stale else "未同步"
+            print(f"NEED  {rel_dst} {why}，需要同步自 {rel_src}")
             problems += 1
             continue
         if exists:
@@ -142,6 +147,11 @@ WIKI_ICONS = ROOT.parent / "_素材库" / "assets" / "Wiki" / "assets" / "icons"
 
 def sync_commanders(assets_dir: Path) -> int:
     """把六位指挥官的立绘补到 assets/commanders/<id>_icon.png；缺一位就留空（AssetImage 会占位）。"""
+    # assets/ 是只读基线的镜像（junction / 符号链接），往里面写就是往发布包里写；
+    # 退成「复制」时（比如没有开发者模式）就跳过 —— 发布包重装后这些补图会整个丢掉。
+    if not assets_dir.is_symlink() and assets_dir.stat().st_dev != assets_dir.parent.stat().st_dev:
+        print(f"SKIP  commanders/ —— {assets_dir.relative_to(ROOT)} 不是指向素材库的链接，别往副本里写")
+        return 0
     out = assets_dir / "commanders"
     out.mkdir(parents=True, exist_ok=True)
     problems = 0

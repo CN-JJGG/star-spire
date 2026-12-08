@@ -10,7 +10,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const pub = (path: string): string => {
   // 调用方有的给 "assets/icons/x.png"，有的给 "/assets/icons/x.png" 或 "assets//assets/…"，
   // 统一收成一份，避免拼出 /assets//assets/… 这种 404（审计 a01 抓到的同类问题）。
+  // 数据里的图标路径是 Windows 写法（见 data/lobby-catalog.json 的 "icons\\x.png"），必须先换成分隔符。
   const clean = path
+    .replace(/\\/g, "/")
     .replace(/^\/+/, "")
     .replace(/\/{2,}/g, "/")
     .replace(/^assets\/(?:assets\/)+/, "assets/");
