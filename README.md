@@ -3,6 +3,10 @@
 把 `../基线源代码/Desktop/`（C# / net7.0-windows / WPF，33 个 `.cs` + 4 个 `.xaml`）移植成
 **React + WebView2** 客户端，前端与后端的连接由 **WebSocket 改为 HTTP**。游戏逻辑（`Archipelago/*.py`）一行未改。
 
+> **阶段**：移植（2026-11）已完成，现在是**美化阶段**——视觉以设计稿为准，不再要求与基线一致；
+> 行为与协议仍以基线为准。细则见 [AGENTS.md](AGENTS.md#当前阶段美化2026-12-起)。
+> 主菜单已接入 [monohud](https://github.com/jshguo-labs/monohud) 组件库。
+
 > 移植口径见 [`docs/PORT-CONTRACT.md`](docs/PORT-CONTRACT.md)；源码的权威是 `../基线源代码/Desktop`（界面）与
 > `../基线源代码/Archipelago`（协议）。改造记录见 [`docs/parity/`](docs/parity/)。
 
