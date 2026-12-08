@@ -57,9 +57,26 @@ REPO_RUNTIME = ROOT / "runtime"
 REPO_THEME = REPO_RUNTIME / "Theme"
 REPO_ASSETS = REPO_RUNTIME / "Runtime" / "Archipelago" / "slay_assets"
 
+BASELINE_THEME = ROOT.parent / "基线源代码" / "Desktop" / "Theme"
+
+# 判据不是「目录在不在」，而是「界面真正要的图在不在」：
+# runtime/Theme 曾经只有 267 张（缺 Blizzard/ 下的大半），照它建链接会让整屏背景 404。
+THEME_MARKERS = ("Blizzard/mainmenustars.png", "Blizzard/coop-lobby-camera.jpg")
+
+
+def _has_markers(root: Path, markers) -> bool:
+    return all((root / m).exists() for m in markers)
+
+
+def _theme_source() -> Path:
+    for candidate in (REPO_THEME, BASELINE_THEME):
+        if candidate.is_dir() and _has_markers(candidate, THEME_MARKERS):
+            return candidate
+    return REPO_THEME
+
+
 PAIRS = [
-    (REPO_THEME if REPO_THEME.is_dir() else ROOT.parent / "基线源代码" / "Desktop" / "Theme",
-     ROOT / "apps" / "web" / "public" / "theme"),
+    (_theme_source(), ROOT / "apps" / "web" / "public" / "theme"),
     (REPO_ASSETS if REPO_ASSETS.is_dir() else (RUNTIME_ASSETS if RUNTIME_ASSETS.is_dir() else FALLBACK_ASSETS),
      ROOT / "apps" / "web" / "public" / "assets"),
 ]
