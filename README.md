@@ -40,6 +40,30 @@ cd server && python -m slay_web --fixtures --port 8770
 
 开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
 
+### 两种后端模式
+
+| 模式 | 命令 | 需要什么 | 能做什么 |
+|---|---|---|---|
+| 演示（fixtures） | `python -m slay_web --fixtures` | 只要仓库 | 12 屏、菜单、商店、建旅程、选关、简报、控制台；`launch` 是脚本里录好的样本 |
+| 真实 | `python -m slay_web` | 一份**完整安装**（见下） | 真生成旅程、真会话、真帧 |
+
+**完整安装 = 启动器根目录**，按下表核对（缺一不可）：
+
+```
+<根>/ session.py generate.py route_view.py shop.py facility.py …   ← 11 个 mod 脚本
+<根>/ Runtime/Archipelago/Generate.py + SlayTheStarCraft.py + worlds/ + slay_assets/
+<根>/ Runtime/Python/python.exe
+<根>/ Runs/  Theme/  BattleUI/
+```
+
+后端按这个顺序找根：`SLAY_PORTABLE_ROOT` → `../_素材库`（只有素材，**不完整**）→ 本机已装的完整副本。
+找不到时 `/api/install` 的 `runtime` 为 `false`，建旅程会返回结构化错误（`RUNTIME_MISSING` / `RUNTIME_INCOMPLETE` + 人话 + 下一步）。
+
+用别处的安装：`SLAY_PORTABLE_ROOT="D:/path/to/星际尖塔重构版" python -m slay_web`。
+
+> 前端编译需要的三份目录数据（`commanders.json` / `mission-planets.json` / `lobby-catalog.json`）
+> 已放在 `apps/web/src/data/`，**随仓库提供**，不依赖素材同步——这也是 CI 能在空仓库里 build 的原因。
+
 ## 门禁
 
 ```bash

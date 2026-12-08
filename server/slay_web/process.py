@@ -83,7 +83,8 @@ def resolve_script(script: str) -> tuple[Path, Path]:
     raise RuntimeMissing(
         "RUNTIME_MISSING",
         f"未找到 {script}：Archipelago 运行时没有安装或安装不完整。",
-        "请安装完整运行时（Runtime/Archipelago 下应有 session.py、generate.py 与 worlds/），"
+        "需要一份完整安装（根目录有 session.py/generate.py，Runtime/Archipelago 有 Generate.py，"
+        "Runtime/Python/python.exe 存在）。用环境变量 SLAY_PORTABLE_ROOT 指向它，"
         "或改用 --fixtures 演示模式。已查找：" + "、".join(str(c) for c in candidates),
     )
 
