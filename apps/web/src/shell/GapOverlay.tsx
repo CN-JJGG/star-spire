@@ -23,7 +23,7 @@ export function GapOverlay() {
   const shown = gaps.slice(0, 4);
   return (
     <div className={s.dock} data-gaps={gaps.length}>
-      <div className={s.head}>迁移缺口 {gaps.length} 条（不允许静默回退）</div>
+      <div className={s.head}>缺少资源 {gaps.length} 项</div>
       {shown.map((g) => (
         <div key={g.kind + g.where + g.expected}>
           · [{g.kind}] {g.where} → 期望 {g.expected}{g.got ? `，实际 ${g.got}` : ""}

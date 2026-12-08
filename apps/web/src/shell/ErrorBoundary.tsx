@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<
       >
         <div style={{ maxWidth: "900px" }}>
           <div style={{ color: "#FF8080", fontWeight: 700, marginBottom: "8px" }}>
-            渲染崩溃（{this.props.where ?? "未知位置"}）——不做静默回退
+            渲染出错（{this.props.where ?? "未知位置"}）
           </div>
           <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{String(this.state.error?.stack ?? this.state.error)}</pre>
         </div>

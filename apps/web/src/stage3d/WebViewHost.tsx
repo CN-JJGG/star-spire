@@ -2,8 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSP
 import { pub } from "../ui/paths";
 import { READY } from "./messages";
 
-/** 3 秒收不到 ready 就兜底（CommanderStage.cs:90 在 WebView2 上等 40 秒，浏览器里首帧远快于它）。 */
-const HANDSHAKE_MS = 3000;
+/** CommanderStage.cs:90 —— 基线等 40 秒才认为舞台失败；这里照抄，别用更短的超时。 */
+const HANDSHAKE_MS = 40000;
 
 export type WebViewHostHandle = { postMessage: (data: unknown) => void };
 
@@ -54,12 +54,41 @@ export function WebViewHostInner(
 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** 页面注册的 chrome.webview 监听器；宿主 → 页面就走这里（postMessage 到 iframe 内部是够不到的）。 */
+  const listeners = useRef<((event: { data: unknown }) => void)[]>([]);
+  /** ready 之前发的消息先排队（WebView2 的 postMessage 在页面注册监听前到达会排队在页面侧）。 */
+  const queued = useRef<unknown[]>([]);
   const [pageNote, setPageNote] = useState<string | null>(null); // 页面自己报的错（stage.js:196）
   const hostNote = useRef(note);
   hostNote.current = note;
   const live = useRef({ onReady, onMessage, onFail });
   live.current = { onReady, onMessage, onFail };
-  useImperativeHandle(ref, () => ({ postMessage: (data) => frame.current?.contentWindow?.postMessage(data, window.location.origin) }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      postMessage: (data: unknown) => {
+        // 桩在页面内部，宿主只负责把消息投进 iframe；由 iframe 里的监听分发给页面处理器。
+        const target = frame.current?.contentWindow;
+        if (!target) {
+          queued.current.push(data);
+          return;
+        }
+        target.postMessage(data, window.location.origin);
+      },
+    }),
+    [ready],
+  );
+
+  // ready 落定后补发排队消息：onReady 回调里调 postMessage 时 ready 还是 false，
+  // 那条消息会进队列；不在这里补发就等于永远丢掉（表现为"页面握手成功但模型不出来"）。
+  // 宿主在 iframe 挂上之前的消息，等 ready 后补投（页面此时已经注册好监听）
+  useEffect(() => {
+    if (!ready) return;
+    const target = frame.current?.contentWindow;
+    if (!target) return;
+    const pending = queued.current.splice(0);
+    for (const item of pending) target.postMessage(item, window.location.origin);
+  }, [ready]);
 
   useEffect(() => {
     const win = frame.current?.contentWindow as (Window & { chrome?: unknown }) | null;
@@ -71,28 +100,25 @@ export function WebViewHostInner(
       setFailed(true);
       live.current.onFail?.(reason);
     };
-    // WebView2 的窗口对象：页面发 → 转成 window.postMessage 给宿主；宿主发 → 进页面注册的监听。
-    const listeners: ((event: { data: unknown }) => void)[] = [];
-    win.chrome = {
-      webview: {
-        postMessage: (data: unknown) => {
-          // 页面的诊断提示（stage.js:196 的 failed）上浮到舞台，免得状态只躺在 devtools 里
-          const reason = (data as { type?: string; error?: string } | null)?.error;
-          if (typeof reason === "string") setPageNote(hostNote.current ? `${hostNote.current}：${reason}` : reason);
-          win.postMessage(data, origin);
-        },
-        addEventListener: (_type: string, handler: (event: { data: unknown }) => void) => listeners.push(handler),
-      },
-    };
+    // 页面侧要有一个 window.chrome.webview。它必须**活在 iframe 里**：
+    // 页面调 host.postMessage 时，消息要以 iframe 的 window 为 source 发到 parent；
+    // 如果在父窗口的闭包里定义，window.postMessage 就成了"父窗口发给自己"，event.source 永远对不上。
+    // 所以下面把桩作为内联 <script> 注入页面 HTML（见 doc.write 那一段），宿主这边只负责收和发。
+    listeners.current = [];
     const receive = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== win) return; // PrimalPreview.cs:79、CommanderStage.cs:58
       const data = event.data;
       if (data && (data as { type?: string }).type === READY) {
         setReady(true);
         live.current.onReady?.();
+        // 排队消息由下面的 effect 在 ready 落定后补发（这里还在同一个 tick，ready 状态尚未生效）
+      }
+      // 页面自己报的失败（stage.js:196 的 {type:'failed',error}）上浮到舞台提示
+      const reason = (data as { type?: string; error?: string } | null)?.error;
+      if ((data as { type?: string } | null)?.type === "failed" && typeof reason === "string") {
+        setPageNote(hostNote.current ? `${hostNote.current}：${reason}` : reason);
       }
       live.current.onMessage?.(data);
-      for (const handler of listeners) handler({ data });
     };
     window.addEventListener("message", receive);
     const timer = window.setTimeout(() => fail("3 秒内没有收到 ready"), HANDSHAKE_MS);
@@ -106,7 +132,19 @@ export function WebViewHostInner(
         // 页面用 `./stage.js` 这类相对地址；about:blank 下会解析到本站根，补 <base> 让它们落回页面目录
         const base = `<base href="${url.slice(0, url.lastIndexOf("/") + 1)}">`;
         // stage.html 没有 <html>/<head>，只有前置的 <base> 才压得住它自己的相对 import
-        doc.write(/<head>/i.test(html) ? html.replace(/<head>/i, `<head>${base}`) : base + html);
+        const shim = `<script>(function(){
+  var handlers = [];
+  window.chrome = { webview: {
+    addEventListener: function (_type, fn) { handlers.push(fn); },
+    postMessage: function (data) { parent.postMessage(data, "*"); }
+  } };
+  window.addEventListener("message", function (event) {
+    if (event.source !== parent) return;
+    for (var i = 0; i < handlers.length; i += 1) handlers[i]({ data: event.data });
+  });
+})();</script>`;
+        const withBase = /<head>/i.test(html) ? html.replace(/<head>/i, `<head>${base}`) : base + html;
+        doc.write(withBase.replace(/<script/i, shim + "<script"));
         doc.close();
       })
       .catch(() => fail(`页面不存在：${url}`));
