@@ -3,7 +3,7 @@
  *
  * 页面与宿主的握手、chrome.webview shim、失败兜底都在 `stage3d/WebViewHost`；
  * 这里只把 React 的 props 翻译成页面消息（PrimalPreview.cs:28-44），消息体一字不改。
- * 页面缺失 / 3 秒不握手 → 静态背景 + 提示，不白屏。
+ * 页面缺失 / 3 秒不握手 → 占位 + 提示，不白屏。
  */
 import { useEffect, useRef, useState } from "react";
 import { pub } from "../../ui/paths";
@@ -15,7 +15,7 @@ import type { PrimalScene } from "../../stage3d/messages";
 const SCENE = "theme/Commanders/primal/scene.html";
 
 /**
- * 3D 预览打不开时的占位：红叉方块 + 缺口登记。
+ * 3D 预览打不开时的占位 + 缺口登记。
  * **不拿星空图顶替** —— 替补会把缺图藏起来。
  */
 function PreviewMissing() {
@@ -28,11 +28,11 @@ function PreviewMissing() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "repeating-linear-gradient(45deg, #3a1111 0 6px, #2a0c0c 6px 12px)",
-        border: "1px solid #FF6B6B",
+        background: "var(--ck-bg)",
+        border: "1px solid var(--ck-danger)",
       }}
     >
-      <span style={{ color: "#FFB4B4", fontSize: 12 }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
+      <span style={{ color: "var(--ck-danger)", fontSize: 12 }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
     </div>
   );
 }
@@ -120,11 +120,21 @@ export function Preview({
     <WebViewHost
       page={SCENE}
       title="原始进化腔 3D 预览"
-      style={{ position: "absolute", inset: 0, background: "#0d1d20" }} // PrimalPreview.cs:49 DefaultBackgroundColor(13,29,32)
-      // 打不开就画红叉占位并登记缺口；拿星空图顶上会把缺图藏起来。
+      style={{ position: "absolute", inset: 0, background: "var(--ck-bg)" }}
+      // 打不开就画占位并登记缺口；拿星空图顶上会把缺图藏起来。
       fallback={<PreviewMissing />}
       note={
-        <span style={{ position: "absolute", left: 12, bottom: 10, padding: "2px 6px", fontSize: 12, color: "#a8c8da", background: "rgba(7,17,27,0.55)" }}>
+        <span
+          style={{
+            position: "absolute",
+            left: 12,
+            bottom: 10,
+            padding: "2px 6px",
+            fontSize: 12,
+            color: "var(--ck-fg-dim)",
+            background: "var(--ck-surface-2)",
+          }}
+        >
           3D 预览无法打开（缺口已登记）。
         </span>
       }

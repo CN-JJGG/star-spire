@@ -1,0 +1,224 @@
+/*
+ * 主菜单的版式与背景（screens/home）。按钮、控制台、浮窗都是 src/ui/hud 的控件，皮肤在 ui/hud.css。
+ * 颜色只有主题色 --ss-home-accent（= 阵营强调色）；其余颜色都由它派生。
+ * 宽高、间距、字号不在这里算 —— 一律来自 layout.ts 的 homeMetrics，以 inline style 传进来。
+ */
+.ss-home {
+  --_a: var(--ss-home-accent);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #030911;
+  color: var(--ss-window-fg);
+  font-family: var(--ss-font);
+  /* HomeMenu.cs:86-90 —— Fade(.22,1,300) + QuadraticEase EaseOut */
+  transition: opacity 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.ss-home .ss-home__mh {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── 背景 ─────────────────────────────────────────────────────────── */
+.ss-home .ss-home__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ss-home .ss-home__bg--drift {
+  animation: ss-home-drift 120s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* 左侧压暗给菜单留出对比度，四周收暗把视线留在中间，主题色只在菜单一侧轻轻托一层 */
+.ss-home .ss-home__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 16% 44%, color-mix(in srgb, var(--_a) 9%, transparent) 0%, transparent 60%),
+    linear-gradient(90deg, rgba(2, 7, 14, 0.8) 0%, rgba(2, 7, 14, 0.45) 28%, transparent 54%),
+    linear-gradient(0deg, rgba(2, 7, 14, 0.8) 0%, transparent 24%),
+    radial-gradient(130% 110% at 50% 46%, transparent 55%, rgba(1, 4, 9, 0.55) 100%);
+}
+.ss-home .ss-home__sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 轨道线：椭圆渐变环，只留中段一道弧 */
+.ss-home .ss-home__orbit {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent calc(100% - 1px), var(--_o) calc(100% - 1px));
+  -webkit-mask-image: linear-gradient(105deg, transparent 8%, #000 40%, #000 62%, transparent 92%);
+  mask-image: linear-gradient(105deg, transparent 8%, #000 40%, #000 62%, transparent 92%);
+}
+
+/* ── 取景框：四角括号 + 上下两条渐隐细线 ───────────────────────────── */
+.ss-home .ss-home__frame {
+  --_c: color-mix(in srgb, var(--_a) 55%, transparent);
+  --_l: 28px;
+  position: absolute;
+  inset: 22px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--_c) 0 0) 0 0 / var(--_l) 1px,
+    linear-gradient(var(--_c) 0 0) 0 0 / 1px var(--_l),
+    linear-gradient(var(--_c) 0 0) 100% 0 / var(--_l) 1px,
+    linear-gradient(var(--_c) 0 0) 100% 0 / 1px var(--_l),
+    linear-gradient(var(--_c) 0 0) 0 100% / var(--_l) 1px,
+    linear-gradient(var(--_c) 0 0) 0 100% / 1px var(--_l),
+    linear-gradient(var(--_c) 0 0) 100% 100% / var(--_l) 1px,
+    linear-gradient(var(--_c) 0 0) 100% 100% / 1px var(--_l),
+    linear-gradient(90deg, var(--_c), transparent) 46px 100% / 22% 1px,
+    linear-gradient(270deg, var(--_c), transparent) calc(100% - 46px) 0 / 22% 1px;
+  background-repeat: no-repeat;
+}
+.ss-home .ss-home__foot {
+  position: absolute;
+  right: 48px;
+  bottom: 36px;
+  font-family: var(--ss-home-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: #9fbdd2;
+  opacity: 0.8;
+}
+
+/* ── 三列布局（BridgeWindow.xaml:282 HomeLayout 1.12 : .19 : 1）──────── */
+.ss-home .ss-home__layout {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1.12fr 0.19fr 1fr;
+  grid-template-rows: 1fr auto;
+}
+.ss-home .ss-home__brand {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+}
+.ss-home .ss-home__menu {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 标题：主题色辉光 + 每隔几秒一道扫光（用标题图自身做遮罩，只照亮笔画）── */
+.ss-home .ss-home__title {
+  position: relative;
+}
+.ss-home .ss-home__title-art {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 4px 30px color-mix(in srgb, var(--_a) 30%, transparent));
+}
+.ss-home .ss-home__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%) no-repeat;
+  background-size: 300% 100%;
+  -webkit-mask-image: var(--_art);
+  mask-image: var(--_art);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: ss-hud-sweep 7.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+/* 副标题：两侧细线向中间渐亮，与标题图同宽 */
+.ss-home .ss-home__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #d0e1ec;
+  line-height: 1.5;
+  letter-spacing: 0.42em;
+  white-space: nowrap;
+}
+.ss-home .ss-home__subtitle::before,
+.ss-home .ss-home__subtitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+.ss-home .ss-home__subtitle::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--_a) 55%, transparent));
+}
+.ss-home .ss-home__subtitle::after {
+  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--_a) 55%, transparent));
+}
+/* 末字后面也带一份字距，补回来才视觉居中 */
+.ss-home .ss-home__subtitle > span {
+  padding-left: 0.42em;
+}
+
+/* ── 右侧控制台（BridgeWindow.xaml:291-299 HomeConsole）：HudFrame 之上的版式 ── */
+.ss-home .ss-home-console {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 620px;
+  animation: ss-hud-rise 360ms var(--mh-ease-snap) backwards;
+}
+.ss-home .ss-home-console .ss-hud-frame__title {
+  font-size: 24px;
+}
+/* 正文自己滚，「返回」留在底边 */
+.ss-home .ss-home-console .ss-hud-frame__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ss-home .ss-home-console__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  color: #c9dae6;
+}
+.ss-home .ss-home-console__body::-webkit-scrollbar {
+  display: none;
+}
+.ss-home .ss-home-console__back {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 5px 0;
+}
+.ss-home .ss-home-console__text {
+  white-space: pre-wrap;
+}
+.ss-home .ss-home-console__gap {
+  white-space: pre;
+}
+.ss-home .ss-home-console__options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ss-home .ss-home-console__option {
+  --_w: 150px;
+}
+
+@keyframes ss-home-drift {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.1) translate(-1.5%, -1%);
+  }
+}

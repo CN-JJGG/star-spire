@@ -8,12 +8,12 @@ import { FrameRouter } from "./shell/FrameRouter";
 import { SessionChrome } from "./shell/SessionChrome";
 import { GapOverlay } from "./shell/GapOverlay";
 import { ManualSaveBridge } from "./shell/ManualSave";
-import { readPendingSlot } from "./shell/pendingSlot";
 import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { AudioHost } from "./audio";
-import { NoticeBridge } from "./ui/notify";
+import { NoticeBridge, showNotice } from "./ui/notify";
 import { OverlayHost } from "./ui/overlay";
-import { useEffect, useMemo, useState } from "react";
+import { CommanderStageProvider } from "./stage3d/CommanderStageProvider";
+import { useEffect, useRef, useState } from "react";
 import "./styles/tokens.css";
 import "./styles/base.css";
 
@@ -36,8 +36,8 @@ const useStyles = makeStyles({
     fontFamily: "var(--ss-font)",
     fontSize: "var(--ss-font-size)",
   },
-  /** main 在浮窗栈非空时禁用（OverlayPanel.cs:35） */
-  main: { position: "absolute", inset: 0, overflow: "hidden" },
+  /** main 在浮窗栈非空时禁用（OverlayPanel.cs:35）；zIndex 让它成为层叠上下文（背景 < 常驻舞台 < HUD） */
+  main: { position: "absolute", inset: 0, overflow: "hidden", zIndex: 0 },
 });
 
 /** 旅程列表：/api/journeys，离线时用 fixtures。 */
@@ -77,6 +77,7 @@ let lastSessionRun = "";
 export default function App() {
   const s = useStyles();
   const location = useLocation();
+  const navigate = useNavigate();
   const rawRun = location.pathname.startsWith("/session/")
     ? decodeURIComponent(location.pathname.split("/")[2] ?? "")
     : "";
@@ -84,23 +85,38 @@ export default function App() {
   // 基线里会话是独立进程，翻设置页时游戏照常跑；这里用最后一次 run 续命。
   if (rawRun) lastSessionRun = rawRun;
   const sessionRun = rawRun || (location.pathname.startsWith("/settings") ? lastSessionRun : "");
-  // /saves 选完槽位后写的一次性键（saves/index.tsx:383）；建会话时作为第二个参数交给后端
-  const sessionSlot = useMemo(() => (sessionRun ? readPendingSlot() : undefined), [sessionRun]);
+  const load = useRef<{ run: string; key: string; slot?: string }>();
+  if (load.current?.run !== sessionRun) load.current = undefined;
+  const isLoad = !!rawRun && location.state?.loadJourney === true;
+  if (isLoad) load.current = { run: rawRun, key: location.key, slot: location.state.slot || undefined };
+  // 消费本次导航的槽位，避免刷新或通过历史记录重新回滚存档。
+  useEffect(() => {
+    if (isLoad) navigate(location.pathname + location.search, { replace: true });
+  }, [isLoad, location.pathname, location.search, navigate]);
+  const saveRoute = location.pathname === "/saves" || (!!rawRun && location.pathname.endsWith("/saves"));
+  const saveFrom = location.state?.saveFrom;
+  const background = saveRoute
+    ? typeof saveFrom === "string" ? saveFrom : rawRun ? `/session/${encodeURIComponent(rawRun)}/route` : "/home"
+    : undefined;
   return (
     <FluentProvider theme={webDarkTheme} style={{ height: "100%", lineHeight: 1.321 }}>
-      <SessionProvider run={sessionRun} slot={sessionSlot}>
+      <SessionProvider run={sessionRun} slot={load.current?.slot} loadKey={load.current?.key} onOpenError={(message) => {
+        navigate("/home", { replace: true });
+        showNotice(message, "无法读取旅程");
+      }}>
         <div className={s.app}>
           <div className={s.main} data-main>
+            {/* 常驻指挥官舞台（首页预热、选人页复用、进入旅程释放） */}
+            <CommanderStageProvider>
             {/* 渲染异常由边界接住，回退分支改为抛错 */}
             <ErrorBoundary where="路由">
-            <Routes>
+            <Routes location={background}>
               <Route path="/" element={<HomeRoute />}>
                 <Route index element={<Navigate to="home" replace />} />
                 <Route path="home" element={renderScreen("home")} />
                 <Route path="*" element={<Outlet />} />
               </Route>
               <Route path="/setup" element={renderScreen("setup")} />
-              <Route path="/saves" element={renderScreen("saves")} />
               <Route path="/settings" element={renderScreen("settings")} />
               <Route path="/session/:run" element={<SessionLayout />}>
                 <Route index element={<Navigate to="route" replace />} />
@@ -112,12 +128,18 @@ export default function App() {
                 <Route path="facility" element={renderScreen("facility")} />
                 <Route path="mengsk" element={renderScreen("mengsk")} />
                 <Route path="primal" element={renderScreen("primal")} />
-                <Route path="saves" element={renderScreen("saves")} />
                 <Route path="console" element={renderScreen("console")} />
               </Route>
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
+            {saveRoute && (
+              <Routes>
+                <Route path="/saves" element={renderScreen("saves")} />
+                <Route path="/session/:run/saves" element={renderScreen("saves")} />
+              </Routes>
+            )}
             </ErrorBoundary>
+            </CommanderStageProvider>
           </div>
           {/* 帧 → 屏：只有 /session/* 路径会被帧驱动（FrameRouter 内部判定） */}
           <FrameRouter />

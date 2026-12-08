@@ -4,14 +4,11 @@
  * 它**没有发布到 npm**，源码在 `vendor/monohud`，Vite/tsconfig 的别名直接指到 `src/`
  * （见 vite.config.ts 的 `monohud()`）。样式在同一条链上：`@monohud/css` → src/index.css。
  *
- * 用法（后续美化时）：
- *   <MonohudProvider motion="full" theme="ion">…</MonohudProvider>
- * 它自带一层世界观（Cockpit/Starfield/Hologram），与星际尖塔的原版皮肤是两套视觉语言；
- * 当前只按需挂在独立区域，ui/ 里的贴皮控件仍由自身皮肤渲染。
+ * 业务代码只用 `src/ui/hud.tsx` 里包好的控件（皮肤、主题色、尺寸都在那边）；
+ * 这里只负责把需要的原语转发出来。
  */
 import "@monohud/css";
 
-export { Button, Panel } from "@monohud/react";
+export { Button, Checkbox, DataList, Frame, Hatch, Input, Meter, Panel, Progress, Reticle, Select, Slider, Switch, Tag, Tooltip } from "@monohud/react";
 export { MonohudProvider } from "@monohud/react";
-export { Meter, Progress } from "@monohud/react";
-export type { MonohudProviderProps, Theme } from "@monohud/react";
+export type { ButtonProps, MonohudProviderProps, Theme } from "@monohud/react";

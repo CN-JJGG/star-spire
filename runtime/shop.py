@@ -31,6 +31,19 @@ class Shop:
         return service_price(self.rules, self.ctx, REFRESH)
 
     @ui_read
+    def prepare_initial_stock(self):
+        s, ctx = self.rules, self.ctx
+        try:
+            if rewards_pending(s, ctx):
+                return False
+            # Reuse persistent stock (including gear); roll back on failure.
+            transaction(s, ctx, lambda: s.shop_sections(ctx))
+        except Exception:
+            import logging
+            logging.exception("Initial shop stock preparation failed")
+        return True
+
+    @ui_read
     def snapshot(self):
         s,ctx = self.rules,self.ctx
         self.quotes.clear()
@@ -243,10 +256,11 @@ class Shop:
         if not token or token != getattr(self, "refresh_token", None):
             return False, "刷新请求已失效。"
         self.refresh_token = None
-        floor = __import__("slay_mengsk_statecraft").credit_floor(s, ctx)
-        refresh_price = self.refresh_price()
-        if rewards_pending(s,ctx) or s.credits(ctx) - refresh_price < floor:
-            return False, f"请先领取奖励并确认军费余额未超出透支额度（需 {refresh_price} 军费）。"
+        with read_scope(ctx):
+            floor = __import__("slay_mengsk_statecraft").credit_floor(s, ctx)
+            refresh_price = self.refresh_price()
+            if rewards_pending(s,ctx) or s.credits(ctx) - refresh_price < floor:
+                return False, f"请先领取奖励并确认军费余额未超出透支额度（需 {refresh_price} 军费）。"
         if __import__("slay_expedition").enabled(ctx):
             return s.purchase(ctx, "shop::refresh")
         def reroll():

@@ -139,16 +139,31 @@ def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
 
 
 async def generate(request: dict) -> str:
-    """等价 BridgeWindow.Generate：stdin 收 setup JSON，stdout 最后一行是旅程 id。"""
-    proc = start("generate.py", [], capture=True)
-    out, err = await asyncio.to_thread(_feed_and_collect, proc, json.dumps(request))
-    await asyncio.to_thread(proc.wait)
+    return await _run_generator([], request, stage="生成旅程", timeout=900)
+
+
+async def resolve_difficulty(mode: str, index: int, custom: dict | None) -> dict:
+    request = {"Mode": mode, "Index": index, "Data": custom}
+    try:
+        result = await _run_generator(["--resolve-difficulty"], request, stage="读取难度预设", timeout=15)
+        payload = json.loads(result)
+        if not isinstance(payload, dict) or not all(isinstance(payload.get(key), dict) for key in ("data", "values")):
+            raise ValueError("生成器未返回预设数据和生效值。")
+    except ValueError as exc:
+        raise RuntimeMissing("DIFFICULTY_RESOLVE_FAILED", f"读取难度预设失败：{exc}",
+                             "确认运行时的 generate.py 与 Web 后端版本一致。") from exc
+    return payload
+
+
+async def _run_generator(args: list[str], request: dict, *, stage: str, timeout: int) -> str:
+    proc = start("generate.py", args, capture=True)
+    out, err = await asyncio.to_thread(_feed_and_collect, proc, json.dumps(request), timeout)
     if proc.returncode != 0:
-        raise child_error("生成旅程", err)
-    lines = [line.strip() for line in out.splitlines() if line.strip()]
+        raise child_error(stage, err)
+    lines = out.strip().splitlines()
     if not lines:
-        raise ValueError("生成器没有返回旅程编号。")
-    return lines[-1]
+        raise ValueError(f"{stage}未返回结果。")
+    return lines[-1].strip()
 
 
 _MODULE = re.compile(r"ModuleNotFoundError: No module named '([^']+)'")
@@ -170,11 +185,11 @@ def child_error(stage: str, err: str) -> Exception:
     return ValueError(text[-1600:] or f"{stage}失败。")
 
 
-def _feed_and_collect(proc: subprocess.Popen, payload: str) -> tuple[str, str]:
+def _feed_and_collect(proc: subprocess.Popen, payload: str, timeout: int) -> tuple[str, str]:
     try:
-        out, err = proc.communicate(payload, timeout=900)
+        out, err = proc.communicate(payload, timeout=timeout)
     except subprocess.TimeoutExpired:
         proc.kill()
         out, err = proc.communicate()
-        err = (err or "") + "\n生成超时。"
+        err = (err or "") + "\n操作超时。"
     return out or "", err or ""

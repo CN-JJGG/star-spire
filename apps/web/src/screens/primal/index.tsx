@@ -1,23 +1,32 @@
 /**
  * 原始进化腔 —— PrimalChamber.xaml + PrimalChamber.xaml.cs 的移植总装。
  *
+ * 设计意图（整屏是一具活体）：
+ *  1. 第一印象：走进德哈卡的巢穴 —— 腔顶在滴黏液，中央的培养囊里装着被骨肋环抱的 3D 标本，
+ *     左翼的孢子囊挂在一条血管上，右翼的基因序列是一架 DNA 梯，底部是一条会跳的心室条。
+ *  2. 视觉重心：培养囊（最大面积 + 呼吸的囊膜 + 内发光），所有选择控件都朝它生长。
+ *  3. 信息三层：身份层（横幅：立绘 / 名称 / 器官容量 / 军费）→ 活体层（孢子囊 · 培养囊 · 螺旋）→ 心室层（状态 + 撤销 / 确认）。
+ *
  * 帧：primal / primal_error（session.py:493-512）。
  * 动作：primal_open / primal_close / primal_edit（session.py:489-513）；
  *      科技页的购买复用 facility_buy（session.py:541-548，买完补发一帧 primal 刷新容量）。
  * 进出时机照 Facility.cs:108-113：进入时生成 visit 并发 primal_open，离开时发 primal_close 作废它。
- * 布局照 PrimalChamber.xaml:99-217（四行：遮幅 / 页签行 / Work 三列 / 底栏），
  * 窄窗与面板显隐照 PrimalChamber.xaml.cs:287-313 RefreshLayout。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CommandSkin } from "../../ui";
+import { AssetImage } from "../../ui";
+import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { useFrames, useLatest } from "../../session/store";
-import { ACCENT, ChamberButton, JADE, Line, PrimalPrimary, QUIET, useScrollSkin } from "./bits";
+import { Button, Chip, CommanderScreen, EmptyState, Meter, Reveal, Stat, Wallet } from "../../ui/commander";
+import { SUPPLY_ICON } from "./bits";
+import { CorePlate } from "./CorePlate";
 import { Genome } from "./Genome";
 import { Market } from "./Market";
-import { Mast } from "./Mast";
+import { Drips, PodVein, Ribs, SacVeins } from "./Organism";
 import type { PrimalScene } from "../../stage3d/messages";
 import { Preview, type PreviewCommand, type PreviewHover } from "./Preview";
+import { previewPrimalFrame } from "./previewFrame";
 import { Roster } from "./Roster";
 import { Tabs } from "./Tabs";
 import type { EditArgs, Tab } from "./types";
@@ -36,11 +45,18 @@ function newVisit(): string {
 export default function PrimalScreen() {
   const { send } = useSession();
   const { connected } = useFrames();
-  const primalFrame = useLatest("primal");
-  const facilityFrame = useLatest("facility");
+  const sessionPrimal = useLatest("primal");
+  const sessionFacility = useLatest("facility");
+  // ?commander=dehaka 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
+  const facilityFrame = previewFacilityFrame(previewCommander()) ?? sessionFacility;
   const errorFrame = useLatest("primal_error");
   const visit = useMemo(newVisit, []);
-  const scroll = useScrollSkin();
+  // 出图用：?commander=dehaka 时用样本帧顶掉会话帧（见 previewFrame.ts）；visit 仍是本屏自己生成的那一个。
+  const previewPrimal = previewPrimalFrame();
+  const primalFrame = useMemo(
+    () => (previewPrimal ? { ...previewPrimal, visit } : sessionPrimal),
+    [previewPrimal, visit, sessionPrimal],
+  );
 
   const [tab, setTab] = useState<Tab>("organ");
   const [unitId, setUnitId] = useState("");
@@ -69,7 +85,7 @@ export default function PrimalScreen() {
   const hoverSeq = useRef(0);
   const scrollTop = () => inspector.current?.scrollTo({ top: 0 });
 
-  // 行 287-313 RefreshLayout 的输入：ActualWidth / ActualHeight（含 xaml:99 的内边距，故取 border-box）
+  // 行 287-313 RefreshLayout 的输入：腔体的实际宽高
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -113,7 +129,7 @@ export default function PrimalScreen() {
   const state = ready && primalFrame ? primalFrame : null;
   const unit = state ? state.units.find((u) => u.id === unitId) ?? null : null;
   const dirty = state?.dirty ?? false;
-  // 行 134-140 SetMarket：running 由 facility 帧带（session.py:546）
+  // 行 134-140 SetMarket：running 由 facility 帧带（session.py:546），只认德哈卡那一帧
   const running = facilityFrame?.commander === "dehaka" ? !!facilityFrame.running : false;
   const credits = facilityFrame?.commander === "dehaka" ? facilityFrame.credits : null;
   // 行 114 —— Editable = !running && !busy && 单位已解锁
@@ -247,264 +263,222 @@ export default function PrimalScreen() {
   const wide = size.w >= 1100;
   const compact = size.w < 750;
   const market = tab === "market";
-  // 行 289-290 —— 断点量的是腔体高；容器已让出 BridgeWindow.xaml:231 的 54px，直接用 size.h
-  const mastHeight = size.h < 500 ? 46 : size.h < 660 ? 60 : 74;
-  const titleSize = size.w < 750 ? 19 : 24; // 行 291
-  const sealSize = mastHeight < 54 ? 32 : 44; // 行 292
   const showRoster = wide && !market; // 行 295-296
   const showSpecimen = !market && (!compact || focusModel); // 行 303
   const showEditor = !market && (!compact || !focusModel); // 行 304
-  const viewFr = size.w >= 950 ? 1.15 : 0.88; // 行 311
 
   const clipName = clips[clipIndex] ?? "";
   const clipLabel = clips.length === 0 ? "无可切换动作" : "动作 · " + (CLIP_LABEL[clipName] ?? clipName);
   const layerLabel = layer === "internal" ? "体内组织" : layer === "external" ? "体外组织" : "全部组织";
-  const dot = busy ? "#65d9ff" : !ready ? QUIET : dirty ? ACCENT : JADE; // 行 128-131 / 324
+  const dot = busy ? "var(--ck-accent)" : !ready ? "var(--ck-fg-mute)" : dirty ? "var(--ck-gold)" : "var(--ck-ok)"; // 行 128-131 / 324
+  const used = ready && state ? state.used : null;
+  const capacity = ready && state ? state.capacity : null;
 
   return (
-    <div
-      ref={root}
-      data-screen="primal"
-      style={{
-        position: "absolute",
-        inset: 0,
-        top: "var(--ss-panel-offset)", // BridgeWindow.xaml:231 FacilityPanel Margin="0,54,0,0"
-        display: "grid",
-        gridTemplateRows: "auto auto minmax(0, 1fr) auto",
-        padding: "8px 12px", // 行 99 —— Grid Margin 12,8,12,8
-        boxSizing: "border-box",
-        background: "#0d1512", // 行 1 —— Background
-        color: "#efe8d6", // 行 1 —— Foreground
-        fontFamily: "var(--ss-font)",
-        fontSize: "var(--ss-font-size)",
-      }}
-    >
-      <Mast
-        height={mastHeight}
-        titleSize={titleSize}
-        sealSize={sealSize}
-        used={ready && state ? state.used : null}
-        capacity={ready && state ? state.capacity : null}
-        credits={credits}
-      />
-
-      <Tabs
-        tab={tab}
-        onTab={changeTab}
-        units={state?.units ?? []}
-        unitId={unitId}
-        onUnit={selectUnit}
-        wide={wide}
-        compact={compact}
-        focusModel={focusModel}
-        onToggleSpecimen={() => setFocusModel((v) => !v)}
-      />
-
-      {/* 行 149-202 —— Work：196px / 1.15* / 1.05* 三列 */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: (showRoster ? "196px" : "0px") + " " + viewFr + "fr 1.05fr",
-          gridTemplateRows: "minmax(0, 1fr)",
-          position: "relative",
-          minHeight: 0,
-        }}
-      >
-        {showRoster ? (
-          <div style={{ gridColumn: "1", gridRow: "1", minHeight: 0 }}>
-            <Roster
-              units={state?.units ?? []}
-              unitId={unitId}
-              onlyUnlocked={onlyUnlocked}
-              onToggleFilter={() => setOnlyUnlocked((v) => !v)}
-              onSelect={selectUnit}
-            />
-          </div>
-        ) : null}
-
-        {/* 行 165-190 —— 中央标本腔 */}
-        <div
-          style={{
-            gridColumn: compact ? "2 / span 2" : "2",
-            gridRow: "1",
-            display: showSpecimen ? "grid" : "none",
-            gridTemplateRows: "auto minmax(0, 1fr) auto",
-            position: "relative",
-            background: "#0d1916", // 行 165
-            margin: "0 8px 0 0",
-            minHeight: 0,
-          }}
-        >
-          <CommandSkin state="primal-panel" />
-          <div style={{ position: "relative", display: "flex", alignItems: "center", margin: "10px 14px 4px" }}>
-            <span style={{ fontSize: "18.5px", fontWeight: 700, color: "#fff2ce" }}>{unit?.name ?? "—"}</span>
-            {/* 行 174 —— 形态标签 12 · Margin 10,4,0,0 · #98C0A8 */}
-            <span style={{ fontSize: "12px", color: "#98c0a8", margin: "4px 0 0 10px" }}>
-              {unit?.id === "AP_DH_DehakaCoop" && tab === "organ" ? (stage === "young" ? "幼体" : "巨兽") : ""}
-            </span>
-            {/* 行 169-171 —— 状态徽章 */}
-            <span
-              style={{
-                marginLeft: "auto",
-                borderRadius: "3px",
-                border: "1px solid " + (unit?.unlocked ? "#4b795d" : "#8c723e"),
-                background: "#162820",
-                padding: "2px 8px",
-                fontSize: "11.5px",
-                color: unit?.unlocked ? JADE : ACCENT,
-              }}
-            >
-              {unit?.unlocked ? "已解锁 · 可改造" : "未解锁 · 仅预览"}
-            </span>
-          </div>
-
-          {/* 行 177-181 —— 视口 + 爪形框 */}
-          <div style={{ position: "relative", overflow: "hidden", margin: "2px 8px 4px", minHeight: 0 }}>
-            <Preview
-              config={previewConfig}
-              visible={showSpecimen}
-              command={cmd}
-              hover={hover}
-              onModel={onModel}
-              onPick={onPick}
-              onHover={onPreviewHover}
-              onError={onError}
-            />
-            <CommandSkin state="primal-claw-frame" />
-          </div>
-
-          {/* 行 184-188 —— 视角常显；行 517 —— 旋转/动作/形态/组织只在器官页 */}
-          <div style={{ position: "relative", display: "flex", flexWrap: "wrap", margin: "2px 10px 8px" }}>
-            <ChamberButton onClick={() => pushCmd("reset")}>复位视角</ChamberButton>
-            {tab === "organ" ? (
-              <>
-                <ChamberButton
-                  style={{ color: autoSpin ? ACCENT : undefined }}
-                  onClick={() => {
-                    const next = !autoSpin;
-                    setAutoSpin(next);
-                    pushCmd("spin", next ? "on" : "off");
-                  }}
-                >
-                  {autoSpin ? "旋转 · 开" : "旋转 · 关"}
-                </ChamberButton>
-                <ChamberButton disabled={clips.length <= 1} onClick={() => {
-                  if (!clips.length) return;
-                  const next = (clipIndex + 1) % clips.length;
-                  setClipIndex(next);
-                  pushCmd("clip", clips[next]);
-                }}>
-                  {clipLabel}
-                </ChamberButton>
-                {unit?.id === "AP_DH_DehakaCoop" ? (
-                  <ChamberButton onClick={() => setStage((v) => (v === "young" ? "mammoth" : "young"))}>
-                    {"形态 · " + (stage === "young" ? "幼体" : "巨兽")}
-                  </ChamberButton>
-                ) : null}
-                <ChamberButton onClick={() => setLayer((v) => (v === "all" ? "internal" : v === "internal" ? "external" : "all"))}>
-                  {layerLabel}
-                </ChamberButton>
-              </>
-            ) : null}
-          </div>
-        </div>
-
-        {/* 行 193-196 —— 右栏检视器 */}
-        <div
-          style={{
-            gridColumn: compact ? "2 / span 2" : "3",
-            gridRow: "1",
-            display: showEditor ? "grid" : "none",
-            gridTemplateRows: "minmax(0, 1fr)",
-            position: "relative",
-            minHeight: 0,
-          }}
-        >
-          <CommandSkin state="primal-panel" />
-          <div
-            ref={inspector}
-            className={scroll.root}
-            style={{ position: "relative", margin: "8px", minHeight: 0, pointerEvents: busy ? "none" : undefined }}
-          >
-            {/* 行 195 —— Inspector Margin 6,4,6,8 */}
-            <div style={{ margin: "4px 6px 8px" }}>
-              {state && unit ? (
-                <Genome
-                  state={state}
-                  unit={unit}
-                  tab={tab === "gene" ? "gene" : "organ"}
-                  slotId={activeSlotId}
-                  gene={geneIndex}
-                  expression={expr}
-                  hoverKey={hoverKey}
-                  onlySpare={onlySpare}
-                  editable={editable}
-                  onSelectSlot={(id) => setSlotId(id)}
-                  onSelectGene={(index, e) => {
-                    setGene(index);
-                    setExpression(e);
-                  }}
-                  onSetExpression={(e) => setExpression(e)}
-                  onHoverKey={setHoverKey}
-                  onToggleOnlySpare={() => setOnlySpare((v) => !v)}
-                  onPreviewHover={pushHover}
-                  edit={change}
-                />
-              ) : (
-                <Line size={12.5} color={QUIET}>
-                  {ready ? "没有可改造的原始单位。" : "正在读取原始部队…"}
-                </Line>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 行 199-202 —— 科技页盖住三列 */}
-        {market ? (
-          <div style={{ gridColumn: "1 / -1", gridRow: "1", position: "relative", minHeight: 0 }}>
-            <CommandSkin state="primal-panel" />
-            <div className={scroll.root} style={{ position: "relative", margin: "8px 10px", minHeight: 0, height: "100%" }}>
-              <div style={{ margin: "4px 6px" }}>
-                <Market
-                  facility={facilityFrame && facilityFrame.commander === "dehaka" ? facilityFrame : null}
-                  columns={size.w >= 1100 ? 3 : size.w >= 760 ? 2 : 1}
-                  running={running}
-                  onBuy={(token) => send({ action: "facility_buy", token })}
-                />
+    <CommanderScreen
+      id="dehaka"
+      dataScreen="primal"
+      raw
+      backdrop="assets/commanders/background_swarm.png"
+      backdropOpacity={0.55}
+      backdropPosition="center 35%"
+      right={
+        <>
+          {/* 行 110-118 —— 器官容量框 */}
+          <div className="ck-wallet">
+            <AssetImage path={SUPPLY_ICON} width={20} height={20} />
+            <div style={{ minWidth: 132 }}>
+              <Stat label="器官容量" value={used === null || capacity === null ? "—" : used + " / " + capacity} />
+              <div style={{ marginTop: 4 }}>
+                <Meter value={used ?? 0} max={Math.max(1, capacity ?? 1)} label="器官容量" />
               </div>
             </div>
           </div>
-        ) : null}
-      </div>
+          {/* 行 119-123 —— 军费框 */}
+          <Wallet label="军费" value={credits === null ? "—" : credits} />
+        </>
+      }
+    >
+      <div className="pm-root" ref={root}>
+        <Drips />
 
-      {/* 行 206-216 —— 底栏 */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          margin: "7px 0 0",
-          padding: "5px 8px",
-          background: "#0f1b17",
-          border: "1px solid #395a47",
-          borderRadius: "4px",
-        }}
-      >
-        {/* xaml:207-216 —— DockPanel：右边 WrapPanel 先占位，左边 StackPanel（圆点 + 文字）在剩余宽度里垂直居中 */}
-        <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>
-          <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: dot, margin: "0 8px 0 4px", flexShrink: 0 }} />
-          <span style={{ minWidth: 0, fontSize: "12.5px", lineHeight: "normal", color: QUIET, marginRight: "8px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-            {feedback}
-          </span>
+        <Reveal index={0}>
+          <Tabs
+            tab={tab}
+            onTab={changeTab}
+            units={state?.units ?? []}
+            unitId={unitId}
+            onUnit={selectUnit}
+            wide={wide}
+            compact={compact}
+            focusModel={focusModel}
+            onToggleSpecimen={() => setFocusModel((v) => !v)}
+          />
+        </Reveal>
+
+        {/* 行 149-202 —— 活体：孢子囊 / 培养囊 / 螺旋；科技页整块铺开 */}
+        <div className="pm-stage" data-compact={compact ? "true" : undefined} data-market={market ? "true" : undefined}>
+          {showRoster ? (
+            <Reveal index={1} className="pm-pods">
+              <PodVein />
+              <Roster
+                units={state?.units ?? []}
+                unitId={unitId}
+                onlyUnlocked={onlyUnlocked}
+                onToggleFilter={() => setOnlyUnlocked((v) => !v)}
+                onSelect={selectUnit}
+              />
+            </Reveal>
+          ) : null}
+
+          {/* 行 165-190 —— 中央培养囊 + 核心谱系 */}
+          {showSpecimen ? (
+            <Reveal index={2} className="pm-sac">
+              <div className="pm-sac-vessel">
+                <div className="pm-sac-head">
+                  <span className="pm-sac-name">{unit?.name ?? "—"}</span>
+                  {/* 行 174 —— 形态标签 */}
+                  {unit?.id === "AP_DH_DehakaCoop" && tab === "organ" ? (
+                    <Chip tone="accent">{stage === "young" ? "幼体" : "巨兽"}</Chip>
+                  ) : null}
+                  {/* 行 169-171 —— 状态徽章 */}
+                  <span style={{ marginLeft: "auto" }}>
+                    <Chip tone={unit?.unlocked ? "ok" : "gold"}>
+                      {unit?.unlocked ? "已解锁 · 可改造" : "未解锁 · 仅预览"}
+                    </Chip>
+                  </span>
+                </div>
+
+                {/* 行 177-181 —— 视口：标本装在骨肋里 */}
+                <div className="pm-sac-view">
+                  <Preview
+                    config={previewConfig}
+                    visible={showSpecimen}
+                    command={cmd}
+                    hover={hover}
+                    onModel={onModel}
+                    onPick={onPick}
+                    onHover={onPreviewHover}
+                    onError={onError}
+                  />
+                  <Ribs />
+                  <SacVeins />
+                </div>
+
+                {/* 行 184-188 —— 视角常显；行 517 —— 旋转/动作/形态/组织只在器官页 */}
+                <div className="pm-sac-tools">
+                  <Button size="sm" onClick={() => pushCmd("reset")}>
+                    复位视角
+                  </Button>
+                  {tab === "organ" ? (
+                    <>
+                      <Button
+                        size="sm"
+                        variant={autoSpin ? "primary" : "default"}
+                        onClick={() => {
+                          const next = !autoSpin;
+                          setAutoSpin(next);
+                          pushCmd("spin", next ? "on" : "off");
+                        }}
+                      >
+                        {autoSpin ? "旋转 · 开" : "旋转 · 关"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        disabled={clips.length <= 1}
+                        onClick={() => {
+                          if (!clips.length) return;
+                          const next = (clipIndex + 1) % clips.length;
+                          setClipIndex(next);
+                          pushCmd("clip", clips[next]);
+                        }}
+                      >
+                        {clipLabel}
+                      </Button>
+                      {unit?.id === "AP_DH_DehakaCoop" ? (
+                        <Button size="sm" onClick={() => setStage((v) => (v === "young" ? "mammoth" : "young"))}>
+                          {"形态 · " + (stage === "young" ? "幼体" : "巨兽")}
+                        </Button>
+                      ) : null}
+                      <Button
+                        size="sm"
+                        onClick={() => setLayer((v) => (v === "all" ? "internal" : v === "internal" ? "external" : "all"))}
+                      >
+                        {layerLabel}
+                      </Button>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+              {state && unit ? <CorePlate state={state} unit={unit} /> : null}
+            </Reveal>
+          ) : null}
+
+          {/* 行 193-196 —— 右翼螺旋 */}
+          {showEditor ? (
+            <Reveal index={3} className="pm-helix">
+              <div className="pm-helix-scroll" ref={inspector} style={{ pointerEvents: busy ? "none" : undefined }}>
+                {state && unit ? (
+                  <Genome
+                    state={state}
+                    unit={unit}
+                    tab={tab === "gene" ? "gene" : "organ"}
+                    slotId={activeSlotId}
+                    gene={geneIndex}
+                    expression={expr}
+                    hoverKey={hoverKey}
+                    onlySpare={onlySpare}
+                    editable={editable}
+                    onSelectSlot={(id) => setSlotId(id)}
+                    onSelectGene={(index, e) => {
+                      setGene(index);
+                      setExpression(e);
+                    }}
+                    onSetExpression={(e) => setExpression(e)}
+                    onHoverKey={setHoverKey}
+                    onToggleOnlySpare={() => setOnlySpare((v) => !v)}
+                    onPreviewHover={pushHover}
+                    edit={change}
+                  />
+                ) : (
+                  <EmptyState text={ready ? "没有可改造的原始单位。" : "正在读取原始部队…"} />
+                )}
+              </div>
+            </Reveal>
+          ) : null}
+
+          {/* 行 199-202 —— 科技页 */}
+          {market ? (
+            <Reveal index={1} style={{ minHeight: 0, display: "flex" }}>
+              <div className="pm-market">
+                <div className="pm-helix-scroll">
+                  <Market
+                    facility={facilityFrame?.commander === "dehaka" ? facilityFrame : null}
+                    running={running}
+                    onBuy={(token) => send({ action: "facility_buy", token })}
+                  />
+                </div>
+              </div>
+            </Reveal>
+          ) : null}
         </div>
-        <div style={{ marginLeft: "auto", display: "flex", flexShrink: 0 }}>
-          <ChamberButton disabled={!canCommit} onClick={() => change("discard")}>
-            撤销更改
-          </ChamberButton>
-          <PrimalPrimary disabled={!canCommit} onClick={() => change("save")}>
-            确认改造
-          </PrimalPrimary>
-        </div>
+
+        {/* 行 206-216 —— 心室条 */}
+        <Reveal index={4}>
+          <div className="pm-heart" data-dirty={dirty ? "true" : undefined}>
+            <span className="pm-heart-dot" style={{ background: dot, color: dot }} aria-hidden="true" />
+            <span className="pm-heart-text">{feedback}</span>
+            <div className="pm-heart-buttons">
+              <Button variant="ghost" disabled={!canCommit} onClick={() => change("discard")}>
+                撤销更改
+              </Button>
+              <Button variant="primary" size="lg" disabled={!canCommit} onClick={() => change("save")}>
+                确认改造
+              </Button>
+            </div>
+          </div>
+        </Reveal>
       </div>
-    </div>
+    </CommanderScreen>
   );
 }

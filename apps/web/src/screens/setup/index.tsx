@@ -1,15 +1,18 @@
 import { useNavigate } from "react-router-dom";
-import { overlay } from "../../ui";
+import { HudFrame } from "../../ui";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import { api } from "../../session/http";
+import { useJourneyMenu } from "../../shell/useJourneyMenu";
+import { openConsole } from "../console";
 import { showNotice } from "../../ui/notify";
 import { BusyModal } from "./BusyModal";
 import { CommanderScreen } from "./CommanderScreen";
 import { CustomDifficultyPanel } from "./CustomDifficulty";
 import { DifficultyStep } from "./DifficultyStep";
 import { ProfileStep } from "./ExtraStep";
+import { StartStep } from "./StartStep";
 import { isPreviewOnly, MODES, OFFICERS, PRESETS } from "./data";
-import { difficultyList, presetMode, setupRequest, validateLobby, type JourneyForm } from "./journey";
+import { difficultyList, playerName, presetMode, setupRequest, validateLobby, type CustomPreset, type JourneyForm } from "./journey";
 import { useSetup } from "./useSetup";
 import { useState } from "react";
 
@@ -21,24 +24,39 @@ import { useState } from "react";
  * 等待窗在 BusyModal。提交体照 CommanderLobby.SetupRequest（JourneySetup.cs:51-57）。
  */
 export default function SetupScreen() {
-  const { state, setState, setPlayer, saveCustom } = useSetup();
+  const { state, setState, saveCustom } = useSetup();
   const navigate = useNavigate();
 
   const [selected, setSelected] = useState(OFFICERS[0]?.Id ?? "raynor");
   const [tab, setTab] = useState<"info" | "units" | "supplies">("info");
-  const [dialog, setDialog] = useState<null | "mode" | "difficulty" | "profile">(null);
-  const [hint, setHint] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<null | "mode" | "difficulty" | "custom" | "profile" | "start">(null);
+  /** 开始浮窗里的校验提示（种子填错等）。 */
+  const [startError, setStartError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const returnHome = () => navigate("/home");
+  useJourneyMenu({
+    onSettings: () => navigate("/settings"),
+    onConsole: openConsole,
+    onReturnHome: returnHome,
+    shortcut: !busy,
+    dismissFirst: dialog ? () => setDialog(null) : undefined,
+  });
 
   const officer = OFFICERS.find((o) => o.Id === selected);
   const mode = MODES[state.modeIndex].id;
   const entries = difficultyList(PRESETS, state.customs, mode);
   const current = entries[state.presetIndex] ?? entries[0];
   const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: state.presetIndex, player: state.player, customs: state.customs };
+  /** 右上角显示的名字：玩家名优先，留空则用当前指挥官的名字（后端拿的是同一个值）。 */
+  const shown = playerName(state.player, officer?.Id);
+  /** 右上角头像：没手动选过就跟随当前指挥官。 */
+  const avatar = state.avatar ?? officer?.Id ?? "raynor";
 
-  /** CommanderLobby.cs:59 —— LobbyHint 的常规文案；校验失败时覆盖它（CommanderLobby.cs:49/65）。 */
+  /** CommanderLobby.cs:59 —— LobbyHint 的常规文案。 */
   const baseHint = officer
-    ? validateLobby(officer.Id, state.seed, state.ready) ?? (state.modeIndex === 0 ? "选择指挥官与初始配置。" : "标准模式共 30 层。招募间隔见所选指挥官的单位池。")
+    ? state.modeIndex === 0
+      ? "选择指挥官与初始配置。"
+      : "标准模式共 30 层。招募间隔见所选指挥官的单位池。"
     : "正在读取旅程预设…";
 
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
@@ -46,9 +64,11 @@ export default function SetupScreen() {
     if (!officer || busy) return;
     const invalid = validateLobby(officer.Id, state.seed, state.ready);
     if (invalid) {
-      setHint(invalid);
+      setStartError(invalid);
       return;
     }
+    setStartError(null);
+    setDialog(null);
     setBusy("群岛正在生成种子与服务器文件…");
     try {
       if (isFixturesEnabled()) {
@@ -65,30 +85,13 @@ export default function SetupScreen() {
     }
   };
 
-  /** CustomDifficulty.cs:89-94 —— 存盘后回到难度列表并选中新档。 */
-  const openCustomDifficulty = () => {
-    overlay.push({
-      title: "自定义难度",
-      width: 560,
-      height: 540,
-      render: (handle) => (
-        <CustomDifficultyPanel
-          defaults={PRESETS}
-          entries={entries}
-          mode={mode}
-          selectedIndex={state.presetIndex}
-          onCancel={handle.close}
-          onSave={(preset) => {
-            void saveCustom(preset).then((saved) => {
-              if (!saved) showNotice("预设已应用，但未能写入配置文件。", "自定义难度");
-              handle.close();
-              setDialog("difficulty");
-              const visible = [...state.customs.filter((p) => presetMode(p) === mode && p.Name !== preset.Name), preset];
-              setState((s) => ({ ...s, presetIndex: PRESETS.length + Math.max(0, visible.findIndex((p) => p.Name === preset.Name)) }));
-            });
-          }}
-        />
-      ),
+  /** CustomDifficulty.cs:89-94 —— 存盘后回到难度列表并选中新档。自定义难度是页内浮窗，和其它几扇一样吃本页的缩放与主题色。 */
+  const saveCustomDifficulty = (preset: CustomPreset) => {
+    void saveCustom(preset).then((saved) => {
+      if (!saved) showNotice("预设已应用，但未能写入配置文件。", "自定义难度");
+      setDialog("difficulty");
+      const visible = [...state.customs.filter((p) => presetMode(p) === mode && p.Name !== preset.Name), preset];
+      setState((s) => ({ ...s, presetIndex: PRESETS.length + Math.max(0, visible.findIndex((p) => p.Name === preset.Name)) }));
     });
   };
 
@@ -98,27 +101,23 @@ export default function SetupScreen() {
         officer={officer}
         officers={OFFICERS}
         tab={tab}
-        player={state.player}
-        avatar={state.avatar}
-        name={state.name}
-        seed={state.seed}
+        player={shown}
+        avatar={avatar}
         modeLabel={MODES[state.modeIndex].name}
         difficultyLabel={current?.name ?? ""}
-        hint={hint ?? baseHint}
+        hint={baseHint}
         canStart={state.ready && !!officer && !isPreviewOnly(officer.Id)}
         busy={!!busy}
-        onSelect={(o) => {
-          setSelected(o.Id);
-          setHint(null);
-        }}
+        onSelect={(o) => setSelected(o.Id)}
         onTab={setTab}
-        onBack={() => navigate("/home")}
+        onBack={returnHome}
         onProfile={() => setDialog("profile")}
-        onName={(v) => setState((s) => ({ ...s, name: v }))}
-        onSeed={(v) => setState((s) => ({ ...s, seed: v }))}
         onMode={() => setDialog("mode")}
         onDifficulty={() => setDialog("difficulty")}
-        onStart={start}
+        onStart={() => {
+          setStartError(null);
+          setDialog("start");
+        }}
       >
         {dialog === "mode" && (
           <DifficultyStep
@@ -128,7 +127,7 @@ export default function SetupScreen() {
             presetIndex={state.presetIndex}
             entries={entries}
             onCancel={() => setDialog(null)}
-            onCustomize={openCustomDifficulty}
+            onCustomize={() => setDialog("custom")}
             onConfirm={(i) => {
               /** CommanderLobby.cs:320-322 —— 换模式时难度回到当前档在 PRESETS 里的下标。 */
               setState((s) => ({ ...s, modeIndex: i, presetIndex: entries[s.presetIndex]?.index ?? s.presetIndex }));
@@ -144,26 +143,67 @@ export default function SetupScreen() {
             presetIndex={state.presetIndex}
             entries={entries}
             onCancel={() => setDialog(null)}
-            onCustomize={openCustomDifficulty}
+            onCustomize={() => setDialog("custom")}
             onConfirm={(i) => {
               setState((s) => ({ ...s, presetIndex: i }));
               setDialog(null);
             }}
           />
         )}
+        {dialog === "custom" && (
+          <div
+            className="ss-setup__dialog"
+            tabIndex={-1}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                setDialog("difficulty");
+              }
+            }}
+          >
+            <HudFrame className="ss-setup__dialog-frame ss-setup__dialog-frame--custom" title="自定义难度" meta="CUSTOM">
+              <CustomDifficultyPanel
+                defaults={PRESETS}
+                entries={entries}
+                mode={mode}
+                selectedIndex={state.presetIndex}
+                onCancel={() => setDialog("difficulty")}
+                onSave={saveCustomDifficulty}
+              />
+            </HudFrame>
+          </div>
+        )}
         {dialog === "profile" && (
           <ProfileStep
             player={state.player}
-            avatar={state.avatar}
+            avatar={avatar}
             officers={OFFICERS}
             onCancel={() => setDialog(null)}
-            onCommit={(name, avatar) => {
-              /** CommanderLobby.cs:331-332 —— 名字进 desktop_profile.json（头像同存一个键）。 */
-              setPlayer(name.trim() || "Player");
-              setState((s) => ({ ...s, avatar }));
-              void api.saveConfig("desktop_profile", { name: name.trim() || "Player", avatar }).catch(() => undefined);
+            onCommit={(name, picked, changed) => {
+              /**
+               * 名字进 desktop_profile.json；留空就是「用指挥官的名字」。
+               * 头像只在真的换过时才固定下来，否则继续跟随所选指挥官。
+               */
+              const player = name.trim();
+              const fixed = changed ? picked : state.avatar;
+              setState((s) => ({ ...s, player, avatar: fixed }));
+              void api.saveConfig("desktop_profile", { name: player, avatar: fixed }).catch(() => undefined);
               setDialog(null);
             }}
+          />
+        )}
+        {dialog === "start" && (
+          <StartStep
+            name={state.name}
+            seed={state.seed}
+            summary={`${officer?.Name ?? ""} · ${MODES[state.modeIndex].name} · ${current?.name ?? ""}`}
+            error={startError}
+            busy={!!busy}
+            onName={(v) => setState((s) => ({ ...s, name: v }))}
+            onSeed={(v) => setState((s) => ({ ...s, seed: v }))}
+            onConfirm={() => void start()}
+            onCancel={() => setDialog(null)}
           />
         )}
       </CommanderScreen>

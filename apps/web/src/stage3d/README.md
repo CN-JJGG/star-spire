@@ -47,8 +47,13 @@ const host = useRef<WebViewHostHandle>(null);
 - `ref.postMessage` 只在 ready 之后发：WebView2 的 `postMessage` 早于页面注册监听也会排队，
   普通 `window.postMessage` 会丢 —— 这是两者唯一不等价的地方，调用方一律挂在 `onReady` 之后。
 
-## 已知缺口（不是这层能修的）
+## 静态路由（打开 3D 页的前提）
 
-1. 页面里的 `/Theme/...` 绝对路径大小写与服务端 `/theme/...` 不一致（`scene.html:4` 的 importmap），
-   静态服务上 `three.module.js` 解析失败 → 收不到 ready → 走兜底。
-2. `/Runtime/Archipelago/...` 的模型数据本仓库没有；有素材时页面会自己发 `error`。
+1. `/Runtime/Archipelago/...` 由**生产**的 `server/slay_web` 的 `/Runtime` 路由提供；
+   开发期 Vite 没有这条路由（会把 404 兜底成 index.html，页面 `JSON.parse` 失败 → 收不到 ready），
+   所以 `vite.config.ts` 里有一个 dev-only 的 `serve-runtime-runtime` 插件把 `/Runtime` 指到
+   `runtime/Runtime/`。页面文件不需要改。
+2. `scene.html:4` 的 importmap 写的是 `/Theme/...`；生产的 `server/slay_web` 同时注册了
+   `/theme` 与 `/Theme`，Vite 在 Windows 上大小写不敏感。Linux 部署未验证。
+
+兜底内容只在握手失败后挂出（`WebViewHost` 的 `failed`）；握手期间不再渲染带缺口登记的 fallback。

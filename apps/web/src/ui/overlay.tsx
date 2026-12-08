@@ -1,14 +1,6 @@
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  makeStyles,
-  mergeClasses,
-} from "@fluentui/react-components";
-import { useRef, useSyncExternalStore, type ReactNode } from "react";
-import { CommandSkin } from "./Skin";
+import { Dialog, DialogBody, DialogContent, DialogSurface, makeStyles, mergeClasses } from "@fluentui/react-components";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { HudFrame, HudProvider } from "./hud";
 
 /**
  * 浮窗栈 —— 照 OverlayPanel.cs（BridgeWindow 的嵌套类）。
@@ -16,9 +8,10 @@ import { CommandSkin } from "./Skin";
  * - Show()（OverlayPanel.cs:27-37）：记 previous 焦点 → 栈顶切到 ConcurrencyMode 语义的「上一扇隐藏、主视图禁用」
  *   → 新浮窗入栈 → 焦点移到浮窗内的第一个可聚焦元素。
  * - Close()（OverlayPanel.cs:38-46）：出栈 → 栈顶重新可见 → 栈空才放开主视图 → 触发 Closed → 还原焦点到 previous。
- * - Esc 关栈顶（OverlayPanel.cs:65-70 OnKeyDown）：按钮处理���直接在这里挂一个 document 监听；
+ * - Esc 关栈顶（OverlayPanel.cs:65-70 OnKeyDown）：按钮处理都在这里挂一个 document 监听；
  *   栈顶自己吃掉 Esc（stopPropagation），所以主窗口的「Esc 打开菜单」不会被同一次按键触发。
- * - 尺寸：OverlayPanel.cs:17-18 —— MaxWidth/MaxHeight 由调用方给，Margin 18，背景 #06121F。
+ * - 尺寸：OverlayPanel.cs:17-18 —— MaxWidth/MaxHeight 由调用方给，Margin 18。
+ * - 皮肤：每扇浮窗都是 src/ui/hud 的 HudFrame（斜切毛玻璃 + 主题色标题），整组浮窗包在一个 HudProvider 里。
  */
 
 export interface OverlayEntry {
@@ -30,6 +23,10 @@ export interface OverlayEntry {
   height?: number;
   /** ContentControl.DataContext —— ShowNotice 用它去重同一句提示（OverlayPanel.cs:60-61）。 */
   payload?: string;
+  /** 自带外框的浮窗（ESC 菜单的 HudMenu）：不套 HudFrame，正文就是整扇浮窗。 */
+  bare?: boolean;
+  onClose?: () => void;
+  canDismiss?: () => boolean;
 }
 
 export interface OverlayHandle {
@@ -61,14 +58,16 @@ function setMainInert(inert: boolean) {
 /**
  * OverlayPanel.cs:62-63 —— Esc 在主窗口层裁决：栈非空就关栈顶并吃掉这次按键。
  * 捕获阶段挂，才先于各屏幕在 window 上挂的 Escape（它们都是判了浮窗栈深才不抢的）。
+ * 自动重复的 Esc 不算「再按一次」：没有浮窗时第一下开了菜单，按住不放的第二下重复事件
+ * 会把它立刻关掉，看起来就是「菜单打不开」。
  */
 document.addEventListener(
   "keydown",
   (e) => {
-    if (e.key !== "Escape" || e.defaultPrevented || state.stack.length === 0) return;
+    if (e.key !== "Escape" || e.defaultPrevented || e.repeat || state.stack.length === 0) return;
     e.preventDefault();
     e.stopPropagation();
-    overlay.close();
+    if (state.stack.at(-1)?.canDismiss?.() !== false) overlay.close();
   },
   true,
 );
@@ -115,7 +114,6 @@ export const overlay = {
     const [removed] = state.stack.splice(index, 1);
     state = { stack: [...state.stack] };
     emit();
-    removed.render.length; // 保留 render 形状，避免改成无参时无提示地不关闭
     // OverlayPanel.cs:41 —— 栈空才解锁主视图
     if (state.stack.length === 0) setMainInert(false);
     // OverlayPanel.cs:44-45 —— 先发 Closed，再还原焦点；这次 close 时还没人拿到 handle，顺延到卸载之后
@@ -124,6 +122,7 @@ export const overlay = {
       previousFocus.delete(target);
       restoreFocus(el && !el.closest("[inert]") ? el : null);
     });
+    removed.onClose?.();
   },
 
   /** Esc：只关栈顶（OverlayPanel.cs:62-63）。 */
@@ -142,10 +141,12 @@ export const overlay = {
 };
 
 const useStyles = makeStyles({
-  /** OverlayPanel.cs:16-17 —— MaxWidth/MaxHeight 由调用方给，Margin 18，Background #06121F */
+  /** OverlayPanel.cs:16-18 —— MaxWidth/MaxHeight 由调用方给，Margin 18：36px 上限 + auto 外边距（水平居中）。
+      底色、斜切与投影都由 HudFrame 给，这里保持透明、不裁剪。 */
   surface: {
-    /** OverlayPanel.cs:16-18 —— MaxWidth/MaxHeight 由调用方给，Margin 18：36px 上限 + auto 外边距（水平居中） */
-    position: "relative",
+    // 固定定位 + 四边贴齐 + auto 外边距 = 在视口里居中（WPF 的 ToolWindow 是 CenterOwner）
+    position: "fixed",
+    inset: 0,
     display: "flex",
     flexDirection: "column",
     maxWidth: "calc(100vw - 36px)",
@@ -157,37 +158,14 @@ const useStyles = makeStyles({
     padding: 0,
     border: "none",
     borderRadius: 0,
-    background: "var(--ss-overlay-surface)",
+    background: "transparent",
     boxShadow: "none",
     color: "var(--ss-window-fg)",
-    overflow: "hidden",
   },
   /** 栈顶那扇才收点击：下层留着 Dialog 自身的焦点陷阱，Tab 不会跳进看不见的浮窗 */
-  top: { position: "relative", display: "flex", flexDirection: "column" },
-  /** OverlayFrame（BridgeWindow.xaml:49）：Grid Background #071522 + panel 皮肤 + DockPanel Margin 17。
-      带 .ss-skin：它就是模板根，皮肤层靠它当定位盒（见 base.css「皮肤层定位语义」） */
-  frame: {
-    display: "flex",
-    flexDirection: "column",
-    flex: 1,
-    minHeight: 0,
-    background: "var(--ss-overlay-bg)",
-  },
-  /** 标题：TextAlignment Center · SemiBold · FontSize 20 · Margin 8,4,8,9 · Foreground #BCDFF4 */
-  title: {
-    margin: "4px 8px 9px",
-    textAlign: "center",
-    fontWeight: 600,
-    fontSize: "20px",
-    color: "var(--ss-overlay-title-fg)",
-  },
-  /** DockPanel Margin 17 —— 就是模板里 ContentPresenter 的 Margin（内容框 = .ss-skin-label，在皮肤层之上） */
-  dock: { flexDirection: "column", margin: "17px", flex: 1, minHeight: 0 },
-  body: { flex: 1, minHeight: 0, overflow: "auto" },
-  /** DialogContent 的默认内边距要去掉，浮窗自己带 17px 的 DockPanel Margin */
+  top: { zIndex: 1 },
+  /** DialogContent 的默认内边距要去掉，浮窗自己的内边距在 HudFrame 里 */
   content: { padding: "0", margin: "0", display: "flex", flexDirection: "column", flex: 1, minHeight: 0 },
-  /** SettingsStyles.xaml 的按钮：居中排布 */
-  footer: { display: "flex", justifyContent: "center", gap: "6px", marginTop: "10px" },
 });
 
 /**
@@ -198,21 +176,30 @@ const useStyles = makeStyles({
  */
 export function OverlayHost() {
   const { stack } = useSyncExternalStore(overlay.subscribe, overlay.getSnapshot, overlay.getSnapshot);
+  const [mount, setMount] = useState<HTMLDivElement | null>(null);
   if (notifyClosed.length > 0) {
     // 只关显示、不卸载（OverlayPanel.cs:30/:39 是 Visibility），所以 onClosed 要等这里
     const closed = notifyClosed.splice(0);
     pendingClosed = new Promise<void>((done) => queueMicrotask(() => (closed.forEach((fn) => fn()), done())));
   }
+  // Tabster（Fluent 模态框的底层）撤掉模态框时，会在 [data-main] 上残留 aria-hidden —— 它和本文件设的 inert 打架。
+  // 栈空且没有别的模态框时清掉，否则关过一次浮窗后读屏软件再也看不到主视图。
+  useEffect(() => {
+    if (stack.length > 0 || document.querySelector('[aria-modal="true"]')) return;
+    document.querySelector("[data-main]")?.removeAttribute("aria-hidden");
+  }, [stack]);
   return (
-    <>
+    <HudProvider>
+      {/* Fluent 的 Dialog 默认挂到 body；指到这个节点上，浮窗才落在 HUD Provider 的样式范围内 */}
+      <div ref={setMount} />
       {stack.map((entry, i) => (
-        <OverlaySurface key={entry.id} entry={entry} top={i === stack.length - 1} />
+        <OverlaySurface key={entry.id} entry={entry} top={i === stack.length - 1} mountNode={mount} />
       ))}
-    </>
+    </HudProvider>
   );
 }
 
-function OverlaySurface({ entry, top }: { entry: OverlayEntry; top: boolean }) {
+function OverlaySurface({ entry, top, mountNode }: { entry: OverlayEntry; top: boolean; mountNode: HTMLElement | null }) {
   const s = useStyles();
   const onClosed = useRef<(() => void) | undefined>(undefined);
   const handle: OverlayHandle = {
@@ -229,6 +216,7 @@ function OverlaySurface({ entry, top }: { entry: OverlayEntry; top: boolean }) {
   return (
     <Dialog open modalType="modal">
       <DialogSurface
+        mountNode={mountNode ?? undefined}
         className={top ? mergeClasses(s.surface, s.top) : s.surface}
         // OverlayPanel.cs:30/:39 —— 非栈顶 Visibility=Collapsed。要占位的是关掉之后才会换一个新的栈顶，
         // 所以用 visibility 而不是 display，关了不会整页跳一下。
@@ -238,48 +226,10 @@ function OverlaySurface({ entry, top }: { entry: OverlayEntry; top: boolean }) {
       >
         <DialogBody>
           <DialogContent className={s.content}>
-            <OverlayFrame title={entry.title}>{entry.render(handle)}</OverlayFrame>
+            {entry.bare ? entry.render(handle) : <HudFrame title={entry.title}>{entry.render(handle)}</HudFrame>}
           </DialogContent>
         </DialogBody>
       </DialogSurface>
     </Dialog>
-  );
-}
-
-/** OverlayFrame 的底栏按钮「确定」（ShowNotice 用，OverlayPanel.cs:57-63 的 ActionButton）。 */
-/**
- * OverlayFrame（BridgeWindow.xaml:49 的 ControlTemplate）—— 浮窗的内容框：
- * panel 皮肤 + 标题 + 内容。浮窗栈里由 OverlaySurface 使用，屏幕自己开内容框时也用它，
- * 保证标题字号 / 内边距 / 底图与 WPF 版一致。
- */
-export function OverlayFrame({ title, children }: { title: string; children?: ReactNode }) {
-  const s = useStyles();
-  return (
-    <div className={mergeClasses("ss-skin", s.frame)}>
-      <CommandSkin state="panel" />
-      <div className={mergeClasses("ss-skin-label", s.dock)}>
-        <div className={s.title}>{title}</div>
-        <div className={s.body}>{children}</div>
-      </div>
-    </div>
-  );
-}
-
-export function OverlayButton({
-  onClick,
-  children,
-  width,
-}: {
-  onClick: () => void;
-  children: ReactNode;
-  width?: number;
-}) {
-  const s = useStyles();
-  return (
-    <div className={mergeClasses(s.footer)}>
-      <Button appearance="primary" style={{ width, minWidth: width }} onClick={onClick}>
-        {children}
-      </Button>
-    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { makeStyles } from "@fluentui/react-components";
 import type { ReactNode } from "react";
 import { reportGap } from "../diag";
+import { itemArt as resolveIcon } from "./commander/theme";
 import { pub } from "./paths";
 
 /**
@@ -13,13 +14,11 @@ export function itemArt(icon: string | null | undefined): string {
   if (!icon) return "";
   const path = icon.replace(/\\/g, "/");
   const name = path.slice(path.lastIndexOf("/") + 1);
-  const folder = /\/effects\//.test(path) ? "effects" : "icons";
-  if (/^https?:\/\//.test(path)) return `assets/icons/${name}`;
+  // mod 目录里的图不在图集索引里，保留原来的 /Runtime 静态路由
   const mod = /^(?:\.\.\/)+(slay_[^/]+)\//.exec(path);
-  if (mod) return `Runtime/Archipelago/${mod[1]}/${folder}/${name}`;
-  const sub = /(?:^|\/)(commanders|effects)\//.exec(path);
-  if (sub) return `assets/${sub[1]}/${name}`;
-  return `assets/${folder}/${name}`;
+  if (mod) return `Runtime/Archipelago/${mod[1]}/${/\/effects\//.test(path) ? "effects" : "icons"}/${name}`;
+  // 其余交给指挥官页同一份索引解析（缺阵营段的 btn-unit-marine 等）
+  return resolveIcon(path);
 }
 
 /**

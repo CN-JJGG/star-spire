@@ -1,5 +1,6 @@
 """Persistent shop offers: independent race technology and general quotas."""
 from contextlib import contextmanager
+from functools import cache
 import random
 
 VERSION = 'shared-technology-343-iron-two-20261021'
@@ -47,14 +48,15 @@ def local_specs():
     return {**specs(), **scavenger_specs(), **__import__('slay_protoss_expansion').specs()}
 
 
-def royal_preview(s, ctx, name, table):
+def royal_preview(s, ctx, name, table, specs=None):
     """Local code=None technology offers retain their real purchase parent gate."""
     from slay_commanders import track_allowed
     from slay_run_options import disabled_items, shop_race_allowed
-    row = local_specs().get(name)
+    row = (local_specs() if specs is None else specs).get(name)
+    if not row or row['kind'] == 'unit':
+        return False
     from slay_royal_guard import specs as royal_specs, purchase_prerequisites
-    return bool(row and (name not in royal_specs() or purchase_prerequisites(s, ctx, name))
-                and row['kind'] != 'unit'
+    return bool((name not in royal_specs() or purchase_prerequisites(s, ctx, name))
                 and s.purchased_count(ctx, name) < row['max_level']
                 and not s._is_deprecated_item(name, table.get(name))
                 and name not in disabled_items(s, ctx)
@@ -128,8 +130,10 @@ def owned_technology_pool(s, ctx, pool, table, owned):
     return result
 
 
-def draw_technologies(s,ctx,rng,pool,table,owned,extra,previous,keep=()):
-    eligible = owned_technology_pool(s,ctx,pool,table,owned)
+def draw_technologies(s,ctx,rng,pool,table,owned,extra,previous,keep=(),*,qualifies=None):
+    eligible = owned_technology_pool(s, ctx, pool, table, owned)
+    if qualifies is not None:
+        eligible = {name for name in sorted(eligible) if qualifies(name)}
     from slay_meta_tech import shop_slots
     limit = shop_slots(s,ctx,extra)
     hold = s.state(ctx).get('rooms', {}).get('expedition', {}).get('desktop_shop_hold', {})
@@ -142,6 +146,8 @@ def draw_technologies(s,ctx,rng,pool,table,owned,extra,previous,keep=()):
         if econ_pool:
             keep = [rng.choice(econ_pool), *keep]
     retained = list(dict.fromkeys(n for n in keep if n in eligible))[:limit]
+    if len(retained) == limit:
+        return retained
     return retained + sample_technology_stock(s,rng,eligible.difference(retained),limit-len(retained),previous)
 
 
@@ -159,26 +165,54 @@ def repair_technologies(s, ctx, stock, keep_existing=False):
         counts = s._logic_owned_item_counts(ctx)
         owned = s._owned_unlock_names(ctx, counts)
         races = selected_shop_races(ctx)
+        @cache
         def technology(name):
             return regular_technology(s, ctx, name, table, owned, races)
-        candidates = set(s.shop_candidates(ctx, counts, owned, table)) | set(stock)
-        candidates.update(n for n in local_specs() if royal_preview(s, ctx, n, table))
-        candidates.update(n for n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS if s.can_buy_shop_item(ctx, n))
-        pool = [n for n in sorted(candidates) if technology(n) and shop_race_allowed(s, ctx, n)
-                and track_available(s, ctx, n)
-                and (s.can_buy_shop_item(ctx, n) or royal_preview(s, ctx, n, table))
-                and allowed(s, ctx, n, stock)]
-        if keep_existing:
-            bought=s.state(ctx).get('shop_cycle_purchases',{})
-            # A quota migration is not a shop refresh. Consumed offers from
-            # this cycle must not be reintroduced by the new bucket top-up.
-            pool=[n for n in pool if n in stock or int(bought.get(n,0))<=0]
+
+        specs = local_specs()
+        can_buy = cache(lambda name: s.can_buy_shop_item(ctx, name))
+        preview = cache(lambda name: royal_preview(s, ctx, name, table, specs))
+        @cache
+        def qualified(name):
+            return (shop_race_allowed(s, ctx, name) and track_available(s, ctx, name)
+                    and allowed(s, ctx, name, stock) and (can_buy(name) or preview(name)))
+
         st = s.state(ctx)
+        extra = expansion(s, ctx)
+        def retained_candidates():
+            return [n for n in stock if technology(n) and shop_race_allowed(s, ctx, n)
+                    and track_allowed(s, ctx, n)]
+
+        # Dehaka candidate reads also initialize or migrate his purchased army.
+        keep = None
+        if keep_existing and not __import__('slay_dehaka_genetics').enabled(ctx):
+            keep = retained_candidates()
+        if keep:
+            from slay_meta_tech import shop_slots
+            limit = shop_slots(s, ctx, extra)
+            hold = st.get('rooms', {}).get('expedition', {}).get('desktop_shop_hold', {})
+            # Locked and order-form offers can displace even a full retained quota.
+            if (len(keep) >= limit and not hold.get('pending') and not hold.get('second')
+                    and not __import__('slay_relic_expansion').owned(s, ctx, 'order_form')):
+                eligible = owned_technology_pool(s, ctx, keep, table, owned)
+                retained = [n for n in keep if n in eligible and qualified(n)]
+                if len(retained) >= limit:
+                    return [n for n in stock if not technology(n)] + retained[:limit]
+
+        candidates = set(s.shop_candidates(ctx, counts, owned, table)) | set(stock)
+        candidates.update(n for n in specs if n not in candidates and preview(n))
+        candidates.update(n for n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS if n not in candidates and can_buy(n))
+        pool = {n for n in candidates if technology(n)}
+        if keep_existing:
+            bought = st.get('shop_cycle_purchases', {})
+            # Consumed offers must stay absent when an old quota is topped up.
+            pool = {n for n in pool if n in stock or int(bought.get(n, 0)) <= 0}
         rng = random.Random(f"{ctx.slay_config.get('run_seed')}:{VERSION}:repair:"
                             f"{s.victory_count(ctx)}:{st.get('shop_reroll_nonce', 0)}")
-        chosen = draw_technologies(s,ctx,rng,pool,table,owned,expansion(s, ctx),set(pool)-set(stock),
-                                    keep=[n for n in stock if technology(n) and shop_race_allowed(s,ctx,n)
-                                          and track_allowed(s,ctx,n)] if keep_existing else ())
+        if keep is None:
+            keep = retained_candidates() if keep_existing else ()
+        chosen = draw_technologies(s,ctx,rng,pool,table,owned,extra,pool.difference(stock),
+                                   keep=keep,qualifies=qualified)
         return [n for n in stock if not technology(n)] + chosen
 
 
@@ -216,19 +250,28 @@ def roll(s, ctx, cycle, *, reroll_nonce=None, previous_stock=None):
         table = s._item_table()
         counts = s._logic_owned_item_counts(ctx)
         owned = s._owned_unlock_names(ctx, counts)
-        candidates = list(dict.fromkeys(s.shop_candidates(ctx, counts, owned, table)))
-        candidates += [n for n in local_specs() if n not in candidates and royal_preview(s, ctx, n, table)]
-        candidates += [n for n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS
-                       if n not in candidates and s.can_buy_shop_item(ctx, n)]
-        pools = {}
+        # Recheck prerequisites tied to the growing set of drawn offers below.
+        can_buy = cache(lambda name: s.can_buy_shop_item(ctx, name))
+        specs = local_specs()
+        preview = cache(lambda name: royal_preview(s, ctx, name, table, specs))
+        category_of = cache(lambda name: s.shop_category_for_item(name, ctx, owned))
+        candidates = dict.fromkeys(s.shop_candidates(ctx, counts, owned, table))
+        candidates.update((n, None) for n in specs if n not in candidates and preview(n))
+        candidates.update((n, None) for n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS if n not in candidates and can_buy(n))
+        races = selected_shop_races(ctx)
+        technology = cache(lambda name: regular_technology(s, ctx, name, table, owned, races))
+        pools = {race.title() + ' Units': [] for race in races}
+        pools.update({'Defensive Structures & Detectors': [], 'Mercenaries': []})
         for name in candidates:
-            if s.can_buy_shop_item(ctx, name) or royal_preview(s, ctx, name, table):
-                pools.setdefault(s.shop_category_for_item(name, ctx, owned), []).append(name)
+            category = category_of(name)
+            if category == 'Mercenaries' and (s._is_unit_specific_upgrade(name, table) or technology(name)):
+                continue
+            if category in pools and (can_buy(name) or preview(name)):
+                pools[category].append(name)
         nonce = s.state(ctx).get('shop_reroll_nonce', 0) if reroll_nonce is None else reroll_nonce
         rng = random.Random(f"{ctx.slay_config.get('run_seed')}:{VERSION}:{cycle}:{nonce}")
         prior = set(previous_stock or ())
         extra = expansion(s, ctx)
-        races = selected_shop_races(ctx)
         result = []
         for race in ('Terran', 'Zerg', 'Protoss'):
             if race.lower() in races:
@@ -244,23 +287,22 @@ def roll(s, ctx, cycle, *, reroll_nonce=None, previous_stock=None):
             if not s._progression_owned(ctx, unlock):
                 result.append(unlock)
                 continue
-            track = [n for n in table if s.shop_category_for_item(n, ctx, owned) == category
+            track = [n for n in table if category_of(n) == category
                      and s._eligible_to_buy(ctx, n) and not s._is_deprecated_item(n, table[n])]
             track += [n for n in custom if n not in track and s._purchased_count(ctx, n) <
                       (3 if n not in (s.KERRIGAN_PRICE_DISCOUNT, s.SPEAR_PRICE_DISCOUNT) else 1)]
-            result += sample(rng, [n for n in track if n not in result and s.can_buy_shop_item(ctx, n)],
+            result += sample(rng, [n for n in track if n not in result and can_buy(n)],
                              2 + extra, prior)
-        mercs = [n for n in pools.get('Mercenaries', []) if not s._is_unit_specific_upgrade(n, table)
-                 and not regular_technology(s, ctx, n, table, owned, races)]
         result += [n for n in (s.TERRAN_CONTRACTS, s.ZERG_CONTRACTS)
                    if shop_race_allowed(s, ctx, n) and not s._progression_owned(ctx, n)]
-        result += sample(rng, [n for n in mercs if n not in result], 2 + extra, prior)
+        result += sample(rng, [n for n in pools['Mercenaries'] if n not in result], 2 + extra, prior)
         # Draw independent buckets after every unit offer is known.
-        pool = [n for n in candidates if regular_technology(s, ctx, n, table, owned, races)
-                and shop_race_allowed(s, ctx, n) and track_available(s, ctx, n)
-                and (s.can_buy_shop_item(ctx, n) or royal_preview(s, ctx, n, table))
-                and allowed(s, ctx, n, result)]
-        result += draw_technologies(s,ctx,rng,pool,table,owned,extra,prior)
+        def qualified(name):
+            return (shop_race_allowed(s, ctx, name) and track_available(s, ctx, name)
+                    and allowed(s, ctx, name, result) and (can_buy(name) or preview(name)))
+
+        pool = (n for n in candidates if technology(n))
+        result += draw_technologies(s,ctx,rng,pool,table,owned,extra,prior,qualifies=qualified)
         from slay_stukov_hero import stock_offers
         result += stock_offers(s,ctx,cycle,nonce,previous=prior)
         return [n for n in dict.fromkeys(result)

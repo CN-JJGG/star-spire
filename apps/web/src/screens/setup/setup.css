@@ -1,0 +1,596 @@
+/*
+ * 选角页（screens/setup）—— 整屏按 1120×746 设计稿等比缩放，这里的像素都是设计稿坐标。
+ * 主题色是所选指挥官的强调色（CommanderScreen 把它写进 --ss-home-accent），
+ * 控件皮肤全在 ui/hud.css；这里只排版，颜色只用令牌与主题色的派生值。
+ */
+
+.ss-setup {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ss-main-bg);
+  line-height: 1.321;
+}
+
+/* 弹层（悬停提示、下拉）挂在 HudProvider 根上：画布是 z-index 2，弹层要更高，否则会被面板盖住 */
+.ss-setup > [data-base-ui-portal] {
+  position: relative;
+  z-index: 3;
+}
+
+/* 叠放次序（[data-main] 是层叠上下文）：背景 0 < 常驻舞台 1 < 画布 2 < 弹层 3 */
+.ss-setup__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ss-setup__canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* ── 顶栏：返回 / 旅程设置 / 玩家资料 ─────────────────────────────── */
+.ss-setup__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px 0 20px;
+  /* 顶部压暗、往下化开：没有硬边，星空与模型从顶栏下面透出来 */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ss-hud-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--ss-hud-bg) 62%, transparent) 64%,
+    transparent 100%
+  );
+}
+.ss-setup__back-chevron {
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  opacity: 0.7;
+}
+.ss-setup__bar-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.ss-setup__bar-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ss-window-fg);
+}
+.ss-setup__bar-sub {
+  font-family: var(--ss-home-mono);
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--_a);
+}
+.ss-setup__bar-rule {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  margin: 0 6px;
+  background: linear-gradient(90deg, var(--_a-30), transparent 72%);
+}
+.ss-setup__bar-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 56px;
+  height: 3px;
+  background: var(--_a);
+  box-shadow: 0 0 12px var(--_a);
+}
+.ss-setup .ss-hud-btn.ss-setup__profile {
+  gap: 10px;
+  padding-inline: 8px 18px;
+}
+.ss-setup__profile-avatar {
+  display: block;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.ss-setup__profile-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.ss-setup__profile-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ss-window-fg);
+}
+.ss-setup__profile-sub {
+  font-family: var(--ss-home-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ss-caption-fg);
+}
+
+/* ── 名册区（顶栏下面，位置固定）：提示 / 名册 / 名字 ─────────────── */
+.ss-setup__top {
+  position: absolute;
+  top: 78px;
+  display: flex;
+  flex-direction: column;
+}
+/* ── 左下信息块：页签 / 信息面板 / 开始 ───────────────────────────── */
+.ss-setup__block {
+  position: absolute;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+}
+.ss-setup__officer-race {
+  font-family: var(--ss-home-mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--_a);
+}
+.ss-setup__hint {
+  min-height: 16px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--ss-caption-fg);
+}
+.ss-setup__roster {
+  display: flex;
+  gap: 8px;
+}
+.ss-setup__officer {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 12px;
+}
+.ss-setup__officer-name {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ss-window-fg);
+}
+.ss-setup__tag {
+  align-self: center;
+  padding: 2px 8px;
+  border: 1px solid var(--_a-55);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--_a);
+}
+.ss-setup__tabs {
+  margin-top: 0;
+}
+.ss-setup__panel {
+  margin-top: 8px;
+  overflow: hidden;
+  /* 切页签时高度补间；内容本身另做淡入。缓动要缓入缓出：monohud 的 snap 曲线前 80ms 就走完大半，看起来还是硬切 */
+  transition: height 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ss-setup__panel-scroll {
+  height: 100%;
+  overflow: auto;
+}
+.ss-setup__panel-content {
+  animation: ss-setup-fade 220ms ease-out;
+}
+@keyframes ss-setup-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-setup__panel {
+    transition: none;
+  }
+  .ss-setup__panel-content {
+    animation: none;
+  }
+}
+/* 本页字号整体收小（控件的默认字号在 ui/hud.css，这里只在本页覆盖） */
+.ss-setup .ss-hud-btn {
+  font-size: var(--_fs, 11.5px);
+}
+.ss-setup .ss-hud-btn--hero {
+  font-size: var(--_fs, 13px);
+}
+.ss-setup .ss-hud-btn--action {
+  font-size: var(--_fs, 12px);
+}
+.ss-setup .ss-hud-btn--row {
+  font-size: var(--_fs, 11.5px);
+}
+.ss-setup .ss-hud-btn__sub {
+  font-size: 9.5px;
+}
+.ss-setup .ss-hud-tab {
+  height: 32px;
+  font-size: 11.5px;
+}
+.ss-setup .ss-hud-tab__sub {
+  font-size: 8.5px;
+}
+.ss-setup .ss-hud-tile__text {
+  font-size: 10.5px;
+}
+.ss-setup .ss-hud-frame__title {
+  font-size: 15px;
+}
+.ss-setup .ss-hud-field__label {
+  font-size: 11.5px;
+}
+.ss-setup .ss-hud-field__hint {
+  font-size: 10.5px;
+}
+.ss-setup .mh-input {
+  font-size: 11.5px;
+}
+.ss-setup__input {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.ss-setup__input .mh-input-shell {
+  flex: 1;
+  min-width: 0;
+}
+.ss-setup__actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  /* 底栏三颗按钮收小一档（--_h 要落在按钮自己身上：monohud 在 .mh-button 上写了 --_h） */
+  --_fs: 12px;
+}
+.ss-setup .ss-setup__actions .ss-hud-btn {
+  --_h: 38px;
+}
+
+/* 信息页 */
+.ss-setup__info {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+}
+.ss-setup__emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px 12px;
+  border-right: 1px solid var(--_a-30);
+  background: color-mix(in srgb, var(--ss-main-bg) 30%, transparent);
+}
+.ss-setup__emblem-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 82px;
+}
+.ss-setup__emblem-race {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ss-window-fg);
+}
+.ss-setup .ss-hud-tile.ss-setup__relic {
+  width: 100%;
+  height: auto;
+  min-height: 54px;
+  margin-top: auto;
+}
+.ss-setup__relic .ss-hud-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--_a);
+}
+.ss-setup__relic .ss-hud-tile__text small {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ss-caption-fg);
+}
+.ss-setup__bio {
+  min-width: 0;
+  padding: 14px 16px;
+}
+.ss-setup__bio-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ss-window-fg);
+}
+.ss-setup__bio-text {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 17px;
+  color: var(--ss-tooltip-fg);
+}
+.ss-setup__bio-rule {
+  height: 1px;
+  margin: 10px 0 8px;
+  background: linear-gradient(90deg, var(--_a-55), transparent);
+}
+.ss-setup__bio-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--_a);
+}
+.ss-setup__bio-mechanics {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 17px;
+  color: var(--ss-window-fg);
+  white-space: pre-wrap;
+}
+
+/* 单位池 / 初始军备 */
+.ss-setup__catalog {
+  padding: 12px 14px;
+}
+.ss-setup__empty {
+  padding: 14px;
+  font-size: 11px;
+  color: var(--ss-caption-fg);
+}
+.ss-setup__group + .ss-setup__group {
+  margin-top: 14px;
+}
+.ss-setup__group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ss-setup__group-pip {
+  width: 3px;
+  height: 13px;
+  background: var(--_a);
+  box-shadow: 0 0 8px var(--_a-55);
+}
+.ss-setup__group-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ss-breadcrumb-fg);
+}
+.ss-setup__group-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--_a-30), transparent);
+}
+.ss-setup__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ss-setup__banner {
+  display: flex;
+  margin-bottom: 12px;
+  border: 1px solid var(--_a-30);
+  background: color-mix(in srgb, var(--ss-main-bg) 55%, transparent);
+}
+.ss-setup__banner-rail {
+  width: 3px;
+  background: var(--_a);
+}
+.ss-setup__banner-body {
+  flex: 1;
+  padding: 8px 12px;
+}
+.ss-setup__banner-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ss-setup__banner-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--_a-55);
+  background: var(--_a-12);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--ss-window-fg);
+}
+.ss-setup__banner-head {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ss-window-fg);
+}
+.ss-setup__banner-sub {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 15px;
+  color: var(--ss-caption-fg);
+}
+
+/* ── 3D 舞台占位（真正的舞台由常驻宿主渲染）──────────────────────── */
+.ss-setup__stage {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ── 页内浮窗：模式 / 难度 / 玩家资料 ─────────────────────────────── */
+.ss-setup__dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  background: color-mix(in srgb, var(--ss-main-bg) 72%, transparent);
+}
+.ss-setup .ss-hud-frame.ss-setup__dialog-frame {
+  flex: none;
+  width: 700px;
+  height: 500px;
+}
+.ss-setup__dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+.ss-setup__choice {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+}
+.ss-setup__choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: auto;
+}
+.ss-setup__choice-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ss-setup__choice-art {
+  flex: none;
+  height: 184px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ss-setup__gauge {
+  position: relative;
+  width: 316px;
+  height: 184px;
+  overflow: hidden;
+}
+.ss-setup__gauge-needle {
+  position: absolute;
+  left: 128px;
+  top: 4px;
+  transform-origin: 50% 50%;
+}
+.ss-setup__choice-title {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ss-window-fg);
+}
+.ss-setup__choice-text {
+  margin-top: 6px;
+  min-height: 0;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--ss-tooltip-fg);
+  white-space: pre-line;
+}
+.ss-setup__dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+/* 自定义难度：页内浮窗，和其它几扇同一套缩放与主题色 */
+.ss-setup .ss-hud-frame.ss-setup__dialog-frame--custom {
+  width: 560px;
+  height: 540px;
+}
+/* 开始浮窗：存档名称 / 地图种子整行排，控件列撑满 */
+.ss-setup .ss-hud-frame.ss-setup__dialog-frame--start {
+  width: 560px;
+  height: auto;
+}
+.ss-setup .ss-hud-field.ss-setup__field--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ss-setup__field--wide .ss-hud-field__control {
+  justify-content: stretch;
+  gap: 8px;
+}
+.ss-setup__start-summary {
+  font-family: var(--ss-home-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--_a);
+}
+.ss-setup__start-error {
+  min-height: 18px;
+  font-size: 11px;
+  color: var(--ss-home-danger);
+}
+.ss-setup__profile-editor {
+  width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ss-setup__avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ── 自定义难度（走浮窗栈，样式不能挂在 .ss-setup 下面）───────────── */
+.ss-setup-custom {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ss-setup-custom__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.ss-setup-custom__status {
+  min-height: 20px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ss-home-danger);
+}
+.ss-setup-custom__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* ── 生成中（模态小窗）────────────────────────────────────────────── */
+.ss-setup-busy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 360px;
+  padding: 28px 30px;
+  text-align: center;
+}
+.ss-setup-busy__hint {
+  font-size: 14.5px;
+  color: var(--ss-tooltip-fg);
+}

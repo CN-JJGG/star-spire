@@ -1,0 +1,253 @@
+/*
+ * 斯托科夫 · 感染培养处 —— 生化实验室。
+ * 类名前缀 sk-，只在本屏用；颜色只取 --ck-* 令牌与 ck-* 类，间距取 --ck-gap / --ck-pad。
+ */
+
+.sk-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-gap);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ck-pad) calc(var(--ck-pad) * 1.3);
+  overflow: hidden;
+}
+.sk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-gap);
+  flex-shrink: 0;
+}
+.sk-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: calc(var(--ck-gap) * 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--ck-accent-rgb), 0.4) transparent;
+}
+
+/* ───── 实验室主舞台：三只培养皿 + 培养槽，右侧立绘 ───── */
+.sk-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ck-gap) calc(var(--ck-gap) * 1.5);
+  padding: calc(var(--ck-pad) * 1.2);
+}
+.sk-plates {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ck-gap);
+}
+.sk-lab-side {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+}
+.sk-lab-side .ck-art {
+  position: absolute;
+  inset: 0;
+}
+
+/* 培养皿：环形计量 + 皿名 + 当前效果 + 每种加成 */
+.sk-plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--ck-gap) * 0.35);
+  padding: var(--ck-pad) var(--ck-gap);
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius-lg);
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.08), rgba(8, 16, 25, 0.7) 55%);
+  text-align: center;
+}
+.sk-ring-box {
+  position: relative;
+  width: 100%;
+  max-width: 8.5rem;
+  aspect-ratio: 1;
+}
+.sk-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* 皿底：一圈淡淡的菌落辉光 */
+.sk-ring-box::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--ck-accent-rgb), 0.14), transparent 72%);
+}
+.sk-ring-tick {
+  fill: none;
+  stroke: var(--ck-line-strong);
+  stroke-width: 7;
+  transition: stroke 320ms var(--ck-ease);
+}
+.sk-ring-tick[data-on="true"] {
+  stroke: var(--ck-accent);
+  filter: drop-shadow(0 0 0.3rem rgba(var(--ck-accent-rgb), 0.65));
+}
+.sk-ring-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-gold);
+}
+.sk-ring-count small {
+  margin-left: 0.15em;
+  font-size: 0.5em;
+  font-weight: 600;
+  color: var(--ck-fg-dim);
+}
+.sk-plate-label {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ck-accent);
+}
+.sk-plate-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ck-fg);
+}
+.sk-plate-per {
+  font-size: 0.76rem;
+  color: var(--ck-fg-mute);
+}
+
+/* 培养槽：一格一点，亮起的是已用掉的 */
+.sk-tank {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-gap);
+  padding: var(--ck-pad);
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius-lg);
+  background: rgba(8, 16, 25, 0.72);
+}
+.sk-tank-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ck-gap);
+}
+.sk-tank-stats {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--ck-gap) * 2);
+}
+.sk-tank-cells {
+  display: flex;
+  gap: calc(var(--ck-gap) * 0.5);
+}
+.sk-tank-cell {
+  flex: 1;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--ck-line);
+  background: rgba(var(--ck-accent-rgb), 0.07);
+  transition: background 320ms var(--ck-ease), box-shadow 320ms var(--ck-ease);
+}
+.sk-tank-cell[data-on="true"] {
+  border-color: transparent;
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.95), rgba(var(--ck-accent-rgb), 0.5));
+  box-shadow: 0 0 0.9rem rgba(var(--ck-accent-rgb), 0.5);
+}
+.sk-tank-foot {
+  font-size: 0.78rem;
+  color: var(--ck-fg-mute);
+}
+
+/* ───── 进化腔：感染链 ───── */
+.sk-chamber {
+  display: grid;
+  grid-template-columns: minmax(0, 24fr) minmax(0, 76fr);
+  gap: calc(var(--ck-gap) * 1.5);
+  align-items: stretch;
+}
+.sk-chamber-art {
+  position: relative;
+  min-height: 0;
+}
+.sk-chamber-art .ck-art {
+  position: absolute;
+  inset: 0;
+}
+.sk-chain {
+  position: relative;
+  min-width: 0;
+  padding-left: calc(var(--ck-pad) * 2);
+}
+/* 链脊：一条贯穿上下的主题色细线，每张卡片在脊上有一个节点 */
+.sk-chain::before {
+  content: "";
+  position: absolute;
+  left: var(--ck-pad);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(var(--ck-accent-rgb), 0.9) 30%, transparent 50%, rgba(var(--ck-accent-rgb), 0.9) 70%, transparent);
+  background-size: 100% 200%;
+  animation: sk-flow 7s linear infinite;
+}
+@keyframes sk-flow {
+  from { background-position: 0 0; }
+  to { background-position: 0 -200%; }
+}
+.sk-chain .ck-card::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--ck-pad) * -1 - 0.3rem);
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: -0.3rem;
+  border-radius: 50%;
+  background: var(--ck-accent);
+  box-shadow: 0 0 0.6rem rgba(var(--ck-accent-rgb), 0.8);
+}
+.sk-chain .ck-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .sk-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-lab-side {
+    display: none;
+  }
+  .sk-chamber {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-chamber-art {
+    display: none;
+  }
+  .sk-chain .ck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

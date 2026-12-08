@@ -14,6 +14,8 @@ import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import { api } from "../../session/http";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
+import { useJourneyMenu } from "../../shell/useJourneyMenu";
+import { openConsole } from "../console";
 import { Hud, RaceDock } from "../route/Hud";
 import { RouteChart } from "../route/Chart";
 import { useAudio } from "../../audio/useAudio";
@@ -23,13 +25,16 @@ import {
   CommandSkin,
   GameTooltip,
   GoldAction,
-  NodeButton,
+  NpcAction,
+  NpcChoice,
+  NpcDialog,
   RouteDestination,
   SettingsTab,
   SettingsTabSelected,
   overlay,
 } from "../../ui";
 import { showNotice } from "../../ui/notify";
+import { accentOf } from "../setup/data";
 import { openWiki } from "../console/wiki";
 import { DefaultAction, EventText, ItemIcon, digitOf, field, itemArt, rankColor, skinPrefix } from "./parts";
 
@@ -115,37 +120,10 @@ const useStyles = makeStyles({
   art: { position: "absolute", inset: 0, width: "100%", height: "100%" },
   veil: { position: "absolute", inset: 0, pointerEvents: "none" },
   sceneColumn: { position: "absolute", overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none" },
-  sceneText: { display: "flex", flexDirection: "column" },
-  /** Encounter.cs:138 —— CardText(title,24,Wheat) */
-  sceneTitle: { margin: "2px 3px", fontSize: "24px", color: "#F5DEB3", whiteSpace: "pre-wrap" },
-  /** Encounter.cs:139-142 —— Grid Margin 0,2,0,6 + 阵营面板皮 + Border Padding 18,13 */
-  storyBox: { position: "relative", margin: "0 2px 6px" },
-  storyBody: { position: "relative", padding: "13px 18px" },
-  /** Encounter.cs:146-149 —— NodeButton 样式的选项卡：MinHeight 60 · Margin 0,6,0,0 */
-  option: { width: "100%", marginTop: "6px", minHeight: "60px", padding: 0, textAlign: "left" },
-  optionShell: { position: "relative", display: "block", width: "100%" },
-  /** Encounter.cs:153-155 —— Grid Margin 14,9,14,9，Auto / * / Auto 三列 */
-  optionRow: { position: "relative", display: "grid", gridTemplateColumns: "auto 1fr auto", alignItems: "center", margin: "9px 14px" },
-  optionIcon: { marginRight: "12px" },
-  optionCopy: { display: "flex", flexDirection: "column", minWidth: 0 },
-  optionTitle: { fontSize: "15.5px", color: "#F5DEB3", whiteSpace: "pre-wrap" },
-  /** Encounter.cs:160-166 —— 数字快捷键角标：Padding 7,2 · r3 · alpha140 · #52829E · 11.5 SemiBold */
-  keyCap: {
-    justifySelf: "end",
-    marginLeft: "10px",
-    padding: "2px 7px",
-    borderRadius: "3px",
-    background: "rgba(12,26,36,0.549)",
-    border: "1px solid #52829E",
-    fontSize: "11.5px",
-    fontWeight: 600,
-    color: "#E0FFFF",
-  },
   /** Encounter.cs:121 —— AncientSignature Margin 28 · 右下；Name 32 · Title 15 */
   ancient: { position: "absolute", right: "28px", bottom: "28px", textAlign: "right" },
   ancientName: { color: "#FFF4D5", fontSize: "32px", fontWeight: 600 },
   ancientTitle: { color: "#ECCEB1", fontSize: "15px" },
-  sceneAction: { alignSelf: "flex-start", marginTop: "6px" },
 
   /* Briefing —— BridgeWindow.xaml:135-170 */
   briefingRoot: { position: "absolute", inset: 0, zIndex: 4, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(2,8,16,0.769)" },
@@ -264,28 +242,24 @@ const GIFT_ART: Record<string, string> = { tassadar: "theme/Tassadar.jpg", overm
 
 function Encounter({
   frame,
-  race,
   send,
   noticeSeq,
   onEscape,
+  theme,
 }: {
   frame: SceneChoices;
-  race: string;
   send: Sender;
   noticeSeq: number;
-  /** Encounter.cs:183 —— Esc 走 EffectsClick（只切可见性），不发任何 action。 */
-  onEscape: () => void;
+  /** 普通事件的 Esc 切换航线；初始馈赠把 Esc 留给旅程菜单。 */
+  onEscape?: () => void;
+  /** 本局指挥官的主题色（与星图 / 底栏同一套） */
+  theme: { accent: string; ink?: string };
 }) {
   const s = useStyles();
   const audio = useAudio();
   const [busy, setBusy] = useState(false);
-  const [hover, setHover] = useState<string | null>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   useEffect(() => setBusy(false), [frame.seq, noticeSeq]);
-  const hoverIn = (id: string | null) => {
-    setHover(id);
-    if (id) audio.click("Hover"); // xaml.cs:39 —— 全局 MouseEnter 对任何可用 Button 播 Hover
-  };
   /** Encounter.cs:178 —— 每份新 encounter 都回顶（组件常驻，不重挂载）。 */
   useEffect(() => {
     if (columnRef.current) columnRef.current.scrollTop = 0;
@@ -296,7 +270,6 @@ function Encounter({
   const outcome = scene === "outcome";
   // session.py:737/779 —— 只有事件场景与结算带 preview，初始馈赠不带
   const preview = scene !== "gift" && frame.preview;
-  const skin = skinPrefix(race);
   const ancient = field(frame.ancient);
   const options = frame.options ?? [];
 
@@ -310,8 +283,9 @@ function Encounter({
   /** Encounter.cs:181-188 —— Esc 切可见性、数字键按按钮位置选卡；浮窗优先（OverlayPanel.cs:65-70）。 */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (busy || overlay.size > 0) return;
+      if (busy || overlay.size > 0 || event.defaultPrevented) return;
       if (event.key === "Escape") {
+        if (!onEscape || event.repeat) return;
         event.preventDefault();
         onEscape();
         return;
@@ -333,7 +307,7 @@ function Encounter({
     : { right: "32px", top: "50%", transform: "translateY(-50%)", width: "clamp(210px, 54%, 740px)" };
 
   return (
-    <div className={s.encounter} data-story="encounter" style={{ top: 0 }}>
+    <div className={s.encounter} data-story="encounter" style={{ top: 0, ["--color-primary" as string]: theme.accent }}>
       {art ? <AssetImage path={art} fit={gift ? "cover" : "contain"} className={s.art} /> : null}
       <div
         className={s.veil}
@@ -344,56 +318,25 @@ function Encounter({
         }}
       />
       <div ref={columnRef} className={s.sceneColumn} style={{ ...column, maxHeight: "max(100px, calc(100% - 50px))" }}>
-        <div className={s.sceneText}>
-          {!gift ? <div className={s.sceneTitle}>{field(frame.title)}</div> : null}
-          <div className={s.storyBox}>
-            <CommandSkin state={skin + "-panel"} />
-            <div className={s.storyBody}>
-              <EventText markup={field(frame.story)} size={16} onRef={(key) => send({ action: "event_detail", key })} />
-            </div>
-          </div>
-          {options.map((option, index) => {
-            const cardSkin = hover === option.id ? skin + "-card-hover" : skin + "-card";
-            return (
-              <NodeButton
-                key={option.id}
-                className={s.option}
-                disabled={busy || option.available === false}
-                onClick={() => choose(option.id)}
-                onMouseEnter={() => hoverIn(option.id)}
-                onMouseLeave={() => setHover(null)}
-              >
-                <span className={s.optionShell}>
-                  <CommandSkin state={cardSkin} />
-                  <span className={s.optionRow}>
-                    {option.icon ? (
-                      <AssetImage path={itemArt(option.icon)} fit="contain" width={44} height={44} className={s.optionIcon} />
-                    ) : null}
-                    <span className={s.optionCopy}>
-                      <span className={s.optionTitle}>{field(option.title)}</span>
-                      <EventText
-                        markup={field(option.description)}
-                        size={14}
-                        onRef={(key) => send({ action: "event_detail", key })}
-                      />
-                    </span>
-                    <span className={s.keyCap}>{index + 1}</span>
-                  </span>
-                </span>
-              </NodeButton>
-            );
-          })}
-          {preview ? (
-            <DefaultAction className={s.sceneAction} onClick={refresh}>
-              返回航线
-            </DefaultAction>
-          ) : null}
-          {outcome ? (
-            <DefaultAction className={s.sceneAction} onClick={refresh}>
-              继续航行
-            </DefaultAction>
-          ) : null}
-        </div>
+        {/* 标题 / 正文 / 选项 / 底部动作都在同一个对话框里（ui/npcDialog.tsx） */}
+        <NpcDialog title={gift ? undefined : field(frame.title)}>
+          <EventText markup={field(frame.story)} size={16} onRef={(key) => send({ action: "event_detail", key })} />
+          {options.map((option, index) => (
+            <NpcChoice
+              key={option.id}
+              icon={option.icon ? <AssetImage path={itemArt(option.icon)} fit="contain" width={44} height={44} /> : undefined}
+              title={field(option.title)}
+              description={<EventText markup={field(option.description)} size={14} onRef={(key) => send({ action: "event_detail", key })} />}
+              hotkey={index + 1}
+              disabled={busy || option.available === false}
+              onClick={() => choose(option.id)}
+              /* xaml.cs:39 —— 全局 MouseEnter 对任何可用 Button 播 Hover */
+              onMouseEnter={() => audio.click("Hover")}
+            />
+          ))}
+          {preview ? <NpcAction onClick={refresh}>返回航线</NpcAction> : null}
+          {outcome ? <NpcAction onClick={refresh}>继续航行</NpcAction> : null}
+        </NpcDialog>
       </div>
       {gift ? (
         <div className={s.ancient}>
@@ -1040,6 +983,15 @@ export default function StoryScreen() {
       }
     : undefined;
 
+  const onSettings = () => navigate("/settings");
+  const openMenu = useJourneyMenu({
+    journey: { running, onSaves: () => navigate(`/session/${encodeURIComponent(run)}/saves`, { state: { saveFrom: `/session/${encodeURIComponent(run)}/story` } }) },
+    onConsole: openConsole,
+    onSettings,
+    onReturnHome: () => navigate("/home"),
+    shortcut: !currentScene || currentScene.scene === "gift" || mapShown,
+  });
+
   if (!currentScene && !room && !cards && !shownBriefing) return <div className={s.root} data-screen="story" />;
   /**
    * xaml.cs:143 / :152 —— cards 与非 scene 的 choices 都把 Room 点亮、**整条 Route 收起**：
@@ -1055,10 +1007,9 @@ export default function StoryScreen() {
           title={journey.title}
           status={running ? "关卡启动中或进行中" : ""}
           effects={effects}
-          onConsole={() => navigate(`/session/${run}/console`)}
-          onSaves={() => navigate(`/session/${run}/saves`)}
-          onReturnHome={() => navigate("/home")}
-          onSettings={() => navigate("/settings")}
+          onMenu={openMenu}
+          onConsole={openConsole}
+          onSettings={onSettings}
           onWiki={() => openWiki()}
           audioLabel={audio.muted ? "开声" : "静音"}
           onAudio={() => audio.toggle()}
@@ -1086,16 +1037,16 @@ export default function StoryScreen() {
         {currentScene && !mapShown ? (
           <Encounter
             frame={currentScene}
-            race={race}
             send={send}
             noticeSeq={noticeSeq}
-            onEscape={effects ? effects.onClick : () => undefined}
+            theme={accentOf(route?.commander ?? "")}
+            onEscape={currentScene.scene === "gift" ? undefined : effects?.onClick}
           />
         ) : null}
         {room ? <Room frame={room} send={send} /> : null}
         {cards ? <RewardCards frame={cards} race={race} send={send} /> : null}
       </div>
-      {/* xaml:466 —— RaceDock 绑 Route.Visibility：cards / 列表期间与 Route 一起收起；换屏由这里管（RaceDock 已各自发过动作） */}
+      {/* xaml:466 —— RaceDock 绑 Route.Visibility：cards / 列表期间与 Route 一起收起；换屏由这里管，商店自行请求快照。 */}
       {route && chrome ? <RaceDock frame={route} onNavigate={(screen) => navigate(`/session/${run}/${screen}`)} /> : null}
       {/* xaml:135 —— BriefingPanel 是 RowSpan=3 + Panel.ZIndex=4：盖住 54 顶栏、内容格与 51 底栏，所以挂在 content 之外 */}
       {shownBriefing ? <Briefing frame={shownBriefing} race={race} send={send} /> : null}

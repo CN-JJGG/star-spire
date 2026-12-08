@@ -1,4 +1,4 @@
-import { LAYER_COUNT, isPreviewOnly, MODES, raceOf, type Preset } from "./data";
+import { LAYER_COUNT, isPreviewOnly, MODES, OFFICERS, raceOf, type Preset } from "./data";
 
 /**
  * 旅程设置 —— 照 JourneySetup.cs:51-57 的 SetupRequest 与 CustomDifficulty.cs 的预设结构。
@@ -15,6 +15,13 @@ export interface CustomPreset {
 }
 
 export const DIFFICULTIES = ["easy", "medium", "hard", "brutal"] as const;
+
+/**
+ * 右上角与后端共用的名字：填了玩家名就用玩家名，留空则用当前指挥官的名字。
+ * 开始游戏时同一份结果随 SetupRequest 的 player 交给后端（app.py:104 的 player_name）。
+ */
+export const playerName = (player: string, commander: string | undefined) =>
+  player.trim() || OFFICERS.find((o) => o.Id === commander)?.Name || "Player";
 
 /** CustomDifficulty.cs:34 —— 四档战斗难度的中文名。 */
 export const difficultyLabel = (key: string) =>
@@ -94,7 +101,7 @@ export function setupRequest(commander: string, form: JourneyForm, defaults: Pre
     // 这三个必须是**字符串**：undefined 会被 JSON.stringify 直接丢掉，
     // 于是 generate.py 读 request["player"] 就 KeyError（真实模式"无法启动游戏"的直接原因之一）。
     name: String(form.name ?? "").trim(),
-    player: String(form.player ?? "Player").trim() || "Player",
+    player: playerName(String(form.player ?? ""), commander),
     seed: String(form.seed ?? "").trim(),
   };
 }

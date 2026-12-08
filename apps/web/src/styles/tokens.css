@@ -75,6 +75,55 @@
   /* BridgeWindow.xaml:37 RouteDestination 文字底 */
   --ss-route-label-bg: rgba(7, 24, 32, 0.68);
 
+  /* NPC 对话框（ui/npcDialog.tsx）：文字与角标取 Encounter.cs:138-166 的字面量 */
+  --ss-npc-bg: rgba(6, 14, 24, 0.88);
+  --ss-npc-title: #f5deb3;
+  --ss-npc-text: #f0f8ff;
+  --ss-npc-key-bg: rgba(12, 26, 36, 0.549);
+  --ss-npc-key-border: #52829e;
+  --ss-npc-key-fg: #e0ffff;
+
+  /* 星图节点（ui/chart.tsx）：几何与 screens/route/layout.ts 的常量一致（NodeDiameter 86、节点高 88） */
+  --ss-chart-planet: 86px;
+  --ss-chart-disc: 60px;
+  --ss-chart-node-h: 88px;
+  --ss-chart-disc-bg: #0b1c2e;
+  --ss-chart-plate-bg: rgba(6, 17, 29, 0.769);
+
+  /* BridgeWindow.xaml:466-470 RaceDock（ui/dock.tsx）：外框沿用基线，导航键换成 monohud 按钮 */
+  --ss-dock-bg: #0b141b;
+  --ss-dock-border: #426279;
+  --ss-dock-frame-border: #577387;
+  --ss-dock-frame-bg: linear-gradient(180deg, #3f5565 0%, #101e2a 16%, #08121b 87%, #304351 100%);
+  --ss-dock-btn-h: 34px;
+  --ss-dock-btn-fs: 14px;
+
+  /* 底栏六套皮肤（ui/dock/skins.css）：plate 底板 · plate-hi 悬停底板 · edge 边线 · edge-on 选中边线 · art 装饰 · frame 外框底色 */
+  --ss-dock-terran-plate: #16222d;
+  --ss-dock-terran-plate-hi: #22323f;
+  --ss-dock-terran-edge: #6d8496;
+  --ss-dock-terran-art: #a8bccb;
+  --ss-dock-zerg-plate: #0d0812;
+  --ss-dock-zerg-edge: #1a1020;
+  --ss-dock-zerg-frame: linear-gradient(180deg, #170d1d 0%, #0b0710 100%);
+  --ss-dock-protoss-plate: #061420;
+  --ss-dock-protoss-edge: #0a1c2c;
+  --ss-dock-protoss-edge-on: #e9f8ff;
+  --ss-dock-protoss-frame: linear-gradient(180deg, #0a1b2b 0%, #050d16 100%);
+  --ss-dock-dominion-plate: #1c0b0e;
+  --ss-dock-dominion-plate-hi: #2d1216;
+  --ss-dock-dominion-edge: #c9a45a;
+  --ss-dock-dominion-edge-on: #ffe2a0;
+  --ss-dock-dominion-art: #d9b56a;
+  --ss-dock-dominion-art-on: #ffe9b8;
+  --ss-dock-dominion-frame: linear-gradient(180deg, #2a1013 0%, #120608 100%);
+  --ss-dock-infested-plate: #0e0a18;
+  --ss-dock-infested-edge: #150f22;
+  --ss-dock-infested-frame: linear-gradient(180deg, #130e1f 0%, #09060f 100%);
+  --ss-dock-primal-plate: #0d0f07;
+  --ss-dock-primal-edge: #5b4a2c;
+  --ss-dock-primal-frame: linear-gradient(180deg, #16140b 0%, #0a0a06 100%);
+
   /* BridgeWindow.xaml:42-43 SettingsTab */
   --ss-settings-fg: #c9e2f3;
   --ss-settings-fg-selected: #f1faff;
@@ -124,6 +173,14 @@
   --ss-home-command-fg-focus: #ffffff;
   --ss-home-command-marker: #36bceb;
   --ss-home-command-rule: #49a6c4;
+
+  /* 主菜单（screens/home/home.css）：主题色 = 阵营强调色，其余颜色都由它派生 */
+  --ss-home-accent: var(--ss-faction-accent, #45c2ff);
+  --ss-home-ink: #04121f;
+  /* 主题色偏暗时（蒙斯克的暗红）压在它上面的字色 */
+  --ss-home-ink-on-dark: #f3f7fb;
+  --ss-home-danger: #ff5a52;
+  --ss-home-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 
   /* 浮窗 OverlayPanel.cs:16-24 —— Background #06121F，Margin 18 */
   --ss-overlay-backdrop: rgba(3, 9, 17, 0.62);

@@ -1,0 +1,100 @@
+/*
+ * NPC 对话框皮肤（src/ui/npcDialog.tsx）—— 骨架是 cosmic-ui 的 Frame / Button。
+ * 字面量都在 styles/tokens.css；边框与发光取 cosmic 的 --color-primary（由屏幕按指挥官注入）。
+ */
+
+/* ── 对话框外壳 ───────────────────────────────────────────────────── */
+.ss-npc {
+  --color-frame-1-stroke: color-mix(in oklab, var(--color-primary) 62%, transparent);
+  --color-frame-1-fill: var(--ss-npc-bg);
+  --color-frame-2-stroke: color-mix(in oklab, var(--color-primary) 24%, transparent);
+  position: relative;
+  padding: 18px 22px 20px;
+}
+.ss-npc > svg {
+  filter: drop-shadow(0 14px 28px rgb(0 0 0 / 0.55));
+}
+.ss-npc__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Encounter.cs:138 —— CardText(title,24,Wheat) */
+.ss-npc__title {
+  margin-bottom: 2px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ss-npc-title);
+  text-shadow:
+    0 1px 2px color-mix(in oklab, var(--color-primary) 70%, transparent),
+    0 3px 10px color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+
+/* ── 选项 ─────────────────────────────────────────────────────────── */
+/* 选择器都带 .ss-npc 前缀：base.css 的 button:not([class*="fui-"]) 是未分层的 (0,1,1)，
+   会把这里的 padding / font / color 压掉（实测文字贴着外框） */
+.ss-npc .ss-npc-choice {
+  --color-frame-1-stroke: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  --color-frame-1-fill: color-mix(in oklab, var(--color-primary) 12%, var(--ss-npc-bg));
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 11px 20px;
+  font-family: var(--ss-font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--ss-npc-text);
+}
+.ss-npc .ss-npc-choice:hover:not(:disabled) {
+  --color-frame-1-stroke: var(--color-primary);
+  --color-frame-1-fill: color-mix(in oklab, var(--color-primary) 24%, var(--ss-npc-bg));
+}
+.ss-npc .ss-npc-choice:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Encounter.cs:153-155 —— Grid：图标 / 文案 / 角标三列 */
+.ss-npc .ss-npc-choice__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.ss-npc .ss-npc-choice__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.ss-npc .ss-npc-choice__title {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ss-npc-title);
+  white-space: pre-wrap;
+}
+/* Encounter.cs:160-166 —— 数字快捷键角标 */
+.ss-npc-choice__key {
+  justify-self: end;
+  padding: 2px 7px;
+  border: 1px solid var(--ss-npc-key-border);
+  border-radius: 3px;
+  background: var(--ss-npc-key-bg);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ss-npc-key-fg);
+}
+
+/* ── 底部动作 ─────────────────────────────────────────────────────── */
+.ss-npc .ss-npc-action {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 8px 22px;
+  font-family: var(--ss-font);
+  font-size: 14px;
+}

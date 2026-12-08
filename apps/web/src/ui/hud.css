@@ -1,0 +1,849 @@
+/*
+ * HUD 控件皮肤（src/ui/hud.tsx）—— 主菜单 / 设置 / 浮窗共用一套。
+ * 骨架是 monohud（.mh-button / .mh-cut / .mh-select-trigger / .mh-switch / .mh-slider），这里只换皮。
+ * 颜色只有主题色 --ss-home-accent（= 阵营强调色）；其余颜色都由它派生。
+ * 具体某屏的宽高、间距、字号由调用方给（inline style），这里只给默认值。
+ */
+
+/* Provider 根：把 monohud 的中性灰令牌换成海军蓝 + 主题色，字体换回项目字体 */
+.ss-hud {
+  --_a: var(--ss-home-accent);
+  --_a-12: color-mix(in srgb, var(--_a) 12%, transparent);
+  --_a-30: color-mix(in srgb, var(--_a) 30%, transparent);
+  --_a-55: color-mix(in srgb, var(--_a) 55%, transparent);
+  --_danger: var(--ss-home-danger);
+  --mh-accent: var(--_a);
+  --mh-accent-fg: var(--ss-home-ink);
+  --mh-accent-dim: var(--_a-12);
+  --mh-bg-0: rgba(4, 12, 22, 0.92);
+  --mh-bg-1: rgba(6, 18, 32, 0.86);
+  --mh-bg-2: rgba(7, 20, 35, 0.96);
+  --mh-bg-3: var(--_a-30);
+  --mh-line: var(--_a-30);
+  --mh-line-strong: var(--_a-55);
+  --mh-fg: #e4f3ff;
+  --mh-fg-muted: #a9c8de;
+  --mh-fg-faint: #6f8fa6;
+  --mh-danger: var(--_danger);
+  --mh-danger-fg: #1a0503;
+  --mh-font-display: var(--ss-font);
+  --mh-font-body: var(--ss-font);
+  --mh-font-data: var(--ss-home-mono);
+  font-family: var(--ss-font);
+  font-size: var(--ss-font-size);
+  line-height: 1.321;
+}
+
+/* detail="full" 会把整屏的扫描纹理盖上来（.mh-screen 是 fixed、铺满视口）：
+   嵌在页面里的 HUD 只要控件自己的刻线，不要这一层 */
+.ss-hud > .mh-screen {
+  display: none;
+}
+
+/* ── 按钮：四档语气 ───────────────────────────────────────────────
+   hero   主题色实心 + 外发光 + 扫光（主操作）
+   action 毛玻璃 + 主题色边（次操作）
+   row    只有一条底线，悬停 / 选中才整行淡染（菜单行、页签）
+   danger 常态只有红字红线，悬停才整块染红（退出、放弃） */
+.ss-hud .ss-hud-btn {
+  --mh-cut: 5px;
+  --mh-edge: transparent;
+  --mh-fill: transparent;
+  --mh-fill-image: none;
+  --mh-lock-color: var(--_a);
+  width: auto;
+  height: var(--_h, 40px);
+  margin-top: var(--_mt, 0px);
+  justify-content: flex-start;
+  padding-inline: 0;
+  font-family: var(--ss-font);
+  font-size: var(--_fs, 14px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #cfe3f2;
+  transition:
+    color 140ms linear,
+    translate 120ms var(--mh-ease-snap),
+    filter 220ms linear;
+  animation: ss-hud-rise 560ms var(--mh-ease-snap) backwards;
+  animation-delay: calc(120ms + var(--_i, 0) * 45ms);
+}
+/* block：撑满一行（菜单 / 页签）；inline：按内容宽（底栏 / 浮窗按钮）；plain：内容不是「序号 + 标签 + 小字」结构 */
+.ss-hud .ss-hud-btn--block {
+  width: 100%;
+}
+.ss-hud .ss-hud-btn--inline {
+  justify-content: center;
+  min-width: var(--_min, 96px);
+}
+/* 底栏 / 浮窗里的主按钮与次按钮等高 */
+.ss-hud .ss-hud-btn--inline.ss-hud-btn--hero {
+  height: var(--_h, 44px);
+}
+.ss-hud .ss-hud-btn--inline .ss-hud-btn__row {
+  justify-content: center;
+}
+.ss-hud .ss-hud-btn--inline .ss-hud-btn__label {
+  flex: 0 1 auto;
+}
+.ss-hud .ss-hud-btn--plain {
+  padding-inline: 22px;
+}
+.ss-hud .ss-hud-btn__row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 0 20px 0 22px;
+}
+.ss-hud .ss-hud-btn__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: translate 240ms var(--mh-ease-snap);
+}
+.ss-hud .ss-hud-btn__idx {
+  flex: none;
+  width: 20px;
+  font-family: var(--ss-home-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--_a) 75%, transparent);
+}
+/* 行尾的另一种语言：小号等宽、全大写 */
+.ss-hud .ss-hud-btn__sub {
+  flex: none;
+  font-family: var(--ss-home-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.ss-hud .ss-hud-btn__arrow {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  rotate: 45deg;
+  opacity: 0.55;
+  transition:
+    translate 240ms var(--mh-ease-snap),
+    opacity 160ms linear;
+}
+
+.ss-hud .ss-hud-btn--hero {
+  --mh-cut: 11px;
+  --mh-edge: color-mix(in srgb, var(--_a) 72%, #ffffff);
+  --mh-fill: var(--_a);
+  --mh-fill-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--_a) 80%, #ffffff) 0%,
+    var(--_a) 46%,
+    color-mix(in srgb, var(--_a) 72%, #05203a) 100%
+  );
+  height: var(--_h, 52px);
+  color: var(--ss-home-ink);
+  font-size: var(--_fs, 17px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--_a) 38%, transparent));
+}
+.ss-hud .ss-hud-btn--hero:hover:not([data-disabled]) {
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--_a) 70%, transparent)) brightness(1.06);
+}
+.ss-hud .ss-hud-btn--hero .ss-hud-btn__sub {
+  opacity: 0.72;
+}
+.ss-hud .ss-hud-btn--hero .ss-hud-btn__arrow {
+  opacity: 0.9;
+}
+.ss-hud .ss-hud-btn--hero:hover .ss-hud-btn__arrow,
+.ss-hud .ss-hud-btn--action:hover .ss-hud-btn__arrow {
+  translate: 5px 0;
+  opacity: 1;
+}
+/* 扫光：光带裁在斜切形状之内 */
+.ss-hud .ss-hud-btn--hero .ss-hud-btn__row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(
+    calc(var(--mh-cut) - 1px) 0,
+    100% 0,
+    100% calc(100% - var(--mh-cut) + 1px),
+    calc(100% - var(--mh-cut) + 1px) 100%,
+    0 100%,
+    0 calc(var(--mh-cut) - 1px)
+  );
+  background: linear-gradient(108deg, transparent 40%, rgba(255, 255, 255, 0.5) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  animation: ss-hud-sweep 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ss-hud .ss-hud-btn--action {
+  --mh-cut: 8px;
+  --mh-edge: color-mix(in srgb, var(--_a) 58%, transparent);
+  --mh-fill: rgba(6, 18, 32, 0.58);
+  --mh-fill-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--_a) 26%, transparent) 0%,
+    color-mix(in srgb, var(--_a) 8%, transparent) 58%,
+    rgba(5, 14, 25, 0.58) 100%
+  );
+  height: var(--_h, 44px);
+  color: #eaf6ff;
+  font-size: var(--_fs, 15px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.ss-hud .ss-hud-btn--action::after {
+  backdrop-filter: blur(10px);
+}
+.ss-hud .ss-hud-btn--action:hover:not([data-disabled]) {
+  --mh-edge: var(--_a);
+  --mh-fill-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--_a) 42%, transparent) 0%,
+    color-mix(in srgb, var(--_a) 14%, transparent) 62%,
+    rgba(5, 14, 25, 0.58) 100%
+  );
+}
+
+.ss-hud .ss-hud-btn--row,
+.ss-hud .ss-hud-btn--danger {
+  height: var(--_h, 38px);
+  font-size: var(--_fs, 14.5px);
+}
+/* 底线 + 左侧亮条（亮条悬停 / 选中才展开） */
+.ss-hud .ss-hud-btn--row .ss-hud-btn__row::before,
+.ss-hud .ss-hud-btn--danger .ss-hud-btn__row::before {
+  content: "";
+  position: absolute;
+  inset: 0 6px 0 0;
+  z-index: -1;
+  background: linear-gradient(var(--_a-30) 0 0) 0 100% / 100% 1px no-repeat;
+}
+.ss-hud .ss-hud-btn--row .ss-hud-btn__row::after,
+.ss-hud .ss-hud-btn--danger .ss-hud-btn__row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 0;
+  width: 2px;
+  background: var(--_a);
+  box-shadow: 0 0 10px var(--_a-55);
+  scale: 1 0;
+  transition: scale 220ms var(--mh-ease-snap);
+}
+.ss-hud .ss-hud-btn--row:hover:not([data-disabled]),
+.ss-hud .ss-hud-btn--row:focus-visible,
+.ss-hud .ss-hud-btn--row[data-selected] {
+  --mh-fill: var(--_a-12);
+  --mh-edge: var(--_a-30);
+  color: #ffffff;
+}
+.ss-hud .ss-hud-btn--row[data-selected] .ss-hud-btn__sub {
+  color: var(--_a);
+  opacity: 1;
+}
+.ss-hud .ss-hud-btn--row .ss-hud-btn__arrow,
+.ss-hud .ss-hud-btn--danger .ss-hud-btn__arrow {
+  opacity: 0;
+}
+.ss-hud .ss-hud-btn--row:hover .ss-hud-btn__row::after,
+.ss-hud .ss-hud-btn--row[data-selected] .ss-hud-btn__row::after,
+.ss-hud .ss-hud-btn--danger:hover .ss-hud-btn__row::after {
+  scale: 1 1;
+}
+.ss-hud .ss-hud-btn--row:hover .ss-hud-btn__label,
+.ss-hud .ss-hud-btn--danger:hover .ss-hud-btn__label {
+  translate: 6px 0;
+}
+.ss-hud .ss-hud-btn--row:hover .ss-hud-btn__arrow,
+.ss-hud .ss-hud-btn--danger:hover .ss-hud-btn__arrow {
+  opacity: 0.9;
+}
+
+.ss-hud .ss-hud-btn--danger {
+  color: #ffb9b1;
+}
+.ss-hud .ss-hud-btn--danger:hover:not([data-disabled]) {
+  --mh-edge: color-mix(in srgb, var(--_danger) 40%, transparent);
+  --mh-fill: color-mix(in srgb, var(--_danger) 18%, transparent);
+  color: #ffffff;
+}
+.ss-hud .ss-hud-btn--danger .ss-hud-btn__row::before {
+  background: linear-gradient(color-mix(in srgb, var(--_danger) 30%, transparent) 0 0) 0 100% / 100% 1px no-repeat;
+}
+.ss-hud .ss-hud-btn--danger .ss-hud-btn__row::after {
+  background: var(--_danger);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--_danger) 55%, transparent);
+}
+.ss-hud .ss-hud-btn--danger .ss-hud-btn__idx {
+  color: color-mix(in srgb, var(--_danger) 80%, transparent);
+}
+
+/* 禁用：monohud 的禁用态被上面的规则盖掉了，这里自己给一份 */
+.ss-hud .ss-hud-btn[data-disabled] {
+  --mh-edge: rgba(125, 155, 175, 0.2);
+  --mh-fill: rgba(10, 20, 32, 0.4);
+  --mh-fill-image: none;
+  color: rgba(137, 153, 164, 0.85);
+  filter: none;
+  cursor: not-allowed;
+}
+.ss-hud .ss-hud-btn[data-disabled]::after {
+  backdrop-filter: none;
+}
+
+/* ── 面板：斜切毛玻璃 ─────────────────────────────────────────────── */
+.ss-hud .ss-hud-panel {
+  --mh-cut: 18px;
+  --mh-edge: color-mix(in srgb, var(--_a) 40%, transparent);
+  --mh-fill: rgba(5, 14, 25, 0.86);
+  --mh-fill-image: linear-gradient(180deg, rgba(10, 26, 44, 0.8) 0%, rgba(4, 11, 20, 0.9) 100%);
+  position: relative;
+  filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.5));
+}
+/* 面板自己带 filter，是 backdrop root：这层毛玻璃只模糊面板内部，看不出效果，关掉省一次离屏合成 */
+.ss-hud .ss-hud-panel::after {
+  backdrop-filter: none;
+}
+
+/* ── 表单行：左标签（中文 / 英文小字 / 说明，逐行叠放），右控件 ──────── */
+.ss-hud .ss-hud-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  align-items: center;
+  gap: 6px 20px;
+  min-height: 50px;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--_a-30);
+}
+.ss-hud .ss-hud-field__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.ss-hud .ss-hud-field__label {
+  font-size: 14.5px;
+  letter-spacing: 0.06em;
+  color: #e4f3ff;
+}
+.ss-hud .ss-hud-field__sub {
+  font-family: var(--ss-home-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--_a);
+  opacity: 0.8;
+}
+.ss-hud .ss-hud-field__hint {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #8fb0c6;
+  overflow-wrap: anywhere;
+}
+.ss-hud .ss-hud-field__control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+/* 下拉 / 滑杆 / 输入框撑满控件列；开关保持自身宽度靠右 */
+.ss-hud .ss-hud-field__control > .mh-field,
+.ss-hud .ss-hud-field__control > .mh-slider,
+.ss-hud .ss-hud-field__control > .mh-input-shell {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── 纵向页签 ─────────────────────────────────────────────────────── */
+.ss-hud .ss-hud-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── 提示框正文 ───────────────────────────────────────────────────── */
+.ss-hud .ss-hud-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+}
+.ss-hud .ss-hud-notice__text {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-left: 14px;
+  border-left: 2px solid var(--_a);
+  font-size: 15px;
+  line-height: 1.7;
+  color: #dcebf7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ss-hud .ss-hud-notice[data-tone="warn"] .ss-hud-notice__text {
+  border-left-color: #ffb454;
+}
+.ss-hud .ss-hud-notice[data-tone="danger"] .ss-hud-notice__text {
+  border-left-color: var(--_danger);
+}
+.ss-hud .ss-hud-notice__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ── 浮窗框：标题 + 渐隐分隔线 + 正文 ─────────────────────────────── */
+.ss-hud .ss-hud-frame {
+  display: flex;
+  flex-direction: column;
+  /* basis 用 auto：浮窗里照常撑满 / 可压缩，横向居中摆放时又不会把 width 顶掉 */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ss-hud .ss-hud-frame__head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 18px 0;
+}
+.ss-hud .ss-hud-frame__title {
+  color: var(--_a);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 18px var(--_a-30);
+}
+.ss-hud .ss-hud-frame__meta {
+  color: #89b0c8;
+  font-family: var(--ss-home-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.ss-hud .ss-hud-frame__rule {
+  flex: none;
+  position: relative;
+  height: 1px;
+  margin: 8px 18px 0;
+  background: linear-gradient(90deg, var(--_a) 0%, var(--_a-30) 38%, transparent 100%);
+}
+.ss-hud .ss-hud-frame__rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 64px;
+  height: 3px;
+  background: var(--_a);
+  box-shadow: 0 0 12px var(--_a);
+}
+.ss-hud .ss-hud-frame__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 18px 16px;
+}
+
+/* ── monohud 表单控件的尺寸收一收（颜色已由 .ss-hud 的令牌接管）────── */
+.ss-hud .mh-select-trigger,
+.ss-hud .mh-input-shell {
+  height: 34px;
+}
+/* 输入框在横向弹性行里撑满剩余宽度 */
+.ss-hud .mh-input-shell {
+  flex: 1;
+  min-width: 0;
+}
+.ss-hud .mh-item {
+  min-height: 32px;
+  font-size: 13.5px;
+}
+
+@keyframes ss-hud-rise {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+/* ── 横向页签 ─────────────────────────────────────────────────────── */
+.ss-hud .ss-hud-tabbar {
+  display: flex;
+  gap: 6px;
+}
+.ss-hud .ss-hud-tab {
+  --mh-cut: 7px;
+  --mh-edge: var(--_a-30);
+  --mh-fill: rgba(6, 18, 32, 0.5);
+  --mh-fill-image: none;
+  --mh-lock-color: var(--_a);
+  width: auto;
+  height: 34px;
+  padding-inline: 16px;
+  gap: 10px;
+  font-family: var(--ss-font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--mh-fg-muted);
+  transition: color 140ms linear;
+}
+.ss-hud .ss-hud-tab:hover:not([data-disabled]) {
+  --mh-edge: var(--_a-55);
+  color: var(--mh-fg);
+}
+.ss-hud .ss-hud-tab[data-selected] {
+  --mh-edge: var(--_a);
+  /* 填充必须不透明：monohud 的边层垫在底色下面，半透明的填充会把整块边色透出来 */
+  --mh-fill: color-mix(in srgb, var(--_a) 16%, #06121f);
+  --mh-fill-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--_a) 40%, #06121f),
+    color-mix(in srgb, var(--_a) 12%, #06121f)
+  );
+  color: #ffffff;
+}
+.ss-hud .ss-hud-tab__sub {
+  font-family: var(--ss-home-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.ss-hud .ss-hud-tab[data-selected] .ss-hud-tab__sub {
+  color: var(--_a);
+  opacity: 1;
+}
+
+/* ── 数据块列表：标签在上、正文在下（monohud 默认是左标签 + 右对齐等宽值，放长简介不好读）── */
+.ss-hud .ss-hud-datalist {
+  min-width: 280px;
+  font-size: 12.5px;
+}
+.ss-hud .ss-hud-datalist .mh-datalist__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding-block: 7px;
+}
+.ss-hud .ss-hud-datalist .mh-datalist__row:last-child {
+  background: none;
+  padding-bottom: 2px;
+}
+.ss-hud .ss-hud-datalist dt {
+  font-family: var(--ss-home-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: var(--_a);
+  opacity: 0.85;
+}
+.ss-hud .ss-hud-datalist dd {
+  font-family: var(--ss-font);
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-align: start;
+  white-space: pre-line;
+  color: var(--mh-fg);
+}
+.ss-hud .ss-hud-datalist .mh-datalist__row[data-tone="accent"] dd {
+  color: var(--_a);
+}
+
+/* ── 物品简介卡：全息投影质感 ───────────────────────────────────────
+   外框是 monohud 的 Panel（切角、标题缺口、刻度、角标、斜纹）；这里换成半透明扫描线底、
+   主题色辉光、自上而下的扫描光带和轻微闪烁。「减少动态效果」下动画关闭。 */
+.ss-hud .ss-hud-dossier {
+  --mh-frame-fill: rgba(5, 16, 28, 0.9);
+  --mh-frame-line: color-mix(in srgb, var(--_a) 72%, transparent);
+  --mh-frame-accent: var(--_a);
+  /* 固定宽度，长简介在卡片里换行；放不下时退到弹层给的可放宽度 */
+  width: 380px;
+  max-width: var(--available-width, 100vw);
+  filter: drop-shadow(0 0 14px var(--_a-55));
+  animation: ss-hud-holo-flicker 5.2s steps(1, end) infinite;
+}
+/* Provider 用的是 minimal 细节（默认不画这些线稿），简介卡把它们打开 */
+.ss-hud .ss-hud-dossier .mh-frame__detail,
+.ss-hud .ss-hud-dossier .mh-panel__head::after {
+  display: block;
+}
+.ss-hud .ss-hud-dossier .mh-panel {
+  position: relative;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--_a) 26%, #ffffff);
+  text-shadow: 0 0 9px var(--_a-55);
+}
+.ss-hud .ss-hud-dossier .mh-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--_a) 12%, transparent) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--_a) 20%, transparent), transparent 72%);
+}
+.ss-hud .ss-hud-dossier .mh-panel__title {
+  font-size: 15px;
+  color: #ffffff;
+}
+.ss-hud .ss-hud-dossier .mh-panel__meta {
+  color: var(--_a);
+}
+.ss-hud .ss-hud-dossier .mh-panel__body {
+  padding-top: 14px;
+}
+.ss-hud .ss-hud-dossier .ss-hud-datalist {
+  min-width: 0;
+}
+/* 定位一行回到 demo 的样子：标签在左、值在右 */
+.ss-hud .ss-hud-dossier .mh-datalist__row:has(.ss-hud-dossier__role) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ss-hud .ss-hud-dossier .mh-datalist__row:has(.ss-hud-dossier__role) dd {
+  text-align: end;
+}
+.ss-hud .ss-hud-dossier__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--_a) 10%, transparent) 55%,
+    color-mix(in srgb, var(--_a) 34%, transparent)
+  );
+  translate: 0 -100%;
+  animation: ss-hud-holo-scan 3.4s linear infinite;
+}
+@keyframes ss-hud-holo-scan {
+  to {
+    translate: 0 240%;
+  }
+}
+@keyframes ss-hud-holo-flicker {
+  0%,
+  41%,
+  43%,
+  67%,
+  69%,
+  100% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.74;
+  }
+  68% {
+    opacity: 0.88;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-hud .ss-hud-dossier,
+  .ss-hud .ss-hud-dossier__scan {
+    animation: none;
+  }
+}
+/* 提示框里装的是简介卡时，外壳让位：简介卡自己带全息边框与辉光 */
+.ss-hud .mh-tooltip:has(.ss-hud-dossier) {
+  --mh-edge: transparent;
+  --mh-fill: transparent;
+  --mh-fill-image: none;
+  padding: 0;
+  max-width: none;
+  background: none;
+}
+
+/* ── 命令菜单（ESC 菜单）：monohud 的 Panel 外框（切角、标题缺口、刻度、角标、斜纹）+ 一列按钮 ───────
+   Provider 用的是 minimal 细节（默认不画这些线稿），菜单把它们打开；按钮沿用四档语气，这里只收尺寸与间距。 */
+.ss-hud .ss-hud-menu {
+  --mh-frame-fill: rgba(5, 14, 25, 0.94);
+  --mh-frame-line: color-mix(in srgb, var(--_a) 42%, transparent);
+  --mh-frame-accent: var(--_a);
+  /* 400px：最长的「保存并返回主菜单」+ SAVE & EXIT 不折行 */
+  width: 400px;
+  max-width: calc(100vw - 36px);
+  filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.5));
+}
+.ss-hud .ss-hud-menu .mh-frame__detail,
+.ss-hud .ss-hud-menu .mh-panel__head::after {
+  display: block;
+}
+.ss-hud .ss-hud-menu .mh-panel__title {
+  font-family: var(--ss-font);
+  font-size: 19px;
+  letter-spacing: 0.1em;
+  color: var(--_a);
+  text-shadow: 0 0 18px var(--_a-30);
+}
+.ss-hud .ss-hud-menu .mh-panel__meta {
+  color: var(--_a);
+  opacity: 0.8;
+}
+.ss-hud .ss-hud-menu .mh-panel__body {
+  padding: 14px 20px 20px;
+}
+.ss-hud .ss-hud-menu .ss-hud-btn {
+  --_h: 40px;
+  --_fs: 15px;
+}
+.ss-hud .ss-hud-menu .ss-hud-btn--hero {
+  --_h: 50px;
+  --_fs: 17px;
+}
+/* 主操作之后、危险操作之前各留一段分组间距 */
+.ss-hud .ss-hud-menu .ss-hud-btn + .ss-hud-btn {
+  margin-top: 4px;
+}
+.ss-hud .ss-hud-menu .ss-hud-btn--hero + .ss-hud-btn,
+.ss-hud .ss-hud-menu .ss-hud-btn--danger {
+  margin-top: 12px;
+}
+
+/* 悬停提示：长简介要能换行；底色要实（monohud 默认用 30% 主题色，背后的字会透出来） */
+.ss-hud .mh-tooltip {
+  --mh-fill: rgba(6, 18, 32, 0.98);
+  --mh-edge: var(--_a-55);
+  padding: 8px 14px 10px;
+  max-width: 360px;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+
+/* 单独指定主题色的控件（名册里每位指挥官的头像格）：派生色要跟着重算 */
+.ss-hud .ss-hud-accent {
+  --_a-12: color-mix(in srgb, var(--_a) 12%, transparent);
+  --_a-30: color-mix(in srgb, var(--_a) 30%, transparent);
+  --_a-55: color-mix(in srgb, var(--_a) 55%, transparent);
+}
+
+/* ── 头像格 ───────────────────────────────────────────────────────── */
+.ss-hud .ss-hud-portrait {
+  --mh-cut: 7px;
+  --mh-edge: var(--_a-55);
+  --mh-fill: rgba(5, 14, 25, 0.86);
+  --mh-fill-image: linear-gradient(180deg, var(--_a-12), transparent 70%);
+  --mh-lock-color: var(--_a);
+  flex: none;
+  min-width: 0;
+  padding: 3px;
+}
+.ss-hud .ss-hud-portrait:hover:not([data-disabled]) {
+  --mh-edge: var(--_a);
+}
+.ss-hud .ss-hud-portrait[data-selected] {
+  --mh-edge: var(--_a);
+  --mh-fill: var(--_a-30);
+  filter: drop-shadow(0 0 12px var(--_a-55));
+}
+/* 画片跟着外壳的斜切裁一遍，不然方角会戳出斜切之外 */
+.ss-hud .ss-hud-portrait__art {
+  display: block;
+  clip-path: polygon(
+    var(--mh-cut) 0,
+    100% 0,
+    100% calc(100% - var(--mh-cut)),
+    calc(100% - var(--mh-cut)) 100%,
+    0 100%,
+    0 var(--mh-cut)
+  );
+  transition: opacity 160ms linear;
+}
+.ss-hud .ss-hud-portrait[data-locked] .ss-hud-portrait__art {
+  opacity: 0.5;
+  filter: saturate(0.6);
+}
+.ss-hud .ss-hud-portrait__lock {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: flex;
+  padding: 3px;
+  color: var(--ss-home-ink);
+  background: var(--_a);
+}
+
+/* ── 图标格 ───────────────────────────────────────────────────────── */
+.ss-hud .ss-hud-tile {
+  --mh-cut: 5px;
+  --mh-edge: var(--_a-30);
+  --mh-fill: rgba(6, 18, 32, 0.67);
+  --mh-fill-image: none;
+  --mh-lock-color: var(--_a);
+  flex: none;
+  min-width: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.ss-hud .ss-hud-tile--wide {
+  width: 150px;
+  height: 46px;
+  padding: 0 10px 0 6px;
+  gap: 8px;
+  justify-content: flex-start;
+}
+.ss-hud .ss-hud-tile:hover:not([data-disabled]) {
+  --mh-edge: var(--_a);
+  --mh-fill: rgba(12, 36, 56, 0.86);
+}
+.ss-hud .ss-hud-tile__icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.ss-hud .ss-hud-tile--wide .ss-hud-tile__icon {
+  width: 32px;
+  height: 32px;
+}
+.ss-hud .ss-hud-tile__text {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-align: left;
+  white-space: normal;
+  color: #e6f5ff;
+}
+
+/* 300% 宽的光带从左往右扫过一次，然后停住 */
+@keyframes ss-hud-sweep {
+  0%,
+  62% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}

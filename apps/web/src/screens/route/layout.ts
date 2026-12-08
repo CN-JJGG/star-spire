@@ -9,11 +9,11 @@ import type { ChartNode } from "../../protocol/frames";
 /* ───────────── RouteNode.cs:9-16 尺寸 ───────────── */
 
 export const NodeDiameter = 86;
-const StatusWidth = 49;
-const NameWidth = 108;
-export const NodeWidth = StatusWidth + NodeDiameter + NameWidth + 2;
-/** RouteNode.cs:12 —— 连线端点落在圆心 */
-export const CenterOffset = StatusWidth + NodeDiameter / 2 + 1;
+/** 名牌宽度：状态标签挪进名牌里，整块宽度都给关卡名（名字要显示完整，不截断） */
+const NameWidth = 157;
+export const NodeWidth = NodeDiameter + NameWidth + 2;
+/** RouteNode.cs:12 —— 连线端点落在圆心；星球贴着节点框左沿 */
+export const CenterOffset = NodeDiameter / 2 + 1;
 /** RouteChart.cs:159 —— 层间距 */
 export const LayerPitch = 165;
 

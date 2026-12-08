@@ -1,10 +1,10 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Frame } from "../protocol/frames";
 import { routeFrame, type ScreenName, type ViewState } from "./frameRoutes";
 
 /**
- * 帧驱动跳转（FrameRouter 的脑）。渲染期至多 navigate 一次，没有状态，不引状态库。
+ * 帧驱动跳转（FrameRouter 的脑）。提交后消费路由帧，没有状态，不引状态库。
  *
  * 深链保护：基线只有 EnterCampaign 里那台帧循环（BridgeWindow.xaml.cs:51-117）处理帧，
  * 所以 /session/:run/* 之外的路径（/home、/setup、/saves、/settings）一律不响应。
@@ -25,17 +25,23 @@ const PAGE: Partial<Record<ScreenName, string>> = {
 export function useScreenNav(frame: Frame | null) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  // 上一帧 seq + 上一目标路由：同一帧、同一目标都不重跳。
-  const last = useRef("");
-  if (!frame) return;
-  // 出图/探针用：带 ?probe=1 时不跳，否则一有 route 帧就会被拽回星图，单屏截不到
-    if (new URLSearchParams(search).has("probe")) return;
-  const session = /^\/session\/([^/]+)/.exec(pathname);
-  if (!session) return;
-  const page = PAGE[routeFrame(frame, {} as ViewState).screen];
-  const href = page ? `/session/${session[1]}/${page}` : "";
-  const seen = `${frame.seq} ${href}`;
-  if (!href || href === pathname || seen === last.current) return;
-  last.current = seen;
-  navigate(href);
+  const last = useRef<Frame | null>(null);
+  useEffect(() => {
+    if (!frame) {
+      last.current = null;
+      return;
+    }
+    // 浮窗路由暂不切屏，回到旅程后再消费；探针禁止帧驱动跳转。
+    if (pathname.endsWith("/saves") || new URLSearchParams(search).has("probe")) return;
+    const session = /^\/session\/([^/]+)/.exec(pathname);
+    if (!session) return;
+    const page = PAGE[routeFrame(frame, {} as ViewState).screen];
+    if (!page) return;
+    const href = `/session/${session[1]}/${page}`;
+    // 就算当前已经在目标屏，也要消费该帧；否则手动导航到商店等屏时会被旧帧拉回。
+    // 历史记录恢复的旧 story 路由是例外：它已被新 route 帧清空，必须恢复星图。
+    if (frame === last.current && !(page === "route" && pathname.endsWith("/story"))) return;
+    last.current = frame;
+    if (href !== pathname) navigate(href, { replace: true });
+  }, [frame, pathname, search, navigate]);
 }

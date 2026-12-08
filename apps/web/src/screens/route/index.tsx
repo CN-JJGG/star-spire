@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Caption } from "../../ui";
 import { useSession } from "../../session/client";
+import { useJourneyMenu } from "../../shell/useJourneyMenu";
 import { useFrames } from "../../session/store";
 import { api } from "../../session/http";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
@@ -10,6 +11,7 @@ import type { RouteFrame } from "../../protocol/frames";
 import { RouteChart } from "./Chart";
 import { Hud, RaceDock } from "./Hud";
 import { openWiki } from "../console/wiki";
+import { openConsole } from "../console";
 import { useAudio } from "../../audio/useAudio";
 
 /**
@@ -18,7 +20,7 @@ import { useAudio } from "../../audio/useAudio";
  *
  * 54 顶栏是**全局常显**的（xaml:54；市场 / 背包 / 设施是 MainViews 的兄弟，RowSpan=2 + Margin 0,54,0,0），
  * 所以 <Hud/> 从 ./Hud 单独导出，任何「有旅程在跑」的屏幕都能复用。
- * RaceDock 的动作由它自己发（RouteHud.cs:74 的 sector / 各屏的 shop / inventory …），换屏由本屏给。
+ * RaceDock 导航由本屏切换，商店由目标屏请求数据，其他设施仍按各自入口发送动作。
  */
 export default function RouteScreen() {
   const { run = "" } = useParams();
@@ -30,6 +32,15 @@ export default function RouteScreen() {
   const frame = route as RouteFrame | null;
   const [title, setTitle] = useState("当前旅程");
   const giftOpened = useRef(false);
+  const onConsole = openConsole;
+  const onSettings = () => navigate("/settings");
+  const openMenu = useJourneyMenu({
+    journey: frame ? { running: frame.running, onSaves: () => navigate(`/session/${encodeURIComponent(run)}/saves`, { state: { saveFrom: `/session/${encodeURIComponent(run)}/route` } }) } : undefined,
+    onConsole,
+    onSettings,
+    onReturnHome: () => navigate("/home"),
+    shortcut: !!frame,
+  });
 
   /**
    * ChartTitle 要的是存档名：BridgeWindow.xaml.cs:83 的 RenderRoute(msg, save.Name, running)。
@@ -77,12 +88,9 @@ export default function RouteScreen() {
         title={title}
         /** BridgeWindow.xaml.cs:92 —— running 时顶栏右侧的状态字 */
         status={frame.running ? "关卡启动中或进行中" : ""}
-        onConsole={() => navigate(`/session/${run}/console`)}
-        /** OptionsDialog.cs:188 读取分存档 → SaveBrowser（SaveBrowser.cs） */
-        onSaves={() => navigate(`/session/${run}/saves`)}
-        onReturnHome={() => navigate("/home")}
-        /* BridgeWindow.xaml:71-73 —— 这三颗常驻可用；不给回调就是永久禁用 */
-        onSettings={() => navigate("/settings")}
+        onMenu={openMenu}
+        onConsole={onConsole}
+        onSettings={onSettings}
         onWiki={() => openWiki()}
         audioLabel={audio.muted ? "开声" : "静音"}
         onAudio={() => audio.toggle()}
@@ -102,7 +110,7 @@ export default function RouteScreen() {
           send(preview ? ({ action: "preview", mission } as unknown as Action) : { action: "select", mission });
         }}
       />
-      {/* RaceDock 已经按导航钮发过动作（RouteHud.cs:19-22），这里只负责换屏 */}
+      {/* 底栏只负责导航至商店，商店自行请求快照；其余入口按原行为发送动作。 */}
       <RaceDock frame={frame} onNavigate={(screen) => navigate(`/session/${run}/${screen}`)} />
     </div>
   );

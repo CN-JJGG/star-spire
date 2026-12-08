@@ -127,15 +127,30 @@ export const BIO: Record<string, [string, string, string]> = {
   ],
 };
 
-/** CommanderLobby.cs:68-75 —— 六套取色，缺省 #5CB8FF。 */
+/**
+ * 六套取色（基线 CommanderLobby.cs:68-75，缺省 #5CB8FF），按需求改了四处：
+ * 雷诺与阿塔尼斯对调；斯托科夫从青绿改成紫色主题，比凯瑞甘的紫深一档；蒙斯克从橘红改成暗红。
+ */
 export const ACCENT: Record<string, [number, number, number]> = {
-  mengsk: [232, 108, 84],
-  stukov: [80, 221, 168],
+  mengsk: [172, 30, 40],
+  stukov: [142, 79, 214],
   kerrigan: [202, 122, 245],
   dehaka: [142, 224, 90],
-  artanis: [104, 212, 255],
-  raynor: [92, 184, 255],
+  artanis: [92, 184, 255],
+  raynor: [104, 212, 255],
 };
+
+/**
+ * 这一局的主题色与压在它上面的字色：按指挥官取 ACCENT，认不出来用 CommanderLobby.cs:68-75 的缺省 #5CB8FF。
+ * 字色按 WCAG 相对亮度挑 —— 暗色主题（蒙斯克的暗红、斯托科夫的深紫）上深墨字看不清，换浅字；
+ * 亮色主题不返回字色（保持页面默认的 --ss-home-ink）。
+ */
+export function accentOf(id: string): { accent: string; ink?: string } {
+  const rgb = ACCENT[id] ?? [92, 184, 255];
+  const linear = rgb.map((v) => v / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  return { accent: `rgb(${rgb.join(",")})`, ...(luminance < 0.18 ? { ink: "var(--ss-home-ink-on-dark)" } : null) };
+}
 
 /** CommanderLobby.cs:79 —— 头像格与阵营栏用的单族；stukov 是双族（CommanderLobby.cs:95-98）。 */
 export const raceOf = (id: string) =>

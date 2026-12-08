@@ -1,0 +1,180 @@
+/* 凯瑞甘 · 进化链 —— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
+.kr-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1180px) {
+  .kr-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.kr-evo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kr-evo-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.kr-evo-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ck-accent);
+}
+.kr-evo-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ck-fg-dim);
+}
+.kr-evo-stats {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+}
+.kr-evo-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+.kr-art {
+  align-self: stretch;
+}
+
+/* 进化链：一根脊线串起六节属性，点数是节点上的珠子 */
+.kr-chain {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kr-chain::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(var(--ck-accent-rgb), 0.65) 8%, rgba(var(--ck-accent-rgb), 0.65) 92%, transparent);
+}
+.kr-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(120px, 150px) minmax(160px, 200px) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0 11px 30px;
+  border-bottom: 1px solid var(--ck-line);
+}
+.kr-node:last-child {
+  border-bottom: 0;
+}
+.kr-dot {
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 2px solid var(--ck-line-strong);
+  background: var(--ck-bg);
+  transition: background 200ms var(--ck-ease), border-color 200ms var(--ck-ease), box-shadow 200ms var(--ck-ease);
+}
+.kr-node[data-on="true"] .kr-dot {
+  border-color: var(--ck-gold);
+  background: var(--ck-gold);
+  box-shadow: 0 0 14px rgba(var(--ck-accent-rgb), 0.9);
+}
+.kr-node-name {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.kr-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ck-fg);
+}
+.kr-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.kr-pip {
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid var(--ck-line-strong);
+}
+.kr-pip[data-on="true"] {
+  border-color: var(--ck-gold);
+  background: var(--ck-gold);
+  box-shadow: 0 0 8px rgba(var(--ck-accent-rgb), 0.6);
+}
+.kr-node-num {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.kr-delta {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ck-fg-mute);
+  transition: color 200ms var(--ck-ease);
+}
+.kr-node[data-on="true"] .kr-delta {
+  color: var(--ck-accent);
+}
+.kr-step {
+  font-size: 12px;
+  color: var(--ck-fg-dim);
+  white-space: nowrap;
+}
+.kr-node-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.kr-node-ctl {
+  display: flex;
+  gap: 6px;
+}
+
+.kr-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kr-shelf-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.kr-shelf-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ck-accent);
+}
+.kr-shelf-sub {
+  font-size: 12px;
+  color: var(--ck-fg-dim);
+}
+.kr-shelf-chip {
+  margin-left: auto;
+}

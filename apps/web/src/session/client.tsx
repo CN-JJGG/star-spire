@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import type { Action } from "../protocol/actions";
 import type { Frame } from "../protocol/frames";
-import { clearPendingSlot } from "../shell/pendingSlot";
 import { FIXTURE_SCRIPT, createFixturePlayer, isFixturesEnabled } from "../fixtures";
 import { connectSession, type ConnectStatus, type SessionHandle } from "./connect";
 import { frames } from "./store";
@@ -22,14 +21,20 @@ const SessionContext = createContext<SessionApi | null>(null);
 export function SessionProvider({
   run,
   slot,
+  loadKey,
+  onOpenError,
   children,
 }: {
   run: string;
   slot?: string;
+  loadKey?: string;
+  onOpenError?: (message: string) => void;
   children: ReactNode;
 }) {
   const handle = useRef<SessionHandle | null>(null);
   const statusRef = useRef<ConnectStatus>("idle");
+  const openError = useRef(onOpenError);
+  openError.current = onOpenError;
 
   useEffect(() => {
     // 没有 run 就没有会话：/home、/saves、/settings 不该白开一个后端进程。
@@ -43,27 +48,27 @@ export function SessionProvider({
     void connectSession({
       run,
       slot,
+      onOpenError: loadKey ? (message) => { if (!disposed) openError.current?.(message); } : undefined,
       fixtures: isFixturesEnabled() ? createFixturePlayer(FIXTURE_SCRIPT) : undefined,
-      onFrame: (frame: Frame) => frames.push(frame),
+      onFrame: (frame: Frame) => { if (!disposed) frames.push(frame); },
       onStatus: (s) => {
+        if (disposed) return;
         statusRef.current = s;
         frames.setConnected(s === "live" || s === "fixtures");
       },
     }).then((h) => {
       if (disposed) {
-        void h.close();
+        void h.close().catch(() => undefined);
       } else {
         handle.current = h;
-        // 槽位已经交给后端（BridgeWindow.xaml.cs:121-123 的 argv[2]），一次性键用完即清
-        clearPendingSlot();
       }
     });
     return () => {
       disposed = true;
-      void handle.current?.close();
+      void handle.current?.close().catch(() => undefined);
       handle.current = null;
     };
-  }, [run, slot]);
+  }, [run, slot, loadKey]);
 
   const api = useMemo<SessionApi>(
     () => ({
@@ -72,6 +77,7 @@ export function SessionProvider({
       },
       close: async () => {
         await handle.current?.close();
+        frames.reset();
       },
       get status() {
         return statusRef.current;

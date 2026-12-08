@@ -33,21 +33,33 @@ def prerequisites(s,name):
 def current_stock(s,ctx):
     return set(s.state(ctx).get('shop_stock',[]))
 
-def allowed(s,ctx,name,stock=None):
+def allowed(s,ctx,name,stock=None,*,owned=None):
     required=prerequisites(s,name)
     if not required:return True
-    owned=s._logic_owned_item_counts(ctx)
+    if owned is None:owned=s._logic_owned_item_counts(ctx)
     if name in ("Primal Zergling", "Primal Hydralisk"):
         return any(owned.get(n,0)>0 for n in required)
-    visible=current_stock(s,ctx) if stock is None else set(stock)
+    if stock is None:
+        visible = current_stock(s,ctx)
+    else:
+        visible = stock if isinstance(stock, (set, frozenset)) else set(stock)
     return any(owned.get(n,0)>0 or n in visible for n in required)
 
 def sample_units(s,ctx,rng,pool,count,stock=()):
-    remaining=sorted(set(pool));picked=[]
-    while len(picked)<count:
-        eligible=[n for n in remaining if allowed(s,ctx,n,list(stock)+picked)]
-        if not eligible:break
-        name=rng.choice(eligible);picked.append(name);remaining.remove(name)
+    remaining = sorted(set(pool))
+    if not remaining or count <= 0:
+        return []
+    owned = s._logic_owned_item_counts(ctx)
+    visible = set(stock)
+    picked = []
+    while remaining and len(picked) < count:
+        eligible = [n for n in remaining if allowed(s, ctx, n, visible, owned=owned)]
+        if not eligible:
+            break
+        name = rng.choice(eligible)
+        picked.append(name)
+        remaining.remove(name)
+        visible.add(name)
     return picked
 
 def initialize_opening(s,ctx):

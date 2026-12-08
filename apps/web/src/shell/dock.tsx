@@ -1,5 +1,8 @@
 import type { RouteFrame } from "../protocol/frames";
-import { RaceDock } from "../screens/route/Hud";
+import { useSession } from "../session/client";
+import { accentOf } from "../screens/setup/data";
+import { DockBar, DockButton } from "../ui/dock";
+import { skinOf } from "../ui/dock/skins";
 import type { ScreenName } from "./frameRoutes";
 
 /**
@@ -12,6 +15,8 @@ import type { ScreenName } from "./frameRoutes";
  *
  * 星图屏自带 <RaceDock/>；这条路由壳只给「从星图跳过去的那些屏」补上同一条，
  * 免得玩家进了商店就出不来。
+ *
+ * RaceDock 的实现住在这里（六屏共用的全局外框）；screens/route/Hud.tsx 只转发导出名。
  */
 export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal";
 
@@ -40,4 +45,83 @@ export function JourneyDock({ frame, screen, onNavigate }: JourneyDockProps) {
   const active = dockActive(screen);
   if (!frame || active === null) return null;
   return <RaceDock frame={frame} active={active} onNavigate={onNavigate} />;
+}
+
+/* ───────────── RaceDock（RouteHud.cs:14-22 DockSelection + xaml:466-470） ───────────── */
+
+export type DockScreen = "route" | "shop" | "inventory" | "facility" | "mengsk";
+
+export interface RaceDockProps {
+  frame: RouteFrame;
+  /** 当前停在哪一屏（WPF 的 selectedDock）：默认星图 */
+  active?: "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy";
+  /** 换屏由屏幕给：这一层不认识路由（避免 screens/routes.tsx 的循环依赖） */
+  onNavigate?: (screen: DockScreen) => void;
+}
+
+/** Facility.cs:13-21 —— FacilityTitle（空串表示这一屏不存在） */
+export function facilityTitle(commander: string): string {
+  switch (commander) {
+    case "dehaka":
+      return "原始进化腔";
+    case "stukov":
+      return "斯托科夫进化腔";
+    case "raynor":
+      return "佣兵事务所";
+    case "kerrigan":
+      return "凯瑞甘进化腔";
+    case "artanis":
+      return "光影议会";
+    case "mengsk":
+      return "帝国指挥所";
+    default:
+      return "";
+  }
+}
+
+export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
+  const send = useSession().send;
+  const mengsk = frame.commander === "mengsk";
+  const facility = facilityTitle(frame.commander);
+  const pending = frame.mengskPending; // session.py:396 —— 无蒙斯克时后端自己给 0
+  const theme = accentOf(frame.commander);
+
+  /** 其他入口先发送对应动作。商店由目标页面统一请求新报价。 */
+  const go = (screen: DockScreen, send_: () => void) => {
+    send_();
+    onNavigate?.(screen);
+  };
+
+  /** RouteHud.cs:20-22 —— 选中 lit，其余 idle；外观由 ui/dock.tsx 的 DockButton 表达 */
+  return (
+    <DockBar maxWidth={mengsk ? 1080 : 832} accent={theme.accent} ink={theme.ink} skin={skinOf(frame.commander)}>
+      <DockButton index="01" active={active === "map"} onClick={() => go("route", () => send({ action: "refresh" }))}>
+        星图
+      </DockButton>
+      <DockButton index="02" active={active === "shop"} onClick={() => { if (active !== "shop") onNavigate?.("shop"); }}>
+        商店
+      </DockButton>
+      <DockButton index="03" active={active === "inventory"} onClick={() => go("inventory", () => send({ action: "inventory" }))}>
+        军备库
+      </DockButton>
+      {facility && (
+        <DockButton index="04" active={active === "facility"} onClick={() => go("facility", () => send({ action: "facility" }))}>
+          {facility}
+        </DockButton>
+      )}
+      {/* 只要这一局是蒙斯克，或者当前就站在帝国指挥所里，两条主线都要有入口；
+          否则进了帝国政策就没有回到帝国财政的路（RouteHud.cs:63 的六钮里有这两个）。 */}
+      {(mengsk || active === "fiscal" || active === "policy") && (
+        <DockButton index="05" active={active === "fiscal"} onClick={() => go("mengsk", () => send({ action: "mengsk_fiscal" }))}>
+          帝国财政
+        </DockButton>
+      )}
+      {(mengsk || active === "fiscal" || active === "policy") && (
+        /* RouteHud.cs:63 —— 有待领取时「帝国政策 (n)」 */
+        <DockButton index="06" active={active === "policy"} onClick={() => go("mengsk", () => send({ action: "mengsk_policy" }))}>
+          {pending > 0 ? `帝国政策 (${pending})` : "帝国政策"}
+        </DockButton>
+      )}
+    </DockBar>
+  );
 }

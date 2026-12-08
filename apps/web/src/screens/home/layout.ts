@@ -1,5 +1,6 @@
 /**
- * HomeMenu.cs:50-84 —— HomeSizeChanged 的响应式算式，逐条照抄，不估。
+ * HomeMenu.cs:50-84 —— HomeSizeChanged 的响应式算式（窗口边距 / 控制台 / 星体逐条照抄）。
+ * 主菜单自己的行高、间距、字号是美化版新加的：按窗口高度等比缩放，矮窗口也不会溢出。
  * 返回的是 WPF 设备无关像素，前端 1:1 当 px 用（SOURCE-GUIDE §4.4）。
  * 窗口没尺寸时返回 null：HomeMenu.cs:51 的 `if (HomeLayout==null || e.NewSize.Width<=0) return;`。
  */
@@ -13,22 +14,27 @@ export interface HomeMetrics {
   consoleHeight: number;
   /** HomeMenu.cs:60 —— Brief.FontSize / LineHeight。 */
   brief: { fontSize: number; lineHeight: number };
-  /** HomeMenu.cs:61 —— HomeBrand / StartActions / HomeTools 的 Width。 */
+  /** HomeMenu.cs:61 —— HomeBrand 的 Width 上限。 */
   columnWidth: number;
   /** HomeMenu.cs:62 —— TitleArt.Height。 */
   titleHeight: number;
+  /** 标题图的显示宽：按原图比例算，不够放才收进列宽。 */
+  titleWidth: number;
   /** HomeMenu.cs:63-64 —— HomeSubtitle。 */
   subtitle: { fontSize: number; marginTop: number };
-  /** HomeMenu.cs:65 —— StartActions.Margin.Top。 */
-  startMarginTop: number;
-  /** HomeMenu.cs:66-67 —— NewJourney。 */
-  newJourney: { height: number; fontSize: number };
-  /** HomeMenu.cs:68-70 —— ReadJourney。 */
-  readJourney: { marginTop: number; height: number; fontSize: number };
-  /** HomeMenu.cs:71-74 —— HomeTools 里每一行。 */
-  toolLink: { fontSize: number; height: number };
-  /** HomeMenu.cs:75-78 —— QuitLink。 */
-  quit: { fontSize: number; width: number; height: number; marginBottom: number };
+  /** 主菜单：距标题块顶部的偏移、列宽、行距与三档行高 / 字号。 */
+  menu: {
+    top: number;
+    width: number;
+    gap: number;
+    sectionGap: number;
+    heroHeight: number;
+    heroFontSize: number;
+    actionHeight: number;
+    actionFontSize: number;
+    rowHeight: number;
+    rowFontSize: number;
+  };
   /** HomeMenu.cs:79-80 —— World（3D 行星）的边长与 Canvas 定位。 */
   world: { size: number; left: number; top: number };
   /** HomeMenu.cs:81 —— Moon。 */
@@ -41,15 +47,23 @@ export interface HomeMetrics {
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
+/** 标题图 1855×848 —— 显示宽度按这个比例算，图才不会变形或缩在列里。 */
+const TITLE_ASPECT = 1855 / 848;
+/** home.css 里 .ss-home__subtitle 的 line-height，菜单顶要按它往下让。 */
+const SUBTITLE_LINE = 1.5;
+
 export function homeMetrics(width: number, height: number): HomeMetrics | null {
   if (!(width > 0) || !(height > 0)) return null;
   const compact = width < 1024 || height < 615; // HomeMenu.cs:53
   const safeWidth = Math.min(width, height * 2.05); // HomeMenu.cs:54
   const inset = Math.max(0, (width - safeWidth) / 2); // HomeMenu.cs:55
-  const newJourneyHeight = clamp(height * 0.056, 32, 82); // HomeMenu.cs:66
-  const readJourneyFontSize = clamp(height * 0.0175, 15, 25); // HomeMenu.cs:70
   const worldSize = Math.min(height * 1.2, safeWidth * 0.65); // HomeMenu.cs:79
   const moonSize = clamp(height * 0.095, 36, 128); // HomeMenu.cs:81
+  const briefFontSize = clamp(safeWidth / 91, 14, 21); // HomeMenu.cs:60
+  const columnWidth = safeWidth * 0.36; // HomeMenu.cs:61
+  const titleHeight = height * 0.28; // HomeMenu.cs:62
+  const subtitleFontSize = clamp(height * 0.014, 12, 20); // HomeMenu.cs:63
+  const subtitleMarginTop = height * 0.014; // HomeMenu.cs:64
   return {
     compact,
     safeWidth,
@@ -61,26 +75,22 @@ export function homeMetrics(width: number, height: number): HomeMetrics | null {
       bottom: height * 0.035,
     },
     consoleHeight: Math.min(height * 0.78, compact ? 355 : clamp(height * 0.63, 365, 660)),
-    brief: {
-      fontSize: clamp(safeWidth / 91, 14, 21),
-      lineHeight: clamp(safeWidth / 91, 14, 21) * 1.6,
-    },
-    columnWidth: safeWidth * 0.36,
-    titleHeight: height * 0.28,
-    subtitle: { fontSize: clamp(height * 0.014, 12, 20), marginTop: height * 0.014 },
-    startMarginTop: height * 0.323,
-    newJourney: { height: newJourneyHeight, fontSize: clamp(height * 0.022, 18, 32) },
-    readJourney: {
-      marginTop: Math.max(2, height * 0.09 - newJourneyHeight),
-      height: newJourneyHeight,
-      fontSize: readJourneyFontSize,
-    },
-    toolLink: { fontSize: readJourneyFontSize, height: clamp(height * 0.0415, 27, 60) },
-    quit: {
-      fontSize: clamp(height * 0.022, 18, 32),
-      width: safeWidth * 0.26,
-      height: newJourneyHeight,
-      marginBottom: height * 0.058,
+    brief: { fontSize: briefFontSize, lineHeight: briefFontSize * 1.6 },
+    columnWidth,
+    titleHeight,
+    titleWidth: Math.min(columnWidth, titleHeight * TITLE_ASPECT),
+    subtitle: { fontSize: subtitleFontSize, marginTop: subtitleMarginTop },
+    menu: {
+      top: titleHeight + subtitleMarginTop + subtitleFontSize * SUBTITLE_LINE + clamp(height * 0.05, 24, 52),
+      width: clamp(safeWidth * 0.26, 300, 430),
+      gap: clamp(height * 0.009, 4, 9),
+      sectionGap: clamp(height * 0.026, 12, 26),
+      heroHeight: clamp(height * 0.07, 46, 72),
+      heroFontSize: clamp(height * 0.024, 17, 34),
+      actionHeight: clamp(height * 0.056, 38, 58),
+      actionFontSize: clamp(height * 0.02, 16, 28),
+      rowHeight: clamp(height * 0.044, 30, 44),
+      rowFontSize: clamp(height * 0.0175, 14.5, 25),
     },
     world: { size: worldSize, left: inset + safeWidth * 0.81 - worldSize * 0.5, top: height * 0.52 - worldSize * 0.48 },
     moon: { size: moonSize, left: inset + safeWidth * 0.5, top: height * 0.17 },

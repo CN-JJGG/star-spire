@@ -1,0 +1,128 @@
+/*
+ * 设置屏的版式（screens/settings）。控件与浮窗框都是 src/ui/hud 的，皮肤在 ui/hud.css。
+ * 颜色只有主题色 --ss-home-accent（= 阵营强调色）；其余颜色都由它派生。
+ */
+.ss-settings {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ss-main-bg);
+}
+.ss-settings .ss-settings__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ss-settings .ss-settings__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 桌面版是 ToolWindow("启动器设置", 800, 550)；这里收窄到 720：标签的中英文上下叠，控件列固定 200 */
+.ss-settings .ss-settings__window {
+  /* HudFrame 默认 flex: 1 1 auto，放进横向居中容器里会把 width 顶掉、撑满整行 */
+  flex: none;
+  width: 720px;
+  height: 560px;
+  max-width: calc(100vw - 36px);
+  max-height: calc(100vh - 36px);
+  margin: 18px;
+}
+.ss-settings .ss-settings__window .ss-hud-frame__title {
+  font-size: 21px;
+}
+.ss-settings .ss-settings__window .ss-hud-frame__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px 22px 18px;
+}
+.ss-settings .ss-settings__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ss-settings .ss-settings__main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 18px;
+}
+.ss-settings .ss-settings__nav {
+  flex: none;
+  width: 164px;
+}
+/* 页签行收紧内边距与间距，三个字的标签才不会被英文小字挤掉 */
+.ss-settings .ss-settings__nav .ss-hud-btn__row {
+  gap: 10px;
+  padding: 0 14px 0 18px;
+}
+.ss-settings .ss-settings__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ss-settings .ss-settings__heading {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 6px 6px;
+  font-size: 20px;
+  color: aliceblue;
+}
+.ss-settings .ss-settings__heading > span {
+  font-family: var(--ss-home-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--_a);
+}
+.ss-settings .ss-settings__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--_a-30) transparent;
+}
+.ss-settings .ss-settings__note {
+  margin: 12px 6px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #8fb0c6;
+}
+.ss-settings .ss-settings__footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+/* 快捷键按钮：键名用等宽字，捕获时换成主按钮 */
+.ss-settings .ss-settings__key {
+  min-width: 170px;
+  font-family: var(--ss-home-mono);
+  letter-spacing: 0.08em;
+}
+/* 「选择安装目录」浮窗：它挂在 OverlayHost 的 Provider 里，不在 .ss-settings 之下，所以不带那个前缀 */
+.ss-settings__prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 6px 2px;
+}
+.ss-settings__prompt-label {
+  font-size: 13.5px;
+  color: #a9c8de;
+}
+.ss-settings__prompt-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

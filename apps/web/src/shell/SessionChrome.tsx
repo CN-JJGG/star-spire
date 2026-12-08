@@ -11,6 +11,7 @@ function setRaceFromFrame(audio: ReturnType<typeof useAudio>, frame: unknown) {
   if (typeof race === "string" && ["terran", "zerg", "protoss"].includes(race)) audio.setRace(race);
 }
 import { JourneyDock } from "./dock";
+import { useJourneyMenu } from "./useJourneyMenu";
 import type { ScreenName } from "./frameRoutes";
 import type { RouteFrame } from "../protocol/frames";
 import { motion } from "../ui";
@@ -35,7 +36,12 @@ export function SessionChrome() {
   const run = match?.[1] ?? "";
   const screen = (match?.[2] ?? "") as ScreenName;
   // 星图与事件屏自己渲染这两条，避免重复
-  if (!run || !route || screen === "route" || screen === "story") return null;
+  const showChrome = !!run && !!route && screen !== "route" && screen !== "story";
+  const frame = route as RouteFrame | null;
+  const onConsole = () => navigate(`/session/${run}/console`);
+  const onSettings = () => navigate("/settings");
+  const openMenu = useJourneyMenu({ journey: frame ?? undefined, onConsole, onSettings, shortcut: showChrome && screen !== "setup" });
+  if (!showChrome || !frame) return null;
   return (
     // 「界面动画」总闸（HomeMenu.cs:85 / CommandDeck.cs:163-168 Reveal）：关掉时 motion.reveal 是 undefined，
     // 不是「另一种更短的动画」。key=run —— 路由只换 <Outlet>，本组件不卸载；
@@ -43,20 +49,20 @@ export function SessionChrome() {
     <div key={run} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 3, ...motion.reveal }}>
       <div style={{ pointerEvents: "auto" }}>
         <Hud
-          frame={route as RouteFrame}
+          frame={frame}
           title={run}
           audioLabel={audio.muted ? "开声" : "静音"}
           onAudio={() => audio.toggle()}
           onInventory={() => navigate(`/session/${run}/inventory`)}
-          onConsole={() => navigate(`/session/${run}/console`)}
-          // 基线里这三颗是常驻可用（BridgeWindow.xaml:71-73），不给回调就是永久禁用
-          onSettings={() => navigate("/settings")}
+          onMenu={openMenu}
+          onConsole={onConsole}
+          onSettings={onSettings}
           onWiki={() => openWiki()}
         />
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, pointerEvents: "auto" }}>
         <JourneyDock
-          frame={route as RouteFrame}
+          frame={frame}
           screen={screen}
           onNavigate={(target: string) => {
             if (target === "map") navigate(`/session/${run}/route`);

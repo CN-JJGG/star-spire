@@ -1,118 +1,34 @@
-import { makeStyles } from "@fluentui/react-components";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
-import { AssetImage, CommandSkin, DefaultAction, MenuLink } from "../../ui";
-import { Button as MonoButton, MonohudProvider } from "../../ui/monohud";
+import { AssetImage, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
+import { showNotice } from "../../ui/notify";
 import { deck } from "./audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-/**
- * 主菜单按钮：monohud 的 Button，换成菜单原本的配色（深海军蓝斜切底板 + #49a6c4 边 + 浅蓝字）。
- * 全部左对齐（按钮内 padding 22px，文字靠左），高度沿用 HomeMenu.cs 的实测值。
- */
-/**
- * 主菜单按钮用 monohud 自带的视觉系统（demo 里就是 `<Button variant size>` 不加样式）：
- * 主题 ion = 青色强调，与我们原本的 #49a6c4 描边同色系；底板与描边只做半透明覆盖。
- */
-const MONO_MENU: CSSProperties = {
-  width: "100%",
-  height: "46px",
-  justifyContent: "flex-start",
-  textAlign: "left",
-  paddingInline: "20px",
-};
-
-/** 一列菜单的行距、行宽（配合 HomeMenu.cs 的列宽缩放）。 */
-const MONO_ROW = { gap: 8, width: 360 };
-
-import { announce } from "./notice";
 import { applyDisplay, readDisplay } from "../settings/display";
+import "./home.css";
 
 /**
  * Landing（BridgeWindow.xaml:272-302）+ 主菜单壳（HomeMenu.cs）。
- * 布局数值一律来自 layout.ts 的 homeMetrics —— 那就是 HomeMenu.cs:50-84 的 HomeSizeChanged。
+ * 布局数值一律来自 layout.ts 的 homeMetrics；皮肤全在 home.css —— 主题色只有阵营强调色，其余都由它派生。
  * 三张子页（更新日志 / 制作 / 语言）是 HomeMenu.cs:109-158 的 SwitchPanel。
  */
 type Page = "home" | "history" | "credits" | "languages";
 
-const useStyles = makeStyles({
-  /** BridgeWindow.xaml:272 —— Landing: Background #030911 · ClipToBounds=True · UseLayoutRounding=True */
-  landing: {
-    position: "absolute",
-    inset: 0,
-    overflow: "hidden",
-    background: "#030911",
-    color: "var(--ss-window-fg)",
-    // HomeMenu.cs:86-90 —— Fade(.22,1,300) + QuadraticEase EaseOut
-    transition: "opacity 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-  },
-  /** BridgeWindow.xaml:274-276 —— 三层 Stretch=UniformToFill 背景 */
-  background: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
-  /** BridgeWindow.xaml:277 —— Canvas SkyObjects · IsHitTestVisible=False · ClipToBounds=True */
-  sky: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" },
-  /** BridgeWindow.xaml:278 —— Ellipse（描边颜色两种，放 inline style） */
-  orbit: { position: "absolute", borderRadius: "50%" },
-  /** BridgeWindow.xaml:282 —— HomeLayout：三列 1.12 : .19 : 1，两行 星形 + Auto；Margin 由 HomeSizeChanged 给 */
-  layout: { position: "absolute", display: "grid", gridTemplateColumns: "1.12fr .19fr 1fr", gridTemplateRows: "1fr auto" },
-  /** BridgeWindow.xaml:283 —— HomeBrand（Grid.Row=0 · Grid.Column=0 · 左上） */
-  brand: { gridColumn: "1", gridRow: "1", alignSelf: "start", justifySelf: "start" },
-  /** BridgeWindow.xaml:285 —— HomeSubtitle：TextAlignment=Center · Foreground #D0E1EC */
-  subtitle: { textAlign: "center", color: "#d0e1ec" },
-  /**
-   * BridgeWindow.xaml:287 —— StartActions（同一格，靠 Margin.Top 压下去）。
-   * HorizontalAlignment="Left" 管的是「这一格之内靠左再说」：StackPanel 的子项默认 Stretch，读成 flex 的 stretch，不是 flex-start。
-   */
-  start: { gridColumn: "1", gridRow: "1", alignSelf: "start", justifySelf: "start", display: "flex", flexDirection: "column", alignItems: "stretch" },
-  /** BridgeWindow.xaml:300 —— HomeTools · Grid.Row=1（HorizontalAlignment=Left 同上，子项 Stretch） */
-  tools: { gridColumn: "1", gridRow: "2", alignSelf: "start", justifySelf: "start", display: "flex", flexDirection: "column", alignItems: "stretch" },
-  /** BridgeWindow.xaml:291-292 —— HomeConsole：Grid.Column=2 · RowSpan=2 · MaxWidth 620 · VerticalAlignment=Center */
-  console: {
-    gridColumn: "3",
-    gridRow: "1 / span 2",
-    position: "relative",
-    alignSelf: "center",
-    justifySelf: "center",
-    width: "100%",
-    maxWidth: "620px",
-  },
-  /** BridgeWindow.xaml:292 —— Border Background #EB050E18 · Margin 4 */
-  consoleFace: { position: "absolute", inset: "4px", background: "#eb050e18" },
-  /**
-   * BridgeWindow.xaml:293 —— DockPanel Margin 25,22。
-   * Margin 缩的是可用空间、不缩盒子本身：要写成 position:absolute + inset，写成 margin + height:100% 会满高再往下推 22px。
-   */
-  consoleDock: { position: "absolute", inset: "22px 25px", display: "flex", flexDirection: "column" },
-  consoleHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" },
-  /** BridgeWindow.xaml:293 —— BriefTitle：Foreground #84DBFC · FontSize 24 · SemiBold */
-  consoleTitle: { color: "#84dbfc", fontSize: "24px", fontWeight: 600 },
-  /** BridgeWindow.xaml:293 —— HomeVersion：Foreground #89B0C8 · FontSize 13 */
-  consoleVersion: { color: "#89b0c8", fontSize: "13px", whiteSpace: "nowrap" },
-  /** BridgeWindow.xaml:294 —— panelborder：Height 3 · Stretch=Fill · Margin 0,10,0,12 · Opacity .7 */
-  consoleRule: { display: "block", width: "100%", height: "3px", margin: "10px 0 12px", opacity: 0.7 },
-  /** BridgeWindow.xaml:296 —— BriefScroll：纵向滚动 · Brief 文字 #C9DAE6 */
-  consoleBody: { flex: 1, minHeight: 0, overflow: "auto", scrollbarWidth: "none", color: "#c9dae6" },
-  /** BridgeWindow.xaml:295 —— PanelBack：Dock=Bottom · HorizontalAlignment=Left · Margin 0,6,0,0 · Padding 0,5 */
-  // MenuLink 的 Padding 10,7 只剩上下（0,5）；左右再留 10 会让 Dock=Bottom 的它比表头右缩 10px，
-  // 那就没法在任何一侧和上面「更新日志」标题对齐，Shaft 的内边距与所有实例都无关。
-  back: { alignSelf: "flex-start", marginTop: "6px", padding: "5px 0" },
-  /** BridgeWindow.xaml:297 —— HomeOptions：Margin 0,10,0,0 */
-  options: { display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: "10px" },
-  // HomeMenu.cs:106 —— Option(): MinWidth 145 · Margin 0,4,0,4 · HorizontalAlignment=Left。
-  // StackPanel 里 HorizontalAlignment=Left 取「按内容量宽」，不是「宽 145」（那样按钮会拉满）。外层 items 是 flex-start，此处 alignSelf 固定为 flex-start。
-  option: { minWidth: "145px", margin: "4px 0", alignSelf: "flex-start" },
-  /** HomeMenu.cs:145 —— 每条之间两次 LineBreak，继承 Brief 的行高与字号（bodySize） */
-  gap: { whiteSpace: "pre" },
-  /** HomeMenu.cs:143-149 —— 名单条目之间是两次 LineBreak */
-  credits: { whiteSpace: "normal" },
-  creditName: { whiteSpace: "normal" },
-  creditDesc: { whiteSpace: "normal" },
-  /** BridgeWindow.xaml:301 —— QuitLink：Grid.Column=2 · Grid.Row=1 · 右下 */
-  quit: { gridColumn: "3", gridRow: "2", alignSelf: "end", justifySelf: "end" },
-  changelog: { whiteSpace: "pre-wrap" },
-});
+interface MenuRow {
+  key: string;
+  tone: HudTone;
+  /** 左中文右英文；界面语言选英文时对调 —— 左边永远是当前语言。 */
+  zh: string;
+  en: string;
+  disabled?: boolean;
+  run: () => void;
+}
+
+const TITLE_ART = "theme/slay-starcraft-title-v1.png";
 
 /** DisplayOptions.cs:23-24 —— int.TryParse，失败取默认。 */
 function number(value: unknown, fallback: number): number {
@@ -121,7 +37,6 @@ function number(value: unknown, fallback: number): number {
 }
 
 export default function HomeScreen() {
-  const s = useStyles();
   const navigate = useNavigate();
   const outlet = useOutletContext<{ journeys?: JourneySummary[] } | null>();
   const [loaded, setLoaded] = useState<JourneySummary[] | null>(null);
@@ -300,10 +215,10 @@ export default function HomeScreen() {
       setLanguage(next);
       setEnglish(en);
       // HomeMenu.cs:21-27 SaveOption —— 先读盘、只改一个键、再写回
-    void api
-      .config("slay_language")
-      .then((disk) => api.saveConfig("slay_language", { ...disk, language: next.language }))
-      .catch(() => undefined);
+      void api
+        .config("slay_language")
+        .then((disk) => api.saveConfig("slay_language", { ...disk, language: next.language }))
+        .catch(() => undefined);
       setPage("languages");
     },
     [language],
@@ -321,7 +236,7 @@ export default function HomeScreen() {
     } catch {
       // 落空走同一条提示
     }
-    announce("资料库", "未找到 Wiki/index.html 文件。");
+    showNotice("未找到 Wiki/index.html 文件。", "资料库");
   }, []);
 
   // BridgeWindow.xaml.cs:30-40 —— Landing 里的按钮：点击 Navigation、悬停 Hover
@@ -337,7 +252,7 @@ export default function HomeScreen() {
   const canLoad = journeys.length > 0; // BridgeWindow.xaml.cs:46 ReadJourney.IsEnabled
 
   if (!m) {
-    return <div className={s.landing} ref={landingRef} data-screen="home" />;
+    return <div className="ss-home" ref={landingRef} data-screen="home" />;
   }
 
   const bodySize = Math.min(Math.max(m.brief.fontSize - 1, 13.5), 16.5); // HomeMenu.cs:142
@@ -353,259 +268,257 @@ export default function HomeScreen() {
 
   const changelogRows = changelog ?? [];
 
+  const rows: MenuRow[] = [
+    { key: "start", tone: "hero", zh: "开始冒险", en: "Start adventure", run: () => go("/setup") },
+    { key: "load", tone: "action", zh: "读取旅程", en: "Load journey", run: () => navigate("/saves", { state: { saveFrom: "/home" } }), disabled: !canLoad },
+    { key: "history", tone: "row", zh: "更新日志", en: "Patch notes", run: () => setPage("history") },
+    { key: "languages", tone: "row", zh: "语言", en: "Language", run: () => setPage("languages") },
+    { key: "credits", tone: "row", zh: "制作", en: "Credits", run: () => setPage("credits") },
+    { key: "settings", tone: "row", zh: "设置", en: "Settings", run: () => go("/settings") },
+    { key: "wiki", tone: "row", zh: "资料库", en: "Wiki", run: () => void openWiki() },
+    { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => window.close() },
+  ];
+
   return (
-    <div
-      className={s.landing}
-      ref={landingRef}
-      data-screen="home"
-      // MenuStyles.xaml:9 —— HomeCommand 的前景是 DynamicResource FactionAccent（DisplayOptions.cs:81-82）
-      style={{ opacity, "--ss-home-command-fg": "var(--ss-faction-accent, #45c2ff)" } as CSSProperties}
-    >
-      {/* BridgeWindow.xaml:274-276 */}
-      <AssetImage path="theme/Blizzard/ui_screens_zeratul_prologue_starfield_generic_diff.png" className={s.background} />
-      <AssetImage path="theme/Blizzard/ui_screens_multiplayer_bg_nebula01.png" className={s.background} style={{ opacity: 0.45 }} />
-      <AssetImage path="theme/Blizzard/mainmenustars.png" className={s.background} style={{ opacity: 0.95 }} />
+    <div className="ss-home" ref={landingRef} data-screen="home" style={{ opacity }}>
+      {/* 整屏包在 HUD Provider 里（按钮与控制台都是 src/ui/hud 的控件）；effects=false 时关掉全部动画 */}
+      <HudProvider className="ss-home__mh" motion={effects ? "full" : "off"}>
+        {/* BridgeWindow.xaml:274-276 —— 三层背景 */}
+        <AssetImage path="theme/Blizzard/ui_screens_zeratul_prologue_starfield_generic_diff.png" className="ss-home__bg ss-home__bg--drift" fit="cover" />
+        <AssetImage path="theme/Blizzard/ui_screens_multiplayer_bg_nebula01.png" className="ss-home__bg ss-home__bg--drift" fit="cover" style={{ opacity: 0.45 }} />
+        <AssetImage path="theme/Blizzard/mainmenustars.png" className="ss-home__bg" fit="cover" style={{ opacity: 0.95 }} />
 
-      {/* BridgeWindow.xaml:277-281 SkyObjects */}
-      <div className={s.sky}>
-        {/* BridgeWindow.xaml:278 —— OrbitFar Stroke #14496D8F / OrbitNear Stroke #124D7698 */}
-        <div
-          className={s.orbit}
-          style={{
-            width: m.orbitFar.width,
-            height: m.orbitFar.height,
-            left: m.orbitFar.left,
-            top: m.orbitFar.top,
-            border: "1px solid rgba(73, 109, 143, 0.08)",
-          }}
-        />
-        <div
-          className={s.orbit}
-          style={{
-            width: m.orbitNear.width,
-            height: m.orbitNear.height,
-            left: m.orbitNear.left,
-            top: m.orbitNear.top,
-            border: "1px solid rgba(77, 118, 152, 0.07)",
-          }}
-        />
-        {/* BridgeWindow.xaml:279 —— Moon：Opacity .76 · RotateTransform Angle=-72 */}
-        <AssetImage
-          path="theme/Blizzard/prologue-planet.png"
-          style={{
-            position: "absolute",
-            left: m.moon.left,
-            top: m.moon.top,
-            width: m.moon.size,
-            height: m.moon.size,
-            opacity: 0.76,
-            transform: "rotate(-72deg)",
-          }}
-        />
-        {/*
-         * BridgeWindow.xaml:280 —— World：OrbitPlanet。
-         * 原版是 **3D 球体 + 两盏灯**（OrbitPlanet.cs:13/27-29）：
-         *   环境光 rgb(21,27,37)（几乎全黑）+ 方向光 rgb(151,182,212)，方向 (.82,-.48,.57)，
-         *   所以球面大部分是暗的，只有朝光的一侧有一道亮边。
-         * 之前直接贴 prologue-surface.jpg（全亮 JPEG），所以比原版亮很多。
-         * 这里用三层近似：底色球 + 压暗并做明暗交界的贴图 + OrbitPlanet.cs:31-38 的外发光环。
-         */}
-        <div
-          style={{
-            position: "absolute",
-            left: m.world.left,
-            top: m.world.top,
-            width: m.world.size,
-            height: m.world.size,
-            borderRadius: "50%",
-            background: "rgb(21, 27, 37)",
-            overflow: "hidden",
-          }}
-        >
-          <AssetImage
-            path="theme/Blizzard/prologue-surface.jpg"
+        {/* BridgeWindow.xaml:277-281 SkyObjects */}
+        <div className="ss-home__sky">
+          <div
+            className="ss-home__orbit"
             style={{
-              width: "100%",
-              height: "100%",
-              // 方向光的近似：整体压到环境光水平，再让左上到右下逐渐入夜
-              filter: "brightness(0.42) saturate(0.85) contrast(1.06)",
+              width: m.orbitFar.width,
+              height: m.orbitFar.height,
+              left: m.orbitFar.left,
+              top: m.orbitFar.top,
+              ["--_o" as string]: "color-mix(in srgb, var(--_a) 20%, transparent)",
             }}
           />
-          {/* 明暗交界（方向 .82,-.48,.57 换算成约 100° 的线性渐变） */}
+          <div
+            className="ss-home__orbit"
+            style={{
+              width: m.orbitNear.width,
+              height: m.orbitNear.height,
+              left: m.orbitNear.left,
+              top: m.orbitNear.top,
+              ["--_o" as string]: "color-mix(in srgb, var(--_a) 16%, transparent)",
+            }}
+          />
+          {/* BridgeWindow.xaml:279 —— Moon：Opacity .76 · RotateTransform Angle=-72 */}
+          <AssetImage
+            path="theme/Blizzard/prologue-planet.png"
+            style={{
+              position: "absolute",
+              left: m.moon.left,
+              top: m.moon.top,
+              width: m.moon.size,
+              height: m.moon.size,
+              opacity: 0.76,
+              transform: "rotate(-72deg)",
+            }}
+          />
+          {/*
+           * BridgeWindow.xaml:280 —— World：OrbitPlanet。原版是 3D 球体 + 两盏灯（OrbitPlanet.cs:13/27-29）：
+           * 环境光 rgb(21,27,37) + 方向光 rgb(151,182,212)，方向 (.82,-.48,.57)，所以球面大部分是暗的，
+           * 只有朝光一侧有一道亮边。这里用三层近似：底色球 + 压暗并做明暗交界的贴图 + 外发光环。
+           */}
           <div
             style={{
               position: "absolute",
-              inset: 0,
+              left: m.world.left,
+              top: m.world.top,
+              width: m.world.size,
+              height: m.world.size,
               borderRadius: "50%",
-              background:
-                "linear-gradient(100deg, rgba(4,8,14,0.10) 0%, rgba(4,8,14,0.35) 34%, rgba(4,8,14,0.78) 58%, rgba(4,8,14,0.94) 100%)",
-            }}
-          />
-          {/* 朝光侧的高光边（DirectionalLight rgb(151,182,212) 打亮的边缘） */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: "50%",
-              background:
-                "radial-gradient(circle at 26% 18%, rgba(151,182,212,0.20) 0%, rgba(151,182,212,0.06) 28%, transparent 52%)",
-            }}
-          />
-        </div>
-        {/* OrbitPlanet.cs:31-38 —— 外发光环：五段色标 + 由左上到右下的线性 OpacityMask */}
-        <div
-          style={{
-            position: "absolute",
-            left: m.world.left,
-            top: m.world.top,
-            width: m.world.size,
-            height: m.world.size,
-            borderRadius: "50%",
-            pointerEvents: "none",
-            background:
-              "radial-gradient(circle at 50% 50%, transparent 0%, transparent 90%, rgba(75,147,186,0.10) 94.5%, rgba(122,208,252,0.63) 96.1%, rgba(50,120,191,0.14) 96.6%, transparent 98.6%)",
-            WebkitMaskImage: "linear-gradient(112deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.55) 45%, transparent 78%)",
-            maskImage: "linear-gradient(112deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.55) 45%, transparent 78%)",
-          }}
-        />
-      </div>
-
-      {/* BridgeWindow.xaml:282-302 HomeLayout */}
-      <div className={s.layout} style={{ left: m.layout.left, top: m.layout.top, right: m.layout.right, bottom: m.layout.bottom }}>
-        <div className={s.brand} style={{ width: m.columnWidth }}>
-          {/* BridgeWindow.xaml:284 —— TitleArt：Stretch=Uniform */}
-          <AssetImage
-            path="theme/slay-starcraft-title-v1.png"
-            alt="星际争霸：杀戮之星际尖塔"
-            fit="contain"
-            style={{ width: "100%", height: m.titleHeight }}
-          />
-          {/* BridgeWindow.xaml:285 / HomeMenu.cs:44 */}
-          <div className={s.subtitle} style={{ fontSize: m.subtitle.fontSize, marginTop: m.subtitle.marginTop }}>
-            {local("向新的星区进发", "A new frontier awaits")}
-          </div>
-        </div>
-
-        {/* BridgeWindow.xaml:287-290 / HomeMenu.cs:45-46 */}
-        <div className={s.start} style={{ width: m.columnWidth, marginTop: m.startMarginTop }} ref={menuRef}>
-          <MonohudProvider
-            theme="ion"
-            motion="none"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              width: MONO_ROW.width,
-              ["--mh-bg-2" as string]: "rgba(9, 24, 38, 0.42)",
-              ["--mh-bg-3" as string]: "rgba(24, 58, 84, 0.55)",
-              ["--mh-line-strong" as string]: "rgba(73, 166, 196, 0.42)",
+              background: "rgb(21, 27, 37)",
+              overflow: "hidden",
             }}
           >
-          {[
-            { key: "start", label: local("开始冒险", "Start adventure"), run: () => go("/setup") },
-            { key: "load", label: local("读取旅程", "Load journey"), run: () => go("/saves"), disabled: !canLoad },
-            { key: "history", label: local("更新日志", "Patch notes"), run: () => setPage("history") },
-            { key: "languages", label: "语言 / Language", run: () => setPage("languages") },
-            { key: "credits", label: local("制作", "Credits"), run: () => setPage("credits") },
-            { key: "settings", label: local("设置 / 选项", "Options"), run: () => go("/settings") },
-            { key: "wiki", label: "Wiki", run: () => void openWiki() },
-            { key: "quit", label: local("退出", "Exit"), run: () => window.close(), danger: true },
-          ].map((row, index) => (
-            <MonoButton
-              key={row.key}
-              variant={row.danger ? "danger" : "secondary"}
-              size="lg"
-              {...menu(row.run)}
-              disabled={row.disabled}
+            <AssetImage
+              path="theme/Blizzard/prologue-surface.jpg"
+              style={{ width: "100%", height: "100%", filter: "brightness(0.42) saturate(0.85) contrast(1.06)" }}
+            />
+            {/* 明暗交界（方向 .82,-.48,.57 换算成约 100° 的线性渐变） */}
+            <div
               style={{
-                ...MONO_MENU,
-                marginTop: index === 0 ? 0 : MONO_ROW.gap,
-                fontSize: m.toolLink.fontSize,
+                position: "absolute",
+                inset: 0,
+                borderRadius: "50%",
+                background:
+                  "linear-gradient(100deg, rgba(4,8,14,0.10) 0%, rgba(4,8,14,0.35) 34%, rgba(4,8,14,0.78) 58%, rgba(4,8,14,0.94) 100%)",
               }}
-            >
-              {row.label}
-            </MonoButton>
-          ))}
-          </MonohudProvider>
+            />
+            {/* 朝光侧的高光边 */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle at 26% 18%, rgba(151,182,212,0.20) 0%, rgba(151,182,212,0.06) 28%, transparent 52%)",
+              }}
+            />
+          </div>
+          {/* OrbitPlanet.cs:31-38 —— 外发光环：五段色标 + 由左上到右下的线性 OpacityMask */}
+          <div
+            style={{
+              position: "absolute",
+              left: m.world.left,
+              top: m.world.top,
+              width: m.world.size,
+              height: m.world.size,
+              borderRadius: "50%",
+              pointerEvents: "none",
+              background:
+                "radial-gradient(circle at 50% 50%, transparent 0%, transparent 90%, rgba(75,147,186,0.10) 94.5%, rgba(122,208,252,0.63) 96.1%, rgba(50,120,191,0.14) 96.6%, transparent 98.6%)",
+              WebkitMaskImage: "linear-gradient(112deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.55) 45%, transparent 78%)",
+              maskImage: "linear-gradient(112deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.55) 45%, transparent 78%)",
+            }}
+          />
         </div>
 
-        {/* BridgeWindow.xaml:291-299 HomeConsole */}
-        {page !== "home" && (
-          <div className={s.console} style={{ height: m.consoleHeight }}>
-            <div className={s.consoleFace} />
-            <CommandSkin state="panel" />
-            <div className={s.consoleDock}>
-              <div className={s.consoleHead}>
-                <span className={s.consoleTitle}>{pageTitle}</span>
-                <span className={s.consoleVersion}>{version ? `v${version}` : ""}</span>
-              </div>
-              <AssetImage path="theme/Blizzard/ui_battlenet_glue_campaign_panelborder.png" className={s.consoleRule} />
-              <div
-                className={s.consoleBody}
-                ref={bodyRef}
-                style={{
-                  fontSize: m.brief.fontSize,
-                  lineHeight: `${m.brief.lineHeight}px`,
-                  opacity: bodyOpacity,
-                  transition: "opacity 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-                }}
-              >
-                {page === "history" &&
-                  (changelogRows.length > 0 ? (
-                    <div className={s.changelog}>{changelogText(changelogRows, english)}</div>
-                  ) : (
-                    // 基线 HomeMenu.cs:118-120：文件在、内容为空 → 正文就是空白（本作真实数据确实是 []）。
-                    // 缺文件的情形在 loadChangelog 里登记缺口，这里不再自造说明文字。
-                    <div className={s.changelog} />
-                  ))}
-                {page === "credits" && (
-                  <div className={s.credits}>
-                    {CREDITS.map((entry, index) => (
-                      <div key={entry.nameEn}>
-                        {index > 0 && <div className={s.gap} style={{ fontSize: bodySize }}>{"\n\n"}</div>}
-                        <div
-                          className={s.creditName}
-                          style={{
-                            fontSize: entry.lead ? bodySize + 3.5 : bodySize + 2,
-                            fontWeight: entry.lead ? 700 : 600,
-                            color: entry.lead ? "#f6d27a" : "#7ae2ff",
-                          }}
-                        >
-                          {english ? entry.nameEn : entry.name}
-                        </div>
-                        <div className={s.creditDesc} style={{ fontSize: bodySize, color: "#dce7f4" }}>
-                          {english ? entry.descEn : entry.desc}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {page === "languages" && (
-                  <div>
-                    <div className={s.changelog}>{local("主菜单语言", "Main menu language")}</div>
-                    <div className={s.options}>
-                      {/* HomeMenu.cs:106/155 —— 选项按钮 MinWidth 145，当前语言带 ✓ */}
-                      <DefaultAction className={s.option} {...menu(() => pickLanguage(false))}>
-                        {english ? "" : "✓  "}简体中文
-                      </DefaultAction>
-                      <DefaultAction className={s.option} {...menu(() => pickLanguage(true))}>
-                        {english ? "✓  " : ""}English
-                      </DefaultAction>
-                    </div>
-                  </div>
-                )}
-              </div>
-              {/* BridgeWindow.xaml:295 / HomeMenu.cs:48 */}
-              <MenuLink
-                className={s.back}
-                {...menu(() => setPage("home"))}
-              >
-                {local("‹  返回主菜单", "‹  Back to menu")}
-              </MenuLink>
+        <div className="ss-home__scrim" />
+        <div className="ss-home__frame" aria-hidden="true" />
+
+        {/* BridgeWindow.xaml:282-302 HomeLayout */}
+        <div
+          className="ss-home__layout"
+          style={{ left: m.layout.left, top: m.layout.top, right: m.layout.right, bottom: m.layout.bottom }}
+        >
+          <div className="ss-home__brand" style={{ width: m.titleWidth }}>
+            {/* BridgeWindow.xaml:284 —— TitleArt：扫光用标题图自身做遮罩 */}
+            <div className="ss-home__title" style={{ ["--_art" as string]: `url("${pub(TITLE_ART)}")` }}>
+              <AssetImage
+                path={TITLE_ART}
+                alt="星际争霸：杀戮之星际尖塔"
+                fit="contain"
+                className="ss-home__title-art"
+                style={{ width: "100%", height: m.titleHeight }}
+              />
+            </div>
+            {/* BridgeWindow.xaml:285 / HomeMenu.cs:44 */}
+            <div className="ss-home__subtitle" style={{ fontSize: m.subtitle.fontSize, marginTop: m.subtitle.marginTop }}>
+              <span>{local("向新的星区进发", "A new frontier awaits")}</span>
             </div>
           </div>
-        )}
 
-      </div>
+          {/* BridgeWindow.xaml:287-290 / HomeMenu.cs:45-46 —— 八行命令 */}
+          <div className="ss-home__menu" style={{ width: m.menu.width, marginTop: m.menu.top }} ref={menuRef}>
+            {rows.map((row, index) => {
+              const hero = row.tone === "hero";
+              const action = row.tone === "action";
+              const height = hero ? m.menu.heroHeight : action ? m.menu.actionHeight : m.menu.rowHeight;
+              const fontSize = hero ? m.menu.heroFontSize : action ? m.menu.actionFontSize : m.menu.rowFontSize;
+              // 次按钮之后、退出之前各留一段分组间距，其余是行距
+              const gap = index === 0 ? 0 : row.tone === "danger" || rows[index - 1].tone === "action" ? m.menu.sectionGap : m.menu.gap;
+              return (
+                <HudButton
+                  key={row.key}
+                  tone={row.tone}
+                  index={hero ? undefined : String(index).padStart(2, "0")}
+                  sub={english ? row.zh : row.en}
+                  arrow
+                  {...menu(row.run)}
+                  disabled={row.disabled}
+                  style={{
+                    ["--_h" as string]: `${height}px`,
+                    ["--_fs" as string]: `${fontSize}px`,
+                    ["--_mt" as string]: `${gap}px`,
+                    ["--_i" as string]: index,
+                  }}
+                >
+                  {english ? row.en : row.zh}
+                </HudButton>
+              );
+            })}
+          </div>
+
+          {/* BridgeWindow.xaml:291-299 HomeConsole */}
+          {page !== "home" && (
+            <HudFrame
+              className="ss-home-console"
+              style={{ height: m.consoleHeight }}
+              title={pageTitle}
+              meta={version ? `v${version}` : undefined}
+            >
+              <div
+                className="ss-home-console__body"
+                  ref={bodyRef}
+                  style={{
+                    fontSize: m.brief.fontSize,
+                    lineHeight: `${m.brief.lineHeight}px`,
+                    opacity: bodyOpacity,
+                    transition: "opacity 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+                  }}
+                >
+                  {page === "history" &&
+                    (changelogRows.length > 0 ? (
+                      <div className="ss-home-console__text">{changelogText(changelogRows, english)}</div>
+                    ) : (
+                      // 基线 HomeMenu.cs:118-120：文件在、内容为空 → 正文就是空白（本作真实数据确实是 []）。
+                      // 缺文件的情形在 loadChangelog 里登记缺口，这里不再自造说明文字。
+                      <div className="ss-home-console__text" />
+                    ))}
+                  {page === "credits" && (
+                    <div>
+                      {CREDITS.map((entry, index) => (
+                        <div key={entry.nameEn}>
+                          {index > 0 && <div className="ss-home-console__gap" style={{ fontSize: bodySize }}>{"\n\n"}</div>}
+                          <div
+                            style={{
+                              fontSize: entry.lead ? bodySize + 3.5 : bodySize + 2,
+                              fontWeight: entry.lead ? 700 : 600,
+                              color: entry.lead ? "#f6d27a" : "#7ae2ff",
+                            }}
+                          >
+                            {english ? entry.nameEn : entry.name}
+                          </div>
+                          <div style={{ fontSize: bodySize, color: "#dce7f4" }}>{english ? entry.descEn : entry.desc}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {page === "languages" && (
+                    <div>
+                      <div className="ss-home-console__text">{local("主菜单语言", "Main menu language")}</div>
+                      <div className="ss-home-console__options">
+                        {/* HomeMenu.cs:106/155 —— 选项按钮 MinWidth 145，当前语言带 ✓ */}
+                        <HudButton
+                          tone={english ? "action" : "hero"}
+                          block={false}
+                          className="ss-home-console__option"
+                          {...menu(() => pickLanguage(false))}
+                        >
+                          {english ? "" : "✓  "}简体中文
+                        </HudButton>
+                        <HudButton
+                          tone={english ? "hero" : "action"}
+                          block={false}
+                          className="ss-home-console__option"
+                          {...menu(() => pickLanguage(true))}
+                        >
+                          {english ? "✓  " : ""}English
+                        </HudButton>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {/* BridgeWindow.xaml:295 / HomeMenu.cs:48 */}
+                <MenuLink className="ss-home-console__back" {...menu(() => setPage("home"))}>
+                  {local("‹  返回主菜单", "‹  Back to menu")}
+                </MenuLink>
+            </HudFrame>
+          )}
+        </div>
+
+        {version && <div className="ss-home__foot">v{version}</div>}
+      </HudProvider>
     </div>
   );
 }

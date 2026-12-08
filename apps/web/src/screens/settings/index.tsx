@@ -1,5 +1,4 @@
-import { Input, makeStyles } from "@fluentui/react-components";
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAudio } from "../../audio";
 import { isFixturesEnabled } from "../../fixtures";
@@ -7,12 +6,25 @@ import type { RouteFrame } from "../../protocol/frames";
 import { useSession } from "../../session/client";
 import { api } from "../../session/http";
 import { useFrames, useLatest } from "../../session/store";
-import { CommandSkin, DefaultAction, SettingsTab, SettingsTabSelected } from "../../ui";
-import { overlay } from "../../ui/overlay";
+import {
+  AssetImage,
+  HudButton,
+  HudField,
+  HudFrame,
+  HudNotice,
+  HudProvider,
+  HudSelect,
+  HudSlider,
+  HudSwitch,
+  HudTabs,
+  type HudOption,
+  type HudTabItem,
+} from "../../ui";
+import { Input } from "../../ui/monohud";
+import { overlay, type OverlayHandle } from "../../ui/overlay";
 import { showNotice } from "../../ui/notify";
 import { openConsole } from "../console";
 import { openCommandHelp } from "../console/help";
-import { Bar, Check, Combo } from "./controls";
 import {
   applyDisplay,
   BINDINGS,
@@ -27,19 +39,30 @@ import {
   type Mode,
   type Theme,
 } from "./display";
+import "./settings.css";
 
 /**
  * OptionsDialog.cs:18-127 —— 启动器设置。
  * 桌面版是 ToolWindow("启动器设置", 800, 550)（OverlayPanel）；这里是 /settings 路由，
- * 所以落成同一块 800×550 的面板：OverlayFrame 皮肤 + 标题 + DockPanel Margin 24,20,24,18。
- * 页内结构逐项照 OptionsDialog.cs:28-126。
+ * 所以落成同一块浮窗框：HudFrame（斜切毛玻璃）+ 左侧页签 + 右侧表单行。
+ * 页内结构与行为逐项照 OptionsDialog.cs:28-126。
  */
 
 const PAGES = ["画面", "音量", "快捷键", "控制台"] as const; // OptionsDialog.cs:95
 type Page = (typeof PAGES)[number] | "开发者";
 
-/** OptionsDialog.cs:78 —— 快捷键页的行名 */
+/** 页签与页标题右侧的英文小字 */
+const PAGE_SUB: Record<Page, string> = {
+  画面: "Display",
+  音量: "Audio",
+  快捷键: "Hotkeys",
+  控制台: "Console",
+  开发者: "Developer",
+};
+
+/** OptionsDialog.cs:78 —— 快捷键页的行名（中文 + 英文小字） */
 const KEY_NAMES = ["菜单（Esc 始终可用）", "背包", "商店", "控制台"];
+const KEY_SUBS = ["Menu", "Inventory", "Shop", "Console"];
 
 /** OptionsDialog.cs:59 */
 const modeTitle = (mode: Mode) => (mode === "windowed" ? "窗口" : mode === "borderless" ? "无边框窗口全屏" : "全屏");
@@ -47,91 +70,7 @@ const modeTitle = (mode: Mode) => (mode === "windowed" ? "窗口" : mode === "bo
 const themeTitle = (theme: Theme) =>
   theme === "terran" ? "人类 · 战术指挥" : theme === "zerg" ? "异虫 · 虫群意志" : "星灵 · 星辉议会";
 
-/** OptionsDialog.cs:14-17 ActionButton：Height 34 · Padding 12,3 · Margin 3 */
-const ACTION_STYLE = { height: 34, padding: "3px 12px", margin: "3px" } as const;
-
-const useStyles = makeStyles({
-  /** /settings 是顶层路由：整屏居中一块 800×550 的面板 */
-  root: {
-    position: "absolute",
-    inset: 0,
-    /** WPF TextBlock 行高 = FontSize × LineSpacing（Microsoft YaHei UI 实测 1.321）；
-     *  FluentProvider 把 body1 的 20px 长度继承给所有文字，23px 标题会被压成 20 高。 */
-    lineHeight: 1.321,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "var(--ss-main-bg)",
-  },
-  /** OverlayPanel.cs:16-17 —— Background #06121F · Margin 18 */
-  window: {
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    width: "800px",
-    height: "550px",
-    maxWidth: "calc(100vw - 36px)",
-    maxHeight: "calc(100vh - 36px)",
-    margin: "18px",
-    background: "var(--ss-overlay-surface)",
-  },
-  /** OverlayFrame：Background #071522 + panel 皮肤 */
-  frame: { position: "relative", display: "flex", flexDirection: "column", flex: 1, minHeight: 0, background: "var(--ss-overlay-bg)" },
-  /** 浮窗标题（overlay.tsx title）：20px · SemiBold · #BCDFF4 · Margin 4,8,9。
-   *  OverlayFrame 的 DockPanel Margin 17 在标题**外面**（BridgeWindow.xaml:49），
-   *  这里标题与 Dock 是兄弟，17 上边距要算进标题：4 + 17。 */
-  title: { margin: "21px 8px 9px", textAlign: "center", fontWeight: 600, fontSize: "20px", color: "var(--ss-overlay-title-fg)" },
-  /** OverlayPanel 的 DockPanel Margin 17 */
-  /** 标题已吃掉上方 17（见 title），这里只剩左右与下边 */
-  dock: { position: "relative", display: "flex", flexDirection: "column", margin: "0 17px 17px", flex: 1, minHeight: 0 },
-  /** OptionsDialog.cs:28 DockPanel Margin 24,20,24,18：标题 / 底栏 / 左栏 / 内容框 各占一边 */
-  body: {
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    height: "100%",
-    margin: "20px 24px 18px",
-    minHeight: 0,
-  },
-  /** OptionsDialog.cs:29 —— FontSize 23 · AliceBlue · Margin 3,0,0,15（Dock=Top，独占一行） */
-  heading: { flex: "none", fontSize: "23px", color: "aliceblue", margin: "0 0 15px 3px" },
-  /** OptionsDialog.cs:31-32 bottom 右对齐（Dock=Bottom，独占一行） */
-  footer: { flex: "none", display: "flex", justifyContent: "flex-end" },
-  /** OptionsDialog.cs:33-34 左栏 130 + 内容框 1fr（nav Dock=Left，面板填满剩余） */
-  main: { display: "flex", flex: 1, minHeight: 0 },
-  /** OptionsDialog.cs:33 nav Width 130 · Margin 0,0,20,0（StackPanel 不纵向分配） */
-  nav: { flex: "none", display: "flex", flexDirection: "column", width: "130px", marginRight: "20px" },
-  /** OptionsDialog.cs:14-17 —— ActionButton Height 34 · Margin 3：页签是 34 高的行，不是等分栏高 */
-  navTab: { flex: "none", height: "34px", margin: "3px", justifyContent: "center", alignSelf: "stretch" },
-  /** OptionsDialog.cs:34 —— BorderBrush #27455C · 1px · Background #06121E · VerticalScrollBarVisibility Hidden */
-  scroll: {
-    flex: 1,
-    border: "1px solid #27455c",
-    background: "#06121e",
-    overflow: "auto",
-    minHeight: 0,
-    scrollbarWidth: "none",
-    "::-webkit-scrollbar": { display: "none" },
-  },
-  /** OptionsDialog.cs:34 body Margin 12,4,14,14 */
-  scrollBody: { padding: "4px 14px 14px 12px", display: "flex", flexDirection: "column" },
-  /** OptionsDialog.cs:36 Label：Margin 4,8,0,3 · 换行 */
-  label: { margin: "8px 0 3px 4px", whiteSpace: "normal" },
-  /** OptionsDialog.cs:42 CheckBox Margin 4,12,0,4 */
-  toggle: { margin: "12px 0 4px 4px" },
-  /** OptionsDialog.cs:66 —— 目录按钮不落在 body 边上 */
-  directoryRow: { margin: 0 },
-  /** OptionsDialog.cs:132 ConfirmDisplay 面板 Margin 18 */
-  confirm: { display: "flex", flexDirection: "column", margin: "18px" },
-  confirmRow: { display: "flex", flexDirection: "row" },
-  keyRow: { margin: 0 },
-  /** OptionsDialog.cs:41-44 —— System.Windows.Forms.FolderBrowserDialog 在浏览器里的替身：粘贴路径 */
-  prompt: { display: "flex", flexDirection: "column", gap: "6px", margin: "16px 16px 8px" },
-  promptButtons: { display: "flex", justifyContent: "flex-end" },
-});
-
 export default function SettingsScreen() {
-  const s = useStyles();
   const navigate = useNavigate();
   /** OptionsDialog.cs:124 w.Close()：回到打开设置之前那一屏。 */
   const exit = () => {
@@ -139,22 +78,19 @@ export default function SettingsScreen() {
     else navigate("/home");
   };
   return (
-    <div className={s.root} data-screen="settings">
-      <div className={s.window}>
-        <CommandSkin state="panel" />
-        <div className={s.frame}>
-          <div className={s.title}>启动器设置</div>
-          <div className={s.dock}>
-            <OptionsBody exit={exit} />
-          </div>
-        </div>
+    <HudProvider className="ss-settings">
+      <AssetImage path="theme/Blizzard/ui_screens_zeratul_prologue_starfield_generic_diff.png" className="ss-settings__bg" fit="cover" />
+      <AssetImage path="theme/Blizzard/ui_screens_multiplayer_bg_nebula01.png" className="ss-settings__bg" fit="cover" style={{ opacity: 0.4 }} />
+      <div className="ss-settings__stage" data-screen="settings">
+        <HudFrame className="ss-settings__window" title="启动器设置" meta="OPTIONS">
+          <OptionsBody exit={exit} />
+        </HudFrame>
       </div>
-    </div>
+    </HudProvider>
   );
 }
 
 function OptionsBody({ exit }: { exit: () => void }) {
-  const s = useStyles();
   const audio = useAudio();
   const session = useSession();
   const route = useLatest("route") as RouteFrame | null;
@@ -296,36 +232,37 @@ function OptionsBody({ exit }: { exit: () => void }) {
 
   if (!loaded) return null;
 
+  const tabs: HudTabItem<Page>[] = [...PAGES, ...(hasJourney ? (["开发者"] as const) : [])].map((item) => ({
+    value: item as Page,
+    label: item,
+    sub: PAGE_SUB[item as Page],
+  }));
+
   return (
-    <div className={s.body}>
-      <div className={s.heading}>{page}</div>
-      <div className={s.main}>
-        {/* OptionsDialog.cs:52-56 —— 选中 = SemiBold + 白色前景 + SettingsTabSelected 皮肤 */}
-        <div className={s.nav}>
-          {[...PAGES, ...(hasJourney ? (["开发者"] as const) : [])].map((item) => {
-            const Tab = page === item ? SettingsTabSelected : SettingsTab;
-            return (
-              <Tab
-                key={item}
-                className={s.navTab}
-                style={{ fontWeight: page === item ? 600 : undefined }}
-                onClick={() => {
-                  setPage(item as Page);
-                  setCapturing(null);
-                  setConflict(null);
-                }}
-              >
-                {item}
-              </Tab>
-            );
-          })}
-        </div>
-        <div className={s.scroll}>
-          <div className={s.scrollBody}>
+    <div className="ss-settings__body">
+      <div className="ss-settings__main">
+        {/* OptionsDialog.cs:52-56 —— 选中态由 HudTabs 表达 */}
+        <HudTabs
+          className="ss-settings__nav"
+          items={tabs}
+          value={page}
+          onChange={(next) => {
+            setPage(next);
+            setCapturing(null);
+            setConflict(null);
+          }}
+        />
+        <div className="ss-settings__content">
+          <div className="ss-settings__heading">
+            {page}
+            <span>{PAGE_SUB[page]}</span>
+          </div>
+          <div className="ss-settings__scroll">
             {page === "画面" && (
               <>
                 <Pick
                   label="显示模式"
+                  sub="Display mode"
                   value={draft.mode}
                   choices={["windowed", "borderless", "fullscreen"] as const}
                   title={modeTitle}
@@ -333,6 +270,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
                 />
                 <Pick
                   label="窗口／全屏分辨率"
+                  sub="Resolution"
                   value={draft.resolution}
                   choices={RESOLUTIONS}
                   title={(v) => v.replace("x", " × ")}
@@ -341,6 +279,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
                 />
                 <Pick
                   label="帧率上限"
+                  sub="Frame rate"
                   value={String(draft.fps)}
                   choices={RATES.map(String)}
                   title={(v) => v + " FPS"}
@@ -348,54 +287,50 @@ function OptionsBody({ exit }: { exit: () => void }) {
                 />
                 <Pick
                   label="界面主题"
+                  sub="Theme"
                   value={draft.theme}
                   choices={["terran", "zerg", "protoss"] as const}
                   title={themeTitle}
                   onChange={(theme) => setDraft({ ...draft, theme })}
                 />
-                <Check
-                  className={s.toggle}
-                  checked={draft.gameWindowed}
-                  label="星际Ⅱ任务以窗口模式启动"
-                  onChange={(gameWindowed) => setDraft({ ...draft, gameWindowed })}
-                />
-                <Check
-                  className={s.toggle}
-                  checked={draft.effects}
-                  label="界面动画"
-                  onChange={(effects) => setDraft({ ...draft, effects })}
-                />
-                <div className={s.label}>星际Ⅱ安装目录　{folder}</div>
+                <HudField label="星际Ⅱ任务以窗口模式启动" sub="Windowed missions">
+                  <HudSwitch
+                    checked={draft.gameWindowed}
+                    label="星际Ⅱ任务以窗口模式启动"
+                    onChange={(gameWindowed) => setDraft({ ...draft, gameWindowed })}
+                  />
+                </HudField>
+                <HudField label="界面动画" sub="Interface animation">
+                  <HudSwitch checked={draft.effects} label="界面动画" onChange={(effects) => setDraft({ ...draft, effects })} />
+                </HudField>
                 {/* OptionsDialog.cs:66-72 —— 选目录 → 校验 Versions/Base_/SC2_x64.exe → 通过才收下 */}
-                <div className={s.directoryRow}>
-                  <DefaultAction style={ACTION_STYLE} onClick={() => pickInstallFolder(folder, setFolder)}>
+                <HudField label="星际Ⅱ安装目录" sub="StarCraft II folder" hint={folder || "尚未指定安装目录"}>
+                  <HudButton tone="action" block={false} onClick={() => pickInstallFolder(folder, setFolder)}>
                     选择安装目录
-                  </DefaultAction>
-                </div>
+                  </HudButton>
+                </HudField>
               </>
             )}
 
             {page === "音量" && (
               <>
-                <Check
-                  className={s.toggle}
-                  checked={draft.sound}
-                  label="界面音效"
-                  onChange={(sound) => setDraft({ ...draft, sound })}
-                />
-                <Volume caption="界面音量" value={draft.volume} onChange={(volume) => setDraft({ ...draft, volume })} />
-                <Volume caption="背景音乐音量" value={draft.music} onChange={(music) => setDraft({ ...draft, music })} />
-                <div className={s.label}>进入星际Ⅱ战斗时暂停背景音乐，返回后继续播放。</div>
+                <HudField label="界面音效" sub="Interface sound">
+                  <HudSwitch checked={draft.sound} label="界面音效" onChange={(sound) => setDraft({ ...draft, sound })} />
+                </HudField>
+                <Volume label="界面音量" sub="Interface volume" value={draft.volume} onChange={(volume) => setDraft({ ...draft, volume })} />
+                <Volume label="背景音乐音量" sub="Music volume" value={draft.music} onChange={(music) => setDraft({ ...draft, music })} />
+                <p className="ss-settings__note">进入星际Ⅱ战斗时暂停背景音乐，返回后继续播放。</p>
               </>
             )}
 
             {page === "快捷键" && (
               <>
                 {BINDINGS.map((field, index) => (
-                  <div key={field} className={s.keyRow}>
-                    <div className={s.label}>{KEY_NAMES[index]}</div>
-                    <DefaultAction
-                      style={ACTION_STYLE}
+                  <HudField key={field} label={KEY_NAMES[index]} sub={KEY_SUBS[index]}>
+                    <HudButton
+                      tone={capturing === field ? "hero" : "action"}
+                      block={false}
+                      className="ss-settings__key"
                       onClick={() => {
                         // OptionsDialog.cs:82 —— 切换到其他按钮时，上一个按钮先还原成它自己的键名
                         if (capturing && capturing !== field) setConflict(null);
@@ -407,53 +342,52 @@ function OptionsBody({ exit }: { exit: () => void }) {
                           ? "已被占用，请重新输入"
                           : "请按快捷键…"
                         : draft.keys[field].toUpperCase()}
-                    </DefaultAction>
-                  </div>
+                    </HudButton>
+                  </HudField>
                 ))}
               </>
             )}
 
             {page === "开发者" && (
               <>
-                <Check
-                  className={s.toggle}
-                  checked={freeChoice}
-                  label="当前旅程允许自由选关"
-                  // OptionsDialog.cs:88 body.Children[^1].IsEnabled = !deck.InBattle
-                  disabled={running}
-                  onChange={(checked) => setFreeChoice(checked)}
-                />
-                <div className={s.label}>
-                  星图可跨层进入战斗。右上角的自由选关目录可单独试玩所有已安装关卡。
-                </div>
+                <HudField label="当前旅程允许自由选关" sub="Free mission select">
+                  <HudSwitch
+                    checked={freeChoice}
+                    label="当前旅程允许自由选关"
+                    // OptionsDialog.cs:88 body.Children[^1].IsEnabled = !deck.InBattle
+                    disabled={running}
+                    onChange={(checked) => setFreeChoice(checked)}
+                  />
+                </HudField>
+                <p className="ss-settings__note">星图可跨层进入战斗。右上角的自由选关目录可单独试玩所有已安装关卡。</p>
               </>
             )}
 
             {page === "控制台" && (
               <>
-                <div className={s.keyRow}>
-                  <DefaultAction style={ACTION_STYLE} onClick={openCommandHelp}>
-                    打开命令帮助
-                  </DefaultAction>
-                </div>
-                <div className={s.keyRow}>
+                <HudField label="命令帮助" sub="Command help">
+                  <HudButton tone="action" block={false} onClick={openCommandHelp}>
+                    打开
+                  </HudButton>
+                </HudField>
+                <HudField label="控制台与运行日志" sub="Console & logs">
                   {/* OptionsDialog.cs:92 —— 控制台是浮窗，不需要有旅程也打不开（基线 OpenConsole 不判 client） */}
-                  <DefaultAction style={ACTION_STYLE} onClick={openConsole}>
-                    控制台与运行日志
-                  </DefaultAction>
-                </div>
+                  <HudButton tone="action" block={false} onClick={openConsole}>
+                    打开
+                  </HudButton>
+                </HudField>
               </>
             )}
           </div>
         </div>
       </div>
-      <div className={s.footer}>
-        <DefaultAction style={{ ...ACTION_STYLE, width: 110, height: 36 }} onClick={() => void apply()}>
-          应用
-        </DefaultAction>
-        <DefaultAction style={{ ...ACTION_STYLE, width: 110, height: 36 }} onClick={exit}>
+      <div className="ss-settings__footer">
+        <HudButton tone="action" block={false} onClick={exit}>
           取消
-        </DefaultAction>
+        </HudButton>
+        <HudButton tone="hero" block={false} onClick={() => void apply()}>
+          应用
+        </HudButton>
       </div>
     </div>
   );
@@ -486,7 +420,6 @@ function FolderPrompt({
   onAccept: (folder: string) => void;
   onCancel: () => void;
 }) {
-  const s = useStyles();
   const [value, setValue] = useState(initial);
   const [checking, setChecking] = useState(false);
   const submit = async () => {
@@ -519,22 +452,16 @@ function FolderPrompt({
     }
   };
   return (
-    <div className={s.prompt}>
-      <div className={s.label}>粘贴星际争霸 II 的游戏目录（含 Versions\\Base&lt;构建号&gt;\\SC2_x64.exe）</div>
-      <Input
-        style={{ height: 32 }}
-        value={value}
-        autoFocus
-        onChange={(_, data) => setValue(data.value)}
-        onKeyDown={onKey}
-      />
-      <div className={s.promptButtons}>
-        <DefaultAction style={ACTION_STYLE} disabled={checking} onClick={() => void submit()}>
-          确定
-        </DefaultAction>
-        <DefaultAction style={ACTION_STYLE} onClick={onCancel}>
+    <div className="ss-settings__prompt">
+      <div className="ss-settings__prompt-label">粘贴星际争霸 II 的游戏目录（含 Versions\\Base&lt;构建号&gt;\\SC2_x64.exe）</div>
+      <Input value={value} autoFocus onValueChange={(next: string) => setValue(next)} onKeyDown={onKey} />
+      <div className="ss-settings__prompt-buttons">
+        <HudButton tone="action" block={false} onClick={onCancel}>
           取消
-        </DefaultAction>
+        </HudButton>
+        <HudButton tone="hero" block={false} disabled={checking} onClick={() => void submit()}>
+          确定
+        </HudButton>
       </div>
     </div>
   );
@@ -569,9 +496,10 @@ function samePath(left: string, right: string): boolean {
   return norm(left) === norm(right);
 }
 
-/** OptionsDialog.cs:37-40 —— 一行「标签 + 下拉」（SettingsStyles.xaml:13-33 的 ComboBox）。 */
+/** OptionsDialog.cs:37-40 —— 一行「标签 + 下拉」。 */
 function Pick<T extends string>({
   label,
+  sub,
   value,
   choices,
   title,
@@ -579,31 +507,37 @@ function Pick<T extends string>({
   disabled,
 }: {
   label: string;
+  sub: string;
   value: T;
   choices: readonly T[];
   title: (value: T) => string;
   onChange: (value: T) => void;
   disabled?: boolean;
 }) {
-  const s = useStyles();
+  const options: HudOption<T>[] = choices.map((choice) => ({ value: choice, label: title(choice) }));
   return (
-    <>
-      <div className={s.label}>{label}</div>
-      <Combo value={value} choices={choices} title={title} onChange={onChange} disabled={disabled} />
-    </>
+    <HudField label={label} sub={sub}>
+      <HudSelect value={value} options={options} onChange={onChange} disabled={disabled} />
+    </HudField>
   );
 }
 
-/** OptionsDialog.cs:45-49 —— 音量：标题带百分比，滑块按 1 步进。 */
-function Volume({ caption, value, onChange }: { caption: string; value: number; onChange: (value: number) => void }) {
-  const s = useStyles();
+/** OptionsDialog.cs:45-49 —— 音量：滑块按 1 步进，右端显示当前值。 */
+function Volume({
+  label,
+  sub,
+  value,
+  onChange,
+}: {
+  label: string;
+  sub: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
   return (
-    <>
-      <div className={s.label}>
-        {caption}　{value}%
-      </div>
-      <Bar value={value} onChange={onChange} />
-    </>
+    <HudField label={label} sub={sub}>
+      <HudSlider value={value} onChange={onChange} label={label} />
+    </HudField>
   );
 }
 
@@ -622,6 +556,7 @@ function confirmDisplay(): Promise<boolean> {
       height: 180,
       render: (handle) => (
         <ConfirmBody
+          handle={handle}
           onAnswer={(value) => {
             done(value);
             handle.close();
@@ -632,8 +567,7 @@ function confirmDisplay(): Promise<boolean> {
   });
 }
 
-function ConfirmBody({ onAnswer }: { onAnswer: (value: boolean) => void }) {
-  const s = useStyles();
+function ConfirmBody({ handle, onAnswer }: { handle: OverlayHandle; onAnswer: (value: boolean) => void }) {
   const [left, setLeft] = useState(15);
   const answered = useRef(false);
   const answer = (value: boolean) => {
@@ -641,6 +575,13 @@ function ConfirmBody({ onAnswer }: { onAnswer: (value: boolean) => void }) {
     answered.current = true;
     onAnswer(value);
   };
+  /** OptionsDialog.cs:138 w.Closed → 结果为「恢复」：Esc 关窗也走这一条（不能放在 effect 的清理里，StrictMode 会立刻关窗） */
+  useLayoutEffect(() => {
+    handle.onClosed = () => answer(false);
+    return () => {
+      handle.onClosed = undefined;
+    };
+  }, [handle]);
   useEffect(() => {
     const deadline = Date.now() + 15_000; // OptionsDialog.cs:136
     const tick = () => {
@@ -657,23 +598,23 @@ function ConfirmBody({ onAnswer }: { onAnswer: (value: boolean) => void }) {
     const timer = window.setInterval(() => {
       if (tick()) window.clearInterval(timer);
     }, 200);
-    return () => {
-      window.clearInterval(timer);
-      answer(false); // :138 w.Closed → 结果为「恢复」
-    };
+    return () => window.clearInterval(timer);
   }, []);
   return (
-    <div className={s.confirm}>
-      <div>{left > 0 ? left + " 秒后恢复原设置" : "正在恢复原设置"}</div>
-      <div className={s.confirmRow}>
-        <DefaultAction style={ACTION_STYLE} onClick={() => answer(true)}>
-          保留
-        </DefaultAction>
-        <DefaultAction style={ACTION_STYLE} onClick={() => answer(false)}>
-          恢复
-        </DefaultAction>
-      </div>
-    </div>
+    <HudNotice
+      tone="warn"
+      message={left > 0 ? left + " 秒后恢复原设置" : "正在恢复原设置"}
+      actions={
+        <>
+          <HudButton tone="danger" block={false} onClick={() => answer(false)}>
+            恢复
+          </HudButton>
+          <HudButton tone="hero" block={false} autoFocus onClick={() => answer(true)}>
+            保留
+          </HudButton>
+        </>
+      }
+    />
   );
 }
 

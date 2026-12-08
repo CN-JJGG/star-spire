@@ -1,10 +1,11 @@
-import { Input, makeStyles } from "@fluentui/react-components";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { makeStyles } from "@fluentui/react-components";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../session/http";
 import { useSession } from "../../session/client";
 import { useConsole } from "../../session/store";
-import { DefaultAction } from "../../ui";
+import { HudButton } from "../../ui";
+import { Input } from "../../ui/monohud";
 import { overlay, type OverlayHandle } from "../../ui/overlay";
 import { gesture } from "../settings/display";
 import { openCommandHelp } from "./help";
@@ -39,7 +40,8 @@ const useStyles = makeStyles({
    * 所以 100% 没有可参照的高度。浮窗高度由调用方给死（OptionsDialog.cs:165：520），
    * 这里改用视口高度反推：浮窗外边距 36 + 标题（4+9）与 DockPanel 内边距 34。
    */
-  body: { display: "flex", flexDirection: "column", height: "calc(min(100vh - 36px, 520px) - 72px)", minHeight: 0 },
+  // 浮窗按内容收宽；日志区没有固有宽度，所以给一个下限（OptionsDialog.cs:165 的窗口宽 820）
+  body: { display: "flex", flexDirection: "column", height: "calc(min(100vh - 36px, 520px) - 72px)", minHeight: 0, minWidth: "740px" },
   /** OptionsDialog.cs:165 —— 窗口内容只有一层 DockPanel Margin 15 */
   root: { display: "flex", flexDirection: "column", flex: 1, minHeight: 0, padding: "15px" },
   /** OptionsDialog.cs:171 logView：普通只读 TextBox（BridgeWindow.xaml:44 的 TextBox 皮肤），不是等宽终端 */
@@ -57,10 +59,7 @@ const useStyles = makeStyles({
     padding: "6px 9px",
   },
   /** OptionsDialog.cs:166 —— 底部 DockPanel Height 35 · Margin 0,7,0,0 */
-  bottom: { display: "flex", alignItems: "center", height: "35px", marginTop: "7px" },
-  input: { flex: 1, minWidth: 0 },
-  /** OptionsDialog.cs:15 ActionButton：Height 34 · Padding 12,3 · Margin 3 */
-  send: { height: "34px", padding: "3px 12px", margin: "3px", flex: "none" },
+  bottom: { display: "flex", alignItems: "center", gap: "8px", height: "35px", marginTop: "7px" },
 });
 
 function ConsoleBody({ handle }: { handle: OverlayHandle }) {
@@ -151,19 +150,19 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
       <div className={s.bottom}>
         <Input
           ref={field}
-          className={s.input}
           value={input}
           placeholder="输入命令，/help 查看全部"
-          onChange={(_, data) => setInput(data.value)}
-          onKeyDown={(event) => {
+          onValueChange={(next: string) => setInput(next)}
+          onKeyDown={(event: ReactKeyboardEvent<HTMLInputElement>) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
             submit();
           }}
         />
-        <DefaultAction className={s.send} onClick={submit}>
+        {/* OptionsDialog.cs:15 ActionButton：Height 34 */}
+        <HudButton tone="hero" block={false} style={{ ["--_h" as string]: "34px" }} onClick={submit}>
           发送
-        </DefaultAction>
+        </HudButton>
       </div>
     </div>
     </div>
@@ -194,7 +193,11 @@ export function openConsole(): void {
  */
 export default function ConsoleScreen() {
   const navigate = useNavigate();
+  const opened = useRef(false);
   useEffect(() => {
+    // StrictMode 会把 effect 跑两遍，而 openConsole 是开关：第二遍会把刚开的窗又关掉
+    if (opened.current) return;
+    opened.current = true;
     openConsole();
     const run = /^\/session\/([^/]+)/.exec(window.location.pathname)?.[1];
     navigate(run ? `/session/${run}/route` : "/home", { replace: true });

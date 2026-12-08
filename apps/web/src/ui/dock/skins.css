@@ -1,0 +1,194 @@
+/*
+ * 底栏六套皮肤（src/ui/dock/skins.tsx）—— 只改造型与装饰。
+ * 尺寸、命中区、序号位置、选中态语义在 dock.css 里六套共用，这里一样都不动。
+ * 颜色字面量都在 styles/tokens.css 的 --ss-dock-<皮肤>-* 里。
+ */
+
+/* 「耳」要以外框为参照 */
+.ss-dock[data-skin] .ss-dock__frame { position: relative; }
+
+/* 「耳」：绝对定位在最外侧分隔条的位置上，不占布局 */
+.ss-dock__cap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  height: 100%;
+  pointer-events: none;
+}
+.ss-dock__cap--l { left: 0; }
+.ss-dock__cap--r { right: 0; transform: scaleX(-1); }
+
+/* 分隔图形：常态半亮，选中时点亮（与原来的斜纹条同一套语义） */
+.ss-dock__sep {
+  flex: 0 1 16px;
+  min-width: 8px;
+  height: 20px;
+  align-self: center;
+  opacity: 0.7;
+  /* 槽位只有 16px 宽，图形本身放大一号（transform 不占布局） */
+  transform: scale(1.3);
+  transition: opacity var(--mh-dur-fast) linear;
+}
+.ss-dock__cell[data-active] .ss-dock__sep { opacity: 1; }
+/* 两颗钮之间只留一枚：把每格右边那枚挪到缝隙正中（6+16+16+6 的中点），藏掉下一格左边那枚。
+   槽位本身还在（visibility），所以按钮宽度与命中区不变。 */
+.ss-dock[data-skin] .ss-dock__cell > .ss-dock__sep:last-child { transform: translateX(8px) scale(1.3); }
+.ss-dock[data-skin] .ss-dock__cell:not(:first-child) > .ss-dock__sep:first-child,
+.ss-dock[data-skin] .ss-dock__cell:first-child > .ss-dock__sep:first-child,
+.ss-dock[data-skin] .ss-dock__cell:last-child > .ss-dock__sep:last-child {
+  visibility: hidden;
+}
+
+/* 按钮上的纹样：在底板之上、文字之下 */
+.ss-dock-btn__art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: 22px;
+  height: 100%;
+  pointer-events: none;
+}
+.ss-dock-btn__art--r { left: auto; right: 0; transform: scaleX(-1); }
+.ss-dock-btn__crown {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  z-index: 0;
+  width: 24px;
+  height: 9px;
+  margin-left: -12px;
+  pointer-events: none;
+}
+
+.ss-dock[data-skin] .ss-dock__hud { --_art: color-mix(in srgb, var(--_a) 85%, transparent); }
+.ss-dock[data-skin="dominion"] .ss-dock__hud { --_art: var(--ss-dock-dominion-art); }
+
+/* ── terran：装甲铆钉 + 斜纹 ───────────────────────────────────── */
+.ss-dock[data-skin="terran"] .ss-dock__frame {
+  border-color: var(--ss-dock-terran-edge);
+  background:
+    radial-gradient(circle at 6px 6px, var(--ss-dock-terran-art) 0 1.5px, transparent 1.8px) 0 0 / 22px 100%,
+    radial-gradient(circle at 6px 6px, var(--ss-dock-terran-art) 0 1.5px, transparent 1.8px) 0 100% / 22px 100%,
+    var(--ss-dock-frame-bg);
+}
+.ss-dock[data-skin="terran"] .ss-dock-btn {
+  --mh-tl: 7px;
+  --mh-tr: 7px;
+  --mh-br: 7px;
+  --mh-bl: 7px;
+  --_plate: var(--ss-dock-terran-plate);
+  --_plate-hi: var(--ss-dock-terran-plate-hi);
+  --_edge: var(--ss-dock-terran-edge);
+  /* 底边一条警示斜纹 */
+  --mh-fill-image: repeating-linear-gradient(115deg, color-mix(in srgb, var(--_a) 70%, transparent) 0 3px, transparent 3px 6px) 0 100% / 100% 6px no-repeat;
+}
+
+/* ── zerg：骨刺 / 生物膜 ───────────────────────────────────────── */
+.ss-dock[data-skin="zerg"] .ss-dock__frame {
+  border-color: color-mix(in srgb, var(--_a) 45%, var(--ss-dock-zerg-edge));
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--_a) 55%, transparent) 0 6px, transparent 6px 11px) 0 0 / 100% 2px no-repeat,
+    radial-gradient(120% 90% at 50% 130%, color-mix(in srgb, var(--_a) 24%, transparent), transparent 62%),
+    var(--ss-dock-zerg-frame);
+}
+.ss-dock[data-skin="zerg"] .ss-dock-btn {
+  --mh-tl: 15px;
+  --mh-tr: 3px;
+  --mh-br: 15px;
+  --mh-bl: 3px;
+  --_plate: color-mix(in srgb, var(--_a) 14%, var(--ss-dock-zerg-plate));
+  --_plate-hi: color-mix(in srgb, var(--_a) 26%, var(--ss-dock-zerg-plate));
+  --_edge: color-mix(in srgb, var(--_a) 60%, var(--ss-dock-zerg-edge));
+  /* 底板上一片往上鼓的生物膜 */
+  --mh-fill-image: radial-gradient(120% 85% at 50% 0%, color-mix(in srgb, var(--_a) 30%, transparent), transparent 70%);
+}
+
+/* ── protoss：水晶 / 光刃 ─────────────────────────────────────── */
+.ss-dock[data-skin="protoss"] .ss-dock__frame {
+  border-color: color-mix(in srgb, var(--_a) 70%, var(--ss-dock-protoss-edge));
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--_a) 18%, transparent);
+  background:
+    linear-gradient(90deg, transparent 6%, color-mix(in srgb, var(--_a) 45%, transparent) 50%, transparent 94%) 0 0 / 100% 1px no-repeat,
+    var(--ss-dock-protoss-frame);
+}
+.ss-dock[data-skin="protoss"] .ss-dock-btn {
+  --mh-tl: 0px;
+  --mh-tr: 13px;
+  --mh-br: 0px;
+  --mh-bl: 13px;
+  --_plate: color-mix(in srgb, var(--_a) 12%, var(--ss-dock-protoss-plate));
+  --_plate-hi: color-mix(in srgb, var(--_a) 24%, var(--ss-dock-protoss-plate));
+  --_edge: var(--_a);
+  --_edge-on: var(--ss-dock-protoss-edge-on);
+  /* 顶上一道灵能光刃 + 一道斜切面 */
+  --mh-fill-image:
+    linear-gradient(90deg, transparent 8%, color-mix(in srgb, var(--_a) 75%, transparent) 50%, transparent 92%) 0 0 / 100% 1px no-repeat,
+    linear-gradient(115deg, transparent 44%, color-mix(in srgb, var(--_a) 20%, transparent) 50%, transparent 56%);
+}
+
+/* ── dominion：皇冠金线 ───────────────────────────────────────── */
+.ss-dock[data-skin="dominion"] .ss-dock__frame {
+  border-color: var(--ss-dock-dominion-edge);
+  background:
+    linear-gradient(90deg, transparent, var(--ss-dock-dominion-art) 22%, var(--ss-dock-dominion-art) 78%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--ss-dock-dominion-art) 22%, var(--ss-dock-dominion-art) 78%, transparent) 0 100% / 100% 1px no-repeat,
+    var(--ss-dock-dominion-frame);
+}
+.ss-dock[data-skin="dominion"] .ss-dock-btn {
+  --mh-tl: 2px;
+  --mh-tr: 2px;
+  --mh-br: 2px;
+  --mh-bl: 2px;
+  --_plate: var(--ss-dock-dominion-plate);
+  --_plate-hi: var(--ss-dock-dominion-plate-hi);
+  --_edge: var(--ss-dock-dominion-edge);
+  --_edge-on: var(--ss-dock-dominion-edge-on);
+  --_art: var(--ss-dock-dominion-art);
+  /* 底下一道金线 */
+  --mh-fill-image: linear-gradient(90deg, transparent 14%, var(--ss-dock-dominion-art) 50%, transparent 86%) 0 100% / 100% 1px no-repeat;
+}
+.ss-dock[data-skin="dominion"] .ss-dock-btn:hover:not([data-disabled]) { --_art: var(--ss-dock-dominion-art); }
+.ss-dock[data-skin="dominion"] .ss-dock-btn[data-variant="primary"] { --_art: var(--ss-dock-dominion-art-on); }
+
+/* ── infested：培养液 / 菌丝 ───────────────────────────────────── */
+.ss-dock[data-skin="infested"] .ss-dock__frame {
+  border-color: color-mix(in srgb, var(--_a) 40%, var(--ss-dock-infested-edge));
+  background:
+    radial-gradient(circle at 20% 78%, color-mix(in srgb, var(--_a) 38%, transparent) 0 3px, transparent 3.4px) 0 0 / 46px 100%,
+    radial-gradient(circle at 70% 62%, color-mix(in srgb, var(--_a) 28%, transparent) 0 2px, transparent 2.4px) 0 0 / 61px 100%,
+    linear-gradient(0deg, color-mix(in srgb, var(--_a) 26%, transparent) 0 46%, transparent 46%),
+    var(--ss-dock-infested-frame);
+}
+.ss-dock[data-skin="infested"] .ss-dock-btn {
+  --mh-tl: 11px;
+  --mh-tr: 11px;
+  --mh-br: 11px;
+  --mh-bl: 11px;
+  --_plate: color-mix(in srgb, var(--_a) 20%, var(--ss-dock-infested-plate));
+  --_plate-hi: color-mix(in srgb, var(--_a) 32%, var(--ss-dock-infested-plate));
+  --_edge: color-mix(in srgb, var(--_a) 55%, var(--ss-dock-infested-edge));
+  /* 底板下半截是培养液 */
+  --mh-fill-image: linear-gradient(0deg, color-mix(in srgb, var(--_a) 32%, transparent) 0 38%, transparent 38%);
+}
+
+/* ── primal：骨与藤 ───────────────────────────────────────────── */
+.ss-dock[data-skin="primal"] .ss-dock__frame {
+  border-color: color-mix(in srgb, var(--_a) 45%, var(--ss-dock-primal-edge));
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--_a) 22%, transparent) 0 2px, transparent 2px 9px) 0 100% / 100% 4px no-repeat,
+    var(--ss-dock-primal-frame);
+}
+.ss-dock[data-skin="primal"] .ss-dock-btn {
+  --mh-tl: 11px;
+  --mh-tr: 2px;
+  --mh-br: 11px;
+  --mh-bl: 2px;
+  --_plate: color-mix(in srgb, var(--_a) 12%, var(--ss-dock-primal-plate));
+  --_plate-hi: color-mix(in srgb, var(--_a) 24%, var(--ss-dock-primal-plate));
+  --_edge: color-mix(in srgb, var(--_a) 55%, var(--ss-dock-primal-edge));
+  /* 底下一排藤须 */
+  --mh-fill-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--_a) 40%, transparent) 0 2px, transparent 2px 7px) 0 100% / 100% 3px no-repeat;
+}

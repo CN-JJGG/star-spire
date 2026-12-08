@@ -1,0 +1,201 @@
+/*
+ * 雷诺 · 佣兵事务所 —— 合同板。
+ * 类名前缀 ry-，只在本屏用；颜色只取 --ck-* 令牌与 ck-* 类，间距取 --ck-gap / --ck-pad。
+ */
+
+.ry-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* ───── 左：页签 + 内容 ───── */
+.ry-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-gap);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ck-pad) 0 var(--ck-pad) calc(var(--ck-pad) * 1.3);
+}
+.ry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-gap);
+  flex-shrink: 0;
+}
+.ry-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: var(--ck-pad);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--ck-accent-rgb), 0.4) transparent;
+}
+
+/* ───── 右：全身立绘 + 简报 ───── */
+.ry-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ck-pad) calc(var(--ck-pad) * 1.3) var(--ck-pad) 0;
+}
+.ry-side .ck-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.ry-brief {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ck-gap);
+}
+
+/* ───── 合同卡 ───── */
+.ry-contract-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-gap);
+}
+.ry-stars {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--ck-gold);
+}
+.ry-stars[data-hot="true"] {
+  color: var(--ck-danger);
+}
+.ry-stars i {
+  font-style: normal;
+  color: var(--ck-fg-mute);
+  opacity: 0.45;
+}
+/* 火漆印：难度数字 */
+.ry-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 2px solid var(--ck-gold);
+  color: var(--ck-gold);
+  font-size: 1rem;
+  font-weight: 800;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ck-gold) 30%, transparent), transparent 70%);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--ck-gold) 35%, transparent);
+}
+.ry-seal[data-hot="true"] {
+  border-color: var(--ck-danger);
+  color: var(--ck-danger);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ck-danger) 30%, transparent), transparent 70%);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--ck-danger) 35%, transparent);
+}
+.ry-contract-title {
+  margin-top: var(--ck-gap);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ck-fg);
+}
+.ry-contract-desc {
+  margin: calc(var(--ck-gap) * 0.5) 0 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ck-fg-dim);
+}
+/* 条款：虚线撕口以下，奖励随文字伸缩，两个金额右对齐 */
+.ry-terms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: calc(var(--ck-gap) * 1.25);
+  margin-top: var(--ck-gap);
+  padding-top: var(--ck-gap);
+  border-top: 1px dashed var(--ck-line-strong);
+}
+.ry-term {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.ry-term[data-align="right"] {
+  align-items: flex-end;
+}
+.ry-term-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-fg);
+}
+.ry-term[data-tone="ok"] .ry-term-value {
+  color: var(--ck-ok);
+}
+.ry-term[data-tone="danger"] .ry-term-value {
+  color: var(--ck-danger);
+}
+.ry-term[data-tone="mute"] .ry-term-value {
+  color: var(--ck-fg-mute);
+}
+
+/* ───── 空位与记录 ───── */
+.ry-slot {
+  align-items: center;
+  justify-content: center;
+  min-height: 7.5rem;
+  text-align: center;
+}
+.ry-slot-mark {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: var(--ck-fg-mute);
+}
+.ry-log {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ck-gap) * 0.35);
+}
+.ry-log-line {
+  display: flex;
+  gap: var(--ck-gap);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+}
+.ry-log-line::before {
+  content: "•";
+  color: var(--ck-accent);
+}
+
+/* 窄屏：立绘栏让位，内容占满 */
+@media (max-width: 1100px) {
+  .ry-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ry-side {
+    display: none;
+  }
+  .ry-main {
+    padding-right: calc(var(--ck-pad) * 1.3);
+  }
+}

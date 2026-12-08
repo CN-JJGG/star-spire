@@ -32,42 +32,75 @@ def owned_relic(s,ctx,effect):
     parts=effect_parts(effect)
     return effect in records(s,ctx).get('gear',{}).get('relics',[]) or bool(parts) and all(e in set(s.state(ctx).get('permanent_blessings',[]))|set(s.state(ctx).get('permanent_boons',[])) for e in parts)
 
-def sources(s,ctx,mid,include_pending=True,validate=True):
-    from slay_adventure_gear import effect_parts,POTION,RELIC,available_catalog
+def _source_candidates(s, ctx, include_pending):
     from slay_expedition import records
-    data=records(s,ctx).get('gear',{});result=[]
-    allowed={RELIC:available_catalog(ctx,'relic',include_initial=True,include_legendary=True,include_units=True),
-             POTION:available_catalog(ctx,'potion',include_initial=True,include_legendary=True)}
-    from slay_adventure_gear import gear_catalog,kind_enabled
-    if kind_enabled(ctx,RELIC):
-        from slay_adventure_gear import restricted_blessing_relic, gear_race_allowed
-        from slay_commanders import track_allowed
-        for e in data.get('relics',()):
-            row=gear_catalog()['relic'].get(e,{})
-            if row.get('disabled'):continue
-            if (row.get('event_only') or
-                ((row.get("unit_relic") or restricted_blessing_relic(ctx,e)) and gear_race_allowed(ctx,RELIC+e) and track_allowed(s,ctx,RELIC+e))):
-                allowed[RELIC][e]=row
+    data = records(s, ctx).get('gear', {})
+    relics = tuple(data.get('relics', ()))
+    pending = tuple(data.get('pending', ())) if include_pending else ()
+    if not relics and not pending:
+        return ()
+    cache = getattr(ctx, '_slay_read_cache', None)
+    key = ('gear_source_candidates', relics, pending)
+    if cache is not None and key in cache:
+        return cache[key]
+
+    from slay_adventure_gear import (POTION, RELIC, available_catalog, gear_catalog,
+                                     gear_race_allowed, kind_enabled, restricted_blessing_relic)
+    from slay_commanders import track_allowed
     from slay_run_options import disabled_items
-    disabled=set(disabled_items(s,ctx))
-    for prefix,effects in ((RELIC,data.get('relics',[])),(POTION,data.get('pending',[]) if include_pending else [])):
-        for effect in effects:
-            legacy_prepared=prefix==POTION and effect in ('rich_minerals','odin')
-            if not legacy_prepared and effect not in allowed[prefix]:continue
-            if prefix+effect in disabled:continue
-            if effect.startswith('initial_') and (effect!='initial_roaring_conch' or not (s._merged_nodes(ctx).get(int(mid), {}) if mid is not None else {}).get('high_risk')):continue
-            parts=effect_parts(effect)
-            if validate and prefix==POTION and parts and not all(s._blessing_allowed_for_mission(ctx,mid,p) for p in parts):continue
-            if validate and prefix==RELIC and parts:
-                parts=[p for p in parts if s._blessing_allowed_for_mission(ctx,mid,p)]
-                if not parts and not mechanics(effect):continue
-            rule=mechanics(effect)
-            if rule.get('race_override') and finale_race_locked(ctx,mid):continue
-            if prefix==POTION and rule.get('race_override'):
-                from worlds.sc2.mission_tables import lookup_id_to_mission
-                original=lookup_id_to_mission[mid]
-                if not any(m.get_short_name()==original.get_short_name() and m.race.name.lower()==rule['race_override'] for m in lookup_id_to_mission.values()):continue
-            result.append({'name':prefix+effect,'effects':parts,'mechanics':rule})
+
+    # Event and restricted relics have their own ownership rules outside the shop catalog.
+    allowed_relics = set()
+    if relics and kind_enabled(ctx, RELIC):
+        catalog = gear_catalog()['relic']
+        for effect in relics:
+            row = catalog.get(effect, {})
+            if not row.get('disabled') and (row.get('event_only') or
+                    ((row.get('unit_relic') or restricted_blessing_relic(ctx, effect)) and
+                     gear_race_allowed(ctx, RELIC + effect) and track_allowed(s, ctx, RELIC + effect))):
+                allowed_relics.add(effect)
+    if any(e not in allowed_relics for e in relics):
+        allowed_relics.update(available_catalog(ctx, 'relic', include_initial=True, include_legendary=True, include_units=True))
+    allowed_potions = {'rich_minerals', 'odin'}  # Legacy prepared supplies.
+    if any(e not in allowed_potions for e in pending):
+        allowed_potions.update(available_catalog(ctx, 'potion', include_initial=True, include_legendary=True))
+    disabled = set(disabled_items(s, ctx))
+    entries = tuple((prefix, e) for prefix, equipped, allowed in
+                    ((RELIC, relics, allowed_relics), (POTION, pending, allowed_potions))
+                    for e in equipped if e in allowed and prefix + e not in disabled)
+    if cache is not None:
+        cache[key] = entries
+    return entries
+
+
+def _conch_high_risk(s, ctx, mid):
+    if mid is None:
+        return False
+    cache = getattr(ctx, '_slay_read_cache', None)
+    if cache is None:
+        return bool(s._merged_nodes(ctx).get(int(mid), {}).get('high_risk'))
+    if 'conch_high_risk_missions' not in cache:
+        cache['conch_high_risk_missions'] = {key for key, row in s._merged_nodes(ctx).items() if row.get('high_risk')}
+    return int(mid) in cache['conch_high_risk_missions']
+
+
+def sources(s,ctx,mid,include_pending=True,validate=True):
+    from slay_adventure_gear import effect_parts,POTION,RELIC
+    result=[]
+    for prefix,effect in _source_candidates(s, ctx, include_pending):
+        if effect.startswith('initial_') and (effect!='initial_roaring_conch' or not _conch_high_risk(s, ctx, mid)):continue
+        parts=effect_parts(effect)
+        if validate and prefix==POTION and parts and not all(s._blessing_allowed_for_mission(ctx,mid,p) for p in parts):continue
+        if validate and prefix==RELIC and parts:
+            parts=[p for p in parts if s._blessing_allowed_for_mission(ctx,mid,p)]
+            if not parts and not mechanics(effect):continue
+        rule=mechanics(effect)
+        if rule.get('race_override') and finale_race_locked(ctx,mid):continue
+        if prefix==POTION and rule.get('race_override'):
+            from worlds.sc2.mission_tables import lookup_id_to_mission
+            original=lookup_id_to_mission[mid]
+            if not any(m.get_short_name()==original.get_short_name() and m.race.name.lower()==rule['race_override'] for m in lookup_id_to_mission.values()):continue
+        result.append({'name':prefix+effect,'effects':parts,'mechanics':rule})
     return result
 
 def finale_race_locked(ctx, mid):

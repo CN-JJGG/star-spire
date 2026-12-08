@@ -1,264 +1,332 @@
-import { makeStyles } from "@fluentui/react-components";
-import { deck } from "../../audio";
-import type { Action } from "../../protocol/actions";
-import { FactionButton, OfferPane, SectionHeader, TabRow, TwoPane } from "./parts";
+import { useRef, type ReactNode } from "react";
+import { AssetImage } from "../../ui/AssetImage";
+import {
+  Button,
+  Card,
+  Chip,
+  CommanderArt,
+  EmptyState,
+  Grid,
+  OfferGrid,
+  Plate,
+  Reveal,
+  SectionHeader,
+  Stack,
+  Stat,
+  Tabs,
+} from "../../ui/commander";
 import type { BountyBoard, BountyRow, RaynorProps } from "./types";
+import "./raynor.css";
 
-/** Facility.cs:298 —— ★ 的个数就是难度星级（1~5） */
-function stars(tier: number): string {
-  return "★".repeat(Math.min(5, Math.max(1, tier)));
+/**
+ * Facility.cs:239-374 —— 雷诺：两枚页签（佣兵事务所 / 悬赏栏）。
+ *
+ * 设计意图：这一屏是一块**雇佣兵合同板**。第一眼看到的是右侧的雷诺全身立绘和左侧钉着的合同；
+ * 视觉重心在合同本身（火漆印难度、星级绶带、虚线以下的条款与金额）；信息分三层——
+ * 页签与简报（现在能做什么）→ 合同 / 货架（逐条的决定）→ 记录（已经发生了什么）。
+ * 交互控件全部来自 ui/commander；本文件只写合同卡这类展示件，颜色在 raynor.css 里取令牌。
+ */
+
+const MINERAL = "theme/Blizzard/Factions/icon_minerals.png";
+
+/** Facility.cs:298 —— ★ 的个数就是难度星级（1~5）；空位用弱色补齐，星级一眼可数 */
+function Stars({ tier }: { tier: number }) {
+  return (
+    <span className="ry-stars" data-hot={tier >= 4 ? "true" : undefined} title={"难度 " + tier + " 星"}>
+      {"★".repeat(tier)}
+      <i>{"★".repeat(5 - tier)}</i>
+    </span>
+  );
 }
 
-const useStyles = makeStyles({
-  /** Facility.cs:321-327 —— 榜单标题 + 右停靠的刷新钮 */
-  boardBar: { display: "flex", alignItems: "center", margin: "4px 4px 4px 0" },
-  boardTitle: { flex: 1, minWidth: 0 },
-  /** Facility.cs:304-313 —— 执行中的悬赏：金边 + 深底 */
-  activeCard: {
-    margin: "4px",
-    padding: "10px 12px",
-    border: "1.2px solid #FFD700",
-    borderRadius: "4px",
-    background: "rgba(22, 34, 52, 0.745)",
-  },
-  /** Facility.cs:350-359 —— 榜单卡：阵营色细边 */
-  boardCard: {
-    margin: "4px",
-    padding: "10px 12px",
-    border: "1px solid",
-    borderRadius: "4px",
-    background: "rgba(14, 24, 38, 0.686)",
-  },
-  activeGrid: { display: "grid", alignItems: "stretch" },
-  boardGrid: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", margin: "0 0 10px" },
-  history: { margin: "0 8px 8px" },
-  /** 页签是 UniformGrid 的格子，按钮默认 inline-flex 会按内容缩；撑满格子（Facility.cs:243-249） */
-  // 不撑满格子：原版两枚页签是内容宽（撑满会变成 260 宽的横条）
-  tabButton: { width: "auto" },
-});
+/** 火漆印：把难度数字盖在合同右上角 */
+function Seal({ tier }: { tier: number }) {
+  return (
+    <span className="ry-seal" data-hot={tier >= 4 ? "true" : undefined} aria-hidden="true">
+      {tier}
+    </span>
+  );
+}
 
-/** Facility.cs:286-314 —— 一条执行中的悬赏 */
-function ActiveBounty({
-  row,
-  prefix,
-  running,
-  send,
-}: {
-  row: BountyRow;
-  prefix: string;
-  running: boolean;
-  send: (action: Action) => void;
-}) {
-  const s = useStyles();
+/** 金额：矿图标 + 数字（与货架卡片同一套 ck-price 写法） */
+function Cost({ value }: { value: number | string }) {
+  return (
+    <span className="ck-price">
+      <AssetImage path={MINERAL} width={14} height={14} />
+      {value}
+    </span>
+  );
+}
+
+/** 条款里的一格：标签 + 数值 */
+function Term({ label, tone, align, children }: { label: string; tone?: "ok" | "danger" | "mute"; align?: "right"; children: ReactNode }) {
+  return (
+    <div className="ry-term" data-tone={tone} data-align={align}>
+      <span className="ck-stat-label">{label}</span>
+      <span className="ry-term-value">{children}</span>
+    </div>
+  );
+}
+
+/** Facility.cs:286-314 —— 一份执行中的合同（钉在板顶） */
+function ActiveContract({ row, running, onCancel }: { row: BountyRow; running: boolean; onCancel: (id: string) => void }) {
+  const tier = Math.min(5, Math.max(1, row.tier));
   const paid = row.penalties_paid ?? 0;
   return (
-    <div className={s.activeCard}>
-      <span style={{ display: "block", fontSize: "15.5px", fontWeight: 700, color: "#FFD700", whiteSpace: "pre-wrap" }}>
-        {stars(row.tier) + "  " + row.title}
-      </span>
-      <span style={{ display: "block", margin: "6px 0", fontSize: "13px", color: "#FFFFFF", whiteSpace: "pre-wrap" }}>
-        {row.description}
-      </span>
-      <span style={{ display: "block", fontSize: "13px", color: "#7DEBA5", whiteSpace: "pre-wrap" }}>
-        {"赏金：" + row.reward.label}
-      </span>
-      <span style={{ display: "block", margin: "3px 0 8px", fontSize: "12.5px", color: "#FFA078" }}>
-        {"单次违约金：" + row.penalty + " 军费" + (paid > 0 ? "（已违约 " + paid + " 次）" : "")}
-      </span>
-      <FactionButton
-        prefix={prefix}
-        disabled={running}
-        onClick={() => {
-          deck.click("Navigation"); // Facility.cs:302
-          send({ action: "bounty_cancel", id: row.id });
-        }}
-      >
-        {"支付退约金 (" + row.cancel_fee + " 军费)"}
-      </FactionButton>
-    </div>
+    <Card tone="raised" stripe="var(--ck-gold)">
+      <div className="ry-contract-top">
+        <Stars tier={tier} />
+        <Chip tone="gold">进行中</Chip>
+      </div>
+      <div className="ry-contract-title">{row.title}</div>
+      <p className="ry-contract-desc">{row.description}</p>
+      <div className="ry-terms">
+        <Term label="赏金" tone="ok">
+          {row.reward.label}
+        </Term>
+        <Term label="单次违约金" tone="danger" align="right">
+          <Cost value={row.penalty} />
+        </Term>
+        <Term label="违约记录" tone={paid > 0 ? "danger" : "mute"} align="right">
+          {paid > 0 ? "已违约 " + paid + " 次" : "无"}
+        </Term>
+      </div>
+      <div className="ck-card-foot">
+        <Button variant="danger" block disabled={running} onClick={() => onCancel(row.id)}>
+          {"支付退约金 (" + row.cancel_fee + " 军费)"}
+        </Button>
+      </div>
+    </Card>
   );
 }
 
-/** Facility.cs:331-360 —— 榜单上的一条 */
-function BoardBounty({
+/** Facility.cs:331-360 —— 榜单上的一份待签告示 */
+function Contract({
   row,
-  accent,
-  prefix,
   running,
   full,
-  send,
+  onAccept,
 }: {
   row: BountyRow;
-  accent: string;
-  prefix: string;
   running: boolean;
   full: boolean;
-  send: (action: Action) => void;
+  onAccept: (id: string) => void;
 }) {
-  const s = useStyles();
+  const tier = Math.min(5, Math.max(1, row.tier));
   return (
-    <div className={s.boardCard} style={{ borderColor: accent }}>
-      <span style={{ display: "block", fontSize: "14px", fontWeight: 700, color: row.tier >= 4 ? "#FF4500" : "#FFD700" }}>
-        {stars(row.tier)}
-      </span>
-      <span style={{ display: "block", margin: "2px 0 6px", fontSize: "15.5px", fontWeight: 700, color: "#FFFFFF", whiteSpace: "pre-wrap" }}>
-        {row.title}
-      </span>
-      <span style={{ display: "block", margin: "0 0 8px", fontSize: "13px", color: "#D2DEEC", whiteSpace: "pre-wrap" }}>
-        {row.description}
-      </span>
-      <span style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#7DEBA5", whiteSpace: "pre-wrap" }}>
-        {"奖励：" + row.reward.label}
-      </span>
-      <span style={{ display: "block", margin: "3px 0 10px", fontSize: "12px", color: "#F0AF82" }}>
-        {"违约金：" + row.penalty + "｜退约金：" + row.cancel_fee}
-      </span>
-      <FactionButton
-        prefix={prefix}
-        disabled={running || full}
-        onClick={() => {
-          deck.click("Navigation"); // Facility.cs:348
-          send({ action: "bounty_accept", id: row.id });
-        }}
-      >
-        {full ? "悬赏栏已满" : "接取悬赏"}
-      </FactionButton>
-    </div>
+    <Card stripe={tier >= 4 ? "var(--ck-danger)" : "var(--ck-gold)"} interactive>
+      <div className="ry-contract-top">
+        <Stars tier={tier} />
+        <Seal tier={tier} />
+      </div>
+      <div className="ry-contract-title">{row.title}</div>
+      <p className="ry-contract-desc">{row.description}</p>
+      <div className="ry-terms">
+        <Term label="奖励" tone="ok">
+          {row.reward.label}
+        </Term>
+        <Term label="违约金" tone="danger" align="right">
+          <Cost value={row.penalty} />
+        </Term>
+        <Term label="退约金" align="right">
+          <Cost value={row.cancel_fee} />
+        </Term>
+      </div>
+      <div className="ck-card-foot">
+        <Button variant="primary" block disabled={running || full} onClick={() => onAccept(row.id)}>
+          {full ? "悬赏栏已满" : "接取悬赏"}
+        </Button>
+      </div>
+    </Card>
   );
 }
 
-/** Facility.cs:270-373 —— 悬赏栏页签的全部内容 */
-function BountyBoardView({
-  bounty,
-  accent,
-  prefix,
-  running,
-  send,
-}: {
-  bounty: BountyBoard;
-  accent: string;
-  prefix: string;
-  running: boolean;
-  send: (action: Action) => void;
-}) {
-  const s = useStyles();
-  const active = bounty.active;
-  const maxActive = bounty.maxActive;
-  const full = active.length >= maxActive;
+/** 板上的空位：名额还剩几个就画几个 */
+function EmptySlot() {
+  return (
+    <Card tone="ghost" className="ry-slot" hoverSound={null}>
+      <span className="ry-slot-mark">空位</span>
+      <span className="ck-card-text">从下方榜单接取一份悬赏，钉在这里。</span>
+    </Card>
+  );
+}
+
+/** 货架列宽：三件排三列，四件排四列（后端每场胜利刷新四件） */
+const shelfMin = (count: number): number => (count >= 4 ? 270 : 300);
+
+/** 佣兵事务所页签：军械架两层（部署权限 / 科技研发） */
+function OfficeView({ frame, running, onBuy }: { frame: RaynorProps["frame"]; running: boolean; onBuy: (token: string) => void }) {
+  const readyPermissions = frame.permissions.filter((row) => row.eligible).length;
+  const readyOffers = frame.offers.filter((row) => row.eligible).length;
   return (
     <>
-      <SectionHeader
-        title={"执行中的悬赏 (" + active.length + "/" + maxActive + ")"}
-        accent={accent}
-        subtitle="需在下一场战斗内完成，未完成将扣除违约金并延续至下一关"
-      />
-      {active.length === 0 ? (
-        <span style={{ display: "block", margin: "2px 8px 12px", fontSize: "13.5px", color: "#A0AFC3" }}>
-          当前未接取任何悬赏。可从下方悬赏榜单中选择接取（最多同时持有 2 份）。
-        </span>
-      ) : (
-        <div
-          className={s.activeGrid}
-          style={{
-            gridTemplateColumns: "repeat(" + Math.max(1, Math.min(2, active.length)) + ", minmax(0, 1fr))",
-            marginBottom: "10px",
-          }}
-        >
-          {active.map((row) => (
-            <ActiveBounty key={row.id} row={row} prefix={prefix} running={running} send={send} />
-          ))}
-        </div>
-      )}
-      <div className={s.boardBar}>
-        <div className={s.boardTitle}>
-          <SectionHeader title="今日悬赏榜单" accent={accent} subtitle="每场胜利自动刷新 · 难度 1~5 星" />
-        </div>
-        <FactionButton
-          prefix={prefix}
-          disabled={running || !bounty.canRefresh}
-          onClick={() => {
-            deck.click("Navigation"); // Facility.cs:322
-            send({ action: "bounty_refresh" });
-          }}
-        >
-          {"刷新榜单 (" + bounty.refreshCost + " 军费)"}
-        </FactionButton>
-      </div>
-      <div className={s.boardGrid}>
-        {bounty.board.map((row) => (
-          <BoardBounty key={row.id} row={row} accent={accent} prefix={prefix} running={running} full={full} send={send} />
-        ))}
-      </div>
-      {bounty.history.length > 0 ? (
-        <>
-          <SectionHeader title="最近悬赏记录" accent={accent} subtitle="" />
-          <div className={s.history}>
-            {bounty.history.map((line) => (
-              <span key={line} style={{ display: "block", margin: "1px 0", fontSize: "12.5px", color: "#B9C8D7", whiteSpace: "pre-wrap" }}>
-                {"• " + line}
-              </span>
+      <Reveal index={0}>
+        <Stack>
+          <SectionHeader
+            title="人类佣兵 · 部署权限"
+            sub={"永久雇佣合约 · 可解锁 " + readyPermissions + " / " + frame.permissions.length}
+          />
+          <OfferGrid rows={frame.permissions} min={shelfMin(frame.permissions.length)} compact running={running} onBuy={onBuy} />
+        </Stack>
+      </Reveal>
+      <Reveal index={1}>
+        <Stack>
+          <SectionHeader
+            title="佣兵科技研发"
+            sub={"每场战斗胜利后更新 · 可购买 " + readyOffers + " / " + frame.offers.length}
+          />
+          <OfferGrid rows={frame.offers} min={shelfMin(frame.offers.length)} running={running} onBuy={onBuy} />
+        </Stack>
+      </Reveal>
+    </>
+  );
+}
+
+/** Facility.cs:270-373 —— 悬赏栏页签：执行中的合同 → 今日榜单 → 记录 */
+function BoardView({ bounty, running, send }: { bounty: BountyBoard; running: boolean; send: RaynorProps["send"] }) {
+  const active = bounty.active;
+  const full = active.length >= bounty.maxActive;
+  const slots = Math.max(0, bounty.maxActive - active.length);
+  return (
+    <>
+      <Reveal index={0}>
+        <Stack>
+          <SectionHeader
+            title={"执行中的悬赏 (" + active.length + "/" + bounty.maxActive + ")"}
+            sub="需在下一场战斗内完成，未完成将扣除违约金并延续至下一关"
+          />
+          <Grid min={320}>
+            {active.map((row) => (
+              <ActiveContract key={row.id} row={row} running={running} onCancel={(id) => send({ action: "bounty_cancel", id })} />
             ))}
-          </div>
-        </>
+            {Array.from({ length: slots }, (_, i) => (
+              <EmptySlot key={"slot" + i} />
+            ))}
+          </Grid>
+        </Stack>
+      </Reveal>
+      <Reveal index={1}>
+        <Stack>
+          <SectionHeader
+            title="今日悬赏榜单"
+            sub="每场胜利自动刷新 · 难度 1~5 星"
+            right={
+              <Button
+                disabled={running || !bounty.canRefresh}
+                title={bounty.canRefresh ? undefined : "军费不足，无法刷新榜单"}
+                onClick={() => send({ action: "bounty_refresh" })}
+              >
+                {"刷新榜单 (" + bounty.refreshCost + " 军费)"}
+              </Button>
+            }
+          />
+          {bounty.board.length === 0 ? (
+            <EmptyState text="今日榜单已空，刷新一次换一批。" />
+          ) : (
+            <Grid min={320}>
+              {bounty.board.map((row) => (
+                <Contract key={row.id} row={row} running={running} full={full} onAccept={(id) => send({ action: "bounty_accept", id })} />
+              ))}
+            </Grid>
+          )}
+        </Stack>
+      </Reveal>
+      {bounty.history.length > 0 ? (
+        <Reveal index={2}>
+          <Stack>
+            <SectionHeader title="最近悬赏记录" sub="最近 6 条结算" />
+            <Plate tone="ghost">
+              <div className="ry-log">
+                {bounty.history.map((line, i) => (
+                  <span key={line + i} className="ry-log-line">
+                    {line}
+                  </span>
+                ))}
+              </div>
+            </Plate>
+          </Stack>
+        </Reveal>
       ) : null}
     </>
   );
 }
 
-/** Facility.cs:239-374 —— 雷诺：两枚页签（佣兵事务所 / 悬赏栏） */
-export function RaynorFacility({ frame, accent, prefix, running, send, tabs, onTabs }: RaynorProps) {
-  const s = useStyles();
+export function RaynorFacility({ frame, running, send, tabs, onTabs }: RaynorProps) {
   /** Facility.cs:239 raynorBountyTab —— 状态在设施屏上（BridgeWindow 的实例字段），进出设施不重置 */
   const bountyTab = tabs.bounty;
-  const setBountyTab = (next: boolean) => onTabs({ ...tabs, bounty: next });
   // facility.py:112-114 —— bounty 键一定在，抓取失败时值是 null（那是「后端取不到」，不是「缺字段」）
   const bounty = frame.bounty as BountyBoard | null;
   const activeCount = bounty?.active.length ?? 0;
   const maxActive = bounty?.maxActive ?? 2;
+  const scroll = useRef<HTMLDivElement>(null);
+  const select = (next: boolean) => {
+    onTabs({ ...tabs, bounty: next });
+    // Facility.cs:254 —— 换页签后回到顶部
+    scroll.current?.scrollTo({ top: 0 });
+  };
+  const buy = (token: string) => send({ action: "facility_buy", token });
+  const readyPermissions = frame.permissions.filter((row) => row.eligible).length;
+  const readyOffers = frame.offers.filter((row) => row.eligible).length;
+  const showBoard = bountyTab && bounty !== null;
+
   return (
-    <>
-      <TabRow>
-        <FactionButton prefix={prefix} selected={!bountyTab} className={s.tabButton} onClick={() => setBountyTab(false)}>
-          佣兵事务所
-        </FactionButton>
-        <FactionButton prefix={prefix} selected={bountyTab} className={s.tabButton} onClick={() => setBountyTab(true)}>
-          {"悬赏栏 (" + activeCount + "/" + maxActive + ")"}
-        </FactionButton>
-      </TabRow>
-      {!bountyTab || !bounty ? (
-        <TwoPane
-          leftStars={3.6}
-          rightStars={6.4}
-          left={
-            <OfferPane
-              title="人类佣兵 · 部署权限"
-              rows={frame.permissions}
-              accent={accent}
-              prefix={prefix}
-              compact={true}
-              running={running}
-              columns={1}
-              subtitle="永久雇佣合约"
-              send={send}
-            />
-          }
-          right={
-            <OfferPane
-              title="佣兵科技研发"
-              rows={frame.offers}
-              accent={accent}
-              prefix={prefix}
-              compact={false}
-              running={running}
-              columns={3}
-              subtitle="每场战斗胜利后更新"
-              send={send}
-            />
-          }
-        />
-      ) : (
-        <BountyBoardView bounty={bounty} accent={accent} prefix={prefix} running={running} send={send} />
-      )}
-    </>
+    <div className="ry-stage">
+      <div className="ry-main">
+        <div className="ry-head">
+          <Tabs
+            ariaLabel="雷诺设施"
+            value={bountyTab ? "bounty" : "office"}
+            onChange={(key) => select(key === "bounty")}
+            items={[
+              { key: "office", label: "佣兵事务所" },
+              { key: "bounty", label: "悬赏栏 (" + activeCount + "/" + maxActive + ")" },
+            ]}
+          />
+        </div>
+        <div className="ry-scroll" ref={scroll}>
+          {/* key 让两枚页签各自重新挂载：分块进场在切换时重播 */}
+          {showBoard && bounty ? (
+            <div key="bounty" role="tabpanel" className="ck-stack">
+              <BoardView bounty={bounty} running={running} send={send} />
+            </div>
+          ) : (
+            <div key="office" role="tabpanel" className="ck-stack">
+              <OfficeView frame={frame} running={running} onBuy={buy} />
+            </div>
+          )}
+        </div>
+      </div>
+      <aside className="ry-side">
+        <CommanderArt id="raynor" height="100%" />
+        <Plate tone="raised" className="ry-brief">
+          {showBoard && bounty ? (
+            <>
+              <Stat
+                label="合同名额"
+                value={activeCount + " / " + maxActive}
+                tone={activeCount >= maxActive ? "gold" : undefined}
+                hint={activeCount >= maxActive ? "已满" : "还可接 " + (maxActive - activeCount) + " 份"}
+              />
+              <Stat label="刷新榜单" value={<Cost value={bounty.refreshCost} />} hint={bounty.canRefresh ? "随时可刷新" : "军费不足"} />
+            </>
+          ) : (
+            <>
+              <Stat
+                label="部署权限"
+                value={readyPermissions + " / " + frame.permissions.length}
+                tone={readyPermissions > 0 ? "accent" : undefined}
+                hint="可解锁"
+              />
+              <Stat
+                label="科技研发"
+                value={readyOffers + " / " + frame.offers.length}
+                tone={readyOffers > 0 ? "accent" : undefined}
+                hint="可购买"
+              />
+            </>
+          )}
+        </Plate>
+      </aside>
+    </div>
   );
 }

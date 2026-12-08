@@ -1,0 +1,124 @@
+/*
+ * 底栏导航键皮肤（src/ui/dock.tsx）—— 开始游戏后那一排功能分区键。
+ * 骨架是 monohud 的 .mh-button；这里只给尺寸与由主题色派生的颜色，字面量都在 styles/tokens.css。
+ */
+
+/* xaml:466 —— RaceDock：高 51（= --ss-dock-offset）· 底色 · 顶边 1px */
+.ss-dock {
+  display: flex;
+  justify-content: center;
+  height: var(--ss-dock-offset);
+  flex-shrink: 0;
+  background: var(--ss-dock-bg);
+  border-top: 1px solid var(--ss-dock-border);
+}
+/* xaml:467 —— RaceDockInner Margin 18,4；外框按 maxWidth 收窄后居中 */
+.ss-dock__hud {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 4px 18px;
+}
+/* xaml:468-469 —— Border 1px + 竖向渐变；UniformGrid Rows=1 Margin 5,3 */
+.ss-dock__frame {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  align-items: center;
+  padding: 3px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--ss-dock-frame-border);
+  background: var(--ss-dock-frame-bg);
+}
+.ss-dock__cell {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+/* demo 的 .command__hatch：夹在按钮两侧的斜纹条。每个槽位都有，只在选中时点亮 */
+.ss-dock__hatch {
+  flex: 0 1 16px;
+  min-width: 8px;
+  opacity: 0;
+}
+.ss-dock__cell[data-active] .ss-dock__hatch {
+  opacity: 1;
+}
+
+.ss-dock-btn {
+  --_h: var(--ss-dock-btn-h);
+  --_px: 10px;
+  /* 四角同切：monohud 默认只切左上与右下，这一排要左右对称 */
+  --mh-tl: 7px;
+  --mh-tr: 7px;
+  --mh-br: 7px;
+  --mh-bl: 7px;
+  /* 刻线左右镜像：monohud 默认是左对位条 + 右散热格栅，这里两条都用对位条 */
+  --mh-fill-image:
+    linear-gradient(var(--mh-mark) 0 0) 16px 3px / 16px 1px no-repeat,
+    linear-gradient(var(--mh-mark) 0 0) calc(100% - 32px) 3px / 16px 1px no-repeat;
+  --mh-lock-color: var(--_a);
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  font-family: var(--ss-font);
+  font-size: var(--ss-dock-btn-fs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--mh-fg-muted);
+}
+.ss-dock-btn:hover:not([data-disabled]) {
+  color: var(--mh-fg);
+}
+/* 选中：实心主题色 + 外发光（demo 的主按钮在 command 条里也是这一颗最亮） */
+.ss-dock-btn[data-variant="primary"] {
+  font-weight: 700;
+  filter: drop-shadow(0 0 10px var(--_a-55));
+}
+.ss-dock-btn__idx {
+  flex: none;
+  font-family: var(--ss-home-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.ss-dock-btn__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 六套皮肤共用：底板颜色只从这几个变量取，皮肤只换它们的值 ───────────────
+   （monohud 的 .mh-button 在 @layer 里，这里不写 layer 就一定盖过它） */
+.ss-dock-btn {
+  --_plate: var(--mh-bg-2);
+  --_plate-hi: var(--mh-bg-3);
+  --_edge: var(--mh-line-strong);
+  --_edge-on: var(--_a);
+  --_art: color-mix(in srgb, var(--_a) 55%, transparent);
+  --mh-fill: var(--_plate);
+  --mh-edge: var(--_edge);
+}
+.ss-dock-btn:hover:not([data-disabled]) {
+  --mh-fill: var(--_plate-hi);
+  --_art: var(--_a);
+}
+.ss-dock-btn[data-variant="primary"] {
+  --mh-fill: var(--_a);
+  --mh-edge: var(--_edge-on);
+  --_art: color-mix(in srgb, var(--ss-home-ink) 55%, transparent);
+}
+/* 键盘焦点：边线加粗变亮（外圈还有 monohud 的锁定角标） */
+.ss-dock-btn:focus-visible {
+  --mh-bw: 2px;
+  --mh-edge: var(--mh-fg);
+}
+/* 纹样（z-index 0）画在底板之上，文字要压在纹样上面 */
+.ss-dock-btn__idx,
+.ss-dock-btn__label {
+  position: relative;
+  z-index: 1;
+}

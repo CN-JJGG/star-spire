@@ -152,8 +152,13 @@ class Session:
             frame = first("mengsk_fiscal")
         elif kind == "mengsk_policy":
             frame = first("mengsk_policy")
-        elif kind == "primal":
-            frame = first("primal")
+        elif kind in ("primal", "primal_open", "primal_edit"):
+            # 进化腔按 visit 认帧（前端自己生成 visit，回放脚本里那条是录制时的旧值），
+            # 所以回放时把这一局的 visit 盖回去；primal_close 不回帧。
+            base = first("primal")
+            frame = dict(base) if base is not None else None
+            if frame is not None and action.get("visit"):
+                frame["visit"] = action["visit"]
         elif kind == "launch":
             frame = first("briefing")
         elif kind == "refresh":

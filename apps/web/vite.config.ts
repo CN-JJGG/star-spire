@@ -1,5 +1,7 @@
+import { createReadStream, statSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -13,9 +15,43 @@ import tailwindcss from "@tailwindcss/vite";
 const monohud = (pkg: string) =>
   fileURLToPath(new URL(`../../vendor/monohud/packages/${pkg}/src/`, import.meta.url));
 
+/**
+ * 开发期把 /Runtime 指到仓库的 runtime/Runtime（3D 预览的 manifest 与模型都在这儿）。
+ * 生产由 server/slay_web 的 /Runtime 路由提供；Vite 默认没有这条路由，会把 404 兜底成 index.html，
+ * 页面 fetch 到 HTML 后 JSON.parse 失败 → 收不到 ready → 3D 预览被判为缺口。
+ */
+const RUNTIME_ROOT = fileURLToPath(new URL("../../runtime/Runtime/", import.meta.url));
+const MIME: Record<string, string> = {
+  ".json": "application/json; charset=utf-8",
+  ".glb": "model/gltf-binary",
+  ".gltf": "model/gltf+json",
+  ".bin": "application/octet-stream",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".js": "text/javascript; charset=utf-8",
+};
+const serveRuntime = (): Plugin => ({
+  name: "serve-runtime-runtime",
+  configureServer(server) {
+    server.middlewares.use("/Runtime", (req, res, next) => {
+      const rel = decodeURIComponent((req.url ?? "/").split("?")[0]);
+      const file = path.resolve(RUNTIME_ROOT, "." + rel);
+      if (!file.startsWith(RUNTIME_ROOT)) return next();
+      try {
+        if (!statSync(file).isFile()) return next();
+      } catch {
+        return next();
+      }
+      res.setHeader("Content-Type", MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream");
+      createReadStream(file).pipe(res);
+    });
+  },
+});
+
 // 开发时 /api 走本机 Python 服务；VITE_FIXTURES=1 时前端根本不发请求（见 src/session/connect.ts）。
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serveRuntime()],
   server: {
     port: 5183,
     proxy: { "/api": { target: "http://127.0.0.1:8770", changeOrigin: true } },

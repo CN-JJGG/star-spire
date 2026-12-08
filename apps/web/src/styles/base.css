@@ -183,16 +183,4 @@ body:has(.ss-overlay-top) dialog:not(.ss-overlay-top)::backdrop {
 .ss-skin[data-disabled] > .ss-skin-layer:not([data-state="disabled"]) {
   opacity: 0;
 }
-/* OfficerTile：悬停露出 hover 框，选中时整格换成 selected 框（BridgeWindow.xaml:351） */
-.ss-officer-hover {
-  opacity: 0;
-}
-.ss-skin:not([data-disabled]):hover .ss-officer-hover,
-.ss-skin:not([data-disabled]):focus-visible .ss-officer-hover {
-  opacity: 1;
-}
-.ss-skin:not([data-disabled]):hover .ss-officer-normal,
-.ss-skin:not([data-disabled]):focus-visible .ss-officer-normal {
-  opacity: 0;
-}
 

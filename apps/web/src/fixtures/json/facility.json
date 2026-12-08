@@ -1,0 +1,581 @@
+[
+ {
+  "event": "facility",
+  "commander": "raynor",
+  "credits": 1840,
+  "creditFloor": 0,
+  "permissions": [
+   {
+    "name": "TERRAN_MERCENARY_HAMMER_SECURITY",
+    "description": "雇佣兵：锤头安全部队，解锁后可在招募中获得 2 名突击队员。",
+    "price": 400,
+    "eligible": true,
+    "status": "解锁权限",
+    "token": "e10000000000000000000001",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-marine.png"
+   },
+   {
+    "name": "TERRAN_MERCENARY_KEL_MORIAN",
+    "description": "雇佣兵：凯莫瑞安突击队，解锁后可在招募中获得 2 名劫掠者。",
+    "price": 400,
+    "eligible": false,
+    "status": "需要 劫掠者",
+    "token": "e10000000000000000000002",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-marauder.png"
+   },
+   {
+    "name": "TERRAN_MERCENARY_DEVILS_DOGS",
+    "description": "雇佣兵：恶魔犬部队，解锁后可在招募中获得 2 名火蝠。",
+    "price": 400,
+    "eligible": false,
+    "status": "已解锁",
+    "token": "e10000000000000000000003",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-firebat.png"
+   }
+  ],
+  "offers": [
+   {
+    "name": "Firebat",
+    "description": "重型近战步兵，攻击对前方扇形范围内的地面单位造成溅射伤害。",
+    "price": 200,
+    "eligible": true,
+    "status": "购买",
+    "token": "f20000000000000000000001",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-firebat.png"
+   },
+   {
+    "name": "Medivac",
+    "description": "可空降地面部队并治疗生物单位的运输机。",
+    "price": 275,
+    "eligible": false,
+    "status": "军费不足",
+    "token": "f20000000000000000000002",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-medivac.png"
+   },
+   {
+    "name": "potion::combat_1",
+    "description": "本关每分钟回复全军 15% 生命值。",
+    "price": 80,
+    "eligible": true,
+    "status": "购买",
+    "token": "f20000000000000000000003",
+    "quality": 1,
+    "icon": "/assets/icons/btn-ability-healthregen-color.png"
+   }
+  ],
+  "running": false,
+  "sources": [
+   "基线源代码/Archipelago/session.py:541-546",
+   "基线源代码/Archipelago/facility.py:89-143",
+   "基线源代码/Archipelago/facility.py:104-114",
+   "基线源代码/Backend/slay_raynor_bounty.py:441-454",
+   "基线源代码/Desktop/BridgeWindow.xaml.cs:102"
+  ],
+  "bounty": {
+   "maxActive": 2,
+   "refreshCost": 100,
+   "canRefresh": true,
+   "active": [],
+   "board": [
+    {
+     "id": "b:4:0:0",
+     "tier": 2,
+     "kind": "kill_units",
+     "kind_code": 1,
+     "target": 60,
+     "boss_idx": 0,
+     "unit_link": "btn-unit-marine.png",
+     "title": "清扫行动（60单位）",
+     "description": "在下一场战斗中击杀 60 个敌方单位。",
+     "reward": {
+      "label": "+160 军费",
+      "kind": "credits",
+      "amount": 160
+     },
+     "penalty": 80,
+     "cancel_fee": 30,
+     "penalties_paid": 0
+    },
+    {
+     "id": "b:4:0:1",
+     "tier": 3,
+     "kind": "kill_boss",
+     "kind_code": 7,
+     "target": 1,
+     "boss_idx": 2,
+     "unit_link": "btn-unit-brutalisk.png",
+     "title": "通缉：布鲁塔利斯克",
+     "description": "下一场战斗将在敌方防区刷出悬赏目标「布鲁塔利斯克」，将其击杀即可完成悬赏。",
+     "reward": {
+      "label": "稀有遗物：超级大和炮",
+      "kind": "relic",
+      "amount": 1
+     },
+     "penalty": 120,
+     "cancel_fee": 45,
+     "penalties_paid": 0
+    },
+    {
+     "id": "b:4:0:2",
+     "tier": 1,
+     "kind": "collect_minerals",
+     "kind_code": 4,
+     "target": 3000,
+     "boss_idx": 0,
+     "unit_link": "",
+     "title": "黄金矿工（3000矿）",
+     "description": "在下一场战斗中累计采集 3000 点晶体矿。",
+     "reward": {
+      "label": "+90 军费",
+      "kind": "credits",
+      "amount": 90
+     },
+     "penalty": 40,
+     "cancel_fee": 15,
+     "penalties_paid": 0
+    }
+   ],
+   "history": [
+    "完成悬赏「精锐保全（阵亡≤30）」，获得 +140 军费"
+   ]
+  }
+ },
+ {
+  "event": "facility",
+  "commander": "kerrigan",
+  "credits": 1840,
+  "creditFloor": 0,
+  "permissions": [],
+  "offers": [
+   {
+    "name": "Hydralisk",
+    "description": "可发射穿甲刺针的远程异虫单位。",
+    "price": 220,
+    "eligible": true,
+    "status": "购买",
+    "token": "f30000000000000000000001",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-hydralisk.png"
+   },
+   {
+    "name": "Lurker",
+    "description": "可潜入地下进行范围攻击的异虫单位。",
+    "price": 390,
+    "eligible": false,
+    "status": "军费不足",
+    "token": "f30000000000000000000002",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-lurker.png"
+   },
+   {
+    "name": "Ravager",
+    "description": "破坏者的腐蚀胆汁对建筑造成额外伤害。",
+    "price": 310,
+    "eligible": true,
+    "status": "购买",
+    "token": "f30000000000000000000003",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-ravager.png"
+   }
+  ],
+  "running": false,
+  "sources": [
+   "基线源代码/Archipelago/session.py:541-546",
+   "基线源代码/Archipelago/facility.py:89-143",
+   "基线源代码/Archipelago/facility.py:129-133",
+   "基线源代码/Backend/slay_commanders.py:449-450",
+   "基线源代码/Backend/slay_commanders.py:452-468",
+   "基线源代码/Desktop/BridgeWindow.xaml.cs:102"
+  ],
+  "level": 7,
+  "levelCap": 100,
+  "remaining": 2,
+  "traits": [
+   {
+    "key": "life",
+    "name": "生命值",
+    "points": 2,
+    "delta": 40.0,
+    "step": 20,
+    "add": true
+   },
+   {
+    "key": "damage",
+    "name": "伤害",
+    "points": 1,
+    "delta": 2.0,
+    "step": 2,
+    "add": true
+   },
+   {
+    "key": "armor",
+    "name": "护甲",
+    "points": 1,
+    "delta": 1.0,
+    "step": 1,
+    "add": true
+   },
+   {
+    "key": "energy",
+    "name": "能量恢复",
+    "points": 1,
+    "delta": 0.15,
+    "step": 0.15,
+    "add": true
+   },
+   {
+    "key": "regen",
+    "name": "生命恢复",
+    "points": 0,
+    "delta": 0.0,
+    "step": 0.2,
+    "add": true
+   },
+   {
+    "key": "speed",
+    "name": "攻击间隔",
+    "points": 0,
+    "delta": 0.0,
+    "step": -0.1,
+    "add": true
+   }
+  ]
+ },
+ {
+  "event": "facility",
+  "commander": "artanis",
+  "credits": 1840,
+  "creditFloor": 0,
+  "permissions": [],
+  "offers": [
+   {
+    "name": "Colossus",
+    "description": "高大的重型突击步行机甲，可对地面单位造成范围伤害。",
+    "price": 400,
+    "eligible": true,
+    "status": "购买",
+    "token": "f40000000000000000000001",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-colossus.png"
+   },
+   {
+    "name": "Immortal",
+    "description": "重型火力机甲，可对重甲单位造成额外伤害。",
+    "price": 320,
+    "eligible": true,
+    "status": "购买",
+    "token": "f40000000000000000000002",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-immortal.png"
+   },
+   {
+    "name": "Khaydarin Monolith",
+    "description": "高伤害防御塔，可摧毁成群的敌方单位。",
+    "price": 150,
+    "eligible": false,
+    "status": "已获得",
+    "token": "f40000000000000000000003",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-khaydarinmonolith.png"
+   }
+  ],
+  "running": false,
+  "sources": [
+   "基线源代码/Archipelago/session.py:541-546",
+   "基线源代码/Archipelago/facility.py:89-143",
+   "基线源代码/Archipelago/facility.py:134-137",
+   "基线源代码/Backend/slay_commanders.py:16",
+   "基线源代码/Backend/slay_commanders.py:138-151",
+   "基线源代码/Desktop/BridgeWindow.xaml.cs:102"
+  ],
+  "factions": [
+   {
+    "key": "aiur",
+    "name": "艾尔",
+    "count": 4,
+    "bonus": 8
+   },
+   {
+    "key": "nerazim",
+    "name": "奈拉齐姆",
+    "count": 2,
+    "bonus": 4
+   },
+   {
+    "key": "purifier",
+    "name": "净化者",
+    "count": 3,
+    "bonus": 0.6
+   },
+   {
+    "key": "taldarim",
+    "name": "塔达林",
+    "count": 1,
+    "bonus": 2
+   }
+  ]
+ },
+ {
+  "event": "facility",
+  "commander": "mengsk",
+  "credits": 1840,
+  "creditFloor": 0,
+  "permissions": [
+   {
+    "name": "SlayRoyalGuard::AegisGuard",
+    "description": "皇家卫队权限：解锁后可训练皇家护卫队。",
+    "price": 600,
+    "eligible": true,
+    "status": "解锁权限",
+    "token": "e50000000000000000000001",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-royalguard.png"
+   },
+   {
+    "name": "SlayRoyalGuard::Blackhammer",
+    "description": "皇家卫队权限：解锁后可训练黑锤重型坦克。",
+    "price": 600,
+    "eligible": false,
+    "status": "需要 攻城坦克",
+    "token": "e50000000000000000000002",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-blackhammer.png"
+   }
+  ],
+  "offers": [
+   {
+    "name": "Dominion Trooper",
+    "description": "帝国冲锋队，廉价的基础步兵。",
+    "price": 90,
+    "eligible": true,
+    "status": "购买",
+    "token": "f50000000000000000000001",
+    "quality": 1,
+    "icon": "/assets/icons/btn-unit-dominion-trooper.png"
+   },
+   {
+    "name": "Supply Bunker",
+    "description": "补给地堡：每层开局额外提供 8 人口。",
+    "price": 200,
+    "eligible": true,
+    "status": "购买",
+    "token": "f50000000000000000000002",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-bunker.png"
+   },
+   {
+    "name": "potion::combat_7",
+    "description": "本关开局获得 2 名帝国宣传使者。",
+    "price": 120,
+    "eligible": false,
+    "status": "支援栏已满",
+    "token": "f50000000000000000000003",
+    "quality": 2,
+    "icon": "/assets/icons/btn-unit-imperial-witness.png"
+   }
+  ],
+  "running": false,
+  "sources": [
+   "基线源代码/Archipelago/session.py:541-546",
+   "基线源代码/Archipelago/facility.py:89-143",
+   "基线源代码/Archipelago/facility.py:115-120",
+   "基线源代码/Backend/slay_mengsk_statecraft.py:673",
+   "基线源代码/Desktop/BridgeWindow.xaml.cs:102"
+  ]
+ },
+ {
+  "event": "facility",
+  "commander": "stukov",
+  "credits": 1840,
+  "creditFloor": 0,
+  "permissions": [],
+  "offers": [
+   {
+    "name": "Infested Marine",
+    "description": "被感染的人类步兵，可被潜地蠕虫运送。",
+    "price": 100,
+    "eligible": true,
+    "status": "购买",
+    "token": "f70000000000000000000001",
+    "quality": 1,
+    "icon": "/assets/icons/btn-unit-infestedmarine.png"
+   },
+   {
+    "name": "Infestor",
+    "description": "可释放感染真菌的异虫单位。",
+    "price": 300,
+    "eligible": true,
+    "status": "购买",
+    "token": "f70000000000000000000002",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-infestor.png"
+   }
+  ],
+  "running": false,
+  "sources": [
+   "基线源代码/Archipelago/session.py:541-546",
+   "基线源代码/Archipelago/facility.py:89-143",
+   "基线源代码/Archipelago/facility.py:121-128",
+   "基线源代码/Archipelago/facility.py:129-133",
+   "基线源代码/Backend/slay_commanders.py:452-468",
+   "基线源代码/Desktop/BridgeWindow.xaml.cs:102"
+  ],
+  "used": 2,
+  "capacity": 4,
+  "fee": 180,
+  "bonuses": {
+   "enabled": true,
+   "terran": 4,
+   "zerg": 3,
+   "infested": 2
+  },
+  "level": 5,
+  "levelCap": 100,
+  "remaining": 1,
+  "traits": [
+   {
+    "key": "life",
+    "name": "生命值",
+    "points": 1,
+    "delta": 20.0,
+    "step": 20,
+    "add": true
+   },
+   {
+    "key": "damage",
+    "name": "伤害",
+    "points": 1,
+    "delta": 2.0,
+    "step": 2,
+    "add": true
+   },
+   {
+    "key": "armor",
+    "name": "护甲",
+    "points": 1,
+    "delta": 1.0,
+    "step": 1,
+    "add": true
+   },
+   {
+    "key": "energy",
+    "name": "能量恢复",
+    "points": 0,
+    "delta": 0.0,
+    "step": 0.15,
+    "add": true
+   },
+   {
+    "key": "regen",
+    "name": "生命恢复",
+    "points": 1,
+    "delta": 0.2,
+    "step": 0.2,
+    "add": true
+   },
+   {
+    "key": "speed",
+    "name": "攻击间隔",
+    "points": 0,
+    "delta": 0.0,
+    "step": -0.1,
+    "add": true
+   }
+  ],
+  "cultures": [
+   {
+    "name": "infested_terran",
+    "description": "培养被感染的泰伦部队：解锁被感染的人类军营与 SCV。",
+    "price": 180,
+    "eligible": false,
+    "status": "已培养",
+    "token": "f60000000000000000000001",
+    "quality": 3,
+    "icon": "/assets/icons/btn-unit-infestedmarine.png"
+   },
+   {
+    "name": "infested_protoss",
+    "description": "培养被感染的星灵部队：解锁被感染的追猎者。",
+    "price": 180,
+    "eligible": true,
+    "status": "感染",
+    "token": "f60000000000000000000002",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-infesteddragoon.png"
+   },
+   {
+    "name": "infested_zerg",
+    "description": "培养被感染的异虫部队：解锁被感染的刺蛇。",
+    "price": 180,
+    "eligible": false,
+    "status": "感染点数不足",
+    "token": "f60000000000000000000003",
+    "quality": 4,
+    "icon": "/assets/icons/btn-unit-infestedit.png"
+   }
+  ]
+ },
+ {
+  "event": "facility",
+  "commander": "dehaka",
+  "credits": 1840,
+  "creditFloor": 0,
+  "permissions": [],
+  "offers": [
+   {
+    "name": "dehaka_module::raptor_strike",
+    "description": "猛禽之击：德哈卡的冲锋造成额外伤害。",
+    "price": 160,
+    "eligible": true,
+    "status": "购买",
+    "token": "f80000000000000000000002",
+    "quality": 3,
+    "icon": "/assets/icons/btn-special-icon-dehaka-raptor.png"
+   },
+   {
+    "name": "dehaka_module::flame_walker",
+    "description": "熔火行者：德哈卡攻击附带火焰伤害。",
+    "price": 240,
+    "eligible": true,
+    "status": "购买",
+    "token": "f80000000000000000000003",
+    "quality": 4,
+    "icon": "/assets/icons/btn-special-icon-dehaka-burning.png"
+   },
+   {
+    "name": "dehaka_module::gestalt",
+    "description": "完形体：德哈卡每击杀 10 个单位生命上限 +10。",
+    "price": 180,
+    "eligible": false,
+    "status": "军费不足",
+    "token": "f80000000000000000000004",
+    "quality": 2,
+    "icon": "/assets/icons/btn-special-icon-dehaka-gestalt.png"
+   }
+  ],
+  "running": false,
+  "sources": [
+   "基线源代码/Archipelago/session.py:541-546",
+   "基线源代码/Archipelago/facility.py:89-143",
+   "基线源代码/Archipelago/facility.py:99-103",
+   "基线源代码/Desktop/BridgeWindow.xaml.cs:102"
+  ],
+  "services": [
+   {
+    "name": "dehaka_management::ITEM",
+    "description": "扩大进化腔容量：器官容量 +1。",
+    "price": 250,
+    "eligible": true,
+    "status": "购买",
+    "token": "f80000000000000000000001",
+    "quality": 3,
+    "icon": "/assets/icons/btn-upgrade-zerg-organismcapacity.png"
+   }
+  ]
+ }
+]

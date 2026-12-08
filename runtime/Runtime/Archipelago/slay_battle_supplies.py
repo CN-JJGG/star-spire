@@ -10,7 +10,8 @@ def pending(s,ctx):
     if not s.enabled(ctx) or not s.state_ready(ctx):return []
     __import__('slay_initial_relics').sync_battles(s,ctx)
     data=records(s,ctx).setdefault('battle_supplies',{'claimed':[],'offers':{}})
-    remaining = [mid for mid in completed_battles(s,ctx) if mid not in data['claimed']]
+    claimed = set(data['claimed'])
+    remaining = [mid for mid in completed_battles(s,ctx) if mid not in claimed]
     from slay_commanders import recruitment_id, RECRUIT_INTERVAL
     if recruitment_id(ctx.slay_config) == 'mengsk':
         from slay_mengsk_statecraft import _completed_floor_count
@@ -19,7 +20,7 @@ def pending(s,ctx):
                     if not str(key).startswith('floor:') and row.get('item'))
         earned = _completed_floor_count(s,ctx) // RECRUIT_INTERVAL['mengsk']
         remaining.extend(key for i in range(prior + 1, earned + 1)
-                         if (key := f'floor:{i}') not in data['claimed'])
+                         if (key := f'floor:{i}') not in claimed)
     return remaining
 
 def replacement_support(ctx, key):

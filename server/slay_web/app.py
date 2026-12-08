@@ -9,7 +9,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from . import layout, process, store
+from . import difficulties, layout, process, store
 from . import session as sessions
 from .layout import __version__
 
@@ -60,9 +60,26 @@ def api(handler):
             return error(410, "会话进程已退出")
         except KeyError:
             return error(404, "未找到")
+        except difficulties.InvalidStore as exc:
+            return error(503, str(exc), "DIFFICULTY_STORE_INVALID", "请备份并修复已有的自定义难度文件。")
+        except difficulties.InvalidContentType as exc:
+            return error(415, str(exc), "DIFFICULTY_CONTENT_TYPE")
+        except difficulties.FileTooLarge as exc:
+            return error(413, str(exc), "DIFFICULTY_FILE_TOO_LARGE")
+        except difficulties.InvalidFile as exc:
+            return error(400, str(exc), "INVALID_DIFFICULTY_FILE")
         except (ValueError, LookupError) as exc:
             return error(400, str(exc))
     return wrapper
+
+
+async def difficulty_body(request: web.Request) -> bytes:
+    if request.content_type != "application/json":
+        raise difficulties.InvalidContentType("请使用 application/json 提交自定义难度。")
+    try:
+        return await request.read()
+    except web.HTTPRequestEntityTooLarge as exc:
+        raise difficulties.FileTooLarge("自定义难度文件不得超过 512 KiB。") from exc
 
 
 class Sessions:
@@ -180,6 +197,8 @@ def make_app(fixtures: bool = False) -> web.Application:
         body = await request.json()
         if not isinstance(body, dict):
             raise ValueError("body 必须是 JSON 对象。")
+        if body.get("custom") is not None:
+            difficulties.validate_selection(body.get("mode"), body.get("preset"), body["custom"])
         if pool.fixtures:
             # 真生成器（Desktop/generate.py）要完整 Archipelago 运行时；开发机上没有，
             # 但 /setup 的「开始游戏」必须走得通，所以 fixtures 模式下本地合成一个旅程目录。
@@ -196,8 +215,59 @@ def make_app(fixtures: bool = False) -> web.Application:
 
     @api
     async def put_config(request: web.Request) -> web.Response:
-        store.write_config(request.match_info["file"], await request.json())
+        name = request.match_info["file"]
+        data = (difficulties.read_json(await difficulty_body(request))
+                if name == difficulties.CONFIG_NAME else await request.json())
+        store.write_config(name, data)
         return json_response({"ok": True})
+
+    @api
+    async def save_difficulty(request: web.Request) -> web.Response:
+        data = difficulties.read_json(await difficulty_body(request))
+        preset = difficulties.validate_preset(data)
+        return json_response(store.merge_difficulties([preset], overwrite=True))
+
+    @api
+    async def resolve_difficulty(request: web.Request) -> web.Response:
+        data = difficulties.read_json(await difficulty_body(request))
+        if not isinstance(data, dict) or set(data) - {"Mode", "Index", "Data"}:
+            raise difficulties.InvalidFile("请提交 Mode、Index 和可选的 Data。")
+        mode, index, custom = data.get("Mode"), data.get("Index"), data.get("Data")
+        difficulties.validate_selection(mode, index, custom)
+        return json_response(await process.resolve_difficulty(mode, index, custom))
+
+    @api
+    async def import_difficulties(request: web.Request) -> web.Response:
+        overwrite = request.query.get("overwrite", "false")
+        if overwrite not in ("true", "false"):
+            raise ValueError("overwrite 须为 true 或 false。")
+        items = difficulties.decode(await difficulty_body(request))
+        result = store.merge_difficulties(items, overwrite=overwrite == "true")
+        if "conflicts" in result:
+            return json_response({
+                "error": "同一模式下已有同名且内容不同的预设。",
+                "code": "DIFFICULTY_CONFLICT",
+                "hint": "如需覆盖，请使用 overwrite=true 重新导入。",
+                "conflicts": result["conflicts"],
+            }, status=409)
+        return json_response(result)
+
+    @api
+    async def export_difficulties(request: web.Request) -> web.Response:
+        mode, name = request.query.get("mode"), request.query.get("name")
+        if (mode is not None or name is not None) and (mode not in difficulties.MODES or not name):
+            raise ValueError("导出单条预设时须同时填写有效的 mode 和 name。")
+        items = store.difficulty_presets()
+        if mode is not None:
+            items = [item for item in items if item["Mode"] == mode and item["Name"] == name]
+            if not items:
+                return error(404, "未找到指定的自定义难度。", "DIFFICULTY_NOT_FOUND")
+        return web.Response(
+            text=json.dumps(difficulties.document(items), ensure_ascii=False, indent=2) + "\n",
+            content_type="application/json",
+            charset="utf-8",
+            headers={**NO_STORE, "Content-Disposition": f'attachment; filename="{difficulties.DOWNLOAD_NAME}"'},
+        )
 
     @api
     async def install(request: web.Request) -> web.Response:
@@ -213,6 +283,10 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/install", install)
     app.router.add_get("/api/config/{file}", get_config)
     app.router.add_put("/api/config/{file}", put_config)
+    app.router.add_put("/api/difficulties/preset", save_difficulty)
+    app.router.add_post("/api/difficulties/resolve", resolve_difficulty)
+    app.router.add_post("/api/difficulties/import", import_difficulties)
+    app.router.add_get("/api/difficulties/export", export_difficulties)
     app.router.add_get("/api/sessions/{sid}/frames", frames)
     app.router.add_post("/api/sessions/{sid}/actions", action)
     app.router.add_delete("/api/sessions/{sid}", delete_session)
@@ -227,6 +301,9 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/Theme/{tail:.*}", lambda r: serve(layout.theme_dir(), r.match_info["tail"]))
     # 预处理后的音频（scripts/prepare-audio.py → public/audio）：PCM s16le，浏览器直接吃
     app.router.add_get("/audio/{tail:.*}", lambda r: serve(layout.dist_dir() / "audio", r.match_info["tail"]))
+    # 指挥官 3D 舞台资产包（public/commander-stage → dist/commander-stage）。不挂这条的话 stage.html 会掉进
+    # SPA 回退拿到 index.html，舞台页永远起不来（和上面 /Theme/、/Runtime/ 是同一类坑）。
+    app.router.add_get("/commander-stage/{tail:.*}", lambda r: serve(layout.dist_dir() / "commander-stage", r.match_info["tail"]))
     # 运行时数据（3D 预览的 manifest 等）在 <root>/Runtime 下，基线用 runtime.Ap 直接读。
     # 不挂这条的话请求会掉进 SPA 回退拿到 index.html，前端 JSON.parse 抛 "Unexpected token '<'"。
     app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(layout.portable_root() / "Runtime", r.match_info["tail"]))

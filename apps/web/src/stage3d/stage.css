@@ -1,0 +1,15 @@
+/*
+ * 常驻指挥官舞台的宿主容器（stage3d/CommanderStageProvider）。
+ * 它在 [data-main] 的层叠上下文里：背景 0 < 舞台 1 < HUD 2（见 screens/setup/setup.css）。
+ */
+.ss-stage-host {
+  position: fixed;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 首页与其它屏：藏起来按固定尺寸离屏预热 */
+.ss-stage-host[data-hidden] {
+  visibility: hidden;
+}

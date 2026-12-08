@@ -365,15 +365,13 @@ def stock(s,ctx):
         return dict(data['stock'],potions=[n for n in data['stock'].get('potions',[]) if n!=POTION+'combat_5' and gear_race_allowed(ctx,n)],relics=visible)
     st=s.state(ctx);chosen=st.get('chosen',[])
     token=f"{s.victory_count(ctx)}:{st.get('shop_reroll_nonce',0)}:{chosen[-1] if chosen else 0}"
-    effects=sorted(e for e in available_catalog(ctx,'potion') if e!='combat_5')
+    effects = None
     from slay_gear_rules import owned_relic
     token+=f":{ctx.slay_config.get('enable_shop_refresh',True)}:{bool(ctx.slay_config.get('fog_of_war'))}:{kind_enabled(ctx,POTION)}:{kind_enabled(ctx,RELIC)}"
     if data['stock'].get('token')!=token or data['stock'].get('version')!=16:
         rng=random.Random(f"{ctx.slay_config.get('run_seed')}:gear:{token}")
         effects=sorted(e for e in available_catalog(ctx,'potion') if e!='combat_5')
-        from slay_gear_rules import owned_relic
         relics=[e for e in available_catalog(ctx,'relic',include_legendary=False,include_units=True) if not owned_relic(s,ctx,e) and not catalog_entry(RELIC+e).get('initial_only')]
-        race_relics=[e for e in relics if gear_catalog()['relic'][e].get('relic_races')]
         # All relic subtypes share the same two offers.
         from slay_battle_potions import is_combat
         materials=[e for e in effects if not is_combat(e)];support=[e for e in effects if is_combat(e)]
@@ -395,7 +393,10 @@ def stock(s,ctx):
     if not kind_enabled(ctx,POTION):result['potions']=[]
     if not kind_enabled(ctx,RELIC):result['relics']=[]
     if ctx.slay_config.get('unlock_all'):
-        result['potions']=[POTION+e for e in effects] if kind_enabled(ctx,POTION) else []
+        if kind_enabled(ctx,POTION):
+            if effects is None:
+                effects=sorted(e for e in available_catalog(ctx,'potion') if e!='combat_5')
+            result['potions']=[POTION+e for e in effects]
         result['relics']=[RELIC+e for e in available_catalog(ctx,'relic',include_legendary=False,include_units=True) if not owned_relic(s,ctx,e) and not catalog_entry(RELIC+e).get('initial_only')]
     # Revalidate cached offers as well as newly rolled pools. This changes the
     # view only; owned gear and the saved stock's random seed remain untouched.

@@ -1,0 +1,670 @@
+/*
+ * 原始进化腔：整屏是一具活体 —— 骨肋、囊膜、菌毯血管、黏液、DNA 梯。
+ * 只用 styles/commander.css 的 --ck-* 令牌与 ck-* 类；这里不写颜色字面量。
+ * 动效（呼吸 / 脉动 / 流动 / 滴落）都走 CSS 动画，系统「减少动态效果」时由 commander.css 的总闸关掉。
+ */
+
+.pm-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 16px 12px;
+}
+
+.pm-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pm-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 216px minmax(0, 1fr) 436px;
+}
+.pm-stage[data-compact="true"],
+.pm-stage[data-market="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ───── 腔顶黏液 ───── */
+.pm-drips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 22px;
+  z-index: 3;
+  pointer-events: none;
+}
+.pm-drip {
+  fill: rgba(var(--ck-accent-rgb), 0.3);
+  transform-origin: 50% 0;
+  transform-box: fill-box;
+  animation: pm-drip 7s ease-in-out infinite;
+  animation-delay: calc(var(--pm-i, 0) * -1.3s);
+}
+@keyframes pm-drip {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1.3); }
+}
+
+/* ───── 左翼：孢子囊挂在一条血管上 ───── */
+.pm-pods {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pm-pods-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pm-pod-vein {
+  position: absolute;
+  left: 6px;
+  top: 40px;
+  bottom: 6px;
+  width: 22px;
+  pointer-events: none;
+}
+.pm-vein-path {
+  fill: none;
+  stroke: rgba(var(--ck-accent-rgb), 0.95);
+  stroke-width: 3;
+  stroke-dasharray: 5 9;
+  vector-effect: non-scaling-stroke;
+  animation: pm-flow 5s linear infinite;
+}
+@keyframes pm-flow {
+  to { stroke-dashoffset: -28; }
+}
+.pm-pods-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 4px 6px 26px;
+}
+.pm-pod-group {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ck-fg-mute);
+}
+.pm-pod {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 8px 12px 8px 10px;
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.3);
+  /* 囊：不是一个矩形，是一颗被膜包着的孢子 */
+  border-radius: 26px 14px 24px 16px / 18px 26px 14px 24px;
+  background: radial-gradient(85% 95% at 28% 28%, rgba(var(--ck-accent-rgb), 0.16), var(--ck-surface) 72%);
+  color: var(--ck-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 200ms var(--ck-ease), border-color 160ms var(--ck-ease), box-shadow 200ms var(--ck-ease);
+}
+.pm-pod::before {
+  /* 囊柄：把这一颗挂在血管上 */
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--ck-accent-rgb), 0.8);
+}
+.pm-pod:hover {
+  border-color: rgba(var(--ck-accent-rgb), 0.75);
+  transform: translateX(4px) scale(1.02);
+}
+.pm-pod[aria-current="true"] {
+  border-color: var(--ck-accent);
+  /* 选中：外面再裹一层膜 */
+  box-shadow: 0 0 0 3px rgba(var(--ck-accent-rgb), 0.22), 0 0 0 1px rgba(var(--ck-accent-rgb), 0.5), 0 0 30px rgba(var(--ck-accent-rgb), 0.4);
+}
+.pm-pod[data-locked="true"] {
+  color: var(--ck-fg-mute);
+  opacity: 0.72;
+}
+.pm-pod-icon {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.pm-pod-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pm-pod-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-pod[aria-current="true"] .pm-pod-name {
+  color: var(--ck-accent);
+}
+.pm-pod-sub {
+  font-size: 11px;
+  color: var(--ck-fg-mute);
+}
+.pm-pod[data-locked="false"] .pm-pod-sub {
+  color: var(--ck-ok);
+}
+
+/* ───── 中央：培养囊 ───── */
+.pm-sac {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pm-sac-vessel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid rgba(var(--ck-accent-rgb), 0.5);
+  outline: 1px solid rgba(var(--ck-accent-rgb), 0.22);
+  outline-offset: -9px;
+  border-radius: 42px 26px 46px 30px / 30px 46px 26px 42px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.2), rgba(6, 13, 21, 0.74) 62%);
+  animation: pm-breathe 6s ease-in-out infinite alternate;
+}
+@keyframes pm-breathe {
+  from { box-shadow: inset 0 0 60px rgba(var(--ck-accent-rgb), 0.14), 0 0 26px rgba(var(--ck-accent-rgb), 0.1); }
+  to { box-shadow: inset 0 0 110px rgba(var(--ck-accent-rgb), 0.28), 0 0 64px rgba(var(--ck-accent-rgb), 0.22); }
+}
+.pm-sac-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px 6px;
+}
+.pm-sac-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ck-fg);
+  text-shadow: 0 0 26px rgba(var(--ck-accent-rgb), 0.5);
+}
+.pm-sac-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px;
+  overflow: hidden;
+  border-radius: 30px 20px 34px 22px / 22px 34px 20px 30px;
+  background: var(--ck-bg);
+}
+.pm-sac-view::after {
+  /* 培养液：观察窗内一圈内发光 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 90px rgba(var(--ck-accent-rgb), 0.34);
+}
+/* 骨肋与血管：画在标本上面两侧，不挡中间 */
+.pm-ribs,
+.pm-veins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.pm-rib {
+  fill: var(--ck-fg);
+  opacity: 0.13;
+}
+.pm-rib-knob {
+  fill: var(--ck-fg);
+  opacity: 0.22;
+}
+.pm-vein-base {
+  fill: none;
+  stroke: rgba(var(--ck-accent-rgb), 0.3);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.pm-vein {
+  fill: none;
+  stroke: rgba(var(--ck-accent-rgb), 0.9);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 22;
+  vector-effect: non-scaling-stroke;
+  animation: pm-flow 6s linear infinite;
+}
+.pm-sac-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 18px 14px;
+}
+
+/* 核心谱系：一块被啃过的骨板 */
+.pm-bone {
+  position: relative;
+  min-width: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--ck-line-strong);
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.09), rgba(8, 16, 25, 0.8) 44%);
+  clip-path: polygon(0 8px, 10px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 8px), calc(100% - 10px) 100%, 16px 100%, 0 calc(100% - 16px));
+}
+.pm-bone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pm-bone-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ck-accent);
+}
+.pm-bone-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+}
+.pm-bone-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 7px;
+}
+.pm-bone-bar > .ck-meter {
+  flex: 1;
+}
+.pm-bone-costs {
+  display: flex;
+  flex-shrink: 0;
+}
+.pm-bone-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.pm-bone-bonus {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+}
+.pm-bone-key {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ck-ok);
+}
+
+/* ───── 右翼：基因工坊（螺旋） ───── */
+.pm-helix {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.3);
+  border-radius: 24px 14px 26px 16px / 16px 26px 14px 24px;
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.09), rgba(6, 13, 21, 0.74) 38%);
+}
+.pm-helix-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 10px;
+}
+.pm-hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+}
+
+/* 器官槽位：一排骨槽 */
+.pm-socket-zone {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pm-zone-label {
+  width: 34px;
+  flex-shrink: 0;
+  margin-top: 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ck-fg-mute);
+}
+.pm-socket-zone[data-zone="internal"] .pm-zone-label {
+  color: var(--ck-ok);
+}
+.pm-socket-zone[data-zone="external"] .pm-zone-label {
+  color: var(--ck-accent);
+}
+.pm-sockets {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 46px);
+  gap: 10px 10px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(var(--ck-accent-rgb), 0.32);
+  border-radius: 18px 10px 20px 12px / 12px 20px 10px 18px;
+  background: rgba(var(--ck-accent-rgb), 0.05);
+}
+
+/* 双螺旋：两股序列 + 每列一根横档，格子就坐在横档上 */
+.pm-dna {
+  position: relative;
+  width: 306px;
+  margin: 0 auto;
+  padding: 6px 0;
+}
+.pm-dna-svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 44px;
+  right: 0;
+  width: auto;
+  height: 100%;
+  pointer-events: none;
+}
+.pm-strand-base {
+  fill: none;
+  stroke: rgba(var(--ck-accent-rgb), 0.32);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.pm-strand {
+  fill: none;
+  stroke: rgba(var(--ck-accent-rgb), 0.95);
+  stroke-width: 3;
+  stroke-dasharray: 9 20;
+  vector-effect: non-scaling-stroke;
+  animation: pm-flow 4s linear infinite;
+}
+.pm-strand-b {
+  animation-direction: reverse;
+}
+.pm-rung {
+  fill: none;
+  stroke: var(--ck-fg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.42;
+  vector-effect: non-scaling-stroke;
+}
+.pm-dna-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 46px);
+  gap: 14px 8px;
+  justify-content: start;
+}
+.pm-dna-line {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0;
+}
+.pm-dna-label {
+  width: 34px;
+  flex-shrink: 0;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ck-ok);
+}
+.pm-dna-label[data-expr="recessive"] {
+  color: var(--ck-accent);
+}
+.pm-dna-count {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--ck-fg-mute);
+}
+
+.pm-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pm-detail-text {
+  flex: 1;
+  min-width: 0;
+}
+.pm-detail-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ck-accent);
+}
+.pm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pm-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 10px;
+  font-size: 12px;
+  color: var(--ck-fg-dim);
+}
+.pm-module {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 92px;
+  padding: 9px 11px;
+}
+.pm-module-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pm-module-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pm-module-costs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.pm-module-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ───── 基因格：一颗被膜包着的细胞 ───── */
+.pm-cell {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 46px;
+  animation: pm-grow 280ms var(--ck-ease) both;
+}
+@keyframes pm-grow {
+  from { transform: scale(0.55); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.pm-cell::before {
+  /* 细胞膜的辉光：悬停 / 选中时亮起来 */
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--ck-accent-rgb), 0.32), transparent);
+  opacity: 0;
+  transition: opacity 160ms var(--ck-ease);
+}
+.pm-cell:hover::before,
+.pm-cell[data-on="true"]::before {
+  opacity: 1;
+}
+.pm-cell-btn {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--ck-rank, var(--ck-line-strong));
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  background: radial-gradient(78% 78% at 50% 34%, rgba(var(--ck-accent-rgb), 0.24), var(--ck-surface-2) 72%);
+  color: var(--ck-fg-mute);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 160ms var(--ck-ease), box-shadow 160ms var(--ck-ease), border-color 160ms var(--ck-ease);
+}
+.pm-cell-btn img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+}
+.pm-cell-btn[data-empty="true"] {
+  border-style: dashed;
+  background: rgba(var(--ck-accent-rgb), 0.06);
+}
+.pm-cell-btn:hover {
+  transform: scale(1.08);
+}
+.pm-cell-btn[data-hovered="true"] {
+  border-color: var(--ck-accent);
+}
+.pm-cell-btn[data-selected="true"] {
+  border-color: var(--ck-accent);
+  box-shadow: 0 0 0 2px rgba(var(--ck-accent-rgb), 0.55), 0 0 22px rgba(var(--ck-accent-rgb), 0.5);
+}
+.pm-cell-plus {
+  display: block;
+  font-size: 18px;
+  line-height: 42px;
+  text-align: center;
+}
+
+/* ───── 底部：心室条 ───── */
+.pm-heart {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 30px;
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.42);
+  border-radius: 30px 18px 28px 20px / 20px 28px 18px 30px;
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.15), rgba(6, 13, 21, 0.88));
+  box-shadow: inset 0 0 40px rgba(var(--ck-accent-rgb), 0.12);
+}
+.pm-heart[data-dirty="true"] {
+  box-shadow: inset 0 0 60px rgba(var(--ck-accent-rgb), 0.26), 0 0 30px rgba(var(--ck-accent-rgb), 0.2);
+}
+.pm-heart-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  animation: pm-beat 1.7s ease-in-out infinite;
+}
+@keyframes pm-beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.55); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.35); }
+  48% { transform: scale(1); }
+}
+.pm-heart-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ck-fg-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pm-heart-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.pm-heart-buttons .ck-btn[data-size="lg"] {
+  min-width: 152px;
+}
+
+/* 科技页：一整块菌毯膜，货架卡摆在里面 */
+.pm-market {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid rgba(var(--ck-accent-rgb), 0.45);
+  outline: 1px solid rgba(var(--ck-accent-rgb), 0.2);
+  outline-offset: -9px;
+  border-radius: 38px 24px 42px 28px / 28px 42px 24px 38px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), rgba(6, 13, 21, 0.76) 60%);
+}
+
+/* ───── 窄窗 ───── */
+@media (max-width: 1100px) {
+  .pm-stage {
+    grid-template-columns: 180px minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 750px) {
+  .pm-root {
+    padding: 8px 10px 10px;
+  }
+  .pm-heart {
+    padding: 9px 18px;
+  }
+}

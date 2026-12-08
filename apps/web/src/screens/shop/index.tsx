@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { deck } from "../../audio";
 import type { Action } from "../../protocol/actions";
 import { useSession } from "../../session/client";
-import { useLatest } from "../../session/store";
+import { frames, latestOf, useFrames } from "../../session/store";
 import {
   AssetImage,
   CommandSkin,
@@ -85,6 +85,7 @@ const DIALOG_ACTION: CSSProperties = { height: "34px", minHeight: "34px", paddin
 const useStyles = makeStyles({
   /** BridgeWindow.xaml:171 —— Market：Margin 0,54,0,0 · Background #061019 */
   screen: { background: "#061019" },
+  loading: { display: "grid", placeItems: "center", height: "calc(100% - 51px)" },
   /**
    * BridgeWindow.xaml:171 / :466-470 —— 内容盒上让 54 顶栏、下让 51 RaceDock（RaceDock 由 shell 叠在
    * 同一块区域上，这里只把高度留出来，等价基线 Market 是 Route 的兄弟面板）。
@@ -417,18 +418,24 @@ function ServicePicker({
 export default function ShopScreen() {
   const s = useStyles();
   const session = useSession();
-  const frame = useLatest("shop");
-  const route = useLatest("route");
+  const state = useFrames();
+  const shop = latestOf(state, "shop");
+  const route = latestOf(state, "route");
+  const requestedAfter = useRef<number | null>(null);
+  const freshQuote = requestedAfter.current !== null && shop && shop.seq > requestedAfter.current;
+  const frame = session.status === "fixtures" || freshQuote ? shop : null;
   // callback ref：货架节点在帧到达后才挂上，空依赖的 useEffect 永远看不到它。
   const [shelf, setShelf] = useState<HTMLDivElement | null>(null);
   const pending = useRef(false);          // Market.cs:154 marketPending
   const developerOpen = useRef(false);
   const [techWidth, setTechWidth] = useState(186);
 
-  // BridgeWindow.xaml:470 NavShop → OpenShop：进屏还没有商店帧就主动要一次。
+  // 每次进入只请求一份新报价。旧帧的价格和令牌可能已失效。
   useEffect(() => {
-    if (!frame) session.send({ action: "shop" } as Action);
-  }, [frame, session]);
+    if (!state.connected || session.status === "fixtures" || requestedAfter.current !== null) return;
+    requestedAfter.current = latestOf(frames.getSnapshot(), "shop")?.seq ?? -1;
+    session.send({ action: "shop" });
+  }, [session, state.connected]);
 
   // Market.cs:240 —— 收到新帧就放开 pending
   useEffect(() => {
@@ -448,7 +455,7 @@ export default function ShopScreen() {
     const observer = new ResizeObserver(fit);
     observer.observe(shelf);
     return () => observer.disconnect();
-  }, [shelf, frame]);
+  }, [shelf]);
 
   // Market.cs:157-163 —— 一次只放一个动作出去；token 由后端给，前端不造。
   const command = (action: "buy" | "lock_tech" | "reroll_shop" | "shop_service", token: string | undefined) => {
@@ -483,9 +490,15 @@ export default function ShopScreen() {
     });
   };
 
-  // Market.cs:307 —— 没收到帧时面板是 Collapsed（xaml:171），这里不画商店层。
-  // data-screen 留着：帧没到时探针（scripts/probe.mjs）也要认得出这是商店屏。
-  if (!frame) return <div data-screen="shop" />;
+  if (!frame) {
+    return (
+      <div data-screen="shop">
+        <PanelFrame className={s.screen}>
+          <div className={s.loading} role="status">正在读取商店商品…</div>
+        </PanelFrame>
+      </div>
+    );
+  }
 
   const running = frame.running;                 // session.py:588 含 battle_committed
   const wallet = frame.credits;

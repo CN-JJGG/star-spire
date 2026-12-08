@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
-from . import layout
+from . import difficulties, layout
 
 
 def _text(data: dict, key: str) -> str:
@@ -61,9 +62,52 @@ def slots(run_id: str) -> list[dict]:
     return found
 
 
+def _difficulty_path() -> Path:
+    return layout.config_dir() / f"{difficulties.CONFIG_NAME}.json"
+
+
+def _read_difficulties(path: Path) -> list[dict]:
+    try:
+        with path.open("rb") as source:
+            data = difficulties.read_json(source.read(difficulties.MAX_FILE_BYTES + 1))
+        # Web 之前也会读到直接保存在运行目录里的预设数组。
+        return difficulties.config_items({"items": data} if isinstance(data, list) else data)
+    except FileNotFoundError:
+        return []
+    except difficulties.InvalidFile as exc:
+        raise difficulties.InvalidStore(f"已保存的自定义难度无法读取：{exc}") from exc
+
+
+def difficulty_presets() -> list[dict]:
+    return _read_difficulties(_difficulty_path())
+
+
+def merge_difficulties(items: list[dict], *, overwrite: bool) -> dict:
+    path = _difficulty_path()
+    result = difficulties.merge(_read_difficulties(path), items, overwrite=overwrite)
+    if result.get("added") or result.get("updated"):
+        _write_json(path, {"items": result["items"]})
+    return result
+
+
+def _write_json(path: Path, data: dict) -> None:
+    encoded = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False)
+    temp_path = Path(temp.name)
+    try:
+        with temp:
+            temp.write(encoded)
+        temp_path.replace(path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
 def read_config(name: str) -> dict:
     if name not in layout.CONFIG_FILES:
         raise LookupError(name)
+    if name == difficulties.CONFIG_NAME:
+        return {"items": difficulty_presets()}
     path = layout.config_dir() / f"{name}.json"
     if not path.is_file():
         return {}
@@ -73,13 +117,12 @@ def read_config(name: str) -> dict:
 def write_config(name: str, data) -> None:
     if name not in layout.CONFIG_FILES:
         raise LookupError(name)
+    if name == difficulties.CONFIG_NAME:
+        _write_json(_difficulty_path(), {"items": difficulties.config_items(data)})
+        return
     if not isinstance(data, dict):
         raise ValueError("配置文件必须是 JSON 对象。")
-    folder = layout.config_dir()
-    folder.mkdir(parents=True, exist_ok=True)
-    temp: Path = folder / f".{name}.json.tmp"
-    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), "utf-8")
-    temp.replace(folder / f"{name}.json")
+    _write_json(layout.config_dir() / f"{name}.json", data)
 
 
 def install(candidate: str | None = None) -> dict:

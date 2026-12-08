@@ -20,9 +20,42 @@ export {
 } from "./actions";
 export { DefaultAction, FactionButton, ProgressBar } from "./faction";
 export { PlateStack, SkinStack } from "./Skin";
+export { DockBar, DockButton, type DockBarProps, type DockButtonProps } from "./dock";
+export { ChartSectorTabs, ChartZoomBar, StarNode, type StarNodeProps } from "./chart";
 export { HomeCommand, MenuLink } from "./links";
-export { LobbyListItem, OfficerTile } from "./lobby";
-export { OverlayFrame, OverlayHost, overlay, OverlayButton, type OverlayEntry, type OverlayHandle } from "./overlay";
+export { NpcAction, NpcChoice, NpcDialog, type NpcChoiceProps, type NpcDialogProps } from "./npcDialog";
+export {
+  HudButton,
+  HudDataList,
+  HudDossier,
+  HudField,
+  HudFrame,
+  HudInput,
+  HudMenu,
+  HudNotice,
+  HudPanel,
+  HudPortrait,
+  HudProvider,
+  HudSelect,
+  HudSlider,
+  HudSwitch,
+  HudTabBar,
+  HudTabs,
+  HudTile,
+  HudTooltip,
+  type HudButtonProps,
+  type HudDataRow,
+  type HudDossierProps,
+  type HudInputProps,
+  type HudMenuItem,
+  type HudOption,
+  type HudPortraitProps,
+  type HudTabItem,
+  type HudTileProps,
+  type HudTone,
+} from "./hud";
+export { LobbyListItem } from "./lobby";
+export { OverlayHost, overlay, type OverlayEntry, type OverlayHandle } from "./overlay";
 export {
   Caption,
   CatalogPan,
@@ -35,4 +68,5 @@ export {
   Tile,
 } from "./primitives";
 export { RouteDestination, SectorTab, SettingsTab, SettingsTabSelected } from "./tabs";
-export { InfoSkin, SupplySkin, UnitSkin } from "./triTabs";
+/* 指挥官页（设施族 / 帝国财政 / 帝国政策 / 原始进化腔）的共用控件层；屏里从 ui/commander 直接取。 */
+export * from "./commander";

@@ -487,8 +487,9 @@ def install(s):
  s._progression_owned=progression_owned
  old_owned=s._owned_unlock_names
  def owned_unlocks(c,counts=None):
+  result=old_owned(c,counts)
   if counts is None:counts=s._logic_owned_item_counts(c)
-  return old_owned(c,counts)|{base for base in BUILDING_TECH.values() if counts.get(base,0)>0}
+  return result|{base for base in BUILDING_TECH.values() if counts.get(base,0)>0}
  s._owned_unlock_names=owned_unlocks
  import slay_legendary_research as legendary
  old_parents=s._unit_specific_parent_names

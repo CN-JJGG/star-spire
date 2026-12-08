@@ -11,7 +11,7 @@ describe("HomeScreen", () => {
     document.body.innerHTML = "";
   });
 
-  it("1600×900：主菜单五行都在，右侧控制台在 home 页隐藏", async () => {
+  it("1600×900：主菜单八行都在（中英双语），右侧控制台在 home 页隐藏", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 1600,
       height: 900,
@@ -34,7 +34,7 @@ describe("HomeScreen", () => {
       );
     });
     const text = host.textContent ?? "";
-    for (const label of ["向新的星区进发", "开始冒险", "读取旅程", "更新日志", "语言 / Language", "制作", "设置 / 选项", "Wiki", "退出"]) {
+    for (const label of ["向新的星区进发", "开始冒险", "读取旅程", "更新日志", "语言", "制作", "设置", "资料库", "Wiki", "退出"]) {
       expect(text).toContain(label);
     }
     // HomeMenu.cs:112 —— home 页 HomeConsole 是 Collapsed

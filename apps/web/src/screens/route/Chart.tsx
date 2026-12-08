@@ -1,10 +1,11 @@
 import { Input, makeStyles } from "@fluentui/react-components";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AssetImage, BlueAction, DefaultAction, MiniAction, SectorTab, Tile, overlay } from "../../ui";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { AssetImage, BlueAction, ChartSectorTabs, ChartZoomBar, DefaultAction, HudButton, HudProvider, Tile, overlay } from "../../ui";
 import { useSession } from "../../session/client";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
-import { CenterOffset, LayerPitch, NodeDiameter, NodeWidth, buildChart, dockRace, routeIcon, type Model } from "./layout";
+import { accentOf } from "../setup/data";
+import { CenterOffset, LayerPitch, NodeDiameter, NodeWidth, buildChart, routeIcon, type Model } from "./layout";
 import { RouteNode } from "./Node";
 
 /**
@@ -12,7 +13,8 @@ import { RouteNode } from "./Node";
  * 定位与连线几何在 layout.ts（纯函数，可单测）；节点在 Node.tsx（RouteNode.cs）。
  *
  * 连线是纯图形（SVG <path>，PORT-CONTRACT 允许），交互一律走 src/ui 的控件：
- * 节点 = NodeButton、扇区 = SectorTab、缩放台 = MiniAction、开发者按钮 = DefaultAction。
+ * 节点 = StarNode、扇区 = ChartSectorTabs、缩放台 = ChartZoomBar、开发者按钮 = HudButton。
+ * 整张图包在 HUD Provider 里，主题色取本局指挥官的强调色。
  */
 export { CenterOffset, NodeDiameter, NodeWidth } from "./layout";
 export { chartSize } from "./layout";
@@ -21,12 +23,6 @@ export { routeIcon } from "./layout";
 /** RouteChart.cs:49 —— ScaleTransform 钳位 .05 … 1.5 */
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 1.5;
-/** RouteNode.cs:12 —— ChartWire = ChartInk(70,108,131) */
-const WIRE = "#466c83";
-/** RouteChart.cs:203 —— 已走通的连线 Brushes.SkyBlue */
-const TRAVELLED = "skyblue";
-/** RouteChart.cs:205 —— 悬停节点的相邻连线 Brushes.LightCyan */
-const INSPECTED = "lightcyan";
 
 /** RouteChart.cs:71-79 —— 扇区背景（act 2/3/4 → slay_assets/commanders/<file>.png，经 OfficerImage 取图） */
 const SECTOR_BACKDROP: Record<number, string> = {
@@ -53,24 +49,11 @@ const useStyles = makeStyles({
   /** RouteChart.cs:118/196 —— Canvas.SetLeft/SetTop；外边宽高由 RouteNode.cs:41 的 NodeWidth-2+2 撑开（Node.tsx） */
   placed: { position: "absolute" },
   /** xaml:99-104 —— 扇区条：Top · Margin 16,12,16,0 */
-  sectorBar: { position: "absolute", left: "16px", right: "16px", top: "12px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", pointerEvents: "none" },
-  sectorFrame: { pointerEvents: "auto", display: "flex", padding: "4px", borderRadius: "4px", background: "rgba(7,22,36,0.784)", border: "1px solid #396380" },
-  devButtons: { pointerEvents: "auto", display: "flex", gap: "4px" },
+  sectorBar: { position: "absolute", left: "16px", top: "12px" },
+  /** 开发者按钮（自由选关 / 触发事件）浮在右上 */
+  devButtons: { position: "absolute", right: "16px", top: "12px", display: "flex", gap: "6px" },
   /** xaml:108-114 —— 缩放台：Bottom/Right · Margin 0,0,16,14 */
-  zoomBar: {
-    position: "absolute",
-    right: "16px",
-    bottom: "14px",
-    padding: "4px",
-    borderRadius: "4px",
-    background: "rgba(7,21,34,0.784)",
-    border: "1px solid #345a75",
-    display: "flex",
-    alignItems: "center",
-  },
-  /** xaml:110/112 —— 加减号 MinWidth 30 · Padding 8,3 */
-  zoomStep: { minWidth: "30px", padding: "3px 8px", margin: "0 3px 0 0" },
-  zoomFocus: { padding: "3px 10px", margin: "0 3px 0 0" },
+  zoomBar: { position: "absolute", right: "16px", bottom: "14px" },
 });
 
 export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (mission: number, preview: boolean) => void }) {
@@ -199,8 +182,18 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
   const send = useSession().send;
   const developerBattles = frame.developerBattles ?? [];
   const developerEvents = frame.developerEvents ?? [];
+  /** 整张图的主题色 = 本局指挥官的强调色（与底栏同一套） */
+  const theme = accentOf(frame.commander);
 
   return (
+    <HudProvider
+      className="ss-chart"
+      detail="full"
+      style={{
+        ["--ss-home-accent" as string]: theme.accent,
+        ...(theme.ink ? { ["--ss-home-ink" as string]: theme.ink } : null),
+      }}
+    >
     <div className={s.viewport}>
       {/* xaml:92-95 —— 背景三层 + 渐变，全部 IsHitTestVisible=False */}
       <AssetImage path="theme/Blizzard/ui_screens_multiplayer_bg_nebula01.png" fit="cover" className={s.layer} style={{ opacity: 0.88 }} />
@@ -266,11 +259,10 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
             {/* RouteChart.cs:193-205 —— 未走通 / 已走通 / 悬停高亮三层连线，各带一层黑色描边 */}
             <ChartLinks model={model} hint={inspected} className={s.svg} />
             {model.nodes.map((item) => (
-              <div key={item.node.id} className={s.placed} style={{ left: item.x - CenterOffset, top: item.y - NodeDiameter / 2 - 1 }}>
+              <div key={item.node.id} className={s.placed} style={{ left: item.x - CenterOffset, top: item.y - NodeDiameter / 2 - 1, width: NodeWidth }}>
                 <RouteNode
                   node={item.node}
                   icon={routeIcon(item.node.kind, item.node.world)}
-                  race={dockRace(frame.race)}
                   enabled={!locked && !frame.running && (item.node.state === "open" || item.node.preview || item.node.free)}
                   onInspect={setInspected}
                   onActivate={(id) => {
@@ -287,47 +279,37 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
 
       {/* xaml:98-105 —— 浮动扇区条 */}
       <div className={s.sectorBar}>
-        <div className={s.sectorFrame}>
-          {frame.sectors.map((sector) => (
-            <SectorTab
-              key={sector.id}
-              selected={sector.id === frame.viewAct}
-              disabled={!sector.enabled}
-              onClick={() => send({ action: "sector", sector: sector.id })}
-            >
-              {sector.name}
-            </SectorTab>
-          ))}
-        </div>
-        {(developerBattles.length > 0 || developerEvents.length > 0) && (
-          <div className={s.devButtons}>
-            {developerBattles.length > 0 && (
-              <DefaultAction disabled={frame.running} style={{ padding: "4px 14px", margin: 0 }} onClick={() => openDeveloperBattles(developerBattles, frame.running, send)}>
-                自由选关
-              </DefaultAction>
-            )}
-            {developerEvents.length > 0 && (
-              <DefaultAction disabled={frame.running} style={{ padding: "4px 14px", margin: 0 }} onClick={() => openDeveloperEvents(developerEvents, frame.running, send)}>
-                触发事件
-              </DefaultAction>
-            )}
-          </div>
-        )}
+        <ChartSectorTabs
+          items={frame.sectors.map((sector) => ({ value: String(sector.id), label: sector.name, disabled: !sector.enabled }))}
+          value={String(frame.viewAct)}
+          onChange={(id) => send({ action: "sector", sector: Number(id) })}
+        />
       </div>
+      {(developerBattles.length > 0 || developerEvents.length > 0) && (
+        <div className={s.devButtons}>
+          {developerBattles.length > 0 && (
+            <HudButton tone="action" block={false} disabled={frame.running} onClick={() => openDeveloperBattles(developerBattles, frame.running, send)}>
+              自由选关
+            </HudButton>
+          )}
+          {developerEvents.length > 0 && (
+            <HudButton tone="action" block={false} disabled={frame.running} onClick={() => openDeveloperEvents(developerEvents, frame.running, send)}>
+              触发事件
+            </HudButton>
+          )}
+        </div>
+      )}
 
       {/* xaml:107-114 —— 浮动缩放台 */}
       <div className={s.zoomBar}>
-        <MiniAction className={s.zoomStep} title="缩小星图" onClick={() => zoomAt(size.w / 2, size.h / 2, -120)}>
-          －
-        </MiniAction>
-        <MiniAction className={s.zoomFocus} title="聚焦当前可前进星区" onClick={focusCurrent}>
-          定位当前
-        </MiniAction>
-        <MiniAction className={s.zoomStep} style={{ margin: 0 }} title="放大星图" onClick={() => zoomAt(size.w / 2, size.h / 2, 120)}>
-          ＋
-        </MiniAction>
+        <ChartZoomBar
+          onZoomOut={() => zoomAt(size.w / 2, size.h / 2, -120)}
+          onFocus={focusCurrent}
+          onZoomIn={() => zoomAt(size.w / 2, size.h / 2, 120)}
+        />
       </div>
     </div>
+    </HudProvider>
   );
 }
 
@@ -336,27 +318,46 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
  * hint = 指针悬停节点的 id（RouteChart.cs:209 inspectedLines）。
  */
 export function ChartLinks({ model, hint, className }: { model: Model; hint?: number | null; className?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const hinted = hint == null ? [] : model.links.filter((link) => link.from === hint || link.to === hint);
+  const hintedKeys = new Set(hinted.map((link) => link.from + "-" + link.to));
+  const centre = new Map(model.nodes.map((item) => [item.node.id, item]));
+  /** 每条连线一条沿航线方向的渐变（起点亮、终点淡），线的颜色由它给 */
+  const paint = (link: Model["links"][number]) => `url(#${uid}-${link.from}-${link.to})`;
   return (
-    <svg className={className} width={model.width} height={model.height} aria-hidden>
-      {(["distant", "travelled"] as const).map((kind) => {
-        const subset = model.links.filter((link) => (kind === "travelled") === link.travelled);
-        if (subset.length === 0) return null;
-        const weight = kind === "travelled" ? 2.1 : 1.35;
-        const ink = kind === "travelled" ? TRAVELLED : WIRE;
-        return (
-          <g key={kind}>
-            {subset.map((link) => (
-              <path key={kind + link.from + "-" + link.to} d={link.d} fill="none" stroke="black" strokeOpacity={0.45} strokeWidth={weight + 2} />
-            ))}
-            {subset.map((link) => (
-              <path key={kind + "ink" + link.from + "-" + link.to} d={link.d} fill="none" stroke={ink} strokeWidth={weight} />
-            ))}
+    <svg className={className ? "ss-chart-links " + className : "ss-chart-links"} width={model.width} height={model.height} aria-hidden>
+      <defs>
+        {model.links.map((link) => {
+          const from = centre.get(link.from);
+          const to = centre.get(link.to);
+          if (!from || !to) return null;
+          return (
+            <linearGradient key={link.from + "-" + link.to} id={`${uid}-${link.from}-${link.to}`} gradientUnits="userSpaceOnUse" x1={from.x} y1={from.y} x2={to.x} y2={to.y}>
+              <stop offset="0" className="ss-chart-links__from" />
+              <stop offset="1" className="ss-chart-links__to" />
+            </linearGradient>
+          );
+        })}
+      </defs>
+      {model.links
+        .filter((link) => !link.travelled && !hintedKeys.has(link.from + "-" + link.to))
+        .map((link) => (
+          <path key={"distant" + link.from + "-" + link.to} className="ss-chart-links__distant" d={link.d} />
+        ))}
+      {model.links
+        .filter((link) => link.travelled && !hintedKeys.has(link.from + "-" + link.to))
+        .map((link) => (
+          <g key={"travelled" + link.from + "-" + link.to}>
+            <path className="ss-chart-links__under" d={link.d} />
+            <path className="ss-chart-links__travelled" d={link.d} style={{ stroke: paint(link) }} />
+            <path className="ss-chart-links__flow" d={link.d} />
           </g>
-        );
-      })}
+        ))}
       {hinted.map((link) => (
-        <path key={"hint" + link.from + "-" + link.to} d={link.d} fill="none" stroke={INSPECTED} strokeOpacity={0.92} strokeWidth={2.25} />
+        <g key={"hint" + link.from + "-" + link.to}>
+          <path className="ss-chart-links__under" d={link.d} />
+          <path className="ss-chart-links__hint" d={link.d} style={{ stroke: paint(link) }} />
+        </g>
       ))}
     </svg>
   );

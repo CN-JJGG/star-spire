@@ -43,7 +43,7 @@
 |---|---|---|---|---|---|
 | 1 | `/home` | 01-home | 29 | S1 FactionAccent（`applyDisplay` 已接）、M1 图走 `pub()`（背景三层齐全）、S3/S4 复核一致、M2/M2′ 自撤 | **24** |
 | 2 | `/setup` | 02-setup-lobby + 03-setup-flow | 43 | S1 两处 ARGB 色值（信息框已是深蓝，不再泛红） | **42** |
-| 3 | `/saves` | 04-saves | 6 | 1 槽位接口（`api.slots` + server 路由在）、2 槽位交接（`shell/pendingSlot.ts` + `App.tsx:84 slot=`）、3 手动存档渲染者（`shell/ManualSave.tsx`） | **3** |
+| 3 | `/saves` | 04-saves | 6 | 槽位接口及启动参数、手动存档渲染、旅程内分存档浮窗及同旅程重开、取消返回、Esc 关闭与焦点还原。读档流程已通过浏览器离线回放验证。 | **0** |
 | 4 | `/settings` | 05-settings | 20 | — | **20** |
 | 5 | `/session/:run/console` | 06-console | 34 | S1 三扇窗已浮窗化（截图：控制台叠在星图上，URL 仍是 route） | **33** |
 | 6 | `/session/:run/route`（星图） | 07-route-chart | 24 | S1 滚轮方向（`Chart.tsx:155 -event.deltaY`）、S2 running 只锁节点不锁平移缩放 | **22** |

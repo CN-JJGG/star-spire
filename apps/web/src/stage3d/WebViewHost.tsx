@@ -58,9 +58,7 @@ export function WebViewHostInner(
   const listeners = useRef<((event: { data: unknown }) => void)[]>([]);
   /** ready 之前发的消息先排队（WebView2 的 postMessage 在页面注册监听前到达会排队在页面侧）。 */
   const queued = useRef<unknown[]>([]);
-  const [pageNote, setPageNote] = useState<string | null>(null); // 页面自己报的错（stage.js:196）
-  const hostNote = useRef(note);
-  hostNote.current = note;
+  const [pageError, setPageError] = useState<string | null>(null); // 页面自己报的错（stage.js:196）
   const live = useRef({ onReady, onMessage, onFail });
   live.current = { onReady, onMessage, onFail };
   useImperativeHandle(
@@ -109,6 +107,8 @@ export function WebViewHostInner(
       if (event.origin !== origin || event.source !== win) return; // PrimalPreview.cs:79、CommanderStage.cs:58
       const data = event.data;
       if (data && (data as { type?: string }).type === READY) {
+        // 握手成功就不再等那 40 秒：常驻舞台在首页停超过 40 秒时，计时器会把已经好的 iframe 误判成失败拆掉
+        window.clearTimeout(timer);
         setReady(true);
         live.current.onReady?.();
         // 排队消息由下面的 effect 在 ready 落定后补发（这里还在同一个 tick，ready 状态尚未生效）
@@ -116,7 +116,7 @@ export function WebViewHostInner(
       // 页面自己报的失败（stage.js:196 的 {type:'failed',error}）上浮到舞台提示
       const reason = (data as { type?: string; error?: string } | null)?.error;
       if ((data as { type?: string } | null)?.type === "failed" && typeof reason === "string") {
-        setPageNote(hostNote.current ? `${hostNote.current}：${reason}` : reason);
+        setPageError(reason);
       }
       live.current.onMessage?.(data);
     };
@@ -143,7 +143,12 @@ export function WebViewHostInner(
     for (var i = 0; i < handlers.length; i += 1) handlers[i]({ data: event.data });
   });
 })();</script>`;
-        const withBase = /<head>/i.test(html) ? html.replace(/<head>/i, `<head>${base}`) : base + html;
+        // <base> 得落在 doctype 之后（有 <head> 就放进 <head>）：顶在最前面会把文档挤成怪异模式
+        const withBase = /<head>/i.test(html)
+          ? html.replace(/<head>/i, `<head>${base}`)
+          : /<!doctype[^>]*>/i.test(html)
+            ? html.replace(/<!doctype[^>]*>/i, (doctype) => `${doctype}${base}`)
+            : base + html;
         doc.write(withBase.replace(/<script/i, shim + "<script"));
         doc.close();
       })
@@ -163,7 +168,8 @@ export function WebViewHostInner(
       style={{ position: "absolute", overflow: "hidden", ...style }}
     >
       {inert ? <style>{GHOST}</style> : null}
-      {fallback}
+      {/* 兜底内容只在握手失败后出现：它通常带「缺口登记」，握手期间挂出来会把正常的 3D 页误报成缺口 */}
+      {failed ? fallback : null}
       {failed ? null : (
         <iframe
           ref={frame}
@@ -173,7 +179,7 @@ export function WebViewHostInner(
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, opacity: ready ? 1 : 0 }}
         />
       )}
-      {(failed ? note : null) ?? pageNote}
+      {failed ? note : pageError ? (<>{note}：{pageError}</>) : null}
     </div>
   );
 }

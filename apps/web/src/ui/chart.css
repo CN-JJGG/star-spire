@@ -1,0 +1,193 @@
+/*
+ * 星图控件皮肤（src/ui/chart.tsx）：节点、连线、扇区条、缩放台。
+ * 骨架是 monohud（.mh-button / .mh-frame / .mh-reticle / .mh-tag）；尺寸与颜色字面量在 styles/tokens.css，
+ * 其余颜色都由主题色 --ss-home-accent 与 monohud 的状态色派生。
+ */
+
+/* 视口外壳：整张图包在 HUD Provider 里，monohud 的样式只在 Provider 内生效 */
+.ss-chart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── 节点 ─────────────────────────────────────────────────────────── */
+.ss-chart-node__hit {
+  display: inline-flex;
+}
+.ss-chart-node {
+  --_h: var(--ss-chart-node-h);
+  --_px: 0px;
+  --mh-edge: transparent;
+  --mh-fill: transparent;
+  --mh-lock-color: var(--_tone);
+  /* 未解锁：最淡的一档 */
+  --_tone: var(--mh-fg-faint);
+  display: grid;
+  grid-template-columns: var(--ss-chart-planet) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  font-family: var(--ss-font);
+  color: var(--mh-fg-muted);
+}
+.ss-chart-node[data-state="open"] {
+  --_tone: var(--mh-accent);
+  color: var(--mh-fg);
+}
+.ss-chart-node[data-state="done"] {
+  --_tone: var(--mh-ok);
+}
+/* RouteNode.cs:24-25 的取色优先级：首领 > 高危 > 可选 > 已完成 */
+.ss-chart-node[data-risk] {
+  --_tone: var(--mh-warn);
+}
+.ss-chart-node[data-boss] {
+  --_tone: var(--mh-danger);
+}
+/* 悬停只留锁定角标，不铺底色（底色会把星图背景盖掉一块） */
+.ss-chart-node:hover:not([data-disabled]),
+.ss-chart-node:focus-visible {
+  --mh-fill: transparent;
+}
+
+.ss-chart-node__body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ss-chart-planet);
+  height: var(--ss-chart-planet);
+}
+.ss-chart-node__reticle {
+  color: var(--_tone);
+}
+.ss-chart-node__disc {
+  display: block;
+  width: var(--ss-chart-disc);
+  height: var(--ss-chart-disc);
+  overflow: hidden;
+  border: 1.5px solid var(--_tone);
+  border-radius: 50%;
+  background: var(--ss-chart-disc-bg);
+}
+.ss-chart-node__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+}
+.ss-chart-node__perimeter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--_tone);
+  stroke-width: 2.6;
+  pointer-events: none;
+}
+
+/* 名牌：monohud 的 Frame（斜切外框 + 角标）。标签一行，关卡名不截断、完整显示 */
+.ss-chart-node__plate {
+  --mh-frame-fill: var(--ss-chart-plate-bg);
+  --mh-frame-line: color-mix(in srgb, var(--_tone) 60%, transparent);
+  --mh-frame-accent: var(--_tone);
+  min-width: 0;
+}
+.ss-chart-node__plate > .mh-frame__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 50px;
+  padding: 6px 12px 7px 14px;
+}
+.ss-chart-node__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ss-chart-node__title {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--mh-fg-muted);
+  overflow-wrap: anywhere;
+}
+.ss-chart-node[data-state="open"] .ss-chart-node__title {
+  font-weight: 600;
+  color: var(--mh-fg);
+}
+.ss-chart-node__faction {
+  font-size: 11px;
+  color: var(--mh-fg-faint);
+}
+
+/* ── 连线 ─────────────────────────────────────────────────────────── */
+.ss-chart-links path {
+  fill: none;
+  stroke-linecap: round;
+}
+/* 渐变的两端：起点是主题色，终点淡成前景色 —— 一眼看出航线朝哪走 */
+.ss-chart-links__from {
+  stop-color: var(--mh-accent);
+}
+.ss-chart-links__to {
+  stop-color: var(--mh-fg);
+  stop-opacity: 0.4;
+}
+/* 还没走通的航线：点线 */
+.ss-chart-links__distant {
+  stroke: var(--mh-line-strong);
+  stroke-width: 1.7;
+  stroke-dasharray: 0.5 7;
+  opacity: 0.85;
+}
+/* 走过的航线：渐变实线 + 一层黑边好落在亮星云上 + 沿线流动的光点 */
+.ss-chart-links__under {
+  stroke: rgb(0 0 0);
+  stroke-opacity: 0.45;
+  stroke-width: 5;
+}
+.ss-chart-links__travelled {
+  stroke-width: 2;
+}
+.ss-chart-links__flow {
+  stroke: var(--mh-fg);
+  stroke-opacity: 0.85;
+  stroke-width: 2.4;
+  stroke-dasharray: 2 26;
+  animation: ss-chart-flow 2.2s linear infinite;
+}
+.ss-chart-links__hint {
+  stroke-width: 2.8;
+}
+/* 「界面动画」关掉 / 系统减少动态效果时不流动 */
+[data-mh-motion="off"] .ss-chart-links__flow {
+  animation: none;
+}
+@keyframes ss-chart-flow {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+/* ── 扇区条 / 缩放台 ──────────────────────────────────────────────── */
+.ss-chart-tabs,
+.ss-chart-zoom {
+  --mh-cut: 9px;
+  padding: 4px;
+}
+.ss-chart-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ss-chart-zoom .ss-hud-btn {
+  --_h: 30px;
+  --_min: 0px;
+  padding-inline: 14px;
+}

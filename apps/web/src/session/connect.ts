@@ -20,6 +20,7 @@ export interface ConnectOptions {
   /** 每帧回调。seq 由这里补上（服务端帧本身不带 seq）。 */
   onFrame: (frame: Frame) => void;
   onStatus?: (status: ConnectStatus, detail?: string) => void;
+  onOpenError?: (message: string) => void;
   /** 长轮询超时，默认 20000；后端上限 25000。 */
   timeoutMs?: number;
   /** 退出后是否继续重连（会话进程退出返回 410 时应为 false）。默认 false。 */
@@ -44,6 +45,8 @@ export interface SessionHandle {
 }
 
 const CLOSED_EVENT = "closed";
+/** 出图与调试用：地址上有 ?fixtures=1 就让后端回放脚本（不需要 --fixtures 启动的那台）。 */
+const wantsFixtures = () => typeof location !== "undefined" && new URLSearchParams(location.search).has("fixtures");
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export async function connectSession(opts: ConnectOptions): Promise<SessionHandle> {
@@ -88,6 +91,8 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
 
   let sid: string | null = null;
   let lastSeq = 0;
+  let hasOpened = false;
+  let closing: Promise<void> | undefined;
   let current: ConnectStatus = "connecting";
   let disposed = false;
   const queue: Action[] = [];
@@ -125,18 +130,33 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
           setStatus("connecting");
           const opened = await api.openSession({
             run: opts.run,
-            ...(opts.slot ? { slot: opts.slot } : {}),
+            ...(!hasOpened && opts.slot ? { slot: opts.slot } : {}),
+            // 地址带 ?fixtures=1 时向本机任意后端要一局回放（后端按会话给回放，不必带 --fixtures 启动）。
+            ...(wantsFixtures() ? { fixtures: true } : {}),
           });
+          if (disposed) {
+            await api.closeSession(opened.sid).catch(() => undefined);
+            return;
+          }
+          hasOpened = true;
           sid = opened.sid;
           await flush();
         }
         setStatus("live");
         const res: FramesResponse = await api.frames(sid, lastSeq, timeoutMs);
+        if (closing) await closing.catch(() => undefined);
+        if (disposed) return;
         backoff = BACKOFF_START;
         handle(res.frames, res.next);
         if (disposed && !opts.reconnectAfterClose) return;
       } catch (err) {
+        if (closing) await closing.catch(() => undefined);
         if (disposed) return;
+        if (!hasOpened && opts.onOpenError) {
+          setStatus("ended");
+          opts.onOpenError(err instanceof Error ? err.message : String(err));
+          return;
+        }
         // 410：会话进程已退出，服务端不会再给帧（PORT-CONTRACT §2 末行）
         if (err instanceof ApiError && err.status === 410) {
           setStatus("ended", err.message);
@@ -176,10 +196,16 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
       }
     },
     close: async () => {
-      disposed = true;
-      const current = sid;
-      sid = null;
-      if (current) await api.closeSession(current).catch(() => undefined);
+      if (closing) return closing;
+      if (!sid) {
+        disposed = true;
+        return;
+      }
+      closing = api.closeSession(sid).then(() => {
+        disposed = true;
+        sid = null;
+      }).finally(() => { closing = undefined; });
+      await closing;
     },
   };
 }

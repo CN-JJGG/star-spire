@@ -269,7 +269,7 @@ def enabled(ctx):
     return getattr(ctx, 'slay_config', {}).get('game_mode') == MODE
 
 
-def effect_counts(act,kind,risk,base_mut=1,base_bless=1,preset=2,mutation_multiplier=1,blessing_multiplier=1):
+def effect_counts(act,kind,risk,base_mut=1,base_bless=1,preset=2,mutation_multiplier=1,blessing_multiplier=1,*,settings=None):
     if preset is None:
         mutation=max(0,int((base_mut+(0,1,2,4)[act])*float(mutation_multiplier)+.5))+(2 if act==3 else 0)
         blessing=max(0,int(max(0,base_bless-act)*float(blessing_multiplier)+.5)) if act<2 else 0
@@ -277,8 +277,14 @@ def effect_counts(act,kind,risk,base_mut=1,base_bless=1,preset=2,mutation_multip
         p=max(0,min(4,int(preset)))
         mutation=(1,2,3,7)[act]+max(0,p-2)
         blessing=((2,1,0,0) if p<2 else (1,0,0,0))[act]
+    custom_mutation = None
+    if settings and settings.get('custom_act_counts'):
+        custom_mutation = settings.get(f'act_mutations_{act+1}')
+        if custom_mutation is not None:
+            mutation = max(0, int(custom_mutation))
+        blessing = max(0, int(settings.get(f'act_blessings_{act+1}', blessing)))
     if kind=='boss' and act<3:mutation+=3
-    if risk and kind!='boss':mutation+=1
+    if risk and kind!='boss' and (act<3 or custom_mutation is None):mutation+=1
     return mutation,blessing
 
 
@@ -504,10 +510,8 @@ def generate(g, candidates, args, seed):
             if kind in ('battle', 'boss', 'finale'):
                 forbidden, help_forbidden = g._effect_exclusions_for_mission({**mission, "id": mission.get("launch_mission_id",mission["id"]), "act": act+1, "game_mode": "expedition"})
                 minimum,blessing_minimum=effect_counts(act,kind,risk,base_mut,base_bless,
-                    getattr(args,'difficulty_preset',3),args.mutation_frequency_multiplier,args.blessing_frequency_multiplier)
-                if settings.get('custom_act_counts'):
-                    minimum=max(0,int(settings.get('act_mutations_'+str(act+1),minimum)))+(0 if act==3 else 3 if kind=='boss' else int(risk))
-                    blessing_minimum=max(0,int(settings.get('act_blessings_'+str(act+1),blessing_minimum)))
+                    getattr(args,'difficulty_preset',3),args.mutation_frequency_multiplier,args.blessing_frequency_multiplier,
+                    settings=settings)
                 # Start empty: exact counts replace the former random count rolls.
                 mutators=draw_route_mutators(g,rng,minimum,act,kind,risk,forbidden,blessings,settings)
                 mv=sum(g.MUTATORS.get(m,0) for m in mutators)

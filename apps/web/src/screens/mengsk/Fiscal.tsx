@@ -1,271 +1,289 @@
-import { makeStyles } from "@fluentui/react-components";
-import type { ReactNode } from "react";
-import { SettingsTab, SettingsTabSelected } from "../../ui";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
-  ACCENT,
-  C,
-  FacilityFrame,
+  Card,
+  Chip,
+  Hero,
+  Meter,
+  Plate,
+  Reveal,
   SectionHeader,
-  SegButton,
-  TwoPaneWorkspace,
-  arr,
-  bool,
-  hexColor,
-  num,
-  obj,
-  rows,
-  str,
-} from "./parts";
+  Stat,
+  Tabs,
+  signed,
+} from "../../ui/commander";
+import { MonohudProvider, Slider } from "../../ui/monohud";
+import { arr, bool, hexColor, num, obj, rows, str, toneOf } from "./parts";
 import type { Obj } from "./parts";
 
 /**
- * 帝国财政 —— 逐行照 MengskStatecraft.cs:110-406（ShowMengskFiscal）。
- * 左栏：稳定度仪表 / 每关收支账本 / 生效批示 / 近期记录；右栏：4 条九档预算滑条。
- * 帧字段见 Backend/slay_mengsk_statecraft.py:1547-1711。
+ * 帝国财政 · 帝国账房 —— 行为照 MengskStatecraft.cs:110-406（ShowMengskFiscal）。
+ *
+ * 第一眼是金库：当前军费与透支底线的双读数，加一条国库水位刻度；右手是帝国稳定度。
+ * 往下左宽右窄：左边四块带刻度的拨款仪表（九档，点选即发 mengsk_slider），
+ * 右边是账目明细、生效批示与近期记录。帧字段见 Backend/slay_mengsk_statecraft.py:1547-1711。
  */
 
-/** WPF 的 `{n:+0;-0;0}`：正数带 +，负数自带 -，零为 0。 */
-const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
-const useStyles = makeStyles({
-  /** DockPanel Margin 0,{5|3},0,{4|3} */
-  ledgerRow: { display: "flex", alignItems: "center", justifyContent: "space-between" },
-  /** MengskStatecraft.cs:90-95 —— TextBlock 默认 NoWrap，长标签只在右侧挤压 */
-  label: { fontSize: "13.2px", color: C.gainsboro, whiteSpace: "nowrap" },
-  labelHi: { fontSize: "14.5px", fontWeight: 700, color: "#FFFFFF" },
-  note: { fontSize: "11.8px", color: C.lightSteelBlue, marginLeft: "4px" },
-  /** Height 1 · #8CB4D2 @ 35% · Margin 0,6,0,4 */
-  divider: { height: "1px", background: "rgba(140,180,210,0.353)", margin: "6px 0 4px" },
-  foot: {
-    fontSize: "11.8px",
-    color: C.lightSteelBlue,
-    lineHeight: "17.5px",
-    whiteSpace: "pre-wrap",
-    marginTop: "4px",
-  },
-  /** MengskStatecraft.cs:233-241 —— 批示行 #F5DA92 · 12.8 */
-  mod: { fontSize: "12.8px", color: "#F5DA92", whiteSpace: "pre-wrap", margin: "2px 0" },
-  /** MengskStatecraft.cs:254-260 —— 记录行 LightSteelBlue · 12.2 */
-  hist: { fontSize: "12.2px", color: C.lightSteelBlue, whiteSpace: "pre-wrap", margin: "2px 0" },
-  /** 稳定度卡头（MengskStatecraft.cs:131-149） */
-  stabHead: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" },
-  bandBadge: { borderRadius: "3px", border: "1px solid", background: "rgba(20,40,56,0.176)", padding: "3px 10px", fontSize: "13.5px", fontWeight: 700 },
-  scoreRow: { display: "flex", alignItems: "flex-end" },
-  score: { fontSize: "30px", fontWeight: 700, lineHeight: 1 },
-  scoreMax: { fontSize: "15px", color: C.lightSteelBlue, margin: "0 0 4px 4px" },
-  /** 五段稳定度条（MengskStatecraft.cs:151-191）：外层 18，内条 10 居中 */
-  meter: { position: "relative", height: "18px", margin: "2px 0 8px" },
-  zones: { position: "absolute", left: 0, right: 0, top: "4px", height: "10px", display: "grid", gridTemplateColumns: "20fr 20fr 25fr 20fr 15fr", overflow: "hidden" },
-  pin: { position: "absolute", top: 0, width: "6px", height: "18px", background: "#FFFFFF", border: "1px solid #000000", borderRadius: "2px", transform: "translateX(-100%)" },
-  summary: { fontSize: "12.8px", color: C.aliceBlue, lineHeight: "19px", whiteSpace: "pre-wrap" },
-  /** 右栏滑条卡（MengskStatecraft.cs:281-402） */
-  cardOff: { opacity: 0.78 },
-  cardTop: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" },
-  delta: { fontSize: "15px", fontWeight: 700, whiteSpace: "nowrap", marginLeft: "8px" },
-  titleRow: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0 10px" },
-  title: { fontSize: "16.5px", fontWeight: 700, color: "#FFFFFF" },
-  warn: { borderRadius: "3px", padding: "2px 7px", fontSize: "11.5px", fontWeight: 700, color: "#FFC3BE", background: "rgba(160,28,28,0.373)", border: "1px solid #FF695F" },
-  sub: { fontSize: "12.2px", color: C.lightSteelBlue, marginBottom: "8px" },
-  segRow: { display: "flex", marginBottom: "8px" },
-  /** MengskStatecraft.cs:284/330/346/397 —— 卡片体按 Baseline 拼的块：表头行、行距、条、效果、池子各带下边/上边距 */
-  strip: { padding: "0 12px" },
-  /** 右栏顶上的两枚页签（RouteHud.cs:19-22）：UniformGrid 2 · Margin 4,2,4,10 · MaxWidth 520 · 左对齐 */
-  tabRow: { display: "grid", gridAutoFlow: "column", gridAutoColumns: "max-content", width: "fit-content", margin: "2px 4px 10px", alignSelf: "flex-start", gap: "3px" },
-  /** SettingsTab 是 row 皮肤、一行字（MinHeight 30），不是转发的默认按钮 */
-  tab: { minHeight: "30px", height: "auto", padding: "0 14px", justifyContent: "flex-start" },
-  effect: { fontSize: "13px", lineHeight: "19px", whiteSpace: "pre-wrap" },
-  owned: { fontSize: "11.8px", color: "#A6C6DA", whiteSpace: "pre-wrap", marginTop: "4px" },
-});
+const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** MengskStatecraft.cs:71-108 —— LedgerLine：左标签（+ 括号备注），右值「±N 军费」。 */
-function LedgerLine({
-  label,
-  delta,
-  highlight = false,
-  note,
-}: {
-  label: string;
-  delta: number;
-  highlight?: boolean;
-  note?: string;
-}) {
-  const s = useStyles();
-  const color = delta > 0 ? "#7EE8A2" : delta < 0 ? "#FF887C" : C.lightSlateGray;
+function LedgerRow({ label, delta, note, highlight }: { label: string; delta: number; note?: string; highlight?: boolean }) {
   return (
-    <div className={s.ledgerRow} style={{ margin: highlight ? "5px 0 4px" : "3px 0" }}>
-      <div style={{ display: "flex", alignItems: "center", minWidth: 0 }}>
-        <span className={highlight ? s.labelHi : s.label}>{label}</span>
-        {note ? <span className={s.note}>（{note}）</span> : null}
-      </div>
-      <span
-        style={{
-          fontSize: highlight ? "15.5px" : "13.5px",
-          fontWeight: highlight ? 700 : 600,
-          color,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {signed(delta)} 军费
+    <div className="mk-ledger-row" data-highlight={highlight ? "true" : undefined}>
+      <span className="mk-ledger-label">
+        {label}
+        {note ? "（" + note + "）" : null}
+      </span>
+      <span className="mk-ledger-value" data-tone={toneOf(delta)}>
+        {signed(delta, "0") + " 军费"}
       </span>
     </div>
   );
 }
 
-/** MengskStatecraft.cs:151-191 —— 5 段稳定度条 + 白色指针（0..19|20..39|40..64|65..84|85..100）。 */
-function StabilityMeter({ stability }: { stability: number }) {
-  const s = useStyles();
-  const zones = ["#B93E3E", "#C4843A", "#487698", "#60A854", "#40C484"];
-  /** MengskStatecraft.cs:179-190 —— 两列星宽 max(0.5, s) / max(0.5, 100-s)，指针贴左列右缘 */
-  const pinAt = (100 * Math.max(0.5, stability)) / (Math.max(0.5, stability) + Math.max(0.5, 100 - stability));
+/**
+ * MengskStatecraft.cs:329-379 —— 九档刻度：5 档中立、<5 偏红、>5 偏黄；
+ * 战斗中或该条未启用时整条禁用（IsEnabled = !running && isActive），点击发 mengsk_slider。
+ */
+function Gauge({ row, running, onPick }: { row: Obj; running: boolean; onPick: (key: string, level: number) => void }) {
+  const key = str(row, "key");
+  const active = bool(row, "active");
+  const level = num(row, "level");
+  const delta = num(row, "delta");
+  const warn = bool(row, "mutinyWarning");
+  const ownedList = str(row, "ownedList");
+  const tone = !active ? "mute" : delta > 0 ? "ok" : delta < 0 ? "danger" : "mute";
+  // 拖动时先动本地值，帧回来再对齐；每跨一档发一次 mengsk_slider（基线一次点击 = 一次动作）
+  const [local, setLocal] = useState(level);
+  useEffect(() => setLocal(level), [level]);
   return (
-    <div className={s.meter}>
-      <div className={s.zones}>
-        {zones.map((color, i) => (
-          <span key={color} style={{ background: color, opacity: 0.72, marginLeft: i === 0 ? 0 : "1px" }} />
-        ))}
+    <Card
+      className="mk-gauge"
+      stripe={!active ? "var(--ck-fg-mute)" : warn ? "var(--ck-danger)" : "var(--ck-accent)"}
+      disabled={!active}
+      interactive={active}
+    >
+      <div className="mk-gauge-head">
+        <div style={{ minWidth: 0 }}>
+          <div className="ck-card-title" style={{ fontSize: 16.5 }}>
+            {str(row, "title")}
+            {active ? <Chip className="mk-level">{local + " / 9 档"}</Chip> : null}
+          </div>
+          <div className="ck-card-sub">{str(row, "subtitle")}</div>
+        </div>
+        <div className="mk-gauge-delta" data-tone={tone}>
+          {active ? signed(delta, "0") + " 军费/关" : "0 军费（未启用）"}
+        </div>
       </div>
-      <span className={s.pin} style={{ left: `${pinAt}%` }} />
-    </div>
+
+      <div className="mk-scale">
+        {/* MengskStatecraft.cs:329-379 —— 九档拨款滑杆：1..9，5 档中立；战斗中或未启用时禁用 */}
+        <Slider
+          className={"mk-slider mk-slider-" + (local < 5 ? "low" : local > 5 ? "high" : "mid")}
+          value={local}
+          min={1}
+          max={9}
+          step={1}
+          hideScale
+          disabled={running || !active}
+          thumbLabel={str(row, "title") + " 档位"}
+          onValueChange={(next: number) => {
+            setLocal(next);
+            if (next !== level) onPick(key, next);
+          }}
+        />
+        {/* 九档刻度尺：与滑杆同一坐标（1 档贴左缘、9 档贴右缘），5 档中立、当前档位转金 */}
+        <div className="mk-ruler" aria-hidden>
+          {STEPS.map((step, i) => (
+            <span
+              key={step}
+              className="mk-ruler-tick"
+              data-center={step === 5 ? "true" : undefined}
+              data-on={active && step === local ? "true" : undefined}
+              style={{ left: (i / (STEPS.length - 1)) * 100 + "%" }}
+            >
+              {step}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mk-gauge-foot">
+        {warn ? <Chip tone="danger">{key === "security" ? "动乱风险" : "哗变风险"}</Chip> : null}
+        <span className="mk-effect" data-warn={warn ? "true" : undefined}>
+          {str(row, "effect")}
+        </span>
+        {ownedList ? <p className="mk-note">{"当前受影响/可能哗变池：" + ownedList}</p> : null}
+      </div>
+    </Card>
   );
 }
 
-export function Fiscal({ snap, onSlider, onPage }: { snap: Obj; onSlider: (key: string, level: number) => void; onPage: (tab: "policy") => void }) {
-  const s = useStyles();
+export function Fiscal({
+  snap,
+  onSlider,
+  onPage,
+}: {
+  snap: Obj;
+  onSlider: (key: string, level: number) => void;
+  onPage: (tab: "policy") => void;
+}) {
   const running = bool(snap, "running");
   const credits = num(snap, "credits");
   const overdraftLimit = num(snap, "overdraftLimit");
   const creditFloor = num(snap, "creditFloor");
   const stability = num(snap, "stability");
   const band = obj(snap["band"]);
-  const bandBrush = hexColor(str(band, "color"), "#98CAE4");
+  const bandBrush = hexColor(str(band, "color"), "var(--ck-accent)");
   const bd = obj(snap["breakdown"]);
   const netStab = num(bd, "netStability");
+  const netCredits = num(bd, "netCredits");
   const modifiers = rows(snap["modifiers"]);
   const history = arr(snap["history"]).map((h) => String(h));
   const sliders = rows(snap["sliders"]);
+  const bandChip: CSSProperties = { borderColor: bandBrush, color: bandBrush };
+  // 国库水位：底线 → 授信额度 之间当前站在哪
+  const span = Math.max(1, overdraftLimit - creditFloor);
+  const water = Math.max(0, Math.min(1, (credits - creditFloor) / span));
 
-  /* ── 左栏 ── */
-  const left: ReactNode[] = [];
-  left.push(<SectionHeader key="stability" title="帝国稳定度" accent={ACCENT} subtitle={`预计下关 ${signed(netStab)}`} />);
-  left.push(
-    <FacilityFrame key="stability-card" stripe={bandBrush}>
-      <div className={s.stabHead}>
-        <div className={s.scoreRow}>
-          <span className={s.score} style={{ color: bandBrush }}>
-            {stability}
-          </span>
-          <span className={s.scoreMax}> / 100</span>
-        </div>
-        <span className={s.bandBadge} style={{ borderColor: bandBrush, color: bandBrush }}>
-          {str(band, "name")}
-        </span>
-      </div>
-      <StabilityMeter stability={stability} />
-      <div className={s.summary}>{str(band, "summary")}</div>
-    </FacilityFrame>,
-  );
-
-  left.push(<SectionHeader key="ledger" title="每关收支" accent={ACCENT} subtitle={`授信额度 ${overdraftLimit}`} />);
-  left.push(
-    <FacilityFrame key="ledger-card" stripe={ACCENT}>
-      <LedgerLine label="帝国税收收入" delta={num(bd, "taxDelta")} />
-      <LedgerLine label="皇家卫队维护与拨款" delta={num(bd, "rgDelta")} />
-      <LedgerLine label="帝国冲锋队预算" delta={num(bd, "trDelta")} />
-      <LedgerLine label="帝国治安预算" delta={num(bd, "secDelta")} />
-      {num(bd, "govPolDelta") !== 0 ? (
-        <LedgerLine label="政体与法案固定补贴" delta={num(bd, "govPolDelta")} />
-      ) : null}
-      <LedgerLine label="国库透支利息" delta={num(bd, "interest")} note={str(bd, "deficitLabel")} />
-      <div className={s.divider} />
-      <LedgerLine label="预计战后财政净收支" delta={num(bd, "netCredits")} highlight />
-      <div className={s.foot}>
-        {`当前国库：${credits} 军费 ｜ 允许透支底线：${creditFloor} 军费\n（星图阶段可调整预算，进入战斗关卡时锁定当关预算快照）`}
-      </div>
-    </FacilityFrame>,
-  );
-
-  if (modifiers.length > 0) {
-    left.push(<SectionHeader key="mods" title="生效中的政务批示" accent={ACCENT} subtitle={`${modifiers.length} 项`} />);
-    left.push(
-      <FacilityFrame key="mods-card" stripe={C.gold}>
-        {modifiers.map((m, i) => (
-          <div className={s.mod} key={i}>
-            {`• ${str(m, "label")}${num(m, "battles") > 0 ? `（剩余 ${num(m, "battles")} 场战斗）` : ""}`}
-          </div>
-        ))}
-      </FacilityFrame>,
-    );
-  }
-
-  if (history.length > 0) {
-    left.push(<SectionHeader key="hist" title="近期财政与政务记录" accent={ACCENT} />);
-    left.push(
-      <FacilityFrame key="hist-card">
-        {history.slice(0, 6).map((line, i) => (
-          <div className={s.hist} key={i}>
-            {`• ${line}`}
-          </div>
-        ))}
-      </FacilityFrame>,
-    );
-  }
-
-  /* ── 右栏：4 条九档滑条 ── */
-  const right: ReactNode[] = [
-    /* BridgeWindow.xaml:232 / RouteHud.cs:19-22 —— 蒙斯克面板顶部并排的两枚页签（财政 / 政策），
-       点「帝国政策」由帧换成政策页（MengskStatecraft.cs:413）。WPF 的按钮按内容宽排，不铺满 520。 */
-    <div className={s.tabRow} key="mengsk-tabs">
-      <SettingsTabSelected className={s.tab}>
-        帝国财政
-      </SettingsTabSelected>
-      <SettingsTab className={s.tab} onClick={() => onPage("policy")}>
-        帝国政策
-      </SettingsTab>
-    </div>,
-    <SectionHeader key="sliders" title="预算与税制" accent={ACCENT} subtitle={running ? "战斗中已锁定" : undefined} />,
-  ];
-  for (const sl of sliders) {
-    const key = str(sl, "key");
-    const active = bool(sl, "active");
-    const level = num(sl, "level");
-    const delta = num(sl, "delta");
-    const warn = bool(sl, "mutinyWarning");
-    const ownedList = str(sl, "ownedList");
-    const deltaColor = !active ? C.slateGray : delta > 0 ? "#7EE8A2" : delta < 0 ? "#FF8E80" : C.gainsboro;
-    right.push(
-      <FacilityFrame key={key} stripe={!active ? C.slateGray : warn ? "#EB564E" : ACCENT}>
-        <div className={active ? undefined : s.cardOff} style={{ margin: "-10px -12px", padding: "10px 0" }}>
-          <div className={s.cardTop}>
-            <div className={s.titleRow}>
-              <span className={s.title}>{str(sl, "title")}</span>
-              {warn ? <span className={s.warn}>{key === "security" ? "动乱风险" : "哗变风险"}</span> : null}
+  return (
+    <>
+      <Reveal index={0}>
+        <Hero className="mk-vault" minHeight={210}>
+          <div className="mk-vault-main">
+            <div className="mk-reads">
+              <div className="mk-read">
+                <span className="mk-read-label">当前军费</span>
+                <span className="mk-read-value" data-primary="true" data-tone={credits < 0 ? "danger" : "gold"}>
+                  {credits}
+                </span>
+                <span className="mk-read-hint">{"国库余额 · 距底线还有 " + (credits - creditFloor)}</span>
+              </div>
+              <div className="mk-read">
+                <span className="mk-read-label">透支底线</span>
+                <span className="mk-read-value">{creditFloor}</span>
+                <span className="mk-read-hint">跌破即破产</span>
+              </div>
+              <div className="mk-read">
+                <span className="mk-read-label">预计战后净收支</span>
+                <span className="mk-read-value" data-tone={netCredits > 0 ? "ok" : netCredits < 0 ? "danger" : undefined}>
+                  {signed(netCredits, "0")}
+                </span>
+                <span className="mk-read-hint">每关结算</span>
+              </div>
             </div>
-            <span className={s.delta} style={{ color: deltaColor }}>
-              {active ? `${signed(delta)} 军费/关` : "0 军费（未启用）"}
-            </span>
+            <div className="mk-water">
+              <div className="mk-water-track">
+                <Meter value={Math.max(0, credits - creditFloor)} max={span} label="国库水位" />
+                <span className="mk-water-mark" style={{ left: water * 100 + "%" }} />
+              </div>
+              <div className="mk-water-scale">
+                <span>{"底线 " + creditFloor}</span>
+                <span>{"授信额度 " + overdraftLimit}</span>
+              </div>
+            </div>
           </div>
-          <div className={s.sub}>{str(sl, "subtitle")}</div>
-          <div className={s.segRow}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((step) => (
-              <SegButton
-                key={step}
-                level={step}
-                selected={active && level === step}
-                center={step === 5}
-                disabled={running || !active}
-                first={step === 1}
-                onClick={() => onSlider(key, step)}
+          <div className="mk-vault-side">
+            <div className="mk-stab-head">
+              <Stat
+                label="帝国稳定度"
+                value={stability}
+                hint={"满分 100 · 预计下关 " + signed(netStab, "0")}
+                tone="accent"
               />
-            ))}
+              <Chip style={bandChip}>{str(band, "name")}</Chip>
+            </div>
+            <Meter value={stability} max={100} label="帝国稳定度" />
+            <p className="mk-note">{str(band, "summary")}</p>
           </div>
-          <div className={s.effect} style={{ color: warn ? "#FFCEBC" : C.aliceBlue }}>
-            {str(sl, "effect")}
-          </div>
-          {ownedList ? <div className={s.owned}>{`当前受影响/可能哗变池：${ownedList}`}</div> : null}
-        </div>
-      </FacilityFrame>,
-    );
-  }
+        </Hero>
+      </Reveal>
 
-  return <TwoPaneWorkspace left={<>{left}</>} right={<>{right}</>} leftStars={3.8} rightStars={6.2} />;
+      <div className="mk-cols">
+        {/* 拨款仪表用 monohud 的滑杆：主色与刻度在 mengsk.css 的 .mk-mono 里改成蒙斯克的暗红金 */}
+        <MonohudProvider theme="ion" detail="minimal" distortion={0} className="mk-mono">
+        <section className="mk-gauges">
+          <Reveal index={1}>
+            <div className="mk-gauges-head">
+              {/* BridgeWindow.xaml:232 / RouteHud.cs:19-22 —— 面板顶上的两枚页签；点「帝国政策」发帧，
+                  页由回来的 mengsk_policy 决定（MengskStatecraft.cs:413）。 */}
+              <SectionHeader
+                title="预算与税制"
+                sub={running ? "战斗中已锁定" : undefined}
+                right={
+                  <Tabs
+                    items={[
+                      { key: "fiscal", label: "帝国财政" },
+                      { key: "policy", label: "帝国政策" },
+                    ]}
+                    value="fiscal"
+                    sound={null}
+                    ariaLabel="蒙斯克面板页签"
+                    onChange={() => onPage("policy")}
+                  />
+                }
+              />
+            </div>
+          </Reveal>
+          {sliders.map((row, i) => (
+            <Reveal index={2 + i} key={str(row, "key")}>
+              <Gauge row={row} running={running} onPick={onSlider} />
+            </Reveal>
+          ))}
+        </section>
+        </MonohudProvider>
+
+        <aside className="mk-side">
+          <Reveal index={2}>
+            <Plate tone="raised">
+              <SectionHeader title="每关收支" />
+              <div className="mk-ledger">
+                <LedgerRow label="帝国税收收入" delta={num(bd, "taxDelta")} />
+                <LedgerRow label="皇家卫队维护与拨款" delta={num(bd, "rgDelta")} />
+                <LedgerRow label="帝国冲锋队预算" delta={num(bd, "trDelta")} />
+                <LedgerRow label="帝国治安预算" delta={num(bd, "secDelta")} />
+                {num(bd, "govPolDelta") !== 0 ? (
+                  <LedgerRow label="政体与法案固定补贴" delta={num(bd, "govPolDelta")} />
+                ) : null}
+                <LedgerRow label="国库透支利息" delta={num(bd, "interest")} note={str(bd, "deficitLabel")} />
+                <LedgerRow label="预计战后财政净收支" delta={netCredits} highlight />
+              </div>
+              <p className="mk-note" style={{ marginTop: 8 }}>
+                {"当前国库：" + credits + " 军费 ｜ 允许透支底线：" + creditFloor + " 军费\n（星图阶段可调整预算，进入战斗关卡时锁定当关预算快照）"}
+              </p>
+            </Plate>
+          </Reveal>
+
+          {modifiers.length > 0 ? (
+            <Reveal index={3}>
+              <Plate>
+                <SectionHeader title="生效中的政务批示" sub={modifiers.length + " 项"} />
+                <div className="mk-list">
+                  {modifiers.map((m, i) => (
+                    <span className="mk-list-item" data-tone="gold" key={i}>
+                      {"• " + str(m, "label") + (num(m, "battles") > 0 ? "（剩余 " + num(m, "battles") + " 场战斗）" : "")}
+                    </span>
+                  ))}
+                </div>
+              </Plate>
+            </Reveal>
+          ) : null}
+
+          {history.length > 0 ? (
+            <Reveal index={4}>
+              <Plate tone="ghost">
+                <SectionHeader title="近期财政与政务记录" />
+                <div className="mk-list">
+                  {history.slice(0, 6).map((line, i) => (
+                    <span className="mk-list-item" key={i}>
+                      {"• " + line}
+                    </span>
+                  ))}
+                </div>
+              </Plate>
+            </Reveal>
+          ) : null}
+        </aside>
+      </div>
+    </>
+  );
 }

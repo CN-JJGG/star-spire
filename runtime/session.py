@@ -144,6 +144,10 @@ async def session(run, practice=False):
     from worlds.sc2 import slay_the_starcraft as rules
     from worlds.sc2.client import lookup_id_to_mission
     from CommonClient import server_loop
+    # Capture freshness before connecting: AP initialization writes local state.
+    initial_stock_pending = not practice and not any(
+        (run / name).exists() for name in ("slay_state.json", *journey_saves.SERVER_FILES)
+    )
     manifest = ap.load_manifest(run)
     os.environ[ap.RUN_DIR_ENV] = str(run)
     server = ap.ServerProcess()
@@ -311,6 +315,15 @@ async def session(run, practice=False):
 
         watcher=asyncio.create_task(watch_victories())
         def report():
+            nonlocal initial_stock_pending
+            if initial_stock_pending and not running():
+                # Opening gifts can grant units/relics that change the initial shop pool.
+                gift_pending = standard_gift() or any(
+                    (rules.node(ctx, mid) or {}).get("room_type") == "gift"
+                    for mid in rules.current_frontier(ctx)
+                )
+                if not gift_pending and shop.prepare_initial_stock():
+                    initial_stock_pending = False
             with read_scope(ctx):
                 report_snapshot()
             if not running():
@@ -580,6 +593,7 @@ async def session(run, practice=False):
                 emit("developer_shop",request=command.get("request"),**page)
                 continue
             if action in ("shop","buy","lock_tech","reroll_shop","shop_service"):
+                initial_stock_pending = False
                 if action != "shop":
                     operation = {"buy":shop.buy,"lock_tech":shop.lock,"reroll_shop":shop.refresh,"shop_service":shop.service}[action]
                     ok,message = (False,"关卡进行中。") if running() else operation(command.get("token"))
@@ -694,6 +708,7 @@ async def session(run, practice=False):
                     emit("notice", message=_BATTLE_LOCK_NOTICE)
                     continue
                 if expedition.enter_merchant(rules,ctx,mid):
+                    initial_stock_pending = False
                     emit("shop",**shop.snapshot(),running=False)
                     continue
             elif action == "launch" and kind == "chest":

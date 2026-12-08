@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { homeMetrics } from "./layout";
 
-/** 期望值是拿 HomeMenu.cs:50-84 的算式手算的，不是再跑一遍被测代码。 */
+/** 期望值是拿 HomeMenu.cs:50-84 与 layout.ts 里的算式手算的，不是再跑一遍被测代码。 */
 describe("homeMetrics", () => {
   it("1600×900：非 compact 全量复算", () => {
     const m = homeMetrics(1600, 900);
@@ -19,13 +19,20 @@ describe("homeMetrics", () => {
     expect(m.brief.lineHeight).toBeCloseTo((1600 / 91) * 1.6, 6);
     expect(m.columnWidth).toBeCloseTo(576, 6);
     expect(m.titleHeight).toBeCloseTo(252, 6);
-    expect(m.newJourney.height).toBeCloseTo(50.4, 6);
-    expect(m.newJourney.fontSize).toBeCloseTo(19.8, 6);
-    expect(m.readJourney.marginTop).toBeCloseTo(30.6, 6); // max(2, 81-50.4)
-    expect(m.readJourney.fontSize).toBeCloseTo(15.75, 6);
-    expect(m.toolLink.height).toBeCloseTo(37.35, 6);
-    expect(m.quit.width).toBeCloseTo(416, 6);
-    expect(m.quit.marginBottom).toBeCloseTo(52.2, 6);
+    expect(m.titleWidth).toBeCloseTo((252 * 1855) / 848, 6); // min(576, 252*1855/848)
+    expect(m.subtitle.fontSize).toBeCloseTo(12.6, 6);
+    expect(m.subtitle.marginTop).toBeCloseTo(12.6, 6);
+    // 菜单：标题块底（252+12.6+12.6*1.5）再让 45
+    expect(m.menu.top).toBeCloseTo(252 + 12.6 + 18.9 + 45, 6);
+    expect(m.menu.width).toBeCloseTo(416, 6); // 1600*.26
+    expect(m.menu.gap).toBeCloseTo(8.1, 6);
+    expect(m.menu.sectionGap).toBeCloseTo(23.4, 6);
+    expect(m.menu.heroHeight).toBeCloseTo(63, 6);
+    expect(m.menu.heroFontSize).toBeCloseTo(21.6, 6);
+    expect(m.menu.actionHeight).toBeCloseTo(50.4, 6);
+    expect(m.menu.actionFontSize).toBeCloseTo(18, 6);
+    expect(m.menu.rowHeight).toBeCloseTo(39.6, 6);
+    expect(m.menu.rowFontSize).toBeCloseTo(15.75, 6);
     expect(m.world.size).toBeCloseTo(1040, 6);
     expect(m.world.left).toBeCloseTo(776, 6); // 1600*.81 - 520
     expect(m.world.top).toBeCloseTo(-31.2, 6); // 468 - 499.2
@@ -35,6 +42,18 @@ describe("homeMetrics", () => {
     expect(m.orbitFar.width).toBeCloseTo(2000, 6);
     expect(m.orbitFar.left).toBeCloseTo(128, 6);
     expect(m.orbitNear.height).toBeCloseTo(630, 6);
+  });
+
+  it("菜单整列（含两处分组间距）在常见窗口里都不溢出底边", () => {
+    for (const [w, h] of [[1024, 615], [1280, 720], [1600, 900], [1920, 1080], [2560, 1440]]) {
+      const m = homeMetrics(w, h);
+      expect(m).not.toBeNull();
+      if (!m) continue;
+      const k = m.menu;
+      // 主按钮 + 次按钮 + 5 条普通行 + 退出；普通行之间 4 个行距，另有两处分组间距
+      const height = k.heroHeight + k.actionHeight + 6 * k.rowHeight + 5 * k.gap + 2 * k.sectionGap;
+      expect(m.layout.top + k.top + height).toBeLessThanOrEqual(h - 20);
+    }
   });
 
   it("compact 阈值：w<1024 或 h<615", () => {

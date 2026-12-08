@@ -15,8 +15,8 @@ import type { CustomPreset } from "./journey";
 export interface SetupState {
   ready: boolean;
   player: string;
-  /** CommanderLobby.cs:29/300-301 —— desktop_profile.json 的 avatar（"raynor" / 文件路径）。 */
-  avatar: string;
+  /** desktop_profile.json 的 avatar；null = 没手动选过，右上角头像跟随当前指挥官。 */
+  avatar: string | null;
   customs: CustomPreset[];
   modeIndex: number;
   presetIndex: number;
@@ -36,8 +36,9 @@ function presetList(raw: unknown): CustomPreset[] {
 export function useSetup() {
   const [state, setState] = useState<SetupState>({
     ready: false,
-    player: "Player",
-    avatar: "raynor",
+    /** 留空 = 右上角与后端都用当前指挥官的名字（journey.ts 的 playerName）。 */
+    player: "",
+    avatar: null,
     customs: [],
     /** JourneySetup.cs:28 —— 开局停在「冒险模式 / 标准档」。 */
     modeIndex: 0,
@@ -56,20 +57,14 @@ export function useSetup() {
       setState((s) => ({
         ...s,
         ready: true,
-        player: typeof profile.name === "string" && profile.name.trim() ? profile.name : "Player",
-        avatar: typeof profile.avatar === "string" ? profile.avatar : "raynor",
+        player: typeof profile.name === "string" ? profile.name.trim() : "",
+        avatar: typeof profile.avatar === "string" && profile.avatar ? profile.avatar : null,
         customs: presetList(customs),
       }));
     });
     return () => {
       alive = false;
     };
-  }, []);
-
-  /** CommanderLobby.cs:331-332 —— 名字落 desktop_profile.json。 */
-  const setPlayer = useCallback((player: string) => {
-    setState((s) => ({ ...s, player }));
-    void api.saveConfig("desktop_profile", { name: player }).catch(() => undefined);
   }, []);
 
   /**
@@ -93,5 +88,5 @@ export function useSetup() {
     return saved;
   }, [state.customs]);
 
-  return { state, setState, setPlayer, saveCustom };
+  return { state, setState, saveCustom };
 }

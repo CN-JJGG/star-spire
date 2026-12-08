@@ -1,19 +1,12 @@
-import { Button, makeStyles } from "@fluentui/react-components";
 import { useEffect } from "react";
 import { frames } from "../session/store";
+import { HudButton, HudNotice } from "./hud";
 import { overlay } from "./overlay";
 
 /**
  * ShowNotice —— 照 OverlayPanel.cs 的 ShowNotice（BridgeWindow 的嵌套类）：
  * 同一句提示在栈顶已经弹着就不再叠一扇（OverlayPanel.cs:60-61），否则开一扇 530×270 的浮窗。
- * 「带下载图标的提示」不需要图标：WPF 版的正文是 16px 的 CardText。
  */
-const useNotice = makeStyles({
-  root: { display: "flex", flexDirection: "column", gap: "10px", padding: "18px", height: "100%", boxSizing: "border-box" },
-  text: { flex: 1, overflow: "auto", fontSize: "16px", color: "aliceblue", whiteSpace: "pre-wrap", lineHeight: 1.55 },
-  bar: { display: "flex", justifyContent: "flex-end" },
-});
-
 export function showNotice(message: string, title = "星际尖塔") {
   if (!message.trim()) return;
   if (overlay.topPayload() === message) return;
@@ -23,14 +16,14 @@ export function showNotice(message: string, title = "星际尖塔") {
     width: 530,
     height: 270,
     render: (handle) => (
-      <div className={useNotice().root}>
-        <div className={useNotice().text}>{message}</div>
-        <div className={useNotice().bar}>
-          <Button appearance="primary" onClick={handle.close}>
+      <HudNotice
+        message={message}
+        actions={
+          <HudButton tone="hero" block={false} autoFocus onClick={handle.close}>
             确定
-          </Button>
-        </div>
-      </div>
+          </HudButton>
+        }
+      />
     ),
   });
 }

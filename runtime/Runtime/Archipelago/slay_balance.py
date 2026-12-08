@@ -15,8 +15,14 @@ def quality(name):
     if name in BUILDING_TECH:return 2
     return int(rules()['items'].get(name,{}).get('quality',rules()['baseline_quality'].get(name,1)))
 
+@lru_cache(maxsize=1)
+def _innate_items():
+    return tuple((name, 2 if entry['quality'] == -2 else 1)
+                 for name, entry in rules()['items'].items() if entry['quality'] in (0, -2))
+
+
 def innate():
-    return {n:(2 if v['quality']==-2 else 1) for n,v in rules()['items'].items() if v['quality'] in (0,-2)}
+    return dict(_innate_items())
 
 def innate_for(ctx):
     from slay_commanders import raynor, HELLBAT
@@ -87,7 +93,7 @@ def associated(s,names):
     for base,variant in (('Zergling',s.PROTOSS_MERC_ZZ14),('Roach',s.PROTOSS_MERC_RI13),('Hydralisk',s.PROTOSS_MERC_HS16)):
         merged.setdefault(base,set()).add(variant)
     for base,variants in merged.items():
-        if set(variants)&result:result.add(base)
+        if not variants.isdisjoint(result):result.add(base)
     return result
 
 def related(s,upgrade,names,table=None):
@@ -167,7 +173,20 @@ def install(s):
     old_inventory=s.inventory_rows
     s.inventory_rows=lambda c:[r for r in old_inventory(c) if r.get('canonical_name',r.get('name')) not in innate_for(c)]
     old_owned=s._specific_parent_is_owned
-    s._specific_parent_is_owned=lambda c,n,owned,table: n in associated(s,owned) or old_owned(c,n,owned,table)
+    def parent_owned(ctx, name, owned, table):
+        if name in owned:
+            return True
+        cache = getattr(ctx, '_slay_read_cache', None)
+        if cache is None:
+            family = associated(s, owned)
+        else:
+            # Callers can supply either the army alone or the army plus the new offers.
+            key = ('parent_family', frozenset(owned))
+            if key not in cache:
+                cache[key] = associated(s, owned)
+            family = cache[key]
+        return name in family or old_owned(ctx, name, owned, table)
+    s._specific_parent_is_owned = parent_owned
     old_launch=s.can_launch
     def launch(c,mid):
         from slay_battle_supplies import pending

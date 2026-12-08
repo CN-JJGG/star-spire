@@ -1,30 +1,11 @@
-import { makeStyles } from "@fluentui/react-components";
 import { useState } from "react";
-import { AssetImage, BlueAction, CommandSkin, GoldAction, NodeButton } from "../../ui";
-import { TextBox } from "./TextBox";
+import { HudButton, HudField, HudFrame, HudInput, HudPortrait } from "../../ui";
 import type { Officer } from "./data";
 
 /**
- * 玩家资料浮窗 —— CommanderLobby.cs:303-335（ProfileClick / MarkAvatar / CommitDialog=profile）。
- * 与模式/难度窗共用 LobbyOverlay 外壳（BridgeWindow.xaml:445-446）。
+ * 玩家资料浮窗（CommanderLobby.cs:303-335）。
+ * 名称留空 = 右上角与后端都用当前指挥官的名字（journey.ts 的 playerName）。
  */
-const useStyles = makeStyles({
-  overlay: { position: "absolute", inset: 0, background: "rgba(1,6,12,0.686)", outline: "none" },
-  panel: { position: "absolute", left: "50%", top: "50%", width: "700px", height: "500px", margin: "-250px 0 0 -350px", background: "#fc051021" },
-  grid: { position: "absolute", inset: "23px 25px", display: "grid", gridTemplateRows: "auto 1fr 52px", minHeight: 0 },
-  title: { marginBottom: "16px", textAlign: "center", fontSize: "25px", fontWeight: 700, color: "#eaf7ff" },
-  /** BridgeWindow.xaml:461 PlayerEditor：Width 390，居中 */
-  editor: { width: "390px", margin: "0 auto", alignSelf: "center", display: "flex", flexDirection: "column" },
-  label: { fontSize: "14px", fontWeight: 600, color: "#d4e8f5" },
-  choices: { display: "flex", flexWrap: "wrap", margin: "8px 0" },
-  /** CommanderLobby.cs:307/313 —— NodeButton 模板不绑 Padding（BridgeWindow.xaml:49），只有 46×54 + 1px 边框 */
-  avatar: { padding: 0 },
-  /** CommanderLobby.cs:317 —— 从图片选择（WPF 走 OpenFileDialog，浏览器里没有对应端点） */
-  pick: { alignSelf: "flex-start", height: "30px", width: "116px", padding: "0 4px", opacity: 0.55 },
-  footer: { display: "flex", justifyContent: "flex-end", alignItems: "stretch", height: "38px" },
-  gap: { width: "6px" },
-});
-
 export function ProfileStep({
   player,
   avatar,
@@ -35,16 +16,16 @@ export function ProfileStep({
   player: string;
   avatar: string;
   officers: Officer[];
-  onCommit: (name: string, avatar: string) => void;
+  /** changed：这次有没有真的换头像（没换就不算「手动指定」）。 */
+  onCommit: (name: string, avatar: string, changed: boolean) => void;
   onCancel: () => void;
 }) {
-  const s = useStyles();
   const [name, setName] = useState(player);
   const [draft, setDraft] = useState(avatar);
 
   return (
     <div
-      className={s.overlay}
+      className="ss-setup__dialog"
       tabIndex={-1}
       autoFocus
       onKeyDown={(e) => {
@@ -54,42 +35,30 @@ export function ProfileStep({
         }
       }}
     >
-      <div className={s.panel}>
-        <CommandSkin state="panel" />
-        <div className={s.grid}>
-          <div className={s.title}>玩家资料</div>
-          <div className={s.editor}>
-            <span className={s.label}>玩家名称</span>
-            <div style={{ margin: "6px 0 18px" }}>
-              <TextBox value={name} height={32} maxLength={64} onChange={setName} ariaLabel="玩家名称" />
-            </div>
-            <span className={s.label}>玩家头像</span>
-            <div className={s.choices}>
-              {officers.map((o) => (
-                <NodeButton
-                  key={o.Id}
-                  className={s.avatar}
-                  aria-label={o.Name}
-                  aria-pressed={draft === o.Id}
-                  onClick={() => setDraft(o.Id)}
-                  style={{ opacity: draft === o.Id ? 1 : 0.6 }}
-                >
-                  <AssetImage path={`assets/commanders/${o.Id}_icon.png`} alt={o.Name} style={{ width: "46px", height: "54px" }} />
-                </NodeButton>
-              ))}
-            </div>
+      <HudFrame className="ss-setup__dialog-frame" title="玩家资料" meta="PROFILE">
+        <div className="ss-setup__dialog-body">
+          <div className="ss-setup__profile-editor">
+            <HudField label="玩家名称" sub="Player name" hint="留空则用指挥官的名字。">
+              <HudInput value={name} maxLength={64} placeholder="留空则使用指挥官的名字" ariaLabel="玩家名称" onChange={setName} />
+            </HudField>
+            <HudField label="玩家头像" sub="Avatar" hint="默认跟随所选指挥官；在这里选过之后不再变化。">
+              <div className="ss-setup__avatars" role="radiogroup" aria-label="玩家头像">
+                {officers.map((o) => (
+                  <HudPortrait key={o.Id} src={`assets/commanders/${o.Id}_icon.png`} label={o.Name} selected={draft === o.Id} onClick={() => setDraft(o.Id)} />
+                ))}
+              </div>
+            </HudField>
           </div>
-          <div className={s.footer}>
-            <GoldAction style={{ width: "160px", fontSize: "14.5px", fontWeight: 700 }} onClick={() => onCommit(name, draft)}>
+          <div className="ss-setup__dialog-actions">
+            <HudButton tone="hero" block={false} onClick={() => onCommit(name, draft, draft !== avatar)}>
               确定
-            </GoldAction>
-            <div className={s.gap} />
-            <BlueAction style={{ width: "160px", fontSize: "14px", fontWeight: 600 }} onClick={onCancel}>
+            </HudButton>
+            <HudButton tone="action" block={false} onClick={onCancel}>
               取消
-            </BlueAction>
+            </HudButton>
           </div>
         </div>
-      </div>
+      </HudFrame>
     </div>
   );
 }

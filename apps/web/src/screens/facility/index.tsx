@@ -1,125 +1,112 @@
-import { makeStyles } from "@fluentui/react-components";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
+import { Button, Card, CommanderScreen, EmptyState, SectionHeader, Wallet } from "../../ui/commander";
 import { ArtanisFacility } from "./artanis";
-import { CommandSkin } from "../../ui";
-import { FacilityHeader, commanderLook, panelGradient } from "./parts";
 import { KerriganFacility } from "./kerrigan";
 import { MengskFacility } from "./mengsk";
 import { RaynorFacility } from "./raynor";
 import { StukovFacility } from "./stukov";
+import type { FacilityTabState } from "./types";
 
 /**
  * 设施族入口 —— 照 基线源代码/Desktop/Facility.cs:164-236 ShowFacility。
- * 面板本身是 MainViews 的兄弟：RowSpan=2 + Margin 0,54,0,0（BridgeWindow.xaml:232），
- * 94px 头部条常显，下面按指挥官分流到六个文件。
+ * 面板本身是 MainViews 的兄弟：让出 54 顶栏与 51 底栏（BridgeWindow.xaml:232 / shell/SessionChrome）。
+ * 外壳与横幅在这里画一次，六个指挥官页只画内容（ui/commander 的控件）。
  *
  * 页签状态（Facility.cs:239 raynorBountyTab / :376 cultureTab）在源码里是 BridgeWindow 的实例字段，
  * 2026-12-07 审计 M13 判它必须跨进出保留，所以提在这里；离开设施页即随之卸载。
  */
-export interface FacilityTabs {
-  bounty: boolean;
-  culture: boolean;
-}
-const INITIAL_TABS: FacilityTabs = { bounty: false, culture: false };
+const INITIAL_TABS: FacilityTabState = { bounty: false, culture: false };
 
-const useStyles = makeStyles({
-  /**
-   * BridgeWindow.xaml:232 —— Margin 0,54,0,0 · RowSpan 2 · Background #06101C。
-   * 54 让给顶栏；底部 51 让给 shell/SessionChrome 的 RaceDock（设施面板在基线里是它的兄弟，不盖住它）。
-   */
-  root: {
-    position: "absolute",
-    inset: 0,
-    top: "var(--ss-panel-offset)",
-    bottom: "var(--ss-dock-offset)",
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    background: "#06101C",
-  },
-  /** Facility.cs:199 —— 面板底色是强调色 /7 → #050B12 的渐变 */
-  tint: { position: "absolute", inset: 0, pointerEvents: "none" },
-  /** BridgeWindow.xaml:257 —— Grid Row=1 · Margin 12,4,12,12 */
-  body: { position: "relative", display: "flex", flex: 1, minHeight: 0, margin: "4px 12px 12px" },
-  /** BridgeWindow.xaml:258 —— CommandSkin State="<prefix>-panel" 打底（按贴图自身尺寸铺） */
-  bodySkin: { position: "absolute", inset: 0 },
-  /** BridgeWindow.xaml:259 —— ScrollViewer Margin 10，纵向可滚 */
-  scroll: { position: "relative", flex: 1, minWidth: 0, margin: "10px", overflowY: "auto", overflowX: "hidden" },
-  /** BridgeWindow.xaml:259 —— StackPanel Margin 10,6,10,12 */
-  content: { position: "relative", display: "flex", flexDirection: "column", minHeight: "100%", padding: "6px 10px 12px 10px" },
-  empty: { margin: "auto", color: "#9FB6C8" },
-});
+/**
+ * 每个指挥官一张背景美术（assets/commanders/ 下的三张 + 星野），由外壳统一铺，
+ * 页里只管自己的主视觉与内容。position 决定把哪一块留在屏内。
+ */
+const BACKDROP: Record<string, { path: string; opacity: number; position: string }> = {
+  raynor: { path: "assets/mainmenustars.png", opacity: 0.55, position: "50% 30%" },
+  artanis: { path: "assets/commanders/background_nebula.png", opacity: 0.5, position: "50% 40%" },
+  kerrigan: { path: "assets/commanders/background_nebula.png", opacity: 0.55, position: "50% 60%" },
+  stukov: { path: "assets/commanders/background_swarm.png", opacity: 0.42, position: "50% 45%" },
+  mengsk: { path: "assets/commanders/background_void.png", opacity: 0.5, position: "50% 35%" },
+  dehaka: { path: "assets/commanders/background_swarm.png", opacity: 0.35, position: "50% 20%" },
+};
 
 export default function FacilityScreen() {
-  const s = useStyles();
   const { send } = useSession();
   const state = useFrames();
   const navigate = useNavigate();
-  // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts:5）。
-  const frame = latestOf(state, "facility");
-  const [tabs, setTabs] = useState<FacilityTabs>(INITIAL_TABS);
+  // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts）。
+  // ?commander=xxx 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
+  const frame = previewFacilityFrame(previewCommander()) ?? latestOf(state, "facility");
+  const [tabs, setTabs] = useState<FacilityTabState>(INITIAL_TABS);
 
   // Facility.cs:89 OpenFacility -> Send({action:"facility"})：进这一屏就先要一份快照。
   useEffect(() => {
     send({ action: "facility" });
   }, [send]);
 
+  if (!frame) {
+    return (
+      <CommanderScreen id="raynor" dataScreen="facility" banner={null}>
+        <EmptyState text="指挥官设施正在载入…" />
+      </CommanderScreen>
+    );
+  }
+
   // Facility.cs:206-210 —— 德哈卡的设施就是原始进化腔（PrimalStage 整块接管）。
   // 但**不做渲染期自动跳转**：帧是流式到达的，只要有一瞬「最新的帧是 dehaka」就会被踢到 /primal，
   // 回放或快速切帧时表现为"点佣兵事务所却进了进化腔"。改成给一颗显式入口，玩家点了才走。
-  const dehaka = frame?.commander === "dehaka";
-
-  if (!frame) {
+  if (frame.commander === "dehaka") {
     return (
-      <div data-screen="facility" className={s.root}>
-        <span className={s.empty}>指挥官设施正在载入…</span>
-      </div>
+      <CommanderScreen
+        id="dehaka"
+        dataScreen="facility"
+        backdrop={BACKDROP.dehaka.path}
+        backdropOpacity={BACKDROP.dehaka.opacity}
+        backdropPosition={BACKDROP.dehaka.position}
+        right={<Wallet label="可用军费" value={frame.credits} />}
+      >
+        <SectionHeader title="原始进化腔" sub="德哈卡的设施在进化腔里" />
+        <Card tone="raised">
+          <span className="ck-card-text">基因与器官配置在原始进化腔里进行。</span>
+          <div className="ck-card-foot">
+            <Button variant="primary" size="lg" onClick={() => navigate("../primal")}>
+              进入原始进化腔
+            </Button>
+          </div>
+        </Card>
+      </CommanderScreen>
     );
   }
 
-  if (dehaka) {
-    return (
-      <div data-screen="facility" className={s.root}>
-        <FacilityHeader frame={frame} />
-        <div className={s.body}>
-          <button type="button" className={s.empty} onClick={() => navigate("../primal")} style={{ cursor: "pointer" }}>
-            德哈卡的设施在原始进化腔 —— 点击进入
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const look = commanderLook(frame.commander);
   const running = frame.running;
-  // frame 由各页显式传（每页拿到的是自己那个成员），common 只放跨指挥官一样的部分
-  const common = { accent: look.accent, prefix: look.prefix, running, send, tabs, onTabs: setTabs };
+  // 帧由各页显式传（每页拿到的是自己那个成员），common 只放跨指挥官一样的部分
+  const common = { running, send, tabs, onTabs: setTabs };
+  const art = BACKDROP[frame.commander];
 
   return (
-    <div data-screen="facility" className={s.root}>
-      <span aria-hidden className={s.tint} style={{ background: panelGradient(look.accent) }} />
-      <FacilityHeader frame={frame} />
-      <div className={s.body}>
-        <CommandSkin state={look.prefix + "-panel"} />
-        <div className={s.scroll}>
-          <div className={s.content}>
-            {frame.commander === "stukov" ? (
-              <StukovFacility {...common} frame={frame} />
-            ) : frame.commander === "kerrigan" ? (
-              <KerriganFacility {...common} frame={frame} />
-            ) : frame.commander === "artanis" ? (
-              <ArtanisFacility {...common} frame={frame} />
-            ) : frame.commander === "mengsk" ? (
-              <MengskFacility {...common} frame={frame} />
-            ) : frame.commander === "raynor" ? (
-              <RaynorFacility {...common} frame={frame} />
-            ) : null}
-          </div>
-        </div>
-      </div>
-    </div>
+    <CommanderScreen
+      id={frame.commander}
+      dataScreen="facility"
+      backdrop={art?.path}
+      backdropOpacity={art?.opacity}
+      backdropPosition={art?.position}
+      right={<Wallet label="可用军费" value={frame.credits} />}
+    >
+      {frame.commander === "stukov" ? (
+        <StukovFacility {...common} frame={frame} />
+      ) : frame.commander === "kerrigan" ? (
+        <KerriganFacility {...common} frame={frame} />
+      ) : frame.commander === "artanis" ? (
+        <ArtanisFacility {...common} frame={frame} />
+      ) : frame.commander === "mengsk" ? (
+        <MengskFacility {...common} frame={frame} />
+      ) : frame.commander === "raynor" ? (
+        <RaynorFacility {...common} frame={frame} />
+      ) : null}
+    </CommanderScreen>
   );
 }

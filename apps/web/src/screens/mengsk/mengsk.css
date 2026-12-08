@@ -1,0 +1,437 @@
+/*
+ * 蒙斯克两屏自己的排版层：帝国账房（Fiscal）与帝国法典（Policy）。
+ * 颜色一律取 styles/commander.css 的 --ck-* 令牌；交互控件来自 ui/commander 与 ui/monohud。
+ */
+
+.mk-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 20px 28px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--ck-accent-rgb), 0.4) transparent;
+}
+.mk-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+/* ───── 帝国账房：金库主视觉 ───── */
+.mk-vault {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.mk-vault-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 22px 26px;
+  border-right: 1px solid var(--ck-line);
+}
+.mk-vault-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 26px;
+}
+.mk-reads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 36px;
+}
+.mk-read {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mk-read-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ck-fg-dim);
+}
+.mk-read-value {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-fg);
+  text-shadow: 0 0 26px rgba(var(--ck-accent-rgb), 0.35);
+}
+.mk-read-value[data-primary="true"] { font-size: 58px; }
+.mk-read-value[data-tone="gold"] { color: var(--ck-gold); }
+.mk-read-value[data-tone="ok"] { color: var(--ck-ok); }
+.mk-read-value[data-tone="danger"] { color: var(--ck-danger); }
+.mk-read-hint {
+  font-size: 12px;
+  color: var(--ck-fg-mute);
+}
+.mk-water {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mk-water-track {
+  position: relative;
+}
+.mk-water-mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  transform: translateX(-1px);
+  background: var(--ck-gold);
+  box-shadow: 0 0 10px var(--ck-gold);
+}
+.mk-water-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ck-fg-mute);
+}
+.mk-stab-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mk-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ck-fg-dim);
+  white-space: pre-wrap;
+}
+
+/* ───── 帝国账房：拨款仪表（monohud 滑杆换上蒙斯克的暗红金） ───── */
+.mk-mono {
+  --mh-accent: var(--ck-accent);
+  --mh-accent-fg: var(--ck-bg);
+  --mh-accent-dim: rgba(var(--ck-accent-rgb), 0.16);
+  --mh-line: var(--ck-line-strong);
+  --mh-line-strong: rgba(var(--ck-accent-rgb), 0.6);
+  --mh-fg: var(--ck-fg);
+  --mh-fg-muted: var(--ck-fg-dim);
+  --mh-fg-faint: var(--ck-fg-mute);
+  --mh-bg-0: var(--ck-bg);
+  --mh-bg-1: var(--ck-surface);
+  --mh-bg-3: var(--ck-surface-3);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* 档位由标题行的「N / 9 档」与刻度尺表达，monohud 自带的值读数收起 */
+.mk-mono .mh-slider__value {
+  display: none;
+}
+.mk-mono .mh-slider__track {
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--ck-line);
+  background: rgba(var(--ck-accent-rgb), 0.08);
+}
+.mk-mono .mh-slider__indicator {
+  height: 6px !important;
+  top: 5px !important;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.3), var(--ck-accent));
+}
+/* 低于 5 档偏红、高于 5 档偏金；5 档中立走中性灰（蒙斯克的主题色本身偏红，不能拿来当中立） */
+.mk-slider-mid .mh-slider__indicator {
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.1), var(--ck-fg-mute));
+}
+.mk-slider-low .mh-slider__indicator {
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.2), var(--ck-danger));
+}
+.mk-slider-high .mh-slider__indicator {
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.2), var(--ck-gold));
+}
+.mk-mono .mh-slider__thumb {
+  --mh-cut: 4px;
+  --mh-edge: var(--ck-gold);
+  --mh-fill-image: linear-gradient(var(--ck-gold) 0 0) 50% 50% / 2px 12px no-repeat;
+  width: 18px;
+  height: 26px;
+}
+.mk-mono .mh-slider__thumb[data-dragging] {
+  --mh-fill: var(--ck-gold);
+  --mh-fill-image: linear-gradient(var(--ck-bg) 0 0) 50% 50% / 2px 10px no-repeat;
+}
+.mk-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.mk-gauges,
+.mk-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-gap);
+  min-width: 0;
+}
+.mk-gauges-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mk-gauge-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.mk-gauge-delta {
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-fg);
+}
+.mk-gauge-delta[data-tone="ok"] { color: var(--ck-ok); }
+.mk-gauge-delta[data-tone="danger"] { color: var(--ck-danger); }
+.mk-gauge-delta[data-tone="mute"] { color: var(--ck-fg-mute); }
+.mk-level {
+  margin-left: 8px;
+}
+/* 滑杆与刻度尺共用同一坐标：左右各留半个滑块宽，1 档贴左、9 档贴右 */
+.mk-scale {
+  margin: 12px 0 6px;
+  padding: 0 10px;
+}
+.mk-ruler {
+  position: relative;
+  height: 26px;
+  margin-top: 1px;
+  border-top: 1px solid var(--ck-line-strong);
+}
+.mk-ruler-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding-top: 8px;
+  font-size: 12.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-fg-mute);
+}
+.mk-ruler-tick::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 7px;
+  background: var(--ck-line-strong);
+}
+.mk-ruler-tick[data-center="true"] {
+  font-weight: 700;
+  color: var(--ck-accent);
+}
+.mk-ruler-tick[data-center="true"]::before {
+  height: 9px;
+  background: var(--ck-accent);
+}
+.mk-ruler-tick[data-on="true"] {
+  font-weight: 700;
+  color: var(--ck-gold);
+}
+.mk-ruler-tick[data-on="true"]::before {
+  height: 11px;
+  background: var(--ck-gold);
+  box-shadow: 0 0 8px var(--ck-gold);
+}
+.mk-gauge-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.mk-effect {
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: var(--ck-fg);
+}
+.mk-effect[data-warn="true"] { color: var(--ck-danger); }
+
+/* ───── 帝国账房：账目侧栏 ───── */
+.mk-ledger {
+  display: flex;
+  flex-direction: column;
+}
+.mk-ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+.mk-ledger-row[data-highlight="true"] {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ck-line);
+}
+.mk-ledger-label {
+  font-size: 13px;
+  color: var(--ck-fg-dim);
+}
+.mk-ledger-row[data-highlight="true"] .mk-ledger-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ck-fg);
+}
+.mk-ledger-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-fg-mute);
+}
+.mk-ledger-row[data-highlight="true"] .mk-ledger-value { font-size: 15.5px; }
+.mk-ledger-value[data-tone="ok"] { color: var(--ck-ok); }
+.mk-ledger-value[data-tone="danger"] { color: var(--ck-danger); }
+.mk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mk-list-item {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ck-fg-dim);
+}
+.mk-list-item[data-tone="gold"] { color: var(--ck-gold); }
+
+/* ───── 帝国法典：政体扉页 ───── */
+.mk-codex {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: stretch;
+}
+.mk-codex-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 28px;
+  min-width: 0;
+}
+.mk-codex-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ck-accent);
+}
+.mk-codex-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mk-codex-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: var(--ck-gold);
+  text-shadow: 0 0 26px rgba(var(--ck-accent-rgb), 0.3);
+}
+.mk-codex-desc {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: var(--ck-fg);
+}
+.mk-codex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.mk-codex-note {
+  font-size: 12px;
+  color: var(--ck-fg-mute);
+}
+.mk-codex-art {
+  align-self: end;
+  justify-self: center;
+}
+
+/* ───── 帝国法典：卷宗与法条 ───── */
+.mk-dossier {
+  min-height: 214px;
+}
+.mk-dossier-empty {
+  display: flex;
+  flex: 1;
+  border: 1px dashed var(--ck-line-strong);
+  border-radius: var(--ck-radius);
+}
+.mk-dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid var(--mk-slot, var(--ck-line-strong));
+}
+.mk-dossier-no {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--mk-slot, var(--ck-accent));
+}
+.mk-dossier-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ck-fg);
+}
+.mk-stamp {
+  margin-left: auto;
+  transform: rotate(-4deg);
+}
+.mk-law-no {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ck-fg-mute);
+}
+.mk-skill {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.mk-skill-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .mk-cols,
+  .mk-vault,
+  .mk-codex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-vault-main {
+    border-right: 0;
+    border-bottom: 1px solid var(--ck-line);
+  }
+  .mk-codex-art {
+    display: none;
+  }
+}

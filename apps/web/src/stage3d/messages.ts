@@ -1,16 +1,30 @@
 /**
  * 3D 舞台桥的消息契约：照抄 WebView2 版的 PostWebMessageAsJson / WebMessageReceived。
- * 注释里的行号指向 基线源代码/Desktop 下的源码。
+ * 注释里的行号指向 基线源代码/Desktop 下的源码；预热 / 释放一组消息见
+ * _技术验证/stage3d-lab/commander-assets/INTEGRATION-PRELOAD.md §3。
  */
 export type StagePageMessage =
   | { type: "ready" } // CommanderStage.cs:64；stage.js:205
   | { type: "loaded"; request: number; id: string; renderer: string | null } // CommanderStage.cs:68；stage.js:192
   | { type: "failed"; request?: number; error: string }; // CommanderStage.cs:74；stage.js:193/196、stage.html:9
 
+/** 舞台 → 宿主（预加载接入新增）。 */
+export type StageWarmMessage =
+  /** 离屏预热完成，可以立即切换。 */
+  | { type: "warmed"; id: string }
+  /** 单个角色预热失败，其余继续；点选该角色时允许重试。 */
+  | { type: "preloadFailed"; id: string; error: string }
+  /** 本轮大厅缓存已清理，宿主可以卸载。 */
+  | { type: "released" };
+
 export type StageHostMessage =
   | { type: "fps"; value: number } // CommanderStage.cs:149
   | { type: "motion"; value: boolean } // CommanderStage.cs:151
-  | { type: "select"; id: string; request: number }; // CommanderStage.cs:155
+  | { type: "select"; id: string; request: number } // CommanderStage.cs:155
+  /** 幂等地启动或补齐预热队列。 */
+  | { type: "preload"; ids: string[] }
+  /** 结束本轮大厅缓存。 */
+  | { type: "release" };
 
 export type PrimalPageMessage =
   | { type: "ready" } // PrimalPreview.cs:83、scene.js:467
@@ -18,12 +32,6 @@ export type PrimalPageMessage =
   | { type: "pick"; slot: string; index: number } // PrimalPreview.cs:85
   | { type: "hover"; slot: string; index: number } // PrimalPreview.cs:86
   | { type: "error"; message: string }; // PrimalPreview.cs:87、scene.js:229/459
-
-/** 宿主 → 原始进化腔（PrimalPreview.cs:28-44；scene.js:457-466）。 */
-export type PrimalHostMessage =
-  | { op: "scene"; value: PrimalScene } // PrimalPreview.cs:34
-  | { op: "hover"; value: { slot: string; index: number } } // PrimalPreview.cs:44
-  | { op: "pause" | "resume" | "spin" | "clip" | "reset"; value?: string | null };
 
 /** `{op:"scene"}` 的载荷，逐字段照 PrimalChamber.xaml.cs:520-533 的匿名对象。 */
 export type PrimalScene = {
@@ -34,7 +42,7 @@ export type PrimalScene = {
   slot: string | null;
   index: number;
   core: string;
-  slots: { id: string; anchor: string; zone: string; name: string; filled: boolean; icon: string }[];
+  slots: { id: string; anchor: string; zone: string; filled: boolean; icon: string }[];
   visuals: string[];
   genes: { module: string; expression: string; quality: number; name: string; icon: string }[];
 };

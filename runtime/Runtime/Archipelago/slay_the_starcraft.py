@@ -6111,11 +6111,10 @@ def _shop_cycle_purchase_count(ctx: Any, item_name: str) -> int:
 
     s = state(ctx)
 
-    if int(s.get("shop_cycle_purchase_victory_count", -1)) != victory_count(ctx):
-
+    count = s.get("shop_cycle_purchases", {}).get(item_name, 0)
+    if count == 0 or int(s.get("shop_cycle_purchase_victory_count", -1)) != victory_count(ctx):
         return 0
-
-    return int(s.get("shop_cycle_purchases", {}).get(item_name, 0))
+    return int(count)
 
 
 
@@ -6798,27 +6797,7 @@ def _effective_mercenary_contract_for_item(
 
 
 
-    if table is None:
-
-        table = _item_table()
-
-    if owned_unlocks is None:
-
-        owned_unlocks = _owned_unlock_names(ctx)
-
-    direct = _mercenary_contract_for_item(item_name, data)
-
-    if direct is not None:
-
-        return direct
-
-
-
-
-
-
-
-    return None
+    return _mercenary_contract_for_item(item_name, data)
 
 
 
@@ -7422,7 +7401,7 @@ def _weighted_shop_sample(
 
 
 def _item_race_key(item_name: str, data: Any | None = None) -> str:
-    if item_name in {PROTOSS_CONTRACTS, *PROTOSS_MERCENARY_ITEMS}: return "protoss"
+    if item_name == PROTOSS_CONTRACTS or item_name in PROTOSS_MERCENARY_ITEMS: return "protoss"
 
     if data is None:
 
@@ -7524,8 +7503,6 @@ def shop_category_for_item(item_name: str, ctx: Any | None = None, owned_unlocks
     type_name = str(getattr(getattr(data, "type", None), "display_name", ""))
 
     is_unit = _is_unit_or_morph_unlock_type(type_name) and not _is_mercenary_unit(item_name, data)
-
-    specific = _is_unit_specific_upgrade(item_name)
 
     if race == "terran":
 
