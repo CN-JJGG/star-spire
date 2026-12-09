@@ -58,7 +58,7 @@ cd server && python -m slay_web --fixtures --port 8770
 
 运行仓库根目录的 [build-launcher.cmd](build-launcher.cmd)，脚本会重新构建前端并更新同目录的 [星际尖塔.exe](星际尖塔.exe)。首次构建需先同步素材、执行 `pnpm -C apps/web install`，并安装 .NET 8 SDK。
 
-双击默认启动演示模式；真实模式使用 `星际尖塔.exe --real`。运行需要 Windows x64、.NET 8 Desktop Runtime、WebView2 Runtime，以及 PATH 中装有 `aiohttp` 的 Python。EXE 内含外壳依赖，仍会读取本仓库的后端、前端产物和运行时。
+双击启动真实模式，演示模式使用 `星际尖塔.exe --fixtures`。运行需要 Windows x64、.NET 8 Desktop Runtime 和 WebView2 Runtime。启动器优先使用仓库自带的 Python，也可用 `SLAY_PYTHON` 指定解释器。
 
 开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
 

@@ -8,13 +8,15 @@ rem ============================================================
 setlocal
 
 set "ROOT=%~dp0"
-set "PORT=8770"
+if not defined SLAY_WEB_PORT set "SLAY_WEB_PORT=8771"
+set "PORT=%SLAY_WEB_PORT%"
 set "SLAY_PORTABLE_ROOT=%ROOT%runtime"
-if not defined SC2PATH set "SC2PATH=D:\Game\BLZ\StarCraft II"
+if not defined SC2PATH for %%I in ("%ROOT%..") do set "SC2PATH=%%~fI"
 cd /d "%ROOT%server"
 
 set "PY="
-where python.exe >nul 2>&1 && set "PY=python.exe"
+if exist "%ROOT%.venv\Scripts\python.exe" set "PY=%ROOT%.venv\Scripts\python.exe"
+if not defined PY where python.exe >nul 2>&1 && set "PY=python.exe"
 if not defined PY (
   where py.exe >nul 2>&1 && set "PY=py.exe"
 )
@@ -44,7 +46,7 @@ echo.
 
 start "" /b cmd /c "timeout /t 3 >nul & start "" http://127.0.0.1:%PORT%/"
 
-%PY% -X utf8 -m slay_web --port %PORT% %*
+"%PY%" -X utf8 -m slay_web --port %PORT% %*
 
 echo.
 echo server exited.
