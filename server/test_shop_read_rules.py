@@ -70,6 +70,47 @@ class RefreshReadRulesTest(unittest.TestCase):
                     else:
                         rules.purchase.assert_not_called()
 
+    def test_relic_sync_keeps_route_reads_until_a_settlement_changes_state(self):
+        from slay_relic_expansion import sync
+        from slay_performance import install
+        rules = Mock(_performance_installed=False)
+        save = rules._persist_state
+        install(rules)
+        ctx = SimpleNamespace(slay_config={})
+        rules.state.return_value = {'rooms': {'expedition': {}}}
+        with (patch('slay_battle_supplies.completed_battles', return_value=[]),
+              patch('slay_mengsk_statecraft.sync_progression', return_value=False),
+              patch('slay_raynor_bounty.sync_victory', side_effect=[False, True]),
+              read_scope(ctx)):
+            ctx._slay_read_cache['final_nodes'] = {1: {}}
+            sync(rules, ctx)
+            self.assertIn('final_nodes', ctx._slay_read_cache)
+            save.assert_not_called()
+            sync(rules, ctx)
+            self.assertTrue(rules.state(ctx)['rooms']['reward_shop_refresh_pending'])
+            self.assertNotIn('final_nodes', ctx._slay_read_cache)
+            save.assert_called_once_with(ctx)
+
+    def test_nested_settlement_flushes_once_and_failed_reads_are_invalidated(self):
+        from slay_performance import install, persist_batch
+        rules = Mock(_performance_installed=False)
+        save = rules._persist_state
+        install(rules)
+        ctx = SimpleNamespace()
+        with read_scope(ctx):
+            with persist_batch(rules, ctx):
+                with persist_batch(rules, ctx, invalidate_on_exit=False):
+                    rules._persist_state(ctx)
+                    ctx._slay_read_cache['final_nodes'] = {1: {}}
+                self.assertNotIn('final_nodes', ctx._slay_read_cache)
+                save.assert_not_called()
+            save.assert_called_once_with(ctx)
+            with self.assertRaises(ValueError), persist_batch(rules, ctx, invalidate_on_exit=False):
+                ctx._slay_read_cache['final_nodes'] = {2: {}}
+                raise ValueError('settlement failed')
+            self.assertNotIn('final_nodes', ctx._slay_read_cache)
+            save.assert_called_once_with(ctx)
+
     def test_claimed_battles_and_floor_rewards_keep_identity_and_order(self):
         rules = Mock()
         ctx = SimpleNamespace(slay_config={'commander_mode': True, 'commander_id': 'mengsk',

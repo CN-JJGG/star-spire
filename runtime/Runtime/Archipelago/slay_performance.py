@@ -81,24 +81,28 @@ def module_read(fn):
 
 
 @contextmanager
-def persist_batch(s, ctx):
+def persist_batch(s, ctx, *, invalidate_on_exit=True):
     """An atomic action writes once, synchronously before returning to the UI."""
     depth = getattr(ctx, '_slay_save_depth', 0)
     ctx._slay_save_depth = depth + 1
     try:
         yield
     except BaseException:
+        invalidate_on_exit = True
         if not depth:
             ctx._slay_save_pending = False
         raise
     else:
-        if not depth and getattr(ctx, '_slay_save_pending', False):
-            ctx._slay_save_pending = False
-            ctx._slay_save_depth = 0
-            s._persist_state(ctx)
+        if getattr(ctx, '_slay_save_pending', False):
+            invalidate_on_exit = True
+            if not depth:
+                ctx._slay_save_pending = False
+                ctx._slay_save_depth = 0
+                s._persist_state(ctx)
     finally:
         ctx._slay_save_depth = depth
-        invalidate(ctx)
+        if invalidate_on_exit:
+            invalidate(ctx)
 
 
 def batched_action(fn):

@@ -105,6 +105,14 @@ class ShopStockCandidatesTest(unittest.TestCase):
                          ['Marine', 'Deep Prospecting', 'Pay Raise'])
         s.shop_candidates.assert_not_called()
 
+    def test_full_quota_with_locks_already_at_front_skips_second_draw(self):
+        self.slots = 2
+        current = ['Turret', 'Royal Tech', 'Marine Tech']
+        self.state['rooms']['expedition']['desktop_shop_hold'] = {
+            'generation': 2, 'pending': 'Royal Tech', 'second': 'Marine Tech'}
+        self.assertEqual(stock.repair_technologies(self.rules, self.ctx, current, keep_existing=True), current)
+        self.rules.shop_candidates.assert_not_called()
+
     def test_dehaka_full_quota_still_runs_candidate_initialization(self):
         s = self.rules
         self.slots = 2

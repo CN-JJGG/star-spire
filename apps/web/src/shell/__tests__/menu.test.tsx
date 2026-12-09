@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { Link, MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import routeFixture from "../../fixtures/json/01-route.json";
-import type { ChoicesFrame, RouteFrame } from "../../protocol/frames";
+import type { ChoicesFrame, RouteFrame, ShopFrame } from "../../protocol/frames";
 import RouteScreen from "../../screens/route";
 import ConsoleScreen from "../../screens/console";
 import SetupScreen from "../../screens/setup";
@@ -13,6 +13,7 @@ import { SessionProvider } from "../../session/client";
 import { frames } from "../../session/store";
 import { overlay, OverlayHost } from "../../ui/overlay";
 import { FrameRouter } from "../FrameRouter";
+import { SessionChrome } from "../SessionChrome";
 
 const relic = { id: "relic", title: "初始神器样本", description: "样本说明" };
 let host: HTMLDivElement;
@@ -62,7 +63,7 @@ async function mount(path: string, followFrames = false) {
               <Route path="/settings" element={<SettingsStub />} />
               <Route path="/session/:run/route" element={<RouteScreen />} />
               <Route path="/session/:run/story" element={<StoryScreen />} />
-              <Route path="/session/:run/shop" element={<div data-screen="shop" />} />
+              <Route path="/session/:run/shop" element={<div data-screen="shop"><SessionChrome /></div>} />
               <Route path="/session/:run/console" element={<ConsoleScreen />} />
             </Routes>
           </main>
@@ -181,6 +182,19 @@ it("事件菜单进入设置后收到新航线，关闭设置时恢复星图", a
   act(() => [...host.querySelectorAll("button")].find((button) => button.textContent === "关闭测试设置")!.click());
   expect(host.querySelector('[data-screen="story"]')).toBeNull();
   expect(host.querySelector('[data-screen="route"]')?.textContent).toContain("自由之翼：解放日");
+});
+
+it("商店顶栏显示最新确认的余额，新航线可以覆盖旧报价", async () => {
+  await mount("/session/demo/shop");
+  const route = { ...routeFixture, event: "route", seq: 1, credits: 1000 } as RouteFrame;
+  const shop = { event: "shop", seq: 2, credits: 750, creditFloor: 0 } as ShopFrame;
+  const balance = () => host.querySelector(".ss-tb__credits")?.textContent;
+  act(() => frames.push(route));
+  expect(balance()).toBe("1000");
+  act(() => frames.push(shop));
+  expect(balance()).toBe("750");
+  act(() => frames.push({ ...route, seq: 3, credits: 900 }));
+  expect(balance()).toBe("900");
 });
 
 it("已经显示星图的路由帧不会把商店跳转拉回星图", async () => {

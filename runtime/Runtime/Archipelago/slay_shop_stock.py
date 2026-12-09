@@ -191,8 +191,9 @@ def repair_technologies(s, ctx, stock, keep_existing=False):
             from slay_meta_tech import shop_slots
             limit = shop_slots(s, ctx, extra)
             hold = st.get('rooms', {}).get('expedition', {}).get('desktop_shop_hold', {})
-            # Locked and order-form offers can displace even a full retained quota.
-            if (len(keep) >= limit and not hold.get('pending') and not hold.get('second')
+            # A fresh roll already puts valid locks first; other lock orders need the full draw.
+            locks = [n for n in (hold.get('pending'), hold.get('second')) if n]
+            if (len(keep) >= limit and keep[:len(locks)] == locks
                     and not __import__('slay_relic_expansion').owned(s, ctx, 'order_form')):
                 eligible = owned_technology_pool(s, ctx, keep, table, owned)
                 retained = [n for n in keep if n in eligible and qualified(n)]

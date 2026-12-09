@@ -214,19 +214,22 @@ def sync(s,c):
         from slay_battle_supplies import completed_battles
         from slay_adventure_gear import effect_parts
         battles=completed_battles(s,c);d=data(s,c)
-        from slay_performance import persist_batch
-        with persist_batch(s,c):
+        from slay_performance import invalidate, persist_batch
+        # Shop quotes also synchronize rewards. Only a settlement changes their inputs.
+        with persist_batch(s,c,invalidate_on_exit=False):
             changed=False
             try:
                 if __import__('slay_mengsk_statecraft').sync_progression(s,c,persist=False):
                     changed=True
             except Exception:
+                invalidate(c)
                 __import__('logging').getLogger('Starcraft2').exception('Mengsk statecraft sync failed')
                 d = data(s,c)
             try:
                 if __import__('slay_raynor_bounty').sync_victory(s,c):
                     changed=True
             except Exception:
+                invalidate(c)
                 # Log once per victory count while keeping failed settlements retryable.
                 cycle = s.victory_count(c)
                 if getattr(c, '_slay_bounty_error_cycle', None) != cycle:

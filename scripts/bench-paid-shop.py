@@ -165,14 +165,14 @@ def validate(frame, issued, commander):
     issued.update(quotes)
 
 
-def execute(root, python, mode, seed, turns, out, profile, stress, conch):
+def execute(root, python, mode, seed, turns, out, profile, stress, conch, commander):
     name = f'{mode}-{seed}'
     case = root / name
     env = environment(case)
     ap = root / 'Runtime' / 'Archipelago'
     command = [str(python), str(Path(__file__).resolve()), '--worker', str(root)]
-    commander = 'kerrigan' if stress else 'raynor'
-    request = dict(version=1, mode=mode, preset=2, races=['zerg' if stress else 'terran'], commander=commander,
+    race = {'kerrigan': 'zerg', 'artanis': 'protoss'}.get(commander, 'terran')
+    request = dict(version=1, mode=mode, preset=2, races=[race], commander=commander,
                    player='Bench', name='Paid shop', seed=str(seed), custom=dict(difficulty='hard', starting_credits=100000))
     folder = out / name
     folder.mkdir()
@@ -211,6 +211,8 @@ def execute(root, python, mode, seed, turns, out, profile, stress, conch):
         try:
             route, _ = session.receive('route')
             check(route['mode'] == mode, 'wrong route')
+            opening_credits = route['credits']
+            opening_spent = json.loads((run / 'slay_state.json').read_bytes()).get('spent', 0)
             if conch:
                 gift = 'initial_roaring_conch'
                 gift_id = next(row['id'] for row in route['missions'] if row['kind'] == 'gift')
@@ -251,7 +253,7 @@ def execute(root, python, mode, seed, turns, out, profile, stress, conch):
                     check(any(row['itemId'] == retained and row['lockUsed'] and not row['locked']
                               for row in current['rows']), 'locked technology was not retained')
             state = json.loads((run / 'slay_state.json').read_bytes())
-            check(state['shop_reroll_nonce'] == turns and state['spent'] == 100000 - current['credits'], 'paid state did not persist')
+            check(state['shop_reroll_nonce'] == turns and state['spent'] - opening_spent == opening_credits - current['credits'], 'paid state did not persist')
             final = normalized(current, root)
             session.send('reroll_shop', token=token)
             current, notices = session.receive('shop', reject=True)
@@ -289,15 +291,22 @@ def latency_summary(times):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog='从 star-spire 执行 python scripts/bench-paid-shop.py --output <新目录>。第二次用 --compare <旧目录>/fingerprints.json。可加 --profile，单独运行以采样 refresh 与 snapshot。')
     parser.add_argument('--runtime', type=Path, default=SOURCE, help='独立复制这份便携 runtime，默认取当前工作树')
-    parser.add_argument('--mode', nargs='+', choices=MODES, default=MODES)
-    parser.add_argument('--seeds', nargs='+', type=int, default=[41731, 62039])
+    parser.add_argument('--mode', nargs='+', choices=MODES)
+    parser.add_argument('--seeds', nargs='+', type=int)
     parser.add_argument('--turns', type=int, default=12)
     parser.add_argument('--output', type=Path, help='必须是新目录。默认在系统临时目录创建并打印路径')
     parser.add_argument('--compare', type=Path, help='同一套种子、模式和轮数的 fingerprints.json')
-    parser.add_argument('--conch', action='store_true', help='在起始路线实领轰鸣海螺，仅适用于馈赠可选海螺的种子')
-    parser.add_argument('--stress', action='store_true', help='凯瑞甘英雄轨道：先在设施实付购入，再锁定商品并验证下次付费刷新保留')
+    parser.add_argument('--conch', action='store_true', help='在冒险模式的起始馈赠实领轰鸣海螺，默认种子 9（雷诺）')
+    fixture = parser.add_mutually_exclusive_group()
+    fixture.add_argument('--commander', choices=('raynor', 'kerrigan', 'artanis', 'mengsk'), help='普通工况的指挥官，默认雷诺')
+    fixture.add_argument('--stress', action='store_true', help='凯瑞甘英雄轨道：先在设施实付购入，再锁定商品并验证下次付费刷新保留')
     parser.add_argument('--profile', action='store_true', help='在独立测试中分开记录真实 refresh、snapshot 的 cProfile')
     args = parser.parse_args()
+    commander = args.commander or ('kerrigan' if args.stress else 'raynor')
+    args.mode = args.mode or (('expedition',) if args.conch else MODES)
+    args.seeds = args.seeds or ([9] if args.conch else [41731, 62039])
+    if args.conch and 'adventure' in args.mode:
+        parser.error('轰鸣海螺的起始馈赠仅在冒险模式（expedition）可领取')
     check(os.name == 'nt', 'requires the Windows portable runtime')
     check(0 < args.turns <= 100 and min(args.seeds) >= 0, 'invalid turns/seeds')
     check(len(set(args.seeds)) == len(args.seeds) and len(set(args.mode)) == len(args.mode), 'duplicate case')
@@ -317,11 +326,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix='spire-paid-session-') as tmp:
         root = Path(tmp)
         python = clone_runtime(args.runtime.resolve(strict=True), root)
+        ap = root / 'Runtime' / 'Archipelago'
+        measured = [root / 'session.py', root / 'shop.py']
+        measured.extend(ap / name for name in (
+            'worlds/sc2/slay_the_starcraft.py', 'slay_the_starcraft.py', 'slay_shop_stock.py',
+            'slay_performance.py', 'slay_gear_rules.py', 'slay_hero_level_caps.py', 'slay_relic_expansion.py'))
+        hashes = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in measured}
+        (out / 'source-sha256.json').write_text(json.dumps(hashes, indent=2), encoding='utf-8')
         for mode in args.mode:
             for seed in args.seeds:
                 key = f'{mode}-{seed}'
                 print(f'running {key}', flush=True)
-                prints['cases'][key], times = execute(root, python, mode, seed, args.turns, out, args.profile, args.stress, args.conch)
+                prints['cases'][key], times = execute(root, python, mode, seed, args.turns, out, args.profile, args.stress, args.conch, commander)
                 timings[key] = times
                 print(key, latency_summary(times), flush=True)
             totals = [t for seed in args.seeds for t in timings[f'{mode}-{seed}']]

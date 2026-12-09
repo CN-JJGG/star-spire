@@ -6390,7 +6390,7 @@ def _is_kerrigan_level_item(item_name: str, data: Any | None = None) -> bool:
 
     type_name = str(getattr(getattr(data, "type", None), "display_name", ""))
 
-    return _item_race_key(item_name, data) == "zerg" and type_name.strip().casefold() == "level"
+    return type_name.strip().casefold() == "level" and _item_race_key(item_name, data) == "zerg"
 
 
 
@@ -6412,7 +6412,7 @@ def _is_kerrigan_primal_form_item(item_name: str, data: Any | None = None) -> bo
 
     type_name = str(getattr(getattr(data, "type", None), "display_name", ""))
 
-    return _item_race_key(item_name, data) == "zerg" and type_name.strip().casefold() == "primal form"
+    return type_name.strip().casefold() == "primal form" and _item_race_key(item_name, data) == "zerg"
 
 
 
