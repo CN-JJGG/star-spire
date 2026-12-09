@@ -32,7 +32,7 @@ function PreviewMissing() {
         border: "1px solid var(--ck-danger)",
       }}
     >
-      <span style={{ color: "var(--ck-danger)", fontSize: 12 }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
+      <span style={{ color: "var(--ck-danger)", fontSize: "var(--ss-type-detail)" }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
     </div>
   );
 }
@@ -130,7 +130,7 @@ export function Preview({
             left: 12,
             bottom: 10,
             padding: "2px 6px",
-            fontSize: 12,
+            fontSize: "var(--ss-type-detail)",
             color: "var(--ck-fg-dim)",
             background: "var(--ck-surface-2)",
           }}

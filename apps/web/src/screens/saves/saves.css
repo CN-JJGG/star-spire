@@ -7,7 +7,7 @@
   width: min(620px, calc(100vw - 36px));
   height: min(420px, calc(100dvh - 36px));
 }
-.ss-saves .ss-hud-frame__title { font-size: 21px; }
+.ss-saves .ss-hud-frame__title { font-size: var(--ss-type-panel); }
 .ss-saves .ss-hud-frame__body { display: flex; overflow: hidden; }
 .ss-saves__form { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .ss-saves__columns {
@@ -70,7 +70,7 @@
 .ss-saves__art, .ss-saves__portrait { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .ss-saves__portrait { object-position: right bottom; }
 .ss-saves__identity { min-width: 0; color: var(--mh-fg-muted); }
-.ss-saves__identity h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mh-fg); margin: 0; font-size: 22px; }
+.ss-saves__identity h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mh-fg); margin: 0; font-size: var(--ss-type-panel); }
 .ss-saves .ss-hud-datalist.ss-saves__facts {
   min-width: 0;
   display: grid;

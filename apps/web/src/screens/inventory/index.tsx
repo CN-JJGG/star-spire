@@ -187,7 +187,7 @@ function RowCard({
               ) : null}
               {unit ? (
                 <span className="ck-card-text">
-                  <UnitDetail detail={row.description} size={13} compact lineHeight={13 * 1.52 + "px"} />
+                  <UnitDetail detail={row.description} size={14} compact lineHeight={1.52} />
                 </span>
               ) : null}
             </div>

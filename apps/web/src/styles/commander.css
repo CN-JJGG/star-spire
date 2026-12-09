@@ -123,7 +123,7 @@
   flex: 1;
 }
 .ck-banner-owner {
-  font-size: 12.5px;
+  font-size: var(--ss-type-detail);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgba(var(--ck-accent-rgb), 0.85);
@@ -132,7 +132,7 @@
   text-overflow: ellipsis;
 }
 .ck-banner-title {
-  font-size: 25px;
+  font-size: var(--ss-type-page);
   font-weight: 700;
   line-height: 1.18;
   letter-spacing: 0.04em;
@@ -144,7 +144,7 @@
 }
 .ck-banner-sub {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--ss-type-detail);
   color: var(--ck-fg-dim);
 }
 .ck-banner-right {
@@ -163,11 +163,11 @@
   background: rgba(6, 14, 22, 0.78);
 }
 .ck-wallet-label {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   color: var(--ck-fg-dim);
 }
 .ck-wallet-value {
-  font-size: 17px;
+  font-size: var(--ss-type-section);
   font-weight: 700;
   color: #f6d78f;
   white-space: nowrap;
@@ -216,7 +216,7 @@
   margin: 4px 0 2px;
 }
 .ck-section-title {
-  font-size: 17px;
+  font-size: var(--ss-type-section);
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--ck-accent);
@@ -233,7 +233,7 @@
   border-radius: 999px;
   border: 1px solid rgba(var(--ck-accent-rgb), 0.4);
   background: rgba(var(--ck-accent-rgb), 0.09);
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   color: var(--ck-fg-dim);
   white-space: nowrap;
 }
@@ -297,19 +297,19 @@
   min-width: 0;
 }
 .ck-card-title {
-  font-size: 14.5px;
+  font-size: var(--ss-type-body);
   font-weight: 600;
   color: var(--ck-fg);
   line-height: 1.25;
 }
 .ck-card-sub {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   color: var(--ck-fg-dim);
 }
 .ck-card-text {
   display: block;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--ss-type-detail);
   line-height: 1.5;
   color: var(--ck-fg-dim);
   white-space: pre-wrap;
@@ -365,7 +365,7 @@
   border-radius: var(--ck-radius);
   background: transparent;
   color: var(--ck-fg-dim);
-  font-size: 14px;
+  font-size: var(--ss-type-body);
   font-weight: 600;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -400,7 +400,7 @@
   background: rgba(12, 24, 37, 0.85);
   color: var(--ck-fg);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: var(--ss-type-body);
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -464,12 +464,12 @@
 .ck-btn[data-size="sm"] {
   min-height: 28px;
   padding: 4px 12px;
-  font-size: 12.5px;
+  font-size: var(--ss-type-detail);
 }
 .ck-btn[data-size="lg"] {
   min-height: 38px;
   padding: 8px 22px;
-  font-size: 15px;
+  font-size: var(--ss-type-emphasis);
 }
 .ck-btn[data-block="true"] {
   width: 100%;
@@ -502,18 +502,18 @@
   min-width: 0;
 }
 .ck-stat-label {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.06em;
   color: var(--ck-fg-dim);
 }
 .ck-stat-value {
-  font-size: 20px;
+  font-size: var(--ss-type-heading);
   font-weight: 700;
   color: var(--ck-fg);
   line-height: 1.2;
 }
 .ck-stat-hint {
-  font-size: 12px;
+  font-size: var(--ss-type-detail);
   color: var(--ck-fg-mute);
 }
 .ck-stat[data-tone="gold"] .ck-stat-value {
@@ -566,7 +566,7 @@
   white-space: nowrap;
 }
 .ck-rank {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   color: var(--ck-rank, var(--ck-fg-dim));
 }
@@ -593,7 +593,7 @@
   padding: 28px 18px;
   text-align: center;
   color: var(--ck-fg-dim);
-  font-size: 14px;
+  font-size: var(--ss-type-body);
 }
 /* ───── 战斗进行中的叠加层（kit 的 BattleOverlay） ───── */
 .ck-battle {
@@ -618,19 +618,19 @@
   box-shadow: var(--ck-shadow);
 }
 .ck-battle-title {
-  font-size: 20px;
+  font-size: var(--ss-type-heading);
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--ck-fg);
 }
 .ck-battle-text {
-  font-size: 13px;
+  font-size: var(--ss-type-detail);
   line-height: 1.6;
   color: var(--ck-fg-dim);
 }
 
 .ck-empty-title {
-  font-size: 16px;
+  font-size: var(--ss-type-emphasis);
   font-weight: 600;
   color: var(--ck-fg);
 }
@@ -643,7 +643,7 @@
   border: 1px solid var(--ck-rank, var(--ck-line-strong));
   background: rgb(8, 22, 33);
   color: var(--ck-fg-dim);
-  font-size: 13px;
+  font-size: var(--ss-type-detail);
   white-space: pre-wrap;
 }
 
@@ -778,7 +778,7 @@ html[data-anim="off"] .ss-screen-enter::after {
   border: 1px solid var(--ck-line-strong);
   background: rgba(8, 16, 25, 0.72);
   color: var(--ck-fg-dim);
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -830,7 +830,7 @@ html[data-anim="off"] .ss-screen-enter::after {
   background: linear-gradient(90deg, transparent, rgba(var(--ck-accent-rgb), 0.5), transparent);
 }
 .ck-divider-label {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--ck-fg-mute);

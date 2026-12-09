@@ -269,7 +269,7 @@ export default function HomeScreen() {
     return <div className="ss-home" ref={landingRef} data-screen="home" />;
   }
 
-  const bodySize = Math.min(Math.max(m.brief.fontSize - 1, 13.5), 16.5); // HomeMenu.cs:142
+  const bodySize = Math.min(Math.max(m.brief.fontSize - 1, 14), 16); // HomeMenu.cs:142
 
   const pageTitle =
     page === "history"

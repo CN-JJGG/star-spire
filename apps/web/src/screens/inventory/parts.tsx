@@ -26,7 +26,7 @@ export function UnitDetail({
   if (!detail) return null;
   const lines = detail.split("\n");
   const structured = lines.length >= 3 && (lines.at(-1) ?? "").startsWith("定位：");
-  const small = Math.max(11.5, size - 0.5); // Bag.cs:73-77
+  const small = Math.max(13, size - 1); // Bag.cs:73-77
   if (!structured) {
     return (
       <span style={{ display: "block", whiteSpace: "pre-wrap", fontSize: size, lineHeight, color: "var(--ck-fg)" }}>

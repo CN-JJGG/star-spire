@@ -26,8 +26,8 @@ body {
   overflow: hidden;
 }
 
-button {
-  font-family: inherit;
+:where(button, input, select, textarea) {
+  font: inherit;
 }
 
 /* 兜底：漏掉控件库的原生 <button> 不保留浏览器的浅灰外观（正式做法是用 src/ui 的控件；
@@ -38,7 +38,6 @@ button:not([class*="fui-"]):not(.ck-btn) {
   border: none;
   padding: 0;
   color: inherit;
-  font: inherit;
   cursor: pointer;
 }
 
@@ -97,6 +96,9 @@ body:has(.ss-overlay-top) dialog:not(.ss-overlay-top)::backdrop {
 [class*="fui-Text"],
 [class*="fui-FluentProvider"] {
   line-height: inherit;
+}
+.fui-FluentProvider {
+  font-size: inherit;
 }
 
 /* 皮肤的状态层：WPF 的 IsMouseOver/IsPressed/IsKeyboardFocused 触发器在浏览器里由

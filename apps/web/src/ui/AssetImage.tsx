@@ -53,7 +53,7 @@ export function AssetImage({
           background: "repeating-linear-gradient(45deg, #3a1111 0 6px, #2a0c0c 6px 12px)",
           border: "1px solid #FF6B6B",
           color: "#FFB4B4",
-          fontSize: "9px",
+          fontSize: "var(--ss-type-micro)",
           lineHeight: 1,
           overflow: "hidden",
           wordBreak: "break-all",
