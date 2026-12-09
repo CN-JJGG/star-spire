@@ -34,12 +34,14 @@ export {
   SectionHeader,
   Stack,
   Stat,
+  Stepper,
   Tabs,
   Tip,
   TwoPane,
   Wallet,
   type ButtonProps,
   type CardProps,
+  type StepperProps,
   type TabItem,
 } from "./kit";
 

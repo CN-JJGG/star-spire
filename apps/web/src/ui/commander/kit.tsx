@@ -383,6 +383,42 @@ export function Button({
   );
 }
 
+export interface StepperProps {
+  onDecrease: () => void;
+  onIncrease: () => void;
+  decreaseDisabled?: boolean;
+  increaseDisabled?: boolean;
+  /** 两颗钮只有符号，没有文字：念出它们各自做什么 */
+  decreaseLabel: string;
+  increaseLabel: string;
+  sound?: ClickCue | null;
+}
+
+/**
+ * 加减一对（加点 / 数量）：一颗方框、两半等宽、中间一道分隔线，符号用 CSS 画。
+ * 全角「－」「＋」在不同字体里宽度不等，分成两颗钮会一宽一窄；这里两半同宽，整组左右对称。
+ */
+export function Stepper({
+  onDecrease,
+  onIncrease,
+  decreaseDisabled,
+  increaseDisabled,
+  decreaseLabel,
+  increaseLabel,
+  sound = "Upgrade",
+}: StepperProps) {
+  return (
+    <span className="ck-step">
+      <Button size="sm" className="ck-step-btn" sound={sound} disabled={decreaseDisabled} ariaLabel={decreaseLabel} onClick={onDecrease}>
+        <i className="ck-step-glyph" data-dir="minus" aria-hidden />
+      </Button>
+      <Button size="sm" className="ck-step-btn" sound={sound} disabled={increaseDisabled} ariaLabel={increaseLabel} onClick={onIncrease}>
+        <i className="ck-step-glyph" data-dir="plus" aria-hidden />
+      </Button>
+    </span>
+  );
+}
+
 /* ───── 数值件 ───── */
 
 /** 细进度条（Facility.cs:422-426 / :498）。 */

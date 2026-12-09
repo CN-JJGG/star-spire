@@ -4,7 +4,7 @@
  */
 import type { CSSProperties } from "react";
 import type { FacilityQuote, TraitRow } from "../../protocol/frames";
-import { Button, Card, EmptyState, Grid, Meter, SectionHeader, Stat } from "./kit";
+import { Button, Card, EmptyState, Grid, Meter, SectionHeader, Stat, Stepper } from "./kit";
 import { OfferItem, priceTag, rankRow, type DataRows } from "./offerItem";
 import { signed } from "./theme";
 
@@ -153,18 +153,15 @@ export function TraitAllocator({
               {signed(trait.delta, "0") + "（每点 " + signed(trait.step, "+0") + "）"}
             </span>
             <div className="ck-card-foot">
-              <Button size="sm" sound="Upgrade" disabled={running || !(trait.points > 0)} onClick={() => onAllocate(trait.key, -1)}>
-                －
-              </Button>
-              <Button
-                size="sm"
-                variant="primary"
+              <Stepper
                 sound="Upgrade"
-                disabled={running || !trait.add}
-                onClick={() => onAllocate(trait.key, 1)}
-              >
-                ＋
-              </Button>
+                decreaseDisabled={running || !(trait.points > 0)}
+                increaseDisabled={running || !trait.add}
+                decreaseLabel={trait.name + " 减一点"}
+                increaseLabel={trait.name + " 加一点"}
+                onDecrease={() => onAllocate(trait.key, -1)}
+                onIncrease={() => onAllocate(trait.key, 1)}
+              />
             </div>
           </Card>
         ))}

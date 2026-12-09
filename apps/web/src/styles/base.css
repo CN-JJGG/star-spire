@@ -31,8 +31,9 @@ button {
 }
 
 /* 兜底：漏掉控件库的原生 <button> 不保留浏览器的浅灰外观（正式做法是用 src/ui 的控件；
-   这里只防止一处遗漏把整屏配色带成浅色。Fluent 自己的按钮带 fui-* 类，不受影响）。 */
-button:not([class*="fui-"]) {
+   这里只防止一处遗漏把整屏配色带成浅色。Fluent 自己的按钮带 fui-* 类，不受影响）。
+   指挥官页的 .ck-btn 要排除：这条是 (0,1,1)，会压掉 .ck-btn 自己的 padding / border / font（实测文字贴着外框）。 */
+button:not([class*="fui-"]):not(.ck-btn) {
   background: none;
   border: none;
   padding: 0;

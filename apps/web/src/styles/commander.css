@@ -1208,25 +1208,23 @@ html[data-anim="off"] .ss-screen-enter::after {
   background: var(--ck-race-blob), radial-gradient(90% 120% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), transparent 62%), linear-gradient(180deg, var(--ck-surface-2), var(--ck-bg));
 }
 
-/* 按钮：左圆右尖、边框粗细不均、高光从左往右斜着退 */
+/* 按钮：四边等宽的直线边框、四角一致、不做斜向高光 —— 异虫的非对称只留给卡片与面板，按钮一律对称 */
 [data-race="zerg"] .ck-btn {
   border: 1px solid var(--ck-line-strong);
-  border-width: 1px 2px 2px 1px;
-  border-radius: 12px 2px 2px 12px;
-  background: linear-gradient(100deg, rgba(var(--ck-accent-rgb), 0.18), transparent 70%), var(--ck-surface-2);
+  border-radius: 0;
+  background: var(--ck-surface-2);
 }
 [data-race="zerg"] .ck-btn:hover:not(:disabled) {
-  background: linear-gradient(100deg, rgba(var(--ck-accent-rgb), 0.3), transparent 70%), rgba(var(--ck-accent-rgb), 0.16);
+  background: rgba(var(--ck-accent-rgb), 0.16);
 }
 [data-race="zerg"] .ck-btn[data-variant="primary"] {
   border: 1px solid var(--ck-accent);
-  border-width: 1px 2px 2px 1px;
   color: var(--ck-bg);
-  background: linear-gradient(100deg, color-mix(in srgb, var(--ck-fg) 28%, transparent), transparent 62%), var(--ck-accent);
+  background: var(--ck-accent);
   box-shadow: none;
 }
 [data-race="zerg"] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--ck-fg) 28%, transparent), transparent 62%), rgba(var(--ck-accent-rgb), 0.86);
+  background: rgba(var(--ck-accent-rgb), 0.86);
   filter: none;
 }
 [data-race="zerg"] .ck-btn:disabled {
@@ -1288,6 +1286,52 @@ html[data-anim="off"] .ss-screen-enter::after {
 }
 [data-race="zerg"] .ck-meter[data-tone="gold"] .ck-meter-fill {
   background: linear-gradient(90deg, color-mix(in srgb, var(--ck-gold) 55%, transparent), var(--ck-gold));
+}
+
+/* ───── 加减一对（Stepper）─────
+   一颗方框、两半等宽、中间一道分隔线，四边直线、四角不圆；符号用 CSS 画 —— 全角「－」「＋」在不同字体里
+   宽度不等，分成两颗钮会一宽一窄。整组左右对称，不跟种族皮肤走（选择器比 [data-race] .ck-btn 更具体）。 */
+.ck-step {
+  display: inline-flex;
+  border: 1px solid var(--ck-line-strong);
+  border-radius: 0;
+  background: var(--ck-surface-2);
+}
+.ck-step .ck-btn.ck-step-btn {
+  width: 34px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* 中间那道分隔线：画在后一半的左边框上，悬停时不变色 */
+.ck-step .ck-btn.ck-step-btn + .ck-btn.ck-step-btn {
+  border-left: 1px solid var(--ck-line-strong);
+}
+.ck-step .ck-btn.ck-step-btn:hover:not(:disabled) {
+  border-color: var(--ck-line-strong);
+  background: rgba(var(--ck-accent-rgb), 0.16);
+}
+.ck-step-glyph {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+.ck-step-glyph::before,
+.ck-step-glyph::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.ck-step-glyph[data-dir="plus"]::after {
+  transform: rotate(90deg);
 }
 
 

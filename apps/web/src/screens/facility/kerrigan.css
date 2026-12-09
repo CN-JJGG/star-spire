@@ -71,26 +71,25 @@
   mask-image: radial-gradient(70% 70% at 50% 45%, var(--ck-fg) 40%, transparent 100%);
 }
 
-/* 等级环：conic-gradient 画进度；右上被咬掉一块、边框粗细不均 —— 不做左右镜像 */
+/* 等级环：正圆，conic-gradient 画进度（--kr-level 是百分比） */
 .kr-gauge {
   display: grid;
   place-items: center;
-  width: 136px;
-  height: 136px;
+  width: 132px;
+  height: 132px;
   box-sizing: border-box;
   border: 1px solid var(--ck-line-strong);
-  border-left-width: 4px;
-  border-bottom-width: 3px;
-  border-radius: 50% 50% 50% 8px;
-  background: conic-gradient(var(--ck-accent) calc(var(--kr-level, 0) * 1%), rgba(var(--ck-accent-rgb), 0.26) 0);
-  clip-path: polygon(0 0, 90% 0, 100% 10%, 100% 100%, 0 100%);
+  border-radius: 50%;
+  background: conic-gradient(var(--ck-accent) calc(var(--kr-level, 0) * 1%), rgba(var(--ck-accent-rgb), 0.22) 0);
 }
 .kr-gauge-core {
   display: grid;
-  place-items: center;
-  width: 98px;
-  height: 98px;
-  border-radius: 50% 50% 50% 6px;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
   background: var(--ck-surface-2);
   text-align: center;
 }
@@ -117,7 +116,8 @@
 }
 .kr-rail {
   position: absolute;
-  left: 24px;
+  /* 与节点圆点同心：ul 左内边距 18 + 节点左边框 3 + 圆点半径 8 − 脊线半宽 1.5 */
+  left: 27.5px;
   top: 18px;
   bottom: 18px;
   width: 3px;

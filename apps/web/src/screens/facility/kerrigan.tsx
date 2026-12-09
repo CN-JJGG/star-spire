@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { TraitRow } from "../../protocol/frames";
 import { AssetImage } from "../../ui/AssetImage";
-import { Button, Chip, CommanderArt, Meter, OfferGrid, Plate, Reveal, Stat, signed } from "../../ui/commander";
+import { Button, Chip, CommanderArt, Meter, OfferGrid, Plate, Reveal, Stat, Stepper, signed } from "../../ui/commander";
 import "./kerrigan.css";
 import type { KerriganProps } from "./types";
 
@@ -57,18 +57,15 @@ function ChainNode({
         <span className="kr-step">{trait.points + " 点"}</span>
       </div>
       <div className="kr-node-ctl">
-        <Button size="sm" sound="Upgrade" disabled={running || !on} onClick={() => onAllocate(trait.key, -1)}>
-          －
-        </Button>
-        <Button
-          size="sm"
-          variant="primary"
+        <Stepper
           sound="Upgrade"
-          disabled={running || !trait.add}
-          onClick={() => onAllocate(trait.key, 1)}
-        >
-          ＋
-        </Button>
+          decreaseDisabled={running || !on}
+          increaseDisabled={running || !trait.add}
+          decreaseLabel={trait.name + " 减一点"}
+          increaseLabel={trait.name + " 加一点"}
+          onDecrease={() => onAllocate(trait.key, -1)}
+          onIncrease={() => onAllocate(trait.key, 1)}
+        />
       </div>
     </li>
   );
@@ -111,7 +108,7 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
                 className="kr-gauge"
                 role="img"
                 aria-label={"等级 " + frame.level + " / " + frame.levelCap}
-                style={{ "--kr-level": frame.level } as CSSProperties}
+                style={{ "--kr-level": frame.levelCap > 0 ? (frame.level / frame.levelCap) * 100 : 0 } as CSSProperties}
               >
                 <div className="kr-gauge-core">
                   <span className="kr-gauge-num">{frame.level}</span>
