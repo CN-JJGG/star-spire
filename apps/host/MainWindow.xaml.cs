@@ -46,7 +46,10 @@ public partial class MainWindow : Window
             core.WebMessageReceived += (_, args) =>
             {
                 // The page asks for the initial state after installing its message listener.
+                if (!Uri.TryCreate(args.Source, UriKind.Absolute, out var source) ||
+                    source.GetLeftPart(UriPartial.Authority) != new Uri(url).GetLeftPart(UriPartial.Authority)) return;
                 if (args.WebMessageAsJson == "\"audio-focus-ready\"") SendAudioFocus();
+                else if (args.WebMessageAsJson == "\"close-window\"") Dispatcher.BeginInvoke((Action)Close);
             };
             core.NavigationCompleted += (_, args) =>
             {

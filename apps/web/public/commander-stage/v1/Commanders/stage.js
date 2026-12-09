@@ -16,7 +16,7 @@ async function fetchFile(path, signal) {
     return response;
 }
 
-async function loadActor(id, signal, renderer, framing) {
+async function loadActor(id, signal, renderer, framing, yieldPreload) {
     const [meta, skin, settings, frame, ao] = await Promise.all([
         fetchFile(id+'.json',signal).then(r=>r.json()),
         fetchFile(id+'.skin.gz',signal).then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
@@ -115,6 +115,8 @@ async function loadActor(id, signal, renderer, framing) {
             hq=await loadHQDehaka(meta,fetchFile,signal,renderer);
         }
         for(const p of meta.parts){
+            if(yieldPreload)await yieldPreload();
+            signal.throwIfAborted();
             const g=new T.BufferGeometry();geometry.push(g);
             if(ao)g.setAttribute('modelAO',new T.BufferAttribute(ao.subarray(aoOffset,aoOffset+p.n),1,true));
             hq?.bindPart(g,aoOffset,p.n);aoOffset+=p.n;
@@ -170,6 +172,8 @@ export function start(canvas,host) {
     const warpAssets=loadWarp().catch(error=>{console.warn(error);return null;});
     const cache=new Map(),warpEffects=new Set();
     let generation=0,released=false,queued=false,pumping=false,queue=[],target=null;
+    let firstPreload=true;
+    const pendingSelections=new Set();
     let warp,active,latest,moving=true,raf=0,elapsed=0,lastTime=0,frameLimit=60;
     function frame(now){
         raf=0;if(!active)return;
@@ -184,27 +188,28 @@ export function start(canvas,host) {
     function redraw(){
         cancelAnimationFrame(raf);lastTime=0;frame(performance.now());
     }
-    // 基线取景（CommanderStage 的原始镜头）：沿素材的视线平视角色上半身，不按全身包围盒取景。
-    // 纵向视角由素材的水平视角按 16:9 换算，所以舞台高度只影响清晰度；filmOffset 把角色放回画面中央。
-    function frameShot(shot,aspect){
+    let leftPadding=0;
+    function frameShot(shot,w,h){
         camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(shot.fov/2))*9/16));
         camera.near=shot.near;camera.far=shot.far;
         camera.position.copy(sceneVector(shot.eye));camera.lookAt(sceneVector(shot.target));
+        camera.aspect=w/h;camera.zoom=1;
         camera.filmOffset=camera.getFilmWidth()*(-shot.eye[0])/Math.abs(shot.eye[1]);
-        camera.aspect=aspect;camera.zoom=1;
-        if(camera.view?.enabled)camera.clearViewOffset();
-        camera.updateProjectionMatrix();
+        // Preserve the old viewport center in screen pixels while drawing farther left.
+        camera.setViewOffset(w,h,-leftPadding/2,0,w,h);
     }
     function resize(){
         const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
         const ratio=Math.min(2,window.devicePixelRatio,Math.sqrt(3600000/(w*h)));
         if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
         renderer.setSize(w,h,false);
-        if(active)frameShot(active.shot,w/h);
+        if(active)frameShot(active.shot,w,h);
         redraw();
     }
     const observer=new ResizeObserver(resize);observer.observe(canvas);
-    const idle=callback=>window.requestIdleCallback?requestIdleCallback(callback,{timeout:200}):setTimeout(callback,0);
+    // Give menu input and paint a turn before each background model and shader warm-up.
+    const idle=()=>new Promise(resolve=>window.requestIdleCallback?requestIdleCallback(resolve,{timeout:1500}):setTimeout(resolve,32));
+    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
     // Off-screen warm-up in this renderer. The probe target keeps the canvas pass's program
     // key (isXRRenderTarget + sRGB), so the first visible frame reuses the compiled shaders,
@@ -231,7 +236,7 @@ export function start(canvas,host) {
         host?.postMessage({type:'preloadFailed',id:entry.id,error:String(error)});
     }
 
-    function entryFor(id){
+    function entryFor(id,background=false){
         let entry=cache.get(id);
         if(entry)return entry;
         entry={id,state:'loading',actor:null,reported:false,promise:null};
@@ -239,7 +244,9 @@ export function start(canvas,host) {
         const gen=generation;
         entry.promise=(async()=>{
             try{
-                const actor=await loadActor(id,cycle.signal,renderer,framing);
+                const yieldPreload=background?()=>latest?.id===id?undefined:wait(0):null;
+                const actor=await loadActor(id,cycle.signal,renderer,framing,yieldPreload);
+                if(background&&latest?.id!==id)await idle();
                 if(gen!==generation||released){actor.dispose();throw Error('舞台已释放');}
                 await warm(actor);
                 if(gen!==generation||released){actor.dispose();throw Error('舞台已释放');}
@@ -257,26 +264,29 @@ export function start(canvas,host) {
         for(const id of ids)if(commanders.has(id)&&!cache.has(id)&&!queue.includes(id))queue.push(id);
         queue.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
         if(!queue.length)return;
-        if(!queued){queued=true;idle(pump);}else pump();
+        if(!queued){queued=true;void pump();}
     }
 
     async function pump(){
         if(pumping)return;pumping=true;
         try{
             while(queue.length&&!released){
+                await wait(firstPreload?900:350);firstPreload=false;
+                await idle();
+                if(released||!queue.length)break;
+                if(pendingSelections.size)continue;
                 const id=queue.shift();
                 if(cache.has(id))continue;
-                const entry=entryFor(id);
+                const entry=entryFor(id,true);
                 try{await entry.promise;}
                 catch(error){if(!released&&latest?.id!==id)reportFailed(entry,error);}
-                await new Promise(resolve=>setTimeout(resolve,0));
             }
-        }finally{pumping=false;}
+        }finally{pumping=false;queued=false;}
     }
 
     async function select(id,request){
         if(released)return;
-        const gen=generation;latest={id,request};
+        const gen=generation;latest={id,request};pendingSelections.add(request);
         let entry=null;
         try{
             if(!commanders.has(id))throw Error('未知指挥官');
@@ -300,7 +310,7 @@ export function start(canvas,host) {
             if(latest.id===id&&latest.request===request)host?.postMessage({type:'failed',request,error:String(e)});
             else if(entry)reportFailed(entry,e);
             console.error(e);
-        }
+        }finally{pendingSelections.delete(request);}
     }
 
     function release(){
@@ -344,6 +354,7 @@ export function start(canvas,host) {
         if(data.type==='select')select(data.id,data.request);
         if(data.type==='preload' && Array.isArray(data.ids))preload(data.ids);
         if(data.type==='release')release();
+        if(data.type==='viewport' && Number.isFinite(data.leftPadding)){leftPadding=data.leftPadding;resize();}
         if(data.type==='fps' && Number.isFinite(data.value))frameLimit=Math.max(1,data.value||60);
         if(data.type==='motion' && typeof data.value==='boolean'){moving=data.value;if(!moving && active && warp && elapsed<warp.actorStart)elapsed=warp.end;redraw();}
     }

@@ -90,7 +90,11 @@ it("首页建宿主并预热；选人页显示时开动画、隐藏时停动画"
   expect(sent.at(-1)).toEqual({ type: "select", id: "artanis", request: 1 });
 
   act(() => api!.setRect({ left: 10, top: 20, width: 300, height: 400 }));
-  expect(host.querySelector(".ss-stage-host")?.getAttribute("data-hidden")).toBeNull();
+  const stageHost = host.querySelector<HTMLElement>(".ss-stage-host");
+  expect(stageHost?.getAttribute("data-hidden")).toBeNull();
+  expect(stageHost?.style.left).toBe("0px");
+  expect(stageHost?.style.width).toBe("310px");
+  expect(sent.at(-2)).toEqual({ type: "viewport", leftPadding: 10 });
   expect(sent.at(-1)).toEqual({ type: "motion", value: true });
   act(() => api!.setRect(null));
   expect(host.querySelector(".ss-stage-host")?.getAttribute("data-hidden")).toBe("");

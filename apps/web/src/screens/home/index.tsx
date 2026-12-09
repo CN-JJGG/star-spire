@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
 import { AssetImage, curtain, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
 import { inWebViewShell, openExternal } from "../../ui";
+import { quitApplication } from "../../ui/external";
 import { showNotice } from "../../ui/notify";
 import { useAudio } from "../../audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
@@ -310,7 +311,10 @@ export default function HomeScreen() {
       en: inWebViewShell() ? "Open wiki in browser" : "Open wiki in a new tab",
       run: () => void openWiki(),
     },
-    { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => window.close() },
+    { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => quitApplication(() => showNotice(
+      local("此标签页无法由网页自动关闭，请使用浏览器的关闭标签页按钮。", "This tab cannot close itself. Close it using your browser."),
+      local("退出", "Exit"),
+    )) },
   ];
 
   return (
