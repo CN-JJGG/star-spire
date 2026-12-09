@@ -318,38 +318,531 @@ def _void_spawn_overlay(text, map_id):
         raise ValueError('Enemy replenishment caps changed in ' + map_id)
     return text
 
-# Transform explicit wave consumers so they receive the complete batch.
+# If the next statement consumes the whole group, pass the combined batch directly.
+# Other triggers rely on the engine's last-created state and must make one native call.
 _VOID_MAP_CREATE = (
-    r'(?m)^[ \t]*(?P<create>UnitCreate|libNtve_gf_CreateUnitsWithDefaultFacing|'
-    r'libNtve_gf_CreateUnitsAtPoint2)\((?P<args>[^\r\n]*)\);\r?\n'
+    r'(?m)^(?P<indent>[ \t]*)(?P<create>UnitCreate|libNtve_gf_CreateUnitsWithDefaultFacing|'
+    r'libNtve_gf_CreateUnitsAtPoint2|libNtve_gf_UnitCreateFacingPoint)\((?P<args>[^\r\n]*)\);\r?\n'
 )
-_VOID_WAVE_CREATION = re.compile(
-    _VOID_MAP_CREATE + r'(?P<use>[ \t]*AIAttackWaveUseGroup\([^\r\n]*?, )UnitLastCreatedGroup\(\)\);'
+_VOID_GROUP_CREATION = re.compile(
+    _VOID_MAP_CREATE + r'(?P<gap>(?:[ \t]*(?://[^\r\n]*)?\r?\n)*)'
+    r'(?P<use>(?P=indent)(?!//)[^\r\n]*\bUnitLastCreatedGroup\(\)[^\r\n]*;)'
 )
-_VOID_SINGLE_ATTACK_CREATION = re.compile(
-    _VOID_MAP_CREATE + r'(?P<use>[ \t]*(?:UnitGroupAdd\(lv_attackGroup, |AISetUnitSuicide\())'
-    r'UnitLastCreated\(\)(?P<end>\);|, true\);)'
+_VOID_GROUP_RECEIVER = re.compile(
+    r'^\s*(?:\w+(?:\[[^\]]+\]|\.\w+)*\s*(?:\+?=)(?!=)|'
+    r'(?:AIAttackWaveUseGroup|AISetGroup\w*|UnitGroup\w+|lib\w+_gf_(?:CreateDropPod|AddUnitGroupToUnitGroup)|'
+    r'gf_AttackwithUnburrowingUnits)\()'
 )
+_VOID_NEXT_STATEMENT = re.compile(r'(?:\s|//[^\n]*\n)*([^\r\n]*)')
+_VOID_MAP_COMPANION = re.compile(r'^(?:ai[0-9a-f]{8}|SpireEssenceRace)\.galaxy$', re.IGNORECASE)
+_VOID_FUNCTION = re.compile(r'(?ms)^(?P<head>(?:bool|void) \w+\s*\([^\n]*\) \{\n)(?P<body>.*?)(?=^\})')
 
 
-def _void_wave_production(text, map_id):
-    def batch(match):
+def _void_native_rift_waves(text):
+    def patch(match):
+        body = match['body']
+        if 'auto_gf_IntroVoidRiftEventSpawning_TriggerFunc' in match['head']:
+            first = '    UnitGroupAdd(gv_cinematicTempUnits, UnitLastCreated());'
+            if body.count(first) != 1:
+                raise ValueError('The Host introduction rift changed')
+            return match['head'] + body.replace('UnitLastCreated()', 'lv_unit').replace(
+                first.replace('UnitLastCreated()', 'lv_unit'), '    lv_unit = UnitLastCreated();\n' +
+                first.replace('UnitLastCreated()', 'lv_unit'))
+        requests = r'(?m)^(\s*)AIAttackWaveAddUnits(4?)\(([^\r\n]+)\);'
+        if not re.search(requests, body):
+            return match[0]
+        sends = r'(?m)^([ \t]*)AIAttackWaveSend\((\w+), ([^\r\n]+)\);'
+        owners = set(re.findall(r'AIAttackWaveSend\((\w+),', body))
+        if len(owners) != 1:
+            raise ValueError('Void rift wave owner changed: ' + match['head'].strip())
+        owner = owners.pop()
+        body = re.sub(requests, lambda m: (
+            f"{m[1]}SpireVoidHostRiftAdd{'Four' if m[2] else 'Difficulty'}({owner}, {m[3]}, spireRiftBatch);"
+        ), body)
+        if 'WaveLastCreated()' in body:
+            local = '    wave spireRiftWave;\n'
+            lhs = 'spireRiftWave = '
+            body = body.replace('WaveLastCreated()', 'spireRiftWave')
+        else:
+            local = lhs = ''
+        destination = 'PointFromId(1521)' if 'gf_AddUnitsAndSendBigWave' in match['head'] else 'null'
+        body = re.sub(sends, lambda m: (
+            f"{m[1]}{lhs}SpireVoidHostRiftSend({m[2]}, {m[3]}, spireRiftBatch, {destination});"
+            f"\n{m[1]}spireRiftBatch = UnitGroupEmpty();"
+        ), body)
+        return match['head'] + '    unitgroup spireRiftBatch = UnitGroupEmpty();\n' + local + body
+
+    text = _VOID_FUNCTION.sub(patch, text)
+    shade = '    UnitBehaviorAdd(EventUnitProgressUnit(), "VoidShade", EventUnit(), 1);'
+    return text.replace(shade, '    if (UnitIsAlive(EventUnitProgressUnit())) {\n' +
+                        '    ' + shade + '\n        SpireVoidHostRiftRemember(EventUnitProgressUnit());\n    }')
+
+
+def _void_into_rift_spawns(text):
+    create = re.compile(
+        r'(?m)^(?P<indent>[ \t]*)libNtve_gf_CreateUnitsWithDefaultFacing'
+        r'\(1, (?P<args>[^\n]+)\);\n(?P=indent)'
+        r'UnitCreateEffectUnit\((?P<anchor>[^,]+), "VoidRiftTrainSet", UnitLastCreated\(\)\);\n'
+        r'(?P<follow>(?:(?P=indent)[^\n]*UnitLastCreated(?:Group)?\(\)[^\n]*\n)+)'
+    )
+
+    def patch(match):
+        body, count = create.subn(
+            lambda m: (
+                f"{m['indent']}spireRiftBirth = SpireVoidSpawnFromNativeRift({m['anchor']}, {m['args']});\n"
+                + m['follow'].replace(
+                    'gf_S1ActivateGenericEnemyScriptedAI(UnitLastCreated());',
+                    'if (UnitGroupCount(spireRiftBirth,c_unitCountAlive) > 0) { '
+                    'if (spireVoidActive) { SpireVoidWatchAssault(spireRiftBirth,gv_pLAYER_01_USER,null,null,3); } '
+                    'else { gf_S1ActivateGenericEnemyScriptedAI(UnitGroupUnitFromEnd(spireRiftBirth,1)); } }'
+                ).replace('UnitLastCreatedGroup()', 'spireRiftBirth')
+            ), match['body']
+        )
+        if match['head'].startswith('void gf_NarudRiftSpawnUnitType '):
+            launch = ('        AIAttackWaveUseGroup(gv_pLAYER_04_NARUD, lv_attackGroup);')
+            if body.count(launch) != 1:
+                raise ValueError('Narud rift dispatch changed')
+            body = body.replace('            AIAttackWaveSetTargetPoint(gv_pLAYER_04_NARUD, PointFromId(444));',
+                '            AIAttackWaveSetTargetPoint(gv_pLAYER_04_NARUD, PointFromId(444));\n'
+                '            SpireVoidWatchAssault(lv_attackGroup,gv_pLAYER_01_USER,null,PointFromId(444),8);')
+            body = body.replace('            AIAttackWaveSetTargetPoint(gv_pLAYER_04_NARUD, PointFromId(445));',
+                '            AIAttackWaveSetTargetPoint(gv_pLAYER_04_NARUD, PointFromId(445));\n'
+                '            SpireVoidWatchAssault(lv_attackGroup,gv_pLAYER_01_USER,null,PointFromId(445),8);')
+            create_group = ('            libNtve_gf_CreateUnitsWithDefaultFacing(1, lp_unitType, 0, gv_pLAYER_04_NARUD, lv_attackGatherPoint);\n'
+                            '            UnitGroupAdd(lv_attackGroup, UnitLastCreated());\n'
+                            '            UnitGroupAdd(gv_narudRiftSpawnGroup, UnitLastCreated());')
+            if body.count(create_group) != 1:
+                raise ValueError('Narud rift spawn changed')
+            body = body.replace(create_group,
+                '            spireRiftBirth = SpireVoidCreateCappedWaveBatch(1,lp_unitType,gv_pLAYER_04_NARUD,lv_attackGatherPoint,gv_narudRiftSpawnGroup,gv_narudRiftSpawnCap);\n'
+                '            UnitGroupAddUnitGroup(lv_attackGroup,spireRiftBirth);\n'
+                '            UnitGroupAddUnitGroup(gv_narudRiftSpawnGroup,spireRiftBirth);')
+            count += 1
+        if not count:
+            return match[0]
+        return match['head'] + '    unitgroup spireRiftBirth;\n' + body
+
+    return _VOID_FUNCTION.sub(patch, text)
+
+
+def _void_gates_nydus(text):
+    guards = re.compile(
+        r'libNtve_gf_CreateUnitsAtPoint2\(1, ("\w+"), 0, gv_p10_ZERG_WHITEHIVE, '
+        r'UnitGetPosition\((gv_nydusOBJ0[123])\)\);\r?\n'
+        r'[ \t]*AISetUnitScriptControlled\(UnitLastCreated\(\), true\);'
+    )
+    text, count = guards.subn(lambda m: (
+        f'SpireVoidNydusBatch({m[2]}, {m[1]}, 1, libNtve_gf_DifficultyValueInt(9, 9, 11, 12), true);'
+    ), text)
+    if count != 9:
+        raise ValueError('Gates of Hell objective worm production changed')
+    legacy_gate = (
+        r'if \(!\(\(UnitGroupCount\(UnitGroup\("Zergling", gv_p10_ZERG_WHITEHIVE, '
+        r'RegionFromId\((?:74|73|61)\), [^\r\n]+ <= libNtve_gf_DifficultyValueInt\(4, 4, 6, 6\)\)\)\) \{'
+    )
+    text, gates = re.subn(legacy_gate, lambda m: 'if (!spireVoidActive && ' + m[0][4:], text)
+    if gates != 3:
+        raise ValueError('Gates of Hell objective worm formation gates changed')
+    original = ('libNtve_gf_CreateUnitsAtPoint2(lv_packSize, lv_type, 0, lv_player, UnitGetPosition(lv_nydusWorm));\n'
+                '                libNtve_gf_AddUnitGroupToUnitGroup(UnitLastCreatedGroup(), lv_waveUnits);')
+    updated = ('UnitGroupAddUnitGroup(lv_waveUnits, SpireVoidNydusBatch(lv_nydusWorm, lv_type, '
+               'lv_packSize, 2 * lv_packs * lv_packSize, false));')
+    if text.count(original) != 1:
+        raise ValueError('Gates of Hell roaming worm production changed')
+    send = ('        AIAttackWaveSetTargetPlayer(gv_p10_ZERG_WHITEHIVE, PlayerGroupSingle(gv_p01_USER));\n'
+            '        AIAttackWaveUseGroup(gv_p10_ZERG_WHITEHIVE, lv_waveUnits);\n'
+            '        AIAttackWaveSend(gv_p10_ZERG_WHITEHIVE, 0, false);')
+    if text.count(send) != 1:
+        raise ValueError('Gates of Hell roaming worm dispatch changed')
+    return text.replace(original, updated).replace(send,
+        '        if (UnitGroupCount(lv_waveUnits, c_unitCountAlive) > 0) {\n'
+        '            SpireVoidWatchAssault(lv_waveUnits,gv_p01_USER,null,null,6);\n'
+        + ''.join('    ' + line + '\n' for line in send.splitlines()) + '        }')
+
+
+def _void_essence_stream(text):
+    def patch(match):
+        if 'auto_gf_S2_SpawnStreamingWaveUnit_TriggerFunc' not in match['head']:
+            return match[0]
+        body = match['body']
+        old = '        libNtve_gf_CreateUnitsAtPoint2(lp_qTY, lp_uNIT_TYPE, 0, lp_pLAYER, lp_sPAWN_POINT);'
+        if body.count(old) != 1 or body.count('UnitLastCreatedGroup()') != 5:
+            raise ValueError('The Essence of Eternity stream production changed')
+        new = '''        if (spireVoidActive) {
+            if (lp_sPAWN_POINT == PointFromId(358)) { spireRiftStock = gv_rageWaveGroup[1]; }
+            else if (lp_sPAWN_POINT == PointFromId(359)) { spireRiftStock = gv_rageWaveGroup[2]; }
+            else if (lp_sPAWN_POINT == PointFromId(357)) { spireRiftStock = gv_rageWaveGroup[3]; }
+            else if (lp_sPAWN_POINT == PointFromId(356)) { spireRiftStock = gv_rageWaveGroup[4]; }
+            if (spireRiftStock != null) {
+                lp_qTY = MinI(lp_qTY, SpireVoidSpawnCap(gv_rageWaveUnitCap) - SpireVoidLiveStock(spireRiftStock, c_playerAny));
+            }
+            if (SpireVoidHostile(lp_pLAYER)) { lp_qTY = SpireVoidSpecialSpawnRoom(lp_qTY); }
+            if (lp_qTY <= 0) { return true; }
+        }
+        spireRiftBatch = SpireVoidCreateWaveBatch(lp_qTY, lp_uNIT_TYPE, 0, lp_pLAYER, lp_sPAWN_POINT, 0.0, 2, true);
+        if (SpireVoidHostile(lp_pLAYER)) { SpireVoidTrackSpecialGroup(spireRiftBatch); }'''
+        dispatch = '        AIAttackWaveSend(lp_pLAYER, FixedToInt(lp_dELAY), false);'
+        body = body.replace(dispatch, '        SpireVoidWatchAssault(spireRiftBatch,APRG_GetPrimaryPlayer(),'
+                            'gv_kERRIGAN,null,MaxI(8,FixedToInt(lp_dELAY) + 5));\n' + dispatch)
+        return (match['head'] + '    unitgroup spireRiftStock;\n    unitgroup spireRiftBatch;\n'
+                + body.replace(old, new).replace('UnitLastCreatedGroup()', 'spireRiftBatch'))
+
+    updated = _VOID_FUNCTION.sub(patch, text)
+    if updated == text:
+        raise ValueError('The Essence of Eternity stream trigger missing')
+    return updated
+
+
+def _void_amon_chasms(text):
+    remember = '    UnitGroupAdd(spireAmonRiftStock[index][role], u);'
+    stock = 'unitgroup[8][13] spireAmonRiftStock;'
+    if text.count(remember) != 1 or text.count(stock) != 1:
+        raise ValueError("Amon's Fall chasm stock registration changed")
+    text = text.replace(stock, stock + '\nunitgroup[8][13] spireAmonRiftLive;')
+    text = text.replace('SpireAmonRiftRole(UnitGetType(', 'SpireAmonRiftRole(SpireVoidMissionOriginalType(')
+    text = text.replace(remember, remember + '''
+    if (spireAmonRiftLive[index][role] == null) { spireAmonRiftLive[index][role] = UnitGroupEmpty(); }
+    UnitGroupAdd(spireAmonRiftLive[index][role],u);''')
+    entry = 'void gf_OrderVoidChasmtoSpawnUnit (int lp_index, int lp_unitType) {'
+    helper = '''void SpireAmonChasmCreate(int index, int role, string kind) {
+    unit chasm = gv_voidChasm[index].lv_unit;
+    int owner = UnitGetOwner(chasm);
+    int cap = 1;
+    int slot = 1;
+    unitgroup waveUnits;
+    unit created;
+    point at;
+    if (!UnitIsAlive(chasm)) { return; }
+    if (role != ge_PRESET_ShadowUnit_ShadowOverseer) {
+        cap = 0;
+        while (slot <= 5 && cap == 0) {
+            if (gv_voidChasm[index].lv_unitTypes[slot] == role) {
+                cap = SpireVoidSpawnCap(gv_voidChasm[index].lv_unitCounts[slot]);
+            }
+            slot = slot + 1;
+        }
+    }
+    if (cap == 0 || (spireAmonRiftLive[index][role] != null && SpireVoidLiveStock(spireAmonRiftLive[index][role],owner) >= cap)) { return; }
+    if (SpireVoidSpecialSpawnRoom(1) == 0) { return; }
+    at = RegionRandomPoint(gv_voidChasm[index].lv_spawnRegion);
+    waveUnits = SpireVoidCreateWaveBatch(1,kind,0,owner,at,0.0,2,false);
+    created = UnitGroupUnitFromEnd(waveUnits,1);
+    if (created == null) { return; }
+    SpireVoidTrackSpecialGroup(waveUnits);
+    SpireAmonRiftRemember(index,role,created);
+    UnitSetCustomValue(created,0,2.0);
+    AISetUnitScriptControlled(created,true);
+    UnitGroupAdd(gv_voidChasm[index].lv_spawnedUnits,created);
+    UnitCreateEffectUnit(chasm,"UmbraSpireSpawnShadowOfTheVoidCUSet",created);
+    if (UnitHasBehavior(created,"Precursor")) { UnitBehaviorSetDurationRemaining(created,"Precursor",4.0); }
+    libNtve_gf_AICast(created,OrderTargetingPoint(AbilityCommand("attack",0),RegionRandomPoint(gv_voidChasm[index].lv_spawnRegion)));
+}
+
+'''
+    if text.count(entry) != 1:
+        raise ValueError("Amon's Fall chasm entry changed")
+    text = text.replace(entry, helper + entry)
+    native = (
+        r'(?m)^        (UnitIssueOrder\(gv_voidChasm\[lp_index\]\.lv_unit, '
+        r'OrderTargetingPoint\(AbilityCommand\("UmbraSpireSpawnShadowOfTheVoid(\w+)",[^\r\n]+);$'
+    )
+    text, count = re.subn(native, lambda m: (
+        '        if (spireVoidActive && SpireVoidHostile(UnitGetOwner(gv_voidChasm[lp_index].lv_unit))) {\n'
+        f'            SpireAmonChasmCreate(lp_index, lp_unitType, "{m[2]}");\n'
+        '        }\n        else {\n'
+        f'            {m[1]};\n'
+        '        }'
+    ), text)
+    if count != 13:
+        raise ValueError("Amon's Fall native chasm spells changed")
+    dispatch = '    AIAttackWaveUseGroup(gv_pLAYER_04_AMON, lv_attackGroup);'
+    if text.count(dispatch) != 1:
+        raise ValueError("Amon's Fall chasm dispatch changed")
+    return text.replace(dispatch,
+        '    SpireVoidWatchAssault(lv_attackGroup,gv_voidChasm[lp_index].lv_currentTarget,null,null,10);\n' + dispatch)
+
+
+def _void_campaign_nydus(text, map_id):
+    def replace_once(source, anchor, value):
+        if source.count(anchor) != 1:
+            raise ValueError('Nydus spawn anchor changed in ' + map_id)
+        return source.replace(anchor, value)
+
+    if map_id == 'ap_all_in':
+        def all_in(match):
+            if not match['head'].startswith('void gf_SpawnUnitsFromNydus '):
+                return match[0]
+            body = match['body']
+            create = ('    libNtve_gf_UnitCreateFacingPoint(lp_qty, lp_type, 0, gv_pLAYER_ZERG_MAIN, '
+                      'libNtve_gf_PointOffsetTowardsPoint(UnitGetPosition(lp_nydus), 1.0, UnitGetPosition(gv_artifact)), UnitGetPosition(gv_artifact));')
+            new = '''    if (!UnitIsAlive(lp_nydus)) { return; }
+    if (spireVoidActive) {
+        spireNydusStock = SpireVoidNydusStock(lp_nydus);
+        lp_qty = SpireVoidSpecialSpawnRoom(SpireVoidLimitSpawnBatch(lp_qty,29,spireNydusStock));
+        if (lp_qty <= 0) { return; }
+    }
+    auto56D3AD49_g = SpireVoidCreateFacingPointBatch(lp_qty, lp_type, 0, gv_pLAYER_ZERG_MAIN, libNtve_gf_PointOffsetTowardsPoint(UnitGetPosition(lp_nydus), 1.0, UnitGetPosition(gv_artifact)), UnitGetPosition(gv_artifact), true);
+    if (spireNydusStock != null) {
+        UnitGroupAddUnitGroup(spireNydusStock,auto56D3AD49_g);
+        SpireVoidTrackSpecialGroup(auto56D3AD49_g);
+    }'''
+            body = replace_once(body, create + '\n    auto56D3AD49_g = UnitLastCreatedGroup();', new)
+            body = replace_once(body, 'AISetGroupSuicide(UnitLastCreatedGroup(), true);',
+                                'AISetGroupSuicide(auto56D3AD49_g, true);\n'
+                                '    SpireVoidWatchAssault(auto56D3AD49_g,APRG_GetPrimaryPlayer(),gv_artifact,null,5);')
+            return match['head'] + '    unitgroup spireNydusStock;\n' + body
+
+        updated = _VOID_FUNCTION.sub(all_in,text)
+        if updated == text:
+            raise ValueError('All In Nydus production missing')
+        return updated
+    if map_id == 'ap_belly_of_the_beast':
+        text = replace_once(text, 'UnitGroupCount(gv_nydusSpawnedCreatures, c_unitCountAlive) < 60',
+                            'UnitGroupCount(gv_nydusSpawnedCreatures, c_unitCountAlive) < SpireVoidSpawnCap(60)')
+        text = replace_once(text, 'UnitGroupCount(gv__2NydusKillTeamSwarmlings, c_unitCountAlive) < 40',
+                            'UnitGroupCount(gv__2NydusKillTeamSwarmlings, c_unitCountAlive) < SpireVoidSpawnCap(40)')
+        text = replace_once(text, 'autoABAA533D_n = gv__2NydusKillTeamSwarmlingSpawnAmt;',
+                            'autoABAA533D_n = SpireVoidLimitSpawnBatch(gv__2NydusKillTeamSwarmlingSpawnAmt,40,gv__2NydusKillTeamSwarmlings);')
+        anchor = ('libNtve_gf_CreateUnitsAtPoint2(lv_countperpack, lv_type, 0, gv_p2_ZERG, PointWithOffsetPolar(UnitGetPosition(lv_unit), 0.5, 270.0));'
+                  '\n                auto641429F7_g = UnitLastCreatedGroup();')
+        return replace_once(text, anchor,
+                            'auto641429F7_g = SpireVoidCreateCappedWaveBatch(lv_countperpack, lv_type, gv_p2_ZERG, '
+                            'PointWithOffsetPolar(UnitGetPosition(lv_unit), 0.5, 270.0), gv_nydusSpawnedCreatures, 60);\n'
+                            '                SpireVoidWatchAssault(auto641429F7_g,gv_p1_USER,null,null,8);')
+    if map_id == 'ap_whispers_of_doom':
+        def whispers(match):
+            if not match['head'].startswith('bool gt_NydusSpawnRumble_Func '):
+                return match[0]
+            body = match['body'].replace('UnitLastCreatedGroup()', 'spireNydusBatch')
+            pattern = (r'libNtve_gf_CreateUnitsAtPoint2\((7, "Zergling"|1, "Roach"), 0, gv_p3_ZERG, '
+                       r'(PointWithOffsetPolar\(UnitGetPosition\(lv_nydusUnit\), 0.5, 270.0\))\);')
+            body, count = re.subn(pattern, r'spireNydusBatch = SpireVoidCreateCappedWaveBatch(\1, gv_p3_ZERG, \2, gv_nydusTotalSpawnlings, 50);', body)
+            if count != 2:
+                raise ValueError('Whispers of Doom Nydus reinforcement changed')
+            launch = '            libNtve_gf_AddUnitGroupToUnitGroup(spireNydusBatch, gv_nydusTotalSpawnlings);'
+            body = body.replace(launch, launch + '\n'
+                '            SpireVoidWatchAssault(spireNydusBatch,APRG_GetPrimaryPlayer(),null,RegionGetCenter(RegionFromId(127)),7);')
+            return match['head'] + '    unitgroup spireNydusBatch;\n' + body
+
+        updated = _VOID_FUNCTION.sub(whispers,text)
+        if updated == text:
+            raise ValueError('Whispers of Doom Nydus production missing')
+        return updated
+    transport = (r'gv_nydusWorms\[lv_i\]\.lv_unit' if map_id == 'ap_flashpoint' else r'lv_nydusWorm')
+    pattern = (rf'(?m)^(?P<indent>[ \t]*)UnitCargoCreate\((?P<args>{transport}, [^\r\n]+)\);\n'
+               r'(?P<groups>(?:(?P=indent)UnitGroupAddUnitGroup\([^\n]+, UnitCargoLastCreatedGroup\(\)\);\n)+)')
+
+    def nydus_cargo(match):
         args = match['args']
+        if map_id == 'ap_flashpoint':
+            start = args.index('libNtve_gf_DifficultyValueInt(')
+            args = args[:start] + 'SpireVoidSpawnCap(' + args[start:] + ')'
+        group_lines = match['groups'].splitlines(keepends=True)
+        if len(group_lines) == 1:
+            return group_lines[0].replace('UnitCargoLastCreatedGroup()', f'SpireVoidCreateNydusCargo({args})')
+        first = re.fullmatch(r'\s*UnitGroupAddUnitGroup\((\w+), UnitCargoLastCreatedGroup\(\)\);\n', group_lines[0])
+        if first is None or len(group_lines) != 2:
+            raise ValueError('Unexpected Nydus cargo group readers in ' + map_id)
+        return (f"{match['indent']}spireNydusCargo = SpireVoidCreateNydusCargo({args});\n"
+                + match['groups'].replace('UnitCargoLastCreatedGroup()', 'spireNydusCargo'))
+
+    text, count = re.subn(pattern, nydus_cargo, text)
+    if map_id == 'ap_flashpoint':
+        if count != 2:
+            raise ValueError('Flashpoint Nydus cargo changed')
+    else:
+        if count != 3:
+            raise ValueError("Amon's Reach Nydus cargo changed")
+        anchor = 'bool auto_gf_CreateNydusWormAtPoint_TriggerFunc (bool testConds, bool runActions) {'
+        text = replace_once(text, anchor, anchor + '\n    unitgroup spireNydusCargo;')
+        unload = '            UnitIssueOrder(lv_nydusWorm, Order(AbilityCommand("NydusWormTransport", 1)), c_orderQueueReplace);'
+        text = replace_once(text, unload, unload + '\n'
+            '            SpireVoidWatchAssault(lv_attackGroup,gv_pLAYER_01_USER,null,RegionGetCenter(lp_cargoAttackTarget),7);')
+    return text
+
+
+_VOID_CAMPAIGN_NYDUS = frozenset({'ap_all_in','ap_belly_of_the_beast','ap_whispers_of_doom','ap_flashpoint','ap_amon_s_reach'})
+
+
+def _void_leviathan_spawns(text, map_id):
+    if map_id == 'ap_shatter_the_sky':
+        old = 'auto628E72CC_n = lv_mutaSpewSize;'
+        new = ('auto628E72CC_n = SpireVoidLimitSpawnBatch(lv_mutaSpewSize, gv_mutaSpawnMax, '
+               'gv_mutaDefenders[FixedToInt(UnitGetCustomValue(lp_spawner, 0))]);')
+        if text.count(old) != 1:
+            raise ValueError('Shatter the Sky vent burst size changed')
+        text = text.replace(old,new)
+    groups = r'gv_leviathan(?:Mutas|BLords|MutaGroup)'
+    text, count = re.subn(
+        rf'(UnitGroupCount\({groups}, c_unitCountAlive\) < )(libNtve_gf_DifficultyValueInt\([^()]+\))',
+        r'\1SpireVoidSpawnCap(\2)', text,
+    )
+    if count != (1 if map_id == 'ap_shatter_the_sky' else 2):
+        raise ValueError('Leviathan summon caps changed in ' + map_id)
+    return text
+
+
+def _void_register_ai_stock(text, objects):
+    from xml.etree import ElementTree as ET
+
+    if not objects.is_file():
+        return text
+    roles = set()
+    for placed in ET.parse(objects).iter('ObjectUnit'):
+        owner, kind = placed.get('Player', '0'), placed.get('UnitType', '')
+        if owner.isdecimal() and 0 < int(owner) < 16 and re.fullmatch(r'[A-Za-z0-9_]+', kind):
+            if any(entry.get('Value', '0') != '0' for entry in placed.findall('AIRebuild')):
+                roles.add((int(owner), kind))
+    if not roles:
+        return text
+    return re.sub(
+        r'(?m)^([ \t]*)InitCustomAI\(\);',
+        lambda m: '\n'.join(
+            [f'{m[1]}SpireVoidRegisterAIStock({owner}, "{kind}");' for owner, kind in sorted(roles)] + [m[0]]
+        ), text, count=1
+    )
+
+
+_VOID_TIMED_ASSAULT_MAPS = frozenset({
+    'ap_the_host', 'ap_death_from_above', 'ap_planetfall', 'ap_steps_of_the_rite',
+    'ap_rak_shir', 'ap_salvation', 'ap_old_soldiers', 'ap_hand_of_darkness',
+    'ap_forbidden_weapon', 'ap_harbinger_of_oblivion', 'ap_temple_of_unification',
+    'ap_shatter_the_sky',
+})
+
+_VOID_SCRIPTED_DEFENSE_WAVES = {
+    'ap_the_crucible': ('    lv_attackGroup = lp_attackGroup;', 'lv_attackGroup'),
+    'ap_last_stand': ('    autoCBCCB96B_g = gv_nextAttackWave[lp_region];', 'gv_nextAttackWave[lp_region]'),
+}
+
+
+_VOID_PHASE_ASSAULT_MAPS = {
+    'ap_maw_of_the_void': (
+        'gt_ObjectiveRipFieldGeneratorsUpdate_Func', '    TriggerExecute(gt_ObjectiveRipFieldGeneratorsCreateQ, true, false);',
+        '    if (gv_destroyedRipGenerators > 0) { SpireVoidUnlockAssaultAfter(90); }', False),
+    'ap_supernova': (
+        'gt_TransmissionP04BaseDestroyedQ_Func',
+        '    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(gv_LOCATION_ID_MIDDLE_BASE);',
+        '    SpireVoidUnlockAssaultAfter(120);', False),
+    'ap_engine_of_destruction': (
+        'gt_P04BaseDestroyed_Func', '        gv_baseDestroyedP04 = true;',
+        '        SpireVoidUnlockAssaultAfter(90);', False),
+    'ap_templar_s_charge': (
+        'gt_IntroCleanup_Func', '    return true;',
+        '    SpireVoidUnlockAssaultAfter(180);', True),
+    'ap_unsealing_the_past': (
+        'gt_MidCleanup_Func', '    libVCMI_gf_CinematicModeCampaign(false, lv_fadeDuration, false);',
+        '    SpireVoidUnlockAssaultAfter(180);', False),
+}
+
+
+def _void_phase_assault(text, map_id):
+    function, anchor, action, air_only = _VOID_PHASE_ASSAULT_MAPS[map_id]
+    text = text.replace('\r\n', '\n')
+
+    def patch(match):
+        if not match['head'].startswith(f'bool {function} '):
+            return match[0]
+        body = match['body']
+        if anchor == '    return true;':
+            if not body.rstrip().endswith(anchor.strip()):
+                raise ValueError('Void Curse intro cleanup exit changed in ' + map_id)
+            before, _, after = body.rpartition(anchor)
+            body = before + action + '\n' + anchor + after
+        else:
+            if body.count(anchor) != 1:
+                raise ValueError('Void Curse assault unlock anchor changed in ' + map_id)
+            body = body.replace(anchor, anchor + '\n' + action)
+        return match['head'] + body
+
+    patched = _VOID_FUNCTION.sub(patch, text)
+    if patched == text or patched.count('    InitTriggers();') != 1:
+        raise ValueError('Void Curse assault phase initialization changed in ' + map_id)
+    return patched.replace('    InitTriggers();',
+                           f'    SpireVoidSetAssaultPhase({str(air_only).lower()});\n    InitTriggers();')
+
+
+def _void_assault_policy(text, map_id):
+    if map_id in _VOID_PHASE_ASSAULT_MAPS:
+        return _void_phase_assault(text, map_id)
+    scripted = map_id in _VOID_SCRIPTED_DEFENSE_WAVES
+    if map_id in _VOID_TIMED_ASSAULT_MAPS:
+        policy = '180, false, false'
+    elif scripted:
+        policy = '0, true, true'
+    elif map_id == 'ap_in_utter_darkness':
+        policy = '0, true, false'
+    else:
+        return text
+    entry = '    InitTriggers();'
+    if text.count(entry) != 1:
+        raise ValueError('Void Curse assault policy initialization changed in ' + map_id)
+    text = text.replace(entry, f'    SpireVoidSetAssaultPolicy({policy});\n' + entry)
+    if scripted:
+        dispatch, group = _VOID_SCRIPTED_DEFENSE_WAVES[map_id]
+        if text.count(dispatch) != 1:
+            raise ValueError('Void Curse defense dispatch changed in ' + map_id)
+        reinforcement = f'    SpireVoidReinforceScriptedDefense({group});'
+        if map_id == 'ap_the_crucible':
+            text = text.replace(dispatch, dispatch + '\n' + reinforcement)
+        else:
+            text = text.replace(dispatch, reinforcement + '\n' + dispatch)
+    return text
+
+
+def _void_wave_production(text, map_id, *, companion=False):
+    if not companion:
+        text = _void_assault_policy(text, map_id)
+    if map_id == 'ap_the_host' or (map_id == 'ap_into_the_void' and companion):
+        text = _void_native_rift_waves(text.replace('\r\n', '\n'))
+    if map_id == 'ap_into_the_void' and not companion:
+        text = _void_into_rift_spawns(text.replace('\r\n', '\n'))
+    if map_id == 'ap_gates_of_hell' and not companion:
+        text = _void_gates_nydus(text.replace('\r\n', '\n'))
+    if map_id == 'ap_the_essence_of_eternity' and not companion:
+        text = _void_essence_stream(text.replace('\r\n', '\n'))
+    if map_id == 'ap_amon_s_fall' and not companion:
+        text = _void_amon_chasms(text.replace('\r\n', '\n'))
+    if map_id in _VOID_CAMPAIGN_NYDUS and not companion:
+        text = _void_campaign_nydus(text.replace('\r\n', '\n'), map_id)
+    if map_id in {'ap_shatter_the_sky', 'ap_all_in'} and not companion:
+        text = _void_leviathan_spawns(text, map_id)
+    def batch(match, mixed):
+        args = match['args']
+        if match['create'] == 'libNtve_gf_UnitCreateFacingPoint':
+            return f'SpireVoidCreateFacingPointBatch({args}, {str(mixed).lower()})'
         if match['create'] == 'libNtve_gf_CreateUnitsWithDefaultFacing':
             args += ', 0.0, 1'
         elif match['create'] == 'libNtve_gf_CreateUnitsAtPoint2':
             args += ', 0.0, 2'
         else:
             args += ', 0'
-        return f'SpireVoidCreateWaveBatch({args})'
+        return f'SpireVoidCreateWaveBatch({args}, {str(mixed).lower()})'
 
-    def single(match):
-        if not match['args'].lstrip().startswith('1,'):
+    def group(match):
+        use = match['use']
+        if (use.count('UnitLastCreatedGroup()') != 1 or 'UnitLastCreated()' in use
+                or not _VOID_GROUP_RECEIVER.match(use)):
             return match[0]
-        return f"{match['use']}UnitGroupUnitFromEnd({batch(match)}, 1){match['end']}"
+        # A second nearby reader still needs the engine's original last-created group.
+        pos = match.end()
+        while (line := _VOID_NEXT_STATEMENT.match(text, pos))[1]:
+            statement = line[1].strip()
+            if statement.startswith(('}', 'UnitCreate(', 'libNtve_gf_CreateUnits', 'libNtve_gf_UnitCreateFacingPoint')):
+                break
+            if 'UnitLastCreated' in statement:
+                return match[0]
+            if '(' in statement:
+                break
+            pos = line.end()
+        return match['gap'] + use.replace('UnitLastCreatedGroup()', batch(match, True))
 
-    text = _VOID_WAVE_CREATION.sub(lambda m: f"{m['use']}{batch(m)});", text)
-    text = _VOID_SINGLE_ATTACK_CREATION.sub(single, text)
+    text = _VOID_GROUP_CREATION.sub(group, text)
+    text = re.sub(_VOID_MAP_CREATE, lambda m: f"{m['indent']}{batch(m, False)};\n", text)
+    text = re.sub(r'(?m)^([ \t]*)UnitCargoCreate\(', r'\1SpireVoidCreateCargo(', text)
+    text = re.sub(r'(?m)^([ \t]*)AIAddBully\(', r'\1SpireVoidAddAIBully(', text)
+    text = re.sub(r'(?m)^([ \t]*)UnitIssueOrder\((?=[^\r\n]*AbilityCommand\("(?:SuperWarpGateTrain(?:Void)?|VoidRiftTrain)",)',
+                  r'\1SpireVoidProductionOrder(', text)
     if map_id == 'ap_outbreak':
         empty = '    gv_infestedStructureGroup = UnitGroupEmpty();'
         opening = '    TriggerEnable(gt_ShowRemainingInfestedStructures, true);'
@@ -364,6 +857,12 @@ def _void_wave_production(text, map_id):
         )
         if changed != 1:
             raise ValueError('Outbreak infestation building group changed')
+    # Mission counters and scripted orders may still look up the original type.
+    text = re.sub(r'\bUnitGroup(Filter)?\((?!null\s*,)',
+                  lambda m: 'SpireVoidMissionGroup' + (m[1] or '') + '(', text)
+    text = re.sub(r'\bUnitGetType\((\w+|\w+\(\w*\))\)\s*(==|!=)\s*("[^"\n]+")',
+                  lambda m: ('!' if m[2] == '!=' else '') + f'SpireVoidMissionTypeMatches({m[1]}, {m[3]})',
+                  text)
     return text
 
 def compiled_map(source, maps_root):
@@ -770,7 +1269,16 @@ def _source_signature(source):
     if _has_rooted_tunnel_overlay(source):
         signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).append('rooted-crawler-tunnel-3')
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
-        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-1', 'void-wave-production-4'])
+        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-1', 'void-wave-production-13'])
+        if source.stem.lower() in _VOID_TIMED_ASSAULT_MAPS | _VOID_SCRIPTED_DEFENSE_WAVES.keys() | {'ap_in_utter_darkness'}:
+            signature['MapScript.galaxy'].append('void-assault-start-policy-1')
+        if source.stem.lower() in _VOID_PHASE_ASSAULT_MAPS:
+            signature['MapScript.galaxy'].append('void-assault-phase-1')
+        if 'Objects' in signature:
+            signature['MapScript.galaxy'].append(signature['Objects'][:2])
+        for member in signature:
+            if _VOID_MAP_COMPANION.fullmatch(member):
+                signature[member].append('void-wave-production-13')
     if source.name.lower() == 'ap_lab_rat.sc2map':
         signature['Objects'].append('lab-rat-free-flight-1')
     if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map'}:
@@ -822,6 +1330,7 @@ def _trigger_overlay_members(ui):
     bundled = Path(__file__).resolve().parent
     yield 'Base.SC2Data/Scripts/SpireVoidCurse.galaxy', bundled / 'SpireVoidCurse.galaxy'
     yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
+    yield 'Base.SC2Data/GameData/SpireVoidLegion.xml', bundled / 'SpireVoidLegion.xml'
     native = Path(__file__).with_name('slay_stukov_heart') / 'runtime'
     for member in ('Base.SC2Data/GameData/SlayStukovHeartRuntime.xml', 'Base.SC2Data/Scripts/SlayStukovHeart.galaxy'):
         yield member, native / member
@@ -1045,9 +1554,14 @@ def _compiled_document(source, target):
                     local_source.write_text(script, encoding='utf-8')
                 if source.suffix.lower() == '.sc2map' and name == 'MapScript.galaxy':
                     script = _campaign_dialogue(local_source.read_bytes())
-                    script = _void_wave_production(script.decode('utf-8'), source.stem.lower()).encode('utf-8')
+                    script = _void_wave_production(script.decode('utf-8'), source.stem.lower())
+                    script = _void_register_ai_stock(script, source / 'Objects').encode('utf-8')
                     local_source = work / 'CampaignDialogue.galaxy'
                     local_source.write_bytes(script)
+                if source.suffix.lower() == '.sc2map' and _VOID_MAP_COMPANION.fullmatch(name):
+                    script = _void_wave_production(local_source.read_text('utf-8'), source.stem.lower(), companion=True)
+                    local_source = work / name
+                    local_source.write_text(script, encoding='utf-8')
                 if ui and name in _IMPERIAL_STRINGS:
                     extra = ui / 'Imperial' / _IMPERIAL_STRINGS[name]
                     data = local_source.read_bytes().rstrip(b'\r\n') + b'\n' + extra.read_bytes()
