@@ -5,7 +5,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from . import difficulties, layout
+from . import difficulties, layout, save_archive
 
 
 def _text(data: dict, key: str) -> str:
@@ -14,16 +14,16 @@ def _text(data: dict, key: str) -> str:
 
 
 def saves() -> list[dict]:
-    runs = layout.runs_dir()
+    runs = layout.saves_dir()
     if not runs.is_dir():
         return []
-    folders = sorted((d for d in runs.iterdir() if d.is_dir()),
-                     key=lambda d: (d / "manifest.json").stat().st_mtime if (d / "manifest.json").is_file() else 0,
-                     reverse=True)
     items = []
-    for folder in folders:
+    for entry in runs.iterdir():
         try:
-            data = json.loads((folder / "manifest.json").read_bytes())
+            folder = save_archive.save_path(runs, entry.name)
+            manifest = folder / "manifest.json"
+            modified = manifest.stat().st_mtime_ns
+            data = json.loads(manifest.read_bytes())
             commander = _text(data, "commander_id")
             run_file = folder / "run.json"
             if not commander and run_file.is_file():
@@ -31,25 +31,26 @@ def saves() -> list[dict]:
                     commander = str(json.loads(run_file.read_bytes()).get("commander_id") or "")
                 except ValueError:
                     pass
-            items.append({
+            items.append((modified, {
                 "id": folder.name,
                 "name": data["save_name"],
                 "mode": data["game_mode"],
                 "player": _text(data, "player_name"),
+                "avatar": save_archive.saved_avatar(data),
                 "seed": _text(data, "run_seed"),
                 "lastPlayed": _text(data, "last_played_utc"),
                 "created": _text(data, "created_utc"),
                 "commander": commander,
-            })
+            }))
         except (OSError, ValueError, KeyError, TypeError):
             continue
-    return items
+    return [row for _, row in sorted(items, key=lambda entry: entry[0], reverse=True)]
 
 
 def slots(run_id: str) -> list[dict]:
-    folder = layout.runs_dir() / run_id
+    folder = save_archive.save_path(layout.saves_dir(), run_id)
     # 旅程不存在/没有存档目录时返回空列表：前端槽位列表本来就按「只有继续当前进度」渲染
-    if not run_id or "/" in run_id or "\\" in run_id or not (folder / "manifest.json").is_file():
+    if not (folder / "manifest.json").is_file():
         return []
     found = []
     for meta in (folder / "checkpoints").glob("*/slot.json"):

@@ -98,6 +98,10 @@ def generation_options(request):
     races = tuple(request["races"])
     selected = request.get("commander")
     validate_new_commander(selected)
+    from slay_commanders import COMMANDERS
+    avatar = request.get("avatar")
+    if avatar is not None and (not isinstance(avatar, str) or avatar not in COMMANDERS):
+        raise ValueError("请选择有效的玩家头像。")
     officer = selected if mode != "endless" else None
     if not officer and not races:
         raise ValueError("请至少启用一个种族。")
@@ -117,7 +121,7 @@ def generation_options(request):
     return dict(options, seed=int(seed) if seed else None, game_mode=mode,
                 selected_races=races, content_options=content, campaign_length=length,
                 endless_max_choices=choices, player_name=request["player"].strip() or "Player",
-                save_name=request["name"].strip())
+                save_name=request["name"].strip(), player_avatar=avatar or selected)
 
 
 if __name__ == "__main__":

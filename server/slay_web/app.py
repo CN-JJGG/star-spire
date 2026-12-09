@@ -4,12 +4,14 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
+import io
 import json
+import os
 from pathlib import Path
 
 from aiohttp import web
 
-from . import difficulties, layout, process, store
+from . import difficulties, layout, process, save_archive, store
 from . import session as sessions
 from .layout import __version__
 
@@ -52,6 +54,13 @@ def api(handler):
             return await handler(request)
         except process.RuntimeMissing as exc:
             return error(503, exc.message, exc.code, exc.hint)
+        except (save_archive.SaveBusy, save_archive.SaveConflict) as exc:
+            code = "SAVE_BUSY" if isinstance(exc, save_archive.SaveBusy) else "SAVE_CONFLICT"
+            return error(409, str(exc), code)
+        except FileNotFoundError as exc:
+            return error(404, str(exc), "SAVE_NOT_FOUND")
+        except sessions.Busy:
+            return error(503, "会话动作队列已满。", "SESSION_BUSY")
         except OSError as exc:
             # 缺脚本/权限/磁盘：以前会漏成 500 的纯文本，前端只能显示 "Server got itself in trouble"
             return error(503, f"文件系统操作失败：{exc.strerror or exc}", "IO_FAILED",
@@ -86,6 +95,8 @@ class Sessions:
     def __init__(self, fixtures: bool) -> None:
         self.items: dict[str, sessions.Session] = {}
         self.fixtures = fixtures
+        self.save_lock = asyncio.Lock()
+        self.closing = False
 
     def get(self, sid: str) -> sessions.Session:
         item = self.items.get(sid)
@@ -94,8 +105,17 @@ class Sessions:
         return item
 
     async def close_all(self) -> None:
-        for item in list(self.items.values()):
-            await item.kill()
+        self.closing = True
+        await asyncio.gather(*(item.kill() for item in list(self.items.values())))
+
+    def require_open(self) -> None:
+        if self.closing:
+            raise sessions.Closed()
+
+    def require_inactive(self, save_id: str) -> None:
+        self.require_open()
+        if any(item.run_id.casefold() == save_id.casefold() and not item.closed for item in self.items.values()):
+            raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
 
 
 def _synthesize_journey(body: dict) -> str:
@@ -107,7 +127,7 @@ def _synthesize_journey(body: dict) -> str:
     import time
     import uuid
 
-    runs = layout.runs_dir()
+    runs = layout.saves_dir()
     runs.mkdir(parents=True, exist_ok=True)
     run_id = time.strftime("%Y%m%d-") + uuid.uuid4().hex[:6]
     folder = runs / run_id
@@ -119,6 +139,7 @@ def _synthesize_journey(body: dict) -> str:
         "game_mode": str(body.get("mode") or "expedition"),
         "commander_id": str(body.get("commander") or "raynor"),
         "player_name": str(body.get("player") or "Player"),
+        "player_avatar": body.get("avatar"),
         "run_seed": str(body.get("seed") or ""),
         "created_utc": now,
         "last_played_utc": now,
@@ -135,7 +156,7 @@ def make_app(fixtures: bool = False) -> web.Application:
 
     @api
     async def health(_: web.Request) -> web.Response:
-        return json_response({"ok": True, "version": __version__, "fixtures": pool.fixtures, "sessions": len(pool.items)})
+        return json_response({"ok": True, "version": __version__, "fixtures": pool.fixtures, "sessions": len(pool.items), "pid": os.getpid()})
 
     @api
     async def create_session(request: web.Request) -> web.Response:
@@ -146,14 +167,17 @@ def make_app(fixtures: bool = False) -> web.Application:
         run_id = str(body.get("run") or "") or ("fixture" if use_fixtures else "")
         if not run_id:
             raise ValueError("缺少 run。")
-        if "/" in run_id or BACKSLASH in run_id:
-            raise ValueError("旅程编号无效。")
-        run_dir = layout.runs_dir() / run_id
-        if not use_fixtures and not (run_dir / "manifest.json").is_file():
-            raise ValueError(f"旅程不存在：{run_id}")
-        item = sessions.Session(sessions.new_id("s"), run_id, run_dir, body.get("slot") or None, use_fixtures)
-        await item.start()
-        pool.items[item.sid] = item
+        async with pool.save_lock:
+            if use_fixtures:
+                pool.require_open()
+            else:
+                pool.require_inactive(run_id)
+            run_dir = save_archive.save_path(layout.saves_dir(), run_id)
+            if not use_fixtures and not (run_dir / "manifest.json").is_file():
+                raise FileNotFoundError(f"旅程不存在：{run_id}")
+            item = sessions.Session(sessions.new_id("s"), run_id, run_dir, body.get("slot") or None, use_fixtures)
+            await item.start()
+            pool.items[item.sid] = item
         return json_response({"sid": item.sid, "port": request.transport.get_extra_info("sockname")[1]})
 
     @api
@@ -178,14 +202,20 @@ def make_app(fixtures: bool = False) -> web.Application:
         body = await request.json()
         if not isinstance(body, dict) or not isinstance(body.get("action"), str):
             raise ValueError("动作必须带 action 字符串。")
+        pool.require_open()
         item.send(body)
         return json_response({"ok": True})
 
     @api
     async def delete_session(request: web.Request) -> web.Response:
         item = pool.get(request.match_info["sid"])
-        await item.kill()
-        pool.items.pop(item.sid, None)
+        code = await item.kill()
+        if item.closed:
+            pool.items.pop(item.sid, None)
+        if item.shutdown_timed_out:
+            return error(504, "会话未在 120 秒内正常退出。", "SESSION_SHUTDOWN_TIMEOUT")
+        if code != 0:
+            return error(503, f"会话异常退出（退出代码 {code}）。", "SESSION_SHUTDOWN_FAILED")
         return json_response({"ok": True})
 
     @api
@@ -199,11 +229,58 @@ def make_app(fixtures: bool = False) -> web.Application:
             raise ValueError("body 必须是 JSON 对象。")
         if body.get("custom") is not None:
             difficulties.validate_selection(body.get("mode"), body.get("preset"), body["custom"])
+        pool.require_open()
         if pool.fixtures:
             # 真生成器（Desktop/generate.py）要完整 Archipelago 运行时；开发机上没有，
             # 但 /setup 的「开始游戏」必须走得通，所以 fixtures 模式下本地合成一个旅程目录。
             return json_response({"id": _synthesize_journey(body)})
         return json_response({"id": await process.generate(body)})
+
+    @api
+    async def import_journey(request: web.Request) -> web.Response:
+        if request.content_type != "application/zip":
+            return error(415, "请提交 application/zip 存档。", "INVALID_SAVE_CONTENT_TYPE")
+        try:
+            content = await request.clone(client_max_size=save_archive.MAX_UPLOAD_BYTES + 1).read()
+        except web.HTTPRequestEntityTooLarge:
+            return error(413, "存档包超过上传大小限制。", "SAVE_TOO_LARGE")
+        async with pool.save_lock:
+            pool.require_open()
+            result = await asyncio.to_thread(save_archive.import_save, layout.saves_dir(), io.BytesIO(content))
+        return json_response(result, status=201)
+
+    @api
+    async def export_journey(request: web.Request) -> web.StreamResponse:
+        ident = save_archive.validate_save_id(request.match_info["id"])
+        async with pool.save_lock:
+            pool.require_inactive(ident)
+            archive = await asyncio.to_thread(save_archive.export_save, layout.saves_dir(), ident)
+        with archive:
+            response = web.StreamResponse(headers={**NO_STORE, "Content-Type": "application/zip",
+                "Content-Disposition": f'attachment; filename="{ident}.zip"'})
+            await response.prepare(request)
+            while chunk := archive.read(256 * 1024):
+                await response.write(chunk)
+        return response
+
+    @api
+    async def rename_journey(request: web.Request) -> web.Response:
+        ident = save_archive.validate_save_id(request.match_info["id"])
+        body = await request.json()
+        if not isinstance(body, dict) or set(body) != {"name"} or not isinstance(body["name"], str):
+            raise ValueError("请提交新的存档名称。")
+        async with pool.save_lock:
+            pool.require_inactive(ident)
+            result = await asyncio.to_thread(save_archive.rename, layout.saves_dir(), ident, body["name"])
+        return json_response(result)
+
+    @api
+    async def delete_journey(request: web.Request) -> web.Response:
+        ident = save_archive.validate_save_id(request.match_info["id"])
+        async with pool.save_lock:
+            pool.require_inactive(ident)
+            await asyncio.to_thread(save_archive.delete, layout.saves_dir(), ident)
+        return web.Response(status=204, headers=NO_STORE)
 
     @api
     async def slots(request: web.Request) -> web.Response:
@@ -280,6 +357,10 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/journeys", journeys)
     app.router.add_get("/api/journeys/{id}/slots", slots)
     app.router.add_post("/api/journeys", create_journey)
+    app.router.add_post("/api/journeys/import", import_journey)
+    app.router.add_get("/api/journeys/{id}/export", export_journey, allow_head=False)
+    app.router.add_patch("/api/journeys/{id}", rename_journey)
+    app.router.add_delete("/api/journeys/{id}", delete_journey)
     app.router.add_get("/api/install", install)
     app.router.add_get("/api/config/{file}", get_config)
     app.router.add_put("/api/config/{file}", put_config)
@@ -322,7 +403,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     async def cleanup(_: web.Application) -> None:
         await pool.close_all()
 
-    app.on_cleanup.append(cleanup)
+    app.on_shutdown.append(cleanup)
     return app
 
 

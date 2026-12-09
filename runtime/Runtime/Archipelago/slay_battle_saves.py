@@ -40,13 +40,15 @@ async def sync_native_save(bot, capture, receipt):
     checkpoints = {get_location_id(bot.mission_id, bit - 1)
                    for bit in range(2, flags.bit_length()) if flags & (1 << bit)}
     checkpoints.intersection_update(locations)
-    if not checkpoints <= bot.ctx.checked_locations:
+    attempt = getattr(bot, "slay_checkpoint_attempt", None)
+    observed = bot.ctx.checked_locations | (attempt.locations if attempt else set())
+    if not checkpoints <= observed:
         return
     now = time.monotonic()
     if now < getattr(bot, "slay_native_save_retry_after", 0):
         return
     try:
-        name = capture(bot.mission_id, checkpoints)
+        name = await capture(bot.mission_id, checkpoints)
     except (OSError, ValueError) as exc:
         bot.slay_native_save_retry_after = now + 5
         LOG.warning("Native save journey snapshot pending: %s", exc)
@@ -76,7 +78,9 @@ def progress(bot, rules):
     ctx = bot.ctx
     from slay_checkpoint_cards import ledger
     rules._POTION_BANK_USE_CACHE.pop(rules.test_potion_run_token(ctx), None)
-    return (frozenset(ctx.checked_locations), frozenset(ctx.locations_checked),
+    attempt = getattr(bot, "slay_checkpoint_attempt", None)
+    local = attempt.bookmark() if attempt else None
+    return (local, frozenset(ctx.checked_locations), frozenset(ctx.locations_checked),
             copy.deepcopy(ledger(rules, ctx)), frozenset(rules._potion_bank_uses(ctx)))
 
 
@@ -139,7 +143,7 @@ async def handle(bot, rules):
     try:
         if experimental_load:
             await bot.client.quick_save()
-        name = capture(bot.mission_id)
+        name = await capture(bot.mission_id)
     except (OSError, ValueError) as exc:
         LOG.warning("Battle checkpoint not linked: %s", exc)
         await bot.chat_send("?SendMessage 旅程快照保存失败，请稍后重试。")

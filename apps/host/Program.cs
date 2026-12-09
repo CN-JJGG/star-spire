@@ -1,10 +1,11 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Text.Json;
 
 namespace StarSpire.Host;
 
-/// <summary>外壳入口：先起 `python -m slay_web`，等 /api/health 200 再开窗；关窗即收子进程。</summary>
+/// <summary>外壳入口：先起 `python -m slay_web`，等 /api/health 200 再开窗；关窗先等后端收尾。</summary>
 internal static class Program
 {
     [STAThread]
@@ -52,10 +53,15 @@ internal sealed record Options(string Python, string ServerDir, int Port, bool F
     }
 }
 
-/// <summary>python -m slay_web 子进程：从 8770 起自增找空闲端口，健康检查通过才算起来；Dispose 即整棵进程树收掉。</summary>
+/// <summary>python -m slay_web 子进程：从 8770 起自增找空闲端口，健康检查通过才算起来；Dispose 先等待优雅退出，超时再收进程树。</summary>
 internal sealed class LauncherServer : IDisposable
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(2) };
+    private static readonly HttpClient Http = new(new HttpClientHandler
+    {
+        UseProxy = false,
+        AllowAutoRedirect = false,
+    }) { Timeout = TimeSpan.FromSeconds(2) };
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(130);
     private readonly Process process;
 
     public string Url { get; }
@@ -77,12 +83,14 @@ internal sealed class LauncherServer : IDisposable
                 WorkingDirectory = options.ServerDir,
                 UseShellExecute = false,
                 CreateNoWindow = true,
+                RedirectStandardInput = true,
+                StandardInputEncoding = new System.Text.UTF8Encoding(false),
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8,
                 StandardErrorEncoding = System.Text.Encoding.UTF8,
             };
-            foreach (var arg in new[] { "-m", "slay_web", "--port", port.ToString() }) info.ArgumentList.Add(arg);
+            foreach (var arg in new[] { "-m", "slay_web", "--port", port.ToString(), "--parent-stdin" }) info.ArgumentList.Add(arg);
             if (options.Fixtures) info.ArgumentList.Add("--fixtures");
             var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动后端进程。");
             process.OutputDataReceived += (_, e) => Log("out", e.Data);
@@ -103,10 +111,19 @@ internal sealed class LauncherServer : IDisposable
         {
             try
             {
-                if (Http.GetAsync(url + "api/health").GetAwaiter().GetResult().IsSuccessStatusCode) return true;
+                using var response = Http.GetAsync(url + "api/health").GetAwaiter().GetResult();
+                if (response.IsSuccessStatusCode)
+                {
+                    using var body = JsonDocument.Parse(response.Content.ReadAsStream());
+                    if (body.RootElement.ValueKind == JsonValueKind.Object &&
+                        body.RootElement.TryGetProperty("pid", out var pid) &&
+                        pid.ValueKind == JsonValueKind.Number && pid.TryGetInt32(out var value) &&
+                        value == process.Id && !process.HasExited) return true;
+                }
             }
             catch (HttpRequestException) { }
             catch (TaskCanceledException) { }
+            catch (JsonException) { }
             Thread.Sleep(150);
         }
         return false;
@@ -126,7 +143,21 @@ internal sealed class LauncherServer : IDisposable
 
     public void Dispose()
     {
-        try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
-        process.Dispose();
+        try
+        {
+            // EOF on this private pipe is the shutdown request; no network endpoint is involved.
+            process.StandardInput.Close();
+            using var timeout = new CancellationTokenSource(ShutdownTimeout);
+            process.WaitForExitAsync(timeout.Token).GetAwaiter().GetResult();
+            if (process.ExitCode != 0) Log("shutdown", $"Backend exited with code {process.ExitCode}.");
+        }
+        catch (Exception error) when (error is IOException or OperationCanceledException)
+        {
+            Log("shutdown", error.Message);
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception killError) { Log("shutdown", killError.Message); }
+        }
+        finally { process.Dispose(); }
     }
 }

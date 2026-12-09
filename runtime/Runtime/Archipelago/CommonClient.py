@@ -901,22 +901,28 @@ async def server_loop(ctx: CommonContext, address: typing.Optional[str] = None) 
         ctx.handle_connection_loss("Failed to connect to the multiworld server (invalid URI)")
     except asyncio.TimeoutError:
         ctx.handle_connection_loss("Failed to connect to the multiworld server. Connection timed out.")
-    except OSError:
-        ctx.handle_connection_loss("Failed to connect to the multiworld server")
+    except OSError as exc:
+        ctx.handle_connection_loss(f"Failed to connect to the multiworld server ({exc})")
+    except websockets.ConnectionClosed as exc:
+        logger.warning("Archipelago connection closed: %s", exc)
+        ctx.handle_connection_loss(f"Lost connection to the multiworld server{reconnect_hint()}")
     except Exception:
+        logger.exception("Archipelago connection failed")
         ctx.handle_connection_loss(f"Lost connection to the multiworld server{reconnect_hint()}")
     finally:
         await ctx.connection_closed()
-        if ctx.server_address and ctx.username and not ctx.disconnected_intentionally:
+        if ctx.server_address and ctx.username and not ctx.disconnected_intentionally and not ctx.exit_event.is_set():
             logger.info(f"... automatically reconnecting in {ctx.current_reconnect_delay} seconds")
             assert ctx.autoreconnect_task is None
-            ctx.autoreconnect_task = asyncio.create_task(server_autoreconnect(ctx), name="server auto reconnect")
-        ctx.current_reconnect_delay *= 2
+            ctx.autoreconnect_task = asyncio.create_task(server_autoreconnect(ctx, ctx.current_reconnect_delay),
+                                                        name="server auto reconnect")
+            ctx.current_reconnect_delay = min(60, ctx.current_reconnect_delay * 2)
 
 
-async def server_autoreconnect(ctx: CommonContext):
-    await asyncio.sleep(ctx.current_reconnect_delay)
-    if ctx.server_address and ctx.server_task is None:
+async def server_autoreconnect(ctx: CommonContext, delay: float):
+    await asyncio.sleep(delay)
+    ctx.autoreconnect_task = None
+    if ctx.server_address and ctx.server_task is None and not ctx.exit_event.is_set():
         ctx.server_task = asyncio.create_task(server_loop(ctx), name="server loop")
 
 

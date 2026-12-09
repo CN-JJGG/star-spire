@@ -27,7 +27,7 @@ python -m unittest test_difficulties           # 自定义难度接口测试
 python -m slay_web                             # 真会话：用仓库自带的 ../runtime/，无需任何安装
 ```
 
-根目录（与 `CampaignRuntime.Root` 同构：`Runtime/Archipelago`、`Runs/`、`Config/`）的查找顺序：
+根目录（与 `CampaignRuntime.Root` 同构：`Runtime/Archipelago`、`Saves/`、`Config/`）的查找顺序：
 `SLAY_PORTABLE_ROOT` → `../runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
 Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都没有就用当前解释器。
 
@@ -35,14 +35,18 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/api/health` | `{ok, version, fixtures, sessions}` |
+| GET | `/api/health` | `{ok, version, fixtures, sessions, pid}` |
 | POST | `/api/sessions` | body `{run, slot?, fixtures?}` → `{sid, port}`；`--fixtures` 或 `fixtures:true` 时不起 SC2 |
 | GET | `/api/sessions/{sid}/frames?after=&timeout=` | 长轮询，`{next, frames[]}`；timeout 默认 20000，上限 25000 |
 | POST | `/api/sessions/{sid}/actions` | body 是一个动作对象 → `{ok:true}` |
-| DELETE | `/api/sessions/{sid}` | 发 `{"action":"close"}` 等 2 秒，不走就终止进程 |
+| DELETE | `/api/sessions/{sid}` | 发 `{"action":"close"}`，正常退出预算 120 秒，超时强制收尾并返回 504 |
 | GET | `/api/journeys` | `{items:[…]}`，同 `CampaignRuntime.Saves()` |
 | POST | `/api/journeys` | body 是 generate.py 的 setup 请求 → `{id}`（stdout 最后一行） |
 | GET | `/api/journeys/{id}/slots` | 存档槽（`checkpoints/*/slot.json`） |
+| POST | `/api/journeys/import` | 请求体为 `application/zip`（最大 64 MiB）；成功 201，返回旅程摘要 |
+| GET | `/api/journeys/{id}/export` | 下载当前旅程与所属分档的 ZIP |
+| PATCH | `/api/journeys/{id}` | JSON `{ "name": "新名称" }`；只改显示名，保留 ID |
+| DELETE | `/api/journeys/{id}` | 删除整个旅程及其分档；成功 204 |
 | GET/PUT | `/api/config/{file}` | `Config/<file>.json`，包括 `desktop_profile` 和 `desktop-difficulties`。难度预设的 GET 返回 `{items}`，PUT 保留整表替换语义 |
 | PUT | `/api/difficulties/preset` | 保存单条自定义预设，按模式和名称更新 |
 | POST | `/api/difficulties/resolve` | 计算指定难度的生效值和可保存的覆盖值 |
@@ -57,6 +61,10 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 - 会话进程退出：`/frames` 最后一轮交出 `{event:"closed", code:n}`，之后返回 **410**。
 - 帧缓冲 5000 帧；超了丢最旧，但 `next` 只增不减——`after` 落在丢弃区之前时从最早的帧开始补。
 - session.py 的 **stdout 是协议**（一行一个 JSON），**stderr 是日志**，日志会被包成 `{"event":"console"}` 帧。
+
+## 存档目录与管理
+
+旅程位于 `<运行时根>/Saves/<id>/`，分档在其 `checkpoints/` 下。旧 `Runs/` 不扫描、不迁移、不删除。导入只接受本版导出的存档包，不覆盖同 ID 存档。正在使用的旅程不能导出、重命名或删除（409）；删除前请先导出所需备份。
 
 ## Web 自定义难度预设
 
@@ -111,7 +119,7 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 
 `SLAY_PORTABLE_ROOT` `SLAY_LAUNCHER_MODE=1` `SKIP_REQUIREMENTS_UPDATE=1` `SLAY_MANAGED_SC2_DATA=1`
 `KIVY_HOME=<root>/Runtime/KivyHome` `SC2PATH=<探测到的安装目录>` `PYTHONIOENCODING=utf-8`，
-另有会话时追加 `SLAY_DESKTOP_RUN=<root>/Runs/<id>`。
+会话以 `<root>/Saves/<id>` 作为启动参数，并将该路径传给群岛运行时。
 
 ## 安全
 

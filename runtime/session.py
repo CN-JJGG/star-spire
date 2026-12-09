@@ -44,6 +44,8 @@ def battle_committed(rules, ctx):
     # Endless floors can reuse the same mission ID. Advancing clears the selection.
     if rules.endless_mode(ctx):
         return True
+    if rules.state(ctx).get("rooms", {}).get("pending_battle_victory"):
+        return True
     return not (ctx.is_mission_completed(mid) or (ctx.finished_game and mid in ctx.final_mission_ids))
 
 
@@ -69,6 +71,23 @@ def create_mission_context():
     Client.chat_send = send
 
     class MissionContext(SC2Context):
+        def reset_server_state(self):
+            if self.slot is not None:
+                if getattr(self, "slay_ap_items_ready", True):
+                    self.slay_last_ap_items = self.items_received.copy()
+                self.slay_last_ap_scouts = self.locations_info.copy()
+                self.slay_last_ap_slot = self.slot
+                self.slay_ap_items_ready = False
+            super().reset_server_state()
+            self.locations_info.update(getattr(self, "slay_last_ap_scouts", {}))
+
+        def on_package(self, cmd, args):
+            super().on_package(cmd, args)
+            if cmd == "ReceivedItems" and args.get("index") == 0:
+                self.slay_ap_items_ready = True
+            if cmd in ("ReceivedItems", "LocationInfo") and getattr(self, "last_bot", None):
+                rules._request_live_item_refresh(self)
+
         def on_print_json(self, args):
             if args.get("type") == "ItemSend":
                 # Keep the effective reward in the launcher log without queuing
@@ -79,7 +98,7 @@ def create_mission_context():
     return MissionContext(None, None)
 
 async def skip_battle(rules, ctx, mid, floor_token):
-    from NetUtils import ClientStatus
+    from slay_checkpoint_attempt import is_goal, prepare
     from worlds.sc2.client import get_location_id, VICTORY_CACHE_OFFSET, VICTORY_MODULO
 
     floor = rules.state(ctx).get("endless", {}).get("floor", -1)
@@ -94,39 +113,13 @@ async def skip_battle(rules, ctx, mid, floor_token):
         return "旅程尚未连接，请在连接恢复后重试。"
 
     victory = get_location_id(mid, 0)
-    endless = rules.endless_mode(ctx)
-    goal = (not endless and mid in ctx.final_mission_ids
-            and set(ctx.final_locations) <= ctx.checked_locations | {victory})
+    locations = [victory] + sorted(get_location_id(mid, obj) for obj in ctx.mission_id_to_location_ids[mid]
+                                   if obj % VICTORY_MODULO >= VICTORY_CACHE_OFFSET)
     if not rules.commit_mission(ctx, mid):
         return "路线已变化，请重新选择关卡。"
-    messages = []
-    if not goal or ctx.slot_data_version >= 4:
-        locations = [victory] + sorted(get_location_id(mid, obj) for obj in ctx.mission_id_to_location_ids[mid]
-                                       if obj % VICTORY_MODULO >= VICTORY_CACHE_OFFSET)
-        mode = ctx.slay_config.get("game_mode")
-        if mode == "expedition":
-            from slay_expedition import checkpoint
-            checkpoint(ctx, mid, locations)
-        elif mode == "adventure":
-            from slay_checkpoint_cards import standard_checks
-            standard_checks(rules, ctx, mid, locations)
-        messages.append({"cmd": "LocationChecks", "locations": locations})
-    if goal:
-        messages.append({"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL})
-    await ctx.send_msgs(messages)
-    if messages[0]["cmd"] == "LocationChecks":
-        try:
-            async with asyncio.timeout(8):
-                while victory not in ctx.checked_locations:
-                    await asyncio.sleep(.05)
-        except TimeoutError:
-            return "尚未收到胜利结算回执，请刷新航线查看进度。"
-    from slay_adventure_shop import record_victory
-    record_victory(rules,ctx,mid,floor,played=False)
-    if endless:
-        rules.complete_endless_mission(ctx, mid, floor)
-    if goal:
-        ctx.finished_game = True
+    prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations), played=False)
+    if not await ctx.slay_settle_victory():
+        return "胜利结算尚未完成，连接恢复后会自动重试。"
     return ""
 
 async def session(run, practice=False):
@@ -143,7 +136,6 @@ async def session(run, practice=False):
     from worlds.sc2 import slay_launcher as ap
     from worlds.sc2 import slay_the_starcraft as rules
     from worlds.sc2.client import lookup_id_to_mission
-    from CommonClient import server_loop
     # Capture freshness before connecting: AP initialization writes local state.
     initial_stock_pending = not practice and not any(
         (run / name).exists() for name in ("slay_state.json", *journey_saves.SERVER_FILES)
@@ -155,11 +147,15 @@ async def session(run, practice=False):
     chamber_visit=None
     ctx = create_mission_context()
     ctx.gui_error = lambda title, message: emit("notice", message=session_notice(title, message))
+    import logging
+    watcher = supervisor = None
+    closing = False
     try:
         port = await asyncio.to_thread(server.start, run)
         ctx.auth = ctx.username = manifest["player_name"]
-        ctx.server_task = asyncio.create_task(server_loop(ctx))
-        await ctx.connect(f"127.0.0.1:{port}")
+        ctx.server_address = f"ws://127.0.0.1:{port}"
+        await ctx.connect(ctx.server_address)
+        ctx.disconnected_intentionally = False
         async with asyncio.timeout(45):
             while not (ctx.slot is not None and ctx.custom_mission_order and rules.state_ready(ctx)):
                 await asyncio.sleep(.1)
@@ -261,14 +257,32 @@ async def session(run, practice=False):
                 return f"第{act}区域 第{int(node['act_floor'])+1}层 · {title}"
             return f"第{floor}层 · {title}"
 
-        def capture_battle_journey(mid, native_checkpoints=None):
+        save_lock = asyncio.Lock()
+        save_requested = asyncio.Event()
+        from slay_checkpoint_attempt import pending, settle
+
+        async def confirm_victory(**kwargs):
+            return await journey_saves.flush_server(run, server, ctx, **kwargs)
+
+        async def settle_victory():
+            async with save_lock:
+                done = await settle(rules, ctx, confirm_victory)
+                if done:
+                    save_requested.set()
+                return done
+
+        ctx.slay_settle_victory = settle_victory
+        async def capture_battle_journey(mid, native_checkpoints=None):
             from worlds.sc2.mission_tables import lookup_id_to_mission
             node=rules.node(ctx,mid) or {"mission_name":lookup_id_to_mission[mid].mission_name}
             floor=int(rules.state(ctx)["endless"]["floor"])+1 if rules.endless_mode(ctx) else None
             suffix=" · 原生存档同步" if native_checkpoints is not None else " · 战中旅程快照"
             name=slot_name(node,floor)+suffix
-            journey_saves.capture(run,rules,ctx,server,name,"manual",battle_mission=mid,
-                                  native_checkpoints=native_checkpoints)
+            async with save_lock:
+                if pending(rules, ctx):
+                    raise ValueError("胜利正在结算，请稍后保存。")
+                await journey_saves.capture(run,rules,ctx,server,name,"manual",battle_mission=mid,
+                                            native_checkpoints=native_checkpoints)
             return name
 
         if not practice:
@@ -277,26 +291,39 @@ async def session(run, practice=False):
         seen_key="desktop_autosaved_victories"
         rooms=rules.state(ctx).setdefault("rooms",{})
         if seen_key not in rooms:
-            rooms[seen_key]=[key for key,_ in victories()]
+            rooms[seen_key]=[key for key,_ in victories() if not pending(rules, ctx)]
             rules._persist_state(ctx)
         last_failure=None
-        def autosave():
+        async def autosave():
             nonlocal last_failure
-            for key,node in victories():
-                seen=rules.state(ctx)["rooms"].setdefault(seen_key,[])
-                if key in seen:continue
-                seen.append(key)
-                try:
-                    name=slot_name(node,int(key) if rules.endless_mode(ctx) else None)
-                    journey_saves.capture(run,rules,ctx,server,name,"auto")
-                except Exception as exc:
-                    rules.state(ctx)["rooms"][seen_key].remove(key)
-                    rules._persist_state(ctx)
-                    if str(exc)!=last_failure:emit("notice",message=f"胜利自动存档失败，将重试。{exc}")
-                    last_failure=str(exc)
-                    return
-                last_failure=None
-                emit("console",message="已自动存档　"+name)
+            async with save_lock:
+                if pending(rules, ctx):
+                    if not await settle(rules, ctx, confirm_victory):
+                        if last_failure != "胜利结算等待 AP 重连或确认。":
+                            last_failure = "胜利结算等待 AP 重连或确认。"
+                            emit("notice", message=last_failure)
+                        return last_failure
+                    last_failure = None
+                    report()
+                for key,node in victories():
+                    if key in rules.state(ctx)["rooms"].setdefault(seen_key,[]):continue
+                    try:
+                        name=slot_name(node,int(key) if rules.endless_mode(ctx) else None)
+                        receipt=await journey_saves.flush_server(run,server,ctx)
+                        rules.state(ctx)["rooms"][seen_key].append(key)
+                        try:
+                            journey_saves.capture_confirmed(run,rules,ctx,receipt,name,"auto")
+                        except Exception:
+                            rules.state(ctx)["rooms"][seen_key].remove(key)
+                            rules._persist_state(ctx)
+                            raise
+                    except Exception as exc:
+                        if str(exc)!=last_failure:emit("notice",message=f"胜利自动存档失败，将重试。{exc}")
+                        last_failure=str(exc)
+                        return last_failure
+                    last_failure=None
+                    emit("console",message="已自动存档　"+name)
+            return last_failure
 
         focused_mid=None
         def current_name():
@@ -310,10 +337,46 @@ async def session(run, practice=False):
 
         async def watch_victories():
             while not ctx.exit_event.is_set():
+                try:
+                    await asyncio.wait_for(save_requested.wait(), 1)
+                except TimeoutError:
+                    pass
+                if save_requested.is_set() or running() or last_failure or pending(rules, ctx):
+                    save_requested.clear()
+                    await autosave()
+
+        async def supervise_ap():
+            attempts = 0
+            while not ctx.exit_event.is_set():
                 await asyncio.sleep(1)
-                if running() or last_failure:autosave()
+                proc = server.process
+                if proc is None or proc.poll() is None:
+                    continue
+                async with save_lock:
+                    await ctx.disconnect()
+                    while attempts < 3:
+                        attempts += 1
+                        try:
+                            launch_ap = asyncio.create_task(asyncio.to_thread(server.start, run))
+                            try:
+                                port = await asyncio.shield(launch_ap)
+                            except asyncio.CancelledError:
+                                await asyncio.gather(launch_ap, return_exceptions=True)
+                                raise
+                        except (OSError, RuntimeError):
+                            logging.exception("Local Archipelago restart failed")
+                            await asyncio.sleep(attempts)
+                        else:
+                            ctx.server_address = f"ws://127.0.0.1:{port}"
+                            await ctx.connect(ctx.server_address)
+                            ctx.disconnected_intentionally = False
+                            break
+                    else:
+                        emit("notice", message="本地 AP 服务无法恢复。未完成的胜利结算将保留，请重新打开旅程。")
+                        return
 
         watcher=asyncio.create_task(watch_victories())
+        supervisor=asyncio.create_task(supervise_ap())
         def report():
             nonlocal initial_stock_pending
             if initial_stock_pending and not running():
@@ -326,9 +389,9 @@ async def session(run, practice=False):
                     initial_stock_pending = False
             with read_scope(ctx):
                 report_snapshot()
-            if not running():
+            if not running() and not pending(rules, ctx):
                 offer = rewards.snapshot()
-                autosave()
+                save_requested.set()
                 if offer:
                     emit("choices",**offer)
 
@@ -448,17 +511,24 @@ async def session(run, practice=False):
                 emit("notice", message=_BATTLE_LOCK_NOTICE)
                 continue
             if action == "close":
-                autosave()
                 break
+            if pending(rules, ctx) and action in ("launch", "skip_battle", "reward"):
+                emit("notice", message="胜利结算尚未完成，连接恢复后会自动重试。")
+                continue
             if action in ("save_prompt","save_slot"):
-                if running():
+                if pending(rules, ctx):
+                    emit("notice", message="胜利结算尚未完成，请稍后保存。")
+                elif running():
                     emit("notice",message="请在返回旅程后保存进度。")
                 elif action=="save_prompt":
                     emit("save_prompt",name=current_name())
                 else:
                     try:
                         name=command.get("name","").strip() or current_name()
-                        saved=journey_saves.capture(run,rules,ctx,server,name,"manual")
+                        async with save_lock:
+                            if pending(rules, ctx):
+                                raise ValueError("胜利正在结算，请稍后保存。")
+                            saved=await journey_saves.capture(run,rules,ctx,server,name,"manual")
                         emit("notice",message="已保存旅程进度　"+saved["name"])
                     except Exception as exc:
                         emit("notice",message=f"未能保存旅程进度。{exc}")
@@ -612,7 +682,7 @@ async def session(run, practice=False):
                     emit("notice",message="当前无法试玩该关卡。")
                     continue
                 start_practice(mid,bool(command.get("windowed")),mid)
-                ctx.sc2_run_task.add_done_callback(lambda task: report() if not ctx.exit_event.is_set() else None)
+                ctx.sc2_run_task.add_done_callback(lambda task: report() if not closing and not ctx.exit_event.is_set() else None)
                 emit("launch",accepted=True)
                 continue
             developer_room = developer_enabled and active_developer_mid is not None and mid == active_developer_mid and action == "choose"
@@ -698,7 +768,7 @@ async def session(run, practice=False):
                     accepted = ctx.play_mission(mid)
                 emit("launch", accepted=accepted)
                 if accepted and ctx.sc2_run_task:
-                    ctx.sc2_run_task.add_done_callback(lambda task: report() if not ctx.exit_event.is_set() else None)
+                    ctx.sc2_run_task.add_done_callback(lambda task: report() if not closing and not ctx.exit_event.is_set() else None)
             elif action == "launch" and kind == "gift":
                 if gear.gift_choice_items(rules,ctx,mid):gift_catalog(mid)
                 else:gift_scene(mid,expedition.gift_options(rules,ctx,mid))
@@ -803,18 +873,29 @@ async def session(run, practice=False):
                 emit("notice",message="该房间的交互尚未接入。")
             report()
     finally:
-        if "practice_task" in locals() and practice_task and not practice_task.done():
-            ctx.exit_event.set()
-            practice_task.cancel()
-            await asyncio.gather(practice_task,return_exceptions=True)
-        if "watcher" in locals():
-            watcher.cancel()
-            await asyncio.gather(watcher,return_exceptions=True)
-        ctx.exit_event.set()
+        failure = sys.exc_info()[1]
+        closing = True
         try:
-            await ctx.shutdown()
+            # Stop snapshot producers before saving, while AP is still connected.
+            tasks = [task for task in (watcher, supervisor, ctx.sc2_run_task) if task is not None]
+            for task in tasks:
+                task.cancel()
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+            if watcher is not None:
+                try:
+                    await journey_saves.finish(run, rules, ctx, server, autosave)
+                except Exception as exc:
+                    message = f"未能在退出前完整保存旅程进度：{exc}"
+                    if failure is None:
+                        raise RuntimeError(message) from exc
+                    print(message, file=sys.stderr, flush=True)
         finally:
-            await asyncio.to_thread(server.stop)
+            ctx.exit_event.set()
+            try:
+                await ctx.shutdown()
+            finally:
+                await asyncio.to_thread(server.stop)
 
 if __name__ == "__main__":
     try:

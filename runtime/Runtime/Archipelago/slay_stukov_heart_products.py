@@ -674,7 +674,9 @@ async def sync(bot):
     if getattr(bot, 'slay_stukov_heart_products_build_failures', 0) >= 3:return
     if now < getattr(bot, 'slay_stukov_heart_products_build_retry_after', 0):return
     try:
-        with read_scope(bot.ctx):command = native_command(s, bot.ctx, bot.mission_id)
+        from slay_checkpoint_attempt import battle_view
+        with battle_view(s, bot), read_scope(bot.ctx):
+            command = native_command(s, bot.ctx, bot.mission_id)
     except Exception:
         # Packet construction has no dispatch side effects. Defer its next
         # attempt, but do not cache a revision or claim a native receipt.

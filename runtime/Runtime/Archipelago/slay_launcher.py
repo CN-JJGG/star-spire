@@ -55,7 +55,7 @@ RUN_DIR_ENV = "SLAY_RUN_DIR"
 
 PORTABLE_ROOT_ENV = "SLAY_PORTABLE_ROOT"
 
-RUNS_DIR_NAME = "Runs"
+RUNS_DIR_NAME = "Saves"
 
 DEFAULT_STARTING_CREDITS = 800
 
@@ -389,6 +389,7 @@ def generate_run(
 
     game_speed: str = DEFAULT_GAME_SPEED,
     player_name: str = DEFAULT_PLAYER_NAME,
+    player_avatar: str | None = None,
     save_name: str = "",
     game_mode: str = "adventure",
     selected_races: tuple[str, ...] = ("terran", "zerg", "protoss"),
@@ -634,6 +635,7 @@ def generate_run(
             "run_seed": int(run_data.get("run_seed", 0)),
 
             "player_name": str(run_data.get("player_name", DEFAULT_PLAYER_NAME)),
+            "player_avatar": player_avatar or run_data.get("commander_id"),
 
             "difficulty": str(run_data.get("difficulty", difficulty)),
 
@@ -1167,7 +1169,7 @@ def install_launcher_tab(manager: Any) -> None:
 
             "when you open up this launcher again you can click “Load Existing Run” to resume your progress from any of your "
 
-            "existing runs. To delete runs, delete their corresponding “Runs” folder."
+            "existing runs. To delete runs, delete the corresponding journey folder under “Saves”."
 
         ),
 

@@ -270,9 +270,10 @@ def resolve(s,ctx,offered,choice):
     return transaction(s,ctx,act)
 
 
-async def tick(bot,s,controller,victory_mid=None,mission_id=None):
+def _tick_commands(bot,s,controller,victory_mid=None,mission_id=None):
     ctx=bot.ctx
-    if not primal(ctx) and not recruitment_id(getattr(ctx,"slay_config",{})):return
+    commands=[]
+    if not primal(ctx) and not recruitment_id(getattr(ctx,"slay_config",{})):return 0, commands
     reconcile(s,ctx)
     row=active(s,ctx,in_battle=True,victory_mid=victory_mid,mission_id=mission_id)
     sent=getattr(bot,"slay_card_sent",0)
@@ -283,12 +284,12 @@ async def tick(bot,s,controller,victory_mid=None,mission_id=None):
             sent=-1
         row=active(s,ctx,in_battle=True,victory_mid=victory_mid,mission_id=mission_id)
     token=row["token"] if row else 0
-    if sent==token:return bool(token)
+    if sent==token:return token, commands
     if not row:
-        await bot.chat_send("?STclose")
+        commands.append("?STclose")
     else:
         from slay_item_quality import grade, QUALITIES
-        await bot.chat_send("?STbegin")
+        commands.append("?STbegin")
         for i,name in enumerate(row["cards"]):
             quality=grade(s,name)
             from slay_assets_resolver import card_texture_key
@@ -302,7 +303,18 @@ async def tick(bot,s,controller,victory_mid=None,mission_id=None):
                 else:
                     value=" ".join(str(value).split())
                 for offset in range(0,len(value),40):
-                    await bot.chat_send(f"?STfield {i} {k} "+value[offset:offset+40])
-        await bot.chat_send(f"?STshow {token} {charges(s,ctx)}")
+                    commands.append(f"?STfield {i} {k} "+value[offset:offset+40])
+        commands.append(f"?STshow {token} {charges(s,ctx)}")
+    return token, commands
+
+
+async def tick(bot,s,controller,victory_mid=None,mission_id=None,attempt=None):
+    if attempt is None:
+        token, commands = _tick_commands(bot,s,controller,victory_mid,mission_id)
+    else:
+        with attempt.scope(s, bot.ctx):
+            token, commands = _tick_commands(bot,s,controller,victory_mid,mission_id)
+    for command in commands:
+        await bot.chat_send(command)
     bot.slay_card_sent=token
     return bool(token)

@@ -55,7 +55,7 @@ RUN_DIR_ENV = "SLAY_RUN_DIR"
 
 PORTABLE_ROOT_ENV = "SLAY_PORTABLE_ROOT"
 
-RUNS_DIR_NAME = "Runs"
+RUNS_DIR_NAME = "Saves"
 
 DEFAULT_STARTING_CREDITS = 800
 
@@ -389,6 +389,7 @@ def generate_run(
 
     game_speed: str = DEFAULT_GAME_SPEED,
     player_name: str = DEFAULT_PLAYER_NAME,
+    player_avatar: str | None = None,
     save_name: str = "",
     game_mode: str = "adventure",
     selected_races: tuple[str, ...] = ("terran", "zerg", "protoss"),
@@ -634,6 +635,7 @@ def generate_run(
             "run_seed": int(run_data.get("run_seed", 0)),
 
             "player_name": str(run_data.get("player_name", DEFAULT_PLAYER_NAME)),
+            "player_avatar": player_avatar or run_data.get("commander_id"),
 
             "difficulty": str(run_data.get("difficulty", difficulty)),
 
@@ -800,8 +802,6 @@ class ServerProcess:
 
         ap_root = archipelago_root()
 
-        port = choose_local_port()
-
         savefile = run_dir / "server.apsave"
 
         command = [
@@ -814,13 +814,13 @@ class ServerProcess:
 
             "--host", "127.0.0.1",
 
-            "--port", str(port),
+            "--port", "0",
 
             "--savefile", str(savefile),
 
         ]
 
-        _server_logger.info("[Server] Starting private Slay server on 127.0.0.1:%d", port)
+        _server_logger.info("[Server] Starting private Slay server on loopback")
 
         proc = subprocess.Popen(
 
@@ -848,8 +848,6 @@ class ServerProcess:
 
         self.process = proc
 
-        self.port = port
-
         self.run_dir = run_dir
 
         if proc.stdout is not None:
@@ -867,19 +865,13 @@ class ServerProcess:
                 detail='\n'.join(self.output_tail)
                 raise RuntimeError(f"Archipelago server exited with code {proc.returncode} while starting.\n{detail}")
 
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-            sock.settimeout(0.2)
-
-            try:
-
-                if sock.connect_ex(("127.0.0.1", port)) == 0:
-
-                    return port
-
-            finally:
-
-                sock.close()
+            for line in self.output_tail.copy():
+                prefix, _, value = line.partition(" ")
+                if prefix == "SLAY_AP_READY" and value.isascii() and value.isdecimal():
+                    port = int(value)
+                    if 1 <= port <= 65535:
+                        self.port = port
+                        return port
 
             time.sleep(0.10)
 
@@ -1167,7 +1159,7 @@ def install_launcher_tab(manager: Any) -> None:
 
             "when you open up this launcher again you can click “Load Existing Run” to resume your progress from any of your "
 
-            "existing runs. To delete runs, delete their corresponding “Runs” folder."
+            "existing runs. To delete runs, delete the corresponding journey folder under “Saves”."
 
         ),
 

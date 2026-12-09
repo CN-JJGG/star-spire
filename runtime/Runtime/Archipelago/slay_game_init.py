@@ -595,7 +595,8 @@ async def sync_kerrigan_allocation(bot):
     try:
         from worlds.sc2 import slay_the_starcraft as rules
         from slay_performance import read_scope
-        with read_scope(ctx):
+        from slay_checkpoint_attempt import battle_view
+        with battle_view(rules, bot), read_scope(ctx):
             packet = kerrigan_packet(rules, ctx)
         if packet != getattr(bot, 'slay_last_kerrigan_build', None):
             await bot.chat_send(packet)
@@ -616,7 +617,8 @@ async def sync_royal_guard(bot):
         if not slay.enabled(bot.ctx) or not slay.state_ready(bot.ctx):return
         from slay_royal_guard import native_command
         from slay_performance import read_scope
-        with read_scope(bot.ctx):
+        from slay_checkpoint_attempt import battle_view
+        with battle_view(slay, bot), read_scope(bot.ctx):
             command=native_command(slay,bot.ctx,bot.mission_id)
             from slay_mengsk import native_command as mengsk_command
             imperial=mengsk_command(slay,bot.ctx,bot.mission_id) if bot.ctx.slay_config.get('commander_id')=='mengsk' else None
@@ -640,7 +642,8 @@ async def flush_announcements(bot,limit=4):
     for _ in range(limit):
         pending=getattr(ctx,'_slay_announcement_inflight',None)
         if pending is None:
-            announcements=getattr(ctx,'announcements',None)
+            attempt = getattr(bot, "slay_checkpoint_attempt", None)
+            announcements = attempt.announcements if attempt and not attempt.announcements.empty() else getattr(ctx, "announcements", None)
             if announcements is None:return
             try:
                 message=announcements.get_nowait()
@@ -649,6 +652,11 @@ async def flush_announcements(bot,limit=4):
             pending=(announcements,message)
             ctx._slay_announcement_inflight=pending
         announcements,message=pending
+        if announcements is not getattr(ctx, "announcements", None) and announcements is not getattr(
+                getattr(bot, "slay_checkpoint_attempt", None), "announcements", None):
+            announcements.task_done()
+            ctx._slay_announcement_inflight = None
+            continue
         try:
             await bot.chat_send('?SendMessage '+message)
         except Exception:
@@ -726,7 +734,8 @@ async def guarded_step(bot,iteration,original):
     await __import__('slay_stukov_heart_products').sync(bot)
     await __import__('slay_stukov_hero').sync(bot)
     await __import__('slay_boss_factors').sync_end(bot)
-    if getattr(bot,'mission_completed',False) and not getattr(bot,'slay_quota_victory_done',False):
+    if (getattr(bot,'mission_completed',False) and not getattr(bot,'slay_quota_victory_done',False)
+            and not getattr(bot.ctx, "slay_settle_victory", None)):
         from worlds.sc2 import slay_the_starcraft as slay
         from slay_adventure_shop import record_victory
         record_victory(slay,bot.ctx,bot.mission_id,getattr(bot,'slay_floor_token',None))

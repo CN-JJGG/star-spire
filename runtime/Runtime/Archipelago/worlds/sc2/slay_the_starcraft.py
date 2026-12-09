@@ -2690,41 +2690,31 @@ def state(ctx: Any) -> dict[str, Any]:
 
 
 
-def _persist_state(ctx: Any) -> None:
-
+def _persist_state(ctx: Any) -> bool:
+    if getattr(ctx, "slay_checkpoint_preview", False):
+        return True
     if not enabled(ctx):
-
-        return
+        return False
 
     payload = _sanitize_state(state(ctx))
-
-    ctx.slay_state = payload
-
-    ctx.slay_state_loaded = True
-
     path = _state_file(ctx)
-
     tmp = path.with_suffix(path.suffix + ".tmp")
-
     try:
-
-        tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
+        with tmp.open("w", encoding="utf-8") as stream:
+            stream.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
         tmp.replace(path)
-
-    except Exception as exc:
-
+    except (OSError, TypeError, ValueError) as exc:
         logger.error("Slay the StarCraft: failed to persist run state to %s: %s", path, exc)
-
         try:
-
-            if tmp.exists():
-
-                tmp.unlink()
-
+            tmp.unlink(missing_ok=True)
         except OSError:
-
             pass
+        return False
+    ctx.slay_state = payload
+    ctx.slay_state_loaded = True
+    return True
 
 
 
@@ -10654,6 +10644,10 @@ def _is_stackable_progressive_item(item_name: str) -> bool:
 def sync_duplicate_item_replacements(ctx: Any) -> None:
 
     if not enabled(ctx) or not state_ready(ctx): return
+    if not getattr(ctx, "slay_checkpoint_preview", False) and getattr(ctx, "slay_settle_victory", None):
+        from slay_checkpoint_attempt import pending
+        if pending(__import__("sys").modules[__name__], ctx):
+            return  # Do not overwrite replacement choices staged with the victory.
 
     table=_item_table(); by_code={d.code:n for n,d in table.items() if d.code is not None}; s=state(ctx)
 

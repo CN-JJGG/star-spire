@@ -68,10 +68,10 @@ cd server && python -m slay_web --fixtures --port 8770
 ```
 runtime/ session.py generate.py route_view.py shop.py facility.py …   ← 11 个 mod 脚本
 runtime/ Runtime/Archipelago/Generate.py + SlayTheStarCraft.py + worlds/ + slay_assets/   ← AP 核心
-runtime/ Runtime/Python/python.exe   Runtime/ Runs/  Theme/  BattleUI/  VERSION.txt
+runtime/ Runtime/Python/python.exe   Runtime/ Saves/  Theme/  BattleUI/  VERSION.txt
 ```
 
-`runtime/Runs/`、`runtime/Runtime/Logs/`、`runtime/Config/` 是运行状态，不入库（见 `.gitignore`）。
+旅程写入 `runtime/Saves/<id>/`。旧 `runtime/Runs/` 不读取、不迁移；目录不会被自动删除。这些存档与日志、配置不入库。存档管理 API 见 [服务端说明](server/README.md#存档目录与管理)。
 
 后端找根的顺序：`SLAY_PORTABLE_ROOT`（显式覆盖）→ `runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
 任何一个都没有时 `/api/install` 的 `runtime` 为 `false`，建旅程返回结构化错误（`RUNTIME_MISSING` / `RUNTIME_INCOMPLETE` + 人话 + 下一步）。

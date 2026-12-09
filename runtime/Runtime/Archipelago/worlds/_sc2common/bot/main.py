@@ -192,6 +192,16 @@ async def _play_game_ai(
                     return result
                 previous_state_observation = None
                 continue
+            if (transitioned and state.observation.observation.game_loop < gs.game_loop
+                    and getattr(ai, "slay_checkpoint_attempt", None) is not None):
+                from slay_battle_saves import progress
+                from worlds.sc2 import slay_the_starcraft
+
+                bookmark = getattr(ai, "slay_battle_bookmark", None)
+                if bookmark is None or bookmark != progress(ai, slay_the_starcraft):
+                    raise ProtocolError("原生战斗存档与当前检查点不匹配，未写入旅程进度。")
+                ai.slay_battle_bookmark = None
+                ai.last_received_update = -1
         elif realtime and gs:
             # On realtime=True, might get an error here: sc2.protocol.ProtocolError: ['Not in a game']
             with suppress(ProtocolError):
@@ -206,10 +216,14 @@ async def _play_game_ai(
         else:
             state = await client.observation()
 
-        # check game result every time we get the observation
+        # A terminal observation can carry checkpoint bits not seen by on_step.
         if client._game_result:
-            await ai.on_end(client._game_result[player_id])
-            return client._game_result[player_id]
+            result = client._game_result[player_id]
+            if getattr(ai, "slay_checkpoint_attempt", None) is not None:
+                await ai.on_end(result, state.observation)
+            else:
+                await ai.on_end(result)
+            return result
         gs = GameState(state.observation, previous_state_observation)
         previous_state_observation = None
         logger.debug(f"Score: {gs.score.score}")
@@ -225,16 +239,19 @@ async def _play_game_ai(
         except ProtocolError as error:
             if not error.is_game_over_error:
                 raise
-            await client.observation()
+            state = await client.observation()
             if not client._game_result or player_id not in client._game_result:
                 raise
             result = client._game_result[player_id]
-            await ai.on_end(result)
+            if getattr(ai, "slay_checkpoint_attempt", None) is not None:
+                await ai.on_end(result, state.observation)
+            else:
+                await ai.on_end(result)
             return result
         if (getattr(ai, "mission_completed", False) and ai.__class__.__module__ == "worlds.sc2.client"
                 and not getattr(ai, "infested_cards_finished", False)
                 and (not getattr(ai, "harvest_cards_ready", False) or getattr(ai, "harvest_cards_done", False))):
-            # LocationChecks/StatusUpdate were sent before this flag was set.
+            # Native victory may still await desktop journey settlement.
             await ai.on_end(Result.Victory)
             return Result.Victory
 

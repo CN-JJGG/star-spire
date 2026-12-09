@@ -676,9 +676,10 @@ def transaction(s, ctx, action):
     before = copy.deepcopy(s.state(ctx))
     from slay_performance import persist_batch, invalidate, read_scope
     try:
-        with read_scope(ctx), persist_batch(s, ctx):
+        with read_scope(ctx), persist_batch(s, ctx, require_save=True):
             result = action()
-            s._persist_state(ctx)
+            if s._persist_state(ctx) is False:
+                raise OSError("Unable to persist journey state")
     except Exception:
         ctx.slay_state = before
         invalidate(ctx)

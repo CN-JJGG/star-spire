@@ -110,13 +110,15 @@ def command(script: str, args: list[str]) -> list[str]:
             BOOT.format(folder=str(folder), argv=argv, path=str(path))]
 
 
-def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
+def start(script: str, args: list[str], *, capture: bool, isolated: bool = False) -> subprocess.Popen:
     # 子进程进作业对象：服务端退出（关窗口/Ctrl+C/异常）时系统终止整棵进程树，
     # 否则 session.py 成为孤儿并继续持有旅程锁。
+    # isolated 给生成器单建一个作业/进程组，超时只终止它自己。
+    options = {"start_new_session": True} if isolated and os.name != "nt" else {}
     try:
         proc = subprocess.Popen(
             command(script, args),
-            # CampaignRuntime.cs:28 —— WorkingDirectory 恒为 Runtime/Archipelago（脚本按它解析 Theme/、Runs/ 等相对路径），
+            # CampaignRuntime.cs:28 —— WorkingDirectory 恒为 Runtime/Archipelago（脚本依赖该目录解析群岛资源），
             # 而脚本本身在启动器根目录。以前把 cwd 设成"脚本所在目录"，真实安装里就错位。
             cwd=str(layout.ap_dir()),
             env=environment(),
@@ -127,8 +129,9 @@ def start(script: str, args: list[str], *, capture: bool) -> subprocess.Popen:
             encoding="utf-8",
             errors="replace",
             bufsize=1,
+            **options,
         )
-        job.assign(proc)
+        job.assign(proc, isolated=isolated)
         return proc
     except OSError as exc:
         raise RuntimeMissing(
@@ -156,7 +159,7 @@ async def resolve_difficulty(mode: str, index: int, custom: dict | None) -> dict
 
 
 async def _run_generator(args: list[str], request: dict, *, stage: str, timeout: int) -> str:
-    proc = start("generate.py", args, capture=True)
+    proc = start("generate.py", args, capture=True, isolated=True)
     out, err = await asyncio.to_thread(_feed_and_collect, proc, json.dumps(request), timeout)
     if proc.returncode != 0:
         raise child_error(stage, err)
@@ -185,11 +188,22 @@ def child_error(stage: str, err: str) -> Exception:
     return ValueError(text[-1600:] or f"{stage}失败。")
 
 
+_CLEANUP_TIMEOUT = 5
+
+
 def _feed_and_collect(proc: subprocess.Popen, payload: str, timeout: int) -> tuple[str, str]:
     try:
-        out, err = proc.communicate(payload, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        out, err = proc.communicate()
-        err = (err or "") + "\n操作超时。"
-    return out or "", err or ""
+        try:
+            out, err = proc.communicate(payload, timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            # Descendants can hold the inherited output pipes open after the child exits.
+            job.kill_tree(proc)
+            try:
+                proc.communicate(timeout=_CLEANUP_TIMEOUT)
+            except subprocess.TimeoutExpired as cleanup_error:
+                raise ValueError("操作超时，未能确认生成进程树已退出。") from cleanup_error
+            raise ValueError("操作超时。") from exc
+        return out or "", err or ""
+    finally:
+        # 成功时也要关作业句柄；失败时兜底终止仍未退出的后代。
+        job.release(proc)

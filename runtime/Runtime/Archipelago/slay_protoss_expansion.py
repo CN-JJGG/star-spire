@@ -204,7 +204,8 @@ async def sync(bot):
         from slay_performance import read_scope
         if not s.enabled(bot.ctx) or not s.state_ready(bot.ctx):
             return
-        with read_scope(bot.ctx):
+        from slay_checkpoint_attempt import battle_view
+        with battle_view(s, bot), read_scope(bot.ctx):
             command = native_command(s, bot.ctx, bot.mission_id)
         if command != getattr(bot, 'slay_protoss_expansion_command', None):
             await bot.chat_send(command)

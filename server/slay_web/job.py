@@ -10,8 +10,10 @@
 from __future__ import annotations
 
 import ctypes
+import os
+import signal
 import sys
-from pathlib import Path
+from ctypes import wintypes
 
 _job: int | None = None
 
@@ -56,11 +58,25 @@ _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
 _JobObjectExtendedLimitInformation = 9
 
 
-def _ensure() -> int | None:
-    global _job
-    if _job is not None:
-        return _job
+def _kernel32():
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    signatures = (
+        ("CreateJobObjectW", wintypes.HANDLE, [ctypes.c_void_p, wintypes.LPCWSTR]),
+        ("OpenProcess", wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]),
+        ("SetInformationJobObject", wintypes.BOOL, [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]),
+        ("AssignProcessToJobObject", wintypes.BOOL, [wintypes.HANDLE, wintypes.HANDLE]),
+        ("TerminateJobObject", wintypes.BOOL, [wintypes.HANDLE, wintypes.UINT]),
+        ("CloseHandle", wintypes.BOOL, [wintypes.HANDLE]),
+    )
+    for name, result, arguments in signatures:
+        function = getattr(kernel32, name)
+        function.restype = result
+        function.argtypes = arguments
+    return kernel32
+
+
+def _create() -> int | None:
+    kernel32 = _kernel32()
     handle = kernel32.CreateJobObjectW(None, None)
     if not handle:
         return None
@@ -72,23 +88,71 @@ def _ensure() -> int | None:
     if not ok:
         kernel32.CloseHandle(handle)
         return None
-    _job = handle
+    return handle
+
+
+def _ensure() -> int | None:
+    global _job
+    if _job is None:
+        _job = _create()
     return _job
 
 
-def assign(process) -> bool:
-    """把刚起来的子进程并入作业；失败不致命（只是退回"可能留孤儿"的老行为）。"""
+def assign(process, *, isolated: bool = False) -> bool:
+    """把刚起来的子进程并入作业；失败不致命（只是退回"可能留孤儿"的老行为）。
+
+    isolated=True 给这一次生成单建作业：超时只终止它自己的进程树，
+    不会牵连同作业里的会话或其他生成。句柄挂在 process 上，由 kill_tree/release 关闭。
+    """
     if sys.platform != "win32":
         return False
-    handle = _ensure()
+    handle = _create() if isolated else _ensure()
     if not handle:
         return False
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32 = _kernel32()
     # Popen.pid 就是进程句柄可用的 pid；PROCESS_SET_QUOTA | PROCESS_TERMINATE
     target = kernel32.OpenProcess(0x0100 | 0x0001, False, process.pid)
     if not target:
+        if isolated:
+            kernel32.CloseHandle(handle)
         return False
     try:
-        return bool(kernel32.AssignProcessToJobObject(handle, target))
+        ok = bool(kernel32.AssignProcessToJobObject(handle, target))
     finally:
         kernel32.CloseHandle(target)
+    if not ok and isolated:
+        kernel32.CloseHandle(handle)
+    if ok and isolated:
+        process._slay_job = handle
+    return ok
+
+
+def kill_tree(process) -> bool:
+    """终止这个子进程及其全部后代：Windows 走独立作业，POSIX 走独立进程组。"""
+    handle = getattr(process, "_slay_job", None)
+    if handle:
+        del process._slay_job
+        kernel32 = _kernel32()
+        try:
+            return bool(kernel32.TerminateJobObject(handle, 1))
+        finally:
+            kernel32.CloseHandle(handle)
+    if sys.platform != "win32":
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+            return True
+        except OSError:
+            return False
+    try:
+        process.kill()
+        return True
+    except OSError:
+        return False
+
+
+def release(process) -> None:
+    """关闭这一次生成的作业句柄；KILL_ON_JOB_CLOSE 顺带清掉残余后代。"""
+    handle = getattr(process, "_slay_job", None)
+    if handle:
+        del process._slay_job
+        _kernel32().CloseHandle(handle)

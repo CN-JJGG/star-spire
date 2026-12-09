@@ -4,16 +4,28 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import queue
 import subprocess
+import threading
 import uuid
 from pathlib import Path
 
 from . import layout, process
 
 BUFFER_LIMIT = 5000
+SHUTDOWN_TIMEOUT = 120
+TERMINATE_TIMEOUT = 1
+KILL_TIMEOUT = 2
+DRAIN_TIMEOUT = 3
+PENDING_ACTIONS = 64
+_CLOSE = '{"action":"close"}\n'
 
 
 class Closed(Exception):
+    pass
+
+
+class Busy(Exception):
     pass
 
 
@@ -28,11 +40,19 @@ class Session:
         self.code: int | None = None
         self.changed = asyncio.Event()
         self.proc: subprocess.Popen | None = None
-        self._tasks: list[asyncio.Task] = []
+        self._input: queue.Queue[str | None] = queue.Queue(PENDING_ACTIONS + 1)
+        self._input_closed = threading.Event()
+        self._readers: list[asyncio.Future] = []
+        self._exited = asyncio.Event()
+        self._watcher: asyncio.Task | None = None
+        self._shutdown: asyncio.Task[int | None] | None = None
+        self.shutdown_timed_out = False
         self._replay = _load_fixture(run_dir) if fixtures and run_dir else []
 
     # ---- 帧 ----
     def push(self, frame: dict) -> None:
+        if self.closed:
+            return
         self.frames.append(frame)
         del self.frames[: max(0, len(self.frames) - BUFFER_LIMIT)]
         self.next += 1
@@ -45,61 +65,93 @@ class Session:
 
     # ---- 生命周期 ----
     async def start(self) -> None:
-        if self.fixtures:
-            self._tasks.append(asyncio.create_task(self._play_fixture()))
-            return
-        args = [str(self.run_dir)] + ([self.slot] if self.slot else [])
-        self.proc = process.start("session.py", args, capture=True)
-        self._tasks = [asyncio.create_task(self._pump_stdout()), asyncio.create_task(self._pump_stderr())]
-
-    async def _pump_stdout(self) -> None:
-        proc = self.proc
-        assert proc and proc.stdout
-        while raw := await asyncio.to_thread(proc.stdout.readline):
-            raw = raw.strip()
-            if not raw:
-                continue
-            try:
-                frame = json.loads(raw)
-            except ValueError:
-                frame = None
-            if isinstance(frame, dict) and "event" in frame:
-                self.push(frame)
-            else:
-                self.push({"event": "console", "message": raw})
-        await self._finish()
-
-    async def _pump_stderr(self) -> None:
-        proc = self.proc
-        assert proc and proc.stderr
-        while raw := await asyncio.to_thread(proc.stderr.readline):
-            # stdout 是协议，stderr 是日志；日志转成 console 帧（CommandDeck 要显示它）。
-            self.push({"event": "console", "message": raw.rstrip()})
-
-    async def _finish(self) -> None:
-        if self.closed:
-            return
-        self.code = await asyncio.to_thread(self.proc.wait) if self.proc else 0
-        self.closed = True
-        self.push({"event": "closed", "code": self.code})
-
-    async def _play_fixture(self) -> None:
-        for frame in self._replay:
-            self.push(frame)
-        while not self.closed:
-            await asyncio.sleep(3600)
-
-    def send(self, action: dict) -> None:
-        if self.closed:
+        if self._shutdown is not None:
             raise Closed()
         if self.fixtures:
-            self._fixture_action(action)
+            for frame in self._replay:
+                self.push(frame)
             return
-        proc = self.proc
-        assert proc and proc.stdin
-        with contextlib.suppress(OSError, ValueError):
-            proc.stdin.write(json.dumps(action, ensure_ascii=False, separators=(",", ":")) + "\n")
-            proc.stdin.flush()
+        args = [str(self.run_dir)] + ([self.slot] if self.slot else [])
+        proc = self.proc = process.start("session.py", args, capture=True)
+        for stream, protocol in ((proc.stdout, True), (proc.stderr, False)):
+            self._readers.append(self._read_pipe(stream, protocol))
+        threading.Thread(target=self._write_pipe, args=(proc.stdin,), daemon=True).start()
+        self._watcher = asyncio.create_task(self._watch_process(proc))
+
+    def _read_pipe(self, stream, protocol: bool) -> asyncio.Future:
+        loop = asyncio.get_running_loop()
+        drained = loop.create_future()
+        slots = threading.Semaphore(32)
+
+        def publish(frame: dict) -> None:
+            try:
+                self.push(frame)
+            finally:
+                slots.release()
+
+        def read() -> None:
+            # A descendant may keep an inherited pipe open after the child exits.
+            # A daemon reader avoids making asyncio's executor teardown wait for that EOF.
+            with contextlib.suppress(OSError, ValueError, RuntimeError), stream:
+                for raw in stream:
+                    raw = raw.strip() if protocol else raw.rstrip()
+                    if protocol and not raw:
+                        continue
+                    frame = None
+                    if protocol:
+                        with contextlib.suppress(ValueError, RecursionError):
+                            frame = json.loads(raw)
+                    if not isinstance(frame, dict) or "event" not in frame:
+                        frame = {"event": "console", "message": raw}
+                    slots.acquire()
+                    loop.call_soon_threadsafe(publish, frame)
+                    if self.closed:
+                        break
+            with contextlib.suppress(RuntimeError):
+                loop.call_soon_threadsafe(drained.set_result, None)
+
+        threading.Thread(target=read, daemon=True).start()
+        return drained
+
+    def _write_pipe(self, stream) -> None:
+        with contextlib.suppress(OSError, ValueError), stream:
+            while (line := self._input.get()) is not None:
+                stream.write(line)
+                stream.flush()
+                if line == _CLOSE:
+                    break
+        self._input_closed.set()
+
+    async def _watch_process(self, proc: subprocess.Popen) -> None:
+        while proc.poll() is None:
+            await asyncio.sleep(0.05)
+        self._exited.set()
+        with contextlib.suppress(queue.Full):  # A full queue already contains the close command.
+            self._input.put_nowait(None)
+        await asyncio.wait(self._readers, timeout=DRAIN_TIMEOUT)
+        self._finish(proc.returncode)
+
+    def _finish(self, code: int | None) -> None:
+        if self.closed:
+            return
+        self.code = code
+        self.push({"event": "closed", "code": code})
+        self.closed = True
+
+    def send(self, action: dict) -> None:
+        if self.closed or self._shutdown is not None or self._input_closed.is_set():
+            raise Closed()
+        if self.proc is not None and self.proc.poll() is not None:
+            raise Closed()
+        if action.get("action") == "close":
+            self.begin_shutdown()
+        elif self.fixtures:
+            self._fixture_action(action)
+        else:
+            assert self.proc is not None
+            if self._input.qsize() >= PENDING_ACTIONS:
+                raise Busy()
+            self._input.put_nowait(json.dumps(action, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     def _fixture_action(self, action: dict) -> None:
         """fixture 模式下用一个最小模拟器应答动作。
@@ -109,9 +161,6 @@ class Session:
         这里按 event 建索引，把每个动作映射到脚本里对应的那一帧。
         """
         kind = action.get("action")
-        if kind == "close":
-            asyncio.ensure_future(self._finish())
-            return
         by_event: dict[str, list[dict]] = {}
         for frame in self._replay:
             by_event.setdefault(str(frame.get("event")), []).append(frame)
@@ -175,20 +224,43 @@ class Session:
         if frame is not None:
             self.push(dict(frame))
 
-    async def kill(self) -> None:
-        """关会话：先发 close 让 session.py 自己收尾（等价 DELETE 语义），两秒不走就终止。"""
+    def begin_shutdown(self) -> asyncio.Task[int | None]:
+        if self._shutdown is None:
+            self._shutdown = asyncio.create_task(self._close())
+        return self._shutdown
+
+    async def kill(self) -> int | None:
+        """Disconnecting an HTTP caller must not cancel the shared cleanup."""
+        await asyncio.shield(self.begin_shutdown())
+        return self.code
+
+    async def _close(self) -> int | None:
         if self.closed:
-            return
-        self.send({"action": "close"})
-        if self.proc is not None:
+            return self.code
+        proc, watcher = self.proc, self._watcher
+        if proc is None:
+            self._finish(0)
+            return self.code
+        assert watcher is not None
+        if proc.poll() is None:
+            self._input.put_nowait(_CLOSE)
             try:
-                await asyncio.wait_for(asyncio.to_thread(self.proc.wait), 2)
+                await asyncio.wait_for(self._exited.wait(), SHUTDOWN_TIMEOUT)
             except TimeoutError:
-                self.proc.terminate()
-                await asyncio.to_thread(self.proc.wait)
-        for task in self._tasks:
-            task.cancel()
-        await self._finish()
+                if proc.poll() is None:
+                    self.shutdown_timed_out = True
+                    for stop, timeout in ((proc.terminate, TERMINATE_TIMEOUT), (proc.kill, KILL_TIMEOUT)):
+                        with contextlib.suppress(OSError):
+                            stop()
+                        try:
+                            await asyncio.wait_for(self._exited.wait(), timeout)
+                            break
+                        except TimeoutError:
+                            pass
+        if proc.poll() is None:
+            return None  # Keep watching; the child may still hold the save lock.
+        await watcher
+        return self.code
 
 
 def _load_fixture(run_dir: Path) -> list[dict]:

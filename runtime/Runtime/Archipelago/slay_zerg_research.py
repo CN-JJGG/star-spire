@@ -23,7 +23,8 @@ async def sync(bot):
     from worlds.sc2 import slay_the_starcraft as s
     from slay_performance import read_scope
     if s.enabled(bot.ctx) and s.state_ready(bot.ctx):
-        with read_scope(bot.ctx):
+        from slay_checkpoint_attempt import battle_view
+        with battle_view(s, bot), read_scope(bot.ctx):
             current = command(s, bot.ctx)
         if current != getattr(bot, "slay_zerg_research_command", None):
             await bot.chat_send(current)

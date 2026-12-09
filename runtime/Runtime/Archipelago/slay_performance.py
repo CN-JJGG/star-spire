@@ -81,7 +81,7 @@ def module_read(fn):
 
 
 @contextmanager
-def persist_batch(s, ctx, *, invalidate_on_exit=True):
+def persist_batch(s, ctx, *, invalidate_on_exit=True, require_save=False):
     """An atomic action writes once, synchronously before returning to the UI."""
     depth = getattr(ctx, '_slay_save_depth', 0)
     ctx._slay_save_depth = depth + 1
@@ -98,7 +98,8 @@ def persist_batch(s, ctx, *, invalidate_on_exit=True):
             if not depth:
                 ctx._slay_save_pending = False
                 ctx._slay_save_depth = 0
-                s._persist_state(ctx)
+                if s._persist_state(ctx) is False and require_save:
+                    raise OSError("Unable to persist journey state")
     finally:
         ctx._slay_save_depth = depth
         if invalidate_on_exit:

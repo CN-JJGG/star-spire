@@ -451,9 +451,9 @@ safe_builtins = frozenset((
 
 
 class RestrictedUnpickler(pickle.Unpickler):
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, allow_options: bool = True, **kwargs: Any) -> None:
         super(RestrictedUnpickler, self).__init__(*args, **kwargs)
-        self.options_module = importlib.import_module("Options")
+        self.options_module = importlib.import_module("Options") if allow_options else None
         self.net_utils_module = importlib.import_module("NetUtils")
 
     def find_class(self, module: str, name: str) -> type:
@@ -469,7 +469,7 @@ class RestrictedUnpickler(pickle.Unpickler):
             return getattr(self.net_utils_module, name)
         # Options and Plando are unpickled by WebHost -> Generate
         # pep 8 specifies that modules should have "all-lowercase names" (options, not Options)
-        if module.lower().endswith("options"):
+        if self.options_module is not None and module.lower().endswith("options"):
             if module == "Options":
                 mod = self.options_module
             else:
@@ -482,9 +482,9 @@ class RestrictedUnpickler(pickle.Unpickler):
         raise pickle.UnpicklingError(f"global '{module}.{name}' is forbidden")
 
 
-def restricted_loads(s: bytes) -> Any:
+def restricted_loads(s: bytes, *, allow_options: bool = True) -> Any:
     """Helper function analogous to pickle.loads()."""
-    return RestrictedUnpickler(io.BytesIO(s)).load()
+    return RestrictedUnpickler(io.BytesIO(s), allow_options=allow_options).load()
 
 
 def restricted_dumps(obj: Any) -> bytes:

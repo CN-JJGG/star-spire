@@ -13,9 +13,11 @@ import itertools
 import logging
 import math
 import operator
+import os
 import pickle
 import random
 import shlex
+import tempfile
 import threading
 import time
 import typing
@@ -304,6 +306,7 @@ class Context:
         self.auto_save_interval = 60  # in seconds
         self.auto_saver_thread: typing.Optional[threading.Thread] = None
         self.save_dirty = False
+        self._save_lock = threading.RLock()
         self.tags = ['AP']
         self.games: typing.Dict[int, str] = {}
         self.minimum_client_versions: typing.Dict[int, Version] = {}
@@ -490,7 +493,7 @@ class Context:
         format_version = data[0]
         if format_version > 3:
             raise Utils.VersionException("Incompatible multidata.")
-        return restricted_loads(zlib.decompress(data[1:]))
+        return restricted_loads(zlib.decompress(data[1:]), allow_options=False)
 
     def _load(self, decoded_obj: MultiData, game_data_packages: typing.Dict[str, typing.Any],
               use_embedded_server_options: bool):
@@ -582,48 +585,58 @@ class Context:
     # saving
 
     def save(self, now=False) -> bool:
-        if self.saving:
-            if now:
-                self.save_dirty = False
-                return self._save()
-
+        with self._save_lock:
+            if not self.saving:
+                return False
             self.save_dirty = True
-            return True
-
-        return False
+            return self._save() if now else True
 
     def _save(self, exit_save: bool = False) -> bool:
-        try:
-            # Does not use Utils.restricted_dumps because we'd rather make a save than not make one
-            encoded_save = pickle.dumps(self.get_save())
-            with open(self.save_filename, "wb") as f:
-                f.write(zlib.compress(encoded_save))
-        except Exception as e:
-            self.logger.exception(e)
-            return False
-        else:
-            return True
+        with self._save_lock:
+            stage = None
+            try:
+                raw = zlib.compress(pickle.dumps(self.get_save()))
+                with tempfile.NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(self.save_filename)),
+                                                 prefix=".apsave-", delete=False) as f:
+                    stage = f.name
+                    f.write(raw)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(stage, self.save_filename)
+                self.save_dirty = False
+                return True
+            except Exception:
+                self.save_dirty = True
+                self.logger.exception("Failed to write AP save")
+                return False
+            finally:
+                if stage is not None:
+                    with contextlib.suppress(OSError):
+                        os.unlink(stage)
 
     def init_save(self, enabled: bool = True):
         self.saving = enabled
         if self.saving:
             if not self.save_filename:
-                import os
                 name, ext = os.path.splitext(self.data_filename)
                 self.save_filename = name + '.apsave' if ext.lower() in ('.archipelago', '.zip') \
                     else self.data_filename + '_' + 'apsave'
             try:
                 with open(self.save_filename, 'rb') as f:
-                    save_data = restricted_loads(zlib.decompress(f.read()))
+                    save_data = restricted_loads(zlib.decompress(f.read()), allow_options=False)
                     self.set_save(save_data)
             except FileNotFoundError:
                 self.logger.error('No save data found, starting a new game')
-            except Exception as e:
-                self.logger.exception(e)
             self._start_async_saving()
 
     def _start_async_saving(self, atexit_save: bool = True):
         if not self.auto_saver_thread:
+            loop = asyncio.get_running_loop()
+
+            def save_if_dirty():
+                if self.save_dirty and not self.exit_event.is_set():
+                    self._save()
+
             def save_regularly():
                 # time.time() is platform dependent, so using the expensive datetime method instead
                 def get_datetime_second():
@@ -635,14 +648,13 @@ class Context:
                     try:
                         next_wakeup = (second - get_datetime_second()) % self.auto_save_interval
                         time.sleep(max(1.0, next_wakeup))
-                        if self.save_dirty:
-                            self.logger.debug("Saving via thread.")
-                            self._save()
-                    except OperationalError as e:
-                        self.logger.exception(e)
-                        self.logger.info(f"Saving failed. Retry in {self.auto_save_interval} seconds.")
-                    else:
-                        self.save_dirty = False
+                        if loop.is_closed():
+                            break
+                        loop.call_soon_threadsafe(save_if_dirty)
+                    except RuntimeError:
+                        if not loop.is_closed():
+                            raise
+                        break
                 if not atexit_save:  # if atexit is used, that keeps a reference anyway
                     queue_gc()
 
@@ -1929,7 +1941,7 @@ async def process_client_cmd(ctx: Context, client: Client, args: dict):
             reply = [connected_packet]
             start_inventory = get_start_inventory(ctx, slot, client.remote_start_inventory)
             items = get_received_items(ctx, client.team, client.slot, client.remote_items)
-            if (start_inventory or items) and not client.no_items:
+            if not client.no_items and (start_inventory or items or ctx.host in ("127.0.0.1", "::1")):
                 reply.append({"cmd": 'ReceivedItems', "index": 0, "items": start_inventory + items})
                 client.send_index = len(start_inventory) + len(items)
             if not client.auth:  # if this was a Re-Connect, don't print to console
@@ -2234,13 +2246,11 @@ class ServerCommandProcessor(CommonCommandProcessor):
 
     def _cmd_save(self) -> bool:
         """Save current state to multidata"""
-        if self.ctx.saving:
-            self.ctx.save(True)
+        if self.ctx.save(True):
             self.output("Game saved")
             return True
-        else:
-            self.output("Saving is disabled.")
-            return False
+        self.output("Save failed." if self.ctx.saving else "Saving is disabled.")
+        return False
 
     def _cmd_players(self) -> bool:
         """Get information about connected players"""
@@ -2571,7 +2581,20 @@ async def console(ctx: Context):
                     return
             input_text = await queue.get()
             queue.task_done()
-            ctx.commandprocessor(input_text)
+            command, _, token = input_text.partition(" ")
+            if command == "/slay-save" and len(token) == 32 and all(c in "0123456789abcdef" for c in token):
+                # This receipt is local to stdin, never a command exposed to network clients.
+                digest = "failed"
+                with ctx._save_lock:
+                    if ctx.save(now=True):
+                        try:
+                            with open(ctx.save_filename, "rb") as f:
+                                digest = hashlib.sha256(f.read()).hexdigest()
+                        except OSError:
+                            ctx.logger.exception("Failed to read committed AP save")
+                print(f"SLAY_SAVE {token} {digest}", flush=True)
+            else:
+                ctx.commandprocessor(input_text)
         except asyncio.exceptions.CancelledError:
             ctx.logger.info("ConsoleTask cancelled")
         except:
@@ -2721,6 +2744,7 @@ async def main(args: argparse.Namespace):
         logging.exception(f"Failed to read multiworld data ({e})")
         raise
 
+    ctx.save_filename = args.savefile
     ctx.init_save(not args.disable_save)
 
     ssl_context = load_server_cert(args.cert, args.cert_key) if args.cert else None
@@ -2730,13 +2754,18 @@ async def main(args: argparse.Namespace):
         host=ctx.host,
         port=ctx.port,
         ssl=ssl_context,
+        # Desktop clients can be busy with SC2; do not evict them for a missed pong.
+        **({"ping_interval": None} if ctx.host in ("127.0.0.1", "::1") else {}),
         extensions=[server_per_message_deflate_factory],
     )
+    listener = await ctx.server
+    if ctx.port == 0 and ctx.host in ("127.0.0.1", "::1"):
+        ctx.port = listener.sockets[0].getsockname()[1]
+        print(f"SLAY_AP_READY {ctx.port}", flush=True)
     ip = args.host if args.host else Utils.get_public_ipv4()
     logging.info('Hosting game at %s:%d (%s)' % (ip, ctx.port,
                                                  'No password' if not ctx.password else 'Password: %s' % ctx.password))
 
-    await ctx.server
     console_task = asyncio.create_task(console(ctx))
     if ctx.auto_shutdown:
         ctx.shutdown_task = asyncio.create_task(auto_shutdown(ctx, [console_task]))

@@ -1,4 +1,4 @@
-"""目录约定：SLAY_PORTABLE_ROOT 与 CampaignRuntime.cs 的 Root 同构（Root/Runtime、Root/Runs、Root/Config）。"""
+"""目录约定：SLAY_PORTABLE_ROOT 与 CampaignRuntime.cs 的 Root 同构（Root/Runtime、Root/Saves、Root/Config）。"""
 from __future__ import annotations
 
 import os
@@ -65,8 +65,8 @@ def app_dir() -> Path:
     return portable_root() / "app"
 
 
-def runs_dir() -> Path:
-    return portable_root() / "Runs"
+def saves_dir() -> Path:
+    return portable_root() / "Saves"
 
 
 def config_dir() -> Path:

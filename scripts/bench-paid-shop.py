@@ -38,7 +38,7 @@ def digest(value):
 
 def clone_runtime(source, work):
     # 生成器也改写 AP 根目录。独立复制代码、世界数据与便携解释器，禁用链接复用。
-    ignore = shutil.ignore_patterns('__pycache__', '*.pyc', 'Runs', 'checkpoints', 'logs', 'output',
+    ignore = shutil.ignore_patterns('__pycache__', '*.pyc', 'Runs', 'Saves', 'checkpoints', 'logs', 'output',
                                    'SlayTheStarCraftPlayers', 'SlayTheStarCraftPortable', 'slay_the_starcraft_state_*.json',
                                    '*.apsave', '_persistent_storage.yaml', 'slay_the_starcraft_run.json', 'host.yaml')
     for folder in ('Runtime/Python', 'Runtime/Archipelago', 'BattleUI'):
@@ -188,8 +188,8 @@ def execute(root, python, mode, seed, turns, out, profile, stress, conch, comman
             return data
         generated = subprocess.run([*command, 'generate.py'], cwd=ap, env=env, input=json.dumps(request),
                                    stdout=subprocess.PIPE, stderr=log, text=True, encoding='utf-8', timeout=300, check=True)
-        run = (case / 'Runs' / generated.stdout.strip().splitlines()[-1]).resolve(strict=True)
-        check(run.parent == case / 'Runs', 'run is outside scratch Runs')
+        run = (case / 'Saves' / generated.stdout.strip().splitlines()[-1]).resolve(strict=True)
+        check(run.parent == case / 'Saves', 'run is outside scratch Saves')
         manifest = json.loads((run / 'manifest.json').read_bytes())
         check(manifest['run_seed'] == seed and manifest['game_mode'] == mode, 'wrong fixture')
         def start(profiled):
