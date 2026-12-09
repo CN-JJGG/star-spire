@@ -41,6 +41,7 @@ export default function FacilityScreen() {
   // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts）。
   // ?commander=xxx 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
   const frame = previewFacilityFrame(previewCommander()) ?? latestOf(state, "facility");
+  const credits = state.wallet?.credits ?? frame?.credits;
   const [tabs, setTabs] = useState<FacilityTabState>(INITIAL_TABS);
 
   // Facility.cs:89 OpenFacility -> Send({action:"facility"})：进这一屏就先要一份快照。
@@ -67,7 +68,7 @@ export default function FacilityScreen() {
         backdrop={BACKDROP.dehaka.path}
         backdropOpacity={BACKDROP.dehaka.opacity}
         backdropPosition={BACKDROP.dehaka.position}
-        right={<Wallet label="可用军费" value={frame.credits} />}
+        right={<Wallet label="可用军费" value={credits ?? frame.credits} />}
       >
         <SectionHeader title="原始进化腔" sub="德哈卡的设施在进化腔里" />
         <Card tone="raised">
@@ -94,7 +95,7 @@ export default function FacilityScreen() {
       backdrop={art?.path}
       backdropOpacity={art?.opacity}
       backdropPosition={art?.position}
-      right={<Wallet label="可用军费" value={frame.credits} />}
+      right={<Wallet label="可用军费" value={credits ?? frame.credits} />}
     >
       {frame.commander === "stukov" ? (
         <StukovFacility {...common} frame={frame} />

@@ -205,6 +205,22 @@ async def session(run, practice=False):
         titles = expedition.act_titles(ctx.slay_config, gear.ACTS) if adventure else []
 
         from slay_performance import read_scope
+        from slay_mengsk_statecraft import credit_floor
+
+        last_wallet = None
+
+        def read_wallet():
+            return dict(credits=rules.credits(ctx), creditFloor=credit_floor(rules, ctx))
+
+        def publish_wallet():
+            nonlocal last_wallet
+            if save_lock.locked() or pending(rules, ctx):
+                return
+            with read_scope(ctx):
+                wallet = read_wallet()
+            if wallet != last_wallet:
+                last_wallet = wallet
+                emit("wallet", **wallet)
 
         @read_scope(ctx)
         def show_briefing(mid,preview=False):
@@ -344,6 +360,7 @@ async def session(run, practice=False):
                 if save_requested.is_set() or running() or last_failure or pending(rules, ctx):
                     save_requested.clear()
                     await autosave()
+                publish_wallet()
 
         async def supervise_ap():
             attempts = 0
@@ -437,6 +454,7 @@ async def session(run, practice=False):
                  layout="cards",unit=False,options=options,navigation=navigation,command="choose")
 
         def report_snapshot():
+            nonlocal last_wallet
             missions = []
             nodes = rules.nodes(ctx)
             for mid in rules.current_frontier(ctx):
@@ -467,8 +485,8 @@ async def session(run, practice=False):
                         for item in gear_data.get(key, [])]
             ms_mod = __import__("slay_mengsk_statecraft")
             ms_snap = ms_mod.ui_snapshot(rules, ctx) if ms_mod.enabled(ctx) else None
-            emit("route", commander=facility.commander, running=running(), credits=rules.credits(ctx),
-                 creditFloor=ms_mod.credit_floor(rules, ctx),
+            last_wallet = read_wallet()
+            emit("route", commander=facility.commander, running=running(), **last_wallet,
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
                  missions=missions, chart=chart,
                  developerEvents=developer_catalog, developerBattles=free_battles,freeSelect=free_select,
@@ -483,7 +501,11 @@ async def session(run, practice=False):
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))
 
         report()
-        while line := await asyncio.to_thread(sys.stdin.readline):
+        while True:
+            publish_wallet()
+            line = await asyncio.to_thread(sys.stdin.readline)
+            if not line:
+                break
             command = json.loads(line)
             action = command.get("action")
             if action == "set_free_select":
@@ -663,6 +685,15 @@ async def session(run, practice=False):
                 emit("developer_shop",request=command.get("request"),**page)
                 continue
             if action in ("shop","buy","lock_tech","reroll_shop","shop_service"):
+                if pending(rules, ctx):
+                    emit("notice", message="胜利正在结算，请先领取战后奖励。")
+                    report()
+                    continue
+                if not running():
+                    offer = rewards.snapshot()
+                    if offer:
+                        emit("choices", **offer)
+                        continue
                 initial_stock_pending = False
                 if action != "shop":
                     operation = {"buy":shop.buy,"lock_tech":shop.lock,"reroll_shop":shop.refresh,"shop_service":shop.service}[action]

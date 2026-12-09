@@ -109,7 +109,7 @@ def validate_preset(item: object, *, require_mode: bool = True) -> dict:
     mode = item.get("Mode")
     if mode is None and not require_mode and isinstance(data, dict):
         # 已保存的 Web 预设曾允许省略 Mode，沿用指挥官页 presetMode 的推断。
-        mode = "expedition" if ACT_COUNTS.intersection(data) else "adventure"
+        mode = "expedition" if (ACT_COUNTS | QUALITY).intersection(data) else "adventure"
     validate_selection(mode, index, data)
     if data is None:
         raise InvalidFile("预设的 Data 须包含战斗难度。")

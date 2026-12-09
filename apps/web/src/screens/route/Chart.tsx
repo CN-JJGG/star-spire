@@ -262,7 +262,7 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
         <div className={s.content} style={{ width: model.width * scale, height: model.height * scale, marginLeft: Math.max(0, (size.w - model.width * scale) / 2) }}>
           <div className={s.canvas} style={{ width: model.width, height: model.height, transform: `scale(${scale})` }}>
             {/* RouteChart.cs:193-205 —— 未走通 / 已走通 / 悬停高亮三层连线，各带一层黑色描边 */}
-            <ChartLinks model={model} hint={inspected} className={s.svg} />
+            <ChartLinks model={model} hint={inspected} className={s.svg} showConnections={frame.commander === "mengsk"} />
             {model.nodes.map((item) => (
               <div key={item.node.id} className={s.placed} style={{ left: item.x - CenterOffset, top: item.y - NodeDiameter / 2 - 1, width: NodeWidth }}>
                 <RouteNode
@@ -324,7 +324,12 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
  * RouteChart.cs:193-205 —— 一层连线（纯图形）。剧情屏的星图内容格直接复用它，不另画一套。
  * hint = 指针悬停节点的 id（RouteChart.cs:209 inspectedLines）。
  */
-export function ChartLinks({ model, hint, className }: { model: Model; hint?: number | null; className?: string }) {
+export function ChartLinks({ model, hint, className, showConnections }: {
+  model: Model;
+  hint?: number | null;
+  className?: string;
+  showConnections?: boolean;
+}) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const hinted = hint == null ? [] : model.links.filter((link) => link.from === hint || link.to === hint);
   const hintedKeys = new Set(hinted.map((link) => link.from + "-" + link.to));
@@ -332,7 +337,7 @@ export function ChartLinks({ model, hint, className }: { model: Model; hint?: nu
   /** 每条连线一条沿航线方向的渐变（起点亮、终点淡），线的颜色由它给 */
   const paint = (link: Model["links"][number]) => `url(#${uid}-${link.from}-${link.to})`;
   return (
-    <svg className={className ? "ss-chart-links " + className : "ss-chart-links"} width={model.width} height={model.height} aria-hidden>
+    <svg className={className ? "ss-chart-links " + className : "ss-chart-links"} data-show-connections={showConnections || undefined} width={model.width} height={model.height} aria-hidden>
       <defs>
         {model.links.map((link) => {
           const from = centre.get(link.from);

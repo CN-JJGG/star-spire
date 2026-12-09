@@ -1,5 +1,6 @@
 import type { Action } from "../protocol/actions";
 import type { Frame } from "../protocol/frames";
+import type { CustomPreset, DifficultyDraft, DifficultyImport, DifficultyMode } from "../protocol/difficulties";
 
 /**
  * PORT-CONTRACT §2 的 HTTP 表。全部返回 Promise，失败抛 ApiError（带 status）。
@@ -53,6 +54,19 @@ const patch = <T>(url: string, body: unknown) =>
   }).then((r) => json<T>(r));
 
 const get = <T>(url: string, signal?: AbortSignal) => fetch(url, { signal }).then((r) => json<T>(r));
+
+function downloadFile(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+const difficultyQuery = (mode: DifficultyMode, name: string) => new URLSearchParams({ mode, name });
 
 export interface JourneySummary {
   id: string;
@@ -131,15 +145,40 @@ export const api = {
   exportJourney: async (id: string) => {
     const res = await fetch(`/api/journeys/${encodeURIComponent(id)}/export`);
     if (!res.ok) await json(res);
-    const url = URL.createObjectURL(await res.blob());
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${id}.zip`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    // 立刻 revoke 会让部分浏览器来不及接手这次下载
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadFile(await res.blob(), `${id}.zip`);
+  },
+
+  resolveDifficulty: async (mode: DifficultyMode, index: number, data?: CustomPreset["Data"], signal?: AbortSignal) => {
+    const result = await post<DifficultyDraft>("/api/difficulties/resolve", { Mode: mode, Index: index, Data: data }, signal);
+    const object = (value: unknown) => !!value && typeof value === "object" && !Array.isArray(value);
+    if (!object(result?.data) || !object(result?.values) || typeof result.values.difficulty !== "string") {
+      throw new Error("难度预览返回的数据不完整。请重新打开菜单重试。");
+    }
+    return result;
+  },
+
+  saveDifficulty: (preset: CustomPreset) =>
+    fetch("/api/difficulties/preset", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(preset),
+    }).then((r) => json<DifficultyImport>(r)),
+
+  deleteDifficulty: (mode: DifficultyMode, name: string) =>
+    fetch(`/api/difficulties/preset?${difficultyQuery(mode, name)}`, { method: "DELETE" })
+      .then((r) => json<{ items: CustomPreset[] }>(r)),
+
+  importDifficulty: (file: File, mode: DifficultyMode, overwrite = false) =>
+    fetch(`/api/difficulties/import?${new URLSearchParams({ mode, overwrite: String(overwrite) })}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: file,
+    }).then((r) => json<DifficultyImport>(r)),
+
+  exportDifficulty: async (mode: DifficultyMode, name: string) => {
+    const res = await fetch(`/api/difficulties/export?${difficultyQuery(mode, name)}`);
+    if (!res.ok) await json(res);
+    downloadFile(await res.blob(), "star-spire-difficulties.json");
   },
 
   slots: (id: string, signal?: AbortSignal) =>

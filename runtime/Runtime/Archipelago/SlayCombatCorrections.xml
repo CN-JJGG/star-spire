@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Catalog>
+    <CAbilEffectTarget id="AP_GhostSCBWLockdown">
+        <ValidatedArray index="Wait" value="1" />
+        <ValidatedArray index="Approach" value="1" />
+        <ValidatedArray index="Prep" value="1" />
+        <TargetFilters value="Mechanical,Visible,Enemy;Self,Player,Ally,Neutral,Heroic,MapBoss,Structure,Destructible,Stasis,Dead,Hidden,Invulnerable" />
+    </CAbilEffectTarget>
+    <CEffectLaunchMissile id="AP_GhostSCBWLockdown@LM">
+        <ValidatorArray value="SpireLockdownCombatTarget" />
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="AP_GhostSCBWLockdown@AB">
+        <ValidatorArray value="SpireLockdownCombatTarget" />
+    </CEffectApplyBehavior>
+    <CValidatorCombine id="SpireLockdownCombatTarget">
+        <Type value="And" />
+        <CombineArray value="SpireLockdownEnemy" />
+        <CombineArray value="SpireLockdownNotTransport" />
+        <CombineArray value="SpireLockdownNotMegalith" />
+        <CombineArray value="SpireLockdownNotColonistShip" />
+    </CValidatorCombine>
+    <CValidatorUnitFilters id="SpireLockdownEnemy">
+        <WhichUnit Value="Target" />
+        <Filters value="Mechanical,Enemy;Self,Player,Ally,Neutral,Heroic,MapBoss,Structure,Destructible,Invulnerable,Dead,Stasis" />
+    </CValidatorUnitFilters>
+    <CValidatorUnitType id="SpireLockdownNotTransport">
+        <WhichUnit Value="Target" /><Find value="0" /><Value value="ColonistTransport" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireLockdownNotMegalith">
+        <WhichUnit Value="Target" /><Find value="0" /><Value value="MegalithCutter" />
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireLockdownNotColonistShip">
+        <WhichUnit Value="Target" /><Find value="0" /><Value value="ColonistShip" />
+    </CValidatorUnitType>
     <CUnit id="AP_SOAPurifierBeamUnit">
         <FlagArray index="Untargetable" value="1" />
         <FlagArray index="Invulnerable" value="1" />

@@ -10,7 +10,9 @@ import { Tooltip } from "@fluentui/react-components";
 import { cloneElement, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { deck, type ClickCue } from "../../audio";
+import { CommanderModel, commanderModelStill } from "../../stage3d/CommanderModel";
 import { AssetImage } from "../AssetImage";
+import { pub } from "../paths";
 import { ArtBackdrop } from "./decor";
 import { BUST, commanderLook, hexToRgb, itemArt, rankColor, rankName } from "./theme";
 
@@ -58,18 +60,24 @@ export function CommanderScope({
   );
 }
 
-/** 指挥官立绘头像（BUST 表给取景中心，object-fit: cover 不变形）。 */
-export function CommanderPortrait({ id, size = 72 }: { id: string; size?: number }) {
+/** 标题用模型定帧，军需官柜台用动态模型。 */
+export function CommanderPortrait({ id, size = 72, live = false }: { id: string; size?: number; live?: boolean }) {
   const [left, top, right, bottom] = BUST[id] ?? [0.1, 0.05, 0.9, 0.55];
+  const still = commanderModelStill(id, live ? "bust" : "avatar");
+  const fallback = still ? (
+    <img src={pub(still)} className="ck-model-still" alt="" decoding="async" />
+  ) : (
+    <AssetImage
+      path={"assets/commanders/" + id + ".png"}
+      alt=""
+      fit="cover"
+      style={{ width: "100%", height: "100%", objectPosition: ((left + right) / 2) * 100 + "% " + ((top + bottom) / 2) * 100 + "%" }}
+    />
+  );
   return (
-    <span className="ck-portrait" style={{ width: size, height: size }}>
-      <AssetImage
-        path={"assets/commanders/" + id + ".png"}
-        alt={id}
-        fit="cover"
-        style={{ width: "100%", height: "100%", objectPosition: ((left + right) / 2) * 100 + "% " + ((top + bottom) / 2) * 100 + "%" }}
-      />
-    </span>
+    <div className="ck-portrait" style={{ width: size, height: size }}>
+      {live ? <CommanderModel key={id} id={id} fallback={fallback} bust /> : fallback}
+    </div>
   );
 }
 

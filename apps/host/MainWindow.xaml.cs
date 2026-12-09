@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Interop;
+using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 
 namespace StarSpire.Host;
@@ -53,7 +54,7 @@ public partial class MainWindow : Window
                     source.GetLeftPart(UriPartial.Authority) != new Uri(url).GetLeftPart(UriPartial.Authority)) return;
                 if (args.WebMessageAsJson == "\"audio-focus-ready\"") SendAudioFocus();
                 else if (args.WebMessageAsJson == "\"close-window\"") Dispatcher.BeginInvoke((Action)Close);
-                else ApplyDisplayMessage(args.WebMessageAsJson);
+                else HandleSettingsMessage(args.WebMessageAsJson);
             };
             core.NavigationCompleted += (_, args) =>
             {
@@ -76,16 +77,29 @@ public partial class MainWindow : Window
         "1920x1080", "2560x1440", "3840x2160"
     };
 
-    private void ApplyDisplayMessage(string json)
+    private void HandleSettingsMessage(string json)
     {
         using var message = JsonDocument.Parse(json);
         var root = message.RootElement;
         if (root.ValueKind != JsonValueKind.Object ||
             !root.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String ||
-            !type.ValueEquals("display-apply") ||
             !root.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.Number ||
             !id.TryGetInt32(out int requestId)) return;
 
+        if (type.ValueEquals("install-folder-pick"))
+        {
+            var initial = root.TryGetProperty("initial", out var folder) && folder.ValueKind == JsonValueKind.String
+                ? folder.GetString() : null;
+            Browser.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new
+            {
+                type = "install-folder-opened", id = requestId
+            }));
+            // Open the modal dialog after the WebView2 callback has returned.
+            Dispatcher.BeginInvoke((Action)(() => PickInstallFolder(requestId, initial)));
+            return;
+        }
+
+        if (!type.ValueEquals("display-apply")) return;
         bool ok = false;
         try
         {
@@ -105,6 +119,27 @@ public partial class MainWindow : Window
         Browser.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new
         {
             type = "display-applied", id = requestId, ok
+        }));
+    }
+
+    private void PickInstallFolder(int requestId, string? initial)
+    {
+        string? path = null;
+        bool ok = false;
+        try
+        {
+            var dialog = new OpenFolderDialog { Title = "选择星际争霸 II 安装目录" };
+            if (Directory.Exists(initial)) dialog.InitialDirectory = initial!;
+            if (dialog.ShowDialog(this) == true) path = dialog.FolderName;
+            ok = true;
+        }
+        catch (Exception error)
+        {
+            LauncherServer.Log("webview", $"Install folder dialog: {error.Message}");
+        }
+        Browser.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new
+        {
+            type = "install-folder-picked", id = requestId, ok, path
         }));
     }
 

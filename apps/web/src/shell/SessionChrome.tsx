@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { latestOf, useFrames } from "../session/store";
+import { latestMengskPage, latestOf, useFrames } from "../session/store";
 import { Hud } from "../screens/route/Hud";
 import { useEffect } from "react";
 import { useAudio } from "../audio";
@@ -27,20 +27,16 @@ export function SessionChrome() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const state = useFrames();
-  const route = latestOf(state, "route");
-  const shop = latestOf(state, "shop");
+  const frame = latestOf(state, "route");
   // a09 严重 1：这三颗钮在回调缺失时是永久禁用的，基线里它们常驻可用（BridgeWindow.xaml:71-73）
   const audio = useAudio();
   // CommandDeck.cs:58-62 —— 按钮音按阵营换 key；不设就永远停在 terran（审计 a23 S3）
-  useEffect(() => setRaceFromFrame(audio, route), [audio, route]);
+  useEffect(() => setRaceFromFrame(audio, frame), [audio, frame]);
   const match = /^\/session\/([^/]+)\/([^/]+)/.exec(pathname);
   const run = match?.[1] ?? "";
   const screen = (match?.[2] ?? "") as ScreenName;
   // 星图与事件屏自己渲染这两条，避免重复
-  const showChrome = !!run && !!route && screen !== "route" && screen !== "story";
-  const frame = screen === "shop" && route && shop && shop.seq > route.seq
-    ? { ...route, credits: shop.credits, creditFloor: shop.creditFloor }
-    : route;
+  const showChrome = !!run && !!frame && screen !== "route" && screen !== "story";
   const onConsole = () => navigate(`/session/${run}/console`);
   const onSettings = () => navigate("/settings");
   const openMenu = useJourneyMenu({ journey: frame ?? undefined, onConsole, onSettings, shortcut: showChrome && screen !== "setup" });
@@ -67,6 +63,7 @@ export function SessionChrome() {
         <JourneyDock
           frame={frame}
           screen={screen}
+          mengskTab={screen === "mengsk" ? latestMengskPage(state)?.tab : undefined}
           onNavigate={(target: string) => {
             if (target === "map") navigate(`/session/${run}/route`);
             else navigate(`/session/${run}/${target === "fiscal" ? "mengsk" : target}`);

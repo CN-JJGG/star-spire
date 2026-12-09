@@ -319,6 +319,9 @@ def make_app(fixtures: bool = False) -> web.Application:
         if overwrite not in ("true", "false"):
             raise ValueError("overwrite 须为 true 或 false。")
         items = difficulties.decode(await difficulty_body(request))
+        mode = request.query.get("mode")
+        if mode is not None and (mode not in difficulties.MODES or any(item["Mode"] != mode for item in items)):
+            raise difficulties.InvalidFile("此文件含有其他模式的预设，请切换到对应模式后导入。")
         result = store.merge_difficulties(items, overwrite=overwrite == "true")
         if "conflicts" in result:
             return json_response({
@@ -328,6 +331,16 @@ def make_app(fixtures: bool = False) -> web.Application:
                 "conflicts": result["conflicts"],
             }, status=409)
         return json_response(result)
+
+    @api
+    async def delete_difficulty(request: web.Request) -> web.Response:
+        mode, name = request.query.get("mode"), request.query.get("name")
+        if mode not in difficulties.MODES or not name:
+            raise difficulties.InvalidFile("请选择要删除的自定义难度。")
+        items = store.delete_difficulty(mode, name)
+        if items is None:
+            return error(404, "未找到指定的自定义难度。", "DIFFICULTY_NOT_FOUND")
+        return json_response({"items": items})
 
     @api
     async def export_difficulties(request: web.Request) -> web.Response:
@@ -365,6 +378,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/config/{file}", get_config)
     app.router.add_put("/api/config/{file}", put_config)
     app.router.add_put("/api/difficulties/preset", save_difficulty)
+    app.router.add_delete("/api/difficulties/preset", delete_difficulty)
     app.router.add_post("/api/difficulties/resolve", resolve_difficulty)
     app.router.add_post("/api/difficulties/import", import_difficulties)
     app.router.add_get("/api/difficulties/export", export_difficulties)
@@ -390,6 +404,8 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(layout.portable_root() / "Runtime", r.match_info["tail"]))
     # HomeMenu.cs:34 的版本号：根目录的 VERSION.txt（不经过 SPA 回退，否则拿到的是 index.html）
     app.router.add_get("/VERSION.txt", lambda r: serve(layout.dist_dir(), "VERSION.txt"))
+    wiki = layout.REPO_RUNTIME / "Runtime" / "Archipelago" / "slay_assets" / "wiki"
+    app.router.add_get("/assets/wiki/{tail:.*}", lambda r: serve(wiki, r.match_info["tail"]))
     app.router.add_get("/assets/{tail:.*}", lambda r: serve(layout.assets_dir(), r.match_info["tail"]))
     # SPA 回退：前端 BrowserRouter 的深链（/session/x/route）交给 index.html。
     # /api、/static、/theme、/assets 的未知路径返回 404，不进入回退分支。

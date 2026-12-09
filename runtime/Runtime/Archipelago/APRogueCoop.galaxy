@@ -194,6 +194,41 @@ void APRG_CoopPlagueDeath(unit dead, int player, fixed now) {
     }
 }
 
+void APRG_CoopFatalAttraction(unit source, int player, point center) {
+    unitgroup targets;
+    unit target;
+    point start;
+    point landing;
+    fixed distance;
+    fixed pull;
+    fixed angle;
+    int i;
+    PlayerCreateEffectPoint(UnitGetOwner(source), "SlayCoopDeathPullVisual", center);
+    targets = UnitGroup(null, player, RegionCircle(center, 6.0),
+        UnitFilterStr("-;Structure,Missile,Destructible,Stasis,Dead,Hidden,Invulnerable,Unstoppable"), 0);
+    i = UnitGroupCount(targets, c_unitCountAlive);
+    while (i > 0) {
+        target = UnitGroupUnitFromEnd(targets, i);
+        i -= 1;
+        if (APRG_IsSlayDamageProtected(target) || APRG_IsRakShirObjectiveUnit(target)) { continue; }
+        start = UnitGetPosition(target);
+        distance = DistanceBetweenPoints(start, center);
+        pull = MinF(4.0, distance - 0.6);
+        angle = AngleBetweenPoints(start, center);
+        while (pull > 0.0) {
+            landing = PointWithOffsetPolar(start, pull, angle);
+            if (RegionContainsPoint(RegionPlayableMap(), landing) &&
+                (UnitTestPlane(target, c_planeAir) ||
+                (PointPathingPassable(landing) && PointPathingIsConnected(start, landing)))) {
+                UnitSetPosition(target, landing, true);
+                break;
+            }
+            pull -= 0.5;
+        }
+        UnitBehaviorAdd(target, "SlayCoopDeathPullModifySpeed", target, 1);
+    }
+}
+
 bool APRG_CoopDeath_Func(bool testConds, bool runActions) {
     unit dead;
     unit u;
@@ -213,7 +248,7 @@ bool APRG_CoopDeath_Func(bool testConds, bool runActions) {
         UnitTypeTestAttribute(UnitGetType(dead), c_unitAttributeStructure) || APRG_IsRakShirObjectiveUnit(dead) || APRG_IsScriptedPurifier(dead)) { return true; }
     p = UnitGetPosition(dead);
     if (APRG_CoopHas(APRG_COOP_FATAL_ATTRACTION)) {
-        UnitCreateEffectPoint(dead, "SlayCoopDeathPullPersistent", p);
+        APRG_CoopFatalAttraction(dead, player, p);
     }
     if (APRG_CoopHas(APRG_COOP_AVENGER)) {
         nearby = APRG_CoopNearby(p, 3.5, player, c_unitAllianceEnemy);

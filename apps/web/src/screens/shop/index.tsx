@@ -228,9 +228,9 @@ export default function ShopScreen() {
   }
 
   const running = frame.running;                 // session.py:588 含 battle_committed
-  const wallet = frame.credits;
+  const wallet = state.wallet?.credits ?? frame.credits;
   // shop.py:128-130 —— 两个键与 canRefresh 在同一个 return dict 里，价格由后端定（非远征时后端自己给 250）
-  const floor = frame.creditFloor;
+  const floor = state.wallet?.creditFloor ?? frame.creditFloor;
   const refreshPrice = frame.refreshPrice;
   const removeCost = frame.removePrice;
   const officer = OFFICER[frame.commander] ?? "";
@@ -256,11 +256,11 @@ export default function ShopScreen() {
       onCommand={command}
     />
   );
-  const shelf = (title: string, items: ShopRow[], min: number) => (
+  const shelf = (title: string, items: ShopRow[], grid: { min?: number; className?: string }) => (
     <section className="sh-section">
       <SectionHeader title={title} sub={items.length + " 件"} />
       {items.length ? (
-        <Grid min={min}>{items.map(card)}</Grid>
+        <Grid {...grid}>{items.map(card)}</Grid>
       ) : (
         <Card tone="ghost" className="sh-empty">
           <EmptyState title="本轮暂无商品" />
@@ -286,7 +286,7 @@ export default function ShopScreen() {
         {/* 左栏：军需官柜台 */}
         <aside className="sh-rail">
           <Plate className="sh-officer">
-            <CommanderPortrait id={frame.commander} size={160} />
+            <CommanderPortrait id={frame.commander} size={160} live />
             <div className="sh-officer-text">
               <span className="sh-officer-label">军需官</span>
               <span className="sh-officer-name">{officer}</span>
@@ -330,13 +330,13 @@ export default function ShopScreen() {
 
         {/* 右栏：三段货架（Market.cs:213-226 的三段与 1 : 1.45 的两栏） */}
         <div className="sh-shelf">
-          {shelf(dehaka ? "器官" : "科技", tech, 300)}
+          {shelf(dehaka ? "器官" : "科技", tech, { className: "sh-tech-grid" })}
           <div className="sh-lower">
             <TwoPane
               leftStars={4.4}
               rightStars={6.4}
-              left={shelf(dehaka ? "原始单位" : "遗物", relics, 260)}
-              right={shelf(dehaka ? "基因" : "消耗品", supplies, 260)}
+              left={shelf(dehaka ? "原始单位" : "遗物", relics, { min: 260 })}
+              right={shelf(dehaka ? "基因" : "消耗品", supplies, { min: 260 })}
             />
           </div>
         </div>

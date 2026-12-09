@@ -22,12 +22,19 @@ EXTRA = {**IMPERIAL_EXTRA,
  BUNKER_FORTIFICATION: ('Supply Bunker Fortification Plan', '强化防御工事计划（补给地堡）', 3, 1, 150, 'btn-upgrade-mengsk-engineeringbay-neosteelfortifiedarmor', '补给地堡护甲增加2，每秒恢复3点生命值，在战斗中也生效。'),
  BUNKER_FIREPOWER: ('Supply Bunker Firepower Plan', '强化防御火力计划（补给地堡）', 3, 1, 150, 'btn-upgrade-mengsk-engineeringbay-dominionweaponslevel0', '补给地堡内驻军和尖牙炮塔的射程额外增加1。可与射弹加速器叠加。'),
 }
+TROOPER_ORBITAL_DROP = 'PROGRESSION::trooper_orbital_drop'
+EXTRA[TROOPER_ORBITAL_DROP] = (
+ 'Trooper Orbital Drop Pods', '冲锋队轨道空投', 3, 1, 150,
+ 'btn-upgrade-mengsk-engineeringbay-orbitaldrop',
+ '新训练的帝国冲锋队从轨道空投至生产建筑的集结点。未设集结点或落点不合法时，在生产建筑旁降落。',
+)
 EXTRA_EN = {**IMPERIAL_EN,
  SUPPLY_BUNKER: 'Replaces built and air-dropped Bunkers with Supply Bunkers. Each provides 12 supply and holds 6 cargo slots. Existing Bunker upgrades also apply.',
  ORBITAL_BUNKER: 'Deploys Supply Bunkers from orbit in 3 seconds. Costs 150 minerals.',
  BUNKER_FORTIFICATION: 'Supply Bunkers gain 2 armor and regenerate 3 life per second, including during combat.',
  BUNKER_FIREPOWER: 'Garrisoned units and Shrike Turrets gain 1 additional range. Stacks with Projectile Accelerators.',
 }
+EXTRA_EN[TROOPER_ORBITAL_DROP] = 'Newly trained Dominion Troopers deploy by drop pod at their producer’s rally point. Without a valid rally point, they land next to the producer.'
 _requisition = 'PROGRESSION::iron_nest_requisition'
 EXTRA[_requisition] = (*EXTRA[_requisition][:6], EXTRA[_requisition][6].replace('普通地堡', '地堡（解锁后为补给地堡）'))
 EXTRA_EN[_requisition] = EXTRA_EN[_requisition].replace('a normal Bunker', 'a Bunker (a Supply Bunker once unlocked)')
@@ -64,7 +71,7 @@ def native_command(s,c,mid):
  # Reusing a preview/retry snapshot must not restore an earlier purchase level.
  if snapshot is not None:snapshot['iron_nest_support_v1']=list(extra)
  race_code={'dehaka':'ZerP','stukov':'ZerI'}.get(c.slay_config.get('commander_id'))
- return '?SlayMengsk '+str(2 if c.slay_config.get('commander_mode') and c.slay_config.get('commander_id')=='mengsk' else int(enabled or unlocked))+' '+str(count)+' '+str(int(guard))+' '+str(int(salvage))+' '+' '.join(map(str,extra))+(' '+race_code if race_code else '')
+ return '?SlayMengsk '+str(2 if c.slay_config.get('commander_mode') and c.slay_config.get('commander_id')=='mengsk' else int(enabled or unlocked))+' '+str(count)+' '+str(int(guard))+' '+str(int(salvage))+' '+' '.join(map(str,extra[:-1]))+' '+(race_code or '-')+' '+str(extra[-1])
 _LEGACY_SHARED_STRINGS = {'enUS': {'AP_ScienceVessel': 'Observer α',
           'Abil/Name/AP_PlanetaryFortress': 'Load-Unload',
           'Abil/Name/AP_TrooperMengskBuild': 'Calldown: Supply Bunker',
@@ -613,7 +620,7 @@ def install(s):
  s.PROGRESSION_DESCRIPTIONS.update(EXTRA_EN)
  from slay_zhcn import TRANSLATIONS
  from slay_balance import rules as balance_rules
- for name in BUNKER_ITEMS:
+ for name in (*BUNKER_ITEMS,TROOPER_ORBITAL_DROP):
   label, chinese, quality = EXTRA[name][:3]
   TRANSLATIONS[label] = chinese
   balance_rules()['baseline_quality'][name] = quality
@@ -628,6 +635,7 @@ def install(s):
   if not s.enabled(c) or not s.state_ready(c) or not track_allowed(s,c,n):return False
   from slay_adventure_shop import remaining
   if c.slay_config.get('game_mode')=='expedition' and remaining(s,c)<=0:return False
+  if n==TROOPER_ORBITAL_DROP and (not c.slay_config.get('commander_mode') or c.slay_config.get('commander_id')!='mengsk'):return False
   if n in EXTRA:return owns(c) and s.purchased_count(c,n)<EXTRA[n][3]
   if n==SALVAGE:return owns(c) and s.purchased_count(c,GUARD)>0 and s.purchased_count(c,SALVAGE)<1
   if n==GUARD:return owns(c) and s.purchased_count(c,GUARD)<1

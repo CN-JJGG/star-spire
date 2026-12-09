@@ -111,9 +111,18 @@
   background: #08131d;
   box-shadow: 0 0 18px rgba(var(--ck-accent-rgb), 0.22);
 }
-.ck-portrait img {
+.ck-model-slot,
+.ck-model-still {
   position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ck-model-still {
+  object-fit: contain;
 }
 .ck-banner-text {
   display: flex;
@@ -749,6 +758,8 @@ html[data-anim="off"] .ss-screen-enter::after {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  min-width: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 .ck-art-glow {
@@ -757,15 +768,8 @@ html[data-anim="off"] .ss-screen-enter::after {
   background: radial-gradient(58% 58% at 50% 62%, rgba(var(--ck-accent-rgb), 0.42), transparent 72%);
   filter: blur(22px);
 }
-.ck-art-img {
-  position: relative;
-  display: block;
-  height: 100%;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 66%, transparent 100%);
+.ck-art[data-bust] .ck-model-slot {
+  mask-image: linear-gradient(to bottom, black 90%, transparent);
 }
 
 /* ───── 装饰件 ───── */

@@ -381,7 +381,7 @@
 /* ───── 帝国法典：政体扉页 ───── */
 .mk-codex {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) 300px;
+  grid-template-columns: 220px minmax(0, 1fr) clamp(200px, 22%, 300px);
   align-items: stretch;
 }
 .mk-codex-main {
@@ -432,7 +432,8 @@
 }
 .mk-codex-art {
   align-self: end;
-  justify-self: center;
+  justify-self: stretch;
+  aspect-ratio: 1;
 }
 
 /* ───── 帝国法典：卷宗与法条 ───── */
@@ -487,18 +488,29 @@
 
 @media (max-width: 1180px) {
   .mk-cols,
-  .mk-vault,
-  .mk-codex {
+  .mk-vault {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-codex {
+    grid-template-columns: minmax(0, 1fr) clamp(160px, 26%, 250px);
   }
   .mk-vault-main {
     border-right: 0;
     border-bottom: 1px solid var(--ck-line);
   }
-  .mk-codex-art,
   .mk-vault-art,
   .mk-codex-planet {
     display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .mk-codex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-codex-art {
+    justify-self: center;
+    width: min(65%, 240px);
   }
 }
 

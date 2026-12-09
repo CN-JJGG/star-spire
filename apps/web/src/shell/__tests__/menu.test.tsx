@@ -172,6 +172,34 @@ it("事件内 Esc 查看航线，再按 Esc 可以打开旅程菜单", async () 
   expect(host.textContent).toContain("返回事件");
 });
 
+const routePreviewScenes: ChoicesFrame[] = [
+  gift,
+  { ...gift, scene: "event", title: "事件", ancient: undefined, preview: false, art: "" },
+  { ...gift, scene: "outcome", title: "事件结算", ancient: undefined, art: "", options: [] },
+];
+
+it.each(routePreviewScenes)("查看航线后可返回原场景 ($title)", async (choice) => {
+  await mount("/session/demo/story");
+  act(() => {
+    frames.push({ ...routeFixture, event: "route", seq: 1 } as RouteFrame);
+    frames.push(choice);
+  });
+  const encounter = () => host.querySelector('[data-story="encounter"]');
+  const chart = host.querySelector(".ss-chart")?.parentElement;
+  const click = (label: string) => act(() => {
+    [...host.querySelectorAll("button")].find((button) => button.textContent?.includes(label))!.click();
+  });
+  const original = encounter()?.textContent;
+  expect(original).toBeTruthy();
+  expect(chart?.getAttribute("aria-hidden")).toBe("true");
+  click("查看航线");
+  expect(encounter()).toBeNull();
+  expect(chart?.getAttribute("aria-hidden")).toBe("false");
+  click("返回事件");
+  expect(encounter()?.textContent).toBe(original);
+  expect(chart?.getAttribute("aria-hidden")).toBe("true");
+});
+
 it("事件返回星图时，同批控制台帧不会吞掉跳转", async () => {
   await mount("/session/demo/route", true);
   act(() => {

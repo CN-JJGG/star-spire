@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AssetImage } from "../../ui";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
-import { useFrames, useLatest } from "../../session/store";
+import { useFrames, useLatest, useWallet } from "../../session/store";
 import { Button, Chip, CommanderScreen, EmptyState, Meter, Reveal, Stat, Wallet } from "../../ui/commander";
 import { SUPPLY_ICON } from "./bits";
 import { CorePlate } from "./CorePlate";
@@ -131,7 +131,7 @@ export default function PrimalScreen() {
   const dirty = state?.dirty ?? false;
   // 行 134-140 SetMarket：running 由 facility 帧带（session.py:546），只认德哈卡那一帧
   const running = facilityFrame?.commander === "dehaka" ? !!facilityFrame.running : false;
-  const credits = facilityFrame?.commander === "dehaka" ? facilityFrame.credits : null;
+  const credits = useWallet()?.credits ?? (facilityFrame?.commander === "dehaka" ? facilityFrame.credits : null);
   // 行 114 —— Editable = !running && !busy && 单位已解锁
   const editable = !!unit && unit.unlocked && !running && !busy;
   const canCommit = ready && dirty && !running && !busy; // 行 317

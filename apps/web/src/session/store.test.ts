@@ -34,4 +34,19 @@ describe("帧 store", () => {
     frames.push(frame("notice", { message: "二" }));
     expect(frames.getSnapshot().notice?.message).toBe("二");
   });
+
+  it("updates the wallet from any balance snapshot without replacing the route", () => {
+    frames.reset();
+    const route = frame("route", { seq: 1, credits: 100, creditFloor: 0 });
+    frames.push(route);
+    frames.push(frame("facility", { seq: 2, credits: 75, creditFloor: 0 }));
+    expect(frames.getSnapshot().wallet?.credits).toBe(75);
+    frames.push(frame("wallet", { seq: 5, credits: -25, creditFloor: -300 }));
+    frames.push(frame("shop", { seq: 3, credits: 80, creditFloor: 0 }));
+    frames.push(frame("briefing", { seq: 6, credits: { base: 100 } }));
+    expect(frames.getSnapshot().wallet).toEqual({ seq: 5, credits: -25, creditFloor: -300 });
+    expect(frames.getSnapshot().route).toBe(route);
+    frames.reset();
+    expect(frames.getSnapshot().wallet).toBeNull();
+  });
 });

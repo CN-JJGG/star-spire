@@ -31,11 +31,11 @@ class DifficultyGenerationTest(unittest.TestCase):
         ap = str(RUNTIME / "Runtime" / "Archipelago")
         with patch.object(sys, "path", [ap, *sys.path]):
             generator = runpy.run_path(str(RUNTIME / "generate.py"))
-        options = generator["generation_options"]({
-            "version": 1, "mode": "expedition", "preset": 2, "commander": "raynor",
-            "races": ["terran"], "player": "Player", "name": "Test",
-            "custom": {"difficulty": "hard", "act_blessings_1": 0},
-        })
+            options = generator["generation_options"]({
+                "version": 1, "mode": "expedition", "preset": 2, "commander": "raynor",
+                "races": ["terran"], "player": "Player", "name": "Test",
+                "custom": {"difficulty": "hard", "act_blessings_1": 0},
+            })
         args = (options["minimum_mutators"], options["minimum_blessings"], options["difficulty_preset"],
                 options["mutation_frequency"], options["blessing_frequency"])
         counts = generator["effect_counts"]
@@ -91,6 +91,27 @@ class DifficultyTransferTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 404)
         response = await self.client.get(EXPORT, params={"name": PRESET["Name"]})
         self.assertEqual(response.status, 400)
+
+    async def test_scoped_import_and_delete_respect_mode_for_shared_names(self):
+        other = {**PRESET, "Mode": "adventure", "Data": {"difficulty": "easy", "minimum_mutators": 3}}
+        response = await self.client.post(IMPORT, params={"mode": "adventure"}, json=difficulties.document([PRESET, other]))
+        self.assertEqual(response.status, 400)
+        self.assertFalse(self.path.exists())
+        for item in (PRESET, other):
+            response = await self.client.post(IMPORT, params={"mode": item["Mode"]}, json=difficulties.document([item]))
+            self.assertEqual(response.status, 200)
+        key = {"mode": "expedition", "name": PRESET["Name"]}
+        response = await self.client.delete(SAVE, params=key)
+        self.assertEqual(await response.json(), {"items": [other]})
+        self.assertEqual((await self.client.delete(SAVE, params=key)).status, 404)
+        self.assertEqual(json.loads(self.path.read_bytes()), {"items": [other]})
+
+    async def test_journey_defaults_keep_separate_mode_selections(self):
+        config = "/api/config/desktop-journey-defaults"
+        saved = {"mode": "adventure", "selections": {"adventure": {"index": 3}, "expedition": {"index": 2, "name": PRESET["Name"]}}}
+        self.assertEqual((await self.client.put(config, json=saved)).status, 200)
+        self.assertEqual(await (await self.client.get(config)).json(), saved)
+        self.assertFalse(self.path.exists())
 
     async def test_conflict_keeps_entire_file_until_overwrite(self):
         self.path.parent.mkdir()

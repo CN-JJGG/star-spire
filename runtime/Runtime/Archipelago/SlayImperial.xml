@@ -111,6 +111,8 @@
         <EditorCategories value="Race:Terran" />
         <Name value="Button/Name/APRogueIM_ArtilleryMengskBombardment" />
         <Tooltip value="Button/Tooltip/APRogueIM_ArtilleryMengskBombardment" />
+        <Hotkey value="Button/Hotkey/APRogueIM_ArtilleryMengskBombardment" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-earthsplitterordnance-earthsplitterbombardment.dds" />
     </CButton>
     <CButton id="APRogueIM_RavenMengsk">
         <Icon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
@@ -118,6 +120,7 @@
         <EditorCategories value="Race:Terran" />
         <Name value="Button/Name/APRogueIM_RavenMengsk" />
         <Tooltip value="Button/Tooltip/APRogueIM_RavenMengsk" />
+        <Hotkey value="Button/Hotkey/APRogueIM_RavenMengsk" />
     </CButton>
     <CEffectApplyBehavior id="APRogueIM_ArtilleryMengskExperimentalStrikeCouldSicknessAB">
         <EditorCategories value="Race:Terran" />
@@ -396,9 +399,7 @@
         <SubgroupPriority value="19" />
         <MinimapRadius value="0.75" />
         <EditorCategories value="ObjectType:Structure,ObjectFamily:Melee" />
-        <GlossaryCategory value="Unit/Category/TerranUnits" />
         <GlossaryPriority value="310" />
-        <HotkeyCategory value="Unit/Category/MengskUnits" />
         <KillXP value="50" />
         <AbilArray Link="BuildInProgress" />
         <AbilArray Link="stop" />
@@ -415,6 +416,8 @@
             <LayoutButtons Face="APRogueIM_Unload" Type="AbilCmd" AbilCmd="APRogueIM_ArtilleryCargo,UnloadAll" Row="0" Column="1" />
             <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4" />
         </CardLayouts>
+        <GlossaryCategory value="Unit/Category/Slay_TerranBuildings_02" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranBuildings_02" />
     </CUnit>
     <CUnit id="APRogueIM_RavenMengsk">
         <DeathRevealRadius value="3" />
@@ -455,7 +458,6 @@
         <SubgroupPriority value="1" />
         <MinimapRadius value="0.625" />
         <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
-        <GlossaryCategory value="Unit/Category/TerranUnits" />
         <GlossaryPriority value="70" />
         <KillDisplay value="Always" />
         <RankDisplay value="Always" />
@@ -463,7 +465,6 @@
             <ChanceArray index="Anim" value="33" />
             <ChanceArray index="Idle" value="33" />
         </Fidget>
-        <HotkeyCategory value="Unit/Category/MengskUnits" />
         <Attributes index="Robotic" value="1" />
         <KillXP value="30" />
         <AbilArray Link="move" />
@@ -487,6 +488,8 @@
         <HotkeyAlias value="APRogueIM_RavenMengsk" />
         <SelectAlias value="APRogueIM_RavenMengsk" />
         <SubgroupAlias value="APRogueIM_RavenMengsk" />
+        <GlossaryCategory value="Unit/Category/Slay_TerranUnits_04" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranUnits_04" />
     </CUnit>
     <CUnit id="APRogueIM_RavenMengskSieged">
         <Name value="Unit/Name/APRogueIM_RavenMengsk" />
@@ -529,7 +532,6 @@
         <HotkeyAlias value="APRogueIM_RavenMengsk" />
         <SelectAlias value="APRogueIM_RavenMengsk" />
         <SubgroupAlias value="APRogueIM_RavenMengsk" />
-        <GlossaryCategory value="Unit/Category/TerranUnits" />
         <GlossaryPriority value="190" />
         <KillDisplay value="Always" />
         <RankDisplay value="Always" />
@@ -541,7 +543,6 @@
             <Charge Link="APRogueIM_RavenMengsk/Revive" />
             <Cooldown Link="APRogueIM_RavenMengsk/Revive" />
         </ReviveInfoBase>
-        <HotkeyCategory value="Unit/Category/MengskUnits" />
         <Attributes index="Robotic" value="1" />
         <KillXP value="30" />
         <AbilArray Link="stop" />
@@ -556,6 +557,8 @@
             <LayoutButtons Face="APRogueIM_Indoctrinate" Type="AbilCmd" AbilCmd="APRogueIM_Indoctrinate,Execute" Row="2" Column="1" />
         </CardLayouts>
         <FlagArray value="0" index="PreventDefeat" />
+        <GlossaryCategory value="Unit/Category/Slay_TerranUnits_04" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranUnits_04" />
     </CUnit>
     <CUnit id="APRogueIM_SonicTrooperWeaponMissile" parent="MISSILE">
         <Race value="Prot" />
@@ -795,8 +798,6 @@
         <MinimapRadius value="0.375" />
         <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
         <GlossaryPriority value="21" />
-        <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround" />
-        <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround" />
         <Fidget>
             <ChanceArray index="Anim" value="33" />
             <ChanceArray index="Idle" value="33" />
@@ -813,6 +814,8 @@
         <CostResource index="Vespene" value="0" />
         <LifeArmorDisplayFlags index="ExpandUpgraded" value="1" />
         <LifeArmorDisplayFlags index="DisplayRounded" value="1" />
+        <GlossaryCategory value="Unit/Category/Slay_TerranUnits_04" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranUnits_04" />
         <CardLayouts index="0">
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
@@ -879,11 +882,14 @@
         <Icon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
         <Name value="Button/Name/APRogueIM_EquipSonic" />
         <Tooltip value="Button/Tooltip/APRogueIM_EquipSonic" />
+        <Hotkey value="Button/Hotkey/APRogueIM_EquipSonic" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
     </CButton>
     <CButton id="APRogueIM_DominionSonicTrooper">
         <Icon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
         <Name value="Button/Name/APRogueIM_DominionSonicTrooper" />
         <Tooltip value="Button/Tooltip/APRogueIM_DominionSonicTrooper" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-trooper-sonicblaster.dds" />
     </CButton>
     <CActorUnit id="APRogueIM_DominionSonicTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionSonicTrooper">
         <Model value="APRogueIM_Trooper_Sonic" />
@@ -955,8 +961,6 @@
         <MinimapRadius value="0.375" />
         <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee" />
         <GlossaryPriority value="21" />
-        <GlossaryCategory value="Unit/Category/AP_TerranUnitsGround" />
-        <HotkeyCategory value="Unit/Category/AP_TerranUnitsGround" />
         <Fidget>
             <ChanceArray index="Anim" value="33" />
             <ChanceArray index="Idle" value="33" />
@@ -974,6 +978,8 @@
         <Attributes index="Armored" value="1" />
         <LifeArmorDisplayFlags index="ExpandUpgraded" value="1" />
         <LifeArmorDisplayFlags index="DisplayRounded" value="1" />
+        <GlossaryCategory value="Unit/Category/Slay_TerranUnits_04" />
+        <HotkeyCategory value="Unit/Category/Slay_TerranUnits_04" />
         <CardLayouts index="0">
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0" index="0" />
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1" index="1" />
@@ -1040,11 +1046,14 @@
         <Icon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
         <Name value="Button/Name/APRogueIM_EquipVanguard" />
         <Tooltip value="Button/Tooltip/APRogueIM_EquipVanguard" />
+        <Hotkey value="Button/Hotkey/APRogueIM_EquipVanguard" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
     </CButton>
     <CButton id="APRogueIM_DominionVanguardTrooper">
         <Icon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
         <Name value="Button/Name/APRogueIM_DominionVanguardTrooper" />
         <Tooltip value="Button/Tooltip/APRogueIM_DominionVanguardTrooper" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-nova-shotgun.dds" />
     </CButton>
     <CActorUnit id="APRogueIM_DominionVanguardTrooper" parent="GenericUnitStandard" unitName="APRogueIM_DominionVanguardTrooper">
         <Model value="APRogueIM_Trooper_HERC" />
@@ -1079,13 +1088,15 @@
         <Icon value="Assets\Textures\btn-upgrade-mengsk-blimp-propagandaamplification.dds" />
         <Name value="Button/Name/APRogueIM_PatriotOn" />
         <Tooltip value="Button/Tooltip/APRogueIM_PatriotOn" />
-        <Hotkey value="D" />
+        <Hotkey value="Button/Hotkey/APRogueIM_PatriotOn" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-blimp-propagandaamplification.dds" />
     </CButton>
     <CButton id="APRogueIM_PatriotOff">
         <Icon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
         <Name value="Button/Name/APRogueIM_PatriotOff" />
         <Tooltip value="Button/Tooltip/APRogueIM_PatriotOff" />
-        <Hotkey value="D" />
+        <Hotkey value="Button/Hotkey/APRogueIM_PatriotOff" />
+        <AlertIcon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
     </CButton>
     <CValidatorUnitCompareVital id="APRogueIM_TargetLowLife">
         <Compare value="LE" />
@@ -1124,6 +1135,8 @@
         <Icon value="Assets\Textures\btn-ability-protoss-mindcontrol.dds" />
         <Name value="Button/Name/APRogueIM_Indoctrinate" />
         <Tooltip value="Button/Tooltip/APRogueIM_Indoctrinate" />
+        <Hotkey value="Button/Hotkey/APRogueIM_Indoctrinate" />
+        <AlertIcon value="Assets\Textures\btn-ability-protoss-mindcontrol.dds" />
     </CButton>
     <CBehaviorBuff id="APRogueIM_Propaganda">
         <MaxStackCount value="1" />
@@ -1162,11 +1175,15 @@
         <Icon value="Assets\Textures\btn-ability-terran-load.dds" />
         <Name value="Button/Name/APRogueIM_Load" />
         <Tooltip value="Button/Tooltip/APRogueIM_Load" />
+        <Hotkey value="Button/Hotkey/APRogueIM_Load" />
+        <AlertIcon value="Assets\Textures\btn-ability-terran-load.dds" />
     </CButton>
     <CButton id="APRogueIM_Unload">
         <Icon value="Assets\Textures\btn-ability-terran-unloadall.dds" />
         <Name value="Button/Name/APRogueIM_Unload" />
         <Tooltip value="Button/Tooltip/APRogueIM_Unload" />
+        <Hotkey value="Button/Hotkey/APRogueIM_Unload" />
+        <AlertIcon value="Assets\Textures\btn-ability-terran-unloadall.dds" />
     </CButton>
     <CBehaviorBuff id="APRogueIM_CrewRate">
         <MaxStackCount value="4" />
@@ -1198,6 +1215,8 @@
         <Icon value="Assets\Textures\btn-building-terran-bunker.dds" />
         <Name value="Button/Name/APRogueIM_Requisition" />
         <Tooltip value="Button/Tooltip/APRogueIM_Requisition" />
+        <Hotkey value="Button/Hotkey/APRogueIM_Requisition" />
+        <AlertIcon value="Assets\Textures\btn-building-terran-bunker.dds" />
     </CButton>
     <CAbilEffectInstant id="APRogueIM_Overload">
         <Effect value="APRogueIM_OverloadCast" index="0" />
@@ -1215,6 +1234,8 @@
         <Icon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-improvedartilleryrange.dds" />
         <Name value="Button/Name/APRogueIM_Overload" />
         <Tooltip value="Button/Tooltip/APRogueIM_Overload" />
+        <Hotkey value="Button/Hotkey/APRogueIM_Overload" />
+        <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-improvedartilleryrange.dds" />
     </CButton>
     <CAbilEffectTarget id="APRogueIM_Pollution">
         <Effect value="APRogueIM_PollutionCast" index="0" />
@@ -1236,6 +1257,8 @@
         <Icon value="Assets\Textures\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
         <Name value="Button/Name/APRogueIM_Pollution" />
         <Tooltip value="Button/Tooltip/APRogueIM_Pollution" />
+        <Hotkey value="Button/Hotkey/APRogueIM_Pollution" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
     </CButton>
     <CBehaviorBuff id="APRogueIM_Overdrive">
         <MaxStackCount value="1" />
@@ -1303,6 +1326,8 @@
         <Icon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
         <Name value="Button/Name/APRogueIM_SupportUnits" />
         <Tooltip value="Button/Tooltip/APRogueIM_SupportUnits" />
+        <Hotkey value="Button/Hotkey/APRogueIM_SupportUnits" />
+        <AlertIcon value="Assets\Textures\btn-unit-terran-blimpmengsk.dds" />
     </CButton>
     <CAbilTrain id="APRogueIM_WitnessTrain">
         <InfoArray index="Train1" Time="40">
@@ -1415,6 +1440,7 @@
         <Icon value="Assets\Textures\btn-ability-mengsk-royalguard-mightoftheempire.dds" />
         <Name value="Button/Name/APRogueIM_TopAbilities" />
         <Tooltip value="Button/Tooltip/APRogueIM_TopAbilities" />
+        <AlertIcon value="Assets\Textures\btn-ability-mengsk-royalguard-mightoftheempire.dds" />
     </CButton>
     <CActorSound id="APRogueIM_ArtilleryMengskBombardment_Launch_AS" parent="SoundOneShot">
         <Sound value="APRogueIM_Stock_ArtilleryMengsk_ExpStrike_Load" />

@@ -115,7 +115,7 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
                   <span className="kr-gauge-cap">{"/ " + frame.levelCap}</span>
                 </div>
               </div>
-              <CommanderArt id="kerrigan" height={380} />
+              <CommanderArt id="kerrigan" height="auto" bust />
             </div>
             <ul className="kr-chain">
               <i className="kr-rail" aria-hidden />

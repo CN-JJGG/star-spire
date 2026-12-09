@@ -144,7 +144,7 @@ export function Policy({
               ) : null}
             </div>
           </div>
-          <CommanderArt id="mengsk" height={360} className="mk-codex-art" />
+          <CommanderArt id="mengsk" height="auto" className="mk-codex-art" bust />
         </Hero>
       </Reveal>
 

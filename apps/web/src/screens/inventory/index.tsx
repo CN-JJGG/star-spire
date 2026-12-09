@@ -72,44 +72,41 @@ const vars = (values: Record<string, string | number | undefined>): CSSPropertie
 const counterText = (row: InventoryRow): string => (row.counter == null ? "" : String(row.counter));
 const countText = (row: InventoryRow): string => (row.count == null ? "" : String(row.count));
 
-/**
- * inventory.py:45 —— 遗物的 counter 是 relic_counter 给的「当前/目标」进度（slay_initial_relics.py:128）。
- * 认不出这个形状就照旧当一行文字，不猜。
- */
-const progressOf = (counter: string): { current: number; target: number } | null => {
-  const hit = /^(\d+)\/(\d+)$/.exec(counter);
-  return hit ? { current: Number(hit[1]), target: Number(hit[2]) } : null;
-};
+function progressOf(row: InventoryRow): NonNullable<InventoryRow["progress"]> {
+  if (row.progress?.length) return row.progress;
+  const hit = /^\s*(\d+)\s*\/\s*([1-9]\d*)\s*$/.exec(counterText(row));
+  return hit ? [{ label: "进度", current: Number(hit[1]), target: Number(hit[2]) }] : [];
+}
 
-/** Bag.cs:125-130 —— 单位卡右侧那排关联科技：名字 + 已获得 / 未获得（owned = 拥有数 > 0）。 */
-function RelatedTechs({ techs }: { techs: RelatedTech[] }) {
-  const owned = techs.filter((tech) => tech.owned).length;
+function RelicMeter({ name, entry }: { name: string; entry: NonNullable<InventoryRow["progress"]>[number] }) {
+  const { label, current, target } = entry;
+  const text = target === null ? String(current) : current + " / " + target;
   return (
-    <div className="iv-related">
-      <span className="iv-related-head">
-        关联科技
-        <b>{owned + " / " + techs.length + " 已获得"}</b>
-      </span>
-      <div className="iv-related-list">
-        {techs.map((tech) => (
-          <Tip
-            key={tech.name}
-            name={tech.name + (tech.owned ? "（已获得）" : "（未获得）")}
-            detail={tech.description}
-            quality={tech.quality}
-          >
-            <span className="iv-tech" data-owned={tech.owned ? "true" : "false"}>
-              <ItemIcon icon={tech.icon} quality={tech.quality} size={40} />
-              <span className="iv-tech-text">
-                <span className="ck-card-title">{tech.name}</span>
-                <span className="ck-rank" style={vars({ "--ck-rank": tech.owned ? "var(--ck-ok)" : "var(--ck-fg-mute)" })}>
-                  {tech.owned ? "已获得" : "未获得"}
-                </span>
-              </span>
+    <div className="iv-progress">
+      <span className="iv-progress-label">{label} {text}</span>
+      <Meter
+        value={target === null ? Number(current > 0) : Math.min(current, target)}
+        max={target ?? 1}
+        label={name + " · " + label + " " + text}
+      />
+    </div>
+  );
+}
+
+/** 单位行右侧的关联科技，详细说明和获得状态由图标提示显示。 */
+function RelatedTechs({ techs }: { techs: RelatedTech[] }) {
+  return (
+    <div className="iv-related" role="group" aria-label="关联科技">
+      {techs.map((tech) => {
+        const label = tech.name + (tech.owned ? "（已获得）" : "（未获得）");
+        return (
+          <Tip key={tech.name} name={label} detail={tech.description} quality={tech.quality}>
+            <span className="iv-tech" role="img" aria-label={label} tabIndex={0} data-owned={tech.owned ? "true" : "false"}>
+              <ItemIcon icon={tech.icon} quality={tech.quality} size={34} />
             </span>
           </Tip>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
@@ -125,87 +122,87 @@ function RowCard({
   onMenu: (row: InventoryRow, x: number, y: number) => void;
 }) {
   const unit = row.category === "单位";
+  const technology = row.category === "科技";
   const effect = row.category === "战斗效果";
   const details = row.category === "遗物" || row.category === "消耗品"; // Bag.cs:132
   const counter = counterText(row);
   const count = countText(row);
-  const progress = progressOf(counter);
+  const progress = progressOf(row);
   const title = (effect ? row.group + "\u3000" : "") + row.name + (row.disabled ? "（停用）" : "");
-  return (
-    <Tip name={effect ? row.group + "\u3000" + row.name : row.name} detail={row.description} quality={row.quality}>
-      <div
-        className={unit ? "iv-row iv-row-unit" : "iv-row iv-row-flat"}
-        role={details ? "button" : undefined}
-        tabIndex={0}
-        aria-label={row.name}
-        onClick={details ? () => onDetails(row) : undefined}
-        onContextMenu={(event: MouseEvent<HTMLDivElement>) => {
-          event.preventDefault();
-          onMenu(row, event.clientX, event.clientY);
-        }}
-        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-          if (event.key === "Enter" && details) {
-            event.preventDefault();
-            onDetails(row); // Bag.cs:145
-          }
-          // Bag.cs:148 ContextMenu 的键盘入口（Shift+F10 / 菜单键）
-          if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-            event.preventDefault();
-            const rect = event.currentTarget.getBoundingClientRect();
-            onMenu(row, rect.left + 12, rect.top + 12);
-          }
-        }}
-      >
-        {/* Card 自带悬停的 Hover 音效（Bag.cs:111）；停用的整条压暗 */}
-        <Card
-          className="iv-card"
-          stripe={row.disabled ? undefined : rankColor(row.quality)}
-          interactive={details}
-          disabled={row.disabled}
-        >
-          <div className="iv-body">
-            <div className="iv-main">
-              <div className="iv-head">
-                <ItemIcon icon={row.icon} quality={row.quality} size={unit ? 64 : 56} />
-                <div className="iv-head-text">
-                  <span className="ck-card-title iv-name">{title}</span>
-                  <span className="iv-meta">
-                    <span className="ck-rank" style={vars({ "--ck-rank": rankColor(row.quality) })}>
-                      {rankName(row.quality)}
-                    </span>
-                    {!effect && row.group ? <span>{row.group}</span> : null}
-                    {count !== "" && count !== "1" ? <Chip tone="accent">{"×" + count}</Chip> : null}
-                    {counter && !progress ? <Chip>{counter}</Chip> : null}
-                  </span>
-                </div>
-              </div>
-              {progress ? (
-                <div className="iv-progress">
-                  <span className="iv-progress-label">{"进度 " + counter}</span>
-                  <Meter value={progress.current} max={progress.target} label={row.name + " 进度"} />
-                </div>
-              ) : null}
-              {unit ? (
-                <span className="ck-card-text">
-                  <UnitDetail detail={row.description} size={14} compact lineHeight={1.52} />
-                </span>
-              ) : null}
-            </div>
-            {unit ? (
-              row.related.length > 0 ? <RelatedTechs techs={row.related} /> : null
-            ) : (
-              <span className="ck-card-text iv-desc">{row.description}</span>
-            )}
+  const tipName = effect ? row.group + "\u3000" + row.name : row.name;
+  const head = (
+    <div className="iv-head" tabIndex={unit ? 0 : undefined} aria-label={unit ? row.name : undefined}>
+      <ItemIcon icon={row.icon} quality={row.quality} size={technology ? 34 : unit ? 52 : 56} />
+      <div className="iv-head-text">
+        {technology ? <span className="ck-card-title iv-name">{row.name}</span> : (
+          <div className="iv-head-line">
+            <span className="ck-card-title iv-name">{title}</span>
+            <span className="iv-meta">
+              <span className="ck-rank" style={vars({ "--ck-rank": rankColor(row.quality) })}>
+                {rankName(row.quality)}
+              </span>
+              {!effect && row.group ? <span>{row.group}</span> : null}
+              {count !== "" && count !== "1" ? <Chip tone="accent">{"×" + count}</Chip> : null}
+              {counter && progress.length === 0 ? <Chip>{counter}</Chip> : null}
+            </span>
           </div>
-          {details ? (
-            <div className="ck-card-foot">
-              <span className="iv-hint">点击查看详情</span>
-            </div>
-          ) : null}
-        </Card>
+        )}
+        {unit ? <UnitDetail detail={row.description} size={13} compact lineHeight={1.42} /> : null}
       </div>
-    </Tip>
+    </div>
   );
+  const card = (
+    <div
+      className={"iv-row " + (unit ? "iv-row-unit" : technology ? "iv-row-tech" : "iv-row-flat")}
+      role={details ? "button" : undefined}
+      tabIndex={unit ? undefined : 0}
+      aria-label={row.name}
+      onClick={details ? () => onDetails(row) : undefined}
+      onContextMenu={(event: MouseEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        onMenu(row, event.clientX, event.clientY);
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === "Enter" && details) {
+          event.preventDefault();
+          onDetails(row); // Bag.cs:145
+        }
+        // Bag.cs:148 ContextMenu 的键盘入口（Shift+F10 / 菜单键）
+        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+          event.preventDefault();
+          const rect = event.currentTarget.getBoundingClientRect();
+          onMenu(row, rect.left + 12, rect.top + 12);
+        }
+      }}
+    >
+      {/* Card 自带悬停的 Hover 音效（Bag.cs:111）；停用的整条压暗 */}
+      <Card
+        className={technology ? "iv-card iv-tech-card" : "iv-card"}
+        style={technology ? vars({ "--iv-tech-border": rankColor(row.quality) }) : undefined}
+        stripe={row.disabled || technology ? undefined : rankColor(row.quality)}
+        interactive={details}
+        disabled={row.disabled}
+      >
+        <div className="iv-body">
+          <div className="iv-main">
+            {unit ? <Tip name={tipName} detail={row.description} quality={row.quality}>{head}</Tip> : head}
+            {progress.length > 0 && <RelicMeter name={row.name} entry={progress[0]} />}
+          </div>
+          {unit ? (
+            row.related.length > 0 ? <RelatedTechs techs={row.related} /> : null
+          ) : !technology ? (
+            <span className="ck-card-text iv-desc">{row.description}</span>
+          ) : null}
+        </div>
+        {details ? (
+          <div className="ck-card-foot">
+            <span className="iv-hint">点击查看详情</span>
+          </div>
+        ) : null}
+      </Card>
+    </div>
+  );
+  return unit ? card : <Tip name={row.disabled ? tipName + "（停用）" : tipName} detail={row.description} quality={row.quality}>{card}</Tip>;
 }
 
 /** Bag.cs:148-158 —— 右键菜单：使用 / 丢弃（丢弃先展开子项，再确认一次）。 */
@@ -257,7 +254,7 @@ function Shelf({ kind, rows, children }: { kind: string; rows: InventoryRow[]; c
           <EmptyState title="尚未获得" text="这一段还没有条目。" />
         </Card>
       ) : (
-        <Grid min={kind === "单位" ? 900 : 420}>{children}</Grid>
+        <Grid min={kind === "科技" ? 224 : 420} className={kind === "单位" ? "iv-unit-list" : undefined}>{children}</Grid>
       )}
     </section>
   );
@@ -337,6 +334,7 @@ export default function InventoryScreen() {
   // Bag.cs:133-146 —— 遗物 / 消耗品的详情浮窗（窗口按内容收缩，上限 480×330）。
   const openDetails = (row: InventoryRow) => {
     const counter = counterText(row);
+    const progress = progressOf(row);
     overlay.push({
       title: row.name,
       width: 480, // OverlayPanel.cs:17-18 的上限；高度交给内容（不写 height）
@@ -345,8 +343,13 @@ export default function InventoryScreen() {
           <div className="iv-details">
             {row.icon ? <ItemIcon icon={row.icon} quality={row.quality} size={96} /> : null}
             <span className="ck-rank" style={vars({ "--ck-rank": rankColor(row.quality) })}>
-              {row.category + "\u3000·\u3000" + rankName(row.quality) + (counter ? "\u3000" + counter : "")}
+              {row.category + "\u3000·\u3000" + rankName(row.quality) + (counter && !progress.length ? "\u3000" + counter : "")}
             </span>
+            {progress.length > 0 && (
+              <div className="iv-details-progress">
+                {progress.map((entry) => <RelicMeter key={entry.label} name={row.name} entry={entry} />)}
+              </div>
+            )}
             <span className="ck-card-text iv-details-text">{row.description}</span>
             <Button onClick={handle.close}>关闭</Button>
           </div>

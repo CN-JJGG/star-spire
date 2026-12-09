@@ -24,7 +24,7 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
 
   return (
     <div className="pm-bone" title={tipLines.length ? tipLines.join("\n") : undefined}>
-      <CommanderArt id="dehaka" height={230} className="pm-bone-art" />
+      <CommanderArt id="dehaka" height={230} className="pm-bone-art" stillOnly />
       <div className="pm-bone-main">
       <div className="pm-bone-head">
         <span className="pm-bone-name">{core.name}</span>

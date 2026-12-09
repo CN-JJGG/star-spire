@@ -20,6 +20,12 @@ interface FrameBase {
   seq: number;
 }
 
+export interface WalletFrame extends FrameBase {
+  event: "wallet";
+  credits: number;
+  creditFloor: number;
+}
+
 /** route_view.py:45-52 —— 星图节点，键名逐个照 chart.append(dict(...)) 抄。 */
 export interface ChartNode {
   id: number;
@@ -153,6 +159,8 @@ export interface ChoiceOption {
   unit?: Json;
   /** session.py:727 / :772 —— 只有事件场景带「当前是否可选」。 */
   available?: boolean;
+  /** 帝国政务简报中不可执行的选项。 */
+  disabled?: boolean;
 }
 
 /** session.py:346/360/474/737/785 都带 mission；rewards/supply_cache 发 0 或 mid。 */
@@ -161,6 +169,8 @@ interface ChoicesBase extends FrameBase {
   mission: number;
   title: string;
   options: ChoiceOption[];
+  briefingTitle?: Json;
+  briefingStory?: Json;
 }
 
 /**
@@ -181,7 +191,7 @@ export interface RewardChoicesFrame extends ChoicesBase {
   art?: undefined;
   story?: undefined;
   ancient?: undefined;
-  navigation?: undefined;
+  navigation?: { id: string; title: string }[];
 }
 
 /** 待领取物资（session.py:474）。判别键 command="collect"。 */
@@ -503,7 +513,8 @@ export interface RelatedTech {
 
 /** inventory.py:45-47 / :74-75 的一行；counter 只有遗物/消耗品行给（其余行没有这个键）。 */
 export interface InventoryRow {
-  counter?: number | string;
+  counter?: number | string | null;
+  progress?: { label: string; current: number; target: number | null }[];
   name: string;
   group: string;
   category: string;
@@ -667,6 +678,7 @@ export type UnknownFrame = FrameBase & Dict;
 
 export type Frame =
   | RouteFrame
+  | WalletFrame
   | ChoicesFrame
   | BriefingFrame
   | FacilityFrame

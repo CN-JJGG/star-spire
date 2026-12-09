@@ -98,4 +98,5 @@ CONFIG_FILES = (
     # 选角页（CommanderLobby.cs:315 / CustomDifficulty.cs:25）写到这两个文件
     "desktop_profile",
     "desktop-difficulties",
+    "desktop-journey-defaults",
 )

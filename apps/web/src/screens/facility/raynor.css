@@ -7,7 +7,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 25%, 420px);
   overflow: hidden;
 }
 
@@ -52,7 +52,7 @@
   scrollbar-color: rgba(var(--ck-accent-rgb), 0.4) transparent;
 }
 
-/* ───── 右：全身立绘 + 简报 ───── */
+/* ───── 右：半身模型 + 简报 ───── */
 .ry-side {
   position: relative;
   display: flex;
@@ -73,13 +73,14 @@
   mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 72%);
 }
 .ry-side .ck-art {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 1;
 }
 .ry-brief {
   position: relative;
+  flex-shrink: 0;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -253,7 +254,7 @@
 }
 
 /* 窄屏：立绘栏让位，内容占满 */
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .ry-stage {
     grid-template-columns: minmax(0, 1fr);
   }

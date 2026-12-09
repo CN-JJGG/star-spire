@@ -798,7 +798,14 @@ void APRG_EraApplyUnit(unit u, bool force) {
     if (owner < 0 || owner >= c_playerAny) { return; }
     if (!UnitFilterMatch(u, owner, UnitFilter(0, 0, (1 << c_targetFilterMissile), 0))) { return; }
     type = UnitGetType(u);
-    if (APRG_EraDrill(type)) { return; }
+    if (APRG_EraDrill(type) || type == "SpireImperialCaster" || type == "APRogueImperialEdictCaster" ||
+        type == "AP_SoACaster" || type == "AP_SoAAutonomousCaster") { return; }
+    if (APRG_EraUnchanged() && (type == "AP_GhostMengsk" || type == "AP_GhostMengskResourceEfficiency")) {
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengsk");
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengskL2");
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengskL3");
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengskL4");
+    }
     if (APRG_EraUnchanged() && APRG_EraBuilding(u)) {
         i = UnitBehaviorCountAll(u) - 1;
         while (i >= 0) {

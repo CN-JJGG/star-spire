@@ -45,3 +45,5 @@ export const pub = (path: string): string => {
   }
   return `${base}/${clean}`;
 };
+
+export const WIKI_INDEX = pub("assets/wiki/index.html");

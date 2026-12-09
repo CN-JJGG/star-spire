@@ -547,13 +547,39 @@
 }
 .ss-setup__dialog-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 10px;
 }
+.ss-setup__confirm-copy {
+  margin-right: auto;
+  font-size: var(--ss-type-body);
+  color: var(--ss-window-fg);
+  overflow-wrap: anywhere;
+}
 /* 自定义难度：页内浮窗，和其它几扇同一套缩放与主题色 */
 .ss-setup .ss-hud-frame.ss-setup__dialog-frame--custom {
-  width: 560px;
-  height: 540px;
+  width: min(820px, calc(100% - 32px));
+  height: min(680px, calc(100% - 32px));
+}
+.ss-setup__dialog-frame--difficulty .ss-hud-frame__title,
+.ss-setup__dialog-frame--custom .ss-hud-frame__title {
+  font-size: var(--ss-type-section);
+}
+.ss-setup__dialog-frame--difficulty .ss-hud-frame__meta,
+.ss-setup__dialog-frame--custom .ss-hud-frame__meta {
+  font-size: var(--ss-type-compact);
+}
+.ss-setup__dialog-frame--difficulty .ss-hud-btn,
+.ss-setup-custom .ss-hud-btn,
+.ss-setup-custom .mh-select-trigger,
+.ss-setup-custom .mh-input-shell input {
+  font-size: var(--ss-type-detail);
+}
+.ss-setup__dialog-frame--difficulty .ss-setup__dialog-actions > .ss-hud-btn,
+.ss-setup-custom__actions > .ss-hud-btn {
+  padding-inline: 12px;
 }
 /* 开始浮窗：存档名称 / 地图种子整行排，控件列撑满 */
 .ss-setup .ss-hud-frame.ss-setup__dialog-frame--start {
@@ -592,29 +618,105 @@
   margin-top: 6px;
 }
 
-/* ── 自定义难度（走浮窗栈，样式不能挂在 .ss-setup 下面）───────────── */
+/* ── 自定义难度 ─────────────────────────────────────────────────── */
 .ss-setup-custom {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  gap: 10px;
+}
+.ss-setup-custom__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.ss-hud .ss-setup-custom__toolbar > .ss-hud-field {
+  flex: 1 1 240px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.ss-hud .ss-setup-custom__toolbar > .ss-hud-btn {
+  min-inline-size: 126px;
+  padding-inline: 12px;
 }
 .ss-setup-custom__scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  padding: 4px 8px 4px 1px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--_a-55) transparent;
+}
+.ss-setup-custom__section {
+  min-inline-size: 0;
+  margin: 0 0 12px;
+  padding: 4px 10px 8px;
+  border: 1px solid var(--_a-30);
+}
+.ss-setup-custom__section legend {
+  padding: 0 6px;
+  color: var(--_a);
+  font-size: var(--ss-type-body);
+  font-weight: 600;
+}
+.ss-setup-custom__fields,
+.ss-setup-custom__sector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+.ss-setup-custom__economy {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ss-hud .ss-setup-custom__section .ss-hud-field {
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 42%);
+  min-height: 37px;
+  gap: 6px 10px;
+  padding: 5px 3px;
+}
+.ss-setup-custom .ss-hud-field__label {
+  font-size: var(--ss-type-detail);
+  letter-spacing: normal;
+}
+.ss-setup-custom__sector {
+  grid-template-columns: minmax(78px, 0.65fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  border-top: 1px solid var(--_a-30);
+}
+.ss-hud .ss-setup-custom__sector .ss-hud-field {
+  border-bottom: 0;
+}
+.ss-setup-custom__sector b {
+  color: var(--ss-window-fg);
+  font-size: var(--ss-type-compact);
+}
+@media (max-width: 720px) {
+  .ss-setup-custom__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ss-setup-custom__sector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+  .ss-setup-custom__sector b {
+    grid-column: 1 / -1;
+    padding-top: 5px;
+  }
 }
 .ss-setup-custom__status {
-  min-height: 20px;
-  margin-top: 6px;
   font-size: var(--ss-type-detail);
+  color: var(--ss-window-fg);
+  white-space: pre-line;
+}
+.ss-setup-custom__status[data-error] {
   color: var(--ss-home-danger);
 }
 .ss-setup-custom__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 8px;
 }
 
 /* ── 生成中（模态小窗：进度条 + 等待日志）────────────────────────── */

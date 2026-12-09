@@ -299,7 +299,7 @@ export function RaynorFacility({ frame, running, send, tabs, onTabs }: RaynorPro
       </div>
       <aside className="ry-side">
         <AssetImage path="assets/planets/planetview_marsaradiffuse2.png" className="ry-planet" fit="contain" />
-        <CommanderArt id="raynor" height="100%" />
+        <CommanderArt id="raynor" height="auto" bust />
         <Plate tone="raised" className="ry-brief">
           {showBoard && bounty ? (
             <>

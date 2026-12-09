@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from "react";
-import type { Dict, Frame, FrameMap, FrameOf } from "../protocol/frames";
+import type { Dict, Frame, FrameMap, FrameOf, WalletFrame } from "../protocol/frames";
+
+type Wallet = Omit<WalletFrame, "event">;
+const walletEvents = new Set(["wallet", "route", "shop", "facility", "mengsk_fiscal", "mengsk_policy"]);
 
 /**
  * 帧 store：useSyncExternalStore 单一事实来源，不引状态库。
@@ -11,6 +14,7 @@ import type { Dict, Frame, FrameMap, FrameOf } from "../protocol/frames";
 export interface FrameState {
   /** 最新路由帧：没有它就没有星图（BridgeWindow.xaml.cs:92 切到 Route）。 */
   route: Frame | null;
+  wallet: Wallet | null;
   /** 最近 200 条控制台输出（BridgeWindow.xaml.cs:99 AppendConsole）。 */
   console: string[];
   /** 最近一条提示框内容（BridgeWindow.xaml.cs:111-113 ShowNotice）。 */
@@ -25,7 +29,7 @@ export interface FrameState {
   connected: boolean;
 }
 
-const initial: FrameState = { route: null, console: [], notice: null, latest: {}, last: null, count: 0, connected: false };
+const initial: FrameState = { route: null, wallet: null, console: [], notice: null, latest: {}, last: null, count: 0, connected: false };
 
 let state: FrameState = initial;
 const listeners = new Set<() => void>();
@@ -59,11 +63,17 @@ export const frames = {
         : state.console;
     const notice =
       frame.event === "notice" ? { message: String((frame as Dict).message ?? ""), seq: frame.seq } : state.notice;
+    const { credits, creditFloor } = frame as Partial<WalletFrame>;
+    const wallet = walletEvents.has(frame.event) && typeof credits === "number" && typeof creditFloor === "number" &&
+      (!state.wallet || frame.seq >= state.wallet.seq)
+      ? { credits, creditFloor, seq: frame.seq }
+      : state.wallet;
     state = {
       ...state,
       latest,
       console: consoleLines,
       notice,
+      wallet,
       route: frame.event === "route" ? frame : state.route,
       last: frame,
       count: state.count + 1,
@@ -77,6 +87,12 @@ export function useFrames(): FrameState {
   return useSyncExternalStore(frames.subscribe, frames.getSnapshot, frames.getSnapshot);
 }
 
+const walletSnapshot = () => frames.getSnapshot().wallet;
+
+export function useWallet(): Wallet | null {
+  return useSyncExternalStore(frames.subscribe, walletSnapshot, walletSnapshot);
+}
+
 /** 只拿某一种帧的最新一份；没有返回 null。类型按 event 取（FrameOf），屏幕不再自己写断言。 */
 export function useLatest<E extends string>(event: E): FrameOf<E> | null {
   const state = useFrames();
@@ -86,6 +102,13 @@ export function useLatest<E extends string>(event: E): FrameOf<E> | null {
 /** 同上，但取的是调用方已经订阅到的那份快照里的帧（不必再订阅一次）。 */
 export function latestOf<E extends string>(state: FrameState, event: E): FrameOf<E> | null {
   return (state.latest[event] as FrameOf<E> | undefined) ?? null;
+}
+
+export function latestMengskPage(state: FrameState) {
+  const fiscal = latestOf(state, "mengsk_fiscal");
+  const policy = latestOf(state, "mengsk_policy");
+  if (policy && (!fiscal || policy.seq > fiscal.seq)) return { tab: "policy" as const, frame: policy };
+  return fiscal ? { tab: "fiscal" as const, frame: fiscal } : null;
 }
 
 /** 只拿控制台行。 */

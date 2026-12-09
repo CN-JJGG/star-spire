@@ -91,6 +91,16 @@ def merge_difficulties(items: list[dict], *, overwrite: bool) -> dict:
     return result
 
 
+def delete_difficulty(mode: str, name: str) -> list[dict] | None:
+    path = _difficulty_path()
+    items = _read_difficulties(path)
+    remaining = [item for item in items if (item["Mode"], item["Name"]) != (mode, name)]
+    if len(remaining) == len(items):
+        return None
+    _write_json(path, {"items": remaining})
+    return remaining
+
+
 def _write_json(path: Path, data: dict) -> None:
     encoded = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)

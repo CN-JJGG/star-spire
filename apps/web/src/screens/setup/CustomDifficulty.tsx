@@ -1,172 +1,191 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DifficultyDraft, DifficultyImport } from "../../protocol/difficulties";
+import { ApiError, api } from "../../session/http";
 import { HudButton, HudField, HudInput, HudSelect, HudSwitch, type HudOption } from "../../ui";
-import { DIFFICULTIES, difficultyLabel, type CustomPreset, type ModeId } from "./journey";
-import type { Preset } from "./data";
+import { DIFFICULTIES, difficultyLabel, type CustomPreset, type DifficultyEntry, type ModeId } from "./journey";
 
-/**
- * 自定义难度 —— CustomDifficulty.cs:35-98 EditDifficulty。
- * 浮窗由 index.tsx 交给 ui/overlay 的栈，这里只画内容：读取预设 / 预设名称 / 战斗难度 /
- * 四个开发者开关 / 数值字段 / 保存。
- */
-
-/** 字段清单（右侧中文名）。 */
-const CREDIT_FIELDS: [string, string][] = [
+const ECONOMY = [
   ["victory_credit_reward_multiplier", "胜利军费倍率"],
   ["starting_credits", "初始军费"],
   ["item_credit_reward", "检查点军费"],
-];
-/** 冒险模式的四个区域。 */
-const ACT_TITLES = ["帝国领域", "边缘星区", "星灵之地", "黑暗虚空"];
-
+] as const;
+const STANDARD = [
+  ["mutation_frequency", "因子倍率"],
+  ["blessing_frequency", "祝福倍率"],
+  ["minimum_mutators", "因子保底数量"],
+  ["minimum_blessings", "祝福保底数量"],
+] as const;
+const QUALITY = [["mutation_quality", "因子质量提升"], ["blessing_quality", "祝福质量提升"]] as const;
+const SECTORS = ["帝国领域", "边缘星区", "星灵之地", "黑暗虚空"];
+const SWITCHES = [
+  ["developer_mode", "免费商店"],
+  ["developer_events_enabled", "手动触发事件"],
+  ["developer_skip_battles", "允许跳关"],
+  ["developer_free_select", "自由选关"],
+] as const;
 const BATTLE_OPTIONS: HudOption[] = DIFFICULTIES.map((key) => ({ value: key, label: difficultyLabel(key) }));
 
-function fieldsFor(mode: ModeId): [string, string][] {
-  if (mode === "expedition") {
-    const list: [string, string][] = [
-      ...CREDIT_FIELDS,
-      ["mutation_quality", "因子质量提升"],
-      ["blessing_quality", "祝福质量提升"],
-    ];
-    for (let i = 1; i <= 4; i += 1) {
-      list.push([`act_mutations_${i}`, `${ACT_TITLES[i - 1]} · 基础因子`], [`act_blessings_${i}`, `${ACT_TITLES[i - 1]} · 基础祝福`]);
-    }
-    return list;
-  }
-  return [
-    ...CREDIT_FIELDS,
-    ["mutation_frequency", "因子倍率"],
-    ["blessing_frequency", "祝福倍率"],
-    ["minimum_mutators", "因子保底数量"],
-    ["minimum_blessings", "祝福保底数量"],
-  ];
-}
-
-/** 缺字段时的兜底值。 */
-function fallback(key: string, mode: ModeId): number {
-  if (key.startsWith("minimum")) return mode === "expedition" ? 2 : 0;
-  if (key.startsWith("act_mutations_")) return [1, 2, 3, 7][Number(key.slice(-1)) - 1] ?? 0;
-  if (key === "act_blessings_1") return 1;
-  return 0;
-}
-
 export function CustomDifficultyPanel({
-  defaults,
-  entries,
-  mode,
-  selectedIndex,
-  onSave,
-  onCancel,
+  entries, mode, selectedIndex, onSave, onImport, onCancel,
 }: {
-  defaults: Preset[];
-  entries: { name: string; index: number; custom?: CustomPreset }[];
+  entries: DifficultyEntry[];
   mode: ModeId;
   selectedIndex: number;
-  onSave: (preset: CustomPreset) => void;
+  onSave: (preset: CustomPreset) => Promise<void>;
+  onImport: (result: DifficultyImport) => void;
   onCancel: () => void;
 }) {
-  const fields = fieldsFor(mode);
-  const [source, setSource] = useState(Math.max(0, selectedIndex));
+  const expedition = mode === "expedition";
+  const [source, setSource] = useState(selectedIndex);
   const entry = entries[source] ?? entries[0];
-  const initial = { ...defaults[entry?.index ?? 0], ...(entry?.custom?.Data ?? {}) } as Record<string, unknown>;
+  const { index, name } = entry;
+  const custom = !!entry.custom;
+  const sourceData = JSON.stringify(entry.custom?.Data ?? null);
+  const [title, setTitle] = useState("");
+  const [draft, setDraft] = useState<DifficultyDraft | null>(null);
+  const [edits, setEdits] = useState<Record<string, string | boolean>>({});
+  const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
+  const [conflict, setConflict] = useState<File | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
 
-  const [title, setTitle] = useState(`${entry?.name ?? ""}${source < defaults.length ? "（自定义）" : ""}`);
-  const [battle, setBattle] = useState(String(initial.difficulty ?? "medium"));
-  const [free, setFree] = useState(initial.developer_mode === true);
-  const [events, setEvents] = useState(initial.developer_events_enabled === true);
-  const [skip, setSkip] = useState(initial.developer_skip_battles === true);
-  const [select, setSelect] = useState(initial.developer_free_select === true);
-  const [values, setValues] = useState<Record<string, string>>(
-    Object.fromEntries(fields.map(([key]) => [key, String(initial[key] ?? fallback(key, mode))])),
+  useEffect(() => {
+    const controller = new AbortController();
+    setDraft(null);
+    setEdits({});
+    setTitle(custom ? name : `${name}（自定义）`);
+    void api.resolveDifficulty(mode, index, JSON.parse(sourceData) ?? undefined, controller.signal)
+      .then((result) => { if (!controller.signal.aborted) setDraft(result); })
+      .catch((error) => {
+        if (!controller.signal.aborted) setStatus({ text: String(error.message ?? error), error: true });
+      });
+    return () => controller.abort();
+  }, [mode, index, name, custom, sourceData]);
+
+  const value = (key: string) => edits[key] ?? draft?.values[key] ?? "";
+  const change = (key: string, next: string | boolean) => setEdits((previous) => ({ ...previous, [key]: next }));
+  const numberField = (key: string, label: string, ariaLabel = label) => (
+    <HudField key={key} label={label}>
+      <HudInput value={String(value(key))} ariaLabel={ariaLabel} onChange={(next) => change(key, next)} />
+    </HudField>
   );
-  const [status, setStatus] = useState("");
 
-  /** 换「读取预设」时整体回填。 */
-  const pick = (i: number) => {
-    const next = entries[i];
-    if (!next) return;
-    const data = { ...defaults[next.index], ...(next.custom?.Data ?? {}) } as Record<string, unknown>;
-    setSource(i);
-    setTitle(`${next.name}${i < defaults.length ? "（自定义）" : ""}`);
-    setBattle(String(data.difficulty ?? "medium"));
-    setFree(data.developer_mode === true);
-    setEvents(data.developer_events_enabled === true);
-    setSkip(data.developer_skip_battles === true);
-    setSelect(data.developer_free_select === true);
-    setValues(Object.fromEntries(fields.map(([key]) => [key, String(data[key] ?? fallback(key, mode))])));
-  };
-
-  /** 校验与落盘。 */
-  const save = () => {
-    const name = title.trim();
-    if (!name || defaults.some((p) => p.name === name)) {
-      setStatus("请填写独立的预设名称。");
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!draft || pending) return;
+    const presetName = title.trim();
+    if (!presetName || entries.some((item) => !item.custom && item.name === presetName)) {
+      setStatus({ text: "请填写独立的预设名称。", error: true });
       return;
     }
-    const data: Record<string, unknown> = {
-      difficulty: battle,
-      developer_mode: free,
-      developer_events_enabled: events,
-      developer_skip_battles: skip,
-      developer_free_select: select,
-    };
-    for (const [key] of fields) {
-      const raw = values[key] ?? "";
-      const n = Number(raw);
-      if (!/^-?\d+(\.\d+)?$/.test(raw.trim()) || !Number.isFinite(n) || n < 0 || n > 1000000 || (key.includes("credit") && !key.endsWith("multiplier") && !Number.isInteger(n))) {
-        setStatus("请检查倍率及军费数值。");
+    const data = { ...draft.data };
+    for (const [key, raw] of Object.entries(edits)) {
+      if (typeof raw === "boolean" || key === "difficulty") {
+        if (raw !== draft.values[key]) data[key] = raw;
+        continue;
+      }
+      const number = Number(raw);
+      const quality = key.endsWith("_quality");
+      const quantity = key.startsWith("act_") || key.startsWith("minimum_");
+      const integer = quality || quantity || key.endsWith("_credits") || key === "item_credit_reward";
+      const limit = quality ? 5 : quantity ? 20 : 1_000_000;
+      if (!raw.trim() || !Number.isFinite(number) || number < 0 || number > limit || (integer && !Number.isInteger(number))) {
+        setStatus({ text: "请检查数值。数量为 0–20 的整数，质量提升为 0–5 的整数。", error: true });
         return;
       }
-      const quantity = key.startsWith("act_") || key.startsWith("minimum") || key.endsWith("_quality");
-      if (quantity && (!Number.isInteger(n) || n > (key.endsWith("_quality") ? 5 : 20))) {
-        setStatus("数量范围为 0–20，质量提升为 0–5。");
-        return;
-      }
-      data[key] = n;
+      if (number !== draft.values[key]) data[key] = number;
     }
-    onSave({ Name: name, Index: entry?.index ?? 0, Data: data, Mode: mode });
+    setPending(true);
+    setStatus(null);
+    try {
+      await onSave({ Name: presetName, Index: index, Mode: mode, Data: data });
+    } catch (error) {
+      setStatus({ text: error instanceof Error ? error.message : String(error), error: true });
+    } finally {
+      setPending(false);
+    }
   };
 
-  const sourceOptions: HudOption[] = entries.map((e, i) => ({ value: String(i), label: e.name }));
+  const importFile = async (file: File, overwrite = false) => {
+    if (pending) return;
+    setPending(true);
+    setConflict(null);
+    setStatus(null);
+    try {
+      const result = await api.importDifficulty(file, mode, overwrite);
+      onImport(result);
+      setStatus({ text: `导入完成。新增 ${result.added} 项，覆盖 ${result.updated} 项，已存在 ${result.unchanged} 项。` });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setConflict(file);
+        setStatus({ text: "此模式已有同名预设。确认后才会覆盖。", error: true });
+      } else {
+        setStatus({ text: error instanceof Error ? error.message : String(error), error: true });
+      }
+    } finally {
+      setPending(false);
+    }
+  };
 
   return (
-    <div className="ss-setup-custom">
-      <div className="ss-setup-custom__scroll">
-        <HudField label="读取预设" sub="Preset">
-          <HudSelect value={String(source)} options={sourceOptions} onChange={(next) => pick(Number(next))} />
+    <form className="ss-setup-custom" onSubmit={(event) => void save(event)}>
+      <div className="ss-setup-custom__toolbar">
+        <HudField label="读取预设">
+          <HudSelect value={String(source)} options={entries.map((item, i) => ({ value: String(i), label: item.name }))} onChange={(next) => {
+            setStatus(null);
+            setSource(Number(next));
+          }} />
         </HudField>
-        <HudField label="预设名称" sub="Name">
-          <HudInput value={title} ariaLabel="预设名称" onChange={setTitle} />
-        </HudField>
-        <HudField label="战斗难度" sub="Battle">
-          <HudSelect value={battle} options={BATTLE_OPTIONS} onChange={setBattle} />
-        </HudField>
-        <HudField label="开发者模式 · 免费商店" sub="Free shop">
-          <HudSwitch checked={free} label="开发者模式 · 免费商店" onChange={setFree} />
-        </HudField>
-        <HudField label="开发者模式 · 手动触发事件" sub="Manual events">
-          <HudSwitch checked={events} label="开发者模式 · 手动触发事件" onChange={setEvents} />
-        </HudField>
-        <HudField label="开发者模式 · 允许跳关" sub="Skip battles" hint="在战斗简报中跳过当前战斗，按胜利结算。">
-          <HudSwitch checked={skip} label="开发者模式 · 允许跳关" onChange={setSkip} />
-        </HudField>
-        <HudField label="开发者模式 · 自由选关" sub="Free select" hint="可跨区域、跨楼层进入战斗，并可从关卡目录试玩任意已安装地图。">
-          <HudSwitch checked={select} label="开发者模式 · 自由选关" onChange={setSelect} />
-        </HudField>
-        {fields.map(([key, label]) => (
-          <HudField key={key} label={label}>
-            <HudInput value={values[key] ?? ""} ariaLabel={label} onChange={(next) => setValues((prev) => ({ ...prev, [key]: next }))} />
-          </HudField>
-        ))}
+        <input ref={picker} type="file" accept=".json,application/json" aria-label="选择难度预设文件" hidden onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file) void importFile(file);
+        }} />
+        <HudButton type="button" tone="action" block={false} disabled={pending} onClick={() => picker.current?.click()}>导入难度预设</HudButton>
       </div>
-      <div className="ss-setup-custom__status">{status}</div>
+      <div className="ss-setup-custom__scroll" aria-busy={!draft && !status?.error}>
+        {draft && (
+          <>
+            <fieldset className="ss-setup-custom__section">
+              <legend>基础设置</legend>
+              <div className="ss-setup-custom__fields">
+                <HudField label="预设名称"><HudInput value={title} maxLength={100} ariaLabel="预设名称" onChange={setTitle} /></HudField>
+                <HudField label="战斗难度"><HudSelect value={String(value("difficulty"))} options={BATTLE_OPTIONS} onChange={(next) => change("difficulty", next)} /></HudField>
+              </div>
+            </fieldset>
+            <fieldset className="ss-setup-custom__section">
+              <legend>军费</legend>
+              <div className="ss-setup-custom__fields ss-setup-custom__economy">{ECONOMY.map(([key, label]) => numberField(key, label))}</div>
+            </fieldset>
+            <fieldset className="ss-setup-custom__section">
+              <legend>{expedition ? "冒险模式 · 区域因子与祝福" : "标准模式 · 因子与祝福"}</legend>
+              <div className="ss-setup-custom__fields">{(expedition ? QUALITY : STANDARD).map(([key, label]) => numberField(key, label))}</div>
+              {expedition && SECTORS.map((sector, i) => (
+                <div className="ss-setup-custom__sector" key={sector}>
+                  <b>{sector}</b>
+                  {numberField(`act_mutations_${i + 1}`, "基础因子", sector + "基础因子")}
+                  {numberField(`act_blessings_${i + 1}`, "基础祝福", sector + "基础祝福")}
+                </div>
+              ))}
+            </fieldset>
+            <fieldset className="ss-setup-custom__section">
+              <legend>开发者选项</legend>
+              <div className="ss-setup-custom__fields">
+                {SWITCHES.map(([key, label]) => (
+                  <HudField key={key} label={label}><HudSwitch checked={value(key) === true} label={label} onChange={(next) => change(key, next)} /></HudField>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
+        {!draft && !status?.error && <p role="status">正在读取预设…</p>}
+      </div>
+      {status && <div className="ss-setup-custom__status" data-error={status.error || undefined} role="status">{status.text}</div>}
       <div className="ss-setup-custom__actions">
-        <HudButton tone="hero" block={false} onClick={save}>
-          保存预设
-        </HudButton>
-        <HudButton tone="action" block={false} onClick={onCancel}>
-          取消
-        </HudButton>
+        {conflict && <HudButton type="button" tone="action" block={false} disabled={pending} onClick={() => void importFile(conflict, true)}>覆盖同名预设</HudButton>}
+        <HudButton type="submit" tone="hero" block={false} disabled={!draft || pending}>保存预设</HudButton>
+        <HudButton type="button" tone="action" block={false} disabled={pending} onClick={onCancel}>取消</HudButton>
       </div>
-    </div>
+    </form>
   );
 }

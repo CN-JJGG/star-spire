@@ -4,6 +4,7 @@ import { api, type JourneySummary } from "../../session/http";
 import { AssetImage, curtain, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
 import { inWebViewShell, openExternal } from "../../ui";
 import { quitApplication } from "../../ui/external";
+import { WIKI_INDEX } from "../../ui/paths";
 import { showNotice } from "../../ui/notify";
 import { useAudio } from "../../audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
@@ -53,6 +54,7 @@ export default function HomeScreen() {
   const effects = useDisplay().effects && motion.enabled;
   const [changelog, setChangelog] = useState<ChangelogRow[] | null>(null);
   const [version, setVersion] = useState("");
+  const edition = version ? `王枫支版 · v${version}` : "王枫支版";
   const [opacity, setOpacity] = useState(1);
   const [bodyOpacity, setBodyOpacity] = useState(1);
 
@@ -210,21 +212,6 @@ export default function HomeScreen() {
     [language],
   );
 
-  // WikiWindow.cs:18-24 —— 找不到 Wiki/index.html 就提示，不白屏
-  const openWiki = useCallback(async () => {
-    try {
-      const wiki = `${import.meta.env.BASE_URL}wiki/index.html`;
-      const response = await fetch(wiki, { method: "HEAD" });
-      if (response.ok) {
-        openExternal(wiki);
-        return;
-      }
-    } catch {
-      // 落空走同一条提示
-    }
-    showNotice("未找到 Wiki/index.html 文件。", "资料库");
-  }, []);
-
   // BridgeWindow.xaml.cs:30-40 —— Landing 里的按钮：点击 Navigation、悬停 Hover
   const menu = (onClick: () => void) => ({
     onMouseEnter: () => audio.click("Hover"),
@@ -288,7 +275,7 @@ export default function HomeScreen() {
       tone: "row",
       zh: inWebViewShell() ? "在浏览器中打开资料库" : "在新标签页打开资料库",
       en: inWebViewShell() ? "Open wiki in browser" : "Open wiki in a new tab",
-      run: () => void openWiki(),
+      run: () => openExternal(WIKI_INDEX),
     },
     { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => quitApplication(() => showNotice(
       local("此标签页无法由网页自动关闭，请使用浏览器的关闭标签页按钮。", "This tab cannot close itself. Close it using your browser."),
@@ -463,7 +450,7 @@ export default function HomeScreen() {
               className="ss-home-console"
               style={{ height: m.consoleHeight }}
               title={pageTitle}
-              meta={version ? `v${version}` : undefined}
+              meta={edition}
             >
               <div
                 className="ss-home-console__body"
@@ -535,7 +522,7 @@ export default function HomeScreen() {
           )}
         </div>
 
-        {version && <div className="ss-home__foot">v{version}</div>}
+        <div className="ss-home__foot">{edition}</div>
       </HudProvider>
     </div>
   );

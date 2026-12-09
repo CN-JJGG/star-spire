@@ -88,6 +88,9 @@
   place-items: center;
   margin: 2px 0 10px;
 }
+.rw-card-heading {
+  display: contents;
+}
 .rw-card-name {
   font-size: var(--ss-type-section);
   text-align: center;
@@ -121,6 +124,57 @@
 .rw-take {
   margin-top: 12px;
   min-height: 40px;
+}
+
+/* 帝国政务：正文放在卡组上方，窄屏整页滚动。 */
+.rw-shell[data-government] {
+  justify-content: flex-start;
+  width: min(1120px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding-block: clamp(24px, 6vh, 64px);
+}
+.rw-shell[data-government] > * {
+  flex-shrink: 0;
+}
+.rw-shell[data-government] .rw-brief {
+  border-inline-start: 2px solid var(--ck-accent);
+  padding: 14px 18px;
+  line-height: 1.65;
+}
+.rw-shell[data-government] .rw-brief-scroll {
+  max-height: none;
+  overflow: visible;
+}
+.rw-shell[data-government] .rw-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+}
+.rw-shell[data-government] .rw-card {
+  max-height: none;
+}
+.rw-shell[data-government] .rw-card-heading {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ck-line);
+}
+.rw-shell[data-government] .rw-card-art {
+  grid-row: span 2;
+  margin: 0;
+}
+.rw-shell[data-government] .rw-card-name,
+.rw-shell[data-government] .rw-card-rarity {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.rw-shell[data-government] .rw-card-rarity {
+  font-size: var(--ss-type-body);
+}
+.rw-shell[data-government] .rw-card-text {
+  overflow: visible;
 }
 /* 空态在纵向堆叠里别把空隙全吃掉（.ck-empty 自带 margin: auto），否则标题与底栏被拉到两头 */
 .rw-shell > .ck-empty {

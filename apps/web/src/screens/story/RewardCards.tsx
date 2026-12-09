@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import type { Action } from "../../protocol/actions";
-import type { ChoiceOption, ChoicesFrame, Json } from "../../protocol/frames";
+import type { ChoiceOption, ChoicesFrame } from "../../protocol/frames";
 import { useAudio } from "../../audio/useAudio";
 import { Button, Card, Chip, CommanderScope, EmptyState, ItemIcon, Plate, SectionHeader, rankColor } from "../../ui";
 import { HoverTip } from "../../ui/commander/kit";
@@ -20,18 +20,6 @@ type Sender = (action: Action) => void;
 
 /** 卡片与选项列表 —— 只有 reward / choose / collect / 军需补给这几种形状。 */
 export type CardChoices = Extract<ChoicesFrame, { command: "reward" } | { command: "choose" | "collect" } | { command: undefined }>;
-
-/**
- * 卡片帧的 unit 标志与「阶层馈赠」的简报正文。
- * 桥接层在卡片帧上补的 briefingTitle / briefingStory 不在协议里（session.py 没发这两个键），
- * 只有「阶层馈赠」那一支读得到 —— 这里按 command 收窄，读不到就是 undefined。
- */
-interface BriefingCopy {
-  briefingTitle?: Json;
-  briefingStory?: Json;
-}
-const cardCopy = (frame: CardChoices | undefined): BriefingCopy =>
-  frame && frame.command === "choose" ? (frame as BriefingCopy) : {};
 
 /** 卡片是不是单位卡：阶层馈赠由帧上的 unit 决定，其余看卡面（session.py:361 硬写 unit=false）。 */
 const isUnitCard = (frame: CardChoices, option: ChoiceOption): boolean =>
@@ -64,6 +52,7 @@ export function RewardCard({
   caption,
   busy,
   preview,
+  compact = false,
   onTake,
 }: {
   option: ChoiceOption;
@@ -71,10 +60,10 @@ export function RewardCard({
   caption: string;
   busy: boolean;
   preview: boolean | undefined;
+  compact?: boolean;
   onTake: () => void;
 }) {
-  // session.py:772 —— available 只有事件场景带；卡片帧不含它，disabled 恒 false
-  const unavailable = "available" in option && option.available === false;
+  const unavailable = option.disabled === true || option.available === false;
   const locked = busy || unavailable || preview === true;
   const quality = Math.min(5, Math.max(1, Math.trunc(option.quality ?? 1)));
   const rarity = field(option.rarity);
@@ -83,16 +72,17 @@ export function RewardCard({
   const description = field(option.description);
   return (
     <Card className="rw-card" stripe={rankColor(quality)} interactive disabled={unavailable} hoverSound="Hover">
-      <div className="rw-card-art">
-        <ItemIcon icon={field(option.icon) || null} quality={quality} size={76} />
-      </div>
-      <div className="rw-card-name ck-card-title">{field(option.title)}</div>
-      {!unitCard && rarity ? (
-        // 稀有度颜色是帧里给的色值（rewards.py:8-14 的 color），不是组件里的颜色字面量
-        <div className="rw-card-rarity" style={color ? { color: "#" + color } : undefined}>
-          {rarity}
+      <div className="rw-card-heading">
+        <div className="rw-card-art">
+          <ItemIcon icon={field(option.icon) || null} quality={quality} size={compact ? 48 : 76} />
         </div>
-      ) : null}
+        <div className="rw-card-name ck-card-title">{field(option.title)}</div>
+        {!unitCard && rarity ? (
+          <div className="rw-card-rarity" style={color ? { color: "#" + color } : undefined}>
+            {rarity}
+          </div>
+        ) : null}
+      </div>
       {group.trim() ? <Chip className="rw-card-group">{group}</Chip> : null}
       <div className="rw-card-text">
         {unitCard ? <EventText markup={description} size={14} /> : description}
@@ -122,11 +112,12 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
   }, [frame.seq]);
 
   const title = field(frame.title);
+  const government = frame.command === "reward" && ["帝国政务简报", "政策法案颁布", "政体改组"].includes(title);
   const options = frame.options;
   // session.py:700/707 —— 军需补给点帧带 preview；其余（reward / choose / collect）没有这个键
   const preview = frame.command === undefined && frame.preview;
-  const copy = cardCopy(frame);
-  const briefingStory = field(copy.briefingStory);
+  const briefingTitle = field(frame.briefingTitle);
+  const briefingStory = field(frame.briefingStory);
   // xaml.cs:134/158 —— choiceCommand 原样透传；只有奖励帧与阶层馈赠带 command
   const command = frame.command ?? "choose";
   // 只有带刷新令牌的形状才有：（奖励帧可能是 null，阶层馈赠 / 军需补给点帧恒有，collect 没有）
@@ -142,20 +133,22 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
   return (
     <CommanderScope id={commander} className="rw-root">
       {/* data-story 挂在内层：CommanderScope 只转发 className / style，不透传别的属性 */}
-      <div className="rw-shell" data-story="cards">
+      <div className="rw-shell" data-story="cards" data-government={government || undefined}>
         <div className="rw-head">
-          <SectionHeader title={title} sub={options.length > 0 ? String(options.length) : undefined} />
+          <SectionHeader title={title} sub={!government && options.length > 0 ? String(options.length) : undefined} />
         </div>
-        {briefingStory.trim() ? (
+        {briefingTitle.trim() || briefingStory.trim() ? (
           <Plate className="rw-brief">
-            <div className="rw-brief-title">{field(copy.briefingTitle)}</div>
-            <div className="rw-brief-scroll">
-              <EventText markup={briefingStory} size={15} style={{ color: "var(--ck-fg-dim)" }} />
-            </div>
+            {briefingTitle.trim() && <div className="rw-brief-title">{briefingTitle}</div>}
+            {briefingStory.trim() && (
+              <div className="rw-brief-scroll">
+                <EventText markup={briefingStory} size={15} style={{ color: "var(--ck-fg-dim)" }} />
+              </div>
+            )}
           </Plate>
         ) : null}
         {options.length > 0 ? (
-          <div className="rw-cards" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+          <div className="rw-cards" style={government ? undefined : { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
             {options.map((option) => (
               <RewardCard
                 key={option.id}
@@ -164,6 +157,7 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
                 caption={takeCaption(title, isUnitCard(frame, option))}
                 busy={busy}
                 preview={preview}
+                compact={government}
                 onTake={() => submit(option.id)}
               />
             ))}

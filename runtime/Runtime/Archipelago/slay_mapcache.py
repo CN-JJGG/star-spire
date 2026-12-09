@@ -175,6 +175,14 @@ def _runtime_header(blob, source):
     return _runtime_dependencies(blob[:offset] + data)
 
 def _fix_side_objective_script(text, map_name):
+    if map_name == 'ap_evacuation.sc2map':
+        # The native AP load event deletes every Chrysalis when the reward
+        # locations are unavailable. Keep the map objective on journey retries.
+        remove_on_load = ('    TriggerAddEventGeneric(gt_ResearchObjectiveChrysalisRemove, '
+                          'lib5BD4895D_gv_aP_Core_LOAD_FINISHED_EVENT);')
+        if text.count(remove_on_load) != 1:
+            raise ValueError('Unexpected Evacuation chrysalis cleanup trigger')
+        return text.replace(remove_on_load, '    TriggerEnable(gt_ResearchObjectiveChrysalisRemove, false);')
     if map_name == 'ap_the_dig.sc2map':
         old = ('    gv_masteryObjectiveBasesDestroyed += 1;\n'
                '    TriggerExecute(gt_MasteryObjectiveDestroyProtossCreate, true, false);')
@@ -884,6 +892,23 @@ _MERC_SCV = 'Base.SC2Data/GameData/HTXLMercUnitData.xml'
 _SUPPLY_CATALOG = 'Base.SC2Data/GameData/SlayIronNestGuard.xml'
 _ROGUE_CATALOG = 'Base.SC2Data/GameData/APRogueData.xml'
 _COMBAT_FIXES = 'Base.SC2Data/GameData/SlayCombatCorrections.xml'
+_BATTLE_HOTKEYS = {
+    'APRogueIM_PatriotOn': 'D', 'APRogueIM_PatriotOff': 'D',
+    'APRogueIM_Requisition': 'Control+Q', 'APRogueIM_Overload': 'Control+D',
+    'APRogueIM_Pollution': 'Control+F',
+    **{f'APRogueIronNestDogs{i}': 'Control+R' for i in range(1, 5)},
+    **{f'APRogueMS_Edict{edict}': f'Control+{key}' for edict, key in zip(
+        ('Drop', 'Mules', 'EMP', 'Broadcast', 'Salvo', 'Laser', 'Fleet', 'Nuke'), 'ASEGTYUI')},
+}
+
+
+def _battle_hotkeys(data):
+    prefix = 'Button/Hotkey/'
+    lines = data.decode('utf-8-sig').splitlines()
+    lines = [line for line in lines if line.partition('=')[0].removeprefix(prefix) not in _BATTLE_HOTKEYS]
+    lines.extend(f'{prefix}{key}={hotkey}' for key, hotkey in _BATTLE_HOTKEYS.items())
+    return ('\n'.join(lines) + '\n').encode('utf-8-sig')
+
 _PLAYER_LIB = 'Base.SC2Data/Lib15EF4C78.galaxy'
 
 def _opening_base_overlay(source):
@@ -1281,7 +1306,7 @@ def _source_signature(source):
                 signature[member].append('void-wave-production-13')
     if source.name.lower() == 'ap_lab_rat.sc2map':
         signature['Objects'].append('lab-rat-free-flight-1')
-    if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map'}:
+    if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'}:
         signature['MapScript.galaxy'].append('side-objective-progress-1')
     if source.stem.lower() in _VOID_CAP_READS:
         signature['MapScript.galaxy'].append('void-replenishment-cap-3')
@@ -1306,15 +1331,19 @@ def _source_signature(source):
         for name, extra in _IMPERIAL_STRINGS.items():
             signature[name].append(_file_digest(ui / 'Imperial' / extra).hex())
         signature[_SUPPLY_CATALOG].append(_file_digest(ui / 'Imperial/SupplyBunkerCard.xml').hex())
-        signature[_ROGUE_CATALOG].extend(['worker-merge-3', _file_digest(source / _COMBAT_FIXES).hex()])
-        signature[_COMBAT_FIXES].append('worker-merge-1')
+        signature[_ROGUE_CATALOG].extend(['worker-merge-3', _file_digest(Path(__file__).with_name('SlayCombatCorrections.xml')).hex()])
+        for locale in ('zhCN', 'enUS'):
+            name = f'{locale}.SC2Data/LocalizedData/GameHotkeys.txt'
+            if name in signature:
+                signature[name].append(_BATTLE_HOTKEYS)
         signature[_MERC_SCV].append('spire-basic-shortcut-2')
         script = 'Base.SC2Data/APRogue.galaxy'
-        signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-5-primal-halls"])
+        signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-6-panel-casters"])
         signature['Base.SC2Data/UI/Layout/DescIndex.SC2Layout'].append('spire-coop-notice')
         signature['Base.SC2Data/UI/FontStyles.SC2Style'].append(_file_digest(ui / 'NoticeStyle.xml').hex())
         for name, path in _trigger_overlay_members(ui):
             signature[name] = [path.stat().st_size, _file_digest(path).hex()]
+        signature[_COMBAT_FIXES].append('worker-merge-1')
     opening = _opening_base_overlay(source)
     if opening:
         signature[_PLAYER_UNITS].append('spire-worker-merge-2')
@@ -1331,6 +1360,13 @@ def _trigger_overlay_members(ui):
     yield 'Base.SC2Data/Scripts/SpireVoidCurse.galaxy', bundled / 'SpireVoidCurse.galaxy'
     yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
     yield 'Base.SC2Data/GameData/SpireVoidLegion.xml', bundled / 'SpireVoidLegion.xml'
+    for name in ('APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy'):
+        yield f'Base.SC2Data/Scripts/{name}', bundled / name
+    for name in ('SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
+        yield f'Base.SC2Data/GameData/{name}', bundled / name
+    for folder, name in (('expansion', 'SlayRoyalExpansion.xml'), ('units_b', 'SlayRoyalUnitsB.xml')):
+        member = f'Base.SC2Data/GameData/{name}'
+        yield member, bundled / 'slay_royal_guard' / folder / member
     native = Path(__file__).with_name('slay_stukov_heart') / 'runtime'
     for member in ('Base.SC2Data/GameData/SlayStukovHeartRuntime.xml', 'Base.SC2Data/Scripts/SlayStukovHeart.galaxy'):
         yield member, native / member
@@ -1540,7 +1576,7 @@ def _compiled_document(source, target):
                     timer_script = _domination_timers(local_source.read_bytes())
                     local_source = work / 'Domination.galaxy'
                     local_source.write_bytes(timer_script)
-                if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map'} and name == 'MapScript.galaxy':
+                if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'} and name == 'MapScript.galaxy':
                     script = _fix_side_objective_script(local_source.read_text('utf-8'), source.name.lower())
                     local_source = work / 'SideObjectives.galaxy'
                     local_source.write_text(script, encoding='utf-8')
@@ -1567,8 +1603,12 @@ def _compiled_document(source, target):
                     data = local_source.read_bytes().rstrip(b'\r\n') + b'\n' + extra.read_bytes()
                     local_source = work / extra.name
                     local_source.write_bytes(data)
+                if ui and name.endswith('/LocalizedData/GameHotkeys.txt'):
+                    data = _battle_hotkeys(local_source.read_bytes())
+                    local_source = work / f'{name[:4]}-GameHotkeys.txt'
+                    local_source.write_bytes(data)
                 if ui and name in (_ROGUE_CATALOG,_COMBAT_FIXES):
-                    data = _worker_merge_catalog(local_source.read_bytes(), (source / _COMBAT_FIXES).read_bytes(), name == _ROGUE_CATALOG)
+                    data = _worker_merge_catalog(local_source.read_bytes(), members[_COMBAT_FIXES].read_bytes(), name == _ROGUE_CATALOG)
                     local_source = work / local_source.name
                     local_source.write_bytes(data)
                 if ui and name == _SUPPLY_CATALOG:
@@ -1614,6 +1654,15 @@ def _compiled_document(source, target):
                     local_source.write_bytes(data.replace(anchor, opening + b' else ' + anchor.lstrip()))
                 if ui and name == 'Base.SC2Data/APRogue.galaxy':
                     data = _commander_starting_halls(local_source.read_bytes())
+                    casters = b'    if (unitType == "SpireImperialCaster" || unitType == "APRogueImperialEdictCaster" || unitType == "AP_SoACaster" || unitType == "AP_SoAAutonomousCaster") { return false; }\n'
+                    structural_filter = b'bool APRG_IsSlayStructureEffectEligibleType(string unitType) {\n'
+                    if data.count(structural_filter) != 1:
+                        raise ValueError('Unexpected factor structure filter')
+                    data = data.replace(structural_filter, structural_filter + casters)
+                    damage_filter = b'    return unitType == "GehennaCruiser" || unitType == "AP_GehennaCruiser" ||'
+                    if data.count(damage_filter) != 1:
+                        raise ValueError('Unexpected factor damage filter')
+                    data = data.replace(damage_filter, damage_filter.replace(b'    return ', b'    return unitType == "SpireImperialCaster" || unitType == "APRogueImperialEdictCaster" || unitType == "AP_SoACaster" || unitType == "AP_SoAAutonomousCaster" || '))
                     if '选择器官'.encode() not in data:
                         button='libNtve_gf_CreateDialogItemButton(d,225,60,c_anchorBottom,0,78,StringToText(stFields[i][1]),StringToText("选择科技"),"");'
                         data=data.replace(button.encode(),('if (stFields[i][3] == "器官") { '+button.replace('选择科技','选择器官')+' } else { '+button+' }').encode())

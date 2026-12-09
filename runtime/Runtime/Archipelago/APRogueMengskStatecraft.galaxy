@@ -899,6 +899,7 @@ void APRG_MS_EnsureEdictCaster(int p) {
         }
     }
     if (caster == null) { return; }
+    UnitSetState(caster, c_unitStateInvulnerable, true);
 
     hasAny = false;
     i = 0;

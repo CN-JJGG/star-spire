@@ -1,6 +1,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { BookOpen, Compass, Gift, Menu, ScrollText, Settings, Volume2, VolumeX } from "lucide-react";
 import { useSession } from "../../session/client";
+import { useWallet } from "../../session/store";
 import type { RouteFrame } from "../../protocol/frames";
 import { accentOf } from "../../screens/setup/data";
 import { AssetImage } from "../AssetImage";
@@ -122,9 +123,10 @@ export function Hud({
 }: HudProps) {
   const send = useSession().send;
   const skin = SKIN_OF[frame.commander];
-  const negative = frame.credits < 0;
-  const floor = frame.creditFloor;
-  const tip = floor < 0 ? `当前军费：${frame.credits}｜透支底线：${floor} 军费` : null;
+  const wallet = useWallet() ?? frame;
+  const negative = wallet.credits < 0;
+  const floor = wallet.creditFloor;
+  const tip = floor < 0 ? `当前军费：${wallet.credits}｜透支底线：${floor} 军费` : null;
   /* 调用方把「静音 / 开声」当动作文案给（SessionChrome：静音时给「开声」）；图标按当前状态画 */
   const muted = audioLabel === "开声";
 
@@ -134,7 +136,7 @@ export function Hud({
       <AssetImage path="theme/Blizzard/Factions/icon_minerals.png" className="ss-tb__pill-icon" width={16} height={16} alt="军费" />
       {/* RouteHud.cs:69 —— 负数用红字 */}
       <span className="ss-tb__credits" data-negative={negative ? "" : undefined}>
-        {frame.credits}
+        {wallet.credits}
       </span>
     </div>
   );

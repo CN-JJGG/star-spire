@@ -18,7 +18,7 @@ import type { ScreenName } from "./frameRoutes";
  *
  * RaceDock 的实现住在这里（六屏共用的全局外框）；screens/route/Hud.tsx 只转发导出名。
  */
-export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal";
+export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy";
 
 const ACTIVE: Partial<Record<ScreenName, DockActive>> = {
   route: "map",
@@ -30,19 +30,20 @@ const ACTIVE: Partial<Record<ScreenName, DockActive>> = {
 };
 
 /** 这一屏该点亮哪个导航钮；null = 这屏没有 RaceDock（主菜单 / 选角 / 独立窗口）。 */
-export function dockActive(screen: ScreenName): DockActive | null {
-  return ACTIVE[screen] ?? null;
+export function dockActive(screen: ScreenName, mengskTab?: "fiscal" | "policy"): DockActive | null {
+  return screen === "mengsk" && mengskTab ? mengskTab : ACTIVE[screen] ?? null;
 }
 
 export interface JourneyDockProps {
   frame: RouteFrame | null;
   screen: ScreenName;
+  mengskTab?: "fiscal" | "policy";
   onNavigate: (screen: string) => void;
 }
 
 /** 星图屏以外、由路由壳补挂的 RaceDock；没有 route 帧就没有旅程，不渲染。 */
-export function JourneyDock({ frame, screen, onNavigate }: JourneyDockProps) {
-  const active = dockActive(screen);
+export function JourneyDock({ frame, screen, mengskTab, onNavigate }: JourneyDockProps) {
+  const active = dockActive(screen, mengskTab);
   if (!frame || active === null) return null;
   return <RaceDock frame={frame} active={active} onNavigate={onNavigate} />;
 }
@@ -54,7 +55,7 @@ export type DockScreen = "route" | "shop" | "inventory" | "facility" | "mengsk";
 export interface RaceDockProps {
   frame: RouteFrame;
   /** 当前停在哪一屏（WPF 的 selectedDock）：默认星图 */
-  active?: "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy";
+  active?: DockActive;
   /** 换屏由屏幕给：这一层不认识路由（避免 screens/routes.tsx 的循环依赖） */
   onNavigate?: (screen: DockScreen) => void;
 }

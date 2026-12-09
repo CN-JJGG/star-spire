@@ -48,7 +48,7 @@ it("导出成功时以 <id>.zip 触发浏览器下载", async () => {
   URL.createObjectURL = () => "blob:export";
   URL.revokeObjectURL = () => undefined;
   const fetch = vi.fn().mockResolvedValue(
-    new Response(new Blob(["zip"]), { status: 200, headers: { "content-type": "application/zip" } }),
+    new Response(new Uint8Array([80, 75, 3, 4]), { status: 200, headers: { "content-type": "application/zip" } }),
   );
   vi.stubGlobal("fetch", fetch);
   try {

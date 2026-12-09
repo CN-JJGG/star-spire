@@ -1120,6 +1120,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictDropCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictDrop">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictDrop" />
         <Icon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-orbitaldrop.dds" />
         <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-engineeringbay-orbitaldrop.dds" />
         <Name value="Button/Name/APRogueMS_EdictDrop" />
@@ -1153,6 +1154,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictMulesCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictMules">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictMules" />
         <Icon value="Assets\Textures\btn-unit-terran-MULE-Umojan.dds" />
         <AlertIcon value="Assets\Textures\btn-unit-terran-MULE-Umojan.dds" />
         <Name value="Button/Name/APRogueMS_EdictMules" />
@@ -1186,6 +1188,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictEMPCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictEMP">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictEMP" />
         <Icon value="Assets\Textures\btn-ability-mengsk-ghost-staticempblast.dds" />
         <AlertIcon value="Assets\Textures\btn-ability-mengsk-ghost-staticempblast.dds" />
         <Name value="Button/Name/APRogueMS_EdictEMP" />
@@ -1223,6 +1226,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictBroadcastCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictBroadcast">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictBroadcast" />
         <Icon value="Assets\Textures\btn-upgrade-mengsk-blimp-propagandaamplification.dds" />
         <AlertIcon value="Assets\Textures\btn-upgrade-mengsk-blimp-propagandaamplification.dds" />
         <Name value="Button/Name/APRogueMS_EdictBroadcast" />
@@ -1252,6 +1256,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictSalvoCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictSalvo">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictSalvo" />
         <Icon value="Assets\Textures\btn-ability-terran-nuclearstrike-color.dds" />
         <AlertIcon value="Assets\Textures\btn-ability-terran-nuclearstrike-color.dds" />
         <Name value="Button/Name/APRogueMS_EdictSalvo" />
@@ -1285,6 +1290,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictLaserCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictLaser">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictLaser" />
         <Icon value="Assets\Textures\btn-upgrade-swann-improvedburstlaser.dds" />
         <AlertIcon value="Assets\Textures\btn-upgrade-swann-improvedburstlaser.dds" />
         <Name value="Button/Name/APRogueMS_EdictLaser" />
@@ -1319,6 +1325,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictFleetCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictFleet">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictFleet" />
         <Icon value="Assets\Textures\btn-unit-terran-battlecruisermengsk.dds" />
         <AlertIcon value="Assets\Textures\btn-unit-terran-battlecruisermengsk.dds" />
         <Name value="Button/Name/APRogueMS_EdictFleet" />
@@ -1352,6 +1359,7 @@
         <NodeArray index="Show" Link="APRogueMS_EdictNukeCount" />
     </CRequirement>
     <CButton id="APRogueMS_EdictNuke">
+        <Hotkey value="Button/Hotkey/APRogueMS_EdictNuke" />
         <Icon value="Assets\Textures\btn-ability-terran-nuclearstrike-color.dds" />
         <AlertIcon value="Assets\Textures\btn-ability-terran-nuclearstrike-color.dds" />
         <Name value="Button/Name/APRogueMS_EdictNuke" />
@@ -1652,71 +1660,137 @@
     </CEffectCreatePersistent>
     <CUpgrade id="APRogueMS_RoyalGasBudget7">
         <Flags index="UpgradeCheat" value="0" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="0.9" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="0.9" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengskResourceEfficiency,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GhostMengskResourceEfficiency,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="90" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="100" />
     </CUpgrade>
     <CUpgrade id="APRogueMS_RoyalGasBudget8">
         <Flags index="UpgradeCheat" value="0" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="0.8" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="0.8" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengskResourceEfficiency,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GhostMengskResourceEfficiency,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="80" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="100" />
     </CUpgrade>
     <CUpgrade id="APRogueMS_RoyalGasBudget9">
         <Flags index="UpgradeCheat" value="0" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="0.75" />
-        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="0.75" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_BattlecruiserMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_VikingMengskFighter,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_LiberatorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_WraithMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_BansheeMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_SiegeTankMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_ThorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GoliathMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MarauderMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GhostMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_GhostMengskResourceEfficiency,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_GhostMengskResourceEfficiency,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MarineMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_MedicMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_FirebatMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_HERCMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_ReaperMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_DiamondbackMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_WarhoundMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_HellionMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_PredatorMengsk,CostResource[Vespene]" Value="100" />
+        <EffectArray Operation="Multiply" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="75" />
+        <EffectArray Operation="Divide" Reference="Unit,AP_RG_MedivacMengsk,CostResource[Vespene]" Value="100" />
     </CUpgrade>
 </Catalog>

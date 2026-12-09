@@ -76,6 +76,31 @@
   gap: 10px;
   flex: 0 0 auto;
 }
+.sh-tech-grid {
+  /* 五列时按货架实际宽度均分，窄窗再按卡片最小宽度换行。 */
+  --sh-tech-one-fifth: calc((100% - 4 * var(--ck-gap)) / 5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ss-shop-tech-card-min), var(--sh-tech-one-fifth))), 1fr));
+}
+.sh-tech-grid .ck-mono .ck-offer-head {
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 8px;
+  grid-template-areas: "icon status" "name name";
+}
+.sh-tech-grid .ck-mono .ck-offer-head > .ck-icon {
+  grid-area: icon;
+}
+.sh-tech-grid .ck-mono .ck-offer-tag {
+  grid-area: status;
+}
+.sh-tech-grid .ck-mono .ck-offer-name {
+  grid-area: name;
+  display: grid;
+  align-items: center;
+  min-block-size: 2.7em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
 /* 遗物 / 消耗品这一带吃掉剩余高度：两段都空时是两个「空货架」格，而不是屏底一大块空白。
    grow 填满剩余、shrink 关掉（内容超出时同样交给整栏滚动）。 */
 .sh-lower {

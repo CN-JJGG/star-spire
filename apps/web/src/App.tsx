@@ -128,7 +128,7 @@ export default function App() {
             {/* 常驻指挥官舞台（首页预热、选人页复用、进入旅程释放） */}
             <CommanderStageProvider>
             {/* 渲染异常由边界接住，回退分支改为抛错 */}
-            <ErrorBoundary where="路由">
+            <ErrorBoundary where="路由" route={location.pathname}>
             <Routes location={background}>
               <Route path="/" element={<HomeRoute />}>
                 <Route index element={<Navigate to="home" replace />} />

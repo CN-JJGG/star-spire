@@ -52,6 +52,7 @@ const useStyles = makeStyles({
    */
   root: { position: "absolute", inset: 0, display: "flex", flexDirection: "column", overflow: "hidden", background: "#06101a" },
   content: { position: "relative", flex: 1, minHeight: 0, overflow: "hidden" },
+  routePreview: { position: "absolute", inset: 0, display: "flex", flexDirection: "column" },
 
   /* Encounter —— BridgeWindow.xaml:117-122 */
   encounter: { position: "absolute", inset: 0, overflow: "hidden", background: "#071322" },
@@ -352,14 +353,15 @@ export default function StoryScreen() {
           Encounter.cs:134-135 只点亮 Encounter 与 Route，所以「查看航线」掀开看到的就是星图。
         */}
         {route && currentScene ? (
-          <RouteChart
-            frame={route}
-            /* RouteChart.cs:167 —— Chart.IsEnabled = !running */
-            onSelect={(mission: number, preview: boolean) => {
-              if (running) return;
-              send(preview ? ({ action: "preview", mission } as unknown as Action) : { action: "select", mission });
-            }}
-          />
+          <div className={s.routePreview} aria-hidden={!mapShown} style={{ visibility: mapShown ? "visible" : "hidden" }}>
+            <RouteChart
+              frame={route}
+              onSelect={(mission: number, preview: boolean) => {
+                if (running) return;
+                send(preview ? ({ action: "preview", mission } as unknown as Action) : { action: "select", mission });
+              }}
+            />
+          </div>
         ) : null}
         {currentScene && !mapShown ? (
           <Encounter

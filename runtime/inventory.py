@@ -3,6 +3,85 @@ from secrets import token_hex
 from slay_performance import ui_read
 from slay_assets_resolver import local_item_icon
 
+_RELIC_THRESHOLDS = {
+    "stone_sword": ("stone_sword_wins", 3, "高危或首领胜场"),
+    "rusty_pocket_watch": ("rusty_watch_wins", 3, "未用支援品的胜场"),
+    "empty_lunchbox": ("lunchbox_count", 5, "装填次数"),
+    "blank_medal": ("blank_medal_wins", 2, "高危胜场"),
+    "whistle_candy": ("candy_no_shop_wins", 6, "未消费胜场"),
+}
+_RELIC_BATTLE_CYCLES = {"endless_candy": 2, "magnifying_glass": 2, "ammo_crate": 3}
+
+
+def relic_progress(s, ctx, effect):
+    """Project saved counts without running settlement or changing the save."""
+    from slay_expedition import records
+    journey = records(s, ctx)
+    state = journey.get("relic_expansion", {})
+
+    def threshold(label, current, target):
+        return dict(label=label, current=max(0, min(int(current), target)), target=target)
+
+    if effect in _RELIC_THRESHOLDS:
+        key, target, label = _RELIC_THRESHOLDS[effect]
+        return [threshold(label, state.get(key, 0), target)]
+    if effect in _RELIC_BATTLE_CYCLES:
+        target = _RELIC_BATTLE_CYCLES[effect]
+        count = int(state.get("battle_count", {}).get(effect, 0))
+        return [threshold("战斗进度", count % target, target)]
+    if effect == "bone_shard":
+        return [threshold("单位科技", int(state.get("bone_shard_count", 0)) % 4, 4)]
+    if effect == "book_five_rings":
+        from slay_zhcn import tr
+        partial = [(unit, int(count) % 4) for unit, count in state.get("book_progress", {}).items() if int(count) % 4]
+        partial.sort(key=lambda entry: (-entry[1], entry[0]))
+        return [threshold(tr(s.shop_entry_display_name(unit)), count, 4) for unit, count in partial] or [
+            threshold("单一单位科技", 0, 4)
+        ]
+    if effect == "signpost":
+        path = s.chosen_path(ctx)
+        node = s.node(ctx, path[-1]) if path else None
+        act = int((node or {}).get("act", 0) or 0)
+        count = 2 if state.get("signpost_relic_act") == act else int(
+            bool(state.get("signpost_last_was_event")) and state.get("signpost_last_act") == act
+        )
+        return [threshold("本阶层连续事件", count, 2)]
+    if effect == "spoils_map":
+        return [threshold("兑现次数", bool(state.get("spoils_map_cashed")), 1)]
+    if effect == "old_compass":
+        return [threshold("下场加成就绪", bool(state.get("old_compass_pending")), 1)]
+    if effect in ("light_pack", "copper_weight"):
+        slots = len(journey.get("gear", {}).get("support", ()))
+        if effect == "light_pack":
+            return [threshold("支援栏空位", 6 - slots, 6)]
+        return [threshold("已占用支援栏", slots, 6)]
+    if effect == "anvil":
+        from slay_relic_expansion import full_tech_unit_count
+        return [threshold("科技集齐兵种", full_tech_unit_count(s, ctx), 8)]
+    if effect == "artillery_rule":
+        from slay_commanders import imperial_permissions
+        owned = s._logic_owned_item_counts(ctx)
+        return [threshold("皇家卫队兵种", sum(owned.get(name, 0) > 0 for name in imperial_permissions()), 5)]
+    if effect == "amber_chunk":
+        from slay_dehaka_genetics import equipped_module_counts, module_rows
+        modules = module_rows()
+        equipped = equipped_module_counts(journey.get("dehaka_genetics", {}))
+        organs = sum(count for key, count in equipped.items() if modules.get(key, {}).get("kind") == "organ")
+        return [threshold("已装备器官", organs, 10)]
+    if effect == "warp_stone":
+        from slay_commanders import unity
+        factions = unity(s, ctx)
+        return [threshold("完整派系套数", min(factions.get(key, 0) for key in ("aiur", "nerazim", "taldarim", "purifier")), 10)]
+    if effect in ("piggy_bank", "red_inkpad"):
+        key, label, divisor = (
+            ("piggy_bank_stacks", "待结算层数", 1) if effect == "piggy_bank"
+            else ("red_inkpad_minerals", "待结算奖励次数", 150)
+        )
+        count = max(0, int(state.get(key, 0)) // divisor)
+        return [dict(label=label, current=count, target=None)]
+    return []
+
+
 def item_visuals(s,name):
     from slay_adventure_gear import catalog_entry
     from slay_item_quality import grade
@@ -42,9 +121,11 @@ class Inventory:
                 if effect==commander.get("relic") and __import__("slay_overmind").has(self.rules,self.ctx,"sequence"):
                     title+=" · 已进化"
                     description+="\n\n超级进化序列　"+__import__("slay_overmind").EVOLUTION[self.ctx.slay_config["commander_id"]]
+                counters = relic_progress(self.rules, self.ctx, effect) if storage == "relics" else []
                 rows.append(dict(counter=relic_counter(self.rules,self.ctx,effect) if storage=="relics" else "",name=title,group=label,category="遗物" if storage=="relics" else "消耗品",
                                  description=description,token=token,action=action,
-                                 discard=bool(frozen and not reason),disabled=name in disabled,related=[],count=1,**item_visuals(self.rules,name)))
+                                 discard=bool(frozen and not reason),disabled=name in disabled,related=[],count=1,**item_visuals(self.rules,name),
+                                 **({"progress": counters} if counters else {})))
         from slay_commanders import recruit_roster, recruitment_id, BUILDING_TECH, RECRUIT_LABELS
         roster=recruit_roster(self.rules,recruitment_id(self.ctx.slay_config))
         from slay_meta_tech import TECH

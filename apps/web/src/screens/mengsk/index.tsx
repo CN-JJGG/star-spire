@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { GenericFrame, MengskFrame } from "../../protocol/frames";
 import { useSession } from "../../session/client";
-import { latestOf, useFrames } from "../../session/store";
+import { latestMengskPage, latestOf, useFrames } from "../../session/store";
 import { CommanderScreen, Wallet } from "../../ui/commander";
 import { deck } from "../../audio";
 import { Fiscal } from "./Fiscal";
@@ -25,18 +24,10 @@ import "./mengsk.css";
  * 这里也不发动作、不画空态文案；换页时滚动区回到顶部（:43）；running 跟着 route 帧走（:79）。
  */
 
-/**
- * 帧对象 → 宽容读取器（字段见 Backend/slay_mengsk_statecraft.py:1670-1711）。
- * 帧本身已经是 MengskFrame（展开拷一份，键集不变）；这一层只把键交给 Fiscal / Policy 按名取字段。
- */
-const asObj = (frame: MengskFrame | null): Obj | null => (frame ? ({ ...frame } as Obj) : null);
-
 const HEADER = {
   fiscal: { owner: "泰伦帝国 · 克哈中央财政与治安署", name: "帝国财政" },
   policy: { owner: "泰伦帝国 · 奥古斯特格勒政体与立法局", name: "帝国政策" },
 } as const;
-
-type Tab = keyof typeof HEADER;
 
 export default function MengskScreen() {
   const { send } = useSession();
@@ -49,20 +40,8 @@ export default function MengskScreen() {
     else if (page === "policy") send({ action: "mengsk_policy" });
   }, [send]);
 
-  // 页 = 最近到达的那帧 mengsk_*（BridgeWindow.xaml.cs:103-104）；seq 是到达序，其他帧到达时页签与面板都不变。
-  /** xaml:231 —— 面板在帧到之前是 Collapsed；进这一屏前收过的旧帧不算（基线 route 帧会把它关掉） */
-  const atMount = useRef(state.count);
-  const fresh = (frame: GenericFrame | null) => (frame && frame.seq > atMount.current ? frame : null);
-  // 事件名是两个字面量而不是拼出来的字符串 —— 这样 latestOf 才拿得到 MengskFrame（否则只有 GenericFrame）
-  const policyFrame = fresh(latestOf(state, "mengsk_policy"));
-  const fiscalFrame = fresh(latestOf(state, "mengsk_fiscal"));
-  const tab: Tab | null =
-    !fiscalFrame && !policyFrame
-      ? null
-      : policyFrame && (!fiscalFrame || policyFrame.seq > fiscalFrame.seq)
-        ? "policy"
-        : "fiscal";
-  const snap = tab ? asObj(latestOf(state, tab === "policy" ? "mengsk_policy" : "mengsk_fiscal")) : null;
+  const page = latestMengskPage(state);
+  const tab = page?.tab;
   const [filter, setFilter] = useState<PolicyFilter>("全部");
   const body = useRef<HTMLDivElement>(null);
 
@@ -79,11 +58,17 @@ export default function MengskScreen() {
   }, [running]);
 
   // xaml:231 —— Visibility 绑第一个 mengsk 帧；没帧就整块不画（基线是 Collapsed）
-  if (!tab || !snap) {
+  if (!page) {
     return <CommanderScreen id="mengsk" dataScreen="mengsk" banner={null} raw>{null}</CommanderScreen>;
   }
 
-  const head = HEADER[tab];
+  const snap: Obj = { ...page.frame };
+  if (state.wallet) {
+    snap.credits = state.wallet.credits;
+    snap.creditFloor = state.wallet.creditFloor;
+    snap.overdraftLimit = -state.wallet.creditFloor;
+  }
+  const head = HEADER[page.tab];
   const credits = num(snap, "credits");
   const floor = num(snap, "creditFloor");
 
