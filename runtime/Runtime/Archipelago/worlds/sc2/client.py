@@ -24,7 +24,7 @@ import uuid
 from pathlib import Path
 
 # CommonClient import first to trigger ModuleUpdater
-from CommonClient import CommonContext, server_loop, ClientCommandProcessor, gui_enabled, get_base_parser, handle_url_arg
+from CommonClient import CommonContext, server_loop, ClientCommandProcessor, get_base_parser, handle_url_arg
 from Utils import init_logging, is_windows, async_start
 from .item import item_names, item_parents, race_to_item_type
 from .item.item_annotations import ITEM_NAME_ANNOTATIONS
@@ -790,9 +790,6 @@ class SC2Context(CommonContext):
             await super(SC2Context, self).server_auth(password_requested)
         await self.get_username()
         await self.send_connect()
-        if self.ui:
-            self.ui.first_check = True
-
     def is_legacy_game(self):
         return self.game == STARCRAFT2_WOL
 
@@ -1143,10 +1140,6 @@ class SC2Context(CommonContext):
 
         super(SC2Context, self).on_print_json(args)
 
-    def run_gui(self) -> None:
-        from .client_gui import start_gui
-        start_gui(self)
-
     async def shutdown(self) -> None:
         await super(SC2Context, self).shutdown()
         if self.last_bot:
@@ -1472,8 +1465,6 @@ async def main(args: typing.Sequence[str] | None):
     if ctx.server_task is None:
         ctx.server_task = asyncio.create_task(server_loop(ctx), name="ServerLoop")
 
-    if gui_enabled:
-        ctx.run_gui()
     ctx.run_cli()
 
     await ctx.exit_event.wait()

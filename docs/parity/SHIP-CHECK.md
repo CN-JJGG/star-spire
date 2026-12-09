@@ -148,7 +148,7 @@ dotnet SDK 8.0.400 · 星际争霸 II 已装于 `D:\Game\BLZ\StarCraft II`（含
 | `session.py generate.py route_view.py shop.py facility.py inventory.py rewards.py journey_saves.py primal_chamber.py supply_cache.py event_copy.py`（11 个） | `runtime/*.py` | 与基线同名同位置，`process.resolve_script` 第一候选就是根 |
 | `Runtime/Archipelago/`（Generate.py、SlayTheStarCraft.py、`worlds/`、`slay_assets/`） | `runtime/Runtime/Archipelago/` | `slay_assets` 含 `commanders/`、`sounds/`、`command/`、`events/`、`planets/`、`icons/`、`bgm/` |
 | `Runtime/Python/python.exe`（带 `python313._pth` isolated） | `runtime/Runtime/Python/` | 真实模式实测能用它跑 generate/session |
-| `Runtime/KivyHome/` | `runtime/Runtime/KivyHome/` | 会话环境变量 `KIVY_HOME` 指这里 |
+| ~~`Runtime/KivyHome/`~~ | — | **已删除**：去 Kivy 化后不再需要，会话环境变量里也没有 `KIVY_HOME` |
 | `Theme/`（Audio、Blizzard、Commanders、Planets、json、jpg） | `runtime/Theme/` | **比基线多**：`Theme/Music/{terran,protoss,zerg}.mp3` 这次也入库了 |
 | `BattleUI/`、`Wiki/`、`Vendor/`、`runtimes/`、`VERSION.txt` | `runtime/…` | — |
 | `星际尖塔.exe`（基线 WPF 启动器） | `runtime/星际尖塔.exe` | 对我们无用（外壳是 `apps/host`） |
