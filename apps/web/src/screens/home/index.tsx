@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
-import { AssetImage, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
+import { AssetImage, curtain, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
 import { inWebViewShell, openExternal } from "../../ui";
 import { showNotice } from "../../ui/notify";
 import { deck } from "./audio";
@@ -26,6 +26,8 @@ interface MenuRow {
   zh: string;
   en: string;
   disabled?: boolean;
+  /** 原生悬停提示（这一行指向哪儿） */
+  title?: string;
   run: () => void;
 }
 
@@ -251,6 +253,13 @@ export default function HomeScreen() {
 
   // PORT-CONTRACT §8.1 —— 主菜单三条顶层路由：/setup、/saves、/settings
   const canLoad = journeys.length > 0; // BridgeWindow.xaml.cs:46 ReadJourney.IsEnabled
+  /** 快捷读档指向的那一局：lastPlayed 最大的一局；都解析不出来就按列表顺序（后端新的在前）。 */
+  const last = journeys.reduce<JourneySummary | undefined>((best, item) => {
+    if (!best) return item;
+    const a = Date.parse(item.lastPlayed);
+    const b = Date.parse(best.lastPlayed);
+    return Number.isFinite(a) && (!Number.isFinite(b) || a > b) ? item : best;
+  }, undefined);
 
   if (!m) {
     return <div className="ss-home" ref={landingRef} data-screen="home" />;
@@ -271,6 +280,20 @@ export default function HomeScreen() {
 
   const rows: MenuRow[] = [
     { key: "start", tone: "hero", zh: "开始冒险", en: "Start adventure", run: () => go("/setup") },
+    {
+      key: "continue",
+      tone: "action",
+      zh: "继续上一次的旅程",
+      // 英文只留一个词：这一行的中文已经够长，行尾小字再长会把标签挤掉
+      en: "Continue",
+      title: last?.name,
+      disabled: !last,
+      run: () => {
+        if (!last) return;
+        // 直接开最近那一局的当前进度；幕布先盖住换屏那一帧（和生成完进游戏同一条路）。
+        void curtain.cover().then(() => navigate(`/session/${encodeURIComponent(last.id)}/route`, { state: { loadJourney: true } }));
+      },
+    },
     { key: "load", tone: "action", zh: "读取旅程", en: "Load journey", run: () => navigate("/saves", { state: { saveFrom: "/home" } }), disabled: !canLoad },
     { key: "history", tone: "row", zh: "更新日志", en: "Patch notes", run: () => setPage("history") },
     { key: "languages", tone: "row", zh: "语言", en: "Language", run: () => setPage("languages") },
@@ -424,13 +447,14 @@ export default function HomeScreen() {
               const height = hero ? m.menu.heroHeight : action ? m.menu.actionHeight : m.menu.rowHeight;
               const fontSize = hero ? m.menu.heroFontSize : action ? m.menu.actionFontSize : m.menu.rowFontSize;
               // 次按钮之后、退出之前各留一段分组间距，其余是行距
-              const gap = index === 0 ? 0 : row.tone === "danger" || rows[index - 1].tone === "action" ? m.menu.sectionGap : m.menu.gap;
+              const gap = index === 0 ? 0 : row.tone === "danger" || (rows[index - 1].tone === "action" && row.tone !== "action") ? m.menu.sectionGap : m.menu.gap;
               return (
                 <HudButton
                   key={row.key}
                   tone={row.tone}
                   index={hero ? undefined : String(index).padStart(2, "0")}
                   sub={english ? row.zh : row.en}
+                  title={row.title}
                   arrow
                   {...menu(row.run)}
                   disabled={row.disabled}

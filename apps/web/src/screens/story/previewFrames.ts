@@ -1,6 +1,6 @@
 /**
- * 出图自检用：地址带 ?reward= / ?supply= / ?gift= / ?room= / ?detail= 时往帧 store 里推样本帧
- * （形状照 docs/frames/choices.jsonl 与 event_detail.jsonl 的真实帧），浏览器里就能单独看这三块 ——
+ * 出图自检用：地址带 ?reward= / ?supply= / ?gift= / ?room= / ?event= / ?detail= 时往帧 store 里推样本帧
+ * （形状照 docs/frames/choices.jsonl 与 event_detail.jsonl 的真实帧），浏览器里就能单独看这几块 ——
  * 后端没有进行中的对局时它们根本不渲染。
  * 只在开发环境生效；请与 ?probe=1 一起用（否则帧会把屏拽走），?commander=<id> 决定主题色与种族造型。
  */
@@ -37,6 +37,15 @@ const FRAMES: Record<string, object> = {
     event: "choices", mission: 0, title: "待领取物资", command: "collect",
     options: [{ id: "combat_5", title: "超级大和炮", description: "开场即拥有 1 艘超级大和舰。" }, { id: "combat_9", title: "轨道轰炸", description: "本关可呼叫 3 次轨道轰炸。" }],
   },
+  /** 事件点的预览（preview=true 才出「返回航线」）。 */
+  event: {
+    event: "choices", mission: 1, scene: "event", preview: true, title: "废弃的补给站", ancient: "ouros", art: "",
+    story: "探测器在一座废弃的补给站里发现了仍有反应的信号。舱门半掩，值守的机械哨兵早已离线。",
+    options: [
+      { id: "opt-enter", title: "进入补给站", description: "带队进去搜刮，运气好能带回一批军需。" },
+      { id: "opt-mark", title: "标记坐标", description: "把位置记进星图，留给后续的航线。" },
+    ],
+  },
   detail: {
     event: "event_detail", title: "火蝠", description: "重型近战步兵，攻击对前方扇形范围内的地面单位造成溅射伤害。", quality: 3, icon: "/assets/icons/btn-unit-firebat.png",
     related: [
@@ -51,7 +60,7 @@ export function usePreviewChoices(): void {
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const query = new URLSearchParams(location.search);
-    const kind = ["reward", "supply", "gift", "room", "detail"].find((key) => query.has(key));
+    const kind = ["reward", "supply", "gift", "room", "event", "detail"].find((key) => query.has(key));
     if (!kind || state.latest.choices || state.latest.event_detail) return;
     const commander = query.get("commander") ?? "raynor";
     const frame = { ...FRAMES[kind] } as { options?: Record<string, unknown>[] };

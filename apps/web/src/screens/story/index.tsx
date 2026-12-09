@@ -135,7 +135,13 @@ function Encounter({
     : { right: "32px", top: "50%", transform: "translateY(-50%)", width: "clamp(210px, 54%, 740px)" };
 
   return (
-    <div className={s.encounter} data-story="encounter" style={{ top: 0, ["--color-primary" as string]: theme.accent }}>
+    <div className={s.encounter} data-story="encounter" style={{
+        top: 0,
+        ["--color-primary" as string]: theme.accent,
+        // 底部动作钮是 HUD 按钮，主题色走它自己的令牌
+        ["--ss-home-accent" as string]: theme.accent,
+        ...(theme.ink ? { ["--ss-home-ink" as string]: theme.ink } : null),
+      }}>
       {art ? <AssetImage path={art} fit={gift ? "cover" : "contain"} className={s.art} /> : null}
       <div
         className={s.veil}

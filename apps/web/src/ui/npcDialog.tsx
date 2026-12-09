@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Button, Frame, parsePaths } from "./cosmic";
+import { HudButton } from "./hud";
 import "./npcDialog.css";
 
 /**
@@ -63,7 +64,16 @@ export function NpcChoice({ icon, title, description, hotkey, className, ...prop
   );
 }
 
-/** 对话框底部的动作钮（返回航线 / 继续航行）。 */
-export function NpcAction({ className, ...props }: ComponentProps<typeof Button>) {
-  return <Button variant="secondary" className={cx("ss-npc-action", className)} {...props} />;
+/**
+ * 对话框底部的动作钮（返回航线 / 继续航行）—— 和全站其它按钮同一套 HUD 皮肤。
+ * 外层 span 只借 .ss-hud 的令牌（按钮皮肤都挂在 .ss-hud 下面），不引 Provider。
+ */
+export function NpcAction({ className, children, ...props }: ComponentProps<typeof HudButton>) {
+  return (
+    <span className={cx("ss-hud ss-npc-action", className)}>
+      <HudButton tone="action" block={false} {...props}>
+        {children}
+      </HudButton>
+    </span>
+  );
 }

@@ -50,8 +50,8 @@ describe("homeMetrics", () => {
       expect(m).not.toBeNull();
       if (!m) continue;
       const k = m.menu;
-      // 主按钮 + 次按钮 + 5 条普通行 + 退出；普通行之间 4 个行距，另有两处分组间距
-      const height = k.heroHeight + k.actionHeight + 6 * k.rowHeight + 5 * k.gap + 2 * k.sectionGap;
+      // 主按钮 + 2 个次按钮（继续 / 读取）+ 5 条普通行 + 退出；6 个行距，另有两处分组间距
+      const height = k.heroHeight + 2 * k.actionHeight + 6 * k.rowHeight + 6 * k.gap + 2 * k.sectionGap;
       expect(m.layout.top + k.top + height).toBeLessThanOrEqual(h - 20);
     }
   });
