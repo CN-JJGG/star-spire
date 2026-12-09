@@ -72,6 +72,7 @@ describe("星图屏冒烟", () => {
     act(() => frames.push({ ...(fixture as unknown as RouteFrame), seq: 1 } as Frame));
     const text = host.textContent ?? "";
     // 顶栏（RouteHud.cs）
+    expect(text).toContain("第 1 层");
     expect(text).toContain("菜单");
     expect(text).toContain("支援 2/6");
     expect(text).toContain("350");
@@ -86,5 +87,13 @@ describe("星图屏冒烟", () => {
     expect(text).toContain("星图");
     expect(text).toContain("军备库");
     expect(text).toContain("佣兵事务所");
+  });
+
+  it("旧版 route 帧中的发行记录提示不再显示", () => {
+    mount();
+    const legacyFrame = { ...fixture, seq: 1, outdated: true, dataIssue: "地图版本记录缺失或损坏" };
+    act(() => frames.push(legacyFrame as unknown as RouteFrame));
+    expect(host.textContent).toContain("第 1 层");
+    expect(host.textContent).not.toContain(legacyFrame.dataIssue);
   });
 });

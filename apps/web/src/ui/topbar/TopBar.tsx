@@ -21,7 +21,6 @@ export function sectorLine(frame: RouteFrame): string {
   const sector = frame.sector ?? "";
   let text = sector.length > 0 ? "冒险航线 · " + sector : "当前航线";
   if (frame.viewAct === frame.activeAct) text = "第 " + frame.floor + " 层 · " + (sector.length > 0 ? sector : "当前航线");
-  if (frame.outdated) text += " · " + (frame.dataIssue || "请检查地图和模组版本");
   return text;
 }
 

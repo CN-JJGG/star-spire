@@ -1016,13 +1016,9 @@ class SC2Context(CommonContext):
             # Looks for the required maps and mods for SC2. Runs check_game_install_path.
             maps_present = is_mod_installed_correctly()
             self.data_out_of_date = False
-            self.slay_data_issue = ""
             if os.environ.get("SLAY_MANAGED_SC2_DATA") == "1":
-                from slay_launch_api import managed_data_issue
-                self.slay_data_issue = managed_data_issue(os.environ["SC2PATH"], maps_present)
-                self.data_out_of_date = bool(self.slay_data_issue)
-                if self.slay_data_issue:
-                    sc2_logger.warning(self.slay_data_issue)
+                if not maps_present:
+                    sc2_logger.warning("地图或模组缺失")
             elif os.path.exists(get_metadata_file()):
                 with open(get_metadata_file(), "r") as f:
                     current_ver = f.read()

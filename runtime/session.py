@@ -477,7 +477,6 @@ async def session(run, practice=False):
                  sector=titles[view_act-1][1] if titles and view_act else "",
                  support=slots("support",gear.POTION),pending=slots("pending",gear.POTION),
                  unclaimed=len(stored(rules,ctx)) if gear_data else 0,gearEnabled=gear.enabled(ctx),
-                 outdated=bool(getattr(ctx,"data_out_of_date",False)), dataIssue=getattr(ctx,"slay_data_issue",""),
                  floor=current.get("act_floor",current.get("layer",0))+1,
                  supplies=slots("potions",gear.POTION), relics=slots("relics",gear.RELIC),
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))

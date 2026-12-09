@@ -23,26 +23,6 @@ class LaunchAPIError(RuntimeError):
     pass
 
 
-def managed_data_issue(base, maps_present):
-    """The portable distribution ships its own Maps and Mods release records."""
-    if not maps_present:
-        return "地图或模组缺失"
-    try:
-        version = (Path(__file__).resolve().parents[2] / "VERSION.txt").read_text("utf-8-sig").strip()
-    except OSError:
-        return "无法核验启动器数据版本"
-    for folder, label in (("Maps", "地图"), ("Mods", "模组")):
-        try:
-            record = json.loads((Path(base) / folder / "SlayRelease.json").read_text("utf-8-sig"))
-        except (OSError, UnicodeError, ValueError):
-            return label + "版本记录缺失或损坏"
-        if not isinstance(record, dict) or not record.get("version"):
-            return label + "版本记录缺失或损坏"
-        if record["version"] != version:
-            return f"{label}版本不匹配（已安装 {record['version']}，需要 {version}）"
-    return ""
-
-
 def select_initial_installation(portable_root):
     """Resolve before importing AP; its Paths class caches its first lookup."""
     portable = Path(portable_root) if portable_root is not None else None
