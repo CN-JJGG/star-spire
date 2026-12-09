@@ -29,22 +29,24 @@ internal sealed record Options(string Python, string ServerDir, int Port, bool F
 {
     public static Options Parse(string[] args)
     {
-        var serverDir = FindServerDir();
-        var root = serverDir is null ? null : Directory.GetParent(serverDir)?.FullName;
+        var serverDir = FindServerDir() ?? throw new DirectoryNotFoundException("找不到后端。请从星际尖塔仓库根目录运行启动器。");
+        var root = Directory.GetParent(serverDir)?.FullName;
         var python = Environment.GetEnvironmentVariable("SLAY_PYTHON")
             ?? (root is null ? "python" : Path.Combine(root, "_素材库", "Runtime", "Python", "python.exe"));
         if (!File.Exists(python)) python = "python";
         var at = Array.IndexOf(args, "--port");
         var port = at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out var parsed) ? parsed : 0;
-        return new Options(python, serverDir ?? Environment.CurrentDirectory, port, !args.Contains("--real"));
+        return new Options(python, serverDir, port, !args.Contains("--real"));
     }
 
-    /// <summary>server/：exe 旁边那份（发布时复制过去），否则沿当前目录向上找。</summary>
+    /// <summary>server/：exe 旁边那份（发布时复制过去），否则沿可执行文件所在目录向上找。</summary>
     private static string? FindServerDir()
     {
-        var packaged = Path.Combine(AppContext.BaseDirectory, "server");
-        if (File.Exists(Path.Combine(packaged, "slay_web", "__main__.py"))) return packaged;
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        // 单文件发布会解包到临时目录，从实际启动的 EXE 找仓库。
+        var baseDir = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+        if (string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), "dotnet", StringComparison.OrdinalIgnoreCase))
+            baseDir = AppContext.BaseDirectory;
+        for (var dir = new DirectoryInfo(baseDir); dir is not null; dir = dir.Parent)
         {
             var candidate = Path.Combine(dir.FullName, "server");
             if (File.Exists(Path.Combine(candidate, "slay_web", "__main__.py"))) return candidate;
@@ -90,7 +92,8 @@ internal sealed class LauncherServer : IDisposable
                 StandardOutputEncoding = System.Text.Encoding.UTF8,
                 StandardErrorEncoding = System.Text.Encoding.UTF8,
             };
-            foreach (var arg in new[] { "-m", "slay_web", "--port", port.ToString(), "--parent-stdin" }) info.ArgumentList.Add(arg);
+            const string bootstrap = "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('slay_web', run_name='__main__', alter_sys=True)";
+            foreach (var arg in new[] { "-c", bootstrap, options.ServerDir, "--port", port.ToString(), "--parent-stdin" }) info.ArgumentList.Add(arg);
             if (options.Fixtures) info.ArgumentList.Add("--fixtures");
             var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动后端进程。");
             process.OutputDataReceived += (_, e) => Log("out", e.Data);

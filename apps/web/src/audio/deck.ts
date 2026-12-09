@@ -117,7 +117,7 @@ export class CommandDeck {
     this.setTheme(theme);
     // CommandDeck.cs:43-45 —— slay_assets/sounds/*.wav。
     // 运行时不碰原始 ADPCM：scripts/prepare-audio.py 预处理成 PCM s16le 放进 public/audio/。
-    const assets = "audio/";
+    const assets = `${import.meta.env.BASE_URL}audio/`;
     this.registerCue("push", assets + "ui_pushbuttonselect.wav");
     this.registerCue("nav", assets + "ui_navbuttonselect.wav");
     this.registerCue("card", assets + "ui_commandcardbuttonselect.wav");
@@ -128,7 +128,7 @@ export class CommandDeck {
       "upgrade_terran", "upgrade_protoss", "upgrade_zerg",
       "launch_mission", "starmap_zoom", "reward_reveal", "ui_error",
     ];
-    for (const name of names) this.registerCue(name, "audio/" + name + ".wav");
+    for (const name of names) this.registerCue(name, assets + name + ".wav");
     this.ready = true; // CommandDeck.cs:55
     this.setLevels(effects, fxVolume, musicVolume); // CommandDeck.cs:56
   }
@@ -143,7 +143,7 @@ export class CommandDeck {
     const track = pickRace(theme);
     if (this.currentTheme === track) return;
     this.currentTheme = track;
-    this.ambience.src = "audio/" + track + ".mp3";
+    this.ambience.src = `${import.meta.env.BASE_URL}audio/${track}.mp3`;
     this.playing = false;
     this.syncPlayback();
   }
@@ -272,7 +272,7 @@ export class CommandDeck {
 
   /** 浏览器自动播放策略：第一次点击页面时把 BGM 续上（源码没有，平台必需）。 */
   resume() {
-    if (this.ambience.paused) this.ambience.play().catch(() => undefined);
+    if (this.playing && this.ambience.paused) this.ambience.play().catch(() => undefined);
   }
 
   /** CommandDeck.cs:163-171 Dispose。单例活到底，App 不主动调；留给测试与热更新。 */
