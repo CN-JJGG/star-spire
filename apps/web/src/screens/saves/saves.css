@@ -83,6 +83,23 @@
 .ss-saves__message { padding: 0 13px; color: var(--mh-fg-muted); }
 .ss-saves__retry { padding: 8px 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ss-saves__actions { display: flex; gap: 10px; justify-content: flex-end; }
+/* 旅程管理：详情里的「重命名 / 导出 / 删除」与底栏靠左的导入入口 */
+.ss-saves__manage { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 13px 8px; }
+.ss-saves__actions .ss-saves__import { margin-right: auto; }
+/* 重命名 / 删除确认浮窗：只摆 HUD 控件，颜色全走 HUD 令牌（版式照 manualSave.css 的写法） */
+.ss-hud .ss-saves-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 444px;
+  max-width: calc(100vw - 72px);
+}
+.ss-hud .ss-saves-dialog .ss-hud-field { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+.ss-hud .ss-saves-dialog .ss-hud-field__control { justify-content: stretch; }
+.ss-hud .ss-saves-dialog__text { margin: 0; color: var(--mh-fg-muted); }
+.ss-hud .ss-saves-dialog .ss-saves__message { padding: 0; }
+.ss-hud .ss-saves-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
+.ss-hud .ss-saves-dialog .ss-hud-btn { --_h: 38px; }
 
 @media (max-width: 740px) {
   .ss-saves__columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }

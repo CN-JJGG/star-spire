@@ -44,7 +44,7 @@
    hero   主题色实心 + 外发光 + 扫光（主操作）
    action 毛玻璃 + 主题色边（次操作）
    row    只有一条底线，悬停 / 选中才整行淡染（菜单行、页签）
-   danger 常态只有红字红线，悬停才整块染红（退出、放弃） */
+   danger 危险底色，悬停整块染红（退出、放弃、删除共用） */
 .ss-hud .ss-hud-btn {
   --mh-cut: 5px;
   --mh-edge: transparent;
@@ -277,23 +277,20 @@
   opacity: 0.9;
 }
 
-.ss-hud .ss-hud-btn--danger {
-  color: #ffb9b1;
+/* danger：整块危险底色，照 monohud 自己的 danger 配方（上面的皮肤把底板压成了透明，这里给 danger 放回来）；
+   退出、放弃、删除都走这一套，不再各页单独写。 */
+.ss-hud .ss-hud-btn--danger:not([data-disabled]) {
+  --mh-fill: color-mix(in oklch, var(--mh-danger), var(--mh-bg-0) 78%);
+  --mh-edge: var(--mh-danger);
+  --mh-lock-color: var(--mh-danger);
+  color: var(--mh-fg);
 }
 .ss-hud .ss-hud-btn--danger:hover:not([data-disabled]) {
-  --mh-edge: color-mix(in srgb, var(--_danger) 40%, transparent);
-  --mh-fill: color-mix(in srgb, var(--_danger) 18%, transparent);
-  color: #ffffff;
-}
-.ss-hud .ss-hud-btn--danger .ss-hud-btn__row::before {
-  background: linear-gradient(color-mix(in srgb, var(--_danger) 30%, transparent) 0 0) 0 100% / 100% 1px no-repeat;
-}
-.ss-hud .ss-hud-btn--danger .ss-hud-btn__row::after {
-  background: var(--_danger);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--_danger) 55%, transparent);
+  --mh-fill: var(--mh-danger);
+  color: var(--mh-danger-fg);
 }
 .ss-hud .ss-hud-btn--danger .ss-hud-btn__idx {
-  color: color-mix(in srgb, var(--_danger) 80%, transparent);
+  color: inherit;
 }
 
 /* 禁用：monohud 的禁用态被上面的规则盖掉了，这里自己给一份 */
@@ -479,6 +476,45 @@
 .ss-hud .mh-item {
   min-height: 32px;
   font-size: 13.5px;
+}
+
+/* 浮窗离场（ui/overlay.tsx）：动效由 Fluent 的 Dialog 播，这里只保证它不再吃点击 ——
+   遮罩也一样：栈一空主视图就要能用，不能被正在淡出的遮罩挡着。 */
+.ss-overlay-leaving,
+.ss-overlay-backdrop {
+  pointer-events: none;
+}
+
+/* ── 进局幕布（ui/curtain.tsx）：盖住换屏那一帧，等星图首帧到了再淡出 ── */
+.ss-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--ss-window-bg);
+  transition: opacity 420ms ease;
+}
+.ss-curtain[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 240ms;
+}
+.ss-curtain__label {
+  font-family: var(--ss-home-mono);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--ss-caption-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-curtain {
+    transition: none;
+  }
+}
+html[data-anim="off"] .ss-curtain {
+  transition: none;
 }
 
 @keyframes ss-hud-rise {

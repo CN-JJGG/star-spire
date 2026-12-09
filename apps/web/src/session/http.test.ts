@@ -1,0 +1,70 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { api, ApiError } from "./http";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+it("重命名只提交 name 一个键，并回该旅程的一行", async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ id: "run-a", name: "新名称" }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(api.renameJourney("run-a", "新名称")).resolves.toMatchObject({ name: "新名称" });
+  expect(fetch).toHaveBeenCalledWith("/api/journeys/run-a", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "新名称" }),
+  });
+});
+
+it("删除不解析 204 的空响应体，失败时给出后端的人话", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(Response.json({ error: "旅程正在运行，请先关闭会话。", code: "SAVE_BUSY" }, { status: 409 }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(api.deleteJourney("run-a")).resolves.toBeUndefined();
+  await expect(api.deleteJourney("run-a")).rejects.toMatchObject({ status: 409, message: "旅程正在运行，请先关闭会话。" });
+});
+
+it("导入按 application/zip 原样上传 zip 字节", async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ id: "run-b", name: "导入的旅程" }, { status: 201 }));
+  vi.stubGlobal("fetch", fetch);
+  const zip = new Blob([new Uint8Array([80, 75, 3, 4])], { type: "application/zip" });
+  await expect(api.importJourney(zip)).resolves.toMatchObject({ id: "run-b" });
+  expect(fetch).toHaveBeenCalledWith("/api/journeys/import", {
+    method: "POST",
+    headers: { "content-type": "application/zip" },
+    body: zip,
+  });
+});
+
+it("导出成功时以 <id>.zip 触发浏览器下载", async () => {
+  const downloads: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    downloads.push(this.download);
+  });
+  const create = URL.createObjectURL;
+  const revoke = URL.revokeObjectURL;
+  URL.createObjectURL = () => "blob:export";
+  URL.revokeObjectURL = () => undefined;
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(new Blob(["zip"]), { status: 200, headers: { "content-type": "application/zip" } }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  try {
+    await api.exportJourney("run-a");
+    expect(fetch).toHaveBeenCalledWith("/api/journeys/run-a/export");
+    expect(downloads).toEqual(["run-a.zip"]);
+  } finally {
+    URL.createObjectURL = create;
+    URL.revokeObjectURL = revoke;
+  }
+});
+
+it("导出失败时抛 ApiError，不触发下载", async () => {
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  const fetch = vi.fn().mockResolvedValue(Response.json({ error: "旅程正在运行，请先关闭会话。" }, { status: 409 }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(api.exportJourney("run-a")).rejects.toBeInstanceOf(ApiError);
+  expect(click).not.toHaveBeenCalled();
+});

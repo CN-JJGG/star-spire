@@ -1,9 +1,9 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FIXTURE_JOURNEYS, isFixturesEnabled, OFFICERS } from "../../fixtures";
 import { api, type JourneySummary } from "../../session/http";
 import { useSession } from "../../session/client";
-import { AssetImage, HudButton, HudDataList, HudFrame } from "../../ui";
+import { AssetImage, HudButton, HudDataList, HudField, HudFrame, HudInput } from "../../ui";
 import { overlay } from "../../ui/overlay";
 import "./saves.css";
 
@@ -99,6 +99,93 @@ function SaveSlots({ run, current, selected, onSelect }: {
   );
 }
 
+const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+/** 重命名浮窗：预填当前名，回车确认；取消按钮与 Esc（overlay 关栈顶）都只是关闭。 */
+function RenameJourneyBody({ journey, onCancel, onRename }: {
+  journey: JourneySummary; onCancel: () => void; onRename: (name: string) => Promise<void>;
+}) {
+  const [name, setName] = useState(journey.name);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const body = useRef<HTMLDivElement | null>(null);
+  // HudInput 不透传 ref：打开时把预填的名字聚焦并全选（回车即确认）。
+  useEffect(() => {
+    const input = body.current?.querySelector("input");
+    input?.focus();
+    input?.select();
+  }, []);
+  async function submit() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await onRename(name);
+    } catch (err) {
+      setError(errorText(err));
+      setPending(false);
+    }
+  }
+  return (
+    <div className="ss-saves-dialog" ref={body}>
+      <HudField label="旅程名称" sub="Journey name" hint="名称须为 1–100 个字符。">
+        <HudInput
+          value={name}
+          maxLength={100}
+          ariaLabel="旅程名称"
+          onChange={setName}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              void submit();
+            }
+          }}
+        />
+      </HudField>
+      {error && <p role="alert" className="ss-saves__message">{error}</p>}
+      <div className="ss-saves-dialog__actions">
+        <HudButton tone="action" block={false} disabled={pending} onClick={onCancel}>取消</HudButton>
+        <HudButton tone="hero" block={false} disabled={pending} onClick={() => void submit()}>
+          {pending ? "正在重命名…" : "重命名"}
+        </HudButton>
+      </div>
+    </div>
+  );
+}
+
+/** 删除确认浮窗：写明不可恢复。 */
+function DeleteJourneyBody({ journey, onCancel, onDelete }: {
+  journey: JourneySummary; onCancel: () => void; onDelete: () => Promise<void>;
+}) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  async function submit() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await onDelete();
+    } catch (err) {
+      setError(errorText(err));
+      setPending(false);
+    }
+  }
+  return (
+    <div className="ss-saves-dialog">
+      <p className="ss-saves-dialog__text">
+        删除后无法恢复：旅程「{journey.name}」及其全部分存档将从磁盘移除。
+      </p>
+      {error && <p role="alert" className="ss-saves__message">{error}</p>}
+      <div className="ss-saves-dialog__actions">
+        <HudButton tone="action" block={false} disabled={pending} onClick={onCancel}>取消</HudButton>
+        <HudButton tone="danger" block={false} disabled={pending} onClick={() => void submit()}>
+          {pending ? "正在删除…" : "删除"}
+        </HudButton>
+      </div>
+    </div>
+  );
+}
+
 function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: string, slot: string) => Promise<void>; onCancel: () => void }) {
   const [request, setRequest] = useState<Request<JourneySummary[]>>({ status: "loading" });
   const [selection, setSelection] = useState({ group: "all", journey: "", revision: 0 });
@@ -128,6 +215,60 @@ function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: str
     });
     return () => ctl.abort();
   }, [run, attempt]);
+
+  // 旅程管理（重命名 / 删除 / 导入 / 导出）只给「列旅程」模式；读当前旅程的分存档时不提供。
+  // 离线样本模式没有后端，一概不发请求。
+  const canManage = !run && !isFixturesEnabled();
+  const [busy, setBusy] = useState(false);
+  const [opError, setOpError] = useState("");
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const reload = () => setAttempt((count) => count + 1);
+  async function runOp(action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setOpError("");
+    try {
+      await action();
+    } catch (err) {
+      setOpError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function askRename(target: JourneySummary) {
+    overlay.push({
+      title: "重命名旅程",
+      width: 480,
+      render: (handle) => (
+        <RenameJourneyBody journey={target} onCancel={handle.close} onRename={async (name) => {
+          await api.renameJourney(target.id, name);
+          reload();
+          handle.close();
+        }} />
+      ),
+    });
+  }
+  function askDelete(target: JourneySummary) {
+    overlay.push({
+      title: "删除旅程",
+      width: 480,
+      render: (handle) => (
+        <DeleteJourneyBody journey={target} onCancel={handle.close} onDelete={async () => {
+          await api.deleteJourney(target.id);
+          setSelection((current) => ({ ...current, journey: "" }));
+          reload();
+          handle.close();
+        }} />
+      ),
+    });
+  }
+  function importFile(file: File) {
+    void runOp(async () => {
+      const row = await api.importJourney(file);
+      reload();
+      setSelection((current) => ({ ...current, journey: row.id }));
+    });
+  }
 
   const journeys = request.status === "ready" ? request.items : [];
   const rows = journeys.filter((row) => selection.group === "all" || row.mode === selection.group);
@@ -198,11 +339,31 @@ function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: str
               </div>
             )}
             {save && <HudDataList className="ss-saves__facts" rows={details} />}
+            {canManage && save && (
+              <div className="ss-saves__manage">
+                <HudButton block={false} disabled={busy || opening} onClick={() => askRename(save)}>重命名</HudButton>
+                <HudButton block={false} disabled={busy || opening} onClick={() => void runOp(() => api.exportJourney(save.id))}>导出</HudButton>
+                <HudButton tone="danger" block={false} disabled={busy || opening} onClick={() => askDelete(save)}>删除</HudButton>
+              </div>
+            )}
             {activeRun && <SaveSlots key={`${activeRun}:${selection.revision}`} run={activeRun} current={!run} selected={slot} onSelect={setSlot} />}
           </section>
         </div>
         {error && <div role="alert" className="ss-saves__message">无法关闭当前旅程。{error}</div>}
+        {opError && <div role="alert" className="ss-saves__message">{opError}</div>}
         <div className="ss-saves__actions">
+          {canManage && (
+            <>
+              <input ref={fileRef} type="file" accept=".zip" hidden onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) importFile(file);
+              }} />
+              <HudButton className="ss-saves__import" block={false} disabled={busy || opening} onClick={() => fileRef.current?.click()}>
+                导入存档包
+              </HudButton>
+            </>
+          )}
           <HudButton block={false} disabled={opening} onClick={onCancel}>取消</HudButton>
           <HudButton tone="hero" block={false} disabled={opening || !activeRun || (!!run && !slot)}
             onClick={() => { if (activeRun) void open(activeRun, slot); }}>

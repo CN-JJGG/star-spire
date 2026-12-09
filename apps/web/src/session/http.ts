@@ -45,6 +45,13 @@ const post = <T>(url: string, body: unknown, signal?: AbortSignal) =>
     signal,
   }).then((r) => json<T>(r));
 
+const patch = <T>(url: string, body: unknown) =>
+  fetch(url, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }).then((r) => json<T>(r));
+
 const get = <T>(url: string, signal?: AbortSignal) => fetch(url, { signal }).then((r) => json<T>(r));
 
 export interface JourneySummary {
@@ -101,6 +108,39 @@ export const api = {
   journeys: (signal?: AbortSignal) => get<{ items: JourneySummary[] }>("/api/journeys", signal),
 
   createJourney: (request: unknown) => post<{ id: string }>("/api/journeys", request),
+
+  /** 重命名：后端要求 body 只有 name 一个键（app.py 的 rename_journey），回的是该旅程的一行。 */
+  renameJourney: (id: string, name: string) =>
+    patch<JourneySummary>(`/api/journeys/${encodeURIComponent(id)}`, { name }),
+
+  /** 删除：成功是 204 无响应体；失败照常抛 ApiError。 */
+  deleteJourney: (id: string) =>
+    fetch(`/api/journeys/${encodeURIComponent(id)}`, { method: "DELETE" }).then(async (r) => {
+      if (!r.ok) await json(r);
+    }),
+
+  /** 导入：zip 字节原样上传，Content-Type 必须是 application/zip，回的是导入进来的那一行。 */
+  importJourney: (zip: Blob | File) =>
+    fetch("/api/journeys/import", {
+      method: "POST",
+      headers: { "content-type": "application/zip" },
+      body: zip,
+    }).then((r) => json<JourneySummary>(r)),
+
+  /** 导出：后端流式回 zip，这里收成 Blob 再触发浏览器下载；失败抛 ApiError。 */
+  exportJourney: async (id: string) => {
+    const res = await fetch(`/api/journeys/${encodeURIComponent(id)}/export`);
+    if (!res.ok) await json(res);
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${id}.zip`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    // 立刻 revoke 会让部分浏览器来不及接手这次下载
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  },
 
   slots: (id: string, signal?: AbortSignal) =>
     get<{ items: { id: string; name: string; [k: string]: unknown }[] }>(
