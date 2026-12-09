@@ -9,8 +9,6 @@ setlocal
 
 set "ROOT=%~dp0"
 set "PORT=8770"
-set "SLAY_PORTABLE_ROOT=%ROOT%runtime"
-if not defined SC2PATH set "SC2PATH=D:\Game\BLZ\StarCraft II"
 cd /d "%ROOT%server"
 
 set "PY="

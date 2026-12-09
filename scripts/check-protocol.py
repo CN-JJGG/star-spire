@@ -4,10 +4,13 @@
 移植自启动器仓库 scripts/check-ipc.py（同样的思路：只看名字，不解析类型）。
 那边查 invoke/listen 与 Tauri 命令/事件；这边查
 
-- 前端 send({ action: "x" }) 必须在 Archipelago/session.py 里有 action 分支；
+- 前端 send({ action: "x" }) 必须在 runtime/session.py 里有 action 分支；
 - 前端 applyFrame 处理的 event 必须在 session.py 里被 emit 过。
 
-退出码：0 = 通过；1 = 有对不上的地方。
+输入全在仓库内（runtime/ 是随客户端一起交付的协议真源）；
+`../基线源代码/Archipelago/session.py` 是移植时的历史参照，不再被本脚本读取。
+
+退出码：0 = 通过；1 = 有对不上的地方（含协议真源缺失）。
 """
 
 from __future__ import annotations
@@ -18,10 +21,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "apps" / "web" / "src"
-SESSION = ROOT.parent / "基线源代码" / "Archipelago" / "session.py"
-
-# 传输层自己造的两个名字：不是 session.py 的事件，由 slay_web 追加
-TRANSPORT_EVENTS = {"ready", "closed"}
+SESSION = ROOT / "runtime" / "session.py"
+# 传输层自己造的帧名不是 session.py 的事件，由 server/slay_web/session.py 追加
+TRANSPORT = ROOT / "server" / "slay_web" / "session.py"
+# ready 是会话握手的第 1 帧：session.py 没有发射点，由回放夹具（server/slay_web/fixtures/session.jsonl）
+# 与 server/selfcheck.py:86 的断言一起定义，前端 connect/store 必须认它。
+HANDSHAKE_EVENTS = {"ready"}
 
 
 def read(path: Path) -> str:
@@ -35,13 +40,21 @@ def python_actions(text: str) -> set[str]:
     return names
 
 
+def transport_events() -> set[str]:
+    """server/slay_web/session.py 自己 push 的帧名（传输层没有 emit()）。"""
+    names = set(re.findall(r'push\(\s*\{[^}]*?"event"\s*:\s*"([a-z_]+)"', read(TRANSPORT)))
+    for a, b in re.findall(r'"event"\s*:\s*"([a-z_]+)"[^\n]*?else\s*"([a-z_]+)"', read(TRANSPORT)):
+        names.update({a, b})
+    return names
+
+
 def python_events(text: str) -> set[str]:
     names = set(re.findall(r'emit\(\s*"([a-z_]+)"', text))
     for a, b in re.findall(
         r'target_event\s*=\s*"([a-z_]+)"\s*if[^\n]*?else\s*"([a-z_]+)"', text
     ):
         names.update({a, b})
-    return names | TRANSPORT_EVENTS
+    return names | transport_events() | HANDSHAKE_EVENTS
 
 
 def ts_files() -> list[Path]:
@@ -90,7 +103,7 @@ def report(title: str, problems: list[str], fatal: bool) -> bool:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if not SESSION.exists():
-        print(f"FAIL  找不到协议真源：{SESSION}")
+        print(f"FAIL  找不到协议真源：{SESSION.relative_to(ROOT).as_posix()}")
         return 1
     text = read(SESSION)
     py_actions, py_events = python_actions(text), python_events(text)

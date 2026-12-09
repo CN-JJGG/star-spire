@@ -1,7 +1,14 @@
 
-"""帧样本的公共形状助手：只做数值计算，键名照 Archipelago 的构造点。"""
+"""帧样本的公共形状助手：只做数值计算，键名照 Archipelago 的构造点。
 
-STAF = "基线源代码/Archipelago/session.py"
+下面的 *路径常量* 是**历史溯源标签**，写进每帧的 sources 里，便于回溯到移植时的实现；
+它们大多不在本仓库（基线源代码/、_素材库/ 是开发机上的旧树），所以：
+- 生成器只做字符串拼接，**不读这些路径**，生成 docs/frames 不需要任何仓库外输入；
+- check-frames.py 把这些前缀的 sources 归为历史溯源，只统计不判定。
+仓库内的等价输入是 runtime/*.py（同名协议模块）与 runtime/Runtime/Archipelago/*.py。
+"""
+
+STAF = "基线源代码/Archipelago/session.py"  # 历史标签：仓库内等价文件是 runtime/session.py
 RVT = "基线源代码/Archipelago/route_view.py"
 SHP = "基线源代码/Archipelago/shop.py"
 FCT = "基线源代码/Archipelago/facility.py"

@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""素材同步：把只读基线里的贴图挂到前端 public/ 下（PORT-CONTRACT §1）。
+"""素材同步：把仓库自带运行时里的素材挂到前端 public/ 下（PORT-CONTRACT §1）。
 
     python scripts/sync-assets.py            # 同步（已有就跳过）
     python scripts/sync-assets.py --force    # 重做链接
     python scripts/sync-assets.py --check    # 只报告，不落盘
 
-源（只读，不入库）：
-    基线源代码/Desktop/Theme → apps/web/public/theme
-    Runtime/Archipelago/slay_assets → apps/web/public/assets（真图集；缺了才退回 Backend/slay_assets）
+来源只有一处：**仓库自带的运行时根**（默认 `runtime/`，可用 `SLAY_PORTABLE_ROOT`
+指向另一份完整安装）。不再读开发机上的 `../基线源代码` 与 `../_素材库`：
+那些目录不在仓库里，也不保证与 `runtime/` 同版本。
 
-目录只在本地存在，.gitignore 已忽略 apps/web/public/{theme,assets}；构建时 Vite 直接读链接。
+    <root>/Theme                              → apps/web/public/theme
+    <root>/Runtime/Archipelago/slay_assets    → apps/web/public/assets
 
-Windows 优先建 junction（mklink /J，不需要管理员权限），失败退回复制。
-非 Windows 用符号链接；链接失败同样退回复制。
-素材本身**不复制进 git**：public/theme 与 public/assets 已在 .gitignore 里按目录忽略，
-只有链接/复制出来的内容在本地可见，构建时 Vite 直接读。
+Windows 优先建 junction（mklink /J，不需要管理员权限），失败退回复制；
+非 Windows 用符号链接，链接失败同样退回复制。
+
+**public/theme 与 public/assets 常常本身就是指向 runtime/ 的 junction**：
+此时「目标」与「源」是同一份文件，复制等于把源文件截断成自己（shutil 会抛
+SameFileError，硬来则数据丢失），所以每个文件都先按 `os.path.samefile` 判定，
+同一份就只报告、绝不写；`--force` 也不会绕开这条。
 """
 
 from __future__ import annotations
@@ -26,64 +30,68 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "apps" / "web" / "public"
 
-# 真图集在安装好的运行时里（icons 700+、planets、item_btn_icons.json）；
-# 仓库旁边的 Backend/slay_assets 只有 2 张图，作为兜底。
-RUNTIME_ASSETS = Path("D:/tmp/bsp1/SlayTheStarCraft_v1.3.0/slaythestracraft启动器/Runtime/Archipelago/slay_assets")
-FALLBACK_ASSETS = ROOT.parent / "基线源代码" / "Backend" / "slay_assets"
-
-# CommandDeck.cs:41-43 —— terran 的 Push/Navigation/CommandCard 读 <assets>/sounds/*.wav；
-# 运行时那份 slay_assets 没有 sounds/，只有「重构版」发布包里有（已实测，见 README 的音频表）。
-SOUND_SOURCE = (
-    ROOT.parent / "基线源代码" / "星际尖塔重构版 (1)" / "星际尖塔重构版"
-    / "Runtime" / "Archipelago" / "slay_assets" / "sounds"
-)
-# HomeMenu.cs:34 / :118 直接读这两份 mod 数据（VERSION.txt 与 changelog.json），缺失要出声
-DATA_FILES = [
-    (ROOT.parent / "基线源代码/Desktop/bin/Release/net7.0-windows/win-x64/publish/VERSION.txt",
-     ROOT / "apps" / "web" / "public" / "VERSION.txt"),
-    (ROOT.parent / "基线源代码/星际尖塔重构版 (1)/星际尖塔重构版/Runtime/Archipelago/slay_assets/changelog.json",
-     ROOT / "apps" / "web" / "public" / "assets" / "changelog.json"),
-]
-
-SOUND_FILES = ["ui_pushbuttonselect.wav", "ui_navbuttonselect.wav", "ui_commandcardbuttonselect.wav"]
-# CommandDeck.cs:68 —— Theme/Music/<race>.mp3；_素材库 那份与 Desktop/Theme 逐字节相同（md5 对过）
-MUSIC_SOURCE = ROOT.parent / "_素材库" / "assets" / "Theme" / "Music"
-MUSIC_FILES = ["terran.mp3", "protoss.mp3", "zerg.mp3"]
-
-# 仓库自带完整运行时之后，素材**首先从 runtime/ 取**（那才是启动器实际用的那份），
-# 基线目录只是没有 runtime/ 时的退路。这样 clone 下来不需要任何外部素材。
+# 运行时根：显式覆盖优先，否则就是随仓库入库的 runtime/（与 server/slay_web/layout.py 同一口径）。
 REPO_RUNTIME = ROOT / "runtime"
-REPO_THEME = REPO_RUNTIME / "Theme"
-REPO_ASSETS = REPO_RUNTIME / "Runtime" / "Archipelago" / "slay_assets"
 
-BASELINE_THEME = ROOT.parent / "基线源代码" / "Desktop" / "Theme"
+
+def runtime_root() -> Path:
+    explicit = os.environ.get("SLAY_PORTABLE_ROOT")
+    return Path(explicit).resolve() if explicit else REPO_RUNTIME
+
 
 # 判据不是「目录在不在」，而是「界面真正要的图在不在」：
-# runtime/Theme 曾经只有 267 张（缺 Blizzard/ 下的大半），照它建链接会让整屏背景 404。
+# 早期 runtime/Theme 只收了一部分（缺 Blizzard/ 下的大半），照它建链接会让整屏背景 404。
 THEME_MARKERS = ("Blizzard/mainmenustars.png", "Blizzard/coop-lobby-camera.jpg")
 
+# 声音与 BGM 的历史位置（CommandDeck.cs:41-43 / :68 期望的布局）：
+#   <assets>/sounds/*.wav、<theme>/Music/<race>.mp3
+SOUND_FILES = ["ui_pushbuttonselect.wav", "ui_navbuttonselect.wav", "ui_commandcardbuttonselect.wav"]
+MUSIC_FILES = ["terran.mp3", "protoss.mp3", "zerg.mp3"]
 
-def _has_markers(root: Path, markers) -> bool:
-    return all((root / m).exists() for m in markers)
+# 六位指挥官与阵营图标（CommanderScreen 的 raceIcon）：都在图集自己的 commanders/ 里。
+COMMANDERS = ("raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka")
+RACES = (("terran", "terr"), ("protoss", "prot"), ("zerg", "zerg"))
+
+# 前端按固定 URL 取的三份数据文件（HomeMenu.cs:34 / :117-121 / WikiWindow.cs:18-19）。相对公共目录。
+DATA_FILES = (
+    ("VERSION.txt", "VERSION.txt"),                          # <root>/VERSION.txt
+    ("changelog.json", "assets/changelog.json"),             # slay_assets/changelog.json
+    ("wiki/index.html", "assets/wiki/index.html"),           # slay_assets/wiki/index.html
+)
 
 
-def _theme_source() -> Path:
-    for candidate in (REPO_THEME, BASELINE_THEME):
-        if candidate.is_dir() and _has_markers(candidate, THEME_MARKERS):
-            return candidate
-    return REPO_THEME
+def rel(path: Path) -> str:
+    """显示用相对路径：源可能在另一块盘/另一棵树里，relpath 会抛 ValueError。"""
+    try:
+        return str(Path(os.path.relpath(path, ROOT.parent)))
+    except ValueError:
+        return str(path)
 
 
-PAIRS = [
-    (_theme_source(), ROOT / "apps" / "web" / "public" / "theme"),
-    (REPO_ASSETS if REPO_ASSETS.is_dir() else (RUNTIME_ASSETS if RUNTIME_ASSETS.is_dir() else FALLBACK_ASSETS),
-     ROOT / "apps" / "web" / "public" / "assets"),
-]
+def is_junction(path: Path) -> bool:
+    return bool(getattr(os.path, "isjunction", None) and os.path.isjunction(path))
+
+
+def same_tree(a: Path, b: Path) -> bool:
+    """a 与 b 是不是同一份东西（junction / 符号链接 / 同一目录都算）。"""
+    try:
+        return a.exists() and b.exists() and os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def same_content(a: Path, b: Path) -> bool:
+    """内容一致就不必再落一份（VERSION.txt 这类入库文件不该因为同步而变脏）。"""
+    try:
+        return a.is_file() and b.is_file() and a.read_bytes() == b.read_bytes()
+    except OSError:
+        return False
 
 
 def is_link(path: Path) -> bool:
-    return path.is_symlink() or bool(getattr(os.path, "readlink", lambda p: "") and os.path.islink(path))
+    return path.is_symlink() or is_junction(path)
 
 
 def junction(source: Path, target: Path) -> bool:
@@ -96,7 +104,18 @@ def junction(source: Path, target: Path) -> bool:
         capture_output=True,
         text=False,
     )
-    return result.returncode == 0
+    return result.returncode == 0 and target.exists()
+
+
+def remove(target: Path) -> None:
+    """拆掉目标：链接只删链接自身（junction 上 rmtree 会报错），普通目录才递归删。"""
+    if is_link(target):
+        if is_junction(target):          # Windows junction：unlink 即拆，源目录不受影响
+            os.rmdir(target)
+        else:
+            target.unlink()
+        return
+    shutil.rmtree(target)
 
 
 def link_or_copy(source: Path, target: Path) -> str:
@@ -111,134 +130,145 @@ def link_or_copy(source: Path, target: Path) -> str:
         return "copy"
 
 
+def pairs() -> list[tuple[Path, Path, str]]:
+    root = runtime_root()
+    return [
+        (root / "Theme", PUBLIC / "theme", "theme"),
+        (root / "Runtime" / "Archipelago" / "slay_assets", PUBLIC / "assets", "assets"),
+    ]
+
+
 def sync(force: bool = False, check_only: bool = False) -> int:
     problems = 0
-    for source, target in PAIRS:
-        # 素材可能在仓库外的发布包目录里，relpath 对不在同一条路径下的源不会炸
-        rel_src = Path(os.path.relpath(source, ROOT.parent))
-        rel_dst = target.relative_to(ROOT)
+    for source, target, _ in pairs():
         if not source.is_dir():
-            print(f"MISS  {rel_src} 不存在（素材没搬回来？）")
+            print(f"MISS  {rel(source)} 不存在（运行时安装不完整）")
             problems += 1
             continue
-        # 「存在」不等于「对着当前来源」：junction 曾经指向旧发布包，图标一直是旧的 765 张
-        # （真图集 1031 张），而这里只看到目录存在就说 OK。
-        stale = target.is_dir() and not target.is_symlink() and (
-            target.stat().st_dev != source.stat().st_dev or target.stat().st_ino != source.stat().st_ino)
         exists = target.exists() or target.is_symlink()
-        if exists and not force and not stale:
-            print(f"OK    {rel_dst} 已就位（--force 重做）")
+        # 「存在」不等于「对着当前来源」：junction 曾经指向旧发布包，图标一直是旧的那批。
+        stale = exists and not same_tree(target, source)
+        if exists and not stale and not force:
+            print(f"OK    {rel(target)} 已指向 {rel(source)}（--force 重做）")
             continue
         if check_only:
-            why = "指向旧来源" if stale else "未同步"
-            print(f"NEED  {rel_dst} {why}，需要同步自 {rel_src}")
+            why = "指向旧来源" if stale else ("需要重建" if force else "未同步")
+            print(f"NEED  {rel(target)} {why}，来源 {rel(source)}")
             problems += 1
             continue
         if exists:
-            # 链接（含 Windows junction）在不同 Python 版本上 is_symlink() 的答案不一致，
-            # 直接按「先当链接拆、拆不掉再当目录删」的顺序试，避免 rmtree 撞上符号链接报错。
-            try:
-                target.unlink()
-            except OSError:
-                try:
-                    target.rmdir()
-                except OSError:
-                    shutil.rmtree(target, ignore_errors=True)
+            remove(target)
         how = link_or_copy(source, target)
-        print(f"DONE  {rel_dst} ← {rel_src}（{how}）")
+        print(f"DONE  {rel(target)} ← {rel(source)}（{how}）")
     return 0 if problems == 0 else 1
 
 
-
-# 六位指挥官的立绘：真图集里没有 commanders/ 目录，Wiki 资源里有零散的原图。
-# 六位指挥官；只用来**核对**图集里有没有对应文件，不再提供替补来源。
-COMMANDERS = ("raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka")
-WIKI_ICONS = ROOT.parent / "_素材库" / "assets" / "Wiki" / "assets" / "icons"
+def has_markers(root: Path) -> bool:
+    return all((root / marker).is_file() for marker in THEME_MARKERS)
 
 
-def sync_commanders(assets_dir: Path) -> int:
-    """把六位指挥官的立绘补到 assets/commanders/<id>_icon.png；缺一位就留空（AssetImage 会占位）。"""
-    # assets/ 是只读基线的镜像（junction / 符号链接），往里面写就是往发布包里写；
-    # 退成「复制」时（比如没有开发者模式）就跳过 —— 发布包重装后这些补图会整个丢掉。
-    if not assets_dir.is_symlink() and assets_dir.stat().st_dev != assets_dir.parent.stat().st_dev:
-        print(f"SKIP  commanders/ —— {assets_dir.relative_to(ROOT)} 不是指向素材库的链接，别往副本里写")
-        return 0
-    out = assets_dir / "commanders"
-    out.mkdir(parents=True, exist_ok=True)
+def sync_commanders(check_only: bool = False) -> int:
+    """核对指挥官立绘 / 阵营图标 / mod 数据文件；缺什么就报什么，不做替补。
+
+    目标在 junction 之后就是图集本身：同一份文件只报告，绝不重写。
+    """
+    root = runtime_root()
+    assets = root / "Runtime" / "Archipelago" / "slay_assets"
     problems = 0
-    # 指挥官的图必须来自游戏图集本身。**不做任何替补**：缺图就报出来，
-    # 让界面显示红叉占位（AssetImage + 缺口条），不要用 wiki 图标顶上——
-    # 替补只会把「图缺失」变成「图难看」，开发期看不出来（曾把 artanis 换成狂热者单位图）。
+    if not has_markers(root / "Theme"):
+        print(f"MISS  theme 标记文件缺失：{rel(root / 'Theme')} 里没有 "
+              + "、".join(THEME_MARKERS))
+        problems += 1
+
+    # 立绘必须来自图集本身：**不做任何替补**（曾把 artanis 换成狂热者单位图，
+    # 「图缺失」被盖成「图难看」，开发期看不出来）。
     for name in COMMANDERS:
         for wanted in (f"{name}_icon.png", f"{name}.png"):
-            if not (out / wanted).is_file():
-                print(f"MISS  commanders/{wanted}（图集里没有这张，界面会显示红叉）")
+            if not (assets / "commanders" / wanted).is_file():
+                print(f"MISS  assets/commanders/{wanted}（图集里没有这张，界面会显示红叉）")
                 problems += 1
-    # 阵营图标：真图集根目录里有 floatingraceicon_{terr,prot,zerg}.png，
-    # 选角页要的是 commanders/race_<race>.png（CommanderScreen 的 raceIcon）。
-    for race, file in (("terran", "terr"), ("protoss", "prot"), ("zerg", "zerg")):
-        src = assets_dir / f"ui_battlenet_glue_campaign_floatingraceicon_{file}.png"
-        dst = out / f"race_{race}.png"
-        if not src.is_file():
-            print(f"MISS  commanders/race_{race}.png（图集里没有 floatingraceicon_{file}.png）")
+    for race, suffix in RACES:
+        wanted = assets / "commanders" / f"race_{race}.png"
+        source = assets / f"ui_battlenet_glue_campaign_floatingraceicon_{suffix}.png"
+        if wanted.is_file():
+            continue
+        if not source.is_file():
+            print(f"MISS  assets/commanders/race_{race}.png（图集里也没有 floatingraceicon_{suffix}.png）")
             problems += 1
-        elif not dst.exists():
-            shutil.copyfile(src, dst)
-    # mod 数据：VERSION.txt 与 slay_assets/changelog.json（HomeMenu.cs:34 / :118 读的就是这两份）
-    # 来源是基线发布目录；界面直接使用这些文件。
-    for src, dst in DATA_FILES:
-        if src.is_file():
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dst)
-        else:
-            print(f"MISS  {src}")
+            continue
+        if check_only:
+            print(f"NEED  assets/commanders/race_{race}.png ← {rel(source)}")
             problems += 1
+            continue
+        print(f"MISS  assets/commanders/race_{race}.png（请在运行时素材源补齐）")
+        problems += 1
 
-    print(f"OK    commanders/ ← 6 位指挥官的图都在（缺 {problems} 项）")
+    for name, target_rel in DATA_FILES:
+        source = (root / name) if name == "VERSION.txt" else (assets / name)
+        target = PUBLIC / target_rel
+        if not source.is_file():
+            print(f"MISS  {target_rel}（来源 {rel(source)} 不存在）")
+            problems += 1
+            continue
+        same_version = name == "VERSION.txt" and target.is_file() and (
+            source.read_text(encoding="utf-8").strip() == target.read_text(encoding="utf-8").strip()
+        )
+        if same_tree(source, target) or same_content(source, target) or same_version:
+            print(f"OK    {target_rel}")
+            continue
+        if check_only:
+            print(f"NEED  {target_rel} ← {rel(source)}")
+            problems += 1
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        print(f"DONE  {target_rel} ← {rel(source)}")
     return problems
 
 
 def sync_audio(check_only: bool = False) -> int:
-    """把 3 条 UI 音效与 3 首 BGM 补到 public 下（target 是 junction，落点即源目录）。
+    """UI 音效（<assets>/sounds）与 BGM（<theme>/Music）。
 
-    theme/ 与 assets/ 两个 junction 是只读基线的镜像：往 public/theme/Music 写就是往
-    Desktop/Theme/Music 写，往 public/assets/sounds 写就是在运行时的 slay_assets 里补一个
-    子目录 —— 后者正是 CommandDeck.cs:41 期望的布局。发布包重装后重跑本脚本即可复原。
+    public/{theme,assets} 是 junction 时，目标文件就是运行时里那份原文件：
+    `os.path.samefile` 为真就只报告，**不复制、不改写**（复制同一文件会直接毁掉源）。
+    只有退化成「复制」的公共目录里才真的落一份副本。
     """
+    root = runtime_root()
     groups = [
-        (SOUND_SOURCE, SOUND_FILES, "assets/sounds"),
-        (MUSIC_SOURCE, MUSIC_FILES, "theme/Music"),
+        (root / "Runtime" / "Archipelago" / "slay_assets" / "sounds", SOUND_FILES, "assets/sounds"),
+        (root / "Theme" / "Music", MUSIC_FILES, "theme/Music"),
     ]
     problems = 0
-    for source, names, rel in groups:
-        target = ROOT / "apps" / "web" / "public" / rel
+    for source_dir, names, target_rel in groups:
         for name in names:
-            src, dst = source / name, target / name
-            if not src.is_file():
-                print(f"MISS  {rel}/{name}（{name} 在源里找不到）")
+            source, target = source_dir / name, PUBLIC / target_rel / name
+            if not source.is_file():
+                print(f"MISS  {target_rel}/{name}（来源 {rel(source_dir)} 里没有）")
                 problems += 1
                 continue
-            if dst.is_file() and dst.stat().st_size == src.stat().st_size:
-                print(f"OK    {rel}/{name}")
+            if same_tree(source, target) or same_content(source, target):
+                print(f"OK    {target_rel}/{name}")
                 continue
             if check_only:
-                print(f"NEED  {rel}/{name} 需要同步自 {src}")
+                print(f"NEED  {target_rel}/{name} ← {rel(source)}")
                 problems += 1
                 continue
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dst)
-            print(f"DONE  {rel}/{name} ← {Path(os.path.relpath(src, ROOT.parent))}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            print(f"DONE  {target_rel}/{name} ← {rel(source)}")
     return problems
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = set(sys.argv[1:])
-    code = sync(force="--force" in args, check_only="--check" in args)
-    if "--check" not in args:
-        code |= sync_commanders(PAIRS[1][1])
-    code |= sync_audio(check_only="--check" in args)
-    return code
+    check_only = "--check" in args
+    print(f"运行时根  {rel(runtime_root())}")
+    directories_ok = sync(force="--force" in args, check_only=check_only) == 0
+    validate_only = check_only or not directories_ok
+    commanders = sync_commanders(check_only=validate_only)
+    audio = sync_audio(check_only=validate_only)
+    return int(not directories_ok or bool(commanders or audio))
 
 
 if __name__ == "__main__":

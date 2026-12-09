@@ -30,10 +30,9 @@ internal sealed record Options(string Python, string ServerDir, int Port, bool F
     public static Options Parse(string[] args)
     {
         var serverDir = FindServerDir() ?? throw new DirectoryNotFoundException("找不到后端。请从星际尖塔仓库根目录运行启动器。");
-        var root = Directory.GetParent(serverDir)?.FullName;
-        var python = Environment.GetEnvironmentVariable("SLAY_PYTHON")
-            ?? (root is null ? "python" : Path.Combine(root, "_素材库", "Runtime", "Python", "python.exe"));
-        if (!File.Exists(python)) python = "python";
+        // HTTP 后端使用安装了 aiohttp 的 Python。游戏脚本有各自的运行时解释器。
+        var python = Environment.GetEnvironmentVariable("SLAY_PYTHON");
+        if (string.IsNullOrWhiteSpace(python)) python = "python";
         var at = Array.IndexOf(args, "--port");
         var port = at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out var parsed) ? parsed : 0;
         return new Options(python, serverDir, port, !args.Contains("--real"));
@@ -46,12 +45,15 @@ internal sealed record Options(string Python, string ServerDir, int Port, bool F
         var baseDir = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
         if (string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), "dotnet", StringComparison.OrdinalIgnoreCase))
             baseDir = AppContext.BaseDirectory;
+        string? bundledServer = null;
         for (var dir = new DirectoryInfo(baseDir); dir is not null; dir = dir.Parent)
         {
             var candidate = Path.Combine(dir.FullName, "server");
-            if (File.Exists(Path.Combine(candidate, "slay_web", "__main__.py"))) return candidate;
+            if (!File.Exists(Path.Combine(candidate, "slay_web", "__main__.py"))) continue;
+            if (File.Exists(Path.Combine(dir.FullName, "apps", "host", "Launcher.csproj"))) return candidate;
+            bundledServer ??= candidate;
         }
-        return null;
+        return bundledServer;
     }
 }
 

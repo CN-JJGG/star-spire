@@ -6,7 +6,7 @@ obj/
 __pycache__/
 *.pyc
 
-# 素材：由 scripts/sync-assets.py 从 ../基线源代码 与发布包同步，不入库
+# 素材：由 scripts/sync-assets.py 从 runtime/ 同步，public 下的副本不入库
 # monohud 是外部源码（MIT，未发布 npm），按需 clone：
 #   git clone --depth 1 https://github.com/jshguo-labs/monohud.git vendor/monohud
 # 只忽略仓库根下克隆的第三方源码；apps/web/src/vendor/ 是随应用编译的源码，必须入库
@@ -17,10 +17,9 @@ apps/web/public/assets
 # 验收产物（headless 出图 / 探针 / 报告）
 apps/web/.shots/
 apps/web/.probe/
-star-spire/.acceptance/
 .acceptance/
 # 音频**入库**（特殊开发需求：换机器/CI 不必再依赖基线素材与 ffmpeg 才能出声）。
-# 源仍是 scripts/prepare-audio.py 从基线转出来的 PCM，重跑会覆盖同名文件。
+# scripts/prepare-audio.py 从已同步的运行时素材生成 PCM，重跑可更新同名文件。
 # 代理构建快照
 apps/web/distAlign/
 # 运行时里会变的运行状态（旅程、日志、配置）不入库

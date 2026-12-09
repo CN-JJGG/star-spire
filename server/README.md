@@ -28,7 +28,7 @@ python -m slay_web                             # 真会话：用仓库自带的 
 ```
 
 根目录（与 `CampaignRuntime.Root` 同构：`Runtime/Archipelago`、`Saves/`、`Config/`）的查找顺序：
-`SLAY_PORTABLE_ROOT` → `../runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
+`SLAY_PORTABLE_ROOT` 显式覆盖，否则使用仓库自带的 `../runtime/`。
 Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都没有就用当前解释器。
 
 ## 端点

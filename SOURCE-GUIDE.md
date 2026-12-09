@@ -139,7 +139,7 @@ star-spire/                        新开发在这里进行（仓库只留指引
 ../基线源代码/
 ├── Desktop/                       ✅ 启动器源码（33 个 .cs + 4 个 .xaml）
 ├── Archipelago/                   ✅ 协议与数据
-├── Backend/                       ⚠️ 与 Archipelago 重复的 Python 拷贝，优先用 Archipelago
+├── Backend/                       旧版 Python 源与素材，供历史追溯
 └── Maps/                          ✅ 游戏内容
 
 ../_素材库/                        按需取，不进仓库（395 MB）
