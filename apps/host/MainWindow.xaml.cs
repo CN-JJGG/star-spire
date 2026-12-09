@@ -1,5 +1,8 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Windows;
+using System.Windows.Interop;
 using Microsoft.Web.WebView2.Core;
 
 namespace StarSpire.Host;
@@ -50,6 +53,7 @@ public partial class MainWindow : Window
                     source.GetLeftPart(UriPartial.Authority) != new Uri(url).GetLeftPart(UriPartial.Authority)) return;
                 if (args.WebMessageAsJson == "\"audio-focus-ready\"") SendAudioFocus();
                 else if (args.WebMessageAsJson == "\"close-window\"") Dispatcher.BeginInvoke((Action)Close);
+                else ApplyDisplayMessage(args.WebMessageAsJson);
             };
             core.NavigationCompleted += (_, args) =>
             {
@@ -65,6 +69,123 @@ public partial class MainWindow : Window
             Splash.TextWrapping = TextWrapping.Wrap;
         }
     }
+
+    private static readonly HashSet<string> Resolutions = new()
+    {
+        "1024x768", "1280x720", "1280x800", "1366x768", "1600x900",
+        "1920x1080", "2560x1440", "3840x2160"
+    };
+
+    private void ApplyDisplayMessage(string json)
+    {
+        using var message = JsonDocument.Parse(json);
+        var root = message.RootElement;
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String ||
+            !type.ValueEquals("display-apply") ||
+            !root.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.Number ||
+            !id.TryGetInt32(out int requestId)) return;
+
+        bool ok = false;
+        try
+        {
+            var mode = root.GetProperty("mode").GetString();
+            var resolution = root.GetProperty("resolution").GetString();
+            if (mode is "windowed" or "borderless" or "fullscreen" &&
+                resolution is not null && Resolutions.Contains(resolution))
+            {
+                SetDisplayGeometry(mode, resolution);
+                ok = true;
+            }
+        }
+        catch (Exception error)
+        {
+            LauncherServer.Log("webview", $"Display settings: {error.Message}");
+        }
+        Browser.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new
+        {
+            type = "display-applied", id = requestId, ok
+        }));
+    }
+
+    private void SetDisplayGeometry(string mode, string resolution)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        var monitor = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(MonitorFromWindow(handle, 2), ref monitor))
+            throw new InvalidOperationException("Could not determine monitor bounds.");
+
+        WindowState = WindowState.Normal;
+        WindowStyle = mode == "windowed" ? WindowStyle.SingleBorderWindow : WindowStyle.None;
+        ResizeMode = mode == "windowed" ? ResizeMode.CanResize : ResizeMode.NoResize;
+
+        bool fillsMonitor = mode != "windowed";
+        var bounds = fillsMonitor ? monitor.Monitor : monitor.Work;
+        var dimensions = resolution.Split('x');
+        int requestedWidth = int.Parse(dimensions[0]);
+        int requestedHeight = int.Parse(dimensions[1]);
+        int availableWidth = bounds.Right - bounds.Left;
+        int availableHeight = bounds.Bottom - bounds.Top;
+        int width = mode == "windowed" ? Math.Min(requestedWidth, availableWidth) : availableWidth;
+        int height = mode == "windowed" ? Math.Min(requestedHeight, availableHeight) : availableHeight;
+        int left = bounds.Left + (availableWidth - width) / 2;
+        int top = bounds.Top + (availableHeight - height) / 2;
+        // Monitor bounds and SetWindowPos use the same coordinate space, including on a non-primary display.
+        if (!SetWindowPos(handle, IntPtr.Zero, left, top, width, height, 0x0014))
+            throw new InvalidOperationException("Could not resize launcher window.");
+        MarkFullscreenWindow(handle, fillsMonitor);
+        Browser.ZoomFactor = mode == "fullscreen"
+            ? Math.Clamp(Math.Min((double)width / requestedWidth, (double)height / requestedHeight), 0.25, 5.0)
+            : 1.0;
+    }
+
+    private static void MarkFullscreenWindow(IntPtr handle, bool fullscreen)
+    {
+        try
+        {
+            var taskbar = (ITaskbarList2)Activator.CreateInstance(
+                Type.GetTypeFromCLSID(new Guid("56FDF344-FD6D-11D0-958A-006097C9A090"), true)!)!;
+            try
+            {
+                taskbar.HrInit();
+                taskbar.MarkFullscreenWindow(handle, fullscreen);
+            }
+            finally
+            {
+                Marshal.ReleaseComObject(taskbar);
+            }
+        }
+        catch (COMException error)
+        {
+            LauncherServer.Log("webview", $"Taskbar notification: {error.Message}");
+        }
+    }
+
+    [ComImport, Guid("602D4995-B13A-429B-A66E-1935E44F4317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface ITaskbarList2
+    {
+        void HrInit();
+        void AddTab(IntPtr handle);
+        void DeleteTab(IntPtr handle);
+        void ActivateTab(IntPtr handle);
+        void SetActiveAlt(IntPtr handle);
+        void MarkFullscreenWindow(IntPtr handle, [MarshalAs(UnmanagedType.Bool)] bool fullscreen);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect { public int Left, Top, Right, Bottom; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfo { public int Size; public Rect Monitor, Work; public uint Flags; }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
     private void SendAudioFocus()
     {

@@ -6,6 +6,7 @@ import { useSession } from "../../session/client";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
 import { accentOf } from "../setup/data";
+import { useDisplay } from "../settings/display";
 import { CenterOffset, LayerPitch, NodeDiameter, NodeWidth, buildChart, routeIcon, type Model } from "./layout";
 import { RouteNode } from "./Node";
 
@@ -446,7 +447,7 @@ function DeveloperEventPicker({
 /** 自由选关浮窗的版式：搜索框 · 一列可选行 · 右下两枚主次按钮（行与按钮都取 HUD 控件）。 */
 const usePickerStyles = makeStyles({
   root: { display: "flex", flexDirection: "column", gap: "8px", padding: "16px", height: "100%", boxSizing: "border-box", minHeight: 0 },
-  hint: { fontSize: "13px", color: "var(--ss-caption-fg)" },
+  hint: { fontSize: "var(--ss-type-detail)", color: "var(--ss-caption-fg)" },
   /** hud.css 让 .mh-input-shell 在弹性容器里 flex:1（撑满横向剩余宽度）；竖排里会把它拉高，所以套一层不伸缩的块 */
   search: { flexShrink: 0 },
   rows: { flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: "3px" },
@@ -464,6 +465,7 @@ function DeveloperBattlePicker({
   send: (action: Action) => void;
   close: () => void;
 }) {
+  const { gameWindowed } = useDisplay();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   /** Encounter.cs:15-20 —— Filter() 每筛一次就把 SelectedIndex 复位到 0，高亮行与发出去的那一行必须同一行 */
@@ -499,8 +501,7 @@ function DeveloperBattlePicker({
             const row = rows[selected] ?? rows[0];
             if (!row) return;
             close();
-            /** Encounter.cs:25 —— windowed 取 DisplayOptions.GameWindowed；Web 端暂无画面选项，按 false 发 */
-            send({ action: "developer_play", mission: row.id, windowed: false });
+            send({ action: "developer_play", mission: row.id, windowed: gameWindowed });
           }}
         >
           开始试玩

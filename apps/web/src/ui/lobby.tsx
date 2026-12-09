@@ -16,7 +16,7 @@ const useLobby = makeStyles({
     border: "none",
     background: "transparent",
     color: "var(--ss-lobby-fg)",
-    fontSize: "14px",
+    fontSize: "var(--ss-type-body)",
     justifyContent: "flex-start",
     cursor: "pointer",
     ...shorthands.borderRadius("0"),

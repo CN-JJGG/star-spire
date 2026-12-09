@@ -1,5 +1,12 @@
 <Catalog>
+  <CBehaviorBuff id="VoidRiftTrainPrecursor">
+    <Duration value="4" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="NarudEpilogueSpawnPrecursor">
+    <Duration value="4" />
+  </CBehaviorBuff>
   <CBehaviorBuff id="SpireVoidVeteran">
+    <BehaviorFlags index="Permanent" value="1" />
     <InfoFlags index="Hidden" value="1" />
   </CBehaviorBuff>
   <CEffectMorph id="SpireVoidToAP_Baneling">
@@ -308,6 +315,12 @@
     <MorphFlags index="IgnoreFacing" value="1" />
     <MorphUnit value="AP_MercLiberator" />
   </CEffectMorph>
+  <CEffectMorph id="SpireVoidToAP_MercLiberatorAG">
+    <WhichUnit Value="Caster" />
+    <MorphFlags index="IgnorePlacement" value="1" />
+    <MorphFlags index="IgnoreFacing" value="1" />
+    <MorphUnit value="AP_MercLiberatorAG" />
+  </CEffectMorph>
   <CEffectMorph id="SpireVoidToAP_MercMedic">
     <WhichUnit Value="Caster" />
     <MorphFlags index="IgnorePlacement" value="1" />
@@ -325,6 +338,12 @@
     <MorphFlags index="IgnorePlacement" value="1" />
     <MorphFlags index="IgnoreFacing" value="1" />
     <MorphUnit value="AP_MercThor" />
+  </CEffectMorph>
+  <CEffectMorph id="SpireVoidToAP_MercThorAP">
+    <WhichUnit Value="Caster" />
+    <MorphFlags index="IgnorePlacement" value="1" />
+    <MorphFlags index="IgnoreFacing" value="1" />
+    <MorphUnit value="AP_MercThorAP" />
   </CEffectMorph>
   <CEffectMorph id="SpireVoidToAP_MercWraith">
     <WhichUnit Value="Caster" />
@@ -775,11 +794,19 @@
   <CActorModelMaterial id="SpireVoidConstructGlaze">
     <Model value="AP_SH_GlazeShadow" />
     <On Terms="Behavior.SpireVoidConstruct.On" Send="Create" />
-    <On Terms="Behavior.SpireVoidConstructPermanent.On" Send="Create" />
     <On Terms="ActorCreation; ScopeContains _NoGlaze" Send="Destroy" />
     <On Terms="ActorCreation; !ScopeContains _NoGlaze" Send="ModelMaterialApplyTo ::Main" />
     <On Terms="ActorCreation; !ScopeContains _NoGlaze" Send="AnimBracketStart BSD Birth Stand Death" />
     <On Terms="Behavior.SpireVoidConstruct.Off" Send="Destroy" />
+    <On Terms="UnitDeath" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModelMaterial>
+  <CActorModelMaterial id="SpireVoidConstructPermanentGlaze">
+    <Model value="AP_SH_GlazeShadow" />
+    <On Terms="Behavior.SpireVoidConstructPermanent.On" Send="Create" />
+    <On Terms="ActorCreation; ScopeContains _NoGlaze" Send="Destroy" />
+    <On Terms="ActorCreation; !ScopeContains _NoGlaze" Send="ModelMaterialApplyTo ::Main" />
+    <On Terms="ActorCreation; !ScopeContains _NoGlaze" Send="AnimBracketStart BSD Birth Stand Death" />
     <On Terms="Behavior.SpireVoidConstructPermanent.Off" Send="Destroy" />
     <On Terms="UnitDeath" Send="Destroy" />
     <On Terms="ActorOrphan" Send="Destroy" />

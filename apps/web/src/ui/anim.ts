@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
  *
  * 用法：`style={{ ...motion.reveal }}`。关掉时给的是 `undefined` 字段而不是「另一条更短的动画」——
  * 少一条分支，也就不存在「想关却淡入」。
- * 设置值由 screens/home 读到 slay_display.json 后交给 motion.setEnabled（DisplayOptions.cs:64）。
+ * 全局画面设置通过 motion.setEnabled 应用（DisplayOptions.cs:64）。
  * 没人交就是「开」：与基线 AnimateMenu 缺省 menuMotion=true 一致。
  */
 const keyframes = "@keyframes ss-reveal{from{opacity:0}to{opacity:1}}";

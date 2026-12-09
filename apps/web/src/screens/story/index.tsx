@@ -60,8 +60,8 @@ const useStyles = makeStyles({
   sceneColumn: { position: "absolute", overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none" },
   /** Encounter.cs:121 —— AncientSignature Margin 28 · 右下；Name 32 · Title 15 */
   ancient: { position: "absolute", right: "28px", bottom: "28px", textAlign: "right" },
-  ancientName: { color: "#FFF4D5", fontSize: "32px", fontWeight: 600 },
-  ancientTitle: { color: "#ECCEB1", fontSize: "15px" },
+  ancientName: { color: "#FFF4D5", fontSize: "var(--ss-type-display)", fontWeight: 600 },
+  ancientTitle: { color: "#ECCEB1", fontSize: "var(--ss-type-emphasis)" },
 });
 
 /* ───────────── 事件场景 ───────────── */

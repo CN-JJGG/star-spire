@@ -15,15 +15,15 @@ describe("homeMetrics", () => {
     expect(m.layout.right).toBeCloseTo(112, 6); // 0 + 1600*.07
     expect(m.layout.bottom).toBeCloseTo(31.5, 6); // 900*.035
     expect(m.consoleHeight).toBeCloseTo(567, 6); // clamp(900*.63,365,660)
-    expect(m.brief.fontSize).toBeCloseTo(1600 / 91, 6);
-    expect(m.brief.lineHeight).toBeCloseTo((1600 / 91) * 1.6, 6);
+    expect(m.brief.fontSize).toBeCloseTo(1600 / 96, 6);
+    expect(m.brief.lineHeight).toBeCloseTo((1600 / 96) * 1.6, 6);
     expect(m.columnWidth).toBeCloseTo(576, 6);
     expect(m.titleHeight).toBeCloseTo(252, 6);
     expect(m.titleWidth).toBeCloseTo((252 * 1855) / 848, 6); // min(576, 252*1855/848)
-    expect(m.subtitle.fontSize).toBeCloseTo(12.6, 6);
+    expect(m.subtitle.fontSize).toBe(14);
     expect(m.subtitle.marginTop).toBeCloseTo(12.6, 6);
-    // 菜单：标题块底（252+12.6+12.6*1.5）再让 45
-    expect(m.menu.top).toBeCloseTo(252 + 12.6 + 18.9 + 45, 6);
+    // 菜单：标题块底（252+12.6+14*1.5）再让 45
+    expect(m.menu.top).toBeCloseTo(252 + 12.6 + 21 + 45, 6);
     expect(m.menu.width).toBeCloseTo(416, 6); // 1600*.26
     expect(m.menu.gap).toBeCloseTo(8.1, 6);
     expect(m.menu.sectionGap).toBeCloseTo(23.4, 6);
@@ -74,8 +74,8 @@ describe("homeMetrics", () => {
     expect(homeMetrics(2400, 800)?.inset).toBeCloseTo(380, 6);
     // 内容按 safeWidth 排，不按窗口宽（HomeMenu.cs:58）
     expect(homeMetrics(2400, 800)?.layout.left).toBeCloseTo(527.6, 6); // 380 + 1640*.09
-    // clamp 下限：小窗口的字号下限是 14
-    expect(homeMetrics(300, 300)?.brief.fontSize).toBe(14);
+    // clamp 下限：小窗口的字号下限是 15
+    expect(homeMetrics(300, 300)?.brief.fontSize).toBe(15);
   });
 
   it("窗口没有尺寸时返回 null（HomeMenu.cs:51）", () => {

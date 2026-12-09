@@ -59,20 +59,20 @@ export function homeMetrics(width: number, height: number): HomeMetrics | null {
   const inset = Math.max(0, (width - safeWidth) / 2); // HomeMenu.cs:55
   const worldSize = Math.min(height * 1.2, safeWidth * 0.65); // HomeMenu.cs:79
   const moonSize = clamp(height * 0.095, 36, 128); // HomeMenu.cs:81
-  const briefFontSize = clamp(safeWidth / 91, 14, 21); // HomeMenu.cs:60
+  const briefFontSize = clamp(safeWidth / 96, 15, 19); // HomeMenu.cs:60
   const columnWidth = safeWidth * 0.36; // HomeMenu.cs:61
   const titleHeight = height * 0.28; // HomeMenu.cs:62
-  const subtitleFontSize = clamp(height * 0.014, 12, 20); // HomeMenu.cs:63
+  const subtitleFontSize = clamp(height * 0.014, 14, 18); // HomeMenu.cs:63
   const subtitleMarginTop = height * 0.014; // HomeMenu.cs:64
   const menu = {
     gap: clamp(height * 0.009, 4, 9),
     sectionGap: clamp(height * 0.026, 12, 26),
     heroHeight: clamp(height * 0.07, 46, 72),
-    heroFontSize: clamp(height * 0.024, 17, 34),
+    heroFontSize: clamp(height * 0.024, 18, 28),
     actionHeight: clamp(height * 0.056, 38, 58),
-    actionFontSize: clamp(height * 0.02, 16, 28),
+    actionFontSize: clamp(height * 0.02, 16, 22),
     rowHeight: clamp(height * 0.044, 30, 44),
-    rowFontSize: clamp(height * 0.0175, 14.5, 25),
+    rowFontSize: clamp(height * 0.0175, 15, 20),
   };
   /** 主菜单整列：1 主按钮 + 2 次按钮 + 5 普通行 + 退出；6 个行距 + 2 处分组间距。 */
   const columnHeight = menu.heroHeight + 2 * menu.actionHeight + 6 * menu.rowHeight + 6 * menu.gap + 2 * menu.sectionGap;
@@ -95,7 +95,7 @@ export function homeMetrics(width: number, height: number): HomeMetrics | null {
     titleHeight,
     titleWidth: Math.min(columnWidth, titleHeight * TITLE_ASPECT),
     subtitle: { fontSize: subtitleFontSize, marginTop: subtitleMarginTop },
-    menu: { top: menuTop, width: clamp(safeWidth * 0.26, 300, 430), ...menu },
+    menu: { top: menuTop, width: Math.min(safeWidth * 0.84, clamp(safeWidth * 0.26, 400, 430)), ...menu },
     world: { size: worldSize, left: inset + safeWidth * 0.81 - worldSize * 0.5, top: height * 0.52 - worldSize * 0.48 },
     moon: { size: moonSize, left: inset + safeWidth * 0.5, top: height * 0.17 },
     orbitFar: { width: safeWidth * 1.25, height: height * 0.8, left: inset + safeWidth * 0.08, top: height * 0.28 },

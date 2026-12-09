@@ -92,7 +92,7 @@ const useSector = makeStyles({
        这里若留着 background，SkinStack 就没意义 —— 与 XAML 的 Border 底色是同一件事 */
     background: "transparent",
     color: "var(--ss-sector-fg)",
-    fontSize: "14px",
+    fontSize: "var(--ss-type-body)",
     cursor: "pointer",
     ...shorthands.borderRadius("0"),
 
@@ -137,7 +137,7 @@ const useRouteDestination = makeStyles({
     border: "none",
     background: "transparent",
     color: "var(--ss-window-fg)",
-    fontSize: "14px",
+    fontSize: "var(--ss-type-body)",
     cursor: "pointer",
     ...shorthands.borderRadius("0"),
   },

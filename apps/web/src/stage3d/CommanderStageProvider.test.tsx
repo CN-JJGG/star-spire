@@ -3,6 +3,8 @@ import { act, forwardRef, useEffect, useImperativeHandle } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { getAudioDeck } from "../audio/useAudio";
+import { applyDisplay, DEFAULT_DISPLAY } from "../screens/settings/display";
 import { CommanderStageProvider, lobbyRoute, useCommanderStage, type CommanderStageApi } from "./CommanderStageProvider";
 import type { WebViewHostHandle } from "./WebViewHost";
 
@@ -83,8 +85,11 @@ it("路由判定：首页与选人页是大厅，局内是游戏，其余不建�
 it("首页建宿主并预热；选人页显示时开动画、隐藏时停动画", () => {
   mount("/home");
   expect(host.querySelector('[data-testid="stage"]')).not.toBeNull();
-  expect(types()).toEqual(["preload"]);
-  expect(sent[0]).toEqual({ type: "preload", ids: ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"] });
+  expect(sent).toEqual([
+    { type: "fps", value: 60 },
+    { type: "motion", value: false },
+    { type: "preload", ids: ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"] },
+  ]);
 
   act(() => api!.select("artanis"));
   expect(sent.at(-1)).toEqual({ type: "select", id: "artanis", request: 1 });
@@ -121,6 +126,25 @@ it("大厅 → 设置 → 首页 沿用同一个周期，不重建", () => {
   act(() => host.querySelectorAll("button")[2].click()); // 设置
   act(() => host.querySelectorAll("button")[1].click()); // 回首页
   expect(captured.mounts).toBe(first);
+});
+
+it("已显示的舞台立即接收帧率和动画设置", () => {
+  const audio = getAudioDeck();
+  const theme = vi.spyOn(audio, "setTheme").mockImplementation(() => {});
+  const levels = vi.spyOn(audio, "setLevels").mockImplementation(() => {});
+  try {
+    mount("/setup");
+    act(() => api!.setRect({ left: 10, top: 20, width: 300, height: 400 }));
+    act(() => applyDisplay({ ...DEFAULT_DISPLAY, fps: 30, effects: false }));
+    expect(sent.slice(-2)).toEqual([{ type: "fps", value: 30 }, { type: "motion", value: false }]);
+    expect(document.documentElement.dataset.anim).toBe("off");
+    act(() => applyDisplay(DEFAULT_DISPLAY));
+    expect(sent.slice(-2)).toEqual([{ type: "fps", value: 60 }, { type: "motion", value: true }]);
+  } finally {
+    if (document.documentElement.dataset.anim === "off") act(() => applyDisplay(DEFAULT_DISPLAY));
+    theme.mockRestore();
+    levels.mockRestore();
+  }
 });
 
 it("只有最新一次 select 的 failed 才算失败；预热失败不影响界面", () => {

@@ -111,7 +111,7 @@ function ShopCard({
 const useStyles = makeStyles({
   /** Market.cs:172 —— OverlayPanel 内容 Margin 18 */
   dialog: { display: "flex", flexDirection: "column", gap: "6px", margin: "18px", flex: 1, minHeight: 0 },
-  dialogHint: { fontSize: "14px", color: "var(--ck-fg-dim)" },     // Market.cs:173
+  dialogHint: { fontSize: "var(--ss-type-body)", color: "var(--ck-fg-dim)" },     // Market.cs:173
   /** Market.cs:174 —— 选择器 Margin 0,12,0,18 · MinHeight 34 */
   picker: { display: "flex", flexDirection: "column", gap: "4px", margin: "12px 0 18px", minHeight: "34px", flex: "1 1 auto", overflowY: "auto" },
 });

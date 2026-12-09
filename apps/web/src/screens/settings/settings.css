@@ -32,7 +32,7 @@
   margin: 18px;
 }
 .ss-settings .ss-settings__window .ss-hud-frame__title {
-  font-size: 21px;
+  font-size: var(--ss-type-panel);
 }
 .ss-settings .ss-settings__window .ss-hud-frame__body {
   display: flex;
@@ -54,12 +54,14 @@
 }
 .ss-settings .ss-settings__nav {
   flex: none;
-  width: 164px;
+  width: 176px;
 }
-/* 页签行收紧内边距与间距，三个字的标签才不会被英文小字挤掉 */
 .ss-settings .ss-settings__nav .ss-hud-btn__row {
-  gap: 10px;
-  padding: 0 14px 0 18px;
+  gap: 8px;
+  padding: 0 10px 0 16px;
+}
+.ss-settings .ss-settings__nav .ss-hud-btn__sub {
+  letter-spacing: 0.12em;
 }
 .ss-settings .ss-settings__content {
   flex: 1;
@@ -73,12 +75,12 @@
   align-items: baseline;
   gap: 12px;
   margin: 0 6px 6px;
-  font-size: 20px;
+  font-size: var(--ss-type-heading);
   color: aliceblue;
 }
 .ss-settings .ss-settings__heading > span {
   font-family: var(--ss-home-mono);
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--_a);
@@ -93,7 +95,7 @@
 }
 .ss-settings .ss-settings__note {
   margin: 12px 6px 0;
-  font-size: 13px;
+  font-size: var(--ss-type-detail);
   line-height: 1.7;
   color: #8fb0c6;
 }
@@ -118,7 +120,7 @@
   padding: 10px 6px 2px;
 }
 .ss-settings__prompt-label {
-  font-size: 13.5px;
+  font-size: var(--ss-type-body);
   color: #a9c8de;
 }
 .ss-settings__prompt-buttons {

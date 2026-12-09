@@ -13,6 +13,8 @@ import {
 import { useLocation } from "react-router-dom";
 import { WebViewHost, type WebViewHostHandle, type WebViewHostProps } from "./WebViewHost";
 import type { StageHostMessage, StagePageMessage, StageWarmMessage } from "./messages";
+import { useDisplay } from "../screens/settings/display";
+import { motion } from "../ui/anim";
 import "./stage.css";
 
 /**
@@ -74,6 +76,9 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const [mounted, setMounted] = useState(() => route === "lobby");
   const [rect, setRect] = useState<StageRect | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const { effects, fps } = useDisplay();
+  const lastFrameLimit = useRef(fps);
+  const lastEffects = useRef(effects);
 
   const hostRef = useRef<WebViewHostHandle>(null);
   const mountedRef = useRef(mounted);
@@ -138,10 +143,33 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const onReady = useCallback(() => {
     if (releasing.current) return;
     ready.current = true;
+    post({ type: "fps", value: fps });
+    post({ type: "motion", value: visible.current && effects && motion.enabled });
     if (leftPadding.current > 0) post({ type: "viewport", leftPadding: leftPadding.current });
     if (selected.current) post({ type: "select", id: selected.current, request: ++request.current });
     post({ type: "preload", ids: PRELOAD_ORDER });
-  }, [post]);
+  }, [post, effects, fps]);
+
+  useEffect(() => {
+    if (lastFrameLimit.current === fps) return;
+    lastFrameLimit.current = fps;
+    if (ready.current && !releasing.current) post({ type: "fps", value: fps });
+  }, [fps, post]);
+
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      if (ready.current && !releasing.current) {
+        post({ type: "motion", value: visible.current && effects && motion.enabled });
+      }
+    };
+    if (lastEffects.current !== effects) {
+      lastEffects.current = effects;
+      update();
+    }
+    media?.addEventListener("change", update);
+    return () => media?.removeEventListener("change", update);
+  }, [effects, post]);
 
   const onMessage = useCallback(
     (data: unknown) => {
@@ -179,7 +207,7 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
       const show = next != null;
       if (show !== visible.current) {
         visible.current = show;
-        post({ type: "motion", value: show }); // 隐藏时停掉可见动画，预热照常
+        post({ type: "motion", value: show && motion.enabled }); // 隐藏时停掉可见动画，预热照常
       }
     },
     [post],

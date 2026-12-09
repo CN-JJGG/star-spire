@@ -75,14 +75,14 @@
   gap: 12px;
 }
 .ss-setup__bar-name {
-  font-size: 15.5px;
+  font-size: var(--ss-type-emphasis);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--ss-window-fg);
 }
 .ss-setup__bar-sub {
   font-family: var(--ss-home-mono);
-  font-size: 9px;
+  font-size: var(--ss-type-micro);
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--_a);
@@ -122,14 +122,14 @@
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--ss-window-fg);
 }
 .ss-setup__profile-sub {
   font-family: var(--ss-home-mono);
-  font-size: 8.5px;
+  font-size: var(--ss-type-micro);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ss-caption-fg);
@@ -151,7 +151,7 @@
 }
 .ss-setup__officer-race {
   font-family: var(--ss-home-mono);
-  font-size: 9px;
+  font-size: var(--ss-type-micro);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--_a);
@@ -159,7 +159,7 @@
 .ss-setup__hint {
   min-height: 16px;
   margin-bottom: 8px;
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   color: var(--ss-caption-fg);
 }
 .ss-setup__roster {
@@ -173,7 +173,7 @@
   margin-top: 12px;
 }
 .ss-setup__officer-name {
-  font-size: 23px;
+  font-size: var(--ss-type-panel);
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ss-window-fg);
@@ -182,7 +182,7 @@
   align-self: center;
   padding: 2px 8px;
   border: 1px solid var(--_a-55);
-  font-size: 9.5px;
+  font-size: var(--ss-type-micro);
   letter-spacing: 0.1em;
   color: var(--_a);
 }
@@ -217,41 +217,46 @@
 }
 /* 本页字号整体收小（控件的默认字号在 ui/hud.css，这里只在本页覆盖） */
 .ss-setup .ss-hud-btn {
-  font-size: var(--_fs, 11.5px);
+  font-size: var(--_fs, var(--ss-type-compact));
 }
 .ss-setup .ss-hud-btn--hero {
-  font-size: var(--_fs, 13px);
+  font-size: var(--_fs, var(--ss-type-detail));
 }
 .ss-setup .ss-hud-btn--action {
-  font-size: var(--_fs, 12px);
+  font-size: var(--_fs, var(--ss-type-detail));
 }
 .ss-setup .ss-hud-btn--row {
-  font-size: var(--_fs, 11.5px);
+  font-size: var(--_fs, var(--ss-type-compact));
 }
 .ss-setup .ss-hud-btn__sub {
-  font-size: 9.5px;
+  font-size: var(--ss-type-micro);
 }
-.ss-setup .ss-hud-tab {
+.ss-setup .ss-setup__tabs .ss-hud-tab {
   height: 32px;
-  font-size: 11.5px;
+  padding-inline: 13px;
+  gap: 8px;
+  font-size: var(--ss-type-micro);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
 }
-.ss-setup .ss-hud-tab__sub {
-  font-size: 8.5px;
+.ss-setup .ss-setup__tabs .ss-hud-tab__sub {
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.1em;
 }
 .ss-setup .ss-hud-tile__text {
-  font-size: 10.5px;
+  font-size: var(--ss-type-compact);
 }
 .ss-setup .ss-hud-frame__title {
-  font-size: 15px;
+  font-size: var(--ss-type-emphasis);
 }
 .ss-setup .ss-hud-field__label {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
 }
 .ss-setup .ss-hud-field__hint {
-  font-size: 10.5px;
+  font-size: var(--ss-type-compact);
 }
 .ss-setup .mh-input {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
 }
 .ss-setup__input {
   display: flex;
@@ -268,7 +273,7 @@
   gap: 8px;
   margin-top: 12px;
   /* 底栏三颗按钮收小一档（--_h 要落在按钮自己身上：monohud 在 .mh-button 上写了 --_h） */
-  --_fs: 12px;
+  --_fs: var(--ss-type-detail);
 }
 .ss-setup .ss-setup__actions .ss-hud-btn {
   --_h: 38px;
@@ -295,7 +300,7 @@
   min-height: 82px;
 }
 .ss-setup__emblem-race {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--ss-window-fg);
@@ -310,11 +315,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 10.5px;
+  font-size: var(--ss-type-compact);
   color: var(--_a);
 }
 .ss-setup__relic .ss-hud-tile__text small {
-  font-size: 9px;
+  font-size: var(--ss-type-micro);
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--ss-caption-fg);
@@ -324,14 +329,14 @@
   padding: 14px 16px;
 }
 .ss-setup__bio-title {
-  font-size: 14px;
+  font-size: var(--ss-type-body);
   font-weight: 700;
   color: var(--ss-window-fg);
 }
 .ss-setup__bio-text {
   margin-top: 4px;
-  font-size: 11px;
-  line-height: 17px;
+  font-size: var(--ss-type-detail);
+  line-height: 1.45;
   color: var(--ss-tooltip-fg);
 }
 .ss-setup__bio-rule {
@@ -340,15 +345,15 @@
   background: linear-gradient(90deg, var(--_a-55), transparent);
 }
 .ss-setup__bio-sub {
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--_a);
 }
 .ss-setup__bio-mechanics {
   margin-top: 4px;
-  font-size: 11px;
-  line-height: 17px;
+  font-size: var(--ss-type-detail);
+  line-height: 1.45;
   color: var(--ss-window-fg);
   white-space: pre-wrap;
 }
@@ -359,7 +364,7 @@
 }
 .ss-setup__empty {
   padding: 14px;
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   color: var(--ss-caption-fg);
 }
 .ss-setup__group + .ss-setup__group {
@@ -377,7 +382,7 @@
   box-shadow: 0 0 8px var(--_a-55);
 }
 .ss-setup__group-title {
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ss-breadcrumb-fg);
@@ -416,18 +421,18 @@
   padding: 1px 6px;
   border: 1px solid var(--_a-55);
   background: var(--_a-12);
-  font-size: 9px;
+  font-size: var(--ss-type-micro);
   font-weight: 600;
   color: var(--ss-window-fg);
 }
 .ss-setup__banner-head {
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   font-weight: 600;
   color: var(--ss-window-fg);
 }
 .ss-setup__banner-sub {
   margin-top: 4px;
-  font-size: 10.5px;
+  font-size: var(--ss-type-compact);
   line-height: 15px;
   color: var(--ss-caption-fg);
 }
@@ -527,7 +532,7 @@
 }
 .ss-setup__choice-title {
   margin-top: 10px;
-  font-size: 15px;
+  font-size: var(--ss-type-emphasis);
   font-weight: 600;
   color: var(--ss-window-fg);
 }
@@ -535,7 +540,7 @@
   margin-top: 6px;
   min-height: 0;
   overflow: auto;
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   line-height: 18px;
   color: var(--ss-tooltip-fg);
   white-space: pre-line;
@@ -564,13 +569,13 @@
 }
 .ss-setup__start-summary {
   font-family: var(--ss-home-mono);
-  font-size: 10px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.12em;
   color: var(--_a);
 }
 .ss-setup__start-error {
   min-height: 18px;
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   color: var(--ss-home-danger);
 }
 .ss-setup__profile-editor {
@@ -602,7 +607,7 @@
 .ss-setup-custom__status {
   min-height: 20px;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--ss-type-detail);
   color: var(--ss-home-danger);
 }
 .ss-setup-custom__actions {
@@ -623,12 +628,12 @@
 }
 .ss-setup-busy__hint {
   flex: 1;
-  font-size: 14.5px;
+  font-size: var(--ss-type-body);
   color: var(--ss-tooltip-fg);
 }
 .ss-setup-busy__clock {
   font-family: var(--ss-home-mono);
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.08em;
   color: var(--_a);
 }
@@ -663,7 +668,7 @@
   padding: 0;
   list-style: none;
   font-family: var(--ss-home-mono);
-  font-size: 11.5px;
+  font-size: var(--ss-type-compact);
   color: var(--ss-caption-fg);
 }
 .ss-setup-busy__log li {

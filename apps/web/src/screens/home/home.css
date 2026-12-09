@@ -81,7 +81,7 @@
   right: 48px;
   bottom: 36px;
   font-family: var(--ss-home-mono);
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.24em;
   color: #9fbdd2;
   opacity: 0.8;
@@ -107,6 +107,21 @@
   justify-self: start;
   display: flex;
   flex-direction: column;
+}
+.ss-home .ss-home__menu .ss-hud-btn__row {
+  gap: 10px;
+  padding-inline: 16px;
+}
+.ss-home .ss-home__menu .ss-hud-btn__label {
+  letter-spacing: 0.05em;
+}
+.ss-home .ss-home__menu .ss-hud-btn__sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.1em;
 }
 
 /* ── 标题：主题色辉光 + 每隔几秒一道扫光（用标题图自身做遮罩，只照亮笔画）── */
@@ -173,7 +188,7 @@
   animation: ss-hud-rise 360ms var(--mh-ease-snap) backwards;
 }
 .ss-home .ss-home-console .ss-hud-frame__title {
-  font-size: 24px;
+  font-size: var(--ss-type-page);
 }
 /* 正文自己滚，「返回」留在底边 */
 .ss-home .ss-home-console .ss-hud-frame__body {
