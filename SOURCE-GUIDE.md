@@ -94,7 +94,7 @@ route_view.py  event_copy.py  primal_chamber.py  journey_saves.py  supply_cache.
 
 | 路径 | 是什么 |
 |---|---|
-| `*.kv`（38 个）、`slay_command_ui.py` / `slay_theme.py` / `slay_display.py` / `slay_console.py` / `slay_dehaka_ui.py` 等 | **Kivy 旧界面**。它的绘制层、`ModalView`、16px 边框、卡片度量与 `Desktop/` 这套 WPF 客户端没有关系 |
+| `*.kv`、`slay_*_ui.py`（`slay_command_ui.py` / `slay_theme.py` / `slay_display.py` / `slay_console.py` / `slay_dehaka_ui.py` 等）、`kvui.py`、内置 kivy | **Kivy 旧界面，已从仓库删除**（去 Kivy 化）。只在旧副本 / 基线里还能看到；它的绘制层、`ModalView`、16px 边框、卡片度量与 `Desktop/` 这套 WPF 客户端没有关系 |
 | `desktop/BattleUI/`（同上 §1.3） | SC2 游戏内战斗界面 |
 | `基线源代码/星际尖塔重构版 (1)/` | 旧项目的一份副本（含 `slay_*.py` 与 `BattleUI/`） |
 | `Desktop/bin`、`Desktop/obj` | 构建产物 |

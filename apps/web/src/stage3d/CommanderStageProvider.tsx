@@ -19,7 +19,7 @@ import "./stage.css";
  * 常驻的指挥官舞台 —— INTEGRATION-PRELOAD.md §2/§4。
  *
  * 首页与选人页共用同一个 WebViewHost（同一个 iframe、同一个 WebGL 上下文）：
- *  - 路由在首页或选人页时创建宿主；首页把它藏在固定尺寸的容器里离屏预热六名指挥官；
+ *  - 路由在首页或选人页时创建宿主；首页把它藏在固定尺寸的容器里分批离屏预热；
  *  - 选人页把占位节点的视口矩形交过来，宿主贴上去显示，并恢复动画；
  *  - 进入旅程（/session/:run/...）时发 release，收到 released 或超时后卸载宿主；
  *    回到首页再开新一轮。
@@ -83,6 +83,7 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const request = useRef(0);
   const selected = useRef<string | null>(null);
   const visible = useRef(false);
+  const leftPadding = useRef(0);
 
   const post = useCallback((message: StageHostMessage) => {
     hostRef.current?.postMessage(message);
@@ -96,7 +97,9 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
     mountedRef.current = false;
     releasing.current = false;
     ready.current = false;
+    selected.current = null;
     visible.current = false;
+    leftPadding.current = 0;
     setMounted(false);
     setRect(null);
     setFailed(null);
@@ -133,9 +136,11 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   }, [route, release]);
 
   const onReady = useCallback(() => {
+    if (releasing.current) return;
     ready.current = true;
-    post({ type: "preload", ids: PRELOAD_ORDER });
+    if (leftPadding.current > 0) post({ type: "viewport", leftPadding: leftPadding.current });
     if (selected.current) post({ type: "select", id: selected.current, request: ++request.current });
+    post({ type: "preload", ids: PRELOAD_ORDER });
   }, [post]);
 
   const onMessage = useCallback(
@@ -166,6 +171,11 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const setStageRect = useCallback(
     (next: StageRect | null) => {
       setRect(next);
+      const padding = Math.max(0, next?.left ?? 0);
+      if (padding !== leftPadding.current) {
+        leftPadding.current = padding;
+        if (ready.current) post({ type: "viewport", leftPadding: padding });
+      }
       const show = next != null;
       if (show !== visible.current) {
         visible.current = show;
@@ -176,7 +186,8 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   );
 
   const api = useMemo<CommanderStageApi>(() => ({ setRect: setStageRect, select, failed }), [setStageRect, select, failed]);
-  const box = rect ?? HIDDEN_BOX;
+  // HUD 在舞台上方。画布向左扩展，原占位矩形继续作为取景基准。
+  const box = rect ? { ...rect, left: rect.left - leftPadding.current, width: rect.width + leftPadding.current } : HIDDEN_BOX;
 
   return (
     <Ctx.Provider value={api}>

@@ -24,13 +24,12 @@ if __name__ == "__main__":
 from MultiServer import CommandProcessor, mark_raw
 from NetUtils import (Endpoint, decode, NetworkItem, encode, JSONtoTextParser, ClientStatus, Permission, NetworkSlot,
                       RawJSONtoTextParser, add_json_text, add_json_location, add_json_item, JSONTypes, HintStatus, SlotType)
-from Utils import gui_enabled, Version, stream_input, async_start
+from Utils import Version, stream_input, async_start
 from worlds import network_data_package, AutoWorldRegister
 import os
 import ssl
 
 if typing.TYPE_CHECKING:
-    import kvui
     import argparse
 
 logger = logging.getLogger("Client")
@@ -297,8 +296,8 @@ class CommonContext:
     starting_reconnect_delay: int = 5
     current_reconnect_delay: int = starting_reconnect_delay
     command_processor: typing.Type[CommandProcessor] = ClientCommandProcessor
-    ui: typing.Optional["kvui.GameManager"] = None
-    ui_task: typing.Optional["asyncio.Task[None]"] = None
+    # 无界面：连接循环里还有几处 `if ctx.ui` 判空，保留这个恒为 None 的属性
+    ui = None
     input_task: typing.Optional["asyncio.Task[None]"] = None
     keep_alive_task: typing.Optional["asyncio.Task[None]"] = None
     server_task: typing.Optional["asyncio.Task[None]"] = None
@@ -372,12 +371,6 @@ class CommonContext:
     """
     stored_data_notification_keys: set[str]
     """Current container of watched Data Storage keys, managed by ctx.set_notify"""
-
-    # internals
-    _messagebox: typing.Optional["kvui.MessageBox"] = None
-    """Current message box through kvui"""
-    _messagebox_connection_loss: typing.Optional["kvui.MessageBox"] = None
-    """Message box reporting a loss of connection"""
 
     def __init__(self, server_address: typing.Optional[str] = None, password: typing.Optional[str] = None) -> None:
         # server state
@@ -479,9 +472,6 @@ class CommonContext:
             await self.server.socket.close()
         if self.server_task is not None:
             await self.server_task
-        if self.ui:
-            self.ui.update_hints()
-
     async def send_msgs(self, msgs: typing.List[typing.Any]) -> None:
         """ `msgs` JSON serializable """
         if not self.server or not self.server.socket.open or self.server.socket.closed:
@@ -535,8 +525,6 @@ class CommonContext:
         return locations
 
     async def console_input(self) -> str:
-        if self.ui:
-            self.ui.focus_textinput()
         self.input_requests += 1
         return await self.input_queue.get()
 
@@ -580,10 +568,6 @@ class CommonContext:
         logger.info(args["text"])
 
     def on_print_json(self, args: dict):
-        if self.ui:
-            # send copy to UI
-            self.ui.print_json(copy.deepcopy(args["data"]))
-
         logging.getLogger("FileLog").info(self.rawjsontotextparser(copy.deepcopy(args["data"])),
                                           extra={"NoStream": True})
         logging.getLogger("StreamLog").info(self.jsontotextparser(copy.deepcopy(args["data"])),
@@ -597,11 +581,6 @@ class CommonContext:
         """Gets called before sending a Say to the server from the user.
         Returned text is sent, or sending is aborted if None is returned."""
         return text
-
-    def on_ui_command(self, text: str) -> None:
-        """Gets called by kivy when the user executes a command starting with `/` or `!`.
-        The command processor is still called; this is just intended for command echoing."""
-        self.ui.print_json([{"text": text, "type": "color", "color": "orange"}])
 
     def update_permissions(self, permissions: typing.Dict[str, int]):
         """Internal method to parse and save server permissions from RoomInfo"""
@@ -627,8 +606,6 @@ class CommonContext:
             self.input_queue.put_nowait(None)
             self.input_requests -= 1
         self.keep_alive_task.cancel()
-        if self.ui_task:
-            await self.ui_task
         if self.input_task:
             self.input_task.cancel()
     
@@ -758,59 +735,14 @@ class CommonContext:
         if old_tags != self.tags and self.server and not self.server.socket.closed:
             await self.send_msgs([{"cmd": "ConnectUpdate", "tags": self.tags}])
 
-    def gui_error(self, title: str, text: typing.Union[Exception, str]) -> typing.Optional["kvui.MessageBox"]:
-        """Displays an error messagebox in the loaded Kivy UI. Override if using a different UI framework"""
-        if not self.ui:
-            return None
-        from kivy.app import App
-        if App.get_running_app() is None:
-            return None  # The UI has already shut down.
-        title = title or "Error"
-        from kvui import MessageBox
-        if self._messagebox:
-            self._messagebox.dismiss()
-        # make "Multiple exceptions" look nice
-        text = str(text).replace('[Errno', '\n[Errno').strip()
-        # split long messages into title and text
-        parts = title.split('. ', 1)
-        if len(parts) == 1:
-            parts = title.split(', ', 1)
-        if len(parts) > 1:
-            text = f"{parts[1]}\n\n{text}" if text else parts[1]
-            title = parts[0]
-        # display error
-        self._messagebox = MessageBox(title, text, error=True)
-        self._messagebox.open()
-        return self._messagebox
+    def gui_error(self, title: str, text: typing.Union[Exception, str]) -> None:
+        """无界面：默认什么都不做；无界面会话（runtime/session.py）会把它换成发一条 notice 帧。"""
 
     def handle_connection_loss(self, msg: str) -> None:
         """Helper for logging and displaying a loss of connection. Must be called from an except block."""
         exc_info = sys.exc_info()
         logger.exception(msg, exc_info=exc_info, extra={'compact_gui': True})
-        self._messagebox_connection_loss = self.gui_error(msg, exc_info[1])
 
-    def make_gui(self) -> "type[kvui.GameManager]":
-        """
-        To return the Kivy `App` class needed for `run_gui` so it can be overridden before being built
-
-        Common changes are changing `base_title` to update the window title of the client and
-        updating `logging_pairs` to automatically make new tabs that can be filled with their respective logger.
-
-        ex. `logging_pairs.append(("Foo", "Bar"))`
-        will add a "Bar" tab which follows the logger returned from `logging.getLogger("Foo")`
-        """
-        from kvui import GameManager
-
-        class TextManager(GameManager):
-            base_title = "Archipelago Text Client"
-
-        return TextManager
-
-    def run_gui(self):
-        """Import kivy UI system from make_gui() and start running it as self.ui_task."""
-        ui_class = self.make_gui()
-        self.ui = ui_class(self)
-        self.ui_task = asyncio.create_task(self.ui.async_run(), name="UI")
 
     def run_cli(self):
         if sys.stdin:
@@ -853,10 +785,6 @@ async def server_loop(ctx: CommonContext, address: typing.Optional[str] = None) 
         return
 
     ctx.cancel_autoreconnect()
-    if ctx._messagebox_connection_loss:
-        ctx._messagebox_connection_loss.dismiss()
-        ctx._messagebox_connection_loss = None
-
     address = f"ws://{address}" if "://" not in address \
         else address.replace("archipelago://", "ws://")
 
@@ -936,7 +864,6 @@ async def process_server_cmd(ctx: CommonContext, args: dict):
         if ctx.seed_name and ctx.seed_name != args["seed_name"]:
             msg = "The server is running a different multiworld than your client is. (invalid seed_name)"
             logger.info(msg, extra={'compact_gui': True})
-            ctx.gui_error('Error', msg)
         else:
             logger.info('--------------------------------')
             logger.info('Room Information:')
@@ -1216,8 +1143,6 @@ def run_as_textclient(*args):
         ctx.auth = args.name
         ctx.server_task = asyncio.create_task(server_loop(ctx), name="server loop")
 
-        if gui_enabled:
-            ctx.run_gui()
         ctx.run_cli()
 
         await ctx.exit_event.wait()

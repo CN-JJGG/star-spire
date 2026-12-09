@@ -21,7 +21,7 @@
    路由、状态机、字段、键盘语义从这里读；**视觉不再要求 1:1**。
 2. **协议与数据的权威是 `../基线源代码/Archipelago/*.py`**（`session.py` / `shop.py` / `facility.py` / `route_view.py` / …）。
    帧里有哪些字段，读实现，不要猜。
-3. **不要按这些做移植依据**：`*.kv` 与 `slay_*_ui.py`（Kivy 旧界面）、`Desktop/BattleUI/`（SC2 游戏内界面）、
+3. **不要按这些做移植依据**：`*.kv` 与 `slay_*_ui.py`（Kivy 旧界面，**已从仓库删除**，只剩旧副本里有）、`Desktop/BattleUI/`（SC2 游戏内界面）、
    `Desktop/bin`、`Desktop/obj`（构建产物）、`基线源代码/星际尖塔重构版 (1)/`（旧项目副本）。
 
 ## 硬规则

@@ -1,6 +1,7 @@
 """Formatting shared by the desktop encounter choices and their item links."""
-from kivy.utils import escape_markup
 import re
+# kivy.utils.escape_markup 的本地等价实现（Web 端 scene.ts 按这三个转义还原）
+def escape_markup(text):return text.replace('&','&amp;').replace('[','&bl;').replace(']','&br;')
 GREEN='94D8B6';RED='EF8580';COST='E9C987';BLUE='7ACEEA';LIME='C4D96C'
 
 def link(text,key,color=GREEN):return '[ref='+key+'][color='+color+'][u]'+escape_markup(text)+'[/u][/color][/ref]'

@@ -118,7 +118,7 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 ## 环境变量（`process.environment`，照 CampaignRuntime.Start）
 
 `SLAY_PORTABLE_ROOT` `SLAY_LAUNCHER_MODE=1` `SKIP_REQUIREMENTS_UPDATE=1` `SLAY_MANAGED_SC2_DATA=1`
-`KIVY_HOME=<root>/Runtime/KivyHome` `SC2PATH=<探测到的安装目录>` `PYTHONIOENCODING=utf-8`，
+`SC2PATH=<探测到的安装目录>` `PYTHONIOENCODING=utf-8`，
 会话以 `<root>/Saves/<id>` 作为启动参数，并将该路径传给群岛运行时。
 
 ## 安全

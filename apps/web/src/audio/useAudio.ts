@@ -99,16 +99,33 @@ export function useAudioDeck(own?: CommandDeck): CommandDeck {
 export function AudioHost() {
   const audio = useDeck();
   useEffect(() => {
-    const on = () => audio.setActive(true);
-    const off = () => audio.setActive(false);
+    const host = (window as { chrome?: { webview?: EventTarget & { postMessage(value: string): void } } }).chrome?.webview;
+    let hostActive: boolean | undefined;
+    const sync = () => audio.setActive(!document.hidden && (hostActive ?? document.hasFocus()));
+    const onHostMessage = ({ data }: MessageEvent) => {
+      if (data?.type !== "audio-focus" || typeof data.active !== "boolean") return;
+      hostActive = data.active;
+      sync();
+    };
     const gesture = () => audio.resume();
-    window.addEventListener("focus", on);
-    window.addEventListener("blur", off);
+    window.addEventListener("focus", sync);
+    window.addEventListener("blur", sync);
+    document.addEventListener("visibilitychange", sync);
     window.addEventListener("mousedown", gesture, { capture: true });
+    host?.addEventListener("message", onHostMessage as EventListener);
+    host?.postMessage("audio-focus-ready");
+    sync();
+    if (!audio.levels.ready) {
+      const { theme, effects, volume, music } = audio.config;
+      audio.loadAudio(theme, effects, volume, music);
+    }
     return () => {
-      window.removeEventListener("focus", on);
-      window.removeEventListener("blur", off);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("blur", sync);
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("mousedown", gesture, { capture: true });
+      host?.removeEventListener("message", onHostMessage as EventListener);
+      audio.setActive(false);
     };
   }, [audio]);
   return null;

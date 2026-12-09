@@ -53,9 +53,9 @@ def environment(case):
     tmp = case / 'temp'
     for folder in (home, tmp, home / 'Roaming', home / 'Local', case / 'game', case / 'Config'):
         folder.mkdir(parents=True, exist_ok=True)
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('SLAY_', 'KIVY_', 'SC2', 'PYTHON'))}
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('SLAY_', 'SC2', 'PYTHON'))}
     return dict(env, SLAY_PORTABLE_ROOT=str(case), SLAY_LAUNCHER_MODE='1', SLAY_MANAGED_SC2_DATA='1',
-                KIVY_HOME=str(case / 'kivy'), KIVY_NO_ARGS='1', SC2PATH=str(case / 'game'),
+                SC2PATH=str(case / 'game'),
                 SKIP_REQUIREMENTS_UPDATE='1', PYTHONIOENCODING='utf-8', PYTHONHASHSEED='0',
                 PYTHONUNBUFFERED='1', PYTHONNOUSERSITE='1', HOME=str(home), USERPROFILE=str(home),
                 APPDATA=str(home / 'Roaming'), LOCALAPPDATA=str(home / 'Local'), TEMP=str(tmp), TMP=str(tmp))

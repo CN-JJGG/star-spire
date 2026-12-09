@@ -173,29 +173,6 @@ def _translate(value):
     return "".join(parts)
 
 
-def load_kv(builder, filename):
-    """Keep tab/screen names as IDs; translate their rendered child labels."""
-    path = Path(filename)
-    if path.name != "client.kv":
-        return builder.load_file(filename)
-    text = path.read_text(encoding="utf-8")
-    text = "#:import slaytr slay_zhcn.tr\n" + text
-    text = re.sub(r"(?m)^(\s*(?:text|hint_text|item_text|location_text|entrance_text|status_text):\s*)(.+)$", lambda m: m[1] + "slaytr(" + m[2] + ")", text)
-    return builder.load_string(text, filename=str(path))
-
-
-def install_fonts():
-    from kivy.core.text import LabelBase
-    font = Path(__file__).with_name("slay_fonts") / "NotoSansCJKsc-Regular.otf"
-    if not font.is_file():
-        font = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "msyh.ttc"
-    if not font.is_file():
-        raise RuntimeError("Chinese font is missing: reinstall the complete localized launcher.")
-    # Material Design icon fonts remain registered under their original names.
-    for name in ("Roboto", "RobotoThin", "RobotoLight", "RobotoMedium", "RobotoBlack", "SlayChinese"):
-        LabelBase.register(name=name, fn_regular=str(font), fn_bold=str(font), fn_italic=str(font), fn_bolditalic=str(font))
-
-
 def _wrap(node):
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_slay_tr":
         return node
@@ -271,7 +248,6 @@ class _Loader(importlib.machinery.SourceFileLoader):
     def exec_module(self, module):
         super().exec_module(module)
         if module.__name__ == "kvui":
-            install_fonts()
             import slay_messages
             slay_messages.install_kvui(module)
         if module.__name__ == "worlds.sc2.client":
@@ -299,65 +275,6 @@ class _Finder(importlib.abc.MetaPathFinder):
 def activate():
     if not any(isinstance(finder, _Finder) for finder in sys.meta_path):
         sys.meta_path.insert(0, _Finder())
-
-
-def install_resources(payload, ap_root):
-    """Called after the original installer; only copies localization resources."""
-    import shutil
-    payload, ap_root = Path(payload), Path(ap_root)
-    apply_runtime_updates(payload, ap_root)
-    shutil.copy2(payload / 'slay_royal_guard.py', ap_root / 'slay_royal_guard.py')
-    royal_metadata = ap_root / 'slay_royal_guard'
-    royal_metadata.mkdir(parents=True, exist_ok=True)
-    for name in ('catalog.json', 'associations.json'):
-        shutil.copy2(payload / 'slay_royal_guard' / name, royal_metadata / name)
-    shutil.copy2(payload / 'slay_scavengers.py', ap_root / 'slay_scavengers.py')
-    shutil.copy2(payload / 'slay_protoss_expansion.py', ap_root / 'slay_protoss_expansion.py')
-    shutil.copy2(payload / 'slay_protoss_presentation.py', ap_root / 'slay_protoss_presentation.py')
-    shutil.copy2(payload / 'slay_boss_factors.py', ap_root / 'slay_boss_factors.py')
-    shutil.copy2(payload / 'slay_boss_factors.py', ap_root / 'worlds/sc2/slay_boss_factors.py')
-    shutil.copy2(payload / 'slay_boss_native.py', ap_root / 'slay_boss_native.py')
-    shutil.copy2(payload / 'slay_coop_four.py', ap_root / 'slay_coop_four.py')
-    shutil.copy2(payload / 'slay_coop_four.py', ap_root / 'worlds/sc2/slay_coop_four.py')
-    shutil.copy2(payload / 'slay_coop_four_native.py', ap_root / 'slay_coop_four_native.py')
-    shutil.copy2(payload / 'slay_player_summons_native.py', ap_root / 'slay_player_summons_native.py')
-    for name in ('slay_dehaka_genetics.py', 'slay_dehaka_genetics.json', 'slay_dehaka_native.py', 'slay_dehaka_ui.py', 'slay_dehaka_renderer.py', 'slay_dehaka_shop.py', 'slay_dehaka_skills.json', 'slay_dehaka_locale.py', 'slay_dehaka_phrases.json', 'slay_dehaka_management.py'):
-        shutil.copy2(payload / name, ap_root / name)
-    from slay_defense_classification import copy_runtime as copy_defense_runtime
-    copy_defense_runtime(payload, ap_root)
-    for name in ('slay_hotkeys', 'slay_catalog_ui'):
-        shutil.copy2(payload / (name + '.py'), ap_root / (name + '.py'))
-        shutil.copytree(payload / name, ap_root / name, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns('test_*.py', 'test-results.json', '__pycache__', '*.pyc'))
-    (ap_root / 'slay_dehaka').mkdir(parents=True, exist_ok=True)
-    shutil.copy2(payload / 'slay_dehaka/catalog.json', ap_root / 'slay_dehaka/catalog.json')
-    shutil.copytree(payload / 'slay_dehaka_preview', ap_root / 'slay_dehaka_preview', dirs_exist_ok=True)
-    # Keep the generator hook after upstream runtime patches on every install.
-    import importlib.util
-    boss_spec = importlib.util.spec_from_file_location('_slay_boss_install', payload / 'slay_boss_factors.py')
-    boss_module = importlib.util.module_from_spec(boss_spec)
-    boss_spec.loader.exec_module(boss_module)
-    generator = ap_root / 'SlayTheStarCraft.py'
-    generator_source = generator.read_text(encoding='utf-8')
-    hooked_source = boss_module.patch_generator_source(generator_source)
-    if hooked_source != generator_source:
-        generator.write_text(hooked_source, encoding='utf-8')
-    protoss_metadata = ap_root / 'slay_protoss_expansion'
-    protoss_metadata.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(payload / 'slay_protoss_expansion/catalog.json', protoss_metadata / 'catalog.json')
-    shutil.copytree(payload / 'slay_protoss_expansion/ui', protoss_metadata / 'ui', dirs_exist_ok=True)
-    for group in ('reaffirmer', 'clamor', 'nebula'):
-        folder = payload / 'slay_protoss_expansion' / group / 'ui'
-        if folder.is_dir(): shutil.copytree(folder, protoss_metadata / group / 'ui', dirs_exist_ok=True)
-    scavenger_metadata = ap_root / 'slay_scavengers'
-    scavenger_metadata.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(payload / 'slay_scavengers/catalog.json', scavenger_metadata / 'catalog.json')
-    for name in ("slay_zhcn.py", "slay_zhcn.json", "slay_local_item_ids.py", "slay_local_item_ids.json", "slay_progressive_descriptions.json", "slay_theme.py", "slay_setup_layout.py", "slay_commanders.py", "slay_stukov.py", "slay_mengsk.py", "slay_commander_ui.py", "slay_display.py", "slay_home.py", "slay_text.py", "slay_console.py", "slay_room_ui.py", "slay_initial_relics.py", "slay_relic_expansion.py", "slay_balance.py", "slay_item_quality.py", "slay_mapcache.py", "slay_messages.py", "slay_command_ui.py", "slay_mission_briefing.py", "slay_adventure_shop.py", "slay_unit_removal.py", "slay_shop_stock.py", "slay_assets_resolver.py", "slay_run_names.py", "slay_run_names.json", "slay_performance.py", "slay_features.py", "slay_run_options.py", "slay_progression_rules.py", "slay_relic_rewards.py", "slay_battle_supplies.py", "slay_gear_rules.py", "slay_upstream130.py", "slay_events.py", "slay_developer_events.py", "slay_event_scene.py", "slay_event_rewards.py", "slay_event_text.py", "slay_self_help.py", "slay_snake.py", "slay_tea_master.py", "slay_expedition.py", "slay_checkpoint_cards.py", "slay_meta_tech.py", "slay_adventure_gear.py", "slay_battle_potions.py", "slay_native_potion_strings.json", "slay_coop_mutators.py", "slay_developer_mode.py", "slay_launch.py", "slay_hotkey_profiles.py", "slay_consumable_actions.py", "slay_consumable_ui.py", "slay_quake_beast.py"):
-        shutil.copy2(payload / name, ap_root / name)
-    shutil.copytree(payload / "slay_fonts", ap_root / "slay_fonts", dirs_exist_ok=True)
-    shutil.copytree(payload / "slay_assets", ap_root / "slay_assets", dirs_exist_ok=True)
-    shutil.copytree(payload / "slay_native", ap_root / "slay_native", dirs_exist_ok=True)
-
 
 
 def apply_runtime_updates(payload, ap_root):

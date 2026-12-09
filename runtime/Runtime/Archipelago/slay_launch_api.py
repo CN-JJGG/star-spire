@@ -150,7 +150,7 @@ def game_process_environment():
         else:
             kept.append(entry)
     environment['PATH'] = os.pathsep.join(kept)
-    keys = [key for key in environment if key.upper().startswith(('KIVY_', 'SDL_', 'PYTHON', 'SLAY_'))]
+    keys = [key for key in environment if key.upper().startswith(('SDL_', 'PYTHON', 'SLAY_'))]
     for key in keys:
         del environment[key]
     return environment, {'removed_path_entries': removed, 'removed_keys': keys}

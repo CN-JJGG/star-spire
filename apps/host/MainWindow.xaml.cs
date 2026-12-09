@@ -14,6 +14,8 @@ public partial class MainWindow : Window
         url = backendUrl;
         InitializeComponent();
         Loaded += OnLoaded;
+        Activated += (_, _) => SendAudioFocus();
+        Deactivated += (_, _) => SendAudioFocus();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -41,14 +43,33 @@ public partial class MainWindow : Window
                     OpenExternal(args.Uri);
                 }
             };
+            core.WebMessageReceived += (_, args) =>
+            {
+                // The page asks for the initial state after installing its message listener.
+                if (!Uri.TryCreate(args.Source, UriKind.Absolute, out var source) ||
+                    source.GetLeftPart(UriPartial.Authority) != new Uri(url).GetLeftPart(UriPartial.Authority)) return;
+                if (args.WebMessageAsJson == "\"audio-focus-ready\"") SendAudioFocus();
+                else if (args.WebMessageAsJson == "\"close-window\"") Dispatcher.BeginInvoke((Action)Close);
+            };
+            core.NavigationCompleted += (_, args) =>
+            {
+                LauncherServer.Log("webview", args.IsSuccess ? $"Loaded {core.Source}" : $"Navigation failed: {args.WebErrorStatus}");
+                Splash.Visibility = Visibility.Collapsed;
+            };
             Browser.Source = new Uri(url);
-            core.NavigationCompleted += (_, args) => Splash.Visibility = Visibility.Collapsed;
         }
         catch (Exception error)
         {
+            LauncherServer.Log("webview", error.ToString());
             Splash.Text = "WebView2 运行时不可用：" + error.Message;
             Splash.TextWrapping = TextWrapping.Wrap;
         }
+    }
+
+    private void SendAudioFocus()
+    {
+        Browser.CoreWebView2?.PostWebMessageAsJson(
+            IsActive ? "{\"type\":\"audio-focus\",\"active\":true}" : "{\"type\":\"audio-focus\",\"active\":false}");
     }
 
     private static string ProfileFolder()

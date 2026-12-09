@@ -15,6 +15,17 @@ export function inWebViewShell(): boolean {
   return webViewHost() !== undefined;
 }
 
+/** 浏览器只允许脚本关闭部分标签页，由调用方提示其余情况。 */
+export function quitApplication(onBlocked: () => void): void {
+  const host = webViewHost();
+  if (host) {
+    host.postMessage("close-window");
+    return;
+  }
+  window.close();
+  if (!window.closed) onBlocked();
+}
+
 /** 外壳里交给外壳开系统浏览器；浏览器里开一个独立标签页。 */
 export function openExternal(url: string): void {
   const host = webViewHost();

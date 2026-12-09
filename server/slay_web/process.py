@@ -27,7 +27,6 @@ def environment(run_dir: Path | None = None) -> dict[str, str]:
         "SLAY_LAUNCHER_MODE": "1",
         "SKIP_REQUIREMENTS_UPDATE": "1",
         "SLAY_MANAGED_SC2_DATA": "1",
-        "KIVY_HOME": str(root / "Runtime" / "KivyHome"),
         "SC2PATH": str(game_directory(root)),
         "PYTHONIOENCODING": "utf-8",
         "PYTHONUNBUFFERED": "1",
