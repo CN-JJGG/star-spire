@@ -1,0 +1,485 @@
+/**
+ * 可购买物品卡片（ui/commander/offerItem.tsx）的样式：monohud 主题映射 + 对称版面 + 三套种族质感。
+ * 设施页报价卡与商店商品卡共用这一份；commander-mono.css 已并入这里。
+ *
+ * 边框：泰伦用 monohud 自带的 Frame（切角 + 刻度 + 角标 + 斜纹），底板跟着切角；
+ *       星灵与异虫自己画，一律左右对称（四边等宽、四角一致、内侧一圈等距细线）。
+ * 质感由作用域根上的 data-race 决定，三套互不串味：
+ *   泰伦 = 全息投影（照 ui/hud.css 的 .ss-hud-dossier）：扫描线底、主题色辉光、自上而下的扫描光带、轻微闪烁；
+ *          不带任何呼吸 / 脉动。
+ *   星灵 = 能量律动：只有强调色辉光的缓慢呼吸，不带扫描条纹 / 扫描光带 / 闪烁。
+ *   异虫 = 搏动韵律：心跳双击（两下幅度不对称）+ 一侧血管搏动，体现生命感；两者都不要。
+ * 动效只碰 opacity / transform；装饰层是真实的元素（不是伪元素），所以 commander.css 的
+ * 「.ck-scope *」动画总闸对它们生效，下面另外再写一遍闸门兜底。
+ * 颜色只用 --ck-* 令牌与 rgba(var(--ck-accent-rgb), a)。
+ */
+
+.ck-mono {
+  --mh-accent: var(--ck-accent);
+  --mh-accent-fg: var(--ck-bg);
+  --mh-accent-dim: rgba(var(--ck-accent-rgb), 0.16);
+  --mh-line: var(--ck-line-strong);
+  --mh-line-strong: rgba(var(--ck-accent-rgb), 0.6);
+  --mh-fg: var(--ck-fg);
+  --mh-fg-muted: var(--ck-fg-dim);
+  --mh-fg-faint: var(--ck-fg-mute);
+  --mh-bg-0: var(--ck-bg);
+  --mh-bg-1: var(--ck-surface);
+  --mh-bg-3: var(--ck-surface-3);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ───── 版面：monohud DataList + Button + Hatch + Tag ─────
+   做法照 monohud demo 的 command 条：选项表 + 两侧夹斜纹的动作区。
+   整张卡左右对称：图标 / 状态标各占一头、名称居中，说明居中，选项表标签在左值在右，
+   购买钮居中并由两段等长斜纹夹住。内容列限宽居中，所以窄栏与通栏货架都是同一个形状。 */
+.ck-mono > .ck-offer {
+  flex: 1;
+  display: flex;
+}
+/* 不可购买的整卡压暗：商店样本里这类卡常占多数，控件层的 0.5 会把名称与说明压到读不清 */
+.ck-mono > .ck-offer[data-disabled="true"] {
+  opacity: 0.78;
+}
+/* 纵向堆叠 + 动作区 margin-top:auto：一排卡的「锁定科技 / 购买」都贴底对齐，说明长短不影响按钮位置 */
+.ck-mono .ck-offer-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.ck-mono .ck-offer-body > * {
+  flex-shrink: 0;
+}
+.ck-mono .ck-offer-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.ck-mono .ck-offer-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+.ck-mono .ck-offer-tag {
+  justify-self: end;
+  white-space: nowrap;
+}
+/* 标题下的一道细斜纹，把「是谁」和「多少钱」分开 */
+.ck-mono .ck-offer-rule {
+  min-height: 3px;
+  opacity: 0.55;
+}
+.ck-mono .ck-offer-desc {
+  text-align: center;
+}
+
+/* ───── 悬停提示（kit 的 HoverTip）：触发锚点 + 画在 body 上的浮层 ───── */
+.ck-offer-anchor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ck-offer-anchor > .ck-mono {
+  flex: 1;
+}
+.ck-tip-float {
+  position: fixed;
+  z-index: 1000;
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  padding: 8px 12px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  color: var(--ck-fg);
+  background: rgba(6, 14, 22, 0.96);
+  border: 1px solid var(--ck-line-strong);
+  border-radius: var(--ck-radius);
+  box-shadow: var(--ck-shadow);
+}
+.ck-tip-float[data-place="below"] {
+  transform: translate(-50%, 0);
+}
+.ck-mono .ck-offer-data {
+  min-width: 0;
+}
+.ck-mono .ck-offer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+.ck-mono .ck-offer-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ck-mono .ck-offer-hatch {
+  flex: 1;
+  min-width: 14px;
+}
+.ck-mono .ck-offer-btn {
+  flex: 0 1 auto;
+  min-width: 148px;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+/* 按钮里的金额跟着按钮字色走（主按钮是深字），不再用页面上的金色 */
+.ck-mono .ck-offer-btn .ck-price {
+  color: inherit;
+}
+/* 次按钮槽（商店的锁定科技）：同一族的次按钮，窄一档、居中，不占斜纹 */
+.ck-mono .ck-offer-lock {
+  justify-self: center;
+  min-width: 120px;
+}
+
+/* ───── 边框 ─────
+   泰伦：monohud 自带的 Frame 铺在卡片里当边框（切角 / 刻度 / 角标 / 斜纹），底板跟着切角；
+   星灵 / 异虫：隐藏 Frame，自己画，一律左右对称。 */
+.ck-item-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  --mh-frame-fill: transparent;
+}
+/* Provider 用的是 minimal 细节（默认不画这些线稿），泰伦的边框要把它们打开 */
+.ck-item-frame .mh-frame__art,
+.ck-item-frame .mh-frame__detail {
+  display: block;
+}
+[data-race="protoss"] .ck-item-frame,
+[data-race="zerg"] .ck-item-frame {
+  display: none;
+}
+
+/* 泰伦：底板跟着 Frame 的 cut=[14,0,14,0] 切左上与右下；边框与辉光交给 Frame 自己画 */
+[data-race="terran"] .ck-mono .ck-offer {
+  border-color: transparent;
+  background: var(--ck-surface);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --mh-frame-line: rgba(var(--ck-accent-rgb), 0.55);
+  --mh-frame-accent: var(--ck-accent);
+}
+[data-race="terran"] .ck-mono .ck-offer[data-interactive="true"]:hover {
+  border-color: transparent;
+  background: var(--ck-surface-3);
+  --mh-frame-line: rgba(var(--ck-accent-rgb), 0.9);
+}
+[data-race="terran"] .ck-mono .ck-offer[data-selected="true"] {
+  border-color: transparent;
+  box-shadow: none;
+  --mh-frame-line: var(--ck-accent);
+}
+/* 主题色辉光：静态 drop-shadow 挂在 Frame 的线稿上（不是动画，不占合成层） */
+[data-race="terran"] .ck-item-frame .mh-frame__art {
+  filter: drop-shadow(0 0 6px rgba(var(--ck-accent-rgb), 0.55));
+}
+
+/* 星灵：直角硬边 + 顶边居中一段亮线 + 内侧一圈等距细线（四边同宽同距，左右对称） */
+[data-race="protoss"] .ck-mono .ck-offer {
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.55);
+  border-radius: 0;
+  background: linear-gradient(var(--ck-accent), var(--ck-accent)) top center / 40% 2px no-repeat, var(--ck-surface);
+  outline: 1px solid rgba(var(--ck-accent-rgb), 0.2);
+  outline-offset: -9px;
+}
+[data-race="protoss"] .ck-mono .ck-offer[data-interactive="true"]:hover {
+  border-color: rgba(var(--ck-accent-rgb), 0.95);
+  background: linear-gradient(var(--ck-accent), var(--ck-accent)) top center / 40% 2px no-repeat, var(--ck-surface-3);
+}
+[data-race="protoss"] .ck-mono .ck-offer[data-selected="true"] {
+  border-color: var(--ck-accent);
+  box-shadow: none;
+}
+
+/* 异虫：四角同圆的膜框（四边等宽 2px）+ 内侧一圈等距细线；不切角、不偏一侧 */
+[data-race="zerg"] .ck-mono .ck-offer {
+  border: 2px solid rgba(var(--ck-accent-rgb), 0.6);
+  border-radius: 12px;
+  clip-path: none;
+  background: var(--ck-race-blob), var(--ck-surface);
+  outline: 1px solid rgba(var(--ck-accent-rgb), 0.2);
+  outline-offset: -7px;
+}
+[data-race="zerg"] .ck-mono .ck-offer[data-interactive="true"]:hover {
+  border-color: rgba(var(--ck-accent-rgb), 0.95);
+  background: var(--ck-race-blob), var(--ck-surface-3);
+}
+[data-race="zerg"] .ck-mono .ck-offer[data-selected="true"] {
+  border-color: var(--ck-accent);
+  box-shadow: none;
+}
+
+/* ───── 选项表的分隔条：泰伦沿用 monohud 的点线；星灵 / 异虫换成各自语言的分割条 ─────
+   monohud 的行底线是 1px 点线（repeating-linear-gradient 90deg，每 4px 一点），这里整条换掉。 */
+/* 星灵：一条实线，两端对称渐隐（光滑、居中、不偏向任何一侧） */
+[data-race="protoss"] .ck-mono .ck-offer-data .mh-datalist__row {
+  background: linear-gradient(90deg, transparent, rgba(var(--ck-accent-rgb), 0.58) 22%, rgba(var(--ck-accent-rgb), 0.58) 78%, transparent) 0 100% / 100% 1px no-repeat;
+}
+/* 异虫：两套不同周期的圆点叠在一起（11px 与 7px），排成疏密不匀的一串，像血管里的细胞 */
+[data-race="zerg"] .ck-mono .ck-offer-data .mh-datalist__row {
+  background:
+    radial-gradient(circle, rgba(var(--ck-accent-rgb), 0.6) 0 1px, transparent 1.4px) 0 100% / 11px 3px repeat-x,
+    radial-gradient(circle, rgba(var(--ck-accent-rgb), 0.36) 0 1.2px, transparent 1.6px) 3px 100% / 7px 3px repeat-x;
+}
+
+/* ───── 购买钮：泰伦沿用 monohud 自带的切角钮；星灵 / 异虫自己画，一律左右对称 ─────
+   monohud 的按钮把边与底画在 ::before / ::after 上（.mh-cut），星灵 / 异虫把这两层关掉，改在按钮元素上画；
+   .mh-lock 的四角锁定框同时是键盘焦点环，四角本来就对称，三族都保留不动。
+   细节照 monohud demo 的「Button etching」：一段登记线 + 一段散热格栅（detail.css 的 --mh-fill-image）。
+   我们的 Provider 是 detail="minimal"，那层蚀刻默认不画 —— 泰伦在这里显式补上，
+   星灵 / 异虫画成左右镜像的四角版本（星灵是线，异虫是圆点），保持对称。 */
+[data-race="terran"] .ck-mono .ck-offer-btn.mh-button {
+  --mh-fill-image:
+    linear-gradient(var(--mh-mark) 0 0) 16px 3px / 16px 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--mh-mark) 0 1px, transparent 1px 3px) calc(100% - 15px) 3px / 13px 3px no-repeat;
+}
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button::before,
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button::after,
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button::before,
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button::after {
+  display: none;
+}
+
+/* 星灵：直角硬边 + 顶上一道高光 + 内侧一圈细线；四角各一对登记线 / 散热格栅（左上右上镜像、左下右下镜像） */
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button {
+  --ck-item-mark: color-mix(in srgb, currentColor 34%, transparent);
+  --ck-item-etch:
+    linear-gradient(var(--ck-item-mark) 0 0) 14px 4px / 14px 1px no-repeat,
+    linear-gradient(var(--ck-item-mark) 0 0) calc(100% - 28px) 4px / 14px 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--ck-item-mark) 0 1px, transparent 1px 3px) 14px calc(100% - 7px) / 13px 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--ck-item-mark) 0 1px, transparent 1px 3px) calc(100% - 27px) calc(100% - 7px) / 13px 3px no-repeat;
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.5);
+  border-radius: 0;
+  background: var(--ck-item-etch), linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.14), transparent 46%), var(--ck-surface-2);
+  color: var(--ck-fg);
+  outline: 1px solid rgba(var(--ck-accent-rgb), 0.2);
+  outline-offset: -9px;
+}
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"] {
+  border-color: var(--ck-accent);
+  background:
+    var(--ck-item-etch),
+    linear-gradient(var(--ck-bg), var(--ck-bg)) top center / 40% 2px no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 26%, transparent), transparent 46%),
+    var(--ck-accent);
+  color: var(--ck-bg);
+}
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
+  border-color: rgba(var(--ck-accent-rgb), 0.95);
+  background: var(--ck-item-etch), linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.22), transparent 46%), var(--ck-surface-3);
+}
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:hover:not([data-disabled], :disabled) {
+  background:
+    var(--ck-item-etch),
+    linear-gradient(var(--ck-bg), var(--ck-bg)) top center / 40% 2px no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 26%, transparent), transparent 46%),
+    rgba(var(--ck-accent-rgb), 0.86);
+}
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button:disabled,
+[data-race="protoss"] .ck-mono .ck-offer-btn.mh-button[data-disabled] {
+  border-color: var(--ck-line);
+  background: var(--ck-surface);
+  color: var(--ck-fg-mute);
+}
+
+/* 异虫：四角同圆的膜钮（四边等宽 2px）+ 内侧一圈等距细线；高光上下居中，不加任何点状装饰 */
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button {
+  border: 2px solid rgba(var(--ck-accent-rgb), 0.55);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.18), transparent 70%), var(--ck-surface-2);
+  color: var(--ck-fg);
+  outline: 1px solid rgba(var(--ck-accent-rgb), 0.2);
+  outline-offset: -6px;
+}
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"] {
+  border-color: var(--ck-accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 30%, transparent), transparent 62%), var(--ck-accent);
+  color: var(--ck-bg);
+}
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
+  border-color: rgba(var(--ck-accent-rgb), 0.95);
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.28), transparent 70%), var(--ck-surface-3);
+}
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:hover:not([data-disabled], :disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 30%, transparent), transparent 62%), rgba(var(--ck-accent-rgb), 0.86);
+}
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button:disabled,
+[data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-disabled] {
+  border-color: var(--ck-line);
+  background: var(--ck-surface);
+  color: var(--ck-fg-mute);
+}
+
+/* ───── 种族质感层（装饰，不拦点击） ───── */
+.ck-item-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.ck-item-scan,
+.ck-item-vein {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 泰伦 —— 全息投影：扫描线底 + 自上而下的扫描光带 + 轻微闪烁（辉光在上面的 Frame 线稿上） */
+[data-race="terran"] .ck-item-fx {
+  background:
+    repeating-linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.14), transparent 72%);
+  animation: ck-item-flicker 5.2s steps(1, end) infinite;
+}
+[data-race="terran"] .ck-item-scan {
+  display: block;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26%;
+  transform: translateY(-100%);
+  /* 尾部一条亮边：扫描线本身和底纹糊在一起时，全靠这条线把「光带」读出来；
+     亮边只留最后 1%，免得横在选项表的点线行上像多了一条分隔线 */
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(var(--ck-accent-rgb), 0.08) 62%,
+    rgba(var(--ck-accent-rgb), 0.24) 97%,
+    rgba(var(--ck-accent-rgb), 0.6) 99.5%
+  );
+  animation: ck-item-scan 3.4s linear infinite;
+}
+@keyframes ck-item-scan {
+  to {
+    transform: translateY(240%);
+  }
+}
+@keyframes ck-item-flicker {
+  0%,
+  41%,
+  43%,
+  67%,
+  69%,
+  100% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.5;
+  }
+  68% {
+    opacity: 0.74;
+  }
+}
+
+/* 星灵 —— 能量律动：只有强调色辉光的缓慢呼吸（均匀、对称、慢） */
+[data-race="protoss"] .ck-item-fx {
+  opacity: 0.7;
+  /* 上下各一团、左右对称：能量包住整张卡，不偏向任何一侧 */
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.42), transparent 70%),
+    radial-gradient(120% 80% at 50% 100%, rgba(var(--ck-accent-rgb), 0.2), transparent 72%);
+  box-shadow: 0 0 22px rgba(var(--ck-accent-rgb), 0.38);
+  animation: ck-item-breathe 4.6s ease-in-out infinite;
+}
+@keyframes ck-item-breathe {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 异虫 —— 搏动韵律：心跳双击（第一下重、第二下轻、之后长歇），再叠一根血管的缩放搏动 */
+[data-race="zerg"] .ck-item-fx {
+  opacity: 0.34;
+  /* 膜与血管都偏向右侧，不和左侧的品质色条叠在一起 */
+  background: radial-gradient(80% 110% at 100% 50%, rgba(var(--ck-accent-rgb), 0.42), transparent 64%);
+  animation: ck-item-beat 1.9s ease-in-out infinite;
+}
+[data-race="zerg"] .ck-item-vein {
+  display: block;
+  /* 往里收、收窄成一根圆头细管：贴着边框时读成「边框变粗」，不是血管 */
+  right: 14px;
+  top: 12%;
+  bottom: 12%;
+  width: 3px;
+  border-radius: 3px;
+  transform-origin: 50% 50%;
+  background: linear-gradient(180deg, transparent, rgba(var(--ck-accent-rgb), 0.95), transparent);
+  animation: ck-item-vein 1.9s ease-in-out infinite;
+}
+@keyframes ck-item-beat {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.42;
+  }
+  36% {
+    opacity: 0.82;
+  }
+  48% {
+    opacity: 0.34;
+  }
+}
+@keyframes ck-item-vein {
+  0%,
+  100% {
+    transform: scaleY(0.72);
+    opacity: 0.45;
+  }
+  12% {
+    transform: scaleY(1.18);
+    opacity: 1;
+  }
+  24% {
+    transform: scaleY(0.8);
+    opacity: 0.5;
+  }
+  36% {
+    transform: scaleY(1.06);
+    opacity: 0.85;
+  }
+  48% {
+    transform: scaleY(0.74);
+    opacity: 0.45;
+  }
+}
+
+/* ───── 动画总闸：系统「减少动态效果」或设置里关掉动画时一律关掉（commander.css 已对 .ck-scope * 做过一遍） ───── */
+@media (prefers-reduced-motion: reduce) {
+  .ck-item-fx,
+  .ck-item-scan,
+  .ck-item-vein {
+    animation: none !important;
+  }
+}
+html[data-anim="off"] .ck-item-fx,
+html[data-anim="off"] .ck-item-scan,
+html[data-anim="off"] .ck-item-vein {
+  animation: none !important;
+}

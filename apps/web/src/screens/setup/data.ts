@@ -137,7 +137,8 @@ export const ACCENT: Record<string, [number, number, number]> = {
   kerrigan: [202, 122, 245],
   dehaka: [142, 224, 90],
   artanis: [92, 184, 255],
-  raynor: [104, 212, 255],
+  // 雷诺：泰伦墨绿配色 —— 亮绿是字形色（#7CCB8A，降过一档饱和度），深绿底与金属灰框见 styles/commander-skins.css
+  raynor: [124, 203, 138],
 };
 
 /**

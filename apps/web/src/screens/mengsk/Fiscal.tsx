@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import {
   Card,
   Chip,
+  Divider,
   Hero,
   Meter,
   Plate,
@@ -12,7 +13,7 @@ import {
   signed,
 } from "../../ui/commander";
 import { MonohudProvider, Slider } from "../../ui/monohud";
-import { arr, bool, hexColor, num, obj, rows, str, toneOf } from "./parts";
+import { KorhalArt, arr, bool, hexColor, num, obj, rows, str, toneOf } from "./parts";
 import type { Obj } from "./parts";
 
 /**
@@ -70,8 +71,11 @@ function Gauge({ row, running, onPick }: { row: Obj; running: boolean; onPick: (
           </div>
           <div className="ck-card-sub">{str(row, "subtitle")}</div>
         </div>
-        <div className="mk-gauge-delta" data-tone={tone}>
-          {active ? signed(delta, "0") + " 军费/关" : "0 军费（未启用）"}
+        <div className="mk-gauge-read">
+          <span className="mk-gauge-delta" data-tone={tone}>
+            {signed(active ? delta : 0, "0")}
+          </span>
+          <span className="mk-gauge-unit">{active ? "军费 / 关" : "军费（未启用）"}</span>
         </div>
       </div>
 
@@ -182,6 +186,9 @@ export function Fiscal({
               </div>
             </div>
           </div>
+          <div className="mk-vault-art">
+            <KorhalArt />
+          </div>
           <div className="mk-vault-side">
             <div className="mk-stab-head">
               <Stat
@@ -232,6 +239,7 @@ export function Fiscal({
         </section>
         </MonohudProvider>
 
+        {/* 账簿：收支、批示与记录并成一块，首屏就能看全 */}
         <aside className="mk-side">
           <Reveal index={2}>
             <Plate tone="raised">
@@ -250,38 +258,32 @@ export function Fiscal({
               <p className="mk-note" style={{ marginTop: 8 }}>
                 {"当前国库：" + credits + " 军费 ｜ 允许透支底线：" + creditFloor + " 军费\n（星图阶段可调整预算，进入战斗关卡时锁定当关预算快照）"}
               </p>
+              {modifiers.length > 0 ? (
+                <>
+                  <Divider label={"生效中的政务批示 · " + modifiers.length + " 项"} />
+                  <div className="mk-list">
+                    {modifiers.map((m, i) => (
+                      <span className="mk-list-item" data-tone="gold" key={i}>
+                        {"• " + str(m, "label") + (num(m, "battles") > 0 ? "（剩余 " + num(m, "battles") + " 场战斗）" : "")}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+              {history.length > 0 ? (
+                <>
+                  <Divider label="近期财政与政务记录" />
+                  <div className="mk-list">
+                    {history.slice(0, 6).map((line, i) => (
+                      <span className="mk-list-item" key={i}>
+                        {"• " + line}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : null}
             </Plate>
           </Reveal>
-
-          {modifiers.length > 0 ? (
-            <Reveal index={3}>
-              <Plate>
-                <SectionHeader title="生效中的政务批示" sub={modifiers.length + " 项"} />
-                <div className="mk-list">
-                  {modifiers.map((m, i) => (
-                    <span className="mk-list-item" data-tone="gold" key={i}>
-                      {"• " + str(m, "label") + (num(m, "battles") > 0 ? "（剩余 " + num(m, "battles") + " 场战斗）" : "")}
-                    </span>
-                  ))}
-                </div>
-              </Plate>
-            </Reveal>
-          ) : null}
-
-          {history.length > 0 ? (
-            <Reveal index={4}>
-              <Plate tone="ghost">
-                <SectionHeader title="近期财政与政务记录" />
-                <div className="mk-list">
-                  {history.slice(0, 6).map((line, i) => (
-                    <span className="mk-list-item" key={i}>
-                      {"• " + line}
-                    </span>
-                  ))}
-                </div>
-              </Plate>
-            </Reveal>
-          ) : null}
         </aside>
       </div>
     </>

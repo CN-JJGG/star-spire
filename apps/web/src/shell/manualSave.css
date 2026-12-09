@@ -1,0 +1,26 @@
+/* 手动存档浮窗（ManualSave.tsx）的版式：只摆 HUD 控件，不写颜色（颜色全走 HUD 令牌）。 */
+/* 浮窗的 width 是上限（OverlayPanel.cs:17-18），框按内容收窄 —— 这里给内容定宽，窗口才到基线的 480 宽 */
+.ss-hud .ss-manual-save {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 444px;
+  max-width: calc(100vw - 72px);
+}
+/* 浮窗只有一格：标签在上、输入框撑满整行（默认的「左标签 + 200px 控件」两栏在 480 宽里太窄） */
+.ss-hud .ss-manual-save .ss-hud-field {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: 0;
+}
+.ss-hud .ss-manual-save .ss-hud-field__control {
+  justify-content: stretch;
+}
+/* 底栏：取消在左、保存在右，两颗等高 */
+.ss-hud .ss-manual-save__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.ss-hud .ss-manual-save .ss-hud-btn {
+  --_h: 38px;
+}

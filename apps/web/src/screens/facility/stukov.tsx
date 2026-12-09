@@ -1,16 +1,19 @@
 import { useRef } from "react";
 import { AssetImage } from "../../ui/AssetImage";
-import { CommanderArt, Divider, Hero, OfferGrid, Reveal, SectionHeader, Stack, Stat, Tabs, TraitAllocator } from "../../ui/commander";
+import { CommanderArt, Divider, Hero, OfferGrid, Plate, Reveal, SectionHeader, Stack, Stat, Tabs, TraitAllocator } from "../../ui/commander";
 import type { StukovProps } from "./types";
 import "./stukov.css";
 
 /**
  * Facility.cs:377-428 —— 斯托科夫：两枚页签（进化腔 / 感染培养处）。
  *
- * 设计意图：这一屏是一间**生化实验室**。第一眼看到的是台面上的三只培养皿（环形计量）与一条培养槽；
+ * 设计意图：这一屏是一间**生化实验室**。第一眼看到的是台面上三只培养皿（环形计量）与一条培养槽；
  * 视觉重心在「现在有多少、还能再加多少」这组读数上；信息分三层——
  * 培养皿 / 培养槽（现状）→ 培养货架（下一步的决定）→ 感染链加点（另一枚页签里的长期养成）。
  * 交互控件全部来自 ui/commander；环形计量与培养槽是本文件的展示件，颜色在 stukov.css 里取令牌。
+ *
+ * 种族语言（异虫）：非对称 —— 培养皿与培养槽都是左缘粗边、左下圆角、右上缺口，全页同一手性、不镜像；
+ * 感染链的链脊在左侧，节点是偏向一侧的水滴形。
  */
 
 /** Facility.cs:405 —— 三块病毒培养皿；per 是每种兵种的加成，垫在效果行下面当注解 */
@@ -45,32 +48,32 @@ function Cost({ value }: { value: number | string }) {
 function PlateRing({ plate, count }: { plate: (typeof PLATES)[number]; count: number }) {
   const lit = Math.min(RING_TICKS, Math.max(0, count));
   return (
-    <div className="sk-plate">
+    <Plate className="sk-plate">
       <div className="sk-ring-box">
-      <svg className="sk-ring" viewBox="0 0 120 120" role="img" aria-label={plate.label + "：已培养 " + count + " 种"}>
-        {Array.from({ length: RING_TICKS }, (_, i) => (
-          <circle
-            key={i}
-            className="sk-ring-tick"
-            data-on={i < lit ? "true" : undefined}
-            cx="60"
-            cy="60"
-            r="50"
-            strokeDasharray="20.2 294"
-            strokeDashoffset={-i * 26.18}
-            transform="rotate(-90 60 60)"
-          />
-        ))}
-      </svg>
-      <span className="sk-ring-count">
-        {count}
-        <small>种</small>
-      </span>
+        <svg className="sk-ring" viewBox="0 0 120 120" role="img" aria-label={plate.label + "：已培养 " + count + " 种"}>
+          {Array.from({ length: RING_TICKS }, (_, i) => (
+            <circle
+              key={i}
+              className="sk-ring-tick"
+              data-on={i < lit ? "true" : undefined}
+              cx="60"
+              cy="60"
+              r="50"
+              strokeDasharray="20.2 294"
+              strokeDashoffset={-i * 26.18}
+              transform="rotate(-90 60 60)"
+            />
+          ))}
+        </svg>
+        <span className="sk-ring-count">
+          {count}
+          <small>种</small>
+        </span>
       </div>
       <span className="sk-plate-label">{plate.label}</span>
       <span className="sk-plate-value">{plateValue(plate.key, count)}</span>
       <span className="sk-plate-per">{plate.per}</span>
-    </div>
+    </Plate>
   );
 }
 
@@ -96,6 +99,7 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
     <>
       <Reveal index={0}>
         <Hero className="sk-lab" minHeight="52vh">
+          <SectionHeader title="病毒培养皿" sub="全军宿主菌群协同" />
           <div className="sk-plates">
             {PLATES.map((plate) => (
               <PlateRing key={plate.key} plate={plate} count={count(plate.key)} />
@@ -104,7 +108,7 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
           <div className="sk-lab-side">
             <CommanderArt id="stukov" height="100%" />
           </div>
-          <div className="sk-tank">
+          <Plate className="sk-tank">
             <div className="sk-tank-head">
               <div className="sk-tank-stats">
                 <Stat label="感染点数" value={frame.used + " / " + capacity} tone="accent" />
@@ -125,7 +129,7 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
               ))}
             </div>
             <span className="sk-tank-foot">{"培养永久解锁 · 已培养 " + owned + " 项"}</span>
-          </div>
+          </Plate>
         </Hero>
       </Reveal>
       <Reveal index={1}>

@@ -4,9 +4,11 @@
  * 一个视觉控件 = 一个导出组件（AGENTS.md 硬规则）；屏里只组合，不手写样式。
  * 颜色与尺寸全部来自 styles/commander.css 的 --ck-* 令牌与 ck-* 类，组件里不写颜色字面量。
  * 主题色由 CommanderScope / CommanderScreen 按指挥官注入（--ck-accent / --ck-accent-rgb）。
+ * 造型语言由同一处注入的 data-race 决定（见 styles/commander.css 的 [data-race] 三块）。
  */
 import { Tooltip } from "@fluentui/react-components";
-import type { CSSProperties, ReactElement, ReactNode, Ref } from "react";
+import { cloneElement, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react";
+import { createPortal } from "react-dom";
 import { deck, type ClickCue } from "../../audio";
 import { AssetImage } from "../AssetImage";
 import { ArtBackdrop } from "./decor";
@@ -14,6 +16,21 @@ import { BUST, commanderLook, hexToRgb, itemArt, rankColor, rankName } from "./t
 
 /** CSS 自定义属性塞进 style 时 TS 不认，统一次断言。 */
 const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
+
+/**
+ * 指挥官种族 → 设计语言（commander.css 的 [data-race] 块据此换造型）。
+ * 认不出的 id 一律按泰伦（最中性的那一套），所以这张表可以只列认识的。
+ */
+const RACE: Record<string, "terran" | "protoss" | "zerg"> = {
+  raynor: "terran",
+  mengsk: "terran",
+  artanis: "protoss",
+  kerrigan: "zerg",
+  stukov: "zerg",
+  dehaka: "zerg",
+};
+
+const raceOf = (id: string) => RACE[id] ?? "terran";
 
 function scopeStyle(id: string, style?: CSSProperties): CSSProperties {
   const look = commanderLook(id);
@@ -35,7 +52,7 @@ export function CommanderScope({
   children: ReactNode;
 }) {
   return (
-    <div className={"ck-scope" + (className ? " " + className : "")} style={scopeStyle(id, style)}>
+    <div className={"ck-scope" + (className ? " " + className : "")} data-race={raceOf(id)} data-commander={id} style={scopeStyle(id, style)}>
       {children}
     </div>
   );
@@ -143,6 +160,8 @@ export function CommanderScreen({
   return (
     <div
       className="ck-scope ck-screen"
+      data-race={raceOf(id)}
+      data-commander={id}
       data-screen={dataScreen}
       style={scopeStyle(id, full ? { top: 0, bottom: 0 } : undefined)}
     >
@@ -323,6 +342,8 @@ export interface ButtonProps {
   /** 点击前播的音效；null 不播 */
   sound?: ClickCue | null;
   title?: string;
+  /** 只有图标 / 符号的按钮要念出它做什么 */
+  ariaLabel?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -337,6 +358,7 @@ export function Button({
   disabled,
   sound = "Navigation",
   title,
+  ariaLabel,
   className,
   style,
 }: ButtonProps) {
@@ -349,6 +371,7 @@ export function Button({
       data-block={block ? "true" : undefined}
       disabled={disabled}
       title={title}
+      aria-label={ariaLabel}
       style={style}
       onClick={() => {
         if (sound) deck.click(sound);
@@ -391,6 +414,83 @@ export function ItemIcon({ icon, quality, size = 44 }: { icon: string | null; qu
     <span className="ck-icon" style={vars({ width: size, height: size, "--ck-rank": rankColor(quality) })}>
       <AssetImage path={itemArt(icon)} fit="contain" />
     </span>
+  );
+}
+
+/**
+ * 悬停 / 聚焦提示：自己量触发元素的视口矩形，用 portal 画在 body 上（固定定位）。
+ *
+ * 不用 Fluent 的 Tooltip：商品卡外面套着 monohud 的 MonohudProvider（它不转发 ref），
+ * Fluent 量不到触发元素，提示会被画到容器顶上并盖住一整排卡片（商店遗物区悬停时就是这样）。
+ * children 必须是能接 ref 与事件的原生元素（div / span / button）。
+ */
+export function HoverTip({
+  name,
+  detail,
+  quality,
+  onlyWhen,
+  children,
+}: {
+  name: ReactNode;
+  /** 说明；卡面上已经写着就别再传，悬停只补卡面看不到的那部分 */
+  detail?: ReactNode;
+  quality: number;
+  /** 悬停时先问一句要不要出提示：卡面信息齐全就不出 */
+  onlyWhen?: (el: HTMLElement) => boolean;
+  children: ReactElement;
+}) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; place: "above" | "below" } | null>(null);
+  const show = () => {
+    const el = ref.current;
+    if (!el || (onlyWhen && !onlyWhen(el))) return;
+    const r = el.getBoundingClientRect();
+    const above = r.top > 200;
+    setPos({ left: r.left + r.width / 2, top: above ? r.top - 10 : r.bottom + 10, place: above ? "above" : "below" });
+  };
+  const hide = () => setPos(null);
+  const child = children as ReactElement<{
+    ref?: Ref<HTMLElement>;
+    onMouseEnter?: () => void;
+    onMouseLeave?: () => void;
+    onFocus?: () => void;
+    onBlur?: () => void;
+  }>;
+  return (
+    <>
+      {cloneElement(child, { ref, onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide })}
+      {pos
+        ? createPortal(
+            <div
+              className="ck-tip-float"
+              role="tooltip"
+              data-place={pos.place}
+              style={vars({ left: pos.left, top: pos.top, "--ck-rank": rankColor(quality) })}
+            >
+              <span className="ck-card-title">{name}</span>
+              <span className="ck-rank">{"　·　" + rankName(quality)}</span>
+              {detail ? <span className="ck-card-text">{detail}</span> : null}
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+}
+
+/**
+ * 战斗进行中的叠加层：关卡启动中或进行中（route.running）时盖在内容区上，
+ * 顶栏与底栏照常可点（菜单 / 导航不拦）。只在 running 时渲染。
+ */
+export function BattleOverlay({ running, title, text }: { running: boolean; title?: ReactNode; text?: ReactNode }) {
+  if (!running) return null;
+  return (
+    <div className="ck-battle" role="status" aria-live="polite">
+      <div className="ck-battle-panel">
+        <span className="ck-battle-title">{title ?? "战斗进行中"}</span>
+        <span className="ck-battle-text">{text ?? "关卡已启动或正在战斗中，结束后回到这里继续。"}</span>
+      </div>
+    </div>
   );
 }
 

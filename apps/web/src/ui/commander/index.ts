@@ -3,6 +3,7 @@
  * 只从这里取控件，屏里不手写样式；样式与令牌在 styles/commander.css。
  */
 import "../../styles/commander.css";
+import "../../styles/commander-skins.css";
 
 export {
   BUST,
@@ -17,6 +18,7 @@ export {
 } from "./theme";
 
 export {
+  BattleOverlay,
   Button,
   Card,
   CommanderBanner,
@@ -25,6 +27,7 @@ export {
   CommanderScreen,
   EmptyState,
   Grid,
+  HoverTip,
   ItemIcon,
   Meter,
   Reveal,
@@ -41,5 +44,6 @@ export {
 } from "./kit";
 
 export { OfferCard, OfferGrid, TraitAllocator, shelfState, type OfferRow } from "./offers";
+export { OfferItem, priceTag, rankRow, type DataRows, type OfferItemProps } from "./offerItem";
 
 export { ArtBackdrop, Chip, CommanderArt, Divider, Hero, Plate } from "./decor";

@@ -105,7 +105,7 @@ export default function MengskScreen() {
       }
     >
       <div className="mk-scroll" ref={body}>
-        <div className="mk-page">
+        <div className="mk-page" data-race="terran">
           {tab === "policy" ? (
             <Policy snap={snap} filter={filter} onFilter={setFilter} />
           ) : (

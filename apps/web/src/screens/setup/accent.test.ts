@@ -3,7 +3,8 @@ import { accentOf } from "./data";
 
 describe("accentOf", () => {
   it("亮色主题不换字色（用页面默认的深墨）", () => {
-    expect(accentOf("raynor")).toEqual({ accent: "rgb(104,212,255)" });
+    // 雷诺是泰伦墨绿配色的字形色 #7CCB8A（见 data.ts 的 ACCENT）
+    expect(accentOf("raynor")).toEqual({ accent: "rgb(124,203,138)" });
     expect(accentOf("dehaka").ink).toBeUndefined();
   });
 

@@ -52,6 +52,7 @@ export interface JourneySummary {
   name: string;
   mode: string;
   player: string;
+  avatar?: string | null;
   seed: number | null;
   lastPlayed: string;
   created: string;
@@ -93,8 +94,8 @@ export const api = {
     post<{ ok: true }>(`/api/sessions/${encodeURIComponent(sid)}/actions`, action),
 
   closeSession: (sid: string) =>
-    fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" }).then((r) => {
-      if (!r.ok && r.status !== 404) throw new ApiError(r.status, r.statusText);
+    fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" }).then(async (r) => {
+      if (!r.ok && r.status !== 404) await json(r);
     }),
 
   journeys: (signal?: AbortSignal) => get<{ items: JourneySummary[] }>("/api/journeys", signal),

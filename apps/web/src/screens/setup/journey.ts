@@ -80,6 +80,7 @@ export interface JourneyForm {
   /** 难度列表下标（内置档 + 自定义档拼在一起）。 */
   preset: number;
   player: string;
+  avatar: string | null;
   customs: CustomPreset[];
 }
 
@@ -102,6 +103,7 @@ export function setupRequest(commander: string, form: JourneyForm, defaults: Pre
     // 于是 generate.py 读 request["player"] 就 KeyError（真实模式"无法启动游戏"的直接原因之一）。
     name: String(form.name ?? "").trim(),
     player: playerName(String(form.player ?? ""), commander),
+    avatar: form.avatar ?? commander,
     seed: String(form.seed ?? "").trim(),
   };
 }

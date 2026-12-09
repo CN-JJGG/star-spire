@@ -1,4 +1,4 @@
-/* 凯瑞甘 · 进化链 —— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
+/* 凯瑞甘 · 进化腔（异虫：非对称）—— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
 .kr-stage {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
@@ -18,11 +18,16 @@
 }
 .kr-evo-head {
   display: flex;
-  align-items: flex-end;
-  gap: 18px;
+  align-items: center;
+  gap: 14px;
   flex-wrap: wrap;
 }
+.kr-emblem {
+  flex-shrink: 0;
+}
 .kr-evo-title {
+  padding-left: 10px;
+  border-left: 4px solid var(--ck-accent);
   font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -40,31 +45,83 @@
 }
 .kr-evo-body {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+  gap: 12px;
   align-items: end;
 }
-.kr-art {
-  align-self: stretch;
+.kr-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.kr-side > * {
+  position: relative;
+  z-index: 1;
+}
+.kr-side-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.4;
+  mask-image: radial-gradient(70% 70% at 50% 45%, var(--ck-fg) 40%, transparent 100%);
 }
 
-/* 进化链：一根脊线串起六节属性，点数是节点上的珠子 */
+/* 等级环：conic-gradient 画进度；右上被咬掉一块、边框粗细不均 —— 不做左右镜像 */
+.kr-gauge {
+  display: grid;
+  place-items: center;
+  width: 136px;
+  height: 136px;
+  box-sizing: border-box;
+  border: 1px solid var(--ck-line-strong);
+  border-left-width: 4px;
+  border-bottom-width: 3px;
+  border-radius: 50% 50% 50% 8px;
+  background: conic-gradient(var(--ck-accent) calc(var(--kr-level, 0) * 1%), rgba(var(--ck-accent-rgb), 0.26) 0);
+  clip-path: polygon(0 0, 90% 0, 100% 10%, 100% 100%, 0 100%);
+}
+.kr-gauge-core {
+  display: grid;
+  place-items: center;
+  width: 98px;
+  height: 98px;
+  border-radius: 50% 50% 50% 6px;
+  background: var(--ck-surface-2);
+  text-align: center;
+}
+.kr-gauge-num {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ck-fg);
+}
+.kr-gauge-cap {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--ck-fg-dim);
+}
+
+/* 进化链：一根脊线串起六节属性；每节左侧粗边、右侧切角，装饰偏向左侧 */
 .kr-chain {
   position: relative;
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 18px;
   list-style: none;
 }
-.kr-chain::before {
-  content: "";
+.kr-rail {
   position: absolute;
-  left: 8px;
+  left: 24px;
   top: 18px;
   bottom: 18px;
-  width: 2px;
-  background: linear-gradient(180deg, transparent, rgba(var(--ck-accent-rgb), 0.65) 8%, rgba(var(--ck-accent-rgb), 0.65) 92%, transparent);
+  width: 3px;
+  background: linear-gradient(180deg, transparent, rgba(var(--ck-accent-rgb), 0.85) 8%, rgba(var(--ck-accent-rgb), 0.85) 92%, transparent);
 }
 .kr-node {
   position: relative;
@@ -72,21 +129,28 @@
   grid-template-columns: minmax(120px, 150px) minmax(160px, 200px) minmax(60px, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 11px 0 11px 30px;
-  border-bottom: 1px solid var(--ck-line);
+  margin-bottom: 6px;
+  padding: 10px 14px 10px 34px;
+  border: 1px solid var(--ck-line);
+  border-left: 3px solid color-mix(in srgb, var(--ck-accent) 30%, transparent);
+  border-radius: 0 14px 0 0;
+  transition: background 160ms var(--ck-ease), border-color 160ms var(--ck-ease);
 }
-.kr-node:last-child {
-  border-bottom: 0;
+.kr-node:hover {
+  background: rgba(var(--ck-accent-rgb), 0.06);
+}
+.kr-node[data-on="true"] {
+  border-left-color: var(--ck-gold);
 }
 .kr-dot {
   position: absolute;
-  left: 2px;
+  left: 0;
   top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-top: -7px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
   box-sizing: border-box;
-  border-radius: 999px;
+  border-radius: 999px 999px 999px 3px;
   border: 2px solid var(--ck-line-strong);
   background: var(--ck-bg);
   transition: background 200ms var(--ck-ease), border-color 200ms var(--ck-ease), box-shadow 200ms var(--ck-ease);
@@ -116,7 +180,7 @@
   width: 8px;
   height: 8px;
   box-sizing: border-box;
-  border-radius: 999px;
+  border-radius: 999px 2px 999px 2px;
   border: 1px solid var(--ck-line-strong);
 }
 .kr-pip[data-on="true"] {
@@ -166,6 +230,8 @@
   gap: 10px;
 }
 .kr-shelf-title {
+  padding-left: 10px;
+  border-left: 4px solid var(--ck-accent);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.06em;

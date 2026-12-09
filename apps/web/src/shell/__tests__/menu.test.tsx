@@ -107,6 +107,30 @@ it.each([gift, catalog])("神器选择打开菜单时保留选项，关闭后可
   expect(selection()?.textContent).toContain(relic.title);
 });
 
+it("新选择帧替换旧面板，卡片与列表只显示其一", async () => {
+  await mount("/session/demo/route", true);
+  const panels = () => Array.from(host.querySelectorAll("[data-story]"), (node) => node.getAttribute("data-story"));
+  const route = { ...routeFixture, event: "route", seq: 1 } as RouteFrame;
+  act(() => { frames.push(route); frames.push(gift); });
+  expect(panels()).toEqual(["encounter"]);
+
+  act(() => frames.push({ ...catalog, seq: 3 }));
+  expect(panels()).toEqual(["cards"]);
+
+  act(() => frames.push({
+    event: "choices", seq: 4, mission: 0, title: "战后军需补给", command: "reward", layout: "list", unit: false, refresh: null, options: [relic],
+  }));
+  expect(panels()).toEqual(["room"]);
+
+  act(() => frames.push({ event: "choices", seq: 5, mission: 0, title: "待领取物资", command: "collect", options: [relic] }));
+  expect(panels()).toEqual(["room"]);
+  expect(host.textContent).toContain("待领取物资");
+
+  act(() => frames.push({ ...route, seq: 6 }));
+  expect(panels()).toEqual([]);
+  expect(host.querySelector('[data-screen="route"]')).not.toBeNull();
+});
+
 it("星图 Esc 菜单与运行日志关窗后都保留原星图", async () => {
   await mount("/session/demo/route", true);
   act(() => frames.push({ ...routeFixture, event: "route", seq: 1 } as RouteFrame));

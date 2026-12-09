@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
 import { AssetImage, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
+import { inWebViewShell, openExternal } from "../../ui";
 import { showNotice } from "../../ui/notify";
 import { deck } from "./audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
@@ -230,7 +231,7 @@ export default function HomeScreen() {
       const wiki = `${import.meta.env.BASE_URL}wiki/index.html`;
       const response = await fetch(wiki, { method: "HEAD" });
       if (response.ok) {
-        window.open(wiki, "_blank", "noopener");
+        openExternal(wiki);
         return;
       }
     } catch {
@@ -275,7 +276,14 @@ export default function HomeScreen() {
     { key: "languages", tone: "row", zh: "语言", en: "Language", run: () => setPage("languages") },
     { key: "credits", tone: "row", zh: "制作", en: "Credits", run: () => setPage("credits") },
     { key: "settings", tone: "row", zh: "设置", en: "Settings", run: () => go("/settings") },
-    { key: "wiki", tone: "row", zh: "资料库", en: "Wiki", run: () => void openWiki() },
+    // 网页版开独立标签页；WebView2 外壳里没有标签页，交给外壳用系统浏览器打开
+    {
+      key: "wiki",
+      tone: "row",
+      zh: inWebViewShell() ? "在浏览器中打开资料库" : "在新标签页打开资料库",
+      en: inWebViewShell() ? "Open wiki in browser" : "Open wiki in a new tab",
+      run: () => void openWiki(),
+    },
     { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => window.close() },
   ];
 

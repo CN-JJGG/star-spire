@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import lobbyJson from "../../data/lobby-catalog.json";
 import { useCommanderStage } from "../../stage3d/CommanderStageProvider";
 import {
@@ -41,9 +42,6 @@ const GROUP_GAP = 14;
 const TOP_H = 134;
 /** 左下信息块里除信息面板外各行的合计高度（页签 / 按钮）。 */
 const BLOCK_FIXED_H = 90;
-/** 舞台太窄时收掉高度保住这个宽高比：模型是半身像，宽度不够肩膀会被裁掉。 */
-const STAGE_MIN_ASPECT = 0.9;
-
 function layoutMetrics() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -54,8 +52,8 @@ function layoutMetrics() {
   /** 信息面板按内容收高；内容比「名册区与开始按钮之间放得下的」还多时才在面板里滚动。 */
   const panelMax = Math.max(200, height - BAR_H - TOP_GAP - TOP_H - GROUP_GAP - BOTTOM - BLOCK_FIXED_H);
   const stageLeft = INSET + blockWidth + 20;
-  const stageHeight = Math.min(height - BAR_H, (width - stageLeft) / STAGE_MIN_ASPECT);
-  return { scale, width, height, blockWidth, panelMax, stageLeft, stageHeight };
+  // 舞台占满整屏高度（不再让出顶栏）：取景按容器宽高算，画布越矮模型越容易被上下裁掉
+  return { scale, width, height, blockWidth, panelMax, stageLeft };
 }
 
 function useLayoutMetrics() {
@@ -100,7 +98,7 @@ export function CommanderScreen({
   tab: SetupTab;
   /** 右上角显示的名字（index.tsx 已按「玩家名，否则指挥官名」算好）。 */
   player: string;
-  /** desktop_profile.json 的 avatar，缺省 raynor。 */
+  /** 本次旅程草稿的头像标识。 */
   avatar: string;
   modeLabel: string;
   difficultyLabel: string;
@@ -117,7 +115,7 @@ export function CommanderScreen({
   /** 页内浮窗（模式 / 难度 / 玩家资料）。 */
   children?: ReactNode;
 }) {
-  const { scale, width, height, blockWidth, panelMax, stageLeft, stageHeight } = useLayoutMetrics();
+  const { scale, width, height, blockWidth, panelMax, stageLeft } = useLayoutMetrics();
   const accent = ACCENT[officer?.Id ?? ""] ?? [92, 184, 255];
   const theme = accentOf(officer?.Id ?? "");
 
@@ -145,9 +143,19 @@ export function CommanderScreen({
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
     observer?.observe(el);
     window.addEventListener("resize", sync);
+    // 换屏动效那一层（.ss-screen-enter）用 transform 把整屏下移并缩放，占位节点的视口矩形会跟着变，
+    // 而 ResizeObserver 只看尺寸、不看 transform —— 动效结束时再量一次，否则舞台停在动效中途的位置。
+    const frame = el.closest(".ss-screen-enter");
+    const onEnd = (event: Event) => {
+      if (event.target === frame) sync();
+    };
+    frame?.addEventListener("animationend", onEnd);
+    const timer = window.setTimeout(sync, 400);
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", sync);
+      frame?.removeEventListener("animationend", onEnd);
+      window.clearTimeout(timer);
       stageSetRect(null);
     };
   }, [stageSetRect]);
@@ -175,12 +183,17 @@ export function CommanderScreen({
         ...(theme.ink ? { ["--ss-home-ink" as string]: theme.ink } : null),
       }}
     >
-      <AssetImage path="theme/Blizzard/coop-lobby-camera.jpg" fit="cover" className="ss-setup__sky" style={{ width: "100%", height: "100%" }} />
+      {/* 背景星空挂在 [data-main] 上（常驻舞台宿主也在那里）：叠放次序 = 星空 0 < 舞台 1 < 整屏 UI 2。
+          整屏 UI 由 .ss-screen-enter[data-screen-frame="setup"] 提到 2，舞台就不会再盖住介绍面板与页内浮窗。 */}
+      {createPortal(
+        <AssetImage path="theme/Blizzard/coop-lobby-camera.jpg" fit="cover" className="ss-setup__sky" style={{ width: "100%", height: "100%" }} />,
+        document.querySelector("[data-main]") ?? document.body,
+      )}
       {/* 3D 舞台的占位：常驻宿主（stage3d/CommanderStageProvider）按这个节点的视口矩形贴上来 */}
       <div
         ref={placeholder}
         className="ss-setup__stage"
-        style={{ left: stageLeft * scale, top: (height - stageHeight) * scale, width: (width - stageLeft) * scale, height: stageHeight * scale }}
+        style={{ left: stageLeft * scale, top: 0, width: (width - stageLeft) * scale, height: height * scale }}
       />
 
       <div className="ss-setup__canvas" style={{ width, height, transform: `scale(${scale})` }}>

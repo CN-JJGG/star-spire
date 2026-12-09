@@ -1,48 +1,62 @@
 /*
- * 54px 顶栏（RouteHud.cs:52-85 / BridgeWindow.xaml:53-87）—— 基座 + 六套指挥官皮肤。
+ * 54px 顶栏（RouteHud.cs:52-85 / BridgeWindow.xaml:53-87）—— 基座 + 种族设计语言 + 六套指挥官皮肤。
  *
- * 颜色字面量只在这个文件里；TopBar.tsx / ornaments.tsx 只给类名、data-skin 与 SVG 几何。
- * 与底栏（ui/dock.css）同一套语言：切角、刻线、主题色只出现在强调处；顶栏信息密度高，
- * 所以装饰全部压在底边 7px 的轨道带与中段的徽记里，不进内容区。
- *
+ * 颜色：组件只注入 --tb-accent（accentOf 的 rgb()）与 --tb-panel（阵营面板图）；其余一律由
+ *       --ck-* / --ss-* 令牌与主题色派生，这个文件里没有颜色字面量。
+ * 形状：没有手绘 SVG、没有位图贴皮，控件造型由 data-race 决定 ——
+ *   terran  —— 线条 + 硬边：直角、1px 实线、刻度、铆钉、条纹，不用圆角与柔光；
+ *   protoss —— 尖角朝外的 clip-path + 光滑高光 + 局部弧线；
+ *   zerg    —— 非对称：一侧圆一侧尖、环厚薄不均、装饰偏向一侧。
+ * 六套皮肤（data-skin）只换底板材质、轨道纹理与头像框；左右两栏始终等宽，中栏严格居中。
  * 皮肤与指挥官一一对应：raynor→terran、kerrigan→zerg、artanis→protoss、
  * mengsk→dominion、stukov→infested、dehaka→primal；认不出的指挥官不给 data-skin，顶栏退回基座。
- * 主题色 --tb-accent 由组件按 accentOf(commander) 注入（rgb() 写法），这里只派生。
  */
 
 .ss-tb {
-  --tb-accent: rgb(92, 184, 255);
-  --tb-accent-2: var(--tb-accent);
-  --tb-accent-soft: color-mix(in srgb, var(--tb-accent) 22%, transparent);
+  --tb-accent: var(--ss-home-accent);
+  --tb-white: var(--ss-tile-fg-selected);
+  --tb-panel: none;
+  --tb-accent-soft: color-mix(in srgb, var(--tb-accent) 20%, transparent);
   --tb-accent-line: color-mix(in srgb, var(--tb-accent) 62%, transparent);
-  --tb-accent-glow: color-mix(in srgb, var(--tb-accent) 38%, transparent);
-  --tb-bg-top: #0e2030;
-  --tb-bg-bottom: #07121c;
-  --tb-edge: #2e5470;
-  --tb-edge-soft: rgba(120, 176, 214, 0.3);
-  --tb-hi: rgba(190, 232, 255, 0.2);
-  --tb-sheen: rgba(255, 255, 255, 0.035);
-  --tb-tick: rgba(126, 178, 214, 0.26);
-  --tb-fg: #ecf6fc;
-  --tb-fg-dim: #98cae4;
-  --tb-btn-fg: #b9def3;
-  --tb-fg-mute: #6f8ea6;
-  --tb-gold: #f6d892;
-  --tb-neg: #ff8e82;
-  /* 填充必须**不透明**：环是整块铺底色再由 ::before 盖住中间，透明的填充会把环色漏出来 */
-  --tb-surface: #0d1d2b;
-  --tb-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)), var(--tb-surface);
-  --tb-fill-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06)), var(--tb-surface);
-  --tb-fill-down: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.12)), var(--tb-surface);
-  --tb-slot-fill: #071422;
+  --tb-accent-2: color-mix(in srgb, var(--tb-accent) 34%, var(--ck-fg));
+  --tb-bg-top: color-mix(in srgb, var(--tb-accent) 10%, var(--ck-bg));
+  --tb-bg-bottom: color-mix(in srgb, var(--tb-accent) 3%, var(--ck-bg));
+  --tb-edge: color-mix(in srgb, var(--tb-accent) 34%, var(--ss-hud-border));
+  --tb-edge-soft: color-mix(in srgb, var(--tb-accent) 26%, var(--ck-line-strong));
+  --tb-hi: color-mix(in srgb, var(--tb-white) 18%, transparent);
+  --tb-sheen: color-mix(in srgb, var(--tb-white) 4%, transparent);
+  --tb-tick: color-mix(in srgb, var(--tb-accent) 30%, transparent);
+  --tb-sep: color-mix(in srgb, var(--tb-accent) 36%, transparent);
+  --tb-fg: var(--ck-fg);
+  --tb-fg-dim: var(--ck-fg-dim);
+  --tb-btn-fg: color-mix(in srgb, var(--ck-fg) 82%, var(--tb-accent));
+  --tb-fg-mute: var(--ck-fg-mute);
+  --tb-fg-off: color-mix(in srgb, var(--ck-fg-mute) 72%, var(--ck-bg));
+  --tb-gold: var(--ss-credit-fg);
+  --tb-neg: var(--ss-credit-fg-negative);
+  --tb-surface: color-mix(in srgb, var(--tb-accent) 8%, var(--ck-bg));
+  --tb-slot-fill: color-mix(in srgb, var(--tb-accent) 6%, var(--ss-tile-bg));
+  /* 形状令牌：基座取中性值，三个种族各覆盖 */
   --tb-radius: 3px;
   --tb-clip: none;
-  --tb-rail-h: 6px;
+  --tb-slot-clip: none;
+  --tb-ring: 1px;
+  --tb-bar: 0px;
+  --tb-btn-px: 9px;
+  --tb-gloss: 9%;
+  --tb-band-h: 6px;
+  --tb-btn-h: 30px;
+  --tb-gap: 6px;
+  --tb-fill: linear-gradient(180deg, color-mix(in srgb, var(--tb-white) var(--tb-gloss), transparent), color-mix(in srgb, var(--tb-white) 2%, transparent)), var(--tb-surface);
+  --tb-fill-hover: linear-gradient(180deg, color-mix(in srgb, var(--tb-white) calc(var(--tb-gloss) + 9%), transparent), color-mix(in srgb, var(--tb-white) 6%, transparent)), var(--tb-surface);
+  --tb-fill-down: linear-gradient(180deg, color-mix(in srgb, var(--tb-white) 2%, transparent), color-mix(in srgb, var(--tb-white) calc(var(--tb-gloss) + 4%), transparent)), var(--tb-surface);
 
   position: relative;
   z-index: 2;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  column-gap: 18px;
   flex-shrink: 0;
   box-sizing: border-box;
   height: var(--ss-hud-height);
@@ -52,11 +66,12 @@
   font-family: var(--ss-font);
   background:
     radial-gradient(70% 170% at 0% 0%, var(--tb-accent-soft), transparent 70%),
+    radial-gradient(70% 170% at 100% 0%, var(--tb-accent-soft), transparent 70%),
     linear-gradient(180deg, var(--tb-bg-top), var(--tb-bg-bottom));
   border-bottom: 1px solid var(--tb-edge);
-  box-shadow: inset 0 1px 0 var(--tb-hi), inset 0 -10px 14px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 var(--tb-hi), inset 0 -10px 14px -10px color-mix(in srgb, var(--ck-bg) 60%, transparent);
 }
-/* 玻璃感：一道斜向的高光带 + 顶上薄薄一层受光 */
+/* 基座（无种族）：一道斜向高光 + 顶上薄薄一层受光 */
 .ss-tb::before {
   content: "";
   position: absolute;
@@ -64,34 +79,42 @@
   pointer-events: none;
   background:
     linear-gradient(100deg, transparent 0 34%, var(--tb-sheen) 44%, transparent 54%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 46%);
+    linear-gradient(180deg, color-mix(in srgb, var(--tb-white) 6%, transparent), transparent 46%);
 }
 
-/* ───── 分区：左（菜单 / 标题）· 中（军费 / 状态 / 徽记）· 右（工具） ───── */
+/* ───── 三栏：左 / 中（严格居中）/ 右 ───── */
 .ss-tb__zone {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
   min-width: 0;
+  gap: var(--tb-gap);
 }
-.ss-tb__left { flex: none; gap: 6px; }
-.ss-tb__center { flex: 1 1 auto; gap: 12px; margin: 0 16px; }
-.ss-tb__right { flex: none; gap: 6px; }
-/* 两侧各一条渐隐竖线，把三块分开 */
-.ss-tb__center::before,
+.ss-tb__left { justify-content: flex-start; }
+.ss-tb__center { justify-content: center; gap: 12px; }
+.ss-tb__right { justify-content: flex-end; }
+/* 工具钮与信息块之间的分隔线，左右各一条 */
+.ss-tb__sep {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: linear-gradient(180deg, transparent, var(--tb-sep) 18%, var(--tb-sep) 82%, transparent);
+}
+/* 中栏正下方一小段主题色刻线：把「军费在正中」钉在视觉上 */
 .ss-tb__center::after {
   content: "";
   position: absolute;
-  top: 9px;
-  bottom: 13px;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, var(--tb-edge-soft) 16%, var(--tb-edge-soft) 84%, transparent);
+  left: 50%;
+  bottom: -8px;
+  width: 96px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--tb-accent) 22%, var(--tb-accent) 78%, transparent);
 }
-.ss-tb__center::before { left: 0; }
-.ss-tb__center::after { right: 0; }
 
-/* ───── 环 + 填充：按钮 / 军费胶囊 / 支援格共用（切角与圆角都走这一套） ───── */
+/* ───── 环 + 填充：按钮 / 军费胶囊 / 支援格共用；环厚、造型都由种族令牌给 ───── */
 .ss-tb .ss-tb__btn,
 .ss-tb .ss-tb__pill,
 .ss-tb .ss-tb__slot {
@@ -103,77 +126,137 @@
   clip-path: var(--tb-clip);
   background: var(--_ring, var(--tb-edge-soft));
 }
+.ss-tb .ss-tb__slot {
+  clip-path: var(--tb-slot-clip);
+}
 .ss-tb .ss-tb__btn::before,
 .ss-tb .ss-tb__pill::before,
 .ss-tb .ss-tb__slot::before {
   content: "";
   position: absolute;
-  inset: 1px;
+  inset: var(--tb-ring);
   z-index: -1;
   border-radius: inherit;
   clip-path: inherit;
   background: var(--_fill, var(--tb-fill));
 }
 
+/* ───── 统一按钮：等高、图标 + 文字；悬停亮环、按下压暗、禁用不响应悬停 ───── */
 .ss-tb .ss-tb__btn {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  padding: 0 11px;
+  gap: 6px;
+  height: var(--tb-btn-h);
+  padding: 0 var(--tb-btn-px);
   margin: 0;
   color: var(--tb-btn-fg);
   font-family: var(--ss-font);
   font-size: 13px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   cursor: pointer;
   transition: color 140ms ease, background 140ms ease;
+}
+.ss-tb__btn-icon {
+  display: inline-flex;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--tb-fg-dim);
+  transition: color 140ms ease;
+}
+.ss-tb__btn-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .ss-tb .ss-tb__btn:hover:not(:disabled) {
   --_ring: var(--tb-accent-line);
   --_fill: var(--tb-fill-hover);
   color: var(--tb-fg);
 }
+.ss-tb .ss-tb__btn:hover:not(:disabled) .ss-tb__btn-icon {
+  color: var(--tb-accent);
+}
 .ss-tb .ss-tb__btn:active:not(:disabled) {
   --_fill: var(--tb-fill-down);
 }
-/* clip-path 会把 outline 一起切掉，焦点环改用 1px 的环本身 */
+/* clip-path 会把 outline 一起切掉，焦点环改用环本身 */
 .ss-tb .ss-tb__btn:focus-visible {
   --_ring: var(--tb-accent);
   color: var(--tb-fg);
 }
+.ss-tb .ss-tb__btn:focus-visible .ss-tb__btn-icon {
+  color: var(--tb-accent);
+}
+/* 禁用：去掉高光、环退到很淡、字与图标都哑掉——一眼看得出按不动 */
 .ss-tb .ss-tb__btn:disabled {
-  opacity: 0.45;
+  --_ring: color-mix(in srgb, var(--tb-edge-soft) 28%, transparent);
+  --_fill: var(--tb-surface);
+  color: var(--tb-fg-off);
   cursor: default;
+}
+.ss-tb .ss-tb__btn:disabled .ss-tb__btn-icon {
+  color: var(--tb-fg-off);
 }
 .ss-tb .ss-tb__btn[data-tone="accent"] {
   --_ring: var(--tb-accent-line);
   color: var(--tb-fg);
 }
+.ss-tb .ss-tb__btn[data-tone="accent"] .ss-tb__btn-icon {
+  color: var(--tb-accent);
+}
+/* 待领取：有存货才出现，环与填充都压上皮肤次色，六个皮肤里都跳得出来 */
 .ss-tb .ss-tb__btn[data-tone="gold"] {
-  --_ring: color-mix(in srgb, var(--tb-accent-2) 60%, transparent);
+  --_ring: color-mix(in srgb, var(--tb-accent-2) 78%, transparent);
+  --_fill: linear-gradient(180deg, color-mix(in srgb, var(--tb-accent-2) 22%, transparent), color-mix(in srgb, var(--tb-accent-2) 8%, transparent)), var(--tb-surface);
   color: var(--tb-accent-2);
+}
+.ss-tb .ss-tb__btn[data-tone="gold"] .ss-tb__btn-icon {
+  color: var(--tb-accent-2);
+}
+
+/* ───── 指挥官头像：真实美术。阵营面板（128² / 256² 九宫格）当框，里面是 80×96 的胸像 ───── */
+.ss-tb .ss-tb__portrait {
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  /* 切 19%（128² → 24px、256² → 48px），画 5px；round 铺边不拉伸。面板只当框，不当底板 */
+  border: 5px solid transparent;
+  border-image-source: var(--tb-panel);
+  border-image-slice: 19%;
+  border-image-width: 5px;
+  border-image-repeat: round;
+  background: var(--tb-slot-fill);
+}
+.ss-tb__portrait-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  object-position: 50% 12%;
 }
 
 /* ───── 标题块：存档名 + 航线行 ───── */
 .ss-tb__titles {
-  position: relative;
   min-width: 0;
-  max-width: 250px;
-  margin-left: 4px;
-  padding-left: 11px;
+  max-width: 300px;
 }
-.ss-tb__titles::before {
+/* 标题块底下一条主题色细线：给左栏一点分量，和右栏的支援格对望 */
+.ss-tb__titles::after {
   content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 2px;
-  height: 28px;
-  transform: translateY(-50%);
-  background: linear-gradient(180deg, transparent, var(--tb-accent) 28%, var(--tb-accent) 72%, transparent);
-  box-shadow: 0 0 8px var(--tb-accent-glow);
+  display: block;
+  height: 1px;
+  margin-top: 3px;
+  background: linear-gradient(90deg, var(--tb-accent-line), transparent);
 }
 .ss-tb__title,
 .ss-tb__sector {
@@ -199,8 +282,8 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 11px;
+  height: var(--tb-btn-h);
+  padding: 0 calc(var(--tb-btn-px) + 3px);
 }
 .ss-tb__pill-icon {
   width: 16px;
@@ -222,6 +305,7 @@
 .ss-tb__status {
   display: flex;
   min-width: 0;
+  max-width: 240px;
   align-items: center;
   gap: 7px;
   overflow: hidden;
@@ -244,23 +328,11 @@
   50% { opacity: 0.3; }
 }
 
-/* ───── 皮肤徽记：中段右侧的空位里，状态字一长就先让它缩没 ───── */
-.ss-tb__emblem {
-  flex: 0 1 120px;
-  min-width: 0;
-  height: 32px;
-  margin: 0 14px 0 auto;
-  overflow: hidden;
-  color: var(--tb-accent-2);
-  opacity: 0.72;
-}
-
 /* ───── 支援格 ───── */
 .ss-tb__gear {
   display: flex;
   flex: none;
   align-items: center;
-  margin: 0 6px 0 4px;
 }
 .ss-tb__gear-label {
   margin-right: 8px;
@@ -316,24 +388,26 @@
   bottom: 0;
   padding: 0 3px;
   border-radius: 2px 0 0 0;
-  background: rgba(4, 12, 20, 0.78);
-  color: #e0ffff;
+  background: color-mix(in srgb, var(--ck-bg) 80%, transparent);
+  color: var(--ss-npc-key-fg);
   font-size: 10px;
   line-height: 13px;
   pointer-events: none;
 }
 
-/* ───── 底边轨道带：1px 边线之上的 7px，刻度与皮肤纹理都落在这里 ───── */
-.ss-tb__rail {
+/* ───── 顶 / 底两条轨道带：各 6px，纹理只在两端最实、中段退淡，不进内容区 ───── */
+.ss-tb__rail,
+.ss-tb__top {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: var(--tb-rail-h);
+  height: var(--tb-band-h);
   pointer-events: none;
-  /* 纹理只在两端最实，中段退到很淡：内容区正下方不抢视线 */
-  mask-image: linear-gradient(90deg, #000 0 16%, rgba(0, 0, 0, 0.28) 38%, rgba(0, 0, 0, 0.28) 62%, #000 84%);
+  /* 遮罩只看 alpha：用 --ck-bg 的不透明度来写，文件里不留颜色字面量 */
+  mask-image: linear-gradient(90deg, var(--ck-bg) 0 16%, color-mix(in srgb, var(--ck-bg) 28%, transparent) 38%, color-mix(in srgb, var(--ck-bg) 28%, transparent) 62%, var(--ck-bg) 84%);
 }
+.ss-tb__rail { bottom: 0; }
+.ss-tb__top { top: 0; }
 .ss-tb__rail::before {
   content: "";
   position: absolute;
@@ -342,127 +416,186 @@
     repeating-linear-gradient(90deg, var(--tb-tick) 0 1px, transparent 1px 60px) 0 100% / 100% 4px no-repeat,
     repeating-linear-gradient(90deg, var(--tb-tick) 0 1px, transparent 1px 12px) 0 100% / 100% 2px no-repeat;
 }
-/* 铺满整条的线条装饰（骨刺 / 液面 / 藤），描边不随窗口宽度缩放 */
-.ss-tb__orn {
+
+/* ═════ 种族设计语言 ═════ */
+
+/* terran（雷诺 / 蒙斯克）：线条 + 硬边——直角、1px 实线、铆钉、条纹，不要圆角与柔光 */
+.ss-tb[data-race="terran"] {
+  --tb-radius: 0;
+  --tb-clip: none;
+  --tb-slot-clip: none;
+  --tb-ring: 1px;
+  --tb-bar: 0px;
+  --tb-btn-px: 9px;
+  --tb-gloss: 3%;
+  --tb-hi: color-mix(in srgb, var(--tb-white) 10%, transparent);
+}
+.ss-tb[data-race="terran"]::before {
+  background:
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--tb-accent-2) 17%, transparent) 0 3px, transparent 3px 8px) 0 0 / 120px 100% no-repeat,
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--tb-accent-2) 17%, transparent) 0 3px, transparent 3px 8px) 100% 0 / 120px 100% no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--tb-white) 5%, transparent), transparent 40%);
+}
+/* 每颗控件右上角一颗铆钉 */
+.ss-tb[data-race="terran"] .ss-tb__btn::after,
+.ss-tb[data-race="terran"] .ss-tb__pill::after,
+.ss-tb[data-race="terran"] .ss-tb__slot::after {
+  content: "";
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--tb-accent-2);
+  inset: 0;
   pointer-events: none;
+  background: radial-gradient(circle at calc(100% - 4px) 4px, var(--tb-accent-2) 0 1.1px, transparent 1.6px);
+  opacity: 0.8;
 }
 
-/* ───── 皮肤：terran（雷诺）—— 装甲铆钉 + 斜纹 ───── */
-.ss-tb[data-skin="terran"] {
-  --tb-bg-top: #1b2834;
-  --tb-bg-bottom: #0b131b;
-  --tb-edge: #566f82;
-  --tb-edge-soft: rgba(150, 178, 198, 0.38);
-  --tb-surface: #182430;
-  --tb-accent-2: #a9bfcf;
+/* protoss（阿塔尼斯）：尖角朝外 + 光滑高光 + 局部弧线 */
+.ss-tb[data-race="protoss"] {
   --tb-radius: 0;
-  --tb-clip: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+  --tb-clip: polygon(0 50%, 7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%);
+  --tb-slot-clip: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  --tb-ring: 1px;
+  --tb-bar: 0px;
+  --tb-btn-px: 12px;
+  --tb-gloss: 26%;
+}
+/* 局部弧线：底边两角各一段四分之一圆弧（左右对称），线宽 2px，不做成大面积的光斑 */
+.ss-tb[data-race="protoss"]::before {
+  background:
+    radial-gradient(circle at 0 100%, transparent 40px, color-mix(in srgb, var(--tb-accent-2) 40%, transparent) 41px 43px, transparent 44px),
+    radial-gradient(circle at 100% 100%, transparent 40px, color-mix(in srgb, var(--tb-accent-2) 40%, transparent) 41px 43px, transparent 44px),
+    linear-gradient(180deg, color-mix(in srgb, var(--tb-white) 9%, transparent), transparent 46%);
+}
+/* 顶上的一道弧形高光 */
+.ss-tb[data-race="protoss"] .ss-tb__btn::after,
+.ss-tb[data-race="protoss"] .ss-tb__pill::after,
+.ss-tb[data-race="protoss"] .ss-tb__slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 0%, color-mix(in srgb, var(--tb-white) 24%, transparent), transparent 62%);
+}
+
+/* zerg（凯瑞甘 / 斯托科夫 / 德哈卡）：非对称——左圆右尖、环左厚右薄、装饰偏向左侧 */
+.ss-tb[data-race="zerg"] {
+  --tb-radius: 12px 2px 2px 12px;
+  --tb-clip: none;
+  /* 支援格：切角也放在左侧，和环、强调条、圆角同一侧 */
+  --tb-slot-clip: polygon(11px 0, 100% 0, 100% 100%, 0 100%, 0 11px);
+  --tb-ring: 2px 1px 1px 2px;
+  --tb-bar: 2px;
+  --tb-btn-px: 11px;
+  --tb-gloss: 13%;
+}
+/* 底板只在最左侧留一点生物膜的辉光：非对称做在控件里，整条栏的左右重量仍然对称 */
+.ss-tb[data-race="zerg"]::before {
+  background:
+    radial-gradient(16% 200% at 0% 50%, color-mix(in srgb, var(--tb-accent) 16%, transparent), transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tb-white) 5%, transparent), transparent 46%);
+}
+/* 左侧一条强调条；空格子没有 */
+.ss-tb[data-race="zerg"] .ss-tb__btn::after,
+.ss-tb[data-race="zerg"] .ss-tb__pill::after,
+.ss-tb[data-race="zerg"] .ss-tb__slot[data-filled]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: var(--tb-bar);
+  pointer-events: none;
+  background: var(--tb-accent);
+}
+/* 轨道纹理也偏向左侧 */
+.ss-tb[data-race="zerg"] .ss-tb__rail,
+.ss-tb[data-race="zerg"] .ss-tb__top {
+  mask-image: linear-gradient(90deg, var(--ck-bg) 0 26%, color-mix(in srgb, var(--ck-bg) 50%, transparent) 48%, color-mix(in srgb, var(--ck-bg) 22%, transparent) 100%);
+}
+
+/* ═════ 六套皮肤：底板材质、轨道纹理、头像框 ═════ */
+
+/* terran（雷诺）—— 钢板 + 铆钉 + 斜纹 */
+.ss-tb[data-skin="terran"] {
+  --tb-accent-2: color-mix(in srgb, var(--tb-accent) 30%, var(--ck-fg-mute));
+  --tb-panel: none;
 }
 .ss-tb[data-skin="terran"] .ss-tb__rail {
   background:
     radial-gradient(circle at 8px 50%, var(--tb-accent-2) 0 1.2px, transparent 1.8px) 0 0 / 48px 100% repeat-x,
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--tb-accent-2) 15%, transparent) 0 2px, transparent 2px 7px);
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--tb-accent-2) 16%, transparent) 0 2px, transparent 2px 7px);
+}
+.ss-tb[data-skin="terran"] .ss-tb__top {
+  background:
+    radial-gradient(circle at 48px 50%, color-mix(in srgb, var(--tb-accent-2) 70%, transparent) 0 1.3px, transparent 1.9px) 0 0 / 96px 100% repeat-x,
+    linear-gradient(180deg, color-mix(in srgb, var(--tb-accent-2) 18%, transparent), transparent);
 }
 
-/* ───── 皮肤：zerg（凯瑞甘）—— 骨刺 + 生物膜 ───── */
-.ss-tb[data-skin="zerg"] {
-  --tb-bg-top: #1c1328;
-  --tb-bg-bottom: #0d0915;
-  --tb-edge: #6d4b8a;
-  --tb-edge-soft: rgba(196, 150, 236, 0.36);
-  --tb-surface: #1a1125;
-  --tb-accent-2: #e4d6f4;
-  --tb-radius: 10px 3px 10px 3px;
-  --tb-tick: transparent;
+/* dominion（蒙斯克）—— 皇冠金线 */
+.ss-tb[data-skin="dominion"] {
+  --tb-accent-2: var(--ck-gold);
+  --tb-edge: color-mix(in srgb, var(--ck-gold) 46%, var(--ss-hud-border));
+  --tb-edge-soft: color-mix(in srgb, var(--ck-gold) 42%, transparent);
+  --tb-sep: color-mix(in srgb, var(--ck-gold) 40%, transparent);
 }
-.ss-tb[data-skin="zerg"] .ss-tb__rail {
-  /* 生物膜：一串鼓包，中段也留一半（骨刺本身不遮罩） */
-  mask-image: linear-gradient(90deg, #000 0 20%, rgba(0, 0, 0, 0.55) 40%, rgba(0, 0, 0, 0.55) 60%, #000 80%);
+.ss-tb[data-skin="dominion"] .ss-tb__rail {
   background:
-    radial-gradient(120% 150% at 30% 130%, color-mix(in srgb, var(--tb-accent) 46%, transparent), transparent 62%) 0 0 / 180px 100% repeat-x,
-    radial-gradient(90% 120% at 75% 140%, color-mix(in srgb, var(--tb-accent-2) 26%, transparent), transparent 60%) 0 0 / 180px 100% repeat-x,
-    linear-gradient(180deg, transparent, color-mix(in srgb, var(--tb-accent) 24%, transparent));
+    linear-gradient(90deg, transparent, var(--tb-accent-2) 12%, var(--tb-accent-2) 88%, transparent) 0 100% / 100% 1px no-repeat,
+    linear-gradient(to bottom right, transparent 50%, color-mix(in srgb, var(--tb-accent-2) 34%, transparent) 50%) 0 100% / 4px 4px repeat-x,
+    linear-gradient(to top right, color-mix(in srgb, var(--tb-accent-2) 34%, transparent) 50%, transparent 50%) 4px 100% / 4px 4px repeat-x;
+}
+.ss-tb[data-skin="dominion"] .ss-tb__top {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tb-accent-2) 50%, transparent) 12%, color-mix(in srgb, var(--tb-accent-2) 50%, transparent) 88%, transparent) 0 0 / 100% 1px no-repeat;
 }
 
-/* ───── 皮肤：protoss（阿塔尼斯）—— 水晶 + 光刃 ───── */
-.ss-tb[data-skin="protoss"] {
-  --tb-bg-top: #102544;
-  --tb-bg-bottom: #071226;
-  --tb-edge: #4d83b6;
-  --tb-edge-soft: rgba(126, 204, 255, 0.44);
-  --tb-surface: #0e203b;
-  --tb-accent-2: #cfeeff;
-  --tb-radius: 0;
-  --tb-clip: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  --tb-tick: transparent;
-}
-.ss-tb[data-skin="protoss"]::before {
-  background:
-    linear-gradient(112deg, transparent 0 61.6%, color-mix(in srgb, var(--tb-accent-2) 22%, transparent) 62.1%, transparent 62.6%),
-    linear-gradient(112deg, transparent 0 62.1%, color-mix(in srgb, var(--tb-accent-2) 10%, transparent) 62.6%, transparent 64.4%),
-    linear-gradient(100deg, transparent 0 34%, var(--tb-sheen) 44%, transparent 54%);
-}
+/* protoss（阿塔尼斯）—— 水晶 + 光刃 */
 .ss-tb[data-skin="protoss"] .ss-tb__rail {
   background:
     linear-gradient(90deg, transparent, var(--tb-accent-2) 16%, var(--tb-accent-2) 40%, transparent 68%) 0 100% / 100% 1px no-repeat,
     repeating-linear-gradient(45deg, color-mix(in srgb, var(--tb-accent-2) 24%, transparent) 0 1px, transparent 1px 10px);
 }
-
-/* ───── 皮肤：dominion（蒙斯克）—— 皇冠金线 ───── */
-.ss-tb[data-skin="dominion"] {
-  --tb-bg-top: #2b1318;
-  --tb-bg-bottom: #12090c;
-  --tb-edge: #8d6c36;
-  --tb-edge-soft: rgba(222, 184, 98, 0.46);
-  --tb-surface: #251014;
-  --tb-accent-2: #e6c46e;
-  --tb-radius: 0;
-  --tb-tick: transparent;
-}
-.ss-tb[data-skin="dominion"] .ss-tb__rail {
+.ss-tb[data-skin="protoss"] .ss-tb__top {
   background:
-    linear-gradient(90deg, transparent, var(--tb-accent-2) 12%, var(--tb-accent-2) 88%, transparent) 0 100% / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--tb-accent-2) 45%, transparent) 12%, color-mix(in srgb, var(--tb-accent-2) 45%, transparent) 88%, transparent) 0 calc(100% - 3px) / 100% 1px no-repeat,
-    linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--tb-accent-2) 34%, transparent) 50%) 0 0 / 4px 4px repeat-x,
-    linear-gradient(45deg, color-mix(in srgb, var(--tb-accent-2) 34%, transparent) 50%, transparent 50%) 4px 0 / 4px 4px repeat-x;
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--tb-accent-2) 70%, transparent) 30%, color-mix(in srgb, var(--tb-accent-2) 70%, transparent) 70%, transparent) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--tb-accent-2) 14%, transparent) 0 1px, transparent 1px 10px);
 }
 
-/* ───── 皮肤：infested（斯托科夫）—— 培养液 + 菌丝 ───── */
+/* zerg（凯瑞甘）—— 骨刺 + 生物膜 */
+.ss-tb[data-skin="zerg"] .ss-tb__rail {
+  background:
+    linear-gradient(to bottom right, transparent 50%, color-mix(in srgb, var(--tb-accent-2) 62%, transparent) 50%) 0 100% / 7px 6px repeat-x,
+    linear-gradient(to top right, color-mix(in srgb, var(--tb-accent-2) 62%, transparent) 50%, transparent 50%) 7px 100% / 7px 6px repeat-x,
+    linear-gradient(to bottom right, transparent 50%, color-mix(in srgb, var(--tb-accent-2) 34%, transparent) 50%) 5px 100% / 5px 3px repeat-x,
+    linear-gradient(to top right, color-mix(in srgb, var(--tb-accent-2) 34%, transparent) 50%, transparent 50%) 10px 100% / 5px 3px repeat-x,
+    radial-gradient(120% 150% at 30% 130%, color-mix(in srgb, var(--tb-accent) 46%, transparent), transparent 62%) 0 0 / 180px 100% repeat-x,
+    linear-gradient(180deg, transparent, color-mix(in srgb, var(--tb-accent) 24%, transparent));
+}
+.ss-tb[data-skin="zerg"] .ss-tb__top {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tb-accent) 12%, transparent), transparent);
+}
+
+/* infested（斯托科夫）—— 培养液 + 菌丝 */
 .ss-tb[data-skin="infested"] {
-  --tb-bg-top: #1b1628;
-  --tb-bg-bottom: #0a1517;
-  --tb-edge: #5a6a92;
-  --tb-edge-soft: rgba(156, 176, 226, 0.38);
-  --tb-surface: #17132a;
-  --tb-accent-2: #8fe6cf;
-  --tb-radius: 13px;
-  --tb-tick: transparent;
+  --tb-accent-2: color-mix(in srgb, var(--tb-accent) 42%, var(--ss-primal-jade));
 }
 .ss-tb[data-skin="infested"] .ss-tb__rail {
   background:
     radial-gradient(circle at 14px 62%, color-mix(in srgb, var(--tb-accent-2) 60%, transparent) 0 1.7px, transparent 2.2px) 0 0 / 64px 100% repeat-x,
     radial-gradient(circle at 38px 34%, color-mix(in srgb, var(--tb-accent-2) 44%, transparent) 0 1.1px, transparent 1.6px) 0 0 / 96px 100% repeat-x,
-    linear-gradient(180deg, transparent 28%, color-mix(in srgb, var(--tb-accent-2) 22%, transparent));
+    radial-gradient(circle at 50% 100%, transparent 6px, color-mix(in srgb, var(--tb-accent-2) 55%, transparent) 6px 7px, transparent 7px) 0 0 / 14px 100% repeat-x,
+    linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--tb-accent-2) 22%, transparent));
 }
 
-/* ───── 皮肤：primal（德哈卡）—— 骨与藤 ───── */
+/* primal（德哈卡）—— 骨与藤 */
 .ss-tb[data-skin="primal"] {
-  --tb-bg-top: #17220f;
-  --tb-bg-bottom: #0a1207;
-  --tb-edge: #5e7a39;
-  --tb-edge-soft: rgba(176, 204, 124, 0.4);
-  --tb-surface: #141d0e;
-  --tb-accent-2: #dccba4;
-  --tb-radius: 8px 2px 8px 2px;
+  --tb-accent-2: var(--ss-primal-mint);
 }
 .ss-tb[data-skin="primal"] .ss-tb__rail {
   background:
     radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--tb-accent-2) 75%, transparent) 0 1.5px, transparent 2.1px) 0 0 / 32px 100% repeat-x,
     linear-gradient(90deg, transparent, color-mix(in srgb, var(--tb-accent-2) 36%, transparent) 14%, color-mix(in srgb, var(--tb-accent-2) 36%, transparent) 86%, transparent) 0 100% / 100% 2px no-repeat;
+}
+.ss-tb[data-skin="primal"] .ss-tb__top {
+  background:
+    radial-gradient(circle at 24px 3px, color-mix(in srgb, var(--tb-accent-2) 50%, transparent) 0 1.3px, transparent 1.9px) 0 0 / 48px 100% repeat-x,
+    radial-gradient(circle at 50% 0, transparent 5px, color-mix(in srgb, var(--tb-accent-2) 40%, transparent) 5px 6.5px, transparent 6.5px) 0 0 / 20px 100% repeat-x;
 }

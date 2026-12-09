@@ -654,6 +654,132 @@
   background: radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), rgba(6, 13, 21, 0.76) 60%);
 }
 
+/* ───── 种族语言：异虫 —— 非对称 ─────
+   一侧切角 / 缺口、边框粗细不均、角半径一侧圆一侧尖、装饰偏向一侧；不左右镜像。 */
+
+/* 孢子囊：连着血管的左端粗边 + 圆，右端细边 + 尖 */
+.pm-pod {
+  border-width: 1px 1px 1px 4px;
+  border-radius: 28px 6px 4px 22px / 22px 4px 6px 26px;
+}
+
+/* 培养囊：左、下两边厚，右上角开一个斜缺口 */
+.pm-sac-vessel {
+  border-width: 3px 1px 4px 2px;
+  border-radius: 48px 12px 34px 40px / 40px 12px 34px 46px;
+  -webkit-mask-image: linear-gradient(225deg, transparent 26px, #000 27px);
+  mask-image: linear-gradient(225deg, transparent 26px, #000 27px);
+}
+
+/* 工坊：左侧一道粗边，左上角切掉 */
+.pm-helix {
+  border-width: 1px 1px 1px 4px;
+  border-radius: 8px 26px 18px 30px / 8px 22px 18px 30px;
+  -webkit-mask-image: linear-gradient(135deg, transparent 20px, #000 21px);
+  mask-image: linear-gradient(135deg, transparent 20px, #000 21px);
+}
+
+/* 基因格：一侧圆一侧尖，边框也不均匀 */
+.pm-cell-btn {
+  border-width: 2px 1px 1px 2px;
+  border-radius: 50% 44% 52% 4% / 46% 52% 50% 4%;
+}
+
+/* 祭坛条：下边厚，右下角切掉 */
+.pm-heart {
+  border-width: 1px 1px 3px 2px;
+  border-radius: 10px 28px 24px 30px / 10px 24px 28px 30px;
+  -webkit-mask-image: linear-gradient(315deg, transparent 16px, #000 17px);
+  mask-image: linear-gradient(315deg, transparent 16px, #000 17px);
+}
+
+/* 科技页：左上角切得更大 */
+.pm-market {
+  border-width: 3px 1px 3px 2px;
+  border-radius: 10px 38px 30px 42px / 10px 34px 30px 40px;
+  -webkit-mask-image: linear-gradient(135deg, transparent 30px, #000 31px);
+  mask-image: linear-gradient(135deg, transparent 30px, #000 31px);
+}
+
+/* 血管：右下那一支流得慢一点，两支不同步；整体加粗一档 */
+.pm-vein-slow {
+  animation-duration: 9s;
+}
+.pm-vein-base,
+.pm-vein {
+  stroke-width: 3.5;
+}
+/* 右侧那几根短肋更淡：左右不是一套东西 */
+.pm-rib-thin {
+  opacity: 0.15;
+}
+/* 选中的孢子囊朝血管探出去一截，左边更粗 */
+.pm-pod[aria-current="true"] {
+  transform: translateX(8px);
+  border-left-width: 6px;
+}
+/* 星球块：右下角切掉 */
+.pm-world {
+  -webkit-mask-image: linear-gradient(315deg, transparent 18px, #000 19px);
+  mask-image: linear-gradient(315deg, transparent 18px, #000 19px);
+}
+
+/* ───── 上一轮保留的排布：泽鲁斯星球与立绘 ───── */
+.pm-world {
+  position: relative;
+  height: 108px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px 22px 14px 24px / 8px 18px 14px 22px;
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.4);
+  border-left-width: 4px;
+}
+.pm-world-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+}
+.pm-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 13, 21, 0.1) 20%, rgba(6, 13, 21, 0.9));
+}
+.pm-world-name {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ck-fg);
+  text-shadow: 0 0 12px rgba(var(--ck-accent-rgb), 0.6);
+}
+
+/* 核心骨板：左边站着德哈卡的全身立绘，左侧切角更大；立绘与文字并排，不撑高 */
+.pm-bone {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  border-width: 1px 1px 1px 4px;
+  clip-path: polygon(0 18px, 22px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 6px), calc(100% - 8px) 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.pm-bone-art {
+  flex: 0 0 176px;
+  min-height: 0;
+  margin: -10px 0 -12px;
+}
+.pm-bone-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 /* ───── 窄窗 ───── */
 @media (max-width: 1100px) {
   .pm-stage {

@@ -1,0 +1,133 @@
+{
+  "event": "briefing",
+  "sources": [
+    "基线源代码/Archipelago/session.py:209-226",
+    "基线源代码/Backend/slay_mission_briefing.py:51-93",
+    "基线源代码/Desktop/BattleUI/effects.py:14-152",
+    "基线源代码/Backend/slay_mission_briefing.py:25-48",
+    "基线源代码/Desktop/BridgeWindow.xaml.cs:94-96"
+  ],
+  "preview": false,
+  "mission": 1011,
+  "title": "贝尔石之战",
+  "english": "The Devil's Playground",
+  "world": "贝尔石之战 (Terran)",
+  "canSkip": false,
+  "floorToken": -1,
+  "race": "人类",
+  "sector": "玛·萨拉",
+  "floor": 3,
+  "difficulty": "困难",
+  "kind": "高危战斗",
+  "reward": 520,
+  "credits": {
+    "base": 400,
+    "severity": 2,
+    "factor": 50,
+    "adjustment": 70
+  },
+  "factors": [
+    {
+      "name": "虚空诅咒",
+      "status": "诅咒",
+      "blessing": false,
+      "severity": 0,
+      "icon": "/assets/icons/voidrifts_coop.png",
+      "description": "埃蒙察觉到了你....并且加强了警备"
+    },
+    {
+      "name": "敌方增援",
+      "description": "敌方每隔 120 秒获得一支增援部队。",
+      "icon": "/assets/icons/btn-upgrade-zerg-groundarmorlevel1.png",
+      "status": "诅咒",
+      "blessing": false,
+      "severity": 2
+    },
+    {
+      "name": "迅捷之赐",
+      "description": "本关我军移动速度 +15%。",
+      "icon": "/assets/icons/btn-upgrade-protoss-groundarmorlevel1.png",
+      "status": "祝福",
+      "blessing": true,
+      "severity": 0
+    }
+  ],
+  "equipment": [
+    {
+      "name": "轻型护甲",
+      "description": "本关全军护甲 +1。",
+      "icon": "/assets/icons/btn-upgrade-terran-armorlevel1.png",
+      "status": "本关生效",
+      "count": 1,
+      "kind": "potion::"
+    },
+    {
+      "name": "超级大和炮",
+      "description": "开场即拥有 1 艘超级大和舰。",
+      "icon": "/assets/icons/btn-upgrade-terran-shipplatinglevel1.png",
+      "status": "本关生效",
+      "count": 1,
+      "kind": "relic::"
+    }
+  ],
+  "events": [
+    {
+      "event": "巨大的蛇形生物",
+      "id": "snake_enemy",
+      "lifetime": "permanent",
+      "affects_battle": true,
+      "description": "敌方所有单位生命值、伤害和护甲永久 +5%。",
+      "option": "咬它一口"
+    }
+  ],
+  "checkpoints": [
+    [
+      {
+        "id": 90001011,
+        "objective": "完成任务：贝尔石之战",
+        "reward": "超级大和炮：设计图",
+        "checked": false,
+        "type": "VICTORY"
+      },
+      {
+        "id": 90001012,
+        "objective": "胜利时持有 1000 军费以上",
+        "reward": "PROGRESSION::贝石测试",
+        "checked": false,
+        "type": "VICTORY_CACHE"
+      }
+    ],
+    [
+      {
+        "id": 90001021,
+        "objective": "摧毁 3 处虫巢",
+        "reward": "医疗补给：强化血清",
+        "checked": true,
+        "type": "SECONDARY"
+      },
+      {
+        "id": 90001022,
+        "objective": "营救全部 6 名幸存者",
+        "reward": "速效兴奋剂：连续注射",
+        "checked": false,
+        "type": "SECONDARY"
+      }
+    ],
+    [
+      {
+        "id": 90001031,
+        "objective": "12 分钟内完成",
+        "reward": "人族的钢铁意志",
+        "checked": false,
+        "type": "CHALLENGE"
+      },
+      {
+        "id": 90001032,
+        "objective": "零单位阵亡",
+        "reward": "母舰：设计图",
+        "checked": false,
+        "type": "MASTERY"
+      }
+    ]
+  ]
+}

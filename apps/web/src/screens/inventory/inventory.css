@@ -1,0 +1,260 @@
+/* 军备库 —— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类，种族造型由作用域根上的 [data-race] 决定。 */
+
+.iv-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  padding: 12px 18px;
+}
+.iv-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.iv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.iv-tips {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  color: var(--ck-fg-mute);
+}
+
+.iv-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* 消耗品+遗物 / 器官+基因 / 科技+战斗效果 同排；单位独占一整排（它带关联科技，最宽）。 */
+.iv-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1180px) {
+  .iv-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.iv-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.iv-empty {
+  min-height: 96px;
+}
+
+/* 一条货架：外层只负责可点与键盘可达，视觉全交给共享 Card */
+.iv-row {
+  display: block;
+  min-width: 0;
+  border-radius: var(--ck-radius);
+  outline: none;
+}
+.iv-row[role="button"] {
+  cursor: pointer;
+}
+.iv-row:focus-visible {
+  outline: 2px solid rgba(var(--ck-accent-rgb), 0.75);
+  outline-offset: 2px;
+}
+.iv-card {
+  height: 100%;
+}
+.iv-body {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+.iv-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* 非单位卡：图标与名称在左、说明在右，宽屏才分两列（窄屏叠回一列） */
+@media (min-width: 1101px) {
+  .iv-row-flat .iv-body {
+    grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.5fr);
+  }
+  .iv-row-flat .iv-desc {
+    margin-top: 0;
+  }
+}
+/* 单位卡：说明在左、关联科技在右（宽屏），窄屏才叠回一列 */
+@media (min-width: 1101px) {
+  .iv-row-unit .iv-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  }
+  .iv-row-unit .iv-related {
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 16px;
+    border-top: 0;
+    border-left: 1px solid var(--ck-line);
+  }
+}
+.iv-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.iv-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.iv-name {
+  font-size: 15px;
+}
+.iv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--ck-fg-dim);
+}
+
+/* 遗物进度（inventory.py:45 的 counter 是 current/target） */
+.iv-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.iv-progress-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ck-gold);
+  white-space: nowrap;
+}
+.iv-progress .ck-meter {
+  flex: 1;
+}
+
+/* 单位卡那排关联科技：名字 + 已获得 / 未获得，不再是一对看不懂的小图标 */
+.iv-related {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ck-line);
+}
+.iv-related-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ck-fg-dim);
+}
+.iv-related-head b {
+  font-weight: 700;
+  color: var(--ck-accent);
+}
+.iv-related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.iv-tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface-2);
+}
+.iv-tech[data-owned="true"] {
+  border-color: rgba(var(--ck-accent-rgb), 0.5);
+}
+/* 未获得：Market.cs:123-124 —— 转灰只作用在位图上 */
+.iv-tech[data-owned="false"] .ck-icon img {
+  filter: grayscale(1);
+  opacity: 0.62;
+}
+.iv-tech-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.iv-hint {
+  font-size: 11.5px;
+  color: var(--ck-fg-mute);
+}
+
+/* 就地上下文菜单（Bag.cs:148-158）：无标题、不遮暗整屏 */
+.iv-menu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.iv-menu {
+  position: fixed;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 176px;
+  padding: 6px;
+  border: 1px solid var(--ck-line-strong);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface-3);
+  box-shadow: var(--ck-shadow);
+}
+
+/* 遗物 / 消耗品详情浮窗（Bag.cs:133-146） */
+.iv-details {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  margin: 18px;
+  max-width: 480px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+.iv-details-text {
+  margin-top: 0;
+  text-align: left;
+  font-size: 14px;
+  color: var(--ck-fg);
+  justify-self: stretch;
+}
+
+/* ───── 种族语言落在本页自己的控件上 ───── */
+/* 泰伦：直角硬边 */
+[data-race="terran"] .iv-tech,
+[data-race="terran"] .iv-menu {
+  border-radius: 0;
+}
+/* 星灵：硬边 + 表面光滑（顶上一道高光） */
+[data-race="protoss"] .iv-tech {
+  border-radius: 0;
+  border-color: var(--ck-line-strong);
+  background: var(--ck-race-sheen), var(--ck-surface-2);
+}
+[data-race="protoss"] .iv-menu {
+  border-radius: 0;
+}
+/* 异虫：非对称 —— 一侧圆一侧尖、边框粗细不均 */
+[data-race="zerg"] .iv-tech {
+  border-width: 1px 2px 2px 1px;
+  border-radius: 10px 2px 10px 2px;
+}
+[data-race="zerg"] .iv-menu {
+  border-width: 1px 2px 2px 1px;
+  border-radius: 14px 2px 14px 2px;
+}

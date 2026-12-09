@@ -1,32 +1,28 @@
-import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from "react";
+import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { HudProvider } from "./hud";
 import { Button as MonoButton } from "./monohud";
-import { DockBtnArt, DockCap, DockSep, type DockSkin } from "./dock/skins";
+import type { DockSkin } from "./dock/skins";
 import "./dock.css";
 
 /**
  * 局内底栏（RaceDock，RouteHud.cs:14-22 / BridgeWindow.xaml:466-470）—— 开始游戏后切功能分区的那一排导航键。
  *
- * 骨架是 monohud 的 Button，细节照 monohud demo 的做法叠（vendor/monohud/apps/demo/src/Bridge.tsx:342-376）：
- * 按钮两侧夹分隔条（只在选中时点亮）、每颗带序号微标签、detail="full" 的按钮刻线。
- * 顶栏与各屏的贴皮按钮、主菜单的 HudButton 都没有这三样，所以这一排和它们一眼能分开。
+ * 一颗导航键 = 文案：名字在上、序号在下，整组居中。骨架是 monohud 的 Button（切角底板、锁定角标、
+ * 焦点与禁用态都归它），这里只给尺寸与由主题色派生的颜色。
  *
- * 每个槽位都是「分隔条 + 按钮 + 分隔条」，按钮四角同切、刻线左右镜像 —— 槽位与按钮都中心对称，
- * 选中态换了也只是点亮哪一对分隔条，尺寸不跳。
+ * 整条严格左右对称：外框居中、每颗等宽、格与格之间只有一条居中的分隔线、两端不画任何装饰，
+ * 外框底纹一律以中心轴镜像（见 dock/skins.css）。
  *
- * 皮肤（skin，六套，见 ./dock/skins.tsx）只换造型与装饰：外框两端的「耳」、分隔图形、按钮底板上的纹样，
- * 以及四角的切法与底板颜色。尺寸、命中区、序号位置、选中态语义六套完全一致。
- * 皮肤由 DockBar 透过 context 发给每一颗 DockButton（调用方不用逐颗传）。
+ * 皮肤（skin，六套，见 ./dock/skins.css）只换造型：外框底纹、底板切角与底纹、分隔、选中态。
+ * 尺寸、命中区、序号位置、选中态语义六套完全一致。
  */
 
 const cx = (...values: (string | false | null | undefined)[]) => values.filter(Boolean).join(" ");
 
-const SkinContext = createContext<DockSkin | null>(null);
-
 export interface DockButtonProps extends Omit<ComponentProps<"button">, "children"> {
-  /** 行首序号，如 "01" */
+  /** 序号，如 "01" */
   index: ReactNode;
-  /** 当前停在这一屏：实心主题色 + 两侧分隔条点亮 */
+  /** 当前停在这一屏：实心主题色 */
   active?: boolean;
   children: ReactNode;
 }
@@ -36,10 +32,8 @@ export const DockButton = forwardRef<HTMLButtonElement, DockButtonProps>(functio
   { index, active, className, children, ...props },
   ref,
 ) {
-  const skin = useContext(SkinContext);
   return (
     <span className="ss-dock__cell" data-active={active ? "" : undefined}>
-      <DockSep skin={skin} />
       <MonoButton
         ref={ref}
         variant={active ? "primary" : "secondary"}
@@ -47,11 +41,11 @@ export const DockButton = forwardRef<HTMLButtonElement, DockButtonProps>(functio
         aria-current={active ? "page" : undefined}
         {...props}
       >
-        <DockBtnArt skin={skin} />
-        <span className="ss-dock-btn__idx">{index}</span>
-        <span className="ss-dock-btn__label">{children}</span>
+        <span className="ss-dock-btn__text">
+          <span className="ss-dock-btn__label">{children}</span>
+          <span className="ss-dock-btn__idx">{index}</span>
+        </span>
       </MonoButton>
-      <DockSep skin={skin} />
     </span>
   );
 });
@@ -81,13 +75,9 @@ export function DockBar({ maxWidth, accent, ink, skin, className, style, childre
       }}
     >
       <HudProvider className="ss-dock__hud" detail="full">
-        <SkinContext.Provider value={skin ?? null}>
-          <div className="ss-dock__frame" style={{ maxWidth }}>
-            {skin && <DockCap skin={skin} side="l" />}
-            {children}
-            {skin && <DockCap skin={skin} side="r" />}
-          </div>
-        </SkinContext.Provider>
+        <div className="ss-dock__frame" style={{ maxWidth }}>
+          {children}
+        </div>
       </HudProvider>
     </div>
   );

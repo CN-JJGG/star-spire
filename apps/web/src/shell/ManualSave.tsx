@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "../session/client";
 import { useFrames } from "../session/store";
-import { DefaultAction, overlay } from "../ui";
+import { HudButton, HudField, HudInput, overlay } from "../ui";
+import "./manualSave.css";
 
 /**
  * SaveBrowser.cs:29-42 —— 手动存档浮窗。
@@ -34,39 +35,37 @@ export function ManualSaveBridge() {
 }
 
 function ManualSaveBody({ suggested, onSave, onCancel }: { suggested: string; onSave: (name: string) => void; onCancel: () => void }) {
-  const input = useRef<HTMLInputElement | null>(null);
+  const [name, setName] = useState(suggested);
+  const body = useRef<HTMLDivElement | null>(null);
+  // HudInput 不透传 ref：打开时按基线把预填的名字聚焦并全选（回车即保存）。
   useEffect(() => {
-    input.current?.focus();
-    input.current?.select();
+    const input = body.current?.querySelector("input");
+    input?.focus();
+    input?.select();
   }, []);
   return (
-    <div style={{ margin: "8px 16px", display: "flex", flexDirection: "column" }}>
-      <div style={{ margin: "0 0 6px" }}>存档名称</div>
-      <input
-        ref={input}
-        defaultValue={suggested}
-        maxLength={100}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            onSave((e.target as HTMLInputElement).value);
-          }
-        }}
-        style={{
-          height: 32,
-          padding: "6px 9px",
-          boxSizing: "border-box",
-          background: "#080F19",
-          color: "#E6F5FF",
-          border: "1px solid #406279",
-          borderRadius: 0,
-          fontSize: 13.5,
-          fontFamily: "inherit",
-        }}
-      />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0, margin: "10px 0 0" }}>
-        <DefaultAction onClick={() => onSave(input.current?.value ?? suggested)}>保存</DefaultAction>
-        <DefaultAction onClick={onCancel}>取消</DefaultAction>
+    <div className="ss-manual-save" ref={body}>
+      <HudField label="存档名称" sub="Save name" hint="留空则沿用当前名称。">
+        <HudInput
+          value={name}
+          maxLength={100}
+          ariaLabel="存档名称"
+          onChange={setName}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onSave(name);
+            }
+          }}
+        />
+      </HudField>
+      <div className="ss-manual-save__actions">
+        <HudButton tone="action" block={false} onClick={onCancel}>
+          取消
+        </HudButton>
+        <HudButton tone="hero" block={false} onClick={() => onSave(name)}>
+          保存
+        </HudButton>
       </div>
     </div>
   );

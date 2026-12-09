@@ -1,0 +1,207 @@
+/**
+ * 战后奖励卡 / 军需补给点 / 阶层馈赠（RewardCards.cs:12-106、supply_cache.py:6-23、session.py:355-361）。
+ *
+ * 功能一项不少：标题、阶层馈赠的简报正文、每张卡的图标 / 名称 / 稀有度 / 分组 / 说明（单位卡走 EventText 富文本）、
+ * 领取文案的全部分支、悬停 Hover / 领取 CommandCard / 新卡组 Reward、禁用态（条件不符 / preview / busy）、
+ * 军需补给点的空态文案与「返回航线」、丢弃（带说明提示）、导航按钮、剩余刷新次数与「刷新」。
+ * 视觉按美化阶段重做：走指挥官控件层（CommanderScope 注入主题色与种族造型），
+ * 旧的九宫格贴图（CommandSkin）、RouteDestination 与 DefaultAction 一并换掉；动作字段与命令原样透传。
+ */
+import { useEffect, useState } from "react";
+import type { Action } from "../../protocol/actions";
+import type { ChoiceOption, ChoicesFrame, Json } from "../../protocol/frames";
+import { useAudio } from "../../audio/useAudio";
+import { Button, Card, Chip, CommanderScope, EmptyState, ItemIcon, Plate, SectionHeader, rankColor } from "../../ui";
+import { HoverTip } from "../../ui/commander/kit";
+import { EventText, field } from "./parts";
+import "./choices.css";
+
+type Sender = (action: Action) => void;
+
+/** 卡片与选项列表 —— 只有 reward / choose / collect / 军需补给这几种形状。 */
+export type CardChoices = Extract<ChoicesFrame, { command: "reward" } | { command: "choose" | "collect" } | { command: undefined }>;
+
+/**
+ * 卡片帧的 unit 标志与「阶层馈赠」的简报正文。
+ * 桥接层在卡片帧上补的 briefingTitle / briefingStory 不在协议里（session.py 没发这两个键），
+ * 只有「阶层馈赠」那一支读得到 —— 这里按 command 收窄，读不到就是 undefined。
+ */
+interface BriefingCopy {
+  briefingTitle?: Json;
+  briefingStory?: Json;
+}
+const cardCopy = (frame: CardChoices | undefined): BriefingCopy =>
+  frame && frame.command === "choose" ? (frame as BriefingCopy) : {};
+
+/** 卡片是不是单位卡：阶层馈赠由帧上的 unit 决定，其余看卡面（session.py:361 硬写 unit=false）。 */
+const isUnitCard = (frame: CardChoices, option: ChoiceOption): boolean =>
+  frame.command === "choose" ? frame.unit : option.unit === true;
+
+/** RewardCards.cs:39-43 —— 按标题决定 ActionButton 文案。 */
+export function takeCaption(title: string, unitCard: boolean): string {
+  if (title === "军需补给点") return "领取补给";
+  if (unitCard) return "选择单位";
+  switch (title) {
+    case "基因抽取":
+      return "选择基因";
+    case "器官抽取":
+      return "选择器官";
+    case "政体改组":
+      return "确立政体";
+    case "政策法案颁布":
+      return "颁布法案";
+    case "帝国政务简报":
+      return "批示执行";
+    default:
+      return "选择科技";
+  }
+}
+
+/** 一张奖励卡：品质色条 + 图标 + 名称 / 稀有度 / 分组 + 说明 + 贴底的领取钮。 */
+export function RewardCard({
+  option,
+  unitCard,
+  caption,
+  busy,
+  preview,
+  onTake,
+}: {
+  option: ChoiceOption;
+  unitCard: boolean;
+  caption: string;
+  busy: boolean;
+  preview: boolean | undefined;
+  onTake: () => void;
+}) {
+  // session.py:772 —— available 只有事件场景带；卡片帧不含它，disabled 恒 false
+  const unavailable = "available" in option && option.available === false;
+  const locked = busy || unavailable || preview === true;
+  const quality = Math.min(5, Math.max(1, Math.trunc(option.quality ?? 1)));
+  const rarity = field(option.rarity);
+  const color = field(option.color);
+  const group = field(option.group);
+  const description = field(option.description);
+  return (
+    <Card className="rw-card" stripe={rankColor(quality)} interactive disabled={unavailable} hoverSound="Hover">
+      <div className="rw-card-art">
+        <ItemIcon icon={field(option.icon) || null} quality={quality} size={76} />
+      </div>
+      <div className="rw-card-name ck-card-title">{field(option.title)}</div>
+      {!unitCard && rarity ? (
+        // 稀有度颜色是帧里给的色值（rewards.py:8-14 的 color），不是组件里的颜色字面量
+        <div className="rw-card-rarity" style={color ? { color: "#" + color } : undefined}>
+          {rarity}
+        </div>
+      ) : null}
+      {group.trim() ? <Chip className="rw-card-group">{group}</Chip> : null}
+      <div className="rw-card-text">
+        {unitCard ? <EventText markup={description} size={14} /> : description}
+      </div>
+      {/* 禁用态不用主按钮：种族皮肤把主按钮的字设成底色，禁用后压在暗底上读不出来 */}
+      <Button
+        className="rw-take"
+        variant={locked ? "default" : "primary"}
+        block
+        sound="CommandCard"
+        disabled={locked}
+        onClick={onTake}
+      >
+        {unavailable ? "条件不符" : caption}
+      </Button>
+    </Card>
+  );
+}
+
+export function RewardCards({ frame, commander, send }: { frame: CardChoices; commander: string; send: Sender }) {
+  const audio = useAudio();
+  const [busy, setBusy] = useState(false);
+  /** xaml.cs:140-141 —— 每份新卡组重新放开 DraftPanel，并播 ClickCue.Reward。 */
+  useEffect(() => {
+    setBusy(false);
+    audio.click("Reward");
+  }, [frame.seq]);
+
+  const title = field(frame.title);
+  const options = frame.options;
+  // session.py:700/707 —— 军需补给点帧带 preview；其余（reward / choose / collect）没有这个键
+  const preview = frame.command === undefined && frame.preview;
+  const copy = cardCopy(frame);
+  const briefingStory = field(copy.briefingStory);
+  // xaml.cs:134/158 —— choiceCommand 原样透传；只有奖励帧与阶层馈赠带 command
+  const command = frame.command ?? "choose";
+  // 只有带刷新令牌的形状才有：（奖励帧可能是 null，阶层馈赠 / 军需补给点帧恒有，collect 没有）
+  const refresh = "refresh" in frame ? frame.refresh : null;
+
+  /** xaml.cs:134/158 —— choiceCommand 原样透传（reward / collect / choose），缺省才回落 choose。 */
+  const submit = (id: string) => {
+    if (busy) return;
+    setBusy(true);
+    send({ action: command, mission: frame.mission, option: id } as unknown as Action);
+  };
+
+  return (
+    <CommanderScope id={commander} className="rw-root">
+      {/* data-story 挂在内层：CommanderScope 只转发 className / style，不透传别的属性 */}
+      <div className="rw-shell" data-story="cards">
+        <div className="rw-head">
+          <SectionHeader title={title} sub={options.length > 0 ? String(options.length) : undefined} />
+        </div>
+        {briefingStory.trim() ? (
+          <Plate className="rw-brief">
+            <div className="rw-brief-title">{field(copy.briefingTitle)}</div>
+            <div className="rw-brief-scroll">
+              <EventText markup={briefingStory} size={15} style={{ color: "var(--ck-fg-dim)" }} />
+            </div>
+          </Plate>
+        ) : null}
+        {options.length > 0 ? (
+          <div className="rw-cards" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+            {options.map((option) => (
+              <RewardCard
+                key={option.id}
+                option={option}
+                unitCard={isUnitCard(frame, option)}
+                caption={takeCaption(title, isUnitCard(frame, option))}
+                busy={busy}
+                preview={preview}
+                onTake={() => submit(option.id)}
+              />
+            ))}
+          </div>
+        ) : null}
+        {title === "军需补给点" && options.length === 0 ? <EmptyState text="当前没有可领取的藏品。" /> : null}
+        <div className="rw-foot">
+          {title === "军需补给点" ? (
+            <Button sound={null} disabled={busy} onClick={() => send({ action: "refresh" })}>
+              返回航线
+            </Button>
+          ) : null}
+          {(frame.drops ?? []).map((drop) => (
+            <HoverTip key={drop.id} name={field(drop.kind) + " · " + field(drop.title)} detail={field(drop.description)} quality={drop.quality}>
+              <div className="rw-drop">
+                <ItemIcon icon={drop.icon} quality={drop.quality} size={32} />
+                <span className="rw-drop-text">{field(drop.kind) + " · " + field(drop.title)}</span>
+                <Button size="sm" variant="danger" sound="CommandCard" disabled={busy} onClick={() => submit(drop.id)}>
+                  丢弃
+                </Button>
+              </div>
+            </HoverTip>
+          ))}
+          {(frame.navigation ?? []).map((entry) => (
+            <Button key={entry.id} sound="CommandCard" disabled={busy} onClick={() => submit(entry.id)}>
+              {field(entry.title)}
+            </Button>
+          ))}
+          {refresh ? (
+            <>
+              <span className="rw-count">{"剩余刷新次数　" + refresh.count}</span>
+              <Button sound="CommandCard" disabled={busy || refresh.count <= 0} onClick={() => submit(refresh.id)}>
+                刷新
+              </Button>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </CommanderScope>
+  );
+}

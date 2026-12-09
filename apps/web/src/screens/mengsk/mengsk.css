@@ -25,7 +25,41 @@
 /* ───── 帝国账房：金库主视觉 ───── */
 .mk-vault {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) 210px minmax(0, 1fr);
+}
+/* 克哈行星：真实美术 + CSS 渐隐与主题色辉光（页面里不画任何矢量装饰） */
+.mk-vault-art,
+.mk-codex-planet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 6px;
+}
+.mk-planet {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 210px;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+.mk-planet::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--ck-accent-rgb), 0.5), transparent 74%);
+  filter: blur(20px);
+}
+.mk-planet-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* 遮罩只取 alpha（#000 / transparent），不是画出来的颜色 */
+  -webkit-mask-image: radial-gradient(62% 62% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(62% 62% at 50% 50%, #000 58%, transparent 100%);
 }
 .mk-vault-main {
   display: flex;
@@ -191,12 +225,43 @@
   justify-content: space-between;
   gap: 14px;
 }
+.mk-gauge-read {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
 .mk-gauge-delta {
-  font-size: 19px;
+  font-size: 24px;
+  line-height: 1;
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--ck-fg);
+}
+.mk-gauge-unit {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--ck-fg-mute);
+}
+/* 仪表与卷宗收紧一圈，首屏能多放一排 */
+.mk-page .mk-gauge {
+  padding: 12px 14px;
+}
+.mk-page .mk-dossier {
+  min-height: 176px;
+  padding: 12px 14px;
+}
+.mk-dossier-empty {
+  min-height: 92px;
+}
+.mk-side .ck-divider-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ck-fg-dim);
 }
 .mk-gauge-delta[data-tone="ok"] { color: var(--ck-ok); }
 .mk-gauge-delta[data-tone="danger"] { color: var(--ck-danger); }
@@ -316,7 +381,7 @@
 /* ───── 帝国法典：政体扉页 ───── */
 .mk-codex {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: 220px minmax(0, 1fr) 300px;
   align-items: stretch;
 }
 .mk-codex-main {
@@ -372,11 +437,10 @@
 
 /* ───── 帝国法典：卷宗与法条 ───── */
 .mk-dossier {
-  min-height: 214px;
+  min-height: 196px;
 }
 .mk-dossier-empty {
   display: flex;
-  flex: 1;
   border: 1px dashed var(--ck-line-strong);
   border-radius: var(--ck-radius);
 }
@@ -431,7 +495,177 @@
     border-right: 0;
     border-bottom: 1px solid var(--ck-line);
   }
-  .mk-codex-art {
+  .mk-codex-art,
+  .mk-vault-art,
+  .mk-codex-planet {
     display: none;
   }
+}
+
+/* ═════ 泰伦设计语言（蒙斯克 / 雷诺）：线条 + 硬边 ═════
+   直角或极小切角、1px 实线、刻度线、铆钉点、条纹、等宽数字；不用圆角、不用柔光渐变。
+   共享控件的圆角与阴影只在本页作用域里用令牌覆盖，不改共享件。 */
+.mk-page {
+  --ck-radius: 0px;
+  --ck-radius-lg: 0px;
+  --ck-shadow: none;
+}
+.mk-page .ck-chip,
+.mk-page .ck-section-sub,
+.mk-page .ck-meter,
+.mk-page .ck-meter-fill,
+.mk-page .ck-tabs,
+.mk-page .ck-tab,
+.mk-page .ck-btn,
+.mk-page .ck-card,
+.mk-page .ck-plate,
+.mk-page .ck-hero,
+.mk-page .ck-icon,
+.mk-page .ck-card[data-stripe]::before {
+  border-radius: 0;
+}
+.mk-page .ck-card,
+.mk-page .ck-plate,
+.mk-page .ck-hero {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-surface);
+  box-shadow: none;
+}
+.mk-page .ck-card[data-tone="raised"] {
+  background: var(--ck-surface-2);
+}
+.mk-page .ck-btn[data-variant="primary"],
+.mk-page .ck-tab[aria-selected="true"] {
+  background: var(--ck-accent);
+  box-shadow: none;
+}
+.mk-page .ck-meter-fill {
+  box-shadow: none;
+  background: var(--ck-accent);
+}
+/* 等宽数字：读数、账目、刻度、编号 */
+.mk-read-value,
+.mk-gauge-delta,
+.mk-ledger-value,
+.mk-ruler-tick,
+.mk-water-scale,
+.mk-law-no,
+.mk-dossier-no {
+  font-family: var(--ss-home-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* 去掉柔光 */
+.mk-read-value,
+.mk-codex-title {
+  text-shadow: none;
+}
+.mk-water-mark,
+.mk-ruler-tick[data-on="true"]::before {
+  box-shadow: none;
+}
+/* 读数块：左侧一条刻度线 */
+.mk-read {
+  border-left: 2px solid var(--ck-line-strong);
+  padding-left: 10px;
+}
+/* 金库与扉页顶上的斜纹带 */
+.mk-vault::before,
+.mk-codex::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: repeating-linear-gradient(135deg, rgba(var(--ck-accent-rgb), 0.45) 0 6px, transparent 6px 12px);
+}
+/* 水位条下面的刻度尺 */
+.mk-water-track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, var(--ck-line-strong) 0 1px, transparent 1px 4%);
+}
+/* 行星：硬边画框 + 四角铆钉（去掉柔光与渐隐遮罩） */
+.mk-planet::before {
+  inset: 0;
+  border: 1px solid var(--ck-line-strong);
+  border-radius: 0;
+  background: none;
+  filter: none;
+}
+.mk-planet-img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* 仪表与卷宗：四角铆钉 + 表头分隔线 */
+.mk-gauge-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ck-line);
+}
+.mk-page .mk-gauge::after,
+.mk-page .mk-dossier::after,
+.mk-planet::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ck-line-strong), var(--ck-line-strong)) 0 0 / 4px 4px no-repeat,
+    linear-gradient(var(--ck-line-strong), var(--ck-line-strong)) 100% 0 / 4px 4px no-repeat,
+    linear-gradient(var(--ck-line-strong), var(--ck-line-strong)) 0 100% / 4px 4px no-repeat,
+    linear-gradient(var(--ck-line-strong), var(--ck-line-strong)) 100% 100% / 4px 4px no-repeat;
+}
+/* 立绘的柔光与本页的硬边语言冲突：压掉；印记不再旋转 */
+.mk-codex .ck-art-glow {
+  display: none;
+}
+.mk-stamp {
+  transform: none;
+}
+.mk-dossier-head {
+  border-bottom-width: 1px;
+}
+.mk-dossier-empty {
+  border-style: solid;
+}
+/* monohud 滑杆：硬边轨道 + 条纹指示 + 直角滑块（保留组件与 --mh-* → --ck-* 映射） */
+.mk-mono .mh-slider__track {
+  height: 16px;
+  border-radius: 0;
+  border: 1px solid var(--ck-line-strong);
+  background: rgba(var(--ck-accent-rgb), 0.06);
+}
+/* 指示条：实心硬边块（条纹只留给顶带与刻度尺，档位要一眼可读） */
+.mk-mono .mh-slider__indicator {
+  height: 10px !important;
+  top: 2px !important;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ck-accent);
+}
+.mk-slider-mid .mh-slider__indicator {
+  background: var(--ck-fg-mute);
+}
+.mk-slider-low .mh-slider__indicator {
+  background: var(--ck-danger);
+}
+.mk-slider-high .mh-slider__indicator {
+  background: var(--ck-gold);
+}
+.mk-mono .mh-slider__thumb {
+  --mh-cut: 2px;
+  --mh-edge: var(--ck-gold);
+  --mh-fill: var(--ck-bg);
+  --mh-fill-image: linear-gradient(var(--ck-gold) 0 0) 50% 50% / 2px 100% no-repeat;
+  width: 14px;
+  height: 24px;
+  filter: none;
+}
+.mk-mono .mh-slider__thumb[data-dragging] {
+  --mh-fill: var(--ck-gold);
+  --mh-fill-image: linear-gradient(var(--ck-bg) 0 0) 50% 50% / 2px 100% no-repeat;
 }

@@ -8,8 +8,10 @@
  */
 import { useEffect } from "react";
 import frames from "../fixtures/json/facility.json";
+import route from "../fixtures/json/01-route.json";
+import shop from "../fixtures/json/shop.json";
 import type { FacilityFrame, Frame, RouteFrame } from "../protocol/frames";
-import { frames as frameStore, useFrames } from "../session/store";
+import { frames as frameStore, latestOf, useFrames } from "../session/store";
 
 const byCommander = new Map<string, FacilityFrame>();
 for (const frame of frames as unknown as FacilityFrame[]) {
@@ -39,4 +41,50 @@ export function usePreviewRouteOverride(): void {
     if (!id || !route || route.commander === id) return;
     frameStore.push({ ...route, commander: id, seq: (route.seq ?? 0) + 1 } as unknown as Frame);
   }, [id, route]);
+}
+
+/**
+ * 预览时把商店帧也换成该指挥官：商店的立绘、军需官名与种族造型跟着 ?commander= 走，
+ * 否则截出来永远是雷诺的军需官（后端回放的商店样本只有一局）。只在开发环境、且地址带 ?commander= 时生效。
+ */
+/**
+ * 预览用：地址带 ?route=1 时往帧 store 里推一份星图样本帧（src/fixtures/json/01-route.json），
+ * 浏览器里就能单独看星图 —— 后端没有进行中的对局时，这屏只会停在「正在连接」。
+ * 只在开发环境、且地址带 ?route=1 时生效；请与 ?probe=1 一起用。
+ */
+export function usePreviewRouteFrame(): void {
+  const state = useFrames();
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const query = new URLSearchParams(location.search);
+    if (!query.has("route") || state.route) return;
+    // seq 用时间戳：后端重连会 frames.reset()，重推的帧必须比屏里记下的那一帧新，否则屏会一直等
+    // ?running=1 把样本帧标成「战斗进行中」，用来看 BattleOverlay
+    frameStore.push({ ...(route as object), ...(query.has("running") ? { running: true } : {}), seq: Date.now() } as unknown as Frame);
+  }, [state]);
+}
+
+/**
+ * 预览用：地址带 ?shop=1 时往帧 store 里推一份商店样本帧（docs/frames/shop.jsonl）和一份星图帧，
+ * 浏览器里就能单独看商店货架 —— 后端没有进行中的对局时，这屏根本渲染不出来。
+ * 只在开发环境、且地址带 ?shop=1 时生效；请与 ?probe=1 一起用（否则帧会把屏拽走）。
+ */
+export function usePreviewShopFrame(): void {
+  const state = useFrames();
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    if (!new URLSearchParams(location.search).has("shop") || state.latest.shop) return;
+    const base = Date.now();
+    frameStore.push({ ...(route as object), seq: base } as unknown as Frame);
+    frameStore.push({ ...(shop as object), seq: base + 1 } as unknown as Frame);
+  }, [state]);
+}
+
+export function usePreviewShopOverride(): void {
+  const id = previewCommander();
+  const shop = latestOf(useFrames(), "shop");
+  useEffect(() => {
+    if (!import.meta.env.DEV || !id || !shop || shop.commander === id) return;
+    frameStore.push({ ...shop, commander: id, seq: (shop.seq ?? 0) + 1 } as unknown as Frame);
+  }, [id, shop]);
 }

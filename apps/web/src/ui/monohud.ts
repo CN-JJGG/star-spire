@@ -9,6 +9,6 @@
  */
 import "@monohud/css";
 
-export { Button, Checkbox, DataList, Frame, Hatch, Input, Meter, Panel, Progress, Reticle, Select, Slider, Switch, Tag, Tooltip } from "@monohud/react";
+export { Button, Checkbox, DataList, Frame, Hatch, Hologram, Input, Meter, Panel, Progress, Reticle, Select, Slider, Switch, TacticalVolume, Tag, Tooltip } from "@monohud/react";
 export { MonohudProvider } from "@monohud/react";
 export type { ButtonProps, MonohudProviderProps, Theme } from "@monohud/react";

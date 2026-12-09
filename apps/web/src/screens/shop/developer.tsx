@@ -1,11 +1,11 @@
-import { Dropdown, Input, Option, makeStyles } from "@fluentui/react-components";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { deck } from "../../audio";
+import { makeStyles } from "@fluentui/react-components";
+import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
 import { useSession } from "../../session/client";
 import { useLatest } from "../../session/store";
-import { CommandSkin, DefaultAction, overlay } from "../../ui";
-import { ItemIcon, rankColor } from "./parts";
+import { overlay } from "../../ui/overlay";
+import { Button, Card, CommanderScope, EmptyState, ItemIcon, rankColor } from "../../ui/commander";
+import { FilterInput, FilterSelect } from "./controls";
 import type { DeveloperFrame } from "./types";
 
 /** DeveloperMarket.cs:24 —— 分组下拉的七个选项。 */
@@ -16,9 +16,6 @@ const GROUPS = ["全部", "科技", "单位与建筑", "遗物", "消耗品", "�
  * 这里放在模块级：序号跨窗口单调，上一窗口的旧帧永远对不上新窗口的 request（审计 a14 M6）。
  */
 let serial = 0;
-
-/** OptionsDialog.cs:14-17 —— ActionButton：Height 34 · Padding 12,3 · Margin 3 · 不设 Style。 */
-const BUTTON: CSSProperties = { height: "34px", minHeight: "34px", padding: "3px 12px", margin: "3px", fontSize: "13.5px" };
 
 const useStyles = makeStyles({
   /**
@@ -32,52 +29,50 @@ const useStyles = makeStyles({
   searchLabel: { fontSize: "13.5px", whiteSpace: "nowrap", marginRight: "8px" },
   /** DeveloperMarket.cs:28 —— TextBox MinHeight 30 · Margin 0,0,12,0（DockPanel 最后一个子项，吃掉剩余宽度） */
   search: { flex: 1, marginRight: "12px", minWidth: 0 },
-  /** DeveloperMarket.cs:24-25 —— ComboBox Width 120 · Dock.Right；Fluent 的根节点套了一层，宽度得落在按钮上 */
-  // Griffel 的 width 会顺带写 min-width，而 Fluent 的 Dropdown 自带 min-width: 250 —— 必须显式压掉
-  group: { width: "120px", minWidth: 0, flexShrink: 0, "& > button": { width: "100%" } },
+  /** DeveloperMarket.cs:24-25 —— 分组下拉 Width 120 · Dock.Right */
+  group: { width: "120px", minWidth: 0, flexShrink: 0 },
   /** DeveloperMarket.cs:40 —— 行列表纵向滚动 */
   rows: { flex: 1, minHeight: 0, overflowY: "auto" },
   /** DeveloperMarket.cs:31 —— footer Margin 0,8,0,0 */
-  footer: { display: "flex", alignItems: "center", marginTop: "8px", flexShrink: 0 },
-  /** DeveloperMarket.cs:37 / :63 —— 计数 13 LightSteelBlue（CardText Margin 3,2） */
-  count: { fontSize: "13px", color: "lightsteelblue", margin: "2px 3px" },
+  footer: { display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", flexShrink: 0 },
+  /** DeveloperMarket.cs:37 / :63 —— 计数 13（CardText Margin 3,2） */
+  count: { fontSize: "13px", color: "var(--ck-fg-dim)", margin: "2px 3px" },
   spacer: { flex: 1 },
   /** DeveloperMarket.cs:82 —— 外层 Grid Margin 0,2,0,4 */
-  row: { position: "relative", display: "flex", alignItems: "center", margin: "2px 0 4px" },
-  /** DeveloperMarket.cs:70 —— 行内 DockPanel Margin 8,6,8,6 */
-  rowBody: { position: "relative", display: "flex", alignItems: "center", flex: 1, minWidth: 0, margin: "6px 8px" },
+  row: { margin: "2px 0 4px" },
+  /** DeveloperMarket.cs:70 —— 行内 DockPanel（卡片自带内边距，这里不再叠一层） */
+  rowBody: { display: "flex", alignItems: "center", flex: 1, minWidth: 0 },
   /** DeveloperMarket.cs:78 —— 文字块 Margin 10,0,10,0，占满图标与购买钮之间的剩余宽度 */
   rowText: { display: "flex", flexDirection: "column", flex: 1, minWidth: 0, margin: "0 10px" },
   /** DeveloperMarket.cs:79 —— 名字 15 品质色（CardText Margin 3,2） */
   rowName: { fontSize: "15px", margin: "2px 3px" },
-  /** DeveloperMarket.cs:80 —— 说明 12.5 LightSteelBlue（CardText Margin 3,2） */
-  rowDesc: { fontSize: "12.5px", color: "lightsteelblue", whiteSpace: "pre-wrap", margin: "2px 3px" },
+  /** DeveloperMarket.cs:80 —— 说明 12.5（CardText Margin 3,2） */
+  rowDesc: { fontSize: "12.5px", color: "var(--ck-fg-dim)", whiteSpace: "pre-wrap", margin: "2px 3px" },
   /** DeveloperMarket.cs:74 —— 购买钮 MinWidth 96 · Dock.Right（Width=Auto，按内容走） */
-  buy: { minWidth: "96px", width: "auto", flexShrink: 0 },
-  /** DeveloperMarket.cs:66 —— 「没有匹配的商品」15 LightSteelBlue */
-  empty: { fontSize: "15px", color: "lightsteelblue", margin: "2px 3px" },
+  buy: { minWidth: "96px", flexShrink: 0 },
 });
 
 /**
  * DeveloperMarket.cs:17-47 —— 全商品商店浮窗（820×690）。
  * 打开 / 关闭都走浮窗栈；关闭时补发一次 shop（:45），让商店回到最新快照。
+ * 浮窗在 HUD 皮肤里，行与按钮换成指挥官控件（CommanderScope 给主题色与种族造型）。
  */
-export function openDeveloperShop(skinPrefix: string, onClosed?: () => void) {
+export function openDeveloperShop(commander: string, onClosed?: () => void) {
   overlay.push({
     title: "全商品商店",   // DeveloperMarket.cs:20
     width: 820,
     height: 690,
-    render: (handle) => <DeveloperShop handle={handle} skinPrefix={skinPrefix} onClosed={onClosed} />,
+    render: (handle) => <DeveloperShop handle={handle} commander={commander} onClosed={onClosed} />,
   });
 }
 
 function DeveloperShop({
   handle,
-  skinPrefix,
+  commander,
   onClosed,
 }: {
   handle: { close(): void };
-  skinPrefix: string;
+  commander: string;
   onClosed?: () => void;
 }) {
   const s = useStyles();
@@ -88,7 +83,6 @@ function DeveloperShop({
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState(GROUPS[0]);
   const [busy, setBusy] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
   const closed = useRef(false);
   const search = useRef<HTMLInputElement>(null);
   const debounce = useRef<number | undefined>(undefined);
@@ -160,88 +154,63 @@ function DeveloperShop({
   const rows = page?.rows ?? [];
 
   return (
-    <div className={s.root}>
+    <CommanderScope id={commander} className={s.root}>
       <div className={s.filters}>
         <span className={s.searchLabel}>搜索</span>
-        {/* BridgeWindow.xaml:44 —— 单行 TextBox：Background #080F19 · Foreground #E6F5FF ·
-            BorderBrush #406279 · Padding 9,6 · CaretBrush White · 13.5 */}
-        <Input
+        {/* 输入与下拉都取商店屏自己的控件（controls.tsx），与行、按钮同一套 --ck-* 令牌，不再混 Fluent */}
+        <FilterInput
           ref={search}
-          // BridgeWindow.xaml:44 —— 默认 TextBox 的 Padding 9,6；Fluent 的 input 默认 0 左距，补上 9
           className={s.search}
-          aria-label="搜索"
+          ariaLabel="搜索"
           value={query}
-          onChange={(_, data) => {
-            spec.current.query = data.value;
-            setQuery(data.value);
+          onChange={(value) => {
+            spec.current.query = value;
+            setQuery(value);
           }}
-          style={{ minHeight: "30px", background: "#080f19", borderColor: "#406279" }}
-          input={{ style: { padding: "0 9px", fontSize: "13.5px", color: "#e6f5ff", caretColor: "#ffffff" } }}
         />
         {/* DeveloperMarket.cs:24-25 —— Width 120 的分组下拉，Dock.Right */}
-        <Dropdown
-          className={s.group}
-          aria-label="分组"
-          value={group}
-          selectedOptions={[group]}
-          onOptionSelect={(_, data) => pickGroup(data.optionValue ?? GROUPS[0])}
-          style={{ minHeight: "30px" }}
-        >
-          {GROUPS.map((name) => (
-            <Option key={name} value={name}>
-              {name}
-            </Option>
-          ))}
-        </Dropdown>
+        <FilterSelect className={s.group} ariaLabel="分组" value={group} options={GROUPS} onChange={pickGroup} />
       </div>
 
       {/* DeveloperMarket.cs:52 —— 在途时整块行容器禁用（含悬停） */}
       <div className={s.rows} style={{ pointerEvents: busy ? "none" : undefined }}>
         {loaded && total === 0 ? (   // DeveloperMarket.cs:65-66 —— 拿到回包才判空
-          <span className={s.empty}>没有匹配的商品</span>
+          <EmptyState text="没有匹配的商品" />
         ) : (
           rows.map((row) => (
-            <div
-              key={row.token}
-              className={s.row}
-              onMouseEnter={() => setHovered(row.token)}
-              onMouseLeave={() => setHovered((value) => (value === row.token ? null : value))}
-            >
-              <CommandSkin state={skinPrefix + "-card" + (hovered === row.token ? "-hover" : "")} />
+            <Card key={row.token} interactive className={s.row}>
               <div className={s.rowBody}>
                 <ItemIcon icon={row.icon} quality={row.quality} size={40} />
                 <div className={s.rowText}>
                   <span className={s.rowName} style={{ color: rankColor(row.quality) }}>{row.name}</span>
                   <span className={s.rowDesc}>{row.description}</span>
                 </div>
-                <DefaultAction
+                {/* DeveloperMarket.cs:73 —— 购买前响 Reward */}
+                <Button
                   className={s.buy}
-                  style={BUTTON}
+                  sound="Reward"
                   disabled={!row.eligible || busy}
-                  onClick={() => {
-                    deck.click("Reward");   // DeveloperMarket.cs:73
-                    fetchPage(current, row.token);
-                  }}
+                  onClick={() => fetchPage(current, row.token)}
                 >
                   {row.eligible ? "购买\u3000" + row.price : "不可购买"}
-                </DefaultAction>
+                </Button>
               </div>
-            </div>
+            </Card>
           ))
         )}
       </div>
 
       <div className={s.footer}>
-        <DefaultAction style={BUTTON} disabled={busy || current <= 0} onClick={() => fetchPage(current - 1)}>
+        <Button disabled={busy || current <= 0} onClick={() => fetchPage(current - 1)}>
           上一页
-        </DefaultAction>
-        <DefaultAction style={BUTTON} disabled={busy || current + 1 >= pages} onClick={() => fetchPage(current + 1)}>
+        </Button>
+        <Button disabled={busy || current + 1 >= pages} onClick={() => fetchPage(current + 1)}>
           下一页
-        </DefaultAction>
+        </Button>
         <span className={s.count}>{"  " + (current + 1) + " / " + pages + " 页\u3000共 " + total + " 件"}</span>
         <span className={s.spacer} />
-        <DefaultAction style={BUTTON} onClick={handle.close}>返回</DefaultAction>
+        <Button onClick={handle.close}>返回</Button>
       </div>
-    </div>
+    </CommanderScope>
   );
 }

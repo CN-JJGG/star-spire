@@ -4,7 +4,12 @@
  * 不用相对路径：屏幕挂在 /home 与 /session/:run/route 这类多级路由上，
  * 相对路径会被浏览器按当前页面解析成 /session/theme/... 而 404（PORT-CONTRACT §7「缺图不能被看出来」）。
  */
+import { ICON_NAMES } from "../data/asset-index";
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** assets/icons 里真实存在的文件名；扁平补目录只在命中它时才做（见 pub 的 flat 规则）。 */
+const ICON_SET = new Set(ICON_NAMES.map((name) => name.toLowerCase()));
 
 /** `pub("theme/Blizzard/x.png")` → `/theme/Blizzard/x.png`（带 Vite 的 base）。 */
 export const pub = (path: string): string => {
@@ -27,12 +32,15 @@ export const pub = (path: string): string => {
   // 有的调用处先拼了前缀（`assets/icons/${icon}`）再交出绝对路径，所以前缀也要一并吃掉。
   // assets/ 下直接放一张图（没有 icons/ 或 effects/ 子目录）也是错的形状：图集里的图标都在
   // assets/icons。有的调用处把目录拆丢了，只留下文件名。
+  // 只在文件名确实是图集里的图标时才补 icons/：assets/ 根下本来就有真图
+  // （mainmenustars.png 等），无差别改写会把它们指到不存在的 assets/icons/ 下而 404。
   const flat = /^assets\/([^/]+\.(?:png|jpg|jpeg|webp|gif))$/i.exec(clean);
-  if (flat) clean = `assets/icons/${flat[1]}`;
-  const abs = /^(?:assets\/(icons|effects)\/)?[A-Za-z]:\//.exec(clean);
+  if (flat && ICON_SET.has(flat[1].toLowerCase())) clean = `assets/icons/${flat[1]}`;
+  const abs = /^(?:assets\/(icons|effects|commanders)\/)?[A-Za-z]:\//.exec(clean);
   if (abs) {
     const name = clean.slice(clean.lastIndexOf("/") + 1);
-    const folder = abs[1] ?? (/\/effects\//.test(clean) ? "effects" : "icons");
+    // 目录照原路径保留：指挥官头像/遗物在 commanders/，特效图在 effects/，其余才是图标集。
+    const folder = abs[1] ?? (/(^|\/)commanders\//.test(clean) ? "commanders" : /(^|\/)effects\//.test(clean) ? "effects" : "icons");
     clean = `assets/${folder}/${name}`;
   }
   return `${base}/${clean}`;

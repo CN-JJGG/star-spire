@@ -8,8 +8,15 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--ss-main-bg);
+  /* 背景星空挂在 [data-main] 上（见 CommanderScreen），这里不能再垫一层不透明底色，否则会把星空和舞台盖住 */
+  background: transparent;
   line-height: 1.321;
+}
+
+/* 整屏 UI 提到常驻舞台之上：星空 0（挂在 [data-main]）< 舞台 1 < 选人屏 2。
+   换屏动效那一层的动画让它自己成了层叠上下文，不提 z-index 的话整屏都会被舞台盖住。 */
+.ss-screen-enter[data-screen-frame="setup"] {
+  z-index: 2;
 }
 
 /* 弹层（悬停提示、下拉）挂在 HudProvider 根上：画布是 z-index 2，弹层要更高，否则会被面板盖住 */

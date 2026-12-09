@@ -4,10 +4,9 @@
  */
 import type { CSSProperties } from "react";
 import type { FacilityQuote, TraitRow } from "../../protocol/frames";
-import { AssetImage } from "../AssetImage";
-import { Chip } from "./decor";
-import { Button, Card, EmptyState, Grid, ItemIcon, Meter, SectionHeader, Stat, Tip } from "./kit";
-import { rankColor, rankName, signed } from "./theme";
+import { Button, Card, EmptyState, Grid, Meter, SectionHeader, Stat } from "./kit";
+import { OfferItem, priceTag, rankRow, type DataRows } from "./offerItem";
+import { signed } from "./theme";
 
 const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
 
@@ -44,46 +43,36 @@ export function OfferCard({
   /** 买下这一行（Facility.cs:455 的 facility_buy） */
   onBuy: (token: string) => void;
 }) {
-  const color = rankColor(row.quality);
   const state = shelfState(row);
   const chip = STATE_CHIP[state];
+  // 商品选项走 monohud 的 DataList（点线分隔、值右对齐）。
+  // 紧凑卡只留军费一行 —— 品质与状态在窄栏里由角标和按钮文案承担，多两行会把购买钮挤到折叠线以下。
+  const rows: DataRows = compact
+    ? [{ label: "军费", value: priceTag(row.price) }]
+    : [
+        rankRow(row.quality),
+        // 可买时后端的 status 就是「购买」两个字，和按钮重复；这一行改用角标文案
+        { label: "状态", value: state === "buy" ? chip.text : row.status, tone: state === "owned" ? "ok" : state === "locked" ? "warn" : "accent" },
+        { label: "军费", value: priceTag(row.price) },
+      ];
   return (
-    <Tip name={row.name} detail={row.description} quality={row.quality}>
-      <div>
-        <Card stripe={color} interactive disabled={state === "locked"} className="ck-offer">
-          <div className="ck-offer-info">
-            <div className="ck-card-head">
-              <ItemIcon icon={row.icon} quality={row.quality} size={compact ? 38 : 44} />
-              <div className="ck-offer-name">
-                <div className="ck-card-title">{row.name}</div>
-                <div className="ck-rank" style={vars({ "--ck-rank": color })}>
-                  {rankName(row.quality)}
-                </div>
-              </div>
-              <span style={{ marginLeft: "auto", flexShrink: 0 }}>
-                <Chip tone={chip.tone}>{chip.text}</Chip>
-              </span>
-            </div>
-            {compact ? null : <span className="ck-card-text">{row.description}</span>}
-          </div>
-          <div className="ck-card-foot">
-            <Button
-              variant={row.eligible ? "primary" : "default"}
-              block
-              sound="Upgrade"
-              disabled={running || !row.eligible}
-              onClick={() => onBuy(row.token)}
-            >
-              <span className="ck-price-status">{row.status}</span>
-              <span className="ck-price">
-                <AssetImage path="theme/Blizzard/Factions/icon_minerals.png" width={14} height={14} />
-                {row.price}
-              </span>
-            </Button>
-          </div>
-        </Card>
-      </div>
-    </Tip>
+    <OfferItem
+      name={row.name}
+      description={row.description}
+      icon={row.icon}
+      quality={row.quality}
+      chip={chip}
+      rows={rows}
+      price={row.price}
+      buyLabel={row.eligible ? "购买" : row.status}
+      buyPrimary={row.eligible}
+      buyDisabled={running || !row.eligible}
+      sound="Upgrade"
+      onBuy={() => onBuy(row.token)}
+      compact={compact}
+      disabled={state === "locked"}
+      iconSize={compact ? 38 : 44}
+    />
   );
 }
 

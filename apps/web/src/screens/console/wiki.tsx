@@ -1,6 +1,6 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useRef, useState } from "react";
-import { DefaultAction } from "../../ui";
+import { HudButton } from "../../ui";
 import { overlay } from "../../ui/overlay";
 import { reportGap } from "../../diag";
 import { showNotice } from "../../ui/notify";
@@ -10,32 +10,48 @@ import { showNotice } from "../../ui/notify";
  * 基线的窗口标题、尺寸算式、顶栏配色都照抄；WebView2 换成 iframe，
  * 「WebView2 起不来就交给外部浏览器并关窗」（WikiWindow.cs:122-127）保留成 iframe 的失败分支。
  * 不是整屏路由：资料库是独立窗口，这里落成浮窗（title 由 OverlayFrame 出）。
+ * 基线的「在浏览器中打开」按钮已删（WikiWindow.cs:84-88）：启动器本身就是网页，再开一个浏览器窗口没有意义。
  */
 
 /** WikiWindow.cs:18-19 —— runtime.Root/Wiki/index.html，Web 端在 public/assets/wiki 下 */
 export const WIKI_INDEX = "/assets/wiki/index.html";
 
 const useStyles = makeStyles({
-  /** WikiWindow.cs:41 —— Background rgb(6,11,20)，前景继承窗口默认 */
-  /** 顶栏 14,8 内边距 + 12.5px 行 + 1px 下边 + 17 内边距：浮窗高度减掉这一截才是 iframe */
-  root: { position: "absolute", inset: "0 0 0 0", top: 0, display: "flex", flexDirection: "column", height: "calc(min(100vh - 36px, 880px) - 89px)", background: "#060b14", color: "var(--ss-window-fg)" },
-  /** WikiWindow.cs:45-51 bar：Background rgb(9,18,32) · 下边框 rgba(88,166,230,.35) · Padding 14,8 */
+  /**
+   * WikiWindow.cs:41 —— 前景继承窗口默认。
+   * 浮窗外框（HudFrame）自带标题、分隔线与内边距，正文按内容收高，所以窗口的宽高要在这里算出来：
+   * 宽 = openWiki 的 width（:37）减掉外框正文左右各 18px 的内边距，
+   * 高 = 浮窗高度（:38）减掉外框的标题、分隔线与内边距。
+   */
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    width: "calc(clamp(1080px, 92vw, 1380px) - 36px)",
+    height: "calc(clamp(680px, 90vh, 880px) - 90px)",
+    minHeight: 0,
+    background: "var(--ss-input-bg)",
+    color: "var(--ss-window-fg)",
+  },
+  /** WikiWindow.cs:45-51 bar：顶栏 · 下边框 · Padding 14,8 */
   bar: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: "12px",
+    flex: "none",
     padding: "8px 14px",
-    background: "#091220",
-    borderBottom: "1px solid rgba(88,166,230,0.35)",
+    background: "var(--ss-overlay-bg)",
+    borderBottom: "1px solid var(--ss-hud-border)",
   },
-  /** WikiWindow.cs:55-62 title：Foreground rgb(145,230,255) · FontSize 14.5 · SemiBold */
-  title: { color: "#91e6ff", fontSize: "14.5px", fontWeight: 600 },
-  actions: { display: "flex", alignItems: "center" },
-  /** WikiWindow.cs:66-81 MakeBarBtn：Margin 6,0,0,0 · Padding 12,4 · 12.5px · AliceBlue · Cursor Hand */
-  barButton: { margin: "0 0 0 6px", padding: "4px 12px", fontSize: "12.5px", color: "aliceblue", cursor: "pointer" },
+  /** WikiWindow.cs:55-62 title：FontSize 14.5 · SemiBold */
+  title: { color: "var(--ss-overlay-title-fg)", fontSize: "14.5px", fontWeight: 600, letterSpacing: "0.06em" },
+  actions: { display: "flex", alignItems: "center", gap: "8px" },
   frame: { flex: 1, minHeight: 0, background: "#060b14" },
   frameBody: { width: "100%", height: "100%", border: 0, display: "block", background: "#060b14" },
 });
+
+/** WikiWindow.cs:66-81 MakeBarBtn —— 顶栏按钮收窄到 30px 高、按内容宽 */
+const TOOLBAR_BUTTON = { ["--_h" as string]: "30px", ["--_min" as string]: "0px", ["--_fs" as string]: "13px" };
 
 let wikiId: string | null = null;
 
@@ -95,13 +111,9 @@ function WikiBody() {
         <div className={s.title}>星际尖塔 · 内置战术资料库</div>
         <div className={s.actions}>
           {/* WikiWindow.cs:83 —— 刷新只重载页面本身，不再跑一次存在性判断 */}
-          <DefaultAction className={s.barButton} onClick={() => setNonce((n) => n + 1)}>
+          <HudButton tone="action" block={false} style={TOOLBAR_BUTTON} onClick={() => setNonce((n) => n + 1)}>
             刷新
-          </DefaultAction>
-          {/* WikiWindow.cs:84-88 —— 用系统浏览器打开 */}
-          <DefaultAction className={s.barButton} onClick={() => void window.open(WIKI_INDEX, "_blank", "noopener")}>
-            在浏览器中打开（网页版）
-          </DefaultAction>
+          </HudButton>
         </div>
       </div>
       <div className={s.frame}>

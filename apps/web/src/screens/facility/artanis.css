@@ -1,4 +1,4 @@
-/* 阿塔尼斯 · 达拉姆星图议会 —— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
+/* 阿塔尼斯 · 达拉姆星图议会（星灵：尖角 / 光滑 / 弧线）—— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
 .an-stage {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(300px, 0.8fr);
@@ -20,8 +20,12 @@
 }
 .an-chamber-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
+}
+.an-emblem {
+  flex-shrink: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .an-chamber-title {
   font-size: 19px;
@@ -196,7 +200,7 @@
   font-weight: 700;
 }
 
-/* ───── 四席铭牌：与星座联动高亮 ───── */
+/* ───── 四席铭牌（星灵）：四角切出朝外的尖角、表面一道高光、一条弧形进度；与星座联动高亮 ───── */
 .an-plaques {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -205,10 +209,26 @@
 .an-plaque {
   position: relative;
   min-width: 0;
-  padding: 10px 12px 11px 16px;
+  padding: 20px 18px 16px 24px;
   border: 1px solid color-mix(in srgb, var(--an-color) 42%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--an-color) 22%, transparent), rgba(8, 16, 25, 0.88) 66%);
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 10%, transparent), transparent 26%),
+    linear-gradient(180deg, color-mix(in srgb, var(--an-color) 22%, transparent), var(--ck-surface-2) 66%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ck-fg) 22%, transparent);
+  clip-path: polygon(
+    0 0,
+    10px 6px,
+    calc(100% - 10px) 6px,
+    100% 0,
+    calc(100% - 6px) 10px,
+    calc(100% - 6px) calc(100% - 10px),
+    100% 100%,
+    calc(100% - 10px) calc(100% - 6px),
+    10px calc(100% - 6px),
+    0 100%,
+    6px calc(100% - 10px),
+    6px 10px
+  );
   transition: transform 180ms var(--ck-ease), border-color 180ms var(--ck-ease), opacity 220ms var(--ck-ease);
 }
 .an-plaque[data-dim="true"] {
@@ -222,8 +242,8 @@
   content: "";
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
+  top: 26px;
+  bottom: 26px;
   width: 3px;
   background: var(--an-color);
 }
@@ -245,8 +265,23 @@
   line-height: 1;
   color: var(--ck-fg);
 }
+.an-plaque-arc {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--an-color) 26%, transparent);
+}
+.an-plaque-arc i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--an-color);
+  transition: width 320ms var(--ck-ease);
+}
 .an-plaque-effect {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 12.5px;
   color: var(--ck-fg-dim);
 }

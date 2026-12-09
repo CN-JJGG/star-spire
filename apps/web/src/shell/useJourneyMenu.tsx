@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSession } from "../session/client";
 import { HudMenu, type HudMenuItem } from "../ui";
 import { overlay } from "../ui/overlay";
+import { showNotice } from "../ui/notify";
 
 interface JourneyMenuOptions {
   journey?: { running: boolean; onSaves?: () => void };
@@ -14,7 +16,22 @@ interface JourneyMenuOptions {
 
 /** OptionsDialog.cs:140-155 / :183-193 —— 指挥官页和旅程共用菜单；浮窗栈先处理 Esc。 */
 export function useJourneyMenu({ journey, onSettings, onConsole, onReturnHome, shortcut = true, dismissFirst }: JourneyMenuOptions) {
-  const { send } = useSession();
+  const { send, close } = useSession();
+  const navigate = useNavigate();
+  const returning = useRef(false);
+  const saveAndReturn = async () => {
+    if (returning.current) return;
+    returning.current = true;
+    try {
+      await close();
+      if (onReturnHome) onReturnHome();
+      else navigate("/home");
+    } catch (error) {
+      showNotice(error instanceof Error ? error.message : String(error), "无法确认保存并退出");
+    } finally {
+      returning.current = false;
+    }
+  };
   const openMenu = () => {
     overlay.push({
       title: "菜单",
@@ -40,7 +57,7 @@ export function useJourneyMenu({ journey, onSettings, onConsole, onReturnHome, s
             tone: "danger",
             label: journey ? "保存并返回主菜单" : "返回主菜单",
             sub: journey ? "SAVE & EXIT" : "EXIT",
-            run: then(onReturnHome ?? (() => send({ action: "close" }))),
+            run: then(journey ? saveAndReturn : onReturnHome ?? (() => send({ action: "close" }))),
           },
         ];
         return <HudMenu title="菜单" meta="ESC" items={items} />;

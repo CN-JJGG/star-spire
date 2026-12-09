@@ -46,7 +46,7 @@ export default function SetupScreen() {
   const mode = MODES[state.modeIndex].id;
   const entries = difficultyList(PRESETS, state.customs, mode);
   const current = entries[state.presetIndex] ?? entries[0];
-  const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: state.presetIndex, player: state.player, customs: state.customs };
+  const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: state.presetIndex, player: state.player, avatar: state.avatar, customs: state.customs };
   /** 右上角显示的名字：玩家名优先，留空则用当前指挥官的名字（后端拿的是同一个值）。 */
   const shown = playerName(state.player, officer?.Id);
   /** 右上角头像：没手动选过就跟随当前指挥官。 */
@@ -181,14 +181,9 @@ export default function SetupScreen() {
             officers={OFFICERS}
             onCancel={() => setDialog(null)}
             onCommit={(name, picked, changed) => {
-              /**
-               * 名字进 desktop_profile.json；留空就是「用指挥官的名字」。
-               * 头像只在真的换过时才固定下来，否则继续跟随所选指挥官。
-               */
               const player = name.trim();
               const fixed = changed ? picked : state.avatar;
               setState((s) => ({ ...s, player, avatar: fixed }));
-              void api.saveConfig("desktop_profile", { name: player, avatar: fixed }).catch(() => undefined);
               setDialog(null);
             }}
           />

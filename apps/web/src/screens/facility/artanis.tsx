@@ -1,12 +1,14 @@
 import { useState, type CSSProperties, type ReactElement } from "react";
 import type { ArtanisFacilityFrame } from "../../protocol/frames";
+import { AssetImage } from "../../ui/AssetImage";
 import { Chip, Hero, OfferGrid, Plate, Reveal } from "../../ui/commander";
 import "./artanis.css";
 import type { ArtanisProps } from "./types";
 
 /**
- * 设计意图 —— 第一印象是一张全息星图议会：正中一枚圣堂水晶（写着议席合计），四席各是一簇水晶星座；
- * 视觉重心是水晶与四簇星座；信息三层：星座（点亮席位数）→ 四块阵营铭牌（加成数值）→ 侧栏档案（科技研发所货架）。
+ * 设计意图 —— 议席厅正中是一张星图：四席各一簇水晶星座，席位由内向外点亮，中心晶体写着议席合计；
+ * 四块阵营铭牌在下；信息三层：星图（席位分布）→ 铭牌（席位数 / 加成）→ 侧栏档案（科技研发所货架）。
+ * 星灵语言：铭牌四角切出朝外的尖角、表面光滑带一道高光、每席一条弧形进度。
  */
 
 /** Facility.cs:544 —— 四议席的加成说明（顺序即 factions 顺序） */
@@ -15,7 +17,6 @@ const EFFECTS = ["部队生命", "攻击速度", "护甲与护盾护甲", "部�
 const SEAT_VARS = ["var(--ck-accent)", "var(--ck-ok)", "var(--ck-gold)", "var(--ck-danger)"];
 
 type FactionRow = ArtanisFacilityFrame["factions"][number];
-
 /* ───── 星图几何 ───── */
 const CX = 500;
 const CY = 236;
@@ -54,7 +55,13 @@ const STARS = Array.from({ length: 44 }, (_, i) => {
   };
 });
 
-/** 核心水晶：议席合计写在晶体里，三道轨道环绕。 */
+interface StageProps {
+  frame: ArtanisFacilityFrame;
+  hover: number | null;
+  onHover: (next: number | null) => void;
+}
+
+/** 核心水晶：议席合计写在晶体里，两道轨道环绕。 */
 function Core({ total }: { total: number }): ReactElement {
   return (
     <g>
@@ -85,17 +92,7 @@ function Core({ total }: { total: number }): ReactElement {
 }
 
 /** 一席的星座：席位由内向外逐个点亮，点亮的席位之间连成星线，外圈一道虚线环。 */
-function Cluster({
-  faction,
-  index,
-  hover,
-  onHover,
-}: {
-  faction: FactionRow;
-  index: number;
-  hover: number | null;
-  onHover: (next: number | null) => void;
-}): ReactElement {
+function Cluster({ faction, index, hover, onHover }: { faction: FactionRow; index: number } & Omit<StageProps, "frame">): ReactElement {
   const at = CLUSTERS[index];
   const capacity = faction.count > 7 ? 19 : 7;
   const cells = CELLS.slice(0, capacity);
@@ -146,18 +143,14 @@ function Cluster({
   );
 }
 
-/** 阵营铭牌：席位色 + 席位数 + 这一席的加成；与星座互相联动高亮。 */
+/** 阵营铭牌：席位色 + 席位数 + 弧形进度 + 这一席的加成；与投影 / 星座联动高亮。 */
 function Plaque({
   faction,
   index,
+  maxCount,
   hover,
   onHover,
-}: {
-  faction: FactionRow;
-  index: number;
-  hover: number | null;
-  onHover: (next: number | null) => void;
-}): ReactElement {
+}: { faction: FactionRow; index: number; maxCount: number } & Omit<StageProps, "frame">): ReactElement {
   return (
     <div
       className="an-plaque"
@@ -171,6 +164,9 @@ function Plaque({
         <span className="an-plaque-name">{faction.name}</span>
         <span className="an-plaque-count">{faction.count}</span>
       </div>
+      <span className="an-plaque-arc" aria-hidden>
+        <i style={{ width: Math.round((faction.count / maxCount) * 100) + "%" }} />
+      </span>
       <div className="an-plaque-effect">
         {EFFECTS[index] + " "}
         <b>{"+" + faction.bonus + (index === 2 ? "" : "%")}</b>
@@ -179,58 +175,68 @@ function Plaque({
   );
 }
 
-/** 达拉姆星图议会：核心水晶 + 四席星座 + 四块铭牌 */
-function Chamber({
-  frame,
-  hover,
-  onHover,
-}: {
-  frame: ArtanisFacilityFrame;
-  hover: number | null;
-  onHover: (next: number | null) => void;
-}): ReactElement {
+function Plaques({ frame, hover, onHover }: StageProps): ReactElement {
+  const maxCount = Math.max(1, ...frame.factions.map((faction) => faction.count));
+  return (
+    <div className="an-plaques">
+      {frame.factions.map((faction, index) => (
+        <Plaque key={faction.key} faction={faction} index={index} maxCount={maxCount} hover={hover} onHover={onHover} />
+      ))}
+    </div>
+  );
+}
+
+/** 星图：四席各一簇水晶星座，席位由内向外点亮。 */
+function ChartStage({ frame, hover, onHover }: StageProps): ReactElement {
   const factions = frame.factions;
   const total = factions.reduce((sum, faction) => sum + faction.count, 0);
+  return (
+    <>
+      <svg className="an-holo" viewBox="0 0 1000 470" role="img" aria-label="达拉姆议席：四席的水晶星座与点亮席位">
+        <defs>
+          <radialGradient id="an-core-glow">
+            <stop offset="0" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.5 }} />
+            <stop offset="1" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0 }} />
+          </radialGradient>
+          <linearGradient id="an-crystal-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.95 }} />
+            <stop offset="1" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.26 }} />
+          </linearGradient>
+        </defs>
+        {STARS.map((star, i) => (
+          <circle key={i} className="an-star" cx={star.x.toFixed(1)} cy={star.y.toFixed(1)} r={star.r} style={{ animationDelay: star.delay + "s" }} />
+        ))}
+        <Core total={total} />
+        {factions.map((faction, index) => (
+          <Cluster key={faction.key} faction={faction} index={index} hover={hover} onHover={onHover} />
+        ))}
+      </svg>
+      <Plaques frame={frame} hover={hover} onHover={onHover} />
+    </>
+  );
+}
+
+/** 达拉姆议席厅：星图 + 四块阵营铭牌 */
+function Chamber({ frame, hover, onHover }: StageProps): ReactElement {
+  const total = frame.factions.reduce((sum, faction) => sum + faction.count, 0);
   return (
     <Hero minHeight={420}>
       <div className="an-chamber">
         <div className="an-chamber-head">
+          <AssetImage path="assets/commanders/race_protoss.png" width={40} height={43} fit="contain" className="an-emblem" />
           <span className="an-chamber-title">达拉姆议席</span>
           <span className="an-chamber-sub">亚顿之矛战略共识</span>
           <span className="an-chamber-chip">
             <Chip tone="accent">{"议席合计 " + total}</Chip>
           </span>
         </div>
-        <svg className="an-holo" viewBox="0 0 1000 470" role="img" aria-label="达拉姆议席：四席的水晶星座与点亮席位">
-          <defs>
-            <radialGradient id="an-core-glow">
-              <stop offset="0" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.5 }} />
-              <stop offset="1" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0 }} />
-            </radialGradient>
-            <linearGradient id="an-crystal-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.95 }} />
-              <stop offset="1" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.26 }} />
-            </linearGradient>
-          </defs>
-          {STARS.map((star, i) => (
-            <circle key={i} className="an-star" cx={star.x.toFixed(1)} cy={star.y.toFixed(1)} r={star.r} style={{ animationDelay: star.delay + "s" }} />
-          ))}
-          <Core total={total} />
-          {factions.map((faction, index) => (
-            <Cluster key={faction.key} faction={faction} index={index} hover={hover} onHover={onHover} />
-          ))}
-        </svg>
-        <div className="an-plaques">
-          {factions.map((faction, index) => (
-            <Plaque key={faction.key} faction={faction} index={index} hover={hover} onHover={onHover} />
-          ))}
-        </div>
+        <ChartStage frame={frame} hover={hover} onHover={onHover} />
       </div>
     </Hero>
   );
 }
 
-/** Facility.cs:223-227 —— 阿塔尼斯：星图议会是舞台中心，科技研发所退成侧栏档案 */
+/** Facility.cs:223-227 —— 阿塔尼斯：议席厅是舞台中心，科技研发所退成侧栏档案 */
 export function ArtanisFacility({ frame, running, send }: ArtanisProps) {
   const [hover, setHover] = useState<number | null>(null);
   const buy = (token: string) => send({ action: "facility_buy", token });

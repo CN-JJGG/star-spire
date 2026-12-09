@@ -93,6 +93,8 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
   let lastSeq = 0;
   let hasOpened = false;
   let closing: Promise<void> | undefined;
+  let closeRequested = false;
+  let saveRequest: Promise<unknown> | undefined;
   let current: ConnectStatus = "connecting";
   let disposed = false;
   const queue: Action[] = [];
@@ -164,6 +166,11 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
         }
         // 会话本身没了（后端重启）→ 丢掉 sid 重开一局，从 after=0 续读
         if (err instanceof ApiError && err.status === 404 && sid) {
+          if (closeRequested) {
+            disposed = true;
+            setStatus("ended");
+            return;
+          }
           sid = null;
           lastSeq = 0;
         }
@@ -184,6 +191,14 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
       return current;
     },
     send: async (action: Action) => {
+      if (action.action === "save_prompt" || action.action === "save_slot") {
+        if (!sid || disposed || closing) throw new Error("当前会话无法提交存档请求。");
+        const target = sid;
+        // A save cannot be silently dropped or replayed against another session.
+        saveRequest = (saveRequest?.catch(() => undefined) ?? Promise.resolve()).then(() => api.actions(target, action));
+        await saveRequest;
+        return;
+      }
       if (!sid) {
         queue.push(action);
         return;
@@ -201,9 +216,12 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
         disposed = true;
         return;
       }
-      closing = api.closeSession(sid).then(() => {
+      closeRequested = true;
+      const target = sid;
+      closing = (saveRequest?.catch(() => undefined) ?? Promise.resolve()).then(() => api.closeSession(target)).then(() => {
         disposed = true;
         sid = null;
+        setStatus("ended");
       }).finally(() => { closing = undefined; });
       await closing;
     },

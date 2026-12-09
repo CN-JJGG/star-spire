@@ -1,4 +1,4 @@
-/* 蒙斯克 · 帝国指挥所 —— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
+/* 蒙斯克 · 帝国指挥所（泰伦：线条 + 硬边）—— 只写本页的类；颜色与尺寸一律走 --ck-* 令牌与 ck-* 类。 */
 .mk-stage {
   display: flex;
   flex-direction: column;
@@ -6,6 +6,7 @@
 }
 
 .mk-decree {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(190px, 270px);
   gap: 16px;
@@ -20,9 +21,22 @@
 }
 .mk-head {
   display: flex;
-  align-items: flex-end;
-  gap: 14px;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
+}
+/* 警示条纹：斜向硬边，不做渐变 */
+.mk-stripes {
+  align-self: center;
+  width: 8px;
+  height: 44px;
+  background: repeating-linear-gradient(135deg, var(--ck-gold) 0 3px, transparent 3px 7px);
+}
+.mk-emblem {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid var(--ck-line-strong);
 }
 .mk-title {
   font-size: 20px;
@@ -40,6 +54,48 @@
   gap: 8px;
   margin-left: auto;
 }
+/* 敕令的硬线：一道 2px 实线 + 一排刻度 */
+.mk-rule {
+  height: 2px;
+  background: var(--ck-gold);
+}
+.mk-ticks {
+  height: 4px;
+  margin-top: 3px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ck-gold) 65%, transparent) 0 1px, transparent 1px 8px);
+}
+.mk-stats {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+.mk-stats .ck-stat-value {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+/* 铆钉点：四角的硬边小方点 */
+.mk-rivet {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--ck-gold);
+}
+.mk-rivet-tl {
+  left: 8px;
+  top: 8px;
+}
+.mk-rivet-tr {
+  right: 22px;
+  top: 14px;
+}
+.mk-rivet-bl {
+  left: 22px;
+  bottom: 22px;
+}
+.mk-rivet-br {
+  right: 22px;
+  bottom: 14px;
+}
 .mk-art {
   align-self: end;
 }
@@ -51,7 +107,7 @@
 }
 .mk-armory-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }

@@ -16,12 +16,12 @@ export function ProfileStep({
   player: string;
   avatar: string;
   officers: Officer[];
-  /** changed：这次有没有真的换头像（没换就不算「手动指定」）。 */
+  /** changed：这次有没有手动选头像（也可以选当前指挥官）。 */
   onCommit: (name: string, avatar: string, changed: boolean) => void;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(player);
-  const [draft, setDraft] = useState(avatar);
+  const [draft, setDraft] = useState<string | null>(null);
 
   return (
     <div
@@ -44,13 +44,13 @@ export function ProfileStep({
             <HudField label="玩家头像" sub="Avatar" hint="默认跟随所选指挥官；在这里选过之后不再变化。">
               <div className="ss-setup__avatars" role="radiogroup" aria-label="玩家头像">
                 {officers.map((o) => (
-                  <HudPortrait key={o.Id} src={`assets/commanders/${o.Id}_icon.png`} label={o.Name} selected={draft === o.Id} onClick={() => setDraft(o.Id)} />
+                  <HudPortrait key={o.Id} src={`assets/commanders/${o.Id}_icon.png`} label={o.Name} selected={(draft ?? avatar) === o.Id} onClick={() => setDraft(o.Id)} />
                 ))}
               </div>
             </HudField>
           </div>
           <div className="ss-setup__dialog-actions">
-            <HudButton tone="hero" block={false} onClick={() => onCommit(name, draft, draft !== avatar)}>
+            <HudButton tone="hero" block={false} onClick={() => onCommit(name, draft ?? avatar, draft !== null)}>
               确定
             </HudButton>
             <HudButton tone="action" block={false} onClick={onCancel}>

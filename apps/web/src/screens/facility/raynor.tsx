@@ -39,13 +39,10 @@ function Stars({ tier }: { tier: number }) {
   );
 }
 
-/** 火漆印：把难度数字盖在合同右上角 */
+/** 难度徽记：五档真实美术（暴雪原版的难度图标），按星级取，钉在合同右上角 */
+const TIER_ART = ["veryeasy", "easy", "medium", "hard", "veryhard"];
 function Seal({ tier }: { tier: number }) {
-  return (
-    <span className="ry-seal" data-hot={tier >= 4 ? "true" : undefined} aria-hidden="true">
-      {tier}
-    </span>
-  );
+  return <AssetImage path={"theme/Blizzard/ui_glues_icons_gamemode_difficulty_" + TIER_ART[tier - 1] + ".png"} className="ry-seal" fit="contain" />;
 }
 
 /** 金额：矿图标 + 数字（与货架卡片同一套 ck-price 写法） */
@@ -76,7 +73,10 @@ function ActiveContract({ row, running, onCancel }: { row: BountyRow; running: b
     <Card tone="raised" stripe="var(--ck-gold)">
       <div className="ry-contract-top">
         <Stars tier={tier} />
-        <Chip tone="gold">进行中</Chip>
+        <span className="ry-contract-marks">
+          <Chip tone="gold">进行中</Chip>
+          <Seal tier={tier} />
+        </span>
       </div>
       <div className="ry-contract-title">{row.title}</div>
       <p className="ry-contract-desc">{row.description}</p>
@@ -239,6 +239,7 @@ function BoardView({ bounty, running, send }: { bounty: BountyBoard; running: bo
               <div className="ry-log">
                 {bounty.history.map((line, i) => (
                   <span key={line + i} className="ry-log-line">
+                    <i className="ry-log-dot" aria-hidden="true" />
                     {line}
                   </span>
                 ))}
@@ -297,6 +298,7 @@ export function RaynorFacility({ frame, running, send, tabs, onTabs }: RaynorPro
         </div>
       </div>
       <aside className="ry-side">
+        <AssetImage path="assets/planets/planetview_marsaradiffuse2.png" className="ry-planet" fit="contain" />
         <CommanderArt id="raynor" height="100%" />
         <Plate tone="raised" className="ry-brief">
           {showBoard && bounty ? (

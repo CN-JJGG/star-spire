@@ -134,6 +134,10 @@ function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: str
   const save = rows.find((row) => row.id === selection.journey) ?? rows[0];
   const activeRun = run || save?.id;
   const commander = save && OFFICERS.find((officer) => officer.Id === save.commander)?.Name;
+  const avatar = save?.avatar;
+  const portrait = avatar && avatar !== save?.commander && OFFICERS.some((officer) => officer.Id === avatar)
+    ? `assets/commanders/${avatar}_icon.png`
+    : save && portraitIds.includes(save.commander) ? `assets/commanders/${save.commander}.png` : null;
   const time = save ? saveTime(save) : undefined;
   const details = save ? [
     { label: "模式", value: modeName(save.mode) },
@@ -189,9 +193,7 @@ function SavesBrowser({ run, onOpen, onCancel }: { run: string; onOpen: (id: str
             {!run && (
               <div className="ss-saves__preview">
                 <AssetImage path="theme/Blizzard/coop-lobby-camera.jpg" fit="cover" className="ss-saves__art" />
-                {save && portraitIds.includes(save.commander) && (
-                  <AssetImage path={`assets/commanders/${save.commander}.png`} fit="contain" className="ss-saves__portrait" />
-                )}
+                {portrait && <AssetImage path={portrait} fit="contain" className="ss-saves__portrait" />}
                 {save && <div className="ss-saves__identity"><h2>{save.name}</h2>{commander && <span>{commander}</span>}</div>}
               </div>
             )}

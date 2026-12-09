@@ -4,6 +4,7 @@ import type { Frame } from "../protocol/frames";
 import { FIXTURE_SCRIPT, createFixturePlayer, isFixturesEnabled } from "../fixtures";
 import { connectSession, type ConnectStatus, type SessionHandle } from "./connect";
 import { frames } from "./store";
+import { showNotice } from "../ui/notify";
 
 /**
  * 一个 App 生命周期内只有一条会话（BridgeWindow.xaml.cs:51 EnterCampaign 的 client 字段）。
@@ -73,7 +74,9 @@ export function SessionProvider({
   const api = useMemo<SessionApi>(
     () => ({
       send: (action) => {
-        void handle.current?.send(action);
+        void handle.current?.send(action).catch((error: unknown) => {
+          showNotice(error instanceof Error ? error.message : String(error), "无法提交存档请求");
+        });
       },
       close: async () => {
         await handle.current?.close();

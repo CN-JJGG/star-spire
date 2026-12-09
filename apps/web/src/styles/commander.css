@@ -595,6 +595,40 @@
   color: var(--ck-fg-dim);
   font-size: 14px;
 }
+/* ───── 战斗进行中的叠加层（kit 的 BattleOverlay） ───── */
+.ck-battle {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ck-bg) 74%, transparent);
+  backdrop-filter: blur(3px);
+}
+.ck-battle-panel {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  max-width: 460px;
+  padding: 22px 34px;
+  text-align: center;
+  border: 1px solid var(--ck-line-strong);
+  border-radius: var(--ck-radius-lg);
+  background: var(--ck-surface-2);
+  box-shadow: var(--ck-shadow);
+}
+.ck-battle-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ck-fg);
+}
+.ck-battle-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ck-fg-dim);
+}
+
 .ck-empty-title {
   font-size: 16px;
   font-weight: 600;
@@ -817,3 +851,443 @@ html[data-anim="off"] .ss-screen-enter::after {
   position: relative;
   z-index: 1;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 种族设计语言 —— 同一套控件，三种造型
+ *
+ * CommanderScope / CommanderScreen 按指挥官 id 在作用域根上写
+ * data-race="terran | protoss | zerg"（认不出的 id 按 terran），下面三块据此换造型。
+ * 只改造型（边框 / 切角 / 圆角 / 装饰 / 数字字体），不改尺寸、布局与交互语义；
+ * 不写颜色字面量，一律 --ck-* 与 rgba(var(--ck-accent-rgb), a)。
+ *
+ * 三条语言：
+ *   泰伦 —— 线条 + 硬边机械感：直角、1px 实线、刻度线、铆钉点、条纹、等宽数字；
+ *   星灵 —— 在基础硬线条控件上做左右对称：直角硬边、表面光滑（细高光）、局部弧线；
+ *   异虫 —— 非对称：一侧切角或缺口、边框粗细不均、角半径一侧圆一侧尖、装饰偏向一侧。
+ *
+ * 装饰一律画在 background 的图层里，不占组件自己的 ::before / ::after ——
+ * 页面已经在那两枚伪元素上画了自己的东西（stukov.css 的 .sk-plate::after 等）。
+ * 底色一律用 --ck-* 令牌重述（tone / 状态各自的底色也在这里补齐），不写颜色字面量。
+ * 注意：图层里带 background-position / size 的写法只能进 background 简写，
+ * 放进 background-image 会被整条判为无效（实测 background-image: none）。
+ *
+ * 页面要覆盖时按代价从低到高选：
+ *   1. 改令牌：在页面自己的类上重设 --ck-radius / --ck-race-*（就近继承，最省事）；
+ *   2. 加选择器：`.ck-scope[data-race="zerg"] .my-thing .ck-btn { … }`（特异性更高，稳赢）；
+ *   3. 照抄形状：页面自绘控件直接借用对应块里的 clip-path / 渐变写法。
+ * 三个块的特异性相同（[data-race] + 类），嵌套作用域里靠后的那块赢 —— 别跨种族嵌套作用域。
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───── 泰伦（雷诺 / 蒙斯克）：线条 + 硬边机械感 ─────
+ * 直角、1px 实线、刻度线、铆钉点、条纹、等宽数字；不用圆角，不用柔光渐变。 */
+[data-race="terran"] {
+  --ck-radius: 0px;
+  --ck-radius-lg: 0px;
+  --ck-shadow: none;
+  --ck-race-tick: rgba(var(--ck-accent-rgb), 0.5);
+  --ck-race-num: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* 装饰图层：四角定位角 / 四颗铆钉 / 底边刻度尺（亮底与暗底各一）/ 顶边警示条纹 */
+  --ck-race-brackets:
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) left top / 10px 1px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) left top / 1px 10px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) right top / 10px 1px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) right top / 1px 10px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) left bottom / 10px 1px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) left bottom / 1px 10px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) right bottom / 10px 1px no-repeat,
+    linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) right bottom / 1px 10px no-repeat;
+  --ck-race-rivets:
+    radial-gradient(circle, var(--ck-race-tick) 0 1.5px, transparent 2px) left 9px top 9px / 4px 4px no-repeat,
+    radial-gradient(circle, var(--ck-race-tick) 0 1.5px, transparent 2px) right 9px top 9px / 4px 4px no-repeat,
+    radial-gradient(circle, var(--ck-race-tick) 0 1.5px, transparent 2px) left 9px bottom 9px / 4px 4px no-repeat,
+    radial-gradient(circle, var(--ck-race-tick) 0 1.5px, transparent 2px) right 9px bottom 9px / 4px 4px no-repeat;
+  --ck-race-ruler: repeating-linear-gradient(90deg, var(--ck-race-tick) 0 1px, transparent 1px 4px) bottom / 100% 2px no-repeat;
+  --ck-race-ruler-dark: repeating-linear-gradient(90deg, var(--ck-bg) 0 1px, transparent 1px 4px) bottom / 100% 2px no-repeat;
+  --ck-race-hazard: repeating-linear-gradient(135deg, var(--ck-race-tick) 0 3px, transparent 3px 7px) top / 100% 3px no-repeat;
+}
+
+/* 外框一律直角 + 1px 实线，去掉柔光 */
+[data-race="terran"] .ck-card,
+[data-race="terran"] .ck-plate,
+[data-race="terran"] .ck-btn,
+[data-race="terran"] .ck-tabs,
+[data-race="terran"] .ck-tab,
+[data-race="terran"] .ck-chip,
+[data-race="terran"] .ck-icon,
+[data-race="terran"] .ck-portrait,
+[data-race="terran"] .ck-wallet,
+[data-race="terran"] .ck-hero,
+[data-race="terran"] .ck-section-sub,
+[data-race="terran"] .ck-tip {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 卡片：四角定位角（八段 1px 短线）压在底板上 */
+[data-race="terran"] .ck-card {
+  border: 1px solid var(--ck-line);
+  background: var(--ck-race-brackets), var(--ck-surface);
+}
+[data-race="terran"] .ck-card[data-tone="raised"] {
+  border-color: var(--ck-line-strong);
+  background: var(--ck-race-brackets), var(--ck-surface-2);
+}
+[data-race="terran"] .ck-card[data-tone="ghost"] {
+  background: var(--ck-race-brackets);
+}
+[data-race="terran"] .ck-card[data-interactive="true"]:hover {
+  transform: none;
+  border-color: rgba(var(--ck-accent-rgb), 0.85);
+  background: var(--ck-race-brackets), var(--ck-surface-3);
+  box-shadow: none;
+}
+[data-race="terran"] .ck-card[data-selected="true"] {
+  border-color: var(--ck-accent);
+  box-shadow: inset 0 0 0 1px rgba(var(--ck-accent-rgb), 0.55);
+}
+
+/* 面板：四角对称的极小切角 + 四颗铆钉 */
+[data-race="terran"] .ck-plate {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-rivets), linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.07), transparent 46%);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+}
+
+/* 按钮：顶边一道硬高光线 + 底边刻度尺 */
+[data-race="terran"] .ck-btn:not([data-variant]) {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-ruler), var(--ck-surface-2);
+  box-shadow: inset 0 1px 0 rgba(var(--ck-accent-rgb), 0.16);
+}
+[data-race="terran"] .ck-btn:hover:not(:disabled) {
+  background: var(--ck-race-ruler), rgba(var(--ck-accent-rgb), 0.16);
+}
+[data-race="terran"] .ck-btn[data-variant="primary"] {
+  border: 1px solid var(--ck-accent);
+  color: var(--ck-bg);
+  background: var(--ck-race-ruler-dark), var(--ck-accent);
+  box-shadow: none;
+}
+[data-race="terran"] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--ck-race-ruler-dark), rgba(var(--ck-accent-rgb), 0.82);
+  filter: none;
+}
+[data-race="terran"] .ck-btn:disabled {
+  background: var(--ck-surface);
+  box-shadow: none;
+}
+
+/* 页签：直角分段，选中枚纯平 + 底边刻度 */
+[data-race="terran"] .ck-tabs {
+  border: 1px solid var(--ck-line);
+  background-color: var(--ck-bg);
+}
+[data-race="terran"] .ck-tab {
+  border: 1px solid transparent;
+}
+[data-race="terran"] .ck-tab[aria-selected="true"] {
+  border-color: var(--ck-accent);
+  color: var(--ck-bg);
+  background: var(--ck-race-ruler-dark), var(--ck-accent);
+  box-shadow: none;
+}
+
+/* 角标 / 图标框：只收圆角，品质描边照旧 */
+[data-race="terran"] .ck-chip {
+  letter-spacing: 0.08em;
+}
+[data-race="terran"] .ck-icon {
+  border: 1px solid var(--ck-rank, var(--ck-line-strong));
+}
+
+/* 进度条：硬边 + 轨道刻度线 */
+[data-race="terran"] .ck-meter {
+  height: 8px;
+  border-radius: 0;
+  border: 1px solid var(--ck-line-strong);
+  background: repeating-linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.26) 0 1px, transparent 1px 8px), var(--ck-bg);
+}
+[data-race="terran"] .ck-meter-fill {
+  border-radius: 0;
+  background: var(--ck-accent);
+  box-shadow: none;
+}
+[data-race="terran"] .ck-meter[data-tone="gold"] .ck-meter-fill {
+  background: var(--ck-gold);
+}
+
+/* 栏目标题的细线换成刻度条；主视觉顶边一道警示条纹 */
+[data-race="terran"] .ck-section-rule {
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--ck-race-tick) 0 1px, transparent 1px 6px);
+}
+[data-race="terran"] .ck-hero {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-hazard), radial-gradient(90% 120% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), transparent 62%), linear-gradient(180deg, var(--ck-surface-2), var(--ck-bg));
+}
+
+/* 货架卡：价格压成一块 1px 硬牌（只留硬框，不掏洞） */
+[data-race="terran"] .ck-offer .ck-price {
+  padding: 1px 6px;
+  border: 1px solid var(--ck-line-strong);
+}
+
+/* 等宽数字：军费 / 价格 / 指标 */
+[data-race="terran"] .ck-stat-value,
+[data-race="terran"] .ck-price,
+[data-race="terran"] .ck-wallet-value {
+  font-family: var(--ck-race-num);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ───── 星灵（阿塔尼斯）：基础硬线条控件 + 左右对称 ─────
+ * 直角硬边（1px 实线、不用圆角、不用尖角框）、表面光滑（顶上一道细高光）、
+ * 局部弧线（进度条拱起、栏目标题线拱起）。
+ * 所有装饰左右对称：切角四角同切、亮线居中，不偏向任何一侧。 */
+[data-race="protoss"] {
+  --ck-radius: 0px;
+  --ck-radius-lg: 0px;
+  --ck-race-sheen: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.14), transparent 44%);
+  --ck-race-edge: linear-gradient(var(--ck-accent), var(--ck-accent)) top center / 36% 1px no-repeat;
+}
+
+/* 外框一律直角硬边 */
+[data-race="protoss"] .ck-card,
+[data-race="protoss"] .ck-plate,
+[data-race="protoss"] .ck-btn,
+[data-race="protoss"] .ck-tabs,
+[data-race="protoss"] .ck-tab,
+[data-race="protoss"] .ck-chip,
+[data-race="protoss"] .ck-icon,
+[data-race="protoss"] .ck-portrait,
+[data-race="protoss"] .ck-wallet,
+[data-race="protoss"] .ck-hero,
+[data-race="protoss"] .ck-section-sub,
+[data-race="protoss"] .ck-tip {
+  border-radius: 0;
+}
+
+/* 卡片 / 面板 / 主视觉：光滑表面 = 顶上一道细高光 + 居中的一段顶边亮线 */
+[data-race="protoss"] .ck-card {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-edge), var(--ck-race-sheen), var(--ck-surface);
+}
+[data-race="protoss"] .ck-card[data-tone="raised"] {
+  background: var(--ck-race-edge), var(--ck-race-sheen), var(--ck-surface-2);
+}
+[data-race="protoss"] .ck-card[data-tone="ghost"] {
+  background: var(--ck-race-edge), var(--ck-race-sheen);
+}
+[data-race="protoss"] .ck-card[data-interactive="true"]:hover {
+  border-color: rgba(var(--ck-accent-rgb), 0.9);
+  background: var(--ck-race-edge), var(--ck-race-sheen), var(--ck-surface-3);
+  box-shadow: 0 0 18px rgba(var(--ck-accent-rgb), 0.16);
+}
+[data-race="protoss"] .ck-card[data-selected="true"] {
+  border-color: var(--ck-accent);
+  box-shadow: 0 0 0 1px rgba(var(--ck-accent-rgb), 0.4), 0 0 20px rgba(var(--ck-accent-rgb), 0.2);
+}
+/* 面板与横幅：四角同切（左右对称） */
+[data-race="protoss"] .ck-plate {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-edge), var(--ck-race-sheen), linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.07), transparent 46%);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+[data-race="protoss"] .ck-banner {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px));
+}
+[data-race="protoss"] .ck-hero {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-edge), var(--ck-race-sheen), radial-gradient(90% 120% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), transparent 62%), linear-gradient(180deg, var(--ck-surface-2), var(--ck-bg));
+}
+
+/* 按钮：硬边 + 细高光；主按钮一条浅色硬边当高光 */
+[data-race="protoss"] .ck-btn:not([data-variant]) {
+  border: 1px solid var(--ck-line-strong);
+  background: var(--ck-race-sheen), var(--ck-surface-2);
+}
+[data-race="protoss"] .ck-btn:hover:not(:disabled) {
+  background: var(--ck-race-sheen), rgba(var(--ck-accent-rgb), 0.16);
+}
+[data-race="protoss"] .ck-btn[data-variant="primary"] {
+  border: 1px solid var(--ck-fg);
+  color: var(--ck-bg);
+  background: var(--ck-race-sheen), var(--ck-accent);
+  box-shadow: none;
+}
+[data-race="protoss"] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--ck-race-sheen), rgba(var(--ck-accent-rgb), 0.86);
+  filter: none;
+}
+[data-race="protoss"] .ck-btn:disabled {
+  background: var(--ck-surface);
+  box-shadow: none;
+}
+
+/* 页签 / 角标 / 图标框：直角硬边，高光一致 */
+[data-race="protoss"] .ck-tabs {
+  border: 1px solid var(--ck-line);
+  background-color: var(--ck-bg);
+}
+[data-race="protoss"] .ck-tab {
+  border: 1px solid transparent;
+}
+[data-race="protoss"] .ck-tab[aria-selected="true"] {
+  border-color: var(--ck-accent);
+  color: var(--ck-bg);
+  background: var(--ck-race-sheen), var(--ck-accent);
+  box-shadow: none;
+}
+[data-race="protoss"] .ck-icon {
+  border: 1px solid var(--ck-rank, var(--ck-line-strong));
+}
+
+/* 局部弧线：栏目标题线拱起、进度条做成弧形（都左右对称） */
+[data-race="protoss"] .ck-section-rule {
+  height: 7px;
+  background: none;
+  border-top: 1px solid rgba(var(--ck-accent-rgb), 0.6);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+[data-race="protoss"] .ck-meter {
+  height: 10px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: rgba(var(--ck-accent-rgb), 0.14);
+  box-shadow: inset 0 1px 0 rgba(var(--ck-accent-rgb), 0.28);
+}
+[data-race="protoss"] .ck-meter-fill {
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.72), var(--ck-accent));
+  box-shadow: none;
+}
+
+/* ───── 异虫（凯瑞甘 / 斯托科夫 / 德哈卡）：非对称 ─────
+ * 一侧切角或缺口、边框粗细不均、角半径一侧圆一侧尖、装饰偏向一侧；不左右镜像。 */
+[data-race="zerg"] {
+  --ck-radius: 10px;
+  --ck-radius-lg: 14px;
+  /* 装饰偏向一侧：左下角一团主题色 */
+  --ck-race-blob: radial-gradient(70% 90% at 0% 100%, rgba(var(--ck-accent-rgb), 0.18), transparent 70%);
+}
+
+/* 卡片：右上切角、左圆右方、四面边框粗细不均 */
+[data-race="zerg"] .ck-card {
+  border: 1px solid var(--ck-line-strong);
+  border-width: 1px 3px 2px 1px;
+  border-radius: 14px 0 0 14px;
+  background: var(--ck-race-blob), var(--ck-surface);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+[data-race="zerg"] .ck-card[data-tone="raised"] {
+  background: var(--ck-race-blob), var(--ck-surface-2);
+}
+[data-race="zerg"] .ck-card[data-tone="ghost"] {
+  background: var(--ck-race-blob);
+}
+[data-race="zerg"] .ck-card[data-interactive="true"]:hover {
+  border-color: rgba(var(--ck-accent-rgb), 0.9);
+  background: var(--ck-race-blob), var(--ck-surface-3);
+}
+[data-race="zerg"] .ck-card[data-selected="true"] {
+  border-color: var(--ck-accent);
+}
+
+/* 面板：右下切角（与卡片不同侧）、下框最粗 */
+[data-race="zerg"] .ck-plate {
+  border: 1px solid var(--ck-line-strong);
+  border-width: 1px 1px 3px 2px;
+  background: var(--ck-race-blob), linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.07), transparent 46%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+[data-race="zerg"] .ck-hero {
+  border: 1px solid var(--ck-line-strong);
+  border-width: 1px 2px 3px 1px;
+  border-radius: 18px 4px 18px 4px;
+  background: var(--ck-race-blob), radial-gradient(90% 120% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), transparent 62%), linear-gradient(180deg, var(--ck-surface-2), var(--ck-bg));
+}
+
+/* 按钮：左圆右尖、边框粗细不均、高光从左往右斜着退 */
+[data-race="zerg"] .ck-btn {
+  border: 1px solid var(--ck-line-strong);
+  border-width: 1px 2px 2px 1px;
+  border-radius: 12px 2px 2px 12px;
+  background: linear-gradient(100deg, rgba(var(--ck-accent-rgb), 0.18), transparent 70%), var(--ck-surface-2);
+}
+[data-race="zerg"] .ck-btn:hover:not(:disabled) {
+  background: linear-gradient(100deg, rgba(var(--ck-accent-rgb), 0.3), transparent 70%), rgba(var(--ck-accent-rgb), 0.16);
+}
+[data-race="zerg"] .ck-btn[data-variant="primary"] {
+  border: 1px solid var(--ck-accent);
+  border-width: 1px 2px 2px 1px;
+  color: var(--ck-bg);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--ck-fg) 28%, transparent), transparent 62%), var(--ck-accent);
+  box-shadow: none;
+}
+[data-race="zerg"] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--ck-fg) 28%, transparent), transparent 62%), rgba(var(--ck-accent-rgb), 0.86);
+  filter: none;
+}
+[data-race="zerg"] .ck-btn:disabled {
+  background: var(--ck-surface);
+  box-shadow: none;
+}
+
+/* 页签：顶边一道偏左的缺口（不居中、不镜像），容器对角圆尖 */
+[data-race="zerg"] .ck-tabs {
+  border: 1px solid var(--ck-line);
+  border-width: 1px 2px 2px 1px;
+  border-radius: 14px 2px 14px 2px;
+  background-color: var(--ck-bg);
+  clip-path: polygon(0 0, 38% 0, 40% 5px, 42% 0, 100% 0, 100% 100%, 0 100%);
+}
+[data-race="zerg"] .ck-tab {
+  border-radius: 10px 0 0 10px;
+}
+[data-race="zerg"] .ck-tab[aria-selected="true"] {
+  border-radius: 10px 0 0 10px;
+  color: var(--ck-bg);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--ck-fg) 24%, transparent), transparent 62%), var(--ck-accent);
+  box-shadow: none;
+}
+
+/* 角标 / 图标框 / 头像 / 军费胶囊：一律一侧圆一侧尖 */
+[data-race="zerg"] .ck-chip,
+[data-race="zerg"] .ck-section-sub {
+  border-width: 1px 2px 1px 1px;
+  border-radius: 10px 2px 10px 2px;
+}
+[data-race="zerg"] .ck-icon {
+  border: 1.5px solid var(--ck-rank, var(--ck-line-strong));
+  border-width: 2px 1px 1px 2px;
+  border-radius: 10px 0 0 10px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+[data-race="zerg"] .ck-portrait {
+  border-width: 1px 2px 1px 1px;
+  border-radius: 12px 0 0 12px;
+}
+[data-race="zerg"] .ck-wallet {
+  border-width: 1px 2px 2px 1px;
+  border-radius: 12px 2px 12px 2px;
+}
+
+/* 进度条：左边圆右边方、右框更粗、填充右端斜切 */
+[data-race="zerg"] .ck-meter {
+  height: 8px;
+  border: 1px solid var(--ck-line-strong);
+  border-right-width: 3px;
+  border-radius: 8px 0 0 8px;
+  background: var(--ck-bg);
+}
+[data-race="zerg"] .ck-meter-fill {
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.55), var(--ck-accent));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+[data-race="zerg"] .ck-meter[data-tone="gold"] .ck-meter-fill {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ck-gold) 55%, transparent), var(--ck-gold));
+}
+
+

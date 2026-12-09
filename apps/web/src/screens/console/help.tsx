@@ -1,6 +1,6 @@
-import { Input, makeStyles } from "@fluentui/react-components";
+import { makeStyles } from "@fluentui/react-components";
 import { useEffect, useState } from "react";
-import { GameTooltip } from "../../ui";
+import { HudInput, HudTooltip } from "../../ui";
 import { showNotice } from "../../ui/notify";
 import { overlay } from "../../ui/overlay";
 
@@ -14,23 +14,13 @@ import { overlay } from "../../ui/overlay";
 export const COMMAND_HELP_PATH = "/theme/command-help.txt";
 
 const useStyles = makeStyles({
-  /** OptionsDialog.cs:177 var dock = new DockPanel{ Margin = new Thickness(12) } */
-  root: { display: "flex", flexDirection: "column", flex: 1, minHeight: 0, gap: "0", padding: "12px" },
+  /** OptionsDialog.cs:177 var dock = new DockPanel{ Margin = new Thickness(12) }；搜索框与正文之间留 8px */
+  root: { display: "flex", flexDirection: "column", flex: 1, minHeight: 0, gap: "8px", padding: "12px" },
   /** 浮窗的 body 是 auto 高度的弹性盒：不给它定高，下面 flex:1 的那块只会让出标题那一点 */
   /** 同上：浮窗 510（OptionsDialog.cs:176），视口反推 36 + 13 + 34 */
   surface: { display: "flex", flexDirection: "column", height: "calc(min(100vh - 36px, 510px) - 72px)", minHeight: 0 },
-  /**
-   * OptionsDialog.cs:177 search Height 32。
-   * Fluent 的 Input 自带一层 contentBefore / contentAfter 按钮；WPF 的 TextBox 没有，去掉并让输入框吃满 32px。
-   */
-  search: {
-    position: "relative",
-    width: "100%",
-    height: "32px",
-    flex: "none",
-    "& [slot='contentBefore'], & [slot='contentAfter']": { display: "none" },
-    "& input": { height: "32px", padding: "0 9px" },
-  },
+  /** HudInput 的外层容器：不参与纵向伸缩，输入框自己吃满一行（OptionsDialog.cs:177 search） */
+  search: { width: "100%", flex: "none" },
   /** OptionsDialog.cs:179 body：只读、换行、纵滚动条隐藏 */
   body: {
     flex: 1,
@@ -99,14 +89,11 @@ function HelpBody() {
   return (
     <div className={s.surface}>
       <div className={s.root}>
-      <GameTooltip content={<span>搜索命令或说明</span>} relationship="description">
-        <Input
-          className={s.search}
-          value={query}
-          placeholder="搜索命令或说明"
-          onChange={(_, data) => setQuery(data.value)}
-        />
-      </GameTooltip>
+      <HudTooltip content="搜索命令或说明">
+        <div className={s.search}>
+          <HudInput value={query} placeholder="搜索命令或说明" ariaLabel="搜索命令或说明" onChange={setQuery} />
+        </div>
+      </HudTooltip>
       <div className={s.body}>{shown.join("\n\n")}</div>
       </div>
     </div>

@@ -83,8 +83,9 @@ export default function App() {
     : "";
   // 设置是浮窗（OptionsDialog.cs:163 的 ToolWindow），打开它**不**断开旅程：
   // 基线里会话是独立进程，翻设置页时游戏照常跑；这里用最后一次 run 续命。
-  if (rawRun) lastSessionRun = rawRun;
-  const sessionRun = rawRun || (location.pathname.startsWith("/settings") ? lastSessionRun : "");
+  const inSettings = location.pathname.startsWith("/settings");
+  if (!inSettings) lastSessionRun = rawRun;
+  const sessionRun = inSettings ? lastSessionRun : rawRun;
   const load = useRef<{ run: string; key: string; slot?: string }>();
   if (load.current?.run !== sessionRun) load.current = undefined;
   const isLoad = !!rawRun && location.state?.loadJourney === true;

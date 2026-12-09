@@ -1,0 +1,278 @@
+/*
+ * 奖励卡 / 列表式房间 / 事件详情浮窗的视觉层（story 屏）。
+ *
+ * 只用 --ck-* 令牌与 rgba(var(--ck-accent-rgb), a)；主题色与种族造型由外层 CommanderScope 注入（data-race）。
+ * 三个分支共用同一套卡片（ui 的 Card）、选中反馈（data-selected）与确认动作（ui 的 Button），
+ * 这里只排版，不给控件上色。
+ */
+
+/* ───── 外壳：奖励卡与列表式房间同形 ───── */
+.rw-root,
+.rm-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.14), transparent 62%),
+    radial-gradient(90% 70% at 100% 100%, rgba(var(--ck-accent-rgb), 0.08), transparent 64%),
+    var(--ck-bg);
+}
+.rw-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: min(1240px, 100% - 56px);
+  height: min(900px, 100% - 44px);
+  margin: auto;
+  padding: 20px 24px;
+  box-sizing: border-box;
+}
+.rm-root {
+  display: flex;
+}
+.rm-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(760px, 100% - 56px);
+  max-height: 100%;
+  margin: auto;
+  padding: 20px 24px;
+  box-sizing: border-box;
+}
+.rw-head .ck-section-title,
+.rm-head .ck-section-title {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+
+/* ───── 阶层馈赠的简报正文 ───── */
+.rw-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rw-brief-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ck-fg);
+  white-space: pre-wrap;
+}
+.rw-brief-scroll {
+  max-height: 132px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ck-line-strong) transparent;
+}
+
+/* ───── 卡组 ───── */
+.rw-cards {
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+  /* 卡片按内容收高（上限 520），整组在版面里居中：卡面再短，领取钮也不会被拉到屏幕底 */
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.rw-card {
+  min-height: 0;
+  max-height: 520px;
+  overflow: hidden;
+}
+.rw-card-art {
+  display: grid;
+  place-items: center;
+  margin: 2px 0 10px;
+}
+.rw-card-name {
+  font-size: 17px;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.rw-card-rarity {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ck-fg);
+}
+.rw-card-group {
+  align-self: center;
+  margin-top: 6px;
+}
+/* 说明可滚：放不下时在卡内滚，领取钮永远贴底 */
+.rw-card-text {
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ck-line-strong) transparent;
+}
+.rw-take {
+  margin-top: 12px;
+  min-height: 40px;
+}
+/* 空态在纵向堆叠里别把空隙全吃掉（.ck-empty 自带 margin: auto），否则标题与底栏被拉到两头 */
+.rw-shell > .ck-empty {
+  margin: 0;
+}
+
+/* ───── 底部动作：丢弃 / 导航 / 刷新 / 返回航线 ───── */
+.rw-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.rw-drop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 6px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+}
+.rw-drop-text {
+  font-size: 13.5px;
+  color: var(--ck-fg);
+  white-space: pre-wrap;
+}
+.rw-count {
+  font-size: 14px;
+  color: var(--ck-fg-dim);
+  white-space: nowrap;
+}
+
+/* ───── 列表式房间：选项卡与奖励卡同一套 Card，selected 出选中反馈 ───── */
+.rm-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ck-line-strong) transparent;
+}
+.rm-option {
+  padding: 0;
+}
+.rm-option-hit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rm-option-hit:focus-visible {
+  outline: 2px solid rgba(var(--ck-accent-rgb), 0.9);
+  outline-offset: -2px;
+}
+.rm-option-mark {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 3px;
+  background: var(--ck-line-strong);
+}
+.rm-option[data-selected="true"] .rm-option-mark {
+  background: var(--ck-accent);
+}
+.rm-option-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ck-fg);
+  white-space: pre-wrap;
+}
+.rm-detail {
+  min-height: 64px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ck-fg-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.rm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.rm-actions .ck-btn {
+  min-height: 40px;
+}
+
+/* ───── 事件详情浮窗 ───── */
+.ed-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.ed-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ck-line-strong) transparent;
+}
+.ed-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ed-related {
+  padding: 0;
+}
+.ed-related-hit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ed-related-hit:focus-visible {
+  outline: 2px solid rgba(var(--ck-accent-rgb), 0.9);
+  outline-offset: -2px;
+}
+.ed-related-label {
+  font-size: 14px;
+  color: var(--ck-fg);
+  white-space: pre-wrap;
+}
+.ed-related-label[data-owned="false"] {
+  color: var(--ck-fg-dim);
+}
+/* 未拥有：灰化 + 压暗，描边退成中性线（ItemIcon 的 --ck-rank 就地改写） */
+.ed-owned[data-owned="false"] {
+  --ck-rank: var(--ck-line-strong);
+  opacity: 0.62;
+  filter: grayscale(1);
+}

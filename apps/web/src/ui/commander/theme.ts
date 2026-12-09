@@ -3,7 +3,7 @@
  * 视觉参数一律走 styles/commander.css 的 --ck-* 令牌，这里只给数据。
  */
 
-import { EFFECT_NAMES, ICON_NAMES } from "../../data/asset-index";
+import { EFFECT_NAMES, EVENT_NAMES, ICON_NAMES } from "../../data/asset-index";
 
 export type CommanderId = "raynor" | "kerrigan" | "artanis" | "mengsk" | "stukov" | "dehaka";
 
@@ -43,7 +43,8 @@ const ACCENTS: Record<string, string> = {
   mengsk: "#F57A66",
   kerrigan: "#DE92FA",
   artanis: "#76D4FF",
-  raynor: "#7ECCF5",
+  // 泰伦墨绿配色的字形色（与 setup/data.ts 的 ACCENT 保持一致；深绿底与灰框在 commander-skins.css）
+  raynor: "#7CCB8A",
 };
 
 const PREFIXES: Record<string, string> = {
@@ -147,11 +148,79 @@ const ART_FILES: ArtFile[] = [
   return { file, dir, words, tokens: words.filter((word) => !ART_STOP.has(word) && !ART_RACE.has(word)) };
 });
 
-/** 图集换了名字、token 又推不出来的同一件东西（Imperial Witness 就是帝国宣传飞艇）；对不上就留缺口。 */
+/**
+ * 图集换了名字、token 又推不出来的同一件东西；对不上就留缺口。
+ * 单位图优先取 slay_assets/item_btn_icons.json 里同名条目的真实图（那才是游戏内用的那张）：
+ *   Aegis Guard → btn-unit-terran-maraudermengsk、Blackhammer → btn-unit-terran-thormengsk、
+ *   Dominion Trooper → btn-unit-terran-troopermengsk、Imperial Witness → btn-unit-terran-blimpmengsk。
+ * 其余是「概念最接近的真实图」：图集没有 infested dragoon / infested hydralisk / organ capacity。
+ */
 const ART_ALIASES: Record<string, string> = {
   "btn-ability-healthregen-color.png": "icon-health-nobg.png",
   "btn-unit-imperial-witness.png": "btn-unit-terran-blimpmengsk.png",
+  "btn-unit-royalguard.png": "btn-unit-terran-maraudermengsk.png",
+  "btn-unit-blackhammer.png": "btn-unit-terran-thormengsk.png",
+  "btn-unit-dominion-trooper.png": "btn-unit-terran-troopermengsk.png",
+  // 前端短名 btn-unit-bunker 在真图集里带 building 段。
+  "btn-unit-bunker.png": "btn-building-terran-bunker.png",
+  // 简报里的泰伦护甲：基线给的名字不带 infantry 段，图集里只有步兵护甲。
+  "btn-upgrade-terran-armorlevel0.png": "btn-upgrade-terran-infantryarmorlevel0.png",
+  "btn-upgrade-terran-armorlevel1.png": "btn-upgrade-terran-infantryarmorlevel1.png",
+  // 斯托科夫培养货架：被感染的星灵用虚空龙骑士、被感染的异虫用刺蛇（图集无对应感染版）。
+  "btn-unit-infesteddragoon.png": "btn-unit-protoss-dragoon-void.png",
+  "btn-unit-infestedit.png": "btn-unit-zerg-hydralisk.png",
+  "infested_protoss": "btn-unit-protoss-dragoon-void.png",
+  "infested_zerg": "btn-unit-zerg-hydralisk.png",
+  "infested_terran": "btn-unit-zerg-infestedmarine.png",
+  // 德哈卡模块：猛禽用唯一含 raptor 的跳虫变种图；熔火用火焰吐息；完形体用精华收集。
+  "btn-special-icon-dehaka-raptor.png": "btn-unit-zerg-zergling-raptor.png",
+  "btn-special-icon-dehaka-burning.png": "btn-ability-zerg-dehaka-godzillabreath.png",
+  "btn-special-icon-dehaka-gestalt.png": "btn-ability-zerg-dehaka-essencecollector.png",
+  "btn-upgrade-zerg-organismcapacity.png": "btn-upgrade-zerg-organiccarapace.png",
+  // 顶栏支援格的治疗：图集没有 terran-heal，取中性的生命图标。
+  "btn-ability-terran-heal.png": "icon-health-nobg.png",
 };
+
+/**
+ * mod 自带的图标不在图集索引里，文件在 public/Runtime/Archipelago/<mod>/icons/
+ * （/Runtime 静态路由）。裸名 icons/<x> 在图集里找不到时按这张表落到对应 mod 目录；
+ * 只收确有其图的文件名，避免把真正缺的图也指到 mod 目录。
+ */
+const MOD_ICON_FILES: Record<string, readonly string[]> = {
+  slay_stukov_heart: [
+    "btn-building-stukov-infestedcolonisthut.png",
+    "btn-unit-collection-reaper-junker.png",
+    "btn-unit-zerg-infestedcolonist.png",
+    "infestedfirebaticon.png",
+    "infestedghosticon.png",
+    "infestedgoliathicon.png",
+    "infestedhercicon.png",
+    "infestedtransporticon.png",
+    "infestedvultureicon.png",
+  ],
+};
+
+const MOD_ICON_BY_NAME = new Map(
+  Object.entries(MOD_ICON_FILES).flatMap(([mod, files]) =>
+    files.map((file) => [file.toLowerCase(), `Runtime/Archipelago/${mod}/icons/${file}`] as const),
+  ),
+);
+
+/**
+ * 事件图不在 icons/effects 图集里，真名在 assets/events/。帧里会把名字写错（少了字母），
+ * 对不上的在这里显式指向真名；不属于事件库的名字照旧走兜底并交 AssetImage 报缺口。
+ */
+const EVENT_ALIASES: Record<string, string> = {
+  "war3_btnamuletofthwild.png": "war3_btnamuletofthewild.png",
+};
+
+const EVENT_FILES = new Map(EVENT_NAMES.map((file) => [file.toLowerCase(), file]));
+
+function eventArt(name: string): string | null {
+  const lower = name.toLowerCase();
+  const file = EVENT_FILES.get(lower) ?? EVENT_FILES.get((EVENT_ALIASES[lower] ?? "").toLowerCase());
+  return file ? "assets/events/" + file : null;
+}
 
 const ART_BY_NAME = new Map<string, ArtFile>();
 const ART_BY_TOKENS = new Map<string, ArtFile[]>();
@@ -193,13 +262,20 @@ export function itemArt(icon: string | null): string {
   const isUrl = icon.startsWith("http://") || icon.startsWith("https://") || icon.startsWith("//");
   const local = icon.replace(/\\/g, "/").split("/").filter(Boolean).join("/");
   const name = local.split("/").pop() ?? "";
+  const mod = name ? MOD_ICON_BY_NAME.get(name.toLowerCase()) : undefined;
+  if (mod) return mod;
   const hit = name ? artCandidate(name, /(^|\/)effects\//.test(local) ? "effects" : "icons") : null;
   if (hit) return "assets/" + hit.dir + "/" + hit.file;
+  const event = name ? eventArt(name) : null;
+  if (event) return event;
   // 索引里没有：照旧把缺前缀 / 外层路径归到 assets/，由 AssetImage 画占位并登记缺口
   const bare = isUrl ? "icons/" + name : local;
   if (bare.startsWith("assets/")) return bare;
   if (bare.startsWith("icons/") || bare.startsWith("commanders/")) return "assets/" + bare;
-  return "assets/icons/" + (bare.split("/").pop() ?? bare);
+  // 后端给的本机绝对路径（local_item_icon）带着目录：指挥官遗物在 commanders/，特效图在 effects/，
+  // 一律塞进 icons/ 会把 assets/commanders/mengsk_icon.png 拼成不存在的 assets/icons/ 同名文件。
+  const folder = /(^|\/)commanders\//.test(local) ? "commanders" : /(^|\/)effects\//.test(local) ? "effects" : "icons";
+  return `assets/${folder}/${bare.split("/").pop() ?? bare}`;
 }
 
 /**

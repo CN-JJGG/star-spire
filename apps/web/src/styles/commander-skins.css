@@ -1,0 +1,40 @@
+/**
+ * 个别指挥官的配色层（令牌覆盖，不写进组件）。
+ * 主题色 --ck-accent 由 CommanderScope 按指挥官内联注入，这里只覆盖它之外的令牌与少数控件。
+ *
+ * 雷诺 —— 泰伦墨绿：参照暴雪泰伦界面的按钮 —— 深绿底、亮绿字形、灰色金属框。
+ *   字形 / 描边 / 进度 = --ck-accent #7CCB8A（比第一版降了一档饱和度）；
+ *   深绿底（卡片与面板，已压过饱和度）；金属灰（细线与亮边）。
+ */
+.ck-scope[data-commander="raynor"] {
+  --ck-bg: #060a08;
+  --ck-surface: rgba(14, 26, 19, 0.82);
+  --ck-surface-2: rgba(18, 32, 23, 0.86);
+  --ck-surface-3: rgba(24, 40, 29, 0.92);
+  --ck-line: rgba(122, 130, 136, 0.36);
+  --ck-line-strong: rgba(156, 164, 170, 0.64);
+}
+
+/* 主按钮：深绿底 + 亮绿字 + 金属灰边（默认是亮色实心底 + 深字） */
+.ck-scope[data-commander="raynor"] .ck-btn[data-variant="primary"] {
+  color: var(--ck-accent);
+  border-color: var(--ck-line-strong);
+  background: linear-gradient(180deg, rgba(28, 46, 34, 0.96), rgba(18, 32, 24, 0.96));
+  box-shadow:
+    0 0 14px rgba(var(--ck-accent-rgb), 0.18),
+    inset 0 0 0 1px rgba(var(--ck-accent-rgb), 0.24);
+}
+.ck-scope[data-commander="raynor"] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(36, 58, 43, 0.98), rgba(24, 40, 30, 0.98));
+}
+
+/* monohud 的主按钮（商品卡的购买钮）同一套 */
+.ck-scope[data-commander="raynor"] .mh-button[data-variant="primary"] {
+  --mh-fill: rgba(24, 42, 31, 0.96);
+  --mh-edge: var(--ck-line-strong);
+  --mh-lock-color: var(--ck-accent);
+  color: var(--ck-accent);
+}
+.ck-scope[data-commander="raynor"] .mh-button[data-variant="primary"]:hover:not([data-disabled]) {
+  --mh-fill: rgba(34, 56, 42, 0.98);
+}

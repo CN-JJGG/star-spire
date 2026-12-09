@@ -1,11 +1,14 @@
+import type { CSSProperties } from "react";
 import type { Json } from "../../protocol/frames";
+import { AssetImage } from "../../ui";
 
 /**
- * 蒙斯克两屏（帝国账房 / 帝国法典）的共用件：帧的宽容读取器。
+ * 蒙斯克两屏（帝国账房 / 帝国法典）的共用件：帧的宽容读取器 + 克哈行星主视觉。
  *
  * 视觉一律走 ui/commander 的 ck-* 类与 --ck-* 令牌（styles/commander.css）+ 本目录的 mengsk.css，
- * 这里不写样式。帧字段照 Backend/slay_mengsk_statecraft.py:1547-1711 的 ui_snapshot()；
- * 缺字段当 0/""，避免半帧白屏 —— 与 BridgeWindow.xaml.cs 的 Field() 同义。
+ * 这里不写样式；页面里不画任何矢量装饰，只用真实美术与 CSS 几何。帧字段照
+ * Backend/slay_mengsk_statecraft.py:1547-1711 的 ui_snapshot()；缺字段当 0/""，
+ * 避免半帧白屏 —— 与 BridgeWindow.xaml.cs 的 Field() 同义。
  */
 
 export type Obj = { [key: string]: Json };
@@ -27,3 +30,16 @@ export function hexColor(value: string, fallback: string): string {
 
 /** 收支的语义色档：正 / 负 / 零。 */
 export const toneOf = (n: number): "ok" | "danger" | "mute" => (n > 0 ? "ok" : n < 0 ? "danger" : "mute");
+
+/** 克哈行星（真实美术）：账房与法典扉页的主视觉，边缘与辉光由 mengsk.css 的 .mk-planet 给。 */
+export function KorhalArt({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <span className={"mk-planet" + (className ? " " + className : "")} style={style} aria-hidden>
+      <AssetImage
+        path="assets/planets/smx2_starmap_ui_mission_korhalplanet_diff.png"
+        fit="contain"
+        className="mk-planet-img"
+      />
+    </span>
+  );
+}

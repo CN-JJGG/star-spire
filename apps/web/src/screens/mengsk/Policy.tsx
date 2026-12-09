@@ -18,7 +18,7 @@ import {
   Tabs,
   rankColor,
 } from "../../ui/commander";
-import { bool, has, hexColor, num, obj, rows, str } from "./parts";
+import { KorhalArt, bool, has, hexColor, num, obj, rows, str } from "./parts";
 import type { Obj } from "./parts";
 
 /**
@@ -121,7 +121,10 @@ export function Policy({
     <>
       {/* 1. 政体扉页 */}
       <Reveal index={0}>
-        <Hero className="mk-codex" minHeight={230}>
+        <Hero className="mk-codex" minHeight={190}>
+          <div className="mk-codex-planet">
+            <KorhalArt />
+          </div>
           <div className="mk-codex-main">
             <span className="mk-codex-kicker">{"当前执政政体 · 第 " + num(gov, "act") + " 阶层"}</span>
             <div className="mk-codex-head">
@@ -178,7 +181,7 @@ export function Policy({
             title={"执政政策槽位（已装配 " + equippedCount + " / " + slots.length + "）"}
             sub="军事槽可装入军事或顶部支援卡 · 通配槽可装入任意法案"
           />
-          <Grid min={250}>
+          <Grid min={250} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
             {slots.map((slot) => {
               const idx = num(slot, "index");
               const slotType = str(slot, "slotType");

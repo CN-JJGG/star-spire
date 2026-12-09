@@ -1,24 +1,31 @@
-import { makeStyles } from "@fluentui/react-components";
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import type { Action } from "../../protocol/actions";
 import { useSession } from "../../session/client";
 import { useLatest } from "../../session/store";
-import { deck } from "../../audio";
+import { overlay } from "../../ui";
 import {
-  AssetImage,
-  Caption,
-  CommandSkin,
-  DefaultAction,
-  GameTooltip,
-  ItemAction,
-  PanelFrame,
-  SettingsTab,
-  SettingsTabSelected,
-  overlay,
-} from "../../ui";
-import { ItemIcon, ItemTipContent, UnitDetail, itemArt, rankColor, rankName } from "./parts";
-import type { InventoryRow } from "./types";
+  Button,
+  Card,
+  Chip,
+  CommanderScope,
+  CommanderScreen,
+  EmptyState,
+  Grid,
+  ItemIcon,
+  Meter,
+  Plate,
+  Reveal,
+  SectionHeader,
+  Stat,
+  Tabs,
+  Tip,
+  rankColor,
+  rankName,
+} from "../../ui/commander";
+import { UnitDetail } from "./parts";
+import type { InventoryRow, RelatedTech } from "./types";
+import "./inventory.css";
 
 /** Bag.cs:13 —— 非原始进化时的段落顺序。 */
 const ORDER = ["消耗品", "遗物", "单位", "科技", "战斗效果"];
@@ -29,152 +36,108 @@ const TABS = ["消耗品与遗物", "单位", "科技", "战斗效果"];
 const TABS_PRIMAL = ["消耗品与遗物", "单位", "器官", "基因", "科技", "战斗效果"];
 const BOTH = "消耗品与遗物";
 
+const MODE_TABS = [
+  { key: "all", label: "全部陈列" },
+  { key: "categorized", label: "分类查看" },
+];
+
+/** 同排的两段（单位独占一整排：它带关联科技，最宽）。 */
+const SIDE_BY_SIDE: Record<string, string> = {
+  消耗品: "遗物",
+  遗物: "消耗品",
+  器官: "基因",
+  基因: "器官",
+  科技: "战斗效果",
+  战斗效果: "科技",
+};
+
+/** 每个指挥官一张背景美术，与设施页同一套（screens 之间不互相 import）。 */
+const BACKDROP: Record<string, { path: string; opacity: number; position: string }> = {
+  raynor: { path: "assets/mainmenustars.png", opacity: 0.55, position: "50% 30%" },
+  artanis: { path: "assets/commanders/background_nebula.png", opacity: 0.5, position: "50% 40%" },
+  kerrigan: { path: "assets/commanders/background_nebula.png", opacity: 0.55, position: "50% 60%" },
+  stukov: { path: "assets/commanders/background_swarm.png", opacity: 0.42, position: "50% 45%" },
+  mengsk: { path: "assets/commanders/background_void.png", opacity: 0.5, position: "50% 35%" },
+  dehaka: { path: "assets/commanders/background_swarm.png", opacity: 0.35, position: "50% 20%" },
+};
+
 /**
  * Bag.cs:11-12 —— categorized / arsenalCategory 是 BridgeWindow 的字段，整局保留。
  * 屏幕卸载即丢 useState，所以状态存在模块级变量里（刷新页面等价于重开一局）。
  */
 let remembered = { categorized: false, category: BOTH };
 
-const useStyles = makeStyles({
-  /** BridgeWindow.xaml:262 —— BagPanel Background #07121B；兄弟面板在 RowSpan=2 内，底部让出 51 RaceDock */
-  screen: { background: "#07121b", bottom: "51px", overflow: "hidden" },
-  /** BridgeWindow.xaml:263 —— BagSkin Margin 10,8,10,10 */
-  panel: {
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    height: "calc(100% - 18px)",
-    margin: "8px 10px 10px",
-  },
-  /** BridgeWindow.xaml:264 —— DockPanel Margin 30,22,30,24 */
-  dock: { position: "relative", display: "flex", flexDirection: "column", flex: 1, minHeight: 0, margin: "22px 30px 24px" },
-  /** BridgeWindow.xaml:266 —— 标题 24 Bold #D4EEFC */
-  title: { fontSize: "24px", fontWeight: 700, color: "#d4eefc" },
-  /** BridgeWindow.xaml:266 —— 分隔线 Height 3 · Margin 0,6,0,6 · Opacity .7 */
-  rule: { width: "100%", margin: "6px 0", opacity: 0.7 },
-  /** BridgeWindow.xaml:267 —— ArsenalFilters WrapPanel Margin 0,4,0,8；页签自带 Margin 3（Bag.cs:33） */
-  filters: { display: "flex", flexWrap: "wrap", alignItems: "center", margin: "4px 0 8px" },
-  /** BridgeWindow.xaml:269 —— ArsenalScroll：纵向滚动、不画滚动条 */
-  scroll: {
-    flex: 1,
-    minHeight: 0,
-    overflowY: "auto",
-    overflowX: "hidden",
-    scrollbarWidth: "none",
-    "::-webkit-scrollbar": { display: "none" },
-  },
-  /** Bag.cs:49 / Market.cs:77 CardText —— Margin 3,2 */
-  sectionTitle: { fontSize: "17px", color: "lightblue", margin: "2px 3px" },
-  /** Bag.cs:50 —— 「尚未获得」13 LightSlateGray */
-  empty: { fontSize: "13px", color: "lightslategray", margin: "2px 3px" },
-  /** Bag.cs:51-52 —— 卡片组 Margin 0,3,0,12；单位纵向，其余横向换行 */
-  cards: { display: "flex", flexWrap: "wrap", margin: "3px 0 12px" },
-  cardsUnit: { display: "flex", flexDirection: "column", margin: "3px 0 12px" },
-  /** Bag.cs:102 —— 卡片 Grid Margin 3 · MinHeight 74/50（裸 Grid，不套 UnitCardAction） */
-  card: { position: "relative", margin: "3px", minWidth: 0 },
-  /** Bag.cs:110 —— 左侧色条 Width 3 · Margin 4,6,0,6 · CornerRadius 1.5 */
-  guard: {
-    position: "absolute",
-    left: "4px",
-    top: "6px",
-    bottom: "6px",
-    width: "3px",
-    borderRadius: "1.5px",
-    pointerEvents: "none",
-  },
-  /** Bag.cs:113-115 —— body Margin 10,5,9,5 · 列 Auto / 2*（单位再加 3*） */
-  body: {
-    position: "relative",
-    display: "grid",
-    gridTemplateColumns: "auto 2fr",
-    alignItems: "center",
-    margin: "5px 9px 5px 10px",
-    minWidth: 0,
-  },
-  bodyUnit: { gridTemplateColumns: "auto 2fr 3fr" },
-  /** Bag.cs:117 —— 文字列；与图标的 3px 间距由 ItemIcon 的 Margin 3 提供 */
-  copy: { display: "flex", flexDirection: "column", minWidth: 0 },
-  /** Bag.cs:119 —— 名字 14 */
-  name: { fontSize: "14px" },
-  /** Bag.cs:123 —— 关联科技 WrapPanel Margin 10,0,0,0 */
-  related: { display: "flex", flexWrap: "wrap", alignItems: "center", marginLeft: "10px" },
-  /** Bag.cs:135-142 —— 详情 StackPanel Margin 22；窗口是上限 480×330（OverlayPanel.cs:17-19）。
-   *  用 grid 而非 flex：flex 子项忽略 margin:auto，浮窗会被顶到屏幕左上角（遮罩也跟着塌）。 */
-  details: {
-    display: "grid",
-    justifyItems: "start",
-    alignContent: "start",
-    margin: "22px",
-    maxWidth: "480px",
-    maxHeight: "330px",
-    overflowY: "auto",
-  },
-  /** Bag.cs:138 —— NativeIcon HorizontalAlignment=Center：内容列宽时图标居中，不是贴左 */
-  detailIcon: { justifySelf: "center", alignSelf: "center" },
+const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
 
-  /** Bag.cs:139-140 —— CardText Margin 3,2 */
-  detailText: { margin: "2px 3px" },
-  /** Bag.cs:103 / Market.cs:127 —— 战斗效果卡的提示是纯文本 */
-  effectTip: { whiteSpace: "pre-wrap" },
-  /** Bag.cs:42 —— Separator Width 15 Opacity 0（只是留白） */
-  separator: { width: "15px" },
-  /** Bag.cs:148-158 —— 原生 ContextMenu 的等价物：就地弹出、不遮暗 |
-   *  全屏透明层只负责「点外面关闭」，不拦内容。 */
-  menuLayer: { position: "fixed", inset: 0, zIndex: 20 },
-  contextMenu: { position: "fixed", zIndex: 21, display: "flex", flexDirection: "column", gap: "2px", padding: "2px" },
-  menuItem: { width: "100%" },
-});
+const counterText = (row: InventoryRow): string => (row.counter == null ? "" : String(row.counter));
+const countText = (row: InventoryRow): string => (row.count == null ? "" : String(row.count));
 
+/**
+ * inventory.py:45 —— 遗物的 counter 是 relic_counter 给的「当前/目标」进度（slay_initial_relics.py:128）。
+ * 认不出这个形状就照旧当一行文字，不猜。
+ */
+const progressOf = (counter: string): { current: number; target: number } | null => {
+  const hit = /^(\d+)\/(\d+)$/.exec(counter);
+  return hit ? { current: Number(hit[1]), target: Number(hit[2]) } : null;
+};
 
-/** Bag.cs:97-161 —— 一张军备库卡（单位卡多一列关联科技，遗物/消耗品可点开详情）。 */
-function InventoryCard({
+/** Bag.cs:125-130 —— 单位卡右侧那排关联科技：名字 + 已获得 / 未获得（owned = 拥有数 > 0）。 */
+function RelatedTechs({ techs }: { techs: RelatedTech[] }) {
+  const owned = techs.filter((tech) => tech.owned).length;
+  return (
+    <div className="iv-related">
+      <span className="iv-related-head">
+        关联科技
+        <b>{owned + " / " + techs.length + " 已获得"}</b>
+      </span>
+      <div className="iv-related-list">
+        {techs.map((tech) => (
+          <Tip
+            key={tech.name}
+            name={tech.name + (tech.owned ? "（已获得）" : "（未获得）")}
+            detail={tech.description}
+            quality={tech.quality}
+          >
+            <span className="iv-tech" data-owned={tech.owned ? "true" : "false"}>
+              <ItemIcon icon={tech.icon} quality={tech.quality} size={40} />
+              <span className="iv-tech-text">
+                <span className="ck-card-title">{tech.name}</span>
+                <span className="ck-rank" style={vars({ "--ck-rank": tech.owned ? "var(--ck-ok)" : "var(--ck-fg-mute)" })}>
+                  {tech.owned ? "已获得" : "未获得"}
+                </span>
+              </span>
+            </span>
+          </Tip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Bag.cs:97-161 —— 一条军备库货架：遗物 / 消耗品可点开详情，单位多一排关联科技。 */
+function RowCard({
   row,
-  race,
   onDetails,
   onMenu,
 }: {
   row: InventoryRow;
-  race: string;
   onDetails: (row: InventoryRow) => void;
   onMenu: (row: InventoryRow, x: number, y: number) => void;
 }) {
-  const s = useStyles();
-  const [hover, setHover] = useState(false);
   const unit = row.category === "单位";
   const effect = row.category === "战斗效果";
-  const counter = row.counter == null ? "" : String(row.counter);
-  // Bag.cs:118-119 —— 源码里 count 是字符串，只有非空且不等于 "1" 才显示
-  const count = row.count == null ? "" : String(row.count);
-  const title =
-    (effect ? row.group + "\u3000" : "") +
-    row.name +
-    (counter ? "\u3000" + counter : "") +
-    (count !== "" && count !== "1" ? " ×" + count : "") +
-    (row.disabled ? "（停用）" : "");
   const details = row.category === "遗物" || row.category === "消耗品"; // Bag.cs:132
+  const counter = counterText(row);
+  const count = countText(row);
+  const progress = progressOf(counter);
+  const title = (effect ? row.group + "\u3000" : "") + row.name + (row.disabled ? "（停用）" : "");
   return (
-    <GameTooltip
-      relationship="description"
-      frame={"tooltip-" + race}
-      content={
-        effect ? (
-          <span className={s.effectTip}>{row.group + "\u3000" + row.name + "\n" + row.description}</span>
-        ) : (
-          <ItemTipContent name={row.name} detail={row.description} quality={row.quality} />
-        )
-      }
-    >
+    <Tip name={effect ? row.group + "\u3000" + row.name : row.name} detail={row.description} quality={row.quality}>
       <div
-        className={s.card}
+        className={unit ? "iv-row iv-row-unit" : "iv-row iv-row-flat"}
         role={details ? "button" : undefined}
         tabIndex={0}
         aria-label={row.name}
-        style={{ width: unit ? undefined : counter ? 258 : 224, minHeight: unit ? 74 : 50 }}
-        onMouseEnter={() => {
-          setHover(true);
-          deck.click("Hover"); // Bag.cs:111
-        }}
-        onMouseLeave={() => setHover(false)}
         onClick={details ? () => onDetails(row) : undefined}
         onContextMenu={(event: MouseEvent<HTMLDivElement>) => {
           event.preventDefault();
@@ -193,44 +156,55 @@ function InventoryCard({
           }
         }}
       >
-        {/* Bag.cs:108-112 —— 卡皮悬停换 -card-hover；皮肤只画九宫格切片（CommandSkin.cs:78-87），
-            不画整张底图 —— ui 层的 CommandSkin 还设了 backgroundImage，会把原图铺在左上角。 */}
-        <CommandSkin state={race + "-card" + (hover ? "-hover" : "")} style={{ backgroundImage: "none" }} />
-        <span className={s.guard} style={{ background: row.disabled ? "gray" : rankColor(row.quality) }} />
-        <span className={unit ? s.body + " " + s.bodyUnit : s.body}>
-          <ItemIcon icon={row.icon} quality={row.quality} size={unit ? 52 : 35} />
-          <span className={s.copy}>
-            <span className={s.name} style={{ color: row.disabled ? "gray" : "aliceblue" }}>{title}</span>
-            {/* Bag.cs:86-90 —— MakeUnitDetailBlock Margin 0,3,0,0 */}
-            {unit && (
-              <span style={{ display: "block", marginTop: "3px" }}>
-                <UnitDetail detail={row.description} size={13} compact lineHeight={13 * 1.52 + "px"} />
-              </span>
+        {/* Card 自带悬停的 Hover 音效（Bag.cs:111）；停用的整条压暗 */}
+        <Card
+          className="iv-card"
+          stripe={row.disabled ? undefined : rankColor(row.quality)}
+          interactive={details}
+          disabled={row.disabled}
+        >
+          <div className="iv-body">
+            <div className="iv-main">
+              <div className="iv-head">
+                <ItemIcon icon={row.icon} quality={row.quality} size={unit ? 64 : 56} />
+                <div className="iv-head-text">
+                  <span className="ck-card-title iv-name">{title}</span>
+                  <span className="iv-meta">
+                    <span className="ck-rank" style={vars({ "--ck-rank": rankColor(row.quality) })}>
+                      {rankName(row.quality)}
+                    </span>
+                    {!effect && row.group ? <span>{row.group}</span> : null}
+                    {count !== "" && count !== "1" ? <Chip tone="accent">{"×" + count}</Chip> : null}
+                    {counter && !progress ? <Chip>{counter}</Chip> : null}
+                  </span>
+                </div>
+              </div>
+              {progress ? (
+                <div className="iv-progress">
+                  <span className="iv-progress-label">{"进度 " + counter}</span>
+                  <Meter value={progress.current} max={progress.target} label={row.name + " 进度"} />
+                </div>
+              ) : null}
+              {unit ? (
+                <span className="ck-card-text">
+                  <UnitDetail detail={row.description} size={13} compact lineHeight={13 * 1.52 + "px"} />
+                </span>
+              ) : null}
+            </div>
+            {unit ? (
+              row.related.length > 0 ? <RelatedTechs techs={row.related} /> : null
+            ) : (
+              <span className="ck-card-text iv-desc">{row.description}</span>
             )}
-          </span>
-          {unit && (
-            <span className={s.related}>
-              {row.related.map((tech) => (
-                <GameTooltip
-                  key={tech.name}
-                  relationship="description"
-                  frame={"tooltip-" + race}
-                  content={
-                    <ItemTipContent
-                      name={tech.name + (tech.owned ? "（已获得）" : "（未获得）")}
-                      detail={tech.description}
-                      quality={tech.quality}
-                    />
-                  }
-                >
-                  <ItemIcon icon={tech.icon} quality={tech.quality} size={34} owned={tech.owned} />
-                </GameTooltip>
-              ))}
-            </span>
-          )}
-        </span>
+          </div>
+          {details ? (
+            <div className="ck-card-foot">
+              <span className="iv-hint">点击查看详情</span>
+            </div>
+          ) : null}
+        </Card>
       </div>
-    </GameTooltip>
+    </Tip>
   );
 }
 
@@ -246,33 +220,57 @@ function RowMenu({
   onUse: () => void;
   onDiscard: () => void;
 }) {
-  const s = useStyles();
   const [confirming, setConfirming] = useState(false);
   return (
     <>
       {row.action === "arm" || row.action === "toggle" ? (
-        <ItemAction className={s.menuItem} onClick={onUse}>{useLabel}</ItemAction>
+        <span role="menuitem">
+          <Button block size="sm" onClick={onUse}>
+            {useLabel}
+          </Button>
+        </span>
       ) : null}
       {row.discard ? (
-        confirming ? (
-          <ItemAction className={s.menuItem} onClick={onDiscard}>{"确认丢弃 " + row.name}</ItemAction>
-        ) : (
-          <ItemAction className={s.menuItem} onClick={() => setConfirming(true)}>丢弃一件</ItemAction>
-        )
+        <span role="menuitem">
+          {confirming ? (
+            <Button block size="sm" variant="danger" onClick={onDiscard}>
+              {"确认丢弃 " + row.name}
+            </Button>
+          ) : (
+            <Button block size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+              丢弃一件
+            </Button>
+          )}
+        </span>
       ) : null}
     </>
   );
 }
 
+/** 一段货架：栏目标题带件数；空的那一段给一句人话，不留一块空白。 */
+function Shelf({ kind, rows, children }: { kind: string; rows: InventoryRow[]; children: ReactNode }) {
+  return (
+    <section className="iv-section">
+      <SectionHeader title={kind} sub={rows.length + " 件"} />
+      {rows.length === 0 ? (
+        <Card tone="ghost" className="iv-empty">
+          <EmptyState title="尚未获得" text="这一段还没有条目。" />
+        </Card>
+      ) : (
+        <Grid min={kind === "单位" ? 900 : 420}>{children}</Grid>
+      )}
+    </section>
+  );
+}
+
 /** Bag.cs:21-56 —— 军备库 / 图鉴屏。 */
 export default function InventoryScreen() {
-  const s = useStyles();
   const session = useSession();
   const location = useLocation();
   const frame = useLatest("inventory");
   const route = useLatest("route");
   const [categorized, setCategorized] = useState(remembered.categorized); // Bag.cs:11
-  const [category, setCategory] = useState(remembered.category);          // Bag.cs:12 arsenalCategory
+  const [category, setCategory] = useState(remembered.category); // Bag.cs:12 arsenalCategory
   const [menu, setMenu] = useState<{ row: InventoryRow; x: number; y: number } | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
 
@@ -302,8 +300,9 @@ export default function InventoryScreen() {
     }
   }, [primal, category]);
 
-  // Bag.cs:26 / 107 —— dockRace：protoss → protoss，zerg → swarm，其余 terran。
-  const race = route?.race === "protoss" ? "protoss" : route?.race === "zerg" ? "swarm" : "terran";
+  // 指挥官主题色与种族造型由 CommanderScreen 按 route.commander 注入（与设施页同一套）。
+  const commander = route?.commander ?? "raynor";
+  const art = BACKDROP[commander];
 
   // Bag.cs:33 —— 两种页签切换后都回到顶部（ArsenalScroll.ScrollToTop）。
   const choose = (nextCategorized: boolean, nextCategory: string) => {
@@ -335,14 +334,32 @@ export default function InventoryScreen() {
     return () => document.removeEventListener("keydown", onKey);
   }, [menu]);
 
+  // Bag.cs:133-146 —— 遗物 / 消耗品的详情浮窗（窗口按内容收缩，上限 480×330）。
+  const openDetails = (row: InventoryRow) => {
+    const counter = counterText(row);
+    overlay.push({
+      title: row.name,
+      width: 480, // OverlayPanel.cs:17-18 的上限；高度交给内容（不写 height）
+      render: (handle) => (
+        <CommanderScope id={commander}>
+          <div className="iv-details">
+            {row.icon ? <ItemIcon icon={row.icon} quality={row.quality} size={96} /> : null}
+            <span className="ck-rank" style={vars({ "--ck-rank": rankColor(row.quality) })}>
+              {row.category + "\u3000·\u3000" + rankName(row.quality) + (counter ? "\u3000" + counter : "")}
+            </span>
+            <span className="ck-card-text iv-details-text">{row.description}</span>
+            <Button onClick={handle.close}>关闭</Button>
+          </div>
+        </CommanderScope>
+      ),
+    });
+  };
+
   if (!frame) {
-    // data-screen 挂最外层：帧没到也不让探针把这一屏当成未实现（配合屏内不提前 return）。
     return (
-      <div data-screen="inventory">
-        <PanelFrame className={s.screen}>
-          <Caption>尚未收到军备库数据。</Caption>
-        </PanelFrame>
-      </div>
+      <CommanderScreen id={commander} dataScreen="inventory" backdrop={art?.path} backdropOpacity={art?.opacity} backdropPosition={art?.position}>
+        <EmptyState title="尚未收到军备库数据。" />
+      </CommanderScreen>
     );
   }
 
@@ -354,125 +371,122 @@ export default function InventoryScreen() {
     .filter((kind) => !categorized || category === (kind === "消耗品" || kind === "遗物" ? BOTH : kind))
     .map((kind) => ({ kind, rows: frame.rows.filter((row) => row.category === kind) }));
 
-  // Bag.cs:133-146 —— 遗物 / 消耗品的详情浮窗（窗口按内容收缩，上限 480×330）。
-  const openDetails = (row: InventoryRow) => {
-    overlay.push({
-      title: row.name,
-      width: 480, // OverlayPanel.cs:17-18 的上限；高度交给内容（不写 height）
-      render: (handle) => (
-        <div className={s.details}>
-          {/* Bag.cs:137 —— NativeIcon 原尺寸居中，无品质边框 */}
-          {row.icon && (
-            <span className={s.detailIcon}>
-              <AssetImage path={itemArt(row.icon)} alt={row.name} fit="contain" style={{ maxWidth: "100%" }} />
-            </span>
-          )}
-          <span className={s.detailText} style={{ fontSize: "15px", color: rankColor(row.quality) }}>
-            {row.category + "\u3000·\u3000" + rankName(row.quality) + "\u3000" + String(row.counter ?? "")}
-          </span>
-          <span className={s.detailText} style={{ fontSize: "15px", color: "aliceblue", whiteSpace: "pre-wrap" }}>
-            {row.description}
-          </span>
-          {/* OptionsDialog.cs:14-15 ActionButton：Height 34 · Padding 12,3 · Margin 3（StackPanel 里横向拉满）
-              / BridgeWindow.xaml:11-15 隐式 Button 样式 */}
-          <DefaultAction style={{ height: "34px", padding: "3px 12px", margin: "3px" }} onClick={handle.close}>关闭</DefaultAction>
-        </div>
-      ),
-    });
-  };
-
-  const tabButton = (name: string, active: boolean, choose_: () => void, key: string) => {
-    // Bag.cs:33 + OptionsDialog.cs:15 —— Height 34 · Margin 3（SettingsTab 只加 MinHeight 30）
-    // Margin 3（OptionsDialog.cs:15）+ 高度 34：行高 40，不是 34（页签自己吃掉的上下各 3px）
-    // minWidth 0：Fluent Button 默认 min-width:96px，会盖过 WPF「宽度=内容+14,0 内边距」
-    const style = { height: "34px", margin: "3px", minWidth: 0 };
-    return active ? (
-      <SettingsTabSelected key={key} style={style} onClick={choose_}>{name}</SettingsTabSelected>
-    ) : (
-      <SettingsTab key={key} style={style} onClick={choose_}>{name}</SettingsTab>
+  // 同排的两段合成一行；单位、落单的那段独占一行。
+  const blocks: ReactNode[] = [];
+  const placed = new Set<string>();
+  for (const section of sections) {
+    if (placed.has(section.kind)) continue;
+    placed.add(section.kind);
+    const mate = sections.find((other) => other.kind === SIDE_BY_SIDE[section.kind] && !placed.has(other.kind));
+    const shelf = (kind: string, rows: InventoryRow[]) => (
+      <Shelf key={kind} kind={kind} rows={rows}>
+        {rows.map((row) => (
+          <RowCard key={row.token || kind + "/" + row.name} row={row} onDetails={openDetails} onMenu={openMenu} />
+        ))}
+      </Shelf>
     );
-  };
+    if (mate) {
+      placed.add(mate.kind);
+      blocks.push(
+        <div className="iv-pair" key={section.kind}>
+          {shelf(section.kind, section.rows)}
+          {shelf(mate.kind, mate.rows)}
+        </div>,
+      );
+    } else {
+      blocks.push(shelf(section.kind, section.rows));
+    }
+  }
+
+  // 总览只放各段标题里看不到的数：关联科技的获得情况、有多少条带右键操作、停用了几条。
+  const techs = frame.rows.flatMap((row) => row.related);
+  const techOwned = techs.filter((tech) => tech.owned).length;
+  const actionable = frame.rows.filter((row) => row.action === "arm" || row.action === "toggle" || row.discard).length;
+  const disabled = frame.rows.filter((row) => row.disabled).length;
 
   const useLabel =
     menu?.row.action === "arm" ? "设为首位支援" : menu?.row.disabled ? "恢复启用" : "下关停用"; // Bag.cs:151
 
   return (
-    <div data-screen="inventory">
-      <PanelFrame className={s.screen}>
-        <div className={s.panel}>
-          <CommandSkin state={race + "-panel"} style={{ backgroundImage: "none" }} />
-          <div className={s.dock}>
-            <div>
-              <span className={s.title}>军备库</span>
-              <AssetImage
-                className={s.rule}
-                path="theme/Blizzard/ui_battlenet_glue_campaign_panelborder.png"
-                height={3}
-                fit="fill"
-              />
-              <div className={s.filters}>
-                {tabButton("全部陈列", !categorized, () => choose(false, category), "all")}
-                {tabButton("分类查看", categorized, () => choose(true, category), "categorized")}
-                {categorized && (
-                  <>
-                    <span className={s.separator} />
-                    {tabs.map((tab) => tabButton(tab, category === tab, () => choose(true, tab), tab))}
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div ref={scroll} className={s.scroll}>
-              {sections.map(({ kind, rows }) => (
-                <div key={kind}>
-                  <div className={s.sectionTitle}>{kind + "\u3000" + rows.length}</div>
-                  {rows.length === 0 ? (
-                    <span className={s.empty}>尚未获得</span>
-                  ) : (
-                    <div className={kind === "单位" ? s.cardsUnit : s.cards}>
-                      {rows.map((row) => (
-                        <InventoryCard
-                          key={row.token || kind + "/" + row.name}
-                          row={row}
-                          race={race}
-                          onDetails={openDetails}
-                          onMenu={openMenu}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+    <CommanderScreen
+      id={commander}
+      dataScreen="inventory"
+      backdrop={art?.path}
+      backdropOpacity={art?.opacity}
+      backdropPosition={art?.position}
+      title="军备库"
+      sub={frame.summary}
+      bodyRef={scroll}
+      right={
+        <>
+          <Chip tone="accent">{frame.rows.length + " 件陈列"}</Chip>
+          {frame.running ? <Chip tone="danger">战斗进行中 · 只读</Chip> : null}
+        </>
+      }
+    >
+      <Reveal index={0}>
+        <Plate tone="raised" className="iv-overview">
+          <div className="iv-stats">
+            <Stat label="陈列条目" value={frame.rows.length} tone="accent" />
+            <Stat label="关联科技" value={techOwned + " / " + techs.length} hint="已获得 / 总数" />
+            <Stat label="可用操作" value={actionable} hint="右键菜单" />
+            <Stat label="已停用" value={disabled} tone={disabled > 0 ? "danger" : undefined} />
           </div>
-        </div>
-      </PanelFrame>
+          <div className="iv-tabs">
+            <Tabs
+              ariaLabel="陈列方式"
+              items={MODE_TABS}
+              value={categorized ? "categorized" : "all"}
+              onChange={(key) => choose(key === "categorized", category)}
+            />
+            {categorized ? (
+              <Tabs
+                ariaLabel="分类"
+                items={tabs.map((tab) => ({ key: tab, label: tab }))}
+                value={category}
+                onChange={(tab) => choose(true, tab)}
+              />
+            ) : null}
+          </div>
+          <span className="iv-tips">
+            {frame.running ? "战斗进行中：军备库只读，不能使用或丢弃。" : "右键或 Shift+F10 打开操作菜单；点击遗物或消耗品查看详情。"}
+          </span>
+        </Plate>
+      </Reveal>
+      <Reveal index={1}>
+        <div className="iv-sections">{blocks}</div>
+      </Reveal>
 
       {/* Bag.cs:148-158 —— 就地上下文菜单：无标题、无「返回」、不遮暗整屏 */}
-      {menu && (
-        <div className={s.menuLayer} onPointerDown={() => setMenu(null)}>
-          <div
-            className={s.contextMenu}
+      {menu ? (
+        <div className="iv-menu-layer" onPointerDown={() => setMenu(null)}>
+          <CommanderScope
+            id={commander}
+            className="iv-menu"
             style={{ left: menu.x, top: menu.y }}
-            role="menu"
-            onPointerDown={(event) => event.stopPropagation()}
-            onContextMenu={(event) => event.preventDefault()}
           >
-            <RowMenu
-              row={menu.row}
-              useLabel={useLabel}
-              onUse={() => {
-                session.send({ action: "use_material", token: menu.row.token } as Action);
-                setMenu(null);
-              }}
-              onDiscard={() => {
-                session.send({ action: "discard_material", token: menu.row.token } as Action);
-                setMenu(null);
-              }}
-            />
-          </div>
+            <div
+              role="menu"
+              style={{ display: "flex", flexDirection: "column", gap: "4px" }}
+              onPointerDown={(event) => event.stopPropagation()}
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              <RowMenu
+                row={menu.row}
+                useLabel={useLabel}
+                onUse={() => {
+                  session.send({ action: "use_material", token: menu.row.token } as Action);
+                  setMenu(null);
+                }}
+                onDiscard={() => {
+                  session.send({ action: "discard_material", token: menu.row.token } as Action);
+                  setMenu(null);
+                }}
+              />
+            </div>
+          </CommanderScope>
         </div>
-      )}
-    </div>
+      ) : null}
+    </CommanderScreen>
   );
 }

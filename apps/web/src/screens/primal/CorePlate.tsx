@@ -3,7 +3,7 @@
  * 贴在培养囊下面的一块骨板：这一屏的「标本是谁、还剩多少器官预算、加成是什么」都在这里。
  */
 import { CostPill, GAS_ICON, MINERAL_ICON, Pill } from "./bits";
-import { Meter } from "../../ui/commander";
+import { CommanderArt, Meter } from "../../ui/commander";
 import type { PrimalFrame, Unit } from "./types";
 
 export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
@@ -24,6 +24,8 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
 
   return (
     <div className="pm-bone" title={tipLines.length ? tipLines.join("\n") : undefined}>
+      <CommanderArt id="dehaka" height={230} className="pm-bone-art" />
+      <div className="pm-bone-main">
       <div className="pm-bone-head">
         <span className="pm-bone-name">{core.name}</span>
         {/* 行 406-410 —— 单位器官预算徽章 */}
@@ -89,6 +91,7 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
             ))}
           </>
         ) : null}
+      </div>
       </div>
     </div>
   );

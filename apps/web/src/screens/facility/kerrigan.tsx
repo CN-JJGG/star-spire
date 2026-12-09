@@ -1,12 +1,13 @@
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import type { TraitRow } from "../../protocol/frames";
+import { AssetImage } from "../../ui/AssetImage";
 import { Button, Chip, CommanderArt, Meter, OfferGrid, Plate, Reveal, Stat, signed } from "../../ui/commander";
 import "./kerrigan.css";
 import type { KerriganProps } from "./types";
 
 /**
- * 设计意图 —— 第一印象是一条从刀锋女王身上长出来的进化链；视觉重心是左侧那根串起六节属性的脊线；
- * 信息分三层：链节（点数珠 / 当前加成 / 下一点）→ 顶部等级与可用点 → 右侧进化序列货架。
+ * 设计意图 —— 第一印象是刀锋女王站在进化腔里，身旁一条串起六节属性的进化链；
+ * 视觉重心是等级环 + 链节；信息三层：链节（点数珠 / 当前加成 / 下一点）→ 顶部可用点 → 右侧进化序列货架。
  */
 
 const PIPS = 10;
@@ -73,7 +74,7 @@ function ChainNode({
   );
 }
 
-/** Facility.cs:218-222 —— 凯瑞甘：左进化链 / 右进化序列 */
+/** Facility.cs:218-222 —— 凯瑞甘：左进化腔（等级环 + 立绘 + 进化链）/ 右进化序列 */
 export function KerriganFacility({ frame, running, send }: KerriganProps) {
   const allocate = (key: string, step: number) => send({ action: "allocate", key, step });
   const buy = (token: string) => send({ action: "facility_buy", token });
@@ -85,6 +86,7 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
       <Reveal index={0}>
         <Plate tone="raised" className="kr-evo">
           <div className="kr-evo-head">
+            <AssetImage path="assets/commanders/race_zerg.png" width={44} height={47} fit="contain" className="kr-emblem" />
             <div>
               <div className="kr-evo-title">{"凯瑞甘 · 等级 " + frame.level + " / " + frame.levelCap}</div>
               <div className="kr-evo-sub">进化链 · 每一节按自己的步长吃点数</div>
@@ -102,10 +104,24 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
               重置加点
             </Button>
           </div>
-          <Meter value={frame.level} max={100} label="等级进度" />
           <div className="kr-evo-body">
-            <CommanderArt id="kerrigan" height={480} className="kr-art" />
+            <div className="kr-side">
+              <AssetImage path="theme/Blizzard/sc2_ui_coop_detail_background_kerrigan.png" fit="cover" className="kr-side-art" />
+              <div
+                className="kr-gauge"
+                role="img"
+                aria-label={"等级 " + frame.level + " / " + frame.levelCap}
+                style={{ "--kr-level": frame.level } as CSSProperties}
+              >
+                <div className="kr-gauge-core">
+                  <span className="kr-gauge-num">{frame.level}</span>
+                  <span className="kr-gauge-cap">{"/ " + frame.levelCap}</span>
+                </div>
+              </div>
+              <CommanderArt id="kerrigan" height={380} />
+            </div>
             <ul className="kr-chain">
+              <i className="kr-rail" aria-hidden />
               {frame.traits.map((trait) => (
                 <ChainNode
                   key={trait.key}

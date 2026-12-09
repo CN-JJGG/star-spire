@@ -8,6 +8,7 @@ import { api } from "../../session/http";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
+import { usePreviewRouteFrame } from "../../dev/commanderPreview";
 import { RouteChart } from "./Chart";
 import { Hud, RaceDock } from "./Hud";
 import { openWiki } from "../console/wiki";
@@ -28,6 +29,7 @@ export default function RouteScreen() {
   const send = useSession().send;
   /** BridgeWindow.xaml:73 —— 静音钮：CommandDeck.cs:119-124 的 Toggle。 */
   const audio = useAudio();
+  usePreviewRouteFrame();   // 出图用：?route=1 时推一份星图样本帧（后端没有对局时也能看星图）
   const { route } = useFrames();
   const frame = route as RouteFrame | null;
   const [title, setTitle] = useState("当前旅程");

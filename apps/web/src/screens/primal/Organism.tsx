@@ -1,71 +1,74 @@
 /**
  * 活体装饰层：腔顶黏液、囊内骨肋与血管、孢子囊的血管、DNA 梯。
  * 全部是纯装饰（aria-hidden、不拦鼠标），颜色与动效只在 primal.css 里用 --ck-* 令牌写。
+ * 异虫的语言：非对称 —— 黏液疏密不均、右侧肋骨比左侧短、血管只从左上与右下两个角长出来，不左右镜像。
  */
 import type { CSSProperties } from "react";
 
 const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
 
-/** 腔顶垂下来的黏液：一排会慢慢拉长再缩回去的液滴。 */
+/** 腔顶垂下来的黏液：粗细长短都不同的一排液滴，密的一侧在左。 */
 export function Drips() {
-  const xs = [70, 190, 330, 470, 620, 770, 910, 1050, 1160];
+  const drops: [x: number, half: number, len: number][] = [
+    [58, 10, 21],
+    [150, 6, 14],
+    [212, 8, 18],
+    [340, 5, 12],
+    [520, 12, 22],
+    [608, 6, 15],
+    [702, 9, 19],
+    [930, 5, 13],
+    [1012, 11, 20],
+    [1170, 7, 16],
+  ];
   return (
     <svg className="pm-drips" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden>
-      {xs.map((x, i) => (
-        <path
-          key={x}
-          className="pm-drip"
-          style={vars({ "--pm-i": i })}
-          d={`M ${x - 8} 0 Q ${x} ${16 + (i % 3) * 5} ${x + 8} 0 Z`}
-        />
+      {drops.map(([x, half, len], i) => (
+        <path key={x} className="pm-drip" style={vars({ "--pm-i": i })} d={`M ${x - half} 0 Q ${x} ${len} ${x + half} 0 Z`} />
       ))}
     </svg>
   );
 }
 
-/** 培养囊里的骨肋：左右各五根真正的骨头（根粗梢细），朝标本弯进去 —— 标本是装在肋骨里的。 */
+/** 培养囊里的骨肋：左侧五根长骨、右侧四根短骨（不镜像），朝标本弯进去 —— 标本是装在肋骨里的。 */
 export function Ribs() {
+  const bone = (y: number, tip: number, flip: boolean) => {
+    const k = tip / 140;
+    const x = (v: number) => (flip ? 600 - v : v);
+    return (
+      <>
+        <path
+          className={flip ? "pm-rib pm-rib-thin" : "pm-rib"}
+          d={`M ${x(0)} ${y - 9} C ${x(46 * k)} ${y - 40}, ${x(96 * k)} ${y - 32}, ${x(tip)} ${y + 2} L ${x(tip - 4)} ${y + 9} C ${x(94 * k)} ${y - 18}, ${x(46 * k)} ${y - 22}, ${x(0)} ${y + 9} Z`}
+        />
+        <path className={flip ? "pm-rib-knob pm-rib-thin" : "pm-rib-knob"} d={`M ${x(tip - 6)} ${y + 5} a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0 Z`} />
+      </>
+    );
+  };
   return (
     <svg className="pm-ribs" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const y = 46 + i * 76;
-        const tip = 140 - i * 10; // 越往下越短：肋骨是从囊壁长出来的，不是一排等长的装饰
-        const k = tip / 140;
-        const bone = (flip: boolean) => {
-          const x = (v: number) => (flip ? 600 - v : v);
-          return (
-            <>
-              <path
-                className="pm-rib"
-                d={`M ${x(0)} ${y - 9} C ${x(46 * k)} ${y - 40}, ${x(96 * k)} ${y - 32}, ${x(tip)} ${y + 2} L ${x(tip - 4)} ${y + 9} C ${x(94 * k)} ${y - 18}, ${x(46 * k)} ${y - 22}, ${x(0)} ${y + 9} Z`}
-              />
-              <path className="pm-rib-knob" d={`M ${x(tip - 6)} ${y + 5} a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0 Z`} />
-            </>
-          );
-        };
-        return (
-          <g key={i}>
-            {bone(false)}
-            {bone(true)}
-          </g>
-        );
-      })}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={"l" + i}>{bone(46 + i * 76, 140 - i * 10, false)}</g>
+      ))}
+      {[0, 1, 2, 3].map((i) => (
+        <g key={"r" + i}>{bone(86 + i * 88, (140 - i * 10) * 0.42, true)}</g>
+      ))}
     </svg>
   );
 }
 
-/** 囊壁上的血管：实线打底 + 一层流动的高光，从四角往里长。 */
+/** 囊壁上的血管：实线打底 + 一层流动的高光，只从左上角与右下角往里长（对角，不镜像）。 */
 export function SacVeins() {
-  const d =
-    "M 0 0 C 46 64, 80 96, 132 116 M 62 72 C 96 84, 116 106, 136 148 M 0 400 C 54 360, 96 340, 140 330 M 96 118 C 118 132, 128 158, 126 190";
-  const e =
-    "M 600 0 C 554 64, 520 96, 468 116 M 538 72 C 504 84, 484 106, 464 148 M 600 400 C 546 360, 504 340, 460 330 M 504 118 C 482 132, 472 158, 474 190";
+  const topLeft =
+    "M 0 0 C 46 64, 80 96, 132 116 M 62 72 C 96 84, 116 106, 136 148 M 96 118 C 118 132, 128 158, 126 190";
+  const bottomRight =
+    "M 600 400 C 540 356, 500 338, 452 326 M 520 352 C 494 340, 474 322, 462 296 M 470 330 C 452 344, 440 362, 436 384";
   return (
     <svg className="pm-veins" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden>
-      <path className="pm-vein-base" d={d} />
-      <path className="pm-vein" d={d} />
-      <path className="pm-vein-base" d={e} />
-      <path className="pm-vein" d={e} />
+      <path className="pm-vein-base" d={topLeft} />
+      <path className="pm-vein" d={topLeft} />
+      <path className="pm-vein-base" d={bottomRight} />
+      <path className="pm-vein pm-vein-slow" d={bottomRight} />
     </svg>
   );
 }

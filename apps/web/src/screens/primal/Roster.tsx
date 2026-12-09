@@ -81,6 +81,11 @@ export function Roster({
   }
   return (
     <>
+      {/* 泽鲁斯：德哈卡的母星（真实美术） */}
+      <div className="pm-world">
+        <AssetImage path="assets/planets/planetviewzerusgrass_diff.png" fit="cover" className="pm-world-img" />
+        <span className="pm-world-name">泽鲁斯</span>
+      </div>
       <div className="pm-pods-head">
         <Chip tone="accent">原始种群</Chip>
         <span style={{ marginLeft: "auto" }}>

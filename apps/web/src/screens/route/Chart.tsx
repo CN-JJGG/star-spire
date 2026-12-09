@@ -1,6 +1,7 @@
-import { Input, makeStyles } from "@fluentui/react-components";
+import { makeStyles } from "@fluentui/react-components";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { AssetImage, BlueAction, ChartSectorTabs, ChartZoomBar, DefaultAction, HudButton, HudProvider, Tile, overlay } from "../../ui";
+import { AssetImage, BattleOverlay, ChartSectorTabs, ChartZoomBar, HudButton, HudProvider, overlay } from "../../ui";
+import { HudInput } from "../../ui/hud";
 import { useSession } from "../../session/client";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
@@ -35,8 +36,11 @@ const useStyles = makeStyles({
   /** xaml:91 —— 视口 Grid Background #040C18 + ClipToBounds */
   viewport: { position: "relative", flex: 1, minHeight: "0", background: "#040c18", overflow: "hidden" },
   dragging: { cursor: "grabbing" },
-  /** xaml:92-95 —— 三层背景图 + 渐变罩；都不吃指针 */
-  layer: { position: "absolute", inset: "0", pointerEvents: "none", border: "none", background: "transparent" },
+  /**
+   * xaml:92-95 —— 三层背景图 + 渐变罩；都不吃指针。
+   * 宽高必须给 100%：AssetImage 是替换元素，只给 inset 会按原图尺寸摆，窗口比图宽时右侧露底。
+   */
+  layer: { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", border: "none", background: "transparent" },
   scroller: { position: "absolute", inset: "0", overflow: "auto", scrollbarWidth: "none" },
   /**
    * 视口内容层：在流内撑出 width×height 交给 scroller 滚（xaml:96 的 Canvas）。
@@ -308,6 +312,8 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
           onZoomIn={() => zoomAt(size.w / 2, size.h / 2, 120)}
         />
       </div>
+      {/* RouteChart.cs:167 —— Chart.IsEnabled = !running：进行中整张图不可点，这里再盖一层说明 */}
+      <BattleOverlay running={frame.running === true} />
     </div>
     </HudProvider>
   );
@@ -393,31 +399,59 @@ function openDeveloperEvents(catalog: unknown[], running: boolean, send: (action
     title: "触发开发者事件",
     width: 470,
     height: 300,
-    render: (handle) => (
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "18px", height: "100%", boxSizing: "border-box" }}>
-        <span>事件奖励与效果会写入当前旅程，不消耗航线节点。</span>
-        <div style={{ flex: 1, overflow: "auto", display: "flex", flexDirection: "column", gap: "3px" }}>
-          {(catalog as DictRow[]).map((entry) => (
-            <BlueAction
-              key={field(entry, "id")}
-              disabled={running}
-              onClick={() => {
-                handle.close();
-                send({ action: "start_developer_event", option: field(entry, "id") });
-              }}
-            >
-              {field(entry, "title")}
-            </BlueAction>
-          ))}
-        </div>
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          {/* Encounter.cs:49 —— ActionButton：默认 Button 皮肤 */}
-          <DefaultAction style={{ height: "34px", padding: "3px 12px", margin: "3px" }} onClick={handle.close}>取消</DefaultAction>
-        </div>
-      </div>
-    ),
+    render: (handle) => <DeveloperEventPicker catalog={catalog as DictRow[]} running={running} send={send} close={handle.close} />,
   });
 }
+
+/** 触发开发者事件浮窗：提示 · 一列可选行 · 右下取消；与自由选关同一套 HUD 行与按钮。 */
+function DeveloperEventPicker({
+  catalog,
+  running,
+  send,
+  close,
+}: {
+  catalog: DictRow[];
+  running: boolean;
+  send: (action: Action) => void;
+  close: () => void;
+}) {
+  const s = usePickerStyles();
+  return (
+    <div className={s.root}>
+      <span className={s.hint}>事件奖励与效果会写入当前旅程，不消耗航线节点。</span>
+      <div className={s.rows}>
+        {catalog.map((entry) => (
+          <HudButton
+            key={field(entry, "id")}
+            tone="row"
+            block={false}
+            disabled={running}
+            onClick={() => {
+              close();
+              send({ action: "start_developer_event", option: field(entry, "id") });
+            }}
+          >
+            {field(entry, "title")}
+          </HudButton>
+        ))}
+      </div>
+      <div className={s.foot}>
+        {/* Encounter.cs:49 —— 取消是次按钮 */}
+        <HudButton tone="action" block={false} onClick={close}>取消</HudButton>
+      </div>
+    </div>
+  );
+}
+
+/** 自由选关浮窗的版式：搜索框 · 一列可选行 · 右下两枚主次按钮（行与按钮都取 HUD 控件）。 */
+const usePickerStyles = makeStyles({
+  root: { display: "flex", flexDirection: "column", gap: "8px", padding: "16px", height: "100%", boxSizing: "border-box", minHeight: 0 },
+  hint: { fontSize: "13px", color: "var(--ss-caption-fg)" },
+  /** hud.css 让 .mh-input-shell 在弹性容器里 flex:1（撑满横向剩余宽度）；竖排里会把它拉高，所以套一层不伸缩的块 */
+  search: { flexShrink: 0 },
+  rows: { flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: "3px" },
+  foot: { display: "flex", justifyContent: "flex-end", gap: "6px", flexShrink: 0 },
+});
 
 function DeveloperBattlePicker({
   catalog,
@@ -439,23 +473,27 @@ function DeveloperBattlePicker({
   const rows = catalog
     .map((row) => ({ id: Number(row.id), text: field(row, "title") + "　·　" + field(row, "race") }))
     .filter((row) => row.text.toLowerCase().includes(query.trim().toLowerCase()));
+  const s = usePickerStyles();
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "16px", height: "100%", boxSizing: "border-box" }}>
-      <span style={{ color: "lightsteelblue" }}>星图上的战斗照常结算。在此试玩会沿用当前配置，结果仅保存在试玩期间。</span>
-      <Input value={query} onChange={(_, data) => setQuery(data.value)} placeholder="按关卡名称或种族筛选" />
-      <div style={{ flex: 1, overflow: "auto", display: "flex", flexDirection: "column", gap: "2px" }}>
-        {rows.map((row, index) => (
-          <Tile key={row.id + ":" + index} selected={index === selected} onClick={() => setSelected(index)}>
-            <span style={{ padding: "3px 8px" }}>{row.text}</span>
-          </Tile>
-        ))}
-        {rows.length === 0 && <span style={{ color: "lightsteelblue" }}>没有匹配的关卡。</span>}
+    <div className={s.root}>
+      <span className={s.hint}>星图上的战斗照常结算。在此试玩会沿用当前配置，结果仅保存在试玩期间。</span>
+      <div className={s.search}>
+        <HudInput value={query} onChange={setQuery} placeholder="按关卡名称或种族筛选" ariaLabel="按关卡名称或种族筛选" />
       </div>
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: "6px" }}>
-        {/* OptionsDialog.cs:14-17 —— ActionButton：默认 Button 皮肤、Height 34、Padding 12,3、Margin 3 */}
-        <DefaultAction style={{ height: "34px", padding: "3px 12px", margin: "3px" }} onClick={close}>取消</DefaultAction>
-        <DefaultAction
-          style={{ height: "34px", padding: "3px 12px", margin: "3px" }}
+      <div className={s.rows}>
+        {rows.map((row, index) => (
+          <HudButton key={row.id + ":" + index} tone="row" selected={index === selected} aria-pressed={index === selected} onClick={() => setSelected(index)}>
+            {row.text}
+          </HudButton>
+        ))}
+        {rows.length === 0 && <span className={s.hint}>没有匹配的关卡。</span>}
+      </div>
+      <div className={s.foot}>
+        {/* OptionsDialog.cs:14-17 —— 次按钮取消，主按钮开始试玩（禁用态照旧：进行中 / 没有匹配行） */}
+        <HudButton tone="action" block={false} onClick={close}>取消</HudButton>
+        <HudButton
+          tone="hero"
+          block={false}
           disabled={running || rows.length === 0}
           onClick={() => {
             const row = rows[selected] ?? rows[0];
@@ -466,7 +504,7 @@ function DeveloperBattlePicker({
           }}
         >
           开始试玩
-        </DefaultAction>
+        </HudButton>
       </div>
     </div>
   );

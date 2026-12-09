@@ -2,20 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../../session/http";
 import type { CustomPreset } from "./journey";
 
-/**
- * 旅程设置的可变状态。
- *
- * 静态数据（commanders.json / 难度预设）在 data.ts；这里只拉两样可写的 store：
- * desktop_profile.json（玩家名 / 头像）与 desktop-difficulties.json（自定义难度）。
- *
- * shortcut: server/slay_web/layout.py:56 的 CONFIG_FILES 目前只有 slay_display / slay_language /
- * slay_install / slay_hotkeys，这两个文件名会被 404 挡掉；读失败就退回缺省、写失败只留在本会话内存里。
- * 端点放行后可移除这里的 try/catch 兜底，其余不变。
- */
+/** 玩家资料仅属于这次新旅程的草稿；只有自定义难度从全局配置读取。 */
 export interface SetupState {
   ready: boolean;
   player: string;
-  /** desktop_profile.json 的 avatar；null = 没手动选过，右上角头像跟随当前指挥官。 */
+  /** null = 没手动选过，头像跟随当前指挥官。 */
   avatar: string | null;
   customs: CustomPreset[];
   modeIndex: number;
@@ -49,16 +40,11 @@ export function useSetup() {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([
-      api.config("desktop_profile").catch(() => ({}) as Record<string, unknown>),
-      api.config(CONFIG).catch(() => null),
-    ]).then(([profile, customs]) => {
+    api.config(CONFIG).catch(() => null).then((customs) => {
       if (!alive) return;
       setState((s) => ({
         ...s,
         ready: true,
-        player: typeof profile.name === "string" ? profile.name.trim() : "",
-        avatar: typeof profile.avatar === "string" && profile.avatar ? profile.avatar : null,
         customs: presetList(customs),
       }));
     });
@@ -82,7 +68,7 @@ export function useSetup() {
       await api.saveConfig(CONFIG, { items: next } as unknown as Record<string, unknown>);
       saved = true;
     } catch {
-      // 端点未放行：留内存，见文件头 shortcut。
+      // 配置写入失败时保留本次编辑。
     }
     setState((s) => ({ ...s, customs: next }));
     return saved;

@@ -34,7 +34,7 @@ describe("HomeScreen", () => {
       );
     });
     const text = host.textContent ?? "";
-    for (const label of ["向新的星区进发", "开始冒险", "读取旅程", "更新日志", "语言", "制作", "设置", "资料库", "Wiki", "退出"]) {
+    for (const label of ["向新的星区进发", "开始冒险", "读取旅程", "更新日志", "语言", "制作", "设置", "在新标签页打开资料库", "Open wiki in a new tab", "退出"]) {
       expect(text).toContain(label);
     }
     // HomeMenu.cs:112 —— home 页 HomeConsole 是 Collapsed
