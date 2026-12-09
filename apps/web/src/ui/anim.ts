@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 /**
  * 「界面动画」总闸 —— 基线 AnimateMenu（HomeMenu.cs:85）：设置里的开关 **且** 系统「在 Windows 中显示动画」
  * （SystemParameters.ClientAreaAnimation）；浏览器里系统的那个就是 prefers-reduced-motion。
@@ -37,8 +39,34 @@ export const motion = {
   setEnabled(on: boolean): void {
     document.documentElement.dataset.anim = on ? "on" : "off";
   },
+  /** 动画是否放行：给要自己决定「要不要留离场时间」的控件用（usePresence、浮窗离场）。 */
+  get enabled(): boolean {
+    return allowed();
+  },
   /** CommandDeck.cs:163-168 Reveal：0→1 淡入 220ms；换一屏就重挂一次，于是再淡一次。 */
   get reveal(): { animation: string } | undefined {
     return allowed() ? { animation: "ss-reveal 220ms linear" } : undefined;
   },
 };
+
+/**
+ * 留一段离场时间：value 变回 null 之后，元素再挂 ms 毫秒才卸载，这段时间用 closing 播淡出。
+ * 关掉动画（或系统减少动态效果）时立刻卸载 —— 和基线 AnimateMenu 一致。
+ */
+export function usePresence<T>(value: T | null, ms = 180): { value: T | null; closing: boolean } {
+  const [held, setHeld] = useState(value);
+  useEffect(() => {
+    if (value !== null) {
+      setHeld(value);
+      return;
+    }
+    if (held === null) return;
+    if (!motion.enabled) {
+      setHeld(null);
+      return;
+    }
+    const timer = window.setTimeout(() => setHeld(null), ms);
+    return () => window.clearTimeout(timer);
+  }, [value, held, ms]);
+  return { value: held, closing: value === null && held !== null };
+}

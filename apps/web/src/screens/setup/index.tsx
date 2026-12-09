@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { HudFrame } from "../../ui";
+import { curtain, HudFrame, usePresence } from "../../ui";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import { api } from "../../session/http";
 import { useJourneyMenu } from "../../shell/useJourneyMenu";
@@ -30,6 +30,8 @@ export default function SetupScreen() {
   const [selected, setSelected] = useState(OFFICERS[0]?.Id ?? "raynor");
   const [tab, setTab] = useState<"info" | "units" | "supplies">("info");
   const [dialog, setDialog] = useState<null | "mode" | "difficulty" | "custom" | "profile" | "start">(null);
+  /** 页内浮窗关掉后多挂一小会儿播淡出（关掉动画时立刻卸载）。 */
+  const presence = usePresence(dialog);
   /** 开始浮窗里的校验提示（种子填错等）。 */
   const [startError, setStartError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -73,10 +75,13 @@ export default function SetupScreen() {
     try {
       if (isFixturesEnabled()) {
         // 离线预览：不假装生成成功，但让 /route 能在空后端下被打开。
+        await curtain.cover();
         navigate(`/session/${encodeURIComponent(FIXTURE_JOURNEYS.items[0].id)}/route`);
         return;
       }
       const { id } = await api.createJourney(setupRequest(officer.Id, form, PRESETS));
+      // 幕布先盖到全不透明再换屏：星图首帧到了、预加载时间够了，幕布自己淡出。
+      await curtain.cover();
       navigate(`/session/${encodeURIComponent(id)}/route`);
     } catch (error) {
       showNotice(error instanceof Error ? error.message : String(error), "生成失败");
@@ -119,7 +124,8 @@ export default function SetupScreen() {
           setDialog("start");
         }}
       >
-        {dialog === "mode" && (
+        <div className="ss-setup__dialogs" data-closing={presence.closing ? "" : undefined}>
+        {presence.value === "mode" && (
           <DifficultyStep
             key={`mode-${state.modeIndex}`}
             kind="mode"
@@ -135,7 +141,7 @@ export default function SetupScreen() {
             }}
           />
         )}
-        {dialog === "difficulty" && (
+        {presence.value === "difficulty" && (
           <DifficultyStep
             key={`difficulty-${state.presetIndex}`}
             kind="difficulty"
@@ -150,7 +156,7 @@ export default function SetupScreen() {
             }}
           />
         )}
-        {dialog === "custom" && (
+        {presence.value === "custom" && (
           <div
             className="ss-setup__dialog"
             tabIndex={-1}
@@ -174,7 +180,7 @@ export default function SetupScreen() {
             </HudFrame>
           </div>
         )}
-        {dialog === "profile" && (
+        {presence.value === "profile" && (
           <ProfileStep
             player={state.player}
             avatar={avatar}
@@ -188,7 +194,7 @@ export default function SetupScreen() {
             }}
           />
         )}
-        {dialog === "start" && (
+        {presence.value === "start" && (
           <StartStep
             name={state.name}
             seed={state.seed}
@@ -201,6 +207,7 @@ export default function SetupScreen() {
             onCancel={() => setDialog(null)}
           />
         )}
+        </div>
       </CommanderScreen>
 
       <BusyModal open={!!busy} hint={busy ?? ""} />

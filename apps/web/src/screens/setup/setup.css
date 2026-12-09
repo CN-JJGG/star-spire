@@ -439,6 +439,11 @@
 }
 
 /* ── 页内浮窗：模式 / 难度 / 玩家资料 ─────────────────────────────── */
+/* 进场：遮罩淡入 + 浮窗上移；离场由 index.tsx 的 usePresence 留出 180ms（[data-closing]）。 */
+.ss-setup__dialogs[data-closing] .ss-setup__dialog {
+  pointer-events: none;
+  animation: ss-dialog-out 160ms ease-in both;
+}
 .ss-setup__dialog {
   position: absolute;
   inset: 0;
@@ -448,6 +453,26 @@
   justify-content: center;
   outline: none;
   background: color-mix(in srgb, var(--ss-main-bg) 72%, transparent);
+  animation: ss-dialog-in 200ms ease-out both;
+}
+.ss-setup__dialog > .ss-hud-frame {
+  animation: ss-dialog-rise 260ms var(--ck-ease, ease-out) both;
+}
+@keyframes ss-dialog-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ss-dialog-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ss-dialog-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
 }
 .ss-setup .ss-hud-frame.ss-setup__dialog-frame {
   flex: none;
@@ -587,17 +612,92 @@
   margin-top: 8px;
 }
 
-/* ── 生成中（模态小窗）────────────────────────────────────────────── */
+/* ── 生成中（模态小窗：进度条 + 等待日志）────────────────────────── */
 .ss-setup-busy {
+  width: 480px;
+}
+.ss-setup-busy__head {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  min-width: 360px;
-  padding: 28px 30px;
-  text-align: center;
+  gap: 10px;
 }
 .ss-setup-busy__hint {
+  flex: 1;
   font-size: 14.5px;
   color: var(--ss-tooltip-fg);
+}
+.ss-setup-busy__clock {
+  font-family: var(--ss-home-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--_a);
+}
+.ss-setup-busy__bar {
+  position: relative;
+  height: 2px;
+  margin-top: 14px;
+  overflow: hidden;
+  background: var(--_a-30);
+}
+.ss-setup-busy__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: var(--_a);
+  box-shadow: 0 0 10px var(--_a);
+  animation: ss-busy-sweep 1.15s ease-in-out infinite;
+}
+@keyframes ss-busy-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.ss-setup-busy__log {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--ss-home-mono);
+  font-size: 11.5px;
+  color: var(--ss-caption-fg);
+}
+.ss-setup-busy__log li {
+  display: flex;
+  gap: 12px;
+  animation: ss-busy-line 160ms ease-out both;
+}
+.ss-setup-busy__log li[data-current] {
+  color: var(--mh-fg);
+}
+.ss-setup-busy__stamp {
+  flex: none;
+  width: 44px;
+  color: var(--_a);
+}
+@keyframes ss-busy-line {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+}
+
+/* 动画总闸：系统「减少动态效果」或设置里关掉动画时一律立即到达 */
+@media (prefers-reduced-motion: reduce) {
+  .ss-setup__dialog,
+  .ss-setup__dialog > .ss-hud-frame,
+  .ss-setup-busy__bar > span,
+  .ss-setup-busy__log li {
+    animation: none;
+  }
+}
+html[data-anim="off"] .ss-setup__dialog,
+html[data-anim="off"] .ss-setup__dialog > .ss-hud-frame,
+html[data-anim="off"] .ss-setup-busy__bar > span,
+html[data-anim="off"] .ss-setup-busy__log li {
+  animation: none;
 }

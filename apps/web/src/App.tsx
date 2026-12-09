@@ -12,6 +12,7 @@ import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { AudioHost } from "./audio";
 import { NoticeBridge, showNotice } from "./ui/notify";
 import { OverlayHost } from "./ui/overlay";
+import { CurtainHost } from "./ui/curtain";
 import { CommanderStageProvider } from "./stage3d/CommanderStageProvider";
 import { useEffect, useRef, useState } from "react";
 import "./styles/tokens.css";
@@ -149,6 +150,7 @@ export default function App() {
           {/* 迁移缺口：有缺口就画出来，截图里没有它才算迁完 */}
           <GapOverlay />
           <OverlayHost />
+          <CurtainHost />
           <NoticeBridge />
           {/* 手动存档浮窗：save_prompt 帧到了就弹（SaveBrowser.cs:29-42） */}
           <ManualSaveBridge />

@@ -2,7 +2,8 @@
  * 控件库出口。业务代码只从这里 import，按钮一律取这里的导出，不直接用 Fluent 原语
  * （PORT-CONTRACT §4：一个源码控件 = 一个导出组件）。
  */
-export { motion } from "./anim";
+export { motion, usePresence } from "./anim";
+export { curtain, CurtainHost } from "./curtain";
 export { AssetImage, AssetImageButton } from "./AssetImage";
 export { routeIcon, ScreenFocus } from "./assets";
 export { px, S } from "./px";
