@@ -1,0 +1,643 @@
+星际尖塔大型平衡调整（2026-10-16）
+
+前三大层保留帝国领域、边缘星区、星灵之地名称，地图按塞恩难度逐档抽取而非敌人种族划分：第一层入门→简单→中等，第二层中等→困难，第三层困难→极难，当前档耗尽才升档。邪神寄体纳入困难抽取池，显示难度和胜利奖励仍按极难。每大层12个常规小层，中途商店2、补给4、情报4，每条路线6—10场非Boss战斗；初始馈赠、初始商店、Boss商店、Boss另算。保留稀疏分支连线与节点收益说明。终章和Boss不进入普通地图池。
+
+所有模式每个所选种族固定刷新5个单位、10个单位科技。科技保底3项关联已有单位、3项关联本次商店单位，其余4项随机；两组关联槽位不足时互相补位，仍不足再随机补齐。皇家卫队、被感染单位及对应佣兵按基础单位关联科技。通用科技4项，防御和侦测各2项，物资和支援各4项，遗物合计2项；凯瑞甘、诺娃、亚顿之矛各2项，佣兵与契约合计2项。未解锁时解锁卡或契约也占对应槽位。库存不足时按实际可用数显示；单族、双族不再扩张每族槽位。
+
+所有模式、所有难度的四类商店价格倍率默认100%。基础单位150军费，皇家卫队、佣兵、原始异虫300，防御与侦测单位建筑150。英雄及亚顿之矛解锁/科技按普通至传说为75/125/225/400/750；单位和佣兵科技50/100/150/200/250；普通遗物500/625/750/875/1000；单位遗物统一1000；消耗品125/175/200/225/250。通用科技未指定的原价保持。
+
+入门/简单/中等/困难/极难关卡基础胜利军费300/300/400/500/500，每点当前关卡因子严重度增加25军费。检查点军费独立计算，原有收益遗物及消耗品倍率仍生效。
+
+五档预设依次为休闲、简单、标准、困难、残酷。冒险标准各大层基础因子1/2/3/7、祝福1/0/0/0，初始1000军费；困难每层多1因子，残酷多2。休闲与简单前两大层祝福2/1，其后0；只有休闲和简单默认赠送陆战队员、刺蛇、追猎者。第一大层普通战斗仅抽严重度1—3的因子，高危另加一项严重度5—7的合法因子。Boss和终章原有结构保持。
+
+每场战斗胜利单位三选一，可刷新一次。下一场仅一种我方种族时至少两项对应该族；两种时各一项，三种时三项各对应一种。普通战斗不再概率掉落遗物；消耗品初始掉率30%，落空后增加30个百分点，封顶100%，掉落后重置30%，满栏保留至进入下一小层。高危额外获得一件精良至史诗遗物，Boss额外传说遗物三选一。所有检查点原单位槽位改为科技，检查点军费保持原规则。
+
+本轮退役6件遗物；军需官收纳、财团分红印章、战地回收许可证、一次性工具保留。
+
+明确调整的科技与品质：
+330毫米口径弹幕火炮（雷神） / 330mm Barrage Cannon (Thor)：普通
+ATX 激光炮组（战列巡航舰） / ATX Laser Battery (Battlecruiser)：普通
+适应性防御（掠食者） / Adaptive Defenses (Predator)：精良
+适应性医疗包（医疗兵） / Adaptive Medpacks (Medic)：精良
+强化弹道（解放者） / Advanced Ballistics (Liberator)：普通
+高级隐形力场（医疗运输机） / Advanced Cloaking Field (Medivac)：精良
+高级隐形力场（收割者） / Advanced Cloaking Field (Reaper)：稀有
+高级治疗AI（医疗运输机） / Advanced Healing AI (Medivac)：普通
+高级激光技术（怨灵战机） / Advanced Laser Technology (Wraith)：普通
+高级瞄准镜（人类） / Advanced Optics (Terran)：稀有
+高级攻城科技（攻城坦克） / Advanced Siege Tech (Siege Tank)：普通
+高级瞄准光学镜（女妖） / Advanced Targeting Optics (Banshee)：普通
+阿萨涡轮（维京战机） / Aesir Turbines (Viking)：普通
+加力推进器（医疗运输机） / Afterburners (Medivac)：初始自带
+加力推进器（女武神） / Afterburners (Valkyrie)：初始自带
+全地形履带（攻城坦克） / All-Terrain Treads (Siege Tank)：普通
+反护甲导弹（铁鸦） / Anti-Armor Missile (Raven)：初始自带
+反机械弹药（维京战机） / Anti-Mechanical Munition (Viking)：普通
+阿瑞斯级瞄准系统（歌利亚武装机器人） / Ares-Class Targeting System (Goliath)：精良
+自动发射器（秃鹫） / Auto Launchers (Vulture)：普通
+自动化精炼厂（人类） / Automated Refinery (Terran)：稀有
+公理装甲（战狼） / Axiom Plating (Warhound)：普通
+特价促销（幽灵） / Bargain Bin Prices (Ghost)：精良
+特价促销（幽魂） / Bargain Bin Prices (Spectre)：精良
+巨兽装甲（战列巡航舰） / Behemoth Plating (Battlecruiser)：普通
+贝希摩斯反应堆（战列巡航舰） / Behemoth Reactor (Battlecruiser)：普通
+生物机械修理无人机（铁鸦） / Bio Mechanical Repair Drone (Raven)：精良
+黑市发射器（寡妇雷） / Black Market Launchers (Widow Mine)：普通
+脉冲电容器（响尾蛇战车） / Burst Capacitors (Diamondback)：普通
+骷髅按钮（雷神） / Button With a Skull on It (Thor)：精良
+细胞反应堆（人类） / Cellular Reactor (Terran)：精良
+地狱犬地雷（蜘蛛雷） / Cerberus Mine (Spider Mine)：普通
+隐形（战列巡航舰） / Cloak (Battlecruiser)：普通
+隐形（解放者） / Cloak (Liberator)：普通
+战斗药剂（收割者） / Combat Drugs (Reaper)：精良
+指挥中心反应堆（指挥中心） / Command Center Reactor (Command Center)：精良
+潜伏（寡妇雷） / Concealment (Widow Mine)：初始自带
+震荡冲锋（掠食者） / Concussive Charge (Predator)：普通
+克利俄斯战服（幽灵） / Crius Suit (Ghost)：精良
+防御矩阵（科学船） / Defensive Matrix (Science Vessel)：普通
+爆破弹头（寡妇雷） / Demolition Payload (Widow Mine)：初始自带
+偏转力场（怨灵战机） / Displacement Field (Wraith)：精良
+扭曲冲击炮（女妖） / Distortion Blasters (Banshee)：普通
+钻地之爪（寡妇雷） / Drilling Claws (Widow Mine)：普通
+EMP 弹（幽灵） / EMP Rounds (Ghost)：初始自带
+EMP 冲击波（科学船） / EMP Shockwave (Science Vessel)：初始自带
+耐久材料（铁鸦） / Durable Materials (Raven)：精良
+强化集束发射器（女武神） / Enhanced Cluster Launchers (Valkyrie)：普通
+处决者导弹（寡妇雷） / Executioner Missiles (Widow Mine)：普通
+扩展船体（医疗运输机） / Expanded Hull (Medivac)：普通
+战场辅助瞄准系统（战列巡航舰） / Field-Assist Target System (Battlecruiser)：稀有
+箭镞导弹（女武神） / Flechette Missiles (Valkyrie)：精良
+聚变反应堆（聚变芯体） / Fusion Reactor (Fusion Core)：精良
+渐增射程（攻城坦克） / Graduating Range (Siege Tank)：史诗
+钩爪拖拽（赫克） / Grapple Pull (HERC)：初始自带
+游击导弹（解放者） / Guerilla Missiles (Liberator)：普通
+恶蝠（恶火变形） / Hellbat (Hellion Morph)：初始自带
+瞬时自动追踪（人类） / Hi-Sec Auto Tracking (Terran)：普通
+高爆弹药（蜘蛛雷） / High Explosive Munition (Spider Mine)：普通
+恶劣环境适应（SCV） / Hostile Environment Adaptation (SCV)：普通
+超速旋翼（女妖） / Hyperflight Rotors (Banshee)：普通
+超能电容器（响尾蛇战车） / Hyperfluxor (Diamondback)：普通
+穿刺弹（幽魂） / Impaler Rounds (Spectre)：普通
+强化纳米修复（科学船） / Improved Nano-Repair (Science Vessel)：精良
+地狱装甲（恶火） / Infernal Plating (Hellion)：普通
+地狱火预燃器（火蝠） / Infernal Pre-Igniter (Firebat)：精良
+干扰矩阵（铁鸦） / Interference Matrix (Raven)：初始自带
+内置聚变模块（大力神） / Internal Fusion Module (Hercules)：初始自带
+离子推进器（秃鹫） / Ion Thrusters (Vulture)：普通
+应急修补（秃鹫） / Jerry-Rigged Patchup (Vulture)：普通
+喷气背包超频（收割者） / Jet Pack Overdrive (Reaper)：精良
+铁人装甲（火蝠） / Juggernaut Plating (Firebat)：普通
+铁人装甲（赫克） / Juggernaut Plating (HERC)：普通
+跳跃喷射器（歌利亚武装机器人） / Jump Jets (Goliath)：精良
+跳跃喷射器（恶火） / Jump Jets (Hellion)：普通
+跳跃喷射器（攻城坦克） / Jump Jets (Siege Tank)：普通
+动能泡沫（赫克） / Kinetic Foam (HERC)：精良
+动能泡沫（劫掠者） / Kinetic Foam (Marauder)：普通
+动能泡沫（火蝠） / Kinetic Foam (Firebat)：精良
+大型战场建造（雷神） / Large Scale Field Construction (Thor)：精良
+激光瞄准系统（女妖） / Laser Targeting System (Banshee)：普通
+激光瞄准系统（解放者） / Laser Targeting System (Liberator)：普通
+激光瞄准系统（攻城坦克） / Laser Targeting System (Siege Tank)：普通
+激光瞄准系统（雷神） / Laser Targeting System (Thor)：普通
+发射矢量补偿器（女武神） / Launching Vector Compensator (Valkyrie)：初始自带
+锁定（幽灵） / Lockdown (Ghost)：普通
+矿骡（指挥中心） / MULE (Command Center)：精良
+漩流弹（攻城坦克） / Maelstrom Rounds (Siege Tank)：精良
+磁场加速器（飓风） / Mag-Field Accelerators (Cyclone)：普通
+磁场发射器（飓风） / Mag-Field Launchers (Cyclone)：普通
+麦哲伦计算系统（科学船） / Magellan Computation Systems (Science Vessel)：精良
+磁悬浮推进（响尾蛇战车） / Maglev Propulsion (Diamondback)：普通
+磁轨武器（劫掠者） / Magrail Munitions (Marauder)：精良
+磁轨武器（陆战队员） / Magrail Munitions (Marine)：稀有
+机械专业（人类） / Mechanical Know-how (Terran)：精良
+佣兵军火（人类） / Mercenary Munitions (Terran)：稀有
+微型过滤（人类） / Micro-Filtering (Terran)：精良
+摩伊赖脉冲引擎（战列巡航舰） / Moirai Impulse Drive (Battlecruiser)：普通
+多重锁定武器系统（歌利亚武装机器人） / Multi-Lock Weapons System (Goliath)：普通
+尼克斯级隐形组件（幽魂） / Nyx-Class Cloaking Module (Spectre)：精良
+目镜移植（幽灵） / Ocular Implants (Ghost)：普通
+优化后勤（歌利亚武装机器人） / Optimized Logistics (Goliath)：史诗
+优化后勤（恶火） / Optimized Logistics (Hellion)：精良
+优化后勤（解放者） / Optimized Logistics (Liberator)：精良
+优化后勤（陆战队员） / Optimized Logistics (Marine)：史诗
+轨道空投补给站（人类） / Orbital Depots (Terran)：精良
+轨道模块（行星要塞） / Orbital Module (Planetary Fortress)：初始自带
+相位隐形（掠食者） / Phase Cloak (Predator)：普通
+福波斯级武器系统（维京战机） / Phobos-Class Weapons System (Viking)：普通
+渐进式交叉光谱抑光仪（女妖） / Progressive Cross-Spectrum Dampeners (Banshee)：精良
+渐进式防御矩阵（战列巡航舰） / Progressive Defensive Matrix (Battlecruiser)：精良
+渐进式冲击弹头（雷神） / Progressive High Impact Payload (Thor)：精良
+渐进式永生程序（雷神） / Progressive Immortality Protocol (Thor)：精良
+渐进式飞弹舱（战列巡航舰） / Progressive Missile Pods (Battlecruiser)：普通
+渐进式可补充弹仓（秃鹫） / Progressive Replenishable Magazine (Vulture)：普通
+渐进式强化剂（恶火） / Progressive Stimpack (Hellion)：普通
+渐进式强化剂（火蝠） / Progressive Stimpack (Firebat)：普通
+渐进式强化剂（收割者） / Progressive Stimpack (Reaper)：普通
+渐进式战斧能源电池（怨灵战机） / Progressive Tomahawk Power Cells (Wraith)：普通
+渐进式运输挂钩（攻城坦克） / Progressive Transport Hook (Siege Tank)：初始自带两级
+渐进式三锂能源电池（响尾蛇战车） / Progressive Tri-Lithium Power Cell (Diamondback)：普通
+灵能鞭笞（幽魂） / Psionic Lash (Spectre)：初始自带
+突袭炮击（解放者） / Raid Artillery (Liberator)：初始自带
+磁轨炮塔（铁鸦） / Railgun Turret (Raven)：精良
+快速部署通道（医疗运输机） / Rapid Deployment Tube (Medivac)：普通
+高速发射器（飓风） / Rapid Fire Launchers (Cyclone)：普通
+快速再点火系统（医疗运输机） / Rapid Reignition Systems (Medivac)：普通
+快速增援（人类） / Rapid Reinforcement (Terran)：精良
+快速装填（雷神） / Rapid Reload (Thor)：普通
+资源效率（飓风） / Resource Efficiency (Cyclone)：普通
+资源效率（响尾蛇战车） / Resource Efficiency (Diamondback)：普通
+资源效率（幽灵） / Resource Efficiency (Ghost)：精良
+资源效率（解放者） / Resource Efficiency (Liberator)：普通
+资源效率（医疗运输机） / Resource Efficiency (Medivac)：精良
+资源效率（掠食者） / Resource Efficiency (Predator)：稀有
+资源效率（铁鸦） / Resource Efficiency (Raven)：普通
+资源效率（幽魂） / Resource Efficiency (Spectre)：精良
+资源效率（女武神） / Resource Efficiency (Valkyrie)：精良
+资源效率（战狼） / Resource Efficiency (Warhound)：精良
+资源效率（寡妇雷） / Resource Efficiency (Widow Mine)：稀有
+资源效率（怨灵战机） / Resource Efficiency (Wraith)：普通
+破浪飞弹（维京战机） / Ripwave Missiles (Viking)：普通
+火箭弹幕（女妖） / Rocket Barrage (Banshee)：精良
+散射帷幕（医疗运输机） / Scatter Veil (Medivac)：普通
+定向冲击（攻城坦克） / Shaped Blast (Siege Tank)：精良
+铸型壳体（女妖） / Shaped Hull (Banshee)：精良
+铸型壳体（响尾蛇战车） / Shaped Hull (Diamondback)：普通
+铸型壳体（歌利亚武装机器人） / Shaped Hull (Goliath)：普通
+铸型壳体（攻城坦克） / Shaped Hull (Siege Tank)：普通
+铸型壳体（女武神） / Shaped Hull (Valkyrie)：普通
+冲击波导弹巢（女妖） / Shockwave Missile Battery (Banshee)：精良
+撕裂弹（维京战机） / Shredder Rounds (Viking)：精良
+尖牙炮塔（地堡） / Shrike Turret (Bunker)：精良
+君王战术导弹（元首鬼影） / Sovereign Tactical Missiles (Emperor's Shadow)：普通
+蜘蛛雷（铁鸦） / Spider Mines (Raven)：普通
+蜘蛛雷（攻城坦克） / Spider Mines (Siege Tank)：普通
+战术跳跃（战列巡航舰） / Tactical Jump (Battlecruiser)：普通
+战术跳跃（大力神） / Tactical Jump (Hercules)：稀有
+战术跳跃（科学船） / Tactical Jump (Science Vessel)：普通
+瞄准光学镜（飓风） / Targeting Optics (Cyclone)：普通
+科技反应堆（人类） / Tech Reactor (Terran)：稀有
+灼热剂纤丝（恶火） / Thermite Filaments (Hellion)：普通
+扳机超控（怨灵战机） / Trigger Override (Wraith)：稀有
+双联火焰喷射器（恶火） / Twin-Linked Flamethrower (Hellion)：普通
+地球联合理事会导弹技术（解放者） / UED Missile Technology (Liberator)：精良
+W.I.L.D. 导弹（维京战机） / W.I.L.D. Missiles (Viking)：稀有
+酸性酶（被感染的攻城坦克） / Acidic Enzymes (Infested Siege Tank)：精良
+适应性尖刺（潜伏者） / Adapted Spines (Lurker)：精良
+适应性利爪（穿刺者） / Adaptive Talons (Impaler)：普通
+合成代谢（雷兽） / Anabolic Synthesis (Ultralisk)：普通
+附属甲壳（刺蛇） / Ancillary Carapace (Hydralisk)：普通
+自动萃取房（异虫） / Automated Extractors (Zerg)：稀有
+平衡根系（被感染的攻城坦克） / Balanced Roots (Infested Siege Tank)：普通
+爆虫孵化（畸变体） / Baneling Incubation (Aberration)：精良
+尖刺弹幕（暴龙兽） / Barrage of Spikes (Tyrannozor)：精良
+巨兽星际外皮（巢虫领主） / Behemoth Stellarskin (Brood Lord)：普通
+膨胀胆管（破坏者） / Bloated Bile Ducts (Ravager)：精良
+加固外骨骼（被感染的女妖） / Braced Exoskeleton (Infested Banshee)：普通
+潜地（虫群宿主） / Burrow (Swarm Host)：精良
+潜地冲锋（雷兽） / Burrow Charge (Ultralisk)：普通
+腐蚀性酶（孢子爬虫） / Caustic Enzymes (Spore Crawler)：精良
+腐蚀喷液（腐化者） / Caustic Spray (Corruptor)：普通
+骨板（雷兽） / Chitinous Plating (Ultralisk)：普通
+战斗甲壳（幼雷兽） / Combat Carapace (Pygalisk)：普通
+并发症（蝎虫） / Comorbidity (Defiler)：史诗
+集中喷吐（被感染的响尾蛇战车） / Concentrated Spew (Infested Diamondback)：精良
+构体再生（畸变体） / Construct Regeneration (Aberration)：普通
+构体再生（腐化者） / Construct Regeneration (Corruptor)：普通
+尸体虫变种（蟑螂） / Corpser Strain (Roach)：稀有
+腐蚀喷射（吞噬者） / Corrosive Spray (Devourer)：普通
+腐化（腐化者） / Corruption (Corruptor)：精良
+深槽虫道（破坏者） / Deep Tunnel (Ravager)：稀有
+深槽虫道（虫后） / Deep Tunnel (Swarm Queen)：稀有
+公爵之刃（幼雷兽） / Ducal Blades (Pygalisk)：精良
+耐久蝗虫（虫群宿主） / Enduring Locusts (Swarm Host)：精良
+增生地堡（被感染的地堡） / Engorged Bunkers (Infested Bunker)：精良
+强化线粒体（虫巢女王） / Enhanced Mitochondria (Brood Queen)：精良
+诱捕（虫巢女王） / Ensnare (Brood Queen)：普通
+爆裂孢子（守卫） / Explosive Spores (Guardian)：稀有
+肉融瞄准光学镜（被感染的女妖） / Fleshfused Targeting Optics (Infested Banshee)：普通
+霉菌滋生（虫巢女王） / Fungal Growth (Brood Queen)：普通
+张裂巨胃（吞噬者） / Gaping Maw (Devourer)：普通
+排放菌毯（王虫） / Generate Creep (Overlord)：初始自带
+深槽脊刺（刺蛇） / Grooved Spines (Hydralisk)：精良
+治疗适应（暴龙兽） / Healing Adaptation (Tyrannozor)：稀有
+猎杀虫变种（爆虫） / Hunter Strain (Baneling)：精良
+强化渗透（吞噬者） / Improved Osmosis (Devourer)：精良
+改进型王虫（王虫） / Improved Overlords (Overlord)：精良
+被感染的人类（感染者） / Infested Terran (Infestor)：普通
+致命撞击（牛蛙） / Lethal Impact (Bullfrog)：普通
+蝗虫代谢加速（虫群宿主） / Locust Metabolic Boost (Swarm Host)：精良
+恶变菌毯（异虫） / Malignant Creep (Zerg)：精良
+微生物环绕云（感染者） / Microbial Shroud (Infestor)：稀有
+君王之刃（雷兽） / Monarch Blades (Ultralisk)：普通
+怪物韧性（腐化者） / Monstrous Resilience (Corruptor)：普通
+肌腱扩增（刺蛇） / Muscular Augments (Hydralisk)：普通
+瘴毒兽变种（雷兽） / Noxious Strain (Ultralisk)：稀有
+衔尾蛇变种（针脊虫） / Ouroboros Strain (Echidna Worm)：史诗
+麻痹倒钩（飞蛇） / Paralytic Barbs (Viper)：普通
+寄生弹（飞蛇） / Parasitic Bomb (Viper)：初始自带
+病原体投射器（蝎虫） / Pathogen Projectors (Defiler)：普通
+多孔软骨（巢虫领主） / Porous Cartilage (Brood Lord)：精良
+原始适应（守卫） / Primal Adaptation (Guardian)：稀有
+原初狂怒（守卫） / Primordial Fury (Guardian)：普通
+渐进式自动有丝分裂（被感染的攻城坦克） / Progressive Automated Mitosis (Infested Siege Tank)：精良
+渐进式投掷爆虫（畸变体） / Progressive Baneling Launch (Aberration)：稀有
+渐进式真菌诱捕（被感染的响尾蛇战车） / Progressive Fungal Snare (Infested Diamondback)：稀有
+延伸扩散（守卫） / Prolonged Dispersion (Guardian)：普通
+推进气囊（守卫） / Propellant Sacs (Guardian)：普通
+肉身掩体（畸变体） / Protective Cover (Aberration)：普通
+快速休眠（被感染的女妖） / Rapid Hibernation (Infested Banshee)：精良
+急速孵化（虫群宿主） / Rapid Incubation (Swarm Host)：精良
+快速蜕变（爆虫） / Rapid Metamorph (Baneling)：稀有
+极速再生（异龙） / Rapid Regeneration (Mutalisk)：精良
+腾跃虫变种（跳虫） / Raptor Strain (Zergling)：稀有
+贪婪食欲（坑道虫） / Ravenous Appetite (Nydus Worm)：精良
+资源效率（畸变体） / Resource Efficiency (Aberration)：精良
+资源效率（巢虫领主） / Resource Efficiency (Brood Lord)：普通
+资源效率（腐化者） / Resource Efficiency (Corruptor)：精良
+资源效率（刺蛇） / Resource Efficiency (Hydralisk)：史诗
+资源效率（爆蚊） / Resource Efficiency (Scourge)：精良
+资源效率（雷兽） / Resource Efficiency (Ultralisk)：稀有
+分泌腺体（穿刺者） / Secretion Glands (Impaler)：普通
+地震声纳（被感染的攻城坦克） / Seismic Sonar (Infested Siege Tank)：普通
+震荡尖刺（潜伏者） / Seismic Spines (Lurker)：精良
+撕裂利爪（跳虫） / Shredding Claws (Zergling)：精良
+索罗南酸液（守卫） / Soronan Acid (Guardian)：精良
+孵化幼虫（虫后） / Spawn Larvae (Swarm Queen)：初始自带
+分裂虫变种（爆虫） / Splitter Strain (Baneling)：精良
+强化剂（幼雷兽） / Stimpack (Pygalisk)：稀有
+地底鳞甲（坑道虫/针脊虫） / Subterranean Scales (Nydus Worm/Echidna Worm)：精良
+虫群寄生（牛蛙） / Suffused With Vermin (Bullfrog)：普通
+破甲刃虫（异龙） / Sundering Glaive (Mutalisk)：精良
+地刺（穿刺者） / Sunken Spines (Impaler)：精良
+爆蚊群（爆蚊） / Swarm Scourge (Scourge)：精良
+裂变虫变种（跳虫） / Swarmling Strain (Zergling)：史诗
+组织同化（雷兽） / Tissue Assimilation (Ultralisk)：稀有
+暴龙兽变种（雷兽） / Torrasque Strain (Ultralisk)：稀有
+地穴适应（蝎虫） / Trapdoor Adaptation (Defiler)：精良
+工蜂双子（异虫） / Twin Drones (Zerg)：稀有
+暴君的保护（暴龙兽） / Tyrant's Protection (Tyrannozor)：史诗
+腹囊（王虫） / Ventral Sacs (Overlord)：初始自带
+瓦斯效能（异虫） / Vespene Efficiency (Zerg)：精良
+秽型虫变种（蟑螂） / Vile Strain (Roach)：稀有
+狂暴酶（被感染的响尾蛇战车） / Violent Enzymes (Infested Diamondback)：精良
+剧毒微生物（飞蛇） / Virulent Microbes (Viper)：精良
+剧毒孢子（爆蚊） / Virulent Spores (Scourge)：稀有
+高级光子炮（侦察机/压制者/雾翼） / Advanced Photon Blasters (Scout/Oppressor/Mist Wing)：精良
+高级瞄准（不朽者/歼灭者） / Advanced Targeting (Immortal/Annihilator)：史诗
+强化吸纳舱（星灵） / Amplified Assimilators (Protoss)：精良
+阴离子脉冲水晶（凤凰/幻影战机/散兵） / Anion Pulse-Crystals (Phoenix/Mirage/Skirmisher)：精良
+蜂式感应器（侦察机） / Apial Sensors (Scout)：普通
+阿古斯宝石（海盗船） / Argus Jewel (Corsair)：普通
+阿古斯护符（黑暗执政官） / Argus Talisman (Dark Archon)：普通
+熔甲炮（压制者） / Armor Melting Blasters (Oppressor)：精良
+特价促销（掠夺者） / Bargain Bin Prices (Reaver)：稀有
+闪现（黑暗圣堂武士/复仇者/鲜血猎手） / Blink (Dark Templar/Avenger/Blood Hunter)：普通
+鲜血护符（晋升者） / Blood Amulet (Ascendant)：稀有
+血岩共鸣（浩劫） / Bloodshard Resonance (Havoc)：精良
+玻色子核心（先知） / Bosonic Core (Oracle)：普通
+混沌调谐（晋升者） / Chaotic Attunement (Ascendant)：普通
+时空灾变（脉冲舰） / Chronoclysm (Pulsar)：精良
+时空静滞增援（仲裁者） / Chronostatic Reinforcement (Arbiter)：普通
+隐形模块（干扰者） / Cloaking Module (Disruptor)：稀有
+隐形模块（机械哨兵/激励者/浩劫） / Cloaking Module (Sentry/Energizer/Havoc)：稀有
+黑暗执政官合体（黑暗圣堂武士） / Dark Archon Meld (Dark Templar)：精良
+干扰扩散（不朽者/歼灭者） / Disruptor Dispersion (Immortal/Annihilator)：精良
+远古探机（星灵） / Elder Probes (Protoss)：精良
+强化护盾发生器（黎明使者） / Enhanced Shield Generator (Dawnbringer)：普通
+熵逆转（脉冲舰） / Entropic Reversal (Pulsar)：精良
+根除（执政官） / Eradicate (Archon)：精良
+怒火之眼（天罚行者） / Eye of Wrath (Wrathwalker)：稀有
+同类科技统一调整 / Feedback (Dark Archon)：稀有
+力场（机械哨兵） / Force Field (Sentry)：普通
+锻造机体（激励者） / Forged Chassis (Energizer)：普通
+重力加速器（侦测器） / Gravitic Boosters (Observer)：普通
+重力驱动器（折跃棱镜） / Gravitic Drive (Warp Prism)：普通
+引力推进器（侦察机/压制者/卡拉德里乌斯/雾翼） / Gravitic Thrusters (Scout/Oppressor/Caladrius/Mist Wing)：普通
+引力弹射（航母/三列桨战舰） / Graviton Catapult (Carrier/Trireme)：普通
+幻像（高阶圣堂武士/指示者） / Hallucination (High Templar/Signifier)：普通
+高压电容（坚毅者） / High Voltage Capacitors (Stalwart)：精良
+昔日荣光舰体（航母/天霸/三列桨战舰） / Hull of Past Glories (Carrier/Skylord/Trireme)：普通
+星际射程（风暴战舰） / Interplanetary Range (Tempest)：传说
+引力弹弓（风暴战舰） / Gravity Sling (Tempest)：稀有
+离子波长流（凤凰/幻影战机/散兵） / Ionic Wavelength Flux (Phoenix/Mirage/Skirmisher)：普通
+审判官之幕（仲裁者） / Judicator's Veil (Arbiter)：稀有
+卡莱智慧（星灵） / Khalai Ingenuity (Protoss)：稀有
+心能水晶坠饰（高阶圣堂武士/指示者） / Khaydarin Amulet (High Templar/Signifier)：普通
+凯达琳核心（仲裁者） / Khaydarin Core (Arbiter)：普通
+晶格护盾（坚毅者） / Latticed Shielding (Stalwart)：稀有
+灵能漩涡（黑暗执政官） / Maelstrom (Dark Archon)：普通
+矩阵过载（星灵） / Matrix Overload (Protoss)：精良
+物质扩散（先锋） / Matter Dispersion (Vanguard)：精良
+中子护盾（海盗船） / Neutron Shields (Corsair)：普通
+摧毁（执政官） / Obliterate (Archon)：稀有
+轨道吸纳舱（星灵） / Orbital Assimilators (Protoss)：稀有
+镇压协议（巨像） / Pacification Protocol (Colossus)：普通
+完美力量（干扰者） / Perfected Power (Disruptor)：稀有
+相位炮（折跃棱镜） / Phase Blaster (Warp Prism)：精良
+势不可挡（晋升者） / Power Overwhelming (Ascendant)：稀有
+能量虹吸（执政官） / Power Siphon (Archon)：稀有
+折跃探机（星灵） / Probe Warp-In (Protoss)：精良
+渐进式折跃迁移（星灵） / Progressive Warp Relocate (Protoss)：普通
+量子反应堆（风暴战舰） / Quantic Reactor (Tempest)：普通
+第四级（星灵） / Quatro (Protoss)：精良
+快速能量循环（天罚行者） / Rapid Power Cycling (Wrathwalker)：稀有
+掠夺者容量（掠夺者） / Reaver Capacity (Reaver)：精良
+回收（激励者） / Reclamation (Energizer)：稀有
+重整框架（坚毅者） / Reintegrated Framework (Stalwart)：普通
+资源效率（仲裁者） / Resource Efficiency (Arbiter)：普通
+资源效率（黑暗圣堂武士/复仇者/鲜血猎手） / Resource Efficiency (Dark Templar/Avenger/Blood Hunter)：普通
+资源效率（掠夺者） / Resource Efficiency (Reaver)：稀有
+克制毁灭（干扰者） / Restrained Destruction (Disruptor)：不再出售/获取
+金甲虫伤害（掠夺者） / Scarab Damage (Reaver)：普通
+感应阵列（侦测器） / Sensor Array (Observer)：精良
+暗影卫队训练（黑暗圣堂武士/复仇者/鲜血猎手） / Shadow Guard Training (Dark Templar/Avenger/Blood Hunter)：普通
+护盾容量（狂热者/警戒者/百夫长） / Shield Capacity (Zealot/Sentinel/Centurion)：普通
+亚顿之影（黑暗圣堂武士/复仇者/鲜血猎手） / Shroud of Adun (Dark Templar/Avenger/Blood Hunter)：稀有
+侧翼导弹（卡拉德里乌斯） / Side Missiles (Caladrius)：精良
+奇点充能（龙骑士） / Singularity Charge (Dragoon)：精良
+对空时空异常（先知） / Skyward Chronoanomaly (Oracle)：普通
+熔流旋叶（虚空辉光舰/毁灭者/脉冲舰/黎明使者） / Flux Vanes (Void Ray/Destroyer/Pulsar/Dawnbringer)：普通
+太阳能晶体弹头（掠夺者） / Solarite Payload (Reaver)：稀有
+时空锚点（仲裁者） / Spacetime Anchor (Arbiter)：稀有
+稳定电极（坚毅者） / Stabilized Electrodes (Stalwart)：史诗
+超级折跃门（星灵） / Superior Warp Gates (Protoss)：精良
+建筑瞄准（卡拉德里乌斯） / Structure Targeting (Caladrius)：精良
+补给效率（侦察机） / Supply Efficiency (Scout)：精良
+持续干扰（海盗船） / Sustaining Disruption (Corsair)：普通
+地壳扰动器（风暴战舰） / Tectonic Destabilizers (Tempest)：精良
+时间加速光束（先知） / Temporal Acceleration Beam (Oracle)：普通
+超越（执政官） / Transcendence (Archon)：稀有
+三重压缩系统（龙骑士） / Trillic Compression System (Dragoon)：史诗
+解缚灵能风暴（高阶圣堂武士/指示者） / Unshackled Psionic Storm (High Templar/Signifier)：精良
+战争配置（折跃棱镜） / War Configuration (Warp Prism)：普通
+折跃谐振（星灵） / Warp Harmonization (Protoss)：稀有
+技能专精 / Ability Efficiency (Kerrigan Passive)：稀有
+天启（凯瑞甘） / Apocalypse (Kerrigan Ability)：稀有
+同化光环（凯瑞甘） / Assimilation Aura (Kerrigan Ability)：普通
+狂怒（凯瑞甘） / Fury (Kerrigan Passive)：稀有
+英勇刚毅（凯瑞甘） / Heroic Fortitude (Kerrigan Passive)：普通
+定身波（凯瑞甘） / Immobilization Wave (Kerrigan Ability)：精良
+感染巢虫（凯瑞甘） / Infest Broodlings (Kerrigan Passive)：普通
+凯瑞甘商品半价 / PROGRESSION::kerrigan_price_discount：史诗
+解锁凯瑞甘 / PROGRESSION::kerrigan_unlock：稀有
+狂放之力（凯瑞甘） / PROGRESSION::kerrigan_reckless_power：稀有
+狂放之速（凯瑞甘） / PROGRESSION::kerrigan_reckless_speed：稀有
+野性突变（凯瑞甘） / Wild Mutation (Kerrigan Ability)：普通
+缩短亚顿之矛冷却时间 / PROGRESSION::spear_cooldown_reduction：精良
+提高亚顿之矛能量恢复速度 / PROGRESSION::spear_energy_regen：精良
+亚顿之矛商品半价 / PROGRESSION::spear_price_discount：史诗
+净化光束（亚顿之矛） / Purifier Beam (Spear of Adun)：稀有
+解锁亚顿之矛 / PROGRESSION::spear_unlock：稀有
+独立部队（人类） / Rogue Forces (Terran)：传说
+无限制变异（异虫） / Unrestricted Mutation (Zerg)：传说
+自给自足（异虫） / Self-Sufficient (Zerg)：精良
+支援队伍 / PROGRESSION::mercenary_upgrade::support_crew：普通
+火力观察员 / PROGRESSION::mercenary_upgrade::spotters：精良
+狙击佣兵 / PROGRESSION::mercenary_upgrade::sniper_mercenaries：稀有
+续签契约 / PROGRESSION::mercenary_upgrade::repeat_contractor：精良
+再生佣兵 / PROGRESSION::mercenary_upgrade::regenerative_mercenaries：精良
+精英佣兵 / PROGRESSION::mercenary_upgrade::elite_mercenaries：稀有
+装甲佣兵 / PROGRESSION::mercenary_upgrade::armored_mercenaries：普通
+实惠佣兵 / PROGRESSION::mercenary_upgrade::affordable_mercenaries：稀有
+人类佣兵契约 / PROGRESSION::terran_contracts：传说
+异虫佣兵契约 / PROGRESSION::zerg_contracts：传说
+通配品质调整 / Internal Tech Module (Marauder)：普通
+通配品质调整 / Internal Tech Module (Goliath)：普通
+通配品质调整 / Smart Servos (Hellion)：普通
+通配品质调整 / Smart Servos (Siege Tank)：普通
+通配品质调整 / Internal Tech Module (Siege Tank)：普通
+通配品质调整 / Smart Servos (Viking)：普通
+通配品质调整 / Internal Tech Module (Wraith)：普通
+通配品质调整 / Internal Tech Module (Banshee)：普通
+通配品质调整 / Internal Tech Module (Battlecruiser)：普通
+通配品质调整 / Internal Tech Module (Raven)：普通
+通配品质调整 / Internal Tech Module (Cyclone)：普通
+通配品质调整 / Smart Servos (Liberator)：普通
+通配品质调整 / Organic Carapace (Roach)：普通
+通配品质调整 / Organic Carapace (Swarm Host)：普通
+通配品质调整 / Organic Carapace (Ultralisk)：普通
+通配品质调整 / Organic Carapace (Swarm Queen)：普通
+凯瑞甘等级物品 / 10 Kerrigan Levels：精良
+凯瑞甘等级物品 / 9 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 8 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 7 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 6 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 5 Kerrigan Levels：普通
+凯瑞甘等级物品 / 4 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 3 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 2 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 1 Kerrigan Level：不再出售/获取
+凯瑞甘等级物品 / 14 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 35 Kerrigan Levels：不再出售/获取
+凯瑞甘等级物品 / 70 Kerrigan Levels：传说
+执政官融合默认能力 / Archon Merge (Dark Templar)：初始自带
+执政官融合默认能力 / Archon Merge (Ascendant)：初始自带
+诺娃参照凯瑞甘 / Ghost Visor (Nova Equipment)：普通
+诺娃参照凯瑞甘 / Rangefinder Oculus (Nova Equipment)：普通
+诺娃参照凯瑞甘 / Domination (Nova Ability)：稀有
+诺娃参照凯瑞甘 / Blink (Nova Ability)：精良
+诺娃参照凯瑞甘 / Energy Suit Module (Nova Suit Module)：普通
+诺娃参照凯瑞甘 / Armored Suit Module (Nova Suit Module)：普通
+诺娃参照凯瑞甘 / Jump Suit Module (Nova Suit Module)：普通
+诺娃参照凯瑞甘 / C20A Canister Rifle (Nova Weapon)：普通
+诺娃参照凯瑞甘 / Hellfire Shotgun (Nova Weapon)：稀有
+诺娃参照凯瑞甘 / Plasma Rifle (Nova Weapon)：稀有
+诺娃参照凯瑞甘 / Monomolecular Blade (Nova Weapon)：普通
+诺娃参照凯瑞甘 / Blazefire Gunblade (Nova Weapon)：普通
+诺娃参照凯瑞甘 / Stim Infusion (Nova Gadget)：普通
+诺娃参照凯瑞甘 / Pulse Grenades (Nova Gadget)：普通
+诺娃参照凯瑞甘 / Flashbang Grenades (Nova Gadget)：普通
+诺娃参照凯瑞甘 / Ionic Force Field (Nova Gadget)：普通
+诺娃参照凯瑞甘 / Holo Decoy (Nova Gadget)：稀有
+诺娃参照凯瑞甘 / Tac Nuke Strike (Nova Ability)：稀有
+解锁诺娃 / PROGRESSION::nova_unlock：稀有
+同类科技统一调整 / Frightful Fleshwelder (Infested Siege Tank)：精良
+同类科技统一调整 / Frightful Fleshwelder (Infested Diamondback)：精良
+同类科技统一调整 / Frightful Fleshwelder (Infested Banshee)：精良
+同类科技统一调整 / Frightful Fleshwelder (Infested Liberator)：精良
+同类科技统一调整 / Feedback (Signifier)：稀有
+诺娃参照凯瑞甘 / PROGRESSION::nova_boyfriend：稀有
+
+调整后的科技效果：
+Fusion Reactor (Fusion Core)：附近友方单位每秒恢复10点能量。
+Hi-Sec Auto Tracking (Terran)：人类防御武器的射程增加2。
+Hostile Environment Adaptation (SCV)：SCV的生命值增加55，护甲增加2。
+Infernal Pre-Igniter (Firebat)：火蝠对轻甲单位的伤害增加16。
+Juggernaut Plating (Firebat)：火蝠的护甲增加3。
+Juggernaut Plating (HERC)：赫克的护甲增加5。
+Kinetic Foam (HERC)：赫克的生命值增加125。
+Kinetic Foam (Marauder)：劫掠者的生命值增加50。
+Laser Targeting System (Liberator)：解放者的视野和武器射程增加2。
+Laser Targeting System (Siege Tank)：攻城坦克在坦克模式下射程增加1，攻城模式下射程增加2。
+Magrail Munitions (Marauder)：劫掠者每15秒可发射一轮磁轨弹药。
+Shrike Turret (Bunker)：地堡获得一座造成12点伤害的尖牙炮塔。
+Caustic Enzymes (Spore Crawler)：孢子爬虫对所有单位的伤害增加30，不再区分生物单位。
+Combat Carapace (Pygalisk)：幼雷兽的生命值增加25，护甲增加1。
+Comorbidity (Defiler)：蝎虫的瘟疫现在可以致死。
+Improved Osmosis (Devourer)：吞噬者的酸性孢子持续时间延长100%。
+Microbial Shroud (Infestor)：微生物环绕云使范围内友方单位受到的所有伤害降低50%。
+Suffused With Vermin (Bullfrog)：牛蛙撞击落地时卸下装载单位，并额外生成5只巢虫。
+Tyrant's Protection (Tyrannozor)：暴龙兽为附近的友方单位提供3点护甲。
+Virulent Spores (Scourge)：爆蚊造成溅射伤害，溅射伤害也会影响地面单位。
+Eye of Wrath (Wrathwalker)：天罚行者的武器射程增加3。
+Feedback (Dark Archon)：获得可自动释放的能量反蚀，自动施法只选择能量大于25的敌方单位。
+Forged Chassis (Energizer)：激励者、浩劫和机械哨兵的生命值增加20。
+High Voltage Capacitors (Stalwart)：坚毅者的攻击弹跳范围增加2。
+Latticed Shielding (Stalwart)：坚毅者的最大护盾增加100，护盾护甲增加2。
+Neutron Shields (Corsair)：海盗船的最大护盾增加50。
+Perfected Power (Disruptor)：净化新星可以命中空中单位，对护盾的额外伤害改为基础伤害，且不会伤害友方单位。
+Reclamation (Energizer)：激励者可以自动释放回收，夺取敌方机械单位的控制权。
+Resource Efficiency (Arbiter)：仲裁者的费用减少50晶体矿和50高能瓦斯。
+Shield Capacity (Zealot/Sentinel/Centurion)：狂热者、警戒者和百夫长的最大护盾增加50。
+Shroud of Adun (Dark Templar/Avenger/Blood Hunter)：黑暗圣堂武士、复仇者和鲜血猎手的最大护盾增加100。
+Skyward Chronoanomaly (Oracle)：先知的静滞结界可以影响空中单位，被影响的单位仍可受到攻击。
+Spacetime Anchor (Arbiter)：仲裁者获得持续65秒的另一种静滞力场；原有静滞力场中的目标仍可受到攻击。
+Stabilized Electrodes (Stalwart)：坚毅者可以在移动中攻击，武器射程增加3。
+Frightful Fleshwelder (Infested Siege Tank)：对应被感染单位的费用减少50晶体矿和25高能瓦斯。
+Frightful Fleshwelder (Infested Diamondback)：对应被感染单位的费用减少50晶体矿和25高能瓦斯。
+Frightful Fleshwelder (Infested Banshee)：对应被感染单位的费用减少50晶体矿和25高能瓦斯。
+Frightful Fleshwelder (Infested Liberator)：对应被感染单位的费用减少50晶体矿和25高能瓦斯。
+Feedback (Signifier)：获得可自动释放的能量反蚀，自动施法只选择能量大于25的敌方单位。
+Resource Efficiency (Ghost)：额外减少1点补给占用。
+Resource Efficiency (Spectre)：额外减少1点补给占用。
+Resource Efficiency (Liberator)：额外减少1点补给占用。
+Resource Efficiency (Medivac)：此外，不再占用补给。
+Resource Efficiency (Widow Mine)：此外，不再占用补给。
+Resource Efficiency (Predator)：掠食者补给占用减少1，不再消耗高能瓦斯。
+
+遗物分类、品质与效果：
+隼翼航戒：普通；随机生成盟军飞行器进攻敌人，但你无法控制它们。
+舰队上将的锁坠：普通；沃菲尔德不断派出戈尔贡战列巡航舰支援你，但它们相当脆弱。
+铸造领班戒：稀有；所有生产速度提高50%。
+虫潮脉环：普通；你的主基地持续生成爆虫，自动进攻敌方基地。
+曙幕护符：精良；敌人的视野范围减少 4。
+旅人的相位戒：普通；你的所有单位都拥有闪现技能。
+佣兵账册印：精良；每击杀一个敌方单位，你获得 4 晶体矿和 2 高能瓦斯。
+哨塔日轮：史诗；你的所有建筑都会发射激光。
+矿工不屈之戒：普通；你的工人的生命值、伤害、移动速度和攻击速度变为原来的 3 倍。
+翡翠红利戒：精良；每 30 秒，你储存的晶体矿增加 10%。
+破核吊坠：史诗；工人可花费 800 晶体矿和 800 高能瓦斯建造德拉肯激光钻机。
+第一连队徽戒：稀有；你生产的单位和建筑所有属性提高 15%。
+紫晶蓄能环：稀有；你的单位能量恢复速度变为原来的 3 倍。
+终爆骸戒：普通；你的单位死亡时爆炸，对敌人造成与其补给消耗成正比的伤害。
+远界星盘：史诗；你获得全地图视野。
+余烬连队徽戒：普通；开局获得一支使用火焰武器的部队。
+要塞守护符：普通；你的所有建筑护甲增加 5。
+精炼师翡翠环：精良；每秒获得 3 高能瓦斯。
+宿将指挥徽戒：普通；你获得（英雄）。英雄死亡 60 秒后复活。 本关无法加载指定英雄时，改为给予随机可用英雄。
+无声小组密戒：普通；开局获得 3 名幽灵和一座拥有无限核弹的幽灵军校。
+空骸之冠：传说；你的单位造成的伤害加倍，但生命值减少75%。
+追忆锁坠：普通；己方单位死亡时，使4范围内友方单位的移动速度提高5%、攻击速度提高10%。同一单位只获得一次加成。
+万裔虫像：史诗；你的单位费用减半，生产速度加倍，但生命值减少75%。
+无尽卵囊戒：精良；你的基地生成几乎无限的幼虫。
+首班工证戒：精良；你的工人瞬间完成建造。
+赞助金令：普通；开局额外获得 1000 晶体矿。
+铁誓重盾符：稀有；你的单位获得等于其补给消耗的护甲，但移动速度降低 15%。
+后备统筹令：普通；你的补给上限为300。
+离群机翼归航戒：普通；每 60 秒，在一个随机位置获得一架维京战机。
+深哨甲壳戒：普通；开局获得 4 只潜伏者和 4 只穿刺者保护基地，但它们移动缓慢。
+三族协约环：普通；开局额外获得一个 SCV、一只工蜂和一台探机。
+踏日者钥石：普通；每次训练单位时，有 4% 的概率改为训练一台巨像。
+雷霆铸炉徽戒：普通；每次训练单位时，有 4% 的概率改为训练一台雷神。
+原始巨兽像：普通；每次训练单位时，有 4% 的概率改为训练一只雷兽。
+钢铁巨人总钥：精良；开局获得奥丁。
+合心灵环：精良；你的工人可以合体为执政官。
+青翠基因环：稀有；你的单位每 5 秒增加 1 点生命值上限。
+焊工复新戒：普通；你的 SCV 维修速度变为原来的 5 倍。
+返照日盾：精良；你的单位将受到伤害的 50% 反弹给攻击者。
+打捞公会徽章：普通；地图各处散布晶体矿和高能瓦斯补给包。
+勘探者蓝星：稀有；所有晶体矿矿簇替换为富含晶体矿矿簇。
+逐风徽戒：稀有；你的单位移动速度变为原来的 2 倍。
+亡命徒骸戒：普通；获得一名500点生命值、2点护甲、每秒恢复1点生命值的泰凯斯；他会自动进攻敌方基地。
+未定品系像：精良；训练单位时，有概率实际训练出一种更昂贵的单位。
+元帅空降印戒：稀有；沃菲尔德向随机位置投下大量盟军空投舱，支援你的作战。
+虫母时印：精良；扎加拉每 10 分钟派出 100 只爆虫支援你。
+再息骸戒：史诗；单位死亡时生成友方被感染的人类，存活90秒。
+铸炉盟约：稀有；所有生产速度提高50%。 你的 SCV 维修速度变为原来的 5 倍。
+共振棱镜：精良；所有晶体矿矿簇替换为富含晶体矿矿簇。 你的单位能量恢复速度变为原来的 3 倍。
+虫母印记：史诗；你的单位每 5 秒增加 1 点生命值上限。 你的基地生成几乎无限的幼虫。
+壁垒指挥核心：史诗；你的所有建筑护甲增加 5。 你的所有建筑都会发射激光。
+先锋特许状：史诗；你的补给上限为300。 你的单位移动速度变为原来的 2 倍。
+财团总账：稀有；开局额外获得 1000 晶体矿。 每 30 秒，你储存的晶体矿增加 10%。
+战地药剂匣：普通；物资栏位上限（最多10格） +2
+军需官收纳带：精良；物资栏位上限（最多10格） +1
+财团分红印章：史诗；本关胜利军费 ×1.2
+战地回收许可证：史诗；本关胜利军费 +150
+深空测绘镜：精良；启用战争迷雾时揭示航线。
+奥术卷轴：初始；拾取时，随机获得一个单位及该单位的所有单位科技。
+白银熔炉：初始；每次获得单位时，额外获得该单位的一项单位科技（不含攻防升级）。随后拾取的下一个遗物将被消耗。
+钓鱼竿：初始；每完成两场战斗，随机获得一项科技，优先选择已有单位的科技。
+轰鸣海螺：初始；进入高危战斗时，开局额外获得500晶体矿和500高能瓦斯，前三座建筑瞬间建造。
+金色珍珠：初始；拾取时，获得相当于当前军费40%的额外军费（向下取整）。
+巨大扭蛋：初始；拾取时，随机获得一个精良品质遗物和两个单位。
+玉兽的护符：初始；拾取时，随机获得5项种族通用科技。
+虾米的骰子：初始；拾取时，随机获得一个其他初始遗物（不会再获得虾米的骰子），以及一个普通遗物。
+诅咒珍珠：初始；拾取时，获得1000军费；每经过一层失去50军费，允许负数。
+消耗品收纳袋：初始；拾取时，物资栏位上限增加1（最多10格），并用随机消耗品填满所有栏位。支援栏位固定为6格。
+致命武器：稀有；你的所有单位造成的伤害提高20%。
+自动修复：精良；你的所有单位和建筑每秒恢复 1 点生命值和护盾。
+急速射击：史诗；你的所有单位和建筑的攻击速度提高40%。
+全员护盾：史诗；你训练的单位获得 50 点护盾。
+连锁反应：传说；敌人死亡时，在原地生成一只爆虫。
+克隆技术：传说；每次训练单位时，额外生成一个无法控制的克隆体，自动进攻敌人。
+重型装甲：单位遗物；你的雷神、雷兽和执政官护甲增加10。
+无限闪现：精良；你的追猎者可以更加频繁地使用闪现。
+星际要塞：单位遗物；你的行星要塞射程增加10，护甲增加10。
+蟑螂泛滥：单位遗物；你的蟑螂不再消耗资源。
+为了艾尔！：稀有；你的狂热者死亡时，有 10% 的概率折跃援军，自动进攻敌人。
+致命凝视：单位遗物；你的观察者附近的敌人持续受到伤害。
+防御专家：单位遗物；你的防御建筑的射程和伤害提高 50%。
+烈焰火力：单位遗物；使用火焰武器的单位每次击杀敌人，都会使所有同类单位的攻击速度提高 10%，持续至本关结束。
+复生地雷：单位遗物；你的蜘蛛雷被摧毁时，有50%概率重新生成一颗蜘蛛雷。
+巢虫进化：单位遗物；你的巢虫不断进化，每次击杀敌人时变为永久单位。
+精金利刃：史诗；你的所有单位的近战攻击伤害加倍。
+强化控制：精良；你控制一个单位时，其生命值和攻击速度变为原来的 3 倍。
+女妖机群：单位遗物；每次训练女妖时，改为训练 6 架迷你女妖。
+巨型爆虫：单位遗物；你的爆虫的爆炸半径变为原来的 3 倍。
+维京锚定：单位遗物；你的维京战机降落后无法移动，但获得 10 点护甲、双倍攻击速度和 2 点额外射程。
+无限能量：史诗；所有技能的冷却时间和能量消耗减半。
+不稳定巨像：单位遗物；巨像每次攻击对自身造成1点伤害。巨像受伤时有20%概率使攻击速度提高200%，持续3秒。
+执政官炮台：单位遗物；你的光子炮台发射具有持续时间的迷你执政官。
+刺蛇风暴：单位遗物；你的刺蛇攻击命中时释放灵能风暴，每只刺蛇每5秒最多触发一次。
+疯狂幻影：单位遗物；使徒的灵能幻影成功完成传送时，在目的地生成一个随机临时单位。
+迟来的重击：单位遗物；劫掠者导弹的飞行速度降低90%，但伤害变为原来的10倍。
+导弹防御系统：单位遗物；你的导弹塔和被感染的导弹塔可以攻击地面单位。
+伸长棘刺：单位遗物；脊针爬虫每次攻击射程增加10%，持续3秒，最多叠加100层。
+巨型部队：传说；你训练的单位生命值、伤害、体型和射程提高50%，运作效率降低25%。
+混沌祝福：稀有；每关随机获得更多祝福。
+充能虫后：单位遗物；你的虫后和虫巢女王能量恢复速度变为 10 倍。
+歌利亚上线：单位遗物；每次训练歌利亚武装机器人，免费额外获得一台，且不占用额外补给。
+再生畸变体：单位遗物；你的畸变体每秒恢复 10 点生命值。
+步兵增援：单位遗物；每当一名己方人类步兵死亡，有概率召唤载有援军的空投舱。
+酸性着陆标记：单位遗物；每当一只己方爆虫死亡，有 20% 概率召唤异虫空投舱。
+永久兴奋剂：单位遗物；你的人类步兵移动速度和攻击速度提高50%，但每秒损失1点生命值。
+再生装甲：单位遗物；每名己方人类步兵死亡时，获得10晶体矿和5高能瓦斯。
+入侵舰队：传说；每场战斗开始5分钟后，每秒有一个异虫空降舱攻击敌人，持续2分钟。
+亡者开关：单位遗物；每名己方寡妇雷死亡时，其周围一圈区域遭到核弹轰炸。
+反射甲壳：单位遗物；你的蟑螂和雷兽将受到的所有伤害反射给攻击者。
+细胞分裂（雷兽）：单位遗物；你的雷兽死亡时，在原地生成 6 只蟑螂。
+尖刺膛线：单位遗物；你的刺蛇射程增加3。
+制导炮弹：单位遗物；你的攻城坦克可以攻击空中单位。
+跳虫滋生：单位遗物；你的跳虫伤害目标后，若目标在随后 10 秒内死亡，则生成由你控制的跳虫。
+休伯利安号：单位遗物；每关建造的第一艘战列巡航舰变为休伯利安号。
+利维坦：单位遗物；每关孵化的第一只腐化者变为利维坦。
+真正的侦察机：单位遗物；你的侦察机、压制者和雾翼视野增加10，移动速度增加3，获得永久隐形和侦测能力。
+真正的航母：单位遗物；你的航母最多可以容纳 100 架拦截机。
+致命秃鹫：单位遗物；你的秃鹫造成 10 倍攻击伤害。
+不朽的不朽者：单位遗物；你的不朽者、歼灭者和先锋护盾护甲增加100，但最大护盾变为10。
+连续击杀：单位遗物；你的幽灵根据自身击杀数造成额外伤害。
+打了就跑！：单位遗物；你的收割者移动时护甲增加30。
+绞肉机：单位遗物；每次训练陆战队员，额外生成 5 名陆战队员，自动进攻敌人。
+收割者闪击：单位遗物；你的收割者对满生命值的单位和建筑造成 10 倍伤害。
+净化者同盟：传说；每关进行到第 5 分钟时，净化者出现在你的基地，缓慢进攻敌人并折跃友军。
+一次性工具：精良；每场战斗胜利时，若有空余的对应消耗品栏位，随机获得一件消耗品。
+腐蚀之爪：单位遗物；你的跳虫每次攻击使目标护甲降低 1，可无限叠加。
+移动攻城：单位遗物；攻城坦克在攻城模式下仍可移动。
+三族盟约：初始；拾取时，失去全部当前军费，随机获得三个人类、异虫、星灵各一个的种族遗物，品质至少为精良。
+艾尔毒爆发射器：单位遗物；风暴战舰发射大主教，命中后释放复苏，对周围敌人造成40点伤害并击退。攻击间隔为7秒。
+艾尔毒爆发射器 Mk2：单位遗物；风暴战舰和掠夺者发射大主教，命中后造成40点范围伤害并击退。掠夺者死亡时，将剩余弹药随机散射至周围5范围内。两者攻击间隔均为7秒。
+艾尔毒爆发射器 Mk3：单位遗物；风暴战舰改为发射携带5发弹药的掠夺者，落地后向周围5范围内随机散射大主教；攻击间隔为12秒。掠夺者保留Mk2效果。
+拥抱战斗的荣耀！：单位遗物；龙骑士向地面目标发射艾尔狂热者，落地施放旋风斩，结束后降下一发伤害减半的太阳轰炸；命中建筑时直接轰炸。原武器仅可对空。
+死亡旋风：单位遗物；艾尔狂热者的旋风斩伤害和范围提高，并将附近非重型空中单位拉向地面，持续3秒。
+
+验证：42种模式/种族/库存组合的商店检查、280个冒险航线、112个标准航线、三种长航线、默认科技注入、初始遗物与战后奖励回归通过。46份原生XML及安装器专项校验通过。状态为static validation passed；未启动游戏实测。旧工程通用Galaxy扫描仍有既有循环/API识别告警。
