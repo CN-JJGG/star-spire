@@ -378,7 +378,7 @@ def decorate(manager, container):
 
     hero = BoxLayout(orientation='vertical', padding=[dp(16), dp(6)], size_hint_y=None, height=dp(68))
     panel(hero, 'ui_screens_zeratul_prologue_starfield_generic_diff.png', border=False)
-    title.text = '[b]星际尖塔[/b]  [size=14]1.3.0[/size]' if LANGUAGE=='zhCN' else '[b]SLAY THE STARCRAFT[/b]  [size=14]1.3.0[/size]'
+    title.text = '[b]星际尖塔[/b]  [size=14]2.0[/size]' if LANGUAGE=='zhCN' else '[b]SLAY THE STARCRAFT[/b]  [size=14]2.0[/size]'
     title.halign='left';title.valign='middle';title.font_size=dp(22);title.size_hint_y=None;title.height=dp(30)
     title.bind(size=lambda w, v: setattr(w, 'text_size', v))
     hero.add_widget(title)

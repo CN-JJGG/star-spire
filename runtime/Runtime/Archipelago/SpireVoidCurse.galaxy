@@ -54,6 +54,8 @@ bool SpireVoidForgetSpawnType(bool testConds, bool runActions) {
 string spireVoidFactions;
 int[16] spireVoidResearch;
 int[16][2] spireVoidStrain;
+bool[16][2] spireVoidStrainReversed;
+int[16] spireVoidMercRoll;
 unitgroup spireVoidQueue;
 unitgroup spireVoidCasters;
 unitgroup spireVoidOpening;
@@ -101,6 +103,17 @@ void SpireVoidResearch(int p, string race) {
         if (StringSub(spireVoidFactions,p,p)!="T") { libNtve_gf_SetUpgradeLevelForPlayer(p,"SpireVoidNativeWarCouncil",1); }
     }
 }
+bool SpireVoidRollMercenary(int player) {
+    if (spireVoidMercRoll[player] == 0) {
+        if (RandomInt(0,1) == 0) { spireVoidMercRoll[player] = 1; return true; }
+        spireVoidMercRoll[player] = 2;
+        return false;
+    }
+    if (spireVoidMercRoll[player] == 1) { spireVoidMercRoll[player] = 0; return false; }
+    spireVoidMercRoll[player] = 0;
+    return true;
+}
+
 string SpireVoidForm(string k, int p) {
     string f = StringSub(spireVoidFactions, p, p);
     int phase;
@@ -112,33 +125,39 @@ string SpireVoidForm(string k, int p) {
     if (k=="Colossus" || k=="ColossusPurifier" || k=="ColossusTaldarim") {
         if (f=="T") { return "AP_ColossusTaldarim"; } return "";
     }
-    if (k == "Marine") { if (RandomInt(1,2) == 1) { return "AP_WarPig"; } return "AP_Marine"; }
-    if (k == "Marauder") { if (RandomInt(1,2) == 1) { return "AP_HammerSecurity"; } return "AP_Marauder"; }
-    if (k == "Firebat") { if (RandomInt(1,2) == 1) { return "AP_DevilDog"; } return "AP_Firebat"; }
-    if (k == "Goliath") { if (RandomInt(1,2) == 1) { return "AP_SpartanCompany"; } return "AP_Goliath"; }
-    if (k == "SiegeTank") { if (RandomInt(1,2) == 1) { return "AP_SiegeBreaker"; } return "AP_SiegeTank"; }
-    if (k == "SiegeTankSieged") { if (RandomInt(1,2) == 1) { return "AP_SiegeBreakerSieged"; } return "AP_SiegeTankSieged"; }
-    if (k == "VikingFighter" || k == "Viking") { if (RandomInt(1,2) == 1) { return "AP_HelsAngelFighter"; } return "AP_VikingFighter"; }
-    if (k == "VikingAssault") { if (RandomInt(1,2) == 1) { return "AP_HelsAngelAssault"; } return "AP_VikingAssault"; }
-    if (k == "Battlecruiser") { if (RandomInt(1,2) == 1) { return "AP_DukesRevenge"; } return "AP_Battlecruiser"; }
-    if (k == "Banshee") { if (RandomInt(1,2) == 1) { return "AP_DuskWing"; } return "AP_Banshee"; }
-    if (k == "Medic") { if (RandomInt(1,2) == 1) { return "AP_MercMedic"; } return "AP_Medic"; }
-    if (k == "Reaper") { if (RandomInt(1,2) == 1) { return "AP_MercReaper"; } return "AP_Reaper"; }
-    if (k == "Thor") { if (RandomInt(1,2) == 1) { return "AP_MercThor"; } return "AP_Thor"; }
-    if (k == "Wraith") { if (RandomInt(1,2) == 1) { return "AP_MercWraith"; } return "AP_Wraith"; }
-    if (k == "Liberator") { if (RandomInt(1,2) == 1) { return "AP_MercLiberator"; } return "AP_Liberator"; }
+    if (k == "Marine") { if (SpireVoidRollMercenary(p)) { return "AP_WarPig"; } return "AP_Marine"; }
+    if (k == "Marauder") { if (SpireVoidRollMercenary(p)) { return "AP_HammerSecurity"; } return "AP_Marauder"; }
+    if (k == "Firebat") { if (SpireVoidRollMercenary(p)) { return "AP_DevilDog"; } return "AP_Firebat"; }
+    if (k == "Goliath") { if (SpireVoidRollMercenary(p)) { return "AP_SpartanCompany"; } return "AP_Goliath"; }
+    if (k == "SiegeTank") { if (SpireVoidRollMercenary(p)) { return "AP_SiegeBreaker"; } return "AP_SiegeTank"; }
+    if (k == "SiegeTankSieged") { if (SpireVoidRollMercenary(p)) { return "AP_SiegeBreakerSieged"; } return "AP_SiegeTankSieged"; }
+    if (k == "VikingFighter" || k == "Viking") { if (SpireVoidRollMercenary(p)) { return "AP_HelsAngelFighter"; } return "AP_VikingFighter"; }
+    if (k == "VikingAssault") { if (SpireVoidRollMercenary(p)) { return "AP_HelsAngelAssault"; } return "AP_VikingAssault"; }
+    if (k == "Battlecruiser") { if (SpireVoidRollMercenary(p)) { return "AP_DukesRevenge"; } return "AP_Battlecruiser"; }
+    if (k == "Banshee") { if (SpireVoidRollMercenary(p)) { return "AP_DuskWing"; } return "AP_Banshee"; }
+    if (k == "Medic") { if (SpireVoidRollMercenary(p)) { return "AP_MercMedic"; } return "AP_Medic"; }
+    if (k == "Reaper") { if (SpireVoidRollMercenary(p)) { return "AP_MercReaper"; } return "AP_Reaper"; }
+    if (k == "Thor") { if (SpireVoidRollMercenary(p)) { return "AP_MercThor"; } return "AP_Thor"; }
+    if (k == "Wraith") { if (SpireVoidRollMercenary(p)) { return "AP_MercWraith"; } return "AP_Wraith"; }
+    if (k == "Liberator") { if (SpireVoidRollMercenary(p)) { return "AP_MercLiberator"; } return "AP_Liberator"; }
     if (k == "Hydralisk") {
         phase = spireVoidStrain[p][0];
         spireVoidStrain[p][0] = (phase + 1) % 4;
-        if (phase == 0) { return "AP_Lurker"; }
-        if (phase == 2) { return "AP_Impaler"; }
+        if (phase == 0) { spireVoidStrainReversed[p][0] = RandomInt(0,1) == 0; }
+        if (phase == 0 || phase == 2) {
+            if ((phase == 0) != spireVoidStrainReversed[p][0]) { return "AP_Lurker"; }
+            return "AP_Impaler";
+        }
         return "AP_Hydralisk";
     }
     if (k == "Mutalisk") {
         phase = spireVoidStrain[p][1];
         spireVoidStrain[p][1] = (phase + 1) % 4;
-        if (phase == 0) { return "AP_Viper"; }
-        if (phase == 2) { return "AP_BroodLord"; }
+        if (phase == 0) { spireVoidStrainReversed[p][1] = RandomInt(0,1) == 0; }
+        if (phase == 0 || phase == 2) {
+            if ((phase == 0) != spireVoidStrainReversed[p][1]) { return "AP_Viper"; }
+            return "AP_BroodLord";
+        }
         return "AP_Mutalisk";
     }
     if (k == "Zealot" || (f != "A" && k == "ZealotAiur")) {
@@ -680,6 +699,71 @@ void SpireVoidLegionCast(unit caster, string kind) {
     else { SpireVoidSingle(caster,strike,SpireVoidSeen(caster,"-",range),""); }
 }
 
+void SpireVoidFinalize(unit u, string previous, string form, bool onMarch, bool wasDefending) {
+    if (form == "AP_BroodLord") {
+        if (previous == "BroodLord") {
+            if (UnitAbilityExists(u,"BroodLordHangar")) { UnitAbilityRemove(u,"BroodLordHangar"); }
+            if (UnitAbilityExists(u,"BroodLordQueue2")) { UnitAbilityRemove(u,"BroodLordQueue2"); }
+        }
+        SpirePrepareBroodLord(u,"AP_");
+    }
+    UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
+    if (SpireVoidSpellcaster(form)) { SpireVoidPrepareCaster(u,form); UnitGroupAdd(spireVoidCasters,u); }
+    if (form == "AP_Lurker" || form == "AP_Impaler" || form == "AP_LurkerBurrowed" || form == "AP_ImpalerBurrowed") {
+        UnitGroupAdd(spireVoidCasters,u);
+        if (onMarch || SpireVoidOnMarch(u)) { UnitGroupAdd(spireVoidAttackers,u); }
+        else if (wasDefending || SpireVoidDefending(u) || UnitGroupHasUnit(spireVoidOpening,u)) { UnitGroupAdd(spireVoidGarrison,u); }
+    }
+}
+
+unitgroup SpireVoidCreateNativeBatch(int count, string kind, int flags, int owner, point at, fixed facing, int mode) {
+    if (count <= 0) { return UnitGroupEmpty(); }
+    if (mode == 1) {
+        libNtve_gf_CreateUnitsWithDefaultFacing(count, kind, flags, owner, at);
+        return UnitLastCreatedGroup();
+    }
+    if (mode == 2) {
+        libNtve_gf_CreateUnitsAtPoint2(count, kind, flags, owner, at);
+        return UnitLastCreatedGroup();
+    }
+    return UnitCreate(count, kind, flags, owner, at, facing);
+}
+
+unitgroup SpireVoidCreateWaveBatch(int count, string kind, int flags, int owner, point at, fixed facing, int mode) {
+    unitgroup batch;
+    unitgroup created;
+    unit spawned;
+    string original;
+    string form;
+    string race;
+    int i;
+    if (!spireVoidActive || !SpireVoidHostile(owner) || count <= 0 || kind == "") {
+        return SpireVoidCreateNativeBatch(count,kind,flags,owner,at,facing,mode);
+    }
+    batch = UnitGroupEmpty();
+    original = SpireVoidSpawnBaseType(kind);
+    race = CatalogFieldValueGet(c_gameCatalogUnit,kind,"Race",owner);
+    SpireVoidResearch(owner,race);
+    for (i = 0; i < count; i += 1) {
+        form = SpireVoidForm(original,owner);
+        if (form == "") {
+            return SpireVoidCreateNativeBatch(count,kind,flags,owner,at,facing,mode);
+        }
+        created = SpireVoidCreateNativeBatch(1,form,flags,owner,at,facing,mode);
+        spawned = UnitGroupUnitFromEnd(created,1);
+        if (spawned == null && form != kind) {
+            created = SpireVoidCreateNativeBatch(1,kind,flags,owner,at,facing,mode);
+            spawned = UnitGroupUnitFromEnd(created,1);
+        }
+        if (spawned != null) {
+            DataTableSetString(true,SpireVoidSpawnTypeKey(spawned),kind);
+            SpireVoidFinalize(spawned,kind,UnitGetType(spawned),true,false);
+            UnitGroupAdd(batch,spawned);
+        }
+    }
+    return batch;
+}
+
 void SpireVoidConvert(unit u) {
     string k;
     string form;
@@ -713,7 +797,7 @@ void SpireVoidConvert(unit u) {
         oldActor = ActorFromScope(ActorScopeFromUnit(u),"::Main");
         if (UnitOrderCount(u) > 0) { route = UnitOrder(u,0); }
         UnitCreateEffectUnit(u,"SpireVoidTo"+form,u);
-        if (UnitGetType(u) != form) { return; }
+        if (UnitGetType(u) != form) { UnitBehaviorAdd(u,"SpireVoidVeteran",u,1); return; }
         if (DataTableGetString(true, SpireVoidSpawnTypeKey(u)) == "") {
             DataTableSetString(true, SpireVoidSpawnTypeKey(u), previous);
         }
@@ -726,20 +810,7 @@ void SpireVoidConvert(unit u) {
             UnitIssueOrder(u,route,c_orderQueueReplace);
         }
     }
-    if (form == "AP_BroodLord") {
-        if (previous == "BroodLord") {
-            if (UnitAbilityExists(u,"BroodLordHangar")) { UnitAbilityRemove(u,"BroodLordHangar"); }
-            if (UnitAbilityExists(u,"BroodLordQueue2")) { UnitAbilityRemove(u,"BroodLordQueue2"); }
-        }
-        SpirePrepareBroodLord(u,"AP_");
-    }
-    UnitBehaviorAdd(u,"SpireVoidVeteran",u,1);
-    if (SpireVoidSpellcaster(form)) { SpireVoidPrepareCaster(u,form); UnitGroupAdd(spireVoidCasters,u); }
-    if (form == "AP_Lurker" || form == "AP_Impaler" || form == "AP_LurkerBurrowed" || form == "AP_ImpalerBurrowed") {
-        UnitGroupAdd(spireVoidCasters,u);
-        if (onMarch || SpireVoidOnMarch(u)) { UnitGroupAdd(spireVoidAttackers,u); }
-        else if (wasDefending || SpireVoidDefending(u) || UnitGroupHasUnit(spireVoidOpening,u)) { UnitGroupAdd(spireVoidGarrison,u); }
-    }
+    SpireVoidFinalize(u,previous,form,onMarch,wasDefending);
 }
 
 order SpireVoidBurrowOrder(unit u, string abil) {
@@ -942,11 +1013,25 @@ bool spireVoidRiftsEnabled;
 int spireVoidOpeningRiftsRemaining;
 int spireVoidOpeningRiftDeadline;
 unitgroup spireVoidRiftAttackers;
+unitgroup spireVoidRiftMissionBuildings;
+
+void SpireVoidRiftPulse(int player);
+
+void SpireVoidSetRiftMissionBuildings(unitgroup buildings) {
+    spireVoidRiftMissionBuildings = buildings;
+    if (spireVoidRiftsEnabled && spireVoidOpeningRiftsRemaining > 0) {
+        spireVoidNextRift = spireVoidTick;
+        SpireVoidRiftPulse(APRG_GetPrimaryPlayer());
+    }
+}
 
 bool SpireVoidRiftEligible(unit building, int player) {
-    return building != null && UnitIsAlive(building) && SpireVoidHostile(UnitGetOwner(building)) &&
-        UnitFilterMatch(building, player, UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,Destructible,UnderConstruction,Stasis")) &&
-        RegionContainsPoint(RegionPlayableMap(), UnitGetPosition(building));
+    if (building == null || !UnitIsAlive(building) || !SpireVoidHostile(UnitGetOwner(building))) { return false; }
+    if (!RegionContainsPoint(RegionPlayableMap(),UnitGetPosition(building))) { return false; }
+    if (spireVoidRiftMissionBuildings != null && UnitGroupHasUnit(spireVoidRiftMissionBuildings,building)) {
+        return UnitFilterMatch(building,player,UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,UnderConstruction,Stasis"));
+    }
+    return UnitFilterMatch(building,player,UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,Destructible,UnderConstruction,Stasis"));
 }
 
 unit SpireVoidRiftSpawn(unit anchor, string kind, unit connectedTo) {
@@ -1025,9 +1110,15 @@ void SpireVoidRiftPulse(int player) {
         spireVoidOpeningRiftsRemaining = 0;
     }
     if (spireVoidOpeningRiftsRemaining > 0) { quota = spireVoidOpeningRiftsRemaining; }
-    buildings = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionPlayableMap(),
-        UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,Destructible,UnderConstruction,Stasis"), 0);
-    count = UnitGroupCount(buildings, c_unitCountAlive);
+    buildings = UnitGroupEmpty();
+    if (spireVoidRiftMissionBuildings != null) {
+        UnitGroupAddUnitGroup(buildings,spireVoidRiftMissionBuildings);
+    }
+    else {
+        buildings = UnitGroupAlliance(player,c_unitAllianceEnemy,RegionPlayableMap(),
+            UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,Destructible,UnderConstruction,Stasis"),0);
+    }
+    count = UnitGroupCount(buildings, c_unitCountAll);
     while (count > 0 && converted < quota && empty < c_spireVoidRiftLimit) {
         building = UnitGroupUnitFromEnd(buildings, RandomInt(1, count));
         if (SpireVoidRiftEligible(building, player) && !UnitHasBehavior(building, "SpireVoidRiftBuilding")) {
@@ -1057,6 +1148,8 @@ bool SpireVoidPulse(bool tc, bool run) {
     int i;
     unit u;
     if (!run) {return true;}
+    spireVoidTick += 1;
+    if (spireVoidRiftsEnabled && spireVoidTick % 4 == 0) { SpireVoidRiftPulse(APRG_GetPrimaryPlayer()); }
     i=UnitGroupCount(spireVoidAppearance,c_unitCountAll);
     while (i>0) {
         u=UnitGroupUnitFromEnd(spireVoidAppearance,i);
@@ -1085,8 +1178,6 @@ bool SpireVoidPulse(bool tc, bool run) {
             i-=1;
         }
     }
-    if (spireVoidRiftsEnabled && spireVoidTick % 4 == 0) { SpireVoidRiftPulse(APRG_GetPrimaryPlayer()); }
-    spireVoidTick+=1;
     return true;
 }
 void SpireVoidStart(string factions, int act, bool adaptiveWaves) {

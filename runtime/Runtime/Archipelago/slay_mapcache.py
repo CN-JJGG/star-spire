@@ -318,6 +318,54 @@ def _void_spawn_overlay(text, map_id):
         raise ValueError('Enemy replenishment caps changed in ' + map_id)
     return text
 
+# Transform explicit wave consumers so they receive the complete batch.
+_VOID_MAP_CREATE = (
+    r'(?m)^[ \t]*(?P<create>UnitCreate|libNtve_gf_CreateUnitsWithDefaultFacing|'
+    r'libNtve_gf_CreateUnitsAtPoint2)\((?P<args>[^\r\n]*)\);\r?\n'
+)
+_VOID_WAVE_CREATION = re.compile(
+    _VOID_MAP_CREATE + r'(?P<use>[ \t]*AIAttackWaveUseGroup\([^\r\n]*?, )UnitLastCreatedGroup\(\)\);'
+)
+_VOID_SINGLE_ATTACK_CREATION = re.compile(
+    _VOID_MAP_CREATE + r'(?P<use>[ \t]*(?:UnitGroupAdd\(lv_attackGroup, |AISetUnitSuicide\())'
+    r'UnitLastCreated\(\)(?P<end>\);|, true\);)'
+)
+
+
+def _void_wave_production(text, map_id):
+    def batch(match):
+        args = match['args']
+        if match['create'] == 'libNtve_gf_CreateUnitsWithDefaultFacing':
+            args += ', 0.0, 1'
+        elif match['create'] == 'libNtve_gf_CreateUnitsAtPoint2':
+            args += ', 0.0, 2'
+        else:
+            args += ', 0'
+        return f'SpireVoidCreateWaveBatch({args})'
+
+    def single(match):
+        if not match['args'].lstrip().startswith('1,'):
+            return match[0]
+        return f"{match['use']}UnitGroupUnitFromEnd({batch(match)}, 1){match['end']}"
+
+    text = _VOID_WAVE_CREATION.sub(lambda m: f"{m['use']}{batch(m)});", text)
+    text = _VOID_SINGLE_ATTACK_CREATION.sub(single, text)
+    if map_id == 'ap_outbreak':
+        empty = '    gv_infestedStructureGroup = UnitGroupEmpty();'
+        opening = '    TriggerEnable(gt_ShowRemainingInfestedStructures, true);'
+        register = '    SpireVoidSetRiftMissionBuildings(gv_infestedStructureGroup);'
+        if text.count(empty) != 1 or text.count(opening) != 1:
+            raise ValueError('Outbreak initial infestation trigger changed')
+        text = text.replace(empty, empty + '\n' + register, 1)
+        text = text.replace(opening, register + '\n' + opening, 1)
+        text, changed = re.subn(
+            r'(?m)^(    gv_infestedStructureGroup = UnitGroup\([^\r\n]+;)\r?$',
+            r'\1\n    SpireVoidSetRiftMissionBuildings(gv_infestedStructureGroup);', text
+        )
+        if changed != 1:
+            raise ValueError('Outbreak infestation building group changed')
+    return text
+
 def compiled_map(source, maps_root):
     source, maps_root = Path(source).resolve(), Path(maps_root).resolve()
     assert source.is_relative_to(maps_root / 'ArchipelagoCampaign')
@@ -722,7 +770,7 @@ def _source_signature(source):
     if _has_rooted_tunnel_overlay(source):
         signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).append('rooted-crawler-tunnel-3')
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
-        signature['MapScript.galaxy'].append('campaign-subtitle-duration-1')
+        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-1', 'void-wave-production-4'])
     if source.name.lower() == 'ap_lab_rat.sc2map':
         signature['Objects'].append('lab-rat-free-flight-1')
     if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map'}:
@@ -757,8 +805,8 @@ def _source_signature(source):
         signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-5-primal-halls"])
         signature['Base.SC2Data/UI/Layout/DescIndex.SC2Layout'].append('spire-coop-notice')
         signature['Base.SC2Data/UI/FontStyles.SC2Style'].append(_file_digest(ui / 'NoticeStyle.xml').hex())
-        for name, path in _hud_members(ui):
-            signature[name] = [path.stat().st_size, path.stat().st_mtime_ns]
+        for name, path in _trigger_overlay_members(ui):
+            signature[name] = [path.stat().st_size, _file_digest(path).hex()]
     opening = _opening_base_overlay(source)
     if opening:
         signature[_PLAYER_UNITS].append('spire-worker-merge-2')
@@ -770,7 +818,10 @@ def _hud_assets(source):
     if source.name.lower() == 'archipelagotriggers.sc2mod':
         return Path(__file__).resolve().parents[2] / 'BattleUI'
 
-def _hud_members(ui):
+def _trigger_overlay_members(ui):
+    bundled = Path(__file__).resolve().parent
+    yield 'Base.SC2Data/Scripts/SpireVoidCurse.galaxy', bundled / 'SpireVoidCurse.galaxy'
+    yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
     native = Path(__file__).with_name('slay_stukov_heart') / 'runtime'
     for member in ('Base.SC2Data/GameData/SlayStukovHeartRuntime.xml', 'Base.SC2Data/Scripts/SlayStukovHeart.galaxy'):
         yield member, native / member
@@ -926,7 +977,7 @@ def _compiled_document(source, target):
         members.setdefault(_ROOTED_TUNNEL_UNIT_DATA, source / _ROOTED_TUNNEL_UNIT_DATA)
     ui = _hud_assets(source)
     if ui:
-        members.update(_hud_members(ui))
+        members.update(_trigger_overlay_members(ui))
     incremental = isinstance(previous, dict) and previous.get('__runtime_format') == 3 and target.is_file()
     old_members = {n for n in previous if not n.startswith('__') and n not in ignored} if isinstance(previous, dict) else set()
     changed = {n for n in members if not incremental or previous.get(n) != signature[n]}
@@ -994,6 +1045,7 @@ def _compiled_document(source, target):
                     local_source.write_text(script, encoding='utf-8')
                 if source.suffix.lower() == '.sc2map' and name == 'MapScript.galaxy':
                     script = _campaign_dialogue(local_source.read_bytes())
+                    script = _void_wave_production(script.decode('utf-8'), source.stem.lower()).encode('utf-8')
                     local_source = work / 'CampaignDialogue.galaxy'
                     local_source.write_bytes(script)
                 if ui and name in _IMPERIAL_STRINGS:

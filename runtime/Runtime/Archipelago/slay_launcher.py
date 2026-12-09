@@ -47,7 +47,7 @@ from typing import Any
 
 
 
-PACKAGE_VERSION = "1.3.0"
+PACKAGE_VERSION = "2.0"
 
 LAUNCHER_ENV = "SLAY_LAUNCHER_MODE"
 
