@@ -6,6 +6,7 @@ import { useSession } from "../../session/client";
 import type { Action } from "../../protocol/actions";
 import type { RouteFrame } from "../../protocol/frames";
 import { accentOf } from "../setup/data";
+import { useDisplay } from "../settings/display";
 import { CenterOffset, LayerPitch, NodeDiameter, NodeWidth, buildChart, routeIcon, type Model } from "./layout";
 import { RouteNode } from "./Node";
 
@@ -464,6 +465,7 @@ function DeveloperBattlePicker({
   send: (action: Action) => void;
   close: () => void;
 }) {
+  const { gameWindowed } = useDisplay();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   /** Encounter.cs:15-20 —— Filter() 每筛一次就把 SelectedIndex 复位到 0，高亮行与发出去的那一行必须同一行 */
@@ -499,8 +501,7 @@ function DeveloperBattlePicker({
             const row = rows[selected] ?? rows[0];
             if (!row) return;
             close();
-            /** Encounter.cs:25 —— windowed 取 DisplayOptions.GameWindowed；Web 端暂无画面选项，按 false 发 */
-            send({ action: "developer_play", mission: row.id, windowed: false });
+            send({ action: "developer_play", mission: row.id, windowed: gameWindowed });
           }}
         >
           开始试玩

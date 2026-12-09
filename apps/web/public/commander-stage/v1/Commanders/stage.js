@@ -174,19 +174,21 @@ export function start(canvas,host) {
     let generation=0,released=false,queued=false,pumping=false,queue=[],target=null;
     let firstPreload=true;
     const pendingSelections=new Set();
-    let warp,active,latest,moving=true,raf=0,elapsed=0,lastTime=0,frameLimit=60;
+    let warp,active,latest,moving=true,raf=0,elapsed=0,lastTime=0,frameLimit=60,nextFrameTime=0;
     function frame(now){
         raf=0;if(!active)return;
-        if(moving && lastTime && now-lastTime+0.5<1000/frameLimit){raf=requestAnimationFrame(frame);return;}
+        if(moving && now+0.25<nextFrameTime){raf=requestAnimationFrame(frame);return;}
         if(moving && lastTime)elapsed+=now-lastTime;
         lastTime=now;
+        const interval=1000/frameLimit;
+        nextFrameTime=nextFrameTime && now-nextFrameTime<interval ? nextFrameTime+interval : now+interval;
         const entry=warp?.actorStart||0;
         active.group.visible=elapsed>=entry;active.pose(elapsed);
         warp?.update(elapsed);renderer.render(scene,camera);
         if(moving)raf=requestAnimationFrame(frame);
     }
     function redraw(){
-        cancelAnimationFrame(raf);lastTime=0;frame(performance.now());
+        cancelAnimationFrame(raf);lastTime=0;nextFrameTime=0;frame(performance.now());
     }
     let leftPadding=0;
     function frameShot(shot,w,h){
@@ -355,7 +357,7 @@ export function start(canvas,host) {
         if(data.type==='preload' && Array.isArray(data.ids))preload(data.ids);
         if(data.type==='release')release();
         if(data.type==='viewport' && Number.isFinite(data.leftPadding)){leftPadding=data.leftPadding;resize();}
-        if(data.type==='fps' && Number.isFinite(data.value))frameLimit=Math.max(1,data.value||60);
+        if(data.type==='fps' && Number.isFinite(data.value)){frameLimit=Math.max(1,data.value||60);nextFrameTime=0;}
         if(data.type==='motion' && typeof data.value==='boolean'){moving=data.value;if(!moving && active && warp && elapsed<warp.actorStart)elapsed=warp.end;redraw();}
     }
     host?.addEventListener('message',onMessage);

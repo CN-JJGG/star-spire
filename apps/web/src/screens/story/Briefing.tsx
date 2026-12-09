@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import type { Action } from "../../protocol/actions";
 import type { BriefingFrame, Dict } from "../../protocol/frames";
-import { api } from "../../session/http";
+import { useDisplay } from "../settings/display";
 import { AssetImage, Button, Card, Chip, CommanderScope, Plate, SectionHeader, Tabs, type DataRows, type TabItem } from "../../ui";
 import { itemArt } from "../../ui/assets";
 import { DataList, Frame, MonohudProvider, Tag } from "../../ui/monohud";
@@ -112,7 +112,7 @@ function BriefGroup({ title, rows, kind }: { title: string; rows: BriefRow[]; ki
 
 export function Briefing({ frame, commander, send }: { frame: BriefingFrame; commander: string; send: Sender }) {
   const [tab, setTab] = useState<TabKey>("任务情报");
-  const [windowed, setWindowed] = useState(false);
+  const { gameWindowed: windowed } = useDisplay();
   const [busy, setBusy] = useState(false);
 
   /** Briefing.cs:37-40 —— 每份新简报都把页签重置到「任务情报」并重新放开按钮。 */
@@ -120,21 +120,6 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
     setTab("任务情报");
     setBusy(false);
   }, [frame.seq]);
-
-  /** BridgeWindow.xaml.cs:126 —— launch 的 windowed 来自 DisplayOptions.GameWindowed（DisplayOptions.cs:31）。 */
-  useEffect(() => {
-    let alive = true;
-    api
-      .config("slay_display")
-      .then((config) => {
-        const value = config.game_windowed;
-        if (alive) setWindowed(value === true || value === "true" || value === "True");
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const planet = planetArt(field(frame.world), field(frame.english));
   // session.py:226 —— credits 是 model 里必有的 dict（{base, severity, factor, adjustment}）

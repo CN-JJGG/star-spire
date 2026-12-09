@@ -10,7 +10,8 @@ import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-import { applyDisplay, readDisplay } from "../settings/display";
+import { useDisplay } from "../settings/display";
+import { motion } from "../../ui/anim";
 import "./home.css";
 
 /**
@@ -34,12 +35,6 @@ interface MenuRow {
 
 const TITLE_ART = "theme/slay-starcraft-title-v1.png";
 
-/** DisplayOptions.cs:23-24 —— int.TryParse，失败取默认。 */
-function number(value: unknown, fallback: number): number {
-  const parsed = typeof value === "number" ? value : Number.parseInt(String(value ?? ""), 10);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
 export default function HomeScreen() {
   const navigate = useNavigate();
   const audio = useAudio();
@@ -55,7 +50,7 @@ export default function HomeScreen() {
   const [page, setPage] = useState<Page>("home");
   const [english, setEnglish] = useState(false);
   const [language, setLanguage] = useState<Record<string, unknown>>({});
-  const [effects, setEffects] = useState(true);
+  const effects = useDisplay().effects && motion.enabled;
   const [changelog, setChangelog] = useState<ChangelogRow[] | null>(null);
   const [version, setVersion] = useState("");
   const [opacity, setOpacity] = useState(1);
@@ -95,7 +90,7 @@ export default function HomeScreen() {
     return () => controller.abort();
   }, []);
 
-  // HomeMenu.cs:28-31 InitHome —— 语言与画面选项
+  // HomeMenu.cs:28-29 InitHome —— 语言
   useEffect(() => {
     const controller = new AbortController();
     void api
@@ -105,24 +100,8 @@ export default function HomeScreen() {
         setEnglish(config.language === "enUS"); // HomeMenu.cs:29
       })
       .catch(() => undefined);
-    void api
-      .config("slay_display", controller.signal)
-      .then((config) => {
-        // DisplayOptions.cs:19-45 —— sound/effects 缺省为 true，音量 0-100，主题三选一
-        if (controller.signal.aborted) return;
-        audio.setLevels(config.sound !== false, number(config.volume, 32), number(config.bgm_volume, 20));
-        audio.setTheme(typeof config.theme === "string" ? config.theme : "terran");
-        applyDisplay(readDisplay(config)); // HomeMenu.cs:32 ApplyDisplay 的 FactionAccent
-        setEffects(config.effects !== false);
-      })
-      .catch(() => {
-        // 读不到 slay_display.json 就用 DisplayOptions.cs:14-16 的默认值（theme=terran）
-        if (controller.signal.aborted) return;
-        applyDisplay(readDisplay({}));
-        audio.setLevels(true, 32, 20);
-      });
     return () => controller.abort();
-  }, [audio]);
+  }, []);
 
   // HomeMenu.cs:34 —— HomeVersion.Text = "v" + VERSION.txt；没有这个文件就不显示
   useEffect(() => {

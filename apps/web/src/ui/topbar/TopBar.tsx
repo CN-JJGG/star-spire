@@ -151,12 +151,14 @@ export function Hud({
       <span className="ss-tb__rail" aria-hidden />
       <div className="ss-tb__zone ss-tb__left">
         {/* xaml:58-59 —— 菜单 / 日志 */}
-        <TopBarButton icon={<Menu {...ICON} />} onClick={onMenu}>
-          菜单
-        </TopBarButton>
-        <TopBarButton icon={<ScrollText {...ICON} />} onClick={onConsole}>
-          日志
-        </TopBarButton>
+        <div className="ss-tb__tools" role="group" aria-label="旅程工具">
+          <TopBarButton icon={<Menu {...ICON} />} onClick={onMenu}>
+            菜单
+          </TopBarButton>
+          <TopBarButton icon={<ScrollText {...ICON} />} onClick={onConsole}>
+            日志
+          </TopBarButton>
+        </div>
         <span className="ss-tb__sep" aria-hidden />
         {skin ? <TopBarPortrait commander={frame.commander} /> : null}
         <div className="ss-tb__titles">
@@ -196,15 +198,17 @@ export function Hud({
         {/* RouteHud.cs:81 GearHud —— gearEnabled 关掉时整条支援栏隐藏 */}
         {frame.gearEnabled ? <SupportStrip frame={frame} onInventory={onInventory} /> : null}
         <span className="ss-tb__sep" aria-hidden />
-        <TopBarButton icon={muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />} onClick={onAudio} disabled={!onAudio}>
-          {audioLabel ?? "静音"}
-        </TopBarButton>
-        <TopBarButton icon={<BookOpen {...ICON} />} onClick={onWiki} disabled={!onWiki}>
-          资料
-        </TopBarButton>
-        <TopBarButton icon={<Settings {...ICON} />} onClick={onSettings} disabled={!onSettings}>
-          设置
-        </TopBarButton>
+        <div className="ss-tb__tools" role="group" aria-label="启动器工具">
+          <TopBarButton icon={muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />} onClick={onAudio} disabled={!onAudio}>
+            {audioLabel ?? "静音"}
+          </TopBarButton>
+          <TopBarButton icon={<BookOpen {...ICON} />} onClick={onWiki} disabled={!onWiki}>
+            资料
+          </TopBarButton>
+          <TopBarButton icon={<Settings {...ICON} />} onClick={onSettings} disabled={!onSettings}>
+            设置
+          </TopBarButton>
+        </div>
       </div>
     </div>
   );

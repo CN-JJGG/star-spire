@@ -28,9 +28,9 @@ def managed_data_issue(base, maps_present):
     if not maps_present:
         return "地图或模组缺失"
     try:
-        version = (Path(__file__).resolve().parents[2] / "VERSION.txt").read_text("utf-8-sig").strip()
+        version = (Path(__file__).resolve().parents[2] / "SC2_DATA_VERSION.txt").read_text("utf-8-sig").strip()
     except OSError:
-        return "无法核验启动器数据版本"
+        return "无法核验地图和模组版本"
     for folder, label in (("Maps", "地图"), ("Mods", "模组")):
         try:
             record = json.loads((Path(base) / folder / "SlayRelease.json").read_text("utf-8-sig"))

@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAudio } from "../../audio";
+import { inWebViewShell } from "../../ui/external";
 import { isFixturesEnabled } from "../../fixtures";
 import type { RouteFrame } from "../../protocol/frames";
 import { useSession } from "../../session/client";
@@ -21,12 +21,13 @@ import {
   type HudTabItem,
 } from "../../ui";
 import { Input } from "../../ui/monohud";
-import { overlay, type OverlayHandle } from "../../ui/overlay";
+import { overlay } from "../../ui/overlay";
 import { showNotice } from "../../ui/notify";
 import { openConsole } from "../console";
 import { openCommandHelp } from "../console/help";
 import {
   applyDisplay,
+  applyWindowGeometry,
   BINDINGS,
   DEFAULT_DISPLAY,
   gesture,
@@ -91,7 +92,7 @@ export default function SettingsScreen() {
 }
 
 function OptionsBody({ exit }: { exit: () => void }) {
-  const audio = useAudio();
+  const desktop = inWebViewShell();
   const session = useSession();
   const route = useLatest("route") as RouteFrame | null;
   const { connected } = useFrames();
@@ -105,6 +106,8 @@ function OptionsBody({ exit }: { exit: () => void }) {
 
   const [page, setPage] = useState<Page>("画面"); // OptionsDialog.cs:126
   const [loaded, setLoaded] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const applyPending = useRef(false);
   const [before, setBefore] = useState<DisplayOptions>(DEFAULT_DISPLAY);
   const [draft, setDraft] = useState<DisplayOptions>(DEFAULT_DISPLAY);
   const [base, setBase] = useState<Record<string, unknown>>({});
@@ -178,19 +181,16 @@ function OptionsBody({ exit }: { exit: () => void }) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [capturing, draft.keys]);
 
-  /** DisplayOptions.cs:81-85 —— 主题 / 音量 / 音效当场生效（Resources["FactionAccent"]、deck.SetTheme、deck.SetLevels） */
-  const applySound = (value: DisplayOptions) => {
-    audio.setTheme(value.theme);
-    audio.setLevels(value.sound, value.volume, value.music);
-  };
-
   /** OptionsDialog.cs:104-123 —— 应用：先套用，画面几何变了要确认，失败即回滚。 */
   const apply = async () => {
-    const geometry = draft.mode !== before.mode || draft.resolution !== before.resolution; // :106
-    applyDisplay(draft);
-    applySound(draft);
+    if (applyPending.current) return;
+    applyPending.current = true;
+    setApplying(true);
+    const geometry = desktop && (draft.mode !== before.mode || draft.resolution !== before.resolution);
     let keep = false;
     try {
+      if (geometry) await applyWindowGeometry(draft);
+      applyDisplay(draft);
       if (geometry && !(await confirmDisplay())) return; // :110
       if (isFixturesEnabled()) {
         // 离线样本没有后端：只套用界面状态，不写 /api/config。
@@ -212,9 +212,13 @@ function OptionsBody({ exit }: { exit: () => void }) {
       showNotice(permissionText(error), "设置"); // :122
     } finally {
       if (!keep) {
-        applyDisplay(before); // :121
-        applySound(before);
+        applyDisplay(before);
+        if (geometry) {
+          await applyWindowGeometry(before).catch((error) => showNotice(error.message, "恢复画面设置"));
+        }
       }
+      applyPending.current = false;
+      setApplying(false);
     }
   };
 
@@ -222,7 +226,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
   useEffect(() => {
     if (capturing) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || stack > 0) return;
+      if (event.key !== "Escape" || stack > 0 || applyPending.current) return;
       event.preventDefault();
       exit();
     };
@@ -267,6 +271,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
                   choices={["windowed", "borderless", "fullscreen"] as const}
                   title={modeTitle}
                   onChange={(mode) => setDraft({ ...draft, mode })}
+                  disabled={!desktop}
                 />
                 <Pick
                   label="窗口／全屏分辨率"
@@ -275,11 +280,13 @@ function OptionsBody({ exit }: { exit: () => void }) {
                   choices={RESOLUTIONS}
                   title={(v) => v.replace("x", " × ")}
                   onChange={(v) => setDraft({ ...draft, resolution: v })}
-                  disabled={draft.mode === "borderless"} // :61
+                  disabled={!desktop || draft.mode === "borderless"} // :61
                 />
+                {!desktop && <p className="ss-settings__note">请在桌面启动器中调整显示模式和分辨率。</p>}
+                {desktop && draft.mode === "fullscreen" && <p className="ss-settings__note">全屏时按所选分辨率缩放界面。</p>}
                 <Pick
-                  label="帧率上限"
-                  sub="Frame rate"
+                  label="3D 预览帧率上限"
+                  sub="3D preview frame rate"
                   value={String(draft.fps)}
                   choices={RATES.map(String)}
                   title={(v) => v + " FPS"}
@@ -382,10 +389,10 @@ function OptionsBody({ exit }: { exit: () => void }) {
         </div>
       </div>
       <div className="ss-settings__footer">
-        <HudButton tone="action" block={false} onClick={exit}>
+        <HudButton tone="action" block={false} onClick={exit} disabled={applying}>
           取消
         </HudButton>
-        <HudButton tone="hero" block={false} onClick={() => void apply()}>
+        <HudButton tone="hero" block={false} onClick={() => void apply()} disabled={applying}>
           应用
         </HudButton>
       </div>
@@ -554,9 +561,9 @@ function confirmDisplay(): Promise<boolean> {
       title: "保留画面设置？",
       width: 390,
       height: 180,
+      onClose: () => done(false),
       render: (handle) => (
         <ConfirmBody
-          handle={handle}
           onAnswer={(value) => {
             done(value);
             handle.close();
@@ -567,7 +574,7 @@ function confirmDisplay(): Promise<boolean> {
   });
 }
 
-function ConfirmBody({ handle, onAnswer }: { handle: OverlayHandle; onAnswer: (value: boolean) => void }) {
+function ConfirmBody({ onAnswer }: { onAnswer: (value: boolean) => void }) {
   const [left, setLeft] = useState(15);
   const answered = useRef(false);
   const answer = (value: boolean) => {
@@ -575,13 +582,6 @@ function ConfirmBody({ handle, onAnswer }: { handle: OverlayHandle; onAnswer: (v
     answered.current = true;
     onAnswer(value);
   };
-  /** OptionsDialog.cs:138 w.Closed → 结果为「恢复」：Esc 关窗也走这一条（不能放在 effect 的清理里，StrictMode 会立刻关窗） */
-  useLayoutEffect(() => {
-    handle.onClosed = () => answer(false);
-    return () => {
-      handle.onClosed = undefined;
-    };
-  }, [handle]);
   useEffect(() => {
     const deadline = Date.now() + 15_000; // OptionsDialog.cs:136
     const tick = () => {

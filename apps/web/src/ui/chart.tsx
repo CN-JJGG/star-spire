@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { AssetImage } from "./AssetImage";
-import { HudButton, HudPanel, HudTabBar, HudTooltip, type HudTabItem } from "./hud";
+import { HudButton, HudPanel, HudTooltip, type HudTabItem } from "./hud";
 import { Button as MonoButton, Frame, Reticle, Tag } from "./monohud";
 import "./chart.css";
 
@@ -24,12 +24,13 @@ export interface StarNodeProps extends Omit<ComponentProps<"button">, "children"
   state: "open" | "done" | "locked";
   boss?: boolean;
   risk?: boolean;
+  preview?: boolean;
   /** 悬停提示（名字 · 状态） */
   hint: ReactNode;
 }
 
 /** 星图上的一颗节点：状态列 + 星球 + 名牌。 */
-export function StarNode({ icon, title, faction, state, boss, risk, hint, disabled, style, ...props }: StarNodeProps) {
+export function StarNode({ icon, title, faction, state, boss, risk, preview, hint, disabled, style, ...props }: StarNodeProps) {
   const open = state === "open";
   const done = state === "done";
   const disc = (
@@ -69,7 +70,7 @@ export function StarNode({ icon, title, faction, state, boss, risk, hint, disabl
           <Frame cut={[8, 0, 8, 0]} className="ss-chart-node__plate">
             {/* 状态与危险度标签在名牌里占一行，整块宽度留给关卡名 */}
             <span className="ss-chart-node__tags">
-              <Tag tone={open ? "accent" : done ? "ok" : "idle"}>{open ? "可选" : done ? "已完成" : "未解锁"}</Tag>
+              <Tag tone={open ? "accent" : done ? "ok" : "idle"}>{open ? "可选" : done ? "已完成" : preview ? "可预览" : "未解锁"}</Tag>
               {boss ? <Tag tone="danger">BOSS</Tag> : risk ? <Tag tone="warn">高危</Tag> : null}
             </span>
             <span className="ss-chart-node__title">{title}</span>
@@ -81,7 +82,7 @@ export function StarNode({ icon, title, faction, state, boss, risk, hint, disabl
   );
 }
 
-/** 扇区条：斜切面板里一排页签（当前扇区高亮）。 */
+/** 航线扇区，当前扇区用底部标记和主题色区分。 */
 export function ChartSectorTabs<T extends string>({
   items,
   value,
@@ -94,9 +95,21 @@ export function ChartSectorTabs<T extends string>({
   className?: string;
 }) {
   return (
-    <HudPanel className={cx("ss-chart-tabs", className)}>
-      <HudTabBar items={items} value={value} onChange={onChange} />
-    </HudPanel>
+    <div className={cx("ss-chart-tabs", className)} role="tablist" aria-label="航线扇区">
+      {items.map((item) => (
+        <button
+          key={item.value}
+          type="button"
+          role="tab"
+          className="ss-chart-tabs__tab"
+          aria-selected={item.value === value}
+          disabled={item.disabled}
+          onClick={() => onChange(item.value)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
   );
 }
 

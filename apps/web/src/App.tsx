@@ -14,6 +14,7 @@ import { NoticeBridge, showNotice } from "./ui/notify";
 import { OverlayHost } from "./ui/overlay";
 import { CurtainHost } from "./ui/curtain";
 import { CommanderStageProvider } from "./stage3d/CommanderStageProvider";
+import { applyDisplay, applyWindowGeometry, readDisplay } from "./screens/settings/display";
 import { useEffect, useRef, useState } from "react";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -79,6 +80,22 @@ export default function App() {
   const s = useStyles();
   const location = useLocation();
   const navigate = useNavigate();
+  useEffect(() => {
+    if (isFixturesEnabled()) return;
+    const controller = new AbortController();
+    void api.config("slay_display", controller.signal)
+      .catch(() => ({}))
+      .then(async (config) => {
+        if (controller.signal.aborted) return;
+        const value = readDisplay(config);
+        applyDisplay(value);
+        await applyWindowGeometry(value);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) showNotice(error.message, "画面设置");
+      });
+    return () => controller.abort();
+  }, []);
   const rawRun = location.pathname.startsWith("/session/")
     ? decodeURIComponent(location.pathname.split("/")[2] ?? "")
     : "";
