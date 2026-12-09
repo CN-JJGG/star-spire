@@ -173,7 +173,11 @@ export default function ShopScreen() {
 
   // 每次进入只请求一份新报价。旧帧的价格和令牌可能已失效。
   useEffect(() => {
-    if (!state.connected || session.status === "fixtures" || requestedAfter.current !== null) return;
+    if (!state.connected) {
+      requestedAfter.current = null;
+      return;
+    }
+    if (session.status === "fixtures" || requestedAfter.current !== null) return;
     requestedAfter.current = latestOf(frames.getSnapshot(), "shop")?.seq ?? -1;
     session.send({ action: "shop" });
   }, [session, state.connected]);
@@ -188,7 +192,7 @@ export default function ShopScreen() {
     if (pending.current || !token) return;
     if (action === "buy") deck.click("Reward");   // Market.cs:159
     pending.current = true;
-    session.send({ action, token } as Action);
+    void session.send({ action, token } as Action).catch(() => { pending.current = false; });
   };
 
   const openService = (kind: "remove" | "discard") => {

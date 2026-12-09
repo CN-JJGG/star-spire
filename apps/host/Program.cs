@@ -25,29 +25,51 @@ internal static class Program
     }
 }
 
-internal sealed record Options(string Python, string ServerDir, int Port, bool Fixtures)
+internal sealed record Options(string Python, string ServerDir, string? PortableRoot, int Port, bool Fixtures)
 {
     public static Options Parse(string[] args)
     {
         var serverDir = FindServerDir();
-        var root = serverDir is null ? null : Directory.GetParent(serverDir)?.FullName;
-        var python = Environment.GetEnvironmentVariable("SLAY_PYTHON")
-            ?? (root is null ? "python" : Path.Combine(root, "_素材库", "Runtime", "Python", "python.exe"));
-        if (!File.Exists(python)) python = "python";
+        var fixtures = !args.Contains("--real");
+        var explicitRoot = Environment.GetEnvironmentVariable("SLAY_PORTABLE_ROOT");
+        var portableRoot = !string.IsNullOrEmpty(explicitRoot) ? Path.GetFullPath(explicitRoot) : null;
+        if (!fixtures && serverDir is not null) portableRoot ??= FindPortableRoot(serverDir);
+        var explicitPython = Environment.GetEnvironmentVariable("SLAY_PYTHON");
+        string python;
+        if (explicitPython is not null && File.Exists(explicitPython)) python = Path.GetFullPath(explicitPython);
+        else
+        {
+            var bundled = portableRoot is null || fixtures ? null : BundledPython(portableRoot);
+            python = bundled is not null && File.Exists(bundled) ? bundled : "python";
+        }
         var at = Array.IndexOf(args, "--port");
         var port = at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out var parsed) ? parsed : 0;
-        return new Options(python, serverDir ?? Environment.CurrentDirectory, port, !args.Contains("--real"));
+        return new Options(python, serverDir ?? Environment.CurrentDirectory, portableRoot, port, fixtures);
     }
 
-    /// <summary>server/：exe 旁边那份（发布时复制过去），否则沿当前目录向上找。</summary>
+    private static bool HasServer(string dir) => File.Exists(Path.Combine(dir, "server", "slay_web", "__main__.py"));
+
     private static string? FindServerDir()
     {
-        var packaged = Path.Combine(AppContext.BaseDirectory, "server");
-        if (File.Exists(Path.Combine(packaged, "slay_web", "__main__.py"))) return packaged;
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            var candidate = Path.Combine(dir.FullName, "server");
-            if (File.Exists(Path.Combine(candidate, "slay_web", "__main__.py"))) return candidate;
+            if (HasServer(dir.FullName)) return Path.Combine(dir.FullName, "server");
+        }
+        return null;
+    }
+
+    private static string BundledPython(string root) => Path.Combine(root, "Runtime", "Python", "python.exe");
+
+    private static string? FindPortableRoot(string serverDir)
+    {
+        // 构建输出也有 server/。优先用同一输出根的 runtime，再沿父目录找 checkout。
+        for (var dir = Directory.GetParent(serverDir); dir is not null; dir = dir.Parent)
+        {
+            if (!HasServer(dir.FullName)) continue;
+            var candidate = Path.Combine(dir.FullName, "runtime");
+            // 与 server/slay_web/layout.py 的完整安装标志一致。
+            if (File.Exists(Path.Combine(candidate, "Runtime", "Archipelago", "Generate.py"))
+                && File.Exists(BundledPython(candidate))) return candidate;
         }
         return null;
     }
@@ -90,7 +112,12 @@ internal sealed class LauncherServer : IDisposable
                 StandardOutputEncoding = System.Text.Encoding.UTF8,
                 StandardErrorEncoding = System.Text.Encoding.UTF8,
             };
-            foreach (var arg in new[] { "-m", "slay_web", "--port", port.ToString(), "--parent-stdin" }) info.ArgumentList.Add(arg);
+            if (options.PortableRoot is not null) info.Environment["SLAY_PORTABLE_ROOT"] = options.PortableRoot;
+            if (Path.IsPathFullyQualified(options.Python)) info.Environment["SLAY_PYTHON"] = options.Python;
+            // 便携 Python 的 _pth 隔离模式不会将工作目录加入模块搜索路径。
+            foreach (var arg in new[] { "-B", "-X", "utf8", "-c",
+                "import os, runpy, sys; sys.path.insert(0, os.getcwd()); runpy.run_module('slay_web', run_name='__main__', alter_sys=True)",
+                "--port", port.ToString(), "--parent-stdin" }) info.ArgumentList.Add(arg);
             if (options.Fixtures) info.ArgumentList.Add("--fixtures");
             var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动后端进程。");
             process.OutputDataReceived += (_, e) => Log("out", e.Data);

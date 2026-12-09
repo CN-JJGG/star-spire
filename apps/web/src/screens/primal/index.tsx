@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AssetImage } from "../../ui";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
-import { useFrames, useLatest } from "../../session/store";
+import { frames, useFrames, useLatest } from "../../session/store";
 import { Button, Chip, CommanderScreen, EmptyState, Meter, Reveal, Stat, Wallet } from "../../ui/commander";
 import { SUPPLY_ICON } from "./bits";
 import { CorePlate } from "./CorePlate";
@@ -102,7 +102,7 @@ export default function PrimalScreen() {
     if (!connected) return;
     send({ action: "primal_open", visit });
     return () => {
-      send({ action: "primal_close", visit });
+      if (frames.getSnapshot().connected) send({ action: "primal_close", visit });
     };
   }, [connected, send, visit]);
 
@@ -158,7 +158,7 @@ export default function PrimalScreen() {
     (op: string, args: EditArgs = {}) => {
       if (busy || running || !ready) return;
       setBusy(true);
-      send({
+      void send({
         action: "primal_edit",
         visit,
         op,
@@ -169,7 +169,7 @@ export default function PrimalScreen() {
         target: args.target ?? -1,
         targetSlot: args.targetSlot ?? null,
         expression: args.expr ?? null,
-      });
+      }).catch(() => setBusy(false));
     },
     [busy, running, ready, send, visit, unitId],
   );

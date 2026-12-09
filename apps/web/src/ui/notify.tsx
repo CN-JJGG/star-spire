@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { frames } from "../session/store";
+import { frames, type FrameState } from "../session/store";
 import { HudButton, HudNotice } from "./hud";
 import { overlay } from "./overlay";
 
@@ -28,20 +28,22 @@ export function showNotice(message: string, title = "星际尖塔") {
   });
 }
 
-/**
- * 把帧循环里「弹提示」的两类帧接到浮窗上（BridgeWindow.xaml.cs:111-114）：
- * notice → 提示框；error → 异常出口，同样走提示框。
- * 挂在 App 里一次即可。
- */
+let consumedNotice: FrameState["notice"] = null;
+
+/** 把 notice 帧接到浮窗上（BridgeWindow.xaml.cs:111-113）。 */
 export function NoticeBridge() {
-  const stateFrames = () => frames.getSnapshot().notice;
   useEffect(() => {
-    const unsub = frames.subscribe(() => {
-      const notice = stateFrames();
+    const consume = () => {
+      const { notice } = frames.getSnapshot();
+      // 每次 push notice 都会创建新对象，普通帧和状态更新会保留原对象。
+      if (notice === consumedNotice) return;
+      consumedNotice = notice;
       if (notice) showNotice(notice.message);
-    });
+    };
+    const unsubscribe = frames.subscribe(consume);
+    consume();
     return () => {
-      unsub();
+      unsubscribe();
     };
   }, []);
   return null;

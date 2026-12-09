@@ -4,9 +4,12 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
+import hmac
 import io
 import json
 import os
+import re
+import time
 from pathlib import Path
 
 from aiohttp import web
@@ -18,6 +21,10 @@ from .layout import __version__
 BACKSLASH = chr(92)
 MAX_TIMEOUT = 25000
 DEFAULT_TIMEOUT = 20000
+# Seconds since the last client request. Allow several 25 s polls and reconnect backoffs.
+SESSION_IDLE_TIMEOUT = 120
+SESSION_SWEEP_INTERVAL = 10
+RESUME_HEADER = "X-Session-Resume-Key"
 
 MIME = {
     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
@@ -97,6 +104,7 @@ class Sessions:
         self.fixtures = fixtures
         self.save_lock = asyncio.Lock()
         self.closing = False
+        self._reaper: asyncio.Task | None = None
 
     def get(self, sid: str) -> sessions.Session:
         item = self.items.get(sid)
@@ -104,17 +112,64 @@ class Sessions:
             raise KeyError(sid)
         return item
 
+    async def open(self, run_id: str, slot: str | None, fixtures: bool, resume_key: str | None) -> sessions.Session:
+        async with self.save_lock:
+            self.require_open()
+            run_dir = save_archive.save_path(layout.saves_dir(), run_id)
+            item = self.active(run_id)
+            # Old fixture clients may run independent in-memory replays together.
+            replay = fixtures and resume_key is None and item is not None and item.fixtures and item.resume_key is None
+            if item is None or replay:
+                if not fixtures and not (run_dir / "manifest.json").is_file():
+                    raise FileNotFoundError(f"旅程不存在：{run_id}")
+                item = sessions.Session(sessions.new_id("s"), run_id, run_dir, slot, fixtures, resume_key=resume_key)
+                await item.start()
+                self.items[item.sid] = item
+            else:
+                owns_session = (resume_key is not None and item.resume_key is not None
+                                and hmac.compare_digest(item.resume_key, resume_key))
+                if not (owns_session and item.accepting and fixtures == item.fixtures and slot in (None, item.slot)):
+                    raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
+            item.touch()
+            return item
+
+    async def start_reaper(self, _: web.Application) -> None:
+        self._reaper = asyncio.create_task(self._reap_idle())
+
+    async def _reap_idle(self) -> None:
+        while True:
+            await asyncio.sleep(SESSION_SWEEP_INTERVAL)
+            cutoff = time.monotonic() - SESSION_IDLE_TIMEOUT
+            for sid, item in list(self.items.items()):
+                if item.pending_polls or item.last_activity > cutoff:
+                    continue
+                if item.closed:
+                    del self.items[sid]
+                else:
+                    # Mark closing on this loop turn. Keep the run busy until the child really exits.
+                    item.begin_shutdown()
+
     async def close_all(self) -> None:
         self.closing = True
-        await asyncio.gather(*(item.kill() for item in list(self.items.values())))
+        if self._reaper is not None:
+            self._reaper.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._reaper
+        async with self.save_lock:
+            items = list(self.items.values())
+        await asyncio.gather(*(item.kill() for item in items))
 
     def require_open(self) -> None:
         if self.closing:
             raise sessions.Closed()
 
+    def active(self, save_id: str) -> sessions.Session | None:
+        return next((item for item in self.items.values()
+                     if not item.closed and item.run_id.casefold() == save_id.casefold()), None)
+
     def require_inactive(self, save_id: str) -> None:
         self.require_open()
-        if any(item.run_id.casefold() == save_id.casefold() and not item.closed for item in self.items.values()):
+        if self.active(save_id) is not None:
             raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
 
 
@@ -124,7 +179,6 @@ def _synthesize_journey(body: dict) -> str:
     真生成器 Desktop/generate.py 依赖完整 Archipelago 运行时（worlds.sc2.slay_launcher），
     开发机上没有；而 /setup 的「开始游戏」在开发时必须走得通，所以这里给一条本地合成路径。
     """
-    import time
     import uuid
 
     runs = layout.saves_dir()
@@ -167,17 +221,10 @@ def make_app(fixtures: bool = False) -> web.Application:
         run_id = str(body.get("run") or "") or ("fixture" if use_fixtures else "")
         if not run_id:
             raise ValueError("缺少 run。")
-        async with pool.save_lock:
-            if use_fixtures:
-                pool.require_open()
-            else:
-                pool.require_inactive(run_id)
-            run_dir = save_archive.save_path(layout.saves_dir(), run_id)
-            if not use_fixtures and not (run_dir / "manifest.json").is_file():
-                raise FileNotFoundError(f"旅程不存在：{run_id}")
-            item = sessions.Session(sessions.new_id("s"), run_id, run_dir, body.get("slot") or None, use_fixtures)
-            await item.start()
-            pool.items[item.sid] = item
+        key = request.headers.get(RESUME_HEADER)
+        if key is not None and not re.fullmatch(r"[0-9a-f]{32}", key):
+            raise ValueError("会话续接键格式无效。")
+        item = await pool.open(run_id, body.get("slot") or None, use_fixtures, key)
         return json_response({"sid": item.sid, "port": request.transport.get_extra_info("sockname")[1]})
 
     @api
@@ -185,16 +232,8 @@ def make_app(fixtures: bool = False) -> web.Application:
         item = pool.get(request.match_info["sid"])
         after = int(request.query.get("after") or 0)
         timeout = min(max(int(request.query.get("timeout") or DEFAULT_TIMEOUT), 0), MAX_TIMEOUT) / 1000
-        # 有帧就立刻返回；没帧才挂起等推送（否则每次轮询都要白等一个 timeout）
-        frames = item.read(after)
-        if not frames:
-            with contextlib.suppress(asyncio.TimeoutError):
-                await asyncio.wait_for(item.changed.wait(), timeout)
-            frames = item.read(after)
-        if item.closed and not frames:
-            # 进程退出：先交出 closed 帧，之后一路 410（前端据此收会话）。
-            raise sessions.Closed()
-        return json_response({"next": item.next, "frames": frames})
+        batch = await item.poll(after, timeout)
+        return json_response({"next": item.next, "frames": batch})
 
     @api
     async def action(request: web.Request) -> web.Response:
@@ -403,6 +442,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     async def cleanup(_: web.Application) -> None:
         await pool.close_all()
 
+    app.on_startup.append(pool.start_reaper)
     app.on_shutdown.append(cleanup)
     return app
 

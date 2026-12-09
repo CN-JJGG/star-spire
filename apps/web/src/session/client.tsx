@@ -12,7 +12,8 @@ import { showNotice } from "../ui/notify";
  * 屏幕不自行 fetch（路由壳如此，后续屏幕也是如此）。
  */
 export interface SessionApi {
-  send(action: Action): void;
+  /** 失败会显示提示。需要更新交互状态的调用方也可等待结果。 */
+  send(action: Action): Promise<void>;
   close(): Promise<void>;
   status: ConnectStatus;
 }
@@ -46,23 +47,24 @@ export function SessionProvider({
     }
     let disposed = false;
     frames.reset();
-    void connectSession({
-      run,
-      slot,
-      onOpenError: loadKey ? (message) => { if (!disposed) openError.current?.(message); } : undefined,
-      fixtures: isFixturesEnabled() ? createFixturePlayer(FIXTURE_SCRIPT) : undefined,
-      onFrame: (frame: Frame) => { if (!disposed) frames.push(frame); },
-      onStatus: (s) => {
-        if (disposed) return;
-        statusRef.current = s;
-        frames.setConnected(s === "live" || s === "fixtures");
-      },
-    }).then((h) => {
-      if (disposed) {
-        void h.close().catch(() => undefined);
-      } else {
-        handle.current = h;
-      }
+    // StrictMode 会同步清理并重跑 effect，等这一轮结束再打开后端会话。
+    void Promise.resolve().then(() => {
+      if (disposed) return;
+      handle.current = connectSession({
+        run,
+        slot,
+        onOpenError: loadKey ? (message) => { if (!disposed) openError.current?.(message); } : undefined,
+        fixtures: isFixturesEnabled() ? createFixturePlayer(FIXTURE_SCRIPT) : undefined,
+        onFrame: (frame: Frame) => { if (!disposed) frames.push(frame); },
+        onSessionLost: () => { if (!disposed) frames.reset(); },
+        onStatus: (s) => {
+          if (disposed) return;
+          statusRef.current = s;
+          frames.setConnected(s === "live" || s === "fixtures");
+        },
+      });
+    }).catch((error: unknown) => {
+      if (!disposed) showNotice(error instanceof Error ? error.message : String(error), "无法连接旅程");
     });
     return () => {
       disposed = true;
@@ -74,9 +76,13 @@ export function SessionProvider({
   const api = useMemo<SessionApi>(
     () => ({
       send: (action) => {
-        void handle.current?.send(action).catch((error: unknown) => {
-          showNotice(error instanceof Error ? error.message : String(error), "无法提交存档请求");
+        const submission = handle.current?.send(action) ?? Promise.reject(new Error("当前会话尚未连接。"));
+        // 给按钮和后台调用统一反馈，同时把原拒绝留给需要恢复交互的调用方。
+        void submission.catch((error: unknown) => {
+          const save = action.action === "save_slot" || action.action === "save_prompt";
+          showNotice(error instanceof Error ? error.message : String(error), save ? "无法提交存档请求" : "无法确认动作提交");
         });
+        return submission;
       },
       close: async () => {
         await handle.current?.close();

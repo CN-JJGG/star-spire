@@ -12,7 +12,7 @@ import { Button, Card, CommanderScope, Plate, SectionHeader } from "../../ui";
 import { field } from "./parts";
 import "./choices.css";
 
-type Sender = (action: Action) => void;
+type Sender = (action: Action) => Promise<void>;
 
 /** 一个选项：整张卡就是按钮，选中由 Card 的 data-selected 出反馈。 */
 export function RoomOption({ title, selected, onSelect }: { title: string; selected: boolean; onSelect: () => void }) {
@@ -40,7 +40,7 @@ export function Room({ frame, commander, send }: { frame: ChoicesFrame; commande
   const choose = (option: ChoiceOption) => {
     if (busy) return;
     setBusy(true);
-    send({ action: command, mission: frame.mission, option: option.id } as unknown as Action);
+    void send({ action: command, mission: frame.mission, option: option.id } as unknown as Action).catch(() => setBusy(false));
   };
   const current = options[selected];
 

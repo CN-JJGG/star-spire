@@ -17,6 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Vite 直接从 vendor/monohud 读取源码，这个依赖未发布到 npm。
+      - uses: actions/checkout@v4
+        with:
+          repository: jshguo-labs/monohud
+          ref: c32d7208135ced75e7a821a20f51b7335b3a06a4
+          path: vendor/monohud
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 11
