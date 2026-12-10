@@ -1,8 +1,7 @@
 using System.Diagnostics;
 using System.IO;
-using System.Net;
 using System.Net.Http;
-using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace StarSpire.Host;
@@ -10,33 +9,62 @@ namespace StarSpire.Host;
 /// <summary>外壳入口：先起 `python -m slay_web`，等 /api/health 200 再开窗；关窗先等后端收尾。</summary>
 internal static class Program
 {
+    [DllImport("kernel32.dll")]
+    private static extern bool AttachConsole(uint processId);
+
+    [DllImport("kernel32.dll")]
+    private static extern nint GetStdHandle(int selector);
+
     [STAThread]
     private static int Main(string[] args)
     {
+        // Preserve caller-provided pipes and file redirects. Attach only for an interactive shell.
+        var output = GetStdHandle(-11);
+        if (output == 0 || output == -1) AttachConsole(uint.MaxValue);
+        output = GetStdHandle(-11);
+        var hasOutput = output != 0 && output != -1;
         try
         {
             using var server = LauncherServer.Start(Options.Parse(args));
+            Console.WriteLine(JsonSerializer.Serialize(new { port = new Uri(server.Url).Port, url = server.Url }));
             return new App(server.Url).Run();
         }
         catch (Exception error)
         {
             LauncherServer.Log("fatal", error.ToString());
-            System.Windows.MessageBox.Show(error.Message, "星际尖塔");
+            if (hasOutput) Console.Error.WriteLine(error.Message);
+            else System.Windows.MessageBox.Show(error.Message, "星际尖塔");
             return 1;
         }
     }
 }
 
-internal sealed record Options(string Python, string ServerDir, int Port, bool Fixtures)
+internal sealed record Options(string Python, string ServerDir, string? Port, string? Sc2Path, bool Fixtures)
 {
     public static Options Parse(string[] args)
     {
         var serverDir = FindServerDir() ?? throw new DirectoryNotFoundException("找不到后端。请从星际尖塔仓库根目录运行启动器。");
         var root = Directory.GetParent(serverDir)!.FullName;
         var python = FindPython(root);
-        var at = Array.IndexOf(args, "--port");
-        var port = at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out var parsed) ? parsed : 0;
-        return new Options(python, serverDir, port, args.Contains("--fixtures") && !args.Contains("--real"));
+        string? port = null, sc2Path = null;
+        var fixtures = false;
+        var real = false;
+        for (var index = 0; index < args.Length; index++)
+        {
+            var arg = args[index];
+            switch (arg)
+            {
+                case "--fixtures": fixtures = true; break;
+                case "--real": real = true; break;
+                case "--port": port = ReadValue(arg); break;
+                case "--sc2-path": sc2Path = ReadValue(arg); break;
+                default: throw new ArgumentException($"未知启动参数：{arg}");
+            }
+            string ReadValue(string name) => ++index < args.Length && !args[index].StartsWith("--")
+                ? args[index] : throw new ArgumentException($"{name} 缺少参数值。");
+        }
+        if (sc2Path is not null) sc2Path = Path.GetFullPath(sc2Path);
+        return new Options(python, serverDir, port, sc2Path, fixtures && !real);
     }
 
     private static string FindPython(string root)
@@ -77,7 +105,7 @@ internal sealed record Options(string Python, string ServerDir, int Port, bool F
     }
 }
 
-/// <summary>python -m slay_web 子进程：从 8770 起自增找空闲端口，健康检查通过才算起来；Dispose 先等待优雅退出，超时再收进程树。</summary>
+/// <summary>连接后端已绑定的地址；Dispose 先等待优雅退出，超时再收进程树。</summary>
 internal sealed class LauncherServer : IDisposable
 {
     private static readonly HttpClient Http = new(new HttpClientHandler
@@ -98,53 +126,80 @@ internal sealed class LauncherServer : IDisposable
 
     public static LauncherServer Start(Options options)
     {
-        var first = options.Port > 0 ? options.Port : 8770;
-        for (var port = first; port < first + 20; port++)
+        var info = new ProcessStartInfo(options.Python)
         {
-            if (!CanListen(port)) continue;
-            var url = $"http://127.0.0.1:{port}/";
-            var info = new ProcessStartInfo(options.Python)
-            {
-                WorkingDirectory = options.ServerDir,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardInput = true,
-                StandardInputEncoding = new System.Text.UTF8Encoding(false),
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = System.Text.Encoding.UTF8,
-                StandardErrorEncoding = System.Text.Encoding.UTF8,
-            };
-            const string bootstrap = "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('slay_web', run_name='__main__', alter_sys=True)";
-            foreach (var arg in new[] { "-X", "utf8", "-c", bootstrap, options.ServerDir, "--port", port.ToString(), "--parent-stdin" })
-                info.ArgumentList.Add(arg);
-            if (options.Fixtures) info.ArgumentList.Add("--fixtures");
-            var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动后端进程。");
-            process.OutputDataReceived += (_, e) => Log("out", e.Data);
-            process.ErrorDataReceived += (_, e) => Log("err", e.Data);
+            WorkingDirectory = options.ServerDir,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            StandardInputEncoding = new System.Text.UTF8Encoding(false),
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8,
+        };
+        const string bootstrap = "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('slay_web', run_name='__main__', alter_sys=True)";
+        foreach (var arg in new[] { "-X", "utf8", "-c", bootstrap, options.ServerDir, "--parent-stdin" })
+            info.ArgumentList.Add(arg);
+        AddOption("--port", options.Port);
+        AddOption("--sc2-path", options.Sc2Path);
+        if (options.Fixtures) info.ArgumentList.Add("--fixtures");
+
+        void AddOption(string name, string? value)
+        {
+            if (value is null) return;
+            info.ArgumentList.Add(name);
+            info.ArgumentList.Add(value);
+        }
+
+        var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动后端进程。");
+        var ready = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        string? lastError = null;
+        process.OutputDataReceived += (_, e) =>
+        {
+            Log("out", e.Data);
+            if (e.Data is null) ready.TrySetResult(null);
+            else if (ReadEndpoint(e.Data) is { } url) ready.TrySetResult(url);
+        };
+        process.ErrorDataReceived += (_, e) =>
+        {
+            Log("err", e.Data);
+            if (e.Data is not null) Volatile.Write(ref lastError, e.Data);
+        };
+        try
+        {
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
-            if (WaitHealthy(url, process)) return new LauncherServer(process, url);
-            var exited = process.HasExited;
-            if (exited) process.WaitForExit();
-            var exitCode = exited ? process.ExitCode : (int?)null;
-            try { if (!exited) process.Kill(entireProcessTree: true); }
+            var url = ready.Task.WaitAsync(TimeSpan.FromSeconds(25)).GetAwaiter().GetResult();
+            if (url is not null && WaitHealthy(url, process)) return new LauncherServer(process, url);
+            if (process.HasExited) process.WaitForExit();
+            throw new InvalidOperationException($"后端没有就绪。{Volatile.Read(ref lastError)} 日志：{LogFile}");
+        }
+        catch (Exception error)
+        {
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
             catch (InvalidOperationException) { }
             finally { process.Dispose(); }
-
-            if (exited && !CanListen(port)) continue;
-            var detail = exitCode is int code ? $"后端退出（代码 {code}）" : "后端启动超时";
-            throw new InvalidOperationException($"{detail}。解释器：{options.Python}。日志：{LogFile}");
+            if (error is TimeoutException)
+                throw new InvalidOperationException($"后端启动超时。日志：{LogFile}", error);
+            throw;
         }
-        throw new InvalidOperationException($"端口 {first}–{first + 19} 均已占用。");
     }
 
-    private static bool CanListen(int port)
+    private static string? ReadEndpoint(string line)
     {
-        var listener = new TcpListener(IPAddress.Loopback, port);
-        try { listener.Start(); return true; }
-        catch (SocketException) { return false; }
-        finally { listener.Stop(); }
+        if (!line.StartsWith('{')) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(line);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("port", out var port) && port.ValueKind == JsonValueKind.Number &&
+                port.TryGetInt32(out var number) && number is >= 1 and <= 65535 &&
+                root.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String &&
+                url.GetString() == $"http://127.0.0.1:{number}/") return url.GetString();
+        }
+        catch (JsonException) { }
+        return null;
     }
 
     private static bool WaitHealthy(string url, Process process)

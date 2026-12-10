@@ -61,6 +61,31 @@ cd server && python -m slay_web --fixtures --port 8770
 
 开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
 
+### Windows x64 分发包
+
+在仓库根执行 `python scripts/package-release.py`。打包机需要按上文安装前端依赖及 .NET 8 SDK。脚本重新构建前端和桌面外壳，用包内 Python 验证离线回放和素材，输出 `release/star-spire-win-x64.zip`。`release/` 已由 Git 忽略。使用 `--no-build` 可复用现有前端和仓库根的启动器。
+
+| 包内路径 | 用途 |
+| --- | --- |
+| `星际尖塔.exe` | 单文件桌面启动器，负责启动 HTTP 服务与 WebView2 窗口 |
+| `server/slay_web/` | HTTP 服务和离线回放数据 |
+| `apps/web/dist/` | 已构建的前端、浏览器音频和 3D 舞台 |
+| `启动网页版.bat` | 使用包内 Python 启动服务，等待实际监听后打开浏览器 |
+| `apps/host/`、`apps/web/src/`、`server/`、`scripts/`、`docs/`、`vendor/monohud/` | 桌面与前端源码、服务端与工具源码、项目文档和前端组件源码 |
+| `runtime/` | 游戏脚本、便携 Python（含 aiohttp）、Archipelago 运行时、战斗界面和共用素材 |
+| 许可证文件 | 项目和随包发布的组件许可 |
+
+整包解压到可写目录，双击 `星际尖塔.exe`。接收端需要 Windows x64、.NET 8 Desktop Runtime 和 WebView2 Runtime。真实模式还需要安装 SC2 以及配套地图和模组，在设置页选择 SC2 安装目录。使用 `星际尖塔.exe --fixtures` 可离线回放。存档、配置、日志和已安装的开发依赖由分发包排除。`apps/web/public/audio/` 和 `apps/web/public/commander-stage/` 的大体积资源只保留在 `apps/web/dist/`，需要从源码重建时先将它们复制回对应的 `public/` 目录。
+
+### 启动参数
+
+```bat
+start "" /wait "星际尖塔.exe" --sc2-path "D:\Games\StarCraft II" --port 8790
+启动网页版.bat --sc2-path "D:\Games\StarCraft II" --port 8790
+```
+
+`--sc2-path` 指定包含 `Versions` 的游戏目录，优先于已保存的设置，仅对本次启动生效。`--port` 指定首选端口。若端口已占用，顺延查找，最多退避 100 位且不会超过 65535。监听成功后，标准输出返回实际地址，例如 `{"port":8791,"url":"http://127.0.0.1:8791/"}`，网页版会打开该地址。离线回放可追加 `--fixtures`。
+
 ### 两种后端模式
 
 | 模式 | 命令 | 需要什么 | 能做什么 |

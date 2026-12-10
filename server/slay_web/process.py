@@ -19,6 +19,23 @@ class RuntimeMissing(Exception):
         self.code, self.message, self.hint = code, message, hint
 
 
+# --sc2-path 落在这个环境变量上：只覆盖这一次运行（派生的会话子进程拿 SC2PATH），
+# 不写 Config/slay_install.json —— 那是用户在设置页里选的「保存下来的」安装。
+SC2_PATH_ENV = "SLAY_SC2_PATH"
+
+
+def sc2_path_problem(value: str) -> str | None:
+    """校验一个「星际争霸 II 安装根」：合格返回 None，否则返回一句人话（跟 OptionsDialog 的规矩一致）。"""
+    path = Path(value)
+    if not path.exists():
+        return f"--sc2-path 指向的路径不存在：{path}"
+    if not path.is_dir():
+        return f"--sc2-path 要指向目录，现在是文件：{path}"
+    if not (path / "Versions").is_dir():
+        return f"--sc2-path 指向的目录里没有 Versions：{path}"
+    return None
+
+
 def environment(run_dir: Path | None = None) -> dict[str, str]:
     root = layout.portable_root()
     env = {k: v for k, v in os.environ.items() if k != "SLAY_DESKTOP_RUN"}
@@ -37,7 +54,20 @@ def environment(run_dir: Path | None = None) -> dict[str, str]:
 
 
 def game_directory(root: Path) -> Path:
-    """CampaignRuntime.GameDirectory 的移植：Config/slay_install.json → 上级 Versions → SC2PATH → Program Files (x86)。"""
+    """CampaignRuntime.GameDirectory 的移植：--sc2-path 覆盖 → Config/slay_install.json → 上级 Versions → SC2PATH → Program Files (x86)。"""
+    override = os.environ.get(SC2_PATH_ENV)
+    if override:
+        # --sc2-path 是「这一次启动」的显式选择：优先于已保存的 slay_install.json 与自动发现。
+        # __main__ 启动时已校验过一次；这里再兜一层，免得手改环境变量时静默用了别的安装。
+        problem = sc2_path_problem(override)
+        if problem is None:
+            return Path(override)
+        raise RuntimeMissing(
+            "SC2_PATH_INVALID",
+            problem,
+            "指向星际争霸 II 的安装根目录（其下应有 Versions 与 SC2_x64.exe），"
+            "或去掉 --sc2-path 改用设置页里保存的安装目录。",
+        )
     path = root / "Config" / "slay_install.json"
     try:
         data = json.loads(path.read_bytes())
