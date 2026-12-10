@@ -7,6 +7,7 @@ import json
 import queue
 import subprocess
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -30,10 +31,14 @@ class Busy(Exception):
 
 
 class Session:
-    def __init__(self, sid: str, run_id: str, run_dir: Path | None, slot: str | None, fixtures: bool) -> None:
+    def __init__(self, sid: str, run_id: str, run_dir: Path | None, slot: str | None, fixtures: bool,
+                 *, resume_key: str | None = None) -> None:
         self.sid, self.run_id, self.slot = sid, run_id, slot
         self.run_dir = run_dir
         self.fixtures = fixtures
+        self.resume_key = resume_key
+        self.last_activity = time.monotonic()
+        self.pending_polls = 0
         self.frames: list[dict] = []
         self.next = 0                       # 下一帧的 seq；只增不减
         self.closed = False
@@ -62,6 +67,23 @@ class Session:
     def read(self, after: int) -> list[dict]:
         # 缓冲满时丢掉最旧的帧，但 seq 不回退：after 落在丢失区之前就从现有最早的帧开始。
         return self.frames[max(after - (self.next - len(self.frames)), 0):]
+
+    async def poll(self, after: int, timeout: float) -> list[dict]:
+        frames = self.read(after)
+        if not self.closed:
+            self.touch()
+            if not frames:
+                self.pending_polls += 1
+                try:
+                    with contextlib.suppress(asyncio.TimeoutError):
+                        await asyncio.wait_for(self.changed.wait(), timeout)
+                finally:
+                    self.pending_polls -= 1
+                    self.touch()
+                frames = self.read(after)
+        if self.closed and not frames:
+            raise Closed()
+        return frames
 
     # ---- 生命周期 ----
     async def start(self) -> None:
@@ -138,10 +160,16 @@ class Session:
         self.push({"event": "closed", "code": code})
         self.closed = True
 
+    @property
+    def accepting(self) -> bool:
+        return (not self.closed and self._shutdown is None and not self._input_closed.is_set()
+                and (self.proc is None or self.proc.poll() is None))
+
+    def touch(self) -> None:
+        self.last_activity = time.monotonic()
+
     def send(self, action: dict) -> None:
-        if self.closed or self._shutdown is not None or self._input_closed.is_set():
-            raise Closed()
-        if self.proc is not None and self.proc.poll() is not None:
+        if not self.accepting:
             raise Closed()
         if action.get("action") == "close":
             self.begin_shutdown()
@@ -152,6 +180,7 @@ class Session:
             if self._input.qsize() >= PENDING_ACTIONS:
                 raise Busy()
             self._input.put_nowait(json.dumps(action, ensure_ascii=False, separators=(",", ":")) + "\n")
+        self.touch()
 
     def _fixture_action(self, action: dict) -> None:
         """fixture 模式下用一个最小模拟器应答动作。

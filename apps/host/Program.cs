@@ -18,7 +18,6 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        // Preserve caller-provided pipes and file redirects. Attach only for an interactive shell.
         var output = GetStdHandle(-11);
         if (output == 0 || output == -1) AttachConsole(uint.MaxValue);
         output = GetStdHandle(-11);
@@ -86,10 +85,8 @@ internal sealed record Options(string Python, string ServerDir, string? Port, st
         return File.Exists(localVenv) ? localVenv : "python";
     }
 
-    /// <summary>server/：exe 旁边那份（发布时复制过去），否则沿可执行文件所在目录向上找。</summary>
     private static string? FindServerDir()
     {
-        // 单文件发布会解包到临时目录，从实际启动的 EXE 找仓库。
         var baseDir = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
         if (string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), "dotnet", StringComparison.OrdinalIgnoreCase))
             baseDir = AppContext.BaseDirectory;
@@ -105,7 +102,6 @@ internal sealed record Options(string Python, string ServerDir, string? Port, st
     }
 }
 
-/// <summary>连接后端已绑定的地址；Dispose 先等待优雅退出，超时再收进程树。</summary>
 internal sealed class LauncherServer : IDisposable
 {
     private static readonly HttpClient Http = new(new HttpClientHandler
@@ -244,7 +240,6 @@ internal sealed class LauncherServer : IDisposable
     {
         try
         {
-            // EOF on this private pipe is the shutdown request; no network endpoint is involved.
             process.StandardInput.Close();
             using var timeout = new CancellationTokenSource(ShutdownTimeout);
             process.WaitForExitAsync(timeout.Token).GetAwaiter().GetResult();

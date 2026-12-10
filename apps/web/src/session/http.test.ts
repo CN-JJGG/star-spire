@@ -6,6 +6,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("续接键只放在打开会话的请求头，首包可同时指定分档", async () => {
+  const opened = { sid: "first", port: 8770 };
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json(opened)).mockResolvedValueOnce(Response.json(opened));
+  vi.stubGlobal("fetch", fetch);
+  const key = "a".repeat(32);
+  const body = { run: "run-a", slot: "checkpoint" };
+  await expect(api.openSession(body, key)).resolves.toEqual(opened);
+  expect(fetch).toHaveBeenNthCalledWith(1, "/api/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json", "X-Session-Resume-Key": key },
+    body: JSON.stringify(body),
+  });
+  await expect(api.openSession({ run: "run-b" })).resolves.toEqual(opened);
+  expect(fetch).toHaveBeenNthCalledWith(2, "/api/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ run: "run-b" }),
+  });
+});
+
 it("重命名只提交 name 一个键，并回该旅程的一行", async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json({ id: "run-a", name: "新名称" }));
   vi.stubGlobal("fetch", fetch);

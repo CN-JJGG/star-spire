@@ -44,10 +44,11 @@ export default function MengskScreen() {
 
   /** 出图用：地址带 ?page=fiscal|policy 时进屏就要那一页的帧（正常游玩由底栏发动作）。 */
   useEffect(() => {
+    if (!state.connected) return;
     const page = new URLSearchParams(window.location.search).get("page");
     if (page === "fiscal") send({ action: "mengsk_fiscal" });
     else if (page === "policy") send({ action: "mengsk_policy" });
-  }, [send]);
+  }, [state.connected, send]);
 
   // 页 = 最近到达的那帧 mengsk_*（BridgeWindow.xaml.cs:103-104）；seq 是到达序，其他帧到达时页签与面板都不变。
   /** xaml:231 —— 面板在帧到之前是 Collapsed；进这一屏前收过的旧帧不算（基线 route 帧会把它关掉） */

@@ -20,12 +20,24 @@ describe("帧 store", () => {
   });
 
   // OptionsDialog.cs:160 —— 控制台上限 650 行
-  it("console 累积并截到 650 行", () => {
+  it("console 只保留最近 650 条，累计计数跨 reset 保留", () => {
     frames.reset();
+    const countBefore = frames.getSnapshot().consoleCount;
     for (let i = 0; i < 700; i += 1) frames.push(frame("console", { message: String(i) }));
-    const lines = frames.getSnapshot().console;
+    const { console: lines, consoleCount } = frames.getSnapshot();
     expect(lines).toHaveLength(650);
     expect(lines.at(-1)).toBe("699");
+    expect(consoleCount).toBe(countBefore + 700);
+
+    frames.push(frame("route"));
+    frames.setConnected(true);
+    expect(frames.getSnapshot().consoleCount).toBe(consoleCount);
+
+    frames.reset();
+    expect(frames.getSnapshot().console).toEqual([]);
+    expect(frames.getSnapshot().consoleCount).toBe(consoleCount);
+    frames.push(frame("console", { message: "新会话" }));
+    expect(frames.getSnapshot().consoleCount).toBe(consoleCount + 1);
   });
 
   it("notice 只保留最新一条（OverlayPanel.cs 的去重依据）", () => {
