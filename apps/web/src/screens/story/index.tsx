@@ -35,7 +35,7 @@ import { usePreviewChoices } from "./previewFrames";
  * 更新的 route 帧会把它们收起（同 .xaml.cs:69 的 Visibility=Collapsed）。
  */
 
-type Sender = (action: Action) => void;
+type Sender = (action: Action) => Promise<void>;
 
 /* ───────────── 帧字段：取自 protocol/frames.ts 的判别联合 ───────────── */
 
@@ -105,7 +105,7 @@ function Encounter({
   const choose = (id: string) => {
     if (busy) return;
     setBusy(true);
-    send({ action: "choose", mission: frame.mission, option: id });
+    void send({ action: "choose", mission: frame.mission, option: id }).catch(() => setBusy(false));
   };
   const refresh = () => send({ action: "refresh" });
 
@@ -154,7 +154,7 @@ function Encounter({
       />
       <div ref={columnRef} className={s.sceneColumn} style={{ ...column, maxHeight: "max(100px, calc(100% - 50px))" }}>
         {/* 标题 / 正文 / 选项 / 底部动作都在同一个对话框里（ui/npcDialog.tsx） */}
-        <NpcDialog title={gift ? undefined : field(frame.title)}>
+        <NpcDialog data-gift={gift ? "" : undefined} title={gift ? undefined : field(frame.title)}>
           <EventText markup={field(frame.story)} size={16} onRef={(key) => send({ action: "event_detail", key })} />
           {options.map((option, index) => (
             <NpcChoice

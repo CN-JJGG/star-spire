@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import file_digest
+from io import BytesIO
+import json
 import os
 from pathlib import Path, PurePosixPath
+import posixpath
+import re
 import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from urllib.parse import quote
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,13 +25,16 @@ EXE = "星际尖塔.exe"
 NAME = "star-spire-win-x64"
 WEB = "apps/web/dist"
 AP = "runtime/Runtime/Archipelago"
+ASSETS = f"{AP}/slay_assets"
 PYTHON = "runtime/Runtime/Python/python.exe"
 TACTICAL_FILES = (
     f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml",
     f"{AP}/SpireSpearSupplies.galaxy",
+    f"{AP}/SpireZergSupplies.galaxy", f"{AP}/SpireZergSupplies.xml",
     f"{AP}/SpireProtossSupplies.galaxy", f"{AP}/SpireProtossSupplies.xml",
     f"{AP}/slay_tactical_supplies.py", f"{AP}/slay_tactical_supplies.json",
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2801, 2821) if index != 2813),
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2821, 2837)),
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2851, 2863)),
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2871, 2880)),
 )
@@ -45,8 +56,9 @@ REQUIRED = (
 )
 
 SMOKE = '''
-import asyncio, sys
+import asyncio, json, struct, sys
 from pathlib import Path
+from urllib.parse import quote
 
 server = Path(sys.argv[1])
 sys.path.insert(0, str(server))
@@ -64,10 +76,40 @@ async def main():
     async with TestClient(TestServer(make_app(True))) as client:
         paths = ['/', '/VERSION.txt', '/api/health', '/theme/Blizzard/mainmenustars.png',
                  '/assets/commanders/raynor_icon.png', '/assets/wiki/index.html']
+        preview = '/Runtime/Archipelago/slay_dehaka_preview/model-preview/'
+        paths.extend(preview + name + '.json' for name in ('asset-manifest', 'anatomy-map', 'external-organ-manifest'))
         paths.extend(sys.argv[2:])
         for path in paths:
             async with client.get(path) as response:
                 assert response.status == 200, (path, response.status)
+        async with client.get(preview + 'assets/glevig.glb') as response:
+            assert response.status == 200 and response.content_type == 'model/gltf-binary'
+            data = await response.read()
+            magic, version, size, json_length = struct.unpack_from('<4sIII', data)
+            assert (magic, version, size) == (b'glTF', 2, len(data))
+            model = json.loads(data[20:20 + json_length])
+            assert 'EXT_texture_webp' in model['extensionsRequired']
+        pairs = [
+            ('/commander-stage/v1/Commanders/vendor/three.module.js',
+             '/Theme/Commanders/vendor/three.module.js', 'text/javascript'),
+            ('/commander-stage/v1/Commanders/materials/sm_marine_emissive-emis1-0.png',
+             '/theme/Commanders/materials/sm_marine_emissive-emis1-0.png', 'image/webp'),
+            ('/Theme/Blizzard/mainmenustars.png', '/theme/Blizzard/mainmenustars.png.webp', 'image/webp'),
+            ('/Runtime/Archipelago/slay_assets/events/snake.png', '/assets/events/snake.png.webp', 'image/webp'),
+            ('/assets/events/war3_btnhornofcenarius.png',
+             '/assets/events/war3_btnhornofcenarius.png.webp', 'image/webp'),
+            ('/audio/terran.mp3', '/theme/Music/terran.mp3', 'audio/mpeg'),
+            ('/assets/wiki/assets/icons/btn-unit-terran-battlecruiser.png',
+             '/assets/icons/btn-unit-terran-battlecruiser.png', 'image/png'),
+            ('/Runtime/Archipelago/slay_assets/wiki/assets/icons/btn-unit-terran-battlecruiser.png',
+             '/assets/icons/btn-unit-terran-battlecruiser.png', 'image/png'),
+        ]
+        for alias, original, mime in pairs:
+            alias, original = quote(alias), quote(original)
+            async with client.get(alias, allow_redirects=False) as left, client.get(original) as right:
+                assert left.status == right.status == 200, (alias, left.status, original, right.status)
+                assert left.content_type == right.content_type == mime, (alias, left.content_type)
+                assert await left.read() == await right.read(), alias
         async with client.post('/api/sessions', json={'run': '', 'fixtures': True}) as response:
             assert response.status == 200, response.status
             sid = (await response.json())['sid']
@@ -99,12 +141,15 @@ def copy_sources(stage: Path) -> None:
     paths = tracked_files(ROOT, "apps", "server", "scripts", "docs", ".github", ".gitignore",
                           "AGENTS.md", "SOURCE-GUIDE.md", "README.md", "build-launcher.cmd")
     for path in paths:
+        if path.startswith(("apps/web/public/assets/", "apps/web/public/theme/")):
+            continue
         if path.startswith(("apps/web/public/audio/", "apps/web/public/commander-stage/")):
             # 大体积资源已有 dist 副本，源目录保留脚本及页面。
             if Path(path).suffix.lower() not in {".js", ".mjs", ".html", ".css"}:
                 continue
         copy(ROOT / path, stage / path)
-    copy(ROOT / "scripts/package-release.py", stage / "scripts/package-release.py")
+    for name in ("package-release.py", "compress-release-models.mjs"):
+        copy(ROOT / "scripts" / name, stage / "scripts" / name)
     copy(ROOT / "启动网页版.bat", stage / "启动网页版.bat")
     monohud = ROOT / "vendor/monohud"
     for path in tracked_files(monohud, "packages", "LICENSE"):
@@ -132,6 +177,163 @@ def build(work: Path) -> Path:
     return publish / EXE
 
 
+def write_aliases(root: Path, aliases: dict[str, str]) -> None:
+    if aliases:
+        (root / ".asset-aliases.json").write_text(json.dumps(aliases, sort_keys=True), encoding="utf-8")
+
+
+def deduplicate_dist(web: Path, theme: Path, folder: str, prefix: str, canonical: str) -> None:
+    root = web / folder
+    aliases = {}
+    for file in sorted((root / prefix).rglob("*")):
+        if not file.is_file():
+            continue
+        relative = file.relative_to(root / prefix)
+        original = theme / canonical / relative
+        if original.is_file() and original.read_bytes() == file.read_bytes():
+            aliases[file.relative_to(root).as_posix()] = relative.as_posix()
+            file.unlink()
+    write_aliases(root, aliases)
+
+
+def deduplicate_wiki(assets: Path) -> None:
+    # Retain the game atlas for filesystem consumers. Only alias Wiki images with equal bytes.
+    images = sorted(file for file in (assets / "wiki/assets").rglob("*")
+                    if file.is_file() and file.suffix.lower() in {".png", ".jpg", ".jpeg"})
+    sizes = {file.stat().st_size for file in images}
+    candidates = defaultdict(list)
+
+    def fingerprint(file: Path) -> tuple[str, bytes]:
+        with file.open("rb") as stream:
+            return file.suffix.lower(), file_digest(stream, "sha256").digest()
+
+    for file in sorted(assets.rglob("*")):
+        if (not file.is_relative_to(assets / "wiki") and file.is_file()
+                and file.suffix.lower() in {".png", ".jpg", ".jpeg"} and file.stat().st_size in sizes):
+            candidates[fingerprint(file)].append(file)
+
+    aliases = {}
+    for file in images:
+        for original in candidates.get(fingerprint(file), ()):
+            if original.read_bytes() == file.read_bytes():
+                aliases[file.relative_to(assets).as_posix()] = original.relative_to(assets).as_posix()
+                file.unlink()
+                break
+    write_aliases(assets, aliases)
+
+
+def read_aliases(root: Path) -> dict[str, str]:
+    file = root / ".asset-aliases.json"
+    return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+
+
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
+DATA_TEXTURE = re.compile(
+    r"(?:^|[_-])(?:norm(?:al)?|nm|alpha\d*|masks?|ao|occlusion|roughness|metallic|height|cavity|noise)(?:[_-]|$)",
+    re.IGNORECASE,
+)
+
+
+def encode_art(file: Path) -> tuple[str, str] | None:
+    from PIL import Image
+
+    # Append the new suffix to avoid collisions between foo.png and foo.jpg.
+    target = file.with_name(file.name + ".webp")
+    if target.exists():
+        raise ValueError(f"WebP 目标已存在：{target}")
+    with Image.open(file) as image:
+        if getattr(image, "n_frames", 1) != 1 or image.mode not in {"1", "L", "LA", "P", "RGB", "RGBA"}:
+            return None
+        # Preserve data channels and 76 px high-frequency icons from the comparison.
+        lossless = bool(DATA_TEXTURE.search(file.stem)) or image.size == (76, 76)
+        if lossless and file.suffix.lower() in {".jpg", ".jpeg"}:
+            return None
+        has_alpha = "A" in image.getbands() or "transparency" in image.info
+        pixels = image.convert("RGBA" if has_alpha else "RGB")
+        with BytesIO() as stream:
+            pixels.save(stream, format="WEBP", quality=100 if lossless else 90, method=6,
+                        lossless=lossless, alpha_quality=100, exact=lossless,
+                        icc_profile=image.info.get("icc_profile") or b"", exif=image.info.get("exif") or b"")
+            if stream.tell() >= file.stat().st_size:
+                return None
+            target.write_bytes(stream.getvalue())
+    file.unlink()
+    return ("lossless" if lossless else "q90", target.name)
+
+
+def compress_art(root: Path, include) -> dict[str, str]:
+    files = sorted(file for file in root.rglob("*") if file.is_file()
+                   and file.suffix.lower() in IMAGE_SUFFIXES and include(file.relative_to(root)))
+    compressed = {}
+    modes = defaultdict(int)
+    with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, 8)) as pool:
+        for file, result in zip(files, pool.map(encode_art, files)):
+            if result is not None:
+                mode, name = result
+                compressed[file.relative_to(root).as_posix()] = file.with_name(name).relative_to(root).as_posix()
+                modes[mode] += 1
+    print(f"{root.name} WebP: {dict(sorted(modes.items()))}, 保留 {len(files) - len(compressed)}", flush=True)
+    return compressed
+
+
+def compress_models(stage: Path, work: Path) -> None:
+    tool = work / "model-tools"
+    tool.mkdir()
+    script = "compress-release-models.mjs"
+    copy(ROOT / "scripts" / script, tool / script)
+    npm = shutil.which("npm.cmd") or shutil.which("npm")
+    if not npm:
+        raise ValueError("找不到 npm，请安装 Node.js 22+ 后重新打包")
+    subprocess.run([
+        npm, "install", "--prefer-offline", "--no-audit", "--no-fund", "--no-save", "--no-package-lock",
+        "@gltf-transform/core@4.5.1", "@gltf-transform/extensions@4.5.1",
+        "@gltf-transform/functions@4.5.1", "sharp@0.35.6",
+    ], cwd=tool, check=True)
+    subprocess.run(["node", str(tool / script), str(stage / AP / "slay_dehaka_preview/model-preview/assets")],
+                   check=True)
+
+
+def compress_release(stage: Path, work: Path) -> None:
+    from PIL import features
+
+    if not features.check("webp"):
+        raise ValueError("打包机需要支持 WebP 的 Pillow（python -m pip install Pillow==11.3.0）")
+    print("压缩发行暂存区的 GLB 和 Web 图像", flush=True)
+    theme, assets = stage / "runtime/Theme", stage / ASSETS
+    dist_stage = stage / WEB / "commander-stage"
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        models = pool.submit(compress_models, stage, work)
+        theme_images = compress_art(theme, lambda _: True)
+        stage_images = compress_art(dist_stage, lambda _: True)
+        # The game and Python use the native icon/effect paths. Expansion, BattleUI,
+        # package and other runtime trees are outside the browser image allowlist.
+        asset_images = compress_art(assets, lambda path: len(path.parts) == 1 or path.parts[0] in {
+            "commanders", "events", "planets", "wiki",
+        })
+        models.result()
+
+    write_aliases(theme, theme_images)
+    dist_aliases = read_aliases(dist_stage)
+    write_aliases(dist_stage, {
+        key: theme_images.get(f"Commanders/{value}", f"Commanders/{value}").removeprefix("Commanders/")
+        for key, value in dist_aliases.items()
+    })
+    # Keep distinct manifests for dist-local and Theme-backed targets.
+    write_aliases(dist_stage / "v1", {key.removeprefix("v1/"): value.removeprefix("v1/")
+                                      for key, value in stage_images.items()})
+
+    asset_aliases = {key: asset_images.get(value, value) for key, value in read_aliases(assets).items()}
+    asset_aliases.update(asset_images)
+    write_aliases(assets, asset_aliases)
+    # A classic script provides final, relative file URLs without fetch or an HTTP server.
+    offline = {key.removeprefix("wiki/"): quote(posixpath.relpath(value, "wiki"))
+               for key, value in asset_aliases.items() if key.startswith("wiki/")}
+    if offline:
+        script = assets / "wiki/app.js"
+        script.write_bytes(f"window.__WIKI_ASSET_ALIASES__ = {json.dumps(offline, sort_keys=True)};\n"
+                           .encode("utf-8") + script.read_bytes())
+
+
 def stage_release(stage: Path, launcher: Path) -> None:
     print("复制运行时、HTTP 服务和前端产物", flush=True)
     for path in sorted(set(tracked_files(ROOT, "runtime")) | set(TACTICAL_FILES)):
@@ -146,9 +348,10 @@ def stage_release(stage: Path, launcher: Path) -> None:
         copy(dist / path, stage / WEB / path)
     for folder in ("static", "audio", "commander-stage"):
         shutil.copytree(dist / folder, stage / WEB / folder)
-    public = "apps/web/public"
-    for folder in ("theme", "assets"):
-        shutil.copytree(ROOT / public / folder, stage / public / folder, dirs_exist_ok=True)
+    theme = stage / "runtime/Theme"
+    deduplicate_dist(stage / WEB, theme, "commander-stage", "v1/Commanders", "Commanders")
+    deduplicate_dist(stage / WEB, theme, "audio", "", "Music")
+    deduplicate_wiki(stage / ASSETS)
     for path in REQUIRED:
         if not (stage / path).is_file():
             raise ValueError(f"发行物缺少 {path}")
@@ -185,6 +388,7 @@ def main() -> int:
             stage = work / NAME
             launcher = ROOT / EXE if args.no_build else build(work)
             stage_release(stage, launcher)
+            compress_release(stage, work)
             verify(stage)
             print("生成 ZIP", flush=True)
             pending = work / f"{NAME}.zip"

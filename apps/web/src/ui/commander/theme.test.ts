@@ -7,6 +7,7 @@ describe("itemArt 候选匹配", () => {
   });
 
   it("缺阵营段时按 token 签名补全", () => {
+    expect(itemArt("D:/game/slay_assets/events/war3_btnhornofcenarius.png.webp")).toBe("assets/events/war3_btnhornofcenarius.png.webp");
     expect(itemArt("/assets/icons/btn-unit-marine.png")).toBe("assets/icons/btn-unit-terran-marine.png");
     expect(itemArt("/assets/icons/btn-unit-hydralisk.png")).toBe("assets/icons/btn-unit-zerg-hydralisk.png");
     expect(itemArt("/assets/icons/btn-unit-colossus.png")).toBe("assets/icons/btn-unit-protoss-colossus.png");

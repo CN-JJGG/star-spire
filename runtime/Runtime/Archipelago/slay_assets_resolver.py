@@ -12,6 +12,25 @@ from hashlib import sha256
 
 ASSETS = Path(__file__).with_name("slay_assets")
 
+
+def asset_file(path: Path) -> Path | None:
+    """Resolve an original image path to itself or its WebP replacement."""
+    if path.is_file():
+        return path
+    resolved = path.resolve()
+    if (resolved.is_relative_to(ASSETS.resolve())
+            and resolved.suffix.lower() in {".png", ".jpg", ".jpeg"}):
+        compressed = resolved.with_name(resolved.name + ".webp")
+        if compressed.is_file():
+            return compressed
+    return None
+
+
+def asset_file_exists(path: Path) -> bool:
+    """Check logical image paths used in frames and SC2 texture keys."""
+    return asset_file(path) is not None
+
+
 def card_texture_key(path):
     path=Path(path).resolve()
     if path.parent==(ASSETS/"icons").resolve():return path.stem
@@ -25,8 +44,9 @@ def local_item_icon(name, source):
     if path:
         p = Path(path)
         for candidate in (ASSETS / p, ASSETS.parent / p, ASSETS / "icons" / p.name, ASSETS / "effects" / p.name):
-            if candidate.is_file():
-                return str(candidate)
+            resolved = asset_file(candidate)
+            if resolved is not None:
+                return str(resolved)
     mapping = item_icon_index()
     mapped = mapping.get(name)
     if mapped and (ASSETS / "icons" / mapped).is_file():

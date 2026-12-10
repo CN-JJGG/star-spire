@@ -11,6 +11,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 /** assets/icons 里真实存在的文件名；扁平补目录只在命中它时才做（见 pub 的 flat 规则）。 */
 const ICON_SET = new Set(ICON_NAMES.map((name) => name.toLowerCase()));
 
+/** Keep the full relative path of an asset returned by the game runtime. */
+export function runtimeAssetPath(path: string): string | null {
+  const match = /(?:^|\/)slay_assets\/(.+)$/i.exec(path.replace(/\\/g, "/"));
+  return match ? `assets/${match[1]}` : null;
+}
+
 /** `pub("theme/Blizzard/x.png")` → `/theme/Blizzard/x.png`（带 Vite 的 base）。 */
 export const pub = (path: string): string => {
   // 调用方有的给 "assets/icons/x.png"，有的给 "/assets/icons/x.png" 或 "assets//assets/…"，
@@ -21,6 +27,7 @@ export const pub = (path: string): string => {
     .replace(/^\/+/, "")
     .replace(/\/{2,}/g, "/")
     .replace(/^assets\/(?:assets\/)+/, "assets/");
+  clean = runtimeAssetPath(clean) ?? clean;
   // mod 内相对路径（数据里写成 "../slay_stukov_heart/icons/x.png"）：文件其实在
   // <root>/Runtime/Archipelago/<mod>/ 下，由 /Runtime 静态路由提供。
   // 不在这里归一会拼出 /assets/../slay_stukov_heart/… —— 既 404，又撞上服务端的路径穿越检查。

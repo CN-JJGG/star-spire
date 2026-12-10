@@ -16,7 +16,7 @@ import { HoverTip } from "../../ui/commander/kit";
 import { EventText, field } from "./parts";
 import "./choices.css";
 
-type Sender = (action: Action) => void;
+type Sender = (action: Action) => Promise<void>;
 
 /** 卡片与选项列表 —— 只有 reward / choose / collect / 军需补给这几种形状。 */
 export type CardChoices = Extract<ChoicesFrame, { command: "reward" } | { command: "choose" | "collect" } | { command: undefined }>;
@@ -127,7 +127,7 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
   const submit = (id: string) => {
     if (busy) return;
     setBusy(true);
-    send({ action: command, mission: frame.mission, option: id } as unknown as Action);
+    void send({ action: command, mission: frame.mission, option: id } as unknown as Action).catch(() => setBusy(false));
   };
 
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "../session/client";
-import { useFrames } from "../session/store";
+import { frames, useFrames } from "../session/store";
 import { HudButton, HudField, HudInput, overlay } from "../ui";
 import "./manualSave.css";
 
@@ -14,21 +14,20 @@ import "./manualSave.css";
 export function ManualSaveBridge() {
   const { latest } = useFrames();
   const { send } = useSession();
-  // 用**帧自己的 seq**判重：`latest` 会一直保留这条帧，按全局 count 判重的话
-  // 之后每来一帧都会把模态重新推开（parity-verify 实测 14/24 张图被它压暗）。
-  const handled = useRef(-1);
-
+  // 同一帧只弹一次。新会话可以从相同的 seq 开始。
   useEffect(() => {
     const frame = latest.save_prompt;
-    const seq = typeof (frame as { seq?: unknown } | null)?.seq === "number" ? (frame as { seq: number }).seq : -1;
-    if (!frame || seq === handled.current) return;
-    handled.current = seq;
-    const suggested = typeof (frame as { name?: unknown }).name === "string" ? (frame as { name: string }).name : "";
-    overlay.push({
+    if (!frame) return;
+    const suggested = "name" in frame && typeof frame.name === "string" ? frame.name : "";
+    const id = overlay.push({
       title: "手动存档",
       width: 480,
-      render: (handle) => <ManualSaveBody suggested={suggested} onSave={(name) => { handle.close(); send({ action: "save_slot", name }); }} onCancel={() => handle.close()} />,
+      render: (handle) => <ManualSaveBody suggested={suggested} onSave={(name) => {
+        handle.close();
+        if (frames.getSnapshot().latest.save_prompt === frame) send({ action: "save_slot", name });
+      }} onCancel={() => handle.close()} />,
     });
+    return () => overlay.close(id);
   }, [latest.save_prompt, send]);
 
   return null;

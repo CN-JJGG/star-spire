@@ -6,6 +6,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("续接键只放在打开会话的请求头，首包可同时指定分档", async () => {
+  const opened = { sid: "first", port: 8770 };
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json(opened)).mockResolvedValueOnce(Response.json(opened));
+  vi.stubGlobal("fetch", fetch);
+  const key = "a".repeat(32);
+  const body = { run: "run-a", slot: "checkpoint" };
+  await expect(api.openSession(body, key)).resolves.toEqual(opened);
+  expect(fetch).toHaveBeenNthCalledWith(1, "/api/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json", "X-Session-Resume-Key": key },
+    body: JSON.stringify(body),
+  });
+  await expect(api.openSession({ run: "run-b" })).resolves.toEqual(opened);
+  expect(fetch).toHaveBeenNthCalledWith(2, "/api/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ run: "run-b" }),
+  });
+});
+
 it("重命名只提交 name 一个键，并回该旅程的一行", async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json({ id: "run-a", name: "新名称" }));
   vi.stubGlobal("fetch", fetch);
@@ -24,6 +44,38 @@ it("删除不解析 204 的空响应体，失败时给出后端的人话", async
   vi.stubGlobal("fetch", fetch);
   await expect(api.deleteJourney("run-a")).resolves.toBeUndefined();
   await expect(api.deleteJourney("run-a")).rejects.toMatchObject({ status: 409, message: "旅程正在运行，请先关闭会话。" });
+});
+
+it("配置写入沿用结构化错误，成功时不读取响应体", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(Response.json({ error: "写入失败", hint: "检查运行目录" }, { status: 503 }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(api.saveConfig("slay_display", {})).resolves.toBeUndefined();
+  await expect(api.saveConfig("slay_display", {})).rejects.toMatchObject({
+    status: 503, message: "写入失败\n检查运行目录",
+  });
+});
+
+it.each(["server error", "{", "null", '{"error":42}'])("错误正文 %s 无结构化消息时保留原文", async (body) => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, { status: 500 })));
+  await expect(api.health()).rejects.toMatchObject({ status: 500, message: body });
+});
+
+it("错误正文为空时使用状态文本，读取取消则继续传播", async () => {
+  const aborted = new Response(null, { status: 500 });
+  const reason = new DOMException("Aborted", "AbortError");
+  vi.spyOn(aborted, "text").mockRejectedValue(reason);
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 500, statusText: "Server error" }))
+    .mockResolvedValueOnce(aborted));
+  await expect(api.health()).rejects.toMatchObject({ status: 500, message: "Server error" });
+  await expect(api.health()).rejects.toBe(reason);
+});
+
+it("关闭不存在的会话仍然成功", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+  await expect(api.closeSession("old")).resolves.toBeUndefined();
 });
 
 it("导入按 application/zip 原样上传 zip 字节", async () => {

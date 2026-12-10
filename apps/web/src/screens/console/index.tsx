@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as Rea
 import { useNavigate } from "react-router-dom";
 import { api } from "../../session/http";
 import { useSession } from "../../session/client";
-import { useConsole } from "../../session/store";
+import { useFrames } from "../../session/store";
 import { HudButton } from "../../ui";
 import { Input } from "../../ui/monohud";
 import { overlay, type OverlayHandle } from "../../ui/overlay";
@@ -65,7 +65,7 @@ const useStyles = makeStyles({
 function ConsoleBody({ handle }: { handle: OverlayHandle }) {
   const s = useStyles();
   const session = useSession();
-  const storeLines = useConsole();
+  const { console: storeLines, consoleCount } = useFrames();
   const [lines, setLines] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [hotkey, setHotkey] = useState("f10");
@@ -110,11 +110,12 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
 
   /** 帧循环里的 console 帧接到本屏（BridgeWindow.xaml.cs:99 AppendConsole） */
   useEffect(() => {
-    if (storeLines.length < seen.current) seen.current = 0; // frames.reset()
-    const fresh = storeLines.slice(seen.current);
-    seen.current = storeLines.length;
+    const added = consoleCount - seen.current;
+    seen.current = consoleCount;
+    // 满载或 reset 后，快照只包含仍可回放的尾部。
+    const fresh = storeLines.slice(Math.max(0, storeLines.length - added));
     if (fresh.length) setLines((prev) => appendLines(prev, fresh));
-  }, [storeLines]);
+  }, [consoleCount, storeLines]);
 
   /** OptionsDialog.cs:161 logView.ScrollToEnd() */
   useLayoutEffect(() => {

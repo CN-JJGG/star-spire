@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { useLocation } from "react-router-dom";
 import type { Action } from "../../protocol/actions";
 import { useSession } from "../../session/client";
-import { useLatest } from "../../session/store";
+import { useFrames, useLatest } from "../../session/store";
 import { overlay } from "../../ui";
 import {
   Button,
@@ -263,6 +263,7 @@ function Shelf({ kind, rows, children }: { kind: string; rows: InventoryRow[]; c
 /** Bag.cs:21-56 —— 军备库 / 图鉴屏。 */
 export default function InventoryScreen() {
   const session = useSession();
+  const { connected } = useFrames();
   const location = useLocation();
   const frame = useLatest("inventory");
   const route = useLatest("route");
@@ -273,8 +274,8 @@ export default function InventoryScreen() {
 
   // Bag.cs:20 / :17 —— 每次进屏都重新请求一帧，缓存帧只用于首屏占位。
   useEffect(() => {
-    session.send({ action: "inventory" } as Action);
-  }, [session]);
+    if (connected) session.send({ action: "inventory" } as Action);
+  }, [connected, session]);
 
   // Bag.cs:15-18 —— 支援格进入 RequestBag("战斗支援") 的落点是「分类查看 · 消耗品与遗物」。
   // 路由用 navigate(..., { state: { inventoryGroup: "战斗支援" } }) 把这个意图带过来。

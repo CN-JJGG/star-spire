@@ -4,9 +4,12 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
+import hmac
 import io
 import json
 import os
+import re
+import time
 from pathlib import Path
 
 from aiohttp import web
@@ -18,6 +21,10 @@ from .layout import __version__
 BACKSLASH = chr(92)
 MAX_TIMEOUT = 25000
 DEFAULT_TIMEOUT = 20000
+# Seconds since the last client request. Allow several 25 s polls and reconnect backoffs.
+SESSION_IDLE_TIMEOUT = 120
+SESSION_SWEEP_INTERVAL = 10
+RESUME_HEADER = "X-Session-Resume-Key"
 
 MIME = {
     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
@@ -97,6 +104,7 @@ class Sessions:
         self.fixtures = fixtures
         self.save_lock = asyncio.Lock()
         self.closing = False
+        self._reaper: asyncio.Task | None = None
 
     def get(self, sid: str) -> sessions.Session:
         item = self.items.get(sid)
@@ -104,17 +112,64 @@ class Sessions:
             raise KeyError(sid)
         return item
 
+    async def open(self, run_id: str, slot: str | None, fixtures: bool, resume_key: str | None) -> sessions.Session:
+        async with self.save_lock:
+            self.require_open()
+            run_dir = save_archive.save_path(layout.saves_dir(), run_id)
+            item = self.active(run_id)
+            # Old fixture clients may run independent in-memory replays together.
+            replay = fixtures and resume_key is None and item is not None and item.fixtures and item.resume_key is None
+            if item is None or replay:
+                if not fixtures and not (run_dir / "manifest.json").is_file():
+                    raise FileNotFoundError(f"旅程不存在：{run_id}")
+                item = sessions.Session(sessions.new_id("s"), run_id, run_dir, slot, fixtures, resume_key=resume_key)
+                await item.start()
+                self.items[item.sid] = item
+            else:
+                owns_session = (resume_key is not None and item.resume_key is not None
+                                and hmac.compare_digest(item.resume_key, resume_key))
+                if not (owns_session and item.accepting and fixtures == item.fixtures and slot in (None, item.slot)):
+                    raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
+            item.touch()
+            return item
+
+    async def start_reaper(self, _: web.Application) -> None:
+        self._reaper = asyncio.create_task(self._reap_idle())
+
+    async def _reap_idle(self) -> None:
+        while True:
+            await asyncio.sleep(SESSION_SWEEP_INTERVAL)
+            cutoff = time.monotonic() - SESSION_IDLE_TIMEOUT
+            for sid, item in list(self.items.items()):
+                if item.pending_polls or item.last_activity > cutoff:
+                    continue
+                if item.closed:
+                    del self.items[sid]
+                else:
+                    # Mark closing on this loop turn. Keep the run busy until the child really exits.
+                    item.begin_shutdown()
+
     async def close_all(self) -> None:
         self.closing = True
-        await asyncio.gather(*(item.kill() for item in list(self.items.values())))
+        if self._reaper is not None:
+            self._reaper.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._reaper
+        async with self.save_lock:
+            items = list(self.items.values())
+        await asyncio.gather(*(item.kill() for item in items))
 
     def require_open(self) -> None:
         if self.closing:
             raise sessions.Closed()
 
+    def active(self, save_id: str) -> sessions.Session | None:
+        return next((item for item in self.items.values()
+                     if not item.closed and item.run_id.casefold() == save_id.casefold()), None)
+
     def require_inactive(self, save_id: str) -> None:
         self.require_open()
-        if any(item.run_id.casefold() == save_id.casefold() and not item.closed for item in self.items.values()):
+        if self.active(save_id) is not None:
             raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
 
 
@@ -124,7 +179,6 @@ def _synthesize_journey(body: dict) -> str:
     真生成器 Desktop/generate.py 依赖完整 Archipelago 运行时（worlds.sc2.slay_launcher），
     开发机上没有；而 /setup 的「开始游戏」在开发时必须走得通，所以这里给一条本地合成路径。
     """
-    import time
     import uuid
 
     runs = layout.saves_dir()
@@ -167,17 +221,10 @@ def make_app(fixtures: bool = False) -> web.Application:
         run_id = str(body.get("run") or "") or ("fixture" if use_fixtures else "")
         if not run_id:
             raise ValueError("缺少 run。")
-        async with pool.save_lock:
-            if use_fixtures:
-                pool.require_open()
-            else:
-                pool.require_inactive(run_id)
-            run_dir = save_archive.save_path(layout.saves_dir(), run_id)
-            if not use_fixtures and not (run_dir / "manifest.json").is_file():
-                raise FileNotFoundError(f"旅程不存在：{run_id}")
-            item = sessions.Session(sessions.new_id("s"), run_id, run_dir, body.get("slot") or None, use_fixtures)
-            await item.start()
-            pool.items[item.sid] = item
+        key = request.headers.get(RESUME_HEADER)
+        if key is not None and not re.fullmatch(r"[0-9a-f]{32}", key):
+            raise ValueError("会话续接键格式无效。")
+        item = await pool.open(run_id, body.get("slot") or None, use_fixtures, key)
         return json_response({"sid": item.sid, "port": request.transport.get_extra_info("sockname")[1]})
 
     @api
@@ -185,16 +232,8 @@ def make_app(fixtures: bool = False) -> web.Application:
         item = pool.get(request.match_info["sid"])
         after = int(request.query.get("after") or 0)
         timeout = min(max(int(request.query.get("timeout") or DEFAULT_TIMEOUT), 0), MAX_TIMEOUT) / 1000
-        # 有帧就立刻返回；没帧才挂起等推送（否则每次轮询都要白等一个 timeout）
-        frames = item.read(after)
-        if not frames:
-            with contextlib.suppress(asyncio.TimeoutError):
-                await asyncio.wait_for(item.changed.wait(), timeout)
-            frames = item.read(after)
-        if item.closed and not frames:
-            # 进程退出：先交出 closed 帧，之后一路 410（前端据此收会话）。
-            raise sessions.Closed()
-        return json_response({"next": item.next, "frames": frames})
+        batch = await item.poll(after, timeout)
+        return json_response({"next": item.next, "frames": batch})
 
     @api
     async def action(request: web.Request) -> web.Response:
@@ -386,48 +425,96 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_post("/api/sessions/{sid}/actions", action)
     app.router.add_delete("/api/sessions/{sid}", delete_session)
 
-    app.router.add_get("/", lambda r: serve(layout.dist_dir(), "index.html"))
+    dist = layout.dist_dir()
+    assets = layout.assets_dir()
+    runtime = layout.portable_root() / "Runtime"
+    audio_aliases = asset_aliases(dist / "audio")
+    stage_aliases = asset_aliases(dist / "commander-stage")
+    asset_fallback = (assets, asset_aliases(assets))
+    runtime_prefix = os.path.normcase("Archipelago/slay_assets/")
+    bundled_assets = runtime / "Archipelago" / "slay_assets"
+    bundled_asset_fallback = (bundled_assets, asset_aliases(bundled_assets))
+    runtime_aliases = {runtime_prefix + key: value for key, value in bundled_asset_fallback[1].items()}
+    theme = layout.theme_dir()
+    theme_fallback = (theme, asset_aliases(theme))
+    # Dist aliases refer to this package's Theme, including when SLAY_PORTABLE_ROOT is overridden.
+    bundled_theme = layout.REPO_RUNTIME / "Theme"
+    stage = dist / "commander-stage"
+    stage_local_aliases = asset_aliases(stage / "v1")
+    stage_local_fallback = (stage / "v1", {os.path.normcase("v1/") + key: value
+                                          for key, value in stage_local_aliases.items()})
+
+    app.router.add_get("/", lambda r: serve(dist, "index.html"))
     # 前端产物在 dist/static（vite 的 assetsDir），/static/<file> 要落到那一层
-    app.router.add_get("/static/{tail:.*}", lambda r: serve(layout.dist_dir() / "static", r.match_info["tail"]))
-    app.router.add_get("/theme/{tail:.*}", lambda r: serve(layout.theme_dir(), r.match_info["tail"]))
+    app.router.add_get("/static/{tail:.*}", lambda r: serve(dist / "static", r.match_info["tail"]))
+    app.router.add_get("/theme/{tail:.*}", lambda r: serve(theme, r.match_info["tail"], theme_fallback))
     # 3D 页面（stage.html / scene.html）的 importmap 写的是大写 /Theme/…；
     # 没有这条时它会掉进 SPA 回退拿到 index.html，浏览器报 "expected JavaScript module, got text/html"。
     # 走同一条 serve：文件在就给，不在就 404，让宿主进兜底。
-    app.router.add_get("/Theme/{tail:.*}", lambda r: serve(layout.theme_dir(), r.match_info["tail"]))
+    app.router.add_get("/Theme/{tail:.*}", lambda r: serve(theme, r.match_info["tail"], theme_fallback))
     # 预处理后的音频（scripts/prepare-audio.py → public/audio）：PCM s16le，浏览器直接吃
-    app.router.add_get("/audio/{tail:.*}", lambda r: serve(layout.dist_dir() / "audio", r.match_info["tail"]))
+    app.router.add_get("/audio/{tail:.*}", lambda r: serve(dist / "audio", r.match_info["tail"],
+                                                          (bundled_theme / "Music", audio_aliases)))
     # 指挥官 3D 舞台资产包（public/commander-stage → dist/commander-stage）。不挂这条的话 stage.html 会掉进
     # SPA 回退拿到 index.html，舞台页永远起不来（和上面 /Theme/、/Runtime/ 是同一类坑）。
-    app.router.add_get("/commander-stage/{tail:.*}", lambda r: serve(layout.dist_dir() / "commander-stage", r.match_info["tail"]))
+    app.router.add_get("/commander-stage/{tail:.*}", lambda r: serve(
+        stage, r.match_info["tail"], stage_local_fallback, (bundled_theme / "Commanders", stage_aliases)))
     # 运行时数据（3D 预览的 manifest 等）在 <root>/Runtime 下，基线用 runtime.Ap 直接读。
     # 不挂这条的话请求会掉进 SPA 回退拿到 index.html，前端 JSON.parse 抛 "Unexpected token '<'"。
-    app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(layout.portable_root() / "Runtime", r.match_info["tail"]))
+    app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(runtime, r.match_info["tail"], (bundled_assets, runtime_aliases)))
     # HomeMenu.cs:34 的版本号：根目录的 VERSION.txt（不经过 SPA 回退，否则拿到的是 index.html）
-    app.router.add_get("/VERSION.txt", lambda r: serve(layout.dist_dir(), "VERSION.txt"))
-    wiki = layout.REPO_RUNTIME / "Runtime" / "Archipelago" / "slay_assets" / "wiki"
-    app.router.add_get("/assets/wiki/{tail:.*}", lambda r: serve(wiki, r.match_info["tail"]))
-    app.router.add_get("/assets/{tail:.*}", lambda r: serve(layout.assets_dir(), r.match_info["tail"]))
+    app.router.add_get("/VERSION.txt", lambda r: serve(dist, "VERSION.txt"))
+    wiki = bundled_assets / "wiki"
+    wiki_aliases = {key.removeprefix(os.path.normcase("wiki/")): value
+                    for key, value in bundled_asset_fallback[1].items()
+                    if key.startswith(os.path.normcase("wiki/"))}
+    app.router.add_get("/assets/wiki/{tail:.*}", lambda r: serve(wiki, r.match_info["tail"], (bundled_assets, wiki_aliases)))
+    app.router.add_get("/assets/{tail:.*}", lambda r: serve(assets, r.match_info["tail"], asset_fallback))
     # SPA 回退：前端 BrowserRouter 的深链（/session/x/route）交给 index.html。
     # /api、/static、/theme、/assets 的未知路径返回 404，不进入回退分支。
     async def spa(request: web.Request) -> web.Response:
         if request.match_info["tail"].split("/", 1)[0] in ("api", "static", "theme", "assets"):
             raise web.HTTPNotFound()
-        return await serve(layout.dist_dir(), "index.html")
+        return await serve(dist, "index.html")
 
     app.router.add_get("/{tail:.*}", spa)
 
     async def cleanup(_: web.Application) -> None:
         await pool.close_all()
 
+    app.on_startup.append(pool.start_reaper)
     app.on_shutdown.append(cleanup)
     return app
 
 
-async def serve(root: Path, relative: str) -> web.Response:
-    """路径穿越在这里挡：拼接、resolve（会解开 .. 与链接）之后必须仍在 root 之内。"""
-    target = (root / relative.replace(BACKSLASH, "/")).resolve()
-    if not target.is_relative_to(root.resolve()) or not target.is_file():
+def asset_aliases(root: Path) -> dict[str, str]:
+    """Load the optional, per-tree manifest created by package-release.py."""
+    manifest = root / ".asset-aliases.json"
+    if not manifest.is_file():
+        return {}
+    aliases = json.loads(manifest.read_text(encoding="utf-8"))
+    return {os.path.normcase(key): value for key, value in aliases.items()}
+
+
+def static_target(root: Path, relative: str) -> Path:
+    """Both the requested and canonical paths must stay inside their own roots."""
+    target = (root / relative).resolve()
+    if not target.is_relative_to(root.resolve()) or target.name == ".asset-aliases.json":
         raise web.HTTPNotFound()
+    return target
+
+
+async def serve(root: Path, relative: str, *fallbacks: tuple[Path, dict[str, str]]) -> web.Response:
+    relative = relative.replace(BACKSLASH, "/")
+    target = static_target(root, relative)
+    if not target.is_file():
+        for canonical_root, aliases in fallbacks:
+            if canonical := aliases.get(os.path.normcase(relative)):
+                target = static_target(canonical_root, canonical)
+                break
+    if not target.is_file():
+        raise web.HTTPNotFound()
+    # Serve in place for relative imports. Use the file's MIME even for historical PNG URLs.
     suffix = target.suffix.lower()
     # **不使用系统 MIME 注册表**：有的机器把 .js 注册成 text/plain，浏览器会拒绝执行模块脚本
     # （"Expected a JavaScript module script but the server responded with text/plain"）。

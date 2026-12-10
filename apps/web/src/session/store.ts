@@ -15,8 +15,10 @@ export interface FrameState {
   /** 最新路由帧：没有它就没有星图（BridgeWindow.xaml.cs:92 切到 Route）。 */
   route: Frame | null;
   wallet: Wallet | null;
-  /** 最近 200 条控制台输出（BridgeWindow.xaml.cs:99 AppendConsole）。 */
+  /** 最近 650 条控制台输出（BridgeWindow.xaml.cs:99 AppendConsole）。 */
   console: string[];
+  /** 累计收到的控制台输出条数，reset 时保留以便游标继续推进。 */
+  consoleCount: number;
   /** 最近一条提示框内容（BridgeWindow.xaml.cs:111-113 ShowNotice）。 */
   notice: { message: string; seq: number } | null;
   /** 浮窗/场景类帧：按 event 归档的最近一帧。 */
@@ -29,7 +31,7 @@ export interface FrameState {
   connected: boolean;
 }
 
-const initial: FrameState = { route: null, wallet: null, console: [], notice: null, latest: {}, last: null, count: 0, connected: false };
+const initial: FrameState = { route: null, wallet: null, console: [], consoleCount: 0, notice: null, latest: {}, last: null, count: 0, connected: false };
 
 let state: FrameState = initial;
 const listeners = new Set<() => void>();
@@ -47,7 +49,7 @@ export const frames = {
     return state;
   },
   reset() {
-    state = initial;
+    state = { ...initial, consoleCount: state.consoleCount };
     emit();
   },
   setConnected(connected: boolean) {
@@ -72,6 +74,7 @@ export const frames = {
       ...state,
       latest,
       console: consoleLines,
+      consoleCount: state.consoleCount + (frame.event === "console" ? 1 : 0),
       notice,
       wallet,
       route: frame.event === "route" ? frame : state.route,

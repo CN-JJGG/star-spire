@@ -35,10 +35,11 @@ export default function MengskScreen() {
 
   /** 出图用：地址带 ?page=fiscal|policy 时进屏就要那一页的帧（正常游玩由底栏发动作）。 */
   useEffect(() => {
+    if (!state.connected) return;
     const page = new URLSearchParams(window.location.search).get("page");
     if (page === "fiscal") send({ action: "mengsk_fiscal" });
     else if (page === "policy") send({ action: "mengsk_policy" });
-  }, [send]);
+  }, [state.connected, send]);
 
   const page = latestMengskPage(state);
   const tab = page?.tab;

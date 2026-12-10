@@ -93,14 +93,16 @@ function DeveloperShop({
     if (closed.current) return;
     const request = ++serial;
     setBusy(true);
-    session.send({
+    void session.send({
       action: token ? "developer_buy" : "developer_shop",
       request,
       query: spec.current.query,
       group: spec.current.group,
       page: Math.max(0, target),
       ...(token ? { token } : {}),
-    } as unknown as Action);
+    } as unknown as Action).catch(() => {
+      if (!closed.current && request === serial) setBusy(false);
+    });
   };
   const fetchRef = useRef(fetchPage);
   fetchRef.current = fetchPage;

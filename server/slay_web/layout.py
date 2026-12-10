@@ -79,11 +79,13 @@ def dist_dir() -> Path:
 
 
 def theme_dir() -> Path:
-    return REPO_ROOT / "apps" / "web" / "public" / "theme"
+    public = REPO_ROOT / "apps" / "web" / "public" / "theme"
+    return public if public.is_dir() else portable_root() / "Theme"
 
 
 def assets_dir() -> Path:
-    return REPO_ROOT / "apps" / "web" / "public" / "assets"
+    public = REPO_ROOT / "apps" / "web" / "public" / "assets"
+    return public if public.is_dir() else ap_dir() / "slay_assets"
 
 
 def fixtures_dir() -> Path:

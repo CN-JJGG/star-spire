@@ -46,8 +46,8 @@ export default function FacilityScreen() {
 
   // Facility.cs:89 OpenFacility -> Send({action:"facility"})：进这一屏就先要一份快照。
   useEffect(() => {
-    send({ action: "facility" });
-  }, [send]);
+    if (state.connected) send({ action: "facility" });
+  }, [state.connected, send]);
 
   if (!frame) {
     return (

@@ -4,6 +4,7 @@
  */
 
 import { EFFECT_NAMES, EVENT_NAMES, ICON_NAMES } from "../../data/asset-index";
+import { runtimeAssetPath } from "../paths";
 
 export type CommanderId = "raynor" | "kerrigan" | "artanis" | "mengsk" | "stukov" | "dehaka";
 
@@ -268,6 +269,8 @@ export function itemArt(icon: string | null): string {
   if (hit) return "assets/" + hit.dir + "/" + hit.file;
   const event = name ? eventArt(name) : null;
   if (event) return event;
+  const runtimePath = runtimeAssetPath(local);
+  if (runtimePath) return runtimePath;
   // 索引里没有：照旧把缺前缀 / 外层路径归到 assets/，由 AssetImage 画占位并登记缺口
   const bare = isUrl ? "icons/" + name : local;
   if (bare.startsWith("assets/")) return bare;

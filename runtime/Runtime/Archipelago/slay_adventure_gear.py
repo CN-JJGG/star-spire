@@ -312,8 +312,11 @@ def catalog_entry(name):
 
 @lru_cache(maxsize=1024)
 def icon_path(name):
+    from slay_assets_resolver import asset_file
+
     authored=catalog_entry(name).get('icon')
-    if authored and (ASSETS/authored).is_file():return ASSETS/authored
+    if authored and (resolved := asset_file(ASSETS / authored)) is not None:
+        return resolved
     prefix,effect=split(name)
     report=json.loads((ASSETS/'adventure-art-sources.json').read_text('utf-8')) if (ASSETS/'adventure-art-sources.json').is_file() else []
     candidates=sorted(r['file'] for r in report if r.get('warcraft') and Path(r['file']).name.startswith('war3_btn') and (('potion' in r['file']) if prefix==POTION else any(key in r['file'] for key in ('amulet','ring','talisman'))))
