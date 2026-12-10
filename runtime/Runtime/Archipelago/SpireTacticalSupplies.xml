@@ -1,0 +1,758 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CBehaviorBuff id="SpireTacticalLife" parent="TimedLife">
+    <Duration value="60"/>
+    <MaxStackCount value="1"/>
+    <Name value="Slay/Tactical/Life"/>
+    <Tooltip value="Slay/PotionHelp/2815"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2815.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalHarvest">
+    <Duration value="60"/>
+    <Modification>
+      <ResourceHarvestTimeMultiplier index="Minerals" value="0.75"/>
+    </Modification>
+    <Name value="Slay/PotionName/2801"/>
+    <Tooltip value="Slay/PotionHelp/2801"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2801.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalFortified">
+    <Modification LifeArmorBonus="2"/>
+    <Name value="Slay/PotionName/2807"/>
+    <Tooltip value="Slay/PotionHelp/2807"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2807.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalAutoTurret">
+    <Modification AttackSpeedMultiplier="1.25">
+      <DamageDealtFraction index="Ranged" value="0.25"/>
+    </Modification>
+    <Name value="Slay/PotionName/2809"/>
+    <Tooltip value="Slay/PotionHelp/2809"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2809.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalMissileTurret">
+    <Modification AttackSpeedMultiplier="2">
+      <DamageDealtFraction index="Ranged" value="1"/>
+      <DamageDealtFraction index="Splash" value="1"/>
+    </Modification>
+    <Name value="Slay/PotionName/2816"/>
+    <Tooltip value="Slay/PotionHelp/2816"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2816.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalSmokeCover">
+    <Duration value="0.51"/>
+    <MaxStackCount value="1"/>
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.5">
+      <Kind index="Melee" value="0"/>
+      <Kind index="Ranged" value="1"/>
+      <Kind index="Spell" value="0"/>
+      <Kind index="Splash" value="0"/>
+    </DamageResponse>
+    <Name value="Slay/Tactical/Smoke"/>
+    <Tooltip value="Slay/PotionHelp/2808"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2808.dds"/>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="SpireTacticalSmokeApply">
+    <Behavior value="SpireTacticalSmokeCover"/>
+  </CEffectApplyBehavior>
+  <CEffectEnumArea id="SpireTacticalSmokeSearch">
+    <SearchFilters value="Player;Missile,Dead,Hidden,Invulnerable"/>
+    <AreaArray Radius="6" Effect="SpireTacticalSmokeApply"/>
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="SpireTacticalSmoke">
+    <WhichLocation Value="TargetPoint"/>
+    <InitialEffect value="SpireTacticalSmokeSearch"/>
+    <PeriodCount value="47"/>
+    <PeriodicPeriodArray value="0.25"/>
+    <PeriodicEffectArray value="SpireTacticalSmokeSearch"/>
+    <ExpireDelay value="0.25"/>
+  </CEffectCreatePersistent>
+  <CBehaviorBuff id="SpireTacticalScanArmor">
+    <Duration value="0.51"/>
+    <MaxStackCount value="1"/>
+    <Modification LifeArmorBonus="-3" ShieldArmorBonus="-3"/>
+    <Name value="Slay/Tactical/Scan"/>
+    <Tooltip value="Slay/PotionHelp/2805"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2805.dds"/>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="SpireTacticalScanApply">
+    <Behavior value="SpireTacticalScanArmor"/>
+  </CEffectApplyBehavior>
+  <CEffectEnumArea id="SpireTacticalScanSearch">
+    <SearchFilters value="Enemy;Missile,Dead,Invulnerable"/>
+    <AreaArray Radius="13" Effect="SpireTacticalScanApply"/>
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="SpireTacticalScan">
+    <WhichLocation Value="TargetPoint"/>
+    <RevealRadius value="13"/>
+    <RevealFlags index="Unfog" value="1"/>
+    <RevealFlags index="Detect" value="1"/>
+    <InitialEffect value="SpireTacticalScanSearch"/>
+    <PeriodCount value="99"/>
+    <PeriodicPeriodArray value="0.25"/>
+    <PeriodicEffectArray value="SpireTacticalScanSearch"/>
+    <ExpireDelay value="0.25"/>
+  </CEffectCreatePersistent>
+  <CValidatorUnitFilters id="SpireTacticalArmored">
+    <WhichUnit Value="Target"/>
+    <Filters value="Armored;"/>
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="SpireTacticalStructure">
+    <WhichUnit Value="Target"/>
+    <Filters value="Structure;"/>
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="SpireTacticalArmorTarget">
+    <Type value="Or"/>
+    <CombineArray value="SpireTacticalArmored"/>
+    <CombineArray value="SpireTacticalStructure"/>
+  </CValidatorCombine>
+  <CBehaviorBuff id="SpireTacticalAPAmmo">
+    <Duration value="25"/>
+    <MaxStackCount value="1"/>
+    <DamageResponse Location="Attacker" Chance="1" ModifyFraction="1.35">
+      <ValidatorArray value="SpireTacticalArmorTarget"/>
+    </DamageResponse>
+    <Name value="Slay/PotionName/2811"/>
+    <Tooltip value="Slay/PotionHelp/2811"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2811.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalDisrupted">
+    <Duration value="4"/>
+    <MaxStackCount value="1"/>
+    <Modification>
+      <StateFlags index="Stun" value="1"/>
+    </Modification>
+    <Name value="Slay/PotionName/2814"/>
+    <Tooltip value="Slay/PotionHelp/2814"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2814.dds"/>
+    <BehaviorCategories index="Stun" value="1"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireTacticalShield">
+    <Duration value="12"/>
+    <MaxStackCount value="1"/>
+    <DamageResponse Chance="1" ModifyFraction="0" ModifyLimit="150" ModifyMinimumDamage="1" Exhausted="SpireTacticalShieldBreak"/>
+    <Name value="Slay/PotionName/2817"/>
+    <Tooltip value="Slay/PotionHelp/2817"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2817.dds"/>
+  </CBehaviorBuff>
+  <CEffectRemoveBehavior id="SpireTacticalShieldBreak">
+    <BehaviorLink value="SpireTacticalShield"/>
+  </CEffectRemoveBehavior>
+  <CEffectDamage id="SpireTacticalBombDamage">
+    <Amount value="25"/>
+    <Kind value="Spell"/>
+  </CEffectDamage>
+  <CEffectDamage id="SpireTacticalBombDamageLight" parent="SpireTacticalBombDamage">
+    <Amount value="40"/>
+  </CEffectDamage>
+  <CEffectDamage id="SpireTacticalBombDamageArmored" parent="SpireTacticalBombDamage">
+    <Amount value="45"/>
+  </CEffectDamage>
+  <CEffectDamage id="SpireTacticalLaserDamage">
+    <Amount value="100"/>
+    <Kind value="Spell"/>
+  </CEffectDamage>
+  <CEffectDamage id="SpireTacticalLaserDamageArmored" parent="SpireTacticalLaserDamage">
+    <Amount value="200"/>
+  </CEffectDamage>
+  <CEffectDamage id="SpireTacticalLaserDamageStructure" parent="SpireTacticalLaserDamage">
+    <Amount value="50"/>
+  </CEffectDamage>
+  <CUnit id="SpireTacticalRepairDrone">
+    <Race value="Terr"/>
+    <LifeStart value="50"/>
+    <LifeMax value="50"/>
+    <PlaneArray index="Air" value="1"/>
+    <Collide index="Flying" value="0"/>
+    <Radius value="0.25"/>
+    <Height value="1.35"/>
+    <BehaviorArray Link="SpireTacticalLife"/>
+  </CUnit>
+  <CActorUnit id="SpireTacticalRepairDrone" parent="GenericUnitStandard" unitName="SpireTacticalRepairDrone">
+    <Model value="AP_HealingDrone"/>
+    <On Terms="UnitBirth.SpireTacticalRepairDrone" Send="Create"/>
+    <On Terms="UnitDeath.SpireTacticalRepairDrone" Send="Destroy"/>
+    <On Terms="UnitRemoval.SpireTacticalRepairDrone" Send="Destroy"/>
+  </CActorUnit>
+  <CEffectSet id="SpireTacticalMedFlash"/>
+  <CEffectCreatePersistent id="SpireTacticalRepairFlash">
+    <WhichLocation Value="TargetUnit"/>
+    <ExpireDelay value="0.45"/>
+  </CEffectCreatePersistent>
+  <CEffectSet id="SpireTacticalRecallOut"/>
+  <CEffectSet id="SpireTacticalRecallIn"/>
+  <CEffectCreatePersistent id="SpireTacticalEMP">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CEffectSet id="SpireTacticalBombImpact"/>
+  <CEffectLaunchMissile id="SpireTacticalBombRocket">
+    <LaunchLocation Value="CasterUnit"/>
+    <ImpactLocation Value="TargetPoint"/>
+    <ImpactEffect value="AP_Dummy"/>
+    <Movers Link="AP_BacklashRocketsLMWeapon"/>
+    <AmmoUnit value="AP_Banshee_BlackOpsAirstrikeFakeAttackWeapon"/>
+  </CEffectLaunchMissile>
+  <CActorAction id="SpireTacticalBombRocket" parent="GenericAttack" effectLaunch="SpireTacticalBombRocket">
+    <LaunchAttachQuery Methods="AMPatternBanshee"/>
+    <LaunchAssets Sound="AP_Banshee_BlackOps_Airstrike_Launch"/>
+    <ImpactPointSiteOps Ops="SOpTargetPoint SOpShadow"/>
+  </CActorAction>
+  <CEffectSet id="SpireTacticalPrepare"/>
+  <CModel id="SpireTacticalSmokeModel" parent="PersistentSpellFX">
+    <Model value="Assets\Effects\Terran\SmokeAOE\SmokeAOE.m3"/>
+  </CModel>
+  <CActorModel id="SpireTacticalSmokeVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="SpireTacticalSmokeModel"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalSmoke.Start" Send="Create"/>
+    <On Terms="Effect.SpireTacticalSmoke.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalSmokeRing"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalSmokeRing"/>
+    <On Terms="ActorCreation" Send="SetScale 1.5,1.5,1.0"/>
+  </CActorModel>
+  <CActorModel id="SpireTacticalScanVisual" parent="ModelAnimationStyleContinuous">
+    <On Terms="Effect.SpireTacticalScan.Start" Send="Create"/>
+    <On Terms="Effect.SpireTacticalScan.Stop" Send="AnimBracketStop BSD"/>
+    <Model value="ScannerSweepModel"/>
+    <HostSiteOps Ops="SOpShadow"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalScanRing"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalScanRing"/>
+  </CActorModel>
+  <CActorSound id="SpireTacticalScanSound" parent="SoundContinuous">
+    <On Terms="Effect.SpireTacticalScan.Start" Send="Create"/>
+    <On Terms="Effect.SpireTacticalScan.Stop" Send="Destroy"/>
+    <Sound value="OrbitalCommand_ScannerSweep"/>
+    <HostSiteOps Ops="SOpShadow"/>
+  </CActorSound>
+  <CActorModel id="SpireTacticalMedFlashVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_MedicHealModel"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalMedFlash.Start" Send="Create"/>
+  </CActorModel>
+  <CActorSound id="SpireTacticalMedFlashSound" parent="SoundOneShot">
+    <Sound value="AP_SOA_RepairBeamStart"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalMedFlash.Start" Send="Create"/>
+  </CActorSound>
+  <CActorModel id="SpireTacticalRepairFlashVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_NanoRepairBeamImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalRepairFlash.Start" Send="Create"/>
+  </CActorModel>
+  <CActorModel id="SpireTacticalRecallOutVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_ArbiterMPRecallingImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalRecallOut.Start" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetScale 2.333333,2.333333,1.0"/>
+  </CActorModel>
+  <CActorSound id="SpireTacticalRecallOutSound" parent="SoundOneShot">
+    <Sound value="AP_ArbiterMP_RecallStart"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalRecallOut.Start" Send="Create"/>
+  </CActorSound>
+  <CActorModel id="SpireTacticalRecallInVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_ArbiterMPRecalledImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalRecallIn.Start" Send="Create"/>
+  </CActorModel>
+  <CActorSound id="SpireTacticalRecallInSound" parent="SoundOneShot">
+    <Sound value="AP_ArbiterMP_RecallEnd"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalRecallIn.Start" Send="Create"/>
+  </CActorSound>
+  <CActorModel id="SpireTacticalEMPVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="APRogueMS_EdictEMPWave"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalEMP.Start" Send="Create"/>
+    <On Terms="ActorCreation" Send="AnimPlay Death Death"/>
+    <On Terms="ActorCreation" Send="SetScale 0.888889,0.888889,1.0"/>
+    <On Terms="AnimDone; AnimName Death" Send="Destroy"/>
+  </CActorModel>
+  <CActorSound id="SpireTacticalEMPSound" parent="SoundOneShot">
+    <Sound value="AP_ScienceVesselSCBWEMPShockwave@Impact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalEMP.Start" Send="Create"/>
+  </CActorSound>
+  <CActorModel id="SpireTacticalBombImpactVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_BansheeCarpetBombImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalBombImpact.Start" Send="Create"/>
+  </CActorModel>
+  <CActorSound id="SpireTacticalBombImpactSound" parent="SoundOneShot">
+    <Sound value="AP_BansheeCarpetBombImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalBombImpact.Start" Send="Create"/>
+  </CActorSound>
+  <CActorSound id="SpireTacticalPrepareSound" parent="SoundOneShot">
+    <Sound value="AP_Barracks_DropPodFall"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalPrepare.Start" Send="Create"/>
+  </CActorSound>
+  <CActorModel id="SpireTacticalDisruptedVisual" parent="ModelAddition">
+    <Model value="AP_GhostMengskEMPStunned"/>
+    <Host Subject="_Unit"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Behavior.SpireTacticalDisrupted.On" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetScale 0.65,0.65,0.65"/>
+    <On Terms="Behavior.SpireTacticalDisrupted.Off" Send="Destroy"/>
+    <On Terms="UnitDeath" Send="Destroy"/>
+  </CActorModel>
+  <CActorModel id="SpireTacticalShieldVisual" parent="ModelAddition">
+    <Model value="AP_DefensiveMatrixModel"/>
+    <Host Subject="_Unit"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Behavior.SpireTacticalShield.On" Send="Create"/>
+    <On Terms="Behavior.SpireTacticalShield.Off" Send="Destroy"/>
+    <On Terms="UnitDeath" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetScale 0.35,0.35,0.35"/>
+  </CActorModel>
+  <CBehaviorBuff id="SpireTacticalShieldControl">
+    <Duration value="12"/>
+    <MaxStackCount value="1"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <BehaviorCategoriesDisable index="Stun" value="1"/>
+      <StateFlags index="Unstoppable" value="1"/>
+      <BehaviorLinkDisableArray value="AP_MagrailStun1Sec"/>
+      <BehaviorLinkDisableArray value="AP_UltrasonicPulseStun"/>
+      <BehaviorLinkDisableArray value="AP_YoinkEnemyStun"/>
+      <BehaviorLinkDisableArray value="AP_GrapplePullEnemyStun"/>
+      <BehaviorLinkDisableArray value="AP_PopStun"/>
+      <BehaviorLinkDisableArray value="SlayCoopPullStun"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CUnit id="SpireTacticalBomber">
+    <Race value="Terr"/>
+    <PlaneArray index="Air" value="1"/>
+    <Height value="18"/>
+    <LifeStart value="1"/>
+    <LifeMax value="1"/>
+    <Sight value="0"/>
+    <Speed value="8.5"/>
+    <Acceleration value="12"/>
+    <TurningRate value="720"/>
+    <Mover value="Fly"/>
+    <Collide index="Flying" value="0"/>
+    <FlagArray index="Invulnerable" value="1"/>
+    <FlagArray index="Unselectable" value="1"/>
+    <FlagArray index="Unclickable" value="1"/>
+    <FlagArray index="Untargetable" value="1"/>
+    <FlagArray index="NoScore" value="1"/>
+  </CUnit>
+  <CActorUnit id="SpireTacticalBomber" parent="GenericUnitBase" unitName="SpireTacticalBomber">
+    <Model value="SpireTacticalBansheeModel"/>
+    <On Terms="UnitBirth.SpireTacticalBomber" Send="Create"/>
+    <On Terms="ActorCreation" Send="AnimPlay AirEntry Birth 0 -1 -1 1.25 AsDuration"/>
+    <On Terms="UnitDeath.SpireTacticalBomber" Send="Destroy"/>
+    <On Terms="UnitRemoval.SpireTacticalBomber" Send="Destroy"/>
+    <StatusBarFlags index="Life" value="0"/>
+    <StatusBarFlags index="Shields" value="0"/>
+    <StatusBarFlags index="Energy" value="0"/>
+  </CActorUnit>
+  <CUnit id="SpireTacticalLaser">
+    <Race value="Terr"/>
+    <PlaneArray index="Air" value="1"/>
+    <Height value="0"/>
+    <LifeStart value="1"/>
+    <LifeMax value="1"/>
+    <Sight value="0"/>
+    <Speed value="2.15"/>
+    <Acceleration value="12"/>
+    <TurningRate value="720"/>
+    <Mover value="Fly"/>
+    <Collide index="Flying" value="0"/>
+    <FlagArray index="Invulnerable" value="1"/>
+    <FlagArray index="Unselectable" value="1"/>
+    <FlagArray index="Unclickable" value="1"/>
+    <FlagArray index="Untargetable" value="1"/>
+    <FlagArray index="NoScore" value="1"/>
+  </CUnit>
+  <CActorUnit id="SpireTacticalLaser" parent="GenericUnitBase" unitName="SpireTacticalLaser">
+    <Model value="Invisible"/>
+    <On Terms="UnitBirth.SpireTacticalLaser" Send="Create"/>
+    <On Terms="UnitDeath.SpireTacticalLaser" Send="Destroy"/>
+    <On Terms="UnitRemoval.SpireTacticalLaser" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="Create APRogueMS_LaserColumnVisual"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalLaserCharge"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalLaserLoop"/>
+    <On Terms="ActorDestruction" Target="APRogueMS_LaserColumnVisual" Send="Destroy"/>
+    <On Terms="ActorDestruction" Target="SpireTacticalLaserLoop" Send="Destroy"/>
+    <StatusBarFlags index="Life" value="0"/>
+    <StatusBarFlags index="Shields" value="0"/>
+    <StatusBarFlags index="Energy" value="0"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalLaserRange"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLaserRange"/>
+  </CActorUnit>
+  <CActorSound id="SpireTacticalLaserCharge" parent="SoundOneShot">
+    <Sound value="Battlecruiser_YamatoAttackChargeUp"/>
+    <Host Subject="_Unit"/>
+  </CActorSound>
+  <CActorSound id="SpireTacticalLaserLoop" parent="SoundContinuous">
+    <Sound value="AP_LaserDrillTripodBeamSound"/>
+    <Host Subject="_Unit"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireTacticalLaserPulse">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireTacticalLaserImpact" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DrakkenLaserDrillMWeaponImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpireTacticalLaserPulse.Start" Send="Create"/>
+    <On Terms="ActorCreation" Send="AnimPlay Birth Birth"/>
+    <On Terms="AnimDone; AnimName Birth" Send="Destroy"/>
+  </CActorModel>
+  <CActorUnit id="AP_SiegeBreakerSieged">
+    <On Terms="Behavior.SpireTacticalLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_SiegeBreaker">
+    <On Terms="Behavior.SpireTacticalLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_MissileTurret">
+    <On Terms="Behavior.SpireTacticalLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_AutoTurret">
+    <On Terms="Behavior.SpireTacticalLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_MULE">
+    <On Terms="Behavior.SpireTacticalLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorSplat id="SpireTacticalBombExitPreview">
+    <Model value="TerranAOECursorSplat"/>
+    <Layer value="AOELayer"/>
+    <HoldTime value="-1"/>
+    <FadeOut value="0"/>
+    <FogVisibility value="Visible"/>
+    <On Terms="ActorCreation" Send="SetScale 0.45"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+  </CActorSplat>
+  <CActorQuad id="SpireTacticalBombPreviewFixed">
+    <Aliases value="_GuideVisual"/>
+    <Quad value="-0.5,-0.5,0.5,0.5"/>
+    <Width value="6"/>
+    <Height value="14"/>
+    <LaunchActor value="GuideVisualQuadLaunch"/>
+    <CenterActor value="GuideVisualQuadCenter"/>
+    <ImpactActor value="GuideVisualQuadImpact"/>
+    <On Terms="ActorDestruction" Target="_GuideQuadSegment" Send="AnimBracketStop BSD"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+  </CActorQuad>
+  <CActorSiteOpRotationExplicit id="SpireTacticalBombPreviewEast">
+    <Forward value="1,0,0"/>
+    <Up value="0,0,1"/>
+  </CActorSiteOpRotationExplicit>
+  <CActorSiteOpLocalOffset id="SpireTacticalBombPreviewNorthOffset">
+    <LocalOffset value="-6,0,0"/>
+  </CActorSiteOpLocalOffset>
+  <CActorSiteOpLocalOffset id="SpireTacticalBombPreviewSouthOffset">
+    <LocalOffset value="6,0,0"/>
+  </CActorSiteOpLocalOffset>
+  <CActorQuad id="SpireTacticalBombPreview" parent="SpireTacticalBombPreviewFixed">
+    <HostSiteOps Ops="SOpCursor SpireTacticalBombPreviewEast"/>
+  </CActorQuad>
+  <CActorQuad id="SpireTacticalBombPreviewNorth" parent="SpireTacticalBombPreview">
+    <HostSiteOps Ops="SOpCursor SpireTacticalBombPreviewEast SpireTacticalBombPreviewNorthOffset"/>
+  </CActorQuad>
+  <CActorQuad id="SpireTacticalBombPreviewSouth" parent="SpireTacticalBombPreview">
+    <HostSiteOps Ops="SOpCursor SpireTacticalBombPreviewEast SpireTacticalBombPreviewSouthOffset"/>
+  </CActorQuad>
+  <CActorRange id="SpireTacticalScanRing">
+    <Host Subject="SpireTacticalScanVisual"/>
+    <Range value="13"/>
+    <Icon value="Assets\Textures\ScannerSweepRadius_Diffuse.dds"/>
+    <IconArcLength value="0.75"/>
+  </CActorRange>
+  <CActorBeamSimple id="SpireTacticalRepairBeam" parent="BeamSimpleAnimationStyleContinuous">
+    <Model value="AP_NanoRepairBeam"/>
+    <HostForProps Subject="_Unit" Scope="Caster" Actor="Find"/>
+    <HostLaunch Subject="_Unit" Scope="Caster" Actor="Find"/>
+    <HostImpact Subject="_Unit" Scope="Target" Actor="Find"/>
+    <HostLaunchSiteOps Ops="SOpAttachCenter"/>
+    <HostImpactSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.SpireTacticalRepairFlash.Start" Send="Create"/>
+    <On Terms="Effect.SpireTacticalRepairFlash.Stop" Send="Destroy"/>
+  </CActorBeamSimple>
+  <CActorRange id="SpireTacticalSmokeRing">
+    <Host Subject="SpireTacticalSmokeVisual"/>
+    <Range value="6"/>
+    <Icon value="Assets\Textures\ScannerSweepRadius_Diffuse.dds"/>
+    <IconArcLength value="1"/>
+  </CActorRange>
+  <CEffectCreatePersistent id="SpireTacticalEvacRing">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="1.4"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireTacticalEvacAreaAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_ArbiterMPRecallingImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalEvacRing.Start" Send="Create"/>
+    <On Terms="Effect.SpireTacticalEvacRing.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetOpacity 0"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalEvacRing"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalEvacRing"/>
+  </CActorModel>
+  <CActorRange id="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalEvacAreaAnchor"/>
+    <Range value="7"/>
+    <Icon value="Assets\Textures\ScannerSweepRadius_Diffuse.dds"/>
+    <IconArcLength value="1"/>
+  </CActorRange>
+  <CModel id="SpireTacticalBansheeModel" parent="Unit">
+    <Model value="Assets\Units\Terran\Banshee\Banshee.m3"/>
+  </CModel>
+  <CUpgrade id="SpireTacticalExtraInfantryWeapons" parent="AP_BaseTerranInfantryWeapons">
+    <MaxLevel value="255"/>
+    <Name value="Slay/PotionName/2818"/>
+    <EffectArray Reference="Effect,APRogueIM_SonicTrooperWeaponDamage,Amount" Value="1"/>
+    <EffectArray Reference="Effect,APRogueIM_MengskHERCWeaponDamage,Amount" Value="1"/>
+    <EffectArray Reference="Weapon,APRogueIM_SonicCannon,Level" Value="1"/>
+    <EffectArray Reference="Weapon,APRogueIM_MengskHercShoot,Level" Value="1"/>
+    <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,Amount" Value="1"/>
+    <EffectArray Reference="Effect,APRogueIM_SniperRifleDamage,AttributeBonus[Light]" Value="1"/>
+    <EffectArray Reference="Weapon,APRogueIM_SniperRifle,Level" Value="1"/>
+    <EffectArray Reference="Weapon,AP_RG_FirebatMengsk,Level" Value="1"/>
+    <EffectArray Reference="Weapon,AP_RG_FirebatMengskBlazefireFlamethrower,Level" Value="1"/>
+    <EffectArray Reference="Effect,AP_RG_FirebatMengskBlazefireShotgunDamage,Amount" Value="1"/>
+    <EffectArray Reference="Effect,AP_RG_FirebatMengskDamage,Amount" Value="1"/>
+    <EffectArray Reference="Weapon,AP_RG_HercMengskWeapon,Level" Value="1"/>
+    <EffectArray Reference="Effect,AP_RG_HERCMengskWeaponDamage,Amount" Value="2"/>
+    <EffectArray Reference="Weapon,APRogueIG_TrooperSonicDisruptionGun,Level" Value="1"/>
+    <EffectArray Reference="Effect,APRogueIG_TrooperMengskSonicGunDamage,Amount" Value="1"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraInfantryArmors" parent="AP_BaseTerranInfantryArmors">
+    <MaxLevel value="255"/>
+    <Name value="Slay/PotionName/2818"/>
+    <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_DominionSonicTrooper,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_DominionVanguardTrooper,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_DominionSniperTrooper,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_FirebatMengsk,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_FirebatMengsk,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_HERCMengsk,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_HERCMengsk,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIG_TrooperMengskSonicGun,LifeArmorLevel" Value="1"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraVehicleWeapons" parent="AP_BaseTerranVehicleWeapons">
+    <MaxLevel value="255"/>
+    <Name value="Slay/PotionName/2818"/>
+    <EffectArray Reference="Weapon,AP_RG_DiamondbackMengsk,Level" Value="1"/>
+    <EffectArray Reference="Effect,AP_RG_DiamondbackMengskDamage,Amount" Value="2"/>
+    <EffectArray Reference="Effect,AP_RG_DiamondbackMengskDamage,AttributeBonus[Armored]" Value="2"/>
+    <EffectArray Reference="Weapon,AP_RG_WarhoundMengsk,Level" Value="1"/>
+    <EffectArray Reference="Weapon,AP_RG_WarHoundMengskMelee,Level" Value="1"/>
+    <EffectArray Reference="Effect,AP_RG_WarhoundMengsk,Amount" Value="2"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraVehicleArmors" parent="AP_BaseTerranVehicleArmors">
+    <MaxLevel value="255"/>
+    <Name value="Slay/PotionName/2818"/>
+    <EffectArray Reference="Unit,AP_RG_DiamondbackMengsk,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_DiamondbackMengsk,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_WarhoundMengsk,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,AP_RG_WarhoundMengsk,LifeArmorLevel" Value="1"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraShipWeapons" parent="AP_BaseTerranShipWeapons">
+    <MaxLevel value="255"/>
+    <Name value="Slay/PotionName/2818"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraShipArmors" parent="AP_BaseTerranShipArmors">
+    <MaxLevel value="255"/>
+    <Name value="Slay/PotionName/2818"/>
+    <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_RavenMengsk,LifeArmor" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmorLevel" Value="1"/>
+    <EffectArray Reference="Unit,APRogueIM_RavenMengskSieged,LifeArmor" Value="1"/>
+  </CUpgrade>
+  <CEffectCreatePersistent id="SpireTacticalEMPRange">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="1.5"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireTacticalEMPRangeAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="Invisible"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireTacticalEMPRange.Start" Send="Create"/>
+    <On Terms="Effect.SpireTacticalEMPRange.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="Create SpireTacticalEMPRangeOutline"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalEMPRangeOutline"/>
+  </CActorModel>
+  <CActorRange id="SpireTacticalEMPRangeOutline" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalEMPRangeAnchor"/>
+    <Range value="8"/>
+  </CActorRange>
+  <CActorRange id="SpireTacticalLaserRange" parent="SpireTacticalEvacRing">
+    <Host Subject="_Unit"/>
+    <Range value="3"/>
+  </CActorRange>
+  <CActorSplat id="SpireTacticalCursorSplat">
+    <Model value="TerranAOECursorSplat"/>
+    <FogVisibility value="Visible"/>
+    <HoldTime value="-1"/>
+    <FadeIn value="0"/>
+    <FadeOut value="0"/>
+    <Layer value="AOELayer"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSplat>
+  <CActorSite id="SpireTacticalLiveRangeSite3">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange3"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange3"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange3" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite3"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="3"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite6">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange6"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange6"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange6" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite6"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="6"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite7">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange7"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange7"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange7" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite7"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="7"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite8">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange8"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange8"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange8" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite8"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="8"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite9">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange9"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange9"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange9" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite9"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="9"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite10">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange10"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange10"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange10" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite10"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="10"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite13">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange13"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange13"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange13" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite13"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="13"/>
+    <IconScale value="1.4,1.4"/>
+  </CActorRange>
+  <CActorSplat id="SpireTacticalNukeCursorSplat" parent="SpireTacticalCursorSplat">
+    <Model value="nukeCursorSplat"/>
+  </CActorSplat>
+  <CActorSplat id="SpireTacticalScanCursorSplat" parent="SpireTacticalCursorSplat">
+    <Model value="ScannerSweepCursorSplat"/>
+  </CActorSplat>
+  <CActorSplat id="SpireTacticalRecallCursorSplat" parent="SpireTacticalCursorSplat">
+    <Model value="ProtossAOECursorSplat"/>
+  </CActorSplat>
+  <CActorSplat id="SpireTacticalZergCursorSplat" parent="SpireTacticalCursorSplat">
+    <Model value="ZergAOECursorSplat"/>
+  </CActorSplat>
+  <CActorSplat id="SpireTacticalZergDropCursorSplat" parent="SpireTacticalCursorSplat">
+    <Model value="AP_KerriganDropPodsCursorSplat"/>
+  </CActorSplat>
+
+  <CActorSplat id="SpireSpearCursor" parent="SpireTacticalCursorSplat">
+    <Model value="AP_SOA_MouseCursor"/>
+  </CActorSplat>
+  <CActorSplat id="SpireSpearTemporalCursor" parent="SpireTacticalCursorSplat">
+    <Model value="AP_VoidProtossAOECursorSplat"/>
+  </CActorSplat>
+  <CActorSplat id="SpireSpearRecallCursor" parent="SpireTacticalCursorSplat">
+    <Model value="AP_SOA_MassRecallCursor"/>
+    <On Terms="ActorCreation" Send="Create AP_SOA_MassRecallCursor_Energy"/>
+    <On Terms="ActorDestruction" Target="AP_SOA_MassRecallCursor_Energy" Send="Destroy"/>
+  </CActorSplat>
+  <CActorQuad id="SpireSpearLanceGuide" parent="SpireTacticalBombPreviewFixed">
+    <Width value="2"/>
+    <Height value="11"/>
+  </CActorQuad>
+  <CActorSite id="SpireTacticalLiveRangeSite1">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange1"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange1"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange1" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite1"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="1"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite35">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange35"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange35"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange35" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite35"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="3.5"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite5">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange5"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange5"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange5" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite5"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="5"/>
+  </CActorRange>
+  <CActorSite id="SpireTacticalLiveRangeSite12">
+    <On Terms="ActorCreation" Send="Create SpireTacticalLiveRange12"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireTacticalLiveRange12"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+    <HostSiteOps Ops="SOpCursor"/>
+  </CActorSite>
+  <CActorRange id="SpireTacticalLiveRange12" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireTacticalLiveRangeSite12"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="12"/>
+  </CActorRange>
+</Catalog>

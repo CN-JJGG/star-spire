@@ -26,6 +26,16 @@ export interface WalletFrame extends FrameBase {
   creditFloor: number;
 }
 
+interface SupportStatus {
+  support: GearSlot[];
+  unclaimed: number;
+  gearEnabled: boolean;
+}
+
+export interface SupportFrame extends FrameBase, SupportStatus {
+  event: "support";
+}
+
 /** route_view.py:45-52 —— 星图节点，键名逐个照 chart.append(dict(...)) 抄。 */
 export interface ChartNode {
   id: number;
@@ -46,7 +56,7 @@ export interface ChartNode {
 }
 
 /** session.py:394-407 —— report_snapshot() 的整帧；这些键全在同一个 dict(...) 里，无一可选。 */
-export interface RouteFrame extends FrameBase {
+export interface RouteFrame extends FrameBase, SupportStatus {
   event: "route";
   /** facility.py:19-21 —— "dehaka"，否则 recruitment_id(...)（六指挥官之一）。 */
   commander: string;
@@ -68,10 +78,7 @@ export interface RouteFrame extends FrameBase {
   viewAct: number | null;
   sectors: { id: number; name: string; enabled: boolean }[];
   sector: string;
-  support: GearSlot[];
   pending: GearSlot[];
-  unclaimed: number;
-  gearEnabled: boolean;
   outdated: boolean;
   /** session.py:404 —— getattr(ctx, "slay_data_issue", "")。 */
   dataIssue: string;
@@ -679,6 +686,7 @@ export type UnknownFrame = FrameBase & Dict;
 export type Frame =
   | RouteFrame
   | WalletFrame
+  | SupportFrame
   | ChoicesFrame
   | BriefingFrame
   | FacilityFrame

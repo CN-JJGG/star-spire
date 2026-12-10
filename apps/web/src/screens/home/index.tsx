@@ -54,7 +54,6 @@ export default function HomeScreen() {
   const effects = useDisplay().effects && motion.enabled;
   const [changelog, setChangelog] = useState<ChangelogRow[] | null>(null);
   const [version, setVersion] = useState("");
-  const edition = version ? `王枫支版 · v${version}` : "王枫支版";
   const [opacity, setOpacity] = useState(1);
   const [bodyOpacity, setBodyOpacity] = useState(1);
 
@@ -450,7 +449,7 @@ export default function HomeScreen() {
               className="ss-home-console"
               style={{ height: m.consoleHeight }}
               title={pageTitle}
-              meta={edition}
+              meta={version ? `v${version}` : undefined}
             >
               <div
                 className="ss-home-console__body"
@@ -522,7 +521,7 @@ export default function HomeScreen() {
           )}
         </div>
 
-        <div className="ss-home__foot">{edition}</div>
+        {version && <div className="ss-home__foot">v{version}</div>}
       </HudProvider>
     </div>
   );

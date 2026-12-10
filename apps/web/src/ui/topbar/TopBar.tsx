@@ -1,8 +1,8 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { BookOpen, Compass, Gift, Menu, ScrollText, Settings, Volume2, VolumeX } from "lucide-react";
 import { useSession } from "../../session/client";
-import { useWallet } from "../../session/store";
-import type { RouteFrame } from "../../protocol/frames";
+import { useSupport, useWallet } from "../../session/store";
+import type { GearSlot, RouteFrame } from "../../protocol/frames";
 import { accentOf } from "../../screens/setup/data";
 import { AssetImage } from "../AssetImage";
 import { pub } from "../paths";
@@ -124,6 +124,7 @@ export function Hud({
   const send = useSession().send;
   const skin = SKIN_OF[frame.commander];
   const wallet = useWallet() ?? frame;
+  const gear = useSupport() ?? frame;
   const negative = wallet.credits < 0;
   const floor = wallet.creditFloor;
   const tip = floor < 0 ? `当前军费：${wallet.credits}｜透支底线：${floor} 军费` : null;
@@ -192,13 +193,13 @@ export function Hud({
           </TopBarButton>
         ) : null}
         {/* RouteHud.cs:83 StoredGear —— 待领取 N，只在有存货时出现；点开走 stored */}
-        {frame.unclaimed > 0 ? (
+        {gear.unclaimed > 0 ? (
           <TopBarButton tone="gold" icon={<Gift {...ICON} />} onClick={() => send({ action: "stored" })}>
-            {`待领取 ${frame.unclaimed}`}
+            {`待领取 ${gear.unclaimed}`}
           </TopBarButton>
         ) : null}
         {/* RouteHud.cs:81 GearHud —— gearEnabled 关掉时整条支援栏隐藏 */}
-        {frame.gearEnabled ? <SupportStrip frame={frame} onInventory={onInventory} /> : null}
+        {gear.gearEnabled ? <SupportStrip entries={gear.support ?? []} onInventory={onInventory} /> : null}
         <span className="ss-tb__sep" aria-hidden />
         <div className="ss-tb__tools" role="group" aria-label="启动器工具">
           <TopBarButton icon={muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />} onClick={onAudio} disabled={!onAudio}>
@@ -217,8 +218,7 @@ export function Hud({
 }
 
 /** RouteHud.cs:109-132 DrawSupport —— 「支援 n/6」+ 六个 34×34 小格 */
-function SupportStrip({ frame, onInventory }: { frame: RouteFrame; onInventory?: () => void }) {
-  const entries = frame.support ?? [];
+function SupportStrip({ entries, onInventory }: { entries: GearSlot[]; onInventory?: () => void }) {
   return (
     <div className="ss-tb__gear">
       <span className="ss-tb__gear-label">{`支援 ${entries.length}/6`}</span>

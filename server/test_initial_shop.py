@@ -48,6 +48,61 @@ class InitialShopStockTest(unittest.TestCase):
         self.rules._persist_state.assert_not_called()
         self.assertEqual(self.shop.quotes, {})
 
+    def test_tactical_supplies_can_render_in_both_shop_languages(self):
+        from slay_adventure_gear import effect_description
+        from slay_tactical_supplies import gear_entries
+
+        for effect, row in gear_entries():
+            for index, locale in enumerate(("enUS", "zhCN")):
+                with self.subTest(effect=effect, locale=locale), patch(
+                    "slay_adventure_gear.lang", side_effect=lambda *text: text[index]
+                ):
+                    rendered = effect_description(self.rules, "potion::" + effect)
+                    self.assertEqual(rendered, row["description"][locale])
+
+
+    def test_tactical_support_shop_filters_races_and_commander(self):
+        from slay_adventure_gear import available_catalog, gear_race_allowed
+        from slay_tactical_supplies import gear_entries
+
+        for races, commander, expected in (
+            (["terran"], None, {"terran"}),
+            (["zerg"], None, {"zerg"}),
+            (["protoss"], None, {"protoss"}),
+            (["terran", "zerg"], None, {"terran", "zerg"}),
+            (["terran", "zerg", "protoss"], "kerrigan", {"zerg"}),
+            (["terran", "zerg", "protoss"], "mengsk", {"terran"}),
+            (["terran", "zerg", "protoss"], "artanis", {"protoss"}),
+            (["terran", "zerg"], "stukov", {"terran", "zerg"}),
+        ):
+            ctx = SimpleNamespace(slay_config={
+                "game_mode": "adventure" if commander else "standard",
+                "commander_mode": bool(commander), "commander_id": commander,
+                "enable_potions": True, "races": races,
+            })
+            offers = available_catalog(ctx, "potion")
+            for effect, row in gear_entries():
+                allowed = bool(expected.intersection(row["relic_races"]))
+                with self.subTest(races=races, commander=commander, effect=effect):
+                    self.assertEqual(effect in offers, allowed)
+                    self.assertEqual(gear_race_allowed(ctx, row["native_consumable"]), allowed)
+
+    def test_incompatible_saved_support_stays_owned_but_is_not_sent_to_battle(self):
+        from slay_battle_potions import native_slots
+
+        self.ctx.slay_config = {"enable_potions": True, "races": ["terran"]}
+        self.rules.POTION_CAPACITY = 6
+        data = {
+            "support": ["tactical_2821", "tactical_2801"],
+            "combat_slots": [{"effect": "tactical_2821", "serial": 9}],
+        }
+        with patch("slay_adventure_gear.gear", return_value=data):
+            slots = native_slots(self.rules, self.ctx)
+            self.assertEqual([slot["id"] for slot in slots], ["slay_potion::2801"])
+            self.assertIn("tactical_2821", data["support"])
+            self.ctx.slay_config["races"] = ["zerg"]
+            self.assertEqual(native_slots(self.rules, self.ctx), [{"id": "slay_potion::2821", "serial": 9}])
+
 
 if __name__ == "__main__":
     unittest.main()

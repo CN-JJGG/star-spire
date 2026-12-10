@@ -62,6 +62,12 @@ cd server && python -m slay_web --fixtures --port 8770
 
 开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
 
+### Windows 分发包
+
+在仓库根目录运行 `python scripts/package-release.py`，脚本会重建前端和启动器，生成 `release/star-spire-win-x64.zip`，并用包内 Python 验证 HTTP 服务、离线回放和静态资源。已有最新构建产物时，可加 `--no-build`。
+
+分发包排除本地存档、配置和日志。正式游玩仍需安装星际争霸 II 及配套地图和模组。
+
 ### 两种后端模式
 
 | 模式 | 命令 | 需要什么 | 能做什么 |

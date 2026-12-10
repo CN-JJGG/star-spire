@@ -43,7 +43,7 @@
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
-  <Target Name="CopyRepositoryLauncher" AfterTargets="Publish" Condition="'$(RepositoryLauncher)' == 'true'">
+  <Target Name="CopyRepositoryLauncher" AfterTargets="Publish" Condition="'$(RepositoryLauncher)' == 'true' and '$(CopyLauncherToRepository)' != 'false'">
     <Copy SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFiles="$(MSBuildProjectDirectory)/../../$(AssemblyName).exe" />
   </Target>
 </Project>

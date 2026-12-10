@@ -1,0 +1,144 @@
+bool SpireSpearLances(int player, point origin, point aim) {
+    fixed heading = AngleBetweenPoints(origin, aim);
+    point start;
+    point end;
+    unit u;
+    unitgroup casters = UnitGroupEmpty();
+    int i = 1;
+    while (i >= -1) {
+        start = SpireTacticalBombOffset(origin, heading, 0.0, IntToFixed(i) * 2.0);
+        end = PointWithOffsetPolar(start, 9.0, heading);
+        if (!RegionContainsPoint(RegionPlayableMap(), start) || !RegionContainsPoint(RegionPlayableMap(), end)) {
+            SpireZergDiscard(casters);
+            return false;
+        }
+        u = UnitGroupUnitFromEnd(UnitCreate(1, "AP_SOAThermalLanceTargeter", c_unitCreateIgnorePlacement, player, start, heading), 1);
+        if (u == null) {
+            SpireZergDiscard(casters);
+            return false;
+        }
+        UnitGroupAdd(casters, u);
+        i -= 1;
+    }
+    for (i = UnitGroupCount(casters, c_unitCountAlive); i > 0; i -= 1) {
+        u = UnitGroupUnitFromEnd(casters, i);
+        end = PointWithOffsetPolar(UnitGetPosition(u), 9.0, heading);
+        UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("AP_SOAThermalLanceExecute", 0), end), c_orderQueueReplace);
+    }
+    return true;
+}
+
+bool SpireSpearIsPylon(string link) {
+    return link == "AP_Pylon" || link == "Pylon" || link == "AP_PylonOvercharged" || link == "PylonOvercharged";
+}
+
+bool SpireSpearApplyUnit(int player, int kind, unit target) {
+    string link;
+    bool structure;
+    if (!SpireZergEligible(target, player) || UnitGetOwner(target) != player ||
+        UnitTestState(target, c_unitStateUnderConstruction)) { return false; }
+    link = UnitGetType(target);
+    structure = UnitTypeTestAttribute(link, c_unitAttributeStructure);
+    if (kind == 2851 && structure) {
+        SpireZergRefresh(target, "AP_SOASuperChrono", 20.0);
+        return true;
+    }
+    if (kind == 2853 && SpireSpearIsPylon(link)) {
+        SpireZergRefresh(target, "AP_SOAPylonWeapon", 30.0);
+        UnitCreateEffectUnit(target, "AP_SOAPylonWeaponShieldRestore", target);
+        return true;
+    }
+    return false;
+}
+
+bool SpireSpearRecall(int player, point at) {
+    unit home = APRG_FindPlayerHomeStructure(player);
+    unitgroup targets = SpireZergArea(player, at, 5.0, false);
+    unit u;
+    point destination;
+    point center;
+    bool affected = false;
+    int i;
+    if (home == null || !UnitIsAlive(home)) { return false; }
+    center = UnitGetPosition(home);
+    for (i = UnitGroupCount(targets, c_unitCountAlive); i > 0; i -= 1) {
+        u = UnitGroupUnitFromEnd(targets, i);
+        if (!SpireZergEligible(u, player) || UnitGetOwner(u) != player ||
+            UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure) ||
+            APRG_IsSpearCasterType(UnitGetType(u)) || UnitGetType(u) == "AP_Larva" || UnitGetType(u) == "AP_Egg" ||
+            DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(u)))) { continue; }
+        destination = SpireTacticalBombOffset(center, IntToFixed(i * 137), 4.0 + IntToFixed(i % 4), 0.0);
+        if (!UnitTestPlane(u, c_planeAir)) {
+            destination = APRG_PlayerSafeSpawnPoint(player, destination);
+        }
+        if (destination == null || !RegionContainsPoint(RegionPlayableMap(), destination)) { continue; }
+        UnitBehaviorAdd(u, "AP_SOARecalling", g_aprgPotionTargetCaster, 1);
+        UnitSetPosition(u, destination, false);
+        UnitBehaviorRemove(u, "AP_SOARecalling", 1);
+        if (DistanceBetweenPoints(UnitGetPosition(u), center) <= 12.0) {
+            UnitCreateEffectUnit(g_aprgPotionTargetCaster, "AP_SOAMassRecallSecondAB", u);
+            affected = true;
+        }
+    }
+    if (affected) {
+        PlayerCreateEffectPoint(player, "SpireTacticalRecallOut", at);
+        PlayerCreateEffectPoint(player, "SpireTacticalRecallIn", center);
+    }
+    return affected;
+}
+
+bool SpireSpearShieldOvercharge(int player) {
+    unitgroup army = UnitGroup(null, player, RegionPlayableMap(), UnitFilterStr("-;Structure,Missile,Item,Dead,Hidden,Stasis"), 0);
+    unit u;
+    bool affected = false;
+    int i;
+    for (i = UnitGroupCount(army, c_unitCountAlive); i > 0; i -= 1) {
+        u = UnitGroupUnitFromEnd(army, i);
+        if (!SpireZergEligible(u, player) || UnitFilterMatch(u, player, UnitFilterStr("Hallucination;-"))) { continue; }
+        UnitCreateEffectUnit(g_aprgPotionTargetCaster, "AP_SOASuperShieldApply", u);
+        affected = UnitHasBehavior(u, "AP_SoASuperShield") || affected;
+    }
+    return affected;
+}
+
+bool SpireSpearUse(int player, int kind, point at, unit target) {
+    point impact;
+    unit u;
+    string effect;
+    int i;
+    if (!APRG_PotionEnsureNativeCaster(player)) { return false; }
+    if (kind == 2851 || kind == 2853) { return SpireSpearApplyUnit(player, kind, target); }
+    if (kind == 2858) { return SpireSpearShieldOvercharge(player); }
+    if (kind == 2861) {
+        UnitCreateEffectPoint(g_aprgPotionTargetCaster, "AP_SOATimeFreeze", RegionGetCenter(RegionPlayableMap()));
+        return true;
+    }
+    if (at == null || !RegionContainsPoint(RegionPlayableMap(), at)) { return false; }
+    if (kind == 2852) {
+        impact = UnitTypePlacementFromPoint("AP_Pylon", player, at, 1.0);
+        if (impact == null) { return false; }
+        u = UnitGroupUnitFromEnd(UnitCreate(1, "AP_Pylon", 0, player, impact, 270.0), 1);
+        if (u == null || !UnitIsAlive(u)) { return false; }
+        UnitCreateEffectUnit(u, "AP_SOAProxyPylonVisualAB", u);
+        return true;
+    }
+    if (kind == 2854) {
+        UnitCreateEffectPoint(g_aprgPotionTargetCaster, "AP_SOAOrbitalStrikeCP", at);
+        for (i = 0; i < 4; i += 1) {
+            impact = PointWithOffsetPolar(at, 2.0, IntToFixed(i * 90));
+            if (RegionContainsPoint(RegionPlayableMap(), impact)) {
+                UnitCreateEffectPoint(g_aprgPotionTargetCaster, "AP_SOAOrbitalStrikeCP", impact);
+            }
+        }
+        return true;
+    }
+    if (kind == 2856) { return g_spireTacticalBombEntry != null && SpireSpearLances(player, g_spireTacticalBombEntry, at); }
+    if (kind == 2857) { return SpireSpearRecall(player, at); }
+    if (kind == 2855) { effect = "AP_SOATimeWarp"; }
+    else if (kind == 2859 && PointPathingPassable(at)) { effect = "AP_FenixSOACreateUnit"; }
+    else if (kind == 2860) { effect = "AP_SOAPurifierBeamCU"; }
+    else if (kind == 2862) { effect = "AP_SOAStrafeAttackCreateTargeter"; }
+    else { return false; }
+    UnitCreateEffectPoint(g_aprgPotionTargetCaster, effect, at);
+    return true;
+}

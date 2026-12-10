@@ -93,6 +93,18 @@ export function useWallet(): Wallet | null {
   return useSyncExternalStore(frames.subscribe, walletSnapshot, walletSnapshot);
 }
 
+export function latestSupport(state: FrameState) {
+  const route = latestOf(state, "route");
+  const support = latestOf(state, "support");
+  return support && (!route || support.seq > route.seq) ? support : route ?? null;
+}
+
+const supportSnapshot = () => latestSupport(frames.getSnapshot());
+
+export function useSupport() {
+  return useSyncExternalStore(frames.subscribe, supportSnapshot, supportSnapshot);
+}
+
 /** 只拿某一种帧的最新一份；没有返回 null。类型按 event 取（FrameOf），屏幕不再自己写断言。 */
 export function useLatest<E extends string>(event: E): FrameOf<E> | null {
   const state = useFrames();

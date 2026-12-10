@@ -208,19 +208,35 @@ async def session(run, practice=False):
         from slay_mengsk_statecraft import credit_floor
 
         last_wallet = None
+        last_support = None
 
         def read_wallet():
             return dict(credits=rules.credits(ctx), creditFloor=credit_floor(rules, ctx))
 
-        def publish_wallet():
-            nonlocal last_wallet
+        def gear_slots(data, key, prefix):
+            return [dict(name=gear.title(rules, prefix+item), icon=gear.catalog_entry(prefix+item).get("icon"),
+                         detail=gear.effect_description(rules, prefix+item),
+                         counter=relic_counter(rules, ctx, item) if key=="relics" else None)
+                    for item in data.get(key, [])]
+
+        def read_support(data, enabled):
+            return dict(support=gear_slots(data, "support", gear.POTION),
+                        unclaimed=len(stored(rules, ctx)) if data else 0, gearEnabled=enabled)
+
+        def publish_hud():
+            nonlocal last_wallet, last_support
             if save_lock.locked() or pending(rules, ctx):
                 return
             with read_scope(ctx):
                 wallet = read_wallet()
+                enabled = gear.enabled(ctx)
+                support = read_support(gear.gear(rules, ctx) if enabled else {}, enabled)
             if wallet != last_wallet:
                 last_wallet = wallet
                 emit("wallet", **wallet)
+            if support != last_support:
+                last_support = support
+                emit("support", **support)
 
         @read_scope(ctx)
         def show_briefing(mid,preview=False):
@@ -360,7 +376,7 @@ async def session(run, practice=False):
                 if save_requested.is_set() or running() or last_failure or pending(rules, ctx):
                     save_requested.clear()
                     await autosave()
-                publish_wallet()
+                publish_hud()
 
         async def supervise_ap():
             attempts = 0
@@ -454,7 +470,7 @@ async def session(run, practice=False):
                  layout="cards",unit=False,options=options,navigation=navigation,command="choose")
 
         def report_snapshot():
-            nonlocal last_wallet
+            nonlocal last_wallet, last_support
             missions = []
             nodes = rules.nodes(ctx)
             for mid in rules.current_frontier(ctx):
@@ -478,31 +494,28 @@ async def session(run, practice=False):
             if adventure and (view_act is None or not 1<=view_act<=len(titles) or view_act>act and not can_preview):
                 view_act=act
             chart=route_view.chart_snapshot(rules,ctx,nodes,{m["id"] for m in missions},tr,view_act)
-            gear_data = gear.gear(rules, ctx) if gear.enabled(ctx) else {}
-            def slots(key, prefix):
-                return [dict(name=gear.title(rules, prefix+item), icon=gear.catalog_entry(prefix+item).get("icon"),
-                             detail=gear.effect_description(rules,prefix+item),counter=relic_counter(rules,ctx,item) if key=="relics" else None)
-                        for item in gear_data.get(key, [])]
+            gear_enabled = gear.enabled(ctx)
+            gear_data = gear.gear(rules, ctx) if gear_enabled else {}
             ms_mod = __import__("slay_mengsk_statecraft")
             ms_snap = ms_mod.ui_snapshot(rules, ctx) if ms_mod.enabled(ctx) else None
             last_wallet = read_wallet()
-            emit("route", commander=facility.commander, running=running(), **last_wallet,
+            last_support = read_support(gear_data, gear_enabled)
+            emit("route", commander=facility.commander, running=running(), **last_wallet, **last_support,
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
                  missions=missions, chart=chart,
                  developerEvents=developer_catalog, developerBattles=free_battles,freeSelect=free_select,
                  race=(__import__("slay_commanders").definition(ctx) or {}).get("race") or (ctx.slay_config.get("races") or ["terran"])[0],mode=ctx.slay_config.get("game_mode",""),activeAct=act,viewAct=view_act,
                  sectors=[dict(id=i,name=pair[1],enabled=i<=act or can_preview) for i,pair in enumerate(titles,1)],
                  sector=titles[view_act-1][1] if titles and view_act else "",
-                 support=slots("support",gear.POTION),pending=slots("pending",gear.POTION),
-                 unclaimed=len(stored(rules,ctx)) if gear_data else 0,gearEnabled=gear.enabled(ctx),
+                 pending=gear_slots(gear_data, "pending", gear.POTION),
                  outdated=bool(getattr(ctx,"data_out_of_date",False)), dataIssue=getattr(ctx,"slay_data_issue",""),
                  floor=current.get("act_floor",current.get("layer",0))+1,
-                 supplies=slots("potions",gear.POTION), relics=slots("relics",gear.RELIC),
+                 supplies=gear_slots(gear_data, "potions", gear.POTION), relics=gear_slots(gear_data, "relics", gear.RELIC),
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))
 
         report()
         while True:
-            publish_wallet()
+            publish_hud()
             line = await asyncio.to_thread(sys.stdin.readline)
             if not line:
                 break

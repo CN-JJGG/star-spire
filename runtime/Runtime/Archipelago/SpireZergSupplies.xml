@@ -1,0 +1,390 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CBehaviorBuff id="SpireZergCreepSpeed">
+    <Duration value="0.51"/>
+    <Name value="Slay/PotionName/2822"/>
+    <Tooltip value="Slay/PotionHelp/2822"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2822.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification MoveSpeedMultiplier="1.3"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergTransfusion">
+    <Duration value="6"/>
+    <Name value="Slay/PotionName/2823"/>
+    <Tooltip value="Slay/PotionHelp/2823"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2823.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification>
+      <VitalRegenArray value="10" index="Life"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergPodPending">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <ModifyFlags index="DisableAbils" value="1"/>
+      <ModifyFlags index="SuppressMoving" value="1"/>
+      <ModifyFlags index="SuppressTurning" value="1"/>
+      <StateFlags index="Invulnerable" value="1"/>
+      <StateFlags index="NoDraw" value="1"/>
+      <StateFlags index="Untargetable" value="1"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergDropSpeed">
+    <Name value="Slay/PotionName/2824"/>
+    <Tooltip value="Slay/PotionHelp/2824"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2824.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification MoveSpeedMultiplier="1.3"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergSwarmfallSpeed">
+    <Name value="Slay/PotionName/2836"/>
+    <Tooltip value="Slay/PotionHelp/2836"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2836.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification MoveSpeedMultiplier="1.3"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergOverlordSpeed">
+    <Name value="Slay/PotionName/2825"/>
+    <Tooltip value="Slay/PotionHelp/2825"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2825.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification MoveSpeedMultiplier="1.6"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergScourge">
+    <Name value="Slay/PotionName/2826"/>
+    <Tooltip value="Slay/PotionHelp/2826"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2826.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification MoveSpeedMultiplier="1.25">
+      <DamageDealtFraction value="0.25" index="Melee"/>
+      <DamageDealtFraction value="0.25" index="Ranged"/>
+      <DamageDealtFraction value="0.25" index="Splash"/>
+      <DamageDealtFraction value="0.25" index="Spell"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergDarkSwarm">
+    <Duration value="0.51"/>
+    <Name value="Slay/PotionName/2828"/>
+    <Tooltip value="Slay/PotionHelp/2828"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2828.dds"/>
+    <MaxStackCount value="1"/>
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0">
+      <Kind index="Melee" value="0"/>
+      <Kind index="Ranged" value="1"/>
+      <Kind index="Spell" value="0"/>
+      <Kind index="Splash" value="0"/>
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergFungal" parent="AP_FungalGrowth">
+    <Duration value="5"/>
+    <Name value="Slay/PotionName/2829"/>
+    <Tooltip value="Slay/PotionHelp/2829"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2829.dds"/>
+    <MaxStackCount value="1"/>
+    <Alignment value="Negative"/>
+    <Modification>
+      <ModifyFlags value="1" index="SuppressMoving"/>
+      <ModifyFlags value="1" index="Reveal"/>
+      <ModifyFlags value="1" index="Detected"/>
+      <StateFlags value="1" index="SuppressCloak"/>
+      <AbilClassDisableArray value="1" index="CAbilMove"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="SpireZergFungalApply">
+    <Behavior value="SpireZergFungal"/>
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="SpireZergFrenzy">
+    <Duration value="20"/>
+    <Name value="Slay/PotionName/2830"/>
+    <Tooltip value="Slay/PotionHelp/2830"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2830.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification AttackSpeedMultiplier="1.45" MoveSpeedMultiplier="1.3"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergParasite">
+    <Duration value="120"/>
+    <Name value="Slay/PotionName/2831"/>
+    <Tooltip value="Slay/PotionHelp/2831"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2831.dds"/>
+    <MaxStackCount value="1"/>
+    <Alignment value="Negative"/>
+    <DisplayDuration value="1" index="Enemy"/>
+    <DisplayDuration value="1" index="Ally"/>
+    <DisplayDuration value="1" index="Self"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergAberration">
+    <Name value="Slay/PotionName/2833"/>
+    <Tooltip value="Slay/PotionHelp/2833"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2833.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification>
+      <VitalMaxFractionArray value="0.5" index="Life"/>
+      <BehaviorLinkDisableArray value="AP_AberrationBanelingIncubation"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireZergSplitSpeed">
+    <Name value="Slay/PotionName/2833"/>
+    <Tooltip value="Slay/PotionHelp/2833"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2833.dds"/>
+    <MaxStackCount value="1"/>
+    <Modification MoveSpeedMultiplier="1.3"/>
+  </CBehaviorBuff>
+  <CEffectDamage id="SpireZergExecute">
+    <Amount value="10000"/>
+    <Kind value="Spell"/>
+    <Flags index="Kill" value="1"/>
+    <Flags index="NoVitalAbsorbShields" value="1"/>
+    <Flags index="NoBehaviorResponse" value="1"/>
+  </CEffectDamage>
+  <CEffectCreatePersistent id="SpireZergImpactRing">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="1.5"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergImpactRingAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="Invisible"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergImpactRing.Start" Send="Create"/>
+    <On Terms="Effect.SpireZergImpactRing.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetOpacity 0"/>
+    <On Terms="ActorCreation" Send="Create SpireZergImpactRingOutline"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireZergImpactRingOutline"/>
+  </CActorModel>
+  <CActorRange id="SpireZergImpactRingOutline" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireZergImpactRingAnchor"/>
+    <Range value="6"/>
+  </CActorRange>
+  <CEffectCreatePersistent id="SpireZergCreepRing">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="30"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergCreepRingAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="Invisible"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergCreepRing.Start" Send="Create"/>
+    <On Terms="Effect.SpireZergCreepRing.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="SetOpacity 0"/>
+    <On Terms="ActorCreation" Send="Create SpireZergCreepRingOutline"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireZergCreepRingOutline"/>
+  </CActorModel>
+  <CActorRange id="SpireZergCreepRingOutline" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireZergCreepRingAnchor"/>
+    <Range value="8"/>
+  </CActorRange>
+  <CEffectCreatePersistent id="SpireZergDarkArea">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="15"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergDarkAreaAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_DefilerSCBWDarkSwarm@DarkSwarm"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergDarkArea.Start" Send="Create"/>
+    <On Terms="Effect.SpireZergDarkArea.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="Create SpireZergDarkAreaOutline"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireZergDarkAreaOutline"/>
+    <On Terms="ActorCreation" Send="SetScale 1.6,1.6,1.0"/>
+  </CActorModel>
+  <CActorRange id="SpireZergDarkAreaOutline" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireZergDarkAreaAnchor"/>
+    <Range value="6"/>
+  </CActorRange>
+  <CActorSound id="SpireZergDarkAreaSound" parent="SoundOneShot">
+    <Sound value="AP_DefilerSCBWDarkSwarm@Launch"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergDarkArea.Start" Send="Create"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireZergFungalImpact">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="1.5"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergFungalImpactAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="FungalGrowthImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergFungalImpact.Start" Send="Create"/>
+    <On Terms="Effect.SpireZergFungalImpact.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="Create SpireZergFungalImpactOutline"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireZergFungalImpactOutline"/>
+    <On Terms="ActorCreation" Send="SetScale 3.0,3.0,1.0"/>
+  </CActorModel>
+  <CActorRange id="SpireZergFungalImpactOutline" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireZergFungalImpactAnchor"/>
+    <Range value="6"/>
+  </CActorRange>
+  <CActorSound id="SpireZergFungalSound" parent="SoundOneShot">
+    <Sound value="Infestor_FungalGrowthImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergFungalImpact.Start" Send="Create"/>
+  </CActorSound>
+  <CActorModel id="SpireZergFungalUnitVisual" parent="ModelAddition">
+    <Model value="FungalGrowth"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Behavior.SpireZergFungal.On" Send="Create"/>
+    <On Terms="Behavior.SpireZergFungal.Off" Send="AnimBracketStop BSD"/>
+    <On Terms="UnitDeath" Send="Destroy"/>
+  </CActorModel>
+  <CEffectCreatePersistent id="SpireZergPod">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergPodVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_ZergDropPod"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpireZergPod.Start" Send="Create"/>
+    <On Terms="ActorCreation" Send="$Birth NonLooping 0.000000 0.000000"/>
+    <On Terms="AnimDone; AnimName Birth" Send="AnimSetCompletion Stand"/>
+    <On Terms="ActorCreation" Send="TimerSet 2.7 Land"/>
+    <On Terms="TimerExpired; TimerName Land" Send="Create SpireZergPodLandedSound"/>
+    <On Terms="ActorCreation" Send="TimerSet 6 Cleanup"/>
+    <On Terms="TimerExpired; TimerName Cleanup" Send="Destroy"/>
+  </CActorModel>
+  <CActorSound id="SpireZergPodSound" parent="SoundOneShot">
+    <Sound value="AP_ZergDropPod_Drop"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergPod.Start" Send="Create"/>
+  </CActorSound>
+  <CActorSound id="SpireZergPodLandedSound" parent="SoundOneShot">
+    <Sound value="AP_ZergDropPodImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireZergBurrowFlash">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergBurrowFlashVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_SwarmHostDeepBurrow"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpireZergBurrowFlash.Start" Send="Create"/>
+  </CActorModel>
+  <CActorUnit id="AP_SpineCrawler">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_SporeCrawler">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_NydusWorm">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_Zergling">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_Hydralisk">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_Roach">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_Broodling">
+    <On Terms="Behavior.SpireZergLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CUpgrade id="SpireTacticalExtraZergMeleeWeapons" parent="AP_BaseZergMeleeWeapons">
+    <MaxLevel value="255"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraZergMissileWeapons" parent="AP_BaseZergMissileWeapons">
+    <MaxLevel value="255"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraZergGroundArmors" parent="AP_BaseZergGroundArmors">
+    <MaxLevel value="255"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraZergFlyerWeapons" parent="AP_BaseZergFlyerWeapons">
+    <MaxLevel value="255"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraZergFlyerArmors" parent="AP_BaseZergFlyerArmors">
+    <MaxLevel value="255"/>
+  </CUpgrade>
+  <CBehaviorBuff id="SpireZergLife" parent="TimedLife">
+    <Duration value="60"/>
+    <MaxStackCount value="1"/>
+    <Name value="Slay/Tactical/Life"/>
+    <Tooltip value="Slay/Tactical/ZergLifeHelp"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2832.dds"/>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="SpireZergTransfusionApply">
+    <Behavior value="SpireZergTransfusion"/>
+  </CEffectApplyBehavior>
+  <CActorModel id="SpireZergTransfusionImpact" parent="ModelAnimationStyleOneShot">
+    <Model value="SquibTransfusion"/>
+    <Host Subject="_Selectable"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+    <On Terms="Effect.SpireZergTransfusionApply.Start; At Target" Send="Create"/>
+  </CActorModel>
+  <CActorSound id="SpireZergTransfusionSound" parent="SoundOneShot">
+    <Sound value="Queen_Transfusion"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergTransfusionCast.Start" Send="Create"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireZergTransfusionCast">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergAcidGroundVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="RavagerCorrosiveBileImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpireZergAcidVictim.Start" Send="Create"/>
+  </CActorModel>
+  <CActorSound id="SpireZergAcidSound" parent="SoundOneShot">
+    <Sound value="Ravager_CorrosiveBile_Explosion"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergAcidImpact.Start" Send="Create"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireZergAcidImpact">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="SpireZergAcidVictim">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="SpireZergHatch">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergHatchVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_LurkerEggDeath"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpireZergHatch.Start" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetScale 0.45"/>
+  </CActorModel>
+  <CEffectCreatePersistent id="SpireZergHatchSound">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorSound id="SpireZergHatchSoundVoice" parent="SoundOneShot">
+    <Sound value="LurkerEgg_Explode"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergHatchSound.Start" Send="Create"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireZergLandingBurst">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergLandingBurstVisual" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_SwarmHostDeepBurrow"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpireZergLandingBurst.Start" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetScale 0.45"/>
+  </CActorModel>
+  <CEffectCreatePersistent id="SpireZergDigSound">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.0625"/>
+  </CEffectCreatePersistent>
+  <CActorSound id="SpireZergDigSoundVoice" parent="SoundOneShot">
+    <Sound value="Zerg_RockBuildingMorph_What"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergDigSound.Start" Send="Create"/>
+  </CActorSound>
+  <CEffectCreatePersistent id="SpireZergAcidHealRing">
+    <WhichLocation Value="TargetPoint"/>
+    <ExpireDelay value="0.6"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpireZergAcidHealRingAnchor" parent="ModelAnimationStyleContinuous">
+    <Model value="Invisible"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <On Terms="Effect.SpireZergAcidHealRing.Start" Send="Create"/>
+    <On Terms="Effect.SpireZergAcidHealRing.Stop" Send="Destroy"/>
+    <On Terms="ActorCreation" Send="Create SpireZergAcidHealRingOutline"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpireZergAcidHealRingOutline"/>
+  </CActorModel>
+  <CActorRange id="SpireZergAcidHealRingOutline" parent="SpireTacticalEvacRing">
+    <Host Subject="SpireZergAcidHealRingAnchor"/>
+    <Range value="4"/>
+  </CActorRange>
+</Catalog>

@@ -1328,6 +1328,11 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('zagara-timer-below-hud-1')
     if _hud_assets(source):
         ui = _hud_assets(source)
+        tactical = _file_digest(Path(__file__).with_name('slay_tactical_supplies.json')).hex()
+        tactical_text = _file_digest(Path(__file__).with_name('slay_tactical_supplies.py')).hex()
+        for name in _TACTICAL_STRINGS:
+            signature[name].extend((tactical, tactical_text))
+        signature['Base.SC2Data/GameData.xml'].append('tactical-supplies-catalog-3')
         for name, extra in _IMPERIAL_STRINGS.items():
             signature[name].append(_file_digest(ui / 'Imperial' / extra).hex())
         signature[_SUPPLY_CATALOG].append(_file_digest(ui / 'Imperial/SupplyBunkerCard.xml').hex())
@@ -1338,11 +1343,14 @@ def _source_signature(source):
                 signature[name].append(_BATTLE_HOTKEYS)
         signature[_MERC_SCV].append('spire-basic-shortcut-2')
         script = 'Base.SC2Data/APRogue.galaxy'
-        signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-6-panel-casters"])
+        signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-6-panel-casters",
+                                  'tactical-supplies-script-20', tactical])
         signature['Base.SC2Data/UI/Layout/DescIndex.SC2Layout'].append('spire-coop-notice')
         signature['Base.SC2Data/UI/FontStyles.SC2Style'].append(_file_digest(ui / 'NoticeStyle.xml').hex())
         for name, path in _trigger_overlay_members(ui):
             signature[name] = [path.stat().st_size, _file_digest(path).hex()]
+            if path.parent.name == 'slay_tactical_icons' and name.endswith('/' + path.name):
+                signature[name].append('tactical-button-states-1')
         signature[_COMBAT_FIXES].append('worker-merge-1')
     opening = _opening_base_overlay(source)
     if opening:
@@ -1355,8 +1363,76 @@ def _hud_assets(source):
     if source.name.lower() == 'archipelagotriggers.sc2mod':
         return Path(__file__).resolve().parents[2] / 'BattleUI'
 
+_TACTICAL_STRINGS = {
+    f'{locale}.SC2Data/LocalizedData/GameStrings.txt': locale for locale in ('zhCN', 'enUS')
+}
+
+
+def _tactical_supplies_script(data):
+    from slay_tactical_supplies import entries
+    active = entries()
+    point_kinds = ' || '.join(
+        f'kind == {index}' for index, row in active
+        if row['target'] in ('point', 'unit'))
+    ids = tuple(index for index, _ in active)
+    checks = [f'kind >= {min(ids)}', f'kind <= {max(ids)}']
+    checks.extend(f'kind != {index}' for index in range(min(ids), max(ids) + 1) if index not in ids)
+    tactical = ' && '.join(checks).encode('ascii')
+    edits = (
+        (b'bool APRG_PotionNeedsTarget(int kind) {',
+         b'include "Scripts/SpireTacticalSupplies"\n\nbool APRG_PotionNeedsTarget(int kind) {\n'
+         + f'    if ({point_kinds}) {{ return true; }}'.encode('ascii')),
+        (b'    if (kind == 2701 || kind == 2702) {\n        return APRG_SH_UseBossPotion(player, kind, location);',
+         b'    if (' + tactical + b') { return SpireTacticalUse(player, kind, location, target); }\n'
+         + b'    if (kind == 2701 || kind == 2702) {\n        return APRG_SH_UseBossPotion(player, kind, location);'),
+        (b'    target = OrderGetTargetUnit(issued);\n    pos = OrderGetTargetPosition(issued);',
+         b'    target = OrderGetTargetUnit(issued);\n    pos = OrderGetTargetPosition(issued);\n'
+         b'    if (pos == null && target != null) { pos = UnitGetPosition(target); }'),
+        (b'    APRG_TickPotions(player, now);', b'    APRG_TickPotions(player, now);\n    SpireTacticalTick(player, now);'),
+        (b'void APRG_PotionEndNativeTarget(int player) {\n    UISetTargetingOrder',
+         b'void APRG_PotionEndNativeTarget(int player) {\n    SpireTacticalEndSelection();\n    if (g_aprgPotionTargetCasterGroup == null) { return; }\n    UISetTargetingOrder'),
+        (b'        g_aprgPotionArmedAt = GameGetMissionTime();',
+         b'        SpireTacticalShowPreview(player, kind);\n        g_aprgPotionArmedAt = GameGetMissionTime();'),
+        (b'        TriggerAddEventMouseClicked(g_aprgPotionCancelTrigger, player, c_mouseButtonRight, true);',
+         b'        TriggerAddEventMouseClicked(g_aprgPotionCancelTrigger, player, c_mouseButtonRight, true);\n'
+         b'        TriggerAddEventKeyPressed(g_aprgPotionCancelTrigger, player, c_keyEscape, true, 0, 0, 0);'),
+        (b'        if (!APRG_PotionArmNativeTarget(player)) {\n            return true;\n        }\n'
+         b'        g_aprgPotionPendingSlot = slot;',
+         b'        APRG_PotionEndNativeTarget(player);\n'
+         b'        g_aprgPotionPendingSlot = slot;\n'
+         b'        if (!SpireTacticalHandlesPoint(kind) && !APRG_PotionArmNativeTarget(player)) {\n'
+         b'            g_aprgPotionPendingSlot = -1;\n'
+         b'            APRG_PotionRefreshButtons(player);\n'
+         b'            if (' + tactical + b') {\n'
+         b'                UIDisplayMessage(PlayerGroupSingle(player), c_messageAreaError, StringExternal("Slay/Tactical/InvalidTarget"));\n'
+         b'            }\n'
+         b'            return true;\n        }'),
+        (b'        APRG_PotionConsume(player, slot);\n    }\n    return true;\n}\n\nbool APRG_PotionCancel_Func',
+         b'        APRG_PotionConsume(player, slot);\n'
+         b'    } else if (' + tactical + b') {\n'
+         b'        UIDisplayMessage(PlayerGroupSingle(player), c_messageAreaError, StringExternal("Slay/Tactical/NoEligibleUnits"));\n'
+         b'    }\n    return true;\n}\n\nbool APRG_PotionCancel_Func'),
+
+    )
+    for old, new in edits:
+        if data.count(old) != 1:
+            raise ValueError('Unexpected tactical supplies hook: ' + old.decode('ascii'))
+        data = data.replace(old, new, 1)
+    return data
+
+
 def _trigger_overlay_members(ui):
     bundled = Path(__file__).resolve().parent
+    yield 'Base.SC2Data/Scripts/SpireTacticalSupplies.galaxy', bundled / 'SpireTacticalSupplies.galaxy'
+    yield 'Base.SC2Data/GameData/SpireTacticalSupplies.xml', bundled / 'SpireTacticalSupplies.xml'
+    yield 'Base.SC2Data/Scripts/SpireZergSupplies.galaxy', bundled / 'SpireZergSupplies.galaxy'
+    yield 'Base.SC2Data/Scripts/SpireSpearSupplies.galaxy', bundled / 'SpireSpearSupplies.galaxy'
+    yield 'Base.SC2Data/GameData/SpireZergSupplies.xml', bundled / 'SpireZergSupplies.xml'
+    yield 'Base.SC2Data/Scripts/SpireProtossSupplies.galaxy', bundled / 'SpireProtossSupplies.galaxy'
+    yield 'Base.SC2Data/GameData/SpireProtossSupplies.xml', bundled / 'SpireProtossSupplies.xml'
+    for icon in sorted((bundled / 'slay_tactical_icons').glob('slay-consumable-button-*.dds')):
+        yield 'Base.SC2Assets/Assets/Textures/' + icon.name, icon
+        yield 'Base.SC2Assets/Assets/Textures/' + icon.name.replace('slay-consumable-button-', 'slay-tactical-info-'), icon
     yield 'Base.SC2Data/Scripts/SpireVoidCurse.galaxy', bundled / 'SpireVoidCurse.galaxy'
     yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
     yield 'Base.SC2Data/GameData/SpireVoidLegion.xml', bundled / 'SpireVoidLegion.xml'
@@ -1501,7 +1577,7 @@ def _worker_merge_catalog(data, fixes, original):
     return ET.tostring(root,encoding='utf-8',xml_declaration=True)
 
 
-def _compiled_document(source, target):
+def _compiled_document(source, target, *, clean=False):
     source, target = Path(source), Path(target)
     files, signature = _source_signature(source)
     manifest = target.with_suffix('.source.json')
@@ -1511,7 +1587,7 @@ def _compiled_document(source, target):
             previous = json.loads(manifest.read_text(encoding='utf-8'))
         except (ValueError, OSError):
             logging.getLogger('Starcraft2').exception('Invalid runtime package manifest; rebuilding %s', target)
-        if previous == signature:
+        if previous == signature and not clean:
             return target
     target.parent.mkdir(parents=True, exist_ok=True)
     lib = _stormlib()
@@ -1523,10 +1599,12 @@ def _compiled_document(source, target):
     ui = _hud_assets(source)
     if ui:
         members.update(_trigger_overlay_members(ui))
-    incremental = isinstance(previous, dict) and previous.get('__runtime_format') == 3 and target.is_file()
+    incremental = not clean and isinstance(previous, dict) and previous.get('__runtime_format') == 3 and target.is_file()
     old_members = {n for n in previous if not n.startswith('__') and n not in ignored} if isinstance(previous, dict) else set()
     changed = {n for n in members if not incremental or previous.get(n) != signature[n]}
     removed = old_members - members.keys() if incremental else set()
+    if removed:
+        incremental = False
     # Header localization also depends on the zhCN table, not just its own mtime.
     if 'zhCN.SC2Data/LocalizedData/GameStrings.txt' in changed | removed and 'DocumentHeader' in members:
         changed.add('DocumentHeader')
@@ -1540,6 +1618,13 @@ def _compiled_document(source, target):
                 if name in prepared:
                     continue
                 local_source = members[name]
+                if ui and local_source.parent.name == 'slay_tactical_icons' and name.endswith('/' + local_source.name):
+                    data = local_source.read_bytes()
+                    if len(data) != 128 + 64 * 64 * 4 or data[:4] != b'DDS ' or struct.unpack_from('<II', data, 12) != (64, 64):
+                        raise ValueError(f'Invalid tactical button texture: {local_source}')
+                    # SC2 dialog buttons sample two vertically stacked states.
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data[:12] + struct.pack('<I', 128) + data[16:] + data[128:])
                 if rooted_tunnel_overlay and name == _ROOTED_TUNNEL_UNIT_DATA:
                     catalog = _rooted_tunnel_map_catalog(local_source)
                     local_source = work / 'CrawlerUnitData.xml'
@@ -1603,6 +1688,18 @@ def _compiled_document(source, target):
                     data = local_source.read_bytes().rstrip(b'\r\n') + b'\n' + extra.read_bytes()
                     local_source = work / extra.name
                     local_source.write_bytes(data)
+                if ui and name in _TACTICAL_STRINGS:
+                    from slay_tactical_supplies import game_strings
+                    data = local_source.read_bytes().rstrip(b'\r\n') + b'\n' + game_strings(_TACTICAL_STRINGS[name])
+                    local_source = work / f'{_TACTICAL_STRINGS[name]}-TacticalStrings.txt'
+                    local_source.write_bytes(data)
+                if ui and name == 'Base.SC2Data/GameData.xml':
+                    data = local_source.read_bytes()
+                    closing = b'</Includes>'
+                    if data.count(closing) != 1:
+                        raise ValueError('Invalid tactical supplies GameData index')
+                    local_source = work / 'TacticalGameData.xml'
+                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + closing))
                 if ui and name.endswith('/LocalizedData/GameHotkeys.txt'):
                     data = _battle_hotkeys(local_source.read_bytes())
                     local_source = work / f'{name[:4]}-GameHotkeys.txt'
@@ -1654,6 +1751,7 @@ def _compiled_document(source, target):
                     local_source.write_bytes(data.replace(anchor, opening + b' else ' + anchor.lstrip()))
                 if ui and name == 'Base.SC2Data/APRogue.galaxy':
                     data = _commander_starting_halls(local_source.read_bytes())
+                    data = _tactical_supplies_script(data)
                     casters = b'    if (unitType == "SpireImperialCaster" || unitType == "APRogueImperialEdictCaster" || unitType == "AP_SoACaster" || unitType == "AP_SoAAutonomousCaster") { return false; }\n'
                     structural_filter = b'bool APRG_IsSlayStructureEffectEligibleType(string unitType) {\n'
                     if data.count(structural_filter) != 1:

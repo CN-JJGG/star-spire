@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Frame } from "../protocol/frames";
-import { frames } from "./store";
+import { frames, latestSupport } from "./store";
 
 const frame = (event: string, extra: Record<string, unknown> = {}): Frame =>
   ({ event, seq: 0, ...extra }) as unknown as Frame;
@@ -48,5 +48,23 @@ describe("帧 store", () => {
     expect(frames.getSnapshot().route).toBe(route);
     frames.reset();
     expect(frames.getSnapshot().wallet).toBeNull();
+  });
+
+  it("refreshes support and unclaimed drops without publishing a route", () => {
+    frames.reset();
+    const route = frame("route", { seq: 1, support: [], gearEnabled: true, unclaimed: 0 });
+    frames.push(route);
+    expect(latestSupport(frames.getSnapshot())).toBe(route);
+    const bought = frame("support", { seq: 3, support: [{ name: "矿骡空投" }], gearEnabled: true, unclaimed: 0 });
+    frames.push(bought);
+    frames.push(frame("inventory", { seq: 4 }));
+    expect(latestSupport(frames.getSnapshot())).toBe(bought);
+    expect(frames.getSnapshot().route).toBe(route);
+    const discarded = frame("support", { seq: 5, support: [], gearEnabled: true, unclaimed: 1 });
+    frames.push(discarded);
+    frames.push(frame("route", { seq: 2, support: [] }));
+    expect(latestSupport(frames.getSnapshot())).toBe(discarded);
+    frames.reset();
+    expect(latestSupport(frames.getSnapshot())).toBeNull();
   });
 });
