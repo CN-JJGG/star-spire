@@ -57,7 +57,7 @@
   justify-content: flex-start;
   padding-inline: 0;
   font-family: var(--ss-font);
-  font-size: var(--_fs, 14px);
+  font-size: var(--_fs, var(--ss-type-body));
   font-weight: 500;
   letter-spacing: 0.12em;
   color: #cfe3f2;
@@ -112,7 +112,7 @@
   flex: none;
   width: 20px;
   font-family: var(--ss-home-mono);
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   font-weight: 400;
   letter-spacing: 0.04em;
   color: color-mix(in srgb, var(--_a) 75%, transparent);
@@ -121,7 +121,7 @@
 .ss-hud .ss-hud-btn__sub {
   flex: none;
   font-family: var(--ss-home-mono);
-  font-size: 11px;
+  font-size: var(--ss-type-compact);
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -153,7 +153,7 @@
   );
   height: var(--_h, 52px);
   color: var(--ss-home-ink);
-  font-size: var(--_fs, 17px);
+  font-size: var(--_fs, var(--ss-type-section));
   font-weight: 700;
   letter-spacing: 0.16em;
   filter: drop-shadow(0 0 16px color-mix(in srgb, var(--_a) 38%, transparent));
@@ -204,7 +204,7 @@
   );
   height: var(--_h, 44px);
   color: #eaf6ff;
-  font-size: var(--_fs, 15px);
+  font-size: var(--_fs, var(--ss-type-emphasis));
   font-weight: 600;
   letter-spacing: 0.16em;
 }
@@ -224,7 +224,7 @@
 .ss-hud .ss-hud-btn--row,
 .ss-hud .ss-hud-btn--danger {
   height: var(--_h, 38px);
-  font-size: var(--_fs, 14.5px);
+  font-size: var(--_fs, var(--ss-type-body));
 }
 /* 底线 + 左侧亮条（亮条悬停 / 选中才展开） */
 .ss-hud .ss-hud-btn--row .ss-hud-btn__row::before,
@@ -338,13 +338,13 @@
   min-width: 0;
 }
 .ss-hud .ss-hud-field__label {
-  font-size: 14.5px;
+  font-size: var(--ss-type-body);
   letter-spacing: 0.06em;
   color: #e4f3ff;
 }
 .ss-hud .ss-hud-field__sub {
   font-family: var(--ss-home-mono);
-  font-size: 10.5px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--_a);
@@ -352,7 +352,7 @@
 }
 .ss-hud .ss-hud-field__hint {
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: var(--ss-type-detail);
   color: #8fb0c6;
   overflow-wrap: anywhere;
 }
@@ -391,7 +391,7 @@
   overflow: auto;
   padding-left: 14px;
   border-left: 2px solid var(--_a);
-  font-size: 15px;
+  font-size: var(--ss-type-emphasis);
   line-height: 1.7;
   color: #dcebf7;
   white-space: pre-wrap;
@@ -427,7 +427,7 @@
 }
 .ss-hud .ss-hud-frame__title {
   color: var(--_a);
-  font-size: 19px;
+  font-size: var(--ss-type-heading);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-shadow: 0 0 18px var(--_a-30);
@@ -435,7 +435,7 @@
 .ss-hud .ss-hud-frame__meta {
   color: #89b0c8;
   font-family: var(--ss-home-mono);
-  font-size: 12px;
+  font-size: var(--ss-type-detail);
   letter-spacing: 0.12em;
   white-space: nowrap;
 }
@@ -475,7 +475,7 @@
 }
 .ss-hud .mh-item {
   min-height: 32px;
-  font-size: 13.5px;
+  font-size: var(--ss-type-body);
 }
 
 /* 浮窗离场（ui/overlay.tsx）：动效由 Fluent 的 Dialog 播，这里只保证它不再吃点击 ——
@@ -504,7 +504,7 @@
 }
 .ss-curtain__label {
   font-family: var(--ss-home-mono);
-  font-size: 12px;
+  font-size: var(--ss-type-detail);
   letter-spacing: 0.3em;
   color: var(--ss-caption-fg);
 }
@@ -539,7 +539,7 @@ html[data-anim="off"] .ss-curtain {
   padding-inline: 16px;
   gap: 10px;
   font-family: var(--ss-font);
-  font-size: 14px;
+  font-size: var(--ss-type-body);
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--mh-fg-muted);
@@ -562,7 +562,7 @@ html[data-anim="off"] .ss-curtain {
 }
 .ss-hud .ss-hud-tab__sub {
   font-family: var(--ss-home-mono);
-  font-size: 10px;
+  font-size: var(--ss-type-compact);
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -576,7 +576,7 @@ html[data-anim="off"] .ss-curtain {
 /* ── 数据块列表：标签在上、正文在下（monohud 默认是左标签 + 右对齐等宽值，放长简介不好读）── */
 .ss-hud .ss-hud-datalist {
   min-width: 280px;
-  font-size: 12.5px;
+  font-size: var(--ss-type-detail);
 }
 .ss-hud .ss-hud-datalist .mh-datalist__row {
   display: grid;
@@ -590,14 +590,14 @@ html[data-anim="off"] .ss-curtain {
 }
 .ss-hud .ss-hud-datalist dt {
   font-family: var(--ss-home-mono);
-  font-size: 10px;
+  font-size: var(--ss-type-compact);
   letter-spacing: 0.26em;
   color: var(--_a);
   opacity: 0.85;
 }
 .ss-hud .ss-hud-datalist dd {
   font-family: var(--ss-font);
-  font-size: 12.5px;
+  font-size: var(--ss-type-detail);
   line-height: 1.6;
   letter-spacing: 0.02em;
   text-align: start;
@@ -643,7 +643,7 @@ html[data-anim="off"] .ss-curtain {
     linear-gradient(180deg, color-mix(in srgb, var(--_a) 20%, transparent), transparent 72%);
 }
 .ss-hud .ss-hud-dossier .mh-panel__title {
-  font-size: 15px;
+  font-size: var(--ss-type-emphasis);
   color: #ffffff;
 }
 .ss-hud .ss-hud-dossier .mh-panel__meta {
@@ -735,7 +735,7 @@ html[data-anim="off"] .ss-curtain {
 }
 .ss-hud .ss-hud-menu .mh-panel__title {
   font-family: var(--ss-font);
-  font-size: 19px;
+  font-size: var(--ss-type-heading);
   letter-spacing: 0.1em;
   color: var(--_a);
   text-shadow: 0 0 18px var(--_a-30);
@@ -749,11 +749,11 @@ html[data-anim="off"] .ss-curtain {
 }
 .ss-hud .ss-hud-menu .ss-hud-btn {
   --_h: 40px;
-  --_fs: 15px;
+  --_fs: var(--ss-type-emphasis);
 }
 .ss-hud .ss-hud-menu .ss-hud-btn--hero {
   --_h: 50px;
-  --_fs: 17px;
+  --_fs: var(--ss-type-section);
 }
 /* 主操作之后、危险操作之前各留一段分组间距 */
 .ss-hud .ss-hud-menu .ss-hud-btn + .ss-hud-btn {
@@ -770,7 +770,7 @@ html[data-anim="off"] .ss-curtain {
   --mh-edge: var(--_a-55);
   padding: 8px 14px 10px;
   max-width: 360px;
-  font-size: 12px;
+  font-size: var(--ss-type-detail);
   line-height: 1.5;
   letter-spacing: 0.02em;
   white-space: normal;
@@ -864,7 +864,7 @@ html[data-anim="off"] .ss-curtain {
 }
 .ss-hud .ss-hud-tile__text {
   min-width: 0;
-  font-size: 12.5px;
+  font-size: var(--ss-type-detail);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.04em;

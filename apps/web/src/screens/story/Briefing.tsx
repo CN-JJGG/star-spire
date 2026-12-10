@@ -6,10 +6,10 @@
  * 每份新简报回到第一页并重新放开按钮（Briefing.cs:37-40）。
  * 视觉按美化阶段重做：走指挥官控件层，主题色与种族造型由 CommanderScope 注入。
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
 import type { BriefingFrame, Dict } from "../../protocol/frames";
-import { api } from "../../session/http";
+import { useDisplay } from "../settings/display";
 import { AssetImage, Button, Card, Chip, CommanderScope, Plate, SectionHeader, Tabs, type DataRows, type TabItem } from "../../ui";
 import { itemArt } from "../../ui/assets";
 import { DataList, Frame, MonohudProvider, Tag } from "../../ui/monohud";
@@ -17,7 +17,7 @@ import missionPlanets from "../../data/mission-planets.json";
 import { field } from "./scene";
 import "./briefing.css";
 
-type Sender = (action: Action) => void;
+type Sender = (action: Action) => Promise<void>;
 /** Briefing.cs:49-82 的一行（因素 / 事件 / 遗物 / 检查点都用同一遍 Field()）。 */
 type BriefRow = Dict;
 type GroupKind = "factor" | "event" | "gear" | "checkpoint";
@@ -112,29 +112,16 @@ function BriefGroup({ title, rows, kind }: { title: string; rows: BriefRow[]; ki
 
 export function Briefing({ frame, commander, send }: { frame: BriefingFrame; commander: string; send: Sender }) {
   const [tab, setTab] = useState<TabKey>("任务情报");
-  const [windowed, setWindowed] = useState(false);
+  const { gameWindowed: windowed } = useDisplay();
   const [busy, setBusy] = useState(false);
+  const pending = useRef<object | null>(null);
 
   /** Briefing.cs:37-40 —— 每份新简报都把页签重置到「任务情报」并重新放开按钮。 */
   useEffect(() => {
     setTab("任务情报");
     setBusy(false);
-  }, [frame.seq]);
-
-  /** BridgeWindow.xaml.cs:126 —— launch 的 windowed 来自 DisplayOptions.GameWindowed（DisplayOptions.cs:31）。 */
-  useEffect(() => {
-    let alive = true;
-    api
-      .config("slay_display")
-      .then((config) => {
-        const value = config.game_windowed;
-        if (alive) setWindowed(value === true || value === "true" || value === "True");
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
+    return () => { pending.current = null; };
+  }, [frame]);
 
   const planet = planetArt(field(frame.world), field(frame.english));
   // session.py:226 —— credits 是 model 里必有的 dict（{base, severity, factor, adjustment}）
@@ -158,19 +145,24 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
   const equipment = frame.equipment as BriefRow[];
   const checkpoints = frame.checkpoints as BriefRow[][];
 
-  const start = () => {
-    if (busy) return;
+  const submit = (action: Action) => {
+    if (pending.current) return;
+    const request = {};
+    pending.current = request;
     setBusy(true);
-    send({ action: "launch", mission: frame.mission, windowed });
+    void send(action).catch(() => {
+      if (pending.current !== request) return;
+      pending.current = null;
+      setBusy(false);
+    });
   };
+  const start = () => submit({ action: "launch", mission: frame.mission, windowed });
   const skip = () => {
-    if (busy) return;
-    setBusy(true);
     const floorToken = typeof frame.floorToken === "number" ? frame.floorToken : undefined;
     // 协议缺口：actions.ts 把 SkipBattle.floorToken 声明成 string，实现要 int
     // （session.py:649 → skip_battle 里 type(floor_token) is not int 直接拒绝）。按实现发 number。
     const action = { action: "skip_battle", mission: frame.mission, ...(floorToken === undefined ? {} : { floorToken }) } as unknown as Action;
-    send(action);
+    submit(action);
   };
 
   return (

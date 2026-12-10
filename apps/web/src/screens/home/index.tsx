@@ -3,13 +3,15 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { api, type JourneySummary } from "../../session/http";
 import { AssetImage, curtain, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
 import { inWebViewShell, openExternal } from "../../ui";
+import { quitApplication } from "../../ui/external";
 import { showNotice } from "../../ui/notify";
-import { deck } from "./audio";
+import { useAudio } from "../../audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-import { applyDisplay, readDisplay } from "../settings/display";
+import { useDisplay } from "../settings/display";
+import { motion } from "../../ui/anim";
 import "./home.css";
 
 /**
@@ -33,14 +35,9 @@ interface MenuRow {
 
 const TITLE_ART = "theme/slay-starcraft-title-v1.png";
 
-/** DisplayOptions.cs:23-24 —— int.TryParse，失败取默认。 */
-function number(value: unknown, fallback: number): number {
-  const parsed = typeof value === "number" ? value : Number.parseInt(String(value ?? ""), 10);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
 export default function HomeScreen() {
   const navigate = useNavigate();
+  const audio = useAudio();
   const outlet = useOutletContext<{ journeys?: JourneySummary[] } | null>();
   const [loaded, setLoaded] = useState<JourneySummary[] | null>(null);
   const journeys = loaded ?? outlet?.journeys ?? [];
@@ -53,7 +50,7 @@ export default function HomeScreen() {
   const [page, setPage] = useState<Page>("home");
   const [english, setEnglish] = useState(false);
   const [language, setLanguage] = useState<Record<string, unknown>>({});
-  const [effects, setEffects] = useState(true);
+  const effects = useDisplay().effects && motion.enabled;
   const [changelog, setChangelog] = useState<ChangelogRow[] | null>(null);
   const [version, setVersion] = useState("");
   const [opacity, setOpacity] = useState(1);
@@ -93,7 +90,7 @@ export default function HomeScreen() {
     return () => controller.abort();
   }, []);
 
-  // HomeMenu.cs:28-31 InitHome —— 语言与画面选项
+  // HomeMenu.cs:28-29 InitHome —— 语言
   useEffect(() => {
     const controller = new AbortController();
     void api
@@ -103,20 +100,6 @@ export default function HomeScreen() {
         setEnglish(config.language === "enUS"); // HomeMenu.cs:29
       })
       .catch(() => undefined);
-    void api
-      .config("slay_display", controller.signal)
-      .then((config) => {
-        // DisplayOptions.cs:19-45 —— sound/effects 缺省为 true，音量 0-100，主题三选一
-        deck.setLevels(config.sound !== false, number(config.volume, 32), number(config.bgm_volume, 20));
-        deck.setTheme(typeof config.theme === "string" ? config.theme : "terran");
-        applyDisplay(readDisplay(config)); // HomeMenu.cs:32 ApplyDisplay 的 FactionAccent
-        setEffects(config.effects !== false);
-      })
-      .catch(() => {
-        // 读不到 slay_display.json 就用 DisplayOptions.cs:14-16 的默认值（theme=terran）
-        applyDisplay(readDisplay({}));
-        deck.setLevels(true, 32, 20);
-      });
     return () => controller.abort();
   }, []);
 
@@ -244,9 +227,9 @@ export default function HomeScreen() {
 
   // BridgeWindow.xaml.cs:30-40 —— Landing 里的按钮：点击 Navigation、悬停 Hover
   const menu = (onClick: () => void) => ({
-    onMouseEnter: () => deck.click("hover"),
+    onMouseEnter: () => audio.click("Hover"),
     onClick: () => {
-      deck.click("nav");
+      audio.click("Navigation");
       onClick();
     },
   });
@@ -265,7 +248,7 @@ export default function HomeScreen() {
     return <div className="ss-home" ref={landingRef} data-screen="home" />;
   }
 
-  const bodySize = Math.min(Math.max(m.brief.fontSize - 1, 13.5), 16.5); // HomeMenu.cs:142
+  const bodySize = Math.min(Math.max(m.brief.fontSize - 1, 14), 16); // HomeMenu.cs:142
 
   const pageTitle =
     page === "history"
@@ -307,7 +290,10 @@ export default function HomeScreen() {
       en: inWebViewShell() ? "Open wiki in browser" : "Open wiki in a new tab",
       run: () => void openWiki(),
     },
-    { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => window.close() },
+    { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => quitApplication(() => showNotice(
+      local("此标签页无法由网页自动关闭，请使用浏览器的关闭标签页按钮。", "This tab cannot close itself. Close it using your browser."),
+      local("退出", "Exit"),
+    )) },
   ];
 
   return (

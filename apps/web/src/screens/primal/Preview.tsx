@@ -2,17 +2,18 @@
  * 3D 预览 —— 照 基线源代码/Desktop/PrimalPreview.cs 移植。
  *
  * 页面与宿主的握手、chrome.webview shim、失败兜底都在 `stage3d/WebViewHost`；
- * 这里只把 React 的 props 翻译成页面消息（PrimalPreview.cs:28-44），消息体一字不改。
+ * 这里把 React 的 props 和全局画面设置同步给预览页。
  * 页面缺失 / 3 秒不握手 → 占位 + 提示，不白屏。
  */
 import { useEffect, useRef, useState } from "react";
 import { pub } from "../../ui/paths";
 import { reportGap } from "../../diag";
-import { WebViewHost } from "../../stage3d/WebViewHost";
+import { WebViewHost, type WebViewHostHandle } from "../../stage3d/WebViewHost";
 import type { PrimalScene } from "../../stage3d/messages";
+import { useDisplay } from "../settings/display";
+import { motion } from "../../ui/anim";
 
-/** PrimalPreview.cs:11-12 —— Page = .../Theme/Commanders/primal/scene.html */
-const SCENE = "theme/Commanders/primal/scene.html";
+const SCENE = "commander-stage/v1/primal/scene.html";
 
 /**
  * 3D 预览打不开时的占位 + 缺口登记。
@@ -32,7 +33,7 @@ function PreviewMissing() {
         border: "1px solid var(--ck-danger)",
       }}
     >
-      <span style={{ color: "var(--ck-danger)", fontSize: 12 }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
+      <span style={{ color: "var(--ck-danger)", fontSize: "var(--ss-type-detail)" }}>✕ 3D 预览缺失：{pub(SCENE)}</span>
     </div>
   );
 }
@@ -70,10 +71,11 @@ export function Preview({
   onHover: (slot: string, index: number) => void;
   onError: (message: string) => void;
 }) {
-  const frame = useRef<HTMLIFrameElement>(null);
+  const frame = useRef<WebViewHostHandle>(null);
   const [ready, setReady] = useState(false);
+  const { fps, effects } = useDisplay();
 
-  const post = (message: object) => frame.current?.contentWindow?.postMessage(message, window.location.origin);
+  const post = (message: object) => frame.current?.postMessage(message);
 
   // PrimalPreview.cs:78-89 —— 只处理页面发来的那几种 type（ready 由宿主处理）。
   const onMessage = (data: unknown) => {
@@ -95,6 +97,15 @@ export function Preview({
         break;
     }
   };
+
+  useEffect(() => {
+    if (!ready) return;
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const update = () => post({ op: "display", value: { fps, motion: effects && motion.enabled } });
+    update();
+    media?.addEventListener("change", update);
+    return () => media?.removeEventListener("change", update);
+  }, [ready, fps, effects]);
 
   // 行 83 —— ready 时补发场景配置，再同步一次可见性。
   useEffect(() => {
@@ -118,6 +129,7 @@ export function Preview({
 
   return (
     <WebViewHost
+      ref={frame}
       page={SCENE}
       title="原始进化腔 3D 预览"
       style={{ position: "absolute", inset: 0, background: "var(--ck-bg)" }}
@@ -130,7 +142,7 @@ export function Preview({
             left: 12,
             bottom: 10,
             padding: "2px 6px",
-            fontSize: 12,
+            fontSize: "var(--ss-type-detail)",
             color: "var(--ck-fg-dim)",
             background: "var(--ck-surface-2)",
           }}

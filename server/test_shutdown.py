@@ -146,8 +146,11 @@ time.sleep(0.2)
 print('{"event":"saved"}')
 """
         backend = """
-import subprocess, sys
+import os, subprocess, sys
 from unittest.mock import patch
+
+# Match the desktop host: portable Python's isolated mode omits the working directory.
+sys.path.insert(0, os.getcwd())
 from slay_web import __main__ as cli, session
 
 child = sys.argv.pop(1)

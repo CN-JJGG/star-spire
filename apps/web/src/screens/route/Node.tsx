@@ -28,7 +28,7 @@ export function RouteNode({
   onActivate: (id: number) => void;
 }) {
   /** RouteNode.cs:64 —— 状态列第一行 */
-  const primary = node.state === "open" ? "可选" : node.state === "done" ? "已完成" : "未解锁";
+  const primary = node.state === "open" ? "可选" : node.state === "done" ? "已完成" : node.preview ? "可预览" : "未解锁";
   /** RouteNode.cs:11、104 —— ToolTip 与 AutomationProperties.Name 都是「名字 · 状态」 */
   const status = primary + (node.boss ? " · BOSS" : node.risk ? " · 高危" : "");
   const { title, faction } = splitFaction(node.name);
@@ -39,6 +39,7 @@ export function RouteNode({
       title={title}
       faction={faction}
       state={node.state}
+      preview={node.preview}
       boss={node.boss}
       risk={node.risk}
       hint={node.name + " · " + status}

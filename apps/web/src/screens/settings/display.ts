@@ -1,3 +1,7 @@
+import { useSyncExternalStore } from "react";
+import { getAudioDeck } from "../../audio/useAudio";
+import { motion } from "../../ui/anim";
+
 /**
  * DisplayOptions.cs:9-59 —— 画面选项（分辨率 / 显示模式 / 主题 / 帧率 / 音量 / 快捷键）。
  * 字段名、默认值与校验逐条照抄；落盘走 /api/config/slay_display（DisplayOptions.cs:39-45、117）。
@@ -165,13 +169,56 @@ export const ACCENT: Record<Theme, string> = {
   protoss: "#F5C45C",
 };
 
-/**
- * DisplayOptions.cs:81-85 的可移植部分：Resources["FactionAccent"]。
- * 主菜单的 HomeCommand 前景色取的正是它（MenuStyles.xaml:8 DynamicResource FactionAccent），
- * 所以两处都写；窗口几何与帧率由宿主接管，音频由调用方走 useAudio().setTheme/setLevels。
- */
+let applied = DEFAULT_DISPLAY;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+export function useDisplay(): DisplayOptions {
+  return useSyncExternalStore(subscribe, () => applied);
+}
+
 export function applyDisplay(value: DisplayOptions): void {
   const accent = ACCENT[value.theme];
   document.documentElement.style.setProperty("--ss-faction-accent", accent);
   document.documentElement.style.setProperty("--ss-home-command-fg", accent);
+  motion.setEnabled(value.effects);
+  const audio = getAudioDeck();
+  audio.setTheme(value.theme);
+  audio.setLevels(value.sound, value.volume, value.music);
+  applied = value;
+  listeners.forEach((listener) => listener());
+}
+
+type DisplayHost = {
+  postMessage(message: unknown): void;
+  addEventListener(type: "message", listener: (event: MessageEvent) => void): void;
+  removeEventListener(type: "message", listener: (event: MessageEvent) => void): void;
+};
+
+let nextRequest = 0;
+export async function applyWindowGeometry({ mode, resolution }: DisplayOptions): Promise<void> {
+  const host = (window as { chrome?: { webview?: DisplayHost } }).chrome?.webview;
+  if (!host) return;
+
+  await new Promise<void>((resolve, reject) => {
+    const id = ++nextRequest;
+    const finish = (ok: boolean) => {
+      window.clearTimeout(timer);
+      host.removeEventListener("message", receive);
+      if (ok) resolve();
+      else reject(new Error("桌面启动器未能应用画面设置。"));
+    };
+    const receive = ({ data }: MessageEvent) => {
+      if (data?.type === "display-applied" && data.id === id) finish(data.ok === true);
+    };
+    const timer = window.setTimeout(() => finish(false), 3000);
+    host.addEventListener("message", receive);
+    try {
+      host.postMessage({ type: "display-apply", id, mode, resolution });
+    } catch {
+      finish(false);
+    }
+  });
 }

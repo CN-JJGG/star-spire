@@ -2,7 +2,50 @@
 from copy import deepcopy
 
 import slay_dehaka_genetics as genetics
-from slay_dehaka_ui import make_draft, confirm_draft
+from slay_dehaka_locale import L
+
+
+def make_draft(s, ctx):
+    """The returned view is detached from the run, including every nested slot."""
+    return deepcopy(genetics.view(s, ctx))
+
+
+def confirm_draft(s, ctx, draft, baseline=None):
+    """Revalidate live copies and permissions; persist both editable loadouts."""
+    if not genetics.enabled(ctx) or not s.state_ready(ctx):
+        return False, L('德哈卡指挥官未启用或存档尚未就绪。')
+    genetics.view(s, ctx)  # Perform the same legacy migration as opening the room.
+    current = genetics.state(s, ctx)
+    migrated = genetics.migrate_loadouts(current.get('loadouts', {}))
+    current_genes = deepcopy(current.get('gene_loadouts', {}))
+    expected = baseline.get('loadouts') if baseline is not None and 'loadouts' in baseline else baseline
+    expected_genes = baseline.get('gene_loadouts', {}) if baseline is not None and 'loadouts' in baseline else current_genes
+    if baseline is not None and (migrated != expected or current_genes != expected_genes):
+        return False, L('配置已在其他窗口更新，请重新打开进化腔。')
+    candidate = deepcopy(current)
+    candidate['loadouts'] = genetics.migrate_loadouts(draft.get('loadouts', {}))
+    candidate['gene_loadouts'] = deepcopy(draft.get('gene_loadouts', {}))
+    unlocked = genetics.unlocked_unit_ids(s, ctx)
+    for ident in set(candidate['loadouts']) | set(candidate['gene_loadouts']):
+        changed = (candidate['loadouts'].get(ident, {}) != migrated.get(ident, {}) or
+                   candidate['gene_loadouts'].get(ident, []) != current_genes.get(ident, []))
+        if changed and ident not in unlocked:
+            return False, L('该单位尚未解锁，请先在商店购买。')
+    ok, message = genetics.validate_loadout(candidate)
+    if not ok:
+        return False, message
+    if candidate['loadouts'] == current.get('loadouts', {}) and candidate['gene_loadouts'] == current_genes:
+        return True, L('配置未改变。')
+
+    from slay_expedition import transaction
+
+    def action():
+        # Preserve rewards and inventory copies earned while the room was open.
+        genetics.state(s, ctx)['loadouts'] = deepcopy(candidate['loadouts'])
+        genetics.state(s, ctx)['gene_loadouts'] = deepcopy(candidate['gene_loadouts'])
+        return True, L('改造已确认；下次启动关卡时应用。')
+
+    return transaction(s, ctx, action)
 
 
 class PrimalChamber:
@@ -38,6 +81,7 @@ class PrimalChamber:
         mid, slot, index = cmd.get("module"), cmd.get("slot"), cmd.get("index")
         if unit not in self.draft["unlocked_units"]:
             return "请先解锁该单位。"
+
         if op == "organ":
             result = genetics.set_module(self.draft, unit, mid, slot)
         elif op == "swap":

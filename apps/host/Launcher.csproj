@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>SpireLauncher.ico</ApplicationIcon>
     <StartupObject>StarSpire.Host.Program</StartupObject>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -24,10 +25,12 @@
     <None Update="Vendor/WebView2/runtimes/win-x64/native/WebView2Loader.dll"
           Link="runtimes/win-x64/native/WebView2Loader.dll"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <None Update="Vendor/WebView2/runtimes/win-x64/native/WebView2Loader.dll"
+          Condition="'$(RepositoryLauncher)' == 'true'" Link="WebView2Loader.dll"/>
     <None Update="Vendor/WebView2/LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
-  <ItemGroup>
-    <!-- 后端源码与前端产物随外壳一起产出，方便绿色拷贝。 -->
+  <ItemGroup Condition="'$(RepositoryLauncher)' != 'true'">
+    <!-- 独立开发构建带上后端与前端；仓库根启动器直接读取仓库内的文件。 -->
     <None Include="../../server/slay_web/**/*.py"
           Link="server/slay_web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
     <None Include="../../server/slay_web/fixtures/*.jsonl"
@@ -35,4 +38,12 @@
     <None Include="../../server/../apps/web/dist/**/*" LinkBase="apps/web/dist"
           CopyToOutputDirectory="PreserveNewest" Condition="Exists('../../apps/web/dist')"/>
   </ItemGroup>
+  <PropertyGroup Condition="'$(RepositoryLauncher)' == 'true'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <Target Name="CopyRepositoryLauncher" AfterTargets="Publish" Condition="'$(RepositoryLauncher)' == 'true' and '$(CopyLauncherToRepository)' != 'false'">
+    <Copy SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFiles="$(MSBuildProjectDirectory)/../../$(AssemblyName).exe" />
+  </Target>
 </Project>

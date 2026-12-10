@@ -20,6 +20,7 @@ export type StageWarmMessage =
 export type StageHostMessage =
   | { type: "fps"; value: number } // CommanderStage.cs:149
   | { type: "motion"; value: boolean } // CommanderStage.cs:151
+  | { type: "viewport"; leftPadding: number }
   | { type: "select"; id: string; request: number } // CommanderStage.cs:155
   /** 幂等地启动或补齐预热队列。 */
   | { type: "preload"; ids: string[] }

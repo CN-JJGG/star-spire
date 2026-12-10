@@ -17,6 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Vite 直接从 vendor/monohud 读取源码，这个依赖未发布到 npm。
+      - uses: actions/checkout@v4
+        with:
+          repository: jshguo-labs/monohud
+          ref: c32d7208135ced75e7a821a20f51b7335b3a06a4
+          path: vendor/monohud
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 11
@@ -32,16 +39,24 @@ jobs:
       - name: 文件行数门禁（告警）
         run: python3 scripts/check-file-size.py
 
-  # 协议契约：前端动作/帧 与 Archipelago/session.py
+  # 协议契约：前端动作/帧 与 runtime/session.py（仓库内真源，CI 上可执行）
   protocol:
     name: 协议契约
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 契约检查（基线不在 CI 上下文时跳过）
+      - name: 动作 / 帧名对账
+        run: python3 scripts/check-protocol.py
+
+  # 帧夹具：docs/frames/*.jsonl 的形状、事件名、sources
+  frames:
+    name: 帧夹具
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check-frames
+        run: python3 scripts/check-frames.py
+      - name: 字段解析与对账
         run: |
-          if [ -f "../基线源代码/Archipelago/session.py" ]; then
-            python3 scripts/check-protocol.py
-          else
-            echo "跳过：本地基线不在 CI 上下文里"
-          fi
+          python3 scripts/check-fields.py --self-test
+          python3 scripts/check-fields.py

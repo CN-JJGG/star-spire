@@ -1,4 +1,4 @@
-"""Serialize the active act without exposing hidden encounters to the desktop."""
+"""Serialize the active act while keeping concealed battle identities private."""
 ROOM_LABELS = {"gift": "初始馈赠", "mystery": "随机事件点", "event": "未知信号点",
                "chest": "军需补给点", "merchant": "神秘小贩"}
 RACE_LABELS = {"terran": "人类", "zerg": "异虫", "protoss": "星灵"}
@@ -19,15 +19,31 @@ def fog_battle_label(mid, node):
     return f"战斗关卡（{faction}）" if faction else "战斗关卡"
 
 
+def is_boss(node):
+    return (node.get("room_type") or "battle") == "battle" and bool(node.get("boss") or node.get("act") == 4)
+
+
+def can_preview(node, vision, view_act):
+    kind = node.get("room_type") or "battle"
+    return (vision and kind in ("battle", "event", "chest") or
+            is_boss(node) and node.get("act") == view_act)
+
+
+def chart_act(nodes, reachable, view_act):
+    if view_act is not None:
+        return view_act
+    current = next((nodes[mid] for mid in sorted(reachable) if mid in nodes), {})
+    return current.get("act")
+
+
 def encounter_marks(rules, ctx, mid, node):
-    boss = bool(node.get("boss") or node.get("act") == 4)
+    boss = is_boss(node)
     return boss, not boss and bool(rules.mission_is_difficulty_outlier(ctx, mid))
 
 
 def chart_snapshot(rules, ctx, nodes, reachable, translate, view_act=None):
     from slay_expedition import hidden
-    current = next((nodes[mid] for mid in sorted(reachable) if mid in nodes), {})
-    act = view_act if view_act is not None else current.get("act")
+    act = chart_act(nodes, reachable, view_act)
     completed = rules.completed_mission_ids(ctx)
     vision = __import__("slay_tassadar").has(rules,ctx,"vision")
     chart = []
@@ -36,8 +52,8 @@ def chart_snapshot(rules, ctx, nodes, reachable, translate, view_act=None):
             continue
         kind = node.get("room_type") or "battle"
         free = ctx.slay_config.get("developer_free_select") is True and kind == "battle"
-        concealed = not (vision or free) and hidden(rules, ctx, mid)
-        boss, risk = encounter_marks(rules, ctx, mid, node) if not concealed and kind == "battle" else (False, False)
+        boss, risk = encounter_marks(rules, ctx, mid, node) if kind == "battle" else (False, False)
+        concealed = not (vision or free or boss) and hidden(rules, ctx, mid)
         if kind == "battle":
             name = fog_battle_label(mid, node) if concealed else translate(node.get("mission_name", ""))
         else:
@@ -46,7 +62,7 @@ def chart_snapshot(rules, ctx, nodes, reachable, translate, view_act=None):
                           x=node.get("route_x"), next=node.get("next",[]),
                           name=name,
                           world=node.get("mission_name","") if not concealed and kind=="battle" else "",
-                          preview=not free and vision and mid not in reachable and mid not in completed and kind in ("battle","event","chest"),kind=kind,
+                          preview=not free and mid not in reachable and mid not in completed and can_preview(node, vision, act),kind=kind,
                           boss=boss, risk=risk,
                           free=free,frontier=mid in reachable,
                           state="done" if free and mid in completed else "open" if mid in reachable or free else "done" if mid in completed else "locked"))

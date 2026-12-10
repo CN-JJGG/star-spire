@@ -42,7 +42,7 @@ def route_frame():
         sector="玛·萨拉",
         support=[slot("轻型护甲", "btn-upgrade-terran-armorlevel1.png", "本关全军护甲 +1。")],
         pending=[slot("侦察协议", "btn-ability-terran-scanner-color.png", "本关开局揭示全部敌方单位。")],
-        unclaimed=2, gearEnabled=True, outdated=False, dataIssue="", floor=4,
+        unclaimed=2, gearEnabled=True, floor=4,
         supplies=[slot("速效兴奋剂", "btn-ability-terran-stimpack.png",
                        "本关开局我军移动与攻击速度 +30%，持续 20 秒。"),
                   slot("医疗补给", "btn-ability-healthregen-color.png", "本关每分钟回复全军 15% 生命值。")],

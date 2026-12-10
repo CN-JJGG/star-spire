@@ -34,27 +34,57 @@ scripts/         sync-assets / check-protocol / check-fields / check-frames / ch
 手动步骤：
 
 ```bash
-# 前置：服务端只用系统 Python（3.11+），打包解释器没有 aiohttp
+# 前置：HTTP 服务使用系统 Python（3.11+）
 pip install aiohttp
 
-# 0) 素材（**从仓库自带的 runtime/Theme 与 runtime/.../slay_assets 同步**；
-#    没有 runtime/ 时才退回 ../基线源代码）
+# 0) 素材：从仓库自带的 runtime/ 同步
 python scripts/sync-assets.py
 
-# 1) 前端构建
-cd apps/web && pnpm install && pnpm build
+# 1) 首次检出时获取 monohud 源码，再构建前端
+git clone https://github.com/jshguo-labs/monohud.git vendor/monohud
+git -C vendor/monohud checkout c32d7208135ced75e7a821a20f51b7335b3a06a4
+pnpm -C apps/web install && pnpm -C apps/web build
 
 # 2) 后端（--fixtures 离线回放，不需要 SC2；真会话去掉这个参数）
 cd server && python -m slay_web --fixtures --port 8770
 
 # 3) 浏览器打开 http://127.0.0.1:8770/
 #    或跑 WPF 外壳：dotnet run --project apps/host
-#      ⚠ 外壳把自己的 server/slay_web 与 apps/web/dist 一起拷进 bin，运行时以 bin 为根，
-#        所以**改完前端要重新 `dotnet build apps/host`**，否则外壳里看到的还是上一份产物。
-#        只想看最新前端就用 `启动网页版.bat` 或直接 `python -m slay_web`（都读 apps/web/dist）。
+#      从仓库运行外壳时，与网页版共用仓库的 server/、apps/web/dist/ 和 runtime/。
 ```
 
+### Windows 桌面外壳
+
+运行仓库根目录的 [build-launcher.cmd](build-launcher.cmd)，脚本会重新构建前端并更新同目录的 [星际尖塔.exe](星际尖塔.exe)。首次构建需先同步素材、执行 `pnpm -C apps/web install`，并安装 .NET 8 SDK。
+
+双击启动真实模式，演示模式使用 `星际尖塔.exe --fixtures`。运行需要 Windows x64、.NET 8 Desktop Runtime 和 WebView2 Runtime。启动器优先使用仓库自带的 Python，也可用 `SLAY_PYTHON` 指定解释器。
+
 开发时前端可单独跑：`pnpm dev`（`/api` 反代到 8770，见 `vite.config.ts`）。
+
+### Windows x64 分发包
+
+在仓库根执行 `python scripts/package-release.py`。打包机需要按上文安装前端依赖及 .NET 8 SDK。脚本重新构建前端和桌面外壳，用包内 Python 验证离线回放和素材，输出 `release/star-spire-win-x64.zip`。`release/` 已由 Git 忽略。使用 `--no-build` 可复用现有前端和仓库根的启动器。
+
+| 包内路径 | 用途 |
+| --- | --- |
+| `星际尖塔.exe` | 单文件桌面启动器，负责启动 HTTP 服务与 WebView2 窗口 |
+| `server/slay_web/` | HTTP 服务和离线回放数据 |
+| `apps/web/dist/` | 已构建的前端、浏览器音频和 3D 舞台 |
+| `启动网页版.bat` | 使用包内 Python 启动服务，等待实际监听后打开浏览器 |
+| `apps/host/`、`apps/web/src/`、`server/`、`scripts/`、`docs/`、`vendor/monohud/` | 桌面与前端源码、服务端与工具源码、项目文档和前端组件源码 |
+| `runtime/` | 游戏脚本、便携 Python（含 aiohttp）、Archipelago 运行时、战斗界面和共用素材 |
+| 许可证文件 | 项目和随包发布的组件许可 |
+
+整包解压到可写目录，双击 `星际尖塔.exe`。接收端需要 Windows x64、.NET 8 Desktop Runtime 和 WebView2 Runtime。真实模式还需要安装 SC2 以及配套地图和模组，在设置页选择 SC2 安装目录。使用 `星际尖塔.exe --fixtures` 可离线回放。存档、配置、日志和已安装的开发依赖由分发包排除。`apps/web/public/audio/` 和 `apps/web/public/commander-stage/` 的大体积资源只保留在 `apps/web/dist/`，需要从源码重建时先将它们复制回对应的 `public/` 目录。
+
+### 启动参数
+
+```bat
+start "" /wait "星际尖塔.exe" --sc2-path "D:\Games\StarCraft II" --port 8790
+启动网页版.bat --sc2-path "D:\Games\StarCraft II" --port 8790
+```
+
+`--sc2-path` 指定包含 `Versions` 的游戏目录，优先于已保存的设置，仅对本次启动生效。`--port` 指定首选端口。若端口已占用，顺延查找，最多退避 100 位且不会超过 65535。监听成功后，标准输出返回实际地址，例如 `{"port":8791,"url":"http://127.0.0.1:8791/"}`，网页版会打开该地址。离线回放可追加 `--fixtures`。
 
 ### 两种后端模式
 
@@ -73,7 +103,7 @@ runtime/ Runtime/Python/python.exe   Runtime/ Saves/  Theme/  BattleUI/  VERSION
 
 旅程写入 `runtime/Saves/<id>/`。旧 `runtime/Runs/` 不读取、不迁移；目录不会被自动删除。这些存档与日志、配置不入库。存档管理 API 见 [服务端说明](server/README.md#存档目录与管理)。
 
-后端找根的顺序：`SLAY_PORTABLE_ROOT`（显式覆盖）→ `runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
+后端只读取仓库自带的 `runtime/`，或 `SLAY_PORTABLE_ROOT` 显式指定的安装。不再探测旧副本。
 任何一个都没有时 `/api/install` 的 `runtime` 为 `false`，建旅程返回结构化错误（`RUNTIME_MISSING` / `RUNTIME_INCOMPLETE` + 人话 + 下一步）。
 
 仓库自带 `runtime/`（完整安装），默认就用它；要换别处的安装：
@@ -97,9 +127,9 @@ runtime/ Runtime/Python/python.exe   Runtime/ Saves/  Theme/  BattleUI/  VERSION
 ## 门禁
 
 ```bash
-cd apps/web && pnpm typecheck          # tsc --noEmit（strict + verbatimModuleSyntax）
-cd apps/web && pnpm build              # 类型检查 + vite build
-python scripts/check-protocol.py       # 前端动作/帧 ↔ Archipelago/session.py
+pnpm -C apps/web typecheck            # tsc --noEmit（strict + verbatimModuleSyntax）
+pnpm -C apps/web build                # 类型检查 + Vite 构建
+python scripts/check-protocol.py       # 前端动作/帧 ↔ runtime/session.py 与 HTTP 会话
 python scripts/check-fields.py         # 帧字段读写 ↔ emit(...) 的关键字（嵌套字段查不到，见脚本注释）
 python scripts/check-frames.py         # docs/frames/*.jsonl 的形状
 python scripts/check-file-size.py      # 行数告警（不拦路）
@@ -114,8 +144,6 @@ cd apps/web && node scripts/probe.mjs                                  # DOM/样
 
 ## 已知缺口
 
-- 本机缺 `slay_assets/{commanders,sounds}` 与 `Theme/Music`：指挥官头像、点击音效、BGM 走占位/静默，
-  与源码 `File.Exists` 判断的行为一致，不报错。
 - 3D 场景页（`Theme/Commanders/primal/scene.html`）只认 `window.chrome.webview`；
   React 侧已有 iframe 桥与兜底图，页面侧还需加 3 行 shim（见 `src/stage3d/README.md`）。
 - 设置页的原生目录框、窗口几何、全局热键在浏览器里没有对应能力，已按最接近的方式降级（见 `docs/parity/home-saves-console.md`）。

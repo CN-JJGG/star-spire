@@ -37,12 +37,11 @@ async function json<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-const post = <T>(url: string, body: unknown, signal?: AbortSignal) =>
+const post = <T>(url: string, body: unknown, headers?: Record<string, string>) =>
   fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
-    signal,
   }).then((r) => json<T>(r));
 
 const patch = <T>(url: string, body: unknown) =>
@@ -87,8 +86,8 @@ export interface InstallInfo {
 export const api = {
   health: (signal?: AbortSignal) => get<{ ok: boolean; version: string }>("/api/health", signal),
 
-  openSession: (body: { run: string; slot?: string; fixtures?: boolean }) =>
-    post<SessionOpen>("/api/sessions", body),
+  openSession: (body: { run: string; slot?: string; fixtures?: boolean }, key?: string) =>
+    post<SessionOpen>("/api/sessions", body, key === undefined ? undefined : { "X-Session-Resume-Key": key }),
 
   /** 长轮询：timeout 由后端钳到 25000（PORT-CONTRACT §2）。 */
   frames: (sid: string, after: number, timeout = 20000, signal?: AbortSignal) =>

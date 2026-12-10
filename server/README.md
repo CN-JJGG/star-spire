@@ -10,7 +10,7 @@ server/
 │   ├── session.py      会话：子进程 + 每会话帧缓冲（上限 5000，丢最旧、seq 不回退）
 │   ├── process.py      起 session.py / generate.py（根目录脚本走 runpy 引导），环境变量照 CampaignRuntime.Start()
 │   ├── store.py        旅程列表（CampaignRuntime.Saves）、存档槽、Config/*.json、安装探测
-│   ├── layout.py       目录约定（SLAY_PORTABLE_ROOT、apps/web/dist、public/theme|assets）
+│   ├── layout.py       目录约定（SLAY_PORTABLE_ROOT、apps/web/dist、运行时主题和图集）
 │   └── fixtures/session.jsonl   离线回放帧（--fixtures 用，供前端联调）
 ├── selfcheck.py        自检：起服务 → health → 开会话 → 拉两帧 → 动作 → 长轮询 → 410 → DELETE → 穿越
 ├── test_difficulties.py 自定义难度 HTTP 导入导出测试
@@ -28,7 +28,7 @@ python -m slay_web                             # 真会话：用仓库自带的 
 ```
 
 根目录（与 `CampaignRuntime.Root` 同构：`Runtime/Archipelago`、`Saves/`、`Config/`）的查找顺序：
-`SLAY_PORTABLE_ROOT` → `../runtime/`（完整时）→ `../_素材库` → 本机已装的完整副本。
+`SLAY_PORTABLE_ROOT` 显式覆盖，否则使用仓库自带的 `../runtime/`。
 Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都没有就用当前解释器。
 
 ## 端点
@@ -55,8 +55,11 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 | GET | `/api/install` | 安装目录探测（同 `CampaignRuntime.GameDirectory`） |
 | GET | `/`、`/static/*` | `apps/web/dist`（`SLAY_DIST` 可覆盖） |
 | GET | 其它非 `/api`、`/static`、`/theme`、`/assets` 路径 | SPA 回退到 `dist/index.html`（200），供 BrowserRouter 深链 |
-| GET | `/theme/*`、`/assets/*` | `apps/web/public/theme`、`apps/web/public/assets` |
+| GET | `/theme/*`、`/assets/*` | `<安装根>/Theme`、`<安装根>/Runtime/Archipelago/slay_assets` |
 
+- 浏览器按标签页和旅程在 `sessionStorage` 保存随机的 32 位小写十六进制键，打开会话时通过 `X-Session-Resume-Key` 提交。活跃旅程收到原键和原 `slot`（也可省略 `slot`）时返回原 `sid`。首次打开未收到回复时，可用原键和原分档重试。确认打开后的刷新省略 `slot`，这样服务端重启后也会从主档继续。
+- 明确重读分档时，先等待旧会话关闭，再用新键和所选 `slot` 打开。真实旅程已有会话或正在关闭时，冲突的打开请求返回 `409 SAVE_BUSY`。旧客户端仍可省略键打开空闲旅程。无键的 fixture 回放保留独立实例。
+- 成功打开或续接、读取帧和提交动作都会刷新活跃时间。服务端每 10 秒检查一次，挂起的长轮询受保护。最后一次客户端活动满 120 秒后，服务端发出正常的 `close` 动作，等待进程写完存档并退出，再释放旅程。
 - JSON 响应统一 `Cache-Control: no-store`；图片/音频/glb/字体不设。MIME 按扩展名查表（`.glb` 是 `model/gltf-binary`）。
 - 会话进程退出：`/frames` 最后一轮交出 `{event:"closed", code:n}`，之后返回 **410**。
 - 帧缓冲 5000 帧；超了丢最旧，但 `next` 只增不减——`after` 落在丢弃区之前时从最早的帧开始补。

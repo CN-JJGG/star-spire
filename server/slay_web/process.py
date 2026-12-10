@@ -19,6 +19,23 @@ class RuntimeMissing(Exception):
         self.code, self.message, self.hint = code, message, hint
 
 
+# --sc2-path 落在这个环境变量上：只覆盖这一次运行（派生的会话子进程拿 SC2PATH），
+# 不写 Config/slay_install.json —— 那是用户在设置页里选的「保存下来的」安装。
+SC2_PATH_ENV = "SLAY_SC2_PATH"
+
+
+def sc2_path_problem(value: str) -> str | None:
+    """校验一个「星际争霸 II 安装根」：合格返回 None，否则返回一句人话（跟 OptionsDialog 的规矩一致）。"""
+    path = Path(value)
+    if not path.exists():
+        return f"--sc2-path 指向的路径不存在：{path}"
+    if not path.is_dir():
+        return f"--sc2-path 要指向目录，现在是文件：{path}"
+    if not (path / "Versions").is_dir():
+        return f"--sc2-path 指向的目录里没有 Versions：{path}"
+    return None
+
+
 def environment(run_dir: Path | None = None) -> dict[str, str]:
     root = layout.portable_root()
     env = {k: v for k, v in os.environ.items() if k != "SLAY_DESKTOP_RUN"}
@@ -37,7 +54,20 @@ def environment(run_dir: Path | None = None) -> dict[str, str]:
 
 
 def game_directory(root: Path) -> Path:
-    """CampaignRuntime.GameDirectory 的移植：Config/slay_install.json → 上级 Versions → SC2PATH → Program Files (x86)。"""
+    """CampaignRuntime.GameDirectory 的移植：--sc2-path 覆盖 → Config/slay_install.json → 上级 Versions → SC2PATH → Program Files (x86)。"""
+    override = os.environ.get(SC2_PATH_ENV)
+    if override:
+        # --sc2-path 是「这一次启动」的显式选择：优先于已保存的 slay_install.json 与自动发现。
+        # __main__ 启动时已校验过一次；这里再兜一层，免得手改环境变量时静默用了别的安装。
+        problem = sc2_path_problem(override)
+        if problem is None:
+            return Path(override)
+        raise RuntimeMissing(
+            "SC2_PATH_INVALID",
+            problem,
+            "指向星际争霸 II 的安装根目录（其下应有 Versions 与 SC2_x64.exe），"
+            "或去掉 --sc2-path 改用设置页里保存的安装目录。",
+        )
     path = root / "Config" / "slay_install.json"
     try:
         data = json.loads(path.read_bytes())
@@ -56,35 +86,29 @@ def game_directory(root: Path) -> Path:
 
 
 def resolve_script(script: str) -> tuple[Path, Path]:
-    """找到脚本真实所在目录。
+    """在**安装根之内**找脚本真实所在目录。
 
-    运行时（_素材库/Runtime/Archipelago）里只有 session.py 这类运行期脚本，
-    generate.py 这类"开发期生成器"留在基线源码树里（基线是从 Desktop/ 里跑的）。
-    以前写死 ap_dir()，于是点「开始游戏」直接 400：can't open file '.../generate.py'。
+    真实安装（CampaignRuntime.cs:7 的 Root、BridgeWindow.xaml.cs:60/171 的
+    Path.Combine(AppContext.BaseDirectory, "session.py"|"generate.py")）里脚本就在根目录，
+    Runtime/Archipelago 只放群岛资源与 generate.py 的副本。
+
+    候选目录**只取当前安装根内的两处**：混进来一棵源码树/素材库会在
+    脚本与它 import 的模块之间跨树拼装（session.py 来自 A、slay_*.py 来自 B），
+    真实模式表现为莫名其妙的 ImportError 或版本不一致的帧。
     """
     root = layout.portable_root()
-    dev = root.parent  # …/星际尖塔-开发
-    candidates = [
-        # CampaignRuntime.cs:7 的 Root 与 BridgeWindow.xaml.cs:60/171 的
-        # Path.Combine(AppContext.BaseDirectory, "session.py"|"generate.py") ——
-        # 真实安装里**脚本就在启动器根目录**（exe 旁边），Runtime/Archipelago 只放素材。
-        root,
-        layout.ap_dir(),          # 发布包：Runtime/Archipelago（CampaignRuntime.cs:8）
-        layout.app_dir(),         # 发布包/素材库：脚本与 slay_*.py 同放一处
-        dev / "基线源代码" / "Archipelago",
-        dev / "基线源代码" / "Desktop",
-        dev / "基线源代码" / "Backend",
-    ]
+    candidates = [root, layout.ap_dir()]
     for folder in candidates:
         path = folder / script
         if path.is_file():
             return folder, path
     raise RuntimeMissing(
         "RUNTIME_MISSING",
-        f"未找到 {script}：Archipelago 运行时没有安装或安装不完整。",
+        f"未找到 {script}：安装根里没有这份脚本，运行时缺失或不完整。",
         "需要一份完整安装（根目录有 session.py/generate.py，Runtime/Archipelago 有 Generate.py，"
-        "Runtime/Python/python.exe 存在）。用环境变量 SLAY_PORTABLE_ROOT 指向它，"
-        "或改用 --fixtures 演示模式。已查找：" + "、".join(str(c) for c in candidates),
+        "Runtime/Python/python.exe 存在）。仓库自带 runtime/ 就满足这些；要换别处的安装，"
+        "用环境变量 SLAY_PORTABLE_ROOT 指向它，或改用 --fixtures 演示模式。"
+        "已查找：" + "、".join(str(c) for c in candidates),
     )
 
 
@@ -100,7 +124,7 @@ BOOT = (
 
 
 def command(script: str, args: list[str]) -> list[str]:
-    """解释器命令行：仓库/安装根目录里的脚本走引导，Archipelago 里的脚本（本身就在 sys.path）直接跑。"""
+    """解释器命令行：安装根目录里的脚本走引导，Archipelago 里的脚本（本身就在 sys.path）直接跑。"""
     folder, path = resolve_script(script)
     argv = [str(path), *map(str, args)]
     if folder != layout.portable_root():

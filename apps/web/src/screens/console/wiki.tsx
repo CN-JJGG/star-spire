@@ -44,7 +44,7 @@ const useStyles = makeStyles({
     borderBottom: "1px solid var(--ss-hud-border)",
   },
   /** WikiWindow.cs:55-62 title：FontSize 14.5 · SemiBold */
-  title: { color: "var(--ss-overlay-title-fg)", fontSize: "14.5px", fontWeight: 600, letterSpacing: "0.06em" },
+  title: { color: "var(--ss-overlay-title-fg)", fontSize: "var(--ss-type-body)", fontWeight: 600, letterSpacing: "0.06em" },
   actions: { display: "flex", alignItems: "center", gap: "8px" },
   frame: { flex: 1, minHeight: 0, background: "#060b14" },
   frameBody: { width: "100%", height: "100%", border: 0, display: "block", background: "#060b14" },

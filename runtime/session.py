@@ -477,7 +477,6 @@ async def session(run, practice=False):
                  sector=titles[view_act-1][1] if titles and view_act else "",
                  support=slots("support",gear.POTION),pending=slots("pending",gear.POTION),
                  unclaimed=len(stored(rules,ctx)) if gear_data else 0,gearEnabled=gear.enabled(ctx),
-                 outdated=bool(getattr(ctx,"data_out_of_date",False)), dataIssue=getattr(ctx,"slay_data_issue",""),
                  floor=current.get("act_floor",current.get("layer",0))+1,
                  supplies=slots("potions",gear.POTION), relics=slots("relics",gear.RELIC),
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))
@@ -716,16 +715,18 @@ async def session(run, practice=False):
                 gift_scene(-1,options)
                 continue
             with read_scope(ctx):
-                preview=(action=="preview" and mid in ctx.mission_id_to_location_ids and
-                         __import__("slay_tassadar").has(rules,ctx,"vision") and
-                         (rules.node(ctx,mid) or {}).get("room_type") in (None,"battle","event","chest"))
+                node = rules.node(ctx, mid) or {}
+                preview = False
+                if action == "preview" and mid in ctx.mission_id_to_location_ids:
+                    shown_act = route_view.chart_act(rules.nodes(ctx), rules.current_frontier(ctx), view_act)
+                    preview = route_view.can_preview(node, __import__("slay_tassadar").has(rules,ctx,"vision"), shown_act)
                 replay=free_battle and ctx.is_mission_completed(mid)
-                if running() or (not preview and not developer_room and not replay and
+                if running() or (action=="preview" and not preview) or (not preview and not developer_room and not replay and
                                  ((not free_battle and mid not in rules.current_frontier(ctx)) or not rules.can_launch(ctx,mid))):
                     emit("notice", message="节点状态已变化，请重新选择。")
                     report()
                     continue
-                kind = "event" if developer_room else (rules.node(ctx,mid) or {}).get("room_type") or "battle"
+                kind = "event" if developer_room else node.get("room_type") or "battle"
             if not preview and action in ("select","launch","skip_battle"):
                 focused_mid=mid
             if action == "skip_battle":

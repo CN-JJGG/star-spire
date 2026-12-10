@@ -35,7 +35,7 @@ import { usePreviewChoices } from "./previewFrames";
  * 更新的 route 帧会把它们收起（同 .xaml.cs:69 的 Visibility=Collapsed）。
  */
 
-type Sender = (action: Action) => void;
+type Sender = (action: Action) => Promise<void>;
 
 /* ───────────── 帧字段：取自 protocol/frames.ts 的判别联合 ───────────── */
 
@@ -60,8 +60,8 @@ const useStyles = makeStyles({
   sceneColumn: { position: "absolute", overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none" },
   /** Encounter.cs:121 —— AncientSignature Margin 28 · 右下；Name 32 · Title 15 */
   ancient: { position: "absolute", right: "28px", bottom: "28px", textAlign: "right" },
-  ancientName: { color: "#FFF4D5", fontSize: "32px", fontWeight: 600 },
-  ancientTitle: { color: "#ECCEB1", fontSize: "15px" },
+  ancientName: { color: "#FFF4D5", fontSize: "var(--ss-type-display)", fontWeight: 600 },
+  ancientTitle: { color: "#ECCEB1", fontSize: "var(--ss-type-emphasis)" },
 });
 
 /* ───────────── 事件场景 ───────────── */
@@ -104,7 +104,7 @@ function Encounter({
   const choose = (id: string) => {
     if (busy) return;
     setBusy(true);
-    send({ action: "choose", mission: frame.mission, option: id });
+    void send({ action: "choose", mission: frame.mission, option: id }).catch(() => setBusy(false));
   };
   const refresh = () => send({ action: "refresh" });
 

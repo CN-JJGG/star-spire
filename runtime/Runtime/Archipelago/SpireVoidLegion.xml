@@ -903,9 +903,11 @@
     </CModel>
     <CActorUnit id="SpireLegionCultist" parent="GenericUnitStandard" unitName="SpireLegionCultist">
         <Model value="SpireLegionCultist" />
-        <DeathArray index="Normal" ModelLink="SpireLegionCultist" SoundLink="ShadowUnit_DeathFX">
+        <DeathArray index="Normal" ModelLink="AP_SH_DeathVoidShadowMedium" SoundLink="ShadowUnit_DeathFX">
             <AnimProps value="Death" />
         </DeathArray>
+        <On Terms="UnitDeath.SpireLegionCultist" Send="TimerSet 3.0 CultistCorpseCleanup" />
+        <On Terms="TimerExpired; TimerName CultistCorpseCleanup" Send="Destroy" />
         <On Terms="WeaponStart.SpireLegionCultistWeapon.AttackStart" Send="AnimBracketStart LegionAttack Attack,02" />
         <On Terms="WeaponStop.SpireLegionCultistWeapon.AttackStop" Send="AnimBracketStop LegionAttack" />
         <On Terms="Effect.SpireLegionCultistCataclysmDelay.Start; At Source" Send="AnimPlay LegionCast Attack" />

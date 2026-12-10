@@ -65,7 +65,7 @@ function Gauge({ row, running, onPick }: { row: Obj; running: boolean; onPick: (
     >
       <div className="mk-gauge-head">
         <div style={{ minWidth: 0 }}>
-          <div className="ck-card-title" style={{ fontSize: 16.5 }}>
+          <div className="ck-card-title" style={{ fontSize: "var(--ss-type-section)" }}>
             {str(row, "title")}
             {active ? <Chip className="mk-level">{local + " / 9 档"}</Chip> : null}
           </div>

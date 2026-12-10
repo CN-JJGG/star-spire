@@ -186,7 +186,7 @@ KeyError: 'gear'
 ```bash
 cd star-spire/server
 SLAY_PORTABLE_ROOT=../runtime SC2PATH="D:/Game/BLZ/StarCraft II" python -X utf8 -m slay_web --port 8903 &
-curl -s -X POST -H "content-type: application/json" -d @probe_req.json http://127.0.0.1:8903/api/journeys
+curl -s -X POST -H "content-type: application/json" -d '{"version":1,"mode":"expedition","preset":2,"custom":null,"commander":"raynor","races":["terran"],"layers":"30","choices":"4","name":"probe-ours","player":"Player","seed":""}' http://127.0.0.1:8903/api/journeys
 curl -s -X POST -H "content-type: application/json" -d '{"run":"<run>"}' http://127.0.0.1:8903/api/sessions
 curl -s -X POST -H "content-type: application/json" -d '{"action":"select","mission":23}'  .../actions
 curl -s -X POST -H "content-type: application/json" -d '{"action":"choose","mission":23,"option":"<id>"}' .../actions

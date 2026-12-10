@@ -2,7 +2,7 @@
 """帧字段契约检查：前端读的字段，后端真的发吗？
 
 check-protocol.py 只对"动作名 / 事件名"，这一份补它查不到的深层不匹配：
-- 后端：解析 ../基线源代码/*.py 里每个 emit(...) 的关键字参数名，按事件名归档；
+- 后端：解析 runtime/ 里每个 emit(...) 的关键字参数名，按事件名归档；
   emit("facility", **facility.snapshot(), running=...) 这类会追进 snapshot() 的返回 dict。
 - 前端：解析 apps/web/src/screens/**/*.tsx 里对帧变量的字段读取
   （useLatest("route") / : RouteFrame / as RouteFrame 绑定出来的变量）。
@@ -10,7 +10,9 @@ check-protocol.py 只对"动作名 / 事件名"，这一份补它查不到的深
 - WARN：后端发了、前端没读（还没移植，正常）。
 - INFO：某帧字段集解析不完整（** 或动态构造），不假装通过，也写进 docs/PARITY-FIELDS.md。
 
-基线不在就 SKIP（退出码 0），与 check-protocol.py 一样先判断路径存在。
+输入只在仓库内：runtime/*.py（随客户端交付的协议真源）+ runtime/Runtime/Archipelago/*.py
+（session.py 内 __import__ 的模块）。../基线源代码 是移植时的历史参照，不再被读取。
+协议真源缺失就是 FAIL（退出码 1），不再静默 SKIP 冒充通过。
 --write 生成 docs/PARITY-FIELDS.md；--self-test 跑解析器自检。
 """
 
@@ -23,10 +25,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "apps" / "web" / "src"
-BASELINE = ROOT.parent / "基线源代码"
-ARCH = BASELINE / "Archipelago"
-# Archipelago 是逻辑真源；Backend 只为 slay_mengsk_statecraft 这类被 __import__ 的模块
-PY_ROOTS = (ARCH, BASELINE / "Backend")
+ARCH = ROOT / "runtime"
+# runtime/ 根是 session.py 等配对外壳；Runtime/Archipelago 是它 __import__ 的模块
+# （slay_mengsk_statecraft / slay_mission_briefing / slay_events …）
+PY_ROOTS = (ARCH, ARCH / "Runtime" / "Archipelago")
 DOC = ROOT / "docs" / "PARITY-FIELDS.md"
 
 # 传输层自己加的字段，不属于任何帧的契约
@@ -303,16 +305,32 @@ class PyIndex:
         for line in lines:
             offsets.append(off)
             off += len(line) + 1
-        base = min((indent_of(line) for line in lines if re.match(r"^[ \t]*return\b", line)), default=None)
-        if base is None:
+        # 条件字段：`if key.startswith("item:"): return dict(..., **item_visuals(s,name))` 与函数末尾
+        # 的 return 是同一帧的不同分支，各分支带的键都算这帧的字段（判别联合就是这么发的）。
+        # 内层 def 的 return 属于别的函数（detail() 里的 linked()），不算。
+        nested: list[tuple[int, int]] = []
+        for i, line in enumerate(lines):
+            dm = re.match(r"^([ \t]*)def\b", line)
+            if not dm or i == 0:
+                continue
+            ind = len(dm.group(1))
+            end = len(lines)
+            for j in range(i + 1, len(lines)):
+                if lines[j].strip() and indent_of(lines[j]) <= ind:
+                    end = j
+                    break
+            nested.append((offsets[i], offsets[end - 1] + len(lines[end - 1])))
+        if not any(re.match(r"^[ \t]*return\b", line) for line in lines):
             return None, False, "函数里没有 return"
         keys: set[str] = set()
         complete = True
         saw_return = False
         for line, line_pos in zip(lines, offsets):
             m = re.match(r"^([ \t]*)return\b", line)
-            if not m or len(m.group(1)) != base:
-                continue  # 只认函数顶层的 return，嵌套 def / 内联 def 的不算
+            if not m:
+                continue
+            if any(lo <= line_pos < hi for lo, hi in nested):
+                continue  # 嵌套 def 里的 return，是另一个函数的
             saw_return = True
             vm = re.match(r"^[ \t]*return\s+([A-Za-z_]\w*)\s*$", line)
             if vm:
@@ -455,20 +473,48 @@ def strip_ts_comments(text: str) -> str:
 
 
 def frame_events_by_type(frames_ts: Path) -> dict[str, tuple[str, ...]]:
-    """protocol/frames.ts：export interface RouteFrame extends FrameBase { event: "route"; … }"""
+    """protocol/frames.ts：export interface RouteFrame extends FrameBase { event: "route"; … }
+
+    帧类型可以靠 TS 继承拿 event：`interface ChoicesBase extends FrameBase { event: "choices" }`
+    + `interface RewardChoicesFrame extends ChoicesBase { command: "reward" }`。
+    所以接口的 event 要沿着 extends 链找，不能只看自己那一层（否则判别联合成员全被漏掉）。
+    """
     if not frames_ts.exists():
         return {}
     text = read(frames_ts)
-    out: dict[str, tuple[str, ...]] = {}
-    for m in re.finditer(r"export interface (\w+)Frame\b[^{]*\{", text):
-        name = m.group(1) + "Frame"
-        if name in ("GenericFrame", "UnknownFrame"):
-            continue
+    # 名字 → (extends 的父接口, 自己声明的事件)
+    decls: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
+    # ChoicesBase 这类中间层没有 export 前缀，但继承链要经过它，所以不能只认 export 的
+    for m in re.finditer(r"(?:export\s+)?interface (\w+)\b([^{]*)\{", text):
         body = call_inner(text, m.end() - 1) or ""
+        header = m.group(2)
+        parents = tuple(re.findall(r"[A-Za-z_]\w*", header.split("extends", 1)[1])) if "extends" in header else ()
         em = re.search(r"\bevent\s*:\s*([^;]+);", body)
-        if not em:
+        own = tuple(sorted(set(re.findall(r"""["']([a-z_]+)["']""", em.group(1))))) if em else ()
+        decls[m.group(1)] = (parents, own)
+
+    resolved: dict[str, tuple[str, ...]] = {}
+
+    def events_of(name: str, seen: frozenset[str] = frozenset()) -> tuple[str, ...]:
+        if name in resolved:
+            return resolved[name]
+        if name not in decls or name in seen:
+            return ()
+        parents, own = decls[name]
+        names = own
+        if not names:
+            found: list[str] = []
+            for parent in parents:
+                found += [e for e in events_of(parent, seen | {name}) if e not in found]
+            names = tuple(sorted(found))
+        resolved[name] = names
+        return names
+
+    out: dict[str, tuple[str, ...]] = {}
+    for name in decls:
+        if name in ("GenericFrame", "UnknownFrame", "FrameBase"):
             continue
-        names = tuple(sorted(set(re.findall(r"""["']([a-z_]+)["']""", em.group(1)))))
+        names = events_of(name)
         if names:
             out[name] = names
     return out
@@ -599,6 +645,11 @@ def local_type_events(text: str, protocol: dict[str, tuple[str, ...]]) -> dict[s
     out: dict[str, tuple[str, ...]] = {}
     for m in re.finditer(r"(?m)^\s*(?:export\s+)?(?:interface|type)\s+(\w+)\b", text):
         name = m.group(1)
+        # `GenomeProps { state: PrimalFrame; unit: Unit; tab: … }` 是组件参数包，不是帧：
+        # 它只是「提到」PrimalFrame，把它当帧就会把 props.tab / props.unit 误读成帧字段。
+        # 参数里真正的帧（state: PrimalFrame）由下面 ts_reads 的 `x: XFrame` 绑定照常认。
+        if re.search(r"(Props|Args)$", name):
+            continue
         rest = text[m.end() :]
         body = call_inner(rest, rest.index("{")) if "{" in rest[:200] else rest[:300]
         em = re.search(r"""\bevent\s*:\s*["']([a-z_]+)["']""", body or "")
@@ -689,11 +740,11 @@ def main(argv: list[str]) -> int:
 
     session = ARCH / "session.py"
     if not session.exists():
-        print(f"SKIP  找不到基线源码：{ARCH}（字段检查跳过）")
-        return 0
+        print(f"FAIL  找不到协议真源：{session.relative_to(ROOT).as_posix()}")
+        return 1
     if not WEB.exists():
-        print(f"SKIP  找不到前端源码：{WEB}（字段检查跳过）")
-        return 0
+        print(f"FAIL  找不到前端源码：{WEB.relative_to(ROOT).as_posix()}")
+        return 1
 
     frames = parse_emits(PyIndex(PY_ROOTS), session)
     readers, screen_seen, notes = scan_screens(
@@ -741,7 +792,7 @@ def write_doc(frames, readers, fails, uncertain, notes) -> None:
         "# 帧字段对照（PARITY-FIELDS）",
         "",
         "> 由 `python scripts/check-fields.py --write` 自动生成，手工修改会在下次生成时丢失。",
-        "> 后端字段来自 `../基线源代码/Archipelago/*.py` 里每个 `emit(...)` 的关键字参数",
+        "> 后端字段来自 `runtime/*.py` 里每个 `emit(...)` 的关键字参数",
         "> （`**snapshot()` 会追进对应模块的返回 dict）；前端读取来自",
         "> `apps/web/src/**/*.tsx`（screens 与 ui，跳过 fixtures/测试）里绑到帧上的变量（PORT-CONTRACT 第 5 节）。",
         "",
@@ -829,7 +880,14 @@ def self_test() -> int:
     if frames_ts.exists():
         type_events = frame_events_by_type(frames_ts)
         check("frames.ts 解析出 RouteFrame→route", type_events.get("RouteFrame") == ("route",))
-        check("frames.ts 解析出 ChoicesFrame→choices", type_events.get("ChoicesFrame") == ("choices",))
+        # ChoicesFrame 是判别联合（无自己的 event 字面量），成员各自声明 event
+        check(
+            "frames.ts 解析出 choices 联合成员",
+            all(
+                type_events.get(name) == ("choices",)
+                for name in ("RewardChoicesFrame", "EventSceneChoicesFrame", "SupplyChoicesFrame")
+            ),
+        )
 
     session = ARCH / "session.py"
     if session.exists():

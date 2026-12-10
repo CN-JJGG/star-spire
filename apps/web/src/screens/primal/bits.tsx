@@ -83,7 +83,7 @@ export function UnitSelect({ units, unitId, onUnit }: { units: Unit[]; unitId: s
         background: "var(--ck-surface-2)",
         color: "var(--ck-fg)",
         font: "inherit",
-        fontSize: 13.5,
+        fontSize: "var(--ss-type-body)",
       }}
     >
       {units.map((u) => (

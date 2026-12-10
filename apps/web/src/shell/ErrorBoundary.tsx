@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<
         style={{
           position: "fixed", inset: 0, display: "grid", placeItems: "center",
           background: "#1A0B0B", color: "#FFD5D5", fontFamily: "Consolas, monospace",
-          fontSize: "12.5px", padding: "24px", overflow: "auto", zIndex: 2147483000,
+          fontSize: "var(--ss-type-detail)", padding: "24px", overflow: "auto", zIndex: 2147483000,
         }}
       >
         <div style={{ maxWidth: "900px" }}>

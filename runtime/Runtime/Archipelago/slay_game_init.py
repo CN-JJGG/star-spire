@@ -323,8 +323,19 @@ def prime_barrier(bot, physical=None):
 
 
 async def prepare_barrier(bot):
-    """Prepare before LoadFinished, only for an actual enabled Dehaka packet."""
+    """Submit spawn policy and prepare any required barrier before LoadFinished."""
     prime_barrier(bot)
+    if not getattr(bot, 'slay_void_curse_sent', False):
+        try:
+            from slay_void_curse import void_curse_command
+            from worlds.sc2 import slay_the_starcraft as slay
+            command = void_curse_command(slay, bot.ctx, bot.mission_id)
+            if command:
+                await _barrier_send(bot, command)
+            bot.slay_void_curse_sent = True
+        except Exception:
+            __import__('logging').getLogger('Starcraft2').exception(
+                'Early Void Curse setup failed; the mission extension will retry it')
     if not getattr(bot, 'slay_barrier_required', False):
         return
     if not bot.slay_barrier_prepare_sent:

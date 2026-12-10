@@ -51,8 +51,7 @@
 | `support` / `pending` | 必发（可能空数组） | session.py:402 | 必填 | 保持 |
 | `unclaimed` | 必发 | session.py:403 | 必填 | 保持 |
 | `gearEnabled` | 必发 | session.py:403 | 必填 | 保持 |
-| `outdated` | 必发 | session.py:404 | 必填 | 保持 |
-| `dataIssue` | 必发（可能空串） | session.py:404 | 必填 | 保持 |
+| `outdated` / `dataIssue` | 基线必发 | session.py:404 | 已移除 | 本改版不校验地图和模组发行记录 |
 | `floor` | 必发 | session.py:405 | 必填 | 保持 |
 | `supplies` / `relics` | 必发（可能空数组） | session.py:406 | 必填 | 保持 |
 | `capacity` / `prepared` | 必发 | session.py:407 | 必填 | 保持 |

@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { frames, useFrames } from "../session/store";
+import { motion } from "./anim";
 import "./hud.css";
 
 /**
@@ -42,7 +43,7 @@ export const curtain = {
       state = { on: true, since: Date.now(), origin: window.location.pathname, route: frames.getSnapshot().route };
       emit();
     }
-    return new Promise((done) => window.setTimeout(done, FADE_IN_MS));
+    return motion.enabled ? new Promise((done) => window.setTimeout(done, FADE_IN_MS)) : Promise.resolve();
   },
   /** 立刻开始淡出。 */
   reveal() {

@@ -1,17 +1,8 @@
 import type { Action } from "../protocol/actions";
 import type { Frame } from "../protocol/frames";
-import { api, ApiError, type FramesResponse } from "./http";
+import { api, ApiError } from "./http";
+import { forgetResumableSession, openResumableSession } from "./resume";
 
-/**
- * PORT-CONTRACT §2 的长轮询客户端 —— 基线是 BridgeWindow.xaml.cs:60-64 的
- * `while(await client.StandardOutput.ReadLineAsync())` 帧循环，这里只把 stdin/stdout 换成 HTTP。
- *
- * 规矩：
- * - 每次请求带 `after=lastSeq`，重连后从断点续读，不丢帧、不重帧；
- * - 失败按 250ms 起、每次 ×2、封顶 4s 退避；成功后立刻复位到 250ms；
- * - 收到 `{"event":"closed","code":n}` 即视为会话结束（等价子进程退出），不再重连；
- * - `VITE_FIXTURES=1` 时不发任何网络请求，直接回放 src/fixtures。
- */
 export type ConnectStatus = "idle" | "connecting" | "live" | "retrying" | "ended" | "fixtures";
 
 export interface ConnectOptions {
@@ -21,10 +12,10 @@ export interface ConnectOptions {
   onFrame: (frame: Frame) => void;
   onStatus?: (status: ConnectStatus, detail?: string) => void;
   onOpenError?: (message: string) => void;
+  /** 旧 sid 返回 404，后续帧属于另一个会话。 */
+  onSessionLost?: () => void;
   /** 长轮询超时，默认 20000；后端上限 25000。 */
   timeoutMs?: number;
-  /** 退出后是否继续重连（会话进程退出返回 410 时应为 false）。默认 false。 */
-  reconnectAfterClose?: boolean;
   fixtures?: FixturePlayer;
 }
 
@@ -39,28 +30,29 @@ export const BACKOFF_MAX = 4000;
 export interface SessionHandle {
   readonly sid: string | null;
   readonly status: ConnectStatus;
-  /** 发一个动作；断线时排队，连上后按序补发（会话进程不丢动作）。 */
+  /** 动作按提交顺序发送，失败由调用方处理。 */
   send(action: Action): Promise<void>;
   close(): Promise<void>;
 }
 
 const CLOSED_EVENT = "closed";
-/** 出图与调试用：地址上有 ?fixtures=1 就让后端回放脚本（不需要 --fixtures 启动的那台）。 */
+/** 出图与调试用：地址上有 ?fixtures=1 就让后端回放脚本。 */
 const wantsFixtures = () => typeof location !== "undefined" && new URLSearchParams(location.search).has("fixtures");
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const messageOf = (error: unknown) => error instanceof Error ? error.message : String(error);
 
-export async function connectSession(opts: ConnectOptions): Promise<SessionHandle> {
+export function connectSession(opts: ConnectOptions): SessionHandle {
   const timeoutMs = Math.min(opts.timeoutMs ?? 20000, 25000);
   const status = (s: ConnectStatus, detail?: string) => opts.onStatus?.(s, detail);
 
   if (opts.fixtures) {
-    // 离线回放：没有会话，没有 sid；send 只记日志不动网络。
+    const fixtures = opts.fixtures;
     let seq = 0;
     let stopped = false;
     status("fixtures");
     void (async () => {
       while (!stopped) {
-        const batch = await opts.fixtures!.next(seq);
+        const batch = await fixtures.next(seq);
         if (!batch.length) {
           await sleep(200);
           continue;
@@ -76,13 +68,19 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
           }
         }
       }
-    })();
+    })().catch((error: unknown) => {
+      if (stopped) return;
+      stopped = true;
+      status("ended", messageOf(error));
+    });
     return {
       sid: null,
       get status() {
         return stopped ? "ended" : "fixtures";
       },
-      send: async () => undefined,
+      send: async () => {
+        if (stopped) throw new Error("旅程会话已结束。");
+      },
       close: async () => {
         stopped = true;
       },
@@ -92,36 +90,40 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
   let sid: string | null = null;
   let lastSeq = 0;
   let hasOpened = false;
+  let opening: ReturnType<typeof openResumableSession> | undefined;
   let closing: Promise<void> | undefined;
   let closeRequested = false;
-  let saveRequest: Promise<unknown> | undefined;
+  let actions = Promise.resolve();
   let current: ConnectStatus = "connecting";
   let disposed = false;
-  const queue: Action[] = [];
+  const polling = new AbortController();
+  let releaseLock: (() => void) | undefined;
+  let lockRequest: Promise<void> | undefined;
 
   const setStatus = (s: ConnectStatus, detail?: string) => {
+    if (s === current && detail === undefined) return;
     current = s;
     status(s, detail);
   };
 
-  const flush = async () => {
-    while (queue.length) {
-      const action = queue.shift()!;
-      await api.actions(sid!, action);
-    }
+  const end = (detail?: string, keepTicket = false) => {
+    if (!keepTicket && sid) forgetResumableSession(opts.run, sid);
+    sid = null;
+    disposed = true;
+    polling.abort();
+    window.removeEventListener("pagehide", onPageHide);
+    releaseLock?.();
+    setStatus("ended", detail);
   };
 
-  const handle = (frames: Frame[], next: number) => {
-    for (const frame of frames) {
-      if (frame.event === CLOSED_EVENT) {
-        disposed = true;
-        setStatus("ended");
-      }
-      lastSeq += 1;
-      opts.onFrame({ ...frame, seq: lastSeq });
-    }
-    // 以服务端 next 为准续读：服务端可能一次性跳过了已消费的序号。
-    if (Number.isFinite(next) && next > lastSeq) lastSeq = next;
+  function onPageHide(event: PageTransitionEvent) {
+    if (!event.persisted) end(undefined, true);
+  }
+
+  const rejectControl = (message: string) => {
+    if (disposed) return;
+    end(message);
+    opts.onOpenError?.(message);
   };
 
   const loop = async () => {
@@ -130,58 +132,82 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
       try {
         if (!sid) {
           setStatus("connecting");
-          const opened = await api.openSession({
-            run: opts.run,
-            ...(!hasOpened && opts.slot ? { slot: opts.slot } : {}),
-            // 地址带 ?fixtures=1 时向本机任意后端要一局回放（后端按会话给回放，不必带 --fixtures 启动）。
-            ...(wantsFixtures() ? { fixtures: true } : {}),
-          });
-          if (disposed) {
-            await api.closeSession(opened.sid).catch(() => undefined);
-            return;
+          opening = openResumableSession(opts.run, hasOpened ? undefined : opts.slot, wantsFixtures() || undefined);
+          try {
+            const opened = await opening;
+            if (disposed) return;
+            sid = opened.sid;
+            hasOpened = true;
+          } finally {
+            opening = undefined;
           }
-          hasOpened = true;
-          sid = opened.sid;
-          await flush();
+          if (closing) await closing.catch(() => undefined);
+          if (disposed) return;
         }
         setStatus("live");
-        const res: FramesResponse = await api.frames(sid, lastSeq, timeoutMs);
+        const res = await api.frames(sid!, lastSeq, timeoutMs, polling.signal);
         if (closing) await closing.catch(() => undefined);
         if (disposed) return;
         backoff = BACKOFF_START;
-        handle(res.frames, res.next);
-        if (disposed && !opts.reconnectAfterClose) return;
+        // next 与实际帧数一起定位缓冲区里的第一帧。后端可能已丢掉最旧的若干帧。
+        if (Number.isFinite(res.next)) lastSeq = Math.max(lastSeq, res.next - res.frames.length);
+        for (const frame of res.frames) {
+          if (frame.event === CLOSED_EVENT) end();
+          opts.onFrame({ ...frame, seq: ++lastSeq });
+          if (disposed) return;
+        }
       } catch (err) {
         if (closing) await closing.catch(() => undefined);
         if (disposed) return;
-        if (!hasOpened && opts.onOpenError) {
-          setStatus("ended");
-          opts.onOpenError(err instanceof Error ? err.message : String(err));
+        // 网络错误可能只是丢了打开回复，续接票能安全重试同一次打开。
+        if (!hasOpened && opts.onOpenError && err instanceof ApiError) {
+          end();
+          opts.onOpenError(messageOf(err));
           return;
         }
-        // 410：会话进程已退出，服务端不会再给帧（PORT-CONTRACT §2 末行）
         if (err instanceof ApiError && err.status === 410) {
-          setStatus("ended", err.message);
+          end(err.message);
           return;
         }
-        // 会话本身没了（后端重启）→ 丢掉 sid 重开一局，从 after=0 续读
         if (err instanceof ApiError && err.status === 404 && sid) {
           if (closeRequested) {
-            disposed = true;
-            setStatus("ended");
+            end();
             return;
           }
+          forgetResumableSession(opts.run, sid);
           sid = null;
           lastSeq = 0;
+          actions = Promise.resolve();
+          opts.onSessionLost?.();
         }
-        setStatus("retrying", err instanceof Error ? err.message : String(err));
+        setStatus("retrying", messageOf(err));
         await sleep(backoff);
         backoff = Math.min(backoff * 2, BACKOFF_MAX);
       }
     }
   };
 
-  void loop();
+  status("connecting");
+  window.addEventListener("pagehide", onPageHide);
+  const controlError = "无法锁定旅程，请使用支持 Web Locks 的浏览器。";
+  lockRequest = Promise.resolve().then(async () => {
+    if (disposed || closing) return;
+    if (!navigator.locks) {
+      rejectControl(controlError);
+      return;
+    }
+    await navigator.locks.request(`star-spire.session:${opts.run.toLowerCase()}`, { ifAvailable: true }, async (lock) => {
+      if (disposed || closing) return;
+      if (!lock) {
+        rejectControl("此旅程已在另一个标签页中打开，请在原标签页继续，或关闭它后重试。");
+        return;
+      }
+      // Retain ownership across retries and until explicit close or document teardown.
+      const held = new Promise<void>((resolve) => { releaseLock = resolve; });
+      void loop().catch((error: unknown) => rejectControl(messageOf(error)));
+      await held;
+    });
+  }).catch(() => rejectControl(controlError));
 
   return {
     get sid() {
@@ -190,38 +216,28 @@ export async function connectSession(opts: ConnectOptions): Promise<SessionHandl
     get status() {
       return current;
     },
-    send: async (action: Action) => {
-      if (action.action === "save_prompt" || action.action === "save_slot") {
-        if (!sid || disposed || closing) throw new Error("当前会话无法提交存档请求。");
-        const target = sid;
-        // A save cannot be silently dropped or replayed against another session.
-        saveRequest = (saveRequest?.catch(() => undefined) ?? Promise.resolve()).then(() => api.actions(target, action));
-        await saveRequest;
-        return;
-      }
-      if (!sid) {
-        queue.push(action);
-        return;
-      }
-      queue.push(action);
-      try {
-        await flush();
-      } catch {
-        // 留在队列里，下一轮 live 时补发
-      }
+    send: (action) => {
+      const target = sid;
+      if (!target || disposed || closing) return Promise.reject(new Error("当前会话尚未连接或正在关闭。"));
+      const submission = actions.then(async () => {
+        if (sid !== target || disposed) throw new Error("原旅程会话已结束，动作未提交。");
+        await api.actions(target, action);
+      });
+      actions = submission.catch(() => undefined);
+      return submission;
     },
     close: async () => {
       if (closing) return closing;
-      if (!sid) {
-        disposed = true;
-        return;
-      }
+      if (disposed) return;
       closeRequested = true;
       const target = sid;
-      closing = (saveRequest?.catch(() => undefined) ?? Promise.resolve()).then(() => api.closeSession(target)).then(() => {
-        disposed = true;
-        sid = null;
-        setStatus("ended");
+      const pendingOpen = opening;
+      closing = actions.then(async () => {
+        const activeSid = target ?? (await pendingOpen?.catch(() => undefined))?.sid;
+        if (disposed) return;
+        if (activeSid) await api.closeSession(activeSid);
+        end();
+        await lockRequest;
       }).finally(() => { closing = undefined; });
       await closing;
     },

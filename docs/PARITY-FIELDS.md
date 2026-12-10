@@ -271,7 +271,7 @@
 | `commander` | —（还没移植） |
 | `creditFloor` | —（还没移植） |
 | `credits` | —（还没移植） |
-| `dataIssue` | apps/web/src/screens/route/Hud.tsx:13 |
+| `dataIssue` | —（本改版不使用） |
 | `developerBattles` | —（还没移植） |
 | `developerEvents` | —（还没移植） |
 | `floor` | apps/web/src/screens/route/Hud.tsx:12 |
@@ -280,7 +280,7 @@
 | `mengskPending` | —（还没移植） |
 | `missions` | apps/web/src/screens/route/index.tsx:44 |
 | `mode` | —（还没移植） |
-| `outdated` | apps/web/src/screens/route/Hud.tsx:13 |
+| `outdated` | —（本改版不使用） |
 | `pending` | —（还没移植） |
 | `prepared` | —（还没移植） |
 | `race` | apps/web/src/screens/inventory/index.tsx:221<br>apps/web/src/screens/route/Hud.tsx:19<br>apps/web/src/screens/story/index.tsx:833 |

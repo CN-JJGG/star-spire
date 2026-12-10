@@ -66,9 +66,6 @@ export interface RouteFrame extends FrameBase {
   pending: GearSlot[];
   unclaimed: number;
   gearEnabled: boolean;
-  outdated: boolean;
-  /** session.py:404 —— getattr(ctx, "slay_data_issue", "")。 */
-  dataIssue: string;
   floor: number;
   supplies: GearSlot[];
   relics: GearSlot[];

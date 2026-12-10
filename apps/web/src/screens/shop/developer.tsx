@@ -26,7 +26,7 @@ const useStyles = makeStyles({
   /** DeveloperMarket.cs:23 —— filters Margin 0,0,0,10 */
   filters: { display: "flex", alignItems: "center", marginBottom: "10px", flexShrink: 0 },
   /** DeveloperMarket.cs:27 —— 「搜索」Margin 0,0,8,0 */
-  searchLabel: { fontSize: "13.5px", whiteSpace: "nowrap", marginRight: "8px" },
+  searchLabel: { fontSize: "var(--ss-type-body)", whiteSpace: "nowrap", marginRight: "8px" },
   /** DeveloperMarket.cs:28 —— TextBox MinHeight 30 · Margin 0,0,12,0（DockPanel 最后一个子项，吃掉剩余宽度） */
   search: { flex: 1, marginRight: "12px", minWidth: 0 },
   /** DeveloperMarket.cs:24-25 —— 分组下拉 Width 120 · Dock.Right */
@@ -36,7 +36,7 @@ const useStyles = makeStyles({
   /** DeveloperMarket.cs:31 —— footer Margin 0,8,0,0 */
   footer: { display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", flexShrink: 0 },
   /** DeveloperMarket.cs:37 / :63 —— 计数 13（CardText Margin 3,2） */
-  count: { fontSize: "13px", color: "var(--ck-fg-dim)", margin: "2px 3px" },
+  count: { fontSize: "var(--ss-type-detail)", color: "var(--ck-fg-dim)", margin: "2px 3px" },
   spacer: { flex: 1 },
   /** DeveloperMarket.cs:82 —— 外层 Grid Margin 0,2,0,4 */
   row: { margin: "2px 0 4px" },
@@ -45,9 +45,9 @@ const useStyles = makeStyles({
   /** DeveloperMarket.cs:78 —— 文字块 Margin 10,0,10,0，占满图标与购买钮之间的剩余宽度 */
   rowText: { display: "flex", flexDirection: "column", flex: 1, minWidth: 0, margin: "0 10px" },
   /** DeveloperMarket.cs:79 —— 名字 15 品质色（CardText Margin 3,2） */
-  rowName: { fontSize: "15px", margin: "2px 3px" },
+  rowName: { fontSize: "var(--ss-type-emphasis)", margin: "2px 3px" },
   /** DeveloperMarket.cs:80 —— 说明 12.5（CardText Margin 3,2） */
-  rowDesc: { fontSize: "12.5px", color: "var(--ck-fg-dim)", whiteSpace: "pre-wrap", margin: "2px 3px" },
+  rowDesc: { fontSize: "var(--ss-type-detail)", color: "var(--ck-fg-dim)", whiteSpace: "pre-wrap", margin: "2px 3px" },
   /** DeveloperMarket.cs:74 —— 购买钮 MinWidth 96 · Dock.Right（Width=Auto，按内容走） */
   buy: { minWidth: "96px", flexShrink: 0 },
 });
@@ -93,14 +93,16 @@ function DeveloperShop({
     if (closed.current) return;
     const request = ++serial;
     setBusy(true);
-    session.send({
+    void session.send({
       action: token ? "developer_buy" : "developer_shop",
       request,
       query: spec.current.query,
       group: spec.current.group,
       page: Math.max(0, target),
       ...(token ? { token } : {}),
-    } as unknown as Action);
+    } as unknown as Action).catch(() => {
+      if (!closed.current && request === serial) setBusy(false);
+    });
   };
   const fetchRef = useRef(fetchPage);
   fetchRef.current = fetchPage;

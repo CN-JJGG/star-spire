@@ -13,13 +13,15 @@ import {
 import { useLocation } from "react-router-dom";
 import { WebViewHost, type WebViewHostHandle, type WebViewHostProps } from "./WebViewHost";
 import type { StageHostMessage, StagePageMessage, StageWarmMessage } from "./messages";
+import { useDisplay } from "../screens/settings/display";
+import { motion } from "../ui/anim";
 import "./stage.css";
 
 /**
  * 常驻的指挥官舞台 —— INTEGRATION-PRELOAD.md §2/§4。
  *
  * 首页与选人页共用同一个 WebViewHost（同一个 iframe、同一个 WebGL 上下文）：
- *  - 路由在首页或选人页时创建宿主；首页把它藏在固定尺寸的容器里离屏预热六名指挥官；
+ *  - 路由在首页或选人页时创建宿主；首页把它藏在固定尺寸的容器里分批离屏预热；
  *  - 选人页把占位节点的视口矩形交过来，宿主贴上去显示，并恢复动画；
  *  - 进入旅程（/session/:run/...）时发 release，收到 released 或超时后卸载宿主；
  *    回到首页再开新一轮。
@@ -74,6 +76,9 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const [mounted, setMounted] = useState(() => route === "lobby");
   const [rect, setRect] = useState<StageRect | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const { effects, fps } = useDisplay();
+  const lastFrameLimit = useRef(fps);
+  const lastEffects = useRef(effects);
 
   const hostRef = useRef<WebViewHostHandle>(null);
   const mountedRef = useRef(mounted);
@@ -83,6 +88,7 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const request = useRef(0);
   const selected = useRef<string | null>(null);
   const visible = useRef(false);
+  const leftPadding = useRef(0);
 
   const post = useCallback((message: StageHostMessage) => {
     hostRef.current?.postMessage(message);
@@ -96,7 +102,9 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
     mountedRef.current = false;
     releasing.current = false;
     ready.current = false;
+    selected.current = null;
     visible.current = false;
+    leftPadding.current = 0;
     setMounted(false);
     setRect(null);
     setFailed(null);
@@ -133,10 +141,35 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   }, [route, release]);
 
   const onReady = useCallback(() => {
+    if (releasing.current) return;
     ready.current = true;
-    post({ type: "preload", ids: PRELOAD_ORDER });
+    post({ type: "fps", value: fps });
+    post({ type: "motion", value: visible.current && effects && motion.enabled });
+    if (leftPadding.current > 0) post({ type: "viewport", leftPadding: leftPadding.current });
     if (selected.current) post({ type: "select", id: selected.current, request: ++request.current });
-  }, [post]);
+    post({ type: "preload", ids: PRELOAD_ORDER });
+  }, [post, effects, fps]);
+
+  useEffect(() => {
+    if (lastFrameLimit.current === fps) return;
+    lastFrameLimit.current = fps;
+    if (ready.current && !releasing.current) post({ type: "fps", value: fps });
+  }, [fps, post]);
+
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      if (ready.current && !releasing.current) {
+        post({ type: "motion", value: visible.current && effects && motion.enabled });
+      }
+    };
+    if (lastEffects.current !== effects) {
+      lastEffects.current = effects;
+      update();
+    }
+    media?.addEventListener("change", update);
+    return () => media?.removeEventListener("change", update);
+  }, [effects, post]);
 
   const onMessage = useCallback(
     (data: unknown) => {
@@ -166,17 +199,23 @@ export function CommanderStageProvider({ children, host: Host = WebViewHost }: {
   const setStageRect = useCallback(
     (next: StageRect | null) => {
       setRect(next);
+      const padding = Math.max(0, next?.left ?? 0);
+      if (padding !== leftPadding.current) {
+        leftPadding.current = padding;
+        if (ready.current) post({ type: "viewport", leftPadding: padding });
+      }
       const show = next != null;
       if (show !== visible.current) {
         visible.current = show;
-        post({ type: "motion", value: show }); // 隐藏时停掉可见动画，预热照常
+        post({ type: "motion", value: show && motion.enabled }); // 隐藏时停掉可见动画，预热照常
       }
     },
     [post],
   );
 
   const api = useMemo<CommanderStageApi>(() => ({ setRect: setStageRect, select, failed }), [setStageRect, select, failed]);
-  const box = rect ?? HIDDEN_BOX;
+  // HUD 在舞台上方。画布向左扩展，原占位矩形继续作为取景基准。
+  const box = rect ? { ...rect, left: rect.left - leftPadding.current, width: rect.width + leftPadding.current } : HIDDEN_BOX;
 
   return (
     <Ctx.Provider value={api}>

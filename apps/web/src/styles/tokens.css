@@ -1,9 +1,19 @@
 /* 设计令牌：全部取自 BridgeWindow.xaml:1 与 MenuStyles.xaml / PrimalChamber.xaml 的字面量。
    风格令牌集中在本文件；组件内不写颜色字面量（SOURCE-GUIDE §4.3）。 */
 :root {
-  /* BridgeWindow.xaml:1 —— 窗口字色 / 底色 / 字体 / 根字号 13.5 */
+  /* 窗口字体与控件字号。紧凑标记、说明、正文和标题共享同一套层级。 */
   --ss-font: "Microsoft YaHei UI", "Segoe UI", sans-serif;
-  --ss-font-size: 13.5px;
+  --ss-type-micro: 0.75rem;
+  --ss-type-compact: 0.8125rem;
+  --ss-type-detail: 0.875rem;
+  --ss-type-body: 0.9375rem;
+  --ss-type-emphasis: 1rem;
+  --ss-type-section: 1.125rem;
+  --ss-type-heading: 1.25rem;
+  --ss-type-panel: 1.375rem;
+  --ss-type-page: 1.5625rem;
+  --ss-type-display: 2rem;
+  --ss-font-size: var(--ss-type-body);
   --ss-window-bg: #101d2d;
   --ss-window-fg: #edf4ff;
 
@@ -14,7 +24,7 @@
 
   /* BridgeWindow.xaml:3-10 ToolTip：Foreground #D6EBF5，字号 14，MaxWidth 390，Padding 17,12 */
   --ss-tooltip-fg: #d6ebf5;
-  --ss-tooltip-font-size: 14px;
+  --ss-tooltip-font-size: var(--ss-type-body);
   --ss-tooltip-max-width: 390px;
   --ss-tooltip-padding: 12px 17px;
 
@@ -145,7 +155,7 @@
 
   /* BridgeWindow.xaml:345-349 MiniAction / 三角页签 */
   --ss-miniaction-fg: #e3f4ff;
-  --ss-miniaction-font-size: 12.5px;
+  --ss-miniaction-font-size: var(--ss-type-detail);
   --ss-tab-fg: #c4dced;
   --ss-tab-fg-lit: #07192d;
 
@@ -164,7 +174,7 @@
   --ss-link-fg-focus: #ffffff;
   --ss-link-fg-pressed: #5ec8f4;
   --ss-link-focus-bar: #79dbff;
-  --ss-link-font-size: 15px;
+  --ss-link-font-size: var(--ss-type-emphasis);
 
   /* MenuStyles.xaml:8-25 HomeCommand（DynamicResource FactionAccent，取值见 ui/HomeCommand.tsx） */
   --ss-home-command-fg: #a9c8de;
