@@ -62,7 +62,7 @@
   background: var(--_divider);
 }
 
-.ss-dock-btn {
+:where(.ss-dock) .ss-dock-btn:where(.mh-button) {
   --_h: var(--ss-dock-btn-h);
   --_px: 8px;
   /* 皮肤只换这四个切角；默认四角同切，左右对称 */
@@ -113,13 +113,13 @@
 }
 
 /* 悬停：底板提亮、边线换成主题色 */
-.ss-dock-btn:hover:not([data-disabled]) {
+.ss-dock .ss-dock-btn.mh-button:hover:not([data-disabled], [data-variant="primary"]) {
   --mh-fill: var(--_plate-hi);
   --mh-edge: var(--_a);
   color: var(--mh-fg);
 }
-/* 选中：实心主题色 + 外发光（demo 的主按钮在 command 条里也是这一颗最亮） */
-.ss-dock-btn[data-variant="primary"] {
+/* 选中：实心主题色 + 主题字色；悬停与皮肤规则不能覆盖活动态。 */
+.ss-dock .ss-dock-btn.mh-button[data-variant="primary"] {
   --mh-fill: var(--_a);
   --mh-edge: var(--_edge-on);
   color: var(--ss-home-ink);
@@ -130,7 +130,7 @@
   opacity: 0.9;
 }
 /* 禁用：底板压暗（monohud 的禁用态在 @layer 里，这里补一份） */
-.ss-dock-btn[data-disabled] {
+.ss-dock .ss-dock-btn.mh-button[data-disabled] {
   --mh-fill: var(--mh-bg-1);
   --mh-edge: var(--mh-bg-3);
   color: var(--mh-fg-faint);

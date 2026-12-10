@@ -8,9 +8,17 @@ from pathlib import Path
 from . import difficulties, layout, save_archive
 
 
-def _text(data: dict, key: str) -> str:
+def _text(data: dict[str, object], key: str) -> str:
     value = data.get(key)
     return "" if value is None else str(value)
+
+
+def _read_metadata(path: Path) -> dict[str, object] | None:
+    try:
+        data = json.loads(path.read_bytes())
+    except (OSError, ValueError, RecursionError):
+        return None
+    return data if isinstance(data, dict) else None
 
 
 def saves() -> list[dict]:
@@ -23,27 +31,28 @@ def saves() -> list[dict]:
             folder = save_archive.save_path(runs, entry.name)
             manifest = folder / "manifest.json"
             modified = manifest.stat().st_mtime_ns
-            data = json.loads(manifest.read_bytes())
-            commander = _text(data, "commander_id")
-            run_file = folder / "run.json"
-            if not commander and run_file.is_file():
-                try:
-                    commander = str(json.loads(run_file.read_bytes()).get("commander_id") or "")
-                except ValueError:
-                    pass
-            items.append((modified, {
-                "id": folder.name,
-                "name": data["save_name"],
-                "mode": data["game_mode"],
-                "player": _text(data, "player_name"),
-                "avatar": save_archive.saved_avatar(data),
-                "seed": _text(data, "run_seed"),
-                "lastPlayed": _text(data, "last_played_utc"),
-                "created": _text(data, "created_utc"),
-                "commander": commander,
-            }))
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError):
             continue
+        data = _read_metadata(manifest)
+        if data is None or not isinstance(data.get("save_name"), str) or not isinstance(data.get("game_mode"), str):
+            continue
+        commander = _text(data, "commander_id")
+        if not commander:
+            # Old manifests may store the commander only in run.json.
+            run = _read_metadata(folder / "run.json")
+            if run is not None:
+                commander = str(run.get("commander_id") or "")
+        items.append((modified, {
+            "id": folder.name,
+            "name": data["save_name"],
+            "mode": data["game_mode"],
+            "player": _text(data, "player_name"),
+            "avatar": save_archive.saved_avatar(data),
+            "seed": _text(data, "run_seed"),
+            "lastPlayed": _text(data, "last_played_utc"),
+            "created": _text(data, "created_utc"),
+            "commander": commander,
+        }))
     return [row for _, row in sorted(items, key=lambda entry: entry[0], reverse=True)]
 
 
@@ -54,13 +63,15 @@ def slots(run_id: str) -> list[dict]:
         return []
     found = []
     for meta in (folder / "checkpoints").glob("*/slot.json"):
-        try:
-            data = json.loads(meta.read_text("utf-8"))
-            found.append({k: data.get(k) for k in ("id", "name", "kind", "time", "battle_mission")})
-        except (OSError, ValueError):
+        data = _read_metadata(meta)
+        if data is None:
             continue
-    found.sort(key=lambda row: row.get("time") or "", reverse=True)
-    return found
+        time = data.get("time")
+        if time is not None and not isinstance(time, str):
+            continue
+        row = {k: data.get(k) for k in ("id", "name", "kind", "time", "battle_mission")}
+        found.append((time or "", row))
+    return [row for _, row in sorted(found, key=lambda entry: entry[0], reverse=True)]
 
 
 def _difficulty_path() -> Path:

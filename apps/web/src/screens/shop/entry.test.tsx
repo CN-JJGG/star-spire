@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { StrictMode, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import type { RouteFrame, ShopFrame } from "../../protocol/frames";
 import { frames } from "../../session/store";
 import { RaceDock } from "../route/Hud";
 import ShopScreen from "./index";
+import "../../styles/offer-item.css";
 
 const send = vi.hoisted(() => vi.fn());
 vi.mock("../../session/client", () => {
@@ -14,9 +16,9 @@ vi.mock("../../session/client", () => {
   return { useSession: () => session };
 });
 
-const quote = (seq: number, credits: number): ShopFrame => ({
+const quote = (seq: number, credits: number, rows: ShopFrame["rows"] = []): ShopFrame => ({
   event: "shop", seq, credits, commander: "raynor", creditFloor: 0,
-  running: false, rows: [], refreshPrice: 100, refreshToken: "refresh-" + seq,
+  running: false, rows, refreshPrice: 100, refreshToken: "refresh-" + seq,
   removePrice: 200, removeOptions: [], discardOptions: [], canRefresh: true, developerShop: false,
 });
 
@@ -37,7 +39,7 @@ let root: Root;
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   send.mockClear();
   frames.reset();
@@ -86,5 +88,35 @@ describe("打开商店", () => {
     expect(send).not.toHaveBeenCalled();
     act(() => frames.setConnected(true));
     expect(send.mock.calls).toEqual([[{ action: "shop" }]]);
+  });
+
+  it("可购买主按钮和不可购买次按钮的标签、金额都继承各自按钮主题前景色", async () => {
+    frames.setConnected(true);
+    mount("/shop");
+    const rows = [
+      { itemId: "Marine", name: "可购买商品", group: "步兵", category: "technology" as const, price: 100,
+        locked: false, lockUsed: false, canLock: true, eligible: true, bought: false,
+        description: "可购买商品描述。", token: "buy", quality: 1, icon: null },
+      { itemId: "Firebat", name: "不可购买商品", group: "步兵", category: "technology" as const, price: 100,
+        locked: false, lockUsed: false, canLock: true, eligible: false, bought: false,
+        description: "不可购买商品描述。", token: "disabled", quality: 1, icon: null },
+    ];
+    act(() => frames.push(quote(1, 500, rows)));
+
+    const buyButton = [...host.querySelectorAll<HTMLButtonElement>(".ck-offer-btn")]
+      .find((button) => button.querySelector(".ck-price-status")?.textContent === "购买");
+    const disabledButton = [...host.querySelectorAll<HTMLButtonElement>(".ck-offer-btn")]
+      .find((button) => button.querySelector(".ck-price-status")?.textContent === "不可购买");
+    expect(buyButton).toBeDefined();
+    expect(disabledButton).toBeDefined();
+    expect(disabledButton!.disabled).toBe(true);
+
+    // jsdom 不执行 CSS 层叠；验证源码中的同一颜色规则覆盖标签和金额。
+    const offerStyles = readFileSync("src/styles/offer-item.css", "utf8");
+    expect(offerStyles).toMatch(/\.ck-mono \.ck-offer-btn\.mh-button \.ck-price-status,\s*\.ck-mono \.ck-offer-btn\.mh-button \.ck-price\s*\{\s*color:\s*inherit;/);
+    expect(buyButton!.querySelector(".ck-price-status")?.textContent).toBe("购买");
+    expect(buyButton!.querySelector(".ck-price")).not.toBeNull();
+    expect(disabledButton!.querySelector(".ck-price-status")?.textContent).toBe("不可购买");
+    expect(disabledButton!.querySelector(".ck-price")).not.toBeNull();
   });
 });

@@ -14,6 +14,11 @@
     mechanics: [],
   };
 
+  // In a portable ZIP the server handles the original URLs. A local file has no HTTP router.
+  const assetPath = src => location.protocol === 'file:'
+    ? window.__WIKI_ASSET_ALIASES__?.[src] ?? src
+    : src;
+
   const state = {
     route: 'home',
     query: '',
@@ -53,7 +58,7 @@
 
   function iconHtml(src, fallbackText = '★') {
     if (src) {
-      return `<div class="icon-frame"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove();" /></div>`;
+      return `<div class="icon-frame"><img src="${esc(assetPath(src))}" alt="" loading="lazy" onerror="this.remove();" /></div>`;
     }
     return `<div class="icon-frame"><span class="icon-fallback">${esc(fallbackText.slice(0, 1))}</span></div>`;
   }
@@ -117,7 +122,7 @@
            ${u.relatedTechs.map(rt => {
              const fullT = techById.get(rt.id);
              return `<button class="drawer-link" data-open-tech="${esc(rt.id)}">
-               ${rt.icon ? `<img src="${esc(rt.icon)}" alt="" />` : ''}
+               ${rt.icon ? `<img src="${esc(assetPath(rt.icon))}" alt="" />` : ''}
                <div>
                  <div style="font-weight:700;color:#fff;">${esc(rt.name)}</div>
                  <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${esc((fullT?.description || '').slice(0, 72))}${(fullT?.description || '').length > 72 ? '…' : ''}</div>
@@ -155,7 +160,7 @@
              const u = unitById.get(uid);
              if (!u) return '';
              return `<button class="drawer-link" data-open-unit="${esc(u.id)}">
-               ${u.icon ? `<img src="${esc(u.icon)}" alt="" />` : ''}
+               ${u.icon ? `<img src="${esc(assetPath(u.icon))}" alt="" />` : ''}
                <div>
                  <div style="font-weight:700;color:#fff;">${esc(u.name)}</div>
                  <div style="font-size:12px;color:var(--text-sub);">${esc(u.role || u.subfaction)}</div>
@@ -318,7 +323,7 @@
     return `
       <article class="event-card" data-open-event="${esc(ev.id)}">
         <div class="event-banner">
-          ${ev.art ? `<img src="${esc(ev.art)}" alt="" loading="lazy" onerror="this.remove();" />` : ''}
+          ${ev.art ? `<img src="${esc(assetPath(ev.art))}" alt="" loading="lazy" onerror="this.remove();" />` : ''}
           <div class="event-banner-overlay">
             <h3 class="event-banner-title">${esc(ev.name)}</h3>
             <span class="tag tag-ev-${esc(ev.type || 'neutral')}">${esc(ev.typeLabel || '随机事件')}</span>
@@ -344,7 +349,7 @@
     const actsText = ev.acts?.length ? `出现幕数：第 ${ev.acts.join(' / ')} 幕` : '';
     const cmdText = ev.commanders?.length ? `限定指挥官：${ev.commanders.join(' / ')}` : '全指挥官通用';
     openDrawer(ev.name, `
-      ${ev.art ? `<img class="drawer-event-art" src="${esc(ev.art)}" alt="" onerror="this.remove();" />` : ''}
+      ${ev.art ? `<img class="drawer-event-art" src="${esc(assetPath(ev.art))}" alt="" onerror="this.remove();" />` : ''}
       <div class="card-title-row" style="margin-bottom:12px;">
         <span class="tag tag-ev-${esc(ev.type || 'neutral')}">${esc(ev.typeLabel || '随机事件')}</span>
         ${actsText ? `<span class="tag">${esc(actsText)}</span>` : ''}
@@ -437,7 +442,7 @@
       <div class="cmd-tabs">
         ${DATA.commanders.map(c => `
           <button class="cmd-tab ${c.id === cmd.id ? 'active' : ''}" data-cmd="${esc(c.id)}">
-            ${c.relicIcon ? `<img src="${esc(c.relicIcon)}" alt="" />` : ''}
+            ${c.relicIcon ? `<img src="${esc(assetPath(c.relicIcon))}" alt="" />` : ''}
             <span>${esc(c.name)}</span>
             <span class="tag tag-race-${esc(c.race)}">${esc(c.race)}</span>
           </button>

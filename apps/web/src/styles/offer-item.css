@@ -137,8 +137,10 @@
   gap: 8px;
   font-weight: 600;
 }
-/* 按钮里的金额跟着按钮字色走（主按钮是深字），不再用页面上的金色 */
-.ck-mono .ck-offer-btn .ck-price {
+/* The button owns foreground color for every variant and status; nested labels must not
+   retain the shared .ck-price-status default when the button changes tone. */
+.ck-mono .ck-offer-btn.mh-button .ck-price-status,
+.ck-mono .ck-offer-btn.mh-button .ck-price {
   color: inherit;
 }
 /* 次按钮槽（商店的锁定科技）：同一族的次按钮，窄一档、居中，不占斜纹 */

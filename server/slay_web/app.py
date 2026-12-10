@@ -411,31 +411,50 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_post("/api/sessions/{sid}/actions", action)
     app.router.add_delete("/api/sessions/{sid}", delete_session)
 
-    app.router.add_get("/", lambda r: serve(layout.dist_dir(), "index.html"))
+    dist = layout.dist_dir()
+    assets = layout.assets_dir()
+    runtime = layout.portable_root() / "Runtime"
+    audio_aliases = asset_aliases(dist / "audio")
+    stage_aliases = asset_aliases(dist / "commander-stage")
+    asset_fallback = (assets, asset_aliases(assets))
+    runtime_prefix = os.path.normcase("Archipelago/slay_assets/")
+    runtime_aliases = {runtime_prefix + key: value for key, value in asset_fallback[1].items()}
+    theme = layout.theme_dir()
+    theme_fallback = (theme, asset_aliases(theme))
+    # Dist aliases refer to this package's Theme, including when SLAY_PORTABLE_ROOT is overridden.
+    bundled_theme = layout.REPO_RUNTIME / "Theme"
+    stage = dist / "commander-stage"
+    stage_local_aliases = asset_aliases(stage / "v1")
+    stage_local_fallback = (stage / "v1", {os.path.normcase("v1/") + key: value
+                                          for key, value in stage_local_aliases.items()})
+
+    app.router.add_get("/", lambda r: serve(dist, "index.html"))
     # 前端产物在 dist/static（vite 的 assetsDir），/static/<file> 要落到那一层
-    app.router.add_get("/static/{tail:.*}", lambda r: serve(layout.dist_dir() / "static", r.match_info["tail"]))
-    app.router.add_get("/theme/{tail:.*}", lambda r: serve(layout.theme_dir(), r.match_info["tail"]))
+    app.router.add_get("/static/{tail:.*}", lambda r: serve(dist / "static", r.match_info["tail"]))
+    app.router.add_get("/theme/{tail:.*}", lambda r: serve(theme, r.match_info["tail"], theme_fallback))
     # 3D 页面（stage.html / scene.html）的 importmap 写的是大写 /Theme/…；
     # 没有这条时它会掉进 SPA 回退拿到 index.html，浏览器报 "expected JavaScript module, got text/html"。
     # 走同一条 serve：文件在就给，不在就 404，让宿主进兜底。
-    app.router.add_get("/Theme/{tail:.*}", lambda r: serve(layout.theme_dir(), r.match_info["tail"]))
+    app.router.add_get("/Theme/{tail:.*}", lambda r: serve(theme, r.match_info["tail"], theme_fallback))
     # 预处理后的音频（scripts/prepare-audio.py → public/audio）：PCM s16le，浏览器直接吃
-    app.router.add_get("/audio/{tail:.*}", lambda r: serve(layout.dist_dir() / "audio", r.match_info["tail"]))
+    app.router.add_get("/audio/{tail:.*}", lambda r: serve(dist / "audio", r.match_info["tail"],
+                                                          (bundled_theme / "Music", audio_aliases)))
     # 指挥官 3D 舞台资产包（public/commander-stage → dist/commander-stage）。不挂这条的话 stage.html 会掉进
     # SPA 回退拿到 index.html，舞台页永远起不来（和上面 /Theme/、/Runtime/ 是同一类坑）。
-    app.router.add_get("/commander-stage/{tail:.*}", lambda r: serve(layout.dist_dir() / "commander-stage", r.match_info["tail"]))
+    app.router.add_get("/commander-stage/{tail:.*}", lambda r: serve(
+        stage, r.match_info["tail"], stage_local_fallback, (bundled_theme / "Commanders", stage_aliases)))
     # 运行时数据（3D 预览的 manifest 等）在 <root>/Runtime 下，基线用 runtime.Ap 直接读。
     # 不挂这条的话请求会掉进 SPA 回退拿到 index.html，前端 JSON.parse 抛 "Unexpected token '<'"。
-    app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(layout.portable_root() / "Runtime", r.match_info["tail"]))
+    app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(runtime, r.match_info["tail"], (assets, runtime_aliases)))
     # HomeMenu.cs:34 的版本号：根目录的 VERSION.txt（不经过 SPA 回退，否则拿到的是 index.html）
-    app.router.add_get("/VERSION.txt", lambda r: serve(layout.dist_dir(), "VERSION.txt"))
-    app.router.add_get("/assets/{tail:.*}", lambda r: serve(layout.assets_dir(), r.match_info["tail"]))
+    app.router.add_get("/VERSION.txt", lambda r: serve(dist, "VERSION.txt"))
+    app.router.add_get("/assets/{tail:.*}", lambda r: serve(assets, r.match_info["tail"], asset_fallback))
     # SPA 回退：前端 BrowserRouter 的深链（/session/x/route）交给 index.html。
     # /api、/static、/theme、/assets 的未知路径返回 404，不进入回退分支。
     async def spa(request: web.Request) -> web.Response:
         if request.match_info["tail"].split("/", 1)[0] in ("api", "static", "theme", "assets"):
             raise web.HTTPNotFound()
-        return await serve(layout.dist_dir(), "index.html")
+        return await serve(dist, "index.html")
 
     app.router.add_get("/{tail:.*}", spa)
 
@@ -447,11 +466,34 @@ def make_app(fixtures: bool = False) -> web.Application:
     return app
 
 
-async def serve(root: Path, relative: str) -> web.Response:
-    """路径穿越在这里挡：拼接、resolve（会解开 .. 与链接）之后必须仍在 root 之内。"""
-    target = (root / relative.replace(BACKSLASH, "/")).resolve()
-    if not target.is_relative_to(root.resolve()) or not target.is_file():
+def asset_aliases(root: Path) -> dict[str, str]:
+    """Load the optional, per-tree manifest created by package-release.py."""
+    manifest = root / ".asset-aliases.json"
+    if not manifest.is_file():
+        return {}
+    aliases = json.loads(manifest.read_text(encoding="utf-8"))
+    return {os.path.normcase(key): value for key, value in aliases.items()}
+
+
+def static_target(root: Path, relative: str) -> Path:
+    """Both the requested and canonical paths must stay inside their own roots."""
+    target = (root / relative).resolve()
+    if not target.is_relative_to(root.resolve()) or target.name == ".asset-aliases.json":
         raise web.HTTPNotFound()
+    return target
+
+
+async def serve(root: Path, relative: str, *fallbacks: tuple[Path, dict[str, str]]) -> web.Response:
+    relative = relative.replace(BACKSLASH, "/")
+    target = static_target(root, relative)
+    if not target.is_file():
+        for canonical_root, aliases in fallbacks:
+            if canonical := aliases.get(os.path.normcase(relative)):
+                target = static_target(canonical_root, canonical)
+                break
+    if not target.is_file():
+        raise web.HTTPNotFound()
+    # Serve in place for relative imports. Use the file's MIME even for historical PNG URLs.
     suffix = target.suffix.lower()
     # **不使用系统 MIME 注册表**：有的机器把 .js 注册成 text/plain，浏览器会拒绝执行模块脚本
     # （"Expected a JavaScript module script but the server responded with text/plain"）。

@@ -167,7 +167,11 @@ internal sealed class LauncherServer : IDisposable
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
             var url = ready.Task.WaitAsync(TimeSpan.FromSeconds(25)).GetAwaiter().GetResult();
-            if (url is not null && WaitHealthy(url, process)) return new LauncherServer(process, url);
+            if (url is not null)
+            {
+                VerifyBackend(url, process.Id);
+                return new LauncherServer(process, url);
+            }
             if (process.HasExited) process.WaitForExit();
             throw new InvalidOperationException($"后端没有就绪。{Volatile.Read(ref lastError)} 日志：{LogFile}");
         }
@@ -198,29 +202,14 @@ internal sealed class LauncherServer : IDisposable
         return null;
     }
 
-    private static bool WaitHealthy(string url, Process process)
+    private static void VerifyBackend(string url, int processId)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(20);
-        while (DateTime.UtcNow < deadline && !process.HasExited)
-        {
-            try
-            {
-                using var response = Http.GetAsync(url + "api/health").GetAwaiter().GetResult();
-                if (response.IsSuccessStatusCode)
-                {
-                    using var body = JsonDocument.Parse(response.Content.ReadAsStream());
-                    if (body.RootElement.ValueKind == JsonValueKind.Object &&
-                        body.RootElement.TryGetProperty("pid", out var pid) &&
-                        pid.ValueKind == JsonValueKind.Number && pid.TryGetInt32(out var value) &&
-                        value == process.Id && !process.HasExited) return true;
-                }
-            }
-            catch (HttpRequestException) { }
-            catch (TaskCanceledException) { }
-            catch (JsonException) { }
-            Thread.Sleep(150);
-        }
-        return false;
+        using var response = Http.GetAsync(url + "api/health").GetAwaiter().GetResult();
+        response.EnsureSuccessStatusCode();
+        using var body = JsonDocument.Parse(response.Content.ReadAsStream());
+        var pid = body.RootElement.GetProperty("pid").GetInt32();
+        if (pid != processId)
+            throw new InvalidOperationException($"服务健康检查返回了另一个进程（{pid}，预期 {processId}）。");
     }
 
     private static string LogFile => Path.Combine(Path.GetTempPath(), "star-spire", "host.log");

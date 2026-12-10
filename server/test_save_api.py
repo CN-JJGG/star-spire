@@ -1,4 +1,5 @@
 """HTTP contract for the new save directory and archive lifecycle."""
+import json
 import os
 import tempfile
 import unittest
@@ -25,6 +26,50 @@ class SaveApiTest(unittest.IsolatedAsyncioTestCase):
         by_id = {row["id"]: (row["player"], row["avatar"]) for row in saves["items"]}
         self.assertEqual(by_id[(await first.json())["id"]], ("第一局", "kerrigan"))
         self.assertEqual(by_id[(await second.json())["id"]], ("阿塔尼斯", "artanis"))
+
+    async def test_journeys_and_slots_isolate_bad_metadata(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, {"SLAY_PORTABLE_ROOT": str(root)}))
+
+        def write(path: str, value: object) -> None:
+            file = root / "Saves" / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(value if isinstance(value, bytes) else json.dumps(value).encode())
+
+        manifest = {"save_name": "Old save", "game_mode": "adventure"}
+        write("legacy/manifest.json", manifest)
+        write("legacy/run.json", {"commander_id": "raynor"})
+        manifest_only = ["missing", "broken", "nonobject", "unreadable"]
+        for run in manifest_only:
+            write(f"{run}/manifest.json", manifest)
+        write("broken/run.json", b"{")
+        write("nonobject/run.json", [])
+        (root / "Saves/unreadable/run.json").mkdir()
+        write("invalid-json/manifest.json", b"{")
+        write("invalid-shape/manifest.json", [])
+        write("incomplete/manifest.json", {"save_name": "Missing mode"})
+        write("wrong-type/manifest.json", {**manifest, "save_name": 42})
+
+        for key, slot in {
+            "older": {"id": "older", "name": "Older", "time": "2026-01-01T00:00:00Z"},
+            "newer": {"id": "newer", "name": "Newer", "time": "2026-02-01T00:00:00Z"},
+            "bad-json": b"{",
+            "bad-shape": None,
+            "bad-time": {"id": "bad-time", "time": 1},
+            "no-time": {"id": "no-time", "name": "Legacy"},
+        }.items():
+            write(f"legacy/checkpoints/{key}/slot.json", slot)
+
+        client = TestClient(TestServer(make_app()))
+        self.addAsyncCleanup(client.close)
+        await client.start_server()
+        journeys = await client.get("/api/journeys")
+        self.assertEqual(journeys.status, 200)
+        self.assertEqual({row["id"]: row["commander"] for row in (await journeys.json())["items"]},
+                         {"legacy": "raynor", **dict.fromkeys(manifest_only, "")})
+        slots = await client.get("/api/journeys/legacy/slots")
+        self.assertEqual(slots.status, 200)
+        self.assertEqual([slot["id"] for slot in (await slots.json())["items"]], ["newer", "older", "no-time"])
 
     async def test_import_export_rename_delete_use_saves_only(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
