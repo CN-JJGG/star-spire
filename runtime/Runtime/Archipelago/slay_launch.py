@@ -323,9 +323,7 @@ async def _launch_once(ctx,mission_id):
     ctx.slay_launch_error=None
     def completed_notice():
         if getattr(ctx, "slay_settle_victory", None):
-            from slay_checkpoint_attempt import pending
-            if pending(s, ctx):
-                return  # The session reports recovery while settlement is pending.
+            return  # The journey session owns rewards and settlement recovery.
         ctx.gui_error(lang('Current mission completed','当前关卡已完成'),
             lang('Victory progress has been recorded. Collect your battle rewards to continue.','胜利进度已记录，请领取战后奖励后继续选择下一关。'))
     async def monitor():
