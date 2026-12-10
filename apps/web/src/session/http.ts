@@ -2,8 +2,8 @@ import type { Action } from "../protocol/actions";
 import type { Frame } from "../protocol/frames";
 
 /**
- * PORT-CONTRACT §2 的 HTTP 表。全部返回 Promise，失败抛 ApiError（带 status）。
- * 后端用 application/json; charset=utf-8 + no-store，浏览器侧无需额外处理。
+ * PORT-CONTRACT §2 的 HTTP 表。非成功 HTTP 响应抛 ApiError（带 status）；
+ * 请求取消、网络故障和成功响应的解析错误照常传播。
  */
 export class ApiError extends Error {
   constructor(
@@ -15,25 +15,29 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * 后端失败时回的是结构化 JSON：{ error, code?, hint? }（见 slay_web/app.py 的 error()）。
- * 以前这里直接 res.text()，于是界面上出现 `{"error":"…","code":"…"}` 这种带大括号的原文。
- * 现在优先解析 JSON，把 error + hint 拼成一句人话；解析不了才退回落文本。
- */
-async function json<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    let message = text || res.statusText;
-    try {
-      const payload = JSON.parse(text) as { error?: unknown; hint?: unknown; code?: unknown };
-      const head = typeof payload.error === "string" ? payload.error : "";
-      const hint = typeof payload.hint === "string" ? payload.hint : "";
-      if (head) message = hint ? `${head}\n${hint}` : head;
-    } catch {
-      /* 不是 JSON（例如 500 纯文本），就用原文 */
-    }
-    throw new ApiError(res.status, message);
+async function ensureOk(res: Response): Promise<void> {
+  if (res.ok) return;
+
+  let text = "";
+  let payload: unknown;
+  try {
+    text = await res.text();
+    if (text) payload = JSON.parse(text);
+  } catch (err) {
+    // Plain text or an unreadable body can still be reported as an HTTP error.
+    if (!(err instanceof SyntaxError || err instanceof TypeError)) throw err;
   }
+
+  if (typeof payload === "object" && payload !== null &&
+      "error" in payload && typeof payload.error === "string" && payload.error) {
+    const hint = "hint" in payload && typeof payload.hint === "string" ? payload.hint : "";
+    throw new ApiError(res.status, hint ? `${payload.error}\n${hint}` : payload.error);
+  }
+  throw new ApiError(res.status, text || res.statusText);
+}
+
+async function json<T>(res: Response): Promise<T> {
+  await ensureOk(res);
   return (await res.json()) as T;
 }
 
@@ -100,9 +104,8 @@ export const api = {
     post<{ ok: true }>(`/api/sessions/${encodeURIComponent(sid)}/actions`, action),
 
   closeSession: (sid: string) =>
-    fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" }).then(async (r) => {
-      if (!r.ok && r.status !== 404) await json(r);
-    }),
+    fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" })
+      .then((res) => res.status === 404 ? undefined : ensureOk(res)),
 
   journeys: (signal?: AbortSignal) => get<{ items: JourneySummary[] }>("/api/journeys", signal),
 
@@ -114,9 +117,7 @@ export const api = {
 
   /** 删除：成功是 204 无响应体；失败照常抛 ApiError。 */
   deleteJourney: (id: string) =>
-    fetch(`/api/journeys/${encodeURIComponent(id)}`, { method: "DELETE" }).then(async (r) => {
-      if (!r.ok) await json(r);
-    }),
+    fetch(`/api/journeys/${encodeURIComponent(id)}`, { method: "DELETE" }).then(ensureOk),
 
   /** 导入：zip 字节原样上传，Content-Type 必须是 application/zip，回的是导入进来的那一行。 */
   importJourney: (zip: Blob | File) =>
@@ -129,7 +130,7 @@ export const api = {
   /** 导出：后端流式回 zip，这里收成 Blob 再触发浏览器下载；失败抛 ApiError。 */
   exportJourney: async (id: string) => {
     const res = await fetch(`/api/journeys/${encodeURIComponent(id)}/export`);
-    if (!res.ok) await json(res);
+    await ensureOk(res);
     const url = URL.createObjectURL(await res.blob());
     const link = document.createElement("a");
     link.href = url;
@@ -154,9 +155,7 @@ export const api = {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(value),
-    }).then((r) => {
-      if (!r.ok) throw new ApiError(r.status, r.statusText);
-    }),
+    }).then(ensureOk),
 
   install: (signal?: AbortSignal) => get<InstallInfo>("/api/install", signal),
 };
