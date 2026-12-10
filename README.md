@@ -63,7 +63,7 @@ cd server && python -m slay_web --fixtures --port 8770
 
 ### Windows x64 分发包
 
-在仓库根执行 `python scripts/package-release.py`。打包机需要按上文安装前端依赖及 .NET 8 SDK。脚本重新构建前端和桌面外壳，用包内 Python 验证离线回放和素材，输出 `release/star-spire-win-x64.zip`。`release/` 已由 Git 忽略。使用 `--no-build` 可复用现有前端和仓库根的启动器。
+在仓库根执行 `python scripts/package-release.py`。打包机需要按上文安装前端依赖及 .NET 8 SDK，并准备 Node.js 22+、npm 和 `python -m pip install Pillow==11.3.0`。脚本重新构建前端和桌面外壳，在暂存区安装指定版本的 GLB 转换工具，完成资源压缩后用包内 Python 验证离线回放和素材，输出 `release/star-spire-win-x64.zip`。`release/` 已由 Git 忽略。使用 `--no-build` 可复用现有前端和仓库根的启动器，仍会执行暂存、压缩和验证。
 
 | 包内路径 | 用途 |
 | --- | --- |
@@ -75,7 +75,7 @@ cd server && python -m slay_web --fixtures --port 8770
 | `runtime/` | 游戏脚本、便携 Python（含 aiohttp）、Archipelago 运行时、战斗界面和共用素材 |
 | 许可证文件 | 项目和随包发布的组件许可 |
 
-整包解压到可写目录，双击 `星际尖塔.exe`。接收端需要 Windows x64、.NET 8 Desktop Runtime 和 WebView2 Runtime。真实模式还需要安装 SC2 以及配套地图和模组，在设置页选择 SC2 安装目录。使用 `星际尖塔.exe --fixtures` 可离线回放。存档、配置、日志和已安装的开发依赖由分发包排除。`apps/web/public/audio/` 和 `apps/web/public/commander-stage/` 的大体积资源只保留在 `apps/web/dist/`，需要从源码重建时先将它们复制回对应的 `public/` 目录。
+整包解压到可写目录，双击 `星际尖塔.exe`。接收端需要 Windows x64、.NET 8 Desktop Runtime 和 WebView2 Runtime。真实模式还需要安装 SC2 以及配套地图和模组，在设置页选择 SC2 安装目录。使用 `星际尖塔.exe --fixtures` 可离线回放。存档、配置、日志和已安装的开发依赖由分发包排除。`apps/web/public/audio/` 和 `apps/web/public/commander-stage/` 的大体积资源只保留在 `apps/web/dist/` 或相应的 `runtime/Theme/` 目录。打包先合并逐字节一致的资源，再对浏览器美术和德哈卡预览 GLB 压缩。普通美术使用 WebP q90，独立法线和数据贴图及 76×76 小图使用无损 WebP，编码后体积未减少的文件保留原格式。SC2 原生图集和扩展包图片保留原文件。预览 GLB 统一做 accessor 去重并嵌入 `EXT_texture_webp`，法线用 near-lossless q60，普通贴图用 q92，保留 alpha。包内 HTTP 服务按 `.asset-aliases.json` 提供原 URL，完整解压后也可双击 Wiki 的 `index.html` 离线查看。重新打包须在源码工作树执行，发行包内的素材已做去重和压缩。
 
 ### 启动参数
 
