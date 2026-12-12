@@ -105,7 +105,7 @@ def generation_options(request):
     officer = selected if mode != "endless" else None
     if not officer and not races:
         raise ValueError("请至少启用一个种族。")
-    if mode != "endless" and officer not in ("raynor","kerrigan","artanis","mengsk"):
+    if mode != "endless" and officer not in ("raynor","kerrigan","artanis","mengsk","stukov"):
         raise ValueError("请选择指挥官。")
     length = 30 if mode == "adventure" else 12
     choices = int(request["choices"]) if mode == "endless" else 4
@@ -118,6 +118,8 @@ def generation_options(request):
         content.update(enable_potions=True, enable_relics=True)
     if officer:
         content["commander_id"] = officer
+    if officer == "stukov":
+        content["stukov_experiments"] = True
     return dict(options, seed=int(seed) if seed else None, game_mode=mode,
                 selected_races=races, content_options=content, campaign_length=length,
                 endless_max_choices=choices, player_name=request["player"].strip() or "Player",

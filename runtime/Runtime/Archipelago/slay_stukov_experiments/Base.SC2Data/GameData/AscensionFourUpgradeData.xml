@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_SEStukovLifeAbsorbtion">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+        <AffectedUnitArray value="SEStukovHero"/>
+        <EffectArray Operation="Set" Reference="Weapon,AP_SH_InfestedStukov,Options[Disabled]" Value="1"/>
+        <EffectArray Operation="Set" Reference="Weapon,AP_SH_InfestedStukov,Options[Hidden]" Value="1"/>
+        <EffectArray Operation="Set" Reference="Weapon,SpireExperiment_SELifeAbsorptionSpread,Options[Disabled]" Value="0"/>
+        <EffectArray Operation="Set" Reference="Weapon,SpireExperiment_SELifeAbsorptionSpread,Options[Hidden]" Value="0"/>
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeArmor" Value="1"/>
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeStart" Value="100"/>
+        <EffectArray Operation="Add" Reference="Unit,AP_InfestedStukov,LifeMax" Value="100"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovGeneticAbsorption">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovCellularDuplication">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+</Catalog>

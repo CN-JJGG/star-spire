@@ -16,8 +16,19 @@ import { CurtainHost } from "./ui/curtain";
 import { CommanderStageProvider } from "./stage3d/CommanderStageProvider";
 import { applyDisplay, applyWindowGeometry, readDisplay } from "./screens/settings/display";
 import { useEffect, useRef, useState } from "react";
+import "./styles/fonts.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
+
+const launcherTheme = {
+  ...webDarkTheme,
+  fontFamilyBase: "var(--ss-font)",
+  fontFamilyNumeric: "var(--ss-font)",
+  fontSizeBase200: "var(--ss-type-compact)",
+  fontSizeBase300: "var(--ss-type-detail)",
+  fontSizeBase400: "var(--ss-type-emphasis)",
+  fontFamilyMonospace: "var(--ss-font-code)",
+};
 
 /**
  * 路由壳 —— 只做三件事：会话、浮窗宿主、屏幕挂载点。
@@ -118,7 +129,7 @@ export default function App() {
     ? typeof saveFrom === "string" ? saveFrom : rawRun ? `/session/${encodeURIComponent(rawRun)}/route` : "/home"
     : undefined;
   return (
-    <FluentProvider theme={webDarkTheme} style={{ height: "100%", lineHeight: 1.321 }}>
+    <FluentProvider theme={launcherTheme} style={{ height: "100%", lineHeight: 1.321 }}>
       <SessionProvider run={sessionRun} slot={load.current?.slot} loadKey={load.current?.key} onOpenError={(message) => {
         navigate("/home", { replace: true });
         showNotice(message, "无法读取旅程");
@@ -144,7 +155,7 @@ export default function App() {
                 <Route path="story" element={renderScreen("story")} />
                 <Route path="shop" element={renderScreen("shop")} />
                 <Route path="inventory" element={renderScreen("inventory")} />
-                <Route path="facility" element={renderScreen("facility")} />
+                <Route path="facility/:panel?" element={renderScreen("facility")} />
                 <Route path="mengsk" element={renderScreen("mengsk")} />
                 <Route path="primal" element={renderScreen("primal")} />
                 <Route path="console" element={renderScreen("console")} />

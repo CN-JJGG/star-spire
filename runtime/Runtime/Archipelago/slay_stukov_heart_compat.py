@@ -16,7 +16,23 @@ def install(s):
     if getattr(s,'_stukov_compat_installed',False):return
     s._stukov_compat_installed=True
     from slay_expedition import lang
-    associations=catalog()['associations']
+    # Only tech with a native mapping. Do not inherit the donor's recruitment,
+    # transformation or production gates. Permanent cloak is innate on the ghost.
+    from slay_stukov_culture import NEW_INFECTED_HOSTS, CULTURES
+    associations = dict(catalog()['associations'])
+    for host, techs in {
+        'ghost': ('Ocular Implants', 'Lockdown', 'Resource Efficiency', 'Bargain Bin Prices'),
+        'hellbat': ('Infernal Plating', 'Jump Jets', 'Optimized Logistics', 'Progressive Stimpack',
+                    'Smart Servos', 'Thermite Filaments', 'Twin-Linked Flamethrower'),
+        'cyclone': ('Mag-Field Accelerators', 'Mag-Field Launchers', 'Rapid Fire Launchers',
+                    'Resource Efficiency', 'Targeting Optics'),
+        'viking': ('Aesir Turbines', 'Anti-Mechanical Munition', 'Phobos-Class Weapons System',
+                   'Ripwave Missiles', 'Shredder Rounds', 'Smart Servos', 'W.I.L.D. Missiles'),
+    }.items():
+        unit = NEW_INFECTED_HOSTS[host]
+        for tech in techs:
+            key = f'{tech} ({CULTURES[unit]})'
+            associations[key] = tuple(dict.fromkeys((*associations.get(key, ()), unit)))
     old_parents=s._unit_specific_parent_names
     def parents(name,*args,**kwargs):
         return tuple(dict.fromkeys([*old_parents(name,*args,**kwargs),*associations.get(name,())]))

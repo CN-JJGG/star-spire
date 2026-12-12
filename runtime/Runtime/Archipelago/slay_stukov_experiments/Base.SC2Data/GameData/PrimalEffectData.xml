@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CEffectApplyBehavior id="SpireExperiment_ActivatePrimalForm">
+        <WhichUnit Value="Caster"/>
+        <ValidatorArray value="SpireExperiment_HavePrimal"/>
+        <Behavior value="SpireExperiment_PrimalForm"/>
+    </CEffectApplyBehavior>
+    <CEffectSwitch id="SpireExperiment_PrimalAuraPulse">
+        <CaseArray Validator="SpireExperiment_SEHaveStukovPlagueOfDisease" Effect="SpireExperiment_PrimalDiseaseSearch"/>
+        <CaseArray Validator="SpireExperiment_SEHaveStukovPlagueOfFrenzy" Effect="SpireExperiment_PrimalFrenzySearch"/>
+        <CaseArray Validator="SpireExperiment_SEHaveStukovPlagueOfMutation" Effect="SpireExperiment_PrimalMutationSearch"/>
+    </CEffectSwitch>
+    <CEffectEnumArea id="SpireExperiment_PrimalDiseaseSearch">
+        <ImpactLocation Value="CasterUnit"/>
+        <SearchFilters value="-;Ally,Neutral,Enemy,Worker,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="768" Effect="SpireExperiment_PrimalDiseaseApply"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireExperiment_PrimalDiseaseApply">
+        <Behavior value="SpireExperiment_PrimalDisease"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireExperiment_PrimalFrenzySearch">
+        <ImpactLocation Value="CasterUnit"/>
+        <SearchFilters value="-;Ally,Neutral,Enemy,Worker,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="768" Effect="SpireExperiment_PrimalFrenzyApply"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireExperiment_PrimalFrenzyApply">
+        <Behavior value="SpireExperiment_PrimalFrenzy"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireExperiment_PrimalMutationSearch">
+        <ImpactLocation Value="CasterUnit"/>
+        <SearchFilters value="-;Ally,Neutral,Enemy,Worker,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="768" Effect="SpireExperiment_PrimalMutationApply"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireExperiment_PrimalMutationApply">
+        <Behavior value="SpireExperiment_PrimalMutation"/>
+    </CEffectApplyBehavior>
+</Catalog>

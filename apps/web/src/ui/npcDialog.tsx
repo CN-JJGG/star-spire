@@ -1,4 +1,5 @@
-import type { ComponentProps, ReactNode } from "react";
+import { highlightDescription } from "./textHighlights";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button, Frame, parsePaths } from "./cosmic";
 import { HudButton } from "./hud";
 import "./npcDialog.css";
@@ -50,17 +51,19 @@ export interface NpcChoiceProps extends Omit<ComponentProps<typeof Button>, "chi
 
 /** 一个选项：图标 + 标题 + 说明 + 数字键角标。 */
 export function NpcChoice({ icon, title, description, hotkey, className, ...props }: NpcChoiceProps) {
+  const titleId = useId();
   return (
-    <Button customPaths={[CHOICE_FRAME]} className={cx("ss-npc-choice", className)} {...props}>
+    <div className={cx("ss-npc-choice-wrap", className)}>
+      <Button customPaths={[CHOICE_FRAME]} className="ss-npc-choice" aria-labelledby={titleId} {...props} />
       <span className="ss-npc-choice__row">
         {icon}
         <span className="ss-npc-choice__copy">
-          <span className="ss-npc-choice__title">{title}</span>
-          {description}
+          <span className="ss-npc-choice__title" id={titleId}>{title}</span>
+          {typeof description === "string" ? highlightDescription(description) : description}
         </span>
         {hotkey != null && <span className="ss-npc-choice__key">{hotkey}</span>}
       </span>
-    </Button>
+    </div>
   );
 }
 

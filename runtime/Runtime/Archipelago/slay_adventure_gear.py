@@ -556,6 +556,7 @@ def install(s):
         if effect not in available_catalog(ctx,kind,include_units=True):return False
         offers=stock(s,ctx)
         if name not in offers['potions']+offers['relics']:return False
+        if name in offers.get('sold', ()):return False
         from slay_gear_rules import owned_relic
         return consumable_room(s,ctx,effect) if prefix==POTION else not owned_relic(s,ctx,effect)
     s.can_buy_shop_item=can
@@ -585,6 +586,7 @@ def install(s):
             if not add_gear(s,ctx,name):return False
             s.state(ctx)['spent']+=price
             data=gear(s,ctx);data['bought'][name]=data['bought'].get(name,0)+1
+            data['stock'].setdefault('sold', []).append(name)
             return True
         ok=transaction(s,ctx,action)
         return ok,lang('Purchased','已购买') if ok else lang('No free slot or already owned','消耗品栏已满或已拥有该遗物')

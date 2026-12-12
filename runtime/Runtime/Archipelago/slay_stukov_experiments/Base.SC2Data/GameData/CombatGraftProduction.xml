@@ -1,0 +1,1220 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_ReadyMarineBaneling">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marine_baneling.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Button/Name/SpireExperiment_SEInfestMarineBaneling"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarineBaneling"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[0]" Value="SpireExperiment_SEInfestedMarineBaneling"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedMarine,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedMarineBaneling"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarineBanelingCount">
+        <Count Link="SpireExperiment_ReadyMarineBaneling" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarineBanelingShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarineBanelingCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarineBanelingNative" parent="SpireExperiment_SEInfestMarineBaneling">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineBaneling"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineBaneling"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarineBanelingLegacy" parent="SpireExperiment_SEInfestMarineBaneling">
+        <HotkeyAlias value="AP_SIInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineBaneling"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineBaneling"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedMarine,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarineHydralisk">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marine_hydralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Button/Name/SpireExperiment_SEInfestMarineHydralisk"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[0]" Value="SpireExperiment_SEInfestedMarineHydralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedMarine,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedMarineHydralisk"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarineHydraliskCount">
+        <Count Link="SpireExperiment_ReadyMarineHydralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarineHydraliskShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarineHydraliskCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarineHydraliskNative" parent="SpireExperiment_SEInfestMarineHydralisk">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineHydralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarineHydraliskLegacy" parent="SpireExperiment_SEInfestMarineHydralisk">
+        <HotkeyAlias value="AP_SIInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineHydralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedMarine,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarineQueen">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marine_queen.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Button/Name/SpireExperiment_SEInfestMarineQueen"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarineQueen"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[0]" Value="SpireExperiment_SEInfestedMarineQueen"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedMarine,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedMarineQueen"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarineQueenCount">
+        <Count Link="SpireExperiment_ReadyMarineQueen" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarineQueenShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarineQueenCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarineQueenNative" parent="SpireExperiment_SEInfestMarineQueen">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineQueen"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineQueen"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarineQueenLegacy" parent="SpireExperiment_SEInfestMarineQueen">
+        <HotkeyAlias value="AP_SIInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineQueen"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineQueen"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedMarine,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarineAdept">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marine_adept.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Button/Name/SpireExperiment_SEInfestMarineAdept"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarineAdept"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[0]" Value="SpireExperiment_SEInfestedMarineAdept"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedMarine,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedMarineAdept"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarineAdeptCount">
+        <Count Link="SpireExperiment_ReadyMarineAdept" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarineAdeptShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarineAdeptCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarineAdeptNative" parent="SpireExperiment_SEInfestMarineAdept">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineAdept"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineAdept"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarineAdeptLegacy" parent="SpireExperiment_SEInfestMarineAdept">
+        <HotkeyAlias value="AP_SIInfestedMarine"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarineAdept"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarineAdept"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedMarine,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarauderBaneling">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_baneling.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireExperiment_SEInfestMarauderBaneling"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarauderBaneling"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train5].Unit[0]" Value="SpireExperiment_SEInfestedMarauderBaneling"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarauderBanelingCount">
+        <Count Link="SpireExperiment_ReadyMarauderBaneling" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarauderBanelingShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarauderBanelingCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarauderBanelingNative" parent="SpireExperiment_SEInfestMarauderBaneling">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderBaneling"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderBaneling"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarauderBanelingLegacy" parent="SpireExperiment_SEInfestMarauderBaneling">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderBaneling"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderBaneling"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarauderHydralisk">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_hydralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireExperiment_SEInfestMarauderHydralisk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarauderHydralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train5].Unit[0]" Value="SpireExperiment_SEInfestedMarauderHydralisk"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarauderHydraliskCount">
+        <Count Link="SpireExperiment_ReadyMarauderHydralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarauderHydraliskShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarauderHydraliskCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarauderHydraliskNative" parent="SpireExperiment_SEInfestMarauderHydralisk">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderHydralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderHydralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarauderHydraliskLegacy" parent="SpireExperiment_SEInfestMarauderHydralisk">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderHydralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderHydralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarauderQueen">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_queen.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireExperiment_SEInfestMarauderQueen"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarauderQueen"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train5].Unit[0]" Value="SpireExperiment_SEInfestedMarauderQueen"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarauderQueenCount">
+        <Count Link="SpireExperiment_ReadyMarauderQueen" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarauderQueenShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarauderQueenCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarauderQueenNative" parent="SpireExperiment_SEInfestMarauderQueen">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderQueen"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderQueen"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarauderQueenLegacy" parent="SpireExperiment_SEInfestMarauderQueen">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderQueen"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderQueen"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarauderZealot">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_zealot.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireExperiment_SEInfestMarauderZealot"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarauderZealot"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train5].Unit[0]" Value="SpireExperiment_SEInfestedMarauderZealot"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarauderZealotCount">
+        <Count Link="SpireExperiment_ReadyMarauderZealot" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarauderZealotShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarauderZealotCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarauderZealotNative" parent="SpireExperiment_SEInfestMarauderZealot">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderZealot"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderZealot"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarauderZealotLegacy" parent="SpireExperiment_SEInfestMarauderZealot">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderZealot"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderZealot"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyMarauderAdept">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_adept.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireExperiment_SEInfestMarauderAdept"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestMarauderAdept"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train5].Unit[0]" Value="SpireExperiment_SEInfestedMarauderAdept"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyMarauderAdeptCount">
+        <Count Link="SpireExperiment_ReadyMarauderAdept" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyMarauderAdeptShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyMarauderAdeptCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestMarauderAdeptNative" parent="SpireExperiment_SEInfestMarauderAdept">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderAdept"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderAdept"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestMarauderAdeptLegacy" parent="SpireExperiment_SEInfestMarauderAdept">
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestMarauderAdept"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestMarauderAdept"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyGhostMutalisk"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyGhostMutaliskCount">
+        <Count Link="SpireExperiment_ReadyGhostMutalisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyGhostMutaliskCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyGhostMutaliskCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestGhostMutaliskProduction" parent="SpireExperiment_SEInfestGhostMutalisk">
+        <HotkeyAlias value="SpireExperiment_SEInfestGhostMutaliskProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestGhostMutalisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestGhostMutalisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyGhostRavager"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyGhostRavagerCount">
+        <Count Link="SpireExperiment_ReadyGhostRavager" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyGhostRavagerCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyGhostRavagerCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestGhostRavagerProduction" parent="SpireExperiment_SEInfestGhostRavager">
+        <HotkeyAlias value="SpireExperiment_SEInfestGhostRavagerProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestGhostRavager"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestGhostRavager"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyGhostHighTemplar"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyGhostHighTemplarCount">
+        <Count Link="SpireExperiment_ReadyGhostHighTemplar" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyGhostHighTemplarCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyGhostHighTemplarCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestGhostHighTemplarProduction" parent="SpireExperiment_SEInfestGhostHighTemplar">
+        <HotkeyAlias value="SpireExperiment_SEInfestGhostHighTemplarProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestGhostHighTemplar"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestGhostHighTemplar"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyGhostSentry"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyGhostSentryCount">
+        <Count Link="SpireExperiment_ReadyGhostSentry" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyGhostSentryCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyGhostSentryCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnBarracksTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestGhostSentryProduction" parent="SpireExperiment_SEInfestGhostSentry">
+        <HotkeyAlias value="SpireExperiment_SEInfestGhostSentryProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestGhostSentry"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestGhostSentry"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyAberrationGhost">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-aberration_ghost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireExperiment_SEInfestAberrationGhost"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestAberrationGhost"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train12].Unit[0]" Value="SpireExperiment_SEInfestedAberrationGhost"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyAberrationGhostCount">
+        <Count Link="SpireExperiment_ReadyAberrationGhost" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyAberrationGhostShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyAberrationGhostCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestAberrationGhostNative" parent="SpireExperiment_SEInfestAberrationGhost">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationGhost"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationGhost"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestAberrationGhostLegacy" parent="SpireExperiment_SEInfestAberrationGhost">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationGhost"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationGhost"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyAberrationCyclone">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-aberration_cyclone.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireExperiment_SEInfestAberrationCyclone"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestAberrationCyclone"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train12].Unit[0]" Value="SpireExperiment_SEInfestedAberrationCyclone"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyAberrationCycloneCount">
+        <Count Link="SpireExperiment_ReadyAberrationCyclone" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyAberrationCycloneShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyAberrationCycloneCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestAberrationCycloneNative" parent="SpireExperiment_SEInfestAberrationCyclone">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationCyclone"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationCyclone"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestAberrationCycloneLegacy" parent="SpireExperiment_SEInfestAberrationCyclone">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationCyclone"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationCyclone"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyAberrationViking">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-aberration_viking.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireExperiment_SEInfestAberrationViking"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestAberrationViking"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train12].Unit[0]" Value="SpireExperiment_SEInfestedAberrationViking"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyAberrationVikingCount">
+        <Count Link="SpireExperiment_ReadyAberrationViking" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyAberrationVikingShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyAberrationVikingCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestAberrationVikingNative" parent="SpireExperiment_SEInfestAberrationViking">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationViking"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationViking"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestAberrationVikingLegacy" parent="SpireExperiment_SEInfestAberrationViking">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationViking"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationViking"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyAberrationMitoscarab">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-aberration_mitoscarab.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireExperiment_SEInfestAberrationMitoscarab"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestAberrationMitoscarab"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train12].Unit[0]" Value="SpireExperiment_SEInfestedAberrationMitoscarab"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyAberrationMitoscarabCount">
+        <Count Link="SpireExperiment_ReadyAberrationMitoscarab" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyAberrationMitoscarabShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyAberrationMitoscarabCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestAberrationMitoscarabNative" parent="SpireExperiment_SEInfestAberrationMitoscarab">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationMitoscarab"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationMitoscarab"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestAberrationMitoscarabLegacy" parent="SpireExperiment_SEInfestAberrationMitoscarab">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationMitoscarab"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationMitoscarab"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyAberrationScantipede">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-aberration_scantipede.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireExperiment_SEInfestAberrationScantipede"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestAberrationScantipede"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train12].Unit[0]" Value="SpireExperiment_SEInfestedAberrationScantipede"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyAberrationScantipedeCount">
+        <Count Link="SpireExperiment_ReadyAberrationScantipede" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyAberrationScantipedeShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyAberrationScantipedeCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestAberrationScantipedeNative" parent="SpireExperiment_SEInfestAberrationScantipede">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationScantipede"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationScantipede"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestAberrationScantipedeLegacy" parent="SpireExperiment_SEInfestAberrationScantipede">
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestAberrationScantipede"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestAberrationScantipede"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyHellbatBaneling"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatBanelingCount">
+        <Count Link="SpireExperiment_ReadyHellbatBaneling" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyHellbatBanelingCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyHellbatBanelingCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestHellbatBanelingProduction" parent="SpireExperiment_SEInfestHellbatBaneling">
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatBanelingProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestHellbatBaneling"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatBaneling"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyHellbatHydralisk"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatHydraliskCount">
+        <Count Link="SpireExperiment_ReadyHellbatHydralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyHellbatHydraliskCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyHellbatHydraliskCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestHellbatHydraliskProduction" parent="SpireExperiment_SEInfestHellbatHydralisk">
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatHydraliskProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestHellbatHydralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatHydralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyHellbatQueen"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatQueenCount">
+        <Count Link="SpireExperiment_ReadyHellbatQueen" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyHellbatQueenCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyHellbatQueenCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestHellbatQueenProduction" parent="SpireExperiment_SEInfestHellbatQueen">
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatQueenProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestHellbatQueen"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatQueen"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyHellbatAdept"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatAdeptCount">
+        <Count Link="SpireExperiment_ReadyHellbatAdept" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyHellbatAdeptCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyHellbatAdeptCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestHellbatAdeptProduction" parent="SpireExperiment_SEInfestHellbatAdept">
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatAdeptProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestHellbatAdept"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatAdept"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyHellbatZealot"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatZealotCount">
+        <Count Link="SpireExperiment_ReadyHellbatZealot" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyHellbatZealotCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyHellbatZealotCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestHellbatZealotProduction" parent="SpireExperiment_SEInfestHellbatZealot">
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatZealotProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestHellbatZealot"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatZealot"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyCycloneMutalisk"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyCycloneMutaliskCount">
+        <Count Link="SpireExperiment_ReadyCycloneMutalisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyCycloneMutaliskCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyCycloneMutaliskCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestCycloneMutaliskProduction" parent="SpireExperiment_SEInfestCycloneMutalisk">
+        <HotkeyAlias value="SpireExperiment_SEInfestCycloneMutaliskProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestCycloneMutalisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestCycloneMutalisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyCycloneRavager"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyCycloneRavagerCount">
+        <Count Link="SpireExperiment_ReadyCycloneRavager" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyCycloneRavagerCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyCycloneRavagerCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestCycloneRavagerProduction" parent="SpireExperiment_SEInfestCycloneRavager">
+        <HotkeyAlias value="SpireExperiment_SEInfestCycloneRavagerProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestCycloneRavager"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestCycloneRavager"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyCycloneSentry"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyCycloneSentryCount">
+        <Count Link="SpireExperiment_ReadyCycloneSentry" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyCycloneSentryCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyCycloneSentryCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestCycloneSentryProduction" parent="SpireExperiment_SEInfestCycloneSentry">
+        <HotkeyAlias value="SpireExperiment_SEInfestCycloneSentryProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestCycloneSentry"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestCycloneSentry"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyCycloneHighTemplar"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyCycloneHighTemplarCount">
+        <Count Link="SpireExperiment_ReadyCycloneHighTemplar" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyCycloneHighTemplarCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyCycloneHighTemplarCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestCycloneHighTemplarProduction" parent="SpireExperiment_SEInfestCycloneHighTemplar">
+        <HotkeyAlias value="SpireExperiment_SEInfestCycloneHighTemplarProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestCycloneHighTemplar"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestCycloneHighTemplar"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadySiegeTankInfestor">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_infestor_tank.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Name" Value="Button/Name/SpireExperiment_SEInfestSiegeTankInfestor"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestSiegeTankInfestor"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSiegeTankInfestor"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadySiegeTankInfestorCount">
+        <Count Link="SpireExperiment_ReadySiegeTankInfestor" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadySiegeTankInfestorShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadySiegeTankInfestorCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestSiegeTankInfestorNative" parent="SpireExperiment_SEInfestSiegeTankInfestor">
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestSiegeTankInfestor"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestSiegeTankInfestor"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestSiegeTankInfestorLegacy" parent="SpireExperiment_SEInfestSiegeTankInfestor">
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestSiegeTankInfestor"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestSiegeTankInfestor"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadySiegeTankPhoenix">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_phoenix_tank.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Name" Value="Button/Name/SpireExperiment_SEInfestSiegeTankPhoenix"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestSiegeTankPhoenix"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSiegeTankPhoenix"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadySiegeTankPhoenixCount">
+        <Count Link="SpireExperiment_ReadySiegeTankPhoenix" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadySiegeTankPhoenixShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadySiegeTankPhoenixCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestSiegeTankPhoenixNative" parent="SpireExperiment_SEInfestSiegeTankPhoenix">
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestSiegeTankPhoenix"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestSiegeTankPhoenix"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestSiegeTankPhoenixLegacy" parent="SpireExperiment_SEInfestSiegeTankPhoenix">
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestSiegeTankPhoenix"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestSiegeTankPhoenix"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyThorUltralisk">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_ultralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Name" Value="Button/Name/SpireExperiment_SEInfestThorUltralisk"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestThorUltralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train2].Unit[0]" Value="SpireExperiment_SEInfestedThorUltralisk"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyThorUltraliskCount">
+        <Count Link="SpireExperiment_ReadyThorUltralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyThorUltraliskShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyThorUltraliskCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestThorUltraliskNative" parent="SpireExperiment_SEInfestThorUltralisk">
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestThorUltralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestThorUltralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestThorUltraliskLegacy" parent="SpireExperiment_SEInfestThorUltralisk">
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestThorUltralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestThorUltralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyThorBroodlord">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_broodlord.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Name" Value="Button/Name/SpireExperiment_SEInfestThorBroodlord"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestThorBroodlord"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train2].Unit[0]" Value="SpireExperiment_SEInfestedThorBroodlord"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyThorBroodlordCount">
+        <Count Link="SpireExperiment_ReadyThorBroodlord" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyThorBroodlordShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyThorBroodlordCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestThorBroodlordNative" parent="SpireExperiment_SEInfestThorBroodlord">
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestThorBroodlord"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestThorBroodlord"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestThorBroodlordLegacy" parent="SpireExperiment_SEInfestThorBroodlord">
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestThorBroodlord"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestThorBroodlord"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyThorArchon">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_archon.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Name" Value="Button/Name/SpireExperiment_SEInfestThorArchon"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestThorArchon"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train2].Unit[0]" Value="SpireExperiment_SEInfestedThorArchon"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyThorArchonCount">
+        <Count Link="SpireExperiment_ReadyThorArchon" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyThorArchonShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyThorArchonCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestThorArchonNative" parent="SpireExperiment_SEInfestThorArchon">
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestThorArchon"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestThorArchon"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestThorArchonLegacy" parent="SpireExperiment_SEInfestThorArchon">
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestThorArchon"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestThorArchon"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyFighterVikingMutalisk"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyFighterVikingMutaliskCount">
+        <Count Link="SpireExperiment_ReadyFighterVikingMutalisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyFighterVikingMutaliskCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyFighterVikingMutaliskCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestVikingMutaliskProduction" parent="SpireExperiment_SEInfestVikingMutalisk">
+        <HotkeyAlias value="SpireExperiment_SEInfestVikingMutaliskProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestVikingMutalisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestVikingMutalisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyFighterVikingRavager"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyFighterVikingRavagerCount">
+        <Count Link="SpireExperiment_ReadyFighterVikingRavager" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyFighterVikingRavagerCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyFighterVikingRavagerCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestVikingRavagerProduction" parent="SpireExperiment_SEInfestVikingRavager">
+        <HotkeyAlias value="SpireExperiment_SEInfestVikingRavagerProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestVikingRavager"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestVikingRavager"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyFighterVikingHighTemplar"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyFighterVikingHighTemplarCount">
+        <Count Link="SpireExperiment_ReadyFighterVikingHighTemplar" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyFighterVikingHighTemplarCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyFighterVikingHighTemplarCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestVikingHighTemplarProduction" parent="SpireExperiment_SEInfestVikingHighTemplar">
+        <HotkeyAlias value="SpireExperiment_SEInfestVikingHighTemplarProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestVikingHighTemplar"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestVikingHighTemplar"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyFighterVikingSentry"/>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyFighterVikingSentryCount">
+        <Count Link="SpireExperiment_ReadyFighterVikingSentry" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyFighterVikingSentryCommand">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyFighterVikingSentryCount"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnStarportTechLab"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestVikingSentryProduction" parent="SpireExperiment_SEInfestVikingSentry">
+        <HotkeyAlias value="SpireExperiment_SEInfestVikingSentryProduction"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestVikingSentry"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestVikingSentry"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBansheeInfestor">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_infestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheeInfestor"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheeInfestor"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_infestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheeInfestor"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheeInfestor"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train15].Unit[0]" Value="SpireExperiment_SEInfestedBansheeInfestor"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedBanshee,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedBansheeInfestor"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBansheeInfestorCount">
+        <Count Link="SpireExperiment_ReadyBansheeInfestor" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBansheeInfestorShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBansheeInfestorCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBansheeInfestorNative" parent="SpireExperiment_SEInfestBansheeInfestor">
+        <HotkeyAlias value="AP_SH_TrainInfestedBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheeInfestor"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheeInfestor"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train15"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBansheeInfestorLegacy" parent="SpireExperiment_SEInfestBansheeInfestor">
+        <HotkeyAlias value="AP_SIBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheeInfestor"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheeInfestor"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedBanshee,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBansheeSwarmHost">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_swarm_host.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_swarm_host.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train15].Unit[0]" Value="SpireExperiment_SEInfestedBansheeSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedBanshee,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedBansheeSwarmHost"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBansheeSwarmHostCount">
+        <Count Link="SpireExperiment_ReadyBansheeSwarmHost" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBansheeSwarmHostShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBansheeSwarmHostCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBansheeSwarmHostNative" parent="SpireExperiment_SEInfestBansheeSwarmHost">
+        <HotkeyAlias value="AP_SH_TrainInfestedBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train15"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBansheeSwarmHostLegacy" parent="SpireExperiment_SEInfestBansheeSwarmHost">
+        <HotkeyAlias value="AP_SIBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheeSwarmHost"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedBanshee,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBansheeImmortal">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_immortal.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheeImmortal"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheeImmortal"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_immortal.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheeImmortal"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheeImmortal"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train15].Unit[0]" Value="SpireExperiment_SEInfestedBansheeImmortal"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedBanshee,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedBansheeImmortal"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBansheeImmortalCount">
+        <Count Link="SpireExperiment_ReadyBansheeImmortal" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBansheeImmortalShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBansheeImmortalCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBansheeImmortalNative" parent="SpireExperiment_SEInfestBansheeImmortal">
+        <HotkeyAlias value="AP_SH_TrainInfestedBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheeImmortal"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheeImmortal"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train15"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBansheeImmortalLegacy" parent="SpireExperiment_SEInfestBansheeImmortal">
+        <HotkeyAlias value="AP_SIBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheeImmortal"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheeImmortal"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedBanshee,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBansheePhoenix">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_phoenix.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheePhoenix"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheePhoenix"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-banshee_phoenix.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Name" Value="Button/Name/SpireExperiment_SEInfestBansheePhoenix"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBansheePhoenix"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train15].Unit[0]" Value="SpireExperiment_SEInfestedBansheePhoenix"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedBanshee,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedBansheePhoenix"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBansheePhoenixCount">
+        <Count Link="SpireExperiment_ReadyBansheePhoenix" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBansheePhoenixShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBansheePhoenixCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBansheePhoenixNative" parent="SpireExperiment_SEInfestBansheePhoenix">
+        <HotkeyAlias value="AP_SH_TrainInfestedBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheePhoenix"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheePhoenix"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train15"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBansheePhoenixLegacy" parent="SpireExperiment_SEInfestBansheePhoenix">
+        <HotkeyAlias value="AP_SIBanshee"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBansheePhoenix"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBansheePhoenix"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedBanshee,Train1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBattlecruiserUltralisk">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_ultralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Name" Value="Button/Name/SpireExperiment_SEInfestBattlecruiserUltralisk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserUltralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train18].Unit[0]" Value="SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBattlecruiserUltraliskCount">
+        <Count Link="SpireExperiment_ReadyBattlecruiserUltralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBattlecruiserUltraliskShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBattlecruiserUltraliskCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBattlecruiserUltraliskNative" parent="SpireExperiment_SEInfestBattlecruiserUltralisk">
+        <HotkeyAlias value="AP_SH_SpawnInfestedBattlecruiser"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBattlecruiserUltralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserUltralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBattlecruiserUltraliskLegacy" parent="SpireExperiment_SEInfestBattlecruiserUltralisk">
+        <HotkeyAlias value="AP_SH_SpawnInfestedBattlecruiser"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBattlecruiserUltralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserUltralisk"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBattlecruiserBroodlord">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_broodlord.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Name" Value="Button/Name/SpireExperiment_SEInfestBattlecruiserBroodlord"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserBroodlord"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train18].Unit[0]" Value="SpireExperiment_SEInfestedBattlecruiserBroodlord"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBattlecruiserBroodlordCount">
+        <Count Link="SpireExperiment_ReadyBattlecruiserBroodlord" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBattlecruiserBroodlordShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBattlecruiserBroodlordCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBattlecruiserBroodlordNative" parent="SpireExperiment_SEInfestBattlecruiserBroodlord">
+        <HotkeyAlias value="AP_SH_SpawnInfestedBattlecruiser"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBattlecruiserBroodlord"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserBroodlord"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBattlecruiserBroodlordLegacy" parent="SpireExperiment_SEInfestBattlecruiserBroodlord">
+        <HotkeyAlias value="AP_SH_SpawnInfestedBattlecruiser"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBattlecruiserBroodlord"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserBroodlord"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_ReadyBattlecruiserArchon">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_archon.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Name" Value="Button/Name/SpireExperiment_SEInfestBattlecruiserArchon"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserArchon"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train18].Unit[0]" Value="SpireExperiment_SEInfestedBattlecruiserArchon"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_ReadyBattlecruiserArchonCount">
+        <Count Link="SpireExperiment_ReadyBattlecruiserArchon" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ReadyBattlecruiserArchonShow">
+        <NodeArray index="Show" Link="SpireExperiment_ReadyBattlecruiserArchonCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_SEInfestBattlecruiserArchonNative" parent="SpireExperiment_SEInfestBattlecruiserArchon">
+        <HotkeyAlias value="AP_SH_SpawnInfestedBattlecruiser"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBattlecruiserArchon"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserArchon"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEInfestBattlecruiserArchonLegacy" parent="SpireExperiment_SEInfestBattlecruiserArchon">
+        <HotkeyAlias value="AP_SH_SpawnInfestedBattlecruiser"/>
+        <Universal value="0"/>
+        <Name value="Button/Name/SpireExperiment_SEInfestBattlecruiserArchon"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestBattlecruiserArchon"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+    <CRequirementOr id="SpireExperiment_AnyMarineGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadyMarineBanelingCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarineHydraliskCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyMarineQueenCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyMarineAdeptCount"/>
+        <OperandArray index="4" value="SpireExperiment_GraftMarineCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardMarine">
+        <OperandArray index="0" value="SpireExperiment_AnyMarineGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardMarineShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardMarine"/>
+    </CRequirement>
+    <CRequirementOr id="SpireExperiment_AnyMarauderGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadyMarauderBanelingCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarauderHydraliskCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyMarauderQueenCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyMarauderZealotCount"/>
+        <OperandArray index="4" value="SpireExperiment_ReadyMarauderAdeptCount"/>
+        <OperandArray index="5" value="SpireExperiment_GraftMarauderHydraliskCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardMarauder">
+        <OperandArray index="0" value="SpireExperiment_AnyMarauderGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardMarauderShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardMarauder"/>
+    </CRequirement>
+    <CRequirementOr id="SpireExperiment_AnyAberrationGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadyAberrationGhostCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyAberrationCycloneCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyAberrationVikingCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyAberrationMitoscarabCount"/>
+        <OperandArray index="4" value="SpireExperiment_ReadyAberrationScantipedeCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardAberration">
+        <OperandArray index="0" value="SpireExperiment_AnyAberrationGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardAberrationShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardAberration"/>
+    </CRequirement>
+    <CRequirementOr id="SpireExperiment_AnySiegeTankGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadySiegeTankInfestorCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadySiegeTankPhoenixCount"/>
+        <OperandArray index="2" value="SpireExperiment_TankGraftCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardSiegeTank">
+        <OperandArray index="0" value="SpireExperiment_AnySiegeTankGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardSiegeTankShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardSiegeTank"/>
+    </CRequirement>
+    <CRequirementOr id="SpireExperiment_AnyThorGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadyThorUltraliskCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyThorBroodlordCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyThorArchonCount"/>
+        <OperandArray index="3" value="SpireExperiment_ThorGraftCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardThor">
+        <OperandArray index="0" value="SpireExperiment_AnyThorGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardThorShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardThor"/>
+    </CRequirement>
+    <CRequirementOr id="SpireExperiment_AnyBansheeGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadyBansheeInfestorCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBansheeSwarmHostCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyBansheeImmortalCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyBansheePhoenixCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardBanshee">
+        <OperandArray index="0" value="SpireExperiment_AnyBansheeGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardBansheeShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardBanshee"/>
+    </CRequirement>
+    <CRequirementOr id="SpireExperiment_AnyBattlecruiserGraft">
+        <OperandArray index="0" value="SpireExperiment_ReadyBattlecruiserUltraliskCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBattlecruiserBroodlordCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyBattlecruiserArchonCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_StandardBattlecruiser">
+        <OperandArray index="0" value="SpireExperiment_AnyBattlecruiserGraft"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_StandardBattlecruiserShow">
+        <NodeArray index="Show" Link="SpireExperiment_StandardBattlecruiser"/>
+    </CRequirement>
+</Catalog>

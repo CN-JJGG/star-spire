@@ -1,0 +1,687 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUnit id="SpireExperiment_SEWildCompound">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="Terr"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="500"/>
+        <LifeMax value="500"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranBuildingPlating"/>
+        <EnergyRegenRate value="1"/>
+        <ShieldsStart value="500"/>
+        <ShieldsMax value="500"/>
+        <ShieldArmor value="1"/>
+        <ShieldRegenDelay value="10"/>
+        <ShieldRegenRate value="2"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <CostResource index="Minerals" value="100"/>
+        <CostResource index="Vespene" value="50"/>
+        <RepairTime value="75"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="BuildInProgress"/>
+        <AbilArray Link="que5"/>
+        <AbilArray Link="Rally"/>
+        <AbilArray Link="SpireExperiment_SEInfestedWildCompoundTrain"/>
+        <AbilArray Link="SpireExperiment_WorkerLarvaTransport"/>
+        <BehaviorArray Link="UnderConstruction"/>
+        <CardLayouts>
+            <LayoutButtons Face="Rally" Type="AbilCmd" AbilCmd="Rally,Rally1" Row="1" Column="4"/>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="BuildInProgress,Halt" Row="2" Column="3"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestKarakAdept" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train1" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="2" Column="1"/>
+            <LayoutButtons Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="2" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestKarakBaneling" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train2" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestKarakHydralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train3" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestKarakQueen" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train4" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestQuillgorBaneling" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train5" Row="0" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestQuillgorHydralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train6" Row="0" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestQuillgorQueen" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train7" Row="0" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestQuillgorZealot" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train8" Row="0" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMitoscarabHighTemplar" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train9" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMitoscarabMutalisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train10" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMitoscarabRavager" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train11" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestScantipedeMutalisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train12" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestScantipedeRavager" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train13" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestScantipedeSentry" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train14" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestRavasaurImmortal" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train15" Row="0" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestRavasaurInfestor" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train16" Row="0" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestRavasaurSwarmHost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train17" Row="0" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchInfestor" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train18" Row="1" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchSwarmHost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train19" Row="1" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchPhoenix" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train20" Row="1" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestAshWormBroodlord" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train21" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestAshWormUltralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundTrain,Train22" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterKarak" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train1" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterQuillgor" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train2" Row="0" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterMitoscarab" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train3" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterScantipede" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train4" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterRavasaur" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train5" Row="0" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterMatriarch" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train6" Row="1" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterAshWorm" Type="AbilCmd" AbilCmd="SpireExperiment_WildRosterTrain,Train7" Row="1" Column="1"/>
+        </CardLayouts>
+        <Radius value="1.5"/>
+        <SeparationRadius value="1.5"/>
+        <Footprint value="SpireExperiment_Footprint4x4CreepNormalContour"/>
+        <PlacementFootprint value="SpireExperiment_Footprint4x4CreepNormal"/>
+        <ScoreMake value="100"/>
+        <ScoreKill value="300"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="3"/>
+        <MinimapRadius value="1.5"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:Melee"/>
+        <GlossaryPriority value="31"/>
+        <HotkeyCategory value="Unit/Category/TerranStory"/>
+        <TechTreeUnlockedUnitArray value=""/>
+        <AbilArray Link="SpireExperiment_WildRosterTrain"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedSiegeTankImmortal">
+        <DeathRevealRadius value="3"/>
+        <Race value="InfT"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TurnBeforeMove" value="1"/>
+        <FlagArray index="AIPressForwardDisabled" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="64"/>
+        <TurningRate value="360"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="100"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="SpireExperiment_SEInfestedSiegeTankSiege3"/>
+        <BehaviorArray Link="SpireExperiment_SEEmergencyShieldController"/>
+        <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankImmortal" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <CardLayouts>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="SiegeMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankSiege3,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankImmortal" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.875"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="0.875"/>
+        <CargoSize value="4"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="10"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <TacticalAI value="SiegeTank"/>
+        <AIEvalFactor value="1.5"/>
+        <TechAliasArray value="Alias_SiegeTank"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedSiegeTankImmortalSieged">
+        <DeathRevealRadius value="3"/>
+        <Facing value="45"/>
+        <Race value="InfT"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <ShieldsMax value="150"/>
+        <ShieldRegenDelay value="0.5"/>
+        <ShieldRegenRate value="0.75"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="100"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="SpireExperiment_SEInfestedSiegeTankUnsiege4"/>
+        <BehaviorArray Link="SpireExperiment_SEHardenedShield"/>
+        <WeaponArray Link="SpireExperiment_SECrucioShockCannonSiegeTankImmortal" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="AttackBuilding" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Unsiege" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankUnsiege4,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankImmortal" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.875"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="0.875"/>
+        <CargoSize value="8"/>
+        <Footprint value="FootprintSieged"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="10"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <TacticalAI value="SiegeTankSieged"/>
+        <AIEvalFactor value="1.5"/>
+        <LeaderAlias value="SpireExperiment_SEInfestedSiegeTankImmortal"/>
+        <SelectAlias value="SpireExperiment_SEInfestedSiegeTankImmortal"/>
+        <SubgroupAlias value="SpireExperiment_SEInfestedSiegeTankImmortal"/>
+        <TechAliasArray value="Alias_SiegeTank"/>
+        <GlossaryPriority value="135"/>
+        <GlossaryStrongArray value="Marine"/>
+        <GlossaryStrongArray value="Hellion"/>
+        <GlossaryStrongArray value="Reaper"/>
+        <GlossaryStrongArray value="Marauder"/>
+        <GlossaryWeakArray value="Banshee"/>
+        <GlossaryWeakArray value="LiberatorAG"/>
+        <HotkeyCategory value="Unit/Category/InfestedTerranUnits"/>
+        <AIEvaluateAlias value="SiegeTankSieged"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestedSiegeTankImmortal"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedKarakAdept">
+        <DeathRevealRadius value="3"/>
+        <Race value="Infe"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <EditorFlags index="NeutralDefault" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="50"/>
+        <LifeMax value="50"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/SpireExperiment_InfestedCritterGroundArmor"/>
+        <Mover value="CliffJumper"/>
+        <Speed value="3.6484"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="494.4726"/>
+        <TurningRate value="494.4726"/>
+        <Sight value="8"/>
+        <Food value="-1"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="75"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="SpireExperiment_SERaptorCharge4"/>
+        <BehaviorArray Link="SpireExperiment_SEInfestedKarakJump3"/>
+        <WeaponArray Link="SpireExperiment_SESharpBeakKarakAdept"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="HotSRaptorCharge" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionKarakAdept" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <SubgroupPriority value="7"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <Fidget DelayMax="6" DelayMin="4">
+            <ChanceArray index="Anim" value="10"/>
+            <ChanceArray index="Idle" value="30"/>
+        </Fidget>
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedKarakAdeptShade">
+        <DeathRevealRadius value="3"/>
+        <Race value="Infe"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <EditorFlags index="NeutralDefault" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/SpireExperiment_InfestedCritterGroundArmor"/>
+        <Mover value="CliffJumper"/>
+        <Speed value="3.6484"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="494.4726"/>
+        <TurningRate value="494.4726"/>
+        <Sight value="8"/>
+        <Food value="1"/>
+        <CostCategory value="Army"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <BehaviorArray Link="SpireExperiment_SEInfestedKarakJump3"/>
+        <BehaviorArray Link="SpireExperiment_SEKarakAdeptClone"/>
+        <WeaponArray Link="SpireExperiment_SESharpBeakKarakAdept"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="HotSRaptorCharge" Type="Passive" Row="1" Column="0"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <SubgroupPriority value="1"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <Fidget DelayMax="6" DelayMin="4">
+            <ChanceArray index="Anim" value="10"/>
+            <ChanceArray index="Idle" value="30"/>
+        </Fidget>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMarineZealot">
+        <DeathRevealRadius value="3"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="IgnoreAttackAlert" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="75"/>
+        <LifeMax value="75"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranInfantryArmor"/>
+        <ShieldsStart value="25"/>
+        <ShieldsMax value="25"/>
+        <ShieldRegenDelay value="10"/>
+        <ShieldRegenRate value="2"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="9"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="75"/>
+        <RepairTime value="20"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="SpireExperiment_SEBurrowInfestedMarine4"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="SpireExperiment_SEInfestedStimpack2"/>
+        <WeaponArray Link="SpireExperiment_SEInfestedMarineZealot"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="SpireExperiment_SEBurrowInfestedMarine4,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_SEStimZealot" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStimpack2,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionMarineZealot" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <InnerRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="12"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMarineZealotBurrowed">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMarineZealot"/>
+        <DeathRevealRadius value="3"/>
+        <ReviveType value="SpireExperiment_SEInfestedMarineZealot"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="Cloaked" value="1"/>
+        <FlagArray index="Buried" value="1"/>
+        <FlagArray index="IgnoreAttackAlert" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="75"/>
+        <LifeMax value="75"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranInfantryArmor"/>
+        <ShieldsStart value="25"/>
+        <ShieldsMax value="25"/>
+        <ShieldRegenDelay value="10"/>
+        <ShieldRegenRate value="2"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <Mover value="Burrowed"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="6"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="100"/>
+        <RepairTime value="20"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="SpireExperiment_UnburrowInfestedMarineZealot"/>
+        <CardLayouts>
+            <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="SpireExperiment_UnburrowInfestedMarineZealot,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionMarineZealot" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <InnerRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="11"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <LeaderAlias value="SpireExperiment_SEInfestedMarineZealot"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestedMarineZealot"/>
+        <SelectAlias value="SpireExperiment_SEInfestedMarineZealot"/>
+        <SubgroupAlias value="SpireExperiment_SEInfestedMarineZealot"/>
+        <AIEvaluateAlias value="SpireExperiment_SEInfestedMarineZealot"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SELocustCrucio">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <FlagArray index="IgnoreAttackAlert" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Response value="Nothing"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Summoned" value="1"/>
+        <LifeStart value="65"/>
+        <LifeMax value="65"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/ZergGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/SpireExperiment_ZergWildMutation"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="6"/>
+        <CostCategory value="Army"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="SpireExperiment_LocustMelee2"/>
+        <WeaponArray Link="SpireExperiment_Locust2"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="HotSPressurizedGlands" Type="Passive" Requirements="HaveHotSPressurizedGlands" Row="2" Column="0"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <InnerRadius value="0.25"/>
+        <SubgroupPriority value="1"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <GlossaryCategory value="Unit/Category/ZergUnits"/>
+        <GlossaryPriority value="149"/>
+        <HotkeyCategory value="Unit/Category/ZergStory"/>
+        <KillDisplay value="Never"/>
+        <RankDisplay value="Never"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_LocustWeapon2" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedSiegeTankSwarmHost">
+        <DeathRevealRadius value="3"/>
+        <Race value="InfT"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TurnBeforeMove" value="1"/>
+        <FlagArray index="AIPressForwardDisabled" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="64"/>
+        <TurningRate value="360"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="100"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="SpireExperiment_SEInfestedSiegeTankSwarmHostSiege"/>
+        <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankSwarmHost" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <CardLayouts>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="SiegeMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankSwarmHostSiege,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankSwarmHost" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.875"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="0.875"/>
+        <CargoSize value="4"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="10"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <TacticalAI value="SiegeTank"/>
+        <AIEvalFactor value="1.5"/>
+        <TechAliasArray value="Alias_SiegeTank"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedSiegeTankSwarmHostSieged">
+        <DeathRevealRadius value="3"/>
+        <Facing value="45"/>
+        <Race value="InfT"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="Cloaked" value="1"/>
+        <FlagArray index="Buried" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <ShieldRegenDelay value="10"/>
+        <Mover value="Burrowed"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="100"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="SpireExperiment_SEInfestedSiegeTankUnsiege2"/>
+        <WeaponArray Link="SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="AttackBuilding" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Unsiege" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankUnsiege2,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankSwarmHost" Type="Passive" Row="1" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.875"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="0.875"/>
+        <CargoSize value="8"/>
+        <Footprint value="FootprintSieged"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="10"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:FactionInfested"/>
+        <TacticalAI value="SiegeTankSieged"/>
+        <AIEvalFactor value="1.5"/>
+        <LeaderAlias value="SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+        <SelectAlias value="SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+        <SubgroupAlias value="SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+        <TechAliasArray value="Alias_SiegeTank"/>
+        <GlossaryPriority value="135"/>
+        <GlossaryStrongArray value="Marine"/>
+        <GlossaryStrongArray value="Hellion"/>
+        <GlossaryStrongArray value="Reaper"/>
+        <GlossaryStrongArray value="Marauder"/>
+        <GlossaryWeakArray value="Banshee"/>
+        <GlossaryWeakArray value="LiberatorAG"/>
+        <HotkeyCategory value="Unit/Category/InfestedTerranUnits"/>
+        <AIEvaluateAlias value="SiegeTankSieged"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SELocustEggCrucioMissileWeapon" parent="MISSILE_INVULNERABLE">
+        <Race value="Zerg"/>
+        <Radius value="0.25"/>
+        <SeparationRadius value="0.25"/>
+        <InnerRadius value="0.25"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
+    </CUnit>
+</Catalog>

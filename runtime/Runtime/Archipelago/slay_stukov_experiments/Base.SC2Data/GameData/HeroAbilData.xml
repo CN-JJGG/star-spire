@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAbilEffectTarget id="SpireExperiment_SESpreadPlague">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Effect index="0" value="SpireExperiment_SESpreadPlagueMissile"/>
+        <Cost>
+            <Cooldown TimeUse="60"/>
+        </Cost>
+        <TargetFilters value="Visible;Self,Neutral,Enemy,Missile,Stasis,Dead,Hidden,Invulnerable,Structure"/>
+        <Range value="12"/>
+        <Arc value="360"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireExperiment_SESpreadPlague" Requirements="SpireExperiment_SEHaveStukovAnyPlague"/>
+        <Flags value="1" index="AutoCast"/>
+        <Flags value="1" index="AutoCastOn"/>
+        <AutoCastAcquireLevel value="Defensive"/>
+        <AutoCastRange value="8"/>
+        <AutoCastFilters value="Visible;Self,Neutral,Enemy,Structure,Worker,Missile,Item,Hallucination,Stasis,Dead,Hidden,Invulnerable"/>
+        <AutoCastValidatorArray value="SpireExperiment_AutocastTargetUnderFire"/>
+        <AutoCastValidatorArray value="SpireExperiment_SEPlagueNotOnCooldown"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="SpireExperiment_SEViralAscension">
+        <Name value="Button/Name/SpireExperiment_SEViralAscension"/>
+        <EditorCategories value="Race:Orc,AbilityorEffectType:Unit"/>
+        <TechAliasArray value="_ABILITY_SpiritLink"/>
+        <AbilityCategories index="Magic" value="1"/>
+        <AbilityCategories index="CanBeDisabled" value="1"/>
+        <AbilityCategories index="CanBeSilenced" value="1"/>
+        <AbilityCategories index="CanBeIllusionDisabled" value="1"/>
+        <DataCollection value="SpireExperiment_Aspl"/>
+        <Effect index="0" value="SpireExperiment_AOESpiritLinkInitialSet"/>
+        <Flags index="HomogenousInterrupt" value="1"/>
+        <Flags index="RequireTargetVision" value="0"/>
+        <Cost>
+            <Cooldown Location="Unit" TimeUse="300"/>
+        </Cost>
+        <Range value="9"/>
+        <PrepTime value="1.5"/>
+        <CastOutroTime value="0.59"/>
+        <ShowProgressArray index="Prep" value="1"/>
+        <UninterruptibleArray index="Prep" value="1"/>
+        <UninterruptibleArray index="Cast" value="1"/>
+        <UninterruptibleArray index="Channel" value="1"/>
+        <UninterruptibleArray index="Finish" value="1"/>
+        <CursorEffect value="SpireExperiment_AOESpiritLinkSA"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireExperiment_SEViralAscension" Requirements="SpireExperiment_SEHaveStukovViralAscension">
+            </CmdButtonArray>
+        <CmdButtonArray index="Cancel" DefaultButtonFace="CmdCancel"/>
+    </CAbilEffectTarget>
+</Catalog>

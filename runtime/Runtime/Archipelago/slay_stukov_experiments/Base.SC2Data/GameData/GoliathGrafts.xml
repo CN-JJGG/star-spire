@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_ReadyGoliathMutalisk">
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedGoliath,Subtitle" Value="UnitSubtitle/SpireExperiment_GoliathMutalisk"/>
+        <MaxLevel value="1"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_ReadyGoliathSentry">
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedGoliath,Subtitle" Value="UnitSubtitle/SpireExperiment_GoliathSentry"/>
+        <MaxLevel value="1"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireGoliathGlaiveOwned">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="SpireExperiment_ReadyGoliathMutalisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementCountUpgrade id="SpireGoliathScreenOwned">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="SpireExperiment_ReadyGoliathSentry" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireGoliathGlaiveReady">
+        <NodeArray index="Show" Link="SpireGoliathGlaiveOwned"/>
+        <NodeArray index="Use" Link="SpireGoliathGlaiveOwned"/>
+    </CRequirement>
+    <CRequirement id="SpireGoliathScreenReady">
+        <NodeArray index="Show" Link="SpireGoliathScreenOwned"/>
+        <NodeArray index="Use" Link="SpireGoliathScreenOwned"/>
+    </CRequirement>
+    <CButton id="SpireGoliathGlaive">
+        <Icon value="Assets\Textures\btn-upgrade-zerg-viciousglaive.dds"/>
+    </CButton>
+    <CButton id="SpireGoliathScreen">
+        <Icon value="Assets\Textures\btn-ability-protoss-shieldbattery.dds"/>
+    </CButton>
+
+    <CEffectLaunchMissile id="SpireGoliathGlaiveLaunch">
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactLocation Value="TargetUnit"/>
+        <AmmoUnit value="SpireExperiment_MutaliskGlaveWurmAttack2Missile22"/>
+        <ImpactEffect value="SpireGoliathGlaiveImpact"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireGoliathGlaiveImpact"/>
+    <CEffectDamage id="SpireGoliathGlaiveDamage">
+        <ArmorReduction value="0"/>
+        <Kind value="NoProc"/>
+        <Flags index="NoLeech" value="1"/>
+        <Flags index="NoFractionDealtBonus" value="1"/>
+        <Flags index="NoScaledDealtBonus" value="1"/>
+        <Flags index="NoUnscaledDealtBonus" value="1"/>
+    </CEffectDamage>
+    <CActorAction id="SpireGoliathGlaiveAction" parent="GenericAttack" effectLaunch="SpireGoliathGlaiveLaunch" effectImpact="SpireGoliathGlaiveImpact">
+        <LaunchAttachQuery Methods="Center"/>
+        <LaunchAssets Sound="SpireExperiment_Mutalisk_Segment2AttackLaunch2"/>
+        <Missile value="SpireExperiment_SEWurmSprayAttack2Missile2"/>
+        <ImpactMap index="None" Model="SpireExperiment_MutaliskGlaveWurmAttackImpact2" Sound="SpireExperiment_Mutalisk_Segment2AttackImpact2"/>
+    </CActorAction>
+    <CBehaviorBuff id="SpireGoliathScreen">
+        <Requirements value="SpireGoliathScreenReady"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="SpireGoliathScreenSearch"/>
+    </CBehaviorBuff>
+    <CEffectEnumArea id="SpireGoliathScreenSearch">
+        <ImpactLocation Value="TargetPoint"/>
+        <SearchFilters value="-;Enemy,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <SearchFlags index="OffsetByUnitRadius" value="0"/>
+        <AreaArray Radius="5" Effect="SpireGoliathScreenApply"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireGoliathScreenApply">
+        <WhichUnit Value="Target"/>
+        <Behavior value="SpireGoliathScreenProtected"/>
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireGoliathScreenProtected">
+        <Alignment value="Positive"/>
+        <Name value="Button/Name/SpireGoliathScreen"/>
+        <Tooltip value="Behavior/Tooltip/SpireGoliathScreenProtected"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-shieldbattery.dds"/>
+        <Duration value="0.6"/>
+        <MaxStackCount value="1"/>
+        <DamageResponse Location="Defender" Chance="1" ModifyFraction="0.85">
+            <Kind index="Melee" value="0"/>
+            <Kind index="NoProc" value="0"/>
+            <Kind index="Spell" value="0"/>
+            <Kind index="Splash" value="0"/>
+            <Kind index="Ranged" value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CActorModel id="SpireGoliathScreenBubble" parent="ModelAnimationStyleContinuous">
+        <Inherits index="CloakEffect" value="1"/>
+        <Inherits index="Visibility" value="1"/>
+        <On Terms="Behavior.SpireGoliathScreen.On" Send="Create"/>
+        <On Terms="Behavior.SpireGoliathScreen.Off" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="Create AP_GuardianShieldSoundBirth"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachOrigin"/>
+        <Model value="SpireExperiment_SEGuardianShield"/>
+        <Scale value="1.25,1.25,1.25"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+    </CActorModel>
+</Catalog>

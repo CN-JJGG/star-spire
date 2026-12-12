@@ -1,7 +1,9 @@
 import type { RouteFrame } from "../protocol/frames";
 import { useSession } from "../session/client";
+import { latestOf, useFrames } from "../session/store";
 import { accentOf } from "../screens/setup/data";
 import { DockBar, DockButton } from "../ui/dock";
+import { AssetImage } from "../ui/AssetImage";
 import { skinOf } from "../ui/dock/skins";
 import type { ScreenName } from "./frameRoutes";
 
@@ -18,7 +20,17 @@ import type { ScreenName } from "./frameRoutes";
  *
  * RaceDock 的实现住在这里（六屏共用的全局外框）；screens/route/Hud.tsx 只转发导出名。
  */
-export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy";
+export const STUKOV_PANELS = {
+  culture: { title: "感染培养处", icon: "btn-upgrade-zerg-stukov-infestedciviliansleap.png" },
+  lab: { title: "基因实验室", icon: "btn-upgrade-zerg-rapidgenesis.png" },
+} as const;
+type StukovPanel = keyof typeof STUKOV_PANELS;
+
+export function stukovPanel(value?: string): StukovPanel | undefined {
+  if (value === "culture" || value === "lab") return value;
+}
+
+export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy" | StukovPanel;
 
 const ACTIVE: Partial<Record<ScreenName, DockActive>> = {
   route: "map",
@@ -30,7 +42,8 @@ const ACTIVE: Partial<Record<ScreenName, DockActive>> = {
 };
 
 /** 这一屏该点亮哪个导航钮；null = 这屏没有 RaceDock（主菜单 / 选角 / 独立窗口）。 */
-export function dockActive(screen: ScreenName, mengskTab?: "fiscal" | "policy"): DockActive | null {
+export function dockActive(screen: ScreenName, mengskTab?: "fiscal" | "policy", facilityPanel?: StukovPanel): DockActive | null {
+  if (screen === "facility" && facilityPanel) return facilityPanel;
   return screen === "mengsk" && mengskTab ? mengskTab : ACTIVE[screen] ?? null;
 }
 
@@ -38,19 +51,20 @@ export interface JourneyDockProps {
   frame: RouteFrame | null;
   screen: ScreenName;
   mengskTab?: "fiscal" | "policy";
+  facilityPanel?: StukovPanel;
   onNavigate: (screen: string) => void;
 }
 
 /** 星图屏以外、由路由壳补挂的 RaceDock；没有 route 帧就没有旅程，不渲染。 */
-export function JourneyDock({ frame, screen, mengskTab, onNavigate }: JourneyDockProps) {
-  const active = dockActive(screen, mengskTab);
+export function JourneyDock({ frame, screen, mengskTab, facilityPanel, onNavigate }: JourneyDockProps) {
+  const active = dockActive(screen, mengskTab, frame?.commander === "stukov" ? facilityPanel : undefined);
   if (!frame || active === null) return null;
   return <RaceDock frame={frame} active={active} onNavigate={onNavigate} />;
 }
 
 /* ───────────── RaceDock（RouteHud.cs:14-22 DockSelection + xaml:466-470） ───────────── */
 
-export type DockScreen = "route" | "shop" | "inventory" | "facility" | "mengsk";
+export type DockScreen = "route" | "shop" | "inventory" | "facility" | "mengsk" | `facility/${StukovPanel}`;
 
 export interface RaceDockProps {
   frame: RouteFrame;
@@ -83,6 +97,12 @@ export function facilityTitle(commander: string): string {
 export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
   const send = useSession().send;
   const mengsk = frame.commander === "mengsk";
+  const stukov = frame.commander === "stukov";
+  const latestFacility = latestOf(useFrames(), "facility");
+  const lab = latestFacility?.commander === "stukov" && latestFacility.seq >= frame.seq ? latestFacility.lab : undefined;
+  const pendingAscensions = lab?.hero?.ascensions?.filter((entry) => entry.available).length ?? frame.stukovAscensionPending ?? 0;
+  const pendingResearch = lab ? lab.protossResearch?.pending ?? 0 : frame.stukovResearchPending ?? 0;
+  const labPending = pendingAscensions + pendingResearch;
   const facility = facilityTitle(frame.commander);
   const pending = frame.mengskPending; // session.py:396 —— 无蒙斯克时后端自己给 0
   const theme = accentOf(frame.commander);
@@ -95,7 +115,7 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
 
   /** RouteHud.cs:20-22 —— 选中 lit，其余 idle；外观由 ui/dock.tsx 的 DockButton 表达 */
   return (
-    <DockBar maxWidth={mengsk ? 1080 : 832} accent={theme.accent} ink={theme.ink} skin={skinOf(frame.commander)}>
+    <DockBar maxWidth={mengsk || stukov ? 1080 : 832} accent={theme.accent} ink={theme.ink} skin={skinOf(frame.commander)}>
       <DockButton index="01" active={active === "map"} onClick={() => go("route", () => send({ action: "refresh" }))}>
         星图
       </DockButton>
@@ -106,10 +126,22 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
         军备库
       </DockButton>
       {facility && (
-        <DockButton index="04" active={active === "facility"} onClick={() => go("facility", () => send({ action: "facility" }))}>
-          {facility}
+        <DockButton index="04" active={active === "facility"} onClick={() => { if (active !== "facility") onNavigate?.("facility"); }}>
+          {stukov ? "进化腔" : facility}
         </DockButton>
       )}
+      {stukov && (["culture", "lab"] as const).map((panel, index) => {
+        if (panel === "lab" && !frame.stukovLab) return null;
+        const { title, icon } = STUKOV_PANELS[panel];
+        return (
+          <DockButton key={panel} index={index === 0 ? "05" : "06"} active={active === panel}
+            title={panel === "lab" && labPending > 0 ? `${title} · ${labPending} 项待选择` : title}
+            onClick={() => onNavigate?.(`facility/${panel}`)}>
+            <AssetImage path={`assets/icons/${icon}`} width={16} height={16} fit="contain" className="ss-stukov-dock-icon" />
+            {panel === "lab" && labPending > 0 ? `${title} (${labPending})` : title}
+          </DockButton>
+        );
+      })}
       {/* 只要这一局是蒙斯克，或者当前就站在帝国指挥所里，两条主线都要有入口；
           否则进了帝国政策就没有回到帝国财政的路（RouteHud.cs:63 的六钮里有这两个）。 */}
       {(mengsk || active === "fiscal" || active === "policy") && (

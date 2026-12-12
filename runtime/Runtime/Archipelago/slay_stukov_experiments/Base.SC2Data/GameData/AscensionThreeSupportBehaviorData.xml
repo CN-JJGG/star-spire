@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CBehaviorCreepSource id="SpireExperiment_NetworkCreep">
+        <InfoFlags index="Hidden" value="1"/>
+        <Period value="0.75"/>
+        <Start value="Footprint4x4CreepSourceGrown"/>
+        <Birth value="Footprint4x4CreepSourceStart"/>
+        <Grown value="Footprint4x4CreepSourceGrown"/>
+    </CBehaviorCreepSource>
+    <CBehaviorCreepSource id="SpireExperiment_NetworkCreepWide">
+        <InfoFlags index="Hidden" value="1"/>
+        <Period value="0.75"/>
+        <Start value="Footprint8x6CreepSourceGrown"/>
+        <Birth value="Footprint8x6CreepSourceStart"/>
+        <Grown value="Footprint8x6CreepSourceGrown"/>
+    </CBehaviorCreepSource>
+    <CBehaviorCreepSource id="SpireExperiment_LivingSiegeCreep">
+        <InfoFlags index="Hidden" value="1"/>
+        <Period value="0.75"/>
+        <Start value="Footprint4x4CreepSourceGrown"/>
+        <Birth value="Footprint4x4CreepSourceStart"/>
+        <Grown value="Footprint4x4CreepSourceGrown"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="SpireExperiment_SELivingSiegeFireFromTransport">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Requirements value="SpireExperiment_SEHaveStukovLivingSiege"/>
+        <Modification>
+            <AbilClassEnableArray index="CAbilAttack" value="1"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SELivingSiegeDebuff">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-terran-tosh-mindblast.dds"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="TargetOnCreep"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+            <ModifyFlags index="DisableWeapons" value="1"/>
+            <ModifyFlags index="Reveal" value="1"/>
+            <ModifyFlags index="SuppressMoving" value="1"/>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+        </Modification>
+        <DisableValidatorArray value="SpireExperiment_LivingSiegeVulnerable"/>
+    </CBehaviorBuff>
+</Catalog>

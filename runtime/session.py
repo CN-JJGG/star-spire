@@ -178,6 +178,7 @@ async def session(run, practice=False):
         from shop import Shop
         shop = Shop(rules,ctx)
         from facility import Facility
+        import slay_stukov_lab
         facility = Facility(rules,ctx)
         from rewards import RewardQueue
         rewards = RewardQueue(rules,ctx)
@@ -249,12 +250,20 @@ async def session(run, practice=False):
             act = node.get("act") or 0
             sector = titles[act-1][1] if 1 <= act <= len(titles) else "任务航线"
             boss, risk = route_view.encounter_marks(rules, ctx, mid, node)
+            physical = launch_mission(ctx, mid)
+            completed = ctx.is_mission_completed(mid) or (ctx.finished_game and mid in ctx.final_mission_ids)
+            race_keys = slay_stukov_lab.enemy_races(ctx, mid, physical) if slay_stukov_lab.enabled(ctx) else ()
+            enemy_races = [slay_stukov_lab.RACES[race] for race in race_keys]
+            research_progress = (slay_stukov_lab.protoss_research_progress(rules, ctx)
+                                 if "protoss" in race_keys and not completed else None)
             emit("briefing",preview=preview,mission=mid,title=model["name"],english=info.get_short_name(),world=info.mission_name,
                  canSkip=not preview and ctx.slay_config.get("developer_skip_battles") is True and mid in rules.current_frontier(ctx),
                  floorToken=rules.state(ctx).get("endless",{}).get("floor",-1),
-                 race=tr(launch_mission(ctx,mid).race.name.title()),sector=sector,
+                 race=tr(physical.race.name.title()),sector=sector,
+                 enemyRaces=enemy_races, sampleRewards=[] if completed else [race + "原始样本" for race in enemy_races],
+                 protossResearchReward=research_progress is not None, protossResearchProgress=research_progress,
                  floor=node.get("act_floor",node.get("layer",0)),difficulty=node.get("mission_difficulty",""),
-                 kind="已通关 · 试玩" if free_select and ctx.is_mission_completed(mid) else "首领战斗" if boss else "高危战斗" if risk else "普通战斗",
+                 kind="已通关 · 试玩" if free_select and completed else "首领战斗" if boss else "高危战斗" if risk else "普通战斗",
                  reward=node.get("credit_reward",0),**{key:model[key] for key in ("credits","factors","equipment","events","checkpoints")})
 
         def running():
@@ -502,6 +511,9 @@ async def session(run, practice=False):
             last_support = read_support(gear_data, gear_enabled)
             emit("route", commander=facility.commander, running=running(), **last_wallet, **last_support,
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
+                 stukovLab=slay_stukov_lab.enabled(ctx),
+                 stukovAscensionPending=slay_stukov_lab.pending_ascensions(rules,ctx),
+                 stukovResearchPending=slay_stukov_lab.pending_protoss(rules,ctx),
                  missions=missions, chart=chart,
                  developerEvents=developer_catalog, developerBattles=free_battles,freeSelect=free_select,
                  race=(__import__("slay_commanders").definition(ctx) or {}).get("race") or (ctx.slay_config.get("races") or ["terran"])[0],mode=ctx.slay_config.get("game_mode",""),activeAct=act,viewAct=view_act,

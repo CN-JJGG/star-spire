@@ -11,7 +11,48 @@ RELIC = 'commander_infested_vodka'
 TRACK = 'Stukov'
 STUKOV_HERO_UNLOCK = 'slay_stukov_hero::unlock'
 LEVEL_ITEMS = {n: 'slay_stukov_hero::level_' + str(n) for n in (1, 2, 5)}
-HERO_LEVEL_CAP = 100
+HERO_LEVEL_CAP = 150
+LAB_REPLACED_ABILITIES = {"AP_SH_DevastatingShot", "AP_SH_AssimilationStrike"}
+LAB_CAPACITY_ITEM = "slay_stukov_hero::InfestedDominance"
+LAB_CAPACITY_QUALITY = 9
+LAB_PASSIVES = {
+    "slay_stukov_hero::K5Mend": (
+        "Graft Plating", "嫁接护甲",
+        "Grafted marines, siege tanks and karaks gain 1 Armor.",
+        "已嫁接的陆战队员、攻城坦克和卡拉兽获得1点护甲。",
+    ),
+    "slay_stukov_hero::K5WildMutation": (
+        "Plague Catalyst", "瘟疫催化",
+        "Reduces Spread Plague's cooldown by 5 seconds for all strains.",
+        "三种毒株的「传播瘟疫」冷却时间都缩短5秒。",
+    ),
+    LAB_CAPACITY_ITEM: (
+        "Expanded Incubation", "扩充培养槽",
+        "Each purchase adds 1 mutation capacity. Starts at 200 credits and increases by 50 per purchase, up to 500.",
+        "每次购买使突变容量上限增加 1 点。初始价格 200 军费，每次购买后提高 50 军费，最高 500 军费。可无限购买。",
+    ),
+}
+
+
+def permanent_capacity_tech(ctx, name):
+    from slay_stukov_lab import enabled
+
+    return name == LAB_CAPACITY_ITEM and enabled(ctx)
+
+
+def capacity_tech_price(s, ctx):
+    purchased = int(s.state(ctx).get("purchases", {}).get(LAB_CAPACITY_ITEM, 0))
+    return min(500, 200 + 50 * max(0, purchased))
+
+
+def lab_passive_text(ctx, name):
+    from slay_stukov_lab import enabled
+    from slay_expedition import lang
+
+    if name not in LAB_PASSIVES or not enabled(ctx):
+        return None
+    name_en, name_zh, description_en, description_zh = LAB_PASSIVES[name]
+    return lang(name_en, name_zh), lang(description_en, description_zh)
 
 
 @lru_cache(maxsize=1)
@@ -29,6 +70,11 @@ def _active(s, ctx, mid=None):
     return allowed_for_config(getattr(ctx,'slay_config',{})) and s._logic_owned_item_counts(ctx).get(STUKOV_HERO_UNLOCK,0)>0
 
 
+def replaced_in_lab(ctx, row):
+    from slay_stukov_lab import enabled
+    return row.get("native_ability") in LAB_REPLACED_ABILITIES and enabled(ctx)
+
+
 def stock_offers(s,ctx,cycle=None,reroll_nonce=None,previous=(),keep=(),exclude=()):
     """The same two-plus-expansion hero quota, independent of other pool RNG."""
     from slay_run_options import selected_shop_races
@@ -40,9 +86,11 @@ def stock_offers(s,ctx,cycle=None,reroll_nonce=None,previous=(),keep=(),exclude=
         if not _active(s,ctx):return [STUKOV_HERO_UNLOCK] if s.can_buy_shop_item(ctx,STUKOV_HERO_UNLOCK) else []
         rows=specs()
         if ctx.slay_config.get('developer_mode') or ctx.slay_config.get('unlock_all'):
-            return [name for name in rows if name!=STUKOV_HERO_UNLOCK]
+            return [name for name, row in rows.items() if name!=STUKOV_HERO_UNLOCK and not replaced_in_lab(ctx, row)
+                    and not permanent_capacity_tech(ctx, name)]
         limit=2+expansion(s,ctx)
-        retained=list(dict.fromkeys(name for name in keep if name in rows and name!=STUKOV_HERO_UNLOCK))[:limit]
+        retained=list(dict.fromkeys(name for name in keep if name in rows and name!=STUKOV_HERO_UNLOCK
+                                    and not replaced_in_lab(ctx, rows[name]) and not permanent_capacity_tech(ctx, name)))[:limit]
         pool=[name for name in rows if name!=STUKOV_HERO_UNLOCK and name not in retained and name not in exclude and s.can_buy_shop_item(ctx,name)]
         st=s.state(ctx)
         cycle=s.victory_count(ctx) if cycle is None else cycle
@@ -62,7 +110,8 @@ def native_command(s, ctx, mid):
     from slay_commanders import kerrigan_build
     level,points,_=kerrigan_build(s,ctx,'stukov') if owned else (0,[0]*6,0)
     abilities = [name for name, row in specs().items() if row['kind'] == 'ability']
-    mask = sum(1 << i for i, name in enumerate(abilities) if name not in disabled and counts.get(name, 0) > 0)
+    mask = sum(1 << i for i, name in enumerate(abilities)
+               if name not in disabled and counts.get(name, 0) > 0 and not replaced_in_lab(ctx, specs()[name]))
     return '?SlayStukovHero ' + ' '.join(map(str, (enabled, int(owned), min(HERO_LEVEL_CAP, level) if owned else 0, mask if owned else 0,*points)))
 
 
@@ -118,6 +167,8 @@ def install(s):
     def price(name, ctx=None):
         if name not in rows:
             return old_price(name, ctx)
+        if ctx is not None and permanent_capacity_tech(ctx, name):
+            return capacity_tech_price(s, ctx)
         value = rows[name]['price']
         return s._same_shop_50_percent_price(value, s._shop_cycle_purchase_count(ctx, name)) if ctx is not None and rows[name]['kind'] == 'level' else value
     s._price_for_item_before_track_discount = price
@@ -125,7 +176,8 @@ def install(s):
     def can(ctx, name, *args, **kwargs):
         if name not in rows:
             return old_can(ctx, name, *args, **kwargs)
-        if not s.enabled(ctx) or not s.state_ready(ctx) or not allowed_for_config(getattr(ctx,'slay_config',{})):
+        if (not s.enabled(ctx) or not s.state_ready(ctx) or not allowed_for_config(getattr(ctx,'slay_config',{}))
+                or replaced_in_lab(ctx, rows[name]) or permanent_capacity_tech(ctx, name)):
             return False
         from slay_run_options import disabled_items,selected_shop_races
         if 'zerg' not in selected_shop_races(ctx):return False
@@ -141,7 +193,7 @@ def install(s):
             return False
         from slay_commanders import kerrigan_build
         level=kerrigan_build(s,ctx,'stukov')[0]
-        if rows[name]['kind']=='level' and level>=100:return False
+        if rows[name]['kind']=='level' and level>=HERO_LEVEL_CAP:return False
         return level >= rows[name].get('required_level', 0)
     s.can_buy_shop_item = can
     old_eligible = s._eligible_to_buy
@@ -162,6 +214,7 @@ def install(s):
         allowed=allowed_for_config(getattr(ctx,'slay_config',{}))
         return [(category,kept) for category,names in old_sections(ctx,*args,**kwargs)
                 if (kept:=[name for name in names if name not in rows or allowed and
+                           not replaced_in_lab(ctx, rows[name]) and not permanent_capacity_tech(ctx, name) and
                            (name!=STUKOV_HERO_UNLOCK if unlocked else name==STUKOV_HERO_UNLOCK)])]
     s.shop_sections=sections
     old_purchase=s.purchase
@@ -178,8 +231,8 @@ def install(s):
     s.shop_purchase_changes_stock=lambda name:name==STUKOV_HERO_UNLOCK or old_structural(name)
     import slay_features as features,slay_expedition as expedition
     old_award,old_grant=features.award,expedition.grant
-    features.award=lambda module,ctx,names:old_award(module,ctx,[name for name in names if name not in rows or allowed_for_config(getattr(ctx,'slay_config',{}))])
-    expedition.grant=lambda module,ctx,names:old_grant(module,ctx,[name for name in names if name not in rows or allowed_for_config(getattr(ctx,'slay_config',{}))])
+    features.award=lambda module,ctx,names:old_award(module,ctx,[name for name in names if name not in rows or allowed_for_config(getattr(ctx,'slay_config',{})) and not replaced_in_lab(ctx, rows[name])])
+    expedition.grant=lambda module,ctx,names:old_grant(module,ctx,[name for name in names if name not in rows or allowed_for_config(getattr(ctx,'slay_config',{})) and not replaced_in_lab(ctx, rows[name])])
     old_inventory=s.inventory_rows
     def inventory(ctx):
         result=old_inventory(ctx)
@@ -189,10 +242,12 @@ def install(s):
             name=entry.get('canonical_name')
             if name in rows:
                 row=rows[name]
-                entry.update(name=s.shop_entry_display_name(name),description=s.shop_entry_description(name),
+                passive = lab_passive_text(ctx, name)
+                display_name, description = passive or (s.shop_entry_display_name(name), s.shop_entry_description(name))
+                entry.update(name=display_name,description=description,
                     icon=s.shop_entry_icon(name),race='Zerg',section=TRACK,
                     category='Unit Unlocks' if row['kind']=='unlock' else 'Upgrades & Abilities',
-                    type='Hero' if row['kind']=='unlock' else 'Hero Level' if row['kind']=='level' else 'Hero Ability')
+                    type='Upgrade' if passive else 'Hero' if row['kind']=='unlock' else 'Hero Level' if row['kind']=='level' else 'Hero Ability')
         return result
     s.inventory_rows=inventory
     old_commands = gear_rules.mission_native_commands

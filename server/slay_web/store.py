@@ -147,6 +147,14 @@ def write_config(name: str, data) -> None:
     _write_json(layout.config_dir() / f"{name}.json", data)
 
 
+def stukov_lab_unlocked() -> bool:
+    return (layout.config_dir() / "stukov_lab_unlock.json").is_file()
+
+
+def unlock_stukov_lab() -> None:
+    _write_json(layout.config_dir() / "stukov_lab_unlock.json", {"version": 1})
+
+
 def install(candidate: str | None = None) -> dict:
     """不带 candidate：探测已保存/自动发现的安装目录。
     带 candidate：只校验那个目录（OptionsDialog.cs:66-72 的「请选择含有 Versions 和 SC2_x64.exe 的游戏目录」），

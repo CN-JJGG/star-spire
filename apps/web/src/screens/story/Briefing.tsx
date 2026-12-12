@@ -15,6 +15,7 @@ import { itemArt } from "../../ui/assets";
 import { DataList, Frame, MonohudProvider, Tag } from "../../ui/monohud";
 import missionPlanets from "../../data/mission-planets.json";
 import { field } from "./scene";
+import { OrbitPlanet } from "../../ui/OrbitPlanet";
 import "./briefing.css";
 
 type Sender = (action: Action) => Promise<void>;
@@ -112,7 +113,7 @@ function BriefGroup({ title, rows, kind }: { title: string; rows: BriefRow[]; ki
 
 export function Briefing({ frame, commander, send }: { frame: BriefingFrame; commander: string; send: Sender }) {
   const [tab, setTab] = useState<TabKey>("任务情报");
-  const { gameWindowed: windowed } = useDisplay();
+  const { gameWindowed: windowed, effects, fps } = useDisplay();
   const [busy, setBusy] = useState(false);
   const pending = useRef<object | null>(null);
 
@@ -126,11 +127,16 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
   const planet = planetArt(field(frame.world), field(frame.english));
   // session.py:226 —— credits 是 model 里必有的 dict（{base, severity, factor, adjustment}）
   const credits = frame.credits;
+  const sampleRewards = frame.sampleRewards ?? [];
   const adjustment = typeof credits.adjustment === "number" ? credits.adjustment : Number(field(credits.adjustment) || "0");
   const payRows: DataRows = [
     { label: "基础军费", value: field(credits.base) },
     { label: "因子严重度", value: field(credits.severity) + " × 25 = " + field(credits.factor) },
     ...(adjustment !== 0 ? [{ label: "其他调整", value: field(credits.adjustment) }] : []),
+    ...(sampleRewards.length ? [{ label: "胜利样本", value: sampleRewards.map((sample) => sample + " ×1").join("　") }] : []),
+    ...(frame.protossResearchProgress != null || frame.protossResearchReward
+      ? [{ label: "星灵嫁接研究", value: "本关胜利后获得一次研究三选一" }]
+      : []),
   ];
   /** Briefing.cs:32 —— 只换半角空格与连字符；未收录的难度按归一化串显示（:33）。 */
   const difficulty = field(frame.difficulty).trim().toLowerCase().replace(/[ -]/g, "_");
@@ -182,6 +188,7 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
             <div className="bf-planet">
               <div className="bf-disc">
                 <AssetImage path={planet} fit="cover" />
+                <OrbitPlanet path={planet.replace(/^assets\/planets\//, "theme/Planets/").replace(/\.png$/i, ".jpg")} animate={effects} fps={fps} />
               </div>
               {/* 种族质感层：与可购买卡片同一套（泰伦扫描光带 / 星灵呼吸 / 异虫搏动） */}
               <span className="ck-item-fx" aria-hidden>
@@ -196,6 +203,7 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
               <div className="bf-chips">
                 <Chip>{field(frame.race)}</Chip>
                 <Chip tone={KIND_TONE[kindText]}>{kindText}</Chip>
+                {frame.enemyRaces?.length ? <Chip>敌军 {frame.enemyRaces.join(" · ")}</Chip> : null}
               </div>
             </div>
           </section>

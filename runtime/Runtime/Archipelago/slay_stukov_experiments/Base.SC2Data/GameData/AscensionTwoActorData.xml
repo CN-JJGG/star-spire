@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CActorAction id="SpireExperiment_SESlowTakeoverAttack" parent="GenericAttack" effectImpact="SpireExperiment_SESlowTakeoverAB" effectLaunch="SpireExperiment_SESlowTakeoverLM">
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Spell_CorrosiveBlast_Launch"/>
+        <ImpactMap index="None" Sound="Spell_CorrosiveBlast_Impact" Model="SpireExperiment_SESlowTakeoverAttackImpact"/>
+        <ShieldFlashType value="Full"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SESlowTakeoverAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SESlowTakeoverWeapon"/>
+    <CActorRange id="SpireExperiment_SESlowTakeoverRange" parent="RangeAbil" abil="SpireExperiment_SESlowTakeover"/>
+    <CActorModel id="SpireExperiment_SESlowTakeoverModel" parent="ModelAddition">
+        <On Terms="Behavior.SpireExperiment_SESlowTakeoverDebuff.On" Send="Create"/>
+        <On Terms="Behavior.SpireExperiment_SESlowTakeoverDebuff.Off" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="SetScale 1.400000 0.400000"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="SpireExperiment_SESlowTakeoverDebuffModel"/>
+        <AutoScaleFactor value="0.850000"/>
+    </CActorModel>
+</Catalog>

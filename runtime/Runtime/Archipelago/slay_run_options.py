@@ -1,10 +1,13 @@
 """Run presets, mode-scoped settings and persistent extra Endless rewards."""
 import random
+import os
+from pathlib import Path
 from slay_expedition import DIFFICULTY_ACT_TITLES as ACT_TITLES
 
 
 def validate_new_commander(commander):
-    if commander in ("stukov", "dehaka"):
+    root = Path(os.environ.get("SLAY_PORTABLE_ROOT") or Path(__file__).resolve().parents[2])
+    if commander == "dehaka" or (commander == "stukov" and not (root / "Config/stukov_lab_unlock.json").is_file()):
         raise ValueError("该指挥官仅供预览，暂未开放新建旅程。")
 
 

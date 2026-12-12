@@ -10,7 +10,7 @@ const useStyles = makeStyles({
     position: "fixed", left: "8px", bottom: "8px", zIndex: 2147483000,
     maxWidth: "min(720px, 60vw)", padding: "8px 10px", borderRadius: "4px",
     background: "rgba(120, 16, 16, .92)", border: "1px solid #FF6B6B",
-    color: "#FFE9E9", fontFamily: "Consolas, monospace", fontSize: "var(--ss-type-compact)",
+    color: "#FFE9E9", fontFamily: "var(--ss-font-code)", fontSize: "var(--ss-type-compact)",
     lineHeight: "16px", pointerEvents: "none", whiteSpace: "pre-wrap",
   },
   head: { fontWeight: 700, marginBottom: "4px", color: "#FFB4B4" },

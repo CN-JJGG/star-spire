@@ -1,3 +1,4 @@
+import { highlightDescription } from "./textHighlights";
 import { forwardRef, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { AssetImage } from "./AssetImage";
 import { Button as MonoButton, DataList, Input, MonohudProvider, Panel, Select, Slider, Switch, Tooltip } from "./monohud";
@@ -342,7 +343,7 @@ export function HudDossier({ name, detail, meta, className }: HudDossierProps) {
   const quote = lines.find((line) => line.startsWith("“"));
   const intro = lines.filter((line) => line !== quote && !line.startsWith("定位：")).join("\n");
   const rows: HudDataRow[] = [
-    { label: "介绍", value: intro },
+    { label: "介绍", value: highlightDescription(intro) },
     ...(quote ? [{ label: "语录", value: quote }] : []),
     ...(role ? [{ label: "定位", value: <span className="ss-hud-dossier__role">{role}</span>, tone: "accent" as const }] : []),
   ];

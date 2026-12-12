@@ -52,15 +52,7 @@ void APSH_ProductApplyVariantNames(int player) {
     if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_1", 1); }
     if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_2", 1); }
     if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedAbomination_3", 1); }
-    state = 0;
-    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][57] > 0) { state = state + 1; }
-    if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][58] > 0) { state = state + 2; }
-    if (state != 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_1", 0); }
-    if (state != 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_2", 0); }
-    if (state != 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_3", 0); }
-    if (state == 1) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_1", 1); }
-    if (state == 2) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_2", 1); }
-    if (state == 3) { APSH_ProductSetLevel(player, "AP_SH_VariantName_InfestedGoliath_3", 1); }
+    // Tank and Thor are independent unlocks. Goliath grafts set their own subtitle.
     state = 0;
     if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][62] > 0) { state = state + 1; }
     if (TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) > 0 && g_apshProductCounts[player][63] > 0) { state = state + 2; }
@@ -119,7 +111,7 @@ void APSH_ProductApplyVariantNames(int player) {
 // END_STUKOV_VARIANT_NAMES_V1
 bool APSH_ProductHasMercenaryFavor(int player) {
     if (player < 0 || player >= 16 || TechTreeUpgradeCount(player, "AP_SH_ProductsEnabled", c_techCountCompleteOnly) == 0 || !APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS)) { return false; }
-    return g_apshProductCounts[player][97] > 0 || g_apshProductCounts[player][98] > 0 || g_apshProductCounts[player][99] > 0 || g_apshProductCounts[player][100] > 0 || g_apshProductCounts[player][101] > 0 || g_apshProductCounts[player][102] > 0 || g_apshProductCounts[player][103] > 0 || g_apshProductCounts[player][104] > 0 || g_apshProductCounts[player][106] > 0;
+    return g_apshProductCounts[player][97] > 0 || g_apshProductCounts[player][98] > 0 || g_apshProductCounts[player][99] > 0 || g_apshProductCounts[player][101] > 0 || g_apshProductCounts[player][102] > 0 || g_apshProductCounts[player][103] > 0 || g_apshProductCounts[player][104] > 0 || g_apshProductCounts[player][106] > 0;
 }
 int APSH_ProductMercenaryFavor(int player, unit contractBuilding) {
     point p;
@@ -160,19 +152,6 @@ int APSH_ProductMercenaryFavor(int player, unit contractBuilding) {
         if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
         if (p != null) {
             created = APRG_CreatePlayerUnitsAtPoint(3, "AP_SH_Ravager", player, p, 0.0);
-            i = UnitGroupCount(created, c_unitCountAlive);
-            while (i > 0) {
-                u = UnitGroupUnitFromEnd(created, i);
-                if (u != null) { APRG_StripVoidEntityBehavior(u); UnitSetState(u, c_unitStateUsingSupply, false); spawned = spawned + 1; }
-                i = i - 1;
-            }
-        }
-    }
-    if (g_apshProductCounts[player][100] > 0) {
-        p = APRG_FindGroundPointNear(UnitGetPosition(contractBuilding), 3.0, 8.0);
-        if (p == null) { p = APRG_PlayerSafeSpawnPoint(player, UnitGetPosition(contractBuilding)); }
-        if (p != null) {
-            created = APRG_CreatePlayerUnitsAtPoint(2, "AP_SH_InfestedGhost", player, p, 0.0);
             i = UnitGroupCount(created, c_unitCountAlive);
             while (i > 0) {
                 u = UnitGroupUnitFromEnd(created, i);
@@ -895,7 +874,7 @@ bool APSH_ProductsConfig_Func(bool testConds, bool runActions) {
         TechTreeUnitAllow(player, "AP_SH_Ravager", level > 0);
         level = MinI(1, values[100]);
         g_apshProductCounts[player][100] = level;
-        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedGhost", level);
+        APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedGhost", 0);
         TechTreeUnitAllow(player, "AP_SH_InfestedGhostClone", level > 0);
         TechTreeUnitAllow(player, "AP_SH_InfestedGhost", level > 0);
         level = MinI(1, values[101]);
@@ -945,7 +924,7 @@ bool APSH_ProductsConfig_Func(bool testConds, bool runActions) {
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 0), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_TheUndying", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 1), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedFirebat", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 2), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_Ravager", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 3), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedGhost", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 3), false);
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 4), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledInfestor", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 5), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledMutalisk", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 6), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));

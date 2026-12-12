@@ -14,7 +14,7 @@ import { StartStep } from "./StartStep";
 import { isPreviewOnly, MODES, OFFICERS, PRESETS } from "./data";
 import { playerName, setupRequest, validateLobby, type CustomPreset, type JourneyForm } from "./journey";
 import { useSetup } from "./useSetup";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * 开局流程：选指挥官 → 旅程设置（模式 / 难度 / 自定义难度）→ 生成中 → /session/{id}/route。
@@ -28,6 +28,21 @@ export default function SetupScreen() {
   const navigate = useNavigate();
 
   const [selected, setSelected] = useState(OFFICERS[0]?.Id ?? "raynor");
+  const [stukovUnlocked, setStukovUnlocked] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    const unlock = () => setStukovUnlocked(true);
+    window.addEventListener("spire-stukov-unlocked", unlock);
+    if (!isFixturesEnabled()) {
+      void api.stukovLab(request.signal).then((state) => {
+        if (state.unlocked) unlock();
+      }).catch(() => { /* Retain preview until the backend confirms the unlock. */ });
+    }
+    return () => {
+      request.abort();
+      window.removeEventListener("spire-stukov-unlocked", unlock);
+    };
+  }, []);
   const [tab, setTab] = useState<"info" | "units" | "supplies">("info");
   const [dialog, setDialog] = useState<null | "mode" | "difficulty" | "custom" | "profile" | "start">(null);
   const [editorSource, setEditorSource] = useState(0);
@@ -64,7 +79,7 @@ export default function SetupScreen() {
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
   const start = async () => {
     if (!officer || busy) return;
-    const invalid = validateLobby(officer.Id, state.seed, state.ready);
+    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked);
     if (invalid) {
       setStartError(invalid);
       return;
@@ -108,7 +123,8 @@ export default function SetupScreen() {
         modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
         hint={baseHint}
-        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id)}
+        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked)}
+        stukovUnlocked={stukovUnlocked}
         busy={!!busy}
         onSelect={(o) => setSelected(o.Id)}
         onTab={setTab}

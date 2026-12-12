@@ -1,4 +1,4 @@
-"""Enforce the separate Kerrigan and Stukov level-100 acquisition limits."""
+"""Enforce the separate Kerrigan and Stukov level acquisition limits."""
 import re
 
 LEVEL_CAP = 100
@@ -38,8 +38,8 @@ def item_levels(s, name, hero=None):
 def owned_levels(s, ctx, hero='kerrigan'):
     """Count receipts and current purchases without caching mutable purchases.
 
-    Preserve package counts in old saves. A final ten-level package can own
-    nominal levels 95..105 while both native level messages are capped at 100.
+    Preserve package counts in old saves even if the final package takes
+    nominal levels over the hero's cap.
     """
     if not s.enabled(ctx) or not s.state_ready(ctx):
         return 0
@@ -125,7 +125,7 @@ def available(s, ctx, names):
 
 
 def grantable(s, ctx, names):
-    """The package reaching 100 is valid; later packages in the same grant are not."""
+    """Keep the package that reaches the cap and discard subsequent packages."""
     if not s.enabled(ctx) or not s.state_ready(ctx):
         return list(names)
     totals = {hero: current_levels(s, ctx, hero) for hero in HEROES}
@@ -155,16 +155,17 @@ def install(s):
     # Keep the existing Kerrigan query API available to callers and fixtures.
     s._kerrigan_level_cap_installed = True
     s.KERRIGAN_LEVEL_CAP = LEVEL_CAP
-    s.STUKOV_LEVEL_CAP = LEVEL_CAP
+    from slay_stukov_hero import HERO_LEVEL_CAP
+    s.STUKOV_LEVEL_CAP = HERO_LEVEL_CAP
     s.kerrigan_owned_levels = lambda ctx: owned_levels(s, ctx)
     s.stukov_owned_levels = lambda ctx: owned_levels(s, ctx, 'stukov')
 
     old_description = s.shop_entry_description
     def description(name):
         text = old_description(name)
-        if item_hero(s, name):
+        if item_hero(s, name) == 'kerrigan':
             from slay_expedition import lang
-            text += '\n' + (lang('Base maximum level: 100.', '基础等级上限为100。') if item_hero(s,name)=='kerrigan' else lang('Maximum level: 100.', '最高100级。'))
+            text += '\n' + lang('Base maximum level: 100.', '基础等级上限为100。')
         return text
     s.shop_entry_description = description
 

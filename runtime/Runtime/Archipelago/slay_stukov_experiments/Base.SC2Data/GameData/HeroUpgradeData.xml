@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_SEStukovUpgradedPlagueOfDisease">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[Melee]" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[NoProc]" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[Ranged]" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[Spell]" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[Splash]" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Duration" Value="1.330000"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovUpgradedPlagueOfFrenzy">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.MoveSpeedMultiplier" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.AttackSpeedMultiplier" Value="1.33"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovUpgradedPlagueOfMutation">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfMutationBuff,Modification.LifeArmorBonus" Value="1.33"/>
+        <EffectArray Operation="Multiply" Reference="Behavior,SpireExperiment_SEPlagueOfMutationBuff,Modification.VitalRegenArray[Life]" Value="1.332000"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovPlagueOfFrenzy">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovPlagueOfDisease">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovPlagueOfMutation">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovViralAscension">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_PlaguePreparation">
+        <MaxLevel value="1"/>
+        <EffectArray Operation="Subtract" Reference="Abil,SpireExperiment_SESpreadPlague,Cost[0].Cooldown.TimeUse" Value="5"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_PlagueRefinement">
+        <MaxLevel value="1"/>
+        <EffectArray Operation="Subtract" Reference="Abil,SpireExperiment_SESpreadPlague,Cost[0].Cooldown.TimeUse" Value="10"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_GraftPlating">
+        <MaxLevel value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedMarineZealot,LifeArmor" Value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedMarineZealotBurrowed,LifeArmor" Value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedSiegeTankImmortal,LifeArmor" Value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedSiegeTankImmortalSieged,LifeArmor" Value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedSiegeTankSwarmHost,LifeArmor" Value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedSiegeTankSwarmHostSieged,LifeArmor" Value="1"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedKarakAdept,LifeArmor" Value="1"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_PlagueCatalyst">
+        <MaxLevel value="1"/>
+        <EffectArray Operation="Subtract" Reference="Abil,SpireExperiment_SESpreadPlague,Cost[0].Cooldown.TimeUse" Value="5"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_PrimalAscension"/>
+</Catalog>

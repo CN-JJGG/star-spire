@@ -1,0 +1,256 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CEffectDamage id="SpireExperiment_SECrucioShockCannonBlastSiegeTankImmortal" parent="DU_WEAP">
+        <ValidatorArray value=""/>
+        <ValidatorArray value="NoShapedBlast"/>
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="15"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="35"/>
+        <Death value="Blast"/>
+        <AreaArray Radius="0.4687" Fraction="1"/>
+        <AreaArray Radius="0.7812" Fraction="0.5"/>
+        <AreaArray Radius="1.25" Fraction="0.25"/>
+        <ExcludeArray Value="Target"/>
+        <SearchFilters value="Ground;Self,Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <SearchFlags index="OffsetByUnitRadius" value="0"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SECrucioShockCannonDirectedSiegeTankImmortal" parent="DU_WEAP">
+        <ValidatorArray value=""/>
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="15"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="35"/>
+        <Death value="Blast"/>
+        <SearchFilters value="Ground;Self,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SECrucioShockCannonDummySiegeTankImmortal" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="15"/>
+        <Kind value="Splash"/>
+        <KindSplash value="Splash"/>
+        <Amount value="35"/>
+        <Death value="Blast"/>
+    </CEffectDamage>
+    <CEffectSwitch id="SpireExperiment_SECrucioShockCannonSwitch4">
+        <EditorCategories value="Race:Terran"/>
+        <CaseArray Validator="TargetRadiusSmall" Effect="SpireExperiment_SECrucioShockCannonBlastSiegeTankImmortal"/>
+        <CaseArray Validator="TargetRadiusLarge" Effect="SpireExperiment_SECrucioShockCannonDirectedSiegeTankImmortal"/>
+    </CEffectSwitch>
+    <CEffectApplyBehavior id="SpireExperiment_SEEmergencyShieldActivate">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEEmergencyShield"/>
+    </CEffectApplyBehavior>
+    <CEffectIssueOrder id="SpireExperiment_SEEmergencyShieldMorph">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Abil value="SpireExperiment_SEInfestedSiegeTankSiege3"/>
+        <CmdFlags index="Continuous" value="1"/>
+        <Target Value="CasterUnit"/>
+    </CEffectIssueOrder>
+    <CEffectSet id="SpireExperiment_SEEmergencyShieldActivationSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SEEmergencyShieldActivate"/>
+        <EffectArray value="SpireExperiment_SEEmergencyShieldMorph"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="SpireExperiment_SEEmergencyShieldUsed">
+        <Behavior value="SpireExperiment_SEEmergencyShieldUsed"/>
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SEInfestedMarineDamageMarineZealot" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Ranged"/>
+        <Amount value="15"/>
+    </CEffectDamage>
+    <CEffectModifyUnit id="SpireExperiment_SEInfestedMarineZealotReduceStimpackCD">
+        <EditorCategories value=""/>
+        <ImpactUnit Value="Caster"/>
+        <Cost Abil="SpireExperiment_SEInfestedStimpack2,Execute" CooldownOperation="Add" CooldownTimeUse="-1"/>
+    </CEffectModifyUnit>
+    <CEffectSet id="SpireExperiment_SEInfestedMarineZealotSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SEInfestedMarineDamageMarineZealot"/>
+        <EffectArray value="SpireExperiment_SEInfestedMarineZealotReduceStimpackCD"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="SpireExperiment_SEKarakAdeptCloneCooldownAB">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEKarakAdeptCloneCooldown"/>
+    </CEffectApplyBehavior>
+    <CEffectCreateUnit id="SpireExperiment_SERaptorLeap4">
+        <ValidatorArray value="ChargeMinTriggerDistance"/>
+        <ValidatorArray value="HasVision"/>
+        <ValidatorArray value="HotSRaptorChargeMaxDistance"/>
+        <EditorCategories value="Race:Zerg"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnEffect value="SpireExperiment_SERaptorLeapSet4"/>
+        <SpawnUnit value="HotSRaptor"/>
+        <SpawnRange value="1"/>
+        <SpawnOffset value="0,-1"/>
+    </CEffectCreateUnit>
+    <CEffectCreateUnit id="SpireExperiment_SERaptorShadeCU">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichLocation Value="TargetPoint"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnUnit value="SpireExperiment_SEInfestedKarakAdeptShade"/>
+        <SpawnRange value="1"/>
+        <ValidatorArray value="SpireExperiment_SEKarakAdeptCloneCooldownNotActive"/>
+        <SpawnEffect value="SpireExperiment_SEKarakAdeptCloneCooldownAB"/>
+    </CEffectCreateUnit>
+    <CEffectLaunchMissile id="SpireExperiment_SERaptorLeapLM4">
+        <EditorCategories value="Race:Zerg"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <FinishEffect value="SpireExperiment_SERaptorLeapRemove4"/>
+        <Movers Link="HotSRaptorChargeMissile"/>
+        <DeathType value="Unknown"/>
+        <LaunchEffect value="SpireExperiment_SERaptorShadeCU"/>
+    </CEffectLaunchMissile>
+    <CEffectDamage id="SpireExperiment_SERaptorLeapRemove4">
+        <ImpactLocation Value="TargetUnit"/>
+        <Flags index="Kill" value="1"/>
+        <Death value="Remove"/>
+    </CEffectDamage>
+    <CEffectSet id="SpireExperiment_SERaptorLeapSet4">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SERaptorLeapSwitch4"/>
+        <EffectArray value="MakePrecursor"/>
+        <EffectArray value="TempTimeout"/>
+    </CEffectSet>
+    <CEffectSwitch id="SpireExperiment_SERaptorLeapSwitch4">
+        <EditorCategories value="Race:Zerg"/>
+        <CaseArray Validator="TargetIsPathable" Effect="SpireExperiment_SERaptorLeapLM4"/>
+        <CaseDefault value="SpireExperiment_SERaptorLeapRemove4"/>
+        <TargetLocationType value="UnitOrPoint"/>
+    </CEffectSwitch>
+    <CEffectDamage id="SpireExperiment_SESharpBeakDamageKarakAdept" parent="DU_WEAP">
+        <Amount value="8"/>
+        <Death value="Eviscerate"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="SpireExperiment_SESharpBeakPersistent3">
+        <EditorCategories value="Race:Protoss"/>
+        <WhichLocation Value="TargetUnit"/>
+        <TimeScaleSource Value="Caster"/>
+        <Flags index="Channeled" value="1"/>
+        <PeriodCount value="2"/>
+        <PeriodicEffectArray value="SpireExperiment_SESharpBeakDamageKarakAdept"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicPeriodArray value="0.25"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="SpireExperiment_LocustDamage2">
+        <EditorCategories value="Race:Zerg"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ArmorReduction value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Kind value="Ranged"/>
+        <Amount value="10"/>
+        <Death value="Disintegrate"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <SearchFlags index="OffsetByUnitRadius" value="1"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_LocustLM2">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_LocustDamage2"/>
+        <AmmoUnit value="SpireExperiment_LocustWeapon2"/>
+    </CEffectLaunchMissile>
+    <CEffectDamage id="SpireExperiment_LocustMeleeDamage2">
+        <Name value="Effect/Name/LocustDamage"/>
+        <EditorCategories value="Race:Zerg"/>
+        <Marker Link="Effect/LocustDamage"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ArmorReduction value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Kind value="Ranged"/>
+        <Amount value="10"/>
+        <Death value="Disintegrate"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <SearchFlags index="OffsetByUnitRadius" value="1"/>
+    </CEffectDamage>
+    <CEffectSet id="SpireExperiment_SELocustEggCrucioImpactSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SECrucioShockCannonDirectedSiegeTankSwarmHost"/>
+        <EffectArray value="SpireExperiment_SELocustEggCrucioCreateUnit"/>
+        <EffectArray value="SpireExperiment_SECrucioShockCannonBlastSiegeTankSwarmHost"/>
+    </CEffectSet>
+    <CEffectCreateUnit id="SpireExperiment_SELocustEggCrucioCreateUnit">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichLocation Value="TargetUnitOrPoint"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+        <RallyUnit Value="Source"/>
+        <SpawnEffect value="SpireExperiment_LocustTimedLife2"/>
+        <SpawnUnit value="SpireExperiment_SELocustCrucio"/>
+        <SpawnCount value="3"/>
+        <SpawnRange value="1.5"/>
+    </CEffectCreateUnit>
+    <CEffectDamage id="SpireExperiment_SECrucioShockCannonBlastSiegeTankSwarmHost" parent="DU_WEAP">
+        <ValidatorArray value=""/>
+        <ValidatorArray value="NoShapedBlast"/>
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="15"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="35"/>
+        <Death value="Blast"/>
+        <AreaArray Radius="0.4687" Fraction="1"/>
+        <AreaArray Radius="0.7812" Fraction="0.5"/>
+        <AreaArray Radius="1.25" Fraction="0.25"/>
+        <ExcludeArray Value="Target"/>
+        <SearchFilters value="Ground;Self,Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <SearchFlags index="OffsetByUnitRadius" value="0"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SECrucioShockCannonDirectedSiegeTankSwarmHost" parent="DU_WEAP">
+        <ValidatorArray value=""/>
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="15"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="35"/>
+        <Death value="Blast"/>
+        <SearchFilters value="Ground;Self,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SECrucioShockCannonDummySiegeTankSwarmHost" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="15"/>
+        <Kind value="Splash"/>
+        <KindSplash value="Splash"/>
+        <Amount value="35"/>
+        <Death value="Blast"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_SELocustEggCrucioLM">
+        <EditorCategories value=""/>
+        <ImpactEffect value="SpireExperiment_SELocustEggCrucioImpactSet"/>
+        <AmmoUnit value="SpireExperiment_SELocustEggCrucioMissileWeapon"/>
+        <Movers Link="SpireExperiment_SELocustEggCrucio"/>
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="SpireExperiment_LocustTimedLife2">
+        <Behavior value="SpireExperiment_LocustTimedLife2"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEStimpackZealot">
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="SpireExperiment_SEInfestedStimpackZealot"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEStimpack">
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="SpireExperiment_SEInfestedStimpack"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SE90mmCannonsSiegeTankImmortal" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="10"/>
+        <Kind value="Ranged"/>
+        <Amount value="15"/>
+        <Death value="Blast"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SE90mmCannonsSiegeTankSwarmHost" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="10"/>
+        <Kind value="Ranged"/>
+        <Amount value="15"/>
+        <Death value="Blast"/>
+    </CEffectDamage>
+    </Catalog>

@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <CUpgrade id="AP_GhostSCBWLockdownResearch">
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,EnergyMax" Value="200" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,EnergyStart" Value="100" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,EnergyRegenRate" Value="0.5625" Operation="Add"/>
+    </CUpgrade>
+    <CUnit id="AP_SH_InfestedGhost">
+        <AbilArray Link="AP_GhostSCBWLockdown"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_GhostSCBWLockdown" Type="AbilCmd" AbilCmd="AP_GhostSCBWLockdown,Execute" Row="1" Column="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CActorUnit id="AP_SH_InfestedGhost">
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimBaselineStop"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimPlay SpellA Spell,A"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimClear SpellA"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimBaselineStart"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStart" Send="AnimPlay SpellB Spell,B PlayForever"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStop" Send="AnimClear SpellB"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceFinishStart" Send="AnimPlay SpellC Spell,C"/>
+    </CActorUnit>
+    <CUpgrade id="AP_ResourceEfficiencyGhost">
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,CostResource[Minerals]" Value="25" Operation="Subtract" index="12"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,CostResource[Vespene]" Value="25" Operation="Subtract" index="13"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,CostResource[Minerals]" Value="25" Operation="Subtract" index="14"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,CostResource[Vespene]" Value="25" Operation="Subtract" index="15"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,CostResource[Minerals]" Value="25" Operation="Subtract" index="16"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,CostResource[Vespene]" Value="25" Operation="Subtract" index="17"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,CostResource[Minerals]" Value="25" Operation="Subtract" index="18"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,CostResource[Vespene]" Value="25" Operation="Subtract" index="19"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,CostResource[Minerals]" Value="25" Operation="Subtract" index="20"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,CostResource[Vespene]" Value="25" Operation="Subtract" index="21"/>
+    </CUpgrade>
+    <CUpgrade id="AP_GhostBargainBinPrices">
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,CostResource[Minerals]" Value="100" Operation="Subtract"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedGhost,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,CostResource[Minerals]" Value="100" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,CostResource[Minerals]" Value="100" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,CostResource[Minerals]" Value="100" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,CostResource[Minerals]" Value="100" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,Food" Value="1" Operation="Add"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedGhostHighTemplar">
+        <AbilArray Link="AP_GhostSCBWLockdown"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_GhostSCBWLockdown" Type="AbilCmd" AbilCmd="AP_GhostSCBWLockdown,Execute" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_CriusSuit" Type="Passive" Requirements="AP_UseGhostCriusSuit" Row="1" Column="1"/>
+        </CardLayouts>
+        <BehaviorArray Link="AP_GhostPermanentCloak"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedGhostHighTemplar">
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimBaselineStop"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimPlay SpellA Spell,A"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimClear SpellA"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimBaselineStart"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStart" Send="AnimPlay SpellB Spell,B PlayForever"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStop" Send="AnimClear SpellB"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceFinishStart" Send="AnimPlay SpellC Spell,C"/>
+    </CActorUnit>
+    <CUpgrade id="AP_OcularImplants">
+        <EffectArray Reference="Weapon,SpireExperiment_SEInfestedGhostC10CanisterRifleGhostHighTemplar,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,SightBonus[Dusk]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostHighTemplar,SightBonus[Dawn]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEInfestedGhostC10CanisterRifleGhostMutalisk,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,SightBonus[Dusk]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostMutalisk,SightBonus[Dawn]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEInfestedGhostC10CanisterRifleGhostRavager,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,SightBonus[Dusk]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostRavager,SightBonus[Dawn]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEInfestedGhostC10CanisterRifleGhostSentry,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,SightBonus[Dusk]" Value="3" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedGhostSentry,SightBonus[Dawn]" Value="3" Operation="Add"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedGhostMutalisk">
+        <AbilArray Link="AP_GhostSCBWLockdown"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_GhostSCBWLockdown" Type="AbilCmd" AbilCmd="AP_GhostSCBWLockdown,Execute" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_CriusSuit" Type="Passive" Requirements="AP_UseGhostCriusSuit" Row="1" Column="1"/>
+        </CardLayouts>
+        <BehaviorArray Link="AP_GhostPermanentCloak"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedGhostMutalisk">
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimBaselineStop"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimPlay SpellA Spell,A"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimClear SpellA"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimBaselineStart"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStart" Send="AnimPlay SpellB Spell,B PlayForever"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStop" Send="AnimClear SpellB"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceFinishStart" Send="AnimPlay SpellC Spell,C"/>
+    </CActorUnit>
+    <CUnit id="SpireExperiment_SEInfestedGhostRavager">
+        <AbilArray Link="AP_GhostSCBWLockdown"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_GhostSCBWLockdown" Type="AbilCmd" AbilCmd="AP_GhostSCBWLockdown,Execute" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_CriusSuit" Type="Passive" Requirements="AP_UseGhostCriusSuit" Row="1" Column="1"/>
+        </CardLayouts>
+        <BehaviorArray Link="AP_GhostPermanentCloak"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedGhostRavager">
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimBaselineStop"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimPlay SpellA Spell,A"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimClear SpellA"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimBaselineStart"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStart" Send="AnimPlay SpellB Spell,B PlayForever"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStop" Send="AnimClear SpellB"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceFinishStart" Send="AnimPlay SpellC Spell,C"/>
+    </CActorUnit>
+    <CUnit id="SpireExperiment_SEInfestedGhostSentry">
+        <AbilArray Link="AP_GhostSCBWLockdown"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_GhostSCBWLockdown" Type="AbilCmd" AbilCmd="AP_GhostSCBWLockdown,Execute" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_CriusSuit" Type="Passive" Requirements="AP_UseGhostCriusSuit" Row="1" Column="1"/>
+        </CardLayouts>
+        <BehaviorArray Link="AP_GhostPermanentCloak"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedGhostSentry">
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimBaselineStop"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStart" Send="AnimPlay SpellA Spell,A"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimClear SpellA"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceCastStop" Send="AnimBaselineStart"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStart" Send="AnimPlay SpellB Spell,B PlayForever"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceChannelStop" Send="AnimClear SpellB"/>
+        <On Terms="Abil.AP_GhostSCBWLockdown.SourceFinishStart" Send="AnimPlay SpellC Spell,C"/>
+    </CActorUnit>
+    <CUnit id="SpireExperiment_SEInfestedHellbat">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_HellbatCharge" Type="AbilCmd" AbilCmd="AP_HellbatCharge,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_HellArmor" Type="Passive" Requirements="AP_HaveHellbatHellArmor" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_PassiveInfernalPreIgniter" Type="Passive" Requirements="AP_UseHellionInfernalPreIgniter" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_TwinLinkedFlameThrowers" Type="Passive" Requirements="AP_UseTwinLinkedFlameThrowers" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServosHellion" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosHellion" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+        <AbilArray Link="AP_HellbatCharge"/>
+    </CUnit>
+    <CUpgrade id="AP_HellbatHellArmor">
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedHellbat,LifeArmor" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedHellbatAdept,LifeArmor" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedHellbatBaneling,LifeArmor" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedHellbatHydralisk,LifeArmor" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedHellbatQueen,LifeArmor" Value="2" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedHellbatZealot,LifeArmor" Value="2" Operation="Add"/>
+    </CUpgrade>
+    <CUpgrade id="AP_HellionCampaignInfernalPreIgniter">
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackDamage,AttributeBonus[Light]" Value="10" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackDamageHellbatAdept,AttributeBonus[Light]" Value="10" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackDamageHellbatBaneling,AttributeBonus[Light]" Value="10" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SENeedleBurstDamageHellbatHydralisk,AttributeBonus[Light]" Value="10" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackDamageHellbatQueen,AttributeBonus[Light]" Value="10" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackDamageHellbatZealot,AttributeBonus[Light]" Value="10" Operation="Add"/>
+    </CUpgrade>
+    <CUpgrade id="AP_MultiTaskMAFServosHellion">
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSpray,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSpray,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSpray,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatAdept,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatAdept,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatAdept,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatBaneling,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatBaneling,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatBaneling,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_NeedleBurstHellbatHydralisk,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_NeedleBurstHellbatHydralisk,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_NeedleBurstHellbatHydralisk,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatQueen,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatQueen,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatQueen,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatZealot,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatZealot,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SENapalmSprayHellbatZealot,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,AP_RG_HellionMengskInfernalFlameThrower,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,AP_RG_HellionMengskInfernalFlameThrower,Options[OnlyFireWhileInAttackOrder]" Value="0" Operation="Set"/>
+        <EffectArray Reference="Weapon,AP_RG_HellionMengskInfernalFlameThrower,Options[OnlyFireAtAttackOrderTarget]" Value="0" Operation="Set"/>
+    </CUpgrade>
+    <CUpgrade id="AP_TwinLinkedFlameThrowers">
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackSearch,AreaArray[0].Radius" Value="1" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackSearch5,AreaArray[0].Radius" Value="1" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackSearch3,AreaArray[0].Radius" Value="1" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_NeedleBurstSA,AreaArray[0].RectangleWidth" Value="0.4" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackSearch2,AreaArray[0].Radius" Value="1" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEInfestedHellbatAttackSearch6,AreaArray[0].Radius" Value="1" Operation="Add"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedHellbatAdept">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_HellbatCharge" Type="AbilCmd" AbilCmd="AP_HellbatCharge,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_HellArmor" Type="Passive" Requirements="AP_HaveHellbatHellArmor" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_PassiveInfernalPreIgniter" Type="Passive" Requirements="AP_UseHellionInfernalPreIgniter" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_TwinLinkedFlameThrowers" Type="Passive" Requirements="AP_UseTwinLinkedFlameThrowers" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServosHellion" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosHellion" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+        <AbilArray Link="AP_HellbatCharge"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedHellbatBaneling">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_HellbatCharge" Type="AbilCmd" AbilCmd="AP_HellbatCharge,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_HellArmor" Type="Passive" Requirements="AP_HaveHellbatHellArmor" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_PassiveInfernalPreIgniter" Type="Passive" Requirements="AP_UseHellionInfernalPreIgniter" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_TwinLinkedFlameThrowers" Type="Passive" Requirements="AP_UseTwinLinkedFlameThrowers" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServosHellion" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosHellion" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+        <AbilArray Link="AP_HellbatCharge"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedHellbatHydralisk">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_HellbatCharge" Type="AbilCmd" AbilCmd="AP_HellbatCharge,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_HellArmor" Type="Passive" Requirements="AP_HaveHellbatHellArmor" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_PassiveInfernalPreIgniter" Type="Passive" Requirements="AP_UseHellionInfernalPreIgniter" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_TwinLinkedFlameThrowers" Type="Passive" Requirements="AP_UseTwinLinkedFlameThrowers" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServosHellion" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosHellion" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+        <AbilArray Link="AP_HellbatCharge"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedHellbatQueen">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_HellbatCharge" Type="AbilCmd" AbilCmd="AP_HellbatCharge,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_HellArmor" Type="Passive" Requirements="AP_HaveHellbatHellArmor" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_PassiveInfernalPreIgniter" Type="Passive" Requirements="AP_UseHellionInfernalPreIgniter" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_TwinLinkedFlameThrowers" Type="Passive" Requirements="AP_UseTwinLinkedFlameThrowers" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServosHellion" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosHellion" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+        <AbilArray Link="AP_HellbatCharge"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedHellbatZealot">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_HellArmor" Type="Passive" Requirements="AP_HaveHellbatHellArmor" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_PassiveInfernalPreIgniter" Type="Passive" Requirements="AP_UseHellionInfernalPreIgniter" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_TwinLinkedFlameThrowers" Type="Passive" Requirements="AP_UseTwinLinkedFlameThrowers" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServosHellion" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosHellion" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+    </CUnit>
+    <CUpgrade id="AP_FastBuildHellion">
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryTrain,InfoArray[Train1].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryTrain,InfoArray[Train2].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryTrain,InfoArray[Train3].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryTrain,InfoArray[Train10].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryTrain,InfoArray[Train11].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryCivilianTrain,InfoArray[Train1].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryCivilianTrain,InfoArray[Train2].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryCivilianTrain,InfoArray[Train3].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryCivilianTrain,InfoArray[Train10].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedFactoryCivilianTrain,InfoArray[Train11].Time" Value="20" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_FactoryRosterTrain,InfoArray[Train1].Time" Value="20" Operation="Subtract"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedCyclone">
+        <WeaponArray Turret="AP_Cyclone"/>
+        <AbilArray Link="AP_LockOn"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_LockOn" Type="AbilCmd" AbilCmd="AP_LockOn,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_LockOnCancel" Type="AbilCmd" AbilCmd="AP_LockOnCancel,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="AP_CycloneLockOnDamageUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnDamageUpgrade" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_MagFieldLaunchers" Type="Passive" Requirements="AP_HaveMagFieldLaunchers" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_LockOnRangeUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnRangeUpgrade" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_CycloneRapidFireLaunchers" Type="Passive" Requirements="AP_HaveCycloneRapidFireLaunchers" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_LockOnCancel"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedCyclone">
+        <On Terms="Effect.AP_LockOnCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Effect.AP_LockOnAirCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.On" Target="::PortraitGameSelf" Send="AnimGroupApply Morph Morph,Start Morph,End"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.Off" Target="::PortraitGameSelf" Send="AnimGroupRemove Morph"/>
+    </CActorUnit>
+    <CUpgrade id="AP_MagFieldLaunchers">
+        <EffectArray Reference="Weapon,SpireExperiment_SETyphoonMissilePod,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETyphoonMissilePodCycloneHighTemplar,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETyphoonMissilePodCycloneMutalisk,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETyphoonMissilePodCycloneRavager,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETyphoonMissilePodCycloneSentry,Range" Value="2" Operation="Add"/>
+    </CUpgrade>
+    <CUpgrade id="AP_ResourceEfficiencyCyclone">
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCyclone,CostResource[Minerals]" Value="25" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCyclone,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCyclone,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneHighTemplar,CostResource[Minerals]" Value="25" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneHighTemplar,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneHighTemplar,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneMutalisk,CostResource[Minerals]" Value="25" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneMutalisk,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneMutalisk,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneRavager,CostResource[Minerals]" Value="25" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneRavager,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneRavager,Food" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneSentry,CostResource[Minerals]" Value="25" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneSentry,CostResource[Vespene]" Value="50" Operation="Subtract"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedCycloneSentry,Food" Value="1" Operation="Add"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedCycloneHighTemplar">
+        <WeaponArray Turret="AP_Cyclone"/>
+        <AbilArray Link="AP_LockOn"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_LockOn" Type="AbilCmd" AbilCmd="AP_LockOn,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_LockOnCancel" Type="AbilCmd" AbilCmd="AP_LockOnCancel,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="AP_CycloneLockOnDamageUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnDamageUpgrade" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_MagFieldLaunchers" Type="Passive" Requirements="AP_HaveMagFieldLaunchers" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_LockOnRangeUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnRangeUpgrade" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_CycloneRapidFireLaunchers" Type="Passive" Requirements="AP_HaveCycloneRapidFireLaunchers" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_LockOnCancel"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedCycloneHighTemplar">
+        <On Terms="Effect.AP_LockOnCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Effect.AP_LockOnAirCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.On" Target="::PortraitGameSelf" Send="AnimGroupApply Morph Morph,Start Morph,End"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.Off" Target="::PortraitGameSelf" Send="AnimGroupRemove Morph"/>
+    </CActorUnit>
+    <CUnit id="SpireExperiment_SEInfestedCycloneMutalisk">
+        <WeaponArray Turret="AP_Cyclone"/>
+        <AbilArray Link="AP_LockOn"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_LockOn" Type="AbilCmd" AbilCmd="AP_LockOn,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_LockOnCancel" Type="AbilCmd" AbilCmd="AP_LockOnCancel,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="AP_CycloneLockOnDamageUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnDamageUpgrade" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_MagFieldLaunchers" Type="Passive" Requirements="AP_HaveMagFieldLaunchers" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_LockOnRangeUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnRangeUpgrade" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_CycloneRapidFireLaunchers" Type="Passive" Requirements="AP_HaveCycloneRapidFireLaunchers" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_LockOnCancel"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedCycloneMutalisk">
+        <On Terms="Effect.AP_LockOnCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Effect.AP_LockOnAirCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.On" Target="::PortraitGameSelf" Send="AnimGroupApply Morph Morph,Start Morph,End"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.Off" Target="::PortraitGameSelf" Send="AnimGroupRemove Morph"/>
+    </CActorUnit>
+    <CUnit id="SpireExperiment_SEInfestedCycloneRavager">
+        <WeaponArray Turret="AP_Cyclone"/>
+        <AbilArray Link="AP_LockOn"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_LockOn" Type="AbilCmd" AbilCmd="AP_LockOn,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_LockOnCancel" Type="AbilCmd" AbilCmd="AP_LockOnCancel,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="AP_CycloneLockOnDamageUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnDamageUpgrade" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_MagFieldLaunchers" Type="Passive" Requirements="AP_HaveMagFieldLaunchers" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_LockOnRangeUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnRangeUpgrade" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_CycloneRapidFireLaunchers" Type="Passive" Requirements="AP_HaveCycloneRapidFireLaunchers" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_LockOnCancel"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedCycloneRavager">
+        <On Terms="Effect.AP_LockOnCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Effect.AP_LockOnAirCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.On" Target="::PortraitGameSelf" Send="AnimGroupApply Morph Morph,Start Morph,End"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.Off" Target="::PortraitGameSelf" Send="AnimGroupRemove Morph"/>
+    </CActorUnit>
+    <CUnit id="SpireExperiment_SEInfestedCycloneSentry">
+        <WeaponArray Turret="AP_Cyclone"/>
+        <AbilArray Link="AP_LockOn"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_LockOn" Type="AbilCmd" AbilCmd="AP_LockOn,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_LockOnCancel" Type="AbilCmd" AbilCmd="AP_LockOnCancel,Execute" Row="2" Column="4"/>
+            <LayoutButtons Face="AP_CycloneLockOnDamageUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnDamageUpgrade" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_MagFieldLaunchers" Type="Passive" Requirements="AP_HaveMagFieldLaunchers" Row="1" Column="1"/>
+            <LayoutButtons Face="AP_LockOnRangeUpgrade" Type="Passive" Requirements="AP_HaveCycloneLockOnRangeUpgrade" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_CycloneRapidFireLaunchers" Type="Passive" Requirements="AP_HaveCycloneRapidFireLaunchers" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_LockOnCancel"/>
+    </CUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedCycloneSentry">
+        <On Terms="Effect.AP_LockOnCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Effect.AP_LockOnAirCP.Start; At Caster" Send="Create AP_CycloneLockOnTrackingBeam"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.On" Target="::PortraitGameSelf" Send="AnimGroupApply Morph Morph,Start Morph,End"/>
+        <On Terms="Behavior.AP_LockOnDisableAttack.Off" Target="::PortraitGameSelf" Send="AnimGroupRemove Morph"/>
+    </CActorUnit>
+    <CUpgrade id="AP_MultiTaskMAFServosViking">
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode4,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode4,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode4,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode4,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode2,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode2,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode2,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode2,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode3,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode3,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode3,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode3,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode5,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode5,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode5,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEAssaultMode5,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode,InfoArray[0].SectionArray[Collide].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode4,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode4,InfoArray[0].SectionArray[Collide].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode4,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode4,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode4,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode2,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode2,InfoArray[0].SectionArray[Collide].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode2,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode2,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode2,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode3,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode3,InfoArray[0].SectionArray[Collide].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode3,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode3,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode3,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode5,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode5,InfoArray[0].SectionArray[Collide].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode5,InfoArray[0].SectionArray[Mover].DurationArray[Delay]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode5,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4" Operation="Divide"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEFighterMode5,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4" Operation="Divide"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedFighterViking">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_HHVikingRockets" Type="AbilCmd" AbilCmd="AP_HHVikingRockets,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_VikingMengskSpeed" Type="Passive" Requirements="AP_HaveVikingMengskSpeed" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_HHVikingRockets"/>
+    </CUnit>
+    <CUpgrade id="AP_AresClassWeaponsSystemViking">
+        <EffectArray Reference="Weapon,SpireExperiment_SELanzerTorpedoes,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SELanzerTorpedoesVikingHighTemplar,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SELanzerTorpedoesVikingMutalisk,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SELanzerTorpedoesVikingRavager,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SELanzerTorpedoesVikingSentry,Range" Value="2" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannon,Range" Value="1" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannonVikingHighTemplar,Range" Value="1" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannonVikingMutalisk,Range" Value="1" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SECorrosiveGatlingVikingRavager,Range" Value="1" Operation="Add"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannonVikingSentry,Range" Value="1" Operation="Add"/>
+    </CUpgrade>
+    <CUpgrade id="AP_VikingMengskSpeed">
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterViking,Speed" Value="1.5" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterViking,Acceleration" Value="2.625" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingHighTemplar,Speed" Value="1.5" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingHighTemplar,Acceleration" Value="2.625" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingMutalisk,Speed" Value="1.5" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingMutalisk,Acceleration" Value="2.625" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingRavager,Speed" Value="1.5" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingRavager,Acceleration" Value="2.625" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingSentry,Speed" Value="1.5" Operation="Add"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedFighterVikingSentry,Acceleration" Value="2.625" Operation="Add"/>
+    </CUpgrade>
+    <CEffectEnumArea id="SpireRosterHaloSplash">
+        <ExcludeArray Value="Target"/>
+        <SearchFilters value="Air;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="2" Effect="SpireExperiment_SELanzerTorpedoesDamage"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireRosterHaloSplashSet">
+        <EffectArray value="SpireExperiment_SELanzerTorpedoesDamage"/>
+        <EffectArray value="SpireRosterHaloSplash"/>
+    </CEffectSet>
+    <CUpgrade id="AP_HALORockets">
+        <EffectArray Reference="Effect,SpireExperiment_SELanzerTorpedoesLM,ImpactEffect" Value="SpireRosterHaloSplashSet" Operation="Set"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedFighterVikingHighTemplar">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_HHVikingRockets" Type="AbilCmd" AbilCmd="AP_HHVikingRockets,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_VikingMengskSpeed" Type="Passive" Requirements="AP_HaveVikingMengskSpeed" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_HHVikingRockets"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedFighterVikingMutalisk">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_HHVikingRockets" Type="AbilCmd" AbilCmd="AP_HHVikingRockets,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_VikingMengskSpeed" Type="Passive" Requirements="AP_HaveVikingMengskSpeed" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_HHVikingRockets"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedFighterVikingRavager">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_HHVikingRockets" Type="AbilCmd" AbilCmd="AP_HHVikingRockets,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_VikingMengskSpeed" Type="Passive" Requirements="AP_HaveVikingMengskSpeed" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_HHVikingRockets"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedFighterVikingSentry">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_HHVikingRockets" Type="AbilCmd" AbilCmd="AP_HHVikingRockets,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_VikingMengskSpeed" Type="Passive" Requirements="AP_HaveVikingMengskSpeed" Row="1" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_HHVikingRockets"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedAssaultViking">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_MagrailMunitionsViking" Type="Passive" Requirements="AP_HaveVikingMagWeapon" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_HHVikingPiercingAttacks" Type="Passive" Requirements="AP_HaveHHVikingPiercingAttack" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="AP_VikingMagWeapon">
+        <EffectArray Reference="Effect,SpireExperiment_SETwinGatlingCannons,AttributeBonus[Mechanical]" Value="8" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SETwinGatlingCannonsVikingHighTemplar,AttributeBonus[Mechanical]" Value="8" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEWurmSprayDamageVikingMutalisk,AttributeBonus[Mechanical]" Value="8" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SECorrosiveGatlingDamageVikingRavager,AttributeBonus[Mechanical]" Value="8" Operation="Add"/>
+        <EffectArray Reference="Effect,SpireExperiment_SETwinGatlingCannonsVikingSentry,AttributeBonus[Mechanical]" Value="8" Operation="Add"/>
+    </CUpgrade>
+    <CEffectEnumArea id="SpirePierceAssaultViking" parent="AP_HHVikingShootSearchBase" damageWrapperEffect="SpireExperiment_SETwinGatlingCannons"/>
+    <CEffectCreatePersistent id="SpirePierceAssaultVikingCP" parent="AP_HHVikingACCPBase" effect="SpirePierceAssaultViking"/>
+    <CEffectSet id="SpirePierceAssaultVikingSet">
+        <EffectArray value="SpireExperiment_SETwinGatlingCannons"/>
+        <EffectArray value="SpirePierceAssaultVikingCP"/>
+    </CEffectSet>
+    <CUpgrade id="AP_HHVikingPiercingAttacks">
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannon,Effect" Value="SpirePierceAssaultVikingSet" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannonVikingHighTemplar,Effect" Value="SpirePierceAssaultVikingHighTemplarSet" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannonVikingMutalisk,Effect" Value="SpirePierceAssaultVikingMutaliskSet" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SECorrosiveGatlingVikingRavager,Effect" Value="SpirePierceAssaultVikingRavagerSet" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SETwinGatlingCannonVikingSentry,Effect" Value="SpirePierceAssaultVikingSentrySet" Operation="Set"/>
+    </CUpgrade>
+    <CUnit id="SpireExperiment_SEInfestedAssaultVikingHighTemplar">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_MagrailMunitionsViking" Type="Passive" Requirements="AP_HaveVikingMagWeapon" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_HHVikingPiercingAttacks" Type="Passive" Requirements="AP_HaveHHVikingPiercingAttack" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CEffectEnumArea id="SpirePierceAssaultVikingHighTemplar" parent="AP_HHVikingShootSearchBase" damageWrapperEffect="SpireExperiment_SETwinGatlingCannonsVikingHighTemplar"/>
+    <CEffectCreatePersistent id="SpirePierceAssaultVikingHighTemplarCP" parent="AP_HHVikingACCPBase" effect="SpirePierceAssaultVikingHighTemplar"/>
+    <CEffectSet id="SpirePierceAssaultVikingHighTemplarSet">
+        <EffectArray value="SpireExperiment_SETwinGatlingCannonSet"/>
+        <EffectArray value="SpirePierceAssaultVikingHighTemplarCP"/>
+    </CEffectSet>
+    <CUnit id="SpireExperiment_SEInfestedAssaultVikingMutalisk">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_MagrailMunitionsViking" Type="Passive" Requirements="AP_HaveVikingMagWeapon" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_HHVikingPiercingAttacks" Type="Passive" Requirements="AP_HaveHHVikingPiercingAttack" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CEffectEnumArea id="SpirePierceAssaultVikingMutalisk" parent="AP_HHVikingShootSearchBase" damageWrapperEffect="SpireExperiment_SEWurmSprayDamageVikingMutalisk"/>
+    <CEffectCreatePersistent id="SpirePierceAssaultVikingMutaliskCP" parent="AP_HHVikingACCPBase" effect="SpirePierceAssaultVikingMutalisk"/>
+    <CEffectSet id="SpirePierceAssaultVikingMutaliskSet">
+        <EffectArray value="SpireExperiment_SEWurmSpray"/>
+        <EffectArray value="SpirePierceAssaultVikingMutaliskCP"/>
+    </CEffectSet>
+    <CUnit id="SpireExperiment_SEInfestedAssaultVikingRavager">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_MagrailMunitionsViking" Type="Passive" Requirements="AP_HaveVikingMagWeapon" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_HHVikingPiercingAttacks" Type="Passive" Requirements="AP_HaveHHVikingPiercingAttack" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CEffectEnumArea id="SpirePierceAssaultVikingRavager" parent="AP_HHVikingShootSearchBase" damageWrapperEffect="SpireExperiment_SECorrosiveGatlingDamageVikingRavager"/>
+    <CEffectCreatePersistent id="SpirePierceAssaultVikingRavagerCP" parent="AP_HHVikingACCPBase" effect="SpirePierceAssaultVikingRavager"/>
+    <CEffectSet id="SpirePierceAssaultVikingRavagerSet">
+        <EffectArray value="SpireExperiment_SECorrosiveGatlingCP"/>
+        <EffectArray value="SpirePierceAssaultVikingRavagerCP"/>
+    </CEffectSet>
+    <CUnit id="SpireExperiment_SEInfestedAssaultVikingSentry">
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_AresClassWeaponsSystemviking" Type="Passive" Requirements="AP_PhobusClassWeaponSystemsResearched" Row="1" Column="0" index="6"/>
+            <LayoutButtons Face="AP_RipwaveMissiles" Type="Passive" Requirements="AP_HALORocketsResearched" Row="1" Column="1" index="7"/>
+            <LayoutButtons Face="AP_NovaMultiTaskMAFServos" Type="Passive" Requirements="AP_HaveMultiTaskMAFServosViking" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_MagrailMunitionsViking" Type="Passive" Requirements="AP_HaveVikingMagWeapon" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_HHVikingPiercingAttacks" Type="Passive" Requirements="AP_HaveHHVikingPiercingAttack" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CEffectEnumArea id="SpirePierceAssaultVikingSentry" parent="AP_HHVikingShootSearchBase" damageWrapperEffect="SpireExperiment_SETwinGatlingCannonsVikingSentry"/>
+    <CEffectCreatePersistent id="SpirePierceAssaultVikingSentryCP" parent="AP_HHVikingACCPBase" effect="SpirePierceAssaultVikingSentry"/>
+    <CEffectSet id="SpirePierceAssaultVikingSentrySet">
+        <EffectArray value="SpireExperiment_SETwinGatlingCannonsVikingSentry"/>
+        <EffectArray value="SpirePierceAssaultVikingSentryCP"/>
+    </CEffectSet>
+    <CUnit id="AP_RG_FirebatMengsk">
+        <AbilArray Link="AP_StimpackFirebat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackFirebat,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackFirebat,Execute" Row="2" Column="3"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackFirebat"/>
+    </CUnit>
+    <CUnit id="AP_RG_HellionMengsk">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="1"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+    </CUnit>
+    <CUnit id="AP_RG_HellionMengskTank">
+        <AbilArray Link="AP_StimpackHellbat"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_StimLarge" Type="AbilCmd" AbilCmd="AP_StimpackHellbat,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_SuperStimpackLarge" Type="AbilCmd" AbilCmd="AP_SuperStimpackHellbat,Execute" Row="2" Column="0"/>
+        </CardLayouts>
+        <AbilArray Link="AP_SuperStimpackHellbat"/>
+    </CUnit>
+    <CUnit id="AP_RG_PredatorMengsk">
+        <AbilArray Link="AP_PredatorCloak"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_CloakOnPredator" Type="AbilCmd" AbilCmd="AP_PredatorCloak,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel1">
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorLevel" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmor" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorIcon" Value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel1.dds" Operation="Set"/>
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel2">
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorLevel" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmor" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorIcon" Value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel2.dds" Operation="Set"/>
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel3">
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorLevel" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmor" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorIcon" Value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel3.dds" Operation="Set"/>
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel4">
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorLevel" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmor" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorIcon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryarmorlevel4.dds" Operation="Set"/>
+    </CUpgrade>
+    <CUpgrade id="AP_TerranInfantryArmorsLevel5">
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorLevel" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmor" Value="1" Operation="Add"/>
+        <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorIcon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryarmorlevel5.dds" Operation="Set"/>
+    </CUpgrade>
+</Catalog>

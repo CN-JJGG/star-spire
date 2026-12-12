@@ -1061,8 +1061,9 @@ def sync_progression(s: Any, ctx: Any, *, persist: bool = True) -> bool:
         # 3. Settle newly completed battles (fiscal net delta, rolling appropriations, rebel bounties, stability, modifiers)
         from slay_battle_supplies import completed_battles
         settled = d.setdefault("settled_battles", [])
+        settled_ids = {str(mid) for mid in settled}
         for mid in completed_battles(s, ctx):
-            if mid in settled:
+            if str(mid) in settled_ids:
                 continue
             changed = True
             cfg = build_mission_config(s, ctx, mid)
@@ -1072,9 +1073,10 @@ def sync_progression(s: Any, ctx: Any, *, persist: bool = True) -> bool:
             cur_bal = s.credits(ctx)
             if "econ_rolling_appropriations" in pols and cur_bal > 0:
                 net_c += min(180, cur_bal * 12 // 100)
-            if "sta_counter_insurgency" in pols and cfg.get("has_rebels"):
+            if "sta_counter_insurgency" in pols:
                 net_c += 80
-            floor = credit_floor(s, ctx)
+            # A government change may shrink the line. Never forgive existing debt.
+            floor = min(credit_floor(s, ctx), cur_bal)
             post_bal = cur_bal + net_c
             credit_delta = net_c
             default_note = ""
@@ -1104,6 +1106,7 @@ def sync_progression(s: Any, ctx: Any, *, persist: bool = True) -> bool:
             d["stability"] = new_stab
             d["active_modifiers"] = remaining_mods
             settled.append(mid)
+            settled_ids.add(str(mid))
             d.setdefault("history", [])[:0] = [
                 f"战后财政结算：军费 {credit_delta:+d}｜基础稳定度 {old_stab} → {new_stab} ({net_s:+d}){default_note}"
             ]
@@ -1122,6 +1125,11 @@ def resolve_government_choice(s: Any, ctx: Any, act: int, gov_id: str) -> bool:
         return False
     def _apply():
         old_slotted = [p for p in d.get("slotted", ()) if p]
+        # Re-fitting must respect the same debt guard as manually removing a bond.
+        if ("econ_war_bonds" in old_slotted and
+                s.credits(ctx) < -overdraft_limit(s, ctx, exclude_policy="econ_war_bonds", gov_override=gov_id)):
+            old_slotted.remove("econ_war_bonds")
+            old_slotted.insert(0, "econ_war_bonds")
         d["pending_gov_acts"] = [a for a in d["pending_gov_acts"] if a != act]
         d["gov_chosen"][str(act)] = gov_id
         d["government"] = gov_id

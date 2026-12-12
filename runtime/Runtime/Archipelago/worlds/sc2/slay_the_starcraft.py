@@ -3408,6 +3408,11 @@ def completed_mission_ids(ctx: Any) -> set[int]:
     explicit_completed = getattr(ctx, "completed", None)
 
     signature = (id(checked), len(checked), id(missing), len(missing))
+    if getattr(ctx, "slay_settle_victory", None):
+        from slay_checkpoint_attempt import KEY
+        victory = state(ctx).get("rooms", {}).get(KEY)
+        # AP may acknowledge checks before the local reward transaction is committed.
+        signature += (victory["mid"] if victory else None,)
 
     if isinstance(explicit_completed, (set, frozenset, list, tuple)):
 
@@ -12070,6 +12075,9 @@ __import__('slay_hero_level_caps').install(__import__('sys').modules[__name__])
 
 # Product modules must not bypass the live battle purchase allowance in the UI.
 __import__('slay_adventure_shop').install_final(__import__('sys').modules[__name__])
+
+# Save the frozen Stukov loadout together with the route and commander modifiers.
+__import__('slay_stukov_lab').install(__import__('sys').modules[__name__])
 
 # Stable AP identities; finite native flag words are unchanged.
 __import__('slay_local_item_ids').install(__import__('sys').modules[__name__])

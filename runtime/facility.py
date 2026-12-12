@@ -6,8 +6,9 @@ from inventory import item_visuals
 from slay_commanders import (FACTIONS, TRAITS, data, facility_catalog as catalog, kerrigan_build,
                              imperial_permissions, panel_skill_available, raynor_permissions, recruitment_id, unity)
 from slay_expedition import transaction
-from slay_hero_level_caps import level_items, research_cap, research_maxed
+from slay_hero_level_caps import level_items, maxed, research_cap, research_maxed
 from slay_performance import read_scope
+from slay_stukov_hero import LAB_CAPACITY_ITEM, LAB_CAPACITY_QUALITY, capacity_tech_price, permanent_capacity_tech
 from slay_zhcn import tr
 
 
@@ -15,10 +16,14 @@ class Facility:
     def __init__(self, rules, ctx):
         self.rules, self.ctx = rules, ctx
         self.quotes = {}
+        self.lab_actions = {}
 
     @property
     def commander(self):
         return "dehaka" if __import__("slay_dehaka_genetics").enabled(self.ctx) else recruitment_id(self.ctx.slay_config)
+
+    def records_sale(self, name):
+        return self.commander != "stukov" or name in level_items(self.rules, "stukov")
 
     def has_room(self, name, owned):
         s, c = self.rules, self.ctx
@@ -27,13 +32,14 @@ class Facility:
             return consumable_room(s,c,name[8:])
         if self.commander == "dehaka":return s.can_buy_shop_item(c,name)
         if self.commander == "stukov":
+            if permanent_capacity_tech(c, name):return True
             if name in cultures.mercenaries():return not owned.get(name,0)
-            from slay_stukov_hero import specs
+            from slay_stukov_hero import replaced_in_lab, specs
             row=specs().get(name)
-            if not row:return False
+            if not row or replaced_in_lab(c, row):return False
             level=kerrigan_build(s,c,"stukov")[0]
-            return (level>=row.get("required_level",0) and
-                    (level<100 if row["kind"]=="level" else owned.get(name,0)<row["max_level"]))
+            return (not maxed(s, c, "stukov") if row["kind"] == "level" else
+                    level >= row.get("required_level", 0) and owned.get(name, 0) < row["max_level"])
         if self.commander == "mengsk":
             from slay_mengsk import SALVAGE, GUARD
             if name.startswith("potion::"):
@@ -43,7 +49,7 @@ class Facility:
             if name == SALVAGE and not owned.get(GUARD,0):return False
             return max(owned.get(name,0),s.purchased_count(c,name)) < int(s._duplicate_owned_cap(name,s._item_table().get(name)) or 1)
         if name in level_items(s):
-            return kerrigan_build(s,c)[0] < __import__("slay_overmind").level_cap(s,c,"kerrigan")
+            return not maxed(s, c, "kerrigan")
         if research_cap(s, name) is not None:
             return not research_maxed(s, c, name, owned)
         if name in s.SPEAR_CUSTOM_ITEMS:
@@ -60,6 +66,8 @@ class Facility:
         if ledger.get("cycle") != cycle or ledger.get("commander") != self.commander:
             owned = s._logic_owned_item_counts(c)
             pool = [n for n in (__import__("slay_dehaka_shop").rows() if self.commander=="dehaka" else catalog(s,self.commander)) if n.startswith("potion::") or self.has_room(n,owned)]
+            if self.commander == "stukov":
+                pool = [name for name in pool if not permanent_capacity_tech(c, name)]
             rng = random.Random(f"{c.slay_config.get('run_seed')}:{self.commander}:facility:{cycle}")
             base_slots = 4 if self.commander=="stukov" else 3
             if __import__("slay_relic_expansion").owned(s, c, "express_seal"):
@@ -83,12 +91,25 @@ class Facility:
         s = self.rules
         token = token_hex(12)
         if allowed:self.quotes[token] = (name, cycle, price)
-        return dict(name=tr(s.shop_entry_display_name(name)), description=tr(s.shop_entry_description(name)),
-                    price=price, eligible=allowed, status=status, token=token, **item_visuals(s,name))
+        from slay_stukov_hero import lab_passive_text
+        display_name, description = lab_passive_text(self.ctx, name) or (
+            s.shop_entry_display_name(name), s.shop_entry_description(name))
+        visuals = item_visuals(s, name)
+        if self.commander == "stukov":
+            from slay_stukov_hero import specs
+            from slay_stukov_lab import enabled
+
+            if permanent_capacity_tech(self.ctx, name):
+                visuals["quality"] = LAB_CAPACITY_QUALITY
+            elif enabled(self.ctx) and specs().get(name, {}).get("kind") == "ability":
+                description = tr(description) + "\n研发后，突变容量上限增加1点。"
+        return dict(name=tr(display_name), description=tr(description),
+                    price=price, eligible=allowed, status=status, token=token, **visuals)
 
     def snapshot(self):
         s,c = self.rules,self.ctx
         self.quotes.clear()
+        self.lab_actions.clear()
         with read_scope(c):
             ledger = self.stock()
             wallet, owned = s.credits(c), s._logic_owned_item_counts(c)
@@ -120,29 +141,76 @@ class Facility:
                     result["permissions"].append(self.quote_row(name,perm_fee,present and not unlocked and can_afford(perm_fee),status,cycle))
             if self.commander == "stukov":
                 from slay_stukov import bonuses
+                import slay_stukov_lab as lab
                 counts,used,capacity,fee=cultures.status(s,c)
                 result.update(used=used,capacity=capacity,fee=fee,bonuses=bonuses(s,c),cultures=[])
                 for target,base in cultures.CULTURES.items():
                     status=("已培养" if counts.get(target) else "需要"+tr(s.shop_entry_display_name(base)) if not counts.get(base)
                             else "感染点数不足" if used>=capacity else "军费不足" if not can_afford(fee) else "感染")
                     result["cultures"].append(self.quote_row(target,fee,status=="感染",status,cycle))
+                if lab.enabled(c):
+                    result["lab"] = self.lab_snapshot(lab)
             if self.commander in ("kerrigan","stukov"):
                 level, points, remaining = kerrigan_build(s,c,self.commander)
                 result.update(level=level, levelCap=__import__("slay_overmind").level_cap(s,c,self.commander), remaining=remaining, traits=[
                     dict(key=key,name=label,points=count,delta=round(increment*count,2), step=increment,
-                         add=remaining>0 and (key!="speed" or count<14)) for (key,label,increment),count in zip(TRAITS,points)])
+                         add=remaining>0 and count<(14 if key=="speed" else 100)) for (key,label,increment),count in zip(TRAITS,points)])
             if self.commander == "artanis":
                 counts = unity(s,c)
                 result["factions"] = [dict(key=k,name=FACTIONS[k][1],count=counts[k],bonus=round(counts[k]*FACTIONS[k][3],2))
                                      for k in ("aiur","nerazim","purifier","taldarim")]
-            for name in ledger["offers"]:
+            if self.commander == "stukov":
+                from slay_stukov_hero import replaced_in_lab, specs
+                offers = [name for name in ledger["offers"] if not replaced_in_lab(c, specs().get(name, {}))
+                          and not permanent_capacity_tech(c, name)]
+                if permanent_capacity_tech(c, LAB_CAPACITY_ITEM):
+                    cost = capacity_tech_price(s, c)
+                    allowed = can_afford(cost)
+                    result["capacityOffer"] = self.quote_row(
+                        LAB_CAPACITY_ITEM, cost, allowed, "购买" if allowed else "军费不足", cycle)
+            else:
+                offers = ledger["offers"]
+            for name in offers:
                 price = s.price_for_item(name,c)
-                bought = (self.commander!="stukov" and name in ledger["sold"]) or not self.has_room(name,owned)
+                bought = (self.records_sale(name) and name in ledger["sold"]) or not self.has_room(name,owned)
                 status = "支援栏已满" if name.startswith("potion::") and name not in ledger["sold"] and bought else "已获得" if bought else "军费不足" if not can_afford(price) else "购买"
                 result["offers"].append(self.quote_row(name,price,not bought and can_afford(price),status,cycle))
             return result
 
+    def lab_snapshot(self, lab):
+        frame = lab.snapshot(self.rules, self.ctx)
+
+        def token(action, *args):
+            key = token_hex(12)
+            self.lab_actions[key] = (action, args)
+            return key
+
+        for host in frame["hosts"]:
+            host["clearToken"] = None
+            for card in host["options"]:
+                card["token"] = None
+                if card["selected"]:
+                    host["clearToken"] = token(lab.equip, host["id"], None)
+                elif not card["reason"]:
+                    card["token"] = token(lab.equip, host["id"], card["id"])
+        for sample in frame["samples"]:
+            sample["token"] = None if sample["reason"] else token(lab.cultivate, sample["id"])
+        for plague in frame["hero"]["plagues"]:
+            plague["token"] = None if plague["selected"] else token(lab.choose_plague, plague["id"])
+        for tier, ascension in enumerate(frame["hero"]["ascensions"]):
+            for option in ascension["options"]:
+                option["token"] = token(lab.choose_ascension, tier, option["id"]) if ascension["available"] else None
+        research = frame["protossResearch"]
+        if research:
+            for option in research["options"]:
+                option["token"] = token(lab.choose_protoss, research["id"], option["id"])
+        return frame
+
     def buy(self, token):
+        lab_action = self.lab_actions.pop(token, None)
+        if lab_action:
+            action, args = lab_action
+            return action(self.rules, self.ctx, *args)
         quote = self.quotes.pop(token,None)
         if not quote:return False
         s,c = self.rules,self.ctx
@@ -175,6 +243,7 @@ class Facility:
                 return ok
             return transaction(s,c,acquire)
         owned = s._logic_owned_item_counts(c)
+        capacity_tech = self.commander == "stukov" and permanent_capacity_tech(c, name)
         permission = self.commander=="raynor" and name in s.TERRAN_MERCENARY_ITEMS
         if self.commander=="mengsk" and name in imperial_permissions():
             permission = True
@@ -183,10 +252,17 @@ class Facility:
         elif permission:
             if name not in raynor_permissions(s):return False
             if owned.get(name) or not any(owned.get(base) for base,variants in s.MERCENARY_BASE_UNIT_EQUIVALENTS.items() if name in variants):return False
-        elif name not in ledger["offers"] or (self.commander!="stukov" and name in ledger["sold"]) or not self.has_room(name,owned) or price!=s.price_for_item(name,c):return False
+        elif (
+            name not in ledger["offers"] and not capacity_tech
+            or self.records_sale(name) and name in ledger["sold"]
+            or not self.has_room(name,owned)
+            or price!=(capacity_tech_price(s, c) if capacity_tech else s.price_for_item(name,c))
+        ):return False
         def purchase():
             from slay_features import award
             state = s.state(c)
+            if capacity_tech and (price != capacity_tech_price(s, c) or s.credits(c) - price < floor):
+                return False
             before = state.get("purchases",{}).get(name,0)
             from slay_mengsk import SUPPLY_BUNKER
             if name==SUPPLY_BUNKER:
@@ -200,9 +276,9 @@ class Facility:
                 if state["purchases"].get(name,0)!=before+1:raise ValueError("当前无法获得该军需品")
             state["spent"] = int(state.get("spent",0))+price
             refund_if_seal()
-            if not permission and self.commander!="stukov":ledger["sold"].append(name)
-        transaction(s,c,purchase)
-        return True
+            if not permission and self.records_sale(name):ledger["sold"].append(name)
+            return True
+        return transaction(s,c,purchase)
 
     def allocate(self, key, step):
         if self.commander not in ("kerrigan","stukov"):return False
@@ -212,7 +288,7 @@ class Facility:
         if key=="reset":points=[0]*len(names)
         elif key in names and step in (-1,1):
             i=names.index(key)
-            if step==1 and (remaining==0 or key=="speed" and points[i]>=14) or step==-1 and not points[i]:return False
+            if step==1 and (remaining==0 or points[i]>=(14 if key=="speed" else 100)) or step==-1 and not points[i]:return False
             points[i]+=step
         else:return False
         transaction(s,c,lambda:data(s,c).update({"stukov_traits" if self.commander=="stukov" else "traits":dict(zip(names,points))}))

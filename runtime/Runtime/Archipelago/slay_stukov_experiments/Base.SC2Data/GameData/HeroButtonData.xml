@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CButton id="SpireExperiment_SESpreadPlague">
+        <TooltipAppender Validator="SpireExperiment_SEHaveStukovPlagueOfFrenzy" Face="SpireExperiment_SEPlagueofFrenzy"/>
+        <TooltipAppender Validator="SpireExperiment_SEHaveStukovPlagueOfDisease" Face="SpireExperiment_SEPlagueofDisease"/>
+        <TooltipAppender Validator="SpireExperiment_SEHaveStukovPlagueOfMutation" Face="SpireExperiment_SEPlagueofMutation"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-tissueassimilation.dds"/>
+        <AlertIcon value="Assets\Textures\btn-upgrade-zerg-tissueassimilation.dds"/>
+        <EditorCategories value="Race:Zerg"/>
+        <HotkeyAlias value="SpireExperiment_SESpreadPlague"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEViralAscension">
+        <Icon value="Assets\Textures\btn-upgrade-afaidofthedark.dds"/>
+        <AlertIcon value="Assets\Textures\btn-upgrade-afaidofthedark.dds"/>
+        <EditorCategories value="Race:Zerg"/>
+        <HotkeyAlias value="SpireExperiment_SEViralAscension"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEPlagueofFrenzy">
+        <Icon value="Assets\Textures\btn-upgrade-zerg-swarmfrenzy.dds"/>
+        <AlertIcon value="Assets\Textures\btn-upgrade-zerg-swarmfrenzy.dds"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEPlagueofDisease">
+        <Icon value="Assets\Textures\btn-ability-protoss-disintegration.dds"/>
+        <AlertIcon value="Assets\Textures\btn-ability-protoss-disintegration.dds"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CButton>
+    <CButton id="SpireExperiment_SEPlagueofMutation">
+        <Icon value="Assets\Textures\btn-ability-zerg-genemutation-carapace.dds"/>
+        <AlertIcon value="Assets\Textures\btn-ability-zerg-genemutation-carapace.dds"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CButton>
+    <CButton id="SpireExperiment_PrimalViralAscension">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-hero-infested-primal_stukov.dds"/>
+        <AlertIcon value="Assets\Textures\SpireStukovExperiments\btn-hero-infested-primal_stukov.dds"/>
+        <HotkeyAlias value="SpireExperiment_SEViralAscension"/>
+        <TooltipAppender Validator="SpireExperiment_SEHaveStukovPlagueOfDisease" Text="Button/Tooltip/SpireExperiment_PrimalDisease"/>
+        <TooltipAppender Validator="SpireExperiment_SEHaveStukovPlagueOfFrenzy" Text="Button/Tooltip/SpireExperiment_PrimalFrenzy"/>
+        <TooltipAppender Validator="SpireExperiment_SEHaveStukovPlagueOfMutation" Text="Button/Tooltip/SpireExperiment_PrimalMutation"/>
+    </CButton>
+</Catalog>

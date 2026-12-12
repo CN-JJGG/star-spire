@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 /**
  * 战后奖励卡 / 军需补给点 / 阶层馈赠（RewardCards.cs:12-106、supply_cache.py:6-23、session.py:355-361）。
  *
@@ -85,7 +86,7 @@ export function RewardCard({
       </div>
       {group.trim() ? <Chip className="rw-card-group">{group}</Chip> : null}
       <div className="rw-card-text">
-        {unitCard ? <EventText markup={description} size={14} /> : description}
+        {unitCard ? <EventText markup={description} size={14} /> : highlightDescription(description)}
       </div>
       {/* 禁用态不用主按钮：种族皮肤把主按钮的字设成底色，禁用后压在暗底上读不出来 */}
       <Button

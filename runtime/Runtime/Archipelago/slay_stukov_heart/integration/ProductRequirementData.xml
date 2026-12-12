@@ -1705,10 +1705,15 @@
         <CanBeSuppressed index="Use" value="0"/>
         <NodeArray index="Use" Link="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
     </CRequirement>
+    <CRequirementCountUnit id="AP_SH_CompletedInfestedBarracks">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SH_SIBarracks" State="CompleteOnly"/>
+        <Tooltip value="Unit/Name/AP_SH_SIBarracks"/>
+    </CRequirementCountUnit>
     <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build7">
         <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIInfestedBunker_Visible"/>
         <CanBeSuppressed index="Use" value="0"/>
-        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+        <NodeArray index="Use" Link="AP_SH_CompletedInfestedBarracks"/>
     </CRequirement>
     <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build9">
         <CanBeSuppressed index="Use" value="0"/>

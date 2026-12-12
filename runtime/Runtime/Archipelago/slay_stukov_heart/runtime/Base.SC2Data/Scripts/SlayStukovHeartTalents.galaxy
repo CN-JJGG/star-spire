@@ -1,6 +1,8 @@
 // Hero talent order and level thresholds come from hero-interface.json.
 void APRG_SH_SyncTalents(int player) {
     int enabled;
+    bool lab;
+    lab = TechTreeUpgradeCount(player, "SpireExperiment_HeroProgression", c_techCountCompleteOnly) > 0;
     libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_SummonApocalisk", 0);
     libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_Aleksander", 0);
     enabled = 0;
@@ -38,7 +40,8 @@ void APRG_SH_SyncTalents(int player) {
     libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_RegenerationAura", enabled);
     enabled = 0;
     if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 20 && (g_aprgSHAbilityMask[player] & 2048) != 0) { enabled = 1; }
-    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_FieldPromotion", enabled);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_FieldPromotion", enabled * BoolToInt(!lab));
+    if (lab) { libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_GraftPlating", enabled); }
     enabled = 0;
     if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 4096) != 0) { enabled = 1; }
     libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_CorrosiveBlast", enabled);
@@ -56,11 +59,12 @@ void APRG_SH_SyncTalents(int player) {
     libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_ResearchGrants", enabled);
     enabled = 0;
     if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 20 && (g_aprgSHAbilityMask[player] & 131072) != 0) { enabled = 1; }
-    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MassFrenzy", enabled);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_MassFrenzy", enabled * BoolToInt(!lab));
+    if (lab) { libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_PlagueCatalyst", enabled); }
     enabled = 0;
     if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 10 && (g_aprgSHAbilityMask[player] & 262144) != 0) { enabled = 1; }
     libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_VespeneEfficiency", enabled);
     enabled = 0;
     if (g_aprgSHHeroUnlocked[player] && g_aprgSHLevel[player] >= 0 && (g_aprgSHAbilityMask[player] & 524288) != 0) { enabled = 1; }
-    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_InfestedDominance", enabled);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "AP_SH_InfestedDominance", enabled * BoolToInt(!lab));
 }

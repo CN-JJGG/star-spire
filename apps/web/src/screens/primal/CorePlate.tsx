@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 /**
  * 核心谱系 —— PrimalChamber.xaml.cs:392-535 DrawEditor 的核心卡。
  * 贴在培养囊下面的一块骨板：这一屏的「标本是谁、还剩多少器官预算、加成是什么」都在这里。
@@ -37,7 +38,7 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
         </span>
       </div>
       {/* 行 412 —— 描述 */}
-      <span className="pm-bone-desc">{core.description}</span>
+      <span className="pm-bone-desc">{highlightDescription(core.description)}</span>
 
       {/* 行 424-445 —— 特性药丸：◆ 固有 / ✧ 进化潜能 */}
       {traits.length > 0 || (core.unlockable_traits ?? []).length > 0 ? (

@@ -38,7 +38,7 @@ export function EventDetail({
       <div className="ed-scroll">
         <div className="ed-head">
           {typeof frame.quality === "number" ? <ItemIcon icon={frame.icon ?? null} quality={frame.quality} size={44} /> : null}
-          <EventText markup={field(frame.description)} size={16} />
+          <EventText markup={field(frame.description)} size={16} onRef={(key) => send({ action: "event_detail", key })} />
         </div>
         {related.length > 0 ? <SectionHeader title="关联科技" sub={String(related.length)} /> : null}
         {related.map((entry) => (

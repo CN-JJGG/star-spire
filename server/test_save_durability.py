@@ -1,6 +1,8 @@
 """Durability tests use disposable Runs, never the user's save directory."""
 import asyncio
 from collections import deque
+from contextlib import ExitStack
+from copy import deepcopy
 import json
 import os
 import pickle
@@ -11,7 +13,7 @@ import tempfile
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zlib
 
 RUNTIME = Path(__file__).resolve().parents[1] / "runtime"
@@ -217,6 +219,63 @@ class DurabilityTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(OSError):
             transaction(rules, ctx, lambda: ctx.slay_state.update(credits=99))
         self.assertEqual(ctx.slay_state, {'credits': 5})
+
+    def test_stukov_battle_saves_route_and_grafts_together(self):
+        import slay_gear_rules as gear
+        import slay_stukov_lab as lab
+        from worlds.sc2 import slay_the_starcraft as rules
+        from worlds.sc2.mission_tables import SC2Mission
+
+        mission = SC2Mission.LAB_RAT.id
+        state_path = self.run / "slay_state.json"
+        original_replace = Path.replace
+        for mode in ("expedition", "adventure"):
+            with self.subTest(mode=mode), ExitStack() as stack:
+                ctx = SimpleNamespace(
+                    slay_config={"enabled": True, "commander_id": "stukov", "stukov_experiments": True,
+                                 "game_mode": mode, "nodes": {str(mission): {"layer": 1}}},
+                    slay_state=deepcopy(rules.DEFAULT_STATE), slay_state_loaded=True,
+                    checked_locations=set(), locations_checked=set(), items_received=[],
+                    is_mission_completed=lambda mission_id: False, gui_error=Mock(),
+                )
+                lab.lab(rules, ctx).update(samples=["zealot"], loadout={"marine": "marine_zealot"})
+                for name, value in {
+                    "can_launch": True, "_arm_godmode_for_mission": None,
+                    "_consume_test_overrides_for_mission": None, "_consume_auto_victory_for_mission": None,
+                    "_logic_owned_item_counts": {"Infested Marine": 1}, "victory_count": 0,
+                    "_state_file": state_path,
+                }.items():
+                    stack.enter_context(patch.object(rules, name, return_value=value))
+                stack.enter_context(patch.object(gear, "sources", return_value=[]))
+                before = deepcopy(ctx.slay_state)
+                previous = json.dumps(before).encode()
+                state_path.write_bytes(previous)
+                writes = []
+                fail = True
+
+                def replace(src, target):
+                    writes.append(json.loads(src.read_bytes()))
+                    if fail:
+                        raise OSError("simulated disk failure")
+                    return original_replace(src, target)
+
+                stack.enter_context(patch.object(Path, "replace", replace))
+                self.assertFalse(rules.commit_mission(ctx, mission))
+                self.assertEqual(ctx.slay_state, before)
+                self.assertEqual(state_path.read_bytes(), previous)
+                self.assertEqual(len(writes), 1)
+                ctx.gui_error.assert_called_once()
+
+                fail = False
+                self.assertTrue(rules.commit_mission(ctx, mission))
+                self.assertEqual(len(writes), 2)
+                ctx.slay_state = json.loads(state_path.read_bytes())
+                self.assertEqual(ctx.slay_state["chosen"], [mission])
+                packet = lab.native_commands(rules, ctx, mission)
+                self.assertTrue(packet and packet[0].split()[2].startswith("1"))
+                lab.lab(rules, ctx)["loadout"] = {}
+                self.assertTrue(rules.commit_mission(ctx, mission))
+                self.assertEqual(lab.native_commands(rules, ctx, mission), packet)
 
 
 if __name__ == '__main__':

@@ -38,7 +38,7 @@ MIME = {
     ".yaml": "text/yaml; charset=utf-8", ".yml": "text/yaml; charset=utf-8",
 }
 NO_STORE = {"Cache-Control": "no-store"}
-CACHEABLE = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".mp3", ".ogg", ".glb", ".woff2", ".ttf"}
+CACHEABLE = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".mp3", ".ogg", ".glb", ".woff2", ".ttf", ".otf"}
 
 
 def json_response(payload, status: int = 200) -> web.Response:
@@ -338,6 +338,18 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"ok": True})
 
     @api
+    async def stukov_lab_status(_: web.Request) -> web.Response:
+        return json_response({"unlocked": store.stukov_lab_unlocked()})
+
+    @api
+    async def stukov_lab_unlock(request: web.Request) -> web.Response:
+        data = await request.json()
+        if not isinstance(data, dict) or data.get("code") != "/stukov-experiments":
+            return error(400, "控制台指令无效。")
+        store.unlock_stukov_lab()
+        return json_response({"unlocked": True})
+
+    @api
     async def save_difficulty(request: web.Request) -> web.Response:
         data = difficulties.read_json(await difficulty_body(request))
         preset = difficulties.validate_preset(data)
@@ -416,6 +428,8 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/install", install)
     app.router.add_get("/api/config/{file}", get_config)
     app.router.add_put("/api/config/{file}", put_config)
+    app.router.add_get("/api/experiments/stukov", stukov_lab_status)
+    app.router.add_post("/api/experiments/stukov", stukov_lab_unlock)
     app.router.add_put("/api/difficulties/preset", save_difficulty)
     app.router.add_delete("/api/difficulties/preset", delete_difficulty)
     app.router.add_post("/api/difficulties/resolve", resolve_difficulty)

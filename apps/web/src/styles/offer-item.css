@@ -16,7 +16,10 @@
 
 .ck-mono {
   --mh-accent: var(--ck-accent);
-  --mh-accent-fg: var(--ck-bg);
+  --mh-accent-fg: var(--ss-action-ink);
+  --mh-font-body: var(--ss-font);
+  --mh-font-display: var(--ss-font);
+  --mh-font-data: var(--ss-home-mono);
   --mh-accent-dim: rgba(var(--ck-accent-rgb), 0.16);
   --mh-line: var(--ck-line-strong);
   --mh-line-strong: rgba(var(--ck-accent-rgb), 0.6);
@@ -33,7 +36,7 @@
 
 /* ───── 版面：monohud DataList + Button + Hatch + Tag ─────
    做法照 monohud demo 的 command 条：选项表 + 两侧夹斜纹的动作区。
-   整张卡左右对称：图标 / 状态标各占一头、名称居中，说明居中，选项表标签在左值在右，
+   整张卡左右对称：图标 / 状态标各占一头、名称居中，说明左对齐，选项表标签在左值在右，
    购买钮居中并由两段等长斜纹夹住。内容列限宽居中，所以窄栏与通栏货架都是同一个形状。 */
 .ck-mono > .ck-offer {
   flex: 1;
@@ -73,6 +76,8 @@
 }
 .ck-mono .ck-offer-tag {
   justify-self: end;
+  font-size: var(--ss-type-micro);
+  line-height: 1.4;
   white-space: nowrap;
 }
 /* 标题下的一道细斜纹，把「是谁」和「多少钱」分开 */
@@ -81,7 +86,10 @@
   opacity: 0.55;
 }
 .ck-mono .ck-offer-desc {
-  text-align: center;
+  text-align: start;
+  text-wrap: balance;
+  font-weight: 400;
+  line-height: var(--ss-reading-leading);
 }
 
 /* ───── 悬停提示（kit 的 HoverTip）：触发锚点 + 画在 body 上的浮层 ───── */
@@ -112,13 +120,14 @@
   transform: translate(-50%, 0);
 }
 .ck-mono .ck-offer-data {
+  margin-top: auto;
   min-width: 0;
 }
 .ck-mono .ck-offer-foot {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: auto;
+  margin-top: 0;
 }
 .ck-mono .ck-offer-action {
   display: flex;
@@ -326,6 +335,29 @@
   border-color: var(--ck-line);
   background: var(--ck-surface);
   color: var(--ck-fg-mute);
+}
+
+[data-race] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:not(:disabled, [data-disabled]) {
+  color: var(--ss-action-label);
+  border-color: var(--ck-accent);
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), .12), transparent),
+              color-mix(in srgb, var(--ck-accent) 22%, var(--ck-bg));
+}
+[data-race] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--ck-accent) 34%, var(--ck-bg));
+  filter: none;
+}
+[data-race] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:not(:disabled, [data-disabled]) .ck-price {
+  color: var(--ss-description-resource);
+}
+
+[data-race] .ck-mono .ck-offer-btn.mh-button:not([data-variant="primary"], :disabled, [data-disabled]) {
+  color: var(--ck-fg);
+}
+
+[data-race] .ck-mono .ck-offer-btn.mh-button:is(:disabled, [data-disabled]) {
+  color: var(--ss-action-disabled-fg);
+  opacity: 1;
 }
 
 /* ───── 种族质感层（装饰，不拦点击） ───── */

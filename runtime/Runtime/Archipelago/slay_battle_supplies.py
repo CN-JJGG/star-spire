@@ -325,6 +325,16 @@ def stored(s,ctx):
         rewards=records(s,ctx)['battle_supplies']['stored_potions']
     return rewards
 
+def _support_mission(key):
+    # Relics also use their RNG seed as the stored reward key. Event floors
+    # and commander serials are not mission IDs and must not expire as such.
+    parts = str(key).split(":")
+    if parts[0] in ("oldkey", "ammo"):
+        parts = parts[1:]
+    if not parts or not parts[0].isdecimal() or len(parts[0]) > 10:
+        return None
+    return int(parts[0])
+
 def expire(s,ctx,mid):
     from slay_expedition import records
     from slay_gear_rules import expire_active_potions
@@ -332,10 +342,10 @@ def expire(s,ctx,mid):
     layer=int((s.node(ctx,int(mid)) or {}).get('layer',0))
     rewards=stored(s,ctx);changed=False
     for key in list(rewards):
-        # Commander relic rewards persist until collected, including full support slots.
-        if str(key).startswith('commander:hyperion:'):continue
-        origin=s.node(ctx,int(str(key).split(":",1)[0])) or {}
-        if int(origin.get('layer',0))<layer:
+        source = _support_mission(key)
+        if source is None:continue
+        origin = s.node(ctx,source)
+        if origin and 'layer' in origin and int(origin['layer'])<layer:
             rewards.pop(key);changed=True
             records(s,ctx)['battle_supplies'].setdefault('history',{}).setdefault(key,{})['potion_expired']=True
     if changed or effects_expired:s._persist_state(ctx)

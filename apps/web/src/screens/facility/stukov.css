@@ -1,11 +1,3 @@
-/*
- * 斯托科夫 · 感染培养处 —— 生化实验室。
- * 类名前缀 sk-，只在本屏用；颜色只取 --ck-* 令牌与 ck-* 类，间距取 --ck-gap / --ck-pad。
- *
- * 种族语言（异虫）：非对称。培养皿与培养槽都是「左缘粗边 + 左下圆角 + 右上缺口」，全页同一手性、不镜像；
- * 感染链的链脊在左侧、粗细不均（细线 + 椎节），节点是偏向一侧的水滴形。
- */
-
 .sk-stage {
   position: absolute;
   inset: 0;
@@ -16,13 +8,6 @@
   min-height: 0;
   padding: var(--ck-pad) calc(var(--ck-pad) * 1.3);
   overflow: hidden;
-}
-.sk-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ck-gap);
-  flex-shrink: 0;
 }
 .sk-scroll {
   flex: 1;
@@ -35,7 +20,6 @@
   scrollbar-color: rgba(var(--ck-accent-rgb), 0.4) transparent;
 }
 
-/* ───── 实验室主舞台：标题 + 三只培养皿 + 培养槽，右侧立绘 ───── */
 .sk-lab {
   display: grid;
   grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
@@ -206,7 +190,22 @@
   color: var(--ck-fg-mute);
 }
 
-/* ───── 进化腔：感染链（链脊在左侧：细线 + 椎节，粗细不均；节点是水滴形） ───── */
+
+@media (max-width: 1100px) {
+  .sk-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-lab-side {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sk-plates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sk-chamber {
   display: grid;
   grid-template-columns: minmax(0, 24fr) minmax(0, 76fr);
@@ -261,20 +260,292 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+
 @media (max-width: 1100px) {
-  .sk-lab {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sk-lab-side {
-    display: none;
-  }
   .sk-chamber {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sk-chamber-art {
-    display: none;
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
   }
   .sk-chain .ck-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 640px) {
+  .sk-chamber {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-chamber-art {
+    min-height: 14rem;
+  }
+}
+
+.sk-genetics {
+  padding-block-end: var(--ck-pad);
+}
+
+.sk-genetics-summary,
+.sk-genetics-capacity {
+  display: grid;
+  gap: calc(var(--ck-gap) * 0.6);
+}
+
+.sk-genetics-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(9rem, 1.4fr);
+  gap: var(--ck-gap);
+  align-items: start;
+}
+
+.sk-genetics-capacity {
+  padding-inline-start: var(--ck-gap);
+  border-inline-start: 1px solid var(--ck-line);
+}
+
+@media (min-width: 850px) {
+  .sk-genetics-work .ck-twopane {
+    grid-template-columns: minmax(13rem, var(--ck-left)) minmax(0, var(--ck-right));
+  }
+
+  .sk-genetics-work .ck-twopane > .ck-stack:first-child {
+    position: sticky;
+    top: 0;
+  }
+}
+
+.sk-genetics-hosts .ck-tabs {
+  display: grid;
+  width: 100%;
+  max-block-size: min(58vh, 34rem);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.sk-genetics-hosts .ck-tab {
+  text-align: start;
+  white-space: normal;
+  padding-inline: 0.55rem;
+}
+
+.sk-genetics-host-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sk-genetics-host-label .ck-icon,
+.sk-genetics-lineage .ck-icon {
+  flex-shrink: 0;
+}
+
+.sk-genetics-host-label small {
+  display: block;
+  color: var(--ck-fg-dim);
+  font-size: var(--ss-type-compact);
+  margin-block-start: 0.2rem;
+}
+
+.sk-genetics-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.7rem;
+  color: var(--ck-fg-dim);
+  font-size: var(--ss-type-detail);
+  --mh-accent: var(--ck-accent);
+  --mh-bg-0: var(--ck-bg);
+  --mh-line-strong: var(--ck-line-strong);
+  --mh-fg-faint: var(--ck-fg-mute);
+}
+
+.sk-genetics-filter .mh-switch {
+  cursor: pointer;
+}
+
+.sk-genetics-filter .mh-switch:focus-visible {
+  outline: 2px solid var(--ck-accent);
+  outline-offset: 3px;
+}
+
+.sk-genetics-filter:has(.mh-switch[data-checked]) {
+  color: var(--ck-fg);
+}
+
+.sk-genetics-card {
+  min-width: 0;
+  min-height: 100%;
+}
+
+.sk-genetics-card .ck-card-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sk-genetics-card .ck-card-text,
+.sk-genetics-research p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.sk-genetics-lineage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-block-end: 1px solid var(--ck-line);
+  color: var(--ck-fg-dim);
+  font-size: var(--ss-type-detail);
+}
+
+.sk-genetics-lineage strong {
+  color: var(--ck-fg);
+}
+
+.sk-genetics-card-foot {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.sk-genetics-card-foot .ck-btn {
+  margin-inline-start: auto;
+}
+
+.sk-genetics-sample-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sk-genetics-sample-links .ck-btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.sk-genetics-milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block-start: 0.85rem;
+}
+
+.sk-genetics-research {
+  line-height: 1.5;
+}
+
+.sk-genetics-research summary {
+  cursor: pointer;
+  color: var(--ck-accent);
+}
+
+.sk-genetics-research ul {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline-start: 1.1rem;
+}
+
+@media (max-width: 849px) {
+  .sk-genetics-hosts .ck-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    max-block-size: 13rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .sk-genetics-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sk-genetics-capacity {
+    grid-column: 1 / -1;
+    padding: 0.65rem 0 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ck-line);
+  }
+}
+
+.sk-facility-summary {
+  display: grid;
+  gap: var(--ck-gap);
+}
+
+.sk-genetics-sample-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  font-size: var(--ss-type-detail);
+  color: var(--ck-fg-dim);
+}
+
+.sk-genetics-research .sk-genetics-sample-links {
+  padding-block-start: 0.45rem;
+}
+
+.sk-genetics .ck-tabs.sk-lab-navigation,
+.sk-genetics .ck-tabs.sk-lab-filter {
+  clip-path: none;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 0;
+  gap: 0.35rem;
+  background: transparent;
+}
+.sk-genetics .ck-tabs.sk-lab-navigation {
+  width: 100%;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ck-line);
+  border-radius: 0;
+}
+.sk-genetics .sk-lab-navigation .ck-tab,
+.sk-genetics .sk-lab-filter .ck-tab {
+  border: 1px solid var(--ck-line);
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  min-height: 2.35rem;
+  background: var(--ck-surface);
+  font-size: var(--ss-type-detail);
+  line-height: 1.25;
+}
+.sk-genetics .sk-lab-filter .ck-tab {
+  border-radius: 1rem;
+  min-height: 2rem;
+  padding: 0.32rem 0.8rem;
+}
+.sk-genetics .sk-lab-navigation .ck-tab[aria-selected="true"],
+.sk-genetics .sk-lab-filter .ck-tab[aria-selected="true"] {
+  color: var(--ck-accent);
+  background: rgba(var(--ck-accent-rgb), 0.15);
+  border-color: rgba(var(--ck-accent-rgb), 0.55);
+}
+.sk-genetics .sk-lab-navigation .ck-tab[aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--ck-accent);
+}
+.sk-genetics .sk-lab-navigation .ck-tab:focus-visible,
+.sk-genetics .sk-lab-filter .ck-tab:focus-visible {
+  outline: 2px solid var(--ck-accent);
+  outline-offset: -3px;
+}
+
+.sk-genetics .ck-btn.sk-cultivate-action[data-variant="primary"] {
+  min-width: 5.5rem;
+  min-height: 2.3rem;
+  border-radius: 0.4rem 0.4rem 0.85rem 0.4rem;
+  padding: 0.35rem 0.9rem;
+  font-size: var(--ss-type-detail);
+  font-weight: 650;
+  color: var(--ck-fg);
+  border-color: rgba(var(--ck-accent-rgb), 0.72);
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.24), rgba(var(--ck-accent-rgb), 0.08)), var(--ck-bg);
+}
+
+.sk-genetics .ck-btn.sk-cultivate-action[data-variant="primary"]:hover:not(:disabled) {
+  border-color: var(--ck-accent);
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.38), rgba(var(--ck-accent-rgb), 0.16)), var(--ck-bg);
+}
+
+.sk-genetics .ck-btn.sk-cultivate-action[data-variant="primary"]:disabled {
+  color: var(--ss-action-disabled-fg);
+  background: var(--ck-bg);
+  border-color: var(--ck-line-strong);
 }

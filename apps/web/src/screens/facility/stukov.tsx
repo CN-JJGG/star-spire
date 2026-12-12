@@ -1,22 +1,11 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Action } from "../../protocol/actions";
 import { AssetImage } from "../../ui/AssetImage";
-import { CommanderArt, Divider, Hero, OfferGrid, Plate, Reveal, SectionHeader, Stack, Stat, Tabs, TraitAllocator } from "../../ui/commander";
+import { CommanderArt, Divider, Hero, OfferGrid, Plate, Reveal, SectionHeader, Stack, Stat, TraitAllocator } from "../../ui/commander";
 import type { StukovProps } from "./types";
+import { StukovLab } from "./StukovLab";
 import "./stukov.css";
 
-/**
- * Facility.cs:377-428 —— 斯托科夫：两枚页签（进化腔 / 感染培养处）。
- *
- * 设计意图：这一屏是一间**生化实验室**。第一眼看到的是台面上三只培养皿（环形计量）与一条培养槽；
- * 视觉重心在「现在有多少、还能再加多少」这组读数上；信息分三层——
- * 培养皿 / 培养槽（现状）→ 培养货架（下一步的决定）→ 感染链加点（另一枚页签里的长期养成）。
- * 交互控件全部来自 ui/commander；环形计量与培养槽是本文件的展示件，颜色在 stukov.css 里取令牌。
- *
- * 种族语言（异虫）：非对称 —— 培养皿与培养槽都是左缘粗边、左下圆角、右上缺口，全页同一手性、不镜像；
- * 感染链的链脊在左侧，节点是偏向一侧的水滴形。
- */
-
-/** Facility.cs:405 —— 三块病毒培养皿；per 是每种兵种的加成，垫在效果行下面当注解 */
 const PLATES = [
   { key: "terran", label: "人类宿主", per: "每种兵种：感染部队伤害 +2%" },
   { key: "zerg", label: "异虫宿主", per: "每种兵种：感染部队生命 +2%" },
@@ -86,7 +75,7 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
     const n = Number(bonuses?.[key]);
     return Number.isFinite(n) ? n : 0;
   };
-  const capacity = Math.max(1, frame.capacity);
+  const capacity = frame.capacity;
   const remaining = Math.max(0, capacity - frame.used);
   const owned = frame.cultures.filter((row) => row.status.includes("已培养")).length;
   const ready = frame.cultures.filter((row) => row.eligible).length;
@@ -99,14 +88,14 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
     <>
       <Reveal index={0}>
         <Hero className="sk-lab" minHeight="52vh">
-          <SectionHeader title="病毒培养皿" sub="全军宿主菌群协同" />
+          <SectionHeader title="感染菌群" sub="病毒培养皿" />
           <div className="sk-plates">
             {PLATES.map((plate) => (
               <PlateRing key={plate.key} plate={plate} count={count(plate.key)} />
             ))}
           </div>
           <div className="sk-lab-side">
-            <CommanderArt id="stukov" height="100%" />
+            <CommanderArt id="stukov" height="100%" bust />
           </div>
           <Plate className="sk-tank">
             <div className="sk-tank-head">
@@ -122,7 +111,7 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
               aria-label="感染点数"
               aria-valuenow={frame.used}
               aria-valuemin={0}
-              aria-valuemax={capacity}
+              aria-valuemax={Math.max(1, capacity)}
             >
               {Array.from({ length: capacity }, (_, i) => (
                 <span key={i} className="sk-tank-cell" data-on={i < frame.used ? "true" : undefined} />
@@ -142,43 +131,51 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
   );
 }
 
-export function StukovFacility({ frame, running, send, tabs, onTabs }: StukovProps) {
-  /** Facility.cs:376 cultureTab —— 状态在设施屏上（BridgeWindow 的实例字段），进出设施不重置 */
-  const cultureTab = tabs.culture;
-  const scroll = useRef<HTMLDivElement>(null);
-  const select = (next: boolean) => {
-    onTabs({ ...tabs, culture: next });
-    // Facility.cs:383 —— 换页签后回到顶部
-    scroll.current?.scrollTo({ top: 0 });
-  };
-  const buy = (token: string) => send({ action: "facility_buy", token });
+export function StukovFacility({ frame, running, send, panel }: Pick<StukovProps, "frame" | "running"> & {
+  panel?: "culture" | "lab";
+  send: (action: Action) => Promise<void>;
+}) {
+  const actionFrame = useRef<{ seq: number }>();
+  const [pending, setPending] = useState(false);
   const readyOffers = frame.offers.filter((row) => row.eligible).length;
+  const busy = running || pending;
+
+  const clearPending = () => {
+    actionFrame.current = undefined;
+    setPending(false);
+  };
+  useEffect(() => {
+    if (actionFrame.current && frame.seq > actionFrame.current.seq) clearPending();
+  }, [frame.seq]);
+  useEffect(() => {
+    if (!pending) return;
+    const recovery = window.setTimeout(clearPending, 5000);
+    return () => window.clearTimeout(recovery);
+  }, [pending]);
+
+  const buy = (token: string) => {
+    if (running || actionFrame.current !== undefined) return;
+    const request = { seq: frame.seq };
+    actionFrame.current = request;
+    setPending(true);
+    void send({ action: "facility_buy", token }).catch(() => {
+      if (actionFrame.current === request) clearPending();
+    });
+  };
 
   return (
     <div className="sk-stage">
-      <div className="sk-head">
-        <Tabs
-          ariaLabel="斯托科夫设施"
-          value={cultureTab ? "culture" : "chamber"}
-          onChange={(key) => select(key === "culture")}
-          items={[
-            { key: "chamber", label: "斯托科夫进化腔" },
-            { key: "culture", label: "感染培养处" },
-          ]}
-        />
-      </div>
-      <div className="sk-scroll" ref={scroll}>
-        {/* key 让两枚页签各自重新挂载：分块进场在切换时重播 */}
-        {cultureTab ? (
-          <div key="culture" role="tabpanel" className="ck-stack">
-            <CultureView frame={frame} running={running} onBuy={buy} />
-          </div>
+      <div className="sk-scroll">
+        {panel === "lab" && frame.lab ? (
+          <StukovLab frame={frame.lab} running={running} pending={pending} onAction={buy} />
+        ) : panel === "culture" ? (
+          <CultureView frame={frame} running={busy} onBuy={buy} />
         ) : (
-          <div key="chamber" role="tabpanel" className="ck-stack">
+          <div className="ck-stack">
             <Reveal index={0}>
               <div className="sk-chamber">
                 <div className="sk-chamber-art">
-                  <CommanderArt id="stukov" height="100%" />
+                  <CommanderArt id="stukov" height="100%" bust />
                 </div>
                 <div className="sk-chain">
                   <Divider label="感染链 · 属性加点" />
@@ -188,19 +185,25 @@ export function StukovFacility({ frame, running, send, tabs, onTabs }: StukovPro
                     levelCap={frame.levelCap}
                     remaining={frame.remaining}
                     traits={frame.traits}
-                    running={running}
+                    running={busy}
                     onAllocate={(key, step) => send({ action: "allocate", key, step })}
                   />
                 </div>
               </div>
             </Reveal>
+            {frame.capacityOffer && (
+              <Stack>
+                <SectionHeader title="特殊科技" />
+                <OfferGrid rows={[frame.capacityOffer]} min={300} running={busy} onBuy={buy} />
+              </Stack>
+            )}
             <Reveal index={1}>
               <Stack>
                 <SectionHeader
                   title="进化序列与感染佣兵"
-                  sub={"每场胜利刷新四件 · 可购买 " + readyOffers + " / " + frame.offers.length}
+                  sub={"可购买 " + readyOffers + " / " + frame.offers.length}
                 />
-                <OfferGrid rows={frame.offers} min={300} running={running} onBuy={buy} />
+                <OfferGrid rows={frame.offers} min={300} running={busy} onBuy={buy} />
               </Stack>
             </Reveal>
           </div>

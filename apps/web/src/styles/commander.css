@@ -14,8 +14,8 @@
   --ck-line: rgba(126, 178, 214, 0.18);
   --ck-line-strong: rgba(146, 208, 242, 0.4);
   --ck-fg: #eaf4ff;
-  --ck-fg-dim: #a4bccd;
-  --ck-fg-mute: #6f879b;
+  --ck-fg-dim: var(--ss-secondary-fg);
+  --ck-fg-mute: var(--ss-quiet-fg);
   --ck-gold: #ffd76a;
   --ck-danger: #ff6f61;
   --ck-ok: #72e3a6;
@@ -297,7 +297,7 @@
   box-shadow: 0 0 0 1px rgba(var(--ck-accent-rgb), 0.35), 0 0 22px rgba(var(--ck-accent-rgb), 0.18);
 }
 .ck-card[data-disabled="true"] {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 .ck-card-head {
   display: flex;
@@ -306,10 +306,11 @@
   min-width: 0;
 }
 .ck-card-title {
-  font-size: var(--ss-type-body);
+  font-size: var(--ss-type-emphasis);
   font-weight: 600;
   color: var(--ck-fg);
-  line-height: 1.25;
+  line-height: var(--ss-title-leading);
+  text-wrap: pretty;
 }
 .ck-card-sub {
   font-size: var(--ss-type-compact);
@@ -319,8 +320,10 @@
   display: block;
   margin-top: 6px;
   font-size: var(--ss-type-detail);
-  line-height: 1.5;
-  color: var(--ck-fg-dim);
+  line-height: var(--ss-reading-leading);
+  color: var(--ss-reading-fg);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
   white-space: pre-wrap;
 }
 .ck-card-foot {
@@ -428,10 +431,16 @@
   outline-offset: 2px;
 }
 .ck-btn:disabled {
-  opacity: 0.55;
+  opacity: 1;
   cursor: default;
   border-color: var(--ck-line);
   background: rgba(12, 24, 37, 0.6);
+}
+.ck-scope .ck-btn[data-variant="primary"]:disabled {
+  color: var(--ss-action-disabled-fg);
+  border-color: var(--ck-line);
+  background: var(--ck-surface);
+  box-shadow: none;
 }
 .ck-btn[data-variant="primary"] {
   border-color: transparent;
@@ -890,7 +899,7 @@ html[data-anim="off"] .ss-screen-enter::after {
   --ck-radius-lg: 0px;
   --ck-shadow: none;
   --ck-race-tick: rgba(var(--ck-accent-rgb), 0.5);
-  --ck-race-num: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ck-race-num: var(--ss-home-mono);
   /* 装饰图层：四角定位角 / 四颗铆钉 / 底边刻度尺（亮底与暗底各一）/ 顶边警示条纹 */
   --ck-race-brackets:
     linear-gradient(var(--ck-race-tick), var(--ck-race-tick)) left top / 10px 1px no-repeat,
@@ -1339,3 +1348,20 @@ html[data-anim="off"] .ss-screen-enter::after {
 }
 
 
+
+/* Keep captions readable on every commander's dark panel, including disabled actions. */
+.ck-scope[data-race] .ck-btn[data-variant="primary"]:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ck-accent) 25%, var(--ck-bg));
+  background-image: linear-gradient(180deg, rgba(var(--ck-accent-rgb), .13), transparent);
+  color: var(--ss-action-label);
+  border-color: rgba(var(--ck-accent-rgb), .8);
+}
+.ck-scope[data-race] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ck-accent) 34%, var(--ck-bg));
+  filter: none;
+}
+.ck-scope[data-race] .ck-btn:disabled {
+  color: var(--ss-action-disabled-fg);
+  opacity: 1;
+}
+.ck-stat-value, .ck-price, .ck-meter { font-variant-numeric: tabular-nums; }

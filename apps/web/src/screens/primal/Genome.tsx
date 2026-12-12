@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 /**
  * 右翼「基因工坊」—— PrimalChamber.xaml.cs:537-818。
  * 三块：器官槽位（DrawSlots:537-600）、双螺旋基因序列（DrawGenes:643-731）、
@@ -128,7 +129,7 @@ function SlotSection({
             <span className="pm-detail-title">
               {(active?.name ?? "") + "　/　" + (current === "" ? "等待装配器官" : inventory[current]?.name ?? "")}
             </span>
-            {current !== "" ? <span className="ck-card-text">{inventory[current]?.description ?? ""}</span> : null}
+            {current !== "" ? <span className="ck-card-text">{highlightDescription(inventory[current]?.description ?? "")}</span> : null}
           </div>
           {current !== "" ? (
             <Button size="sm" disabled={!editable} onClick={() => edit("organ", { slot: active?.id ?? "" })}>
@@ -453,7 +454,7 @@ function ModuleCard({
           </div>
         </div>
         {/* 行 805 —— 描述：显性取 half，其余取 description */}
-        <span className="ck-card-text">{dominant ? m.half || m.description : m.description}</span>
+        <span className="ck-card-text">{highlightDescription(dominant ? m.half || m.description : m.description)}</span>
       </Card>
     </div>
   );

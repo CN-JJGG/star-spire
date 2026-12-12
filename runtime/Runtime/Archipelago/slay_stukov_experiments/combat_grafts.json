@@ -1,0 +1,468 @@
+{
+  "hosts": [
+    {
+      "id": "marine",
+      "name": "被感染的陆战队员",
+      "unit": "Infested Marine",
+      "load": 2,
+      "options": [
+        {
+          "id": "combat_marinebaneling",
+          "sample": "baneling",
+          "name": "爆虫嫁接",
+          "description": "死亡时爆炸。强化剂提高攻速与移速，也可让陆战队员冲锋并近身引爆。",
+          "icon": "btn-unit-infested-marine_baneling.png"
+        },
+        {
+          "id": "combat_marinehydralisk",
+          "sample": "hydralisk",
+          "name": "刺蛇嫁接",
+          "description": "获得额外射程，发射高速投射物。使用强化剂时射程进一步提高。",
+          "icon": "btn-unit-infested-marine_hydralisk.png"
+        },
+        {
+          "id": "combat_marinequeen",
+          "sample": "queen",
+          "name": "虫后嫁接",
+          "description": "强化剂生成菌毯，提高菌毯上附近友军的生命恢复速度。",
+          "icon": "btn-unit-infested-marine_queen.png"
+        },
+        {
+          "id": "marine_zealot",
+          "sample": "zealot",
+          "name": "狂热者嫁接",
+          "description": "获得护盾和潜地。强化剂提高战斗能力。",
+          "icon": "btn-unit-infested-marine_zealot.png"
+        },
+        {
+          "id": "combat_marineadept",
+          "sample": "adept",
+          "name": "使徒嫁接",
+          "description": "强化剂留下幻影。在幻影消失或受到致命伤害时返回幻影所在处。",
+          "icon": "btn-unit-infested-marine_adept.png"
+        }
+      ]
+    },
+    {
+      "id": "marauder",
+      "name": "被感染的劫掠者",
+      "unit": "stukov_heart::unit::InfestedMarauder",
+      "load": 2,
+      "options": [
+        {
+          "id": "combat_marauderbaneling",
+          "sample": "baneling",
+          "name": "爆虫嫁接",
+          "description": "攻击造成范围伤害并降低敌军护甲，同一名劫掠者只能给同一目标施加一层。",
+          "icon": "btn-unit-infested-marauder_baneling.png"
+        },
+        {
+          "id": "combat_marauderhydralisk",
+          "sample": "hydralisk",
+          "name": "刺蛇嫁接",
+          "description": "可以对空。攻击无视护甲。",
+          "icon": "btn-unit-infested-marauder_hydralisk.png"
+        },
+        {
+          "id": "combat_marauderqueen",
+          "sample": "queen",
+          "name": "虫后嫁接",
+          "description": "击杀生成菌毯肿瘤，提高菌毯上附近友军的攻击速度。",
+          "icon": "btn-unit-infested-marauder_queen.png"
+        },
+        {
+          "id": "combat_marauderzealot",
+          "sample": "zealot",
+          "name": "狂热者嫁接",
+          "description": "双枪同时射击，提高基础伤害，失去对重甲的伤害加成。",
+          "icon": "btn-unit-infested-marauder_zealot.png"
+        },
+        {
+          "id": "combat_marauderadept",
+          "sample": "adept",
+          "name": "使徒嫁接",
+          "description": "根据目标的轻甲或重甲切换武器，自身护甲类型随之切换。",
+          "icon": "btn-unit-infested-marauder_adept.png"
+        }
+      ]
+    },
+    {
+      "id": "ghost",
+      "name": "被感染的幽灵",
+      "unit": null,
+      "load": 3,
+      "options": [
+        {
+          "id": "combat_ghostmutalisk",
+          "sample": "mutalisk",
+          "name": "异龙嫁接",
+          "description": "狙击可在生物单位之间弹射。隐形时大幅提高生命恢复速度。",
+          "icon": "btn-unit-infested-ghost_mutalisk.png"
+        },
+        {
+          "id": "combat_ghostravager",
+          "sample": "ravager",
+          "name": "破坏者嫁接",
+          "description": "发射远程胆汁。腐蚀之雨在目标区域连续降下胆汁。",
+          "icon": "btn-unit-infested-ghost_ravager.png"
+        },
+        {
+          "id": "combat_ghosthightemplar",
+          "sample": "hightemplar",
+          "name": "高阶圣堂武士嫁接",
+          "description": "狙击可瞄准机械单位，命中后触发能量反馈和灵能风暴。",
+          "icon": "btn-unit-infested-ghost_high_templar.png"
+        },
+        {
+          "id": "combat_ghostsentry",
+          "sample": "sentry",
+          "name": "哨兵嫁接",
+          "description": "激光攻击产生能量，可引导为友军减伤的守护者之盾。",
+          "icon": "btn-unit-infested-ghost_sentry.png"
+        }
+      ]
+    },
+    {
+      "id": "aberration",
+      "name": "畸变体",
+      "unit": "Aberration",
+      "load": 3,
+      "options": [
+        {
+          "id": "combat_aberrationghost",
+          "sample": "ghost",
+          "name": "幽灵嫁接",
+          "description": "使其下方的友军隐形。狙击可以瞄准地面并造成范围伤害。",
+          "icon": "btn-unit-infested-aberration_ghost.png"
+        },
+        {
+          "id": "combat_aberrationcyclone",
+          "sample": "cyclone",
+          "name": "飓风嫁接",
+          "description": "让下方较慢的友军与自身基础移速一致。攻击会扇形散射飞弹。",
+          "icon": "btn-unit-infested-aberration_cyclone.png"
+        },
+        {
+          "id": "combat_aberrationviking",
+          "sample": "viking",
+          "name": "维京战机嫁接",
+          "description": "可攀爬悬崖并发射对空飞弹。",
+          "icon": "btn-unit-infested-aberration_viking.png"
+        },
+        {
+          "id": "combat_aberrationmitoscarab",
+          "sample": "mitoscarab",
+          "name": "毒裂兽嫁接",
+          "description": "死亡时生成总计 3 点补给的低阶感染单位。",
+          "icon": "btn-unit-infested-aberration_mitoscarab.png"
+        },
+        {
+          "id": "combat_aberrationscantipede",
+          "sample": "scantipede",
+          "name": "异尾蝎嫁接",
+          "description": "攻击短暂感染目标。受感染目标阵亡后按补给量产生感染平民。",
+          "icon": "btn-unit-infested-aberration_scantipede.png"
+        }
+      ]
+    },
+    {
+      "id": "hellbat",
+      "name": "被感染的恶蝠",
+      "unit": null,
+      "load": 3,
+      "options": [
+        {
+          "id": "combat_hellbatbaneling",
+          "sample": "baneling",
+          "name": "爆虫嫁接",
+          "description": "受近距离敌军伤害时反喷酸液，造成范围伤害。",
+          "icon": "btn-unit-infested-hellbat_baneling.png"
+        },
+        {
+          "id": "combat_hellbathydralisk",
+          "sample": "hydralisk",
+          "name": "刺蛇嫁接",
+          "description": "扇形发射毒针，伤害随目标生命与护盾上限变化。",
+          "icon": "btn-unit-infested-hellbat_hydralisk.png"
+        },
+        {
+          "id": "combat_hellbatqueen",
+          "sample": "queen",
+          "name": "虫后嫁接",
+          "description": "攻击可治疗友军，也可设为优先治疗。",
+          "icon": "btn-unit-infested-hellbat_queen.png"
+        },
+        {
+          "id": "combat_hellbatadept",
+          "sample": "adept",
+          "name": "使徒嫁接",
+          "description": "攻击后短暂无敌。",
+          "icon": "btn-unit-infested-hellbat_adept.png"
+        },
+        {
+          "id": "combat_hellbatzealot",
+          "sample": "zealot",
+          "name": "狂热者嫁接",
+          "description": "可冲锋。冲锋时暂时获得护盾与护盾护甲。",
+          "icon": "btn-unit-infested-hellbat_zealot.png"
+        }
+      ]
+    },
+    {
+      "id": "cyclone",
+      "name": "被感染的飓风",
+      "unit": null,
+      "load": 3,
+      "options": [
+        {
+          "id": "combat_cyclonemutalisk",
+          "sample": "mutalisk",
+          "name": "异龙嫁接",
+          "description": "可移动射击，发射可反复弹射的飞刃虫。",
+          "icon": "btn-unit-infested-cyclone_mutalisk.png"
+        },
+        {
+          "id": "combat_cycloneravager",
+          "sample": "ravager",
+          "name": "破坏者嫁接",
+          "description": "可移动射击，发射短暂延迟后落地的腐蚀胆汁。",
+          "icon": "btn-unit-infested-cyclone_ravager.png"
+        },
+        {
+          "id": "combat_cyclonesentry",
+          "sample": "sentry",
+          "name": "哨兵嫁接",
+          "description": "可移动射击。移动时为附近友军持续补充临时护盾。",
+          "icon": "btn-unit-infested-cyclone_sentry.png"
+        },
+        {
+          "id": "combat_cyclonehightemplar",
+          "sample": "hightemplar",
+          "name": "高阶圣堂武士嫁接",
+          "description": "可移动射击，攻击吸取能量并周期性引发灵能风暴。",
+          "icon": "btn-unit-infested-cyclone_high_templar.png"
+        }
+      ]
+    },
+    {
+      "id": "tank",
+      "name": "被感染的攻城坦克",
+      "unit": "Infested Siege Tank",
+      "load": 4,
+      "options": [
+        {
+          "id": "combat_siegetankinfestor",
+          "sample": "infestor",
+          "name": "感染者嫁接",
+          "description": "坦克模式攻击可短暂夺取目标。攻城模式可为下一发炮击附带霉菌。",
+          "icon": "btn-unit-infested-siege_tank_infestor_tank.png"
+        },
+        {
+          "id": "tank_swarm_host",
+          "sample": "swarm_host",
+          "name": "虫群宿主嫁接",
+          "description": "架设炮弹命中时孵化限时蝗虫。",
+          "icon": "btn-unit-infested-siege_tank_swarm_host_tank.png"
+        },
+        {
+          "id": "tank_immortal",
+          "sample": "immortal",
+          "name": "不朽者嫁接",
+          "description": "坦克模式可触发应急护盾，攻城模式获得刚毅护盾。",
+          "icon": "btn-unit-infested-siege_tank_immortal_tank.png"
+        },
+        {
+          "id": "combat_siegetankphoenix",
+          "sample": "phoenix",
+          "name": "凤凰嫁接",
+          "description": "坦克模式可边移动边射击。攻城模式对空，并可托起地面敌人。",
+          "icon": "btn-unit-infested-siege_tank_phoenix_tank.png"
+        }
+      ]
+    },
+    {
+      "id": "thor",
+      "name": "被感染的雷神",
+      "unit": "stukov_heart::unit::InfestedThor",
+      "load": 4,
+      "options": [
+        {
+          "id": "combat_thorultralisk",
+          "sample": "ultralisk",
+          "name": "雷兽嫁接",
+          "description": "提高耐久与生命恢复。以背部火炮对空，并随当前生命调整战斗加成。",
+          "icon": "btn-unit-infested-thor_ultralisk.png"
+        },
+        {
+          "id": "combat_thorbroodlord",
+          "sample": "broodlord",
+          "name": "巢虫领主嫁接",
+          "description": "歼敌炮持续制造巢虫。随行飞行虫后能侦测隐形并孵化低阶感染单位。",
+          "icon": "btn-unit-infested-thor_broodlord.png"
+        },
+        {
+          "id": "combat_thorarchon",
+          "sample": "archon",
+          "name": "执政官嫁接",
+          "description": "330 毫米火炮引发大范围风暴并生成菌毯。",
+          "icon": "btn-unit-infested-thor_archon.png"
+        }
+      ]
+    },
+    {
+      "id": "viking",
+      "name": "被感染的维京战机",
+      "unit": null,
+      "load": 3,
+      "options": [
+        {
+          "id": "combat_fightervikingmutalisk",
+          "sample": "mutalisk",
+          "name": "异龙嫁接",
+          "description": "战机形态发射对轻甲空军的范围飞弹，机甲形态发射对地弹射飞刃虫。",
+          "icon": "btn-unit-infested-viking_mutalisk_fighter.png"
+        },
+        {
+          "id": "combat_fightervikingravager",
+          "sample": "ravager",
+          "name": "破坏者嫁接",
+          "description": "战机形态轰炸地面，机甲形态攻击空中单位。",
+          "icon": "btn-unit-infested-viking_ravager_fighter.png"
+        },
+        {
+          "id": "combat_fightervikinghightemplar",
+          "sample": "hightemplar",
+          "name": "高阶圣堂武士嫁接",
+          "description": "战机飞弹使重型空军过载。机甲形态可逐渐提高对地攻速。",
+          "icon": "btn-unit-infested-viking_high_templar_fighter.png"
+        },
+        {
+          "id": "combat_fightervikingsentry",
+          "sample": "sentry",
+          "name": "哨兵嫁接",
+          "description": "保留地空作战模式。受到致命伤害时自动转换作战形态、隐形并生成幻象。",
+          "icon": "btn-unit-infested-viking_sentry_fighter.png"
+        }
+      ]
+    },
+    {
+      "id": "banshee",
+      "name": "被感染的女妖",
+      "unit": "Infested Banshee",
+      "load": 3,
+      "options": [
+        {
+          "id": "combat_bansheeinfestor",
+          "sample": "infestor",
+          "name": "感染者嫁接",
+          "description": "以免费潜地取代隐形，潜地时加速恢复。可以感染并控制敌军。",
+          "icon": "btn-unit-infested-banshee_infestor.png"
+        },
+        {
+          "id": "combat_bansheeswarmhost",
+          "sample": "swarm_host",
+          "name": "虫群宿主嫁接",
+          "description": "攻击时派出对地飞行蝗虫。护甲更重，攻击频率较低。",
+          "icon": "btn-unit-infested-banshee_swarm_host.png"
+        },
+        {
+          "id": "combat_bansheeimmortal",
+          "sample": "immortal",
+          "name": "不朽者嫁接",
+          "description": "平时对空，隐形后快速生成护盾并可对地攻击。",
+          "icon": "btn-unit-infested-banshee_immortal.png"
+        },
+        {
+          "id": "combat_bansheephoenix",
+          "sample": "phoenix",
+          "name": "凤凰嫁接",
+          "description": "可化为云雾并将一名敌人拉至地面。",
+          "icon": "btn-unit-infested-banshee_phoenix.png"
+        }
+      ]
+    },
+    {
+      "id": "battlecruiser",
+      "name": "被感染的战列巡航舰",
+      "unit": "stukov_heart::unit::InfestedBattlecruiser",
+      "load": 4,
+      "options": [
+        {
+          "id": "combat_battlecruiserultralisk",
+          "sample": "ultralisk",
+          "name": "雷兽嫁接",
+          "description": "可冲撞空中敌人，战舰被摧毁后由雷兽继续作战。",
+          "icon": "btn-unit-infested-battlecruiser_ultralisk.png"
+        },
+        {
+          "id": "combat_battlecruiserbroodlord",
+          "sample": "broodlord",
+          "name": "巢虫领主嫁接",
+          "description": "定期孵化巢虫，可发射巢虫或改为孵化具有特殊技能的永久随从。",
+          "icon": "btn-unit-infested-battlecruiser_broodlord.png"
+        },
+        {
+          "id": "combat_battlecruiserarchon",
+          "sample": "archon",
+          "name": "执政官嫁接",
+          "description": "生命主要转为护盾。大和炮恢复护盾，普攻可造成范围伤害并弹射。",
+          "icon": "btn-unit-infested-battlecruiser_archon.png"
+        }
+      ]
+    }
+  ],
+  "goliath": {
+    "id": "goliath",
+    "name": "被感染的歌利亚",
+    "unit": "stukov_heart::unit::InfestedGoliath",
+    "load": 3,
+    "options": [
+      {
+        "id": "goliath_mutalisk",
+        "sample": "mutalisk",
+        "name": "异龙嫁接",
+        "description": "对地机炮命中后，飞刃虫依次弹向最多两个附近的地面敌人，分别造成首发伤害的50%和25%。同一发攻击不会重复命中同一个敌人。",
+        "icon": "../slay_assets/icons/btn-upgrade-zerg-viciousglaive.png"
+      },
+      {
+        "id": "goliath_sentry",
+        "sample": "sentry",
+        "name": "哨兵嫁接",
+        "description": "5格内的友方非建筑单位受到的远程武器伤害降低15%。同类光环不叠加，歌利亚的对空武器射程降低1格。",
+        "icon": "../slay_assets/icons/btn-unit-protoss-sentry.png"
+      }
+    ]
+  },
+  "samples": {
+    "ghost": [
+      "幽灵",
+      2,
+      125
+    ],
+    "cyclone": [
+      "飓风",
+      2,
+      125
+    ],
+    "viking": [
+      "维京战机",
+      2,
+      125
+    ],
+    "mitoscarab": [
+      "毒裂兽",
+      2,
+      125
+    ],
+    "scantipede": [
+      "异尾蝎",
+      2,
+      125
+    ],
+    "archon": [
+      "执政官",
+      4,
+      175
+    ]
+  }
+}

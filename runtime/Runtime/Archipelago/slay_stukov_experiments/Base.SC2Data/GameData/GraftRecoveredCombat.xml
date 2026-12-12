@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CModel id="SpireExperiment_SEInfestedGhostAttackLaunch2" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\GhostWeaponLaunch\GhostWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedGhostBunkerAttackLaunch2" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\GhostWeaponLaunch\GhostWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedGhostAttackImpact2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\GhostWeaponImpact\GhostWeaponImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CActorAction id="SpireExperiment_SEInfestedGhostAttack3" parent="GenericAttack" effectAttack="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostHighTemplar">
+        <LaunchAssets Model="SpireExperiment_SEInfestedGhostAttackLaunch2" Sound="Ghost_AttackLaunch"/>
+        <ContainerAssets Model="SpireExperiment_SEInfestedGhostBunkerAttackLaunch2" Sound="Ghost_BunkerAttackLaunch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEInfestedGhostAttackImpact2" Sound="Ghost_AttackImpact"/>
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact"/>
+        <ImpactPhysics Name="CannisterRifleImpact" MatchKeys="Basic" Physics="GhostAttackDeathForce"/>
+        <AcquisitionYawHalfArc value="10.000000"/>
+        <AcquisitionPitchHalfArc value="15.000000"/>
+        <AccuracyHalfArc value="5.000000"/>
+    </CActorAction>
+    <CModel id="SpireExperiment_SEInfestedGhostBunkerAttackLaunch" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\GhostWeaponLaunch\GhostWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedGhostAttackImpact" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\GhostWeaponImpact\GhostWeaponImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CActorAction id="SpireExperiment_SEInfestedGhostAttack2" parent="GenericAttack" effectAttack="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostMutalisk">
+        <LaunchAssets Model="SpireExperiment_SEInfestedGhostAttackLaunch" Sound="Ghost_AttackLaunch"/>
+        <ContainerAssets Model="SpireExperiment_SEInfestedGhostBunkerAttackLaunch" Sound="Ghost_BunkerAttackLaunch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEInfestedGhostAttackImpact" Sound="Ghost_AttackImpact"/>
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact"/>
+        <ImpactPhysics Name="CannisterRifleImpact" MatchKeys="Basic" Physics="GhostAttackDeathForce"/>
+        <AcquisitionYawHalfArc value="10.000000"/>
+        <AcquisitionPitchHalfArc value="15.000000"/>
+        <AccuracyHalfArc value="5.000000"/>
+    </CActorAction>
+    <CModel id="SpireExperiment_SESiegeTankAttackLaunch5" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\TankWeaponLaunch\TankWeaponLaunch.m3"/>
+        <LowQualityModel value="SiegeTankAttackLaunchLow"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankAttackImpact5" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\TankWeaponImpact\TankWeaponImpact.m3"/>
+        <LowQualityModel value="SiegeTankAttackImpactLow"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CActorAction id="SpireExperiment_SESiegeTankAttack5" parent="GenericAttack" effectAttack="SpireExperiment_SE90mmCannonsSiegeTankPhoenix">
+        <LaunchAssets Model="SpireExperiment_SESiegeTankAttackLaunch5" Sound="SpireExperiment_SESiegeTank_AttackLaunch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankAttackImpact5" Sound="SpireExperiment_SESiegeTank_AttackImpact"/>
+        <ImpactPhysics Name="90mmCannonImpact" MatchKeys="Basic" Physics="SiegeTankAttackForce"/>
+    </CActorAction>
+    <CModel id="SpireExperiment_AutoTurretAttackLaunch2" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\AutoTurretWeaponLaunch\AutoTurretWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_AutoTurretAttackImpact2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\AutoTurretWeaponImpact\AutoTurretWeaponImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CActorAction id="SpireExperiment_AutoTurretAttack2" parent="GenericAttack" effectAttack="SpireExperiment_AutoTurret2">
+        <LaunchAssets Model="SpireExperiment_AutoTurretAttackLaunch2" Sound="Raven_AutoTurretAttackLaunch"/>
+        <ImpactMap index="None" Model="SpireExperiment_AutoTurretAttackImpact2" Sound="Raven_AutoTurretAttackImpact"/>
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact"/>
+        <ImpactPhysics Name="GauseCannonImpact" MatchKeys="Basic" Physics="AutoTurretAttackDeathForce"/>
+    </CActorAction>
+    <CModel id="SpireExperiment_SEInfestedSCVAttackLaunch2" parent="RaceImpactFX" Race="Terran">
+        <Model value="Assets\Effects\Other\PhysicsImpactSparksLight\PhysicsImpactSparksLight.m3"/>
+    </CModel>
+    <CActorAction id="SpireExperiment_SEInfestedSCVAttack2" parent="GenericAttack" effectAttack="SpireExperiment_SEFusionClawSCVZergling">
+        <LaunchAssets Model="SpireExperiment_SEInfestedSCVAttackLaunch2" Sound="SCV_AttackLaunch"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_YetiAttack2" parent="GenericAttack" effectAttack="SpireExperiment_YetiClaws2">
+        <ImpactAttachQuery Methods="AMFilterTargetVolumes"/>
+        <ImpactMap index="None" Sound="Hydralisk_MeleeAttackLaunch"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_SEInfestedRavasaurAttack2" parent="GenericAttack" effectImpact="SpireExperiment_SERavasaurMissileImpactSet" effectLaunch="SpireExperiment_SERavasaurLM2">
+        <ImpactMap index="None" Model="SpireExperiment_SERavasaurAttackImpact" Sound="SpireExperiment_Roach_AttackImpactRanged2"/>
+        <AcquisitionYawHalfArc value="10.000000"/>
+        <AcquisitionPitchHalfArc value="15.000000"/>
+        <AccuracyHalfArc value="15.000000"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_AshWormClaw" parent="GenericAttack" effectAttack="SpireExperiment_SEUltraliskKaiserBlades2">
+        <ImpactMap index="None" Sound="Ultralisk_AttackLaunch"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_BunkerClaw" parent="GenericAttack" effectAttack="SpireExperiment_SEInfestedBunkerUprootedMeleeDamage2">
+        <ImpactMap index="None" Sound="SpireExperiment_InfestedAbominationAttackImpact2"/>
+    </CActorAction>
+    <CActorSound id="SpireExperiment_GraftGrenadeLaunch" parent="SoundOneShot">
+        <On Terms="Effect.SpireExperiment_PunisherGrenadesLM22.Start; At Caster" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesLM4.Start; At Caster" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEGlaiveCannonLM.Start; At Caster" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesLM5.Start; At Caster" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEAberrantSnipeLM.Start; At Caster" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesLM2.Start; At Caster" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesLM3.Start; At Caster" Send="Create"/>
+        <Sound value="Marauder_AttackLaunch"/>
+    </CActorSound>
+    <CActorSound id="SpireExperiment_GraftGrenadeImpact" parent="SoundOneShot">
+        <On Terms="Effect.SpireExperiment_PunisherGrenadesSet22.Start" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesSet4.Start" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEGlaiveCannonSet.Start" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesSet5.Start" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEAberrantSnipeSA.Start" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesSet2.Start" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SEPunisherGrenadesSet3.Start" Send="Create"/>
+        <Sound value="Marauder_AttackImpact"/>
+    </CActorSound>
+    <CActorSound id="SpireExperiment_LandedCleave" parent="SoundOneShot">
+        <On Terms="Effect.SpireExperiment_SEUltraliskKaiserBladesDamageBattlecruiserUltraliskLanded.Start; At Target" Send="Create"/>
+        <Sound value="Ultralisk_AttackLaunch"/>
+    </CActorSound>
+    <CActorSound id="SpireExperiment_GravityCapture" parent="SoundOneShot">
+        <On Terms="Effect.SpireExperiment_SEGravitationalTakeoverAB.Start; At Target" Send="Create"/>
+        <Sound value="SpireExperiment_Infestor_AttackLaunch_NP2"/>
+    </CActorSound>
+</Catalog>

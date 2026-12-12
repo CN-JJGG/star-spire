@@ -1,0 +1,54 @@
+{
+  "hosts": [
+    {
+      "id": "worker",
+      "name": "被感染的 SCV",
+      "load": 3,
+      "options": [
+        {
+          "id": "worker_larva",
+          "sample": "larva",
+          "name": "幼虫嫁接",
+          "description": "工人获得 10 点护甲。能感染人类建筑，也能进驻生产或研究建筑，扩充其生产队列。",
+          "icon": "btn-unit-infested-scv_larva.png"
+        },
+        {
+          "id": "worker_zergling",
+          "sample": "zergling",
+          "name": "跳虫嫁接",
+          "description": "成对孵化，每次采矿或采气多获得 1 点资源。生命值和攻击能力提高，失去修理技能。",
+          "icon": "btn-unit-infested-scv_zergling.png"
+        }
+      ]
+    },
+    {
+      "id": "civilian",
+      "name": "被感染的平民",
+      "unit": "stukov_heart::unit::StukovCivilian",
+      "load": 3,
+      "options": [
+        {
+          "id": "civilian_larva",
+          "sample": "larva",
+          "name": "幼虫嫁接",
+          "description": "补给站周期性孵化感染平民，数量上限随生产与研究建筑增加。可从平民变形为本关装配的战斗嫁接。",
+          "icon": "btn-unit-infested-civilian_larva.png"
+        },
+        {
+          "id": "civilian_zergling",
+          "sample": "zergling",
+          "name": "跳虫嫁接",
+          "description": "感染指挥中心与兵营一次可孵化 5 只感染平民。其攻击和移动更快，并能借菌毯进一步提高攻速。",
+          "icon": "btn-unit-infested-civilian_zergling.png"
+        }
+      ]
+    }
+  ],
+  "samples": {
+    "larva": [
+      "幼虫",
+      1,
+      75
+    ]
+  }
+}

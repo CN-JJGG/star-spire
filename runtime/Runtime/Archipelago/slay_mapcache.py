@@ -1175,6 +1175,109 @@ def _domination_timers(data):
         raise ValueError('Unexpected Zagara respawn timer layout')
     return data.replace(old, anchor)
 
+def _phantoms_duel_hud(data):
+    """Keep the native mission's duel and replace its Flash progress display."""
+    text = data.decode('utf-8').replace('\r\n', '\n')
+    original_fade = '    DialogControlFadeTransparency(gv_nullZoneBarPanel, PlayerGroupAll(), 1.0, 100.0);'
+    if text.count(original_fade) != 1:
+        raise ValueError('Unexpected Phantoms duel HUD cinematic hook')
+    text = text.replace(original_fade, '    TriggerExecute(gt_DestoryTugWarBar, false, true);')
+
+    def replace_trigger(name, body):
+        nonlocal text
+        pattern = rf'(?ms)^bool {name}_Func \(bool testConds, bool runActions\) \{{\n.*?^\}}'
+        text, count = re.subn(pattern, lambda _: body.strip(), text)
+        if count != 1:
+            raise ValueError(f'Unexpected Phantoms duel HUD trigger: {name}')
+
+    replace_trigger('gt_CreateTugWarBar', r'''
+bool gt_CreateTugWarBar_Func (bool testConds, bool runActions) {
+    playergroup players;
+    int label;
+    if (!runActions || gv_nullZoneBarPanel != c_invalidDialogControlId) { return true; }
+    TriggerEnable(TriggerGetCurrent(), false);
+    players = PlayerGroupAll();
+    gv_nullZoneBarPanel = DialogCreate(488, 70, c_anchorTop, 0, 244, false);
+
+    gv_nullZoneBarPortraitKerrigan = DialogControlCreate(gv_nullZoneBarPanel, c_triggerControlTypeImage);
+    DialogControlSetSize(gv_nullZoneBarPortraitKerrigan, players, 44, 44);
+    DialogControlSetPosition(gv_nullZoneBarPortraitKerrigan, players, c_anchorTopLeft, 14, 13);
+    libNtve_gf_SetDialogItemImage(gv_nullZoneBarPortraitKerrigan, "Assets\\Textures\\btn-hero-kerriganqueenofblades.dds", players);
+    DialogControlSetVisible(gv_nullZoneBarPortraitKerrigan, players, true);
+
+    gv_nullZoneBarPortraitNarud = DialogControlCreate(gv_nullZoneBarPanel, c_triggerControlTypeImage);
+    DialogControlSetSize(gv_nullZoneBarPortraitNarud, players, 44, 44);
+    DialogControlSetPosition(gv_nullZoneBarPortraitNarud, players, c_anchorTopRight, 14, 13);
+    libNtve_gf_SetDialogItemImage(gv_nullZoneBarPortraitNarud, "Assets\\Textures\\btn-boss-narud.dds", players);
+    DialogControlSetVisible(gv_nullZoneBarPortraitNarud, players, true);
+
+    label = DialogControlCreate(gv_nullZoneBarPanel, c_triggerControlTypeLabel);
+    DialogControlSetSize(label, players, 158, 24);
+    DialogControlSetPosition(label, players, c_anchorTopLeft, 70, 12);
+    libNtve_gf_SetDialogItemText(label, UnitTypeGetName(UnitGetType(gv_kerrigan)), players);
+    DialogControlSetVisible(label, players, true);
+
+    label = DialogControlCreate(gv_nullZoneBarPanel, c_triggerControlTypeLabel);
+    DialogControlSetSize(label, players, 120, 24);
+    DialogControlSetPosition(label, players, c_anchorTopRight, 70, 12);
+    libNtve_gf_SetDialogItemText(label, UnitTypeGetName(UnitGetType(gv_kerrigan2)), players);
+    DialogControlSetVisible(label, players, true);
+
+    gv_nullZoneTugOfWar = DialogControlCreate(gv_nullZoneBarPanel, c_triggerControlTypeProgressBar);
+    DialogControlSetSize(gv_nullZoneTugOfWar, players, 348, 17);
+    DialogControlSetPosition(gv_nullZoneTugOfWar, players, c_anchorTopLeft, 70, 40);
+    libNtve_gf_SetDialogItemMaximumValue(gv_nullZoneTugOfWar, 100.0, players);
+    libNtve_gf_SetDialogItemCurrentValue(gv_nullZoneTugOfWar, 50.0, players);
+    DialogControlSetVisible(gv_nullZoneTugOfWar, players, true);
+    DialogSetVisible(gv_nullZoneBarPanel, players, true);
+    TriggerExecute(gt_UpdateTugWarBar, false, false);
+    return true;
+}
+''')
+    replace_trigger('gt_UpdateTugWarBar', '''
+bool gt_UpdateTugWarBar_Func (bool testConds, bool runActions) {
+    fixed distanceK;
+    fixed distanceN;
+    fixed progress;
+    playergroup players;
+    if (!runActions) { return true; }
+    players = PlayerGroupAll();
+    progress = 50.0;
+    while (gv_nullZoneBarPanel != c_invalidDialogControlId) {
+        if (!UnitIsAlive(gv_kerrigan)) {
+            progress = 0.0;
+        }
+        else if (!UnitIsAlive(gv_kerrigan2)) {
+            progress = 100.0;
+        }
+        else if (UnitIsAlive(gv_kerrigan22)) {
+            distanceK = MaxF(0.0, DistanceBetweenPoints(UnitGetPosition(gv_kerrigan), UnitGetPosition(gv_kerrigan22)) - 1.5);
+            distanceN = MaxF(0.0, DistanceBetweenPoints(UnitGetPosition(gv_kerrigan2), UnitGetPosition(gv_kerrigan22)) - 2.0);
+            if (distanceK + distanceN > 0.0) {
+                progress = 100.0 * (distanceK / (distanceK + distanceN));
+            }
+        }
+        libNtve_gf_SetDialogItemCurrentValue(gv_nullZoneTugOfWar, progress, players);
+        Wait(0.125, c_timeGame);
+    }
+    return true;
+}
+''')
+    replace_trigger('gt_DestoryTugWarBar', '''
+bool gt_DestoryTugWarBar_Func (bool testConds, bool runActions) {
+    if (!runActions || gv_nullZoneBarPanel == c_invalidDialogControlId) { return true; }
+    TriggerStop(gt_UpdateTugWarBar);
+    DialogDestroy(gv_nullZoneBarPanel);
+    gv_nullZoneBarPanel = c_invalidDialogControlId;
+    gv_nullZoneTugOfWar = c_invalidDialogControlId;
+    return true;
+}
+''')
+    lose = '    UnitRemove(gv_kerrigan22);\n    Wait(2.0, c_timeReal);'
+    if text.count(lose) != 1:
+        raise ValueError('Unexpected Phantoms duel defeat hook')
+    return text.replace(lose, lose + '\n    TriggerExecute(gt_DestoryTugWarBar, false, true);').encode('utf-8')
+
 def _commander_starting_halls(data):
     # Morph in place so the campaign's objective and rally handles stay valid.
     start = b'bool APRG_DehakaHQType(string unitType) {'
@@ -1192,41 +1295,48 @@ def _commander_starting_halls(data):
 
 def _campaign_dialogue(script):
     """Keep the campaign's own voice, portrait, waits and skip handling."""
-    if b'fixed SpireDialogueExtra(' in script:
+    if b'fixed SpireDialogueDuration(' in script:
         return script
     timing = b'''
-fixed SpireDialogueExtra(soundlink soundToPlay, int timing, fixed extra) {
+fixed SpireDialogueDuration(soundlink soundToPlay, fixed extra) {
     fixed length = 0.0;
-    if (timing != c_transmissionDurationAdd || extra < 0.0) { return extra; }
     if (soundToPlay != null) { length = SoundLengthSync(soundToPlay); }
-    if (length <= 0.0) { return MaxF(extra, 5.0); }
-    return extra;
+    if (length <= 0.0) { return -1.0; }
+    return MaxF(2.5, length + extra + 0.25);
 }
 '''
     wrappers = []
-    def wrap(name, parameters, arguments):
+    def wrap(name, parameters, arguments, voice):
         nonlocal script
         original = name.encode()
         if original + b'(' not in script:
             return
         wrapper = b'SpireDialogue_' + original
         script = script.replace(original + b'(', wrapper + b'(')
-        wrappers.append(b'void ' + wrapper + b'(' + parameters.encode() + b') {\n    ' +
-                        original + b'(' + arguments.encode() + b');\n}\n')
+        wrappers.append(b'void ' + wrapper + b'(' + parameters.encode() + b') {\n'
+                        b'    fixed duration;\n'
+                        b'    if (timing == c_transmissionDurationAdd && extra >= 0.0) {\n'
+                        b'        duration = SpireDialogueDuration(' + voice.encode() + b', extra);\n'
+                        b'        if (duration >= 0.0) {\n'
+                        b'            timing = c_transmissionDurationSet;\n'
+                        b'            extra = duration;\n'
+                        b'        } else { extra = MaxF(extra, 5.0); }\n'
+                        b'    }\n    ' + original + b'(' + arguments.encode() + b');\n}\n')
 
     for library in ('libSwaC', 'libVCMI', 'libNCMI', 'libA3DDD02B'):
         wrap(library + '_gf_SendTransmissionCampaign',
              'unit speaker, string line, int timing, fixed extra, bool wait, int portraitOption, int cue',
-             'speaker, line, timing, SpireDialogueExtra(SoundLink(ConversationDataGetSound(line, true), c_soundIndexAny), timing, extra), wait, portraitOption, cue')
+             'speaker, line, timing, extra, wait, portraitOption, cue',
+             'SoundLink(ConversationDataGetSound(line, true), c_soundIndexAny)')
     wrap('libCamp_gf_SendTransmissionCampaign',
          'unit speaker, soundlink voice, int timing, fixed extra, bool wait',
-         'speaker, voice, timing, SpireDialogueExtra(voice, timing, extra), wait')
+         'speaker, voice, timing, extra, wait', 'voice')
     wrap('libNtve_gf_SendTransmissionSimple',
          'transmissionsource source, int portrait, soundlink voice, fixed extra, int timing, bool wait',
-         'source, portrait, voice, SpireDialogueExtra(voice, timing, extra), timing, wait')
+         'source, portrait, voice, extra, timing, wait', 'voice')
     wrap('TransmissionSendForPlayerSelect',
          'playergroup players, transmissionsource source, int portrait, string actorName, string animation, soundlink voice, text speaker, text subtitle, fixed extra, int timing, bool wait, int player, bool selected',
-         'players, source, portrait, actorName, animation, voice, speaker, subtitle, SpireDialogueExtra(voice, timing, extra), timing, wait, player, selected')
+         'players, source, portrait, actorName, animation, voice, speaker, subtitle, extra, timing, wait, player, selected', 'voice')
     if wrappers:
         include = list(re.finditer(rb'^include "[^"\r\n]+"', script, re.M))[-1]
         script = script[:include.end()] + b'\n' + timing + b''.join(wrappers) + script[include.end():]
@@ -1272,9 +1382,24 @@ def _rooted_tunnel_map_catalog(path):
     </CardLayouts>
   </CUnit>
 '''.encode('ascii'))
-    if b'</Catalog>' in raw:
-        return raw.replace(b'</Catalog>', b''.join(parts) + b'</Catalog>', 1)
-    return raw.replace(b'<Catalog/>', b'<Catalog>' + b''.join(parts) + b'</Catalog>', 1)
+    # The campaign map also resolves the effective worker submenus in this layer.
+    from xml.etree import ElementTree as ET
+
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
+    catalog = ET.fromstring(raw, parser=parser)
+    catalog.extend(ET.fromstring(b'<Catalog>' + b''.join(parts) + b'</Catalog>'))
+    production = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml')
+    address = "CUnit[@id='AP_SISCV']"
+    worker = production.find(address)
+    if worker is None:
+        raise ValueError('Missing the Stukov worker command card')
+    existing = catalog.find(address)
+    if existing is None:
+        catalog.append(worker)
+    else:
+        # Preserve any mission commands, for example quillgor carcass collection.
+        existing.extend(worker)
+    return ET.tostring(catalog, encoding='utf-8', xml_declaration=True)
 
 
 def _source_signature(source):
@@ -1292,9 +1417,12 @@ def _source_signature(source):
                     signature[name] = [stat.st_size, stat.st_mtime_ns]
     files = [source / name for name in sorted(signature)]
     if _has_rooted_tunnel_overlay(source):
-        signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).append('rooted-crawler-tunnel-3')
+        production = _STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml'
+        signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).extend(
+            ('rooted-crawler-tunnel-3', 'stukov-worker-cards-4', _file_digest(production).hex())
+        )
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
-        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-1', 'void-wave-production-13'])
+        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-2', 'void-wave-production-13'])
         if source.stem.lower() in _VOID_TIMED_ASSAULT_MAPS | _VOID_SCRIPTED_DEFENSE_WAVES.keys() | {'ap_in_utter_darkness'}:
             signature['MapScript.galaxy'].append('void-assault-start-policy-1')
         if source.stem.lower() in _VOID_PHASE_ASSAULT_MAPS:
@@ -1326,12 +1454,15 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('campaign-time-stop-1')
     if source.name.lower() == 'ap_domination.sc2map':
         signature['MapScript.galaxy'].append('zagara-timer-below-hud-1')
+    if source.name.lower() == 'ap_phantoms_of_the_void.sc2map':
+        signature['MapScript.galaxy'].append('phantoms-native-duel-hud-1')
     if _hud_assets(source):
         ui = _hud_assets(source)
         tactical = _file_digest(Path(__file__).with_name('slay_tactical_supplies.json')).hex()
         tactical_text = _file_digest(Path(__file__).with_name('slay_tactical_supplies.py')).hex()
+        announcement_code = _file_digest(Path(__file__).with_name('slay_trigger_messages.py')).hex()
         for name in _TACTICAL_STRINGS:
-            signature[name].extend((tactical, tactical_text))
+            signature[name].extend((tactical, tactical_text, announcement_code))
         signature['Base.SC2Data/GameData.xml'].append('tactical-supplies-catalog-3')
         for name, extra in _IMPERIAL_STRINGS.items():
             signature[name].append(_file_digest(ui / 'Imperial' / extra).hex())
@@ -1344,17 +1475,38 @@ def _source_signature(source):
         signature[_MERC_SCV].append('spire-basic-shortcut-2')
         script = 'Base.SC2Data/APRogue.galaxy'
         signature[script].extend([_file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-6-panel-casters",
-                                  'tactical-supplies-script-20', tactical])
+                                  'tactical-supplies-script-20', tactical, announcement_code,
+                                  _file_digest(source / 'enUS.SC2Data/LocalizedData/GameStrings.txt').hex()])
         signature['Base.SC2Data/UI/Layout/DescIndex.SC2Layout'].append('spire-coop-notice')
         signature['Base.SC2Data/UI/FontStyles.SC2Style'].append(_file_digest(ui / 'NoticeStyle.xml').hex())
+        for name in _TACTICAL_STRINGS.keys() | {
+            f'{locale}.SC2Data/LocalizedData/GameHotkeys.txt' for locale in ('enUS', 'zhCN')
+        }:
+            signature[name].extend(('experiment-strings-2', _file_digest(_STUKOV_EXPERIMENTS / name).hex()))
+        signature['Base.SC2Data/GameData.xml'].extend(_experiment_catalog_order(name for name, _ in _trigger_overlay_members(ui)))
+        lab_production = _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()
+        for name in _LAB_UNIT_OVERLAYS:
+            signature[name].extend((lab_production, ','.join(sorted(_LAB_UNIT_OVERLAYS[name]))))
+        signature[_SH_PRODUCTION_BUTTONS].extend(('native-morph-training-time-1', lab_production))
+        signature[_SH_MARINE_REQUIREMENTS].extend(('grafted-plague-1', lab_production))
+        signature[_LAB_WORKER_ABIL].extend((lab_production, 'stukov-construction-orders-5'))
         for name, path in _trigger_overlay_members(ui):
             signature[name] = [path.stat().st_size, _file_digest(path).hex()]
             if path.parent.name == 'slay_tactical_icons' and name.endswith('/' + path.name):
                 signature[name].append('tactical-button-states-1')
+        signature[_EXPERIMENTS_CATALOG + 'LabProduction.xml'].append('filter-map-worker-cards-and-stock')
         signature[_COMBAT_FIXES].append('worker-merge-1')
+        signature[_ROGUE_CATALOG].append(_file_digest(source / _ROYAL_RELICS).hex())
+        signature['Base.SC2Data/GameData/SlayRoyalUnitsB.xml'].append(_file_digest(source / _ROYAL_TRANSPORT).hex())
+        for member in _ROYAL_CARDS:
+            signature[member].extend(('royal-command-cards-4', signature[_ROYAL_EXPANSION][1]))
+        for member in _SHARED_MEMBERS | {_SHARED_CHASSIS}:
+            signature[member].extend(('shared-chassis-1', signature[_SHARED_CHASSIS][1]))
     opening = _opening_base_overlay(source)
     if opening:
-        signature[_PLAYER_UNITS].append('spire-worker-merge-2')
+        signature[_PLAYER_UNITS].append('spire-worker-merge-4')
+        signature[_SI_MARINE_REQUIREMENTS].extend(('grafted-plague-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
+        signature[_EQUIPMENT_FILE].extend(('infested-barracks-stock-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_PLAYER_LIB].append(_file_digest(opening).hex())
     signature['__runtime_format'] = 3
     return files, signature
@@ -1421,6 +1573,322 @@ def _tactical_supplies_script(data):
     return data
 
 
+_STUKOV_EXPERIMENTS = Path(__file__).with_name('slay_stukov_experiments')
+_EXPERIMENTS_CATALOG = 'Base.SC2Data/GameData/SpireStukovExperiments/'
+
+_SHARED_CHASSIS = _EXPERIMENTS_CATALOG + 'ZSharedChassis.xml'
+_SHARED_MEMBERS = {'Base.SC2Data/GameData/' + name + '.xml' for name in (
+    'SlayBugfixes', 'SlayMengsk', 'SlayScavengerTech', 'SlayRoyalUnitsA', 'SlayRoyalUnitsB',
+    'SlayRoyalExpansion', 'StukovHeart/AP_SH_UnitData', 'StukovHeart/AP_SH_ActorData',
+    'SpireStukovExperiments/RosterData', 'SpireStukovExperiments/GraftMatrixUnitData',
+    'SpireStukovExperiments/GraftMatrixActorData',
+)}
+_SHARED_UPGRADES = {'AP_ResourceEfficiencyGhost', 'AP_MultiTaskMAFServosHellion',
+                    *(f'AP_TerranInfantryArmorsLevel{i}' for i in range(1, 4))}
+
+
+def _shared_chassis_catalog(data, name):
+    """Fold same-mod array edits into their owners before SC2 resolves catalog indices."""
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    if name == _SHARED_CHASSIS:
+        for node in list(root):
+            if node.tag in ('CUnit', 'CActorUnit') or node.get('id') in _SHARED_UPGRADES:
+                root.remove(node)
+    else:
+        patch = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/ZSharedChassis.xml')
+        index = {(node.tag, node.get('id')): node for node in root}
+        expansion = name.endswith('/SlayRoyalExpansion.xml')
+        for update in patch.getroot():
+            target = index.get((update.tag, update.get('id')))
+            if target is None:
+                continue
+            for part in update:
+                if part.tag == 'WeaponArray':
+                    target.find('WeaponArray').set('Turret', part.attrib['Turret'])
+                elif part.tag != 'CardLayouts':
+                    if not expansion:
+                        target.append(part)
+                elif not name.endswith(('SlayRoyalUnitsA.xml', 'SlayRoyalUnitsB.xml')):
+                    card = target.find('CardLayouts')
+                    for button in part.findall('LayoutButtons'):
+                        buttons = card.findall('LayoutButtons')
+                        if expansion:
+                            button.set('index', str(max(int(b.attrib['index']) for b in buttons) + 1))
+                        elif 'index' in button.attrib:
+                            old = buttons[int(button.attrib.pop('index'))]
+                            if old.get('Face') != button.get('Face').removeprefix('AP_'):
+                                raise ValueError('Unexpected Viking button on ' + target.attrib['id'])
+                            card.insert(list(card).index(old), button)
+                            card.remove(old)
+                            continue
+                        card.append(button)
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
+_ROYAL_EXPANSION = 'Base.SC2Data/GameData/SlayRoyalExpansion.xml'
+_ROYAL_RELICS = 'Base.SC2Data/GameData/SlayRelicUnits.xml'
+_ROYAL_UNITS = {'Base.SC2Data/GameData/SlayRoyalUnitsA.xml', 'Base.SC2Data/GameData/SlayRoyalUnitsB.xml'}
+_ROYAL_TRANSPORT = 'Base.SC2Data/GameData/SlayRoyalTransport.xml'
+_ROYAL_CARDS = _ROYAL_UNITS | {_ROGUE_CATALOG, _ROYAL_RELICS, _ROYAL_EXPANSION, _ROYAL_TRANSPORT}
+_AIRLIFT_OVERRIDES = {
+    ('CEffectApplyBehavior', 'AP_RG_MedivacMengskLoadAB'),
+    ('CEffectSet', 'AP_RG_MedivacMengskLoadSet'),
+    ('CEffectSet', 'AP_RG_MedivacMengskUnloadSet'),
+    ('CUnit', 'AP_RG_MedivacMengsk'),
+    ('CActorUnit', 'AP_RG_MedivacMengsk'),
+}
+
+
+def _royal_command_cards(data, name, source):
+    """Keep one command card source per chassis, including the two relic commands."""
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    if name == _ROYAL_TRANSPORT:
+        for node in list(root):
+            if (node.tag, node.get('id')) in _AIRLIFT_OVERRIDES:
+                root.remove(node)
+    elif name == _ROYAL_EXPANSION:
+        for unit in root.findall('CUnit'):
+            if unit.get('id', '').startswith('AP_') and unit.find('CardLayouts') is not None:
+                root.remove(unit)
+    else:
+        src = Path(__file__).with_name('slay_royal_guard') / 'expansion' / _ROYAL_EXPANSION
+        cards = ET.fromstring(_shared_chassis_catalog(src.read_bytes(), _ROYAL_EXPANSION))
+        overrides = {u.get('id'): u for u in cards.findall('CUnit') if u.find('CardLayouts') is not None}
+        # The first record also needs the later relic file's abilities, including
+        # the move command for transporting a deployed Shock Division tank.
+        relics = {}
+        if name == _ROGUE_CATALOG:
+            relics = {u.get('id'): u for u in ET.parse(source / _ROYAL_RELICS).findall('CUnit')}
+        for unit in root.findall('CUnit'):
+            link = unit.get('id')
+            overlay = overrides.get(link)
+            if overlay is None:
+                continue
+            if name == _ROYAL_RELICS and link not in (
+                    'AP_GhostMengskResourceEfficiency', 'AP_SiegeTankMengskSiegedTransportable'):
+                root.remove(unit)
+                continue
+            for card in unit.findall('CardLayouts'):
+                unit.remove(card)
+            if link in relics:
+                owned = {a.get('Link') for a in unit.findall('AbilArray')}
+                unit.extend(a for a in relics[link].findall('AbilArray') if a.get('Link') not in owned)
+            unit.extend(overlay)
+        if name.endswith('/SlayRoyalUnitsB.xml'):
+            transport = ET.parse(source / _ROYAL_TRANSPORT)
+            for tag, link in sorted(_AIRLIFT_OVERRIDES):
+                query = f"{tag}[@id='{link}']"
+                target, patch = root.find(query), transport.find(query)
+                if target is None or patch is None:
+                    raise ValueError('Missing Royal Guard airlift data: ' + link)
+                for entry in patch:
+                    if entry.tag == 'ValidatorArray':
+                        target.find("ValidatorArray[@index='0']").set('value', entry.attrib['value'])
+                    else:
+                        target.append(entry)
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
+_LAB_UNIT_OVERLAYS = {
+    'Base.SC2Data/GameData/SlayRelicUnits.xml': {'AP_SIBarracks', 'AP_SIFactory', 'AP_SIStarport'},
+    'Base.SC2Data/GameData/StukovHeart/AP_SH_UnitData.xml': {
+        'AP_SH_SIBarracks', 'AP_SH_InfestedGoliath', 'AP_SH_SIFactory', 'AP_SH_SIStarport',
+        'AP_SH_SICivilianStructure', 'AP_SH_SIArmory', 'AP_SH_SIEngineeringBay',
+        'AP_SH_SICommandCenter', 'AP_SH_SupplyDepot',
+    },
+    'Base.SC2Data/GameData/PlayerSummons/UnitData.xml': {'AP_InfestedStukov'},
+}
+_SH_PRODUCTION_BUTTONS = 'Base.SC2Data/GameData/StukovHeart/AP_SH_ButtonData.xml'
+_SH_MARINE_REQUIREMENTS = 'Base.SC2Data/GameData/StukovHeart/AP_SH_RequirementData.xml'
+_SI_MARINE_REQUIREMENTS = 'Base.SC2Data/GameData/RequirementData.xml'
+_MARINE_GATES = {
+    _SH_MARINE_REQUIREMENTS: 'AP_SH_HavePlaguebringerStrain',
+    _SI_MARINE_REQUIREMENTS: 'AP_HaveSIPlaguedMunitions',
+}
+_LAB_WORKER_ABIL = 'Base.SC2Data/GameData/StukovHeart/AP_SH_AbilData.xml'
+
+
+def _experiment_catalog_order(members):
+    # Production faces inherit icons from these catalogs. SC2 skips children
+    # whose parents have not been loaded yet, even if the parent loads later.
+    return sorted((m for m in members if m.startswith(_EXPERIMENTS_CATALOG)),
+                  key=lambda m: (not m.endswith('ButtonData.xml'), m))
+
+
+def _merge_experiment_strings(data, extra):
+    # Replace native keys in place of shipping competing definitions to SC2.
+    extra = extra.removeprefix(b'\xef\xbb\xbf')
+    keys = {line.partition(b'=')[0] for line in extra.splitlines() if b'=' in line}
+    bom = b'\xef\xbb\xbf' if data.startswith(b'\xef\xbb\xbf') else b''
+    base = [line for line in data[len(bom):].splitlines()
+            if line.partition(b'=')[0] not in keys]
+    return bom + b'\n'.join(base) + b'\n' + extra
+
+
+def _stukov_lab_units(data, name):
+    from xml.etree import ElementTree as ET
+
+    tree = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    patch = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml')
+    for unit_id in sorted(_LAB_UNIT_OVERLAYS[name]):
+        unit = tree.find(f"CUnit[@id='{unit_id}']")
+        update = patch.find(f"CUnit[@id='{unit_id}']")
+        if unit is None or update is None:
+            raise ValueError(f'Missing lab unit edit for {unit_id}')
+        for item in update:
+            if item.tag not in {'AbilArray', 'WeaponArray'}:
+                continue
+            index = item.get('index')
+            if unit.find(f"{item.tag}[@index='{index}']") is not None:
+                raise ValueError(f'Lab {item.tag} slot is already used: {unit_id}[{index}]')
+            unit.append(item)
+        for behavior in update.findall('BehaviorArray'):
+            link = behavior.get('Link')
+            if unit.find(f"BehaviorArray[@Link='{link}']") is None:
+                unit.append(behavior)
+        for card_update in update.findall('CardLayouts'):
+            index = card_update.get('index')
+            card = unit.find(f"CardLayouts[@index='{index}']")
+            if card is None:
+                raise ValueError(f'Missing lab command card {unit_id}[{index}]')
+            for button_update in card_update.findall('LayoutButtons'):
+                index = button_update.get('index')
+                button = card.find(f"LayoutButtons[@index='{index}']")
+                if button is None:
+                    card.append(button_update)
+                else:
+                    button.attrib.update(button_update.attrib)
+    return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
+
+
+def _stukov_train_button(entry):
+    return entry.tag == 'CButton' and entry.get('id', '').startswith('AP_SH_') and entry.find('TooltipTimeOverrideAbilCmd') is not None
+
+
+def _stukov_train_tooltips(data):
+    from xml.etree import ElementTree as ET
+
+    tree = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    for entry in ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').getroot():
+        if not _stukov_train_button(entry):
+            continue
+        face = entry.get('id')
+        original = tree.find(f"CButton[@id='{face}']")
+        if original is None:
+            raise ValueError(f'Missing production button: {face}')
+        for item in entry:
+            selector = item.tag
+            if 'index' in item.attrib:
+                selector += f"[@index='{item.get('index')}']"
+            old = original.find(selector)
+            if old is not None:
+                original.remove(old)
+            original.append(item)
+    return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
+
+
+def _stukov_marine_gate(data, member):
+    # The engine can keep the old Show/Use nodes when this is left to a
+    # second CRequirement entry. Bind both paths in the owning catalog.
+    from xml.etree import ElementTree as ET
+
+    tree = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    path = f"CRequirement[@id='{_MARINE_GATES[member]}']"
+    original = tree.find(path)
+    patch = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').find(path)
+    if original is None or patch is None:
+        raise ValueError(f'Missing Stukov marine requirement: {path}')
+    for node in original.findall('NodeArray'):
+        original.remove(node)
+    original.extend(patch.findall('NodeArray'))
+    return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
+
+
+def _stukov_marine_stock(data, ability_id):
+    # The editable component and the late experiment catalog may define the
+    # same train command. Patch the original charge without touching its
+    # requirements, egg, effect, costs or autocast flags.
+    from xml.etree import ElementTree as ET
+
+    path = f"CAbilTrain[@id='{ability_id}']/InfoArray[@index='Train1']/Charge"
+    patch = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').find(path)
+    tree = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    stock = tree.find(path)
+    if stock is None or patch is None:
+        raise ValueError(f'Missing Stukov marine stock definition: {ability_id}')
+    for field in patch:
+        current = stock.find(field.tag)
+        if current is None:
+            stock.append(field)
+        else:
+            current.attrib.update(field.attrib)
+    return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
+
+
+def _stukov_lab_build(data):
+    from xml.etree import ElementTree as ET
+
+    tree = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    patch = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml')
+    # Keep the train command and card on the same face. The emerging
+    # cocoon retains its own button and supplies the morph duration.
+    for train, slot, face in (
+        ('AP_SH_InfestedBarracksTrain', 'Train1', 'SpireExperiment_TrainInfestedMarine'),
+        ('AP_SH_InfestedFactoryTrain', 'Train4', 'SpireExperiment_TrainAberration'),
+    ):
+        button = tree.find(f"CAbilTrain[@id='{train}']/InfoArray[@index='{slot}']/Button")
+        if button is None:
+            raise ValueError(f'Missing Stukov training command: {train},{slot}')
+        button.set('DefaultButtonFace', face)
+    ability = "CAbilBuild[@id='AP_SH_InfestedBuildSCV']"
+    worker = tree.find(ability)
+    build = patch.find(ability + "/InfoArray[@index='Build24']")
+    if worker is None or build is None or worker.find("InfoArray[@index='Build24']") is not None:
+        raise ValueError('Expected a free slot for the Stukov wild compound')
+    worker.append(build)
+    ghost = tree.find("CAbilTrain[@id='AP_SH_SummonInfestedMercenaries']/InfoArray[@index='Train4']/Button")
+    if ghost is not None:
+        ghost.set("State", "Suppressed")
+    depot = worker.find("InfoArray[@index='Build2']")
+    depot_patch = patch.find(ability + "/InfoArray[@index='Build2']")
+    if depot is None or depot_patch is None or depot.get("Unit") or depot.find("Button[@State='Suppressed']") is None:
+        raise ValueError('Expected a reserved Stukov supply depot order')
+    depot.attrib.update(depot_patch.attrib)
+    depot.find('Button').attrib.update(depot_patch.find('Button').attrib)
+    refinery = worker.find("InfoArray[@index='Build19']/Button")
+    refinery_patch = patch.find(ability + "/InfoArray[@index='Build19']/Button")
+    if refinery is None or refinery_patch is None:
+        raise ValueError('Missing the Stukov automated refinery order')
+    refinery.attrib.update(refinery_patch.attrib)
+    nest = worker.find("InfoArray[@index='Build21']/Button")
+    if nest is None:
+        raise ValueError('Missing the Stukov scourge nest order')
+    nest.set('State', 'Suppressed')
+    nest.set('Requirements', 'AP_SH_ProductsDisabledRequirement')
+    bunker = worker.find("InfoArray[@index='Build7']/Button")
+    if bunker is None:
+        raise ValueError('Missing the Stukov infested bunker order')
+    bunker.set('Requirements', 'SpireExperiment_BuildInfestedBunker')
+    return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
+
+
+def _stukov_worker_cards(data):
+    from xml.etree import ElementTree as ET
+
+    root = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    unit = root.find("CUnit[@id='AP_SISCV']")
+    basic = unit.find("CardLayouts[@index='1']")
+    advanced = unit.find("CardLayouts[@index='2']")
+    for button in list(basic.findall('LayoutButtons')):
+        if button.get('AbilCmd', '').startswith('AP_SIAdvancedBuild,'):
+            basic.remove(button)
+    for button in list(advanced.findall("LayoutButtons[@AbilCmd='AP_SH_InfestedBuildSCV,Build21']")):
+        advanced.remove(button)
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
 def _trigger_overlay_members(ui):
     bundled = Path(__file__).resolve().parent
     yield 'Base.SC2Data/Scripts/SpireTacticalSupplies.galaxy', bundled / 'SpireTacticalSupplies.galaxy'
@@ -1436,16 +1904,31 @@ def _trigger_overlay_members(ui):
     yield 'Base.SC2Data/Scripts/SpireVoidCurse.galaxy', bundled / 'SpireVoidCurse.galaxy'
     yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
     yield 'Base.SC2Data/GameData/SpireVoidLegion.xml', bundled / 'SpireVoidLegion.xml'
-    for name in ('APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy'):
+    for name in ('APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy',
+                 'APRogueStukov.galaxy'):
         yield f'Base.SC2Data/Scripts/{name}', bundled / name
     for name in ('SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
         yield f'Base.SC2Data/GameData/{name}', bundled / name
     for folder, name in (('expansion', 'SlayRoyalExpansion.xml'), ('units_b', 'SlayRoyalUnitsB.xml')):
         member = f'Base.SC2Data/GameData/{name}'
         yield member, bundled / 'slay_royal_guard' / folder / member
-    native = Path(__file__).with_name('slay_stukov_heart') / 'runtime'
-    for member in ('Base.SC2Data/GameData/SlayStukovHeartRuntime.xml', 'Base.SC2Data/Scripts/SlayStukovHeart.galaxy'):
+    heart = bundled / 'slay_stukov_heart'
+    yield 'Base.SC2Data/Scripts/APStukovHeartProducts.galaxy', heart / 'integration/APStukovHeartProducts.galaxy'
+    native = heart / 'runtime'
+    for member in (
+        'Base.SC2Data/UI/Layout/APRogueSHRallyHud.SC2Layout',
+        'Base.SC2Data/GameData/SlayStukovHeartRuntime.xml',
+        'Base.SC2Data/Scripts/SlayStukovHeart.galaxy',
+        'Base.SC2Data/Scripts/SlayStukovHeartTalents.galaxy',
+    ):
         yield member, native / member
+    for path in sorted((_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts').glob('*.galaxy')):
+        yield 'Base.SC2Data/Scripts/' + path.name, path
+    for path in sorted((_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData').glob('*.xml')):
+        yield _EXPERIMENTS_CATALOG + path.name, path
+    for path in sorted((_STUKOV_EXPERIMENTS / 'Assets').rglob('*')):
+        if path.is_file():
+            yield 'Base.SC2Assets/' + path.relative_to(_STUKOV_EXPERIMENTS).as_posix(), path
     for name in ('APRogueMengsk.galaxy','APRogueImperial.galaxy','SlayMengsk.xml'):
         folder = 'Scripts' if name.endswith('.galaxy') else 'GameData'
         yield f'Base.SC2Data/{folder}/{name}', ui / 'Imperial' / name
@@ -1661,6 +2144,10 @@ def _compiled_document(source, target, *, clean=False):
                     timer_script = _domination_timers(local_source.read_bytes())
                     local_source = work / 'Domination.galaxy'
                     local_source.write_bytes(timer_script)
+                if source.name.lower() == 'ap_phantoms_of_the_void.sc2map' and name == 'MapScript.galaxy':
+                    duel_script = _phantoms_duel_hud(local_source.read_bytes())
+                    local_source = work / 'PhantomsDuelHud.galaxy'
+                    local_source.write_bytes(duel_script)
                 if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'} and name == 'MapScript.galaxy':
                     script = _fix_side_objective_script(local_source.read_text('utf-8'), source.name.lower())
                     local_source = work / 'SideObjectives.galaxy'
@@ -1690,7 +2177,10 @@ def _compiled_document(source, target, *, clean=False):
                     local_source.write_bytes(data)
                 if ui and name in _TACTICAL_STRINGS:
                     from slay_tactical_supplies import game_strings
-                    data = local_source.read_bytes().rstrip(b'\r\n') + b'\n' + game_strings(_TACTICAL_STRINGS[name])
+                    from slay_trigger_messages import game_strings as announce_strings
+                    locale = _TACTICAL_STRINGS[name]
+                    data = announce_strings(local_source.read_bytes(), locale) + game_strings(locale)
+                    data = _merge_experiment_strings(data, (_STUKOV_EXPERIMENTS / name).read_bytes())
                     local_source = work / f'{_TACTICAL_STRINGS[name]}-TacticalStrings.txt'
                     local_source.write_bytes(data)
                 if ui and name == 'Base.SC2Data/GameData.xml':
@@ -1699,11 +2189,45 @@ def _compiled_document(source, target, *, clean=False):
                     if data.count(closing) != 1:
                         raise ValueError('Invalid tactical supplies GameData index')
                     local_source = work / 'TacticalGameData.xml'
-                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + closing))
+                    experiments = b''.join(
+                        f'    <Catalog path="{member.removeprefix("Base.SC2Data/")}"/>\n'.encode('utf-8')
+                        for member in _experiment_catalog_order(members)
+                    )
+                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + experiments + closing))
                 if ui and name.endswith('/LocalizedData/GameHotkeys.txt'):
                     data = _battle_hotkeys(local_source.read_bytes())
+                    extra = _STUKOV_EXPERIMENTS / name
+                    if extra.is_file():
+                        data = _merge_experiment_strings(data, extra.read_bytes())
                     local_source = work / f'{name[:4]}-GameHotkeys.txt'
                     local_source.write_bytes(data)
+                if ui and name in _LAB_UNIT_OVERLAYS:
+                    data = _stukov_lab_units(local_source.read_bytes(), name)
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data)
+                if ui and name == _SH_PRODUCTION_BUTTONS:
+                    data = _stukov_train_tooltips(local_source.read_bytes())
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data)
+                if (ui and name == _SH_MARINE_REQUIREMENTS) or (name == _SI_MARINE_REQUIREMENTS and _opening_base_overlay(source)):
+                    data = _stukov_marine_gate(local_source.read_bytes(), name)
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data)
+                if ui and name == _LAB_WORKER_ABIL:
+                    data = _stukov_lab_build(local_source.read_bytes())
+                    data = _stukov_marine_stock(data, 'AP_SH_InfestedBarracksTrain')
+                    local_source = work / local_source.name
+                    local_source.write_bytes(data)
+                if ui and name == _EXPERIMENTS_CATALOG + 'LabProduction.xml':
+                    from xml.etree import ElementTree as ET
+
+                    catalog = ET.parse(local_source).getroot()
+                    for entry in list(catalog):
+                        if (entry.tag in {'CUnit', 'CAbilBuild'} or _stukov_train_button(entry) or entry.get('id') in _MARINE_GATES.values()
+                                or entry.get('id') in {'AP_SH_InfestedBarracksTrain', 'AP_SIBarracksTrain'}):
+                            catalog.remove(entry)
+                    local_source = work / 'LabProduction.xml'
+                    local_source.write_bytes(ET.tostring(catalog, encoding='utf-8', xml_declaration=True))
                 if ui and name in (_ROGUE_CATALOG,_COMBAT_FIXES):
                     data = _worker_merge_catalog(local_source.read_bytes(), members[_COMBAT_FIXES].read_bytes(), name == _ROGUE_CATALOG)
                     local_source = work / local_source.name
@@ -1722,6 +2246,10 @@ def _compiled_document(source, target, *, clean=False):
                     end = data.index(b'/>', start) + 2
                     data = data[:end] + b'\n            ' + _IRON_NEST_CARD + data[end:]
                     local_source.write_bytes(data.replace(anchor, anchor + b' Requirements="SpireBasicMercShortcut"'))
+                if name == _EQUIPMENT_FILE and _opening_base_overlay(source):
+                    data = _stukov_marine_stock(local_source.read_bytes(), 'AP_SIBarracksTrain')
+                    local_source = work / 'PlayerAbilData.xml'
+                    local_source.write_bytes(data)
                 if name == _PLAYER_UNITS and _opening_base_overlay(source):
                     data = local_source.read_bytes()
                     start = data.index(b'<CUnit id="AP_SCV">')
@@ -1740,7 +2268,7 @@ def _compiled_document(source, target, *, clean=False):
                     unit = unit.replace(ability, b'<AbilArray Link="SpireIronNestConstruction"/>\n        ' + ability)
                     unit = unit.replace(cards, cards + b'\n            ' + _IRON_NEST_CARD)
                     local_source = work / 'ImperialWorker.xml'
-                    local_source.write_bytes(data[:start] + unit + data[end:])
+                    local_source.write_bytes(_stukov_worker_cards(data[:start] + unit + data[end:]))
                 if name == _PLAYER_LIB and _opening_base_overlay(source):
                     data = local_source.read_bytes()
                     anchor = b'        if ((lp_desiredFaction == "Terr") && (UnitGetType(lp_townHall) != "AP_CommandCenter")) {'
@@ -1750,7 +2278,9 @@ def _compiled_document(source, target, *, clean=False):
                     local_source = work / 'ImperialPlayer.galaxy'
                     local_source.write_bytes(data.replace(anchor, opening + b' else ' + anchor.lstrip()))
                 if ui and name == 'Base.SC2Data/APRogue.galaxy':
-                    data = _commander_starting_halls(local_source.read_bytes())
+                    from slay_trigger_messages import localize_script
+                    english = (source / 'enUS.SC2Data/LocalizedData/GameStrings.txt').read_text('utf-8-sig')
+                    data = localize_script(_commander_starting_halls(local_source.read_bytes()), english)
                     data = _tactical_supplies_script(data)
                     casters = b'    if (unitType == "SpireImperialCaster" || unitType == "APRogueImperialEdictCaster" || unitType == "AP_SoACaster" || unitType == "AP_SoAAutonomousCaster") { return false; }\n'
                     structural_filter = b'bool APRG_IsSlayStructureEffectEligibleType(string unitType) {\n'
@@ -1784,6 +2314,14 @@ def _compiled_document(source, target, *, clean=False):
                         raise ValueError('Invalid UI document: ' + name)
                     local_source = work / local_source.name
                     local_source.write_bytes(data.replace(closing, extra + b'\n' + closing))
+                if ui and (name == _SHARED_CHASSIS or name in _SHARED_MEMBERS):
+                    data = _shared_chassis_catalog(local_source.read_bytes(), name)
+                    local_source = work / ('Shared-' + Path(name).name)
+                    local_source.write_bytes(data)
+                if ui and name in _ROYAL_CARDS:
+                    data = _royal_command_cards(local_source.read_bytes(), name, source)
+                    local_source = work / ('Royal-' + Path(name).name)
+                    local_source.write_bytes(data)
                 if name in {'DocumentInfo', 'DocumentHeader'}:
                     data = local_source.read_bytes()
                     local_source = work / (name + '.runtime')

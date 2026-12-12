@@ -1,0 +1,1087 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CWeaponLegacy id="SpireExperiment_SEIonCannons">
+        <EditorCategories value="Race:Protoss"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-groundweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEIonCannonsU"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Light,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="4"/>
+        <Range value="7"/>
+        <Arc value="4.9987"/>
+        <ArcSlop value="0"/>
+        <Period value="1.1"/>
+        <Effect value="SpireExperiment_SEIonCannons2"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPhaseDisruptorsAntiAir">
+        <EditorCategories value="Race:Protoss"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-airweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPhaseDisruptors"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.45"/>
+        <Effect value="SpireExperiment_SEPhaseDisruptors"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPhaseDisruptorsAntiGround">
+        <EditorCategories value="Race:Protoss"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-airweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPhaseDisruptors"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.45"/>
+        <Effect value="SpireExperiment_SEPhaseDisruptors"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEAcidSprayAshWormBroodLord">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-airattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEAshWormDamageAshWormBroodLord"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6.5"/>
+        <Period value="0.9"/>
+        <DamagePoint value="0.25"/>
+        <Effect value="SpireExperiment_SEAshWormLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEKaiserBladesAshWormBattlecruiser">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEUltraliskKaiserBladesDamageAshWormUltralisk"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEUltraliskKaiserBlades2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELightingBlast">
+        <EditorCategories value="Race:Protoss"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-airweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SELightningBlastDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="6"/>
+        <TeleportResetRange value="0"/>
+        <Cost>
+            <Cooldown Location="Unit"/>
+        </Cost>
+        <Period value="0.9"/>
+        <Effect value="SpireExperiment_SELightningBlastImpactSet"/>
+        <AllowedMovement value="Slowing"/>
+        <RandomDelayMax value="0.1875"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SE90mmCannonsSiegeTankPhoenix">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="7"/>
+        <Period value="1.04"/>
+        <AllowedMovement value="Moving"/>
+        <Effect value="SpireExperiment_SE90mmCannonsSiegeTankPhoenix"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEBacklashRocketsBansheePhoenix">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEBacklashRocketsUBansheePhoenix"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="6"/>
+        <Range value="6"/>
+        <Marker>
+            <MatchFlags index="Id" value="1"/>
+        </Marker>
+        <Period value="1.25"/>
+        <Effect value="SpireExperiment_SEBacklashRockets23"/>
+        <LegacyOptions index="KeepChanneling" value="1"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SECrucioShockCannonSiegeTankPhoenix">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <Options index="DisplayCooldown" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECrucioShockCannonDummySiegeTankPhoenix"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="13"/>
+        <MinimumRange value="2"/>
+        <Period value="3"/>
+        <PreswingBetweenAttacks value="3"/>
+        <Effect value="SpireExperiment_SECrucioShockCannonSwitch5"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEAntiGravityCannon">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <Options index="DisplayCooldown" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEAntiGravityCannonBlast"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="13"/>
+        <MinimumRange value="2"/>
+        <Period value="15"/>
+        <Backswing value="3"/>
+        <Effect value="SpireExperiment_SEAntiGravityCannonImpactSA"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEMatriarchClawsMatriarchInfestor">
+        <Effect value="SpireExperiment_SEMatriarchClawsMatriarchInfestor"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-meleeattacks-level0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="1"/>
+        <Period value="0.696"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEMatriarchClawsMatriarchSwarmHost">
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-meleeattacks-level0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="1"/>
+        <Period value="0.696"/>
+        <Effect value="SpireExperiment_SEMatriarchClawsMatriarchSwarmHost"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEMatriarchClawsMatriarchPhoenix">
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-meleeattacks-level0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="1"/>
+        <Period value="0.696"/>
+        <Effect value="SpireExperiment_SEMatriarchClawsMatriarchPhoenix"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPrimalLocustMelee">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Hidden" value="1"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPrimalLocustMeleeDamage"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="10"/>
+        <Range value="0.5"/>
+        <Marker Link="Weapon/Locust"/>
+        <Cost>
+            <Cooldown Link="Weapon/Locust"/>
+        </Cost>
+        <Period value="1.3"/>
+        <DamagePoint value="0.2666"/>
+        <Effect value="SpireExperiment_SEPrimalLocustMeleeDamage"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostHighTemplar">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0.083"/>
+        <Backswing value="1.167"/>
+        <Effect value="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostHighTemplar"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostSentry">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEDisruptionBeamDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0.083"/>
+        <Backswing value="1.167"/>
+        <Effect value="SpireExperiment_SEDisruptionBeamCP"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabDartMitoscarabRavager">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabDamageMitoscarabRavager"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabDartMitoscarabMutalisk">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabDamageMitoscarabMutalisk"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabLM3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabDartMitoscarabHighTemplar">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-groundweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPsionicShockwaveDamage"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEPsionicShockwaveDamage"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGrenadesMarauderAdept">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPunisherGrenadesUMarauderAdept"/>
+        <TargetFilters value="Ground,Visible;Light,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEPunisherGrenadesLM4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEGlaiveCannon">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-groundweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEGlaiveCannonU"/>
+        <TargetFilters value="Ground,Visible;Armored,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEGlaiveCannonLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGrenadesMarauderZealot">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPunisherGrenadesUMarauderZealot"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEPunisherGrenadesCP"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMarineAdept">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMarineDamageMarineAdept"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="0.8608"/>
+        <DamagePoint value="0.25"/>
+        <Backswing value="0.75"/>
+        <Effect value="SpireExperiment_SEInfestedMarineDamageMarineAdept"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabSmallDart2">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabSmallDamage2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="0.7"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabSmallLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabSmallDart3">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabSmallDamage3"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="0.9"/>
+        <DamagePoint value="0"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabSmallLM3"/>
+        <ArcSlop value="45"/>
+        <LegacyOptions index="NoDeceleration" value="1"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabSmallDart4">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabSmallDamage4"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1.35"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabSmallLM4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedQuillgorMelee2">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage2"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="1"/>
+        <Period value="1"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorDamage2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedQuillgorMelee3">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Hidden" value="1"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage3"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorDamage3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedQuillgorMelee4">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Hidden" value="1"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage4"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorDamage4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedQuillgorMelee5">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Hidden" value="1"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage5"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorDamage5"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELanzerTorpedoesVikingHighTemplar">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SELanzerTorpedoesDamageVikingHighTemplar"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="2"/>
+        <Effect value="SpireExperiment_SELanzerTorpedoes4"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELanzerTorpedoesVikingSentry">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SELanzerTorpedoesDamageVikingSentry"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="2"/>
+        <Effect value="SpireExperiment_SELanzerTorpedoes5"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SENapalmSprayHellbatAdept">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedHellbatAttackDamageHellbatAdept"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="2"/>
+        <Period value="1.9"/>
+        <Effect value="SpireExperiment_SEInfestedHellbatAttackSet5"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SENapalmSprayHellbatZealot">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedHellbatAttackDamageHellbatZealot"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="2"/>
+        <Period value="1.9"/>
+        <Effect value="SpireExperiment_SEInfestedHellbatAttackSet6"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPustulantSmashAberrationScantipede">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPustulantSmashDamageAberrationScantipede"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1.5"/>
+        <Period value="1.2"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEAberrationScantipedeParasiticSet2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPustulantSmashAberrationMitoscarab">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPustulantSmashDamageAberrationMitoscarab"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1.5"/>
+        <Period value="1.2"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEPustulantSmashDamageAberrationMitoscarab"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SERavasaurWeaponRavasaurInfestor">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SERavasaurDamageRavasaurInfestor"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="3"/>
+        <Effect value="SpireExperiment_SERavasaurLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SERavasaurWeaponRavasaurSwarmHost">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SERavasaurDamageRavasaurSwarmHost"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="3"/>
+        <Effect value="SpireExperiment_SERavasaurLM3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SERavasaurWeaponRavasaurImmortal">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SERavasaurDamageRavasaurImmortal"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="7.5"/>
+        <Period value="3"/>
+        <Effect value="SpireExperiment_SERavasaurLM4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEScantipedeParasiticScantipedeMutalisk">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEScantipedeParasiticDamageScantipedeMutalisk"/>
+        <DisplayAttackCount value="1"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="2"/>
+        <DamagePoint value="0.5"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEScantipedeParasiticLM3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEScantipedeParasiticScantipedeRavager">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEScantipedeParasiticDamageScantipedeRavager"/>
+        <DisplayAttackCount value="1"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="2"/>
+        <DamagePoint value="0.5"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEScantipedeParasiticLM4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEScantipedeParasiticSmall3">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-airattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEScantipedeParasiticSmallDamage3"/>
+        <DisplayAttackCount value="1"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="2"/>
+        <Effect value="SpireExperiment_SECorrosiveBileCPLeft22"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEJavelinMissileLaunchersThorBroodlord">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEJavelinMissileLaunchersDamageThorBroodlord"/>
+        <DisplayAttackCount value="4"/>
+        <TargetFilters value="Air,Visible;Ground,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="10"/>
+        <Arc value="5.625"/>
+        <Period value="3"/>
+        <Effect value="SpireExperiment_SEJavelinMissileLaunchersPersistent3"/>
+        <LegacyOptions index="KeepChanneling" value="1"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEKaiserBladesBattlecruiserUltraliskLanded">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEUltraliskKaiserBladesDamageBattlecruiserUltraliskLanded"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1"/>
+        <Period value="1"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEUltraliskKaiserBlades"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEATALaserBatteryBattlecruiserBroodlord">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEATALaserBatteryUBattlecruiserBroodlord"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="6"/>
+        <Period value="0.225"/>
+        <Effect value="SpireExperiment_SEATALaserBatteryLM2"/>
+        <AllowedMovement value="Slowing"/>
+        <RandomDelayMax value="0.1875"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEATALaserBatteryBattlecruiserUltralisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEATALaserBatteryUBattlecruiserUltralisk"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="6"/>
+        <Period value="0.225"/>
+        <Effect value="SpireExperiment_SEATALaserBatteryLM3"/>
+        <AllowedMovement value="Slowing"/>
+        <RandomDelayMax value="0.1875"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEATSLaserBatteryBattlecruiserBroodlord">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEATSLaserBatteryUBattlecruiserBroodlord"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="6"/>
+        <Period value="0.225"/>
+        <Effect value="SpireExperiment_SEATSAttackSwitch"/>
+        <AllowedMovement value="Slowing"/>
+        <RandomDelayMax value="0.1875"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_AutoTurret2">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-hisecautotracking.dds"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="0.8"/>
+        <Effect value="SpireExperiment_AutoTurret2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SE90mmCannonsSiegeTankInfestor">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="Hidden" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SE90mmCannons3"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="7"/>
+        <Arc value="360"/>
+        <Period value="5"/>
+        <Effect value="SpireExperiment_SE90mmCannonsRangeDummy"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEATSLaserBatteryBattlecruiserUltralisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEATSLaserBatteryUBattlecruiserUltralisk"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="6"/>
+        <Period value="0.225"/>
+        <Effect value="SpireExperiment_SEATSLaserBatteryLM3"/>
+        <AllowedMovement value="Slowing"/>
+        <RandomDelayMax value="0.1875"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_LocustFlying2">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_LocustFlyingDamage2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="10"/>
+        <Range value="2"/>
+        <Period value="1.2"/>
+        <DamagePoint value="0.2666"/>
+        <Effect value="SpireExperiment_LocustFlyingLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEBacklashRocketsBansheeSwarmHost">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEBacklashRocketsUBansheeSwarmHost"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="6"/>
+        <Range value="6"/>
+        <Marker>
+            <MatchFlags index="Id" value="1"/>
+        </Marker>
+        <Period value="1.375"/>
+        <Effect value="SpireExperiment_SEBacklashRockets"/>
+        <LegacyOptions index="KeepChanneling" value="1"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEBacklashRocketsBansheeInfestor">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEBacklashRocketsUBansheeInfestor"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="6"/>
+        <Range value="6"/>
+        <Marker>
+            <MatchFlags index="Id" value="1"/>
+        </Marker>
+        <Period value="1.25"/>
+        <Effect value="SpireExperiment_SEBacklashRockets22"/>
+        <LegacyOptions index="KeepChanneling" value="1"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SECrucioShockCannonSiegeTankInfestor">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="DisplayCooldown" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECrucioShockCannonDummySiegeTankInfestor"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="13"/>
+        <MinimumRange value="2"/>
+        <Period value="3"/>
+        <Effect value="SpireExperiment_SECrucioShockCannonSwitch3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELanzerTorpedoesAberrationViking">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SELanzerTorpedoesDamageAberrationViking"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="2"/>
+        <Effect value="SpireExperiment_SELanzerTorpedoes3"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEFusionClawSCVZergling">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SEFusionClawSCVZergling"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEFusionCutter2">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEFusionCutter3"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1.5"/>
+        <Effect value="SpireExperiment_SEFusionCutter3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedClawsCivilianZergling">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedCivilianDamageCivilianZergling"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1.05"/>
+        <DamagePoint value="0.2666"/>
+        <Effect value="SpireExperiment_SEInfestedCivilianDamageCivilianZergling"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedClawsCivilianLarva">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedCivilianDamageCivilianLarva"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1.2"/>
+        <DamagePoint value="0.2666"/>
+        <Effect value="SpireExperiment_SEInfestedCivilianDamageCivilianLarva"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELanzerTorpedoesVikingMutalisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SELanzerTorpedoesDamageVikingMutalisk"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="2"/>
+        <Effect value="SpireExperiment_SELanzerTorpedoes2"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponStrafe id="SpireExperiment_SELanzerTorpedoesVikingRavager">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECorrosiveStrikeDamageVikingRavager"/>
+        <DisplayAttackCount value="5"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="3.5"/>
+        <Arc value="360"/>
+        <Period value="1.8"/>
+        <Effect value="SpireExperiment_SECorrosiveStrikeCP"/>
+    </CWeaponStrafe>
+    <CWeaponLegacy id="SpireExperiment_SENeosteelClaws">
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedBunkerUprootedMeleeDamage2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="1.5"/>
+        <Period value="1.72"/>
+        <DamagePoint value="0.25"/>
+        <Effect value="SpireExperiment_SEInfestedBunkerUprootedMeleeDamage2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostMutalisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0.083"/>
+        <Backswing value="1.167"/>
+        <Effect value="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostMutalisk"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostRavager">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0.083"/>
+        <Backswing value="1.167"/>
+        <Effect value="SpireExperiment_SECorrosiveShotLMGhostRavager"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SENapalmSprayHellbatQueen">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedHellbatAttackDamageHellbatQueen"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="2"/>
+        <Period value="1.9"/>
+        <Effect value="SpireExperiment_SEInfestedHellbatAttackSet2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGrenadesMarauderBaneling">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPunisherGrenadesUMarauderBaneling"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEPunisherGrenadesLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedGrenadesMarauderQueen">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPunisherGrenadesUMarauderQueen"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Period value="1.5"/>
+        <DamagePoint value="0"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEPunisherGrenadesLM3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SENapalmSprayHellbatBaneling">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedHellbatAttackDamageHellbatBaneling"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="2"/>
+        <Period value="1.9"/>
+        <Effect value="SpireExperiment_SEInfestedHellbatAttackSet3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_NeedleBurstHellbatHydralisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SENeedleBurstDamageHellbatHydralisk"/>
+        <DisplayAttackCount value="7"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="3"/>
+        <Period value="1.5"/>
+        <Effect value="SpireExperiment_SEInfestedHellbatAttackSet4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPustulantSmashAberrationGhost">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPustulantSmashDamageAberrationGhost"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1.5"/>
+        <Period value="1.2"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEPustulantSmashDamageAberrationGhost"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPustulantSmashAberrationViking">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPustulantSmashDamageAberrationViking"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1.5"/>
+        <Period value="1.2"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEPustulantSmashDamageAberrationViking"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEPustulantSmashAberrationCyclone">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEPustulantSmashDamageAberrationCyclone"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="1.5"/>
+        <Marker>
+            <MatchFlags index="Id" value="1"/>
+        </Marker>
+        <Period value="1.2"/>
+        <DamagePoint value="0.3332"/>
+        <Effect value="SpireExperiment_SEPustulantSmashSet"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SESharpBeakKarakQueen">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SESharpBeakDamageKarakQueen"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0"/>
+        <Effect value="SpireExperiment_SESharpBeakPersistent2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SESharpBeakKarakHydralisk">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SENeedleSpinesDamageKarakHydralisk"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="7"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0"/>
+        <Effect value="SpireExperiment_SESharpBeakPersistent4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SESharpBeakKarakBaneling">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SESharpBeakDamageKarakBaneling"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0"/>
+        <Effect value="SpireExperiment_SESharpBeakPersistentBaneling"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEThorsHammerThorBroodlord">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEThorsHammerDamageThorBroodlord"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="7"/>
+        <Period value="1.28"/>
+        <DamagePoint value="0.831"/>
+        <Backswing value="0.25"/>
+        <Effect value="SpireExperiment_SEThorsHammer3"/>
+        <LegacyOptions index="KeepChanneling" value="1"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETwinGatlingCannonVikingHighTemplar">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SETwinGatlingCannonsVikingHighTemplar"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Arc value="5.625"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SETwinGatlingCannonSet"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETwinGatlingCannonVikingSentry">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SETwinGatlingCannonsVikingSentry"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Arc value="5.625"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SETwinGatlingCannonsVikingSentry"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETwinGatlingCannonVikingMutalisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEWurmSprayDamageVikingMutalisk"/>
+        <DisplayAttackCount value="4"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Arc value="5.625"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SEWurmSpray"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SECorrosiveGatlingVikingRavager">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECorrosiveGatlingDamageVikingRavager"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="8"/>
+        <Arc value="5.625"/>
+        <Period value="0.25"/>
+        <Effect value="SpireExperiment_SECorrosiveGatlingCP"/>
+        <RandomDelayMin value="0"/>
+        <RandomDelayMax value="0"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETyphoonMissilePodCycloneHighTemplar">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-protoss-groundweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECycloneAttackWeaponDamageCycloneHighTemplar"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="0.9"/>
+        <Effect value="SpireExperiment_SECycloneAttackWeaponLaunchMissileSwitch4"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETyphoonMissilePodCycloneSentry">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECycloneAttackWeaponDamageCycloneSentry"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SECycloneAttackWeaponLaunchMissileSwitch5"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETyphoonMissilePodCycloneMutalisk">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEWurmSprayDamageCycloneMutalisk"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="0.4"/>
+        <Effect value="SpireExperiment_SECycloneAttackWeaponLaunchMissileSwitch2"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETyphoonMissilePodCycloneRavager">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECycloneAttackWeaponDamageCycloneRavager"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Range value="9"/>
+        <Period value="1.1"/>
+        <Effect value="SpireExperiment_SECycloneAttackWeaponLaunchMissileSwitch3"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMarineQueen">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMarineDamageMarineQueen"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="0.8608"/>
+        <DamagePoint value="0.25"/>
+        <Backswing value="0.75"/>
+        <Effect value="SpireExperiment_SEInfestedMarineDamageMarineQueen"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMarineBaneling">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMarineDamageMarineBaneling"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="0.8608"/>
+        <DamagePoint value="0.25"/>
+        <Backswing value="0.75"/>
+        <Effect value="SpireExperiment_SEInfestedMarineDamageMarineBaneling"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEVenomousQuill3">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage3"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="4"/>
+        <MinimumRange value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorLM3"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEVenomousQuill4">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage4"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="4"/>
+        <MinimumRange value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorLM4"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEVenomousQuill5">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage5"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="4"/>
+        <MinimumRange value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorLM5"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SIInfestedMarine232">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_InfestedMarineStimedAttackDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="7"/>
+        <Arc value="360"/>
+        <Period value="0.8608"/>
+        <DamagePoint value="0.25"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_InfestedMarineStimedAttackSet"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMarineHydralisk">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-infantryweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SENeedleSpinesDamageMarineHydralisk"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="7.5"/>
+        <Range value="6"/>
+        <Period value="0.8608"/>
+        <DamagePoint value="0.25"/>
+        <Backswing value="0.75"/>
+        <Effect value="SpireExperiment_SENeedleSpinesLaunchMissileMarineHydralisk"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELongboltMissile">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-hisecautotracking.dds"/>
+        <DisplayEffect value="SpireExperiment_SELongboltMissileU"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="7"/>
+        <RangeSlop value="0"/>
+        <Period value="0.8608"/>
+        <Effect value="SpireExperiment_SELongboltMissile"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEScantipedeParasiticScantipedeSentry">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-dehaka-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEScantipedeParasiticDamageScantipedeSentry"/>
+        <DisplayAttackCount value="1"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="2"/>
+        <DamagePoint value="0.5"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEScantipedeParasiticLM2"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SILiberatorSwarmFormPermanent">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="Hidden" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SILiberatorSwarmFormPermanentDamageSplash"/>
+        <DisplayAttackCount value="5"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="0.25"/>
+        <Effect value="SpireExperiment_SILiberatorSwarmFormPermanentDummySet"/>
+        <RandomDelayMax value="0"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_VolatileBurst2">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Hidden" value="1"/>
+        <Options index="Melee" value="1"/>
+        <Options index="LinkedCooldown" value="0"/>
+        <Icon value="Assets\Textures\btn-ability-zerg-explode.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquireFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.25"/>
+        <Period value="0.833"/>
+        <DamagePoint value="0"/>
+        <LegacyOptions index="NoDeceleration" value="1"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_YetiClaws2">
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.5"/>
+        <Period value="0.696"/>
+        <Effect value="SpireExperiment_YetiClaws2"/>
+    </CWeaponLegacy>
+</Catalog>

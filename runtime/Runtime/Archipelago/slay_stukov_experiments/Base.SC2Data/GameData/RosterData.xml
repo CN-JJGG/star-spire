@@ -1,0 +1,3350 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CAbilEffectTarget id="SpireExperiment_SEAshWormBurrowMove">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Cost>
+            <Cooldown TimeUse="30"/>
+        </Cost>
+        <Range value="500"/>
+        <CastIntroTime value="1"/>
+        <FinishTime value="1"/>
+        <UninterruptibleArray index="Cast" value="1"/>
+        <UninterruptibleArray index="Channel" value="1"/>
+        <UninterruptibleArray index="Finish" value="1"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AshWormBurrowMove"/>
+    </CAbilEffectTarget>
+    <CAbilMorph id="SpireExperiment_SEAssaultMode">
+        <AbilSetId value="AssaultMode"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="AssaultMode">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="IgnorePlacement" value="0"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedAssaultViking" CollideRange="3.75" RandomDelayMax="0.5">
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="2.34"/>
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.533"/>
+                <DurationArray index="Duration" value="1.2"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Duration" value="2.34"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_SEFighterMode">
+        <AbilSetId value="FighterMode"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="FighterMode" Requirements="UseFighterMode">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <Flags index="IgnoreFacing" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedFighterViking" RandomDelayMax="0.5">
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="2.333"/>
+            </SectionArray>
+            <SectionArray index="Collide">
+                <DurationArray index="Delay" value="1.5"/>
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.6"/>
+                <DurationArray index="Duration" value="0.85"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Duration" value="2.333"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_SEInfestedQuillgorDeath">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="Ultralisk"/>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="RallyReset" value="1"/>
+        <Flags index="SuppressMovement" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedQuillgorCorpse">
+            <SectionArray index="Stats">
+                <EffectArray index="Finish" value="PostMorphHeal"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_SEInfestedQuillgorMeaty">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="Ultralisk"/>
+        <Flags index="Automatic" value="1"/>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="RallyReset" value="1"/>
+        <Flags index="SuppressMovement" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedQuillgorMeat">
+            <SectionArray index="Stats">
+                <EffectArray index="Finish" value="MediumTastyCorpseSet"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilAugment id="SpireExperiment_SERaptorCharge">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="HotSRaptorCharge"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AbilCmd value="attack,Execute"/>
+        <TargetType value="UnitOrPoint"/>
+        <Cost>
+            <Cooldown Link="HotSRaptorChargeHotSRaptorCharge2HotSRaptorChargeSERaptorCharge" Location="Unit" TimeUse="2"/>
+        </Cost>
+        <Effect value="SpireExperiment_SERaptorLeap"/>
+        <AutoCastValidatorArray value="CasterNotHoldingPosition"/>
+    </CAbilAugment>
+    <CActorAction id="SpireExperiment_SEAshWormAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEAshWormDamage" effectLaunch="SpireExperiment_SEAshWormLM">
+        <LaunchAttachQuery Methods="AMFilterWeapon01"/>
+        <LaunchAssets Sound="SpireExperiment_Corruptor_AttackLaunch2"/>
+        <ImpactMap index="None" Sound="SpireExperiment_Corruptor_AttackImpact2"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEAshWormAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEAshWormWeapon"/>
+    <CActorModel id="SpireExperiment_SEAshWormBase" parent="ModelAddition">
+        <On Terms="ActorCreation" Send="AnimPlay Unburrow Unburrow 0 0.000000 0.000000 2.000000 AsDuration"/>
+        <On Terms="Signal.*.Burrowing" Send="RefClear ::Host"/>
+        <On Terms="Signal.*.Burrowing" Send="AnimPlay Burrow Burrow 0 0.000000 0.000000 2.000000 AsDuration"/>
+        <On Terms="AnimDone; AnimName Burrow" Send="Destroy"/>
+        <On Terms="UnitDeath.SpireExperiment_SEInfestedAshWorm" Send="Destroy"/>
+        <HostSiteOps Ops="SOpForwardNorth SOpShadow"/>
+        <Model value="SpireExperiment_SEYagdraBase"/>
+        <AutoScaleFactor value="0.500000"/>
+    </CActorModel>
+    <CActorMissile id="SpireExperiment_SECycloneMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEInfestedCycloneMissile">
+        <Model value="SpireExperiment_SECycloneMissile"/>
+    </CActorMissile>
+    <CActorAction id="SpireExperiment_SECycloneWeaponAttackLeft" parent="GenericAttack" effectImpact="SpireExperiment_SECycloneAttackWeaponDamage" effectLaunch="SpireExperiment_SECycloneAttackWeaponLaunchMissileLeft">
+        <LaunchAttachQuery Methods="Weapon 1"/>
+        <LaunchAssets Model="SpireExperiment_SECycloneMissileLaunch" Sound="SpireExperiment_Cyclone_Missile_Launch2"/>
+        <Missile value="SpireExperiment_SECycloneMissile"/>
+        <ImpactMap index="None" Model="SpireExperiment_SECycloneMissileImpact" Sound="SpireExperiment_Cyclone_Missile_Impact2"/>
+        <ImpactPhysics Name="90mmCannonImpact" MatchKeys="Basic" Physics="SiegeTankAttackForce"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_SECycloneWeaponAttackRight" parent="GenericAttack" effectImpact="SpireExperiment_SECycloneAttackWeaponDamage" effectLaunch="SpireExperiment_SECycloneAttackWeaponLaunchMissileRight">
+        <LaunchAttachQuery Methods="Weapon 2"/>
+        <LaunchAssets Model="SpireExperiment_SECycloneMissileLaunch" Sound="SpireExperiment_Cyclone_Missile_Launch2"/>
+        <Missile value="SpireExperiment_SECycloneMissile"/>
+        <ImpactMap index="None" Model="SpireExperiment_SECycloneMissileImpact" Sound="SpireExperiment_Cyclone_Missile_Impact2"/>
+        <ImpactPhysics Name="90mmCannonImpact" MatchKeys="Basic" Physics="SiegeTankAttackForce"/>
+    </CActorAction>
+    <CActorUnit id="SpireExperiment_SEInfestedAshWorm" parent="GenericUnitCritter" unitName="SpireExperiment_SEInfestedAshWorm">
+        <Macros value="BuildingFlattenTerrainMacro"/>
+        <On Terms="ActorCreation" Send="Create SpireExperiment_SEAshWormBase"/>
+        <On Terms="WeaponStart.SpireExperiment_SEAcidSpray.AttackStart" Send="AnimPlay Attack Attack 0 0.250000 0.250000 0.800000 AsDuration"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceCastStart" Send="AnimPlay Spell Burrow"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceCastStart" Send="Create SpireExperiment_SEAshWormBurrowDownEffects"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceCastStart" Send="Create BurrowDownUltralisk"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceCastStart" Target="SpireExperiment_SEAshWormBase" Send="Signal Burrowing"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceFinishStart" Send="AnimPlay Spell Unburrow"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceFinishStart" Send="Create SpireExperiment_SEAshWormBurrowUpEffects"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceFinishStart" Send="Create SpireExperiment_SEAshWormBase"/>
+        <On Terms="Abil.SpireExperiment_SEAshWormBurrowMove.SourceFinishStart" Send="Create BurrowUpLarge"/>
+        <Model value="SpireExperiment_SEAshWorm"/>
+        <BuildModel value="SpireExperiment_SENydusRumble"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEAshWormDeath" SoundLink="SpireExperiment_AshWorm_Death2"/>
+        <DeathArray index="Fire" ModelLink="SpireExperiment_SEAshWormDeathFire" SoundLink="SpireExperiment_Uni_DeathFXFire3"/>
+        <DeathArray index="UnderConstruction" ModelLink="ZergBuildingDeath" SoundLink="SpireExperiment_Zerg_ExplosionLarge2"/>
+        <DeathActorModelLow value="UnitDeathModel"/>
+        <PlacementModel value="SpireExperiment_SEAshWorm"/>
+        <PlacementSound value="SpireExperiment_Zerg_BuildingPlacement2"/>
+        <PlacementActorModel value="ZergPlacementModel"/>
+        <PlaceholderActorModel value="ZergPlacementModel"/>
+        <PortraitModel value="SpireExperiment_SEAshWormPortrait"/>
+        <BarOffset value="220"/>
+        <BarWidth value="85"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Zerg-NydusDestroyer.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\Wireframe-Zerg-NydusDestroyer.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <MinimapIcon value="Assets\Textures\ui_minimap_icon_nydusdragon.dds"/>
+        <NameOffset value="70"/>
+        <SoundArray index="Birth" value=""/>
+        <SoundArray index="Ready" value="SpireExperiment_NydusWorm_Ready2"/>
+        <SoundArray index="What" value="SpireExperiment_NydusWorm_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_NydusWorm_What2"/>
+        <SoundArray index="Attack" value="SpireExperiment_AshWorm_Attack2"/>
+        <SoundArray index="Construction" value="SpireExperiment_Zerg_BuildingMorphWhat2"/>
+        <StatusBarGroups index="Owner" value="1"/>
+        <StatusBarGroups index="Allied" value="1"/>
+        <StatusBarGroups index="Enemy" value="1"/>
+        <StatusBarGroups index="All" value="1"/>
+        <UnitFlags index="ShowBlobShadow" value="0"/>
+        <UnitIcon value="Assets\Textures\Wireframe-Zerg-NydusDestroyer.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Zerg-NydusDestroyer.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedAssaultViking" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedAssaultViking">
+        <Aliases value="_UnitMedium"/>
+        <Macros value="UnloadDropAnim"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <Macros value="PhysicsDeathsSwarmGround"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedAssaultViking" Send="Create"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedAssaultViking" Target="FlyerHelperSplat" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultViking" Send="Destroy"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Ready"/>
+        <On Terms="WeaponStart.*.AttackStart; WeaponTargetElevation GE 20.000000" Send="AnimBracketStart Attack Attack,Superior"/>
+        <On Terms="WeaponStart.*.AttackStart; WeaponTargetElevation LE -20.000000" Send="AnimBracketStart Attack Attack,Inferior"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="WeaponStop.*.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Ready"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="AnimClear Visor 0.000000"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Viking_Land"/>
+        <Model value="SpireExperiment_SEVikingAssault"/>
+        <BuildModel value="SpireExperiment_SEVikingAssault"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEVikingAssaultDeath" SoundLink="SpireExperiment_Viking_Explode2"/>
+        <DeathArray index="Blast" AnimProps="Death,Blast" ModelLink="SpireExperiment_SEVikingAssaultDeath"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEVikingAssaultDeathRagdoll" Name="RagdollBasic">
+            <BodySquibs Name="Basic" Model="TerranSquibDeathRagdoll"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollSiegeTank" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollNuke" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollFire" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollAcid" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollBaneling" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollUltraUnburrow" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDPRH" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDOI" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollMidair" InheritsFrom="RagdollBasic"/>
+        <PlacementModel value="SpireExperiment_SEVikingAssault"/>
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait"/>
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="1.000000"/>
+            <RangeDown value="1.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleLarge"/>
+        </TerrainSquibs>
+        <WalkAnimMoveSpeed value="2.5468"/>
+        <AbilSoundArray AbilCmd="SpireExperiment_SEFighterMode,255" Sound="SpireExperiment_Viking_FighterModeVO2"/>
+        <BarOffset value="70"/>
+        <BarWidth value="70"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Assault.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-vikingassault.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds"/>
+        <SoundArray index="Ready" value="SpireExperiment_Viking_Ready2"/>
+        <SoundArray index="Help" value="SpireExperiment_Viking_Help2"/>
+        <SoundArray index="What" value="SpireExperiment_Viking_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_Viking_Yes2"/>
+        <SoundArray index="Attack" value="SpireExperiment_Viking_Attack2"/>
+        <SoundArray index="Pissed" value="SpireExperiment_Viking_Pissed2"/>
+        <UnitFlags index="StandAnimBirthVariation" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-vikingassault.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Assault.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedCyclone" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedCyclone">
+        <Aliases value="_UnitLarge"/>
+        <Macros value="UnloadDropAnim"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <Macros value="PhysicsDeathsSwarmGround"/>
+        <Macros value="PhysicsDeathsVoidGround"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Cyclone_Land"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Cyclone_Land2"/>
+        <On Terms="ActorCreation" Send="StatusSet CoverOn 0"/>
+        <On Terms="Abil.attack.ReadyStart; IsStatus CoverOn 0" Send="AnimBracketStart Cover Cover,Start Cover Cover,End"/>
+        <On Terms="Abil.attack.ReadyStart; IsStatus CoverOn 0" Send="StatusSet CoverOn 1"/>
+        <On Terms="Abil.attack.ReadyStart" Send="TimerKill CoverDelay"/>
+        <On Terms="Abil.attack.ReadyStart" Send="TimerSet 3.000000 CoverDelay"/>
+        <On Terms="WeaponStart.*.AttackStart; IsStatus CoverOn 0" Send="AnimBracketStart Cover Cover,Start Cover Cover,End"/>
+        <On Terms="WeaponStart.*.AttackStart; IsStatus CoverOn 0" Send="StatusSet CoverOn 1"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="TimerKill CoverDelay"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="TimerSet 3.000000 CoverDelay"/>
+        <On Terms="TurretTarget.SpireExperiment_SECycloneWeaponTurret.Set" Target="SpireExperiment_SECycloneWeaponTurretLookAt" Send="LookAtEngage"/>
+        <On Terms="TurretTarget.SpireExperiment_SECycloneWeaponTurret.Clear" Target="SpireExperiment_SECycloneWeaponTurretLookAt" Send="LookAtDisengage"/>
+        <On Terms="TimerExpired; TimerName CoverDelay" Send="AnimBracketStop Cover"/>
+        <On Terms="TimerExpired; TimerName CoverDelay" Send="StatusSet CoverOn 0"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <LookAtPriorityList value="SpireExperiment_SECycloneWeaponTurretLookAt"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedCycloneDeath" SoundLink="SpireExperiment_WarHound_Explode2"/>
+        <DeathCustoms ActorModel="SpireExperiment_CycloneDeathRagdoll" ModelLink="SpireExperiment_SECycloneDeathRagdoll" Name="RagdollBasic">
+            <BodySquibs Name="BloodReduced"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollSiegeTank" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollNuke" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollFire" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollAcid" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollBaneling" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollUltraUnburrow" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDPRH" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDOI" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollMidair" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms ActorModel="SpineCrawlerHurlDeathRagdollBloodPrevent" ModelLink="SpireExperiment_SECycloneDeathRagdoll" Name="RagdollSpineCrawlerHurl">
+            <BodySquibs Name="None"/>
+        </DeathCustoms>
+        <PortraitModel value="SpireExperiment_SECyclonePortrait"/>
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="1.000000"/>
+            <RangeDown value="1.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleSiegeTank"/>
+        </TerrainSquibs>
+        <BarOffset value="75"/>
+        <BarWidth value="75"/>
+        <ErrorArray Error="CantSeeBuildLocation" Sound="UI_GenericError" GroupSound="UI_GenericError"/>
+        <ErrorArray Error="CantSeeLandLocation" Sound="UI_GenericError" GroupSound="UI_GenericError"/>
+        <ErrorArray Error="CantBuildLocationInvalid" Sound="UI_GenericError" GroupSound="UI_GenericError"/>
+        <ErrorArray Error="CantLandLocationInvalid" Sound="UI_GenericError" GroupSound="UI_GenericError"/>
+        <ErrorArray Error="CouldntReachTarget" Sound="UI_GenericError" GroupSound="UI_GenericError"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-terran-cyclone.dds"/>
+        </GroupIcon>
+        <GroupSoundArray index="What" value="SiegeTank_GroupWhat"/>
+        <GroupSoundArray index="Yes" value="SiegeTank_GroupYes"/>
+        <GroupSoundArray index="Attack" value="SiegeTank_GroupAttack"/>
+        <GroupSoundArray index="Board" value="SiegeTank_GroupBoard"/>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-warhound.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-vehicleplatinglevel0.dds"/>
+        <SoundArray index="Birth" value="SiegeTank_Birth"/>
+        <SoundArray index="Ready" value="SpireExperiment_Cyclone_Ready2"/>
+        <SoundArray index="Help" value="SpireExperiment_Cyclone_Help2"/>
+        <SoundArray index="What" value="SpireExperiment_Cyclone_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_Cyclone_Yes2"/>
+        <SoundArray index="Attack" value="SpireExperiment_Cyclone_Attack2"/>
+        <SoundArray index="Pissed" value="SpireExperiment_Cyclone_Pissed2"/>
+        <SoundArray index="Movement" value="SpireExperiment_Cyclone_Move_Start2"/>
+        <SoundArray index="Turning" value="SiegeTank_Turning"/>
+        <SoundArray index="Board" value="SiegeTank_Board"/>
+        <SoundArray index="Click" value="SiegeTank_Click"/>
+        <SoundArray index="ClickError" value="SiegeTank_ClickError"/>
+        <SoundArray index="Highlight" value="SiegeTank_Highlight"/>
+        <UnitFlags index="StandAnimBirthVariation" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-cyclone.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-terran-cyclone.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SEInfestedCyclone"/>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedHellbat" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedHellbat">
+        <Aliases value="_UnitMedium"/>
+        <Macros value="UnloadDropAnim"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <Macros value="PhysicsDeathsSwarmGround"/>
+        <On Terms="Behavior.HellionTankReady.On" Send="AnimBracketStart CoverA Cover,A,Start Cover,A Cover,A,End"/>
+        <On Terms="Behavior.HellionTankReady.Off" Send="AnimBracketStop CoverA"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimPlay CoverB Cover,B PlayForever"/>
+        <On Terms="WeaponStop.*.AttackStop" Send="AnimClear CoverB"/>
+        <On Terms="UnitMovementUpdate.*.Walk" Send="TimerSet 0.250000 KillBeam"/>
+        <On Terms="Abil.attack.ReadyStop" Send="TimerSet 0.250000 KillBeam"/>
+        <On Terms="TimerExpired; TimerName KillBeam" Target="HellionAttackBeam" Send="Destroy"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="AnimPlay Visor Morph,Stand PlayForever 0.000000"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Hellion_Land"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedHellbatDeath" SoundLink="Hellion_Explode"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedHellbatDeathRagdoll" Name="RagdollBasic">
+            <BodySquibs Name="Basic" Model="TerranSquibDeathRagdoll"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollSiegeTank" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollNuke" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollFire" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollAcid" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollBaneling" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollUltraUnburrow" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDPRH" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDOI" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollMidair" InheritsFrom="RagdollBasic"/>
+        <PortraitActor value="HellionPortrait"/>
+        <PortraitModel value="SpireExperiment_SEInfestedHellbatPortrait"/>
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="1.000000"/>
+            <RangeDown value="1.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleLarge"/>
+        </TerrainSquibs>
+        <WalkAnimMoveSpeed value="2.25"/>
+        <BarOffset value="50"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-HellionTankEx1.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-hellionbattlemode.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-vehicleplatinglevel0.dds"/>
+        <SoundArray index="Ready" value="HellionTank_Ready"/>
+        <SoundArray index="Help" value="HellionTank_Help"/>
+        <SoundArray index="What" value="HellionTank_What"/>
+        <SoundArray index="Yes" value="HellionTank_Yes"/>
+        <SoundArray index="Attack" value="HellionTank_Attack"/>
+        <SoundArray index="Pissed" value="HellionTank_Pissed"/>
+        <SoundArray index="Movement" value="HellionTank_Movement"/>
+        <UnitFlags index="StandAnimBirthVariation" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-hellionbattlemode.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-HellionTankEx1.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SEInfestedHellbat"/>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedKarak" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedKarak">
+        <On Terms="Effect.HotSRaptorLeapLM.Start" Send="AnimBracketStart Jump IGNORE Jump Jump,End"/>
+        <On Terms="Effect.HotSRaptorLeapRemove.Start" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.LeapingCritterJump.Launch" Send="AnimBracketStart Jump Jump,Start Jump Jump,End"/>
+        <On Terms="Behavior.LeapingCritterJump.LandDown" Send="TimerSet 0.075000 LandDownDelay"/>
+        <On Terms="TimerExpired; TimerName LandDownDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.LeapingCritterJump.LandUp" Send="TimerSet 0.075000 LandUpDelay"/>
+        <On Terms="TimerExpired; TimerName LandUpDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimBracketStop Jump"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedKarakDeath" SoundLink="SpireExperiment_Zerg_ExplosionSmall3"/>
+        <PortraitModel value="SpireExperiment_SEInfestedKarakPortrait"/>
+        <WalkAnimMoveSpeed value="2"/>
+        <BarOffset value="40"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-critter-karakmale.dds"/>
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-dehaka-groundcarapace-level0.dds"/>
+        <SoundArray index="What" value="SpireExperiment_Karak_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_Karak_What2"/>
+        <SoundArray index="Attack" value="SpireExperiment_Karak_What2"/>
+        <UnitIcon value="Assets\Textures\Wireframe-critter-karakmale.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-critter-karakmale.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SEInfestedKarak"/>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEInfestedKarakAttack" parent="GenericAttack" effectAttack="SpireExperiment_SESharpBeakDamage">
+        <ImpactAttachQuery Methods="AMFilterTargetVolumes"/>
+        <ImpactMap index="None" Sound="SpireExperiment_Hydralisk_MeleeAttackLaunch2"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorUnit id="SpireExperiment_SEInfestedMatriarch" parent="GenericUnitStandard" unitName="SpireExperiment_SEInfestedMatriarch">
+        <Aliases value="_UnitLarge"/>
+        <On Terms="Behavior.ParasiticInvasion.On" Send="$Spell"/>
+        <On Terms="UnitMovementUpdate.*.Walk" Send="AnimClear Spell"/>
+        <On Terms="Abil.SpireExperiment_SEMatriarchLeap.SourcePrepStart" Send="AnimClear Spell"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimClear Spell"/>
+        <On Terms="Abil.SpireExperiment_SEMatriarchLeap.SourcePrepStart" Send="AnimBracketStart Jump Jump,Start Jump IGNORE 0 1.000000 AsDuration"/>
+        <On Terms="Effect.SpireExperiment_SEInfestedMatriarchLeapSearch.Start" Send="AnimBracketStop Jump"/>
+        <On Terms="Effect.SpireExperiment_SEInfestedMatriarchLeapSearch.Start" Send="AnimPlay JumpEnd Jump,End 0 0.250000 0.250000 1.000000 AsDuration"/>
+        <On Terms="UnitMovementUpdate.*.Walk; AnimPlaying JumpEnd" Send="AnimClear JumpEnd"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.Launch" Send="AnimBracketStart Jump Jump,Start Jump Jump,End 0 1.000000 AsDuration"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.Launch" Send="AnimBlendTimeApply"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.Launch" Send="StatusSet JumpState 1"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.LandDown" Send="AnimBlendTimeApply"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.LandDown" Send="TimerSet 0.200000 LandDownDelay"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.LandDown" Send="StatusSet JumpState 0"/>
+        <On Terms="TimerExpired; TimerName LandDownDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.LandUp" Send="AnimBlendTimeApply"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.LandUp" Send="TimerSet 0.100000 LandUpDelay"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.LandUp" Send="StatusSet JumpState 0"/>
+        <On Terms="TimerExpired; TimerName LandUpDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="ActorCreation" Send="StatusSet SoundState 0"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.Launch; IsStatus SoundState 0" Send="Create SnowBeast_Attack"/>
+        <On Terms="Behavior.SpireExperiment_SEMatriarchJump.Launch; IsStatus SoundState 0" Send="StatusSet SoundState 1"/>
+        <On Terms="Abil.attack.ReadyStart; IsStatus SoundState 0" Send="Create SnowBeast_Attack"/>
+        <On Terms="Abil.attack.ReadyStart; IsStatus SoundState 0" Send="StatusSet SoundState 1"/>
+        <Scale value="1.250000"/>
+        <EventDataSound Name="SnowBeastAttack" Actor="UnitSound" Sound="SnowBeast_AttackImpact"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEMatriarchSnowBeastDeath" SoundLink="SpireExperiment_Zerg_ExplosionSmall4" VoiceLink="SpireExperiment_GiantYeti_Death2"/>
+        <DeathArray index="Disintegrate" ModelLink="SpireExperiment_SEMatriarchSnowBeastDeathAcid" SoundLink="SpireExperiment_Uni_DeathFXAcid3"/>
+        <PortraitModel value="SpireExperiment_SEYetiMommaPortrait"/>
+        <WalkAnimMoveSpeed value="2.25"/>
+        <BarOffset value="80"/>
+        <BarWidth value="102"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Critter-MatriarchSnowBeast.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\Wireframe-Critter-MatriarchSnowBeast.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <NameOffset value="60"/>
+        <SoundArray index="Birth" value="SpireExperiment_GiantYeti_Attack2"/>
+        <SoundArray index="Ready" value="SpireExperiment_GiantYeti_Attack2"/>
+        <SoundArray index="Help" value="SpireExperiment_GiantYeti_Attack2"/>
+        <SoundArray index="What" value="SpireExperiment_GiantYeti_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_GiantYeti_Attack2"/>
+        <SoundArray index="Attack" value="SpireExperiment_GiantYeti_Attack2"/>
+        <SoundArray index="Pissed" value="SpireExperiment_GiantYeti_Attack2"/>
+        <UnitIcon value="Assets\Textures\Wireframe-Critter-MatriarchSnowBeast.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Critter-MatriarchSnowBeast.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SEInfestedMatriarch"/>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedMitoscarab" parent="MitosaurusDefault" unitName="SpireExperiment_SEInfestedMitoscarab">
+        <Aliases value="_UnitLarge"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.On" Send="ModelSwap MitosaurusASplitWeapon"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="ModelSwap SpireExperiment_SEInfestedMitoscarab"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="Create MitosaurusEggExplodeA"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="TextureSelectById TerrorzorDiffuse"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="TextureSelectById TerrorzorEmissive"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedMitoscarabDeath"/>
+        <DeathActorModel value="SpireExperiment_SEInfestedMitoscarabDeath"/>
+        <PortraitModel value="SpireExperiment_SEInfestedMitoscarabPortrait"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <Model value="SpireExperiment_SEInfestedMitoscarab"/>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEInfestedMitoscarabAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEInfestedMitoscarabDamage" effectLaunch="SpireExperiment_SEInfestedMitoscarabLM">
+        <LaunchAssets Sound="Mitosaurus_AttackLaunch"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactMap index="None" Sound="Zergling_AttackImpact"/>
+        <ShieldFlashType value="None"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEInfestedMitoscarabAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEInfestedMitoscarabWeapon"/>
+    <CActorModel id="SpireExperiment_SEInfestedMitoscarabDeath" parent="UnitDeathModel">
+        <CopySource value="SpireExperiment_SEInfestedMitoscarab"/>
+        <Inherits index="BaseModelScale" value="0"/>
+        <AcceptedTransfers index="Textures" value="1"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary SOpShadow"/>
+    </CActorModel>
+    <CActorUnit id="SpireExperiment_SEInfestedMitoscarabSmall" parent="MitosaurusDefault" unitName="SpireExperiment_SEMitoscarabSmall">
+        <Aliases value="_UnitMedium"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.On" Send="ModelSwap SpireExperiment_SEInfestedMitoscarabSplitWeapon"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="ModelSwap SpireExperiment_SEInfestedMitoscarabSmall"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="Create MitosaurusEggExplodeB"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="TextureSelectById TerrorzorDiffuse"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedMitoscarabEgg.Off" Send="TextureSelectById TerrorzorEmissive"/>
+        <Model value="SpireExperiment_SEInfestedMitoscarabSmall"/>
+        <BuildModel value="SpireExperiment_SEInfestedMitoscarabSmall"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedMitoscarabDeath"/>
+        <DeathActorModel value="SpireExperiment_SEInfestedMitoscarabSmallDeath"/>
+        <PlacementModel value="SpireExperiment_SEInfestedMitoscarabSmall"/>
+        <PortraitModel value="SpireExperiment_SEInfestedMitoscarabPortrait"/>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SEInfestedMitoscarabSmall"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEInfestedMitoscarabSmallAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEInfestedMitoscarabSmallDamage" effectLaunch="SpireExperiment_SEInfestedMitoscarabSmallLM">
+        <LaunchAssets Sound="Mitosaurus_AttackLaunch"/>
+        <Missile value="SpireExperiment_SEInfestedMitoscarabSmallAttackMissile2"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactMap index="None" Sound="Zergling_AttackImpact"/>
+        <ShieldFlashType value="None"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEInfestedMitoscarabSmallAttackMissile2" parent="GenericAttackMissile" unitName="SpireExperiment_SEInfestedMitoscarabSmallWeapon"/>
+    <CActorModel id="SpireExperiment_SEInfestedMitoscarabSmallDeath" parent="UnitDeathModel">
+        <CopySource value="SpireExperiment_SEInfestedMitoscarabSmall"/>
+        <Inherits index="BaseModelScale" value="0"/>
+        <AcceptedTransfers index="Textures" value="1"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary SOpShadow"/>
+    </CActorModel>
+    <CActorAction id="SpireExperiment_SEInfestedMitoscarabSplit" parent="GenericAttack" effectImpact="SpireExperiment_SEInfestedMitoscarabSplitImpactSet" effectLaunch="SpireExperiment_SEInfestedMitoscarabSplitLM">
+        <ImpactSiteOps Ops="SOpAttachOriginStationary"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEInfestedMitoscarabSplitWeaponImpact" Sound="Zergling_AttackImpact"/>
+        <ShieldFlashType value="None"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEInfestedMitoscarabSplitMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEInfestedMitoscarabSplitWeapon"/>
+    <CActorUnit id="SpireExperiment_SEInfestedQuillgor" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedQuillgor">
+        <Aliases value="_UnitHuge"/>
+        <Macros value="ZergBurrowStandardAnimMacro"/>
+        <Macros value="ZergMediumBurrowEffects"/>
+        <Macros value="UnloadDropAnim"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Ready"/>
+        <On Terms="WeaponStart.SpireExperiment_SEInfestedQuillgorMelee.AttackStart" Send="AnimPlay Attack Cover,Attack"/>
+        <On Terms="WeaponStart.SpireExperiment_SEVenomousQuill.AttackStart" Send="AnimPlay Attack Attack"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Ready"/>
+        <On Terms="AbilMorph.SpireExperiment_SEInfestedQuillgorDeath.Start" Send="Destroy"/>
+        <On Terms="UnitMovementUpdate.*.Walk; AnimPlaying Attack" Send="AnimClear Attack"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedQuillgorDeath" SoundLink="SpireExperiment_BodyHit_Explosion2"/>
+        <PortraitModel value="SpireExperiment_SEPortraitQuillgor"/>
+        <WalkAnimMoveSpeed value="2.086"/>
+        <BarOffset value="80"/>
+        <BarWidth value="96"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Critter-SpaceCow.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\Wireframe-Critter-SpaceCow.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <UnitIcon value="Assets\Textures\Wireframe-Critter-SpaceCow.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Critter-SpaceCow.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SEInfestedQuillgor"/>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEInfestedQuillgorAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEQuillgorDamage" effectLaunch="SpireExperiment_SEQuillgorLM">
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Hydralisk_GroundAttackLaunch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEInfestedQuillgorMissileAttackImpact" Sound="Hydralisk_AttackImpactRanged"/>
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact"/>
+        <AcquisitionYawHalfArc value="10.000000"/>
+        <AcquisitionPitchHalfArc value="15.000000"/>
+        <AccuracyHalfArc value="15.000000"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEInfestedQuillgorAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEQuillgorMissile">
+        <Model value="SpireExperiment_SEInfestedQuillgorMissile"/>
+    </CActorMissile>
+    <CActorUnit id="SpireExperiment_SEInfestedQuillgorCorpse" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedQuillgorCorpse">
+        <On Terms="AbilMorph.SpireExperiment_SEInfestedQuillgorDeath.Finish" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBlendTimeApply 0.000000"/>
+        <On Terms="ActorCreation" Send="AnimPlay Meat Morph,A,Start"/>
+        <On Terms="ActorCreation" Send="Create BodyHit_Explosion"/>
+        <On Terms="ActorCreation" Send="Create SpaceCowDeath_Vox"/>
+        <On Terms="AbilMorph.SpireExperiment_SEInfestedQuillgorMeaty.Start" Send="Create SpaceCowCorpseAddition"/>
+        <On Terms="AbilMorph.SpireExperiment_SEInfestedQuillgorMeaty.Start" Send="Destroy"/>
+        <Scale value="0.700000"/>
+        <DeathArray index="Normal" AnimProps="Morph,B,Start" ModelLink="SpireExperiment_SEInfestedQuillgorCorpseDeath" SoundLink="BodyHit_Explosion"/>
+        <DeathActorModelLow value="UnitDeathModel"/>
+        <PortraitModel value="SpireExperiment_SEInfestedQuillgorCorpsePortrait"/>
+        <BarOffset value="80"/>
+        <BarWidth value="96"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-General-SpaceCowHarvestable.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\Wireframe-General-SpaceCowHarvestable.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <MinimapIcon value="Assets\Textures\btn-upgrade-zerg-tunnelingjaws.dds"/>
+        <MinimapIconScale value="0.150000"/>
+        <UnitFlags index="SuppressDefaultStatusBar" value="1"/>
+        <UnitIcon value="Assets\Textures\Wireframe-General-SpaceCowHarvestable.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-General-SpaceCowHarvestable.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorMissile id="SpireExperiment_SEInfestedQuillgorMeat" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedQuillgorMeat">
+        <Aliases value="_TastyCorpse"/>
+        <On Terms="AbilMorph.SpireExperiment_SEInfestedQuillgorMeaty.Finish" Send="Create"/>
+        <On Terms="Behavior.CarcassWaiting.On" Send="ModelSwap MediumTastyCorpseImmobile"/>
+        <On Terms="Behavior.CarcassWaiting.On" Send="SetScale 2.000000"/>
+        <On Terms="Behavior.CarcassWaiting.Off" Send="SetScale"/>
+        <On Terms="Behavior.CarcassWaiting.Off" Send="ModelSwap MediumTastyCorpse"/>
+        <On Terms="UnitDeathCustomize; ModelVariation 0" Send="DeathCustomize Variation0"/>
+        <On Terms="UnitDeathCustomize; ModelVariation 1" Send="DeathCustomize Variation1"/>
+        <On Terms="UnitDeathCustomize; ModelVariation 2" Send="DeathCustomize Variation2"/>
+        <On Terms="UnitDeathCustomize; ModelVariation 3" Send="DeathCustomize Variation3"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedQuillgorMeatDeath" SoundLink="Zerus01_Zurvan_MeatSnack"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedQuillgorMeatDeath00" Name="Variation0"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedQuillgorMeatDeath01" Name="Variation1"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedQuillgorMeatDeath02" Name="Variation2"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedQuillgorMeatDeath03" Name="Variation3"/>
+        <WalkAnimMoveSpeed value="1"/>
+        <GroupIconVariations Number="0">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_00.dds"/>
+        </GroupIconVariations>
+        <GroupIconVariations Number="1">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_01.dds"/>
+        </GroupIconVariations>
+        <GroupIconVariations Number="2">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_02.dds"/>
+        </GroupIconVariations>
+        <GroupIconVariations Number="3">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_03.dds"/>
+        </GroupIconVariations>
+        <HeroIcon value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_00.dds"/>
+        <MinimapIcon value="Assets\Textures\btn-upgrade-zerg-tunnelingjaws.dds"/>
+        <MinimapIconScale value="0.150000"/>
+        <StatusBarFlags index="Energy" value="0"/>
+        <UnitIcon value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_00.dds"/>
+        <WireframeVariations Number="0">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_00.dds"/>
+        </WireframeVariations>
+        <WireframeVariations Number="1">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_01.dds"/>
+        </WireframeVariations>
+        <WireframeVariations Number="2">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_02.dds"/>
+        </WireframeVariations>
+        <WireframeVariations Number="3">
+            <Image value="Assets\Textures\Wireframe-Zerg-ZerusCarcass_03.dds"/>
+        </WireframeVariations>
+    </CActorMissile>
+    <CActorUnit id="SpireExperiment_SEInfestedRavasaur" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedRavasaur">
+        <Aliases value="_UnitHuge"/>
+        <Macros value="ZergBurrowStandardAnimMacro"/>
+        <Macros value="ZergMediumBurrowEffects"/>
+        <Macros value="UnloadDropAnim"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Ready"/>
+        <On Terms="WeaponStart.*.AttackStart" Send="AnimBracketStart Attack Spell"/>
+        <On Terms="WeaponStop.*.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Ready"/>
+        <On Terms="UnitMovementUpdate.*.Walk; AnimPlaying Attack" Send="AnimClear Attack"/>
+        <On Terms="AbilMorph.*.Start; AbilKey BurrowDown" Send="Create LargeBurrowDownEffects"/>
+        <On Terms="AbilMorph.*.Start; AbilKey BurrowDown" Send="Create BurrowDownLarge"/>
+        <On Terms="AbilMorph.*.Cancel; MorphFrom Ravasaur; MorphTo RavasaurBurrowed" Send="AnimClear Burrow"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo Ravasaur; MorphFrom RavasaurBurrowed" Send="AnimBracketStop Burrow"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo Ravasaur; MorphFrom RavasaurBurrowed" Send="AnimClear Burrow"/>
+        <On Terms="UnitBirth.RavasaurBurrowed" Send="Create"/>
+        <On Terms="UnitBirth.RavasaurBurrowed" Send="AnimBracketStart Burrow Burrow IGNORE Unburrow ClosingFull,OpeningPlayForever,Instant"/>
+        <Model value="SpireExperiment_SERavasaur"/>
+        <EventDataSound Name="AttackLaunch" Actor="UnitSound" Sound="Ravasaur_AttackLaunch"/>
+        <BuildModel value="SpireExperiment_SERavasaur"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SERavasaurDeath" SoundLink="SpireExperiment_Roach_Explode2"/>
+        <DeathArray index="Disintegrate" ModelLink="SpireExperiment_SERavasaurDeath" SoundLink="SpireExperiment_Uni_DeathFXAcid2"/>
+        <DeathArray index="Fire" ModelLink="SpireExperiment_SERavasaurDeath" SoundLink="SpireExperiment_Uni_DeathFXFire2"/>
+        <DeathCustoms ModelLink="ZergLargeUnitDeathLow" Name="AntiGravZerg"/>
+        <PlacementModel value="SpireExperiment_SERavasaur"/>
+        <PortraitModel value="SpireExperiment_SERavasaurPortrait"/>
+        <WalkAnimMoveSpeed value="5"/>
+        <BarOffset value="55"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Zerg-Terrorzor.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-zerg-ravasaur.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <ShieldArmorIcon value="Assets\Textures\btn-upgrade-zerg-swarmfrenzy.dds"/>
+        <SoundArray index="Attack" value="SpireExperiment_Ravasaur_Attack2"/>
+        <StatusColors index="Shields">
+            <ColorArray index="0" value="255,0,128,0"/>
+        </StatusColors>
+        <UnitIcon value="Assets\Textures\btn-unit-zerg-ravasaur.dds"/>
+        <VitalColors index="Shields">
+            <ColorArray value="255,0,128,0"/>
+        </VitalColors>
+        <VitalNames index="Shields" value="Vital/ZergShields"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Zerg-Terrorzor.dds"/>
+        </Wireframe>
+        <WireframeShieldColor value="255,0,128,0"/>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEInfestedRavasaurAttack" parent="GenericAttack" effectImpact="SpireExperiment_SERavasaurSearch" effectLaunch="SpireExperiment_SERavasaurLM">
+        <ImpactMap index="None" Model="SpireExperiment_SERavasaurAttackImpact" Sound="SpireExperiment_Roach_AttackImpactRanged2"/>
+        <AcquisitionYawHalfArc value="10.000000"/>
+        <AcquisitionPitchHalfArc value="15.000000"/>
+        <AccuracyHalfArc value="15.000000"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEInfestedRavasaurAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SERavasaurWeapon"/>
+    <CActorUnit id="SpireExperiment_SEInfestedScantipede" parent="GenericUnitStandard" unitName="SpireExperiment_SEInfestedScantipede">
+        <Aliases value="_UnitLarge"/>
+        <Model value="SpireExperiment_SEScantipedeParasitic"/>
+        <BuildModel value="SpireExperiment_SEScantipedeParasitic"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEScantipedeDeath" SoundLink="Scantipede_death"/>
+        <PlacementModel value="SpireExperiment_SEScantipedeParasitic"/>
+        <PortraitModel value="SpireExperiment_SEScantipedePortrait"/>
+        <WalkAnimMoveSpeed value="2"/>
+        <BarOffset value="40"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-critter-scantipede.dds"/>
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <SoundArray index="Yes" value="Scantipede_What"/>
+        <SoundArray index="Movement" value="Scantipede_move"/>
+        <UnitIcon value="Assets\Textures\Wireframe-critter-scantipede.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-critter-scantipede.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEInfestedVikingFighter" parent="GenericUnitMorph" unitName="SpireExperiment_SEInfestedFighterViking">
+        <Aliases value="_UnitMedium"/>
+        <Macros value="AssaultModeAnim"/>
+        <Macros value="UnloadDropAnim"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <Macros value="PhysicsDeathsSwarmAir"/>
+        <AcceptedTransfers index="Status" value="0"/>
+        <On Terms="ActorDestruction; HasStatus FlyerHelper" Send="StatusDecrement FlyerHelper"/>
+        <On Terms="UnitPortrait.*.Configure" Target="::PortraitGameSelf" Send="AnimPlay Visor Morph,Stand PlayForever 0.000000"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create VikingFighter_Land"/>
+        <HostSiteOps Ops="SOpBankerViking"/>
+        <Model value="SpireExperiment_SEVikingFighter"/>
+        <Baselines index="Walk" BlendIn="1.500000" BlendOut="2.000000"/>
+        <BuildModel value="SpireExperiment_SEVikingFighter"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEVikingFighterDeath" SoundLink="SpireExperiment_Viking_Explode2"/>
+        <DeathCustoms>
+            <ActorModel value="UnitDeathRagdollFlier"/>
+            <ModelLink value="SpireExperiment_SEVikingFighterDeathRagdoll"/>
+            <Name value="RagdollBasic"/>
+            <PhysicsMatchKeysOrdered value="BasicAir,Basic"/>
+            <BodySquibs Name="Basic" Model="TerranSquibDeathRagdoll"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollNuke" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollFire" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Fire"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollAcid" InheritsFrom="RagdollBasic">
+            <BodySquibs Name="Acid"/>
+        </DeathCustoms>
+        <DeathCustoms Name="RagdollOverkillDPRH" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollOverkillDOI" InheritsFrom="RagdollBasic"/>
+        <DeathCustoms Name="RagdollMidair" InheritsFrom="RagdollBasic"/>
+        <DeathActorModel value="UnitDeathModelWithDeathMotionFlier"/>
+        <PhysicsMatchKeysOrdered value="BasicAir,Basic"/>
+        <PlacementModel value="SpireExperiment_SEVikingFighter"/>
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait"/>
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.250000,0.500000"/>
+            <RangeDown value="5.000000"/>
+            <RangeDownFade value="1.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleMassive15"/>
+        </TerrainSquibs>
+        <AbilSoundArray AbilCmd="SpireExperiment_SEAssaultMode,255" Sound="SpireExperiment_Viking_AssaultModeVO2"/>
+        <BarOffset value="50"/>
+        <BarWidth value="70"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Fighter.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-unit-terran-vikingfighter.dds"/>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SEInfestedVikingFighter"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds"/>
+        <NameOffset value="50"/>
+        <SoundArray index="Ready" value="SpireExperiment_Viking_Ready2"/>
+        <SoundArray index="Help" value="SpireExperiment_Viking_Help2"/>
+        <SoundArray index="What" value="SpireExperiment_Viking_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_Viking_Yes2"/>
+        <SoundArray index="Attack" value="SpireExperiment_Viking_Attack2"/>
+        <SoundArray index="Pissed" value="SpireExperiment_Viking_Pissed2"/>
+        <SoundArray index="Movement" value="SpireExperiment_Viking_FighterMovement2"/>
+        <UnitIcon value="Assets\Textures\btn-unit-terran-vikingfighter.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Fighter.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEScantipedeParasiticAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEScantipedeParasiticDamage" effectLaunch="SpireExperiment_SEScantipedeParasiticLM">
+        <LaunchAttachQuery Methods="AMFilterWeapon01"/>
+        <LaunchAssets Sound="Scantipede_attack"/>
+        <ImpactMap index="None" Sound="SporeCrawler_AttackImpact"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEScantipedeParasiticAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEScantipedeParasiticWeapon"/>
+    <CActorUnit id="SpireExperiment_SEScantipedeParasiticSmall" parent="GenericUnitStandard" unitName="SpireExperiment_SEInfestedScantipedeSmall">
+        <Aliases value="_UnitSmall"/>
+        <Model value="SpireExperiment_SEScantipedeParasiticSmall"/>
+        <BuildModel value="SpireExperiment_SEScantipedeParasiticSmall"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEScantipedeDeath" SoundLink="Zerg_ExplosionSmall"/>
+        <PlacementModel value="SpireExperiment_SEScantipedeParasiticSmall"/>
+        <PortraitModel value="SpireExperiment_SEScantipedePortrait"/>
+        <WalkAnimMoveSpeed value="2"/>
+        <BarOffset value="40"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-critter-scantipede.dds"/>
+        </GroupIcon>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SEScantipedeParasiticSmall"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <SoundArray index="Yes" value="Scantipede_What"/>
+        <SoundArray index="Attack" value="Scantipede_attack"/>
+        <SoundArray index="Movement" value="Scantipede_move"/>
+        <UnitIcon value="Assets\Textures\Wireframe-critter-scantipede.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-critter-scantipede.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SEScantipedeParasiticSmallAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEScantipedeParasiticSmallDamage" effectLaunch="SpireExperiment_SEScantipedeParasiticSmallLM">
+        <LaunchAttachQuery Methods="AMFilterWeapon01"/>
+        <LaunchAssets Sound="Scantipede_attack"/>
+        <ImpactMap index="None" Sound="SporeCrawler_AttackImpact"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SEScantipedeParasiticSmallAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SEScantipedeParasiticSmallWeapon"/>
+    <CActorAction id="SpireExperiment_SEVikingAssaultAttack" parent="GenericAttack" effectAttack="SpireExperiment_SETwinGatlingCannons">
+        <LaunchAttachQuery Methods="AMFilterWeaponSetA0"/>
+        <LaunchAssets Sound="SpireExperiment_VikingAssault_AttackLaunch2"/>
+        <ImpactMap index="None" Sound="SpireExperiment_Viking_AssaultAttackImpact2"/>
+        <ImpactMap index="Flesh" ModelReaction="BloodTargetImpact"/>
+        <ImpactPhysics Name="GatlingCannonImpact" MatchKeys="Basic" Physics="VikingAssaultAttackForce"/>
+    </CActorAction>
+    <CBehaviorJump id="SpireExperiment_SEInfestedKarakJump">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <TriggerHeightDeltaMin value="1.5"/>
+        <TriggerHeightDeltaMax value="4.5"/>
+        <InitiateRangeUp value="0.5"/>
+        <InitiateRangeDown value="0.5"/>
+        <JumpRangeMax value="12"/>
+        <Mover value="CliffJumper"/>
+        <MoverUp value="RaptorJumpUp"/>
+        <MoverDown value="RaptorJumpDown"/>
+        <DurationMoveOut value="0.6"/>
+        <Placeholder value="HotSRaptorPlaceholder"/>
+        <LandAdjustmentUp value="1.5"/>
+        <LandAdjustmentDown value="1.5"/>
+        <LandArrivalRange value="0.05"/>
+        <LandCheckRadius value="5"/>
+    </CBehaviorJump>
+    <CBehaviorBuff id="SpireExperiment_SEInfestedMitoscarabEgg">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="2"/>
+        <Modification>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEInfestedMitoscarabShockwaveBehaviorController">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="1.5"/>
+        <InitialEffect value="SpireExperiment_SEInfestedMitoscarabShockwaveApplyRealBehavior"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEInfestedMitoscarabShockwaveHeightAndStun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-blink.dds"/>
+        <BehaviorCategories index="Stun" value="1"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="0.875"/>
+        <Period value="0.5"/>
+        <PeriodCount value="1"/>
+        <InitialEffect value="SpireExperiment_SEInfestedMitoscarabShockwaveRaise"/>
+        <PeriodicEffect value="SpireExperiment_SEInfestedMitoscarabShockwaveLower"/>
+        <FinalEffect value="SpireExperiment_SEInfestedMitoscarabShockwaveSpellDamage"/>
+        <Modification>
+            <ModifyFlags index="DisableAbils" value="1"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEInfestedMitoscarabSplit">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <DeathResponse Chance="1" Effect="SpireExperiment_SEInfestedMitoscarabSplitSet"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEQuillgorDontDie">
+        <Alignment value="Positive"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DamageResponse Fatal="1" Handled="SpireExperiment_SEQuillgorDeath" ModifyFraction="0">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEScantipedeParasitic">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="3"/>
+        <DamageResponse Fatal="1" Handled="SpireExperiment_SEScantipedeParasiticDeathSet">
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEScantipedeParasiticTimedLife" parent="TimedLife">
+        <InfoIcon value="Assets\Textures\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+    </CBehaviorBuff>
+    <CEffectTeleport id="SpireExperiment_SEAshWormBurrowMove">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichUnit Value="Caster"/>
+        <ClearQueuedOrders value="0"/>
+        <TargetLocation Value="TargetPoint"/>
+        <TeleportFlags index="TestCliff" value="1"/>
+    </CEffectTeleport>
+    <CEffectDamage id="SpireExperiment_SEAshWormDamage" parent="DU_WEAP">
+        <EditorCategories value="Race:Zerg"/>
+        <Amount value="24"/>
+        <Death value="Disintegrate"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_SEAshWormLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEAshWormDamage"/>
+        <AmmoUnit value="SpireExperiment_SEAshWormWeapon"/>
+        <Movers Link="MissileDefault"/>
+    </CEffectLaunchMissile>
+    <CEffectDamage id="SpireExperiment_SECycloneAttackWeaponDamage" parent="DU_WEAP_MISSILE">
+        <EditorCategories value="Race:Terran"/>
+        <Amount value="18"/>
+        <Death value="Blast"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_SECycloneAttackWeaponLaunchMissileLeft">
+        <EditorCategories value="Race:Terran"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactEffect value="SpireExperiment_SECycloneAttackWeaponDamage"/>
+        <AmmoUnit value="SpireExperiment_SEInfestedCycloneMissile"/>
+        <Movers Link="SpireExperiment_SECycloneMissileLeft"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireExperiment_SECycloneAttackWeaponLaunchMissileLeftSet">
+        <EffectArray value="SpireExperiment_SECycloneAttackWeaponLaunchMissileLeft"/>
+        <EffectArray value="SpireExperiment_SECycloneWeaponLaunchMissileAlternateAB"/>
+    </CEffectSet>
+    <CEffectLaunchMissile id="SpireExperiment_SECycloneAttackWeaponLaunchMissileRight">
+        <EditorCategories value="Race:Terran"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactEffect value="SpireExperiment_SECycloneAttackWeaponDamage"/>
+        <AmmoUnit value="SpireExperiment_SEInfestedCycloneMissile"/>
+        <Movers Link="SpireExperiment_SECycloneMissileRight"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireExperiment_SECycloneAttackWeaponLaunchMissileRightSet">
+        <EffectArray value="SpireExperiment_SECycloneAttackWeaponLaunchMissileRight"/>
+        <EffectArray value="SpireExperiment_SECycloneWeaponLaunchMissileAlternateRB"/>
+    </CEffectSet>
+    <CEffectSwitch id="SpireExperiment_SECycloneAttackWeaponLaunchMissileSwitch">
+        <EditorCategories value="Race:Terran"/>
+        <CaseArray Validator="SpireExperiment_SECycloneWeaponLaunchMissileAlternate" Effect="SpireExperiment_SECycloneAttackWeaponLaunchMissileRightSet"/>
+        <CaseDefault value="SpireExperiment_SECycloneAttackWeaponLaunchMissileLeftSet"/>
+    </CEffectSwitch>
+    <CEffectDamage id="SpireExperiment_SEInfestedHellbatAttackDamage">
+        <EditorCategories value="Race:Terran"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <AttributeBonus index="Light" value="4"/>
+        <ArmorReduction value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Ranged"/>
+        <Amount value="10"/>
+        <Death value="Fire"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+    </CEffectDamage>
+    <CEffectEnumArea id="SpireExperiment_SEInfestedHellbatAttackSearch">
+        <EditorCategories value="Race:Terran"/>
+        <ImpactLocation Value="SourceUnit"/>
+        <ExcludeArray Effect="HellionTank" Value="Target"/>
+        <SearchFilters value="Ground;Self,Player,Ally,Missile,Dead,Hidden,Invulnerable"/>
+        <AreaArray Arc="90" Radius="2" Effect="SpireExperiment_SEInfestedHellbatAttackDamage"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+        <SearchFlags index="OffsetByUnitRadius" value="1"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireExperiment_SEInfestedHellbatAttackSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SEInfestedHellbatAttackDamage"/>
+        <EffectArray value="SpireExperiment_SEInfestedHellbatAttackSearch"/>
+        <EffectArray value="HellionTankApplyBehavior"/>
+    </CEffectSet>
+    <CEffectDamage id="SpireExperiment_SEInfestedMitoscarabDamage" parent="DU_WEAP">
+        <EditorCategories value="Race:Zerg"/>
+        <Amount value="14"/>
+        <Death value="Eviscerate"/>
+    </CEffectDamage>
+    <CEffectApplyBehavior id="SpireExperiment_SEInfestedMitoscarabEggAB">
+        <EditorCategories value="Race:Zerg"/>
+        <Behavior value="SpireExperiment_SEInfestedMitoscarabEgg"/>
+    </CEffectApplyBehavior>
+    <CEffectLaunchMissile id="SpireExperiment_SEInfestedMitoscarabLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEInfestedMitoscarabDamage"/>
+        <AmmoUnit value="SpireExperiment_SEInfestedMitoscarabWeapon"/>
+        <Movers Link="MissileDefault"/>
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="SpireExperiment_SEInfestedMitoscarabShockwaveApplyControllerBehavior">
+        <ValidatorArray index="0" value="DoesNotHaveControllerBehavior"/>
+        <EditorCategories value="Race:Protoss"/>
+        <Behavior value="SpireExperiment_SEInfestedMitoscarabShockwaveBehaviorController"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyForce id="SpireExperiment_SEInfestedMitoscarabShockwaveApplyForce">
+        <EditorCategories value="Race:Protoss"/>
+        <Amount value="1"/>
+    </CEffectApplyForce>
+    <CEffectApplyBehavior id="SpireExperiment_SEInfestedMitoscarabShockwaveApplyRealBehavior">
+        <EditorCategories value="Race:Protoss"/>
+        <Behavior value="SpireExperiment_SEInfestedMitoscarabShockwaveHeightAndStun"/>
+    </CEffectApplyBehavior>
+    <CEffectCreatePersistent id="SpireExperiment_SEInfestedMitoscarabShockwaveCreatePersistent">
+        <EditorCategories value="Race:Protoss"/>
+        <InitialEffect value="SpireExperiment_SEInfestedMitoscarabShockwaveSearchArea"/>
+        <PeriodCount value="14"/>
+        <PeriodicEffectArray value="SpireExperiment_SEInfestedMitoscarabShockwaveSearchArea"/>
+        <PeriodicPeriodArray value="0.0625"/>
+    </CEffectCreatePersistent>
+    <CEffectModifyUnit id="SpireExperiment_SEInfestedMitoscarabShockwaveLower">
+        <EditorCategories value="Race:Protoss"/>
+        <Height value="-1.75"/>
+        <HeightTime value="0.375"/>
+    </CEffectModifyUnit>
+    <CEffectModifyUnit id="SpireExperiment_SEInfestedMitoscarabShockwaveRaise">
+        <EditorCategories value="Race:Protoss"/>
+        <Height value="1.75"/>
+        <HeightTime value="0.375"/>
+    </CEffectModifyUnit>
+    <CEffectEnumArea id="SpireExperiment_SEInfestedMitoscarabShockwaveSearchArea">
+        <EditorCategories value="Race:Protoss"/>
+        <ExcludeArray/>
+        <SearchFilters value="Ground;Self,Player,Ally,Neutral,Structure,Stasis,Hidden,Invulnerable"/>
+        <AreaArray Radius="0.5" RadiusBonus="0.125" Effect="SpireExperiment_SEInfestedMitoscarabShockwaveSearchSet"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireExperiment_SEInfestedMitoscarabShockwaveSearchSet">
+        <EditorCategories value="Race:Protoss"/>
+        <EffectArray value="SpireExperiment_SEInfestedMitoscarabShockwaveApplyForce"/>
+        <EffectArray value="SpireExperiment_SEInfestedMitoscarabShockwaveApplyControllerBehavior"/>
+    </CEffectSet>
+    <CEffectDamage id="SpireExperiment_SEInfestedMitoscarabShockwaveSpellDamage"/>
+    <CEffectDamage id="SpireExperiment_SEInfestedMitoscarabSmallDamage" parent="DU_WEAP">
+        <EditorCategories value="Race:Zerg"/>
+        <Amount value="7"/>
+        <Death value="Eviscerate"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_SEInfestedMitoscarabSmallLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEInfestedMitoscarabSmallDamage"/>
+        <AmmoUnit value="SpireExperiment_SEInfestedMitoscarabSmallWeapon"/>
+        <Movers Link="MissileDefault"/>
+    </CEffectLaunchMissile>
+    <CEffectCreatePersistent id="SpireExperiment_SEInfestedMitoscarabSplit">
+        <EditorCategories value="Race:Zerg"/>
+        <Flags index="RandomOffset" value="1"/>
+        <PeriodCount value="2"/>
+        <PeriodicEffectArray value="SpireExperiment_SEInfestedMitoscarabSplitCreateUnit"/>
+        <PeriodicOffsetArray value="-2,0,0"/>
+        <PeriodicOffsetArray value="2,0,0"/>
+        <PeriodicOffsetArray value="0,-2,0"/>
+        <PeriodicOffsetArray value="0,2,0"/>
+        <PeriodicOffsetArray value="-1.5,-1.5,0"/>
+        <PeriodicOffsetArray value="1.5,-1.5,0"/>
+        <PeriodicOffsetArray value="-1.5,1.5,0"/>
+        <PeriodicOffsetArray value="1.5,1.5,0"/>
+        <PeriodicPeriodArray value="0"/>
+    </CEffectCreatePersistent>
+    <CEffectSet id="SpireExperiment_SEInfestedMitoscarabSplitCreateSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SEInfestedMitoscarabSplitLM"/>
+        <EffectArray value="MakePrecursor"/>
+    </CEffectSet>
+    <CEffectCreateUnit id="SpireExperiment_SEInfestedMitoscarabSplitCreateUnit">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichLocation Value="TargetPoint"/>
+        <CreateFlags index="Birth" value="0"/>
+        <SpawnOwner Value="Caster"/>
+        <SpawnEffect value="SpireExperiment_SEInfestedMitoscarabSplitCreateSet"/>
+        <SpawnUnit value="SpireExperiment_SEMitoscarabSmall"/>
+        <SpawnRange value="4"/>
+    </CEffectCreateUnit>
+    <CEffectSet id="SpireExperiment_SEInfestedMitoscarabSplitImpactSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SEInfestedMitoscarabEggAB"/>
+        <EffectArray value="RemovePrecursor"/>
+    </CEffectSet>
+    <CEffectLaunchMissile id="SpireExperiment_SEInfestedMitoscarabSplitLM">
+        <EditorCategories value="Race:Zerg"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <ImpactEffect value="SpireExperiment_SEInfestedMitoscarabSplitImpactSet"/>
+        <AmmoUnit value="SpireExperiment_SEInfestedMitoscarabSplitWeapon"/>
+        <Movers Link="SpireExperiment_SEInfestedMitoscarabSplit"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireExperiment_SEInfestedMitoscarabSplitSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SEInfestedMitoscarabSplit"/>
+        <EffectArray value="SpireExperiment_SEInfestedMitoscarabShockwaveCreatePersistent"/>
+    </CEffectSet>
+    <CEffectCreatePersistent id="SpireExperiment_SELanzerTorpedoes">
+        <EditorCategories value="Race:Terran"/>
+        <WhichLocation Value="TargetUnit"/>
+        <PeriodCount value="2"/>
+        <PeriodicEffectArray value="SpireExperiment_SELanzerTorpedoesLM"/>
+        <PeriodicEffectArray value="SpireExperiment_SELanzerTorpedoesLM"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicPeriodArray value="0.21"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="SpireExperiment_SEMatriarchClaws" parent="DU_WEAP">
+        <Amount value="45"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SEQuillgorDamage">
+        <EditorCategories value="Race:Zerg"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ImpactLocation Value="TargetUnit"/>
+        <ArmorReduction value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Amount value="9"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+    </CEffectDamage>
+    <CEffectIssueOrder id="SpireExperiment_SEQuillgorDeath">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichUnit Value="Caster"/>
+        <Abil value="SpireExperiment_SEInfestedQuillgorDeath"/>
+        <CmdFlags index="Preempt" value="1"/>
+        <Player Value="Caster"/>
+    </CEffectIssueOrder>
+    <CEffectLaunchMissile id="SpireExperiment_SEQuillgorLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEQuillgorDamage"/>
+        <AmmoUnit value="SpireExperiment_SEQuillgorMissile"/>
+    </CEffectLaunchMissile>
+    <CEffectCreateUnit id="SpireExperiment_SERaptorLeap">
+        <ValidatorArray value="ChargeMinTriggerDistance"/>
+        <ValidatorArray value="HasVision"/>
+        <ValidatorArray value="HotSRaptorChargeMaxDistance"/>
+        <EditorCategories value="Race:Zerg"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnEffect value="SpireExperiment_SERaptorLeapSet"/>
+        <SpawnUnit value="HotSRaptor"/>
+        <SpawnRange value="1"/>
+        <SpawnOffset value="0,-1"/>
+    </CEffectCreateUnit>
+    <CEffectLaunchMissile id="SpireExperiment_SERaptorLeapLM">
+        <EditorCategories value="Race:Zerg"/>
+        <LaunchLocation Value="CasterUnit"/>
+        <FinishEffect value="SpireExperiment_SERaptorLeapRemove"/>
+        <Movers Link="HotSRaptorChargeMissile"/>
+        <DeathType value="Unknown"/>
+    </CEffectLaunchMissile>
+    <CEffectDamage id="SpireExperiment_SERaptorLeapRemove">
+        <ImpactLocation Value="TargetUnit"/>
+        <Flags index="Kill" value="1"/>
+        <Death value="Remove"/>
+    </CEffectDamage>
+    <CEffectSet id="SpireExperiment_SERaptorLeapSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SERaptorLeapSwitch"/>
+        <EffectArray value="MakePrecursor"/>
+        <EffectArray value="TempTimeout"/>
+    </CEffectSet>
+    <CEffectSwitch id="SpireExperiment_SERaptorLeapSwitch">
+        <EditorCategories value="Race:Zerg"/>
+        <CaseArray Validator="TargetIsPathable" Effect="SpireExperiment_SERaptorLeapLM"/>
+        <CaseDefault value="SpireExperiment_SERaptorLeapRemove"/>
+        <TargetLocationType value="UnitOrPoint"/>
+    </CEffectSwitch>
+    <CEffectDamage id="SpireExperiment_SERavasaurDamage" parent="DU_WEAP_MISSILE">
+        <EditorCategories value="Race:Zerg"/>
+        <Amount value="25"/>
+        <Death value="Disintegrate"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_SERavasaurLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactLocation Value="TargetUnitOrPoint"/>
+        <ImpactEffect value="SpireExperiment_SERavasaurSearch"/>
+        <AmmoUnit value="SpireExperiment_SERavasaurWeapon"/>
+    </CEffectLaunchMissile>
+    <CEffectEnumArea id="SpireExperiment_SERavasaurSearch">
+        <EditorCategories value="Race:Zerg"/>
+        <SearchFilters value="Ground;Player,Ally,Neutral,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1.5" Effect="SpireExperiment_SERavasaurDamage"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <SearchFlags index="OffsetAreaByAngle" value="0"/>
+        <SearchFlags index="SameCliff" value="1"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireExperiment_SEScantipedeParasiticAB">
+        <EditorCategories value="Race:Zerg"/>
+        <Behavior value="SpireExperiment_SEScantipedeParasitic"/>
+    </CEffectApplyBehavior>
+    <CEffectCreateUnit id="SpireExperiment_SEScantipedeParasiticCU">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichLocation Value="SourcePoint"/>
+        <CreateFlags index="Placement" value="0"/>
+        <SpawnEffect value="SpireExperiment_SEScantipedeParasiticTimedLife"/>
+        <SpawnUnit value="SpireExperiment_SEInfestedScantipedeSmall"/>
+        <SpawnCount value="2"/>
+        <SelectUnit Value="Target"/>
+    </CEffectCreateUnit>
+    <CEffectDamage id="SpireExperiment_SEScantipedeParasiticDamage" parent="DU_WEAP_MISSILE">
+        <EditorCategories value="Race:Zerg"/>
+        <Amount value="20"/>
+        <Death value="Disintegrate"/>
+    </CEffectDamage>
+    <CEffectSet id="SpireExperiment_SEScantipedeParasiticDeathSet">
+        <EffectArray value="SpireExperiment_SEScantipedeParasiticRB"/>
+        <EffectArray value="SpireExperiment_SEScantipedeParasiticCU"/>
+    </CEffectSet>
+    <CEffectLaunchMissile id="SpireExperiment_SEScantipedeParasiticLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEScantipedeParasiticSet"/>
+        <AmmoUnit value="SpireExperiment_SEScantipedeParasiticWeapon"/>
+        <Movers Link="MissileDefault"/>
+    </CEffectLaunchMissile>
+    <CEffectRemoveBehavior id="SpireExperiment_SEScantipedeParasiticRB">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichUnit Value="Source"/>
+        <BehaviorLink value="ScantipedeParasitic"/>
+    </CEffectRemoveBehavior>
+    <CEffectSet id="SpireExperiment_SEScantipedeParasiticSet">
+        <EffectArray value="SpireExperiment_SEScantipedeParasiticAB"/>
+        <EffectArray value="SpireExperiment_SEScantipedeParasiticDamage"/>
+    </CEffectSet>
+    <CEffectDamage id="SpireExperiment_SEScantipedeParasiticSmallDamage" parent="DU_WEAP_MISSILE">
+        <EditorCategories value="Race:Zerg"/>
+        <Amount value="5"/>
+        <Death value="Disintegrate"/>
+    </CEffectDamage>
+    <CEffectLaunchMissile id="SpireExperiment_SEScantipedeParasiticSmallLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEScantipedeParasiticSmallSet"/>
+        <AmmoUnit value="SpireExperiment_SEScantipedeParasiticSmallWeapon"/>
+        <Movers Link="MissileDefault"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireExperiment_SEScantipedeParasiticSmallSet">
+        <EffectArray value="SpireExperiment_SEScantipedeParasiticAB"/>
+        <EffectArray value="SpireExperiment_SEScantipedeParasiticSmallDamage"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="SpireExperiment_SEScantipedeParasiticTimedLife">
+        <EditorCategories value="Race:Zerg"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SESharpBeakDamage" parent="DU_WEAP">
+        <Amount value="8"/>
+        <Death value="Eviscerate"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="SpireExperiment_SESharpBeakPersistent">
+        <EditorCategories value="Race:Protoss"/>
+        <WhichLocation Value="TargetUnit"/>
+        <TimeScaleSource Value="Caster"/>
+        <Flags index="Channeled" value="1"/>
+        <PeriodCount value="2"/>
+        <PeriodicEffectArray value="SpireExperiment_SESharpBeakDamage"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicPeriodArray value="0.25"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="SpireExperiment_SETwinGatlingCannons" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Ranged"/>
+        <Amount value="12"/>
+    </CEffectDamage>
+    <CModel id="SpireExperiment_SEAshWorm" parent="Building" Race="Zerg">
+        <Model value="Assets\Units\Zerg\AshWorm\AshWorm.m3"/>
+        <Events>
+            <Anim value="Burrow,00"/>
+            <Name value="Burrow"/>
+            <Type value="Sound"/>
+            <Time value="0.920000"/>
+            <Payload value="AshWorm_Burrow"/>
+        </Events>
+        <Events>
+            <Anim value="Burrow,00"/>
+            <Name value="Vox Burrow"/>
+            <Type value="Sound"/>
+            <Time value="1.410000"/>
+            <Payload value="AshWorm_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Unburrow,00"/>
+            <Name value="UnBurrow"/>
+            <Type value="Sound"/>
+            <Time value="0.120000"/>
+            <Payload value="AshWorm_UnBurrow"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,01"/>
+            <Name value="Attack"/>
+            <Type value="Sound"/>
+            <Time value="0.450000"/>
+            <Payload value="AshWorm_Attack"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,01"/>
+            <Name value="Inhale Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.140000"/>
+            <Payload value="AshWorm_Roar"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Death00"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="AshWorm_Death"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="AshWorm_BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="1.430000"/>
+            <Payload value="AshWorm_BodyFall"/>
+        </Events>
+        <PlanetPanelCamera value="Star2CameraHigher19"/>
+        <Radius value="1.200000"/>
+        <ScaleMax value="0.750000,0.750000,0.750000"/>
+        <ScaleMin value="0.750000,0.750000,0.750000"/>
+        <SelectionOffset value="0.000000,0.000000,1.000000"/>
+        <SelectionRadius value="2.000000"/>
+        <ShadowRadius value="2.000000"/>
+        <SquibTypeDefault value="Flesh"/>
+        <TechPurchaseCamera value="Star2CameraHigher19"/>
+        <UnitGlossaryCamera value="Star2CameraHigher19"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEAshWormDeath" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\AshWormDeath\AshWormDeath.m3"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="AshWorm_BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="1.450000"/>
+            <Payload value="AshWorm_BodyFall"/>
+        </Events>
+        <Events>
+            <Anim value="Death,01"/>
+            <Name value="AshWorm_BodyFallSlow"/>
+            <Type value="Sound"/>
+            <Time value="4.500000"/>
+            <Payload value="AshWorm_BodyFallSlow"/>
+        </Events>
+        <Radius value="1.200000"/>
+        <SelectionLayer value="2"/>
+        <SelectionRadius value="2.000000"/>
+        <ShadowRadius value="2.000000"/>
+        <SquibTypeDefault value="Flesh"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEAshWormDeathFire" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\AshWormDeathFire\AshWormDeathFire.m3"/>
+        <LowQualityModel value="ZergMediumUnitDeathLow"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="AshWorm_BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="1.510000"/>
+            <Payload value="AshWorm_BodyFall"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="AshWorm_Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="AshWorm_Vox"/>
+        </Events>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEAshWormPortrait" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\AshWormPortrait\AshWormPortrait.m3"/>
+        <Image value="Assets\Textures\AshWormPortrait_Static.dds"/>
+        <Lighting value="AshWormPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEAshWormWeapon" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\YagdraFireBallMissile\YagdraFireBallMissile.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="0.600000,0.600000,0.600000"/>
+        <ScaleMin value="0.600000,0.600000,0.600000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SECycloneDeathRagdoll" parent="CycloneDeathRagdollBase">
+        <Model value="Assets\Units\Terran\CycloneDeathRagdoll\CycloneDeathRagdoll.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SECyclonePortrait" parent="CyclonePortraitBase">
+        <Model value="Assets\Portraits\Zerg\InfestedGenericUnit_Portrait_Stukov\InfestedGenericUnit_Portrait_Stukov.m3"/>
+        <Image value="Assets\Textures\infectedgenericunit_portrait_static.dds"/>
+        <Lighting value="SCVPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedCyclone" parent="CycloneBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedCyclone.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedCycloneDeath" parent="CycloneDeathBase">
+        <Model value="Assets\Units\Terran\Cyclone_Death\Cyclone_Death.m3"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Cyclone_Death_ModelExplo"/>
+            <Type value="Sound"/>
+            <Time value="0.144000"/>
+            <Payload value="Cyclone_Death_ModelExplo"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Cyclone_Death_MetalDebris"/>
+            <Type value="Sound"/>
+            <Time value="1.344000"/>
+            <Payload value="Cyclone_Death_MetalDebris"/>
+        </Events>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedHellbat" parent="HellionHellbatBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedHellbat.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedHellbatDeath" parent="HellionHellbatDeathBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedHellbat_Death.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedHellbatPortrait" parent="HellionPortraitBase">
+        <Model value="Assets\Portraits\Zerg\InfestedGenericUnit_Portrait_Stukov\InfestedGenericUnit_Portrait_Stukov.m3"/>
+        <Image value="Assets\Textures\infectedgenericunit_portrait_static.dds"/>
+        <Lighting value="SCVPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarak" parent="Unit">
+        <Model value="Assets\Units\Critters\KarakMale\KarakMale.m3"/>
+        <RequiredAnims value="Assets\Units\Critters\KarakMale_SwarmAnims\KarakMale_SwarmAnims.m3a"/>
+        <Events>
+            <Anim value="Stand,00"/>
+            <Name value="Karak_Yell"/>
+            <Type value="Sound"/>
+            <Time value="1.160000"/>
+            <Payload value="Evolutions_KarakCall_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,00"/>
+            <Name value="Karak_Attack"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Evolutions_Karak_Attack"/>
+        </Events>
+        <Events>
+            <Anim value="Walk,00"/>
+            <Name value="Karak_FootSteps"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Karak_FoleyFootStep"/>
+        </Events>
+        <Events>
+            <Anim value="Walk,00"/>
+            <Name value="Karak_FootSteps"/>
+            <Type value="Sound"/>
+            <Time value="0.500000"/>
+            <Payload value="Karak_FoleyFootStep"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.140000"/>
+            <Payload value="Evolutions_KarakCall_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.140000"/>
+            <Payload value="Evolutions_KarakAttack"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="0.630000"/>
+            <Payload value="Karak_FoleyBodyFall"/>
+        </Events>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarakDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Critters\KarakMaleDeath\KarakMaleDeath.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <VariationCount value="2"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarakPortrait" parent="Portrait">
+        <Model value="Assets\Portraits\Critters\KarakPortrait\KarakPortrait.m3"/>
+        <Image value="Assets\Textures\KarakPortrait_Static.dds"/>
+        <Lighting value="KarakPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMatriarch" parent="Unit">
+        <Model value="Assets\Units\Neutral\YetiStandard\YetiStandard.m3"/>
+        <Events>
+            <Anim value="Attack,00"/>
+            <Name value="SnowBeastAttack"/>
+            <Type value="Sound"/>
+            <Time value="0.380000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,01"/>
+            <Name value="SnowBeastAttack"/>
+            <Type value="Sound"/>
+            <Time value="0.380000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,02"/>
+            <Name value="SnowBeastAttack"/>
+            <Type value="Sound"/>
+            <Time value="0.320000"/>
+        </Events>
+        <Events>
+            <Anim value="Spell"/>
+            <Name value="GiantYeti_SpellRoar"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="GiantYeti_SpellRoar"/>
+        </Events>
+        <Events>
+            <Anim value="Spell"/>
+            <Name value="GiantYeti_SpellSlam"/>
+            <Type value="Sound"/>
+            <Time value="2.440000"/>
+            <Payload value="GiantYeti_SpellSlam"/>
+        </Events>
+        <Radius value="1.000000"/>
+        <ScaleMax value="0.900000,0.900000,0.900000"/>
+        <ScaleMin value="0.900000,0.900000,0.900000"/>
+        <SelectionRadius value="1.000000"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="0.375000"/>
+        <TipabilityWidth value="0.375000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMitoscarabDeath" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\KraithEvoDeath\KraithEvoDeath.m3"/>
+        <LowQualityModel value="ZergLargeUnitDeathLow"/>
+        <Occlusion value="Show"/>
+        <TextureDeclares Prefix="Kraith_">
+            <Adaptions TriggerOnSubstring="Diff" Slot="main.diffuse"/>
+            <Adaptions TriggerOnSubstring="emis" Slot="main.emissive"/>
+        </TextureDeclares>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMitoscarabPortrait" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\KraithPortrait\KraithPortrait.m3"/>
+        <Image value="Assets\Textures\KraithPortrait_Static.dds"/>
+        <Lighting value="MitosaurusPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMitoscarabSmall" parent="Unit" Race="Zerg">
+        <Model value="Assets\Units\Zerg\Kraith\Kraith.m3"/>
+        <Events>
+            <Anim value="Attack,00"/>
+            <Name value="AttackExertion"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="MitosaurusC_AttackExertion"/>
+        </Events>
+        <PlanetPanelCamera value="Star2CameraMid05"/>
+        <Radius value="1.800000"/>
+        <ScaleMax value="0.350000,0.350000,0.350000"/>
+        <ScaleMin value="0.350000,0.350000,0.350000"/>
+        <SelectionRadius value="1.800000"/>
+        <ShadowRadius value="1.800000"/>
+        <SquibTypeDefault value="Flesh"/>
+        <TechPurchaseCamera value="Star2CameraMid05"/>
+        <TextureDeclares Prefix="Kraith_">
+            <Adaptions TriggerOnSubstring="Diff" Slot="main.diffuse"/>
+            <Adaptions TriggerOnSubstring="emis" Slot="main.emissive"/>
+        </TextureDeclares>
+        <UnitGlossaryCamera value="Star2CameraMid05"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMitoscarabSmallWeapon" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\StukovCorrosiveBlastMissile\StukovCorrosiveBlastMissile.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="0.500000,0.500000,0.500000"/>
+        <ScaleMin value="0.500000,0.500000,0.500000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMitoscarabSplitWeaponImpact" parent="ImpactFX">
+        <Model value="Assets\Effects\Zerg\FungalInfestationAreaImpact\FungalInfestationAreaImpact.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="0.300000,0.300000,0.300000"/>
+        <ScaleMin value="0.300000,0.300000,0.300000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMitoscarabWeapon" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\StukovCorrosiveBlastMissile\StukovCorrosiveBlastMissile.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="0.600000,0.600000,0.600000"/>
+        <ScaleMin value="0.600000,0.600000,0.600000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgor" parent="Unit">
+        <Model value="Assets\Units\Zerg\SpaceCow\SpaceCow.m3"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorCorpse" parent="Unit">
+        <Model value="Assets\Units\Zerg\SpaceCowDeathHarvestable\SpaceCowDeathHarvestable.m3"/>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="SpaceCowDeath_Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="SpaceCowDeath_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Quilgore_HeartBeat"/>
+            <Type value="Sound"/>
+            <Time value="0.698000"/>
+            <Payload value="Quilgore_HeartBeat"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Quilgore_HeartBeat"/>
+            <Type value="Sound"/>
+            <Time value="1.506000"/>
+            <Payload value="Quilgore_HeartBeat"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Quilgore_HeartBeat"/>
+            <Type value="Sound"/>
+            <Time value="2.177000"/>
+            <Payload value="Quilgore_HeartBeat"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Quilgore_HeartBeat"/>
+            <Type value="Sound"/>
+            <Time value="2.932000"/>
+            <Payload value="Quilgore_HeartBeat"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Quilgore_HeartBeat"/>
+            <Type value="Sound"/>
+            <Time value="3.691000"/>
+            <Payload value="Quilgore_HeartBeat"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Quilgore_HeartBeat"/>
+            <Type value="Sound"/>
+            <Time value="4.432000"/>
+            <Payload value="Quilgore_HeartBeat"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Zerus01_Brakk_Meat_Splats"/>
+            <Type value="Sound"/>
+            <Time value="0.170000"/>
+            <Payload value="Zerus01_Brakk_Meat_Splats"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Slivan_MeatSplatGround"/>
+            <Type value="Sound"/>
+            <Time value="1.400000"/>
+            <Payload value="Slivan_MeatSplatGround"/>
+        </Events>
+        <Events>
+            <Anim value="Morph,A,Start,00"/>
+            <Name value="Zerus01_Brakk_Meat_Splats"/>
+            <Type value="Sound"/>
+            <Time value="0.668000"/>
+            <Payload value="Zerus01_Brakk_Meat_Splats"/>
+        </Events>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorCorpseDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Zerg\SpaceCowDeathHarvestable\SpaceCowDeathHarvestable.m3"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorCorpsePortrait" parent="Portrait" Race="Terran">
+        <Model value="Assets\Portraits\Critters\SpaceCowDeadPortrait\SpaceCowDeadPortrait.m3"/>
+        <Image value="Assets\Textures\SpaceCowDeadPortrait_Static.dds"/>
+        <Lighting value="SpaceCowDeadPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Zerg\SpaceCowDeath\SpaceCowDeath.m3"/>
+        <LowQualityModel value="ZergLargeUnitDeathLow"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="SpaceCowDeath_Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="SpaceCowDeath_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Zerus01_Brakk_Meat_Splats"/>
+            <Type value="Sound"/>
+            <Time value="0.170000"/>
+            <Payload value="Zerus01_Brakk_Meat_Splats"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Zerus01_Brakk_Meat_Splats"/>
+            <Type value="Sound"/>
+            <Time value="0.668000"/>
+            <Payload value="Zerus01_Brakk_Meat_Splats"/>
+        </Events>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMeat" parent="Unit" Race="Zerg">
+        <Model value="Assets\Doodads\ZerusCarcass\ZerusCarcass.m3"/>
+        <Occlusion value="Show"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="0.950000"/>
+        <ShadowRadius value="1.176200"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="1.000000"/>
+        <TipabilityWidth value="1.000000"/>
+        <VariationCount value="4"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMeatDeath" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Doodads\ZerusCarcassDeath\ZerusCarcassDeath.m3"/>
+        <Occlusion value="Show"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.176200"/>
+        <ShadowRadius value="1.176200"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="1.000000"/>
+        <TipabilityWidth value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMeatDeath00" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Doodads\ZerusCarcassDeath\ZerusCarcassDeath_00.m3"/>
+        <Lighting value="MediumTastyCorpseDeath"/>
+        <Occlusion value="Show"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.176200"/>
+        <ShadowRadius value="1.176200"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="1.000000"/>
+        <TipabilityWidth value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMeatDeath01" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Doodads\ZerusCarcassDeath\ZerusCarcassDeath_01.m3"/>
+        <Lighting value="MediumTastyCorpseDeath"/>
+        <Occlusion value="Show"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.176200"/>
+        <ShadowRadius value="1.176200"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="1.000000"/>
+        <TipabilityWidth value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMeatDeath02" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Doodads\ZerusCarcassDeath\ZerusCarcassDeath_02.m3"/>
+        <Lighting value="MediumTastyCorpseDeath"/>
+        <Occlusion value="Show"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.176200"/>
+        <ShadowRadius value="1.176200"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="1.000000"/>
+        <TipabilityWidth value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMeatDeath03" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Doodads\ZerusCarcassDeath\ZerusCarcassDeath_03.m3"/>
+        <Lighting value="MediumTastyCorpseDeath"/>
+        <Occlusion value="Show"/>
+        <Radius value="1.000000"/>
+        <SelectionRadius value="1.176200"/>
+        <ShadowRadius value="1.176200"/>
+        <SquibTypeDefault value="Flesh"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="1.000000"/>
+        <TipabilityWidth value="1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMissile" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\HydraliskMissile\HydraliskMissile.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="1.700000,1.700000,1.700000"/>
+        <ScaleMin value="1.700000,1.700000,1.700000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedQuillgorMissileAttackImpact" parent="ImpactFX">
+        <Model value="Assets\Effects\Zerg\MutaliskMissileImpact\MutaliskMissileImpact.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <Lighting value="HydraliskAttackImpact"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEMatriarchSnowBeastDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Neutral\MatriarchSnowBeast\MatriarchSnowBeast.m3"/>
+        <LowQualityModel value="ZergLargeUnitDeathLow"/>
+        <Events>
+            <Anim value="Death,02"/>
+            <Name value="SnowBeast_BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="0.920000"/>
+            <Payload value="SnowBeast_BodyFall"/>
+        </Events>
+        <Events>
+            <Anim value="Death,03"/>
+            <Name value="SnowBeast_BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="0.780000"/>
+            <Payload value="SnowBeast_BodyFall"/>
+        </Events>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEMatriarchSnowBeastDeathAcid" parent="UnitDeath">
+        <Model value="Assets\Units\Neutral\MatriarchSnowBeastDeathAcid\MatriarchSnowBeastDeathAcid.m3"/>
+        <LowQualityModel value="ZergLargeUnitDeathLow"/>
+        <Events>
+            <Anim value="Death,Fire,00"/>
+            <Name value="SMModelEventSound"/>
+            <Type value="Sound"/>
+            <Time value="3.310000"/>
+            <Payload value="SnowBeast_BodyFall"/>
+        </Events>
+        <Events>
+            <Anim value="Death,Fire,01"/>
+            <Name value="SMModelEventSound"/>
+            <Type value="Sound"/>
+            <Time value="2.300000"/>
+            <Payload value="SnowBeast_BodyFall"/>
+        </Events>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SENydusRumble" parent="NydusRumbleBase">
+        <Model value="Assets\Units\Zerg\NydusRumbleEX1\NydusRumbleEX1.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEPortraitQuillgor" parent="Portrait" Race="Terran">
+        <Model value="Assets\Portraits\Critters\SpaceBullPortrait\SpaceBullPortrait.m3"/>
+        <Image value="Assets\Textures\SpaceBullPortrait_Static.dds"/>
+        <Lighting value="SpaceBullPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SERavasaur" parent="Unit" Race="Zerg">
+        <Model value="Assets\Units\Zerg\PrimalZergRanged\PrimalZergRanged_00.m3"/>
+        <RequiredAnims value="Assets\Units\Zerg\PrimalZerg_RequiredAnims\PrimalZerg_RequiredAnims.m3a"/>
+        <Events>
+            <Anim value="Attack,00"/>
+            <Name value="AttackLaunch"/>
+            <Type value="Sound"/>
+            <Time value="0.200000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,00"/>
+            <Name value="AttackImpact"/>
+            <Type value="Sound"/>
+            <Time value="0.500000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,03"/>
+            <Name value="AttackLaunch"/>
+            <Type value="Sound"/>
+            <Time value="0.200000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,03"/>
+            <Name value="AttackImpact"/>
+            <Type value="Sound"/>
+            <Time value="0.500000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,04"/>
+            <Name value="AttackLaunch"/>
+            <Type value="Sound"/>
+            <Time value="0.200000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,04"/>
+            <Name value="AttackImpact"/>
+            <Type value="Sound"/>
+            <Time value="0.500000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,04"/>
+            <Name value="AttackLaunch"/>
+            <Type value="Sound"/>
+            <Time value="0.700000"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,04"/>
+            <Name value="AttackImpact"/>
+            <Type value="Sound"/>
+            <Time value="0.900000"/>
+        </Events>
+        <Events>
+            <Anim value="Spell,00"/>
+            <Name value="AttackLaunchB"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Ravasaur_Attack"/>
+        </Events>
+        <Events>
+            <Anim value="Spell,00"/>
+            <Name value="Spit"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Ravasaur_Spit"/>
+        </Events>
+        <Occlusion value="Show"/>
+        <PlanetPanelCamera value="Star2CameraMid05"/>
+        <Radius value="0.600000"/>
+        <ScaleMax value="1.250000,1.250000,1.250000"/>
+        <ScaleMin value="1.250000,1.250000,1.250000"/>
+        <SelectionRadius value="0.571000"/>
+        <ShadowRadius value="0.571000"/>
+        <SquibTypeDefault value="Flesh"/>
+        <TechPurchaseCamera value="Star2CameraMid05"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="0.800000"/>
+        <TipabilityWidth value="0.800000"/>
+        <UnitGlossaryCamera value="Star2CameraMid05"/>
+    </CModel>
+    <CModel id="SpireExperiment_SERavasaurAttackImpact" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Zerg\RavasaurMissileImpact\RavasaurMissileImpact.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <Events>
+            <Anim value="Death"/>
+            <Name value="Spit_Impact"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Ravasaur_Spit_Impact"/>
+        </Events>
+        <ScaleMax value="0.850000,0.850000,0.850000"/>
+        <ScaleMin value="0.850000,0.850000,0.850000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SERavasaurDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Zerg\PrimalZergRangedDeath\PrimalZergRangedDeath.m3"/>
+        <LowQualityModel value="ZergMediumUnitDeathLow"/>
+        <EditorCategories value="Race:Zerg"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SERavasaurPortrait" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\PrimalZerg02Portrait\PrimalZerg02Portrait.m3"/>
+        <RequiredAnims value="Assets\Portraits\Zerg\PrimalZergPortrait_RequiredAnims\PrimalZergPortrait_RequiredAnims.m3a"/>
+        <Image value="Assets\Textures\PrimalZerg02Portrait_Static.dds"/>
+        <Lighting value="PrimalZerg02Portrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SERavasaurWeapon" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\RavasaurMissile\RavasaurMissile.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="0.850000,0.850000,0.850000"/>
+        <ScaleMin value="0.850000,0.850000,0.850000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEScantipedeDeath" parent="UnitDeath">
+        <Model value="Assets\Units\Critters\ScantipedeDeath\ScantipedeDeath.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEScantipedeParasitic" parent="Unit">
+        <Model value="Assets\Units\Critters\ScantipedeEx1\ScantipedeEx1.m3"/>
+        <Radius value="0.375000"/>
+        <ScaleMax value="2.500000,2.500000,2.500000"/>
+        <ScaleMin value="2.500000,2.500000,2.500000"/>
+        <SelectionRadius value="0.375000"/>
+        <ShadowRadius value="0.375000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEScantipedeParasiticSmall" parent="Unit">
+        <Model value="Assets\Units\Critters\ScantipedeEx1\ScantipedeEx1.m3"/>
+        <Radius value="0.375000"/>
+        <SelectionRadius value="0.375000"/>
+        <ShadowRadius value="0.375000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEScantipedeParasiticSmallWeapon" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\RoachMissileEx1\RoachMissileEx1.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEScantipedeParasiticWeapon" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\RoachMissileEx1\RoachMissileEx1.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+        <ScaleMax value="1.250000,1.250000,1.250000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEScantipedePortrait" parent="Portrait">
+        <Model value="Assets\Portraits\Critters\ScantipedePortrait\ScantipedePortrait.m3"/>
+        <Image value="Assets\Textures\ScantipedePortrait_Static.dds"/>
+        <Lighting value="ScantipedePortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEVikingAssault" parent="VikingAssaultBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingAssault.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEVikingAssaultDeath" parent="VikingAssaultDeathBase">
+        <Model value="Assets\Units\Terran\VikingAssaultDeathEx1\VikingAssaultDeathEx1.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEVikingAssaultDeathRagdoll" parent="VikingAssaultDeathRagdollBase">
+        <Model value="Assets\Units\Terran\VikingAssaultDeathRagdoll\VikingAssaultDeathRagdoll.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEVikingFighter" parent="VikingFighterBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingFighter.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEVikingFighterPortrait" parent="VikingPortraitBase">
+        <Model value="Assets\Portraits\Zerg\InfestedGenericUnit_Portrait_Stukov\InfestedGenericUnit_Portrait_Stukov.m3"/>
+        <Image value="Assets\Textures\infectedgenericunit_portrait_static.dds"/>
+        <Lighting value="SCVPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEYetiMommaPortrait" parent="Portrait" Race="Terran">
+        <Model value="Assets\Portraits\Critters\YetiMommaPortrait\YetiMommaPortrait.m3"/>
+        <Image value="Assets\Textures\YetiMommaPortrait_Static.dds"/>
+        <Lighting value="YetiMommaPortrait"/>
+    </CModel>
+    <CMoverMissile id="SpireExperiment_SERavasaurWeapon">
+        <MotionPhases>
+            <Driver value="AdaptableParabola"/>
+            <MinSpeed value="9"/>
+            <MaxSpeed value="9"/>
+            <ClearanceAcceleration value="75"/>
+            <ActorTracking value="Actual"/>
+            <ThrowBandYaw value="-360,-360,-360,-360"/>
+            <ThrowBandPitch value="-360,-360,-360,-360"/>
+            <AdaptableParabolaIsUpright value="1"/>
+            <AdaptableParabolaClearance value="3,0.5"/>
+            <AdaptableParabolaDistances index="Launch" value="1"/>
+            <AdaptableParabolaDistances index="PreApex" value="0.3"/>
+            <AdaptableParabolaDistances index="PostApex" value="0.3"/>
+            <AdaptableParabolaDistances index="Land" value="1"/>
+            <AdaptableParabolaAccels index="Launch" value="0"/>
+            <AdaptableParabolaAccels index="Ascent" value="0"/>
+            <AdaptableParabolaAccels index="Apex" value="0"/>
+            <AdaptableParabolaAccels index="Descent" value="0"/>
+            <AdaptableParabolaAccels index="Land" value="0"/>
+        </MotionPhases>
+    </CMoverMissile>
+    <CTurret id="SpireExperiment_SECycloneWeaponTurret">
+        <Idle value="FollowMovement"/>
+        <YawArc value="360"/>
+        <YawRate value="720"/>
+        <YawIdleRate value="360"/>
+        <Fidget DelayMax="30" DelayMin="10"/>
+    </CTurret>
+    <CUnit id="SpireExperiment_SEAshWormWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <Name value="Unit/Name/SpireExperiment_SEAshWormWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEAshWormWeapon"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedAshWorm">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TurnBeforeMove" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <PlaneArray index="Air" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Massive" value="1"/>
+        <LifeStart value="1000"/>
+        <LifeMax value="1000"/>
+        <LifeArmor value="2"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/CritterGroundArmor"/>
+        <Speed value="0.8515"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="11"/>
+        <Height value="0.02"/>
+        <Food value="-8"/>
+        <CostCategory value="Technology"/>
+        <CostResource index="Minerals" value="400"/>
+        <CostResource index="Vespene" value="300"/>
+        <AttackTargetPriority value="20"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="SpireExperiment_SEAshWormBurrowMove"/>
+        <WeaponArray Link="SpireExperiment_SEAcidSpray"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="AshWormBurrowMove" Type="AbilCmd" AbilCmd="SpireExperiment_SEAshWormBurrowMove,Execute" Row="2" Column="0"/>
+        </CardLayouts>
+        <Radius value="2"/>
+        <SeparationRadius value="2"/>
+        <InnerRadius value="2"/>
+        <ScoreMake value="100"/>
+        <ScoreKill value="200"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="15"/>
+        <MinimapRadius value="2"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <GlossaryCategory value="Unit/Category/ZergUnits"/>
+        <GlossaryPriority value="600"/>
+        <VisionHeight value="4"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedAshWorm"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedAshWorm"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedAssaultViking">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AIThreatGround" value="1"/>
+        <FlagArray index="AIThreatAir" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="125"/>
+        <LifeMax value="125"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranShipPlating"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <StationaryTurningRate value="999.8437"/>
+        <Sight value="10"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="75"/>
+        <RepairTime value="41.6667"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="SpireExperiment_SEFighterMode"/>
+        <WeaponArray Link="SpireExperiment_SETwinGatlingCannon"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="FighterMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEFighterMode,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AresClassWeaponsSystemviking" Type="Passive" Requirements="PhobusClassWeaponSystemsResearched" Row="2" Column="3"/>
+            <LayoutButtons Face="RipwaveMissiles" Type="Passive" Requirements="HALORocketsResearched" Row="2" Column="2"/>
+        </CardLayouts>
+        <Radius value="0.75"/>
+        <SeparationRadius value="0.75"/>
+        <InnerRadius value="0.375"/>
+        <CargoSize value="2"/>
+        <ScoreKill value="225"/>
+        <SubgroupPriority value="9"/>
+        <MinimapRadius value="0.75"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <TacticalAIThink value="AIThinkVikingAssault"/>
+        <LeaderAlias value="VikingFighter"/>
+        <HotkeyAlias value="VikingFighter"/>
+        <TechAliasArray value="Alias_Viking"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <GlossaryPriority value="155"/>
+        <GlossaryAlias value="VikingFighter"/>
+        <HotkeyCategory value="Unit/Category/TerranUnits"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="15"/>
+            <ChanceArray index="Idle" value="55"/>
+            <ChanceArray index="Turn" value="30"/>
+        </Fidget>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedAssaultViking"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedAssaultViking"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedCyclone">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AIPressForwardDisabled" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Locust" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <Speed value="2.8125"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="64"/>
+        <TurningRate value="360"/>
+        <Sight value="11"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="150"/>
+        <RepairTime value="45"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="50"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="SpireExperiment_SETyphoonMissilePod" Turret="SpireExperiment_SECycloneWeaponTurret"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+        </CardLayouts>
+        <Radius value="0.75"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="4"/>
+        <ScoreMake value="275"/>
+        <ScoreKill value="275"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="7"/>
+        <MinimapRadius value="0.75"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <TacticalAI value="SiegeTank"/>
+        <TacticalAIThink value="AIThinkCyclone"/>
+        <AIKiteRange value="10"/>
+        <AIEvalFactor value="1.5"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <GlossaryPriority value="136"/>
+        <GlossaryStrongArray value="Thor"/>
+        <GlossaryStrongArray value="Ultralisk"/>
+        <GlossaryStrongArray value="Immortal"/>
+        <GlossaryWeakArray value="Marine"/>
+        <GlossaryWeakArray value="Zergling"/>
+        <GlossaryWeakArray value="Zealot"/>
+        <HotkeyCategory value="Unit/Category/TerranUnits"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+        </Fidget>
+        <LifeRegenRate value="0.2734"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedCyclone"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedCyclone"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedCycloneMissile" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="SpireExperiment_SECycloneMissileLeft"/>
+        <EditorCategories value="ObjectFamily:Melee,ObjectType:Projectile"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedCycloneMissile"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedCycloneMissile"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedFighterViking">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AIThreatGround" value="1"/>
+        <FlagArray index="AIThreatAir" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Air" value="1"/>
+        <Collide index="Flying" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="125"/>
+        <LifeMax value="125"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranShipPlating"/>
+        <Mover value="Fly"/>
+        <Speed value="2.75"/>
+        <Acceleration value="2.625"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="10"/>
+        <Height value="3.75"/>
+        <VisionHeight value="4"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="75"/>
+        <RepairTime value="41.6667"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="SpireExperiment_SEAssaultMode"/>
+        <WeaponArray Link="SpireExperiment_SELanzerTorpedoes"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AssaultMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEAssaultMode,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="AresClassWeaponsSystemviking" Type="Passive" Requirements="PhobusClassWeaponSystemsResearched" Row="2" Column="3"/>
+            <LayoutButtons Face="RipwaveMissiles" Type="Passive" Requirements="HALORocketsResearched" Row="2" Column="2"/>
+        </CardLayouts>
+        <Radius value="0.75"/>
+        <SeparationRadius value="0.75"/>
+        <ScoreMake value="225"/>
+        <ScoreKill value="225"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="9"/>
+        <MinimapRadius value="0.75"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <TacticalAIThink value="AIThinkVikingFighter"/>
+        <SelectAlias value="VikingAssault"/>
+        <SubgroupAlias value="VikingAssault"/>
+        <TechAliasArray value="Alias_Viking"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <GlossaryPriority value="150"/>
+        <GlossaryStrongArray value="Battlecruiser"/>
+        <GlossaryStrongArray value="Corruptor"/>
+        <GlossaryStrongArray value="VoidRay"/>
+        <GlossaryWeakArray value="Marine"/>
+        <GlossaryWeakArray value="Mutalisk"/>
+        <GlossaryWeakArray value="Stalker"/>
+        <HotkeyCategory value="Unit/Category/TerranUnits"/>
+        <LifeRegenRate value="0.2734"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedFighterViking"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedFighterViking"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedHellbat">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISplash" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <LifeStart value="135"/>
+        <LifeMax value="135"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranVehiclePlating"/>
+        <Speed value="2.25"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46"/>
+        <StationaryTurningRate value="1499.9414"/>
+        <Sight value="10"/>
+        <Food value="-2"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="100"/>
+        <RepairTime value="30"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="SpireExperiment_SENapalmSpray"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+        </CardLayouts>
+        <Radius value="0.625"/>
+        <SeparationRadius value="0.75"/>
+        <InnerRadius value="0.5"/>
+        <CargoSize value="2"/>
+        <ScoreMake value="100"/>
+        <ScoreKill value="100"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="7"/>
+        <MinimapRadius value="0.625"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <TacticalAIThink value="AIThinkHellionTank"/>
+        <LeaderAlias value="Hellion"/>
+        <HotkeyAlias value="Hellion"/>
+        <SelectAlias value="Hellion"/>
+        <SubgroupAlias value="Hellion"/>
+        <TechAliasArray value="Alias_Hellion"/>
+        <GlossaryCategory value="Unit/Category/TerranUnits"/>
+        <GlossaryPriority value="81"/>
+        <GlossaryStrongArray value="Zealot"/>
+        <GlossaryStrongArray value="Archon"/>
+        <GlossaryStrongArray value="SiegeTankSieged"/>
+        <GlossaryWeakArray value="Baneling"/>
+        <GlossaryWeakArray value="Stalker"/>
+        <GlossaryWeakArray value="Marauder"/>
+        <GlossaryAlias value="Hellion"/>
+        <HotkeyCategory value="Unit/Category/TerranUnits"/>
+        <LifeRegenRate value="0.2734"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedHellbat"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedHellbat"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedKarak">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="50"/>
+        <LifeMax value="50"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/InfestedCritterGroundArmor"/>
+        <Mover value="CliffJumper"/>
+        <Speed value="3.6484"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="494.4726"/>
+        <TurningRate value="494.4726"/>
+        <Sight value="8"/>
+        <Food value="-1"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="75"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="SpireExperiment_SERaptorCharge"/>
+        <BehaviorArray Link="SpireExperiment_SEInfestedKarakJump"/>
+        <WeaponArray Link="SpireExperiment_SESharpBeak"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="HotSRaptorCharge" Type="Passive" Row="1" Column="0"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <CargoSize value="1"/>
+        <SubgroupPriority value="7"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <Fidget DelayMax="6" DelayMin="4">
+            <ChanceArray index="Anim" value="10"/>
+            <ChanceArray index="Idle" value="30"/>
+        </Fidget>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedKarak"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedKarak"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMatriarch">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Colossus" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Massive" value="1"/>
+        <LifeStart value="400"/>
+        <LifeMax value="400"/>
+        <LifeArmor value="2"/>
+        <LifeArmorName value="Unit/LifeArmorName/CritterGroundArmor"/>
+        <Mover value="CliffJumper"/>
+        <Speed value="2"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <StationaryTurningRate value="999.8437"/>
+        <TurningRate value="999.8437"/>
+        <Sight value="8"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="250"/>
+        <CostResource index="Vespene" value="150"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="5"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="SpireExperiment_SEMatriarchLeap"/>
+        <BehaviorArray Link="SpireExperiment_SEMatriarchJump"/>
+        <WeaponArray Link="SpireExperiment_SEMatriarchClaws"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="GiantYetiLeap" Type="AbilCmd" AbilCmd="SpireExperiment_SEMatriarchLeap,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="RaptorCliffJumper" Type="Passive" Row="1" Column="0"/>
+        </CardLayouts>
+        <Radius value="1"/>
+        <CargoSize value="4"/>
+        <ScoreMake value="25"/>
+        <ScoreKill value="50"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="13"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Melee"/>
+        <TacticalAI value="YetiMomma"/>
+        <GlossaryPriority value="50"/>
+        <KillDisplay value="Always"/>
+        <RankDisplay value="Always"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+        <Food value="-4"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMatriarch"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedMatriarch"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMitoscarab">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/CritterGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="9"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <BehaviorArray Link="SpireExperiment_SEInfestedMitoscarabSplit"/>
+        <WeaponArray Link="SpireExperiment_SEInfestedMitoscarabDart"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+        </CardLayouts>
+        <Radius value="1"/>
+        <SeparationRadius value="1"/>
+        <SubgroupPriority value="7"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <LifeArmor value="1"/>
+        <Food value="-3"/>
+        <CostResource index="Minerals" value="150"/>
+        <CostResource index="Vespene" value="100"/>
+        <CargoSize value="4"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMitoscarab"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedMitoscarab"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMitoscarabSmallWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMitoscarabSmallWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedMitoscarabSmallWeapon"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMitoscarabSplitWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="SpireExperiment_SEInfestedMitoscarabSplit"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMitoscarabSplitWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedMitoscarabSplitWeapon"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedMitoscarabWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMitoscarabWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedMitoscarabWeapon"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedQuillgor">
+        <Race value="Zerg"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/ZergGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Speed value="2"/>
+        <Acceleration value="1000"/>
+        <Sight value="9"/>
+        <Food value="-3"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="SpireExperiment_SEInfestedQuillgorDeath"/>
+        <BehaviorArray Link="SpireExperiment_SEQuillgorDontDie"/>
+        <WeaponArray Link="SpireExperiment_SEInfestedQuillgorMelee"/>
+        <WeaponArray Link="SpireExperiment_SEVenomousQuill"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedQuillgorDeath,Execute" Row="0" Column="4"/>
+        </CardLayouts>
+        <Radius value="0.75"/>
+        <SeparationRadius value="1"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectFamily:Campaign,ObjectType:Unit"/>
+        <LifeArmor value="3"/>
+        <CostResource index="Minerals" value="125"/>
+        <CostResource index="Vespene" value="50"/>
+        <CargoSize value="4"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <AttackTargetPriority value="20"/>
+        <SubgroupPriority value="7"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedQuillgor"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedQuillgor"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedQuillgorCorpse">
+        <Race value="Zerg"/>
+        <FlagArray index="Invulnerable" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="100"/>
+        <LifeMax value="100"/>
+        <AbilArray Link="SpireExperiment_SEInfestedQuillgorMeaty"/>
+        <CardLayouts>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedQuillgorMeaty,255" Row="0" Column="0"/>
+        </CardLayouts>
+        <Radius value="2.5"/>
+        <SeparationRadius value="2.5"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectFamily:Campaign,ObjectType:Unit"/>
+        <CostResource index="Minerals" value="125"/>
+        <CostResource index="Vespene" value="50"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedQuillgorCorpse"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedQuillgorCorpse"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedQuillgorMeat">
+        <Race value="Zerg"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="Uncommandable" value="1"/>
+        <FogVisibility value="Visible"/>
+        <PlaneArray index="Ground" value="1"/>
+        <PushPriority value="11"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Response value="Nothing"/>
+        <LifeStart value="100"/>
+        <LifeMax value="100"/>
+        <Acceleration value="1000"/>
+        <Sight value="5"/>
+        <AbilArray Link="move"/>
+        <Radius value="0.8125"/>
+        <SeparationRadius value="1.125"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <AttackTargetPriority value="20"/>
+        <CostResource index="Minerals" value="125"/>
+        <CostResource index="Vespene" value="50"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedQuillgorMeat"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedQuillgorMeat"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedRavasaur">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="200"/>
+        <LifeMax value="200"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/ZergGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Speed value="2"/>
+        <Acceleration value="1000"/>
+        <Sight value="9"/>
+        <Food value="-3"/>
+        <CostCategory value="Army"/>
+        <CostResource index="Minerals" value="200"/>
+        <CostResource index="Vespene" value="100"/>
+        <AttackTargetPriority value="20"/>
+        <AbilArray Link="move"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="stop"/>
+        <WeaponArray Link="SpireExperiment_SERavasaurWeapon"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+        </CardLayouts>
+        <Radius value="1"/>
+        <InnerRadius value="0.75"/>
+        <CargoSize value="4"/>
+        <EditorCategories value="ObjectFamily:Campaign,ObjectType:Unit"/>
+        <GlossaryCategory value="Unit/Category/ZergUnits"/>
+        <GlossaryPriority value="550"/>
+        <SubgroupPriority value="7"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedRavasaur"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedRavasaur"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedScantipede">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISupport" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="120"/>
+        <LifeMax value="120"/>
+        <LifeArmorName value="Unit/LifeArmorName/CritterGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Speed value="2.25"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="10"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="15"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="SpireExperiment_SEScantipedeParasitic"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+        </CardLayouts>
+        <Radius value="1"/>
+        <SeparationRadius value="1"/>
+        <InnerRadius value="1"/>
+        <CargoSize value="2"/>
+        <ScoreMake value="125"/>
+        <ScoreKill value="250"/>
+        <SubgroupPriority value="7"/>
+        <MinimapRadius value="1"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <GlossaryPriority value="30"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+        <Food value="-2"/>
+        <CostResource index="Minerals" value="125"/>
+        <CostResource index="Vespene" value="125"/>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedScantipede"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedScantipede"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedScantipedeSmall">
+        <Subtitle value="UnitSubtitle/ParasiticScantipedeSmall"/>
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <Mob value="Campaign"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="AISupport" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="30"/>
+        <LifeMax value="30"/>
+        <LifeArmorName value="Unit/LifeArmorName/CritterGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Speed value="2.25"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="10"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="15"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="SpireExperiment_SEScantipedeParasiticSmall"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+        </CardLayouts>
+        <Radius value="0.375"/>
+        <SeparationRadius value="0.375"/>
+        <InnerRadius value="0.375"/>
+        <ScoreMake value="125"/>
+        <ScoreKill value="250"/>
+        <SubgroupPriority value="4"/>
+        <MinimapRadius value="0.375"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <GlossaryPriority value="30"/>
+        <Fidget>
+            <ChanceArray index="Anim" value="33"/>
+            <ChanceArray index="Idle" value="33"/>
+            <ChanceArray index="Turn" value="33"/>
+        </Fidget>
+        <Name value="Unit/Name/SpireExperiment_SEInfestedScantipedeSmall"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEInfestedScantipedeSmall"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEMitoscarabSmall">
+        <DeathRevealRadius value="3"/>
+        <Race value="Zerg"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="NoScore" value="1"/>
+        <FlagArray index="AILifetime" value="1"/>
+        <FlagArray index="ArmySelect" value="1"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Light" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <LifeStart value="50"/>
+        <LifeMax value="50"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/CritterGroundArmor"/>
+        <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
+        <Speed value="2.25"/>
+        <SpeedMultiplierCreep value="1.3"/>
+        <Acceleration value="1000"/>
+        <LateralAcceleration value="46.0625"/>
+        <Sight value="9"/>
+        <AttackTargetPriority value="20"/>
+        <DamageDealtXP value="1"/>
+        <DamageTakenXP value="1"/>
+        <KillXP value="30"/>
+        <AbilArray Link="stop"/>
+        <AbilArray Link="attack"/>
+        <AbilArray Link="move"/>
+        <WeaponArray Link="SpireExperiment_SEInfestedMitoscarabSmallDart"/>
+        <CardLayouts>
+            <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
+            <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
+            <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Row="0" Column="2"/>
+            <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
+        </CardLayouts>
+        <Radius value="0.625"/>
+        <SeparationRadius value="0.625"/>
+        <SubgroupPriority value="1"/>
+        <MinimapRadius value="0.625"/>
+        <EditorCategories value="ObjectType:Unit,ObjectFamily:Campaign"/>
+        <Name value="Unit/Name/SpireExperiment_SEMitoscarabSmall"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEMitoscarabSmall"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEQuillgorMissile" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectFamily:Campaign,ObjectType:Unit"/>
+        <Name value="Unit/Name/SpireExperiment_SEQuillgorMissile"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEQuillgorMissile"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SERavasaurWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <EditorCategories value="ObjectFamily:Campaign,ObjectType:Projectile"/>
+        <Name value="Unit/Name/SpireExperiment_SERavasaurWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SERavasaurWeapon"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEScantipedeParasiticSmallWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <Name value="Unit/Name/SpireExperiment_SEScantipedeParasiticSmallWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEScantipedeParasiticSmallWeapon"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEScantipedeParasiticWeapon" parent="MISSILE">
+        <Race value="Zerg"/>
+        <Mover value="MissileDefault"/>
+        <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
+        <Name value="Unit/Name/SpireExperiment_SEScantipedeParasiticWeapon"/>
+        <Description value="Unit/Tooltip/SpireExperiment_SEScantipedeParasiticWeapon"/>
+    </CUnit>
+    <CWeaponLegacy id="SpireExperiment_SEAcidSpray">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEAshWormDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6.5"/>
+        <Period value="1"/>
+        <DamagePoint value="0.25"/>
+        <Effect value="SpireExperiment_SEAshWormLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabDart">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabDamage"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedMitoscarabSmallDart">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedMitoscarabSmallDamage"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="1"/>
+        <DamagePoint value="0.5"/>
+        <Effect value="SpireExperiment_SEInfestedMitoscarabSmallLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEInfestedQuillgorMelee">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Hidden" value="1"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorDamage"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SELanzerTorpedoes">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SELanzerTorpedoesDamage"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Air,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="2"/>
+        <AllowedMovement value="Slowing"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEMatriarchClaws">
+        <Effect value="SpireExperiment_SEMatriarchClaws"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="1"/>
+        <Period value="0.696"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SENapalmSpray">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEInfestedHellbatAttackDamage"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AcquirePrioritization value="ByAngle"/>
+        <Range value="2"/>
+        <Period value="1.9"/>
+        <Effect value="SpireExperiment_SEInfestedHellbatAttackSet"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SERavasaurWeapon">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SERavasaurDamage"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="9"/>
+        <Period value="3"/>
+        <Effect value="SpireExperiment_SERavasaurLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEScantipedeParasitic">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-airattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEScantipedeParasiticDamage"/>
+        <DisplayAttackCount value="1"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="2"/>
+        <DamagePoint value="0.5"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEScantipedeParasiticLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEScantipedeParasiticSmall">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-airattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEScantipedeParasiticSmallDamage"/>
+        <DisplayAttackCount value="1"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Period value="2"/>
+        <DamagePoint value="0.5"/>
+        <Backswing value="0"/>
+        <Effect value="SpireExperiment_SEScantipedeParasiticSmallLM"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SESharpBeak">
+        <EditorCategories value="Race:Zerg"/>
+        <Options index="Melee" value="1"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-meleeattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SESharpBeakDamage"/>
+        <DisplayAttackCount value="2"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="0.1"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0"/>
+        <Effect value="SpireExperiment_SESharpBeakPersistent"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETwinGatlingCannon">
+        <EditorCategories value="Race:Terran"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-shipweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SETwinGatlingCannons"/>
+        <TargetFilters value="Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="6"/>
+        <Arc value="5.625"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SETwinGatlingCannons"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SETyphoonMissilePod">
+        <EditorCategories value="Race:Terran"/>
+        <Options index="OnlyFireWhileInAttackOrder" value="0"/>
+        <Options index="OnlyFireAtAttackOrderTarget" value="0"/>
+        <Icon value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel0.dds"/>
+        <DisplayEffect value="SpireExperiment_SECycloneAttackWeaponDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <MinScanRange value="5.5"/>
+        <Period value="1"/>
+        <Effect value="SpireExperiment_SECycloneAttackWeaponLaunchMissileSwitch"/>
+        <AllowedMovement value="Moving"/>
+    </CWeaponLegacy>
+    <CWeaponLegacy id="SpireExperiment_SEVenomousQuill">
+        <EditorCategories value="Race:Zerg"/>
+        <Icon value="Assets\Textures\btn-upgrade-zerg-missileattacks-level0.dds"/>
+        <DisplayEffect value="SpireExperiment_SEQuillgorDamage"/>
+        <TargetFilters value="Visible;Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="4"/>
+        <MinimumRange value="0.5"/>
+        <Period value="1.15"/>
+        <DamagePoint value="0.3"/>
+        <Effect value="SpireExperiment_SEQuillgorLM"/>
+    </CWeaponLegacy>
+    <CUpgrade id="SpireExperiment_RosterKarak"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterKarakCount">
+        <Count Link="SpireExperiment_RosterKarak" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterKarakReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterKarakCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterKarakCount"/>
+    </CRequirement>
+    <CAbilTrain id="SpireExperiment_WildRosterTrain">
+        <Range value="8"/>
+        <InfoArray index="Train1" Time="20">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterKarak" Requirements="SpireExperiment_RosterKarakReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedKarak"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterQuillgor" Requirements="SpireExperiment_RosterQuillgorReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedQuillgor"/>
+        </InfoArray>
+        <InfoArray index="Train3" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterMitoscarab" Requirements="SpireExperiment_RosterMitoscarabReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedMitoscarab"/>
+        </InfoArray>
+        <InfoArray index="Train4" Time="35">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterScantipede" Requirements="SpireExperiment_RosterScantipedeReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedScantipede"/>
+        </InfoArray>
+        <InfoArray index="Train5" Time="50">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterRavasaur" Requirements="SpireExperiment_RosterRavasaurReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedRavasaur"/>
+        </InfoArray>
+        <InfoArray index="Train6" Time="65">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterMatriarch" Requirements="SpireExperiment_RosterMatriarchReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedMatriarch"/>
+        </InfoArray>
+        <InfoArray index="Train7" Time="85">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterAshWorm" Requirements="SpireExperiment_RosterAshWormReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedAshWorm"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CButton id="SpireExperiment_TrainRosterKarak">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-karak_adept.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterKarak"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterKarak"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterKarak"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterQuillgor"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterQuillgorCount">
+        <Count Link="SpireExperiment_RosterQuillgor" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterQuillgorReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterQuillgorCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterQuillgorCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterQuillgor">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-quillgor_baneling.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterQuillgor"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterQuillgor"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterQuillgor"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterMitoscarab"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterMitoscarabCount">
+        <Count Link="SpireExperiment_RosterMitoscarab" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterMitoscarabReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterMitoscarabCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterMitoscarabCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterMitoscarab">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-mitoscarab_high_templar.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterMitoscarab"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterMitoscarab"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterMitoscarab"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterScantipede"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterScantipedeCount">
+        <Count Link="SpireExperiment_RosterScantipede" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterScantipedeReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterScantipedeCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterScantipedeCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterScantipede">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-scantipede_mutalisk.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterScantipede"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterScantipede"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterScantipede"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterRavasaur"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterRavasaurCount">
+        <Count Link="SpireExperiment_RosterRavasaur" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterRavasaurReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterRavasaurCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterRavasaurCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterRavasaur">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-ravasaur_immortal.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterRavasaur"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterRavasaur"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterRavasaur"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterMatriarch"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterMatriarchCount">
+        <Count Link="SpireExperiment_RosterMatriarch" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterMatriarchReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterMatriarchCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterMatriarchCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterMatriarch">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-matriarch_infestor.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterMatriarch"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterMatriarch"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterMatriarch"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterAshWorm"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterAshWormCount">
+        <Count Link="SpireExperiment_RosterAshWorm" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_RosterAshWormReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterAshWormCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_RosterAshWormCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterAshWorm">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-ash_worm_broodlord.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterAshWorm"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterAshWorm"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterAshWorm"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterGhost"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterGhostCount">
+        <Count Link="SpireExperiment_RosterGhost" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_RosterGhostGrafted">
+        <OperandArray index="0" value="SpireExperiment_ReadyGhostMutaliskCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyGhostRavagerCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyGhostHighTemplarCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyGhostSentryCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_RosterGhostUngrafted">
+        <OperandArray index="0" value="SpireExperiment_RosterGhostGrafted"/>
+    </CRequirementNot>
+    <CRequirementAnd id="SpireExperiment_RosterGhostAvailable">
+        <OperandArray index="0" value="SpireExperiment_RosterGhostCount"/>
+        <OperandArray index="1" value="SpireExperiment_RosterGhostUngrafted"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_RosterGhostReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterGhostAvailable"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CAbilTrain id="SpireExperiment_BarracksRosterTrain">
+        <Range value="5"/>
+        <InfoArray index="Train1" Time="40">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterGhost" Requirements="SpireExperiment_RosterGhostReady" State="Available"/>
+            <Unit value="AP_SH_InfestedGhost"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CButton id="SpireExperiment_TrainRosterGhost">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-ghost_mutalisk.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterGhost"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterGhost"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterGhost"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterHellbat"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterHellbatCount">
+        <Count Link="SpireExperiment_RosterHellbat" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_RosterHellbatGrafted">
+        <OperandArray index="0" value="SpireExperiment_ReadyHellbatBanelingCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyHellbatHydraliskCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyHellbatQueenCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyHellbatAdeptCount"/>
+        <OperandArray index="4" value="SpireExperiment_ReadyHellbatZealotCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_RosterHellbatUngrafted">
+        <OperandArray index="0" value="SpireExperiment_RosterHellbatGrafted"/>
+    </CRequirementNot>
+    <CRequirementAnd id="SpireExperiment_RosterHellbatAvailable">
+        <OperandArray index="0" value="SpireExperiment_RosterHellbatCount"/>
+        <OperandArray index="1" value="SpireExperiment_RosterHellbatUngrafted"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_RosterHellbatReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterHellbatAvailable"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CAbilTrain id="SpireExperiment_FactoryRosterTrain">
+        <Range value="5"/>
+        <InfoArray index="Train1" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterHellbat" Requirements="SpireExperiment_RosterHellbatReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedHellbat"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="45">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterCyclone" Requirements="SpireExperiment_RosterCycloneReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedCyclone"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CButton id="SpireExperiment_TrainRosterHellbat">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-hellbat_baneling.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterHellbat"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterHellbat"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterHellbat"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterCyclone"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterCycloneCount">
+        <Count Link="SpireExperiment_RosterCyclone" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_RosterCycloneGrafted">
+        <OperandArray index="0" value="SpireExperiment_ReadyCycloneMutaliskCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyCycloneRavagerCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyCycloneSentryCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyCycloneHighTemplarCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_RosterCycloneUngrafted">
+        <OperandArray index="0" value="SpireExperiment_RosterCycloneGrafted"/>
+    </CRequirementNot>
+    <CRequirementAnd id="SpireExperiment_RosterCycloneAvailable">
+        <OperandArray index="0" value="SpireExperiment_RosterCycloneCount"/>
+        <OperandArray index="1" value="SpireExperiment_RosterCycloneUngrafted"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_RosterCycloneReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterCycloneAvailable"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainRosterCyclone">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-cyclone_mutalisk.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterCyclone"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterCyclone"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterCyclone"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_RosterFighterViking"/>
+    <CRequirementCountUpgrade id="SpireExperiment_RosterFighterVikingCount">
+        <Count Link="SpireExperiment_RosterFighterViking" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_RosterFighterVikingGrafted">
+        <OperandArray index="0" value="SpireExperiment_ReadyFighterVikingMutaliskCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyFighterVikingRavagerCount"/>
+        <OperandArray index="2" value="SpireExperiment_ReadyFighterVikingHighTemplarCount"/>
+        <OperandArray index="3" value="SpireExperiment_ReadyFighterVikingSentryCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_RosterFighterVikingUngrafted">
+        <OperandArray index="0" value="SpireExperiment_RosterFighterVikingGrafted"/>
+    </CRequirementNot>
+    <CRequirementAnd id="SpireExperiment_RosterFighterVikingAvailable">
+        <OperandArray index="0" value="SpireExperiment_RosterFighterVikingCount"/>
+        <OperandArray index="1" value="SpireExperiment_RosterFighterVikingUngrafted"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_RosterFighterVikingReady">
+        <NodeArray index="Show" Link="SpireExperiment_RosterFighterVikingAvailable"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CAbilTrain id="SpireExperiment_StarportRosterTrain">
+        <Range value="5"/>
+        <InfoArray index="Train1" Time="42">
+            <Button DefaultButtonFace="SpireExperiment_TrainRosterFighterViking" Requirements="SpireExperiment_RosterFighterVikingReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedFighterViking"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CButton id="SpireExperiment_TrainRosterFighterViking">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_mutalisk_fighter.dds"/>
+        <Name value="Button/Name/SpireExperiment_TrainRosterFighterViking"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainRosterFighterViking"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainRosterFighterViking"/>
+    </CButton>
+</Catalog>

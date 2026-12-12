@@ -497,8 +497,7 @@ bool APRG_SH_Bunker_Func(bool testConds, bool runActions) {
     return true;
 }
 
-// The shop's purchased Stukov bonus is capped at 100 levels. Synchronize
-// player upgrades before birth so the created hero uses upgraded catalog data.
+// Synchronize player upgrades before birth so the hero uses upgraded catalog data.
 void APRG_SH_SyncPlayerGrowth(int player) {
     if (player < 1 || player >= 16 || !g_aprgSHActive[player] || !g_aprgSHHeroUnlocked[player]) { return; }
     if (TechTreeUpgradeCount(player, "APRogueSHPointLife", c_techCountCompleteOnly) != g_aprgSHPoints[player][0]) {
@@ -576,7 +575,7 @@ void APRG_SH_ApplyHero(int player, unit hero) {
         UnitAbilityShow(hero, "AP_SH_MZSummonAleksander", true);
         DataTableSetBool(true, commandsKey, true);
     }
-    UnitSetInfoText2(hero, StringExternal("Slay/StukovHeart/Level") + IntToText(MinI(100, MaxI(0, g_aprgSHLevel[player]))));
+    UnitSetInfoText2(hero, StringExternal("Slay/StukovHeart/Level") + IntToText(g_aprgSHLevel[player]));
 }
 
 void APRG_SH_ClearReviveEgg(int player) {
@@ -802,14 +801,12 @@ bool APRG_SH_Chat_Func(bool testConds, bool runActions) {
     if (g_aprgSHActive[player]) { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCommander", 1); }
     else { libNtve_gf_SetUpgradeLevelForPlayer(player, "APRogueSHCommander", 0); }
     g_aprgSHHeroUnlocked[player] = g_aprgSHActive[player] && StringToInt(StringWord(message, 3)) > 0;
-    g_aprgSHLevel[player] = StringToInt(StringWord(message, 4));
-    if (g_aprgSHLevel[player] < 0) { g_aprgSHLevel[player] = 0; }
-    if (g_aprgSHLevel[player] > 100) { g_aprgSHLevel[player] = 100; }
+    g_aprgSHLevel[player] = MinI(150, MaxI(0, StringToInt(StringWord(message, 4))));
     g_aprgSHAbilityMask[player] = StringToInt(StringWord(message, 5));
     available = g_aprgSHLevel[player];
     i = 0;
     while (i < 6) {
-        g_aprgSHPoints[player][i] = MaxI(0, MinI(available, StringToInt(StringWord(message, 6 + i))));
+        g_aprgSHPoints[player][i] = MaxI(0, MinI(MinI(available, 100), StringToInt(StringWord(message, 6 + i))));
         if (i == 5) { g_aprgSHPoints[player][i] = MinI(14, g_aprgSHPoints[player][i]); }
         available = available - g_aprgSHPoints[player][i];
         i = i + 1;

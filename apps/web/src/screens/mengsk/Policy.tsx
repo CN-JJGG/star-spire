@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 import type { CSSProperties } from "react";
 import { useSession } from "../../session/client";
 import type { Action } from "../../protocol/actions";
@@ -131,7 +132,7 @@ export function Policy({
               <ItemIcon icon={str(gov, "icon")} quality={Math.min(4, num(gov, "act"))} size={64} />
               <div className="mk-codex-title">{str(gov, "zh")}</div>
             </div>
-            <p className="mk-codex-desc">{str(gov, "desc")}</p>
+            <p className="mk-codex-desc">{highlightDescription(str(gov, "desc"))}</p>
             <div className="mk-codex-meta">
               <Chip tone="accent">{"开放 " + num(gov, "slotCount") + " 个政策卡槽"}</Chip>
               <Chip>{"已完成 " + floorsDone + " 层"}</Chip>
@@ -163,7 +164,7 @@ export function Policy({
                         {str(sk, "zh")}
                       </span>
                       <span className="ck-card-text" style={{ marginTop: 2 }}>
-                        {str(sk, "desc")}
+                        {highlightDescription(str(sk, "desc"))}
                       </span>
                     </div>
                   </div>
@@ -214,7 +215,7 @@ export function Policy({
                         </div>
                       </div>
                       <span className="ck-card-text" style={{ flex: 1 }}>
-                        {str(equipped, "desc")}
+                        {highlightDescription(str(equipped, "desc"))}
                       </span>
                       <div className="ck-card-foot">
                         <Button block size="sm" sound="Push" disabled={running} onClick={() => unslot(send, idx)}>
@@ -341,7 +342,7 @@ export function Policy({
                       </span>
                     </div>
                     <span className="ck-card-text" style={{ flex: 1 }}>
-                      {str(card, "desc")}
+                      {highlightDescription(str(card, "desc"))}
                     </span>
                     <div className="ck-card-foot">
                       <Button

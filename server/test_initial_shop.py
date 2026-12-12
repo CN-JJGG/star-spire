@@ -1,4 +1,5 @@
 """Regression tests for warming persistent shop stock without exposing quotes."""
+from copy import deepcopy
 import sys
 import unittest
 from pathlib import Path
@@ -102,6 +103,75 @@ class InitialShopStockTest(unittest.TestCase):
             self.assertIn("tactical_2821", data["support"])
             self.ctx.slay_config["races"] = ["zerg"]
             self.assertEqual(native_slots(self.rules, self.ctx), [{"id": "slay_potion::2821", "serial": 9}])
+
+
+class ShopPurchaseStockTest(unittest.TestCase):
+    def setUp(self):
+        from worlds.sc2 import slay_the_starcraft as rules
+
+        self.rules = rules
+        self.ctx = SimpleNamespace(
+            slay_config={"enabled": True, "game_mode": "expedition", "races": ["terran"],
+                         "enable_potions": True, "enable_relics": True, "run_seed": 0},
+            slay_state=deepcopy(rules.DEFAULT_STATE), slay_state_loaded=True,
+            checked_locations=set(), locations_checked=set(), items_received=[],
+            location_ids=set(), mission_id_to_location_ids={}, is_mission_completed=lambda _mid: False,
+        )
+        for name, value in (("credits", 9000), ("victory_count", 0),
+                            ("_persist_state", True), ("_request_live_item_refresh", None)):
+            self.enterContext(patch.object(rules, name, return_value=value))
+        self.shop = Shop(rules, self.ctx)
+
+    def test_shop_password_adds_only_its_new_technology_slot(self):
+        from slay_meta_tech import SHOP_CODE
+
+        def research_offers():
+            return {row["itemId"]: row for row in self.shop.snapshot()["rows"]
+                    if row["category"] == "technology"}
+
+        before = research_offers()
+        self.assertTrue(self.shop.buy(before[SHOP_CODE]["token"])[0])
+        after = research_offers()
+        self.assertLessEqual(before.keys(), after.keys())
+        self.assertEqual(len(after.keys() - before.keys()), 1)
+        self.assertFalse(after[SHOP_CODE]["eligible"])
+        self.assertFalse(self.shop.buy(after[SHOP_CODE]["token"])[0])
+
+    def test_support_sells_once_and_explicit_refresh_clears_sold_offers(self):
+        from slay_adventure_gear import stock
+
+        before = self.shop.snapshot()
+        offer = next(row for row in before["rows"] if row["category"] == "consumable")
+        self.assertTrue(self.shop.buy(offer["token"])[0])
+        # Recreate the launcher shop from the same saved stock and purchase record.
+        self.ctx.slay_state = deepcopy(self.ctx.slay_state)
+        self.shop = Shop(self.rules, self.ctx)
+        after = self.shop.snapshot()
+        second = next(row for row in after["rows"] if row["itemId"] == offer["itemId"])
+        self.assertFalse(second["eligible"])
+        self.assertFalse(self.shop.buy(second["token"])[0])
+        self.assertEqual(self.ctx.slay_state["spent"], offer["price"])
+        self.assertTrue(self.shop.refresh(after["refreshToken"])[0])
+        self.assertFalse(stock(self.rules, self.ctx).get("sold"))
+
+    def test_piggy_bank_tracks_spending_without_refilling_technology(self):
+        from slay_adventure_gear import gear
+        from slay_relic_expansion import data
+
+        self.ctx.slay_config["run_seed"] = 198
+        gear(self.rules, self.ctx)["relics"].append("piggy_bank")
+        ledger = data(self.rules, self.ctx)
+        ledger["piggy_bank_last_spent"] = 0
+        before = {row["itemId"]: row for row in self.shop.snapshot()["rows"]
+                  if row["category"] == "technology"}
+        stock = list(self.ctx.slay_state["shop_stock"])
+        offer = before["Worker Thrusters"]
+        self.assertTrue(self.shop.buy(offer["token"])[0])
+        after = {row["itemId"] for row in self.shop.snapshot()["rows"]
+                 if row["category"] == "technology"}
+        self.assertEqual(after, before.keys() - {"Worker Thrusters"})
+        self.assertEqual(self.ctx.slay_state["shop_stock"], stock)
+        self.assertEqual(ledger["piggy_bank_last_spent"], offer["price"])
 
 
 if __name__ == "__main__":

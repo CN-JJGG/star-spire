@@ -2,17 +2,29 @@
    风格令牌集中在本文件；组件内不写颜色字面量（SOURCE-GUIDE §4.3）。 */
 :root {
   /* 窗口字体与控件字号。紧凑标记、说明、正文和标题共享同一套层级。 */
-  --ss-font: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --ss-font: "Outfit", "Source Han Sans CN", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --ss-font-code: ui-monospace, "Cascadia Mono", Consolas, "Source Han Sans CN", monospace;
+  --ss-action-ink: #08151e;
+  --ss-action-disabled-fg: #adc2d1;
+  --ss-description-value: #88dfff;
+  --ss-description-resource: #ffda91;
+  --ss-description-time: #cdbbff;
+  --ss-reading-fg: #c4d6e4;
+  --ss-secondary-fg: #a5bdcf;
+  --ss-quiet-fg: #91aabb;
+  --ss-reading-leading: 1.62;
+  --ss-title-leading: 1.32;
+  --ss-action-label: #f4fbff;
   --ss-type-micro: 0.75rem;
-  --ss-type-compact: 0.8125rem;
-  --ss-type-detail: 0.875rem;
-  --ss-type-body: 0.9375rem;
-  --ss-type-emphasis: 1rem;
-  --ss-type-section: 1.125rem;
-  --ss-type-heading: 1.25rem;
-  --ss-type-panel: 1.375rem;
-  --ss-type-page: 1.5625rem;
-  --ss-type-display: 2rem;
+  --ss-type-compact: clamp(0.8125rem, 0.73rem + 0.1vw, 0.875rem);
+  --ss-type-detail: clamp(0.875rem, 0.78rem + 0.12vw, 0.9375rem);
+  --ss-type-body: clamp(0.9375rem, 0.84rem + 0.12vw, 1rem);
+  --ss-type-emphasis: clamp(1rem, 0.9rem + 0.125vw, 1.0625rem);
+  --ss-type-section: clamp(1.0625rem, 0.91rem + 0.2vw, 1.1875rem);
+  --ss-type-heading: clamp(1.1875rem, 1rem + 0.24vw, 1.3125rem);
+  --ss-type-panel: clamp(1.25rem, 1rem + 0.32vw, 1.4375rem);
+  --ss-type-page: clamp(1.4375rem, 1.125rem + 0.4vw, 1.6875rem);
+  --ss-type-display: clamp(1.75rem, 1.25rem + 0.625vw, 2.125rem);
   --ss-shop-tech-card-min: 224px;
   --ss-font-size: var(--ss-type-body);
   --ss-window-bg: #101d2d;
@@ -20,7 +32,7 @@
 
   /* BridgeWindow.xaml:11-15 默认 Button：Foreground #E6F5FF，禁用 #8999A4，禁用时皮肤 opacity .55 */
   --ss-button-fg: #e6f5ff;
-  --ss-button-fg-disabled: #8999a4;
+  --ss-button-fg-disabled: var(--ss-quiet-fg);
   --ss-disabled-opacity: 0.55;
 
   /* BridgeWindow.xaml:3-10 ToolTip：Foreground #D6EBF5，字号 14，MaxWidth 390，Padding 17,12 */
@@ -190,7 +202,7 @@
   /* 主题色偏暗时（蒙斯克的暗红）压在它上面的字色 */
   --ss-home-ink-on-dark: #f3f7fb;
   --ss-home-danger: #ff5a52;
-  --ss-home-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --ss-home-mono: var(--ss-font);
 
   /* 浮窗 OverlayPanel.cs:16-24 —— Background #06121F，Margin 18 */
   --ss-overlay-backdrop: rgba(3, 9, 17, 0.62);

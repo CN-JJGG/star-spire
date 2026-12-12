@@ -16,6 +16,7 @@ from worlds._sc2common.bot.protocol import ConnectionAlreadyClosed, ProtocolErro
 LOG = logging.getLogger("Starcraft2")
 TEMPORARY = ("A game has not been started yet", "Not in a game", "Game is loading")
 FRAME_RESPONSE_TIMEOUT = 4
+TRANSITION_RESPONSE_TIMEOUT = 35
 OMEN_TYPES = {
     "AP_BM_OmenLeviathanV2": "Nemesis Enforcer",
     "AP_BM_OmenV2NativeHullUnit": "native Thrasher",
@@ -141,11 +142,11 @@ async def reconnect(client, owner):
 
 async def read_frame(client, owner, target_loop, previous_loop, omen_trace=None):
     """Retry only read operations. A loading response is not a completed match."""
-    deadline = asyncio.get_running_loop().time() + 35
+    deadline = time.monotonic() + TRANSITION_RESPONSE_TIMEOUT
     reconnect_needed = False
     recovery_started = False
     last_error = None
-    while asyncio.get_running_loop().time() < deadline:
+    while time.monotonic() < deadline:
         process = owner._process
         code = process.poll() if process is not None else None
         if process is None or code is not None:
@@ -166,6 +167,8 @@ async def read_frame(client, owner, target_loop, previous_loop, omen_trace=None)
             frame = state.observation.observation
             if client._status == Status.in_game and frame.HasField("raw_data"):
                 if target_loop is not None and previous_loop <= frame.game_loop < target_loop and not state.observation.chat:
+                    # The F10 menu can pause simulation while the API keeps returning valid frames.
+                    deadline = time.monotonic() + TRANSITION_RESPONSE_TIMEOUT
                     await asyncio.sleep(0.08)
                     continue
                 info = await client._execute(

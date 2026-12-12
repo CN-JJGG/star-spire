@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CAccumulatorArithmetic id="SpireExperiment_SEExplosiveLarvalInfestationDamageBoost">
+        <Parameters value="2.5">
+            <AccumulatorArray value="SpireExperiment_SEExplosiveLarvalInfestationStack"/>
+        </Parameters>
+    </CAccumulatorArithmetic>
+    <CAccumulatorBehavior id="SpireExperiment_SELightningBlastChargeCounter">
+        <Behavior value="SpireExperiment_SELightningBlastCharge"/>
+        <UnitSource Value="Target"/>
+    </CAccumulatorBehavior>
+    <CAccumulatorArithmetic id="SpireExperiment_SEShieldGeneratorMaximumCap">
+        <Parameters value="0">
+            <AccumulatorArray value="SpireExperiment_SE50PercentMaxLife"/>
+        </Parameters>
+        <Parameters value="-1">
+            <AccumulatorArray value="SpireExperiment_SEShieldGeneratorControllerBuffCount"/>
+        </Parameters>
+    </CAccumulatorArithmetic>
+    <CAccumulatorBehavior id="SpireExperiment_SEShieldGeneratorControllerBuffCount">
+        <MinAccumulation value="0"/>
+        <MaxAccumulation value="3"/>
+        <ApplicationRule value="Multiply"/>
+        <Behavior value="SpireExperiment_SEShieldGeneratorBuffController"/>
+    </CAccumulatorBehavior>
+    <CAccumulatorVitals id="SpireExperiment_SE50PercentMaxLife">
+        <Ratio value="0.5"/>
+        <UnitSource Value="Target"/>
+        <ModificationType value="PerUnitMaxVital"/>
+    </CAccumulatorVitals>
+    <CAccumulatorArithmetic id="SpireExperiment_BombRushBoost">
+        <ApplicationRule value="AdditiveMultiply"/>
+        <Parameters value="1">
+            <AccumulatorArray value="SpireExperiment_BombRushBoostBehaviorCheck"/>
+        </Parameters>
+    </CAccumulatorArithmetic>
+    <CAccumulatorBehavior id="SpireExperiment_BombRushBoostBehaviorCheck">
+        <MinAccumulation value="0"/>
+        <MaxAccumulation value="1"/>
+        <ApplicationRule value="Multiply"/>
+        <Behavior value="SpireExperiment_SEStimpackBombRush"/>
+    </CAccumulatorBehavior>
+    <CAccumulatorBehavior id="SpireExperiment_SESpineExplosionCharges">
+        <MinAccumulation value="0"/>
+        <MaxAccumulation value="100"/>
+        <ApplicationRule value="Multiply"/>
+        <Behavior value="SpireExperiment_SEQuillgorSpineExplosionCharge"/>
+    </CAccumulatorBehavior>
+    <CAccumulatorSwitch id="SpireExperiment_CasterIsOnCreep">
+        <CaseArray Validator="OnCreep" Accumulator="SpireExperiment_OneDotFive"/>
+    </CAccumulatorSwitch>
+    <CAccumulatorVitals id="SpireExperiment_NeedleBurstPercentDamageHealth">
+        <MaxAccumulation value="10"/>
+        <Ratio value="0.05"/>
+        <UnitSource Value="Target"/>
+        <ModificationType value="PerUnitMaxVital"/>
+        <MinAccumulation value="1"/>
+    </CAccumulatorVitals>
+    <CAccumulatorVitals id="SpireExperiment_NeedleBurstPercentDamageShield">
+        <MaxAccumulation value="10"/>
+        <Ratio value="0.05"/>
+        <VitalType value="Shields"/>
+        <UnitSource Value="Target"/>
+        <ModificationType value="PerUnitMaxVital"/>
+        <MinAccumulation value="0"/>
+    </CAccumulatorVitals>
+    <CAccumulatorConstant id="SpireExperiment_OneDotFive">
+        <Amount value="1.5"/>
+    </CAccumulatorConstant>
+    <CAccumulatorBehavior id="SpireExperiment_SEExplosiveLarvalInfestationStack">
+        <MinAccumulation value="0"/>
+        <MaxAccumulation value="1000"/>
+        <ApplicationRule value="Multiply"/>
+        <Behavior value="SpireExperiment_SEExplosiveLarvalInfestationStack"/>
+        <UnitSource Value="Target"/>
+    </CAccumulatorBehavior>
+</Catalog>

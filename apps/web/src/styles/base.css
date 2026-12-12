@@ -18,10 +18,10 @@ body {
   font-family: var(--ss-font);
   font-size: var(--ss-font-size);
   font-weight: 400;
-  /* 必须是**无单位**的倍数：Fluent 的 body1 会把 line-height 以绝对长度（20px）继承下去，
-     23px 标题就会被压成 20 高、两行撞在一起。无单位值按各自 font-size 重算，
-     算下来 13.5px → 17.8、23px → 30.4（Microsoft YaHei UI 的 1.321 来自字体 hhea 度量）。 */
-  line-height: 1.321;
+  /* 单位无关行高，随字号同步缩放。 */
+  line-height: 1.42;
+  font-kerning: normal;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -30,16 +30,23 @@ body {
   font: inherit;
 }
 
-/* 兜底：漏掉控件库的原生 <button> 不保留浏览器的浅灰外观（正式做法是用 src/ui 的控件；
-   这里只防止一处遗漏把整屏配色带成浅色。Fluent 自己的按钮带 fui-* 类，不受影响）。
-   指挥官页的 .ck-btn 要排除：这条是 (0,1,1)，会压掉 .ck-btn 自己的 padding / border / font（实测文字贴着外框）。 */
-button:not([class*="fui-"]):not(.ck-btn) {
+/* 仅为原生按钮兜底，保留控件库为交互状态配套定义的颜色、边框和内边距。 */
+button:not(:is([class*="fui-"], .ck-btn, .ck-tab, .mh-button, .mh-switch, .mh-tab, .mh-cut)) {
   background: none;
   border: none;
   padding: 0;
   color: inherit;
   cursor: pointer;
 }
+
+.ss-description-value, .ss-description-resource, .ss-description-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ss-description-value { color: var(--ss-description-value); }
+.ss-description-time { color: var(--ss-description-time); }
+.ss-description-resource { color: var(--ss-description-resource); }
 
 /* 滚动条 = WPF 默认 ScrollBar 的配色：透明轨道、LinearGradientBrush(#FFB2B2B2 → #FF818181) 的滑块。
    宽度取 16px —— WPF 那条跟系统主题走（16 或 17），基线没有一处设过宽度，这里按 16 对齐，未在真机量过。

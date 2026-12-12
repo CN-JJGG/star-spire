@@ -25,6 +25,9 @@ def has(s,ctx,key):
     return effect in rooms.get('expedition',{}).get('gear',{}).get('relics',()) and effect not in disabled and 'relic::'+effect not in disabled
 
 def level_cap(s,ctx,hero):
+    if hero == 'stukov':
+        from slay_stukov_hero import HERO_LEVEL_CAP
+        return HERO_LEVEL_CAP
     return 200 if hero=='kerrigan' and ctx.slay_config.get('commander_id')==hero and has(s,ctx,'sequence') else 100
 
 def options(s,ctx,mid):

@@ -66,7 +66,7 @@ def raynor(cfg):return recruitment_id(cfg)=='raynor'
 @lru_cache(maxsize=12)
 def recruit_roster(s,cid):
  from slay_balance import unit,removed
- if cid=='stukov':return cultures.TERRAN + cultures.ZERG + tuple(n for n in cultures.BUILDINGS if n not in cultures.CULTURES)
+ if cid=='stukov':return cultures.TERRAN + cultures.ZERG + cultures.GRAFT_RECRUITS + tuple(cultures.WILD_HOSTS.values()) + tuple(n for n in cultures.BUILDINGS if n not in cultures.CULTURES)
  if cid=='raynor':
   return (*RAYNOR_UNITS,*RAYNOR_STRUCTURES)
  if cid=='mengsk':return MENGSK_UNITS + MENGSK_STRUCTURES
@@ -165,6 +165,13 @@ def initialize(s,c):
  commander=definition(c)
  if not commander or not s.state_ready(c):return
  d=data(s,c)
+ if commander is COMMANDERS['stukov']:
+  from slay_performance import invalidate
+  bought=s.state(c).get('purchases',{})
+  if bought.get(HELLBAT,0) and not s._logic_owned_item_counts(c).get('Hellion',0):
+   bought['Hellion']=bought.pop(HELLBAT)
+   invalidate(c)
+   s._persist_state(c)
  if commander is COMMANDERS['mengsk'] and d.get('initialized'):
   from slay_mengsk import SUPPLY_BUNKER
   # Older free rewards and developer grants used the same count as paid stock.

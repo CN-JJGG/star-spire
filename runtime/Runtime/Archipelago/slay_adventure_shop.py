@@ -74,6 +74,8 @@ def record_victory(s,ctx,mid,floor_token=None,*,played=True):
     if played:
         from slay_battle_potions import settle_attempt
         settle_attempt(s,ctx,mid,floor_token if s.endless_mode(ctx) else None)
+    from slay_stukov_lab import award_samples
+    award_samples(s,ctx,mid,token)
     if not s.endless_mode(ctx):
         charge_upkeep(s,ctx)
     receipts.append(token)
@@ -262,6 +264,7 @@ def install(s):
                     from slay_battle_potions import is_combat
                     fresh=gear.stock(s,ctx)
                     saved=records(s,ctx)['gear']['stock']
+                    saved['sold']=previous_gear.get('sold',[])
                     for group in ('relics','potions'):
                         target=fresh.get(group,[]);old=previous_gear.get(group,[])
                         def kind(n):return is_combat(gear.split(n)[1]) if group=='potions' else False

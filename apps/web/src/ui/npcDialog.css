@@ -35,11 +35,8 @@
 /* ── 选项 ─────────────────────────────────────────────────────────── */
 /* 选择器都带 .ss-npc 前缀：base.css 的 button:not([class*="fui-"]) 是未分层的 (0,1,1)，
    会把这里的 padding / font / color 压掉（实测文字贴着外框） */
-.ss-npc .ss-npc-choice {
-  --color-frame-1-stroke: color-mix(in oklab, var(--color-primary) 45%, transparent);
-  --color-frame-1-fill: color-mix(in oklab, var(--color-primary) 12%, var(--ss-npc-bg));
-  display: block;
-  width: 100%;
+.ss-npc .ss-npc-choice-wrap {
+  position: relative;
   min-height: 60px;
   padding: 11px 20px;
   font-family: var(--ss-font);
@@ -49,7 +46,16 @@
   text-align: left;
   color: var(--ss-npc-text);
 }
-.ss-npc .ss-npc-choice:hover:not(:disabled) {
+.ss-npc .ss-npc-choice {
+  --color-frame-1-stroke: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  --color-frame-1-fill: color-mix(in oklab, var(--color-primary) 12%, var(--ss-npc-bg));
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+}
+.ss-npc .ss-npc-choice-wrap:hover > .ss-npc-choice:not(:disabled),
+.ss-npc .ss-npc-choice:focus-visible {
   --color-frame-1-stroke: var(--color-primary);
   --color-frame-1-fill: color-mix(in oklab, var(--color-primary) 24%, var(--ss-npc-bg));
 }
@@ -59,11 +65,19 @@
 }
 /* Encounter.cs:153-155 —— Grid：图标 / 文案 / 角标三列 */
 .ss-npc .ss-npc-choice__row {
+  position: relative;
+  pointer-events: none;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   width: 100%;
+}
+.ss-npc .ss-npc-choice:disabled + .ss-npc-choice__row {
+  opacity: 0.55;
+}
+.ss-npc:not([data-gift]) .ss-npc-choice-wrap:hover > .ss-npc-choice:not(:disabled) + .ss-npc-choice__row {
+  text-shadow: 0 1px 6px color-mix(in oklab, var(--color-primary) 50%, transparent);
 }
 .ss-npc .ss-npc-choice__copy {
   display: flex;
@@ -78,12 +92,6 @@
   color: var(--ss-npc-title);
   white-space: pre-wrap;
 }
-/* Cosmic Button applies its hover glow directly to the choice's child spans.
-   Initial-gift choices retain the frame highlight without glowing text. */
-.ss-npc[data-gift] .ss-npc-choice:hover:not(:disabled) > span {
-  text-shadow: none;
-}
-
 /* Encounter.cs:160-166 —— 数字快捷键角标 */
 .ss-npc-choice__key {
   justify-self: end;

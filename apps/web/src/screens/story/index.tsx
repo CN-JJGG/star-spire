@@ -1,7 +1,7 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { ChoicesFrame } from "../../protocol/frames";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import { api } from "../../session/http";
@@ -21,7 +21,6 @@ import { EventText, digitOf, field, itemArt } from "./parts";
 import { Briefing } from "./Briefing";
 import { RewardCards } from "./RewardCards";
 import { Room } from "./Room";
-import { EventDetail } from "./EventDetail";
 import { usePreviewChoices } from "./previewFrames";
 
 /**
@@ -193,12 +192,10 @@ export default function StoryScreen() {
   const state = useFrames();
   const navigate = useNavigate();
   const { run = "" } = useParams();
-  const screen = useLocation().pathname.split("/")[3] ?? "";
   const briefing = latestOf(state, "briefing");
   const choices = latestOf(state, "choices");
   const launch = latestOf(state, "launch");
   const route = latestOf(state, "route");
-  const detail = latestOf(state, "event_detail");
   const noticeSeq = state.notice?.seq ?? -1;
   const commander = route?.commander ?? "raynor";
 
@@ -275,24 +272,6 @@ export default function StoryScreen() {
     audio.click("Error");
     showNotice("当前无法启动该关卡。", "航线");
   }, [launch, asked]);
-
-  /**
-   * Encounter.cs:52-81 —— 每份 event_detail 帧在会话主循环里开一扇浮窗（xaml.cs:97），
-   * 与当前停在哪一屏无关：story 屏卸掉时，会话外框接着处理同一份去重记录。
-   */
-  const handledDetail = useRef(-1);
-  useEffect(() => {
-    if (screen !== "story" || currentScene || room || cards || shownBriefing) return;
-    if (!detail || detail.seq <= handledDetail.current) return;
-    handledDetail.current = detail.seq;
-    overlay.push({
-      title: field(detail.title),
-      width: 540,
-      height: 450,
-      payload: "event-detail:" + detail.seq,
-      render: (handle) => <EventDetail frame={detail} commander={commander} send={send} close={handle.close} />,
-    });
-  }, [screen, currentScene, room, cards, shownBriefing, detail, send, commander]);
 
   /**
    * RouteHud.cs:28-34 EffectsClick —— 双向切换：可见时读「查看航线」，点一下只把 Encounter 设 Collapsed

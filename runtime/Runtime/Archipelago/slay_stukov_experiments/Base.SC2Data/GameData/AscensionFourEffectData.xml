@@ -1,0 +1,149 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CEffectApplyBehavior id="SpireExperiment_SECellularDuplicationAB">
+        <ValidatorArray index="0" value="NotHeroic"/>
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SECellularDuplicationInProgress"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SECellularDuplicationTimedLifeAB">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Source"/>
+        <Behavior value="SpireExperiment_SECellularDuplicationTimedLifeDebuff"/>
+    </CEffectApplyBehavior>
+    <CEffectCreateUnit id="SpireExperiment_SECellularDuplicationCU">
+        <EditorCategories value=""/>
+        <Origin Value="SourceUnit"/>
+        <CreateFlags index="UseFood" value="0"/>
+        <SpawnEffect value="SpireExperiment_SECellularDuplicationSet"/>
+        <TypeFallbackUnit Value="Source"/>
+    </CEffectCreateUnit>
+    <CEffectEnumArea id="SpireExperiment_SECellularDuplicationSA">
+        <EditorCategories value=""/>
+        <ImpactLocation Value="TargetPoint"/>
+        <ExcludeArray/>
+        <SearchFilters value="-;Self,Ally,Neutral,Enemy,Structure,Worker,Heroic,MapBoss,Summoned,Hallucination,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="5.5" Effect="SpireExperiment_SECellularDuplicationAB" MaxCount="8"/>
+        <ValidatorArray value="SpireExperiment_SEPsionicBeaconTargeting"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireExperiment_SECellularDuplicationSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SECellularDuplicationTimedLifeAB"/>
+        <EffectArray value="SpireExperiment_SECellularDuplicationLM"/>
+        <SetSource value="1"/>
+    </CEffectSet>
+    <CEffectLaunchMissile id="SpireExperiment_SECellularDuplicationLM">
+        <EditorCategories value="Race:Zerg"/>
+        <Movers Link="SpireExperiment_LarvaReleaseMissile2"/>
+        <ImpactLocation Value="SourcePoint"/>
+        <ImpactOffset value="10,0,0"/>
+        <Flags index="2D" value="1"/>
+        <DeathType value="Unknown"/>
+    </CEffectLaunchMissile>
+    <CEffectDamage id="SpireExperiment_SELifeAbsorptionDrainDamage">
+        <EditorCategories value="Race:Terran"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ImpactLocation Effect="SpireExperiment_SELifeAbsorptionDrainLM" Value="TargetUnit"/>
+        <Flags index="Notification" value="1"/>
+        <Amount value="40"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <DamageInheritEffect value="SpireExperiment_SELifeDrainedAB"/>
+        <ArmorReduction value="1"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Ranged"/>
+    </CEffectDamage>
+    <CEffectApplyBehavior id="SpireExperiment_SELifeAbsorptionInfestationAB">
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="SpireExperiment_SELifeAbsorptionInfestation"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SELifeDrainedAB">
+        <EditorCategories value="Race:Terran"/>
+        <Behavior value="SpireExperiment_SELifeDrained"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SELifeAbsorptionSpreadDamage">
+        <EditorCategories value="Race:Terran"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <ArmorReduction value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Ranged"/>
+        <Amount value="5"/>
+        <Death value="Disintegrate"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SELifeAbsorptionInfestationDamage">
+        <EditorCategories value="Race:Terran"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Amount value="0.75"/>
+        <Death value="Disintegrate"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+    </CEffectDamage>
+    <CEffectEnumArea id="SpireExperiment_SELifeAbsorptionSpreadSearch">
+        <EditorCategories value="Race:Terran"/>
+        <ImpactLocation Value="SourceUnit"/>
+        <ExcludeArray Value="Target"/>
+        <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Dead,Hidden,Invulnerable"/>
+        <AreaArray Arc="157.5" Radius="4" Effect="SpireExperiment_SELifeAbsorptionSpreadImpactSet"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+        <SearchFlags index="OffsetByUnitRadius" value="1"/>
+    </CEffectEnumArea>
+    <CEffectEnumArea id="SpireExperiment_SELifeAbsorptionDrainSearch">
+        <EditorCategories value="Race:Terran"/>
+        <ImpactLocation Value="CasterUnit"/>
+        <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="7" Effect="SpireExperiment_SELifeAbsorptionDrainLM"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+        <SearchFlags index="OffsetByUnitRadius" value="1"/>
+        <ExcludeArray Effect="SpireExperiment_SELifeAbsorptionDrainSet" Value="Target"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireExperiment_SELifeAbsorptionSpreadSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionSpreadDamage"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionInfestationAB"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionSpreadSearch"/>
+    </CEffectSet>
+    <CEffectSet id="SpireExperiment_SELifeAbsorptionSpreadImpactSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionSpreadDamage"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionInfestationAB"/>
+    </CEffectSet>
+    <CEffectSet id="SpireExperiment_SELifeAbsorptionDrainSet">
+        <EditorCategories value="Race:Zerg"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionDrainLM"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionDrainSearch"/>
+        <ValidatorArray value="SpireExperiment_SETargetHasLifeAbsorptionInfestation"/>
+    </CEffectSet>
+    <CEffectLaunchMissile id="SpireExperiment_SELifeAbsorptionDrainLM">
+        <ValidatorArray index="0" value="SpireExperiment_SETargetHasLifeAbsorptionInfestation"/>
+        <EditorCategories value=""/>
+        <LaunchLocation Value="TargetUnit"/>
+        <ImpactLocation Value="CasterUnit"/>
+        <LaunchEffect value="SpireExperiment_SELifeAbsorptionDrainHit"/>
+        <AmmoUnit value="SpireExperiment_SELifeAbsorptionDrainMissile"/>
+        <Movers Link="SpireExperiment_SELifeAbsorptionMissile"/>
+    </CEffectLaunchMissile>
+    <CEffectModifyUnit id="SpireExperiment_SELifeAbsorptionDrainMU">
+        <ImpactUnit Value="Caster"/>
+        <EditorCategories value=""/>
+        <VitalArray index="Life">
+            <Change value="15"/>
+        </VitalArray>
+    </CEffectModifyUnit>
+    <CEffectSwitch id="SpireExperiment_SELifeAbsorptionAttackSwitch">
+        <CaseArray Validator="SpireExperiment_SETargetHasLifeAbsorptionInfestation" Effect="SpireExperiment_SELifeAbsorptionDrainSet"/>
+        <CaseDefault value="SpireExperiment_SELifeAbsorptionSpreadSet"/>
+    </CEffectSwitch>
+    <CEffectRemoveBehavior id="SpireExperiment_SELifeAbsorptionConsumeMark">
+        <WhichUnit Effect="SpireExperiment_SELifeAbsorptionDrainLM" Value="Target"/>
+        <BehaviorLink value="SpireExperiment_SELifeAbsorptionInfestation"/>
+        <Count value="1"/>
+    </CEffectRemoveBehavior>
+    <CEffectSet id="SpireExperiment_SELifeAbsorptionDrainHit">
+        <EffectArray value="SpireExperiment_SELifeAbsorptionDrainDamage"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionConsumeMark"/>
+        <EffectArray value="SpireExperiment_SELifeAbsorptionDrainMU"/>
+    </CEffectSet>
+</Catalog>

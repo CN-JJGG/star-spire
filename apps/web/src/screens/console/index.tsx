@@ -137,6 +137,15 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
       openCommandHelp();
       return;
     }
+    if (command === "/stukov-experiments") {
+      void api.unlockStukovLab(command).then(() => {
+        window.dispatchEvent(new Event("spire-stukov-unlocked"));
+        setLines((prev) => appendLines(prev, ["斯托科夫实验版已解锁。可在指挥官页面新建旅程。"]));
+      }).catch((error: unknown) => {
+        setLines((prev) => appendLines(prev, [error instanceof Error ? error.message : "无法解锁斯托科夫。"]));
+      });
+      return;
+    }
     const status = session.status;
     if (status === "live" || status === "fixtures") session.send({ action: "console", text: command });
     else setLines((prev) => appendLines(prev, ["读取或开始旅程后可执行战役命令。"]));

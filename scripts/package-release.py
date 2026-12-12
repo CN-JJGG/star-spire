@@ -27,6 +27,22 @@ WEB = "apps/web/dist"
 AP = "runtime/Runtime/Archipelago"
 ASSETS = f"{AP}/slay_assets"
 PYTHON = "runtime/Runtime/Python/python.exe"
+STUKOV_EXPERIMENTS = f"{AP}/slay_stukov_experiments"
+FONT_SOURCE = "apps/web/src/fonts"
+WEB_FONTS = (
+    "SourceHanSansCN-Regular.otf",
+    "SourceHanSansCN-Bold.otf",
+    "Outfit-VariableFont_wght.ttf",
+)
+LOCAL_WEB_SOURCES = (
+    "apps/web/src/screens/facility/StukovLab.tsx",
+    "apps/web/src/screens/facility/StukovCultivation.tsx",
+    "apps/web/src/ui/OrbitPlanet.tsx",
+    "apps/web/src/ui/textHighlights.tsx",
+    "apps/web/src/styles/fonts.css",
+    *(f"{FONT_SOURCE}/{font}" for font in WEB_FONTS),
+)
+EXPERIMENT_RUNTIME_MODULES = (f"{AP}/slay_stukov_lab.py", f"{AP}/slay_trigger_messages.py")
 TACTICAL_FILES = (
     f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml",
     f"{AP}/SpireSpearSupplies.galaxy",
@@ -46,6 +62,8 @@ LICENSES = {
     "LICENSE": "LICENSE",
     "apps/host/Vendor/WebView2/LICENSE.txt": "licenses/WebView2-LICENSE.txt",
     "vendor/monohud/LICENSE": "licenses/monohud-LICENSE.txt",
+    f"{FONT_SOURCE}/SourceHanSans-OFL.txt": "licenses/SourceHanSans-OFL.txt",
+    f"{FONT_SOURCE}/Outfit-OFL.txt": "licenses/Outfit-OFL.txt",
 }
 REQUIRED = (
     EXE, "启动网页版.bat", "apps/host/Program.cs", "apps/web/src/App.tsx",
@@ -53,6 +71,11 @@ REQUIRED = (
     "server/slay_web/fixtures/session.jsonl", PYTHON, "runtime/VERSION.txt",
     "runtime/session.py", "runtime/generate.py", "runtime/BattleUI/effects.py",
     f"{AP}/Generate.py", f"{AP}/SlayTheStarCraft.py", *TACTICAL_FILES,
+    *EXPERIMENT_RUNTIME_MODULES, *LOCAL_WEB_SOURCES,
+    *(f"{STUKOV_EXPERIMENTS}/{family}_grafts.json" for family in ("wild", "combat", "worker")),
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/LabProduction.xml",
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/GoliathGrafts.xml",
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/Scripts/SpireGraftCombatCallbacks.galaxy",
 )
 
 SMOKE = '''
@@ -66,22 +89,27 @@ sys.path.insert(1, str(server.parent / 'runtime'))
 from aiohttp.test_utils import TestClient, TestServer
 from slay_web.app import make_app
 from slay_web import layout, process
-import primal_chamber
+import primal_chamber, slay_stukov_lab
 
 assert layout.is_complete(layout.portable_root())
 for script in ('session.py', 'generate.py'):
     assert process.resolve_script(script)[1] == layout.portable_root() / script
+assert "goliath_mutalisk" in slay_stukov_lab.graft_recipes()
 
 async def main():
     async with TestClient(TestServer(make_app(True))) as client:
         paths = ['/', '/VERSION.txt', '/api/health', '/theme/Blizzard/mainmenustars.png',
-                 '/assets/commanders/raynor_icon.png', '/assets/wiki/index.html']
+                 '/assets/commanders/raynor_icon.png', '/assets/wiki/index.html',
+                 '/Runtime/Archipelago/slay_stukov_experiments/icons/btn-icon-infested-marine_zealot.png',
+                 '/Runtime/Archipelago/slay_stukov_heart/icons/infestedgoliathicon.png']
         preview = '/Runtime/Archipelago/slay_dehaka_preview/model-preview/'
         paths.extend(preview + name + '.json' for name in ('asset-manifest', 'anatomy-map', 'external-organ-manifest'))
         paths.extend(sys.argv[2:])
         for path in paths:
             async with client.get(path) as response:
                 assert response.status == 200, (path, response.status)
+        async with client.get('/api/experiments/stukov') as response:
+            assert response.status == 200 and await response.json() == {"unlocked": False}
         async with client.get(preview + 'assets/glevig.glb') as response:
             assert response.status == 200 and response.content_type == 'model/gltf-binary'
             data = await response.read()
@@ -132,15 +160,17 @@ def runtime_file(path: str) -> bool:
     )
 
 
-def tracked_files(root: Path, *paths: str) -> list[str]:
-    raw = subprocess.check_output(["git", "ls-files", "-z", "--", *paths], cwd=root)
+def tracked_files(root: Path, *paths: str, include_local: bool = False) -> list[str]:
+    flags = ["--cached", "--others", "--exclude-standard"] if include_local else []
+    raw = subprocess.check_output(["git", "ls-files", "-z", *flags, "--", *paths], cwd=root)
     return sorted({path for path in raw.decode("utf-8").split("\0") if path})
 
 
 def copy_sources(stage: Path) -> None:
     paths = tracked_files(ROOT, "apps", "server", "scripts", "docs", ".github", ".gitignore",
                           "AGENTS.md", "SOURCE-GUIDE.md", "README.md", "build-launcher.cmd")
-    for path in paths:
+    font_licenses = (path for path in LICENSES if path.startswith(f"{FONT_SOURCE}/"))
+    for path in sorted({*paths, *LOCAL_WEB_SOURCES, *font_licenses}):
         if path.startswith(("apps/web/public/assets/", "apps/web/public/theme/")):
             continue
         if path.startswith(("apps/web/public/audio/", "apps/web/public/commander-stage/")):
@@ -336,7 +366,8 @@ def compress_release(stage: Path, work: Path) -> None:
 
 def stage_release(stage: Path, launcher: Path) -> None:
     print("复制运行时、HTTP 服务和前端产物", flush=True)
-    for path in sorted(set(tracked_files(ROOT, "runtime")) | set(TACTICAL_FILES)):
+    experiment_files = tracked_files(ROOT, STUKOV_EXPERIMENTS, include_local=True)
+    for path in sorted({*tracked_files(ROOT, "runtime"), *TACTICAL_FILES, *EXPERIMENT_RUNTIME_MODULES, *experiment_files}):
         if runtime_file(path):
             copy(ROOT / path, stage / path)
     copy_sources(stage)
@@ -361,10 +392,25 @@ def stage_release(stage: Path, launcher: Path) -> None:
         raise ValueError("前端和运行时版本不一致，请同步 VERSION.txt 后重新构建前端")
 
 
+def built_fonts(dist: Path) -> list[Path]:
+    html = (dist / "index.html").read_text(encoding="utf-8")
+    styles = re.findall(r"/static/[\w.-]+\.css", html)
+    css = "\n".join((dist / path.lstrip("/")).read_text(encoding="utf-8") for path in styles)
+    assets = {Path(path.lstrip("/")) for path in re.findall(r"/static/[\w.-]+\.(?:otf|ttf)", css)}
+    fonts = []
+    for source in map(Path, WEB_FONTS):
+        matches = [dist / asset for asset in assets
+                   if asset.stem.startswith(source.stem + "-") and asset.suffix == source.suffix]
+        if len(matches) != 1 or not matches[0].is_file():
+            raise ValueError(f"前端产物缺少字体 {source.name}，请重新构建前端")
+        fonts.extend(matches)
+    return fonts
+
+
 def verify(stage: Path) -> None:
     dist = stage / WEB
     files = [next((dist / "static").glob("index-*.js")), next((dist / "audio").glob("*.wav")),
-             dist / "commander-stage/v1/Commanders/stage.js"]
+             dist / "commander-stage/v1/Commanders/stage.js", *built_fonts(dist)]
     env = {key: value for key, value in os.environ.items() if key.upper() not in {
         "SLAY_PORTABLE_ROOT", "SLAY_DIST", "SLAY_PYTHON", "PYTHONPATH", "PYTHONHOME",
     }}

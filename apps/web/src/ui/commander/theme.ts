@@ -4,7 +4,7 @@
  */
 
 import { EFFECT_NAMES, EVENT_NAMES, ICON_NAMES } from "../../data/asset-index";
-import { runtimeAssetPath } from "../paths";
+import { runtimeAssetPath, runtimeModArtPath } from "../paths";
 
 export type CommanderId = "raynor" | "kerrigan" | "artanis" | "mengsk" | "stukov" | "dehaka";
 
@@ -81,6 +81,8 @@ export function rankColor(quality: number): string {
       return "#F5DEB3";
     case 6:
       return "#40E0D0";
+    case 9:
+      return "#80DBCB";
     case 7:
       return "#9ACD32";
     case 2:
@@ -107,6 +109,8 @@ export function rankName(quality: number): string {
       return "事件遗物";
     case 8:
       return "指挥官遗物";
+    case 9:
+      return "特殊";
     case 2:
       return "精良";
     case 3:
@@ -260,6 +264,8 @@ function artCandidate(name: string, prefer: "icons" | "effects"): ArtFile | null
 
 export function itemArt(icon: string | null): string {
   if (!icon) return "";
+  const explicitModPath = runtimeModArtPath(icon);
+  if (explicitModPath) return explicitModPath;
   const isUrl = icon.startsWith("http://") || icon.startsWith("https://") || icon.startsWith("//");
   const local = icon.replace(/\\/g, "/").split("/").filter(Boolean).join("/");
   const name = local.split("/").pop() ?? "";

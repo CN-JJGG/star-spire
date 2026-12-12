@@ -45,6 +45,7 @@ export interface ChartNode {
   x: number | null;
   next: number[];
   name: string;
+  playerRace?: string | null;
   world: string;
   preview: boolean;
   kind: "battle" | "gift" | "mystery" | "event" | "chest" | "merchant" | string;
@@ -64,6 +65,10 @@ export interface RouteFrame extends FrameBase, SupportStatus {
   credits: number;
   creditFloor: number;
   mengskPending: number;
+  /** This journey uses the experimental Stukov rules. */
+  stukovLab?: boolean;
+  stukovAscensionPending?: number;
+  stukovResearchPending?: number;
   /** session.py:373-374 —— 三个键总是齐（:374 的初始馈赠硬写 name）。 */
   missions: { id: number; kind: string; name: string }[];
   chart: ChartNode[];
@@ -327,6 +332,10 @@ export interface BriefingFrame extends FrameBase {
   /** 无尽模式的楼层 token，非无尽为 -1 */
   floorToken: number;
   race: string;
+  enemyRaces?: string[];
+  sampleRewards?: string[];
+  protossResearchReward?: boolean;
+  protossResearchProgress?: number | null;
   sector: string;
   floor: number;
   difficulty: string;
@@ -416,10 +425,88 @@ export interface StukovFacilityFrame extends FacilityBase {
   fee: number;
   bonuses: Json;
   cultures: FacilityQuote[];
+  capacityOffer?: FacilityQuote;
   level: number;
   levelCap: number;
   remaining: number;
   traits: TraitRow[];
+  lab?: StukovLabFrame;
+}
+
+export interface StukovLabFrame {
+  used: number;
+  capacity: number;
+  rawSamples: { id: string; name: string; count: number }[];
+  protossResearchProgress?: { current: number; required: number } | null;
+  protossResearch: {
+    id: string;
+    pending: number;
+    options: { id: string; name: string; icon: string; hosts: string[]; token: string }[];
+  } | null;
+  hero?: {
+    tier: number;
+    level: number;
+    levelCap: number;
+    plagues: {
+      id: string;
+      name: string;
+      description: string;
+      icon?: string;
+      selected: boolean;
+      token: string | null;
+    }[];
+    stages: { level: number; name: string }[];
+    primal?: { level: number; unlocked: boolean; name: string; icon: string; description: string };
+    ascensions?: {
+      title: string;
+      level: number;
+      available: boolean;
+      options: {
+        id: string;
+        name: string;
+        description: string;
+        icon: string;
+        selected: boolean;
+        token: string | null;
+      }[];
+    }[];
+  };
+  hosts: {
+    id: string;
+    name: string;
+    icon?: string;
+    ready: boolean;
+    clearToken: string | null;
+    options: {
+      id: string;
+      name: string;
+      description: string;
+      sample: string;
+      sampleId: string;
+      sampleIcon: string;
+      host: string;
+      icon?: string;
+      load: number;
+      free: number;
+      selected: boolean;
+      reason: string;
+      token: string | null;
+    }[];
+  }[];
+  samples: {
+    id: string;
+    name: string;
+    icon: string;
+    race: string;
+    raceName: string;
+    owned: number;
+    equipped: number;
+    cost: number;
+    unlocked: boolean;
+    reason: string;
+    hosts: { id: string; name: string }[];
+    token: string | null;
+  }[];
 }
 
 /** facility.py:129-133 —— 凯瑞甘：只有等级与属性点。 */

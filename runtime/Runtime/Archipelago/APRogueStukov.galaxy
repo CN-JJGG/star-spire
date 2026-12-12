@@ -1,3 +1,12 @@
+include "Scripts/SpireWildGrafts"
+include "Scripts/SpireCombatGrafts"
+include "Scripts/SpireWorkerGrafts"
+include "Scripts/SpireCivilianGrafts"
+
+bool[16] g_aprgStukovLabApplied;
+
+include "Scripts/SpireGraftCombatCallbacks"
+
 // Stukov's worker path is the original AP charge/cocoon/morph path.
 trigger g_aprgStukovTrigger;
 trigger g_aprgStukovCreepTrigger;
@@ -8,7 +17,19 @@ trigger g_aprgStukovBorn;
 int[16] g_aprgStukovTerran;
 int[16] g_aprgStukovZerg;
 int[16] g_aprgStukovInfested;
+const int c_aprgStukovEliteSlots = 9;
+unit[16] g_aprgStukovHero;
+int[16] g_aprgStukovEliteUsed;
+unit[16][9] g_aprgStukovEliteUnit;
+int[16][9] g_aprgStukovEliteCost;
+int[16][9] g_aprgStukovEliteTag;
+int[16][9] g_aprgStukovEliteAway;
 void APRG_StukovReapply(int player);
+void APRG_SH_SyncTalents(int player);
+void APRG_StukovEliteRefreshCount(int player, unit hero);
+void APRG_StukovLivingSiegeWatch(unit target);
+bool g_aprgStukovLivingSiegeActive = false;
+bool g_aprgStukovGeneticAbsorptionActive = false;
 
 bool APRG_StukovBase(string link) {
     if (APSH_CompatIsInfestedBase(link)) { return true; }
@@ -36,6 +57,8 @@ void APRG_StukovRestrictions(int player) {
     TechTreeAbilityAllow(player, AbilityCommand("AP_TrainQueen", 0), false);
     TechTreeAbilityAllow(player, AbilityCommand("AP_OverseerBuild", 0), false);
     TechTreeAbilityAllow(player, AbilityCommand("AP_EchidnaCreepBuild", 0), false);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedGoliathMorphtoSiegeTank", 0), false);
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedGoliathMorphtoThor", 0), false);
 }
 
 bool APRG_StukovCreep_Func(bool testConds, bool runActions) {
@@ -53,6 +76,10 @@ bool APRG_StukovCreep_Func(bool testConds, bool runActions) {
     if (!runActions || !g_aprgStukovConfigured) { return true; }
     player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
     while (player >= 0) {
+        if (!g_aprgStukovActive[player]) {
+            player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers,player);
+            continue;
+        }
         APRG_StukovReapply(player);
         created = 0;
         units = UnitGroup(null, player, RegionPlayableMap(), UnitFilter(0,0,0,0), 0);
@@ -63,14 +90,20 @@ bool APRG_StukovCreep_Func(bool testConds, bool runActions) {
             if (u != null && UnitIsAlive(u)) {
                 link = UnitGetType(u);
                 if ((APRG_StukovBase(link) && !libNtve_gf_UnitIsUnderConstruction(u)) || link == "AP_Core_StukovCreepNode") {
-                    if (UnitBehaviorCount(u, "APRogueStukovCreep") == 0) { UnitBehaviorAdd(u, "APRogueStukovCreep", u, 1); }
+                    if (UnitBehaviorCount(u, "APRogueStukovCreep") == 0) {
+                        UnitBehaviorAdd(u, "APRogueStukovCreep", u, 1);
+                    }
                     key = "APRG_StukovCreep_" + IntToString(UnitGetTag(u));
                     if (!DataTableValueExists(true,key)) {
                         DataTableSetInt(true,key,0);
                         DataTableSetInt(true,key + "Angle",RandomInt(0,359));
+                        CreepModify(UnitGetPosition(u), 6.0, true, true);
                     }
                     age = DataTableGetInt(true,key) + 10;
                     DataTableSetInt(true,key,age);
+                    if (age == 80) {
+                        CreepModify(UnitGetPosition(u), 13.5, true, true);
+                    }
                     // Native timings: 75s maturity, radius 13, exclusion 12.
                     // Throttling delays a scan; it never retires the source.
                     if (age >= 75 && created < 4) {
@@ -108,8 +141,24 @@ bool APRG_StukovTech_Func(bool testConds, bool runActions) {
 }
 
 bool APRG_StukovIsTroop(string link) {
-    if (APSH_CompatIsInfested(link)) { return true; }
-    if (link == "AP_SISCV") { return true; }
+    if (APSH_CompatIsInfested(link) || SpireWildGraftIsUnit(link) || SpireCombatGraftIsUnit(link)) { return true; }
+    if (link == "SpireExperiment_SEInfestedKarak" ||
+        link == "SpireExperiment_SEInfestedQuillgor" ||
+        link == "SpireExperiment_SEInfestedMitoscarab" ||
+        link == "SpireExperiment_SEInfestedScantipede" ||
+        link == "SpireExperiment_SEInfestedRavasaur" ||
+        link == "SpireExperiment_SEInfestedMatriarch" ||
+        link == "SpireExperiment_SEInfestedAshWorm" ||
+        link == "SpireExperiment_SEInfestedHellbat" ||
+        link == "SpireExperiment_SEInfestedCyclone" ||
+        link == "SpireExperiment_SEInfestedFighterViking" ||
+        link == "SpireExperiment_SEInfestedAssaultViking") { return true; }
+    if (link == "SpireExperiment_SEInfestedMarineZealot" || link == "SpireExperiment_SEInfestedMarineZealotBurrowed" ||
+        link == "SpireExperiment_SEInfestedSiegeTankImmortal" || link == "SpireExperiment_SEInfestedSiegeTankImmortalSieged" ||
+        link == "SpireExperiment_SEInfestedSiegeTankSwarmHost" || link == "SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" ||
+        link == "SpireExperiment_SEInfestedKarakAdept") { return true; }
+    if (link == "AP_SISCV" || link == "SpireExperiment_SEInfestedSCVLarva" ||
+        link == "SpireExperiment_SEInfestedSCVZergling" || SpireIsGraftedCivilian(link)) { return true; }
     if (link == "AP_InfestedCivilian" || link == "AP_InfestedCivilianBurrowed" ||
         link == "AP_StukovInfestedTerran" || link == "AP_StukovInfestedMarine") { return true; }
     if (link == "AP_SIInfestedMarine") { return true; }
@@ -159,7 +208,21 @@ void APRG_StukovApplyTroop(unit u) {
 }
 
 bool APRG_StukovBorn_Func(bool testConds,bool runActions) {
-    if (runActions) { APRG_StukovApplyTroop(EventUnitCreatedUnit()); }
+    unit born;
+    int player;
+    if (!runActions) { return true; }
+    born = EventUnitCreatedUnit();
+    APRG_StukovApplyTroop(born);
+    if (g_aprgStukovLivingSiegeActive) { APRG_StukovLivingSiegeWatch(born); }
+    if (born != null && UnitGetType(born) == "AP_InfestedStukov") {
+        player = UnitGetOwner(born);
+        if (player > 0 && player < 16) {
+            g_aprgStukovHero[player] = born;
+            if (TechTreeUpgradeCount(player, "SpireExperiment_SEStukovEliteGuard", c_techCountCompleteOnly) > 0) {
+                APRG_StukovEliteRefreshCount(player, born);
+            }
+        }
+    }
     return true;
 }
 
@@ -284,7 +347,8 @@ void APRG_StukovApplyConstruction(int player, bool active, string flags) {
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedFusionCore", BoolToInt(allow));
     TechTreeUnitAllow(player, "AP_SH_InfestedFusionCore", allow);
     TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 15), allow);
-    allow = StringSub(flags, 12, 12) == "1";
+    allow = StringSub(flags, 12, 12) == "1" ||
+        (active && TechTreeUpgradeCount(player, "SpireExperiment_AscensionAutoRefinery", c_techCountCompleteOnly) > 0);
     TechTreeUnitAllow(player, "AP_SH_AutomatedRefinery", allow);
     TechTreeUnitAllow(player, "AP_SH_SIRefinery", allow);
     TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 18), allow);
@@ -336,11 +400,7 @@ void APRG_StukovApplyMercenaryPermissions(int player, bool active, string flags)
     TechTreeUnitAllow(player, "AP_SH_Ravager", owned);
     TechTreeUnitAllow(player, "AP_SH_RavagerBurrowed", owned);
     TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",2), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-    owned = active && StringSub(flags,4,4) == "1";
-    APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedGhost", BoolToInt(owned));
-    TechTreeUnitAllow(player, "AP_SH_InfestedGhost", owned);
-    TechTreeUnitAllow(player, "AP_SH_InfestedGhostClone", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",3), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 3), false);
     owned = active && StringSub(flags,5,5) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_EnthralledInfestor", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_EnthralledInfestor", owned);
@@ -424,12 +484,704 @@ bool APRG_Stukov_Func(bool testConds, bool runActions) {
     return true;
 }
 
+void APRG_StukovLabApply(int player, string loadout, bool extended) {
+    bool marine;
+    bool pair;
+    bool immortal;
+    bool swarmHost;
+    bool camp;
+    marine = StringSub(loadout, 1, 1) == "1";
+    immortal = StringSub(loadout, 2, 2) == "1";
+    swarmHost = StringSub(loadout, 2, 2) == "2";
+    camp = StringSub(loadout, 3, 3) == "1" || (extended && StringSub(loadout, 10, 16) != "0000000");
+    pair = marine && TechTreeUpgradeCount(player, "AP_SH_EndlessHordeStrain", c_techCountCompleteOnly) > 0;
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_GraftMarine", BoolToInt(marine));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_GraftMarinePair", BoolToInt(pair));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_GraftTankImmortal", BoolToInt(immortal));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_GraftTankSwarmHost", BoolToInt(swarmHost));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildCompoundUnlocked", BoolToInt(camp));
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineZealot", marine);
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineZealotBurrowed", marine);
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankImmortal", immortal);
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankImmortalSieged", immortal);
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankSwarmHost", swarmHost);
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankSwarmHostSieged", swarmHost);
+    TechTreeUnitAllow(player, "SpireExperiment_SEWildCompound", camp);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildKarakAdept", BoolToInt(StringSub(loadout, 3, 3) == "1"));
+    TechTreeUnitAllow(player, "SpireExperiment_SEInfestedKarakAdept", StringSub(loadout, 3, 3) == "1");
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 23), camp);
+    TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 0), StringSub(loadout, 3, 3) == "1");
+    if (extended) { SpireWildGraftApply(player, loadout); }
+}
+
+void APRG_StukovLabHeroApply(int player, int plague, int tier) {
+    bool upgraded;
+    upgraded = tier >= 3 || TechTreeUpgradeCount(player, "SpireExperiment_SEStukovPlaguedBody", c_techCountCompleteOnly) > 0;
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_HeroProgression", 1);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovPlagueOfDisease", BoolToInt(plague == 1));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovPlagueOfFrenzy", BoolToInt(plague == 2));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovPlagueOfMutation", BoolToInt(plague == 3));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovUpgradedPlagueOfDisease", BoolToInt(upgraded && plague == 1));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovUpgradedPlagueOfFrenzy", BoolToInt(upgraded && plague == 2));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovUpgradedPlagueOfMutation", BoolToInt(upgraded && plague == 3));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_PlaguePreparation", BoolToInt(tier >= 2));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_PlagueRefinement", BoolToInt(tier >= 4));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovViralAscension", BoolToInt(tier >= 5));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_PrimalAscension", BoolToInt(tier == 6));
+    APRG_SH_SyncTalents(player);
+}
+
+void APRG_StukovLabAscensionApply(int player, int choice) {
+    string key;
+    int previous;
+    key = "SpireExperiment_FirstAscension_" + IntToString(player);
+    previous = DataTableGetInt(true, key);
+    if (choice == 0 || (previous != 0 && previous != choice)) { return; }
+    DataTableSetInt(true, key, choice);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovCorrosiveBlast", BoolToInt(choice == 1));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_AscensionAutoRefinery", BoolToInt(choice == 2));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_AscensionVespene", BoolToInt(choice == 3));
+    if (choice == 2) {
+        TechTreeUnitAllow(player, "AP_SH_AutomatedRefinery", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 18), true);
+    }
+}
+
+void APRG_StukovLabSecondApply(int player, int choice) {
+    string key;
+    int previous;
+    key = "SpireExperiment_SecondAscension_" + IntToString(player);
+    previous = DataTableGetInt(true, key);
+    if (choice == 0 || (previous != 0 && previous != choice)) { return; }
+    DataTableSetInt(true, key, choice);
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovPsionicBeacon", BoolToInt(choice == 1));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovSlowTakeover", BoolToInt(choice == 2));
+    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovPlaguedBody", BoolToInt(choice == 3));
+}
+
+void APRG_StukovEliteRefreshCount(int player, unit hero) {
+    int free;
+    int current;
+    if (hero == null || !UnitIsAlive(hero)) { return; }
+    free = c_aprgStukovEliteSlots - g_aprgStukovEliteUsed[player];
+    current = UnitBehaviorCount(hero, "SpireExperiment_SEEliteGuardCount");
+    if (current == free) { return; }
+    if (current > 0) { UnitBehaviorRemove(hero, "SpireExperiment_SEEliteGuardCount", c_unitBehaviorCountAll); }
+    if (free > 0) { UnitBehaviorAdd(hero, "SpireExperiment_SEEliteGuardCount", hero, free); }
+}
+
+unit APRG_StukovFindHero(int player) {
+    unit hero;
+    unitgroup heroes;
+    hero = g_aprgStukovHero[player];
+    if (hero != null && UnitIsAlive(hero) && UnitGetOwner(hero) == player) { return hero; }
+    heroes = UnitGroup("AP_InfestedStukov", player, RegionEntireMap(), UnitFilterStr("-;Dead"), 1);
+    hero = UnitGroupUnit(heroes, 1);
+    g_aprgStukovHero[player] = hero;
+    return hero;
+}
+
+void APRG_StukovLivingSiegeWatch(unit target) {
+    int owner;
+    int player;
+    bool eligible;
+    string debuff;
+    string kind;
+    string creep;
+    bool canGrow;
+    if (target == null || !UnitIsAlive(target)) { return; }
+    owner = UnitGetOwner(target);
+    kind = UnitGetType(target);
+    creep = "SpireExperiment_LivingSiegeCreep";
+    canGrow = owner > 0 && (kind == "AP_SH_SIInfestedBunker" || kind == "AP_SIInfestedBunker" ||
+        kind == "AP_SIInfestedBunkerRootableAnywhere") &&
+        TechTreeUpgradeCount(owner, "SpireExperiment_SEStukovLivingSiege", c_techCountCompleteOnly) > 0;
+    if (canGrow && UnitBehaviorCount(target, creep) == 0) { UnitBehaviorAdd(target, creep, target, 1); }
+    if (!canGrow && UnitBehaviorCount(target, creep) > 0) { UnitBehaviorRemove(target, creep, c_unitBehaviorCountAll); }
+    if (!UnitFilterMatch(target, owner, UnitFilterStr("Structure;Biological,Heroic,MapBoss,Destructible,Missile,Item"))) { return; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (owner != 0 && player >= 0) {
+        if (TechTreeUpgradeCount(player, "SpireExperiment_SEStukovLivingSiege", c_techCountCompleteOnly) > 0 &&
+            owner != player && !PlayerGetAlliance(player, c_allianceIdPassive, owner) && !APRG_IsSlayDamageProtected(target)) {
+            eligible = true;
+            break;
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    debuff = "SpireExperiment_SELivingSiegeDebuff";
+    if (eligible && UnitBehaviorCount(target, debuff) == 0) {
+        UnitBehaviorAdd(target, debuff, target, 1);
+    }
+    else if (!eligible && UnitBehaviorCount(target, debuff) > 0) {
+        UnitBehaviorRemove(target, debuff, c_unitBehaviorCountAll);
+    }
+}
+
+bool APRG_StukovLivingSiegeOwnerChanged_Func(bool testConds, bool runActions) {
+    if (runActions) { APRG_StukovLivingSiegeWatch(EventUnit()); }
+    return true;
+}
+
+bool APRG_StukovLivingSiegeCargoLoaded_Func(bool testConds, bool runActions) {
+    unit carrier;
+    unit passenger;
+    string kind;
+    int player;
+    if (!runActions) { return true; }
+    carrier = EventUnit();
+    passenger = EventUnitCargo();
+    if (carrier == null || passenger == null) { return true; }
+    kind = UnitGetType(carrier);
+    if (kind != "AP_SH_SIInfestedBunker" && kind != "AP_SH_SIInfestedBunkerUprooted" &&
+        kind != "AP_SIInfestedBunker" && kind != "AP_SIInfestedBunkerRootableAnywhere" &&
+        kind != "AP_SIInfestedBunkerUprooted") { return true; }
+    player = UnitGetOwner(carrier);
+    if (player > 0 && UnitGetOwner(passenger) == player &&
+        TechTreeUpgradeCount(player, "SpireExperiment_SEStukovLivingSiege", c_techCountCompleteOnly) > 0) {
+        UnitBehaviorAdd(passenger, "SpireExperiment_SELivingSiegeFireFromTransport", carrier, 1);
+    }
+    return true;
+}
+
+bool APRG_StukovLivingSiegeCargoUnloaded_Func(bool testConds, bool runActions) {
+    unit passenger;
+    if (!runActions) { return true; }
+    passenger = EventUnitCargo();
+    if (passenger != null && UnitBehaviorCount(passenger, "SpireExperiment_SELivingSiegeFireFromTransport") > 0) {
+        UnitBehaviorRemove(passenger, "SpireExperiment_SELivingSiegeFireFromTransport", c_unitBehaviorCountAll);
+    }
+    return true;
+}
+
+void APRG_StukovLivingSiegeStart(int player) {
+    trigger changed;
+    unitgroup buildings;
+    int index;
+    if (!g_aprgStukovLivingSiegeActive) {
+        g_aprgStukovLivingSiegeActive = true;
+        changed = TriggerCreate("APRG_StukovLivingSiegeOwnerChanged_Func");
+        TriggerAddEventUnitChangeOwner(changed, null);
+        TriggerAddEventUnitCargo(TriggerCreate("APRG_StukovLivingSiegeCargoLoaded_Func"), null, true);
+        TriggerAddEventUnitCargo(TriggerCreate("APRG_StukovLivingSiegeCargoUnloaded_Func"), null, false);
+        TriggerAddEventUnitAbility(changed, null, AbilityCommand("AP_SH_SIInfestedBunkerRoot", 0), c_unitAbilStageComplete, false);
+        TriggerAddEventUnitAbility(changed, null, AbilityCommand("AP_SH_SIInfestedBunkerUproot", 0), c_unitAbilStageComplete, false);
+        TriggerAddEventUnitAbility(changed, null, AbilityCommand("AP_SIInfestedBunkerRoot", 0), c_unitAbilStageComplete, false);
+        TriggerAddEventUnitAbility(changed, null, AbilityCommand("AP_SIInfestedBunkerUproot", 0), c_unitAbilStageComplete, false);
+    }
+    buildings = UnitGroup(null, c_playerAny, RegionEntireMap(), UnitFilterStr("Structure;Dead"), 0);
+    index = UnitGroupCount(buildings, c_unitCountAlive);
+    while (index > 0) {
+        APRG_StukovLivingSiegeWatch(UnitGroupUnit(buildings, index));
+        index -= 1;
+    }
+}
+
+void APRG_StukovLabThirdApply(int player, int choice) {
+    string key;
+    key = "SpireExperiment_ThirdAscension_" + IntToString(player);
+    if (choice < 1 || choice > 3 || DataTableGetInt(true, key) != 0) { return; }
+    DataTableSetInt(true, key, choice);
+    if (choice == 1) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovEliteGuard", 1);
+        APRG_StukovEliteRefreshCount(player, APRG_StukovFindHero(player));
+    }
+    else if (choice == 2) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovSupplyNetwork", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SESupplyDepot", true);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 1), true);
+    }
+    else {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SEStukovLivingSiege", 1);
+        APRG_StukovLivingSiegeStart(player);
+    }
+}
+
+void APRG_StukovAbsorbGene(unit hero) {
+    string buff;
+    int choice;
+    choice = RandomInt(1, 5);
+    if (choice == 1) { buff = "SpireExperiment_SEGeneticAbsorptionDamageStack"; }
+    else if (choice == 2) { buff = "SpireExperiment_SEGeneticAbsorptionSpeedStack"; }
+    else if (choice == 3) { buff = "SpireExperiment_SEGeneticAbsorptionAttackSpeedStack"; }
+    else if (choice == 4) { buff = "SpireExperiment_SEGeneticAbsorptionLifeStack"; }
+    else { buff = "SpireExperiment_SEGeneticAbsorptionLifeRegenerationStack"; }
+    if (UnitBehaviorCount(hero, "SpireExperiment_SEGeneticAbsorptionController") == 0) {
+        UnitBehaviorAdd(hero, "SpireExperiment_SEGeneticAbsorptionController", hero, 1);
+    }
+    UnitBehaviorSetDurationRemaining(hero, "SpireExperiment_SEGeneticAbsorptionController", 30.0);
+    UnitBehaviorAdd(hero, buff, hero, 1);
+}
+
+void APRG_StukovGeneticAbsorption(unit dead) {
+    unit hero;
+    int player;
+    int owner;
+    if (!g_aprgStukovGeneticAbsorptionActive || !APRG_GameplayDeathAllowed(dead) ||
+        UnitTypeTestAttribute(UnitGetType(dead), c_unitAttributeStructure)) { return; }
+    owner = UnitGetOwner(dead);
+    if (owner <= 0) { return; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        if (DataTableGetInt(true, "SpireExperiment_FourthAscension_" + IntToString(player)) == 3 &&
+            libNtve_gf_PlayerIsEnemy(owner, player, libNtve_ge_PlayerRelation_Enemy)) {
+            hero = APRG_StukovFindHero(player);
+            if (hero != null && DistanceBetweenPoints(UnitGetPosition(hero), UnitGetPosition(dead)) <= 7.0) {
+                APRG_StukovAbsorbGene(hero);
+            }
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+}
+
+void APRG_StukovLabFourthApply(int player, int choice) {
+    string key;
+    string upgrade;
+    key = "SpireExperiment_FourthAscension_" + IntToString(player);
+    if (choice < 1 || choice > 3 || DataTableGetInt(true, key) != 0) { return; }
+    if (choice == 1) { upgrade = "SpireExperiment_SEStukovLifeAbsorbtion"; }
+    else if (choice == 2) { upgrade = "SpireExperiment_SEStukovCellularDuplication"; }
+    else { upgrade = "SpireExperiment_SEStukovGeneticAbsorption"; }
+    libNtve_gf_SetUpgradeLevelForPlayer(player, upgrade, 1);
+    DataTableSetInt(true, key, choice);
+    if (choice == 3) { g_aprgStukovGeneticAbsorptionActive = true; }
+}
+
+bool APRG_StukovElitePromote_Func(bool testConds, bool runActions) {
+    unit hero;
+    unit target;
+    string buff;
+    int player;
+    int cost;
+    int slot;
+    int index;
+    if (!runActions) { return true; }
+    hero = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    target = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (hero == null || target == null || !UnitIsAlive(target) ||
+        UnitGetType(hero) != "AP_InfestedStukov") { return true; }
+    player = UnitGetOwner(hero);
+    if (player <= 0 || player >= 16 || UnitGetOwner(target) != player ||
+        TechTreeUpgradeCount(player, "SpireExperiment_SEStukovEliteGuard", c_techCountCompleteOnly) == 0 ||
+        !UnitFilterMatch(target, player, UnitFilterStr("-;Worker,Structure,Heroic,Missile,Dead,Hidden,Invulnerable")) ||
+        UnitWeaponCount(target) == 0) { return true; }
+    slot = -1;
+    index = 0;
+    while (index < c_aprgStukovEliteSlots) {
+        if (g_aprgStukovEliteUnit[player][index] == target) { return true; }
+        if (slot < 0 && g_aprgStukovEliteCost[player][index] == 0) { slot = index; }
+        index += 1;
+    }
+    cost = MaxI(1, MinI(3, UnitGetPropertyInt(target, c_unitPropSuppliesUsed, c_unitPropNormal)));
+    if (slot < 0 || g_aprgStukovEliteUsed[player] + cost > c_aprgStukovEliteSlots) {
+        UIDisplayMessage(PlayerGroupSingle(player), c_messageAreaError, StringExternal("Slay/StukovExperiments/EliteGuardFull"));
+        return true;
+    }
+    buff = "SpireExperiment_SEEliteGuardMeleeBuff";
+    index = UnitWeaponCount(target);
+    while (index > 0) {
+        if (UnitWeaponRange(target, index) > 2.5) {
+            buff = "SpireExperiment_SEEliteGuardRangedBuff";
+            break;
+        }
+        index -= 1;
+    }
+    UnitBehaviorAdd(target, buff, hero, 1);
+    if (UnitBehaviorCount(target, buff) == 0) { return true; }
+    g_aprgStukovEliteUnit[player][slot] = target;
+    g_aprgStukovEliteCost[player][slot] = cost;
+    g_aprgStukovEliteTag[player][slot] = UnitGetTag(target);
+    DataTableSetInt(true, "SpireExperiment_EliteSlot_" + IntToString(UnitGetTag(target)), player * c_aprgStukovEliteSlots + slot);
+    g_aprgStukovEliteUsed[player] += cost;
+    g_aprgStukovHero[player] = hero;
+    APRG_StukovEliteRefreshCount(player, hero);
+    return true;
+}
+
+void APRG_StukovEliteRelease(int player, int slot) {
+    unit target;
+    target = g_aprgStukovEliteUnit[player][slot];
+    if (target != null && UnitIsAlive(target)) {
+        UnitBehaviorRemove(target, "SpireExperiment_SEEliteGuardMeleeBuff", c_unitBehaviorCountAll);
+        UnitBehaviorRemove(target, "SpireExperiment_SEEliteGuardRangedBuff", c_unitBehaviorCountAll);
+    }
+    DataTableValueRemove(true, "SpireExperiment_EliteSlot_" + IntToString(g_aprgStukovEliteTag[player][slot]));
+    g_aprgStukovEliteUsed[player] -= g_aprgStukovEliteCost[player][slot];
+    g_aprgStukovEliteCost[player][slot] = 0;
+    g_aprgStukovEliteUnit[player][slot] = null;
+    g_aprgStukovEliteTag[player][slot] = 0;
+    g_aprgStukovEliteAway[player][slot] = 0;
+}
+
+bool APRG_StukovEliteLost_Func(bool testConds, bool runActions) {
+    unit target;
+    int entry;
+    int player;
+    int slot;
+    if (!runActions) { return true; }
+    target = EventUnit();
+    if (target == null) { return true; }
+    entry = DataTableGetInt(true, "SpireExperiment_EliteSlot_" + IntToString(UnitGetTag(target)));
+    if (entry <= 0) { return true; }
+    player = entry / c_aprgStukovEliteSlots;
+    slot = entry % c_aprgStukovEliteSlots;
+    APRG_StukovEliteRelease(player, slot);
+    APRG_StukovEliteRefreshCount(player, g_aprgStukovHero[player]);
+    return true;
+}
+
+void APRG_StukovEliteUpdatePlayer(int player) {
+    unit hero;
+    unit target;
+    int slot;
+    hero = APRG_StukovFindHero(player);
+    slot = 0;
+    while (g_aprgStukovEliteUsed[player] > 0 && slot < c_aprgStukovEliteSlots) {
+        if (g_aprgStukovEliteCost[player][slot] > 0) {
+            target = g_aprgStukovEliteUnit[player][slot];
+            if (target == null || !UnitIsAlive(target) || UnitGetOwner(target) != player ||
+                (UnitBehaviorCount(target, "SpireExperiment_SEEliteGuardMeleeBuff") == 0 &&
+                 UnitBehaviorCount(target, "SpireExperiment_SEEliteGuardRangedBuff") == 0)) {
+                APRG_StukovEliteRelease(player, slot);
+            }
+            else if (hero != null && DistanceBetweenPoints(UnitGetPosition(hero), UnitGetPosition(target)) <= 10.0) {
+                g_aprgStukovEliteAway[player][slot] = 0;
+            }
+            else {
+                g_aprgStukovEliteAway[player][slot] += 1;
+                if (g_aprgStukovEliteAway[player][slot] >= 30) { APRG_StukovEliteRelease(player, slot); }
+            }
+        }
+        slot += 1;
+    }
+    APRG_StukovEliteRefreshCount(player, hero);
+}
+
+bool APRG_StukovEliteUpdate_Func(bool testConds, bool runActions) {
+    int player;
+    if (!runActions) { return true; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        if (TechTreeUpgradeCount(player, "SpireExperiment_SEStukovEliteGuard", c_techCountCompleteOnly) > 0) {
+            APRG_StukovEliteUpdatePlayer(player);
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+bool APRG_StukovLabConversionMark_Func(bool testConds, bool runActions) {
+    unit caster;
+    unit target;
+    if (!runActions) { return true; }
+    caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    target = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (caster == null || target == null || UnitGetType(caster) != "AP_InfestedStukov") { return true; }
+    if (APRG_IsSlayDamageProtected(target)) {
+        UnitBehaviorRemove(target, "SpireExperiment_SESlowTakeoverDebuff", c_unitBehaviorCountAll);
+        return true;
+    }
+    DataTableSetInt(true, "SpireExperiment_Conversion_" + IntToString(UnitGetTag(target)), UnitGetOwner(caster));
+    return true;
+}
+
+string APRG_StukovLabConversionUnit(int supply) {
+    if (supply >= 6) { return "AP_SH_InfestedThor"; }
+    if (supply >= 4) { return "AP_SH_InfestedGoliath"; }
+    if (supply >= 2) {
+        if (RandomInt(0, 1) == 0) { return "AP_SH_InfestedDiamondback"; }
+        return "AP_SH_InfestedMarauder";
+    }
+    return "AP_SH_InfestedMarineStukov";
+}
+
+bool APRG_StukovLabConversionDeath_Func(bool testConds, bool runActions) {
+    unit dead;
+    unit spawn;
+    string key;
+    int player;
+    int supply;
+    int count;
+    if (!runActions) { return true; }
+    dead = EventUnit();
+    if (dead == null) { return true; }
+    APRG_StukovGeneticAbsorption(dead);
+    key = "SpireExperiment_Conversion_" + IntToString(UnitGetTag(dead));
+    player = DataTableGetInt(true, key);
+    if (player <= 0) { return true; }
+    DataTableSetInt(true, key, 0);
+    if (UnitBehaviorCount(dead, "SpireExperiment_SESlowTakeoverDebuff") == 0 ||
+        UnitGetOwner(dead) == player || PlayerGetAlliance(player, c_allianceIdPassive, UnitGetOwner(dead))) { return true; }
+    supply = UnitGetPropertyInt(dead, c_unitPropSuppliesUsed, c_unitPropNormal);
+    count = 1;
+    if (supply == 1 || supply == 3 || supply == 5) { count = 2; }
+    while (count > 0) {
+        UnitCreate(1, APRG_StukovLabConversionUnit(supply), 0, player, UnitGetPosition(dead), UnitGetFacing(dead));
+        spawn = UnitLastCreated();
+        if (spawn != null) {
+            UnitBehaviorAddPlayer(spawn, "AP_SH_SuppressSupplyUsed", player, 1);
+            UnitBehaviorAdd(spawn, "SpireZergLife", spawn, 1);
+            UnitBehaviorSetDurationRemaining(spawn, "SpireZergLife", 45.0);
+        }
+        count -= 1;
+    }
+    return true;
+}
+
+
+bool APRG_StukovRoster_Func(bool testConds, bool runActions) {
+    string message;
+    string flags;
+    string bit;
+    int i = 1;
+    int player;
+    bool allowed;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    flags = StringWord(message, 2);
+    if (StringWord(message, 1) != "?SlayStukovRoster" || StringWord(message, 3) != "" || StringLength(flags) != 11) { return true; }
+    while (i <= 11) {
+        bit = StringSub(flags, i, i);
+        if (bit != "0" && bit != "1") { return true; }
+        i += 1;
+    }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        if (TechTreeUpgradeCount(player, "APRogueSHCommander", c_techCountCompleteOnly) > 0) {
+            if (StringSub(flags, 1, 7) != "0000000") {
+                libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildCompoundUnlocked", 1);
+                TechTreeUnitAllow(player, "SpireExperiment_SEWildCompound", true);
+                TechTreeAbilityAllow(player, AbilityCommand("AP_SH_InfestedBuildSCV", 23), true);
+            }
+            allowed = StringSub(flags, 1, 1) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterKarak", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedKarak", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 0), allowed);
+            allowed = StringSub(flags, 2, 2) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterQuillgor", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedQuillgor", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 1), allowed);
+            allowed = StringSub(flags, 3, 3) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterMitoscarab", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMitoscarab", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 2), allowed);
+            allowed = StringSub(flags, 4, 4) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterScantipede", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedScantipede", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 3), allowed);
+            allowed = StringSub(flags, 5, 5) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterRavasaur", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedRavasaur", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 4), allowed);
+            allowed = StringSub(flags, 6, 6) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterMatriarch", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMatriarch", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 5), allowed);
+            allowed = StringSub(flags, 7, 7) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterAshWorm", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAshWorm", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_WildRosterTrain", 6), allowed);
+            allowed = StringSub(flags, 8, 8) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterGhost", BoolToInt(allowed));
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_BarracksRosterTrain", 0), allowed);
+            allowed = StringSub(flags, 9, 9) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterHellbat", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedHellbat", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_FactoryRosterTrain", 0), allowed);
+            allowed = StringSub(flags, 10, 10) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterCyclone", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCyclone", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_FactoryRosterTrain", 1), allowed);
+            allowed = StringSub(flags, 11, 11) == "1";
+            libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_RosterFighterViking", BoolToInt(allowed));
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedFighterViking", allowed);
+            TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAssaultViking", allowed);
+            TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_StarportRosterTrain", 0), allowed);
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+void APRG_StukovGraftResearchLevel(int player, string upgrade, int level) {
+    if (TechTreeUpgradeCount(player, upgrade, c_techCountCompleteOnly) != level) {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, upgrade, level);
+    }
+}
+
+void APRG_StukovGraftResearchSync(int player) {
+    int tier = 1;
+    int mechanical;
+    string suffix;
+    string biological;
+    while (tier <= 3) {
+        suffix = "Level" + IntToString(tier);
+        biological = "AP_SH_StukovBiologicalWeapons" + suffix;
+        if (tier == 1) {
+            biological = "AP_SH_StukovBiologicalWeapons1";
+        }
+        APRG_StukovGraftResearchLevel(player, "SpireExperiment_SEInfestedInfantryWeapons" + suffix,
+            TechTreeUpgradeCount(player, biological, c_techCountCompleteOnly));
+        APRG_StukovGraftResearchLevel(player, "SpireExperiment_SEInfestedInfantryArmor" + suffix,
+            TechTreeUpgradeCount(player, "AP_SH_StukovBiologicalArmor" + suffix, c_techCountCompleteOnly));
+        mechanical = TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalWeapons" + suffix, c_techCountCompleteOnly);
+        APRG_StukovGraftResearchLevel(player, "SpireExperiment_SEInfestedVehicleWeapons" + suffix, mechanical);
+        APRG_StukovGraftResearchLevel(player, "SpireExperiment_SEInfestedShipWeapons" + suffix, mechanical);
+        APRG_StukovGraftResearchLevel(player, "SpireExperiment_SEInfestedVehicleAndShipArmor" + suffix,
+            TechTreeUpgradeCount(player, "AP_SH_StukovBiomechanicalArmor" + suffix, c_techCountCompleteOnly));
+        tier += 1;
+    }
+}
+
+bool APRG_StukovLab_Func(bool testConds, bool runActions) {
+    string message;
+    string loadout;
+    string version;
+    string tank;
+    int player;
+    int plague;
+    int tier;
+    int first;
+    int second;
+    int third;
+    int fourth;
+    bool extended;
+    bool combat;
+    bool worker;
+    bool civilian;
+    bool goliath;
+    string goliathRecipe = "";
+    int expected;
+    if (!runActions) { return true; }
+    message = EventChatMessage(false);
+    if (StringWord(message, 1) != "?SlayStukovLab" || StringWord(message, 4) != "") { return true; }
+    version = StringWord(message, 2);
+    loadout = StringWord(message, 3);
+    goliath = version == "11";
+    civilian = goliath || version == "10";
+    worker = civilian || version == "9";
+    combat = worker || version == "8";
+    extended = combat || version == "7";
+    if (extended) {
+        expected = 9 + c_spireWildGraftHosts;
+        if (combat) { expected += c_spireCombatGraftHosts; }
+        if (worker) { expected += 1; }
+        if (civilian) { expected += 1; }
+        if (goliath) { expected += 1; }
+        if (StringLength(loadout) != expected || !SpireWildGraftPacketValid(loadout)) { return true; }
+        if (combat && !SpireCombatGraftPacketValid(loadout)) { return true; }
+        if (worker && !SpireWorkerGraftPacketValid(loadout)) { return true; }
+        if (civilian && !SpireCivilianGraftPacketValid(loadout)) { return true; }
+        if (goliath) {
+            goliathRecipe = StringSub(loadout, expected, expected);
+            if (goliathRecipe != "1" && goliathRecipe != "2") { return true; }
+        }
+        if ((StringSub(loadout, 3, 3) == "1") != (StringSub(loadout, 10, 10) == "1")) { return true; }
+        version = "6";
+    }
+    if (version == "2" || version == "3" || version == "4" || version == "5" || version == "6") {
+        if (!extended && StringLength(loadout) != 3 + StringToInt(version)) { return true; }
+        if (version != "2") {
+            if (StringSub(loadout, 6, 6) != "0" && StringSub(loadout, 6, 6) != "1" &&
+                StringSub(loadout, 6, 6) != "2" && StringSub(loadout, 6, 6) != "3") { return true; }
+            first = StringToInt(StringSub(loadout, 6, 6));
+        }
+        if (version == "4" || version == "5" || version == "6") {
+            if (StringSub(loadout, 7, 7) != "0" && StringSub(loadout, 7, 7) != "1" &&
+                StringSub(loadout, 7, 7) != "2" && StringSub(loadout, 7, 7) != "3") { return true; }
+            second = StringToInt(StringSub(loadout, 7, 7));
+        }
+        if (version == "5" || version == "6") {
+            if (StringSub(loadout, 8, 8) != "0" && StringSub(loadout, 8, 8) != "1" &&
+                StringSub(loadout, 8, 8) != "2" && StringSub(loadout, 8, 8) != "3") { return true; }
+            third = StringToInt(StringSub(loadout, 8, 8));
+        }
+        if (version == "6") {
+            if (StringSub(loadout, 9, 9) != "0" && StringSub(loadout, 9, 9) != "1" &&
+                StringSub(loadout, 9, 9) != "2" && StringSub(loadout, 9, 9) != "3") { return true; }
+            fourth = StringToInt(StringSub(loadout, 9, 9));
+        }
+        plague = StringToInt(StringSub(loadout, 4, 4));
+        tier = StringToInt(StringSub(loadout, 5, 5));
+        if (plague < 1 || plague > 3 || tier < 1 || tier > 6 || (tier == 6 && version != "6")) { return true; }
+    } else if (version != "1" || StringLength(loadout) != 3) { return true; }
+    tank = StringSub(loadout, 2, 2);
+    if (combat && ((StringSub(loadout, 1, 1) == "1") != (StringSub(loadout, 17, 17) == "4") ||
+        (tank == "1") != (StringSub(loadout, 23, 23) == "3") ||
+        (tank == "2") != (StringSub(loadout, 23, 23) == "2"))) { return true; }
+    if (tank != "0" && tank != "1" && tank != "2") { return true; }
+    if ((StringSub(loadout, 1, 1) != "0" && StringSub(loadout, 1, 1) != "1") ||
+        (StringSub(loadout, 3, 3) != "0" && StringSub(loadout, 3, 3) != "1")) { return true; }
+    player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
+    while (player >= 0) {
+        if (TechTreeUpgradeCount(player, "APRogueSHCommander", c_techCountCompleteOnly) > 0) {
+            if (!g_aprgStukovLabApplied[player]) {
+                APRG_StukovGraftResearchSync(player);
+                APRG_StukovLabApply(player, loadout, extended);
+                if (combat) { SpireCombatGraftApply(player, loadout); }
+                if (worker) { SpireWorkerGraftApply(player, loadout); }
+                if (civilian) { SpireCivilianGraftApply(player, loadout); }
+                if (goliathRecipe == "1") {
+                    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGoliathMutalisk", 1);
+                }
+                else if (goliathRecipe == "2") {
+                    libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGoliathSentry", 1);
+                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, "AP_SH_ScourgeHivePack", "Range", player, "-1", c_upgradeOperationAdd);
+                }
+                g_aprgStukovLabApplied[player] = true;
+            }
+            if (second == 3) { APRG_StukovLabSecondApply(player, second); }
+            APRG_StukovLabAscensionApply(player, first);
+            if (version != "1") { APRG_StukovLabHeroApply(player, plague, tier); }
+            if (second != 3) { APRG_StukovLabSecondApply(player, second); }
+            if (version == "5" || version == "6") { APRG_StukovLabThirdApply(player, third); }
+            if (version == "6") { APRG_StukovLabFourthApply(player, fourth); }
+        }
+        player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
+    }
+    return true;
+}
+
+bool APRG_StukovGraftResearch_Func(bool testConds, bool runActions) {
+    string upgrade;
+    if (!runActions) { return true; }
+    upgrade = EventUpgradeName();
+    // Mirror only the four research lines. The mirrored upgrade events must not re-enter the sync.
+    if (StringSub(upgrade, 1, 22) == "AP_SH_StukovBiological" ||
+        StringSub(upgrade, 1, 25) == "AP_SH_StukovBiomechanical") {
+        APRG_StukovGraftResearchSync(EventPlayer());
+    }
+    return true;
+}
+
 void APRG_StukovInit() {
+    trigger lab;
+    trigger conversion;
+    trigger elite;
     if (g_aprgStukovTrigger != null) { return; }
     g_aprgStukovBorn = TriggerCreate("APRG_StukovBorn_Func");
     TriggerAddEventUnitCreated(g_aprgStukovBorn,null,null,null);
     g_aprgStukovTrigger = TriggerCreate("APRG_Stukov_Func");
     TriggerAddEventChatMessage(g_aprgStukovTrigger, c_playerAny, "?SlayStukov", false);
+    lab = TriggerCreate("APRG_StukovLab_Func");
+    TriggerAddEventChatMessage(lab, c_playerAny, "?SlayStukovLab", false);
+    lab = TriggerCreate("APRG_StukovRoster_Func");
+    TriggerAddEventChatMessage(lab, c_playerAny, "?SlayStukovRoster", false);
+    SpireWorkerGraftInit();
+    SpireCivilianGraftInit();
+    SpireGraftCombatCallbacksInit();
+    lab = TriggerCreate("APRG_StukovGraftResearch_Func");
+    TriggerAddEventUpgradeLevelChanged(lab, c_playerAny);
+    conversion = TriggerCreate("APRG_StukovLabConversionMark_Func");
+    TriggerAddEventPlayerEffectUsed(conversion, c_playerAny, "SpireExperiment_ConversionMark");
+    conversion = TriggerCreate("APRG_StukovLabConversionDeath_Func");
+    TriggerAddEventUnitDied(conversion, null);
+    elite = TriggerCreate("APRG_StukovElitePromote_Func");
+    TriggerAddEventPlayerEffectUsed(elite, c_playerAny, "SpireExperiment_EliteGuardPromote");
+    elite = TriggerCreate("APRG_StukovEliteLost_Func");
+    TriggerAddEventUnitDied(elite, null);
+    TriggerAddEventUnitRemoved(elite, null);
+    elite = TriggerCreate("APRG_StukovEliteUpdate_Func");
+    TriggerAddEventTimePeriodic(elite, 1.0, c_timeGame);
     g_aprgStukovCreepTrigger = TriggerCreate("APRG_StukovCreep_Func");
     TriggerAddEventTimePeriodic(g_aprgStukovCreepTrigger,10.0,c_timeGame);
     g_aprgStukovTechTrigger = TriggerCreate("APRG_StukovTech_Func");

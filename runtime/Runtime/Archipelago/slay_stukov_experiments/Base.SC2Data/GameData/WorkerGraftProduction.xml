@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_WorkerLarva">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVLarva"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedSCV,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVLarva"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_WorkerZergling">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVZergling"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedSCV,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVZergling"/>
+    </CUpgrade>
+    <CBehaviorBuff id="SpireExperiment_ZerglingWorkerHarvestBonus">
+        <InfoFlags index="Hidden" value="1"/>
+        <Modification>
+            <ResourceHarvestAmountBonus index="Minerals" value="1"/>
+            <ResourceHarvestAmountBonus index="Vespene" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CRequirementCountUpgrade id="SpireExperiment_WorkerLarvaCount">
+        <Count Link="SpireExperiment_WorkerLarva" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_WorkerLarvaReady">
+        <NodeArray index="Show" Link="SpireExperiment_WorkerLarvaCount"/>
+        <NodeArray index="Use" Link="SpireExperiment_WorkerLarvaCount"/>
+    </CRequirement>
+    <CValidatorUnitType id="SpireExperiment_IsLarvaWorker">
+        <Value value="SpireExperiment_SEInfestedSCVLarva"/>
+    </CValidatorUnitType>
+    <CAbilTransport id="SpireExperiment_WorkerLarvaTransport" parent="SpireExperiment_SELoadUnloadProduction">
+        <CmdButtonArray index="Load" DefaultButtonFace="SpireExperiment_SELoadSCV" Requirements="SpireExperiment_WorkerLarvaReady"/>
+        <CmdButtonArray index="UnloadAll" DefaultButtonFace="HerculesUnloadAll" Requirements="SpireExperiment_WorkerLarvaReady"/>
+        <LoadValidatorArray value="SpireExperiment_IsLarvaWorker"/>
+    </CAbilTransport>
+    <CEffectApplyBehavior id="SpireExperiment_WorkerGraftCapture">
+        <Behavior value="SpireExperiment_WorkerGraftCaptureMarker"/>
+    </CEffectApplyBehavior>
+    <CValidatorCombine id="SpireExperiment_LarvaCaptureTarget">
+        <Type value="Or"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureRefinery"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureSupplyDepot"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureSupplyDepotLowered"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureBarracks"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureFactory"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureStarport"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureArmory"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureEngineeringBay"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureMissileTurret"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureBunker"/>
+        <CombineArray value="SpireExperiment_LarvaCapturePlanetaryFortress"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureOrbitalCommand"/>
+        <CombineArray value="SpireExperiment_LarvaCaptureCommandCenter"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureRefinery">
+        <Value value="Refinery"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureSupplyDepot">
+        <Value value="SupplyDepot"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureSupplyDepotLowered">
+        <Value value="SupplyDepotLowered"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureBarracks">
+        <Value value="Barracks"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureFactory">
+        <Value value="Factory"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureStarport">
+        <Value value="Starport"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureArmory">
+        <Value value="Armory"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureEngineeringBay">
+        <Value value="EngineeringBay"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureMissileTurret">
+        <Value value="MissileTurret"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureBunker">
+        <Value value="Bunker"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCapturePlanetaryFortress">
+        <Value value="PlanetaryFortress"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureOrbitalCommand">
+        <Value value="OrbitalCommand"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_LarvaCaptureCommandCenter">
+        <Value value="CommandCenter"/>
+        <WhichUnit Value="Target"/>
+    </CValidatorUnitType>
+    <CBehaviorBuff id="SpireExperiment_WorkerGraftCaptureMarker">
+        <Duration value="0.125"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CEffectSet id="SpireExperiment_WorkerGraftCaptureTarget">
+        <TargetLocationType value="Unit"/>
+        <EffectArray value="SpireExperiment_WorkerGraftCapture"/>
+        <ValidatorArray value="SpireExperiment_LarvaCaptureTarget"/>
+    </CEffectSet>
+</Catalog>

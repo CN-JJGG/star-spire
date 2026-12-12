@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CBehaviorBuff id="SpireExperiment_SERandomUnitsTimedLife">
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="Assets\Textures\btn-ability-zerg-explode.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <DisplayDuration index="Ally" value="1"/>
+        <Duration value="5"/>
+        <DurationRandomMax value="0.5"/>
+        <ExpireEffect value="TimedLifeFate"/>
+        <Modification>
+            <StateFlags index="Summoned" value="1"/>
+            <StateFlags index="SuppressFoodUsed" value="1"/>
+        </Modification>
+        <KillCredit Value="Caster"/>
+    </CBehaviorBuff>
+    <CUnit id="SpireExperiment_ThorEggReinforcementMarker" parent="SpireExperiment_SEInvisibleTier1Supply3Dummy"/>
+    <CEffectCreateUnit id="SpireExperiment_ThorEggReinforcementMarkerCU">
+        <WhichLocation Value="TargetPoint"/>
+        <SpawnUnit value="SpireExperiment_ThorEggReinforcementMarker"/>
+    </CEffectCreateUnit>
+</Catalog>

@@ -133,7 +133,7 @@ bool APRG_MS_HasPeopleBuff(int p, int code) {
 
 bool APRG_MS_IsRoyalGuard(string link) {
     return link == "AP_MarineMengsk" || link == "AP_MarauderMengsk" || link == "AP_MedicMengsk" ||
-        link == "AP_GhostMengsk" || link == "AP_GoliathMengsk" || link == "AP_SiegeTankMengsk" ||
+        link == "AP_GhostMengsk" || link == "AP_GhostMengskResourceEfficiency" || link == "AP_GoliathMengsk" || link == "AP_SiegeTankMengsk" ||
         link == "AP_SiegeTankMengskSieged" || link == "AP_SiegeTankMengskSiegedTransportable" || link == "AP_ThorMengsk" || link == "AP_ThorMengskSieged" ||
         link == "AP_ThorMengskAP" || link == "AP_VikingMengskFighter" || link == "AP_VikingMengskAssault" ||
         link == "AP_LiberatorMengsk" || link == "AP_LiberatorMengskAG" || link == "AP_WraithMengsk" ||
@@ -169,6 +169,7 @@ string APRG_MS_PolicyChassis(string link) {
     if (link == "VikingAssault" || link == "VikingFighter" || link == "VikingMengskAssault" || link == "VikingMengskFighter") { return "Viking"; }
     if (link == "LiberatorAG" || link == "LiberatorMengsk" || link == "LiberatorMengskAG") { return "Liberator"; }
     if (link == "Hellbat" || link == "HellionTank" || link == "RG_HellionMengsk" || link == "RG_HellionMengskTank") { return "Hellion"; }
+    if (link == "GhostMengskResourceEfficiency") { return "GhostMengsk"; }
     if (link == "GoliathMengsk") { return "Goliath"; }
     if (link == "WidowMineBurrowed") { return "WidowMine"; }
     if (link == "RG_PredatorMengsk") { return "Predator"; }
@@ -1170,6 +1171,33 @@ bool APRG_MS_RebelTechChanged(bool testConds, bool runActions) {
     return true;
 }
 
+// Apply the same budget and policy modifiers to the first and subsequent waves.
+fixed APRG_MS_MutinyInterval(int p, bool royal) {
+    int level = g_aprgMSTrooper[p];
+    fixed interval = 190.0;
+    if (royal) {
+        level = g_aprgMSRoyal[p];
+        interval = 240.0;
+        if (level == 1) { interval = 150.0; }
+    }
+    else if (level == 1) { interval = 110.0; }
+    if (g_aprgMSGov[p] == 7) { interval = interval * 1.6; }
+    if (level == 1 && APRG_MS_HasPolicy(p, 59)) { interval = interval * 1.5; }
+    return interval;
+}
+
+fixed APRG_MS_VolunteerInterval(int p) {
+    fixed interval = 135.0;
+    if (g_aprgMSStability[p] >= 85) { interval = 90.0; }
+    if (APRG_MS_HasPolicy(p, 54)) { interval = interval * 0.75; }
+    return interval;
+}
+
+fixed APRG_MS_RiotInterval(int p) {
+    if (g_aprgMSStability[p] < 20) { return 95.0; }
+    return 160.0;
+}
+
 void APRG_MS_SpawnRGMutiny(int p, fixed now) {
     int poolLen;
     int count;
@@ -1180,26 +1208,19 @@ void APRG_MS_SpawnRGMutiny(int p, fixed now) {
     unitgroup created;
     unit u;
     string vet;
-    fixed interval;
     poolLen = g_aprgMSGuardPoolLen[p];
     if (poolLen <= 0 || g_aprgMSRGCount[p] <= 0) { return; }
     if (g_aprgMSRoyal[p] > 2) { return; }
     if (g_aprgMSRoyal[p] == 2 && APRG_MS_HasPolicy(p, 59)) { return; }
 
-    interval = 240.0;
     count = RandomInt(1, 2);
     if (g_aprgMSRoyal[p] == 1) {
-        interval = 150.0;
         count = RandomInt(2, 4);
     }
     if (g_aprgMSGov[p] == 7) {
-        interval = interval * 1.6;
         count = MaxI(1, count / 2);
     }
-    if (g_aprgMSRoyal[p] == 1 && APRG_MS_HasPolicy(p, 59)) {
-        interval = interval * 1.5;
-    }
-    g_aprgMSNextRGMutiny[p] = now + interval;
+    g_aprgMSNextRGMutiny[p] = now + APRG_MS_MutinyInterval(p, true);
 
     enemyP = APRG_MS_MutinyOwner(p);
     pt = APRG_MS_NearPlayerStructurePoint(p, 8.0, 14.0);
@@ -1232,24 +1253,17 @@ void APRG_MS_SpawnTRMutiny(int p, fixed now) {
     string link;
     unitgroup created;
     unit u;
-    fixed interval;
     if (g_aprgMSTrooper[p] > 2) { return; }
     if (g_aprgMSTrooper[p] == 2 && APRG_MS_HasPolicy(p, 59)) { return; }
 
-    interval = 190.0;
     count = RandomInt(4, 6);
     if (g_aprgMSTrooper[p] == 1) {
-        interval = 110.0;
         count = RandomInt(6, 10);
     }
     if (g_aprgMSGov[p] == 7) {
-        interval = interval * 1.6;
         count = MaxI(2, count / 2);
     }
-    if (g_aprgMSTrooper[p] == 1 && APRG_MS_HasPolicy(p, 59)) {
-        interval = interval * 1.5;
-    }
-    g_aprgMSNextTRMutiny[p] = now + interval;
+    g_aprgMSNextTRMutiny[p] = now + APRG_MS_MutinyInterval(p, false);
 
     enemyP = APRG_MS_MutinyOwner(p);
     pt = APRG_MS_NearPlayerStructurePoint(p, 8.0, 14.0);
@@ -1279,15 +1293,12 @@ void APRG_MS_SpawnRiotWave(int p, fixed now) {
     string link;
     unitgroup created;
     unit u;
-    fixed interval;
     if (g_aprgMSStability[p] >= 40) { return; }
-    interval = 160.0;
     count = RandomInt(5, 7);
     if (g_aprgMSStability[p] < 20) {
-        interval = 95.0;
         count = RandomInt(8, 12);
     }
-    g_aprgMSNextRiot[p] = now + interval;
+    g_aprgMSNextRiot[p] = now + APRG_MS_RiotInterval(p);
 
     enemyP = APRG_MS_FindEnemyPlayer(p);
     pt = APRG_MS_NearPlayerStructurePoint(p, 14.0, 22.0);
@@ -1393,7 +1404,6 @@ bool APRG_MS_Config_Func(bool testConds, bool runActions) {
     string msg;
     int p;
     fixed now;
-    fixed volInt;
     if (!runActions) { return true; }
     msg = EventChatMessage(false);
     if (StringWord(msg, 1) != "?SlayMengskPol") { return true; }
@@ -1425,17 +1435,10 @@ bool APRG_MS_Config_Func(bool testConds, bool runActions) {
 
         if (!g_aprgMSConfigured[p]) {
             g_aprgMSConfigured[p] = true;
-            g_aprgMSNextRGMutiny[p] = now + 135.0;
-            g_aprgMSNextTRMutiny[p] = now + 100.0;
-            if (APRG_MS_HasPolicy(p, 59)) {
-                if (g_aprgMSRoyal[p] == 1) { g_aprgMSNextRGMutiny[p] = now + 202.5; }
-                if (g_aprgMSTrooper[p] == 1) { g_aprgMSNextTRMutiny[p] = now + 150.0; }
-            }
-            volInt = 120.0;
-            if (g_aprgMSStability[p] >= 85) { volInt = 80.0; }
-            if (APRG_MS_HasPolicy(p, 54)) { volInt = volInt * 0.75; }
-            g_aprgMSNextVolunteer[p] = now + MaxF(35.0, volInt * 0.5);
-            g_aprgMSNextRiot[p] = now + 95.0;
+            g_aprgMSNextRGMutiny[p] = now + APRG_MS_MutinyInterval(p, true);
+            g_aprgMSNextTRMutiny[p] = now + APRG_MS_MutinyInterval(p, false);
+            g_aprgMSNextVolunteer[p] = now + APRG_MS_VolunteerInterval(p);
+            g_aprgMSNextRiot[p] = now + APRG_MS_RiotInterval(p);
             g_aprgMSNextMule[p] = now + 30.0;
             g_aprgMSNextGasTick[p] = now + 10.0;
             g_aprgMSNextNukeSub[p] = now + 120.0;
@@ -1631,7 +1634,6 @@ bool APRG_MS_TickMain_Func(bool testConds, bool runActions) {
     int startScv;
     int startMan;
     fixed now;
-    fixed volInt;
     int volCnt;
     point homePt;
     unitgroup allUnits;
@@ -1750,15 +1752,12 @@ bool APRG_MS_TickMain_Func(bool testConds, bool runActions) {
                 APRG_MS_SpawnTRMutiny(p, now);
             }
             if (homePt != null && g_aprgMSStability[p] >= 65 && now >= g_aprgMSNextVolunteer[p]) {
-                volInt = 135.0;
                 volCnt = 3;
                 if (g_aprgMSStability[p] >= 85) {
-                    volInt = 90.0;
                     volCnt = 5;
                 }
                 if (g_aprgMSGov[p] == 3) { volCnt += 2; }
-                if (APRG_MS_HasPolicy(p, 54)) { volInt = volInt * 0.75; }
-                g_aprgMSNextVolunteer[p] = now + volInt;
+                g_aprgMSNextVolunteer[p] = now + APRG_MS_VolunteerInterval(p);
                 APRG_MS_SpawnVolunteerPod(p, homePt, volCnt, APRG_MS_HasPolicy(p, 60), true);
                 UIDisplayMessage(PlayerGroupSingle(p), c_messageAreaSubtitle, StringExternal("APRG/MS/VolunteerDrop"));
             }

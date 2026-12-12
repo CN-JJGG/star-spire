@@ -190,6 +190,9 @@ export const api = {
 
   config: (file: string, signal?: AbortSignal) => get<Record<string, unknown>>(`/api/config/${file}`, signal),
 
+  stukovLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/stukov", signal),
+  unlockStukovLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/stukov", { code }),
+
   saveConfig: (file: string, value: Record<string, unknown>) =>
     fetch(`/api/config/${file}`, {
       method: "PUT",

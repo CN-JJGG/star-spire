@@ -1,0 +1,900 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_CivilianLarva">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train3].Unit[0]" Value="SpireExperiment_SEInfestedCivilianLarva"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_ProductCivilianTrain,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedCivilianLarva"/>
+        <EffectArray Operation="Set" Reference="Effect,AP_SH_InfestationSiteCreateCivilian,SpawnUnit" Value="SpireExperiment_SEInfestedCivilianLarva"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_CivilianLarvaCount">
+        <Count Link="SpireExperiment_CivilianLarva" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CUpgrade id="SpireExperiment_CivilianZergling">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train3].Unit[0]" Value="SpireExperiment_SEInfestedCivilianZergling"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_ProductCivilianTrain,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedCivilianZergling"/>
+        <EffectArray Operation="Set" Reference="Effect,AP_SH_InfestationSiteCreateCivilian,SpawnUnit" Value="SpireExperiment_SEInfestedCivilianZergling"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_CivilianZerglingCount">
+        <Count Link="SpireExperiment_CivilianZergling" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_CivilianZerglingReady">
+        <NodeArray index="Show" Link="SpireExperiment_CivilianZerglingCount"/>
+        <NodeArray index="Use" Link=""/>
+    </CRequirement>
+    <CAbilTrain id="SpireExperiment_TrainCivilianBrood">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <InfoArray index="Train1" Time="10">
+            <Button State="Available" DefaultButtonFace="SpireExperiment_TrainCivilianBrood" Requirements="SpireExperiment_CivilianZerglingReady"/>
+            <Unit value="SpireExperiment_SEInfestedCivilianZergling"/>
+            <Unit value="SpireExperiment_SEInfestedCivilianZergling"/>
+            <Unit value="SpireExperiment_SEInfestedCivilianZergling"/>
+            <Unit value="SpireExperiment_SEInfestedCivilianZergling"/>
+            <Unit value="SpireExperiment_SEInfestedCivilianZergling"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CButton id="SpireExperiment_TrainCivilianBrood">
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-civilian_zergling.dds"/>
+        <AlertIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-civilian_zergling.dds"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_TrainCivilianBrood"/>
+        <Name value="Button/Name/SpireExperiment_TrainCivilianBrood"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainCivilianBrood"/>
+        <HotkeyAlias value="SpireExperiment_TrainCivilianBrood"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CUnit id="AP_SH_SupplyDepotLowered">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SESupplyDepot">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnAP_SH_SIBarracks">
+        <Count Link="AP_SH_SIBarracks" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnAP_SIBarracks">
+        <Count Link="AP_SIBarracks" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementOr id="SpireExperiment_LarvaUseBarracks">
+        <OperandArray index="0" value="SpireExperiment_LarvaOwnAP_SH_SIBarracks"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnAP_SIBarracks"/>
+    </CRequirementOr>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineBanelingShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarineBanelingCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineBanelingUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarineBanelingShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarineBaneling">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarineBanelingShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarineBanelingUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineHydraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarineHydraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineHydraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarineHydraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarineHydralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarineHydraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarineHydraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineQueenShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarineQueenCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineQueenUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarineQueenShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarineQueen">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarineQueenShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarineQueenUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderBanelingShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarauderBanelingCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderBanelingUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarauderBanelingShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarauderBaneling">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarauderBanelingShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarauderBanelingUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderHydraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarauderHydraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderHydraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarauderHydraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarauderHydralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarauderHydraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarauderHydraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderQueenShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarauderQueenCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderQueenUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarauderQueenShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarauderQueen">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarauderQueenShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarauderQueenUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostMutaliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyGhostMutaliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostMutaliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphGhostMutaliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphGhostMutalisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphGhostMutaliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphGhostMutaliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostRavagerShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyGhostRavagerCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostRavagerUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphGhostRavagerShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphGhostRavager">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphGhostRavagerShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphGhostRavagerUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationGhostShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyAberrationGhostCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationGhostUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAberrationGhostShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAberrationGhost">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAberrationGhostShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAberrationGhostUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationCycloneShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyAberrationCycloneCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationCycloneUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAberrationCycloneShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAberrationCyclone">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAberrationCycloneShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAberrationCycloneUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationVikingShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyAberrationVikingCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationVikingUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAberrationVikingShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAberrationViking">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAberrationVikingShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAberrationVikingUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineZealotShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_GraftMarineCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineZealotUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarineZealotShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarineZealot">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarineZealotShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarineZealotUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineAdeptShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarineAdeptCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarineAdeptUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarineAdeptShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarineAdept">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarineAdeptShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarineAdeptUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderZealotShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarauderZealotCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderZealotUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarauderZealotShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarauderZealot">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarauderZealotShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarauderZealotUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderAdeptShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyMarauderAdeptCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMarauderAdeptUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMarauderAdeptShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMarauderAdept">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMarauderAdeptShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMarauderAdeptUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostHighTemplarShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyGhostHighTemplarCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostHighTemplarUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphGhostHighTemplarShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphGhostHighTemplar">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphGhostHighTemplarShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphGhostHighTemplarUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostSentryShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyGhostSentryCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphGhostSentryUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphGhostSentryShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphGhostSentry">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphGhostSentryShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphGhostSentryUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationMitoscarabShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyAberrationMitoscarabCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationMitoscarabUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAberrationMitoscarabShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAberrationMitoscarab">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAberrationMitoscarabShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAberrationMitoscarabUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationScantipedeShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyAberrationScantipedeCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAberrationScantipedeUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAberrationScantipedeShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAberrationScantipede">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAberrationScantipedeShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAberrationScantipedeUse"/>
+    </CRequirement>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnAP_SH_SIFactory">
+        <Count Link="AP_SH_SIFactory" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnAP_SIFactory">
+        <Count Link="AP_SIFactory" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementOr id="SpireExperiment_LarvaUseFactory">
+        <OperandArray index="0" value="SpireExperiment_LarvaOwnAP_SH_SIFactory"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnAP_SIFactory"/>
+    </CRequirementOr>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatBanelingShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyHellbatBanelingCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatBanelingUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphHellbatBanelingShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphHellbatBaneling">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphHellbatBanelingShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphHellbatBanelingUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatHydraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyHellbatHydraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatHydraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphHellbatHydraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphHellbatHydralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphHellbatHydraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphHellbatHydraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatQueenShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyHellbatQueenCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatQueenUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphHellbatQueenShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphHellbatQueen">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphHellbatQueenShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphHellbatQueenUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneMutaliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyCycloneMutaliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneMutaliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphCycloneMutaliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphCycloneMutalisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphCycloneMutaliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphCycloneMutaliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneRavagerShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyCycloneRavagerCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneRavagerUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphCycloneRavagerShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphCycloneRavager">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphCycloneRavagerShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphCycloneRavagerUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankInfestorShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadySiegeTankInfestorCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankInfestorUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphSiegeTankInfestorShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphSiegeTankInfestor">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphSiegeTankInfestorShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphSiegeTankInfestorUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankSwarmHostShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_GraftTankSwarmHostCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankSwarmHostUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphSiegeTankSwarmHostShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphSiegeTankSwarmHost">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphSiegeTankSwarmHostShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphSiegeTankSwarmHostUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphThorUltraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyThorUltraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphThorUltraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphThorUltraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphThorUltralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphThorUltraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphThorUltraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphThorBroodlordShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyThorBroodlordCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphThorBroodlordUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphThorBroodlordShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphThorBroodlord">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphThorBroodlordShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphThorBroodlordUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatAdeptShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyHellbatAdeptCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatAdeptUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphHellbatAdeptShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphHellbatAdept">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphHellbatAdeptShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphHellbatAdeptUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatZealotShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyHellbatZealotCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphHellbatZealotUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphHellbatZealotShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphHellbatZealot">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphHellbatZealotShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphHellbatZealotUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneSentryShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyCycloneSentryCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneSentryUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphCycloneSentryShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphCycloneSentry">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphCycloneSentryShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphCycloneSentryUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneHighTemplarShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyCycloneHighTemplarCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphCycloneHighTemplarUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphCycloneHighTemplarShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphCycloneHighTemplar">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphCycloneHighTemplarShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphCycloneHighTemplarUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankImmortalShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_GraftTankImmortalCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankImmortalUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphSiegeTankImmortalShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphSiegeTankImmortal">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphSiegeTankImmortalShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphSiegeTankImmortalUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankPhoenixShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadySiegeTankPhoenixCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphSiegeTankPhoenixUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphSiegeTankPhoenixShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphSiegeTankPhoenix">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphSiegeTankPhoenixShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphSiegeTankPhoenixUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphThorArchonShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyThorArchonCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphThorArchonUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphThorArchonShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseFactory"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphThorArchon">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphThorArchonShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphThorArchonUse"/>
+    </CRequirement>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnAP_SH_SIStarport">
+        <Count Link="AP_SH_SIStarport" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnAP_SIStarport">
+        <Count Link="AP_SIStarport" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementOr id="SpireExperiment_LarvaUseStarport">
+        <OperandArray index="0" value="SpireExperiment_LarvaOwnAP_SH_SIStarport"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnAP_SIStarport"/>
+    </CRequirementOr>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingMutaliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyFighterVikingMutaliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingMutaliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphFighterVikingMutaliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphFighterVikingMutalisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphFighterVikingMutaliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphFighterVikingMutaliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingRavagerShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyFighterVikingRavagerCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingRavagerUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphFighterVikingRavagerShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphFighterVikingRavager">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphFighterVikingRavagerShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphFighterVikingRavagerUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheeInfestorShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBansheeInfestorCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheeInfestorUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBansheeInfestorShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBansheeInfestor">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBansheeInfestorShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBansheeInfestorUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheeSwarmHostShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBansheeSwarmHostCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheeSwarmHostUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBansheeSwarmHostShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBansheeSwarmHost">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBansheeSwarmHostShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBansheeSwarmHostUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBattlecruiserUltraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBattlecruiserUltraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBattlecruiserUltraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBattlecruiserUltraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBattlecruiserUltralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBattlecruiserUltraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBattlecruiserUltraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBattlecruiserBroodlordShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBattlecruiserBroodlordCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBattlecruiserBroodlordUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBattlecruiserBroodlordShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBattlecruiserBroodlord">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBattlecruiserBroodlordShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBattlecruiserBroodlordUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingHighTemplarShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyFighterVikingHighTemplarCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingHighTemplarUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphFighterVikingHighTemplarShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphFighterVikingHighTemplar">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphFighterVikingHighTemplarShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphFighterVikingHighTemplarUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingSentryShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyFighterVikingSentryCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphFighterVikingSentryUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphFighterVikingSentryShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphFighterVikingSentry">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphFighterVikingSentryShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphFighterVikingSentryUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheeImmortalShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBansheeImmortalCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheeImmortalUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBansheeImmortalShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBansheeImmortal">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBansheeImmortalShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBansheeImmortalUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheePhoenixShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBansheePhoenixCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBansheePhoenixUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBansheePhoenixShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBansheePhoenix">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBansheePhoenixShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBansheePhoenixUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBattlecruiserArchonShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_ReadyBattlecruiserArchonCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphBattlecruiserArchonUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphBattlecruiserArchonShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaUseStarport"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphBattlecruiserArchon">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphBattlecruiserArchonShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphBattlecruiserArchonUse"/>
+    </CRequirement>
+    <CRequirementCountUnit id="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound">
+        <Count Link="SpireExperiment_SEWildCompound" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakAdeptShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildKarakAdeptCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakAdeptUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphKarakAdeptShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphKarakAdept">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphKarakAdeptShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphKarakAdeptUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakBanelingShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildKarakBanelingCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakBanelingUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphKarakBanelingShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphKarakBaneling">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphKarakBanelingShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphKarakBanelingUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakHydraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildKarakHydraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakHydraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphKarakHydraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphKarakHydralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphKarakHydraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphKarakHydraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakQueenShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildKarakQueenCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphKarakQueenUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphKarakQueenShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphKarakQueen">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphKarakQueenShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphKarakQueenUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorBanelingShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildQuillgorBanelingCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorBanelingUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphQuillgorBanelingShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphQuillgorBaneling">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphQuillgorBanelingShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphQuillgorBanelingUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorHydraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildQuillgorHydraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorHydraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphQuillgorHydraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphQuillgorHydralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphQuillgorHydraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphQuillgorHydraliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorQueenShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildQuillgorQueenCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorQueenUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphQuillgorQueenShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphQuillgorQueen">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphQuillgorQueenShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphQuillgorQueenUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorZealotShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildQuillgorZealotCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphQuillgorZealotUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphQuillgorZealotShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphQuillgorZealot">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphQuillgorZealotShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphQuillgorZealotUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMitoscarabHighTemplarShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildMitoscarabHighTemplarCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMitoscarabHighTemplarUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMitoscarabHighTemplarShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMitoscarabHighTemplar">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMitoscarabHighTemplarShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMitoscarabHighTemplarUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMitoscarabMutaliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildMitoscarabMutaliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMitoscarabMutaliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMitoscarabMutaliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMitoscarabMutalisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMitoscarabMutaliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMitoscarabMutaliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMitoscarabRavagerShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildMitoscarabRavagerCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMitoscarabRavagerUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMitoscarabRavagerShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMitoscarabRavager">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMitoscarabRavagerShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMitoscarabRavagerUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphScantipedeMutaliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildScantipedeMutaliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphScantipedeMutaliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphScantipedeMutaliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphScantipedeMutalisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphScantipedeMutaliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphScantipedeMutaliskUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphScantipedeRavagerShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildScantipedeRavagerCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphScantipedeRavagerUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphScantipedeRavagerShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphScantipedeRavager">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphScantipedeRavagerShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphScantipedeRavagerUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphScantipedeSentryShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildScantipedeSentryCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphScantipedeSentryUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphScantipedeSentryShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphScantipedeSentry">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphScantipedeSentryShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphScantipedeSentryUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphRavasaurImmortalShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildRavasaurImmortalCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphRavasaurImmortalUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphRavasaurImmortalShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphRavasaurImmortal">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphRavasaurImmortalShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphRavasaurImmortalUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphRavasaurInfestorShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildRavasaurInfestorCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphRavasaurInfestorUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphRavasaurInfestorShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphRavasaurInfestor">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphRavasaurInfestorShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphRavasaurInfestorUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphRavasaurSwarmHostShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildRavasaurSwarmHostCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphRavasaurSwarmHostUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphRavasaurSwarmHostShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphRavasaurSwarmHost">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphRavasaurSwarmHostShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphRavasaurSwarmHostUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMatriarchInfestorShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildMatriarchInfestorCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMatriarchInfestorUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMatriarchInfestorShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMatriarchInfestor">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMatriarchInfestorShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMatriarchInfestorUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMatriarchSwarmHostShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildMatriarchSwarmHostCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMatriarchSwarmHostUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMatriarchSwarmHostShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMatriarchSwarmHost">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMatriarchSwarmHostShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMatriarchSwarmHostUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMatriarchPhoenixShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildMatriarchPhoenixCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphMatriarchPhoenixUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphMatriarchPhoenixShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphMatriarchPhoenix">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphMatriarchPhoenixShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphMatriarchPhoenixUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAshWormBroodlordShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildAshWormBroodlordCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAshWormBroodlordUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAshWormBroodlordShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAshWormBroodlord">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAshWormBroodlordShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAshWormBroodlordUse"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAshWormUltraliskShow">
+        <OperandArray index="0" value="SpireExperiment_CivilianLarvaCount"/>
+        <OperandArray index="1" value="SpireExperiment_WildAshWormUltraliskCount"/>
+    </CRequirementAnd>
+    <CRequirementAnd id="SpireExperiment_LarvaMorphAshWormUltraliskUse">
+        <OperandArray index="0" value="SpireExperiment_LarvaMorphAshWormUltraliskShow"/>
+        <OperandArray index="1" value="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_LarvaMorphAshWormUltralisk">
+        <NodeArray index="Show" Link="SpireExperiment_LarvaMorphAshWormUltraliskShow"/>
+        <NodeArray index="Use" Link="SpireExperiment_LarvaMorphAshWormUltraliskUse"/>
+    </CRequirement>
+</Catalog>

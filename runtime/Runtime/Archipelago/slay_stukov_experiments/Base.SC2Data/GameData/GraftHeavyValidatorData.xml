@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog><CValidatorUnitCompareVital id="SpireExperiment_CasterLifeGT25Percent" parent="CasterLifeLT20Percent">
+        <Compare value="GT"/>
+        <Value value="0.25"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SpireExperiment_CasterLifeLT25Percent" parent="CasterLifePercent">
+        <Compare value="LT"/>
+        <Value value="0.25"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEThorOffensiveBuffTier2Active">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEThorOffensiveBuffTier2"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEThorOffensiveBuffTier1Active">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEThorOffensiveBuffTier1"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="SpireExperiment_SETargetisInfestedThorUltralisk">
+        <Value value="SpireExperiment_SEInfestedThorUltralisk"/>
+    </CValidatorUnitType>
+    </Catalog>

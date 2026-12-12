@@ -10,7 +10,7 @@ function setRaceFromFrame(audio: ReturnType<typeof useAudio>, frame: unknown) {
   const race = (frame as { race?: unknown } | null)?.race;
   if (typeof race === "string" && ["terran", "zerg", "protoss"].includes(race)) audio.setRace(race);
 }
-import { JourneyDock } from "./dock";
+import { JourneyDock, stukovPanel } from "./dock";
 import { useJourneyMenu } from "./useJourneyMenu";
 import type { ScreenName } from "./frameRoutes";
 import { motion } from "../ui";
@@ -32,7 +32,7 @@ export function SessionChrome() {
   const audio = useAudio();
   // CommandDeck.cs:58-62 —— 按钮音按阵营换 key；不设就永远停在 terran（审计 a23 S3）
   useEffect(() => setRaceFromFrame(audio, frame), [audio, frame]);
-  const match = /^\/session\/([^/]+)\/([^/]+)/.exec(pathname);
+  const match = /^\/session\/([^/]+)\/([^/]+)(?:\/([^/]+))?/.exec(pathname);
   const run = match?.[1] ?? "";
   const screen = (match?.[2] ?? "") as ScreenName;
   // 星图与事件屏自己渲染这两条，避免重复
@@ -63,6 +63,7 @@ export function SessionChrome() {
         <JourneyDock
           frame={frame}
           screen={screen}
+          facilityPanel={screen === "facility" ? stukovPanel(match?.[3]) : undefined}
           mengskTab={screen === "mengsk" ? latestMengskPage(state)?.tab : undefined}
           onNavigate={(target: string) => {
             if (target === "map") navigate(`/session/${run}/route`);

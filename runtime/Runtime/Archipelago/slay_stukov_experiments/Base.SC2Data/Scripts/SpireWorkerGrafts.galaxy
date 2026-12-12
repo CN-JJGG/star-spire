@@ -1,0 +1,94 @@
+bool SpireWorkerGraftPacketValid(string loadout) {
+    string choice = StringSub(loadout, 28, 28);
+    return choice == "0" || choice == "1" || choice == "2";
+}
+
+void SpireWorkerGraftApply(int player, string loadout) {
+    string choice = StringSub(loadout, 28, 28);
+    if (choice == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WorkerLarva", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSCVLarva", true);
+    }
+    if (choice == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WorkerZergling", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSCVZergling", true);
+    }
+}
+
+string SpireLarvaCaptureResult(string kind) {
+    if (kind == "Refinery") { return "AP_SH_SIRefinery"; }
+    if (kind == "SupplyDepot") { return "AP_SH_SupplyDepot"; }
+    if (kind == "SupplyDepotLowered") { return "AP_SH_SupplyDepotLowered"; }
+    if (kind == "Barracks") { return "AP_SH_SIBarracks"; }
+    if (kind == "Factory") { return "AP_SH_SIFactory"; }
+    if (kind == "Starport") { return "AP_SH_SIStarport"; }
+    if (kind == "Armory") { return "AP_SH_SIArmory"; }
+    if (kind == "EngineeringBay") { return "AP_SH_SIEngineeringBay"; }
+    if (kind == "MissileTurret") { return "AP_SH_SIMissileTurret"; }
+    if (kind == "Bunker") { return "AP_SH_SIInfestedBunker"; }
+    if (kind == "CommandCenter" || kind == "OrbitalCommand" || kind == "PlanetaryFortress") {
+        return "AP_SH_SICommandCenter";
+    }
+    return "";
+}
+
+bool SpireLarvaCapture_Func(bool testConds, bool runActions) {
+    unit caster;
+    unit target;
+    unit infected;
+    int player;
+    string result;
+    if (!runActions) { return true; }
+    caster = EventUnit();
+    target = EventUnitTargetUnit();
+    if (caster == null || target == null || UnitGetType(caster) != "SpireExperiment_SEInfestedSCVLarva") {
+        return true;
+    }
+    player = UnitGetOwner(caster);
+    if (TechTreeUpgradeCount(player, "SpireExperiment_WorkerLarva", c_techCountCompleteOnly) < 1 ||
+        !UnitFilterMatch(target, player, UnitFilterStr("Enemy,Structure;Invulnerable,Heroic,Dead,Hidden")) ||
+        APRG_IsSlayDamageProtected(target) || APRG_ExtraObjective(target) ||
+        libNtve_gf_UnitIsUnderConstruction(target)) { return true; }
+    result = SpireLarvaCaptureResult(UnitGetType(target));
+    if (result == "") { return true; }
+    libNtve_gf_ReplaceUnit(target, result, libNtve_ge_ReplaceUnitOptions_NewUnitsDefault);
+    infected = libNtve_gf_LastReplacedUnit();
+    if (infected != null) {
+        UnitBehaviorRemove(infected, "TerranBuildingBurnDown", c_unitBehaviorCountAll);
+        UnitSetOwner(infected, player, true);
+    }
+    return true;
+}
+
+bool SpireZerglingWorkerPair_Func(bool testConds, bool runActions) {
+    unit worker;
+    unit twin;
+    int i = 0;
+    int count;
+    if (!runActions) { return true; }
+    worker = EventUnitCreatedUnit();
+    if (worker == null || UnitGetType(worker) != "SpireExperiment_SEInfestedSCVZergling") { return true; }
+    UnitCreate(1, "SpireExperiment_SEInfestedSCVZergling", c_unitCreateIgnoreBirth,
+        UnitGetOwner(worker), UnitGetPosition(worker), UnitGetFacing(worker));
+    twin = UnitLastCreated();
+    // The cocoon issues the actual gather/move orders to its trained worker.
+    // Copy that queue once, after rally resolution, without overriding player orders.
+    if (twin == null || twin == worker) { return true; }
+    if (UnitOrderCount(worker) == 0) { Wait(0.0625, c_timeGame); }
+    if (!UnitIsAlive(worker) || !UnitIsAlive(twin) || UnitGetOwner(twin) != UnitGetOwner(worker) ||
+        UnitOrderCount(twin) != 0) { return true; }
+    count = UnitOrderCount(worker);
+    while (i < count) {
+        UnitIssueOrder(twin, UnitOrder(worker, i), c_orderQueueAddToEnd);
+        i += 1;
+    }
+    return true;
+}
+
+void SpireWorkerGraftInit() {
+    trigger pair = TriggerCreate("SpireZerglingWorkerPair_Func");
+    trigger capture = TriggerCreate("SpireLarvaCapture_Func");
+    TriggerAddEventUnitCreated(pair, null, "AP_SH_MorphtoInfestedUnit", null);
+    TriggerAddEventUnitCreated(pair, null, "AP_SIMorphtoInfestedSCV", null);
+    TriggerAddEventUnitAbility(capture, null, AbilityCommand("SpireExperiment_SEInfestTerranStructure", 0), c_abilEffectStageFinish, false);
+}

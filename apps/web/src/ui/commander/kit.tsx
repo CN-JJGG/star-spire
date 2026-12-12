@@ -1,3 +1,4 @@
+import { highlightDescription } from "../textHighlights";
 /**
  * 指挥官页的公共控件：外壳、横幅、栏目标题、卡片、栅格、页签、按钮、数值件。
  *
@@ -309,15 +310,17 @@ export function Tabs({
   onChange,
   sound = "Navigation",
   ariaLabel,
+  className,
 }: {
   items: TabItem[];
   value: string;
   onChange: (key: string) => void;
   sound?: ClickCue | null;
   ariaLabel?: string;
+  className?: string;
 }) {
   return (
-    <div className="ck-tabs" role="tablist" aria-label={ariaLabel}>
+    <div className={className ? `ck-tabs ${className}` : "ck-tabs"} role="tablist" aria-label={ariaLabel}>
       {items.map((item) => (
         <button
           key={item.key}
@@ -513,7 +516,7 @@ export function HoverTip({
             >
               <span className="ck-card-title">{name}</span>
               <span className="ck-rank">{"　·　" + rankName(quality)}</span>
-              {detail ? <span className="ck-card-text">{detail}</span> : null}
+              {detail ? <span className="ck-card-text">{typeof detail === "string" ? highlightDescription(detail) : detail}</span> : null}
             </div>,
             document.body,
           )
@@ -547,7 +550,7 @@ export function Tip({ name, detail, quality, children }: { name: ReactNode; deta
         <span className="ck-tip" style={vars({ "--ck-rank": rankColor(quality) })}>
           <span className="ck-card-title">{name}</span>
           <span className="ck-rank">{"　·　" + rankName(quality)}</span>
-          <span className="ck-card-text">{detail}</span>
+          <span className="ck-card-text">{typeof detail === "string" ? highlightDescription(detail) : detail}</span>
         </span>
       }
     >

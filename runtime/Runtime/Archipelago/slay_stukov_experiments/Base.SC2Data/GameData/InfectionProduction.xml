@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CRequirementAnd id="SpireExperiment_FactoryTankVisible">
+        <OperandArray index="0" value="APRogueSHCommanderCount"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_StukovInfestedSiegeTank_Visible"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireExperiment_FactoryTank">
+        <NodeArray index="Show" Link="SpireExperiment_FactoryTankVisible"/>
+        <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_FactoryThor">
+        <NodeArray index="Show" Link="SpireExperiment_FactoryThorVisible"/>
+        <NodeArray index="Use" Link="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train2_Use"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_KeepGoliathEvolutionOutsideStukov">
+        <NodeArray index="Show" Link="AP_SH_NotStukovCommander"/>
+    </CRequirement>
+    <!-- Each command owns its tooltip. Grafts change the face fields, never the card requirements. -->
+    <CButton id="SpireExperiment_TrainFactoryThor">
+        <Name value="Button/Name/AP_SH_ProductTrain_InfestedThor"/>
+        <Tooltip value="Slay/ProductionDescription/AP_SH_ProductTrain_InfestedThor"/>
+        <Icon value="AP_SH\Assets\InfestedThorIcon_1.dds"/>
+        <Hotkey value="Button/Hotkey/AP_SH_ProductTrain_InfestedThor"/>
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+        <Universal value="0"/>
+    </CButton>
+    <CButton id="SpireExperiment_TrainFactoryTank">
+        <Name value="Button/Name/AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Tooltip value="Slay/ProductionDescription/AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedsiegetank.dds"/>
+        <Hotkey value="Button/Hotkey/AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+        <Universal value="0"/>
+    </CButton>
+    <CAbilTrain id="SpireExperiment_InfestedMechTrain">
+        <InfoArray index="Train1" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_TrainFactoryTank" Requirements="SpireExperiment_FactoryTank" State="Available"/>
+            <Unit value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="40">
+            <Button DefaultButtonFace="SpireExperiment_TrainFactoryThor" Requirements="SpireExperiment_FactoryThor" State="Available"/>
+            <Unit value="AP_SH_InfestedThor"/>
+            <Display index="Minerals" value="1"/>
+            <Display index="Vespene" value="1"/>
+        </InfoArray>
+        <Flags index="IgnoreUnitCost" value="0"/>
+        <Flags index="WaitForFood" value="0"/>
+    </CAbilTrain>
+    <CRequirementAnd id="SpireExperiment_FactoryThorVisible">
+        <OperandArray index="0" value="APRogueSHCommanderCount"/>
+        <OperandArray index="1" value="AP_SH_ProductUnlock_InfestedThor_Visible"/>
+    </CRequirementAnd>
+</Catalog>

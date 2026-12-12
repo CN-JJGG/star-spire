@@ -119,9 +119,9 @@ export const seedValid = (seed: string) => /^[0-9]*$/.test(seed.trim());
  * CommanderLobby.cs:62-67 ValidateLobby + generate.py:36-41 validate_new_commander：
  * 预览指挥官 / 非法种子 / 未选模式三种情况下不开始。
  */
-export function validateLobby(commander: string | undefined, seed: string, ready: boolean): string | null {
+export function validateLobby(commander: string | undefined, seed: string, ready: boolean, stukovUnlocked = false): string | null {
   if (!ready) return "正在读取旅程预设…";
-  if (!commander || isPreviewOnly(commander)) return "此指挥官仅供预览，可查看单位池与初始军备。";
+  if (!commander || isPreviewOnly(commander, stukovUnlocked)) return "此指挥官仅供预览，可查看单位池与初始军备。";
   if (!seedValid(seed)) return "种子须为非负整数，留空则随机。";
   return null;
 }

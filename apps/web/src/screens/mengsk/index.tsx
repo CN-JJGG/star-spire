@@ -98,8 +98,6 @@ export default function MengskScreen() {
             <Fiscal
               snap={snap}
               onSlider={(key, level) => send({ action: "mengsk_slider", key, level })}
-              /* 面板顶上的「帝国政策」页签（RouteHud.cs:19-22）：发帧，页由回来的 mengsk_policy 决定 */
-              onPage={() => send({ action: "mengsk_policy" })}
             />
           )}
         </div>

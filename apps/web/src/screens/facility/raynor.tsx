@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 import { useRef, type ReactNode } from "react";
 import { AssetImage } from "../../ui/AssetImage";
 import {
@@ -79,7 +80,7 @@ function ActiveContract({ row, running, onCancel }: { row: BountyRow; running: b
         </span>
       </div>
       <div className="ry-contract-title">{row.title}</div>
-      <p className="ry-contract-desc">{row.description}</p>
+      <p className="ry-contract-desc">{highlightDescription(row.description)}</p>
       <div className="ry-terms">
         <Term label="赏金" tone="ok">
           {row.reward.label}
@@ -120,7 +121,7 @@ function Contract({
         <Seal tier={tier} />
       </div>
       <div className="ry-contract-title">{row.title}</div>
-      <p className="ry-contract-desc">{row.description}</p>
+      <p className="ry-contract-desc">{highlightDescription(row.description)}</p>
       <div className="ry-terms">
         <Term label="奖励" tone="ok">
           {row.reward.label}

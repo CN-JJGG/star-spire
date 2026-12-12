@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import type { Action } from "../../protocol/actions";
@@ -191,7 +192,7 @@ function RowCard({
           {unit ? (
             row.related.length > 0 ? <RelatedTechs techs={row.related} /> : null
           ) : !technology ? (
-            <span className="ck-card-text iv-desc">{row.description}</span>
+            <span className="ck-card-text iv-desc">{highlightDescription(row.description)}</span>
           ) : null}
         </div>
         {details ? (
@@ -351,7 +352,7 @@ export default function InventoryScreen() {
                 {progress.map((entry) => <RelicMeter key={entry.label} name={row.name} entry={entry} />)}
               </div>
             )}
-            <span className="ck-card-text iv-details-text">{row.description}</span>
+            <span className="ck-card-text iv-details-text">{highlightDescription(row.description)}</span>
             <Button onClick={handle.close}>关闭</Button>
           </div>
         </CommanderScope>

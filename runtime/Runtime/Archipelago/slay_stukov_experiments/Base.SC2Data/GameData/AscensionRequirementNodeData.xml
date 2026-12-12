@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CRequirementCountUpgrade id="SpireExperiment_CountUpgradeSEStukovCorrosiveBlastCompleteOnly">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="SpireExperiment_SEStukovCorrosiveBlast" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_AutoRefineryAvailable">
+        <OperandArray value="AP_SH_CountUpgradeAutoHarvesterCompleteOnly"/>
+        <OperandArray value="SpireExperiment_HasAscensionAutoRefinery"/>
+    </CRequirementOr>
+    <CRequirementCountUpgrade id="SpireExperiment_HasAscensionAutoRefinery">
+        <Count Link="SpireExperiment_AscensionAutoRefinery" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_AutoRefineryResource">
+        <OperandArray value="AP_SH_CountUpgradeVespeneEfficiencyCompleteOnly"/>
+        <OperandArray value="SpireExperiment_HasAscensionAutoRefinery"/>
+    </CRequirementOr>
+</Catalog>

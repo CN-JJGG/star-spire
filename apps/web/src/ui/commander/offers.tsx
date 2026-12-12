@@ -132,7 +132,7 @@ export function TraitAllocator({
           <div style={{ flex: 1, minWidth: 0 }}>
             <Stat label="可分配点数" value={remaining} tone={remaining > 0 ? "gold" : undefined} hint="每点按下方步长提升属性" />
             <div style={{ marginTop: 8 }}>
-              <Meter value={level} max={100} label="等级进度" />
+              <Meter value={level} max={levelCap} label="等级进度" />
             </div>
           </div>
           <Button disabled={running} onClick={() => onAllocate("reset", 0)}>

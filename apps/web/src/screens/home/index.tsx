@@ -13,6 +13,7 @@ import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
 import { useDisplay } from "../settings/display";
 import { motion } from "../../ui/anim";
+import { OrbitPlanet } from "../../ui/OrbitPlanet";
 import "./home.css";
 
 /**
@@ -51,7 +52,8 @@ export default function HomeScreen() {
   const [page, setPage] = useState<Page>("home");
   const [english, setEnglish] = useState(false);
   const [language, setLanguage] = useState<Record<string, unknown>>({});
-  const effects = useDisplay().effects && motion.enabled;
+  const display = useDisplay();
+  const effects = display.effects && motion.enabled;
   const [changelog, setChangelog] = useState<ChangelogRow[] | null>(null);
   const [version, setVersion] = useState("");
   const [opacity, setOpacity] = useState(1);
@@ -347,6 +349,9 @@ export default function HomeScreen() {
               path="theme/Blizzard/prologue-surface.jpg"
               style={{ width: "100%", height: "100%", filter: "brightness(0.42) saturate(0.85) contrast(1.06)" }}
             />
+            <div style={{ position: "absolute", inset: 0, filter: "brightness(0.42) saturate(0.85) contrast(1.06)" }}>
+              <OrbitPlanet path="theme/Blizzard/prologue-surface.jpg" animate={effects} fps={display.fps} />
+            </div>
             {/* 明暗交界（方向 .82,-.48,.57 换算成约 100° 的线性渐变） */}
             <div
               style={{

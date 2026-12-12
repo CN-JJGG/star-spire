@@ -126,6 +126,7 @@ class Inventory:
                                  description=description,token=token,action=action,
                                  discard=bool(frozen and not reason),disabled=name in disabled,related=[],count=1,**item_visuals(self.rules,name),
                                  **({"progress": counters} if counters else {})))
+        from slay_stukov_hero import LAB_CAPACITY_QUALITY, permanent_capacity_tech
         from slay_commanders import recruit_roster, recruitment_id, BUILDING_TECH, RECRUIT_LABELS
         roster=recruit_roster(self.rules,recruitment_id(self.ctx.slay_config))
         from slay_meta_tech import TECH
@@ -166,10 +167,14 @@ class Inventory:
                                         description=tr(self.rules.shop_entry_description(tech) or ""),owned=count>0,
                                         **item_visuals(self.rules,tech)))
             name=disable_key(self.rules,canonical)
-            token=token_hex(12);action="toggle" if category=="科技" else ""
+            capacity_tech = permanent_capacity_tech(self.ctx, canonical)
+            visuals = item_visuals(self.rules, canonical)
+            if capacity_tech:
+                visuals["quality"] = LAB_CAPACITY_QUALITY
+            token=token_hex(12);action="toggle" if category=="科技" and not capacity_tech else ""
             self.tokens[token]=("inventory",0,name,action,None)
             rows.append(dict(name=TECH[canonical][0] if canonical in TECH else RECRUIT_LABELS.get(canonical,tr(row.get("display_name",row["name"]))),group=tr(section),category=category,
-                             description=TECH[canonical][1] if canonical in TECH else tr(row.get("description") or self.rules.shop_entry_description(canonical) or ""),related=related,count=row.get("total",1),**item_visuals(self.rules,canonical),token=token,action=action,discard=False,disabled=name in disabled))
+                             description=TECH[canonical][1] if canonical in TECH else tr(row.get("description") or self.rules.shop_entry_description(canonical) or ""),related=related,count=row.get("total",1),**visuals,token=token,action=action,discard=False,disabled=name in disabled and not capacity_tech))
         return dict(rows=rows,primal=chamber,summary="　".join(f"{label} {len(data.get(key,[]))}" for key,label in groups))
 
     def use(self,token,discard=False):

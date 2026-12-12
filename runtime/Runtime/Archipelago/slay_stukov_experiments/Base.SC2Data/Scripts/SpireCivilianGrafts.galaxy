@@ -1,0 +1,75 @@
+bool SpireCivilianGraftPacketValid(string loadout) {
+    string choice = StringSub(loadout, 29, 29);
+    return choice == "0" || choice == "1" || choice == "2";
+}
+
+bool SpireIsGraftedCivilian(string kind) {
+    return kind == "SpireExperiment_SEInfestedCivilianLarva" ||
+        kind == "SpireExperiment_SEInfestedCivilianLarvaBurrowed" ||
+        kind == "SpireExperiment_SEInfestedCivilianZergling" ||
+        kind == "SpireExperiment_SEInfestedCivilianZerglingBurrowed";
+}
+
+void SpireCivilianGraftApply(int player, string loadout) {
+    string choice = StringSub(loadout, 29, 29);
+    if (choice == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_CivilianLarva", 1);
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_SECivilianLarvaSelected", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCivilianLarva", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCivilianLarvaBurrowed", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInvisibleCivilianLarvaDummy", true);
+    }
+    if (choice == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_CivilianZergling", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCivilianZergling", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCivilianZerglingBurrowed", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_TrainCivilianBrood", 0), true);
+    }
+}
+
+bool SpireCivilianHasProducer(int player, string producer, string legacy) {
+    return TechTreeUnitCount(player, producer, c_techCountCompleteOnly) > 0 ||
+        TechTreeUnitCount(player, legacy, c_techCountCompleteOnly) > 0;
+}
+
+int SpireCivilianLarvaCap(int player) {
+    int capacity = 8;
+    if (SpireCivilianHasProducer(player, "AP_SH_SICommandCenter", "AP_SICommandCenter") ||
+        SpireCivilianHasProducer(player, "AP_SH_SICommandCenterFlying", "AP_SICommandCenterFlying")) { capacity += 12; }
+    if (SpireCivilianHasProducer(player, "AP_SH_SIBarracks", "AP_SIBarracks") ||
+        SpireCivilianHasProducer(player, "AP_SH_SIBarracksFlying", "AP_SIBarracksFlying")) { capacity += 12; }
+    if (SpireCivilianHasProducer(player, "AP_SH_SIFactory", "AP_SIFactory") ||
+        SpireCivilianHasProducer(player, "AP_SH_SIFactoryFlying", "AP_SIFactoryFlying")) { capacity += 12; }
+    if (SpireCivilianHasProducer(player, "AP_SH_SIStarport", "AP_SIStarport") ||
+        SpireCivilianHasProducer(player, "AP_SH_SIStarportFlying", "AP_SIStarportFlying")) { capacity += 12; }
+    if (TechTreeUnitCount(player, "SpireExperiment_SEWildCompound", c_techCountCompleteOnly) > 0) { capacity += 12; }
+    if (SpireCivilianHasProducer(player, "AP_SH_SIEngineeringBay", "AP_SIEngineeringBay")) { capacity += 20; }
+    if (SpireCivilianHasProducer(player, "AP_SH_SIArmory", "AP_SIArmory")) { capacity += 20; }
+    return capacity;
+}
+
+bool SpireCivilianLarvaSpawn_Func(bool testConds, bool runActions) {
+    unit dummy;
+    int player;
+    int count;
+    point site;
+    if (!runActions) { return true; }
+    dummy = EventUnitCreatedUnit();
+    if (dummy == null || UnitGetType(dummy) != "SpireExperiment_SEInvisibleCivilianLarvaDummy") { return true; }
+    player = UnitGetOwner(dummy);
+    site = UnitGetPosition(dummy);
+    UnitRemove(dummy);
+    if (TechTreeUpgradeCount(player, "SpireExperiment_CivilianLarva", c_techCountCompleteOnly) < 1 ||
+        libNtve_gf_PlayerInCinematicMode(player)) { return true; }
+    count = TechTreeUnitCount(player, "SpireExperiment_SEInfestedCivilianLarva", c_techCountCompleteOnly) +
+        TechTreeUnitCount(player, "SpireExperiment_SEInfestedCivilianLarvaBurrowed", c_techCountCompleteOnly);
+    if (count < 8 || count < SpireCivilianLarvaCap(player)) {
+        UnitCreate(1, "SpireExperiment_SEInfestedCivilianLarva", c_unitCreateIgnoreBirth, player, site, 0.0);
+    }
+    return true;
+}
+
+void SpireCivilianGraftInit() {
+    trigger larva = TriggerCreate("SpireCivilianLarvaSpawn_Func");
+    TriggerAddEventUnitCreated(larva, null, null, null);
+}

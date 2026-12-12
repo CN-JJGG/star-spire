@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
@@ -9,6 +9,7 @@ import { KerriganFacility } from "./kerrigan";
 import { MengskFacility } from "./mengsk";
 import { RaynorFacility } from "./raynor";
 import { StukovFacility } from "./stukov";
+import { STUKOV_PANELS, stukovPanel } from "../../shell/dock";
 import type { FacilityTabState } from "./types";
 
 /**
@@ -19,7 +20,7 @@ import type { FacilityTabState } from "./types";
  * 页签状态（Facility.cs:239 raynorBountyTab / :376 cultureTab）在源码里是 BridgeWindow 的实例字段，
  * 2026-12-07 审计 M13 判它必须跨进出保留，所以提在这里；离开设施页即随之卸载。
  */
-const INITIAL_TABS: FacilityTabState = { bounty: false, culture: false };
+const INITIAL_TABS: FacilityTabState = { bounty: false };
 
 /**
  * 每个指挥官一张背景美术（assets/commanders/ 下的三张 + 星野），由外壳统一铺，
@@ -38,6 +39,9 @@ export default function FacilityScreen() {
   const { send } = useSession();
   const state = useFrames();
   const navigate = useNavigate();
+  const { run, panel } = useParams();
+  const section = stukovPanel(panel);
+  const route = latestOf(state, "route");
   // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts）。
   // ?commander=xxx 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
   const frame = previewFacilityFrame(previewCommander()) ?? latestOf(state, "facility");
@@ -47,11 +51,15 @@ export default function FacilityScreen() {
   // Facility.cs:89 OpenFacility -> Send({action:"facility"})：进这一屏就先要一份快照。
   useEffect(() => {
     if (state.connected) send({ action: "facility" });
-  }, [state.connected, send]);
+  }, [section, state.connected, send]);
 
-  if (!frame) {
+  if (panel && (!section || (route && route.commander !== "stukov") || (section === "lab" && route?.stukovLab === false))) {
+    return <Navigate to={`/session/${encodeURIComponent(run ?? "")}/facility`} replace />;
+  }
+
+  if (!frame || (section && (frame.commander !== "stukov" || (section === "lab" && !frame.lab)))) {
     return (
-      <CommanderScreen id="raynor" dataScreen="facility" banner={null}>
+      <CommanderScreen id={section ? "stukov" : route?.commander ?? "raynor"} dataScreen="facility" banner={null}>
         <EmptyState text="指挥官设施正在载入…" />
       </CommanderScreen>
     );
@@ -91,6 +99,7 @@ export default function FacilityScreen() {
   return (
     <CommanderScreen
       id={frame.commander}
+      title={section ? STUKOV_PANELS[section].title : undefined}
       dataScreen="facility"
       backdrop={art?.path}
       backdropOpacity={art?.opacity}
@@ -98,7 +107,7 @@ export default function FacilityScreen() {
       right={<Wallet label="可用军费" value={credits ?? frame.credits} />}
     >
       {frame.commander === "stukov" ? (
-        <StukovFacility {...common} frame={frame} />
+        <StukovFacility key={section ?? "chamber"} frame={frame} running={running} send={send} panel={section} />
       ) : frame.commander === "kerrigan" ? (
         <KerriganFacility {...common} frame={frame} />
       ) : frame.commander === "artanis" ? (

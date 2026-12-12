@@ -1,0 +1,239 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CEffectLaunchMissile id="SpireExperiment_SESpreadPlagueMissile">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SEPlagueControllerAB"/>
+        <AmmoUnit value="SpireExperiment_SECorrosiveBlastWeapon2"/>
+        <ValidatorArray value="SpireExperiment_SEPsionicBeaconTargeting"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireExperiment_AOESpiritLinkInitialSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkInitialAB"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkInitialAddTracker"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkInitialAddTrackedCopy"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSA"/>
+        <EffectArray value="SpireExperiment_Aspl@FinalCopyTrackedList2"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkInitialSet2"/>
+        <TargetLocationType value="Point"/>
+        <ValidatorArray value="SpireExperiment_SEPsionicBeaconTargeting"/>
+        <EffectArray value="SpireExperiment_ActivatePrimalForm"/>
+    </CEffectSet>
+    <CEffectEnumArea id="SpireExperiment_AOESpiritLinkSA">
+        <EditorCategories value=""/>
+        <AreaArray Radius="12.5" Effect="SpireExperiment_AOESpiritLinkSecondarySet"/>
+        <ExcludeArray/>
+        <SearchFilters value="-;Self,Neutral,Enemy,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueControllerAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueController"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkInitialAB">
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_Aspl@BuffSpiritLink"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkInitialAddTracker">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_Aspl@Tracker"/>
+    </CEffectApplyBehavior>
+    <CEffectAddTrackedUnit id="SpireExperiment_AOESpiritLinkInitialAddTrackedCopy">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+        <TrackedUnit Value="Target"/>
+    </CEffectAddTrackedUnit>
+    <CEffectEnumTrackedUnits id="SpireExperiment_Aspl@FinalCopyTrackedList2">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+        <Effect value="SpireExperiment_Aspl@CopyTracked2"/>
+        <TrackedUnitFilters value="-;Dead"/>
+    </CEffectEnumTrackedUnits>
+    <CEffectSet id="SpireExperiment_AOESpiritLinkInitialSet2">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkInitialAB2"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkInitialAddTracker2"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSA2"/>
+        <EffectArray value="SpireExperiment_Aspl@FinalCopyTrackedList22"/>
+        <EffectArray value="SpireExperiment_Aspl@RemoveTracker22"/>
+        <TargetLocationType value="Point"/>
+    </CEffectSet>
+    <CEffectSet id="SpireExperiment_AOESpiritLinkSecondarySet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSecondaryAB"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSecondaryAddTracker"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSecondaryAddTrackedCopy"/>
+    </CEffectSet>
+    <CEffectSet id="SpireExperiment_SEPlagueControllerInitialSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SEPlagueCooldownAB"/>
+        <EffectArray value="SpireExperiment_SEPlagueofDiseaseAB"/>
+        <EffectArray value="SpireExperiment_SEPlagueofFrenzyAB"/>
+        <EffectArray value="SpireExperiment_SEPlagueofMutationAB"/>
+    </CEffectSet>
+    <CEffectEnumArea id="SpireExperiment_SEPlagueSpreadSA">
+        <EditorCategories value=""/>
+        <SearchFilters value="-;Self,Neutral,Enemy,Structure,Missile,Dead,Hidden"/>
+        <AreaArray MaxCount="2" Radius="5" Effect="SpireExperiment_SESpreadPlagueControllerAB"/>
+        <TargetSorts>
+            <SortArray value="TSRandom"/>
+        </TargetSorts>
+    </CEffectEnumArea>
+    <CEffectRemoveBehavior id="SpireExperiment_Aspl@RemoveTracker">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+    </CEffectRemoveBehavior>
+    <CEffectEnumTrackedUnits id="SpireExperiment_Aspl@DistributeDamage">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+        <TrackerUnit Value="Source"/>
+        <Effect value="SpireExperiment_War3_SpiritLinkDamage"/>
+        <TrackedUnitFilters value="-;Dead"/>
+        <DistributDamage value="1"/>
+    </CEffectEnumTrackedUnits>
+    <CEffectDamage id="SpireExperiment_War3_SpiritLinkDamage">
+        <EditorCategories value="Race:Orc"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <Visibility value="Visible"/>
+        <Flags index="Live" value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Type value="SpiritLink"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <SearchFlags index="OffsetAreaByAngle" value="1"/>
+        <SearchFlags index="SameCliff" value="0"/>
+        <Kind value="NoProc"/>
+    </CEffectDamage>
+    <CEffectRemoveBehavior id="SpireExperiment_Aspl@RemoveTracker2">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker2"/>
+    </CEffectRemoveBehavior>
+    <CEffectEnumTrackedUnits id="SpireExperiment_Aspl@DistributeDamage2">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker2"/>
+        <TrackerUnit Value="Source"/>
+        <Effect value="SpireExperiment_War3_SpiritLinkDamage2"/>
+        <TrackedUnitFilters value="-;Self,Dead"/>
+    </CEffectEnumTrackedUnits>
+    <CEffectDamage id="SpireExperiment_War3_SpiritLinkDamage2">
+        <EditorCategories value="Race:Orc"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <Visibility value="Visible"/>
+        <Flags index="Live" value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Type value="SpiritLink"/>
+        <Fraction value="0.15"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+        <SearchFlags index="OffsetAreaByAngle" value="1"/>
+        <SearchFlags index="SameCliff" value="0"/>
+        <Kind value="NoProc"/>
+    </CEffectDamage>
+    <CEffectAddTrackedUnits id="SpireExperiment_Aspl@CopyTracked2">
+        <EditorCategories value="Race:Orc"/>
+        <SourceBehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+        <TargetBehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+        <TargetTrackerUnit Value="Target"/>
+    </CEffectAddTrackedUnits>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkInitialAB2">
+        <ValidatorArray index="0" removed="1"/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SENegativeSpiritLink"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkInitialAddTracker2">
+        <EditorCategories value=""/>
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_Aspl@Tracker2"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireExperiment_AOESpiritLinkSA2">
+        <EditorCategories value=""/>
+        <ExcludeArray/>
+        <SearchFilters value="-;Self,Player,Ally,Neutral,Structure,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="12.5" Effect="SpireExperiment_AOESpiritLinkSecondarySet2"/>
+    </CEffectEnumArea>
+    <CEffectEnumTrackedUnits id="SpireExperiment_Aspl@FinalCopyTrackedList22">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker2"/>
+        <Effect value="SpireExperiment_Aspl@CopyTracked22"/>
+        <TrackedUnitFilters value="-;Dead"/>
+    </CEffectEnumTrackedUnits>
+    <CEffectRemoveBehavior id="SpireExperiment_Aspl@RemoveTracker22">
+        <EditorCategories value="Race:Orc"/>
+        <WhichUnit Value="Caster"/>
+        <BehaviorLink value="SpireExperiment_SENegativeSpiritLink"/>
+    </CEffectRemoveBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkSecondaryAB">
+        <ValidatorArray index="0" removed="1"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <Behavior value="SpireExperiment_Aspl@BuffSpiritLink"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkSecondaryAddTracker">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_Aspl@Tracker"/>
+    </CEffectApplyBehavior>
+    <CEffectAddTrackedUnit id="SpireExperiment_AOESpiritLinkSecondaryAddTrackedCopy">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker"/>
+        <TrackedUnit Value="Target"/>
+    </CEffectAddTrackedUnit>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueCooldownAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueCooldown"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueofDiseaseAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfDisease"/>
+        <ValidatorArray index="0" value="SpireExperiment_SEHaveStukovPlagueOfDisease"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueofFrenzyAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfFrenzy"/>
+        <ValidatorArray index="0" value="SpireExperiment_SEHaveStukovPlagueOfFrenzy"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueofMutationAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfMutation"/>
+        <ValidatorArray index="0" value="SpireExperiment_SEHaveStukovPlagueOfMutation"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SESpreadPlagueControllerAB">
+        <ValidatorArray index="0" value="SpireExperiment_SEPlagueNotOnCooldown"/>
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueController"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="SpireExperiment_AOESpiritLinkSecondarySet2">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSecondaryAB2"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSecondaryAddTracker2"/>
+        <EffectArray value="SpireExperiment_AOESpiritLinkSecondaryAddTrackedCopy2"/>
+    </CEffectSet>
+    <CEffectAddTrackedUnits id="SpireExperiment_Aspl@CopyTracked22">
+        <EditorCategories value="Race:Orc"/>
+        <SourceBehaviorLink value="SpireExperiment_Aspl@Tracker2"/>
+        <TargetBehaviorLink value="SpireExperiment_Aspl@Tracker2"/>
+        <TargetTrackerUnit Value="Target"/>
+    </CEffectAddTrackedUnits>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueofMutationBuffAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfMutationBuff"/>
+        <WhichUnit Value="Source"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkSecondaryAB2">
+        <Behavior value="SpireExperiment_SENegativeSpiritLink"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_AOESpiritLinkSecondaryAddTracker2">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_Aspl@Tracker2"/>
+    </CEffectApplyBehavior>
+    <CEffectAddTrackedUnit id="SpireExperiment_AOESpiritLinkSecondaryAddTrackedCopy2">
+        <EditorCategories value="Race:Orc"/>
+        <BehaviorLink value="SpireExperiment_Aspl@Tracker2"/>
+        <TrackedUnit Value="Target"/>
+    </CEffectAddTrackedUnit>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlagueofDiseaseDebuffAB">
+        <ValidatorArray index="0" value="SpireExperiment_SEPlagueofDiseaseABTargetFilters"/>
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfDiseaseDebuff"/>
+    </CEffectApplyBehavior>
+</Catalog>

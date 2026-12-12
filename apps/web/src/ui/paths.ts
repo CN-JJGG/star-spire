@@ -11,8 +11,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 /** assets/icons 里真实存在的文件名；扁平补目录只在命中它时才做（见 pub 的 flat 规则）。 */
 const ICON_SET = new Set(ICON_NAMES.map((name) => name.toLowerCase()));
 
+/** Keep the mod directory for icons issued by the runtime, including absolute paths. */
+export function runtimeModArtPath(path: string): string | null {
+  const normalized = path.replace(/\\/g, "/");
+  const match = /(?:^|\/)\b(slay_[a-z0-9_]+)\/((?:icons|effects)\/.+)$/i.exec(normalized);
+  if (!match || match[2].split("/").some((part) => !part || part === "." || part === "..")) return null;
+  if (match[1].toLowerCase() === "slay_assets") return null;
+  return `Runtime/Archipelago/${match[1]}/${match[2]}`;
+}
+
 /** Keep the full relative path of an asset returned by the game runtime. */
 export function runtimeAssetPath(path: string): string | null {
+  const mod = runtimeModArtPath(path);
+  if (mod) return mod;
   const match = /(?:^|\/)slay_assets\/(.+)$/i.exec(path.replace(/\\/g, "/"));
   return match ? `assets/${match[1]}` : null;
 }

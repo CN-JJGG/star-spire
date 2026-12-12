@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog><CEffectApplyBehavior id="SpireExperiment_SEThorOffensiveBuffTier1HeroicSlow">
+        <ValidatorArray index="0" value="SpireExperiment_SEThorOffensiveBuffTier1Active"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CEffectApplyBehavior>
+    <CEffectSwitch id="SpireExperiment_SEThorOffensiveBuffTier1Switch">
+        <ValidatorArray value="SpireExperiment_SEThorOffensiveBuffTier1Active"/>
+        <EditorCategories value="Race:Zerg"/>
+        <CaseArray Validator="IsHeroic" Effect="SpireExperiment_SEThorOffensiveBuffTier1HeroicSlow"/>
+        <CaseArray Effect="SpireExperiment_SEThorOffensiveBuffTier1Stun"/>
+    </CEffectSwitch>
+    <CEffectApplyBehavior id="SpireExperiment_SEPsiStormApplyBehavior5">
+        <EditorCategories value="Race:Protoss"/>
+        <Behavior value="SpireExperiment_PsiStorm5"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SEPsiStormDamage5">
+        <ValidatorArray value="PsiStormUTargetFilters"/>
+        <EditorCategories value="Race:Protoss"/>
+        <Visibility value="Hidden"/>
+        <Amount value="20"/>
+    </CEffectDamage>
+    <CEffectDamage id="SpireExperiment_SEPsiStormDamageInitial5">
+        <ValidatorArray value="PsiStormUTargetFilters"/>
+        <EditorCategories value="Race:Protoss"/>
+        <ResponseFlags index="Acquire" value="1"/>
+        <ResponseFlags index="Flee" value="1"/>
+        <Flags index="Notification" value="1"/>
+        <Amount value="20"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="SpireExperiment_SEPsiStormPersistent5">
+        <EditorCategories value="Race:Protoss"/>
+        <InitialEffect value="SpireExperiment_SEPsiStormSearch5"/>
+        <PeriodCount value="6"/>
+        <PeriodicEffectArray value="SpireExperiment_SE330mmStormCannonImpactSet"/>
+        <PeriodicPeriodArray value="0.5712"/>
+        <AINotifyEffect value="PsiStormSearch"/>
+    </CEffectCreatePersistent>
+    <CEffectEnumArea id="SpireExperiment_SEPsiStormSearch5">
+        <EditorCategories value="Race:Protoss"/>
+        <AINotifyFlags index="HurtFriend" value="1"/>
+        <AINotifyFlags index="HurtEnemy" value="1"/>
+        <SearchFilters value="-;Player,Ally,Neutral,Structure,Missile,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+        <AreaArray Radius="1.5" Effect="SpireExperiment_SEPsiStormApplyBehavior5"/>
+        <SearchFlags index="CallForHelp" value="1"/>
+    </CEffectEnumArea>
+    <CEffectCreatePersistent id="SpireExperiment_SE330mmStormCannonCP">
+        <EditorCategories value="Race:Terran"/>
+        <Flags index="Channeled" value="1"/>
+        <Flags index="OrphanParams" value="1"/>
+        <PeriodCount value="16"/>
+        <PeriodicEffectArray value="SpireExperiment_SE330mmStormCannonTargetingCircle"/>
+        <PeriodicPeriodArray value="0.5"/>
+        <RevealRadius value="5"/>
+        <RevealFlags index="Unfog" value="1"/>
+        <InitialEffect value="SpireExperiment_SE330mmStormCannonTargetingCircle"/>
+    </CEffectCreatePersistent>
+    <CEffectCreep id="SpireExperiment_SE330mmStormCannonCreep">
+        <EditorCategories value=""/>
+        <Radius value="1.5"/>
+        <CreepFlags index="Permanent" value="0"/>
+        <CreepFlags index="Immediate" value="1"/>
+    </CEffectCreep>
+    <CEffectSet id="SpireExperiment_SE330mmStormCannonImpactSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SE330mmStormCannonCreep"/>
+        <EffectArray value="SpireExperiment_SEPsiStormSearch5"/>
+    </CEffectSet>
+    <CEffectRandomPointInCircle id="SpireExperiment_SE330mmStormCannonTargetingCircle">
+        <EditorCategories value=""/>
+        <WhichLocation Value="TargetPoint"/>
+        <Effect value="SpireExperiment_SEPsiStormPersistent5"/>
+        <Radius value="5"/>
+    </CEffectRandomPointInCircle>
+    <CEffectDamage id="SpireExperiment_SEBioElectricDischargeDamage" parent="DU_WEAP">
+        <EditorCategories value="Race:Protoss"/>
+        <AttributeBonus index="Biological" value="10"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="25"/>
+        <AreaArray Radius="0.25" Fraction="1"/>
+        <AreaArray Radius="0.5" Fraction="0.5"/>
+        <AreaArray Radius="1" Fraction="0.25"/>
+        <ExcludeArray Value="Outer"/>
+        <ExcludeArray Value="Target"/>
+        <SearchFilters value="-;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <SearchFlags index="OffsetByUnitRadius" value="0"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="SpireExperiment_SEThorsHammer4">
+        <EditorCategories value="Race:Terran"/>
+        <WhichLocation Value="TargetUnitOrPoint"/>
+        <TimeScaleSource Value="Caster"/>
+        <Flags index="Channeled" value="1"/>
+        <PeriodCount value="2"/>
+        <PeriodicEffectArray value="SpireExperiment_SEBioElectricDischargeDamage"/>
+        <PeriodicEffectArray value="SpireExperiment_SEBioElectricDischargeDamage"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicPeriodArray value="0.375"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="SpireExperiment_SELanceMissileLaunchersDamageThorUltralisk" parent="DU_WEAP_SPLASH">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="24"/>
+        <Death value="Blast"/>
+        <AreaArray Radius="2" Fraction="0.33" Validator="SpireExperiment_SEThorOffensiveBuffTier2Active"/>
+        <SearchFilters value="Air;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <SearchFlags index="OffsetByUnitRadius" value="0"/>
+    </CEffectDamage>
+    <CEffectSet id="SpireExperiment_SELanceMissileLaunchersImpactSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SELanceMissileLaunchersDamageThorUltralisk"/>
+        <EffectArray value="SpireExperiment_SEThorOffensiveBuffTier1Switch"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="SpireExperiment_SEThorDefensiveBuffTier1DebuffAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEThorDefensiveBuffTier1Debuff"/>
+    </CEffectApplyBehavior>
+    <CEffectEnumArea id="SpireExperiment_SEThorDefensiveBuffTier1DebuffSA">
+        <EditorCategories value=""/>
+        <SearchFilters value="-;Player,Ally,Neutral"/>
+        <AreaArray Radius="10" Effect="SpireExperiment_SEThorDefensiveBuffTier1DebuffAB"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireExperiment_SEThorHandGunSplashImpactSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SEThorsHammerDamageThorUltralisk"/>
+        <EffectArray value="SpireExperiment_SEThorOffensiveBuffTier1Switch"/>
+    </CEffectSet>
+    <CEffectApplyBehavior id="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoTAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoT"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoTDamage">
+        <EditorCategories value=""/>
+        <Amount value="5"/>
+    </CEffectDamage>
+    <CEffectCreatePersistent id="SpireExperiment_SEThorsHammer2">
+        <EditorCategories value="Race:Terran"/>
+        <WhichLocation Value="TargetUnitOrPoint"/>
+        <TimeScaleSource Value="Caster"/>
+        <Flags index="Channeled" value="1"/>
+        <PeriodCount value="2"/>
+        <PeriodicEffectArray value="SpireExperiment_SEThorHandGunSplashImpactSet"/>
+        <PeriodicEffectArray value="SpireExperiment_SEThorHandGunSplashImpactSet"/>
+        <PeriodicPeriodArray value="0"/>
+        <PeriodicPeriodArray value="0.375"/>
+    </CEffectCreatePersistent>
+    <CEffectDamage id="SpireExperiment_SEThorsHammerDamageThorUltralisk" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <Kind value="Ranged"/>
+        <KindSplash value="Splash"/>
+        <Amount value="30"/>
+        <Death value="Blast"/>
+        <AreaArray Radius="2" Fraction="0.33" Validator="SpireExperiment_SEThorOffensiveBuffTier2Active"/>
+        <SearchFilters value="Ground;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+    </CEffectDamage>
+    <CEffectApplyBehavior id="SpireExperiment_SEThorDefensiveBuffTier2AB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEThorDefensiveBuffTier2Debuff"/>
+    </CEffectApplyBehavior>
+    <CEffectLaunchMissile id="SpireExperiment_SEThorDefensiveBuffTier2LM">
+        <EditorCategories value=""/>
+        <ImpactEffect value="SpireExperiment_SEThorDefensiveBuffTier2MU"/>
+        <AmmoUnit value="SpireExperiment_SEThorDefensiveBuffTier2Missile"/>
+    </CEffectLaunchMissile>
+    <CEffectModifyUnit id="SpireExperiment_SEThorDefensiveBuffTier2MU">
+        <EditorCategories value=""/>
+        <VitalArray index="Life">
+            <Change value="20"/>
+        </VitalArray>
+    </CEffectModifyUnit>
+    <CEffectEnumArea id="SpireExperiment_SEThorDefensiveBuffTier2Search">
+        <EditorCategories value=""/>
+        <SearchFilters value="-;Neutral,Enemy"/>
+        <TargetSorts>
+            <SortArray value="TSLifeFraction"/>
+        </TargetSorts>
+        <AreaArray MaxCount="1" Radius="8" Effect="SpireExperiment_SEThorDefensiveBuffTier2LM"/>
+        <ValidatorArray value="SpireExperiment_SETargetisInfestedThorUltralisk"/>
+    </CEffectEnumArea>
+    <CEffectLaunchMissile id="SpireExperiment_PunisherGrenadesLM22">
+        <EditorCategories value="Race:Terran"/>
+        <ImpactEffect value="SpireExperiment_PunisherGrenadesSet22"/>
+        <AmmoUnit value="SpireExperiment_PunisherGrenadesLMWeapon22"/>
+        <Movers Link="PunisherGrenadesWeapon"/>
+    </CEffectLaunchMissile>
+    <CEffectSet id="SpireExperiment_PunisherGrenadesSet22">
+        <EditorCategories value="Race:Terran"/>
+        <EffectArray value="SpireExperiment_SEPunisherGrenadesUMarauderHydralisk"/>
+    </CEffectSet>
+    <CEffectDamage id="SpireExperiment_SEPunisherGrenadesUMarauderHydralisk" parent="DU_WEAP">
+        <EditorCategories value="Race:Terran"/>
+        <AttributeBonus index="Armored" value="10"/>
+        <ArmorReduction value="0"/>
+        <Kind value="Ranged"/>
+        <Amount value="10"/>
+        <Death value="Blast"/>
+    </CEffectDamage>
+    <CEffectApplyBehavior id="SpireExperiment_SEThorOffensiveBuffTier1Stun">
+        <ValidatorArray index="0" value="SpireExperiment_SEThorOffensiveBuffTier1Active"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CEffectApplyBehavior>
+    </Catalog>

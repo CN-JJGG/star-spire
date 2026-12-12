@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CActorUnit id="AP_InfestedStukov">
+        <On Terms="Behavior.SpireExperiment_PrimalForm.On" Send="ModelSwap SpireExperiment_PrimalStukov"/>
+        <On Terms="Behavior.SpireExperiment_PrimalForm.On" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-primal_stukov.dds"/>
+        <On Terms="Behavior.SpireExperiment_PrimalForm.Off" Send="ModelSwap AP_SH_InfestedStukov"/>
+        <On Terms="Behavior.SpireExperiment_PrimalForm.Off" Send="SetWireframe 0 AP_SH\Official\8b04c27bdbbe\wireframe-zerg-infestedstukov.dds"/>
+    </CActorUnit>
+    <CActorModel id="SpireExperiment_PrimalTransformationFlash" parent="ModelAnimationStyleOneShot">
+        <On Terms="Behavior.SpireExperiment_PrimalForm.On" Send="Create"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="SpireExperiment_SECellularDuplicationImpact"/>
+        <AutoScaleFactor value="1.2"/>
+    </CActorModel>
+    <CActorSound id="SpireExperiment_PrimalTransformationSound" parent="SoundOneShot">
+        <On Terms="Behavior.SpireExperiment_PrimalForm.On" Send="Create"/>
+        <Sound value="Queen_Transfusion"/>
+    </CActorSound>
+</Catalog>

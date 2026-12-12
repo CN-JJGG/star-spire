@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CValidatorUnitCompareDamageTakenTime id="SpireExperiment_AutocastTargetUnderFire">
+        <WhichUnit Value="Target"/>
+        <Compare value="LT"/>
+        <Value value="4"/>
+    </CValidatorUnitCompareDamageTakenTime>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_AutocastTakeoverUnmarked">
+        <WhichUnit Value="Target"/>
+        <Behavior value="SpireExperiment_SESlowTakeoverDebuff"/>
+        <Compare value="LT"/>
+        <Value value="1"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareVital id="SpireExperiment_AutocastTargetEmergencyLife">
+        <WhichUnit Value="Target"/>
+        <Vital value="Life"/>
+        <Type value="Fraction"/>
+        <Compare value="LE"/>
+        <Value value="0.55"/>
+    </CValidatorUnitCompareVital>
+    <CAbilEffectTarget id="AP_SH_DeployRevitalizer">
+        <Alignment value="Positive"/>
+        <Flags value="1" index="AutoCast"/>
+        <Flags value="1" index="AutoCastOn"/>
+        <AutoCastAcquireLevel value="Defensive"/>
+        <AutoCastRange value="8"/>
+        <AutoCastFilters value="Visible;Neutral,Enemy,Structure,Worker,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+        <AutoCastValidatorArray value="SpireExperiment_AutocastTargetUnderFire"/>
+        <AutoCastValidatorArray value="SpireExperiment_AutocastTargetEmergencyLife"/>
+    </CAbilEffectTarget>
+</Catalog>

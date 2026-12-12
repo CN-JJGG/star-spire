@@ -1,0 +1,371 @@
+bool SpireGraftOwner(int player) {
+    return player > 0 && player < 16 && g_aprgStukovLabApplied[player];
+}
+
+bool SpireGraftMeatVisual_Func(bool testConds, bool runActions) {
+    unit meat;
+    int charge;
+    string animation;
+    if (!runActions) { return true; }
+    meat = EventUnit();
+    if (meat == null) { return true; }
+    charge = UnitBehaviorCount(meat, "SpireExperiment_SEQuillgorSpineExplosionCharge");
+    if (charge == 27) { animation = "B"; }
+    else if (charge == 54) { animation = "C"; }
+    else if (charge == 80) { animation = "D"; }
+    else { return true; }
+    libNtve_gf_SendActorMessageToUnit(meat, "AnimClear Cover");
+    libNtve_gf_SendActorMessageToUnit(meat, "AnimPlay Cover Cover," + animation + " PlayForever");
+    return true;
+}
+
+bool SpireGraftMatriarchCooldown_Func(bool testConds, bool runActions) {
+    unit caster;
+    unit target;
+    int supply;
+    if (!runActions) { return true; }
+    caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    target = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (caster == null || target == null || !UnitIsAlive(target) ||
+        !SpireGraftOwner(UnitGetOwner(caster))) { return true; }
+    supply = UnitGetPropertyInt(target, c_unitPropSuppliesUsed, c_unitPropNormal);
+    UnitBehaviorRemove(caster, "SpireExperiment_SEMatriarchTakeoverCooldown", c_unitBehaviorCountAll);
+    UnitBehaviorAdd(caster, "SpireExperiment_SEMatriarchTakeoverCooldown", caster, 2 * MaxI(1, supply));
+    return true;
+}
+
+bool SpireGraftBansheeCloud_Func(bool testConds, bool runActions) {
+    unit banshee;
+    if (!runActions) { return true; }
+    banshee = EventUnit();
+    if (banshee != null) {
+        UnitIssueOrder(banshee, Order(AbilityCommand("stop", 0)), c_orderQueueReplace);
+        UnitSelect(banshee, UnitGetOwner(banshee), false);
+    }
+    return true;
+}
+
+string SpireGraftTargetKey(string purpose, unit target) {
+    return purpose + IntToString(UnitGetTag(target));
+}
+
+bool SpireGraftScantipedeMark_Func(bool testConds, bool runActions) {
+    unit caster;
+    unit target;
+    if (!runActions) { return true; }
+    caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    target = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (caster != null && target != null && SpireGraftOwner(UnitGetOwner(caster)) &&
+        !APRG_IsSlayDamageProtected(target) && !APRG_ExtraObjective(target)) {
+        DataTableSetInt(true, SpireGraftTargetKey("SpireScantipedeMark_", target), UnitGetOwner(caster));
+    }
+    return true;
+}
+
+string SpireGraftCivilianProduct(int player) {
+    string kind;
+    kind = CatalogFieldValueGet(c_gameCatalogAbil, "AP_SH_MorphtoInfestedUnit", "InfoArray[Train3].Unit[0]", player);
+    if (kind == "SpireExperiment_SEInfestedCivilianLarva" ||
+        kind == "SpireExperiment_SEInfestedCivilianZergling") { return kind; }
+    return "AP_SH_StukovCivilian";
+}
+
+void SpireGraftSpawnReinforcements(unit source, int player, point where, bool limited) {
+    int remaining;
+    int pick;
+    int cost;
+    string kind;
+    string marine;
+    string marauder;
+    unit created;
+    if (!SpireGraftOwner(player) || where == null) { return; }
+    marine = CatalogFieldValueGet(c_gameCatalogAbil, "AP_SH_MorphtoInfestedUnit", "InfoArray[Train4].Unit[0]", player);
+    marauder = CatalogFieldValueGet(c_gameCatalogAbil, "AP_SH_MorphtoInfestedUnit", "InfoArray[Train5].Unit[0]", player);
+    if (marine == "") { marine = "AP_SH_InfestedMarineStukov"; }
+    remaining = 3;
+    while (remaining > 0) {
+        pick = RandomInt(0, 1);
+        cost = 1;
+        kind = marine;
+        if (pick == 1 && marauder != "" && remaining >= 2 &&
+            TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedMarauder", c_techCountCompleteOnly) > 0) {
+            kind = marauder;
+            cost = 2;
+        }
+        UnitCreate(1, kind, c_unitCreateIgnoreBirth, player, where, RandomFixed(0.0, 360.0));
+        created = UnitLastCreated();
+        if (created != null && limited) {
+            if (source == null) { source = created; }
+            UnitBehaviorAdd(created, "SpireExperiment_SERandomUnitsTimedLife", source, 1);
+        }
+        remaining = remaining - cost;
+    }
+}
+
+bool SpireGraftThorEgg_Func(bool testConds, bool runActions) {
+    unit dummy;
+    string kind;
+    point where;
+    int player;
+    if (!runActions) { return true; }
+    dummy = EventUnitCreatedUnit();
+    if (dummy == null) { return true; }
+    kind = UnitGetType(dummy);
+    if (kind != "SpireExperiment_ThorEggReinforcementMarker" &&
+        kind != "SpireExperiment_SEInvisibleTier1Supply3Dummy") { return true; }
+    player = UnitGetOwner(dummy);
+    where = UnitGetPosition(dummy);
+    UnitRemove(dummy);
+    if (kind == "SpireExperiment_ThorEggReinforcementMarker") {
+        SpireGraftSpawnReinforcements(EventUnit(), player, where, true);
+    }
+    return true;
+}
+
+bool SpireGraftRavasaurMark_Func(bool testConds, bool runActions) {
+    unit caster;
+    unit victim;
+    string key;
+    if (!runActions) { return true; }
+    caster = EventUnitDamageSourceUnit();
+    victim = EventUnit();
+    if (caster == null || victim == null || !SpireGraftOwner(UnitGetOwner(caster))) { return true; }
+    key = SpireGraftTargetKey("SpireRavasaurMark_", victim);
+    DataTableSetUnit(true, key, caster);
+    DataTableSetInt(true, key + "_stacks", UnitBehaviorCount(victim, "SpireExperiment_SEExplosiveLarvalInfestationStack"));
+    return true;
+}
+
+unit SpireGoliathGlaiveTarget(int owner, point position, unit primary, unit previous) {
+    unitgroup nearby;
+    unit target;
+    unit closest = null;
+    fixed distance;
+    fixed best = 4.0;
+    int i;
+    nearby = UnitGroupAlliance(owner, c_unitAllianceEnemy, RegionCircle(position, 3.0),
+                               UnitFilterStr("Ground,Visible;Missile,Stasis,Dead,Hidden,Invulnerable"), 0);
+    for (i = UnitGroupCount(nearby, c_unitCountAlive); i > 0; i -= 1) {
+        target = UnitGroupUnitFromEnd(nearby, i);
+        if (target == null || target == primary || target == previous || APRG_IsSlayDamageProtected(target)) { continue; }
+        distance = DistanceBetweenPoints(position, UnitGetPosition(target));
+        if (distance < best) {
+            closest = target;
+            best = distance;
+        }
+    }
+    return closest;
+}
+
+bool SpireGraftGoliathGlaive_Func(bool testConds, bool runActions) {
+    unit caster;
+    unit primary;
+    unit previous;
+    unit target;
+    point position;
+    fixed damage;
+    int owner;
+    int hop;
+    if (!runActions) { return true; }
+    caster = EventUnitDamageSourceUnit();
+    primary = EventUnit();
+    if (caster == null || primary == null || UnitGetType(caster) != "AP_SH_InfestedGoliath") { return true; }
+    owner = UnitGetOwner(caster);
+    if (!SpireGraftOwner(owner) ||
+        TechTreeUpgradeCount(owner, "SpireExperiment_ReadyGoliathMutalisk", c_techCountCompleteOnly) == 0 ||
+        !UnitFilterMatch(primary, owner, UnitFilterStr("Enemy,Ground;Missile,Stasis,Hidden,Invulnerable"))) { return true; }
+    // Legacy cannon impacts do not forward their damage into a second native missile.
+    damage = EventUnitDamageAmount();
+    if (damage <= 0.0) { return true; }
+    previous = primary;
+    for (hop = 1; hop <= 2; hop += 1) {
+        position = UnitGetPosition(previous);
+        target = SpireGoliathGlaiveTarget(owner, position, primary, previous);
+        if (target == null) { break; }
+        UnitCreateEffectUnit(previous, "SpireGoliathGlaiveLaunch", target);
+        Wait(MaxF(0.0625, DistanceBetweenPoints(position, UnitGetPosition(target)) / 18.75), c_timeGame);
+        damage *= 0.5;
+        if (!UnitIsAlive(target) || !UnitFilterMatch(target, owner, UnitFilterStr("Enemy,Ground;Stasis,Hidden,Invulnerable")) ||
+            APRG_IsSlayDamageProtected(target)) { break; }
+        UnitDamage(caster, "SpireGoliathGlaiveDamage", target, damage);
+        previous = target;
+    }
+    return true;
+}
+
+void SpireGraftRavasaurDeath(unit victim) {
+    string key = SpireGraftTargetKey("SpireRavasaurMark_", victim);
+    unit caster;
+    unit target;
+    unitgroup nearby;
+    point position;
+    int stacks;
+    int index;
+    fixed radius;
+    if (!DataTableValueExists(true, key)) { return; }
+    caster = DataTableGetUnit(true, key);
+    stacks = MaxI(DataTableGetInt(true, key + "_stacks"),
+                  UnitBehaviorCount(victim, "SpireExperiment_SEExplosiveLarvalInfestationStack"));
+    DataTableValueRemove(true, key);
+    DataTableValueRemove(true, key + "_stacks");
+    if (caster == null || stacks < 1 || !APRG_GameplayDeathAllowed(victim)) { return; }
+    position = UnitGetPosition(victim);
+    radius = 1.5 + 0.1 * IntToFixed(stacks);
+    UnitCreateEffectUnit(caster, "SpireExperiment_SEExplosiveLarvalInfestationDummy", victim);
+    if (APRG_SlayEffectOverlapsNullCircuit(position, radius)) { return; }
+    nearby = UnitGroupAlliance(UnitGetOwner(caster), c_unitAllianceEnemy, RegionCircle(position, radius),
+                               UnitFilterStr("-;Missile,Stasis,Dead,Hidden,Invulnerable"), 0);
+    for (index = UnitGroupCount(nearby, c_unitCountAlive); index > 0; index -= 1) {
+        target = UnitGroupUnitFromEnd(nearby, index);
+        if (target != null && !APRG_IsSlayDamageProtected(target)) {
+            UnitDamage(caster, "SpireExperiment_SERavasaurDamageRavasaurInfestor", target, 2.5 * IntToFixed(stacks));
+        }
+    }
+}
+
+bool SpireGraftDeath_Func(bool testConds, bool runActions) {
+    unit dead;
+    unit killer;
+    int owner;
+    int count;
+    string mark;
+    if (!runActions) { return true; }
+    dead = EventUnit();
+    if (dead == null) { return true; }
+    killer = libNtve_gf_KillingUnit();
+    if (killer != null && UnitIsAlive(killer) &&
+        UnitHasBehavior2(killer, "SpireExperiment_SEEssenceAbsorbtionController") &&
+        UnitFilterMatch(dead, UnitGetOwner(killer), UnitFilterStr("Enemy;Self,Player,Ally,Neutral"))) {
+        UnitBehaviorAdd(killer, "SpireExperiment_SEEssenceAbsorbed", killer, 1);
+        UnitCreateEffectUnit(killer, "SpireExperiment_SEEssenceAbsorptionMU", killer);
+    }
+    if (UnitGetType(dead) == "SpireExperiment_SEInfestedAberrationMitoscarab") {
+        SpireGraftSpawnReinforcements(dead, UnitGetOwner(dead), UnitGetPosition(dead), false);
+    }
+    SpireGraftRavasaurDeath(dead);
+    mark = SpireGraftTargetKey("SpireScantipedeMark_", dead);
+    if (DataTableValueExists(true, mark)) {
+        owner = DataTableGetInt(true, mark);
+        DataTableValueRemove(true, mark);
+        if (UnitBehaviorCount(dead, "SpireExperiment_SEScantipedeParasitic5") > 0 && SpireGraftOwner(owner) &&
+            UnitGetOwner(dead) != owner && !PlayerGetAlliance(owner, c_allianceIdPassive, UnitGetOwner(dead))) {
+            count = 2 * MaxI(1, UnitGetPropertyInt(dead, c_unitPropSuppliesUsed, c_unitPropNormal));
+            UnitCreate(count, SpireGraftCivilianProduct(owner), c_unitCreateIgnoreBirth, owner, UnitGetPosition(dead), 0.0);
+        }
+    }
+    return true;
+}
+
+bool SpireGraftCharge_Func(bool testConds, bool runActions) {
+    unit charger;
+    point start;
+    point aiming;
+    point finish;
+    point reachable;
+    fixed distance;
+    fixed direction;
+    fixed difference;
+    int checks;
+    string charge;
+    if (!runActions) { return true; }
+    charger = EventUnit();
+    aiming = EventUnitTargetPoint();
+    if (charger == null || aiming == null || !SpireGraftOwner(UnitGetOwner(charger))) { return true; }
+    start = UnitGetPosition(charger);
+    if (DistanceBetweenPoints(start, aiming) < 0.5) { return true; }
+    direction = AngleBetweenPoints(start, aiming);
+    finish = PointWithOffsetPolar(start, 8.0, direction);
+    if (UnitGetType(charger) == "SpireExperiment_SEInfestedBattlecruiserUltralisk") {
+        charge = "SpireExperiment_SEEnragedChargeAirSpeed";
+    } else {
+        charge = "SpireExperiment_SEEnragedChargeGroundSpeed";
+        distance = 8.0;
+        while (distance >= 0.6 && reachable == null) {
+            aiming = PointWithOffsetPolar(start, distance, direction);
+            if (RegionContainsPoint(RegionPlayableMap(), aiming) && PointPathingPassable(aiming) &&
+                PointPathingCost(start, aiming) <= FixedToInt(distance * 1.5) &&
+                AbsF(WorldHeight(c_heightMapGround, start) - WorldHeight(c_heightMapGround, aiming)) < 1.0) {
+                reachable = aiming;
+            }
+            distance = distance - 0.5;
+        }
+        if (reachable == null) {
+            UnitBehaviorRemove(charger, charge, 1);
+            return true;
+        }
+        finish = reachable;
+    }
+    Wait(0.0625, c_timeGame);
+    if (!UnitIsAlive(charger) || !RegionContainsPoint(RegionPlayableMap(), finish)) { return true; }
+    UnitIssueOrder(charger, OrderTargetingPoint(AbilityCommand("move", 0), finish), c_orderQueueReplace);
+    Wait(0.1875, c_timeGame);
+    checks = 0;
+    while (checks < 13 && UnitIsAlive(charger) && UnitBehaviorCount(charger, charge) > 0) {
+        difference = AbsF(UnitGetFacing(charger) - direction);
+        if (difference > 180.0) { difference = 360.0 - difference; }
+        if (difference > 90.0) {
+            UnitBehaviorRemove(charger, charge, 1);
+            return true;
+        }
+        Wait(0.0625, c_timeGame);
+        checks = checks + 1;
+    }
+    return true;
+}
+
+string SpireGraftThorWound(fixed lifeFraction) {
+    if (lifeFraction <= 0.25) { return "D"; }
+    if (lifeFraction <= 0.5) { return "C"; }
+    if (lifeFraction <= 0.75) { return "B"; }
+    return "";
+}
+
+bool SpireGraftThorVisual_Func(bool testConds, bool runActions) {
+    unit thor;
+    fixed life;
+    fixed maximum;
+    string previous;
+    string current;
+    if (!runActions) { return true; }
+    thor = EventUnit();
+    if (thor == null || !UnitIsAlive(thor) || UnitGetType(thor) != "SpireExperiment_SEInfestedThorUltralisk") {
+        return true;
+    }
+    maximum = UnitGetPropertyFixed(thor, c_unitPropLife, c_unitPropNormal);
+    if (maximum <= 0.0) { return true; }
+    life = UnitGetPropertyFixed(thor, c_unitPropLife, c_unitPropCurrent);
+    current = SpireGraftThorWound(life / maximum);
+    previous = SpireGraftThorWound((life - EventUnitPropertyChangeFixed()) / maximum);
+    if (current == previous) { return true; }
+    if (previous != "") { libNtve_gf_SendActorMessageToUnit(thor, "AnimBracketStop Wounded" + previous + "Start"); }
+    if (current != "") {
+        libNtve_gf_SendActorMessageToUnit(thor, "AnimBracketStart Wounded" + current + "Start Wounded," +
+            current + ",Start Wounded," + current + " Wounded," + current + ",End");
+    }
+    return true;
+}
+
+void SpireGraftCombatCallbacksInit() {
+    trigger handler;
+    handler = TriggerCreate("SpireGraftDeath_Func");
+    TriggerAddEventUnitDied(handler, null);
+    handler = TriggerCreate("SpireGraftScantipedeMark_Func");
+    TriggerAddEventPlayerEffectUsed(handler, c_playerAny, "SpireExperiment_SEAberrationScantipedeParasiticAB");
+    handler = TriggerCreate("SpireGraftThorEgg_Func");
+    TriggerAddEventUnitCreated(handler, null, null, null);
+    handler = TriggerCreate("SpireGraftMatriarchCooldown_Func");
+    TriggerAddEventPlayerEffectUsed(handler, c_playerAny, "SpireExperiment_SEMatriarchTakeoverMindControlAB");
+    handler = TriggerCreate("SpireGraftBansheeCloud_Func");
+    TriggerAddEventUnitBehaviorChange(handler, null, "SpireExperiment_SEGravitationalTakeoverActive", c_unitBehaviorChangeActivate);
+    handler = TriggerCreate("SpireGraftRavasaurMark_Func");
+    TriggerAddEventUnitDamaged(handler, null, c_unitDamageTypeAny, c_unitDamageEither, "SpireExperiment_SEExplosiveLarvalInfestationDamageDoT");
+    handler = TriggerCreate("SpireGraftGoliathGlaive_Func");
+    TriggerAddEventUnitDamaged(handler, null, c_unitDamageTypeAny, c_unitDamageEither, "AP_SH_GoliathG");
+    handler = TriggerCreate("SpireGraftMeatVisual_Func");
+    TriggerAddEventUnitBehaviorChange(handler, null, "SpireExperiment_SEQuillgorSpineExplosionCharge", c_unitBehaviorChangeIncrease);
+    handler = TriggerCreate("SpireGraftThorVisual_Func");
+    TriggerAddEventUnitProperty(handler, null, c_unitPropLife);
+    handler = TriggerCreate("SpireGraftCharge_Func");
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("SpireExperiment_SEEnragedChargeAir", 0), c_abilEffectStageCast, false);
+    TriggerAddEventUnitAbility(handler, null, AbilityCommand("SpireExperiment_SEEnragedChargeGround", 0), c_abilEffectStageCast, false);
+}

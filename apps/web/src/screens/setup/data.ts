@@ -52,10 +52,11 @@ export const OFFICERS = ORDER.map((id) => (commandersJson as Officer[]).find((o)
 );
 
 /** Landing.cs:11 —— Dehaka / Stukov 仅供预览。 */
-export const isPreviewOnly = (id: string) => id === "dehaka" || id === "stukov";
+export const isPreviewOnly = (id: string, stukovUnlocked = false) => id === "dehaka" || (id === "stukov" && !stukovUnlocked);
 
 /** Landing.cs:12 —— 列表里的选择标签带「（仅供预览）」。 */
-export const selectionLabel = (o: Officer) => (isPreviewOnly(o.Id) ? `${o.Name}（仅供预览）` : o.Name);
+export const selectionLabel = (o: Officer, stukovUnlocked = false) =>
+  isPreviewOnly(o.Id, stukovUnlocked) ? `${o.Name}（仅供预览）` : o.Name;
 
 /** Landing.cs:18 / OfficerImage —— slay_assets/commanders/<id>_icon.png（本机只有 2 张，其余走占位）。 */
 export const officerIcon = (id: string) => `assets/commanders/${id}_icon.png`;

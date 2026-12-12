@@ -12,6 +12,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { deck, type ClickCue } from "../../audio";
 import { AssetImage } from "../AssetImage";
 import { Button as MonoButton, DataList, Frame, Hatch, MonohudProvider, Tag } from "../monohud";
+import { highlightDescription } from "../textHighlights";
 import { Card, HoverTip, ItemIcon } from "./kit";
 import { rankColor, rankName } from "./theme";
 import "../../styles/offer-item.css";
@@ -123,7 +124,7 @@ export function OfferItem({
               </Tag>
             </div>
             <Hatch className="ck-offer-rule" />
-            {compact ? null : <span className="ck-card-text ck-offer-desc">{description}</span>}
+            {compact ? null : <span className="ck-card-text ck-offer-desc">{highlightDescription(description)}</span>}
             <DataList className="ck-offer-data" rows={rows} />
             {/* 次按钮与购买钮合成一块贴底：一排卡的按钮落在同一条基线上，说明长短不影响按钮位置 */}
             <div className="ck-offer-foot">
