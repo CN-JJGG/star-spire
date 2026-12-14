@@ -14,11 +14,59 @@ def card_fields(s,ctx,name):
                 color=QUALITIES[q][2],group=tr(s.shop_category_for_item(name,ctx)))
 
 
+def pending_summary(s,ctx):
+    """(signature, count) of every unclaimed reward, without building a frame.
+
+    Each entry is derived from persisted state, so recomputing it can neither
+    lose a reward nor duplicate one, and the signature only changes when a
+    queue is claimed, rerolled, or a new victory adds to it.
+    """
+    if not s.enabled(ctx) or not s.state_ready(ctx):
+        return (), 0
+    queue = tuple(supplies.pending(s, ctx))
+    from slay_checkpoint_cards import rows
+    cards = tuple(sorted(str(row.get("loc")) for row in rows(s, ctx).values() if not row.get("picked")))
+    from slay_mengsk_statecraft import enabled as mengsk_enabled
+    mengsk = ()
+    if mengsk_enabled(ctx):
+        from slay_mengsk_statecraft import state as mengsk_state, sync_progression
+        # The Government / Policy / Floor Event picks are queued by the same sync
+        # that snapshot() runs, so surface them here as well.
+        sync_progression(s, ctx, persist=True)
+        data = mengsk_state(s, ctx)
+        mengsk = (tuple(data.get("pending_gov_acts") or ()),
+                  tuple(int(row.get("index", -1)) for row in data.get("pending_policy_drafts") or ()),
+                  tuple(data.get("pending_events") or ()))
+    signatures = (queue, cards, mengsk)
+    return signatures, len(queue) + len(cards) + sum(len(part) for part in mengsk)
+
+
 class RewardQueue:
     def __init__(self, rules, ctx):
         self.rules = rules
         self.ctx = ctx
         self.actions = {}
+        self._shown = None
+
+    def pending(self):
+        return pending_summary(self.rules, self.ctx)
+
+    def offer(self, replay=False, signature=None):
+        """Choices to surface: once per new queue, or again when replay is asked.
+
+        A victory unlocks the next node on its own; this frame is a convenience,
+        so the caller is never required to claim before touching the route.
+        """
+        if signature is None:
+            signature, _ = self.pending()
+        if not replay and signature == self._shown:
+            return None
+        self._shown = signature
+        return self.snapshot() if signature[0] or signature[1] or signature[2] else None
+
+    def dismiss(self, signature=None):
+        """Mark the queued rewards as already surfaced so they stay optional."""
+        self._shown, _ = self.pending() if signature is None else (signature, 0)
 
     @ui_read
     def snapshot(self):

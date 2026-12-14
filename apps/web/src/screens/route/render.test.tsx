@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import fixture from "../../fixtures/json/01-route.json";
+import shopFixture from "../../fixtures/json/shop.json";
 import { SessionProvider } from "../../session/client";
 import { frames } from "../../session/store";
 import type { Frame, RouteFrame } from "../../protocol/frames";
@@ -87,6 +88,24 @@ describe("星图屏冒烟", () => {
     expect(text).toContain("星图");
     expect(text).toContain("军备库");
     expect(text).toContain("佣兵事务所");
+  });
+
+  it("商店帧之后用新的 route 帧显示已完成关卡", () => {
+    mount();
+    const route = fixture as unknown as RouteFrame;
+    act(() => frames.push({ ...route, seq: 1 }));
+    act(() => frames.push({ ...shopFixture, event: "shop", seq: 2 } as Frame));
+    act(() => frames.push({
+      ...route,
+      seq: 3,
+      missions: route.missions.filter((mission) => mission.id !== 11),
+      chart: route.chart.map((node) => node.id === 11 ? { ...node, state: "done" as const, frontier: false } : node),
+    }));
+
+    const completed = host.querySelector<HTMLButtonElement>('[aria-label="自由之翼：解放日，已完成，节点"]');
+    expect(completed?.disabled).toBe(true);
+    expect(host.querySelector('[aria-label="自由之翼：解放日，未解锁，节点"]')).toBeNull();
+    expect(host.querySelector('[aria-label="自由之翼：恶魔游乐场，未解锁，节点"]')).not.toBeNull();
   });
 
   it("旧版 route 帧中的发行记录提示不再显示", () => {

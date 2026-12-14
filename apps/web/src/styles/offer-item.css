@@ -16,7 +16,8 @@
 
 .ck-mono {
   --mh-accent: var(--ck-accent);
-  --mh-accent-fg: var(--ss-action-ink);
+  /* 主题色实心上的字色按亮度挑（CommanderScope 注入 --ck-accent-ink），没注入时退回全局主按钮字色。 */
+  --mh-accent-fg: var(--ck-accent-ink, var(--ss-action-ink));
   --mh-font-body: var(--ss-font);
   --mh-font-display: var(--ss-font);
   --mh-font-data: var(--ss-home-mono);
@@ -292,7 +293,7 @@
     linear-gradient(var(--ck-bg), var(--ck-bg)) top center / 40% 2px no-repeat,
     linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 26%, transparent), transparent 46%),
     var(--ck-accent);
-  color: var(--ck-bg);
+  color: var(--ck-accent-ink, #0a1c2a);
 }
 [data-race="protoss"] .ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
   border-color: rgba(var(--ck-accent-rgb), 0.95);
@@ -309,7 +310,7 @@
 [data-race="protoss"] .ck-mono .ck-offer-btn.mh-button[data-disabled] {
   border-color: var(--ck-line);
   background: var(--ck-surface);
-  color: var(--ck-fg-mute);
+  color: var(--ss-action-disabled-fg);
 }
 
 /* 异虫：四角同圆的膜钮（四边等宽 2px）+ 内侧一圈等距细线；高光上下居中，不加任何点状装饰 */
@@ -324,7 +325,7 @@
 [data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"] {
   border-color: var(--ck-accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 30%, transparent), transparent 62%), var(--ck-accent);
-  color: var(--ck-bg);
+  color: var(--ck-accent-ink, #0a1c2a);
 }
 [data-race="zerg"] .ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
   border-color: rgba(var(--ck-accent-rgb), 0.95);
@@ -337,7 +338,7 @@
 [data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-disabled] {
   border-color: var(--ck-line);
   background: var(--ck-surface);
-  color: var(--ck-fg-mute);
+  color: var(--ss-action-disabled-fg);
 }
 
 [data-race] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:not(:disabled, [data-disabled]) {
@@ -522,9 +523,11 @@ html[data-anim="off"] .ck-item-vein {
   animation: none !important;
 }
 
+/* 遗留内嵌浏览器不支持混色时，主题色底用不混色的纯色声明，避免文字落在暗卡片上。
+   底变成实心主题色，字色就跟着主题色亮度走（--ck-accent-ink），不用固定的深墨。 */
 @supports not (color: color-mix(in srgb, red, blue)) {
   [data-race] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:not([data-disabled], :disabled) {
     background-color: var(--ck-accent) !important;
-    color: var(--ss-action-ink);
+    color: var(--ck-accent-ink, var(--ss-action-ink));
   }
 }

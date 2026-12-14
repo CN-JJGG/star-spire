@@ -166,7 +166,8 @@ export function RewardCards({ frame, commander, send }: { frame: CardChoices; co
         ) : null}
         {title === "军需补给点" && options.length === 0 ? <EmptyState text="当前没有可领取的藏品。" /> : null}
         <div className="rw-foot">
-          {title === "军需补给点" ? (
+          {/* 军需补给点与战后奖励都保留返回：胜利已经落盘，没领的奖励留在顶栏的 rewardsPending 里。 */}
+          {title === "军需补给点" || command === "reward" ? (
             <Button sound={null} disabled={busy} onClick={() => send({ action: "refresh" })}>
               返回航线
             </Button>

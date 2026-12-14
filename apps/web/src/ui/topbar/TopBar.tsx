@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { BookOpen, Compass, Gift, Menu, ScrollText, Settings, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Compass, Gift, Menu, ScrollText, Settings, Trophy, Volume2, VolumeX } from "lucide-react";
 import { useSession } from "../../session/client";
 import { useSupport, useWallet } from "../../session/store";
 import type { GearSlot, RouteFrame } from "../../protocol/frames";
@@ -195,6 +195,12 @@ export function Hud({
         {gear.unclaimed > 0 ? (
           <TopBarButton tone="gold" icon={<Gift {...ICON} />} onClick={() => send({ action: "stored" })}>
             {`待领取 ${gear.unclaimed}`}
+          </TopBarButton>
+        ) : null}
+        {/* 胜利结算已落盘，下一关不靠领奖就能打；这条只是把还没领的战后奖励重新打开（reward 不带 option）。 */}
+        {frame.rewardsPending > 0 ? (
+          <TopBarButton tone="gold" icon={<Trophy {...ICON} />} onClick={() => send({ action: "reward" })}>
+            {`战后奖励 ${frame.rewardsPending}`}
           </TopBarButton>
         ) : null}
         {/* RouteHud.cs:81 GearHud —— gearEnabled 关掉时整条支援栏隐藏 */}

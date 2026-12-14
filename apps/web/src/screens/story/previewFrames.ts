@@ -37,13 +37,17 @@ const FRAMES: Record<string, object> = {
     event: "choices", mission: 0, title: "待领取物资", command: "collect",
     options: [{ id: "combat_5", title: "超级大和炮", description: "开场即拥有 1 艘超级大和舰。" }, { id: "combat_9", title: "轨道轰炸", description: "本关可呼叫 3 次轨道轰炸。" }],
   },
-  /** 事件点的预览（preview=true 才出「返回航线」）。 */
+  /** 事件点的预览（preview=true 才出「返回航线」）；正文与选项各带一个遗物 ref，供悬停说明出图。 */
   event: {
     event: "choices", mission: 1, scene: "event", preview: true, title: "废弃的补给站", ancient: "ouros", art: "",
-    story: "探测器在一座废弃的补给站里发现了仍有反应的信号。舱门半掩，值守的机械哨兵早已离线。",
+    story: "探测器在一座废弃的补给站里发现了仍有反应的信号。舱门半掩，值守的机械哨兵早已离线。\n角落里压着[ref=item:relic::old_compass][color=C4D96C][u]老旧罗盘[/u][/color][/ref]，指针还在微微发抖。",
     options: [
       { id: "opt-enter", title: "进入补给站", description: "带队进去搜刮，运气好能带回一批军需。" },
-      { id: "opt-mark", title: "标记坐标", description: "把位置记进星图，留给后续的航线。" },
+      {
+        id: "opt-mark",
+        title: "标记坐标",
+        description: "把位置记进星图，留给后续的航线。\n[color=94D8B6]获得事件遗物：[ref=item:relic::old_compass][color=C4D96C][u]老旧罗盘[/u][/color][/ref][/color]",
+      },
     ],
   },
   detail: {
@@ -53,6 +57,22 @@ const FRAMES: Record<string, object> = {
       { key: "item:Firebat_ArmorLevel1", title: "步兵护甲等级 1", owned: false, quality: 1, icon: "/assets/icons/btn-upgrade-terran-infantryarmorlevel1.png" },
     ],
   },
+};
+
+/**
+ * 事件遗物悬停说明的样张帧：与 FRAMES.event 正文 / 选项里的 ref 同 key。
+ * 形状照 event_detail.jsonl，多出的 key / source 是会话回显（session.py 的 event_detail 分支），
+ * source="hover" 才进 RelicTip 的缓存 —— 后端没有进行中的对局时也能单独看这张卡。
+ */
+const RELIC_HOVER = {
+  event: "event_detail",
+  key: "item:relic::old_compass",
+  source: "hover",
+  title: "老旧罗盘",
+  description: "已由未知补给节点激活：本关开局额外获得 500 晶体矿和 250 高能瓦斯。\n获得后在本次旅程中被动生效\n\n事件遗物",
+  quality: 7,
+  icon: "/assets/icons/btn-upgrade-protoss-groundarmorlevel1.png",
+  related: [],
 };
 
 export function usePreviewChoices(): void {
@@ -71,5 +91,7 @@ export function usePreviewChoices(): void {
     const base = Date.now();
     frameStore.push({ ...(route as object), commander, seq: base + 1 } as unknown as Frame);
     frameStore.push({ ...frame, seq: base + 2 } as unknown as Frame);
+    // 事件预览：顺带把悬停说明的样张帧推进来，鼠标停到正文 / 选项里的遗物上就有内容
+    if (kind === "event") frameStore.push({ ...RELIC_HOVER, seq: base + 3 } as unknown as Frame);
   }, [state]);
 }

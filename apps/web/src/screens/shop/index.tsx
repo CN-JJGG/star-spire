@@ -70,8 +70,9 @@ function ShopCard({
   const lockable = row.category === "technology" || part;
   const canAfford = credits - row.price >= floor;    // Market.cs:282
   const buyable = row.eligible && canAfford;
-  // Market.cs:283 —— 按钮文案照基线：不可购买 / 超出透支线 / 军费不足 / 购买
-  const buyLabel = !row.eligible ? "不可购买" : !canAfford ? (floor < 0 ? "超出透支线" : "军费不足") : "购买";
+  const buyLabel = !row.eligible
+    ? (row.bought ? "已购买" : "不可购买")
+    : !canAfford ? (floor < 0 ? "超出透支线" : "军费不足") : "购买";
   const stateText = !buyable ? buyLabel : row.locked ? "已锁定" : "可购买";
   const holdLabel = row.locked ? "取消锁定" : row.lockUsed ? "已保留一次" : part ? "锁定商品" : "锁定科技";   // Market.cs:287
   const rows: DataRows = [rankRow(row.quality), { label: "分组", value: row.group }, { label: "军费", value: priceTag(row.price) }];

@@ -682,7 +682,7 @@ async def guarded_step(bot,iteration,original):
     if getattr(bot,'slay_barrier_required',False) and not getattr(bot,'slay_barrier_running',False):
         if getattr(bot,'want_close',False):
             bot.want_close=False
-            await bot._client.leave()
+            await bot._client.quit()
             return
         if getattr(bot,'slay_barrier_retry_requested',False):
             await retry_barrier(bot)

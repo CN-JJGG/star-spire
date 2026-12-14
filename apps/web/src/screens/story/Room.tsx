@@ -62,12 +62,14 @@ export function Room({ frame, commander, send }: { frame: ChoicesFrame; commande
           <Button variant="primary" sound="Push" disabled={busy || !current} onClick={() => current && choose(current)}>
             确认选择
           </Button>
-          {/* xaml.cs:146 —— ReturnFromRoom 在 choiceCommand == 'reward' 时隐藏；Reload 发 refresh */}
-          {command !== "reward" ? (
-            <Button sound={null} disabled={busy} onClick={() => send({ action: "refresh" })}>
-              返回航线
-            </Button>
-          ) : null}
+          {/*
+            xaml.cs:146 在 choiceCommand == 'reward' 时藏起 ReturnFromRoom，等于「不领奖就不能走」。
+            胜利结算与下一关的解锁都不依赖领取，所以奖励房间也保留返回：refresh 回到星图，
+            没领的奖励留在 route 帧的 rewardsPending 里，顶栏随时能再打开。
+          */}
+          <Button sound={null} disabled={busy} onClick={() => send({ action: "refresh" })}>
+            返回航线
+          </Button>
         </div>
       </div>
     </CommanderScope>

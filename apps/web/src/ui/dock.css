@@ -83,7 +83,10 @@
   min-width: 0;
   padding-inline: var(--_px);
   font-family: var(--ss-font);
-  color: var(--mh-fg-muted);
+}
+/* 默认字色覆盖 base.css 的全局按钮继承规则。 */
+.ss-dock .ss-dock__cell .ss-dock-btn.mh-button {
+  color: var(--ss-dock-btn-fg, #d9e9f6);
 }
 
 /* 文案：名字在上、序号在下，整组居中（左右对称） */
@@ -113,16 +116,16 @@
 }
 
 /* 悬停：底板提亮、边线换成主题色 */
-.ss-dock .ss-dock-btn.mh-button:hover:not([data-disabled], [data-variant="primary"]) {
+.ss-dock .ss-dock-btn.mh-button:hover:not([data-disabled], :disabled, [data-variant="primary"]) {
   --mh-fill: var(--_plate-hi);
   --mh-edge: var(--_a);
-  color: var(--mh-fg);
+  color: var(--ss-dock-btn-fg-hover, #f4fbff);
 }
 /* 选中：实心主题色 + 主题字色；悬停与皮肤规则不能覆盖活动态。 */
 .ss-dock .ss-dock-btn.mh-button[data-variant="primary"] {
   --mh-fill: var(--_a);
   --mh-edge: var(--_edge-on);
-  color: var(--ss-home-ink);
+  color: var(--ss-dock-btn-fg-active, var(--ss-dock-btn-fg-on-light));
   font-weight: 700;
   filter: drop-shadow(0 0 10px var(--_a-55));
 }
@@ -130,11 +133,18 @@
   opacity: 0.9;
 }
 /* 禁用：底板压暗（monohud 的禁用态在 @layer 里，这里补一份） */
-.ss-dock .ss-dock-btn.mh-button[data-disabled] {
+.ss-dock .ss-dock-btn.mh-button[data-disabled],
+.ss-dock .ss-dock-btn.mh-button:disabled {
   --mh-fill: var(--mh-bg-1);
   --mh-edge: var(--mh-bg-3);
-  color: var(--mh-fg-faint);
+  color: var(--ss-dock-btn-fg-disabled, #8fa6b8);
   cursor: not-allowed;
+}
+/* 兼容缺少混色的引擎，选中时仍有与字色配对的主题底。 */
+@supports not (color: color-mix(in oklch, white, black)) {
+  .ss-dock .ss-dock-btn.mh-button[data-variant="primary"]:not([data-disabled]):not(:disabled) {
+    background: var(--_a);
+  }
 }
 /* 键盘焦点：边线加粗变亮（外圈还有 monohud 的锁定角标） */
 .ss-dock-btn:focus-visible {

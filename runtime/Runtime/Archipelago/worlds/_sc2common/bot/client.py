@@ -99,6 +99,15 @@ class Client(Protocol):
         self._player_id = result.join_game.player_id
         return result.join_game.player_id
 
+    async def quit(self):
+        """Close the SC2 client instead of leaving the session.
+
+        RequestLeaveGame makes the engine convert the live session into a
+        save/summary snapshot; on this client that path dereferences a null
+        player slot (SC2_x64.exe+0x9D964C). RequestQuit skips it.
+        """
+        await self._execute(quit=sc_pb.RequestQuit())
+
     async def leave(self):
         """ You can use 'await self.client.leave()' to surrender midst game. """
         is_resign = self._game_result is None

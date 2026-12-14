@@ -44,6 +44,11 @@ export interface Sector {
 export interface EventDetail {
   action: "event_detail";
   key: string;
+  /**
+   * 请求来源：悬停取说明（story 屏的事件遗物提示）。
+   * 会话把 `source` 原样回给帧，主循环据此跳过「scene 外才开浮窗」那一段（index.tsx）。
+   */
+  source?: "hover";
 }
 
 /** session.py:467-469 */
@@ -60,10 +65,10 @@ export interface Collect {
   option?: string;
 }
 
-/** session.py:477-483 */
+/** session.py:477-483 —— 带 option 领取一档；不带 option 只是把仍待领取的队列重新打开。 */
 export interface Reward {
   action: "reward";
-  option: string;
+  option?: string;
 }
 
 /** session.py:487-513 */

@@ -1,6 +1,7 @@
 """Shop route previews reuse equipment eligibility while resolving each battle separately."""
 import sys
 import unittest
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -8,8 +9,13 @@ from unittest.mock import Mock, patch
 AP = Path(__file__).resolve().parents[1] / 'runtime' / 'Runtime' / 'Archipelago'
 sys.path.insert(0, str(AP))
 import slay_adventure_gear as gear
-import slay_gear_rules as rules
 from slay_performance import invalidate, read_scope
+
+# Importing the SC2 runtime wraps the shared sources function with a separate cache.
+# Load the base rules privately so these unit tests exercise the candidate cache.
+spec = spec_from_file_location('_test_shop_gear_rules', AP / 'slay_gear_rules.py')
+rules = module_from_spec(spec)
+spec.loader.exec_module(rules)
 
 
 class GearSourceReads(unittest.TestCase):

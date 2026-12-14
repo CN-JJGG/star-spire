@@ -77,6 +77,38 @@ export function hexToRgb(hex: string): string {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", ");
 }
 
+/** 压在主题色上的深墨：深海军蓝，**不是纯黑**（纯黑在暗红 / 深紫底上糊成一片）。 */
+export const INK_ON_LIGHT = "#0a1c2a";
+/** 压在暗主题色上的浅字。 */
+export const INK_ON_DARK = "#f3f7fb";
+
+/**
+ * 主题色上该压什么字色：按 WCAG 相对亮度挑，浅主题色给深墨、暗主题色给浅字。
+ * 两边都不是黑色 —— 购买钮的字色（--ck-accent-ink）默认就从这里来。
+ * 与 screens/setup/data.ts 的 accentOf 同一套阈值，主题色表不同的地方各算各的。
+ */
+export function accentInk(accent: string): string {
+  const n = parseInt(accent.replace("#", ""), 16);
+  const linear = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  return luminance < 0.18 ? INK_ON_DARK : INK_ON_LIGHT;
+}
+
+/**
+ * 个别指挥官的主按钮底不是「主题色实心底」：雷诺的泰伦墨绿是**深绿底 + 亮绿字**
+ * （styles/commander-skins.css），底比主题色暗一档，所以字色仍用主题色本身。
+ * 其余指挥官走 accentInk 的亮度判断。这个值由 CommanderScope 内联注入 --ck-accent-ink，
+ * 内联压过样式表，所以只能写在这里、不能写在 CSS 里。
+ */
+const PRIMARY_INK: Record<string, string> = { raynor: ACCENTS.raynor };
+
+export function primaryInk(id: string, accent: string): string {
+  return PRIMARY_INK[id] ?? accentInk(accent);
+}
+
 /** Market.cs:75-76 —— 品质色 */
 export function rankColor(quality: number): string {
   switch (quality) {

@@ -187,11 +187,10 @@ def install(s):
             family = cache[key]
         return name in family or old_owned(ctx, name, owned, table)
     s._specific_parent_is_owned = parent_owned
-    old_launch=s.can_launch
-    def launch(c,mid):
-        from slay_battle_supplies import pending
-        return not pending(s,c) and old_launch(c,mid)
-    s.can_launch=launch
+    # A settled victory opens the next node by itself. The post-battle reward
+    # queue is optional and stays claimable from the route, so it must not gate
+    # can_launch: every reward offer is derived from persisted state (run seed +
+    # mission id), so claiming later cannot change or duplicate what is queued.
     old_render=s.shop_render_states
     def render(c,names,**kw):
         result=old_render(c,names,**kw)

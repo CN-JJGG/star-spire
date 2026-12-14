@@ -84,6 +84,12 @@ export interface RouteFrame extends FrameBase, SupportStatus {
   sectors: { id: number; name: string; enabled: boolean }[];
   sector: string;
   pending: GearSlot[];
+  /**
+   * session.py:536 —— emit("route", …) 的 rewardsPending=pending_rewards：仍待领取的战斗奖励
+   * （战后补给 / 抽取 / 帝国批示），数量来自 rewards.pending()。胜利结算不依赖它：
+   * 队列没清也能推进星图。
+   */
+  rewardsPending: number;
   floor: number;
   supplies: GearSlot[];
   relics: GearSlot[];
@@ -761,6 +767,10 @@ export interface PrimalErrorFrame extends FrameBase {
 /** event_copy.py:126-140 —— related[] = key/title/owned + quality/icon。 */
 export interface EventDetailFrame extends FrameBase {
   event: "event_detail";
+  /** 回显请求的 key（`item:relic::…` 等）：悬停提示据此把帧放回缓存。 */
+  key?: string;
+  /** 回显请求来源：`hover` = 悬停取说明，不是点击打开的详情。 */
+  source?: string;
   title: string;
   description: string;
   quality: number;

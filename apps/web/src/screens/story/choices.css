@@ -330,3 +330,81 @@
   opacity: 0.62;
   filter: grayscale(1);
 }
+
+/* ───── 正文 ref 的键盘焦点（Encounter.cs:107 的 Hyperlink 是原生 button） ───── */
+/* 默认焦点环在事件背景上看不清，用 currentColor 跟着这段文字的颜色走，换色也不掉对比 */
+.ss-scene-ref:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ───── 事件相关遗物的悬停说明（正文 / 选项里的 item:relic:: 链接） ───── */
+/* 版面与 ui/commander 的 HoverTip 同一套浮动卡：固定定位、按 place 上翻 / 下翻、不吃指针。 */
+.rel-tip {
+  position: fixed;
+  z-index: 1000;
+  display: grid;
+  gap: 6px;
+  /* 定宽：RelicTip.tsx 的 TIP_WIDTH 按这个值夹视口边界 */
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  box-sizing: border-box;
+  /* 不抢触发词的悬停与点击：提示卡只是说明，不是可操作的东西 */
+  pointer-events: none;
+  /* 实心底板：半透明会让下面的正文透上来，小字叠小字根本读不清 */
+  background: var(--ck-bg);
+  border: 1px solid var(--ck-line-strong);
+  border-radius: var(--ck-radius);
+  box-shadow: var(--ck-shadow);
+}
+.rel-tip[data-place="above"] {
+  transform: translate(-50%, -100%);
+}
+.rel-tip[data-place="below"] {
+  transform: translate(-50%, 0);
+}
+.rel-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rel-tip-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--ss-type-emphasis);
+  font-weight: 600;
+  color: var(--ck-fg);
+  white-space: pre-wrap;
+}
+/* 品级色由 RelicTip 按 quality 注入（Market.cs:75 RankColor），这里不写颜色字面量 */
+.rel-tip-rank {
+  font-weight: 600;
+  color: var(--rel-tip-rank);
+}
+/* 效果是一整句说明：DataList 的值默认右对齐、一行放不下，改成左对齐并折行 */
+.rel-tip .mh-datalist {
+  font-size: var(--ss-type-body);
+}
+.rel-tip .mh-datalist__row {
+  align-items: flex-start;
+}
+.rel-tip .mh-datalist dt {
+  flex: 0 0 auto;
+}
+.rel-tip .mh-datalist dd {
+  flex: 1 1 auto;
+  text-align: start;
+}
+.rel-tip-effect {
+  display: block;
+  line-height: 1.6;
+  color: var(--ck-fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* 还没拿到帧：效果行是「正在读取效果…」，压暗一档 */
+.rel-tip[data-loaded="false"] .rel-tip-effect {
+  color: var(--ck-fg-mute);
+}

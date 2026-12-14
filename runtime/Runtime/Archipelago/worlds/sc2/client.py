@@ -1895,7 +1895,7 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
                 self.ctx._slay_live_consumable_snapshot = snapshot
         if self.want_close:
             self.want_close = False
-            await self._client.leave()
+            await self._client.quit()
             return
         game_state = 0
         if not self.setup_done:

@@ -174,7 +174,8 @@ def commands(s,ctx,mid,*,include_native=True):
     factors,relics,events=battle_rows(s,ctx,mid)
     commands.extend(['?SlayHelp reset','?SlayHelp hud '+str(len(factors))])
     for row in factors:
-        color='83E8B0' if row['blessing'] else 'FF9988'
+        # 局内通知和图标提示共用这段富文本。启动器简报使用 battle_rows 的分类单独渲染。
+        color='6FE08C' if row['blessing'] else 'FF6B6B'
         title='<c val="'+color+'">'+markup(row['status'])+'</c>　'+markup(row['name'])
         commands.append('?SlayHelp begin')
         commands.extend(chunks('title',title))

@@ -71,7 +71,7 @@ export function DockBar({ maxWidth, accent, ink, skin, className, style, childre
       style={{
         ...style,
         ...(accent ? { ["--ss-home-accent" as string]: accent } : null),
-        ...(ink ? { ["--ss-home-ink" as string]: ink } : null),
+        ...(ink ? { ["--ss-dock-btn-fg-active" as string]: ink } : null),
       }}
     >
       <HudProvider className="ss-dock__hud" detail="full">

@@ -15,7 +15,7 @@ import { CommanderModel, commanderModelStill } from "../../stage3d/CommanderMode
 import { AssetImage } from "../AssetImage";
 import { pub } from "../paths";
 import { ArtBackdrop } from "./decor";
-import { BUST, commanderLook, hexToRgb, itemArt, rankColor, rankName } from "./theme";
+import { BUST, commanderLook, hexToRgb, itemArt, primaryInk, rankColor, rankName } from "./theme";
 
 /** CSS 自定义属性塞进 style 时 TS 不认，统一次断言。 */
 const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
@@ -38,7 +38,13 @@ const raceOf = (id: string) => RACE[id] ?? "terran";
 
 function scopeStyle(id: string, style?: CSSProperties): CSSProperties {
   const look = commanderLook(id);
-  return vars({ "--ck-accent": look.accent, "--ck-accent-rgb": hexToRgb(look.accent), ...(style ?? {}) });
+  return vars({
+    "--ck-accent": look.accent,
+    "--ck-accent-rgb": hexToRgb(look.accent),
+    // 压在主题色实心上的字色（购买钮等）：浅主题色 → 深墨，暗主题色 → 浅字，两档都不是黑色
+    "--ck-accent-ink": primaryInk(id, look.accent),
+    ...(style ?? {}),
+  });
 }
 
 /* ───── 作用域与外壳 ───── */
@@ -267,6 +273,12 @@ export interface CardProps {
   hoverSound?: ClickCue | null;
   className?: string;
   style?: CSSProperties;
+  /**
+   * 透传给底板的 data-* 属性。战前简报的行靠 `data-kind` / `data-tone` 上色
+   * （screens/story/briefing.css），以前这两个属性被 Card 静默吃掉，
+   * 于是「祝福绿 / 诅咒红」一直没生效。
+   */
+  [data: `data-${string}`]: string | undefined;
 }
 
 /** 卡片：底板 + 细边 + 可选左侧色条。 */
@@ -279,7 +291,7 @@ function cardsScrolling() {
   return performance.now() - lastCardScroll < 100;
 }
 
-export function Card({ children, stripe, tone, interactive, selected, disabled, hoverSound = "Hover", className, style }: CardProps) {
+export function Card({ children, stripe, tone, interactive, selected, disabled, hoverSound = "Hover", className, style, ...rest }: CardProps) {
   return (
     <div
       className={"ck-card" + (className ? " " + className : "")}
@@ -290,6 +302,7 @@ export function Card({ children, stripe, tone, interactive, selected, disabled, 
       data-disabled={disabled ? "true" : undefined}
       style={vars({ "--ck-stripe": stripe, ...(style ?? {}) })}
       onMouseEnter={hoverSound ? () => { if (!cardsScrolling()) deck.click(hoverSound); } : undefined}
+      {...rest}
     >
       {children}
     </div>
