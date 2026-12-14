@@ -1,10 +1,15 @@
-"""Battle results use disposable in-memory state and a simulated AP transport."""
+"""Battle results use disposable saves and a simulated AP transport."""
 import asyncio
 from copy import deepcopy
+import json
+import os
+from pathlib import Path
 from queue import Queue
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
+import zlib
 
 import test_save_durability  # Add the portable runtime to sys.path.
 from NetUtils import NetworkItem
@@ -108,3 +113,83 @@ class CheckpointAttemptTest(unittest.IsolatedAsyncioTestCase):
             self.ctx.send_msgs.assert_awaited_once()
             ok.assert_awaited_once_with(require_goal=False)
             record.assert_called_once()
+
+
+class SettledBattleRouteTest(unittest.IsolatedAsyncioTestCase):
+    async def test_refresh_after_shop_displays_persisted_victory(self):
+        from MultiServer import Context
+        from Utils import restricted_loads
+        from worlds.sc2 import slay_the_starcraft as rules
+        from worlds.sc2.client import SC2Context, get_location_id
+        from worlds.sc2.slay_launcher import RUN_DIR_ENV
+        import journey_saves
+        import route_view
+        from rewards import RewardQueue
+        from shop import Shop
+
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        run = Path(temp.name)
+        with patch.object(Context, "_load_game_data"):
+            ap = Context("localhost", 0, "", "", 1, 1, False)
+        ap.save_filename, ap.saving = run / "server.apsave", True
+        ctx = SC2Context(None, None)
+        self.addAsyncCleanup(ctx.shutdown)
+        ctx.slay_settle_victory = True
+        ctx.slay_config = dict(enabled=True, game_mode="adventure", nodes={
+            "1": dict(act=1, layer=0, next=[2], mission_name="Liberation Day", credit_reward=300),
+            "2": dict(act=1, layer=1, next=[], mission_name="The Outlaws"),
+        })
+        ctx.slay_state_loaded = True
+        rules.state(ctx)["chosen"] = [1]
+        ctx.mission_id_to_location_ids = {1: [0], 2: [0]}
+        ctx.team, ctx.slot = identity = (0, 1)
+        ctx.server = SimpleNamespace(socket=SimpleNamespace(open=True, closed=False, close=AsyncMock()))
+        victory = get_location_id(1, 0)
+        ctx.missing_locations = ctx.server_locations = {victory, get_location_id(2, 0)}
+
+        async def acknowledge(messages):
+            for message in messages:
+                if message["cmd"] == "LocationChecks":
+                    locations = set(message["locations"])
+                    ap.location_checks[identity].update(locations)
+                    ctx.checked_locations.update(locations)
+                    ctx.missing_locations -= locations
+
+        ctx.send_msgs = acknowledge
+        server = SimpleNamespace(output_tail=[])
+
+        def save(token_line):
+            self.assertTrue(ap.save(now=True))
+            raw = ap.save_filename.read_bytes()
+            server.output_tail.append(f"SLAY_SAVE {token_line.split()[1]} {journey_saves._digest(raw)}")
+
+        server.process = SimpleNamespace(poll=lambda: None, stdin=SimpleNamespace(write=save, flush=lambda: None))
+
+        def chart():
+            reachable = {mid for mid in rules.current_frontier(ctx) if rules.can_launch(ctx, mid)}
+            return {row["id"]: row["state"] for row in route_view.chart_snapshot(rules, ctx, rules.nodes(ctx), reachable, str, 1)}
+
+        async def confirm(**kwargs):
+            # AP has acknowledged the check, but the local transaction still gates completion.
+            self.assertIn(victory, ctx.checked_locations)
+            self.assertEqual(chart(), {1: "open", 2: "locked"})
+            return await journey_saves.flush_server(run, server, ctx, **kwargs)
+
+        with patch.dict(os.environ, {RUN_DIR_ENV: str(run)}), patch.object(battle, "reserve"), \
+                patch("slay_battle_supplies.victory_items", return_value=[]):
+            self.assertEqual(chart(), {1: "open", 2: "locked"})
+            battle.prepare(rules, ctx, 1, -1, [victory], False)
+            self.assertTrue(await battle.settle(rules, ctx, confirm))
+            disk_ap = restricted_loads(zlib.decompress(ap.save_filename.read_bytes()), allow_options=False)
+            disk_local = json.loads((run / "slay_state.json").read_bytes())
+            self.assertIn(victory, disk_ap["location_checks"][identity])
+            self.assertEqual(disk_local["chosen"], [1])
+            self.assertNotIn(battle.KEY, disk_local["rooms"])
+            self.assertTrue(ctx.is_mission_completed(1))
+            rewards = RewardQueue(rules, ctx)
+            offer = rewards.snapshot()
+            self.assertTrue(rewards.submit(offer["options"][0]["id"]))
+            self.assertIsNone(rewards.snapshot())
+            Shop(rules, ctx).snapshot()
+            self.assertEqual(chart(), {1: "done", 2: "open"})

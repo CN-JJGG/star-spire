@@ -264,6 +264,13 @@
 .bf-row[data-kind="event"] .bf-row-bar {
   background: var(--ck-accent);
 }
+/* 任务情报的效果标签沿用同行色条的颜色。 */
+.bf-row[data-kind="factor"][data-tone="ok"] .bf-row-status {
+  color: var(--ck-ok);
+}
+.bf-row[data-kind="factor"][data-tone="danger"] .bf-row-status {
+  color: var(--ck-danger);
+}
 .bf-row[data-kind="gear"] .bf-row-bar {
   background: var(--ck-gold);
 }

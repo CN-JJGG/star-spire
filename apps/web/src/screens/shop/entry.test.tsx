@@ -90,6 +90,31 @@ describe("打开商店", () => {
     expect(send.mock.calls).toEqual([[{ action: "shop" }]]);
   });
 
+  it("只对本轮买过且不可再买的报价显示已购买", () => {
+    frames.setConnected(true);
+    mount("/shop");
+    const row: ShopFrame["rows"][number] = {
+      itemId: "Armor", name: "步兵护甲", group: "步兵", category: "technology", price: 100,
+      locked: false, lockUsed: false, canLock: true, eligible: true, bought: false,
+      description: "提高护甲。", token: "buy", quality: 1, icon: null,
+    };
+    const status = () => host.querySelector(".ck-price-status")?.textContent;
+    const disabled = () => host.querySelector<HTMLButtonElement>(".ck-offer-btn")?.disabled;
+
+    act(() => frames.push(quote(1, 500, [row])));
+    expect(status()).toBe("购买");
+    expect(disabled()).toBe(false);
+    act(() => frames.push(quote(2, 500, [{ ...row, eligible: false }])));
+    expect(status()).toBe("不可购买");
+    expect(disabled()).toBe(true);
+    act(() => frames.push(quote(3, 400, [{ ...row, eligible: false, bought: true }])));
+    expect(status()).toBe("已购买");
+    expect(disabled()).toBe(true);
+    act(() => frames.push(quote(4, 400, [{ ...row, bought: true }])));
+    expect(status()).toBe("购买");
+    expect(disabled()).toBe(false);
+  });
+
   it("可购买主按钮和不可购买次按钮的标签、金额都继承各自按钮主题前景色", async () => {
     frames.setConnected(true);
     mount("/shop");

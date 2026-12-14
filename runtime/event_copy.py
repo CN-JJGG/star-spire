@@ -133,9 +133,9 @@ def detail(s,ctx,key):
         name=key[5:]
         from slay_features import display_related_tech
         related=display_related_tech(ctx,name) if name in s._item_table() and s.shop_category_for_item(name,ctx) in ("Terran Units","Zerg Units","Protoss Units","Terran Buildings","Zerg Buildings","Protoss Buildings","Mercenaries") else []
-        return dict(title=tr(s.shop_entry_display_name(name)),description=tr(s.shop_entry_description(name)),
+        return dict(key=key,title=tr(s.shop_entry_display_name(name)),description=tr(s.shop_entry_description(name)),
                     related=[linked(tech,count) for tech,count in related],**item_visuals(s,name))
     from slay_local_item_ids import RESEARCH_NAMES
     names=RESEARCH_NAMES
-    return dict(title="一攻一防升级",description="指定战斗中，武器、护甲与护盾各额外提高一级，在开局已有等级上叠加。效果仅限指定战斗。",
+    return dict(key=key,title="一攻一防升级",description="指定战斗中，武器、护甲与护盾各额外提高一级，在开局已有等级上叠加。效果仅限指定战斗。",
                 related=[linked(n,1) for n in names])

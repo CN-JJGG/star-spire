@@ -181,6 +181,9 @@ async def settle(rules, ctx, confirm):
         transaction(rules, ctx, finish)
     except OSError:
         return False
+    # AP checks can already be cached while the pending row still masks this win.
+    # Committing the local transaction changes completion without changing AP checks.
+    ctx.slay_completed_missions_signature = None
     if row['goal']:
         ctx.finished_game = True
     return True

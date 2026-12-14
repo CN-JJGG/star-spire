@@ -110,10 +110,18 @@ class Shop:
                 hold.update(generation=generation, used=used)
                 s._persist_state(ctx)
             states = s.shop_render_states(ctx, list(offers))
+            # The rules renderer reports ownership counts, including rewards.
+            # Only receipts from this shop describe purchases of these offers.
+            receipts = records(s, ctx).get("desktop_shop_purchases", {})
+            categories = {category for category, _ in offers.values()}
+            stamps = {category: self.purchase_stamp(category) for category in categories}
             for name, (category, group) in offers.items():
-                bought, allowed, price = states[name]
+                _, allowed, price = states[name]
+                stamp = stamps[category]
+                receipt = receipts.get(category, {})
+                bought = receipt.get("stamp") == stamp and name in receipt["items"]
                 token = token_hex(12)
-                self.quotes[token] = name, price, category
+                self.quotes[token] = name, price, category, stamp
                 rows.append(dict(itemId=name, name=tr(s.shop_entry_display_name(name)), group=tr(group),
                                  category=category, price=price, locked=name in (hold.get("pending"),hold.get("second")),
                                  lockUsed=name in hold.get("used", []),
@@ -224,6 +232,14 @@ class Shop:
     def generation(self):
         return self.rules.victory_count(self.ctx) + int(self.rules.state(self.ctx).get("shop_reroll_nonce",0))
 
+    def purchase_stamp(self, category):
+        state = self.rules.state(self.ctx)
+        stamp = [self.rules.victory_count(self.ctx), state.get("shop_reroll_nonce", 0)]
+        if category in ("relic", "consumable"):
+            gear_stock = records(self.rules, self.ctx).get("gear", {}).get("stock", {})
+            stamp.append(gear_stock.get("token"))
+        return stamp
+
     def hold(self):
         return records(self.rules,self.ctx).setdefault("desktop_shop_hold", {})
 
@@ -283,8 +299,10 @@ class Shop:
         if quote is None:
             return False,"商品报价已失效。"
         s,ctx = self.rules,self.ctx
-        name,expected,category = quote
-        bought,allowed,price = s.shop_render_states(ctx,[name])[name]
+        name, expected, category, stamp = quote
+        _, allowed, price = s.shop_render_states(ctx,[name])[name]
+        if stamp != self.purchase_stamp(category):
+            return False, "商品报价已失效。"
         from slay_mengsk_statecraft import insufficient_funds, spending_power
         available = spending_power(s, ctx)
         if price > available: return False, insufficient_funds(price, available)
@@ -294,6 +312,12 @@ class Shop:
         def purchase():
             ok, message = s.purchase(ctx,name)
             if ok:
+                receipts = records(s, ctx).setdefault("desktop_shop_purchases", {})
+                receipt = receipts.get(category, {})
+                if receipt.get("stamp") != stamp:
+                    receipt = receipts[category] = {"stamp": stamp, "items": []}
+                if name not in receipt["items"]:
+                    receipt["items"].append(name)
                 hold = self.hold()
                 for slot in ("pending","second"):
                     if hold.get(slot)==name:hold.pop(slot)

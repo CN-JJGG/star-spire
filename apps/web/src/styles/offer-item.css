@@ -16,7 +16,8 @@
 
 .ck-mono {
   --mh-accent: var(--ck-accent);
-  --mh-accent-fg: var(--ck-bg);
+  /* 主按钮字色与 CommanderScope 提供的主题底配对。 */
+  --mh-accent-fg: var(--ck-accent-ink, #0a1c2a);
   --mh-accent-dim: rgba(var(--ck-accent-rgb), 0.16);
   --mh-line: var(--ck-line-strong);
   --mh-line-strong: rgba(var(--ck-accent-rgb), 0.6);
@@ -142,6 +143,22 @@
 .ck-mono .ck-offer-btn.mh-button .ck-price-status,
 .ck-mono .ck-offer-btn.mh-button .ck-price {
   color: inherit;
+}
+/* 显式字色覆盖全局按钮的 color: inherit，金额和标签继承按钮字色。 */
+.ck-mono .ck-offer-btn.mh-button[data-variant] {
+  color: var(--ck-btn-fg, var(--ck-fg));
+}
+.ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
+  color: var(--ck-btn-fg-hover, #f6fbff);
+}
+.ck-mono .ck-offer-btn.mh-button[data-variant="primary"],
+.ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:hover:not([data-disabled], :disabled) {
+  color: var(--ck-accent-ink, #0a1c2a);
+}
+.ck-mono .ck-offer-btn.mh-button[data-variant][data-disabled],
+.ck-mono .ck-offer-btn.mh-button[data-variant]:disabled {
+  --mh-fill: var(--ck-surface);
+  color: var(--ck-btn-fg-disabled, var(--ck-fg-dim));
 }
 /* 次按钮槽（商店的锁定科技）：同一族的次按钮，窄一档、居中，不占斜纹 */
 .ck-mono .ck-offer-lock {
@@ -280,7 +297,7 @@
     linear-gradient(var(--ck-bg), var(--ck-bg)) top center / 40% 2px no-repeat,
     linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 26%, transparent), transparent 46%),
     var(--ck-accent);
-  color: var(--ck-bg);
+  color: var(--ck-accent-ink, #0a1c2a);
 }
 [data-race="protoss"] .ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
   border-color: rgba(var(--ck-accent-rgb), 0.95);
@@ -297,7 +314,7 @@
 [data-race="protoss"] .ck-mono .ck-offer-btn.mh-button[data-disabled] {
   border-color: var(--ck-line);
   background: var(--ck-surface);
-  color: var(--ck-fg-mute);
+  color: var(--ck-btn-fg-disabled);
 }
 
 /* 异虫：四角同圆的膜钮（四边等宽 2px）+ 内侧一圈等距细线；高光上下居中，不加任何点状装饰 */
@@ -312,7 +329,7 @@
 [data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"] {
   border-color: var(--ck-accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ck-fg) 30%, transparent), transparent 62%), var(--ck-accent);
-  color: var(--ck-bg);
+  color: var(--ck-accent-ink, #0a1c2a);
 }
 [data-race="zerg"] .ck-mono .ck-offer-btn.mh-button:hover:not([data-disabled], :disabled) {
   border-color: rgba(var(--ck-accent-rgb), 0.95);
@@ -325,7 +342,7 @@
 [data-race="zerg"] .ck-mono .ck-offer-btn.mh-button[data-disabled] {
   border-color: var(--ck-line);
   background: var(--ck-surface);
-  color: var(--ck-fg-mute);
+  color: var(--ck-btn-fg-disabled);
 }
 
 /* ───── 种族质感层（装饰，不拦点击） ───── */
@@ -484,4 +501,28 @@ html[data-anim="off"] .ck-item-fx,
 html[data-anim="off"] .ck-item-scan,
 html[data-anim="off"] .ck-item-vein {
   animation: none !important;
+}
+
+/* 遗留内嵌浏览器不支持混色时，主题色底用不混色的纯色声明，避免文字落在暗卡片上。 */
+@supports not (color: color-mix(in oklch, white, black)) {
+  .ck-scope .ck-mono button.ck-offer-btn.mh-button[data-variant="primary"]:not([data-disabled]):not(:disabled) {
+    --mh-fill: var(--ck-accent);
+    --mh-fill-image: none;
+    --mh-edge: var(--ck-accent);
+    background: var(--ck-accent);
+  }
+  [data-race="protoss"] .ck-scope .ck-mono button.ck-offer-btn.mh-button[data-variant="primary"]:hover:not([data-disabled]):not(:disabled),
+  [data-race="zerg"] .ck-scope .ck-mono button.ck-offer-btn.mh-button[data-variant="primary"]:hover:not([data-disabled]):not(:disabled) {
+    background: var(--ck-accent);
+  }
+  .ck-scope[data-commander="raynor"] .ck-mono button.ck-offer-btn.mh-button[data-variant="primary"]:not([data-disabled]):not(:disabled) {
+    --mh-fill: var(--ck-surface-2);
+    --mh-fill-image: none;
+    --mh-edge: var(--ck-line-strong);
+    background: var(--ck-surface-2);
+  }
+  .ck-scope[data-commander="raynor"] .ck-mono button.ck-offer-btn.mh-button[data-variant="primary"]:hover:not([data-disabled]):not(:disabled) {
+    --mh-fill: var(--ck-surface-3);
+    background: var(--ck-surface-3);
+  }
 }

@@ -1,7 +1,7 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { ChoicesFrame } from "../../protocol/frames";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import { api } from "../../session/http";
@@ -21,7 +21,7 @@ import { EventText, digitOf, field, itemArt } from "./parts";
 import { Briefing } from "./Briefing";
 import { RewardCards } from "./RewardCards";
 import { Room } from "./Room";
-import { EventDetail } from "./EventDetail";
+import { RelicTipCard, useRelicTip } from "./RelicTip";
 import { usePreviewChoices } from "./previewFrames";
 
 /**
@@ -93,6 +93,12 @@ function Encounter({
     if (columnRef.current) columnRef.current.scrollTop = 0;
   }, [frame.seq]);
 
+  /** 正文与选项里的遗物链接共用一份悬停说明（事件遗物 → event_detail 协议 → DataList）。 */
+  const relicTip = useRelicTip(send);
+  /** Encounter.cs:178 —— 换场景时收起说明：触发词随旧选项一起卸掉，不会再有 mouseleave。 */
+  const { hide: hideRelicTip } = relicTip.bind;
+  useEffect(() => hideRelicTip(), [frame.seq, hideRelicTip]);
+
   const scene = frame.scene;
   const gift = scene === "gift";
   const outcome = scene === "outcome";
@@ -154,13 +160,13 @@ function Encounter({
       <div ref={columnRef} className={s.sceneColumn} style={{ ...column, maxHeight: "max(100px, calc(100% - 50px))" }}>
         {/* 标题 / 正文 / 选项 / 底部动作都在同一个对话框里（ui/npcDialog.tsx） */}
         <NpcDialog data-gift={gift ? "" : undefined} title={gift ? undefined : field(frame.title)}>
-          <EventText markup={field(frame.story)} size={16} onRef={(key) => send({ action: "event_detail", key })} />
+          <EventText markup={field(frame.story)} size={16} refTip={relicTip.bind} onRef={(key) => send({ action: "event_detail", key })} />
           {options.map((option, index) => (
             <NpcChoice
               key={option.id}
               icon={option.icon ? <AssetImage path={itemArt(option.icon)} fit="contain" width={44} height={44} /> : undefined}
               title={field(option.title)}
-              description={<EventText markup={field(option.description)} size={14} onRef={(key) => send({ action: "event_detail", key })} />}
+              description={<EventText markup={field(option.description)} size={14} refTip={relicTip.bind} onRef={(key) => send({ action: "event_detail", key })} />}
               hotkey={index + 1}
               disabled={busy || option.available === false}
               onClick={() => choose(option.id)}
@@ -178,6 +184,8 @@ function Encounter({
           <div className={s.ancientTitle}>{ancient === "tassadar" ? "圣堂武士执行官" : ancient === "overmind" ? "虫群意志" : "最后的萨尔那加"}</div>
         </div>
       ) : null}
+      {/* 事件遗物的悬停说明：挂在 Encounter 上（portal 到 body），正文与选项共用同一张 */}
+      {relicTip.tip ? <RelicTipCard tip={relicTip.tip} detail={relicTip.detail} /> : null}
     </div>
   );
 }
@@ -192,12 +200,10 @@ export default function StoryScreen() {
   const state = useFrames();
   const navigate = useNavigate();
   const { run = "" } = useParams();
-  const screen = useLocation().pathname.split("/")[3] ?? "";
   const briefing = latestOf(state, "briefing");
   const choices = latestOf(state, "choices");
   const launch = latestOf(state, "launch");
   const route = latestOf(state, "route");
-  const detail = latestOf(state, "event_detail");
   const noticeSeq = state.notice?.seq ?? -1;
   const commander = route?.commander ?? "raynor";
 
@@ -276,22 +282,10 @@ export default function StoryScreen() {
   }, [launch, asked]);
 
   /**
-   * Encounter.cs:52-81 —— 每份 event_detail 帧在会话主循环里开一扇浮窗（xaml.cs:97），
-   * 与当前停在哪一屏无关：story 屏卸掉时，会话外框接着处理同一份去重记录。
+   * Encounter.cs:52-81 —— event_detail 浮窗由会话级 DetailBridge 消费「刚到的那一帧」
+   * （BridgeWindow.xaml.cs:97）：不在 story 屏里挂载，重进本屏不会重放历史帧。
+   * 悬停取说明（source="hover"）只喂 RelicTip，不开浮窗。
    */
-  const handledDetail = useRef(-1);
-  useEffect(() => {
-    if (screen !== "story" || currentScene || room || cards || shownBriefing) return;
-    if (!detail || detail.seq <= handledDetail.current) return;
-    handledDetail.current = detail.seq;
-    overlay.push({
-      title: field(detail.title),
-      width: 540,
-      height: 450,
-      payload: "event-detail:" + detail.seq,
-      render: (handle) => <EventDetail frame={detail} commander={commander} send={send} close={handle.close} />,
-    });
-  }, [screen, currentScene, room, cards, shownBriefing, detail, send, commander]);
 
   /**
    * RouteHud.cs:28-34 EffectsClick —— 双向切换：可见时读「查看航线」，点一下只把 Encounter 设 Collapsed

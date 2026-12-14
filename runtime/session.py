@@ -377,7 +377,14 @@ async def session(run, practice=False):
 
         watcher=asyncio.create_task(watch_victories())
         supervisor=asyncio.create_task(supervise_ap())
-        def report():
+        def report(surface_rewards=True):
+            """Render the route; reward choices are offered once, never required.
+
+            A settled victory unlocks the next node by itself, so this frame can
+            always be drawn with rewards still queued. ``surface_rewards=False``
+            is used right after a claim: the queue stays claimable from the top
+            bar instead of pulling the player back into the reward scene.
+            """
             nonlocal initial_stock_pending
             if initial_stock_pending and not running():
                 # Opening gifts can grant units/relics that change the initial shop pool.
@@ -387,13 +394,18 @@ async def session(run, practice=False):
                 )
                 if not gift_pending and shop.prepare_initial_stock():
                     initial_stock_pending = False
+            signature, pending_rewards = rewards.pending()
             with read_scope(ctx):
-                report_snapshot()
-            if not running() and not pending(rules, ctx):
-                offer = rewards.snapshot()
-                save_requested.set()
-                if offer:
-                    emit("choices",**offer)
+                report_snapshot(pending_rewards)
+            if running() or pending(rules, ctx):
+                return
+            save_requested.set()
+            if not surface_rewards:
+                rewards.dismiss(signature)
+                return
+            offer = rewards.offer(signature=signature)
+            if offer:
+                emit("choices",**offer)
 
         def standard_gift():
             return (ctx.slay_config.get("game_mode")=="adventure" and facility.commander
@@ -436,7 +448,7 @@ async def session(run, practice=False):
             emit("choices",mission=mid,title=f"阶层馈赠　已领取 {len(selected)}/3　　第 {page+1}/{pages} 页",
                  layout="cards",unit=False,options=options,navigation=navigation,command="choose")
 
-        def report_snapshot():
+        def report_snapshot(pending_rewards=0):
             missions = []
             nodes = rules.nodes(ctx)
             for mid in rules.current_frontier(ctx):
@@ -476,7 +488,7 @@ async def session(run, practice=False):
                  sectors=[dict(id=i,name=pair[1],enabled=i<=act or can_preview) for i,pair in enumerate(titles,1)],
                  sector=titles[view_act-1][1] if titles and view_act else "",
                  support=slots("support",gear.POTION),pending=slots("pending",gear.POTION),
-                 unclaimed=len(stored(rules,ctx)) if gear_data else 0,gearEnabled=gear.enabled(ctx),
+                 unclaimed=len(stored(rules,ctx)) if gear_data else 0,gearEnabled=gear.enabled(ctx),rewardsPending=pending_rewards,
                  floor=current.get("act_floor",current.get("layer",0))+1,
                  supplies=slots("potions",gear.POTION), relics=slots("relics",gear.RELIC),
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))
@@ -544,7 +556,8 @@ async def session(run, practice=False):
                 continue
             if action=="event_detail":
                 from event_copy import detail
-                emit("event_detail",**detail(rules,ctx,command["key"]))
+                # source 原样回给帧：hover = 悬停取说明（story 屏的遗物提示），空串 = 点击的详情浮窗
+                emit("event_detail",**detail(rules,ctx,command["key"]),source=str(command.get("source") or ""))
                 continue
             if action=="effects":
                 emit("effects",rows=events.effect_history(rules,ctx))
@@ -557,11 +570,25 @@ async def session(run, practice=False):
                 else:report()
                 continue
             if action == "reward":
-                if running() or not rewards.submit(command.get("option")):
+                option=command.get("option")
+                if option is None:
+                    # Reopen the queue after the player left the reward scene; the
+                    # victory itself is already settled and the route stays playable.
+                    if running():
+                        emit("notice",message="关卡进行中，无法领取奖励。")
+                    else:
+                        offer=rewards.offer(replay=True)
+                        if offer:emit("choices",**offer)
+                        else:emit("notice",message="当前没有待领取的战斗奖励。")
+                    continue
+                if running() or not rewards.submit(option):
                     emit("notice",message="奖励状态已变化，请重新选择。")
-                next_reward=rewards.snapshot() if not running() else None
-                if next_reward:emit("choices",**next_reward)
-                else:report()
+                    next_reward=rewards.snapshot() if not running() else None
+                    if next_reward:emit("choices",**next_reward)
+                    else:report()
+                    continue
+                # One claim returns to the route; the remaining queue waits there.
+                report(surface_rewards=False)
                 continue
             if action == "refresh":
                 report()

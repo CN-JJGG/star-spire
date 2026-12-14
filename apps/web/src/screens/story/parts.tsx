@@ -1,5 +1,5 @@
 import { Button, makeStyles, mergeClasses } from "@fluentui/react-components";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import { AssetImage, CommandSkin } from "../../ui";
 import { itemArt, parseScene, rankColor } from "./scene";
 
@@ -30,16 +30,35 @@ const useScene = makeStyles({
   },
 });
 
+/**
+ * 正文 ref 的悬停绑定（事件相关遗物）：由 RelicTip 的 useRelicTip 提供。
+ * 正文里的 ref 本身就是 Encounter.cs:107 的 Hyperlink（原生 button，自带 tab 焦点），
+ * 悬停与聚焦都走这里，展开时给对应 trigger 挂 aria-describedby 指向说明卡。
+ */
+export interface RefTipBinding {
+  /** 正在展示的 key：只有这一项挂 aria-describedby */
+  openKey: string | null;
+  /** 说明卡的 id（role="tooltip"）；没展开时也照发，展开才挂到 trigger 上 */
+  describedBy: string;
+  /** 悬停 / 聚焦出说明；label 是正文里的字，详情还没回来时先当标题 */
+  show: (key: string, label: string, anchor: HTMLElement) => void;
+  hide: () => void;
+  /** 哪些 ref 出说明（只有事件遗物） */
+  enabled: (key: string) => boolean;
+}
+
 /** Encounter.cs:82-111 —— 事件正文富文本。 */
 export function EventText({
   markup,
   size,
   onRef,
+  refTip,
   style,
 }: {
   markup: string;
   size: number;
   onRef?: (key: string) => void;
+  refTip?: RefTipBinding;
   style?: CSSProperties;
 }) {
   const s = useScene();
@@ -75,14 +94,32 @@ export function EventText({
           );
         }
         const key = run.ref;
+        // 只有带绑定且是事件遗物的 ref 出悬停说明；其余照旧只有点击（同一个 key 仍可点开详情）
+        const tip = refTip && refTip.enabled(key) ? refTip : undefined;
+        const open = tip ? tip.openKey === key : false;
         return (
           // Encounter.cs:107 的 Hyperlink：正文里的可点词，不带按钮外观
           <button
             key={i}
             type="button"
-            className={s.ref}
+            className={s.ref + " ss-scene-ref"}
             style={{ background: "none", border: "none", padding: 0, font: "inherit", cursor: "pointer", textDecoration: "underline", ...color }}
-            onClick={() => onRef?.(key)}
+            onClick={(event) => {
+              // 选项的说明嵌在选项按钮里（NpcChoice）：点链接只该问详情，不该顺带选中这一项
+              event.stopPropagation();
+              onRef?.(key);
+            }}
+            data-ref={key}
+            aria-describedby={open ? tip!.describedBy : undefined}
+            {...(tip
+              ? {
+                  onMouseEnter: (event: MouseEvent<HTMLButtonElement>) => tip.show(key, run.text, event.currentTarget),
+                  onMouseLeave: () => tip.hide(),
+                  // 键盘走到这里（Tab）与悬停等价：焦点进 = 出说明，焦点走 = 收起
+                  onFocus: (event: FocusEvent<HTMLButtonElement>) => tip.show(key, run.text, event.currentTarget),
+                  onBlur: () => tip.hide(),
+                }
+              : null)}
           >
             {body}
           </button>

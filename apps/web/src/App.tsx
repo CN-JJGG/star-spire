@@ -8,6 +8,7 @@ import { FrameRouter } from "./shell/FrameRouter";
 import { SessionChrome } from "./shell/SessionChrome";
 import { GapOverlay } from "./shell/GapOverlay";
 import { ManualSaveBridge } from "./shell/ManualSave";
+import { DetailBridge } from "./shell/DetailBridge";
 import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { AudioHost } from "./audio";
 import { NoticeBridge, showNotice } from "./ui/notify";
@@ -169,6 +170,8 @@ export default function App() {
           <OverlayHost />
           <CurtainHost />
           <NoticeBridge />
+          {/* 事件详情：event_detail 帧一到就开，与当前屏幕无关（BridgeWindow.xaml.cs:97） */}
+          <DetailBridge />
           {/* 手动存档浮窗：save_prompt 帧到了就弹（SaveBrowser.cs:29-42） */}
           <ManualSaveBridge />
         </div>
