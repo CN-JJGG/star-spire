@@ -3,7 +3,7 @@ import { useDisplay } from "../screens/settings/display";
 import { WebViewHost, type WebViewHostHandle } from "./WebViewHost";
 
 const ASSETS = "commander-stage/v1/Commanders";
-const COMMANDERS = new Set(["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"]);
+const COMMANDERS = new Set(["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka", "abathur"]);
 
 export function commanderModelStill(id: string, framing: "full" | "bust" | "avatar"): string | undefined {
   return COMMANDERS.has(id) ? `${ASSETS}/portraits/${id}-${framing}.webp` : undefined;

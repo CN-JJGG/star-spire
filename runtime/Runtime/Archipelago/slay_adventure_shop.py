@@ -111,6 +111,36 @@ def remaining_for_item(s,ctx,name):
     return float('inf')
 
 
+def apply_purchase_relics(s,ctx,name,paid_before,was_free_voucher):
+    exp_np=__import__('slay_relic_expansion')
+    if paid_before>0 and exp_np.owned(s,ctx,'notepad') and not name.startswith('relic::') and not name.startswith('potion::'):
+        refund=int(paid_before*15//100)
+        if refund>0:
+            rooms_np=s.state(ctx).setdefault('rooms',{})
+            rooms_np['credit_bonus']=int(rooms_np.get('credit_bonus',0))+refund
+    eco=economy(s,ctx)
+    exp_mod=__import__('slay_relic_expansion')
+    if was_free_voucher:
+        eco['voucher_used']=True
+    elif exp_mod.owned(s,ctx,'membership_card'):
+        eco['membership_used']=True
+    if exp_mod.owned(s,ctx,'counterfeit_coin'):
+        eco['coin_bought']=int(eco.get('coin_bought',0))+1
+    if exp_mod.owned(s,ctx,'whistle_candy'):
+        exp_mod.data(s,ctx)['candy_no_shop_wins']=0
+
+
+def offer_names(s,ctx):
+    from slay_abathur_parts import enabled as assembly
+    if assembly(ctx):
+        from slay_commanders import data
+        names=list(data(s,ctx).get("ab_market",{}).get("stock",[]))
+    else:
+        names=list(s.state(ctx).get("shop_stock",[]))
+    gear=records(s,ctx).get("gear",{}).get("stock",{})
+    return list(dict.fromkeys(names+list(gear.get("relics",[]))+list(gear.get("potions",[]))))
+
+
 def install_final(s):
     # Compatibility entry point called by existing Archipelago runtime builds.
     pass
@@ -174,9 +204,17 @@ def install(s):
         return [(lang('Shop','商店'),list(ITEMS))]+rows if enabled(ctx) else rows
     s.shop_sections=sections
     old_price=s.price_for_item
+    def base_price(name,ctx,**kw):
+        if ctx is not None and isinstance(name,str) and name.startswith(("ab_part::","ab_boost::")):
+            from slay_abathur_parts import enabled as assembly, entry
+            if not assembly(ctx):
+                return old_price(name,ctx,**kw)
+            from slay_commanders import data
+            return entry(name,data(s,ctx))["price"]
+        return old_price(name,ctx,**kw)
     def shop_price(name,ctx=None,**kw):
         if ctx is not None and enabled(ctx) and name in ITEMS:return price(s,ctx,name)
-        base=old_price(name,ctx,**kw)
+        base=base_price(name,ctx,**kw)
         if ctx is not None and enabled(ctx) and s.state_ready(ctx) and name not in ITEMS and name!='shop::remove_unit':
             exp_mod=__import__('slay_relic_expansion')
             eco=economy(s,ctx)
@@ -184,12 +222,10 @@ def install(s):
             if exp_mod.owned(s,ctx,'counterfeit_coin') and not getattr(ctx,'_slay_coin_scan',False):
                 ctx._slay_coin_scan=True
                 try:
-                    stock_names=list(s.state(ctx).get('shop_stock',[]))
-                    gstock=records(s,ctx).get('gear',{}).get('stock',{})
-                    stock_names+=list(gstock.get('relics',[]))+list(gstock.get('potions',[]))
+                    stock_names=offer_names(s,ctx)
                     top=eco.get('coin_top','')
                     if not top or top not in stock_names:
-                        top=max((n for n in stock_names if n not in ITEMS and n!='shop::remove_unit'), key=lambda n: old_price(n,ctx), default='')
+                        top=max((n for n in stock_names if n not in ITEMS and n!='shop::remove_unit'), key=lambda n: base_price(n,ctx), default='')
                         eco['coin_top']=top
                 finally:
                     ctx._slay_coin_scan=False
@@ -276,10 +312,13 @@ def install(s):
                                 kept.append(n);counts[k]+=1
                         saved[group]=kept
                 st.get('rooms',{}).pop('adventure_sales',None)
+                import slay_abathur_parts as assembly
+                if assembly.enabled(ctx):
+                    from slay_meta_tech import shop_slots
+                    hold=records(s,ctx).setdefault('desktop_shop_hold',{})
+                    assembly.shelf(s,ctx,shop_slots(s,ctx,expansion(s,ctx)),hold)
                 if name==REFRESH and __import__('slay_relic_expansion').owned(s,ctx,'discount_coupon'):
-                    pool_c=[n for n in list(st.get('shop_stock',[])) if n not in ITEMS and n!='shop::remove_unit']
-                    gstock=records(s,ctx).get('gear',{}).get('stock',{})
-                    pool_c+=[n for n in list(gstock.get('relics',[]))+list(gstock.get('potions',[])) if n not in pool_c]
+                    pool_c=[n for n in offer_names(s,ctx) if n not in ITEMS and n!='shop::remove_unit']
                     rng_c=random.Random(f"{ctx.slay_config.get('run_seed')}:coupon:{d.get('floor',0)}:{st.get('shop_reroll_nonce',0)}")
                     d['coupon_items']=rng_c.sample(pool_c,min(2,len(pool_c)))
                 if name==REFRESH:
@@ -295,22 +334,7 @@ def install(s):
                                   and not economy(s,ctx).get('voucher_used') and paid_before==0)
                 success[0],message[0]=old_purchase(ctx,name,**kw)
                 if success[0] and name!='shop::remove_unit':
-                    exp_np=__import__('slay_relic_expansion')
-                    if paid_before>0 and exp_np.owned(s,ctx,'notepad') and not name.startswith('relic::') and not name.startswith('potion::'):
-                        refund=int(paid_before*15//100)
-                        if refund>0:
-                            rooms_np=s.state(ctx).setdefault('rooms',{})
-                            rooms_np['credit_bonus']=int(rooms_np.get('credit_bonus',0))+refund
-                    eco=economy(s,ctx)
-                    exp_mod=__import__('slay_relic_expansion')
-                    if was_free_voucher:
-                        eco['voucher_used']=True
-                    elif exp_mod.owned(s,ctx,'membership_card'):
-                        eco['membership_used']=True
-                    if exp_mod.owned(s,ctx,'counterfeit_coin'):
-                        eco['coin_bought']=int(eco.get('coin_bought',0))+1
-                    if exp_mod.owned(s,ctx,'whistle_candy'):
-                        exp_mod.data(s,ctx)['candy_no_shop_wins']=0
+                    apply_purchase_relics(s,ctx,name,paid_before,was_free_voucher)
             return success[0]
         ok=transaction(s,ctx,action)
         if ok and success[0] and name in (EXPAND,REFRESH):s.shop_sale_items(ctx,preserve=False)

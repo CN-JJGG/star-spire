@@ -5,6 +5,88 @@ void APSH_ProductSetLevel(int player, string id, int level) {
     TechTreeUpgradeAddLevel(player, id, level - TechTreeUpgradeCount(player, id, c_techCountCompleteOnly));
 }
 // STUKOV_VARIANT_NAMES_V1
+// Keep native cost, stock and requirements on the existing production command.
+void APSH_LegacyFace(int player, string face, string name, string tooltip, string icon) {
+    CatalogFieldValueSet(c_gameCatalogButton, face, "Name", player, name);
+    CatalogFieldValueSet(c_gameCatalogButton, face, "Tooltip", player, tooltip);
+    CatalogFieldValueSet(c_gameCatalogButton, face, "Icon", player, icon);
+}
+void APSH_LegacyProduction(int player) {
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedMarineStukov_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "SpireExperiment_TrainInfestedMarine", "Button/Name/SpireTrainPlaguebringerStrain", "Button/Tooltip/AP_SH_PlaguebringerStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-marineinfestor.dds");
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedMarine", "Button/Name/SpireTrainPlaguebringerStrain", "Button/Tooltip/AP_SH_PlaguebringerStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-marineinfestor.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedMarineStukov_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "SpireExperiment_TrainInfestedMarine", "Button/Name/SpireTrainEndlessHordeStrain", "Button/Tooltip/AP_SH_EndlessHordeStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-marinezergling.dds");
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedMarine", "Button/Name/SpireTrainEndlessHordeStrain", "Button/Tooltip/AP_SH_EndlessHordeStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-marinezergling.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_StukovCivilian_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedCivilian", "Button/Name/SpireTrainRapidGestationStrain", "Button/Tooltip/AP_SH_RapidGestationStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-civilianswarmhost.dds");
+        APSH_LegacyFace(player, "AP_SH_ProductTrain_StukovCivilian", "Button/Name/SpireTrainRapidGestationStrain", "Button/Tooltip/AP_SH_RapidGestationStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-civilianswarmhost.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_StukovCivilian_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedCivilian", "Button/Name/SpireTrainRelentlessSwarmStrain", "Button/Tooltip/AP_SH_RelentlessSwarmStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-civilianbroodlord.dds");
+        APSH_LegacyFace(player, "AP_SH_ProductTrain_StukovCivilian", "Button/Name/SpireTrainRelentlessSwarmStrain", "Button/Tooltip/AP_SH_RelentlessSwarmStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-civilianbroodlord.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedReaper_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedReaper", "Button/Name/SpireTrainBioShrapnelStrain", "Button/Tooltip/AP_SH_BioShrapnelStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-reaperbaneling.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedReaper_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedReaper", "Button/Name/SpireTrainSepticInfectionStrain", "Button/Tooltip/AP_SH_SepticInfectionStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-reaperroach.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedMarauder_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireTrainKineticMitosisStrain", "Button/Tooltip/AP_SH_KineticMitosisStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-marauderswarmhost.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedMarauder_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireTrainVileStrain", "Button/Tooltip/AP_SH_VileStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-marauderinfestor.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedAbomination_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireTrainTorrasqueStrain", "Button/Tooltip/AP_SH_TorrasqueStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-aberrationultralisk.dds");
+        APSH_LegacyFace(player, "AP_SH_InfestedAbomination", "Button/Name/SpireTrainTorrasqueStrain", "Button/Tooltip/AP_SH_TorrasqueStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-aberrationultralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedAbomination_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireTrainAbominationStrain", "Button/Tooltip/AP_SH_AbominationStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-aberrationviper.dds");
+        APSH_LegacyFace(player, "AP_SH_InfestedAbomination", "Button/Name/SpireTrainAbominationStrain", "Button/Tooltip/AP_SH_AbominationStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-aberrationviper.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedVulture_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedVulture", "Button/Name/SpireTrainCerberusStrain", "Button/Tooltip/AP_SH_CerberusStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-vulturewidowmine.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedVulture_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedVulture", "Button/Name/SpireTrainScavengerStrain", "Button/Tooltip/AP_SH_ScavengerStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-vultureraven.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedDiamondback_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedDiamondback", "Button/Name/SpireTrainFungalAmmunition", "Button/Tooltip/AP_SH_FungalAmmunition", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-diamondbackinfestor.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedDiamondback_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedDiamondback", "Button/Name/SpireTrainSiphoningBulwarkStrain", "Button/Tooltip/AP_SH_SiphoningBulwarkStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-diamondbackimmortal.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedRaven_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedRaven", "Button/Name/SpireTrainUraniumCoreStrain", "Button/Tooltip/AP_SH_UraniumCoreStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-ravensciencevessel.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedRaven_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedRaven", "Button/Name/SpireTrainHunterSeekerStrain", "Button/Tooltip/AP_SH_HunterSeekerStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-ravencyclone.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedLiberator_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedLiberator", "Button/Name/SpireTrainVaporDischargeStrain", "Button/Tooltip/AP_SH_VaporDischargeStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-liberatorviper.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedLiberator_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedLiberator", "Button/Name/SpireTrainBateriumSyndicateStrain", "Button/Tooltip/AP_SH_BateriumSyndicateStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-liberatorviking.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_NovaInfestedBanshee_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_TrainInfestedBanshee", "Button/Name/SpireTrainPhantasmalStrain", "Button/Tooltip/AP_SH_PhantasmalStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-bansheeghost.dds");
+        APSH_LegacyFace(player, "AP_SIBanshee", "Button/Name/SpireTrainPhantasmalStrain", "Button/Tooltip/AP_SH_PhantasmalStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-bansheeghost.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_NovaInfestedBanshee_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_TrainInfestedBanshee", "Button/Name/SpireTrainPestilenceStrain", "Button/Tooltip/AP_SH_PestilenceStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-bansheeinfestor.dds");
+        APSH_LegacyFace(player, "AP_SIBanshee", "Button/Name/SpireTrainPestilenceStrain", "Button/Tooltip/AP_SH_PestilenceStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-graft-bansheeinfestor.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedBattlecruiser_1", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedBattlecruiser", "Button/Name/SpireTrainMobileFortressStrain", "Button/Tooltip/AP_SH_MobileFortressStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-battlecruiser_hercules.dds");
+    }
+    if (TechTreeUpgradeCount(player, "AP_SH_VariantName_InfestedBattlecruiser_2", c_techCountCompleteOnly) > 0) {
+        APSH_LegacyFace(player, "AP_SH_SpawnInfestedBattlecruiser", "Button/Name/SpireTrainScattershotStrain", "Button/Tooltip/AP_SH_ScattershotStrain", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-battlecruiser_mutalisk.dds");
+    }
+}
 void APSH_ProductApplyVariantNames(int player) {
     int state;
     state = 0;
@@ -326,7 +408,9 @@ bool APSH_ProductsConfig_Func(bool testConds, bool runActions) {
         level = MinI(1, values[12]);
         g_apshProductCounts[player][12] = level;
         APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_InfestedHERC", level);
-        TechTreeUnitAllow(player, "AP_SH_InfestedHERC", level > 0);
+        // The Infestor trains a cocoon which must itself be allowed to hatch.
+        // Barracks production still requires ProductUnlock_InfestedHERC.
+        TechTreeUnitAllow(player, "AP_SH_InfestedHERC", level > 0 || values[101] > 0);
         level = MinI(1, values[13]);
         g_apshProductCounts[player][13] = level;
         APSH_ProductSetLevel(player, "AP_SH_ProductUnlock_StukovInfestedSiegeTank", level);
@@ -921,15 +1005,16 @@ bool APSH_ProductsConfig_Func(bool testConds, bool runActions) {
         TechTreeUnitAllow(player, "AP_SH_SIFactoryTechLab", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SITechLab", c_techCountCompleteOnly) > 0);
         TechTreeUnitAllow(player, "AP_SH_SIStarportTechLab", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_SITechLab", c_techCountCompleteOnly) > 0);
         TechTreeUnitAllow(player, "AP_SH_SIPerditionTurretUnderground", TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedPerditionTurret", c_techCountCompleteOnly) > 0);
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 0), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_TheUndying", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 1), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedFirebat", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 2), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_Ravager", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 0), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_TheUndying", c_techCountCompleteOnly) > 0);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 1), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedFirebat", c_techCountCompleteOnly) > 0);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 2), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_Ravager", c_techCountCompleteOnly) > 0);
         TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 3), false);
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 4), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledInfestor", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 5), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledMutalisk", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 6), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
-        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 7), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_QueenMP", c_techCountCompleteOnly) > 0 && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 4), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledInfestor", c_techCountCompleteOnly) > 0);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 5), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_EnthralledMutalisk", c_techCountCompleteOnly) > 0);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 6), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", c_techCountCompleteOnly) > 0);
+        TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 7), TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_QueenMP", c_techCountCompleteOnly) > 0);
         APSH_ProductApplyVariantNames(player);
+        APSH_LegacyProduction(player);
         player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, player);
     }
     return true;

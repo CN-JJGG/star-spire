@@ -7,6 +7,9 @@ from slay_expedition import DIFFICULTY_ACT_TITLES as ACT_TITLES
 
 def validate_new_commander(commander):
     root = Path(os.environ.get("SLAY_PORTABLE_ROOT") or Path(__file__).resolve().parents[2])
+    if commander == "abathur":
+        from slay_abathur import check_unlock
+        check_unlock(root)
     if commander == "dehaka" or (commander == "stukov" and not (root / "Config/stukov_lab_unlock.json").is_file()):
         raise ValueError("该指挥官仅供预览，暂未开放新建旅程。")
 

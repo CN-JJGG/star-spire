@@ -4,6 +4,7 @@ import { Hud } from "../screens/route/Hud";
 import { useEffect } from "react";
 import { useAudio } from "../audio";
 import { openWiki } from "../screens/console/wiki";
+import { openConsole } from "../screens/console";
 
 /** 把 route 帧的 race 交给音频层（只认三个合法阵营，其余取值忽略）。 */
 function setRaceFromFrame(audio: ReturnType<typeof useAudio>, frame: unknown) {
@@ -37,7 +38,7 @@ export function SessionChrome() {
   const screen = (match?.[2] ?? "") as ScreenName;
   // 星图与事件屏自己渲染这两条，避免重复
   const showChrome = !!run && !!frame && screen !== "route" && screen !== "story";
-  const onConsole = () => navigate(`/session/${run}/console`);
+  const onConsole = openConsole;
   const onSettings = () => navigate("/settings");
   const openMenu = useJourneyMenu({ journey: frame ?? undefined, onConsole, onSettings, shortcut: showChrome && screen !== "setup" });
   if (!showChrome || !frame) return null;

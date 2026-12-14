@@ -15,7 +15,13 @@ HERO_LEVEL_CAP = 150
 LAB_REPLACED_ABILITIES = {"AP_SH_DevastatingShot", "AP_SH_AssimilationStrike"}
 LAB_CAPACITY_ITEM = "slay_stukov_hero::InfestedDominance"
 LAB_CAPACITY_QUALITY = 9
+SAMPLE_GRANT_ITEM = "slay_stukov_hero::K5TwoDrones"
 LAB_PASSIVES = {
+    SAMPLE_GRANT_ITEM: (
+        "Sample Grant", "样本补助",
+        "Requires level 35. Each victory grants 1 extra raw sample per enemy race. Does not add Protoss research choices.",
+        "需要斯托科夫达到 35 级。每次胜利时，每个敌对种族额外提供 1 份原始样本。星灵研究次数不变。",
+    ),
     "slay_stukov_hero::K5Mend": (
         "Graft Plating", "嫁接护甲",
         "Grafted marines, siege tanks and karaks gain 1 Armor.",
@@ -101,7 +107,11 @@ def stock_offers(s,ctx,cycle=None,reroll_nonce=None,previous=(),keep=(),exclude=
 
 def native_command(s, ctx, mid):
     from slay_run_options import disabled_items
+    from slay_stukov_lab import enabled as lab_enabled
     disabled = set(disabled_items(s, ctx))
+    # The lab settles this talent with victory rewards. Bit 16 is legacy only.
+    if lab_enabled(ctx):
+        disabled.add(SAMPLE_GRANT_ITEM)
     counts = s._logic_owned_item_counts(ctx)
     # The first bit enables the commander army/HUD runtime. Only the second
     # bit enables deployment of the starting hero.
@@ -109,9 +119,10 @@ def native_command(s, ctx, mid):
     owned = enabled and STUKOV_HERO_UNLOCK not in disabled and counts.get(STUKOV_HERO_UNLOCK, 0) > 0
     from slay_commanders import kerrigan_build
     level,points,_=kerrigan_build(s,ctx,'stukov') if owned else (0,[0]*6,0)
-    abilities = [name for name, row in specs().items() if row['kind'] == 'ability']
-    mask = sum(1 << i for i, name in enumerate(abilities)
-               if name not in disabled and counts.get(name, 0) > 0 and not replaced_in_lab(ctx, specs()[name]))
+    # Protocol bits are stable. Bit 9 was retired with Stukov's duplicate Overlord talent.
+    mask = sum(1 << row['bit'] for name, row in specs().items()
+               if row['kind'] == 'ability' and name not in disabled
+               and counts.get(name, 0) > 0 and not replaced_in_lab(ctx, row))
     return '?SlayStukovHero ' + ' '.join(map(str, (enabled, int(owned), min(HERO_LEVEL_CAP, level) if owned else 0, mask if owned else 0,*points)))
 
 

@@ -62,22 +62,59 @@ bool SpireLarvaCapture_Func(bool testConds, bool runActions) {
 
 bool SpireZerglingWorkerPair_Func(bool testConds, bool runActions) {
     unit worker;
-    unit twin;
+    unit twin = null;
+    unit egg;
+    unit producer;
+    unit target = null;
+    point destination = null;
+    string kind;
+    string harvest = "AP_SCVHarvest";
     int i = 0;
     int count;
     if (!runActions) { return true; }
     worker = EventUnitCreatedUnit();
-    if (worker == null || UnitGetType(worker) != "SpireExperiment_SEInfestedSCVZergling") { return true; }
-    UnitCreate(1, "SpireExperiment_SEInfestedSCVZergling", c_unitCreateIgnoreBirth,
-        UnitGetOwner(worker), UnitGetPosition(worker), UnitGetFacing(worker));
-    twin = UnitLastCreated();
-    // The cocoon issues the actual gather/move orders to its trained worker.
-    // Copy that queue once, after rally resolution, without overriding player orders.
-    if (twin == null || twin == worker) { return true; }
-    if (UnitOrderCount(worker) == 0) { Wait(0.0625, c_timeGame); }
-    if (!UnitIsAlive(worker) || !UnitIsAlive(twin) || UnitGetOwner(twin) != UnitGetOwner(worker) ||
+    if (worker == null) { return true; }
+    kind = UnitGetType(worker);
+    if (kind != "AP_SISCV" && kind != "AP_SH_InfestedSCV" &&
+        kind != "SpireExperiment_SEInfestedSCVLarva" && kind != "SpireExperiment_SEInfestedSCVZergling") { return true; }
+    // Read the cocoon before KillOnFinish removes it. A manual rally takes precedence.
+    egg = UnitGetOriginalCaster(worker);
+    if (egg == null) { egg = EventUnit(); }
+    if (egg != null) {
+        producer = UnitGetOriginalCaster(egg);
+        if (UnitRallyPointCount(egg) > 0 && UnitRallyPointTargetCount(egg, 1) > 0) {
+            target = UnitRallyPointTargetUnit(egg, 1, 1);
+            destination = UnitRallyPointTargetPoint(egg, 1, 1);
+        }
+        if (target == null && destination == null && producer != null &&
+            UnitGetType(producer) == "AP_SH_SICommandCenter" && UnitRallyPointCount(producer) > 0) {
+            i = UnitRallyPoint(producer, worker);
+            if (i < 1 || i > UnitRallyPointCount(producer)) { i = 1; }
+            if (UnitRallyPointTargetCount(producer, i) > 0) {
+                target = UnitRallyPointTargetUnit(producer, i, 1);
+                destination = UnitRallyPointTargetPoint(producer, i, 1);
+            }
+        }
+    }
+    if (kind == "SpireExperiment_SEInfestedSCVZergling") {
+        UnitCreate(1, kind, c_unitCreateIgnoreBirth, UnitGetOwner(worker), UnitGetPosition(worker), UnitGetFacing(worker));
+        twin = UnitLastCreated();
+    }
+    Wait(0.0625, c_timeGame);
+    if (!UnitIsAlive(worker)) { return true; }
+    if (UnitOrderCount(worker) == 0) {
+        if (target != null && UnitIsAlive(target) && UnitFilterMatch(target, UnitGetOwner(worker), UnitFilterStr("HarvestableResource;-"))) {
+            if (kind == "SpireExperiment_SEInfestedSCVLarva") { harvest = "SpireExperiment_SESCVHarvest2"; }
+            UnitIssueOrder(worker, OrderTargetingUnit(AbilityCommand(harvest, 0), target), c_orderQueueReplace);
+        }
+        else if (destination != null) {
+            UnitIssueOrder(worker, OrderTargetingPoint(AbilityCommand("move", 0), destination), c_orderQueueReplace);
+        }
+    }
+    if (twin == null || twin == worker || !UnitIsAlive(twin) || UnitGetOwner(twin) != UnitGetOwner(worker) ||
         UnitOrderCount(twin) != 0) { return true; }
     count = UnitOrderCount(worker);
+    i = 0;
     while (i < count) {
         UnitIssueOrder(twin, UnitOrder(worker, i), c_orderQueueAddToEnd);
         i += 1;

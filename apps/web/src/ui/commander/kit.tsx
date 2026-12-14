@@ -8,7 +8,7 @@ import { highlightDescription } from "../textHighlights";
  * 造型语言由同一处注入的 data-race 决定（见 styles/commander.css 的 [data-race] 三块）。
  */
 import { Tooltip } from "@fluentui/react-components";
-import { cloneElement, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react";
+import { cloneElement, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { deck, type ClickCue } from "../../audio";
 import { CommanderModel, commanderModelStill } from "../../stage3d/CommanderModel";
@@ -28,6 +28,7 @@ const RACE: Record<string, "terran" | "protoss" | "zerg"> = {
   raynor: "terran",
   mengsk: "terran",
   artanis: "protoss",
+  abathur: "zerg",
   kerrigan: "zerg",
   stukov: "zerg",
   dehaka: "zerg",
@@ -169,6 +170,7 @@ export function CommanderScreen({
   return (
     <div
       className="ck-scope ck-screen"
+      onScrollCapture={markCardScroll}
       data-race={raceOf(id)}
       data-commander={id}
       data-screen={dataScreen}
@@ -268,6 +270,15 @@ export interface CardProps {
 }
 
 /** 卡片：底板 + 细边 + 可选左侧色条。 */
+// Scroll capture is passive in practice (scroll cannot be cancelled). No layout reads.
+let lastCardScroll = -Infinity;
+function markCardScroll() {
+  lastCardScroll = performance.now();
+}
+function cardsScrolling() {
+  return performance.now() - lastCardScroll < 100;
+}
+
 export function Card({ children, stripe, tone, interactive, selected, disabled, hoverSound = "Hover", className, style }: CardProps) {
   return (
     <div
@@ -278,7 +289,7 @@ export function Card({ children, stripe, tone, interactive, selected, disabled, 
       data-selected={selected ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
       style={vars({ "--ck-stripe": stripe, ...(style ?? {}) })}
-      onMouseEnter={hoverSound ? () => deck.click(hoverSound) : undefined}
+      onMouseEnter={hoverSound ? () => { if (!cardsScrolling()) deck.click(hoverSound); } : undefined}
     >
       {children}
     </div>
@@ -495,7 +506,31 @@ export function HoverTip({
     const above = r.top > 200;
     setPos({ left: r.left + r.width / 2, top: above ? r.top - 10 : r.bottom + 10, place: above ? "above" : "below" });
   };
-  const hide = () => setPos(null);
+  // Only the hovered card watches scrolling. Wait for the wheel to settle
+  // before measuring a clipped title or positioning a portal over a moving card.
+  const timer = useRef<number | undefined>(undefined);
+  const hide = () => {
+    window.clearTimeout(timer.current);
+    setPos(null);
+  };
+  const enter = () => {
+    window.clearTimeout(timer.current);
+    if (cardsScrolling()) timer.current = window.setTimeout(enter, 110);
+    else show();
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!pos) return;
+    const el = ref.current;
+    const move = (event: Event) => {
+      if (!(event.target instanceof Element) || !el || !event.target.contains(el)) return;
+      markCardScroll();
+      hide();
+      if (el.matches(":hover")) enter();
+    };
+    document.addEventListener("scroll", move, true);
+    return () => document.removeEventListener("scroll", move, true);
+  }, [pos]);
   const child = children as ReactElement<{
     ref?: Ref<HTMLElement>;
     onMouseEnter?: () => void;
@@ -505,7 +540,7 @@ export function HoverTip({
   }>;
   return (
     <>
-      {cloneElement(child, { ref, onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide })}
+      {cloneElement(child, { ref, onMouseEnter: enter, onMouseLeave: hide, onFocus: show, onBlur: hide })}
       {pos
         ? createPortal(
             <div

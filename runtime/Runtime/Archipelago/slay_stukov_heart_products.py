@@ -13,7 +13,10 @@ import json
 ROOT = Path(__file__).resolve().parent
 TRACK = 'Infested Terran'
 COMMAND = '?SlayStukovHeartProducts'
-RETIRED_PRODUCTS = frozenset(('stukov_heart::mercenary::BrocktheHERC',
+QUEEN_CONTRACT = 'stukov_heart::mercenary::QueenMP'
+BROOD_QUEEN = 'Brood Queen'
+RETIRED_PRODUCTS = frozenset((QUEEN_CONTRACT,
+                              'stukov_heart::mercenary::BrocktheHERC',
                               'stukov_heart::mercenary::ZaGara',
                               'stukov_heart::unit::InfestedPerditionTurret',
                               'stukov_heart::unit::ScourgeNest'))
@@ -46,7 +49,8 @@ def specs():
     ):
         for track in ('weapons', 'armor'):
             key = f'stukov_heart::upgrade::{family}_{track}'
-            related = dict.fromkeys([*rows[key]['related_units'], *units])
+            related = dict.fromkeys(BROOD_QUEEN if name == QUEEN_CONTRACT else name
+                                    for name in (*rows[key]['related_units'], *units))
             rows[key] = dict(rows[key], related_units=list(related))
     for tech,unit in EVOLUTION_PRODUCTS.items():
         rows[tech] = dict(rows[tech], shop_hidden=True, reward_eligible=False,
@@ -79,9 +83,22 @@ def retire_owned_state(s, ctx):
     """Remove retired standalone products from the established save fields."""
     state = s.state(ctx)
     changed = False
+    # Keep the AP license, even if the old save only owned the mercenary.
+    def replace_contract(items):
+        result = []
+        for item in items:
+            if item == QUEEN_CONTRACT:
+                item = BROOD_QUEEN
+            if item in RETIRED_PRODUCTS or (item == BROOD_QUEEN and item in result):
+                continue
+            result.append(item)
+        return result
+
     for key in ('purchases', 'shop_cycle_purchases'):
         entries = state.get(key, {})
         if isinstance(entries, dict):
+            if entries.get(QUEEN_CONTRACT, 0):
+                entries[BROOD_QUEEN] = 1
             for name in RETIRED_PRODUCTS:
                 if name in entries:
                     entries.pop(name)
@@ -89,7 +106,7 @@ def retire_owned_state(s, ctx):
     for key in ('shop_stock', 'shop_sale_items'):
         entries = state.get(key)
         if isinstance(entries, list):
-            kept = [name for name in entries if name not in RETIRED_PRODUCTS]
+            kept = replace_contract(entries)
             if kept != entries:
                 state[key] = kept
                 changed = True
@@ -97,7 +114,7 @@ def retire_owned_state(s, ctx):
     if isinstance(rooms, dict):
         for key, entries in rooms.get('offers', {}).items():
             if isinstance(entries, list):
-                kept = [name for name in entries if name not in RETIRED_PRODUCTS]
+                kept = replace_contract(entries)
                 if kept != entries:
                     rooms['offers'][key] = kept
                     changed = True
@@ -105,7 +122,7 @@ def retire_owned_state(s, ctx):
         if isinstance(expedition, dict):
             entries = expedition.get('awarded')
             if isinstance(entries, list):
-                kept = [name for name in entries if name not in RETIRED_PRODUCTS]
+                kept = replace_contract(entries)
                 if kept != entries:
                     expedition['awarded'] = kept
                     changed = True
@@ -115,14 +132,14 @@ def retire_owned_state(s, ctx):
                 if isinstance(plan, dict):
                     for key, reward in list(plan.items()):
                         if isinstance(reward, str) and reward in RETIRED_PRODUCTS:
-                            plan[key] = {'kind': 'credits', 'amount': 0, 'retired_product': reward}
+                            plan[key] = BROOD_QUEEN if reward == QUEEN_CONTRACT else {'kind': 'credits', 'amount': 0, 'retired_product': reward}
                             changed = True
             for options in expedition.get('gifts', {}).values():
                 if not isinstance(options, list):
                     continue
                 for option in options:
                     if isinstance(option, dict) and isinstance(option.get('items'), list):
-                        kept = [name for name in option['items'] if name not in RETIRED_PRODUCTS]
+                        kept = replace_contract(option['items'])
                         if kept != option['items']:
                             option['items'] = kept
                             changed = True
@@ -177,7 +194,11 @@ def product_levels(owned, *, disabled=(), config=None, legacy_strains=None):
     equipped = None if legacy_strains is None else set(legacy_strains)
     for name in catalog()['protocol_order']:
         row = specs()[name]
-        if name in lab_strains:
+        if name == QUEEN_CONTRACT:
+            # Preserve the slot number in both native permission packets.
+            result.append(int(selected and BROOD_QUEEN not in blocked and name not in blocked
+                              and bool(owned.get(BROOD_QUEEN) or owned.get(name))))
+        elif name in lab_strains:
             result.append(int(name in equipped) if equipped is not None
                           else int(name not in blocked and owned.get(name, 0) > 0))
         elif (not selected or hidden_for_config(config,name) or row.get('retired_production')
@@ -241,7 +262,7 @@ def construction_flags(s, ctx):
         config=getattr(ctx, 'slay_config', {})))
 
 
-MERCENARY_PERMISSION_NAMES = ('stukov_heart::mercenary::TheUndying', 'stukov_heart::mercenary::InfestedFirebat', 'stukov_heart::mercenary::Ravager', None, 'stukov_heart::mercenary::EnthralledInfestor', 'stukov_heart::mercenary::EnthralledMutalisk', 'stukov_heart::mercenary::InfestedColonistTransportNova', 'stukov_heart::mercenary::QueenMP')
+MERCENARY_PERMISSION_NAMES = ('stukov_heart::mercenary::TheUndying', 'stukov_heart::mercenary::InfestedFirebat', 'stukov_heart::mercenary::Ravager', None, 'stukov_heart::mercenary::EnthralledInfestor', 'stukov_heart::mercenary::EnthralledMutalisk', 'stukov_heart::mercenary::InfestedColonistTransportNova', QUEEN_CONTRACT)
 
 def construction_packet(s, ctx):
     # Commander selection is independent of disabling its starting relic.
@@ -253,7 +274,8 @@ def construction_packet(s, ctx):
 
 def related_product_names(s, unit):
     """The actual detail grid also needs local products without an AP code."""
-    if retired_product(unit) or unit not in specs() or specs()[unit]['kind'] not in ('unit','worker','defense','mercenary'):
+    if unit != BROOD_QUEEN and (retired_product(unit) or specs().get(unit, {}).get('kind')
+                                not in ('unit', 'worker', 'defense', 'mercenary')):
         return ()
     import slay_balance as balance
     return tuple(name for name in s._item_table() if name != unit
@@ -672,6 +694,8 @@ def install(s):
     old_counts = s._logic_owned_item_counts
     def owned_counts(ctx):
         counts = old_counts(ctx).copy()
+        if counts.get(QUEEN_CONTRACT) and commander_selected(getattr(ctx, 'slay_config', {})):
+            counts[BROOD_QUEEN] = 1
         for name in RETIRED_PRODUCTS:counts.pop(name, None)
         if commander_selected(getattr(ctx,'slay_config',{})):
             for name,alias in EVOLUTION_PRODUCTS.items():

@@ -220,6 +220,7 @@ export type Action =
   | Close | Refresh | SetFreeSelect | SavePrompt | SaveSlot | Console | Sector | EventDetail
   | Effects | Stored | Collect | Reward | PrimalClose | PrimalOpen | PrimalEdit
   | MengskFiscal | MengskPolicy | MengskSlider | MengskSlot
+  | { action: "abathur_save"; slot: string; plan: import("../ui/assembly").Plan | null; receipt: string }
   | Facility | FacilityBuy | Allocate | BountyAccept | BountyCancel | BountyRefresh
   | DeveloperShop | DeveloperBuy | Shop | ShopBuy | LockTech | RerollShop | ShopService
   | Inventory | UseMaterial | DiscardMaterial | DeveloperPlay | StartDeveloperEvent

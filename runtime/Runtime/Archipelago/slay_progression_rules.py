@@ -71,12 +71,25 @@ def initialize_opening(s,ctx):
     if 'opening_three_units_processed' in rooms:return
     # Existing runs keep their inventory; this option is an opening gift.
     fresh=not s.state(ctx).get('chosen') and not rooms.get('completed') and not rooms.get('expedition',{}).get('awarded')
-    selected=__import__('slay_expedition').enabled(ctx) or ctx.slay_config.get('adventure_start_three_units',False)
+    all_units=ctx.slay_config.get("developer_all_units") is True
+    selected=all_units or __import__('slay_expedition').enabled(ctx) or ctx.slay_config.get('adventure_start_three_units',False)
     rooms['opening_three_units_processed']=bool(fresh and selected)
     if fresh and selected:
         from slay_features import award
         counts=s._logic_owned_item_counts(ctx)
-        award(s,ctx,[n for n in OPENING_UNITS if not counts.get(n,0)])
+        names=OPENING_UNITS
+        if all_units:
+            from slay_balance import unit, removed
+            from slay_commanders import BUILDING_TECH
+            from worlds.sc2.item.item_tables import key_item_table
+            from BaseClasses import ItemClassification
+            races=set(ctx.slay_config.get("races", ()))
+            names=sorted(n for n,item in s._item_table().items()
+                         if item.code is not None and n not in key_item_table
+                         and not item.classification & ItemClassification.trap
+                         and item.race.name.lower() in races and n not in BUILDING_TECH and not removed(n)
+                         and (unit(s,n) or n in s.DEFENSIVE_STRUCTURE_ITEMS or n in s.DETECTOR_ITEMS))
+        award(s,ctx,[n for n in names if not counts.get(n,0)])
     s._persist_state(ctx)
 
 def general_boon_qualities():

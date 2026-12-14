@@ -100,6 +100,7 @@
         <AbilArray Link="SpireExperiment_WildRosterTrain"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankImmortal">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankImmortal"/>
         <DeathRevealRadius value="3"/>
         <Race value="InfT"/>
         <Mob value="Campaign"/>
@@ -140,6 +141,10 @@
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankSiege3"/>
         <BehaviorArray Link="SpireExperiment_SEEmergencyShieldController"/>
         <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankImmortal" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
             <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
@@ -149,6 +154,14 @@
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
             <LayoutButtons Face="SiegeMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankSiege3,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankImmortal" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -168,6 +181,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankImmortalSieged">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankImmortal"/>
         <DeathRevealRadius value="3"/>
         <Facing value="45"/>
         <Race value="InfT"/>
@@ -206,6 +220,10 @@
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankUnsiege4"/>
         <BehaviorArray Link="SpireExperiment_SEHardenedShield"/>
         <WeaponArray Link="SpireExperiment_SECrucioShockCannonSiegeTankImmortal" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -214,6 +232,14 @@
             <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
             <LayoutButtons Face="Unsiege" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankUnsiege4,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankImmortal" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -243,6 +269,7 @@
         <HotkeyAlias value="SpireExperiment_SEInfestedSiegeTankImmortal"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedKarakAdept">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedKarakAdept"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -354,12 +381,13 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineZealot">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineZealot"/>
         <DeathRevealRadius value="3"/>
         <Mob value="Campaign"/>
         <FlagArray index="PreventDestroy" value="1"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -418,8 +446,10 @@
             <ChanceArray index="Idle" value="33"/>
             <ChanceArray index="Turn" value="33"/>
         </Fidget>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineZealotBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineZealot"/>
         <Name value="Unit/Name/SpireExperiment_SEInfestedMarineZealot"/>
         <DeathRevealRadius value="3"/>
         <ReviveType value="SpireExperiment_SEInfestedMarineZealot"/>
@@ -429,7 +459,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -475,6 +505,7 @@
         <SelectAlias value="SpireExperiment_SEInfestedMarineZealot"/>
         <SubgroupAlias value="SpireExperiment_SEInfestedMarineZealot"/>
         <AIEvaluateAlias value="SpireExperiment_SEInfestedMarineZealot"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SELocustCrucio">
         <DeathRevealRadius value="3"/>
@@ -538,6 +569,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankSwarmHost">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
         <DeathRevealRadius value="3"/>
         <Race value="InfT"/>
         <Mob value="Campaign"/>
@@ -577,6 +609,10 @@
         <AbilArray Link="attack"/>
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankSwarmHostSiege"/>
         <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankSwarmHost" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
             <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
@@ -586,6 +622,14 @@
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
             <LayoutButtons Face="SiegeMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankSwarmHostSiege,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankSwarmHost" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -605,6 +649,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankSwarmHostSieged">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
         <DeathRevealRadius value="3"/>
         <Facing value="45"/>
         <Race value="InfT"/>
@@ -642,6 +687,10 @@
         <AbilArray Link="attack"/>
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankUnsiege2"/>
         <WeaponArray Link="SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -650,6 +699,14 @@
             <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
             <LayoutButtons Face="Unsiege" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankUnsiege2,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankSwarmHost" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>

@@ -7,11 +7,12 @@ import {coopLamps} from './coop-rig.js';
 import {coopSurface} from './coop-surface.js';
 import {attachBounce,attachModelAO} from './model-lighting.js';
 import {fitCamera} from './fit-camera.js';
-const commanders=new Set(['raynor','kerrigan','artanis','mengsk','stukov','dehaka']);
-const order=['raynor','kerrigan','artanis','mengsk','stukov','dehaka'];
+const commanders=new Set(['raynor','kerrigan','artanis','mengsk','stukov','dehaka','abathur']);
+const order=['raynor','kerrigan','artanis','mengsk','stukov','dehaka','abathur'];
 // Center and width on the reference 192px square full-body frame, in pixels.
 // Headwear, armor and wing tips can extend past the tighter cuts.
 const portraits={
+    abathur: {avatar:[86,69,78], bust:[90,78,120]},
     raynor:  {avatar:[90,42,62], bust:[96,60,113]},
     kerrigan:{avatar:[83,74,53], bust:[89,85,99]},
     artanis: {avatar:[96,59,85], bust:[96,69,112]},
@@ -26,7 +27,7 @@ async function fetchFile(path, signal) {
     return response;
 }
 
-async function loadActor(id, signal, renderer, framing, yieldPreload) {
+async function loadActor(id, signal, renderer, framing, yieldPreload, compact) {
     const [meta, skin, settings, frame, ao] = await Promise.all([
         fetchFile(id+'.json',signal).then(r=>r.json()),
         fetchFile(id+'.skin.gz',signal).then(r=>r.headers.get('content-encoding')?.includes('gzip')
@@ -152,6 +153,8 @@ async function loadActor(id, signal, renderer, framing, yieldPreload) {
         if(offset!==skin.byteLength)throw Error('模型数据长度错误');
         const updateEmitters=[];
         for(const emitter of settings.particles||[]){
+            // Lobby fog overwhelms the transparent, close-cropped portraits.
+            if(compact && id==='abathur')continue;
             updateEmitters.push(await attachParticles(emitter,bones[emitter.bone],root,texture,geometry,materials));
         }
         function pose(t){
@@ -272,7 +275,7 @@ export function start(canvas,host,{compact=false}={}) {
         entry.promise=(async()=>{
             try{
                 const yieldPreload=background?()=>latest?.id===id?undefined:wait(0):null;
-                const actor=await loadActor(id,cycle.signal,renderer,framing,yieldPreload);
+                const actor=await loadActor(id,cycle.signal,renderer,framing,yieldPreload,compact);
                 if(background&&latest?.id!==id)await idle();
                 if(gen!==generation||released){actor.dispose();throw Error('舞台已释放');}
                 if(!compact)await warm(actor);

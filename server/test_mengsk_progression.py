@@ -17,6 +17,15 @@ import slay_run_options
 
 
 class Policies(unittest.TestCase):
+    def test_shock_division_morph_ignores_price_differences(self):
+        from xml.etree import ElementTree as ET
+        data = ET.parse(runtime / 'SlayMengskStatecraft.xml')
+        for key in ('AP_SiegeModeMengsk', 'AP_UnsiegeMengsk'):
+            morph = data.find(f"CAbilMorph[@id='{key}']")
+            self.assertEqual(morph.find("Flags[@index='IgnoreUnitCost']").get("value"), '1')
+            self.assertIsNone(morph.find('Cost'))
+
+
     def setUp(self):
         self.path = []
         self.won = set()

@@ -183,3 +183,9 @@
   cursor: pointer;
 }
 
+
+.sh-body[data-assembly] .sh-shelf {container-type:inline-size}
+@container (min-width: 950px) {
+  .sh-body[data-assembly] .sh-tech-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sh-body[data-assembly] .sh-tech-grid .ck-mono .ck-offer-name {min-block-size:1.5em}
+}

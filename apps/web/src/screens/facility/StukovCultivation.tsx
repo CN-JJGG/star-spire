@@ -33,7 +33,7 @@ export function StukovCultivation({ frame, selected, running, onAction, onOpenHo
   return (
     <Stack>
       <SectionHeader title="样本培育" right={`${canCultivate} 种可培育`}
-        sub="通关获得原始样本。在这里培育供体样本，然后到嫁接配置装配。" />
+        sub={frame.freeGrafts ? "自由嫁接可直接装配。此处仍为普通库存，培育会消耗原始样本。" : "每个敌对种族提供的原始样本，普通战斗 2 份、高危战斗 3 份、首领战斗 4 份。「样本补助」生效时每个种族再加 1 份。"} />
       <Tabs className="sk-lab-filter" ariaLabel="供体种族" value={race} onChange={setRace} items={RACE_TABS} />
       {samples.length === 0 && <EmptyState text="没有匹配该种族的供体。" />}
       <Grid min={270}>

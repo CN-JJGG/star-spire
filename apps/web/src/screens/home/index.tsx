@@ -11,7 +11,9 @@ import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-import { useDisplay } from "../settings/display";
+import { gesture, useDisplay } from "../settings/display";
+import { openConsole } from "../console";
+import { overlay } from "../../ui/overlay";
 import { motion } from "../../ui/anim";
 import { OrbitPlanet } from "../../ui/OrbitPlanet";
 import "./home.css";
@@ -152,14 +154,21 @@ export default function HomeScreen() {
   // HomeMenu.cs:39-41 —— Esc 只把子页退回主菜单
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || page === "home") return;
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.isComposing || overlay.size) return;
+      const key = gesture(event);
+      if (key === display.keys.console_hotkey) {
+        event.preventDefault();
+        openConsole();
+        return;
+      }
+      if ((key !== "escape" && key !== display.keys.menu_hotkey) || page === "home") return;
       event.preventDefault();
       setPage("home");
       focusMenu();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [page, focusMenu]);
+  }, [page, focusMenu, display.keys]);
 
   // HomeMenu.cs:110-111 —— SwitchPanel 先把说明滚回顶部
   useEffect(() => {

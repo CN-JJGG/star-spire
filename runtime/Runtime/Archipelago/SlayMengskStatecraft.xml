@@ -1,5 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Catalog>
+    <!-- Match AP_SiegeMode / AP_Unsiege. Discounts change production only.
+         The transportable siege variant already ignores unit costs. -->
+    <CAbilMorph id="AP_SiegeModeMengsk">
+        <Flags index="IgnoreUnitCost" value="1" />
+    </CAbilMorph>
+    <CAbilMorph id="AP_UnsiegeMengsk">
+        <Flags index="IgnoreUnitCost" value="1" />
+    </CAbilMorph>
     <CBehaviorBuff id="APRogueMS_RGBudget1">
         <Alignment value="Negative" />
         <InfoIcon value="Assets\Textures\btn-ability-mengsk-marauder-shrapnel.dds" />

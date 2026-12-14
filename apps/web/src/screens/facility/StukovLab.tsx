@@ -19,7 +19,8 @@ type Graft = Host["options"][number];
 
 const isWildHost = (host: Host) => host.id === "camp" || host.id.startsWith("camp_");
 
-function GraftCard({ option, clear, occupiedBy, running, onAction, onOpenHost, onCultivate }: {
+function GraftCard({ freeGrafts, option, clear, occupiedBy, running, onAction, onOpenHost, onCultivate }: {
+  freeGrafts?: boolean;
   option: Graft;
   clear: string | null;
   occupiedBy: Host[];
@@ -38,7 +39,7 @@ function GraftCard({ option, clear, occupiedBy, running, onAction, onOpenHost, o
       <div className="ck-card-head">
         <ItemIcon icon={option.icon ?? null} quality={1} />
         <span className="ck-card-title">{option.name}</span>
-        {option.selected ? <Chip tone="ok">已装配</Chip> : <Chip>容量 {option.load / 2}</Chip>}
+        {option.selected ? <Chip tone="ok">已装配</Chip> : freeGrafts ? <Chip>自由嫁接</Chip> : <Chip>容量 {option.load / 2}</Chip>}
       </div>
       <div className="sk-genetics-lineage">
         <ItemIcon icon={option.sampleIcon} quality={1} size={27} />
@@ -48,7 +49,7 @@ function GraftCard({ option, clear, occupiedBy, running, onAction, onOpenHost, o
       <p className="ck-card-text">{highlightDescription(option.description)}</p>
       <div className="ck-card-foot sk-genetics-card-foot">
         <span className="ck-card-sub">
-          {option.selected ? `另有 ${option.free} 份可用` :
+          {freeGrafts ? "免样本 · 不占容量" : option.selected ? `另有 ${option.free} 份可用` :
             option.token ? `${option.free} 份可用` : status}
         </span>
         {token && (
@@ -163,7 +164,7 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
   const research = frame.protossResearch;
   const researchProgress = frame.protossResearchProgress;
   const busy = running || Boolean(pending);
-  const [view, setView] = useState("cultivation");
+  const [view, setView] = useState(frame.freeGrafts ? "grafts" : "cultivation");
   const [selectedSample, setSelectedSample] = useState<string>();
   const [selected, setSelected] = useState("");
   const [hostGroup, setHostGroup] = useState("army");
@@ -211,8 +212,12 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
             <Stat key={sample.id} label={sample.name} value={sample.count} tone="accent" />
           ))}
           <div className="sk-genetics-capacity">
+            {frame.freeGrafts ? (
+              <Stat label="开发者 · 自由嫁接" value="无限制" hint="不解锁宿主 · 独立保存" />
+            ) : <>
             <Stat label="突变容量" value={`${frame.used / 2} / ${frame.capacity / 2}`} hint="科技 +1 · 飞升 +5" />
             <Meter label="突变容量" value={frame.used / 2} max={frame.capacity / 2} />
+            </>}
           </div>
         </div>
       </Plate>
@@ -258,7 +263,7 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
                   <SectionHeader title={host.name} right={`${host.options.length} 种嫁接`} />
                   <Grid min={290}>
                     {host.options.map((option) => (
-                      <GraftCard key={option.id} option={option} clear={host.clearToken}
+                      <GraftCard freeGrafts={frame.freeGrafts} key={option.id} option={option} clear={host.clearToken}
                         occupiedBy={equippedBySample.get(option.sampleId) ?? []}
                         running={busy} onAction={onAction} onOpenHost={openHost} onCultivate={openCultivation} />
                     ))}
@@ -272,10 +277,10 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
       {view === "research" && (
         <Stack>
           <SectionHeader title="星灵嫁接研究" right={research ? `${research.pending} 次待选择` : undefined}
-            sub="每赢下一场有星灵敌军的战斗，即可从候选供体中解锁一种。" />
+            sub="每赢下一场有星灵敌军的战斗，获得一次研究机会。可累计，按获得顺序逐次选择，直到全部解锁。" />
           {researchProgress && (
             <Plate tone="raised">
-              <Stat label={research ? "研究就绪" : "下次研究"} value={`${researchProgress.current} / ${researchProgress.required}`} />
+              <Stat label={research ? "待领取研究" : "下次研究"} value={research ? `${research.pending} 次` : `${researchProgress.current} / ${researchProgress.required}`} />
               <Meter label="星灵研究进度" value={researchProgress.current} max={researchProgress.required} />
             </Plate>
           )}

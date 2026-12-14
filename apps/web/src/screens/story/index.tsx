@@ -118,6 +118,7 @@ function Encounter({
         onEscape();
         return;
       }
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.isComposing) return;
       const index = digitOf(event.key);
       // Encounter.cs:184-186 —— 第 n 键 = SceneText 里第 n 个带 Tag 的按钮；该项不可用就什么也不发生。
       const target = index < 0 ? undefined : options[index];

@@ -350,6 +350,26 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"unlocked": True})
 
     @api
+    async def abathur_lab(request: web.Request) -> web.Response:
+        if request.method == "GET":
+            return json_response(store.abathur_lab())
+        data = await request.json()
+        if not isinstance(data, dict):
+            return error(400, "无效的装配数据。")
+        if "code" in data:
+            if data["code"] != "/abathur-lab":
+                return error(400, "控制台指令无效。")
+            store.unlock_abathur()
+        else:
+            if not store.abathur_lab()["unlocked"]:
+                return error(403, "阿巴瑟尚未解锁。")
+            try:
+                store.save_abathur(data)
+            except ValueError as exc:
+                return error(400, str(exc))
+        return json_response(store.abathur_lab())
+
+    @api
     async def save_difficulty(request: web.Request) -> web.Response:
         data = difficulties.read_json(await difficulty_body(request))
         preset = difficulties.validate_preset(data)
@@ -430,6 +450,8 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_put("/api/config/{file}", put_config)
     app.router.add_get("/api/experiments/stukov", stukov_lab_status)
     app.router.add_post("/api/experiments/stukov", stukov_lab_unlock)
+    app.router.add_get("/api/experiments/abathur", abathur_lab)
+    app.router.add_post("/api/experiments/abathur", abathur_lab)
     app.router.add_put("/api/difficulties/preset", save_difficulty)
     app.router.add_delete("/api/difficulties/preset", delete_difficulty)
     app.router.add_post("/api/difficulties/resolve", resolve_difficulty)

@@ -8,8 +8,8 @@ import sys
 import tempfile
 
 
-def catalog():
-    from worlds.sc2.mission_tables import SC2Mission
+def catalog(nova_campaign=False):
+    from worlds.sc2.mission_tables import SC2Campaign, SC2Mission, nova_playable
     from slay_launch_api import bind_installation
     from slay_zhcn import tr
     root = Path(bind_installation()["base"]) / "Maps" / "ArchipelagoCampaign"
@@ -17,8 +17,18 @@ def catalog():
     for _, dirs, files in os.walk(root):
         installed.update(Path(n).stem.lower() for n in dirs + files if n.lower().endswith(".sc2map"))
         dirs[:] = [n for n in dirs if not n.lower().endswith(".sc2map")]
-    return [dict(id=m.id, title=tr(m.get_short_name()), race=tr(m.race.name.title()))
-            for m in SC2Mission if m.map_file.lower() in installed]
+    rows, nova = [], []
+    for mission in SC2Mission:
+        if mission.map_file.lower() not in installed or not nova_playable(mission, nova_campaign):
+            continue
+        title = tr(mission.get_short_name())
+        race = tr(mission.race.name.title())
+        if mission.campaign == SC2Campaign.NCO:
+            nova.append(dict(id=mission.id, title="【诺娃】" + title, race=race))
+        else:
+            rows.append(dict(id=mission.id, title=title, race=race))
+    # Keep all three variants together and searchable in the existing picker.
+    return sorted(nova, key=lambda row: row["title"]) + rows
 
 
 async def play_copy(run, ctx, mid, windowed, emit, physical_id=None):
@@ -87,7 +97,10 @@ async def play_local(ctx, rules, request, emit):
     if cfg.get("developer_free_select") is not True:
         raise ValueError("当前旅程未开启自由选关。")
     if physical is not None:
+        from worlds.sc2.mission_tables import nova_playable
         mission = lookup_id_to_mission[physical]
+        if not nova_playable(mission, cfg.get("developer_nova_campaign")):
+            raise ValueError("当前旅程未开放该诺娃关卡。")
         data = catalog_node(ctx, rules, mid, mission)
         if data.get("act") == 4:
             # This private session may already contain a reroll for the selected AP ID.

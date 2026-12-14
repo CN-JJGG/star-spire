@@ -1,4 +1,5 @@
 from inventory import item_visuals
+import slay_abathur_parts as assembly
 from slay_battle_potions import is_combat
 from secrets import token_hex
 from slay_expedition import transaction, records
@@ -59,6 +60,7 @@ class Shop:
             offers = {}
             from slay_dehaka_genetics import enabled as primal, MODULE_PREFIX, UNIT_PREFIX, module_rows
             if primal(ctx):sections=[("原始进化",s.shop_stock(ctx))]
+            lab = assembly.enabled(ctx)
             for group, items in sections:
                 for name in items:
                     if name == "potion::combat_5" or name in __import__("slay_battle_potions").MENGSK_SUPPORT_ITEMS:
@@ -77,7 +79,7 @@ class Shop:
                     elif name.startswith("potion::") and is_combat(name[len("potion::"):]):
                         category = "consumable"
                     elif name in table or name in s.MERCENARY_CUSTOM_UPGRADE_ITEMS:
-                        if not technology_bucket(s,ctx,name,table,owned,races):
+                        if lab or not technology_bucket(s,ctx,name,table,owned,races):
                             continue
                         category = "technology"
                     else:
@@ -102,7 +104,24 @@ class Shop:
                 if name not in visible:
                     del offers[name]
             generation = self.generation()
-            if generation != hold.get("generation", generation):
+            if lab:
+                from slay_assets_resolver import local_item_icon
+                from slay_commanders import data
+                state = data(s,ctx)
+                stock = assembly.shelf(s,ctx,limit,hold)
+                for name in stock:
+                    if name in state["ab_market"]["sold"]:
+                        continue
+                    row = assembly.entry(name,state)
+                    row["price"] = assembly.quote(s,ctx,name,state)
+                    token = token_hex(12)
+                    self.quotes[token] = name,row["price"],row["category"]
+                    icon = assembly.PARTS[name.split("::")[1]]["icon"]
+                    rows.append(dict(itemId=name,token=token,eligible=True,bought=False,
+                                     locked=name in (hold.get("pending"),hold.get("second")),
+                                     lockUsed=name in hold["used"],canLock=name not in hold["used"],
+                                     icon=local_item_icon(name,"icons/btn-"+icon+".png"),**row))
+            if not lab and generation != hold.get("generation", generation):
                 used = [name for name in hold.get("used", []) if name in offers]
                 for slot in ("pending","second"):
                     pending=hold.pop(slot,None)
@@ -229,11 +248,18 @@ class Shop:
 
     def lock(self, token):
         quote = self.quotes.pop(token, None)
-        if not quote or quote[2] != "technology":
-            return False, "该科技已下架，请重新选择。"
+        if not quote or quote[2] not in ("technology","component","catalyst"):
+            return False, "该商品已下架，请重新选择。"
         s, ctx = self.rules, self.ctx
         name = quote[0]
-        if name not in s.shop_stock(ctx):
+        if quote[2] in ("component","catalyst"):
+            from slay_commanders import data
+            if not assembly.enabled(ctx):
+                return False,"该商品已下架。"
+            market=data(s,ctx).get("ab_market",{})
+            if name not in market.get("stock",[]) or name in market["sold"]:
+                return False,"该商品已下架。"
+        elif name not in s.shop_stock(ctx):
             return False, "该科技已下架。"
         def toggle():
             hold = self.hold()
@@ -249,7 +275,7 @@ class Shop:
             hold[slot or "pending"]=name
             hold["generation"]=self.generation()
             return True
-        return transaction(s,ctx,toggle), "锁定栏已满或该科技已保留过。"
+        return transaction(s,ctx,toggle), "锁定栏已满或该商品已保留过。"
 
     def refresh(self, token):
         s, ctx = self.rules, self.ctx
@@ -284,6 +310,11 @@ class Shop:
             return False,"商品报价已失效。"
         s,ctx = self.rules,self.ctx
         name,expected,category = quote
+        if category in ("component","catalyst"):
+            self.quotes.clear()
+            return transaction(s,ctx,lambda:assembly.purchase(s,ctx,name,expected,self.hold()))
+        if category=="technology" and assembly.enabled(ctx):
+            return False,"阿巴瑟的商店不出售科技。"
         bought,allowed,price = s.shop_render_states(ctx,[name])[name]
         from slay_mengsk_statecraft import insufficient_funds, spending_power
         available = spending_power(s, ctx)

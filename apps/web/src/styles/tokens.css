@@ -227,3 +227,25 @@
   --ss-asset-placeholder-bg: #0b1c2e;
   --ss-asset-placeholder-border: #395f80;
 }
+
+/* WebView2 versions without perceptual colors still need distinct text and plate colors. */
+@supports not (color: oklch(0.2 0 0)) {
+  :root {
+    --mh-bg-0: #07101a;
+    --mh-bg-1: #0d1926;
+    --mh-bg-2: #122131;
+    --mh-bg-3: #1d3042;
+    --mh-line: #627789;
+    --mh-line-strong: #aac4d6;
+    --mh-fg: #edf6ff;
+    --mh-fg-muted: #bdd1df;
+    --mh-fg-faint: #99aebe;
+    --mh-info: #9ddcff;
+    --mh-ok: #73eeb1;
+    --mh-warn: #ffd07c;
+    --mh-danger: #ff6969;
+    --mh-danger-fg: #240b0b;
+    --mh-accent: #45c2ff;
+    --mh-accent-fg: #04121f;
+  }
+}

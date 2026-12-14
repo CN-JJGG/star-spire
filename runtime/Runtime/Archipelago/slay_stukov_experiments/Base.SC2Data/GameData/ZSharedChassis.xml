@@ -669,4 +669,441 @@
         <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmor" Value="1" Operation="Add"/>
         <EffectArray Reference="Unit,AP_RG_ReaperMengskFlying,LifeArmorIcon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-infantryarmorlevel5.dds" Operation="Set"/>
     </CUpgrade>
+    <CActorUnit id="AP_SH_InfestedBattlecruiser">
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserHercules" Send="ModelSwap SpireBattlecruiserHercules"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserHercules" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_hercules.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserHercules" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_hercules.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserHercules" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_hercules.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_1.Add; ValidateUnit SpireBattlecruiserHercules" Send="ModelSwap SpireBattlecruiserHercules"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_1.Add; ValidateUnit SpireBattlecruiserHercules" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_hercules.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_1.Add; ValidateUnit SpireBattlecruiserHercules" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_hercules.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_1.Add; ValidateUnit SpireBattlecruiserHercules" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_hercules.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserMutalisk" Send="ModelSwap SpireBattlecruiserMutalisk"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserMutalisk" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_mutalisk.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserMutalisk" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_mutalisk.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireBattlecruiserMutalisk" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_mutalisk.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_2.Add; ValidateUnit SpireBattlecruiserMutalisk" Send="ModelSwap SpireBattlecruiserMutalisk"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_2.Add; ValidateUnit SpireBattlecruiserMutalisk" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_mutalisk.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_2.Add; ValidateUnit SpireBattlecruiserMutalisk" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_mutalisk.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedBattlecruiser_2.Add; ValidateUnit SpireBattlecruiserMutalisk" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-battlecruiser_mutalisk.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedMarineStukov">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineInfestor" Send="ModelSwap SpireLegacyMarineInfestor"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marineinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marineinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marineinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_1.Add; ValidateUnit SpireLegacyMarineInfestor" Send="ModelSwap SpireLegacyMarineInfestor"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_1.Add; ValidateUnit SpireLegacyMarineInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marineinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_1.Add; ValidateUnit SpireLegacyMarineInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marineinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_1.Add; ValidateUnit SpireLegacyMarineInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marineinfestor.dds"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineInfestor" Send="ModelSwap SpireLegacyMarineInfestor"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marineinfestor.dds"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marineinfestor.dds"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marineinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineZergling" Send="ModelSwap SpireLegacyMarineZergling"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineZergling" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marinezergling.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineZergling" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marinezergling.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarineZergling" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marinezergling.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_2.Add; ValidateUnit SpireLegacyMarineZergling" Send="ModelSwap SpireLegacyMarineZergling"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_2.Add; ValidateUnit SpireLegacyMarineZergling" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marinezergling.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_2.Add; ValidateUnit SpireLegacyMarineZergling" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marinezergling.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarineStukov_2.Add; ValidateUnit SpireLegacyMarineZergling" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marinezergling.dds"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineZergling" Send="ModelSwap SpireLegacyMarineZergling"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineZergling" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marinezergling.dds"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineZergling" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marinezergling.dds"/>
+        <On Terms="UnitBirth; ValidateUnit SpireLegacyMarineZergling" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marinezergling.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_StukovCivilian">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianSwarmHost" Send="ModelSwap SpireLegacyCivilianSwarmHost"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianSwarmHost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianswarmhost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianSwarmHost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianswarmhost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianSwarmHost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianswarmhost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_1.Add; ValidateUnit SpireLegacyCivilianSwarmHost" Send="ModelSwap SpireLegacyCivilianSwarmHost"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_1.Add; ValidateUnit SpireLegacyCivilianSwarmHost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianswarmhost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_1.Add; ValidateUnit SpireLegacyCivilianSwarmHost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianswarmhost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_1.Add; ValidateUnit SpireLegacyCivilianSwarmHost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianswarmhost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianBroodLord" Send="ModelSwap SpireLegacyCivilianBroodLord"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianBroodLord" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianbroodlord.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianBroodLord" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianbroodlord.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyCivilianBroodLord" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianbroodlord.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_2.Add; ValidateUnit SpireLegacyCivilianBroodLord" Send="ModelSwap SpireLegacyCivilianBroodLord"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_2.Add; ValidateUnit SpireLegacyCivilianBroodLord" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianbroodlord.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_2.Add; ValidateUnit SpireLegacyCivilianBroodLord" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianbroodlord.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_StukovCivilian_2.Add; ValidateUnit SpireLegacyCivilianBroodLord" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-civilianbroodlord.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedReaper">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperBaneling" Send="ModelSwap SpireLegacyReaperBaneling"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperBaneling" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-reaperbaneling.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperBaneling" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperbaneling.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperBaneling" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperbaneling.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_1.Add; ValidateUnit SpireLegacyReaperBaneling" Send="ModelSwap SpireLegacyReaperBaneling"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_1.Add; ValidateUnit SpireLegacyReaperBaneling" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-reaperbaneling.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_1.Add; ValidateUnit SpireLegacyReaperBaneling" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperbaneling.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_1.Add; ValidateUnit SpireLegacyReaperBaneling" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperbaneling.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperRoach" Send="ModelSwap SpireLegacyReaperRoach"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperRoach" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-reaperroach.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperRoach" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperroach.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyReaperRoach" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperroach.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_2.Add; ValidateUnit SpireLegacyReaperRoach" Send="ModelSwap SpireLegacyReaperRoach"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_2.Add; ValidateUnit SpireLegacyReaperRoach" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-reaperroach.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_2.Add; ValidateUnit SpireLegacyReaperRoach" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperroach.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedReaper_2.Add; ValidateUnit SpireLegacyReaperRoach" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-reaperroach.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedMarauder">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderSwarmHost" Send="ModelSwap SpireLegacyMarauderSwarmHost"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderSwarmHost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marauderswarmhost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderSwarmHost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderswarmhost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderSwarmHost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderswarmhost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_1.Add; ValidateUnit SpireLegacyMarauderSwarmHost" Send="ModelSwap SpireLegacyMarauderSwarmHost"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_1.Add; ValidateUnit SpireLegacyMarauderSwarmHost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marauderswarmhost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_1.Add; ValidateUnit SpireLegacyMarauderSwarmHost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderswarmhost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_1.Add; ValidateUnit SpireLegacyMarauderSwarmHost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderswarmhost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderInfestor" Send="ModelSwap SpireLegacyMarauderInfestor"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marauderinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyMarauderInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_2.Add; ValidateUnit SpireLegacyMarauderInfestor" Send="ModelSwap SpireLegacyMarauderInfestor"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_2.Add; ValidateUnit SpireLegacyMarauderInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-marauderinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_2.Add; ValidateUnit SpireLegacyMarauderInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedMarauder_2.Add; ValidateUnit SpireLegacyMarauderInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-marauderinfestor.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedAbomination">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationUltralisk" Send="ModelSwap SpireLegacyAberrationUltralisk"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationUltralisk" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationultralisk.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationUltralisk" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationultralisk.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationUltralisk" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationultralisk.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_1.Add; ValidateUnit SpireLegacyAberrationUltralisk" Send="ModelSwap SpireLegacyAberrationUltralisk"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_1.Add; ValidateUnit SpireLegacyAberrationUltralisk" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationultralisk.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_1.Add; ValidateUnit SpireLegacyAberrationUltralisk" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationultralisk.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_1.Add; ValidateUnit SpireLegacyAberrationUltralisk" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationultralisk.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationViper" Send="ModelSwap SpireLegacyAberrationViper"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationViper" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationViper" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyAberrationViper" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_2.Add; ValidateUnit SpireLegacyAberrationViper" Send="ModelSwap SpireLegacyAberrationViper"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_2.Add; ValidateUnit SpireLegacyAberrationViper" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_2.Add; ValidateUnit SpireLegacyAberrationViper" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedAbomination_2.Add; ValidateUnit SpireLegacyAberrationViper" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-aberrationviper.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedVulture">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureWidowMine" Send="ModelSwap SpireLegacyVultureWidowMine"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureWidowMine" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-vulturewidowmine.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureWidowMine" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vulturewidowmine.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureWidowMine" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vulturewidowmine.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_1.Add; ValidateUnit SpireLegacyVultureWidowMine" Send="ModelSwap SpireLegacyVultureWidowMine"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_1.Add; ValidateUnit SpireLegacyVultureWidowMine" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-vulturewidowmine.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_1.Add; ValidateUnit SpireLegacyVultureWidowMine" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vulturewidowmine.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_1.Add; ValidateUnit SpireLegacyVultureWidowMine" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vulturewidowmine.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureRaven" Send="ModelSwap SpireLegacyVultureRaven"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureRaven" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-vultureraven.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureRaven" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vultureraven.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyVultureRaven" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vultureraven.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_2.Add; ValidateUnit SpireLegacyVultureRaven" Send="ModelSwap SpireLegacyVultureRaven"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_2.Add; ValidateUnit SpireLegacyVultureRaven" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-vultureraven.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_2.Add; ValidateUnit SpireLegacyVultureRaven" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vultureraven.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedVulture_2.Add; ValidateUnit SpireLegacyVultureRaven" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-vultureraven.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedDiamondback">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackInfestor" Send="ModelSwap SpireLegacyDiamondbackInfestor"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-diamondbackinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_1.Add; ValidateUnit SpireLegacyDiamondbackInfestor" Send="ModelSwap SpireLegacyDiamondbackInfestor"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_1.Add; ValidateUnit SpireLegacyDiamondbackInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-diamondbackinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_1.Add; ValidateUnit SpireLegacyDiamondbackInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_1.Add; ValidateUnit SpireLegacyDiamondbackInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackImmortal" Send="ModelSwap SpireLegacyDiamondbackImmortal"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackImmortal" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-diamondbackimmortal.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackImmortal" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackimmortal.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyDiamondbackImmortal" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackimmortal.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_2.Add; ValidateUnit SpireLegacyDiamondbackImmortal" Send="ModelSwap SpireLegacyDiamondbackImmortal"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_2.Add; ValidateUnit SpireLegacyDiamondbackImmortal" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-diamondbackimmortal.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_2.Add; ValidateUnit SpireLegacyDiamondbackImmortal" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackimmortal.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedDiamondback_2.Add; ValidateUnit SpireLegacyDiamondbackImmortal" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-diamondbackimmortal.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedRaven">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenScienceVessel" Send="ModelSwap SpireLegacyRavenScienceVessel"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenScienceVessel" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-ravensciencevessel.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenScienceVessel" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravensciencevessel.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenScienceVessel" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravensciencevessel.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_1.Add; ValidateUnit SpireLegacyRavenScienceVessel" Send="ModelSwap SpireLegacyRavenScienceVessel"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_1.Add; ValidateUnit SpireLegacyRavenScienceVessel" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-ravensciencevessel.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_1.Add; ValidateUnit SpireLegacyRavenScienceVessel" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravensciencevessel.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_1.Add; ValidateUnit SpireLegacyRavenScienceVessel" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravensciencevessel.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenCyclone" Send="ModelSwap SpireLegacyRavenCyclone"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenCyclone" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-ravencyclone.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenCyclone" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravencyclone.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyRavenCyclone" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravencyclone.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_2.Add; ValidateUnit SpireLegacyRavenCyclone" Send="ModelSwap SpireLegacyRavenCyclone"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_2.Add; ValidateUnit SpireLegacyRavenCyclone" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-ravencyclone.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_2.Add; ValidateUnit SpireLegacyRavenCyclone" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravencyclone.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedRaven_2.Add; ValidateUnit SpireLegacyRavenCyclone" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-ravencyclone.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedLiberator">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="ModelSwap SpireLegacyLiberatorViper"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="ModelSwap SpireLegacyLiberatorViper"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="ModelSwap SpireLegacyLiberatorViking"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviking.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="ModelSwap SpireLegacyLiberatorViking"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviking.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_InfestedLiberatorAG">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="ModelSwap SpireLegacyLiberatorViper"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViper" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="ModelSwap SpireLegacyLiberatorViper"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_1.Add; ValidateUnit SpireLegacyLiberatorViper" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviper.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="ModelSwap SpireLegacyLiberatorViking"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviking.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyLiberatorViking" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="ModelSwap SpireLegacyLiberatorViking"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviking.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_InfestedLiberator_2.Add; ValidateUnit SpireLegacyLiberatorViking" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-liberatorviking.dds"/>
+    </CActorUnit>
+    <CActorUnit id="AP_SH_NovaInfestedBanshee">
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeGhost" Send="ModelSwap SpireLegacyBansheeGhost"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeGhost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeghost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeGhost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeghost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeGhost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeghost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_1.Add; ValidateUnit SpireLegacyBansheeGhost" Send="ModelSwap SpireLegacyBansheeGhost"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_1.Add; ValidateUnit SpireLegacyBansheeGhost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeghost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_1.Add; ValidateUnit SpireLegacyBansheeGhost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeghost.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_1.Add; ValidateUnit SpireLegacyBansheeGhost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeghost.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeInfestor" Send="ModelSwap SpireLegacyBansheeInfestor"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeinfestor.dds"/>
+        <On Terms="ActorCreation; ValidateUnit SpireLegacyBansheeInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_2.Add; ValidateUnit SpireLegacyBansheeInfestor" Send="ModelSwap SpireLegacyBansheeInfestor"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_2.Add; ValidateUnit SpireLegacyBansheeInfestor" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_2.Add; ValidateUnit SpireLegacyBansheeInfestor" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeinfestor.dds"/>
+        <On Terms="Upgrade.AP_SH_VariantName_NovaInfestedBanshee_2.Add; ValidateUnit SpireLegacyBansheeInfestor" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-graft-bansheeinfestor.dds"/>
+    </CActorUnit>
+    <CUnit id="AP_SH_StukovCivilian">
+        <Food value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedCivilian">
+        <Food value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedCivilianBurrowed">
+        <Food value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICocoonCivilian">
+        <Food value="0"/>
+    </CUnit>
+    <!-- Keep biomass commands. Use the original ship research gates on the second page. -->
+    <CUnit id="AP_SH_InfestedBattlecruiser">
+        <EnergyStart value="50"/>
+        <EnergyMax value="200"/>
+        <AbilArray Link="AP_BattlecruiserCloak"/>
+        <AbilArray Link="AP_MissilePods"/>
+        <AbilArray Link="AP_MissilePodsUpgraded"/>
+        <AbilArray Link="AP_DefensiveMatrix"/>
+        <AbilArray Link="AP_BattlecruiserShieldRestore"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeSource"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeIndicator"/>
+        <CardLayouts index="1">
+            <LayoutButtons Face="AP_CloakOnBattlecruiser" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,0" Row="0" Column="4"/>
+            <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,1" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_BattlecruiserCovertOpsEngines" Type="Passive" Requirements="AP_HaveBattlecruiserCovertOpsEngines" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_BehemothPlating" Type="Passive" Requirements="AP_HaveBattlecruiserBehemothPlating" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_AllPurposeLaserBattery" Type="Passive" Requirements="AP_HaveAdvancedWeaponryBattlecruiser" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_MissilePodsUpgraded" Type="AbilCmd" AbilCmd="AP_MissilePodsUpgraded,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_MissilePods" Type="AbilCmd" AbilCmd="AP_MissilePods,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_AdvancedDefensiveMatrix" Type="AbilCmd" AbilCmd="AP_BattlecruiserShieldRestore,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_DefensiveMatrix" Type="AbilCmd" AbilCmd="AP_DefensiveMatrix,0" Row="1" Column="4"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedBattlecruiserArchon">
+        <AbilArray Link="AP_BattlecruiserCloak"/>
+        <AbilArray Link="AP_MissilePods"/>
+        <AbilArray Link="AP_MissilePodsUpgraded"/>
+        <AbilArray Link="AP_DefensiveMatrix"/>
+        <AbilArray Link="AP_BattlecruiserShieldRestore"/>
+        <AbilArray Link="AP_Hyperjump"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeSource"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeIndicator"/>
+        <CardLayouts index="1">
+            <LayoutButtons Face="AP_CloakOnBattlecruiser" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,0" Row="0" Column="4"/>
+            <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,1" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_BattlecruiserCovertOpsEngines" Type="Passive" Requirements="AP_HaveBattlecruiserCovertOpsEngines" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_BehemothPlating" Type="Passive" Requirements="AP_HaveBattlecruiserBehemothPlating" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_AllPurposeLaserBattery" Type="Passive" Requirements="AP_HaveAdvancedWeaponryBattlecruiser" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_MissilePodsUpgraded" Type="AbilCmd" AbilCmd="AP_MissilePodsUpgraded,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_MissilePods" Type="AbilCmd" AbilCmd="AP_MissilePods,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_AdvancedDefensiveMatrix" Type="AbilCmd" AbilCmd="AP_BattlecruiserShieldRestore,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_DefensiveMatrix" Type="AbilCmd" AbilCmd="AP_DefensiveMatrix,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_Hyperjump" Type="AbilCmd" AbilCmd="AP_Hyperjump,Execute" Row="2" Column="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedBattlecruiserBroodlord">
+        <AbilArray Link="AP_BattlecruiserCloak"/>
+        <AbilArray Link="AP_MissilePods"/>
+        <AbilArray Link="AP_MissilePodsUpgraded"/>
+        <AbilArray Link="AP_DefensiveMatrix"/>
+        <AbilArray Link="AP_BattlecruiserShieldRestore"/>
+        <AbilArray Link="AP_Hyperjump"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeSource"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeIndicator"/>
+        <CardLayouts index="1">
+            <LayoutButtons Face="AP_CloakOnBattlecruiser" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,0" Row="0" Column="4"/>
+            <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,1" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_BattlecruiserCovertOpsEngines" Type="Passive" Requirements="AP_HaveBattlecruiserCovertOpsEngines" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_BehemothPlating" Type="Passive" Requirements="AP_HaveBattlecruiserBehemothPlating" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_AllPurposeLaserBattery" Type="Passive" Requirements="AP_HaveAdvancedWeaponryBattlecruiser" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_MissilePodsUpgraded" Type="AbilCmd" AbilCmd="AP_MissilePodsUpgraded,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_MissilePods" Type="AbilCmd" AbilCmd="AP_MissilePods,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_AdvancedDefensiveMatrix" Type="AbilCmd" AbilCmd="AP_BattlecruiserShieldRestore,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_DefensiveMatrix" Type="AbilCmd" AbilCmd="AP_DefensiveMatrix,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_Hyperjump" Type="AbilCmd" AbilCmd="AP_Hyperjump,Execute" Row="2" Column="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedBattlecruiserUltralisk">
+        <AbilArray Link="AP_BattlecruiserCloak"/>
+        <AbilArray Link="AP_MissilePods"/>
+        <AbilArray Link="AP_MissilePodsUpgraded"/>
+        <AbilArray Link="AP_DefensiveMatrix"/>
+        <AbilArray Link="AP_BattlecruiserShieldRestore"/>
+        <AbilArray Link="AP_Hyperjump"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeSource"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeIndicator"/>
+        <CardLayouts index="1">
+            <LayoutButtons Face="AP_CloakOnBattlecruiser" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,0" Row="0" Column="4"/>
+            <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,1" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_BattlecruiserCovertOpsEngines" Type="Passive" Requirements="AP_HaveBattlecruiserCovertOpsEngines" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_BehemothPlating" Type="Passive" Requirements="AP_HaveBattlecruiserBehemothPlating" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_AllPurposeLaserBattery" Type="Passive" Requirements="AP_HaveAdvancedWeaponryBattlecruiser" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_MissilePodsUpgraded" Type="AbilCmd" AbilCmd="AP_MissilePodsUpgraded,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_MissilePods" Type="AbilCmd" AbilCmd="AP_MissilePods,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_AdvancedDefensiveMatrix" Type="AbilCmd" AbilCmd="AP_BattlecruiserShieldRestore,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_DefensiveMatrix" Type="AbilCmd" AbilCmd="AP_DefensiveMatrix,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_Hyperjump" Type="AbilCmd" AbilCmd="AP_Hyperjump,Execute" Row="2" Column="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="SpireExperiment_SEInfestedBattlecruiserUltraliskLanded">
+        <AbilArray Link="AP_BattlecruiserCloak"/>
+        <AbilArray Link="AP_MissilePods"/>
+        <AbilArray Link="AP_MissilePodsUpgraded"/>
+        <AbilArray Link="AP_DefensiveMatrix"/>
+        <AbilArray Link="AP_BattlecruiserShieldRestore"/>
+        <AbilArray Link="AP_Hyperjump"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeSource"/>
+        <BehaviorArray Link="AP_BattlecruiserBonusRangeIndicator"/>
+        <CardLayouts index="1">
+            <LayoutButtons Face="AP_CloakOnBattlecruiser" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,0" Row="0" Column="4"/>
+            <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="AP_BattlecruiserCloak,1" Row="1" Column="2"/>
+            <LayoutButtons Face="AP_BattlecruiserCovertOpsEngines" Type="Passive" Requirements="AP_HaveBattlecruiserCovertOpsEngines" Row="2" Column="1"/>
+            <LayoutButtons Face="AP_BehemothPlating" Type="Passive" Requirements="AP_HaveBattlecruiserBehemothPlating" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_AllPurposeLaserBattery" Type="Passive" Requirements="AP_HaveAdvancedWeaponryBattlecruiser" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_MissilePodsUpgraded" Type="AbilCmd" AbilCmd="AP_MissilePodsUpgraded,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_MissilePods" Type="AbilCmd" AbilCmd="AP_MissilePods,0" Row="1" Column="3"/>
+            <LayoutButtons Face="AP_AdvancedDefensiveMatrix" Type="AbilCmd" AbilCmd="AP_BattlecruiserShieldRestore,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_DefensiveMatrix" Type="AbilCmd" AbilCmd="AP_DefensiveMatrix,0" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_Hyperjump" Type="AbilCmd" AbilCmd="AP_Hyperjump,Execute" Row="2" Column="0"/>
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="AP_BattlecruiserCovertOpsEngines">
+        <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedBattlecruiser,Speed" Value="0.47"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserArchon"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserArchon,Speed" Value="0.47"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserBroodlord"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,Speed" Value="0.47"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,Speed" Value="0.47"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltraliskLanded"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,Speed" Value="0.47"/>
+    </CUpgrade>
+    <CUpgrade id="AP_BattlecruiserBehemothPlating">
+        <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserArchon"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserArchon,LifeArmor" Value="2"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserBroodlord"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,LifeArmor" Value="2"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,LifeArmor" Value="2"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltraliskLanded"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,LifeArmor" Value="2"/>
+    </CUpgrade>
+    <CUpgrade id="AP_BattlecruiserAdvancedDefensiveMatrix">
+        <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedBattlecruiser,ShieldsMax" Value="200"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedBattlecruiser,ShieldsStart" Value="200"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedBattlecruiser,ShieldRegenRate" Value="2"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedBattlecruiser,ShieldRegenDelay" Value="10" Operation="Set"/>
+        <EffectArray Reference="Unit,AP_SH_InfestedBattlecruiser,ShieldArmorName" Value="Unit/ShieldArmorName/AP_TerranShieldArmor" Operation="Set"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserArchon"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserArchon,ShieldsMax" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserArchon,ShieldsStart" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserArchon,ShieldRegenRate" Value="2"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserBroodlord"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,ShieldsMax" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,ShieldsStart" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,ShieldRegenRate" Value="2"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,ShieldRegenDelay" Value="10" Operation="Set"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserBroodlord,ShieldArmorName" Value="Unit/ShieldArmorName/AP_TerranShieldArmor" Operation="Set"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,ShieldsMax" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,ShieldsStart" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,ShieldRegenRate" Value="2"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,ShieldRegenDelay" Value="10" Operation="Set"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltralisk,ShieldArmorName" Value="Unit/ShieldArmorName/AP_TerranShieldArmor" Operation="Set"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltraliskLanded"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,ShieldsMax" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,ShieldsStart" Value="200"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,ShieldRegenRate" Value="2"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,ShieldRegenDelay" Value="10" Operation="Set"/>
+        <EffectArray Reference="Unit,SpireExperiment_SEInfestedBattlecruiserUltraliskLanded,ShieldArmorName" Value="Unit/ShieldArmorName/AP_TerranShieldArmor" Operation="Set"/>
+    </CUpgrade>
+    <CUpgrade id="AP_BattlecruiserBehemothReactor">
+        <EffectArray Reference="Abil,SpireExperiment_SEYamato,Cost[0].Vital[Energy]" Value="25" Operation="Subtract"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEYamato2,Cost[0].Vital[Energy]" Value="25" Operation="Subtract"/>
+    </CUpgrade>
+    <CUpgrade id="AP_AdvancedWeaponryBattlecruiser">
+        <AffectedUnitArray value="AP_SH_InfestedBattlecruiser"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserArchon"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserBroodlord"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
+        <AffectedUnitArray value="SpireExperiment_SEInfestedBattlecruiserUltraliskLanded"/>
+        <EffectArray Reference="Weapon,AP_SH_ATASporeCannons,Period" Value="0.153" Operation="Set"/>
+        <EffectArray Reference="Effect,AP_SH_ATASporeBatteryU,Amount" Value="2"/>
+        <EffectArray Reference="Weapon,AP_SH_ATSSporeBattery,Period" Value="0.153" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATALaserBatteryBattlecruiserBroodlord,Period" Value="0.153" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATALaserBatteryBattlecruiserBroodlord,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEATALaserBatteryUBattlecruiserBroodlord,Amount" Value="2"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATSLaserBatteryBattlecruiserBroodlord,Period" Value="0.153" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATSLaserBatteryBattlecruiserBroodlord,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATALaserBatteryBattlecruiserUltralisk,Period" Value="0.153" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATALaserBatteryBattlecruiserUltralisk,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEATALaserBatteryUBattlecruiserUltralisk,Amount" Value="2"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATSLaserBatteryBattlecruiserUltralisk,Period" Value="0.153" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEATSLaserBatteryBattlecruiserUltralisk,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SELightingBlast,AllowedMovement" Value="Moving" Operation="Set"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SELightingBlast,Period" Value="0.68" Operation="Multiply"/>
+        <EffectArray Reference="Weapon,SpireExperiment_SEKaiserBladesBattlecruiserUltraliskLanded,Period" Value="0.68" Operation="Multiply"/>
+    </CUpgrade>
+    <CUpgrade id="AP_FastBuildBattlecruiser">
+        <EffectArray Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train18].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportTrain,InfoArray[Train5].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportTrain,InfoArray[Train6].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportTrain,InfoArray[Train11].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportCivilianTrain,InfoArray[Train5].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportCivilianTrain,InfoArray[Train6].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportCivilianTrain,InfoArray[Train11].Time" Value="0.454545" Operation="Multiply"/>
+        <EffectArray Reference="Abil,SpireExperiment_SEInfestedStarportCivilianTrain,InfoArray[Train15].Time" Value="0.454545" Operation="Multiply"/>
+    </CUpgrade>
 </Catalog>

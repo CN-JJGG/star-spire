@@ -133,7 +133,7 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
     { label: "基础军费", value: field(credits.base) },
     { label: "因子严重度", value: field(credits.severity) + " × 25 = " + field(credits.factor) },
     ...(adjustment !== 0 ? [{ label: "其他调整", value: field(credits.adjustment) }] : []),
-    ...(sampleRewards.length ? [{ label: "胜利样本", value: sampleRewards.map((sample) => sample + " ×1").join("　") }] : []),
+    ...(sampleRewards.length ? [{ label: "胜利样本", value: sampleRewards.join("　") }] : []),
     ...(frame.protossResearchProgress != null || frame.protossResearchReward
       ? [{ label: "星灵嫁接研究", value: "本关胜利后获得一次研究三选一" }]
       : []),

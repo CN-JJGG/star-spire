@@ -529,13 +529,14 @@
         <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
     </CRequirement>
     <CButton id="SpireExperiment_SEInfestHellbatBanelingProduction" parent="SpireExperiment_SEInfestHellbatBaneling">
-        <HotkeyAlias value="SpireExperiment_SEInfestHellbatBanelingProduction"/>
         <Universal value="0"/>
         <Name value="Button/Name/SpireExperiment_SEInfestHellbatBaneling"/>
         <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatBaneling"/>
         <TooltipFlags index="ShowResources" value="1"/>
         <TooltipFlags index="ShowSupply" value="1"/>
         <TooltipFlags index="ShowTime" value="1"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_SEInfestHellbatBanelingProduction"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatBanelingProduction"/>
     </CButton>
     <CUpgrade id="SpireExperiment_ReadyHellbatHydralisk"/>
     <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatHydraliskCount">
@@ -546,13 +547,14 @@
         <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
     </CRequirement>
     <CButton id="SpireExperiment_SEInfestHellbatHydraliskProduction" parent="SpireExperiment_SEInfestHellbatHydralisk">
-        <HotkeyAlias value="SpireExperiment_SEInfestHellbatHydraliskProduction"/>
         <Universal value="0"/>
         <Name value="Button/Name/SpireExperiment_SEInfestHellbatHydralisk"/>
         <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatHydralisk"/>
         <TooltipFlags index="ShowResources" value="1"/>
         <TooltipFlags index="ShowSupply" value="1"/>
         <TooltipFlags index="ShowTime" value="1"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_SEInfestHellbatHydraliskProduction"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatHydraliskProduction"/>
     </CButton>
     <CUpgrade id="SpireExperiment_ReadyHellbatQueen"/>
     <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatQueenCount">
@@ -563,13 +565,14 @@
         <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
     </CRequirement>
     <CButton id="SpireExperiment_SEInfestHellbatQueenProduction" parent="SpireExperiment_SEInfestHellbatQueen">
-        <HotkeyAlias value="SpireExperiment_SEInfestHellbatQueenProduction"/>
         <Universal value="0"/>
         <Name value="Button/Name/SpireExperiment_SEInfestHellbatQueen"/>
         <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatQueen"/>
         <TooltipFlags index="ShowResources" value="1"/>
         <TooltipFlags index="ShowSupply" value="1"/>
         <TooltipFlags index="ShowTime" value="1"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_SEInfestHellbatQueenProduction"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatQueenProduction"/>
     </CButton>
     <CUpgrade id="SpireExperiment_ReadyHellbatAdept"/>
     <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatAdeptCount">
@@ -580,13 +583,14 @@
         <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
     </CRequirement>
     <CButton id="SpireExperiment_SEInfestHellbatAdeptProduction" parent="SpireExperiment_SEInfestHellbatAdept">
-        <HotkeyAlias value="SpireExperiment_SEInfestHellbatAdeptProduction"/>
         <Universal value="0"/>
         <Name value="Button/Name/SpireExperiment_SEInfestHellbatAdept"/>
         <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatAdept"/>
         <TooltipFlags index="ShowResources" value="1"/>
         <TooltipFlags index="ShowSupply" value="1"/>
         <TooltipFlags index="ShowTime" value="1"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_SEInfestHellbatAdeptProduction"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatAdeptProduction"/>
     </CButton>
     <CUpgrade id="SpireExperiment_ReadyHellbatZealot"/>
     <CRequirementCountUpgrade id="SpireExperiment_ReadyHellbatZealotCount">
@@ -597,13 +601,14 @@
         <NodeArray index="Use" Link="AP_SH_V6_OwnFactoryTechLab"/>
     </CRequirement>
     <CButton id="SpireExperiment_SEInfestHellbatZealotProduction" parent="SpireExperiment_SEInfestHellbatZealot">
-        <HotkeyAlias value="SpireExperiment_SEInfestHellbatZealotProduction"/>
         <Universal value="0"/>
         <Name value="Button/Name/SpireExperiment_SEInfestHellbatZealot"/>
         <Tooltip value="Button/Tooltip/SpireExperiment_SEInfestHellbatZealot"/>
         <TooltipFlags index="ShowResources" value="1"/>
         <TooltipFlags index="ShowSupply" value="1"/>
         <TooltipFlags index="ShowTime" value="1"/>
+        <Hotkey value="Button/Hotkey/SpireExperiment_SEInfestHellbatZealotProduction"/>
+        <HotkeyAlias value="SpireExperiment_SEInfestHellbatZealotProduction"/>
     </CButton>
     <CUpgrade id="SpireExperiment_ReadyCycloneMutalisk"/>
     <CRequirementCountUpgrade id="SpireExperiment_ReadyCycloneMutaliskCount">
@@ -1217,4 +1222,469 @@
     <CRequirement id="SpireExperiment_StandardBattlecruiserShow">
         <NodeArray index="Show" Link="SpireExperiment_StandardBattlecruiser"/>
     </CRequirement>
+    <!-- Keep the host's biomass group without inheriting a second life timer. -->
+    <CBehaviorBuff id="SpireHordeInfantry">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CValidatorUnitCompareBehaviorCount id="SpireHordeEligible">
+        <Compare value="GE"/>
+        <Value value="1"/>
+        <Behavior value="SpireHordeInfantry"/>
+    </CValidatorUnitCompareBehaviorCount>
+
+    <!-- Keep the host's biomass group without inheriting a second life timer. -->
+    <CBehaviorBuff id="SpireFoodInfantry">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CValidatorUnitCompareBehaviorCount id="SpireFoodEligible">
+        <Compare value="GE"/>
+        <Value value="1"/>
+        <Behavior value="SpireFoodInfantry"/>
+    </CValidatorUnitCompareBehaviorCount>
+
+    <CModel id="SpireLegacyMarineInfestor" parent="AP_SH_InfestedMarinePlagueStrain">
+        <Model value="Assets\SpireStukovExperiments\Legacy\MarineInfestor.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyMarineInfestorCount">
+        <Count Link="AP_SH_VariantName_InfestedMarineStukov_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyMarineInfestor">
+        <NodeArray index="Use" Link="SpireLegacyMarineInfestorCount"/>
+        <NodeArray index="Show" Link="SpireLegacyMarineInfestorCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyMarineInfestor">
+        <Find value="1"/>
+        <Value value="SpireLegacyMarineInfestor"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedMarineStukov_1">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-marineinfestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-marineinfestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Button/Name/SpireTrainPlaguebringerStrain"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/AP_SH_PlaguebringerStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarine,Name" Value="Button/Name/SpireTrainPlaguebringerStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarine,Tooltip" Value="Button/Tooltip/AP_SH_PlaguebringerStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyMarineZergling" parent="AP_SH_InfestedMarineHordeStrain">
+        <Model value="Assets\SpireStukovExperiments\Legacy\MarineZergling.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyMarineZerglingCount">
+        <Count Link="AP_SH_VariantName_InfestedMarineStukov_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyMarineZergling">
+        <NodeArray index="Use" Link="SpireLegacyMarineZerglingCount"/>
+        <NodeArray index="Show" Link="SpireLegacyMarineZerglingCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyMarineZergling">
+        <Find value="1"/>
+        <Value value="SpireLegacyMarineZergling"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedMarineStukov_2">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-marinezergling.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-marinezergling.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Button/Name/SpireTrainEndlessHordeStrain"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/AP_SH_EndlessHordeStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarine,Name" Value="Button/Name/SpireTrainEndlessHordeStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarine,Tooltip" Value="Button/Tooltip/AP_SH_EndlessHordeStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyCivilianSwarmHost" parent="AP_SH_InfestedCivilian2">
+        <Model value="Assets\SpireStukovExperiments\Legacy\CivilianSwarmHost.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyCivilianSwarmHostCount">
+        <Count Link="AP_SH_VariantName_StukovCivilian_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyCivilianSwarmHost">
+        <NodeArray index="Use" Link="SpireLegacyCivilianSwarmHostCount"/>
+        <NodeArray index="Show" Link="SpireLegacyCivilianSwarmHostCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyCivilianSwarmHost">
+        <Find value="1"/>
+        <Value value="SpireLegacyCivilianSwarmHost"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_StukovCivilian_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedCivilian,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianswarmhost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_ProductTrain_StukovCivilian,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianswarmhost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedCivilian,Name" Value="Button/Name/SpireTrainRapidGestationStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedCivilian,Tooltip" Value="Button/Tooltip/AP_SH_RapidGestationStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_ProductTrain_StukovCivilian,Name" Value="Button/Name/SpireTrainRapidGestationStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_ProductTrain_StukovCivilian,Tooltip" Value="Button/Tooltip/AP_SH_RapidGestationStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyCivilianBroodLord" parent="AP_SH_InfestedCivilian2">
+        <Model value="Assets\SpireStukovExperiments\Legacy\CivilianBroodLord.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyCivilianBroodLordCount">
+        <Count Link="AP_SH_VariantName_StukovCivilian_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyCivilianBroodLord">
+        <NodeArray index="Use" Link="SpireLegacyCivilianBroodLordCount"/>
+        <NodeArray index="Show" Link="SpireLegacyCivilianBroodLordCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyCivilianBroodLord">
+        <Find value="1"/>
+        <Value value="SpireLegacyCivilianBroodLord"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_StukovCivilian_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedCivilian,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianbroodlord.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_ProductTrain_StukovCivilian,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-civilianbroodlord.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedCivilian,Name" Value="Button/Name/SpireTrainRelentlessSwarmStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedCivilian,Tooltip" Value="Button/Tooltip/AP_SH_RelentlessSwarmStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_ProductTrain_StukovCivilian,Name" Value="Button/Name/SpireTrainRelentlessSwarmStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_ProductTrain_StukovCivilian,Tooltip" Value="Button/Tooltip/AP_SH_RelentlessSwarmStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyReaperBaneling" parent="AP_SH_InfestedReaperShrapnelStrain">
+        <Model value="Assets\SpireStukovExperiments\Legacy\ReaperBaneling.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyReaperBanelingCount">
+        <Count Link="AP_SH_VariantName_InfestedReaper_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyReaperBaneling">
+        <NodeArray index="Use" Link="SpireLegacyReaperBanelingCount"/>
+        <NodeArray index="Show" Link="SpireLegacyReaperBanelingCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyReaperBaneling">
+        <Find value="1"/>
+        <Value value="SpireLegacyReaperBaneling"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedReaper_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedReaper,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-reaperbaneling.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedReaper,Name" Value="Button/Name/SpireTrainBioShrapnelStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedReaper,Tooltip" Value="Button/Tooltip/AP_SH_BioShrapnelStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyReaperRoach" parent="AP_SH_InfestedReaperSepsisStrain">
+        <Model value="Assets\SpireStukovExperiments\Legacy\ReaperRoach.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyReaperRoachCount">
+        <Count Link="AP_SH_VariantName_InfestedReaper_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyReaperRoach">
+        <NodeArray index="Use" Link="SpireLegacyReaperRoachCount"/>
+        <NodeArray index="Show" Link="SpireLegacyReaperRoachCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyReaperRoach">
+        <Find value="1"/>
+        <Value value="SpireLegacyReaperRoach"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedReaper_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedReaper,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-reaperroach.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedReaper,Name" Value="Button/Name/SpireTrainSepticInfectionStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedReaper,Tooltip" Value="Button/Tooltip/AP_SH_SepticInfectionStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyMarauderSwarmHost" parent="AP_SH_InfestedMarauder">
+        <Model value="Assets\SpireStukovExperiments\Legacy\MarauderSwarmHost.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyMarauderSwarmHostCount">
+        <Count Link="AP_SH_VariantName_InfestedMarauder_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyMarauderSwarmHost">
+        <NodeArray index="Use" Link="SpireLegacyMarauderSwarmHostCount"/>
+        <NodeArray index="Show" Link="SpireLegacyMarauderSwarmHostCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyMarauderSwarmHost">
+        <Find value="1"/>
+        <Value value="SpireLegacyMarauderSwarmHost"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedMarauder_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-marauderswarmhost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireTrainKineticMitosisStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/AP_SH_KineticMitosisStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyMarauderInfestor" parent="AP_SH_InfestedMarauder">
+        <Model value="Assets\SpireStukovExperiments\Legacy\MarauderInfestor.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyMarauderInfestorCount">
+        <Count Link="AP_SH_VariantName_InfestedMarauder_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyMarauderInfestor">
+        <NodeArray index="Use" Link="SpireLegacyMarauderInfestorCount"/>
+        <NodeArray index="Show" Link="SpireLegacyMarauderInfestorCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyMarauderInfestor">
+        <Find value="1"/>
+        <Value value="SpireLegacyMarauderInfestor"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedMarauder_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-marauderinfestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Button/Name/SpireTrainVileStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/AP_SH_VileStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyAberrationUltralisk" parent="AP_SH_InfestedAbomination">
+        <Model value="Assets\SpireStukovExperiments\Legacy\AberrationUltralisk.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyAberrationUltraliskCount">
+        <Count Link="AP_SH_VariantName_InfestedAbomination_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyAberrationUltralisk">
+        <NodeArray index="Use" Link="SpireLegacyAberrationUltraliskCount"/>
+        <NodeArray index="Show" Link="SpireLegacyAberrationUltraliskCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyAberrationUltralisk">
+        <Find value="1"/>
+        <Value value="SpireLegacyAberrationUltralisk"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedAbomination_1">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationultralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_InfestedAbomination,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationultralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireTrainTorrasqueStrain"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/AP_SH_TorrasqueStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_InfestedAbomination,Name" Value="Button/Name/SpireTrainTorrasqueStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_InfestedAbomination,Tooltip" Value="Button/Tooltip/AP_SH_TorrasqueStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyAberrationViper" parent="AP_SH_InfestedAbomination">
+        <Model value="Assets\SpireStukovExperiments\Legacy\AberrationViper.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyAberrationViperCount">
+        <Count Link="AP_SH_VariantName_InfestedAbomination_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyAberrationViper">
+        <NodeArray index="Use" Link="SpireLegacyAberrationViperCount"/>
+        <NodeArray index="Show" Link="SpireLegacyAberrationViperCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyAberrationViper">
+        <Find value="1"/>
+        <Value value="SpireLegacyAberrationViper"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedAbomination_2">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationviper.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_InfestedAbomination,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-aberrationviper.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Name" Value="Button/Name/SpireTrainAbominationStrain"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainAberration,Tooltip" Value="Button/Tooltip/AP_SH_AbominationStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_InfestedAbomination,Name" Value="Button/Name/SpireTrainAbominationStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_InfestedAbomination,Tooltip" Value="Button/Tooltip/AP_SH_AbominationStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyVultureWidowMine" parent="AP_SH_InfestedVultureCerberus">
+        <Model value="Assets\SpireStukovExperiments\Legacy\VultureWidowMine.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyVultureWidowMineCount">
+        <Count Link="AP_SH_VariantName_InfestedVulture_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyVultureWidowMine">
+        <NodeArray index="Use" Link="SpireLegacyVultureWidowMineCount"/>
+        <NodeArray index="Show" Link="SpireLegacyVultureWidowMineCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyVultureWidowMine">
+        <Find value="1"/>
+        <Value value="SpireLegacyVultureWidowMine"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedVulture_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-vulturewidowmine.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Name" Value="Button/Name/SpireTrainCerberusStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Tooltip" Value="Button/Tooltip/AP_SH_CerberusStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyVultureRaven" parent="AP_SH_InfestedVulture">
+        <Model value="Assets\SpireStukovExperiments\Legacy\VultureRaven.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyVultureRavenCount">
+        <Count Link="AP_SH_VariantName_InfestedVulture_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyVultureRaven">
+        <NodeArray index="Use" Link="SpireLegacyVultureRavenCount"/>
+        <NodeArray index="Show" Link="SpireLegacyVultureRavenCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyVultureRaven">
+        <Find value="1"/>
+        <Value value="SpireLegacyVultureRaven"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedVulture_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-vultureraven.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Name" Value="Button/Name/SpireTrainScavengerStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedVulture,Tooltip" Value="Button/Tooltip/AP_SH_ScavengerStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyDiamondbackInfestor" parent="AP_SH_InfestedDiamondback">
+        <Model value="Assets\SpireStukovExperiments\Legacy\DiamondbackInfestor.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyDiamondbackInfestorCount">
+        <Count Link="AP_SH_VariantName_InfestedDiamondback_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyDiamondbackInfestor">
+        <NodeArray index="Use" Link="SpireLegacyDiamondbackInfestorCount"/>
+        <NodeArray index="Show" Link="SpireLegacyDiamondbackInfestorCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyDiamondbackInfestor">
+        <Find value="1"/>
+        <Value value="SpireLegacyDiamondbackInfestor"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedDiamondback_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedDiamondback,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-diamondbackinfestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedDiamondback,Name" Value="Button/Name/SpireTrainFungalAmmunition"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedDiamondback,Tooltip" Value="Button/Tooltip/AP_SH_FungalAmmunition"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyDiamondbackImmortal" parent="AP_SH_InfestedDiamondback">
+        <Model value="Assets\SpireStukovExperiments\Legacy\DiamondbackImmortal.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyDiamondbackImmortalCount">
+        <Count Link="AP_SH_VariantName_InfestedDiamondback_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyDiamondbackImmortal">
+        <NodeArray index="Use" Link="SpireLegacyDiamondbackImmortalCount"/>
+        <NodeArray index="Show" Link="SpireLegacyDiamondbackImmortalCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyDiamondbackImmortal">
+        <Find value="1"/>
+        <Value value="SpireLegacyDiamondbackImmortal"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedDiamondback_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedDiamondback,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-diamondbackimmortal.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedDiamondback,Name" Value="Button/Name/SpireTrainSiphoningBulwarkStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedDiamondback,Tooltip" Value="Button/Tooltip/AP_SH_SiphoningBulwarkStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyRavenScienceVessel" parent="AP_SH_Raven2">
+        <Model value="Assets\SpireStukovExperiments\Legacy\RavenScienceVessel.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyRavenScienceVesselCount">
+        <Count Link="AP_SH_VariantName_InfestedRaven_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyRavenScienceVessel">
+        <NodeArray index="Use" Link="SpireLegacyRavenScienceVesselCount"/>
+        <NodeArray index="Show" Link="SpireLegacyRavenScienceVesselCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyRavenScienceVessel">
+        <Find value="1"/>
+        <Value value="SpireLegacyRavenScienceVessel"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedRaven_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedRaven,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-ravensciencevessel.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedRaven,Name" Value="Button/Name/SpireTrainUraniumCoreStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedRaven,Tooltip" Value="Button/Tooltip/AP_SH_UraniumCoreStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyRavenCyclone" parent="AP_SH_Raven2">
+        <Model value="Assets\SpireStukovExperiments\Legacy\RavenCyclone.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyRavenCycloneCount">
+        <Count Link="AP_SH_VariantName_InfestedRaven_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyRavenCyclone">
+        <NodeArray index="Use" Link="SpireLegacyRavenCycloneCount"/>
+        <NodeArray index="Show" Link="SpireLegacyRavenCycloneCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyRavenCyclone">
+        <Find value="1"/>
+        <Value value="SpireLegacyRavenCyclone"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedRaven_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedRaven,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-ravencyclone.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedRaven,Name" Value="Button/Name/SpireTrainHunterSeekerStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedRaven,Tooltip" Value="Button/Tooltip/AP_SH_HunterSeekerStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLiberatorBase" parent="AP_SH_InfestedLiberator">
+        <Model value="Assets\Units\Zerg\Liberator_Stukov_Coop\Liberator_Stukov_Coop.m3"/>
+    </CModel>
+    <CModel id="SpireLegacyLiberatorViper" parent="AP_SH_InfestedLiberator">
+        <Model value="Assets\SpireStukovExperiments\Legacy\LiberatorViper.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyLiberatorViperCount">
+        <Count Link="AP_SH_VariantName_InfestedLiberator_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyLiberatorViper">
+        <NodeArray index="Use" Link="SpireLegacyLiberatorViperCount"/>
+        <NodeArray index="Show" Link="SpireLegacyLiberatorViperCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyLiberatorViper">
+        <Find value="1"/>
+        <Value value="SpireLegacyLiberatorViper"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedLiberator_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedLiberator,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviper.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedLiberator,Name" Value="Button/Name/SpireTrainVaporDischargeStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedLiberator,Tooltip" Value="Button/Tooltip/AP_SH_VaporDischargeStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyLiberatorViking" parent="AP_SH_InfestedLiberator">
+        <Model value="Assets\SpireStukovExperiments\Legacy\LiberatorViking.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyLiberatorVikingCount">
+        <Count Link="AP_SH_VariantName_InfestedLiberator_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyLiberatorViking">
+        <NodeArray index="Use" Link="SpireLegacyLiberatorVikingCount"/>
+        <NodeArray index="Show" Link="SpireLegacyLiberatorVikingCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyLiberatorViking">
+        <Find value="1"/>
+        <Value value="SpireLegacyLiberatorViking"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedLiberator_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedLiberator,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-liberatorviking.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedLiberator,Name" Value="Button/Name/SpireTrainBateriumSyndicateStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedLiberator,Tooltip" Value="Button/Tooltip/AP_SH_BateriumSyndicateStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyBansheeGhost" parent="AP_SH_NovaInfestedBanshee">
+        <Model value="Assets\SpireStukovExperiments\Legacy\BansheeGhost.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyBansheeGhostCount">
+        <Count Link="AP_SH_VariantName_NovaInfestedBanshee_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyBansheeGhost">
+        <NodeArray index="Use" Link="SpireLegacyBansheeGhostCount"/>
+        <NodeArray index="Show" Link="SpireLegacyBansheeGhostCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyBansheeGhost">
+        <Find value="1"/>
+        <Value value="SpireLegacyBansheeGhost"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_NovaInfestedBanshee_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeghost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeghost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Name" Value="Button/Name/SpireTrainPhantasmalStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Tooltip" Value="Button/Tooltip/AP_SH_PhantasmalStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Name" Value="Button/Name/SpireTrainPhantasmalStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Tooltip" Value="Button/Tooltip/AP_SH_PhantasmalStrain"/>
+    </CUpgrade>
+    <CModel id="SpireLegacyBansheeInfestor" parent="AP_SH_NovaInfestedBanshee">
+        <Model value="Assets\SpireStukovExperiments\Legacy\BansheeInfestor.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireLegacyBansheeInfestorCount">
+        <Count Link="AP_SH_VariantName_NovaInfestedBanshee_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireLegacyBansheeInfestor">
+        <NodeArray index="Use" Link="SpireLegacyBansheeInfestorCount"/>
+        <NodeArray index="Show" Link="SpireLegacyBansheeInfestorCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireLegacyBansheeInfestor">
+        <Find value="1"/>
+        <Value value="SpireLegacyBansheeInfestor"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_NovaInfestedBanshee_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeinfestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-graft-bansheeinfestor.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Name" Value="Button/Name/SpireTrainPestilenceStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_TrainInfestedBanshee,Tooltip" Value="Button/Tooltip/AP_SH_PestilenceStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Name" Value="Button/Name/SpireTrainPestilenceStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SIBanshee,Tooltip" Value="Button/Tooltip/AP_SH_PestilenceStrain"/>
+    </CUpgrade>
+    <CModel id="SpireBattlecruiserHercules" parent="AP_SH_InfestedBattlecruiser">
+        <Model value="Assets\SpireStukovExperiments\Battlecruiser\Hercules.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireBattlecruiserHerculesCount">
+        <Count Link="AP_SH_VariantName_InfestedBattlecruiser_1" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBattlecruiserHercules">
+        <NodeArray index="Use" Link="SpireBattlecruiserHerculesCount"/>
+        <NodeArray index="Show" Link="SpireBattlecruiserHerculesCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireBattlecruiserHercules">
+        <Find value="1"/>
+        <Value value="SpireBattlecruiserHercules"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedBattlecruiser_1">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_hercules.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Name" Value="Button/Name/SpireTrainMobileFortressStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Tooltip" Value="Button/Tooltip/AP_SH_MobileFortressStrain"/>
+    </CUpgrade>
+    <CModel id="SpireBattlecruiserMutalisk" parent="AP_SH_InfestedBattlecruiser">
+        <Model value="Assets\SpireStukovExperiments\Battlecruiser\Mutalisk.m3"/>
+    </CModel>
+    <CRequirementCountUpgrade id="SpireBattlecruiserMutaliskCount">
+        <Count Link="AP_SH_VariantName_InfestedBattlecruiser_2" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireBattlecruiserMutalisk">
+        <NodeArray index="Use" Link="SpireBattlecruiserMutaliskCount"/>
+        <NodeArray index="Show" Link="SpireBattlecruiserMutaliskCount"/>
+    </CRequirement>
+    <CValidatorPlayerRequirement id="SpireBattlecruiserMutalisk">
+        <Find value="1"/>
+        <Value value="SpireBattlecruiserMutalisk"/>
+    </CValidatorPlayerRequirement>
+    <CUpgrade id="AP_SH_VariantName_InfestedBattlecruiser_2">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-battlecruiser_mutalisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Name" Value="Button/Name/SpireTrainScattershotStrain"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Tooltip" Value="Button/Tooltip/AP_SH_ScattershotStrain"/>
+    </CUpgrade>
 </Catalog>

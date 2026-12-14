@@ -4,6 +4,7 @@ import { previewCommander, previewFacilityFrame } from "../../dev/commanderPrevi
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
 import { Button, Card, CommanderScreen, EmptyState, SectionHeader, Wallet } from "../../ui/commander";
+import { AbathurFacility } from "./abathur";
 import { ArtanisFacility } from "./artanis";
 import { KerriganFacility } from "./kerrigan";
 import { MengskFacility } from "./mengsk";
@@ -68,6 +69,9 @@ export default function FacilityScreen() {
   // Facility.cs:206-210 —— 德哈卡的设施就是原始进化腔（PrimalStage 整块接管）。
   // 但**不做渲染期自动跳转**：帧是流式到达的，只要有一瞬「最新的帧是 dehaka」就会被踢到 /primal，
   // 回放或快速切帧时表现为"点佣兵事务所却进了进化腔"。改成给一颗显式入口，玩家点了才走。
+  if (frame.commander === "abathur") {
+    return <AbathurFacility key={run} frame={frame} onExit={() => navigate("../route")} />;
+  }
   if (frame.commander === "dehaka") {
     return (
       <CommanderScreen

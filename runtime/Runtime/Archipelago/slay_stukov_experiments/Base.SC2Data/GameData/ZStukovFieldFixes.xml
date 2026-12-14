@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <!-- Global attack, armor, frenzy, plague and lifetime already use shared entries. -->
+    <CUpgrade id="AP_CombatShield">
+        <EffectArray Reference="Unit,AP_SH_TheUndying,LifeMax" Value="10"/>
+        <EffectArray Reference="Unit,AP_SH_TheUndying,LifeStart" Value="10"/>
+    </CUpgrade>
+    <CUpgrade id="AP_LaserTargetingSystemMarine">
+        <EffectArray Reference="Unit,AP_SH_TheUndying,SightBonus[Dusk]" Value="2"/>
+        <EffectArray Reference="Unit,AP_SH_TheUndying,SightBonus[Dawn]" Value="2"/>
+        <EffectArray Reference="Weapon,AP_SH_InfestedRifleMerc,Range" Value="1"/>
+        <EffectArray Reference="Weapon,AP_SH_InfestedRifleMerc,MinScanRange" Value="1"/>
+    </CUpgrade>
+    <CUpgrade id="AP_SIMarineTrooperRange">
+        <EffectArray Reference="Weapon,AP_SH_InfestedRifleMerc,Range" Value="1"/>
+    </CUpgrade>
+    <!-- Unlock the hatch result without unlocking ordinary HERC production orders. -->
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductBarracksTrain_Train1">
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
+    </CRequirement>
+    <!-- Do not automatically consume a HERC as soon as it hatches. Manual harvest still works. -->
+    <CValidatorUnitType id="SpireInfestorNotHerc">
+        <Value value="AP_SH_InfestedHERC"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CAbilEffectTarget id="AP_SH_BiomassHarvestInfestor">
+        <AutoCastValidatorArray value="SpireInfestorNotHerc"/>
+    </CAbilEffectTarget>
+    <CButton id="OdinBarrage">
+        <Hotkey value="Button/Hotkey/OdinBarrage"/>
+        <HotkeyAlias value="OdinBarrage"/>
+    </CButton>
+    <!-- Only the paid cocoon and its hatch timer are separate. The finished Overlord
+         already receives the common upgrades, so do not grant supply twice. -->
+    <CButton id="AP_SH_Overlord">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train2"/>
+    </CButton>
+    <CUpgrade id="AP_K5ImprovedOverlords">
+        <EffectArray Operation="Subtract" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train2].Time" Value="24.5"/>
+        <EffectArray Reference="Unit,AP_SH_SICocoonOverlord,Food" Value="4"/>
+    </CUpgrade>
+    <CUpgrade id="AP_DestroyerImprovedOverlords">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train2].Time" Value="2.5"/>
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_SICocoonOverlord,CostResource[Minerals]" Value="75"/>
+    </CUpgrade>
+    <CButton id="AP_SH_StukovInfestedTerrans">
+        <Hotkey value="Button/Hotkey/AP_SH_StukovInfestedTerrans"/>
+    </CButton>
+    <CButton id="APRogueSHHeroStukovInfestedTerrans">
+        <Hotkey value="Button/Hotkey/AP_SH_StukovInfestedTerrans"/>
+        <HotkeyAlias value="AP_SH_StukovInfestedTerrans"/>
+    </CButton>
+    <CButton id="AP_PS_StukovInfestedTerrans">
+        <Hotkey value="Button/Hotkey/AP_SH_StukovInfestedTerrans"/>
+        <HotkeyAlias value="AP_PS_StukovInfestedTerrans"/>
+    </CButton>
+    <!-- Periodic production is gated by the selected graft, independent of training queues. -->
+    <CUnit id="AP_Overlord">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="AP_SH_Overlord">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="Overlord">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="AP_SupplyDepot">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="AP_SupplyDepotLowered">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="SupplyDepot">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="SupplyDepotLowered">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CUnit id="AP_SH_SupplyDepotLowered">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CEffectEnumArea id="SpireInfestedSpawnPreview">
+        <AreaArray Radius="5"/>
+    </CEffectEnumArea>
+    <CAbilEffectTarget id="AP_SH_StukovInfestedTerrans">
+        <CursorEffect index="0" value="SpireInfestedSpawnPreview"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_PS_StukovInfestedTerrans">
+        <CursorEffect index="0" value="SpireInfestedSpawnPreview"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_PS_HyperionYamatoSpecial"><CursorEffect index="0" value="AP_PS_YamatoGunSpecialDamage"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_PS_Transfusion"><CursorEffect index="0" value="AP_PS_Transfusion1Search"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_RG_HellionMengskTarBomb"><CursorEffect index="0" value="AP_RG_HellionMengskTarBombSearch"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_RG_ReaperMengskKD8Charge"><CursorEffect index="0" value="AP_RG_ReaperMengskKD8SearchArea"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_DeployRevitalizer"><CursorEffect index="0" value="AP_SH_HealBeaconSearch"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_IrradiateInfestedRaven"><CursorEffect index="0" value="AP_SH_IrradiateInitialDamage"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_MZAleksanderInfestedMissilePods"><CursorEffect index="0" value="AP_SH_MZAleksanderInfestedMissilePodsSearch"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_SeekerMissileSIRaven"><CursorEffect index="0" value="AP_SH_SeekerMissileDamage"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_VoidThrasherLightningAoE"><CursorEffect index="0" value="AP_SH_VoidThrasherLightningAoESearch"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_VoidThrasherLightningAoEExtra"><CursorEffect index="0" value="AP_SH_VoidThrasherLightningAoESearch"/></CAbilEffectTarget>
+    <!-- Both starport command cards use the same technology. Civilian morphs have no add-on. -->
+    <CRequirementCountUpgrade id="SpireBattlecruiserInternalLab">
+        <Count Link="AP_InternalizedTechModuleBattlecruiser" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireBattlecruiserLab">
+        <OperandArray index="0" value="AP_SH_V6_OwnStarportTechLab"/>
+        <OperandArray index="1" value="SpireBattlecruiserInternalLab"/>
+        <Tooltip value="RequirementNode/Tooltip/AP_SH_V7_OwnProducerTechLab"/>
+    </CRequirementOr>
+    <CRequirementAnd id="SpireBattlecruiserProduction">
+        <OperandArray index="0" value="SpireBattlecruiserLab"/>
+        <OperandArray index="1" value="AP_SH_CountUnitInfestedFusionCoreCompleteOnlyTechTreeCheat"/>
+    </CRequirementAnd>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedStarportTrain_Train4">
+        <NodeArray index="Use" Link="SpireBattlecruiserProduction"/>
+    </CRequirement>
+    <CRequirement id="AP_SH_V6_Production_AP_SH_ProductLegacyStarportTrain_Train4">
+        <NodeArray index="Use" Link="SpireBattlecruiserProduction"/>
+    </CRequirement>
+    <CButton id="AP_YamatoGun">
+        <Hotkey value="Button/Hotkey/AP_YamatoGun"/>
+        <HotkeyAlias value="AP_YamatoGun"/>
+    </CButton>
+    <CUnit id="AP_SH_QueenMP">
+        <AbilArray Link="AP_SIQueenFungalGrowth"/>
+        <AbilArray Link="AP_QueenSCBWEnsnare"/>
+        <AbilArray Link="AP_QueenClassicParasite"/>
+        <AbilArray Link="AP_QueenBuild"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_BuildCreepTumor" Type="AbilCmd" AbilCmd="AP_QueenBuild,Build1" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_QueenClassicParasite" Type="AbilCmd" AbilCmd="AP_QueenClassicParasite,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="AP_SIQueenFungalGrowth" Type="AbilCmd" AbilCmd="AP_SIQueenFungalGrowth,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_QueenSCBWEnsnare" Type="AbilCmd" AbilCmd="AP_QueenSCBWEnsnare,Execute" Row="2" Column="3"/>
+            <LayoutButtons Face="AP_SIQueenEnergy" Type="Passive" Requirements="AP_HaveSIQueenEnergy" Row="1" Column="1"/>
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="AP_SIQueenEnergy">
+        <EffectArray Reference="Unit,AP_SH_QueenMP,EnergyRegenRate" Value="0.562500"/>
+        <EffectArray Operation="Set" Reference="Unit,AP_SH_QueenMP,EnergyStart" Value="200"/>
+        <AffectedUnitArray value="AP_SH_QueenMP"/>
+    </CUpgrade>
+    <CValidatorUnitCompareBehaviorCount id="SpireNoGraftStim">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEInfestedStimpack"/>
+        <Compare value="Eq"/>
+        <Value value="0"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireNoMarineStim">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_Stimpack"/>
+        <Compare value="Eq"/>
+        <Value value="0"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CAbilEffectInstant id="SpireHordeStim" parent="AP_Stimpack">
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="6"/>
+        <AutoCastValidatorArray value="AP_CasterIsFiringWeapon"/>
+        <AutoCastValidatorArray value="SpireNoMarineStim"/>
+    </CAbilEffectInstant>
+    <CUnit id="AP_SH_EnthralledMutalisk">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedHERC">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_MiniMutalisk">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_TheUndying">
+        <FlagArray index="ArmySelect" value="0"/>
+        <AbilArray Link="SpireHordeStim"/>
+        <AbilArray Link="AP_SuperStimpackMarine"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_Stim" Type="AbilCmd" AbilCmd="SpireHordeStim,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackSmall" Type="AbilCmd" AbilCmd="AP_SuperStimpackMarine,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedMarineStukov">
+        <FlagArray index="ArmySelect" value="0"/>
+        <AbilArray Link="SpireHordeStim"/>
+        <AbilArray Link="AP_SuperStimpackMarine"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_Stim" Type="AbilCmd" AbilCmd="SpireHordeStim,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackSmall" Type="AbilCmd" AbilCmd="AP_SuperStimpackMarine,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_StukovCivilian">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedExploderBurrowed">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedCivilianBurrowed">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedTerranCampaignBurrowed">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <CUnit id="AP_SH_StukovInfestedTerran">
+        <FlagArray index="ArmySelect" value="0"/>
+    </CUnit>
+    <!-- Shared campaign units keep F2 for other commanders and permanent recruits. -->
+    <CRequirementCountBehavior id="SpireHordeBarracksLife">
+        <Count Link="AP_SIBarracksTrainTimedLife" State="CompleteOnlyAtUnit"/>
+        <Flags index="TechTreeCheat" value="0"/>
+    </CRequirementCountBehavior>
+    <CRequirementCountBehavior id="SpireHordeBunkerLife">
+        <Count Link="AP_SIInfestedBunkerTrainTimedLife" State="CompleteOnlyAtUnit"/>
+        <Flags index="TechTreeCheat" value="0"/>
+    </CRequirementCountBehavior>
+    <CRequirementCountBehavior id="SpireHordeInfestorLife">
+        <Count Link="AP_InfestedTerranTimedLife" State="CompleteOnlyAtUnit"/>
+        <Flags index="TechTreeCheat" value="0"/>
+    </CRequirementCountBehavior>
+    <CRequirementOr id="SpireHordeTimed">
+        <OperandArray index="0" value="SpireHordeBarracksLife"/>
+        <OperandArray index="1" value="SpireHordeBunkerLife"/>
+        <OperandArray index="2" value="SpireHordeInfestorLife"/>
+    </CRequirementOr>
+    <CRequirementAnd id="SpireHordeTimedStukov">
+        <OperandArray index="0" value="APRogueSHCommanderCount"/>
+        <OperandArray index="1" value="SpireHordeTimed"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHordeTimedRequired">
+        <NodeArray index="Show" Link="SpireHordeTimedStukov"/>
+        <NodeArray index="Use" Link="SpireHordeTimedStukov"/>
+    </CRequirement>
+    <CBehaviorBuff id="SpireHordeTimedSelection">
+        <InfoFlags index="Hidden" value="1"/>
+        <Requirements value="SpireHordeTimedRequired"/>
+        <Modification>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CUnit id="AP_SIInfestedMarine">
+        <BehaviorArray Link="SpireHordeTimedSelection"/>
+        <AbilArray Link="SpireTimedMarineStim"/>
+        <AbilArray Link="SpireTimedMarineSuperStim"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_Stim" Type="AbilCmd" AbilCmd="SpireTimedMarineStim,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackSmall" Type="AbilCmd" AbilCmd="SpireTimedMarineSuperStim,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SIInfestedMarineBurrowed">
+        <BehaviorArray Link="SpireHordeTimedSelection"/>
+    </CUnit>
+    <CUnit id="AP_InfestorTerran">
+        <BehaviorArray Link="SpireHordeTimedSelection"/>
+        <AbilArray Link="SpireTimedMarineStim"/>
+        <AbilArray Link="SpireTimedMarineSuperStim"/>
+        <CardLayouts index="0">
+            <LayoutButtons Face="AP_Stim" Type="AbilCmd" AbilCmd="SpireTimedMarineStim,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SuperStimpackSmall" Type="AbilCmd" AbilCmd="SpireTimedMarineSuperStim,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_InfestorTerranBurrowed">
+        <BehaviorArray Link="SpireHordeTimedSelection"/>
+    </CUnit>
+    <CBehaviorBuff id="SpireHordeSelection">
+        <InfoFlags index="Hidden" value="1"/>
+        <Requirements value="APRogueSHCommanderRequired"/>
+        <Modification>
+            <StateFlags index="SuppressArmySelect" value="1"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CUnit id="AP_SIInfestedTrooper">
+        <BehaviorArray Link="SpireHordeSelection"/>
+    </CUnit>
+    <CUnit id="AP_SIInfestedTrooperBurrowed">
+        <BehaviorArray Link="SpireHordeSelection"/>
+    </CUnit>
+    <CUnit id="AP_SIVolatileInfested">
+        <BehaviorArray Link="SpireHordeSelection"/>
+    </CUnit>
+    <CUnit id="AP_SIVolatileInfestedBurrowed">
+        <BehaviorArray Link="SpireHordeSelection"/>
+    </CUnit>
+    <CRequirementAnd id="SpireTimedMarineStimShow">
+        <OperandArray index="0" value="SpireHordeTimedStukov"/>
+        <OperandArray index="1" value="AP_UseBaseMarineStimpack"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireTimedMarineStimRequired">
+        <NodeArray index="Show" Link="SpireTimedMarineStimShow"/>
+        <NodeArray index="Use" Link="SpireTimedMarineStimShow"/>
+    </CRequirement>
+    <CAbilEffectInstant id="SpireTimedMarineStim" parent="SpireHordeStim">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_Stim" Requirements="SpireTimedMarineStimRequired"/>
+    </CAbilEffectInstant>
+    <CRequirementAnd id="SpireTimedMarineSuperStimShow">
+        <OperandArray index="0" value="SpireHordeTimedStukov"/>
+        <OperandArray index="1" value="AP_CountUpgradeSuperStimpackMarineCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireTimedMarineSuperStimRequired">
+        <NodeArray index="Show" Link="SpireTimedMarineSuperStimShow"/>
+        <NodeArray index="Use" Link="SpireTimedMarineSuperStimShow"/>
+    </CRequirement>
+    <CAbilEffectInstant id="SpireTimedMarineSuperStim" parent="AP_SuperStimpackMarine">
+        <CmdButtonArray index="Execute" DefaultButtonFace="AP_SuperStimpackSmall" Requirements="SpireTimedMarineSuperStimRequired"/>
+    </CAbilEffectInstant>
+    <!-- Keep one 25-energy shot for manual orders. These checks only run on autocast. -->
+    <CValidatorUnitCompareVital id="SlaySnipeCasterEnergyGE50">
+      <WhichUnit Value="Caster"/>
+      <Vital value="Energy"/>
+      <Compare value="GE"/>
+      <Value value="50"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareVital id="SlaySnipeTargetLifeGE45">
+      <WhichUnit Value="Target"/>
+      <Vital value="Life"/>
+      <Compare value="GE"/>
+      <Value value="45"/>
+    </CValidatorUnitCompareVital>
+    <CAbilEffectTarget id="AP_Snipe">
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <AutoCastRange value="8"/>
+      <AutoCastFilters value="Visible,Enemy,Biological;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+      <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+      <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SnipeMengsk">
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <AutoCastRange value="8"/>
+      <AutoCastFilters value="Visible,Enemy,Biological;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+      <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+      <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_NovaWeaponCanisterRifleSnipe">
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <AutoCastRange value="8"/>
+      <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+      <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+      <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_Snipe">
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <AutoCastRange value="8"/>
+      <AutoCastFilters value="Visible,Enemy,Biological;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+      <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+      <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_DOMSnipe">
+      <Flags index="AutoCast" value="1"/>
+      <Flags index="AutoCastOn" value="1"/>
+      <AutoCastRange value="8"/>
+      <AutoCastFilters value="Visible,Enemy,Biological;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+      <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+      <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
+    </CAbilEffectTarget>
+    <CAbilEffectTarget id="APRogueHybrid_HydraliskBlinkMultipleG"><CursorEffect index="0" value="APRogueHybrid_StalkerBlinkTargetSearchG"/></CAbilEffectTarget>
+    <CRequirementCountUpgrade id="SpireHasGasEfficiency">
+        <Count Link="SpireExperiment_AscensionVespene" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="AP_SH_HaveMicroFiltering">
+        <NodeArray index="Show" Link="SpireHasGasEfficiency"/>
+    </CRequirement>
+    <!-- Use the same unlock on the gas resource and the worker build command. -->
+    <CRequirement id="AP_SH_HaveAutomatedRefinery">
+        <NodeArray index="Show" Link="SpireExperiment_AutoRefineryResource"/>
+    </CRequirement>
+    <CRequirementCountUnit id="SpireRefineryHatchery">
+        <Count Link="Alias_AP_Hatchery" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementCountUnit id="SpireRefineryNexus">
+        <Count Link="AP_Nexus" State="CompleteOnly"/>
+    </CRequirementCountUnit>
+    <CRequirementOr id="SpireRefineryBase">
+        <OperandArray index="0" value="AP_SH_CountUnitAlias_CommandCenterCompleteOnly"/>
+        <OperandArray index="1" value="SpireRefineryHatchery"/>
+        <OperandArray index="2" value="SpireRefineryNexus"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireRefineryMissingBase">
+        <OperandArray index="0" value="SpireRefineryBase"/>
+    </CRequirementNot>
+    <CRequirement id="AP_SH_DontHaveCommandCenter">
+        <NodeArray index="Use" Link="SpireRefineryMissingBase"/>
+    </CRequirement>
+    <CUnit id="AP_SH_AutomatedRefinery">
+        <EffectArray index="Create" value="AP_SH_AutoHarvestVespeneRichSearch"/>
+        <BuiltOn value="VespeneGeyser"/>
+        <BuiltOn value="ProtossVespeneGeyser"/>
+        <BuiltOn value="PurifierVespeneGeyser"/>
+        <BuiltOn value="ShakurasVespeneGeyser"/>
+    </CUnit>
+    <!-- Same rich-geyser check as AP_AutomatedRefinery. Replace, never stack, the timer. -->
+    <CEffectEnumArea id="AP_SH_AutoHarvestVespeneRichSearch">
+        <SearchFilters value="RawResource;-"/>
+        <AreaArray Radius="0.5" Effect="AP_SH_AutoHarvestVespeneRichSet"/>
+    </CEffectEnumArea>
+    <CEffectSet id="AP_SH_AutoHarvestVespeneRichSet">
+        <ValidatorArray value="RichVespeneGeyser"/>
+        <EffectArray value="AP_SH_AutoHarvestVespeneRichRemove"/>
+        <EffectArray value="AP_SH_AutoHarvestVespeneRichApply"/>
+    </CEffectSet>
+    <CEffectRemoveBehavior id="AP_SH_AutoHarvestVespeneRichRemove">
+        <WhichUnit Value="Caster"/>
+        <BehaviorLink value="AP_SH_AutoHarvestVespene"/>
+    </CEffectRemoveBehavior>
+    <CEffectApplyBehavior id="AP_SH_AutoHarvestVespeneRichApply">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="AP_SH_AutoHarvestVespeneRich"/>
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="AP_SH_AutoHarvestVespeneRich" parent="AP_SH_AutoHarvestVespene">
+        <PeriodicEffect value="AP_SH_AutoHarvestVespeneRich"/>
+    </CBehaviorBuff>
+    <CEffectModifyUnit id="AP_SH_AutoHarvestVespeneRich" parent="AP_SH_AutoHarvestVespene">
+        <Resources value="-8"/>
+    </CEffectModifyUnit>
+    <CActorUnit id="AP_SH_AutomatedRefinery">
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start" Send="TimerKill Stopped"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start" Send="TimerSet 5.000000 Stopped"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="AnimPlay Work Stand,Work"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="AnimGroupRemove B"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="AnimGroupApply A"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="StatusSet Mining 1"/>
+        <On Terms="Behavior.AP_SH_AutoHarvestVespeneRich.On" Send="SetTintColor 255,255,255"/>
+        <On Terms="Behavior.AP_SH_AutoHarvestVespeneRich.Off" Send="SetTintColor 255,170,170"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start; !ValidateUnit AP_SH_HasMicroFiltering" Send="Create AP_AutomatedRefineryTextKicker8"/>
+        <On Terms="Effect.AP_SH_AutoHarvestVespeneRich.Start; ValidateUnit AP_SH_HasMicroFiltering" Send="Create AP_AutomatedRefineryTextKicker10"/>
+    </CActorUnit>
+    <!-- Same rich-geyser check as AP_AutomatedRefinery. Replace, never stack, the timer. -->
+    <CEffectEnumArea id="SpireExperiment_SEAutoHarvestVespeneRichSearch">
+        <SearchFilters value="RawResource;-"/>
+        <AreaArray Radius="0.5" Effect="SpireExperiment_SEAutoHarvestVespeneRichSet"/>
+    </CEffectEnumArea>
+    <CEffectSet id="SpireExperiment_SEAutoHarvestVespeneRichSet">
+        <ValidatorArray value="RichVespeneGeyser"/>
+        <EffectArray value="SpireExperiment_SEAutoHarvestVespeneRichRemove"/>
+        <EffectArray value="SpireExperiment_SEAutoHarvestVespeneRichApply"/>
+    </CEffectSet>
+    <CEffectRemoveBehavior id="SpireExperiment_SEAutoHarvestVespeneRichRemove">
+        <WhichUnit Value="Caster"/>
+        <BehaviorLink value="SpireExperiment_SEAutoHarvestVespene"/>
+    </CEffectRemoveBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEAutoHarvestVespeneRichApply">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEAutoHarvestVespeneRich"/>
+    </CEffectApplyBehavior>
+    <CBehaviorBuff id="SpireExperiment_SEAutoHarvestVespeneRich" parent="SpireExperiment_SEAutoHarvestVespene">
+        <PeriodicEffect value="SpireExperiment_SEAutoHarvestVespeneRich"/>
+    </CBehaviorBuff>
+    <CEffectModifyUnit id="SpireExperiment_SEAutoHarvestVespeneRich" parent="SpireExperiment_SEAutoHarvestVespene">
+        <Resources value="-8"/>
+    </CEffectModifyUnit>
+    <CAbilEffectTarget id="AP_SH_ZHybridPlasmaBlast"><CursorEffect index="0" value="AP_SH_ZHybridPlasmaBlastDamage"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_HybridDominatorVoidPlasmaBlast"><CursorEffect index="0" value="AP_SH_HybridDominatorVoidPlasmaBlastDamage"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_DH_DehakaGuardianMineCharge"><CursorEffect index="0" value="AP_DH_DehakaGuardianMineSearchArea"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_Transfusion"><CursorEffect index="0" value="AP_SH_Transfusion1Search"/></CAbilEffectTarget>
+    <CAbilEffectTarget id="AP_SH_DropPodsNuke"><CursorEffect index="0" value="AP_SH_NukeDamage"/></CAbilEffectTarget>
+</Catalog>

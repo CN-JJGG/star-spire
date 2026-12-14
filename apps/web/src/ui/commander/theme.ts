@@ -21,6 +21,7 @@ export interface CommanderLook {
 }
 
 const TITLES: Record<string, string> = {
+  abathur: "生物编辑器",
   dehaka: "原始进化腔",
   stukov: "斯托科夫进化腔",
   raynor: "佣兵事务所",
@@ -30,6 +31,7 @@ const TITLES: Record<string, string> = {
 };
 
 const OWNERS: Record<string, string> = {
+  abathur: "虫群进化大师 · 利维坦演化室",
   dehaka: "原始异虫 · 泽鲁斯演化系统",
   stukov: "被感染的元帅 · 亚历山大号生化实验室",
   mengsk: "泰伦帝国 · 克哈帝王御前指挥部",
@@ -39,6 +41,7 @@ const OWNERS: Record<string, string> = {
 };
 
 const ACCENTS: Record<string, string> = {
+  abathur: "#70E5B9",
   dehaka: "#9ACD32",
   stukov: "#6CEBC6",
   mengsk: "#F57A66",
@@ -53,6 +56,7 @@ const PREFIXES: Record<string, string> = {
   stukov: "infested",
   mengsk: "dominion",
   artanis: "protoss",
+  abathur: "swarm",
   dehaka: "zerg",
   raynor: "terran",
 };

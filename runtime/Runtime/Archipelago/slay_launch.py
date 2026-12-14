@@ -265,7 +265,7 @@ def _configuration(base):
     free=shutil.disk_usage(base).free//(1024**2)
     return f'OS={platform.platform()}; CPU={os.environ.get("PROCESSOR_IDENTIFIER",platform.machine())}; logical CPUs={os.cpu_count()}; RAM={memory}; free disk={free} MiB; Python={platform.python_version()}/{platform.architecture()[0]}; SC2={base}'
 
-def prepare_files(s,physical,variant,budget=5):
+def prepare_files(s,physical,variant,budget=5,abathur_plan=None):
     from worlds._sc2common.bot.paths import Paths
     from worlds._sc2common.bot import maps
     from slay_launch_api import bind_installation
@@ -276,6 +276,9 @@ def prepare_files(s,physical,variant,budget=5):
     s.install_dependency_variant(variant,physical.id)
     from slay_mapcache import priced_mission_map
     game_map = priced_mission_map(maps.get(physical.map_file), budget)
+    if abathur_plan is not None:
+        from slay_abathur import specimen_map
+        game_map = specimen_map(game_map, abathur_plan)
     validate_map_install(game_map,Paths.BASE)
     game_map._slay_installation=installation
     return game_map
@@ -352,9 +355,14 @@ async def _launch_once(ctx,mission_id):
             variant=s.dependency_variant_for_mission(ctx,physical.id)
             import slay_mengsk_statecraft as statecraft
             budget=statecraft.build_mission_config(s,ctx,mission_id)["sliders"]["trooper"] if statecraft.enabled(ctx) else 5
+            from slay_abathur_parts import enabled as assembly_enabled
+            plan = None
+            if assembly_enabled(ctx):
+                from slay_abathur import deployment
+                plan = deployment(s, ctx)
         # Compression, filesystem traversal and file replacement can take minutes
         # on a first launch. Keep them away from UI and websocket heartbeats.
-        preparation=asyncio.create_task(asyncio.to_thread(prepare_files,s,physical,variant,budget))
+        preparation=asyncio.create_task(asyncio.to_thread(prepare_files,s,physical,variant,budget,plan))
         try:map_settings=await asyncio.shield(preparation)
         except asyncio.CancelledError:
             await preparation

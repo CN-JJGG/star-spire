@@ -17,8 +17,6 @@ fixed[16] g_aprgSHEggRetryAt;
 fixed[16] g_aprgSHVerifyAt;
 point[16] g_aprgSHRallyPoint;
 unit[16] g_aprgSHRallyMarker;
-actor[16] g_aprgSHRallyVisual;
-int[16] g_aprgSHRallyPing;
 unitgroup[16] g_aprgSHPromoted;
 unitgroup[16] g_aprgSHNydus;
 int[16] g_aprgSHScrap;
@@ -26,10 +24,15 @@ bool[16] g_aprgSHDiamondbackBonusGiven;
 bool[16] g_aprgSHApocaliskLoadout;
 bool[16] g_aprgSHAleksanderLoadout;
 // V6 native rally HUD. No actor or selected-unit command interception.
-int g_aprgSHRallyPanel = 0;
-int[16] g_aprgSHRallyCommands;
-unit[16] g_aprgSHRallyCaster;
-unitgroup[16] g_aprgSHRallyCasterGroup;
+int[16] g_aprgSHRallyDialog;
+int[16] g_aprgSHRallyButton;
+int[16] g_aprgSHRallyBg;
+bool[16] g_aprgSHRallyPicking;
+bool[16] g_aprgSHRallyShown;
+unitgroup[16] g_aprgSHRallySelection;
+trigger[16] g_aprgSHRallyMouse;
+trigger[16] g_aprgSHRallyInput;
+trigger g_aprgSHRallyVisibility;
 unitgroup g_aprgSHCorpses;
 unitgroup g_aprgSHBosses;
 bool g_aprgSHInitialized = false;
@@ -75,9 +78,20 @@ bool APRG_SH_OwnerEnabled(unit u) {
     return player > 0 && player < 16 && g_aprgSHActive[player];
 }
 
+string APRG_SH_BiomassHost(string t) {
+    if (StringSub(t, 1, 26) != "SpireExperiment_SEInfested") { return t; }
+    if (StringSub(t, 27, 30) == "Thor") { return "AP_SH_InfestedThor"; }
+    if (StringSub(t, 27, 31) == "Ghost") { return "AP_SH_InfestedGhost"; }
+    if (StringSub(t, 27, 33) == "Banshee") { return "AP_SH_NovaInfestedBanshee"; }
+    if (StringSub(t, 27, 35) == "SiegeTank") { return "AP_SH_StukovInfestedSiegeTank"; }
+    if (StringSub(t, 27, 31) == "Raven") { return "AP_SH_InfestedRaven"; }
+    if (StringSub(t, 27, 39) == "Battlecruiser") { return "AP_SH_InfestedBattlecruiser"; }
+    return t;
+}
+
 string APRG_SH_BiomassAbility(unit u) {
     string t;
-    t = UnitGetType(u);
+    t = APRG_SH_BiomassHost(UnitGetType(u));
     if (t == "AP_SH_InfestedLiberator" || t == "AP_SH_InfestedLiberatorAG") { return "AP_SH_BiomassStatusTest3"; }
     if (t == "AP_SH_InfestedDiamondback") { return "AP_SH_BiomassStatusTestDiamondback"; }
     if (t == "AP_SH_InfestedGoliath") { return "AP_SH_BiomassStatusTest4"; }
@@ -148,65 +162,148 @@ bool APRG_SH_Biomass_Func(bool testConds, bool runActions) {
 }
 
 // Native command panel: the engine owns targeting, cancellation and F4.
-void APRG_SH_UpdateRallyHud(int player) {
-    playergroup viewers;
-    unitgroup created;
-    unit caster;
-    bool rebind;
-    if (player < 1 || player >= 16) { return; }
-    viewers = PlayerGroupSingle(player);
-    rebind = false;
-    if (!g_aprgSHActive[player]) {
-        if (g_aprgSHRallyCasterGroup[player] != null) { UnitGroupClear(g_aprgSHRallyCasterGroup[player]); }
-        if (g_aprgSHRallyCommands[player] > 0 && DialogControlGetType(g_aprgSHRallyCommands[player]) == c_triggerControlTypeCommandPanel) {
-            if (g_aprgSHRallyCasterGroup[player] != null) { libNtve_gf_SetDialogItemUnitGroup(g_aprgSHRallyCommands[player], g_aprgSHRallyCasterGroup[player], viewers); }
-            DialogControlSetVisible(g_aprgSHRallyCommands[player], viewers, false);
-        }
-        if (g_aprgSHRallyPanel > 0 && DialogControlGetType(g_aprgSHRallyPanel) == c_triggerControlTypePanel) { DialogControlSetVisible(g_aprgSHRallyPanel, viewers, false); }
-        if (g_aprgSHRallyCaster[player] != null && UnitIsValid(g_aprgSHRallyCaster[player])) { UnitRemove(g_aprgSHRallyCaster[player]); }
-        g_aprgSHRallyCaster[player] = null;
-        if (g_aprgSHRallyVisual[player] != null) { ActorSend(g_aprgSHRallyVisual[player], "Destroy"); }
-        g_aprgSHRallyVisual[player] = null;
-        if (g_aprgSHRallyPing[player] != 0) { PingDestroy(g_aprgSHRallyPing[player]); }
-        g_aprgSHRallyPing[player] = 0;
-        return;
-    }
-    if (g_aprgSHRallyPanel > 0 && DialogControlGetType(g_aprgSHRallyPanel) != c_triggerControlTypePanel) { g_aprgSHRallyPanel = 0; }
-    if (g_aprgSHRallyPanel <= 0) {
-        g_aprgSHRallyPanel = DialogControlHookupStandard(c_triggerControlTypePanel, "UIContainer/ConsoleUIContainer/APRogueSHRallyPanel");
-    }
-    if (g_aprgSHRallyPanel <= 0) { return; }
-    if (g_aprgSHRallyCommands[player] > 0 && DialogControlGetType(g_aprgSHRallyCommands[player]) != c_triggerControlTypeCommandPanel) { g_aprgSHRallyCommands[player] = 0; }
-    if (g_aprgSHRallyCommands[player] <= 0) {
-        DialogControlCreateInPanelFromTemplate(g_aprgSHRallyPanel, c_triggerControlTypeCommandPanel, "APRogueSHRallyHud/RallyCommandPanelTemplate");
-        g_aprgSHRallyCommands[player] = DialogControlLastCreated();
-        if (g_aprgSHRallyCommands[player] <= 0) { return; }
-        DialogControlSetVisible(g_aprgSHRallyCommands[player], PlayerGroupAll(), false);
-        rebind = true;
-    }
-    if (g_aprgSHRallyCaster[player] == null || !UnitIsValid(g_aprgSHRallyCaster[player]) || !UnitIsAlive(g_aprgSHRallyCaster[player])) {
-        created = UnitCreate(1, "APRogueSHRallyCaster", c_unitCreateIgnorePlacement, player, RegionGetCenter(RegionPlayableMap()), 0.0);
-        caster = UnitGroupUnitFromEnd(created, 1);
-        if (caster == null) { return; }
-        g_aprgSHRallyCaster[player] = caster;
-        UnitSetState(caster, c_unitStateInvulnerable, true);
-        UnitSetState(caster, c_unitStateTargetable, false);
-        UnitSetState(caster, c_unitStateSelectable, false);
-        UnitSetState(caster, c_unitStateHighlightable, false);
-        UnitSetState(caster, c_unitStateTooltipable, false);
-        rebind = true;
-    }
-    if (g_aprgSHRallyCasterGroup[player] == null) { rebind = true; }
-    if (rebind) {
-        if (g_aprgSHRallyCasterGroup[player] == null) { g_aprgSHRallyCasterGroup[player] = UnitGroupEmpty(); }
-        UnitGroupClear(g_aprgSHRallyCasterGroup[player]);
-        UnitGroupAdd(g_aprgSHRallyCasterGroup[player], g_aprgSHRallyCaster[player]);
-        libNtve_gf_SetDialogItemUnitGroup(g_aprgSHRallyCommands[player], g_aprgSHRallyCasterGroup[player], viewers);
-    }
-    DialogControlSetVisible(g_aprgSHRallyPanel, viewers, true);
-    DialogControlSetVisible(g_aprgSHRallyCommands[player], viewers, true);
+// Infestation WoL: Rebirth, psi_emitter.galaxy. Independent of PylonButton and selected command cards.
+void APRG_SH_RallyHighlight(int p, bool on) {
+    string image = "Assets\\Textures\\ui_console_menubutton_disabled_defaultzerg.dds";
+    if (on) { image = "Assets\\Textures\\ui_console_menubutton_hover_defaultzerg.dds"; }
+    libNtve_gf_SetDialogItemImage(g_aprgSHRallyBg[p], image, PlayerGroupSingle(p));
 }
 
+void APRG_SH_EndRallyPick(int p) {
+    if (!g_aprgSHRallyPicking[p]) { return; }
+    g_aprgSHRallyPicking[p] = false;
+    TriggerEnable(g_aprgSHRallyMouse[p], false);
+    if (UnitGroupCount(UnitGroupSelected(p), c_unitCountAll) == 0) {
+        UnitGroupSelect(g_aprgSHRallySelection[p], p, true);
+    }
+    UnitGroupClear(g_aprgSHRallySelection[p]);
+    APRG_SH_RallyHighlight(p, false);
+}
+
+void APRG_SH_BeginRallyPick(int p) {
+    if (!g_aprgSHActive[p] || !g_aprgSHRallyShown[p] || g_aprgPotionPendingSlot >= 0 || g_aprgSHRallyPicking[p]) { return; }
+    g_aprgSHRallyPicking[p] = true;
+    UnitGroupAddUnitGroup(g_aprgSHRallySelection[p], UnitGroupSelected(p));
+    UnitGroupSelect(g_aprgSHRallySelection[p], p, false);
+    APRG_SH_RallyHighlight(p, true);
+    TriggerEnable(g_aprgSHRallyMouse[p], true);
+}
+
+bool APRG_SH_RallyInput_Func(bool testConds, bool runActions) {
+    int p = EventPlayer();
+    int evt;
+    if (!runActions || !g_aprgSHActive[p]) { return true; }
+    if (EventDialogControl() == g_aprgSHRallyButton[p]) {
+        evt = EventDialogControlEventType();
+        if (evt == c_triggerControlEventTypeClick) { APRG_SH_BeginRallyPick(p); }
+        if (evt == c_triggerControlEventTypeMouseEnter) { APRG_SH_RallyHighlight(p, true); }
+        if (evt == c_triggerControlEventTypeMouseExit && !g_aprgSHRallyPicking[p]) { APRG_SH_RallyHighlight(p, false); }
+    }
+    return true;
+}
+
+bool APRG_SH_RallyKey_Func(bool testConds, bool runActions) {
+    int p = EventPlayer();
+    if (!runActions || !g_aprgSHActive[p]) { return true; }
+    if (EventKeyPressed() == c_keyEscape) { APRG_SH_EndRallyPick(p); }
+    else { APRG_SH_BeginRallyPick(p); }
+    return true;
+}
+
+bool APRG_SH_RallyVisibility_Func(bool testConds, bool runActions) {
+    int p = 1;
+    bool show;
+    if (!runActions) { return true; }
+    while (p < 16) {
+        if (g_aprgSHRallyDialog[p] > 0) {
+            show = g_aprgSHActive[p] && UIFrameVisible(p, c_syncFrameTypeIdleWorkerButton);
+            if (!show || g_aprgPotionPendingSlot >= 0) { APRG_SH_EndRallyPick(p); }
+            if (show != g_aprgSHRallyShown[p]) {
+                g_aprgSHRallyShown[p] = show;
+                DialogSetVisible(g_aprgSHRallyDialog[p], PlayerGroupSingle(p), show);
+            }
+        }
+        p += 1;
+    }
+    return true;
+}
+
+void APRG_SH_UpdateRallyHud(int p) {
+    trigger key;
+    text tip = StringExternal("Button/Name/AP_SH_DeployPsiEmitter") + StringToText(" (F4)<n/>") + StringExternal("Button/Tooltip/AP_SH_DeployPsiEmitter");
+    if (p < 1 || p >= 16) { return; }
+    if (!g_aprgSHActive[p]) {
+        APRG_SH_EndRallyPick(p);
+        if (g_aprgSHRallyDialog[p] > 0) { DialogSetVisible(g_aprgSHRallyDialog[p], PlayerGroupSingle(p), false); }
+        g_aprgSHRallyShown[p] = false;
+        if (g_aprgSHRallyMarker[p] != null) {
+            UnitRemove(g_aprgSHRallyMarker[p]);
+            g_aprgSHRallyMarker[p] = null;
+            lib15EF4C78_gv_stukov_RallyBeaconUnit[p] = null;
+            lib15EF4C78_gv_stukov_RallyPoint[p] = null;
+            DataTableValueRemove(true, "RallyUnit" + IntToString(p));
+            DataTableValueRemove(true, "RallyPoint" + IntToString(p));
+        }
+        g_aprgSHRallyPoint[p] = null;
+        return;
+    }
+    if (g_aprgSHRallyDialog[p] > 0) { return; }
+    DialogCreate(92, 100, c_anchorBottomLeft, 174, 283, true);
+    g_aprgSHRallyDialog[p] = DialogLastCreated();
+    DialogSetImageVisible(g_aprgSHRallyDialog[p], false);
+    DialogSetVisible(g_aprgSHRallyDialog[p], PlayerGroupAll(), false);
+
+    libNtve_gf_CreateDialogItemImage(g_aprgSHRallyDialog[p], 92, 62, c_anchorCenter, 0, 0, StringToText(""), "Assets\\Textures\\ui_console_helperbutton_background_defaultzerg.dds", c_triggerImageTypeNormal, false, Color(100,100,100), c_triggerBlendModeNormal);
+    libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(), 511, PlayerGroupAll());
+
+    libNtve_gf_CreateDialogItemImage(g_aprgSHRallyDialog[p], 42, 42, c_anchorLeft, 20, 0, StringToText(""), "Assets\\Textures\\ui_btn_aicommand_commandcard_rally.dds", c_triggerImageTypeNormal, false, Color(254*100/255, 138*100/255, 14*100/255), c_triggerBlendModeNormal);
+    libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(), 530, PlayerGroupAll());
+
+    libNtve_gf_CreateDialogItemImage(g_aprgSHRallyDialog[p], 72, 40, c_anchorCenter, 0, 0, tip, "Assets\\Textures\\ui_console_menubutton_disabled_defaultzerg.dds", c_triggerImageTypeNormal, false, Color(87.06, 58.43, 4.71), c_triggerBlendModeNormal);
+    libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(), 520, PlayerGroupAll());
+    g_aprgSHRallyBg[p] = DialogControlLastCreated();
+
+    libNtve_gf_CreateDialogItemButton(g_aprgSHRallyDialog[p], 82, 52, c_anchorCenter, 0, 0, tip, StringToText(""), "");
+    DialogControlFadeTransparency(DialogControlLastCreated(), PlayerGroupAll(), 0.0, 100.0);
+    libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(), 550, PlayerGroupAll());
+    g_aprgSHRallyButton[p] = DialogControlLastCreated();
+
+    libNtve_gf_CreateDialogItemLabel(g_aprgSHRallyDialog[p], 30, 30, c_anchorBottomRight, 5, 23, StringToText("F4"), Color(100,100,100), false, 2.0);
+    libNtve_gf_SetDialogItemStyle(DialogControlLastCreated(), "Swarm_BoldMedium1", PlayerGroupAll());
+    libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(), 540, PlayerGroupAll());
+    g_aprgSHRallySelection[p] = UnitGroupEmpty();
+    g_aprgSHRallyInput[p] = TriggerCreate("APRG_SH_RallyInput_Func");
+    TriggerAddEventDialogControl(g_aprgSHRallyInput[p], p, g_aprgSHRallyButton[p], c_triggerControlEventTypeAny);
+    key = TriggerCreate("APRG_SH_RallyKey_Func");
+    TriggerAddEventKeyPressed(key, p, c_keyF4, true, c_keyModifierStateExclude, c_keyModifierStateExclude, c_keyModifierStateExclude);
+    TriggerAddEventKeyPressed(key, p, c_keyEscape, true, c_keyModifierStateIgnore, c_keyModifierStateIgnore, c_keyModifierStateIgnore);
+    g_aprgSHRallyMouse[p] = TriggerCreate("APRG_SH_RallyMouse_Func");
+    TriggerAddEventMouseClicked(g_aprgSHRallyMouse[p], p, c_mouseButtonLeft, true);
+    TriggerAddEventMouseClicked(g_aprgSHRallyMouse[p], p, c_mouseButtonRight, true);
+    TriggerEnable(g_aprgSHRallyMouse[p], false);
+    if (g_aprgSHRallyVisibility == null) {
+        g_aprgSHRallyVisibility = TriggerCreate("APRG_SH_RallyVisibility_Func");
+        TriggerAddEventTimePeriodic(g_aprgSHRallyVisibility, 0.2, c_timeGame);
+    }
+}
+
+bool APRG_SH_IsHordeUnit(unit u) {
+    string kind = UnitGetType(u);
+    return StringFind(kind, "SpireExperiment_SEInfestedMarine", true) == 1 ||
+        StringFind(kind, "SpireExperiment_SEInfestedCivilian", true) == 1 ||
+        UnitBehaviorCount(u, "AP_SH_InfestedCivilianTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_SH_InfestedMarineTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_SH_VolatileInfestedTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_SH_MiniMutaliskTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_SH_InfestedAdvancedTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_InfestedTerranTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_SIBarracksTrainTimedLife") > 0 ||
+        UnitBehaviorCount(u, "AP_SIInfestedBunkerTrainTimedLife") > 0 ||
+        kind == "AP_SH_StukovInfestedTerran" ||
+        kind == "AP_SH_StukovCivilian" || kind == "AP_SH_InfestedMarineStukov" ||
+        kind == "AP_SIInfestedTrooper" ||
+        UnitGetType(u) == "AP_SIVolatileInfested";
+}
 
 void APRG_SH_SetRally(int player, point target) {
     unitgroup units;
@@ -216,13 +313,9 @@ void APRG_SH_SetRally(int player, point target) {
     g_aprgSHRallyPoint[player] = target;
     if (lib15EF4C78_gv_stukov_RallyBeaconUnit[player] != null && lib15EF4C78_gv_stukov_RallyBeaconUnit[player] != g_aprgSHRallyMarker[player]) { UnitRemove(lib15EF4C78_gv_stukov_RallyBeaconUnit[player]); }
     if (g_aprgSHRallyMarker[player] != null) { UnitRemove(g_aprgSHRallyMarker[player]); }
-    // The rally point is visual-only: no simulation unit can trip beacons or aggro.
-    g_aprgSHRallyMarker[player] = null;
-    if (g_aprgSHRallyVisual[player] != null) { ActorSend(g_aprgSHRallyVisual[player], "Destroy"); }
-    g_aprgSHRallyVisual[player] = libNtve_gf_CreateModelAtPoint("AP_SH_BeaconRally_Stukov", target);
-    if (g_aprgSHRallyPing[player] != 0) { PingDestroy(g_aprgSHRallyPing[player]); }
-    PingCreate(PlayerGroupSingle(player), "BeaconRallyPing", target, Color(7.0, 93.0, 33.0), 999999.0);
-    g_aprgSHRallyPing[player] = PingLastCreated();
+    // Both looping actors share one neutral, zero-sight, nonblocking host.
+    UnitCreate(1, "SpireSHBeaconDummy", c_unitCreateIgnorePlacement, 0, target, 0.0);
+    g_aprgSHRallyMarker[player] = UnitLastCreated();
     lib15EF4C78_gv_stukov_RallyTarget[player] = null;
     lib15EF4C78_gv_stukov_RallyPoint[player] = target;
     lib15EF4C78_gv_stukov_RallyBeaconUnit[player] = g_aprgSHRallyMarker[player];
@@ -235,10 +328,20 @@ void APRG_SH_SetRally(int player, point target) {
     while (i > 0) {
         u = UnitGroupUnitFromEnd(units, i);
         i = i - 1;
-        if (UnitIsAlive(u) && (UnitBehaviorCount(u, "AP_SH_InfestedCivilianTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedMarineTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_VolatileInfestedTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_MiniMutaliskTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedAdvancedTimedLife") > 0 || UnitBehaviorCount(u, "AP_InfestedTerranTimedLife") > 0 || UnitGetType(u) == "AP_SIInfestedTrooper" || UnitGetType(u) == "AP_SIVolatileInfested")) {
+        if (UnitIsAlive(u) && (APRG_SH_IsHordeUnit(u))) {
             UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("attack", 0), target), c_orderQueueReplace);
         }
     }
+}
+
+bool APRG_SH_RallyMouse_Func(bool testConds, bool runActions) {
+    int p = EventPlayer();
+    if (!runActions || !g_aprgSHRallyPicking[p]) { return true; }
+    if (g_aprgSHActive[p] && g_aprgPotionPendingSlot < 0 && EventMouseClickedButton() == c_mouseButtonLeft) {
+        APRG_SH_SetRally(p, Point(EventMouseClickedPosXWorld(), EventMouseClickedPosYWorld()));
+    }
+    APRG_SH_EndRallyPick(p);
+    return true;
 }
 
 bool APRG_SH_Rally_Func(bool testConds, bool runActions) {
@@ -250,7 +353,7 @@ void APRG_SH_RallyCreated(unit u) {
     int player;
     player = UnitGetOwner(u);
     if (g_aprgSHRallyPoint[player] == null) { return; }
-    if (UnitBehaviorCount(u, "AP_SH_InfestedCivilianTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedMarineTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_VolatileInfestedTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_MiniMutaliskTimedLife") > 0 || UnitBehaviorCount(u, "AP_SH_InfestedAdvancedTimedLife") > 0 || UnitBehaviorCount(u, "AP_InfestedTerranTimedLife") > 0 || UnitGetType(u) == "AP_SIInfestedTrooper" || UnitGetType(u) == "AP_SIVolatileInfested") {
+    if (APRG_SH_IsHordeUnit(u)) {
         UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("attack", 0), g_aprgSHRallyPoint[player]), c_orderQueueReplace);
     }
 }
@@ -299,7 +402,14 @@ void APRG_SH_ApplyCreated(unit u) {
     if (DataTableGetBool(true, key)) { return; }
     DataTableSetBool(true, key, true);
     APRG_SH_RallyCreated(u);
-    if (StringSub(t, 1, 6) != "AP_SH_") { return; }
+    if (StringSub(t, 1, 6) != "AP_SH_") {
+        harvest = APRG_SH_HarvestAbility(APRG_SH_BiomassHost(t));
+        if (harvest != "" && UnitAbilityExists(u, harvest)) {
+            UnitIssueOrder(u, OrderSetAutoCast(AbilityCommand(harvest, 0), true), c_orderQueueAddToFront);
+            APRG_SH_SyncBiomass(u);
+        }
+        return;
+    }
     if (UnitTypeTestAttribute(t, c_unitAttributeRobotic) && UnitBehaviorCount(u, "AP_SH_BiomechanicalDamageCheck") == 0) { UnitBehaviorAdd(u, "AP_SH_BiomechanicalDamageCheck", u, 1); }
     // Every imported cocoon retains its native train ability and duration.
     // Direct creation must start the same train slot as source production.
@@ -318,7 +428,29 @@ void APRG_SH_ApplyCreated(unit u) {
 }
 
 bool APRG_SH_Created_Func(bool testConds, bool runActions) {
-    if (runActions) { APRG_SH_ApplyCreated(EventUnitCreatedUnit()); }
+    unit egg;
+    int player;
+    string product;
+    if (!runActions) { return true; }
+    egg = EventUnitCreatedUnit();
+    APRG_SH_ApplyCreated(egg);
+    if (!APRG_SH_OwnerEnabled(egg) || UnitGetType(egg) != "AP_SH_SICocoonCivilian") { return true; }
+    player = UnitGetOwner(egg);
+    // A batch can notify us before the cocoon accepts its first train order.
+    // Never replace a running queue, even if its owner pauses production.
+    Wait(0.25, c_timeGame);
+    if (!UnitIsAlive(egg) || UnitGetType(egg) != "AP_SH_SICocoonCivilian" || UnitGetOwner(egg) != player) { return true; }
+    if (UnitQueueGetProperty(egg, c_unitQueuePropertyUsed) == 0 && UnitOrderCount(egg) == 0) {
+        UnitIssueOrder(egg, Order(AbilityCommand("AP_SH_MorphtoInfestedUnit", 2)), c_orderQueueReplace);
+    }
+    Wait(15.25, c_timeGame);
+    if (!UnitIsAlive(egg) || UnitGetType(egg) != "AP_SH_SICocoonCivilian" || UnitGetOwner(egg) != player) { return true; }
+    if (UnitQueueGetProperty(egg, c_unitQueuePropertyUsed) == 0 && UnitOrderCount(egg) == 0) {
+        product = CatalogFieldValueGet(c_gameCatalogAbil, "AP_SH_MorphtoInfestedUnit", "InfoArray[Train3].Unit[0]", player);
+        if (product == "AP_SH_StukovCivilian" || product == "SpireExperiment_SEInfestedCivilianLarva" || product == "SpireExperiment_SEInfestedCivilianZergling") {
+            libNtve_gf_ReplaceUnit(egg, product, libNtve_ge_ReplaceUnitOptions_OldUnitsRelative);
+        }
+    }
     return true;
 }
 

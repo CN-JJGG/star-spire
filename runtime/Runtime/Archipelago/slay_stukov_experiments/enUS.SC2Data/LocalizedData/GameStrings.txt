@@ -19,13 +19,13 @@ Button/Name/SpireExperiment_SEInfestKarakAdept=Infest Karak · Adept
 Button/Name/SpireExperiment_SELoadSCV=Load SCV
 Button/Name/SpireExperiment_SEStimZealot=Stimpack
 Button/Tooltip/SpireExperiment_LocustMP2=Timed life creature. Durable and dangerous.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
-Button/Tooltip/SpireExperiment_SEDescriptionKarakAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Jumps create a shade that deals <c val="FFD680"><d ref="-Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee]*-100" precision="3"/>%</c> of the damage of the Karak and dies after taking any damage or <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> This effect has a <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> seconds cooldown.
+Button/Tooltip/SpireExperiment_SEDescriptionKarakAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Jumps create a shade that deals <c val="FFD680"><d ref="(1+Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee])*100" precision="3"/>%</c> of the damage of the Karak and dies after taking any damage or <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> This effect has a <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> seconds cooldown.
 Button/Tooltip/SpireExperiment_SEDescriptionMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.
 Button/Tooltip/SpireExperiment_SEDescriptionSCVLarva=<c val="85E7D3">Sample</c>  <c val="FFD680">Larva</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> <c val="FFD680">+10</c> armor.<n/><c val="70BCAF">◆</c> Allows structures to produce combat units.<n/><c val="70BCAF">◆</c> Can Infest Terran structures and take control of them.<n/><c val="70BCAF">◆</c> Can garrison in a (non Command Center) production or research structure to give it Reactor production (the SCV doesn't take up supply when doing so).
 Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankImmortal=<c val="85E7D3">Sample</c>  <c val="FFD680">Immortal</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> While in tank mode, if it would die, gain <c val="FFD680"><d ref="Behavior,SpireExperiment_SEEmergencyShield,Modification.VitalMaxArray[Shields]"/></c> shield for <c val="FFD680"><d ref="Behavior,SpireExperiment_SEEmergencyShield,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> While in siege mode, slowly generates shield, only take up to <c val="FFD680"><d ref="Behavior,SpireExperiment_SEHardenedShield,DamageResponse.ClampMaximum"/></c> damage while shielded and shield regeneration starts faster.
 Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankSwarmHost=<c val="85E7D3">Sample</c>  <c val="FFD680">Swarm Host</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> While Sieged, is also burrowed.<n/><c val="70BCAF">◆</c> When attacking in siege mode, fires eggs that hatch into Locusts.
 Button/Tooltip/SpireExperiment_SEInfestKarak=Native Karak species of Calus. Fast melee creature that can jump cliff.<n/><n/><c val="ffff8a">Can attack ground units.</c>
-Button/Tooltip/SpireExperiment_SEInfestKarakAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Jumps create a shade that deals <c val="FFD680"><d ref="-Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee]*-100" precision="3"/>%</c> of the damage of the Karak and dies after taking any damage or <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> This effect has a <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> seconds cooldown.<n/><n/><c val="ffff8a">Can attack ground units.</c>
+Button/Tooltip/SpireExperiment_SEInfestKarakAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Jumps create a shade that deals <c val="FFD680"><d ref="(1+Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee])*100" precision="3"/>%</c> of the damage of the Karak and dies after taking any damage or <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> This effect has a <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> seconds cooldown.<n/><n/><c val="ffff8a">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedKarakAdept=Native Karak species of Calus. Evolved powerful quadriceps to adapt to the rugged environment. Leaps through the air to attack foes and generate a low durability shade.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedKarakAdeptShade=Native Karak species of Calus. Evolved powerful quadriceps to adapt to the rugged environment. Leaps through the air to attack foes.
 Button/Tooltip/SpireExperiment_SEInfestedMarineZealot=Infested Marines are resilient and do high damage at short range. Stimpack is more powerful but has a cooldown that gets reduced after every attacks.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
@@ -98,8 +98,8 @@ Button/Name/SpireExperiment_SEPlagueofFrenzy=Plague of Frenzy
 Button/Name/SpireExperiment_SEPlagueofMutation=Plague of Mutation
 Button/Name/SpireExperiment_SESpreadPlague=Spread Plague
 Button/Name/SpireExperiment_SEViralAscension=Viral Ascension
-Button/Tooltip/SpireExperiment_SEPlagueofDisease=Plagued units apply a debuff when attacking enemies that reduces damage dealt by <d ref="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[Melee]*-100" precision="2"/>% for <d ref="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Duration"/> seconds.
-Button/Tooltip/SpireExperiment_SEPlagueofFrenzy=Plagued units gain <d ref="(Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.AttackSpeedMultiplier-1)*100"/>% attack speed and <d ref="(Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.MoveSpeedMultiplier-1)*100"/>% movement speed but lose <d ref="Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.RangedWeaponRange*-1"/> range.
+Button/Tooltip/SpireExperiment_SEPlagueofDisease=Plagued units apply a debuff when attacking enemies that reduces damage dealt by <d ref="(0-Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Modification.DamageDealtFraction[Melee])*100" precision="2"/>% for <d ref="Behavior,SpireExperiment_SEPlagueOfDiseaseDebuff,Duration"/> seconds.
+Button/Tooltip/SpireExperiment_SEPlagueofFrenzy=Plagued units gain <d ref="(Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.AttackSpeedMultiplier-1)*100"/>% attack speed and <d ref="(Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.MoveSpeedMultiplier-1)*100"/>% movement speed but lose <d ref="0-Behavior,SpireExperiment_SEPlagueOfFrenzy,Modification.RangedWeaponRange"/> range.
 Button/Tooltip/SpireExperiment_SEPlagueofMutation=Plagued units receive <d ref="Behavior,SpireExperiment_SEPlagueOfMutationBuff,Modification.LifeArmorBonus" precision="2"/> bonus armor and <d ref="Behavior,SpireExperiment_SEPlagueOfMutationBuff,Modification.VitalRegenArray[Life]" precision="1"/> life regeneration but also <d ref="Behavior,SpireExperiment_SEPlagueOfMutationBuff,Modification.MoveSpeedBonus" precision="2"/> movement speed when taking damage up to <d ref="Behavior,SpireExperiment_SEPlagueOfMutationBuff,MaxStackCount" precision="2"/> times. Those bonuses last until the plague subsides.
 Button/Tooltip/SpireExperiment_SESpreadPlague=Infect a friendly combat unit with the selected plague. It spreads to nearby friendly units for 10 seconds. The same unit cannot receive a new spreading infection for 50 seconds.
 Button/Tooltip/SpireExperiment_SEViralAscension=After a short cast, link nearby allies and enemies in separate groups for 15 seconds. Allies regenerate life and share 75% of incoming damage. Linked enemies take 15% of damage received by the other linked enemies as additional nonlethal damage.
@@ -2065,74 +2065,74 @@ Upgrade/Name/AP_SH_ScattershotYamatoStrain=Scattershot Graft
 Button/Name/AP_SH_HunterSeekerStrain=Gene Graft · Cyclone
 Button/Tooltip/AP_SH_HunterSeekerStrain=<c val="85E7D3">Sample</c>  <c val="FFD680">Cyclone</c><n/><n/><c val="85E7D3">Effects</c>  <c val="FFD680">Hunter-Seeker</c><n/><c val="70BCAF">◆</c> Hunter-Seeker Missile becomes an automatic weapon that costs no biomass.
 Upgrade/Name/AP_SH_AdvancedWeaponryRaven=Hunter-Seeker Graft
-UnitSubtitle/AP_SH_VariantName_InfestedMarineStukov_1=Infestor Graft · Plaguebringer
+UnitSubtitle/AP_SH_VariantName_InfestedMarineStukov_1=Infestor Graft
 Upgrade/Name/AP_SH_VariantName_InfestedMarineStukov_1=Infestor Graft · Plaguebringer
-UnitSubtitle/AP_SH_VariantName_InfestedMarineStukov_2=Zergling Graft · Endless Horde
+UnitSubtitle/AP_SH_VariantName_InfestedMarineStukov_2=Zergling Graft
 Upgrade/Name/AP_SH_VariantName_InfestedMarineStukov_2=Zergling Graft · Endless Horde
-UnitSubtitle/AP_SH_VariantName_InfestedMarineStukov_3=Double Graft · Plaguebringer + Endless Horde
+UnitSubtitle/AP_SH_VariantName_InfestedMarineStukov_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedMarineStukov_3=Double Graft · Plaguebringer + Endless Horde
-UnitSubtitle/AP_SH_VariantName_StukovCivilian_1=Swarm Host Graft · Rapid Gestation
+UnitSubtitle/AP_SH_VariantName_StukovCivilian_1=Swarm Host Graft
 Upgrade/Name/AP_SH_VariantName_StukovCivilian_1=Swarm Host Graft · Rapid Gestation
-UnitSubtitle/AP_SH_VariantName_StukovCivilian_2=Brood Lord Graft · Relentless Swarm
+UnitSubtitle/AP_SH_VariantName_StukovCivilian_2=Brood Lord Graft
 Upgrade/Name/AP_SH_VariantName_StukovCivilian_2=Brood Lord Graft · Relentless Swarm
-UnitSubtitle/AP_SH_VariantName_StukovCivilian_3=Double Graft · Rapid Gestation + Relentless Swarm
+UnitSubtitle/AP_SH_VariantName_StukovCivilian_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_StukovCivilian_3=Double Graft · Rapid Gestation + Relentless Swarm
-UnitSubtitle/AP_SH_VariantName_InfestedReaper_1=Baneling Graft · Bio-Shrapnel
+UnitSubtitle/AP_SH_VariantName_InfestedReaper_1=Baneling Graft
 Upgrade/Name/AP_SH_VariantName_InfestedReaper_1=Baneling Graft · Bio-Shrapnel
-UnitSubtitle/AP_SH_VariantName_InfestedReaper_2=Roach Graft · Protective Carapace
+UnitSubtitle/AP_SH_VariantName_InfestedReaper_2=Roach Graft
 Upgrade/Name/AP_SH_VariantName_InfestedReaper_2=Roach Graft · Protective Carapace
-UnitSubtitle/AP_SH_VariantName_InfestedReaper_3=Double Graft · Bio-Shrapnel + Protective Carapace
+UnitSubtitle/AP_SH_VariantName_InfestedReaper_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedReaper_3=Double Graft · Bio-Shrapnel + Protective Carapace
-UnitSubtitle/AP_SH_VariantName_InfestedMarauder_1=Swarm Host Graft · Kinetic Mitosis
+UnitSubtitle/AP_SH_VariantName_InfestedMarauder_1=Swarm Host Graft
 Upgrade/Name/AP_SH_VariantName_InfestedMarauder_1=Swarm Host Graft · Kinetic Mitosis
-UnitSubtitle/AP_SH_VariantName_InfestedMarauder_2=Infestor Graft · Vile
+UnitSubtitle/AP_SH_VariantName_InfestedMarauder_2=Infestor Graft
 Upgrade/Name/AP_SH_VariantName_InfestedMarauder_2=Infestor Graft · Vile
-UnitSubtitle/AP_SH_VariantName_InfestedMarauder_3=Double Graft · Kinetic Mitosis + Vile
+UnitSubtitle/AP_SH_VariantName_InfestedMarauder_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedMarauder_3=Double Graft · Kinetic Mitosis + Vile
-UnitSubtitle/AP_SH_VariantName_InfestedAbomination_1=Ultralisk Graft · Endless Reconstitution
+UnitSubtitle/AP_SH_VariantName_InfestedAbomination_1=Ultralisk Graft
 Upgrade/Name/AP_SH_VariantName_InfestedAbomination_1=Ultralisk Graft · Endless Reconstitution
-UnitSubtitle/AP_SH_VariantName_InfestedAbomination_2=Viper Graft · Abomination
+UnitSubtitle/AP_SH_VariantName_InfestedAbomination_2=Viper Graft
 Upgrade/Name/AP_SH_VariantName_InfestedAbomination_2=Viper Graft · Abomination
-UnitSubtitle/AP_SH_VariantName_InfestedAbomination_3=Double Graft · Endless Reconstitution + Abomination
+UnitSubtitle/AP_SH_VariantName_InfestedAbomination_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedAbomination_3=Double Graft · Endless Reconstitution + Abomination
-UnitSubtitle/AP_SH_VariantName_InfestedVulture_1=Widow Mine Graft · Cerberus
+UnitSubtitle/AP_SH_VariantName_InfestedVulture_1=Widow Mine Graft
 Upgrade/Name/AP_SH_VariantName_InfestedVulture_1=Widow Mine Graft · Cerberus
-UnitSubtitle/AP_SH_VariantName_InfestedVulture_2=Raven Graft · Scavenger
+UnitSubtitle/AP_SH_VariantName_InfestedVulture_2=Raven Graft
 Upgrade/Name/AP_SH_VariantName_InfestedVulture_2=Raven Graft · Scavenger
-UnitSubtitle/AP_SH_VariantName_InfestedVulture_3=Double Graft · Cerberus + Scavenger
+UnitSubtitle/AP_SH_VariantName_InfestedVulture_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedVulture_3=Double Graft · Cerberus + Scavenger
-UnitSubtitle/AP_SH_VariantName_InfestedDiamondback_1=Infestor Graft · Reanimator
+UnitSubtitle/AP_SH_VariantName_InfestedDiamondback_1=Infestor Graft
 Upgrade/Name/AP_SH_VariantName_InfestedDiamondback_1=Infestor Graft · Reanimator
-UnitSubtitle/AP_SH_VariantName_InfestedDiamondback_2=Immortal Graft · Siphoning Bulwark
+UnitSubtitle/AP_SH_VariantName_InfestedDiamondback_2=Immortal Graft
 Upgrade/Name/AP_SH_VariantName_InfestedDiamondback_2=Immortal Graft · Siphoning Bulwark
-UnitSubtitle/AP_SH_VariantName_InfestedDiamondback_3=Double Graft · Reanimator + Siphoning Bulwark
+UnitSubtitle/AP_SH_VariantName_InfestedDiamondback_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedDiamondback_3=Double Graft · Reanimator + Siphoning Bulwark
-UnitSubtitle/AP_SH_VariantName_InfestedRaven_1=Science Vessel Graft · Uranium Core
+UnitSubtitle/AP_SH_VariantName_InfestedRaven_1=Science Vessel Graft
 Upgrade/Name/AP_SH_VariantName_InfestedRaven_1=Science Vessel Graft · Uranium Core
-UnitSubtitle/AP_SH_VariantName_InfestedRaven_2=Cyclone Graft · Hunter-Seeker
+UnitSubtitle/AP_SH_VariantName_InfestedRaven_2=Cyclone Graft
 Upgrade/Name/AP_SH_VariantName_InfestedRaven_2=Cyclone Graft · Hunter-Seeker
-UnitSubtitle/AP_SH_VariantName_InfestedRaven_3=Double Graft · Uranium Core + Hunter-Seeker
+UnitSubtitle/AP_SH_VariantName_InfestedRaven_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedRaven_3=Double Graft · Uranium Core + Hunter-Seeker
-UnitSubtitle/AP_SH_VariantName_InfestedLiberator_1=Viper Graft · Vapor Discharge
+UnitSubtitle/AP_SH_VariantName_InfestedLiberator_1=Viper Graft
 Upgrade/Name/AP_SH_VariantName_InfestedLiberator_1=Viper Graft · Vapor Discharge
-UnitSubtitle/AP_SH_VariantName_InfestedLiberator_2=Viking Graft · Bacterium Syndicate
+UnitSubtitle/AP_SH_VariantName_InfestedLiberator_2=Viking Graft
 Upgrade/Name/AP_SH_VariantName_InfestedLiberator_2=Viking Graft · Bacterium Syndicate
-UnitSubtitle/AP_SH_VariantName_InfestedLiberator_3=Double Graft · Vapor Discharge + Bacterium Syndicate
+UnitSubtitle/AP_SH_VariantName_InfestedLiberator_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedLiberator_3=Double Graft · Vapor Discharge + Bacterium Syndicate
-UnitSubtitle/AP_SH_VariantName_NovaInfestedBanshee_1=Ghost Graft · Phantasmal
+UnitSubtitle/AP_SH_VariantName_NovaInfestedBanshee_1=Ghost Graft
 Upgrade/Name/AP_SH_VariantName_NovaInfestedBanshee_1=Ghost Graft · Phantasmal
-UnitSubtitle/AP_SH_VariantName_NovaInfestedBanshee_2=Infestor Graft · Pestilence
+UnitSubtitle/AP_SH_VariantName_NovaInfestedBanshee_2=Infestor Graft
 Upgrade/Name/AP_SH_VariantName_NovaInfestedBanshee_2=Infestor Graft · Pestilence
-UnitSubtitle/AP_SH_VariantName_NovaInfestedBanshee_3=Double Graft · Phantasmal + Pestilence
+UnitSubtitle/AP_SH_VariantName_NovaInfestedBanshee_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_NovaInfestedBanshee_3=Double Graft · Phantasmal + Pestilence
-UnitSubtitle/AP_SH_VariantName_InfestedBattlecruiser_1=Hercules Graft · Mobile Fortress
+UnitSubtitle/AP_SH_VariantName_InfestedBattlecruiser_1=Hercules Graft
 Upgrade/Name/AP_SH_VariantName_InfestedBattlecruiser_1=Hercules Graft · Mobile Fortress
-UnitSubtitle/AP_SH_VariantName_InfestedBattlecruiser_2=Mutalisk Graft · Scattershot
+UnitSubtitle/AP_SH_VariantName_InfestedBattlecruiser_2=Mutalisk Graft
 Upgrade/Name/AP_SH_VariantName_InfestedBattlecruiser_2=Mutalisk Graft · Scattershot
-UnitSubtitle/AP_SH_VariantName_InfestedBattlecruiser_3=Double Graft · Mobile Fortress + Scattershot
+UnitSubtitle/AP_SH_VariantName_InfestedBattlecruiser_3=Double Graft
 Upgrade/Name/AP_SH_VariantName_InfestedBattlecruiser_3=Double Graft · Mobile Fortress + Scattershot
-UnitSubtitle/SpireExperiment_GoliathMutalisk=Mutalisk Graft · Glaive Cannon
-UnitSubtitle/SpireExperiment_GoliathSentry=Sentry Graft · Guardian Matrix
+UnitSubtitle/SpireExperiment_GoliathMutalisk=Mutalisk Graft
+UnitSubtitle/SpireExperiment_GoliathSentry=Sentry Graft
 Slay/ProductionDescription/AP_SH_SpawnInfestedMarine=Low-cost infantry with a limited lifespan. Can attack ground and air units.
 Slay/ProductionDescription/AP_SH_SpawnInfestedMarauder=Heavy assault infantry with increased life regeneration. Can only attack ground units.
 Slay/ProductionDescription/AP_SH_SpawnInfestedReaper=Highly mobile raider that can cross cliffs and throw Bile Bombs. Can only attack ground units.
@@ -2163,3 +2163,116 @@ Unit/Name/SpireExperiment_SEScantipedeParasiticWeapon=Scantipede Parasite
 Button/ChargeText/SpireExperiment_SEMatriarchTakeoverCooldown=<d ref="$BehaviorStackCount:SpireExperiment_SEMatriarchTakeoverCooldown$"/>
 Button/ChargeText/SpireExperiment_SEMatriarchUrsadonSpawnCooldown=<d ref="$BehaviorStackCount:SpireExperiment_SEMatriarchUrsadonSpawnCooldown$"/>
 RequirementNode/Tooltip/AP_SH_V7_OwnProducerTechLab=Attached Tech Lab
+UnitSubtitle/SpireExperiment_SEInfestedMarineBaneling=Baneling Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarineHydralisk=Hydralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarineQueen=Queen Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarineZealot=Zealot Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarineAdept=Adept Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarauderBaneling=Baneling Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarauderHydralisk=Hydralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarauderQueen=Queen Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarauderZealot=Zealot Graft
+UnitSubtitle/SpireExperiment_SEInfestedMarauderAdept=Adept Graft
+UnitSubtitle/SpireExperiment_SEInfestedGhostMutalisk=Mutalisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedGhostRavager=Ravager Graft
+UnitSubtitle/SpireExperiment_SEInfestedGhostHighTemplar=High Templar Graft
+UnitSubtitle/SpireExperiment_SEInfestedGhostSentry=Sentry Graft
+UnitSubtitle/SpireExperiment_SEInfestedAberrationGhost=Ghost Graft
+UnitSubtitle/SpireExperiment_SEInfestedAberrationCyclone=Cyclone Graft
+UnitSubtitle/SpireExperiment_SEInfestedAberrationViking=Viking Graft
+UnitSubtitle/SpireExperiment_SEInfestedAberrationMitoscarab=Mitoscarab Graft
+UnitSubtitle/SpireExperiment_SEInfestedAberrationScantipede=Scantipede Graft
+UnitSubtitle/SpireExperiment_SEInfestedHellbatBaneling=Baneling Graft
+UnitSubtitle/SpireExperiment_SEInfestedHellbatHydralisk=Hydralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedHellbatQueen=Queen Graft
+UnitSubtitle/SpireExperiment_SEInfestedHellbatAdept=Adept Graft
+UnitSubtitle/SpireExperiment_SEInfestedHellbatZealot=Zealot Graft
+UnitSubtitle/SpireExperiment_SEInfestedCycloneMutalisk=Mutalisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedCycloneRavager=Ravager Graft
+UnitSubtitle/SpireExperiment_SEInfestedCycloneSentry=Sentry Graft
+UnitSubtitle/SpireExperiment_SEInfestedCycloneHighTemplar=High Templar Graft
+UnitSubtitle/SpireExperiment_SEInfestedSiegeTankInfestor=Infestor Graft
+UnitSubtitle/SpireExperiment_SEInfestedSiegeTankSwarmHost=Swarm Host Graft
+UnitSubtitle/SpireExperiment_SEInfestedSiegeTankImmortal=Immortal Graft
+UnitSubtitle/SpireExperiment_SEInfestedSiegeTankPhoenix=Phoenix Graft
+UnitSubtitle/SpireExperiment_SEInfestedThorUltralisk=Ultralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedThorBroodlord=Brood Lord Graft
+UnitSubtitle/SpireExperiment_SEInfestedThorArchon=Archon Graft
+UnitSubtitle/SpireExperiment_SEInfestedFighterVikingMutalisk=Mutalisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedFighterVikingRavager=Ravager Graft
+UnitSubtitle/SpireExperiment_SEInfestedFighterVikingHighTemplar=High Templar Graft
+UnitSubtitle/SpireExperiment_SEInfestedFighterVikingSentry=Sentry Graft
+UnitSubtitle/SpireExperiment_SEInfestedBansheeInfestor=Infestor Graft
+UnitSubtitle/SpireExperiment_SEInfestedBansheeSwarmHost=Swarm Host Graft
+UnitSubtitle/SpireExperiment_SEInfestedBansheeImmortal=Immortal Graft
+UnitSubtitle/SpireExperiment_SEInfestedBansheePhoenix=Phoenix Graft
+UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserUltralisk=Ultralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserBroodlord=Brood Lord Graft
+UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserArchon=Archon Graft
+Button/Name/SpireExperiment_TrainGoliathMutalisk=Infest Goliath · Mutalisk
+Button/Tooltip/SpireExperiment_TrainGoliathMutalisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Mutalisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Ground cannon hits send glaive wurms through up to two additional nearby ground enemies for <c val="FFD680">50%</c> and <c val="FFD680">25%</c> of the initial damage. Each shot can hit a target only once.<n/><n/><c val="ffff8a">Can attack ground and air units.</c>
+Button/Name/SpireExperiment_TrainGoliathSentry=Infest Goliath · Sentry
+Button/Tooltip/SpireExperiment_TrainGoliathSentry=<c val="85E7D3">Sample</c>  <c val="FFD680">Sentry</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Friendly non-structure units within <c val="FFD680">5</c> range take <c val="FFD680">15%</c> less ranged weapon damage. This aura does not stack. Anti-air weapon range is reduced by <c val="FFD680">1</c>.<n/><n/><c val="ffff8a">Can attack ground and air units.</c>
+UnitSubtitle/SpireExperiment_SEInfestedKarakAdept=Adept Graft
+UnitSubtitle/SpireExperiment_SEInfestedKarakBaneling=Baneling Graft
+UnitSubtitle/SpireExperiment_SEInfestedKarakHydralisk=Hydralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedKarakQueen=Queen Graft
+UnitSubtitle/SpireExperiment_SEInfestedQuillgorBaneling=Baneling Graft
+UnitSubtitle/SpireExperiment_SEInfestedQuillgorHydralisk=Hydralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedQuillgorQueen=Queen Graft
+UnitSubtitle/SpireExperiment_SEInfestedQuillgorZealot=Zealot Graft
+UnitSubtitle/SpireExperiment_SEInfestedMitoscarabHighTemplar=High Templar Graft
+UnitSubtitle/SpireExperiment_SEInfestedMitoscarabMutalisk=Mutalisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedMitoscarabRavager=Ravager Graft
+UnitSubtitle/SpireExperiment_SEInfestedScantipedeMutalisk=Mutalisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedScantipedeRavager=Ravager Graft
+UnitSubtitle/SpireExperiment_SEInfestedScantipedeSentry=Sentry Graft
+UnitSubtitle/SpireExperiment_SEInfestedRavasaurImmortal=Immortal Graft
+UnitSubtitle/SpireExperiment_SEInfestedRavasaurInfestor=Infestor Graft
+UnitSubtitle/SpireExperiment_SEInfestedRavasaurSwarmHost=Swarm Host Graft
+UnitSubtitle/SpireExperiment_SEInfestedMatriarchInfestor=Infestor Graft
+UnitSubtitle/SpireExperiment_SEInfestedMatriarchSwarmHost=Swarm Host Graft
+UnitSubtitle/SpireExperiment_SEInfestedMatriarchPhoenix=Phoenix Graft
+UnitSubtitle/SpireExperiment_SEInfestedAshWormBroodlord=Brood Lord Graft
+UnitSubtitle/SpireExperiment_SEInfestedAshWormUltralisk=Ultralisk Graft
+UnitSubtitle/SpireExperiment_SEInfestedSCVLarva=Larva Graft
+UnitSubtitle/SpireExperiment_SEInfestedSCVZergling=Zergling Graft
+UnitSubtitle/SpireExperiment_SEInfestedCivilianLarva=Larva Graft
+Button/Name/SpireExperiment_TrainCivilianLarva=Infest Civilian · Larva
+UnitSubtitle/SpireExperiment_SEInfestedCivilianZergling=Zergling Graft
+Button/Name/SpireExperiment_TrainCivilianZergling=Infest Civilian · Zergling
+Button/Name/SpireTrainPlaguebringerStrain=Infest Marine · Infestor
+Button/Name/SpireTrainEndlessHordeStrain=Infest Marine · Zergling
+Button/Name/SpireTrainRapidGestationStrain=Infest Civilian · Swarm Host
+Button/Name/SpireTrainRelentlessSwarmStrain=Infest Civilian · Brood Lord
+Button/Name/SpireTrainBioShrapnelStrain=Infest Reaper · Baneling
+Button/Name/SpireTrainSepticInfectionStrain=Infest Reaper · Roach
+Button/Name/SpireTrainKineticMitosisStrain=Infest Marauder · Swarm Host
+Button/Name/SpireTrainVileStrain=Infest Marauder · Infestor
+Button/Name/SpireTrainTorrasqueStrain=Infest Aberration · Ultralisk
+Button/Name/SpireTrainAbominationStrain=Infest Aberration · Viper
+Button/Name/SpireTrainCerberusStrain=Infest Vulture · Widow Mine
+Button/Name/SpireTrainScavengerStrain=Infest Vulture · Raven
+Button/Name/SpireTrainFungalAmmunition=Infest Diamondback · Infestor
+Button/Name/SpireTrainSiphoningBulwarkStrain=Infest Diamondback · Immortal
+Button/Name/SpireTrainUraniumCoreStrain=Infest Raven · Science Vessel
+Button/Name/SpireTrainHunterSeekerStrain=Infest Raven · Cyclone
+Button/Name/SpireTrainVaporDischargeStrain=Infest Liberator · Viper
+Button/Name/SpireTrainBateriumSyndicateStrain=Infest Liberator · Viking
+Button/Name/SpireTrainPhantasmalStrain=Infest Banshee · Ghost
+Button/Name/SpireTrainPestilenceStrain=Infest Banshee · Infestor
+Button/Name/SpireTrainMobileFortressStrain=Infest Battlecruiser · Hercules
+Button/Name/SpireTrainScattershotStrain=Infest Battlecruiser · Mutalisk
+Button/Tooltip/AP_SH_EnthralledMutalisks=Recruits 3 Enthralled Mutalisks for <d ref="Behavior,AP_SH_InfestedAdvancedTimedLife,Duration"/> seconds. Their attacks bounce. Fallen Mutalisks can be revived at the Predator Den.
+Unit/Tooltip/AP_SH_EnthralledMutalisk=Recruits 3 Enthralled Mutalisks for <d ref="Behavior,AP_SH_InfestedAdvancedTimedLife,Duration"/> seconds. Their attacks bounce. Fallen Mutalisks can be revived at the Predator Den.
+Button/Tooltip/AP_SH_EnthralledMutalisk=Recruits 3 Enthralled Mutalisks for <d ref="Behavior,AP_SH_InfestedAdvancedTimedLife,Duration"/> seconds. Their attacks bounce. Fallen Mutalisks can be revived at the Predator Den.
+Button/Tooltip/AP_SH_RespawnEnthralledMutalisks=Revive fallen Enthralled Mutalisks for 120 seconds.
+RequirementNode/Tooltip/SpireExperiment_LarvaUseBarracks=Infested Barracks
+RequirementNode/Tooltip/SpireExperiment_LarvaUseFactory=Infested Factory
+RequirementNode/Tooltip/SpireExperiment_LarvaUseStarport=Infested Starport
+Upgrade/Name/SpireExperiment_CivilianLarva=Larva Graft
+Button/Tooltip/AP_SH_RavagerCorrosiveBile=Launches a missile at the target location, dealing <d ref="Effect,AP_SH_RavagerCorrosiveBileDamage,Amount"/> damage to all enemies in the area.<n/><n/><c val="#ColorAttackInfo">Can destroy Force Fields.</c>
+Button/Name/SpireExperiment_SEVirusOnEnemy=Virus (Enemy)
+Button/Tooltip/SpireExperiment_SEVirusOnEnemy=For 30 seconds, slows enemies within 1.5 of the target and increases nearby allies’ movement and attack speed by 50%.<n/><n/>Autocasts on enemies. Shares a cooldown with the other virus command.
+Button/Name/SpireExperiment_SEVirusOnAlly=Virus (Ally)
+Button/Tooltip/SpireExperiment_SEVirusOnAlly=For 30 seconds, slows enemies within 1.5 of the target and increases nearby allies’ movement and attack speed by 50%.<n/><n/>Autocasts on attacking allies. Shares a cooldown with the other virus command.

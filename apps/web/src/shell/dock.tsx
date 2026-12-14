@@ -77,6 +77,7 @@ export interface RaceDockProps {
 /** Facility.cs:13-21 —— FacilityTitle（空串表示这一屏不存在） */
 export function facilityTitle(commander: string): string {
   switch (commander) {
+    case "abathur": return "生物编辑器";
     case "dehaka":
       return "原始进化腔";
     case "stukov":

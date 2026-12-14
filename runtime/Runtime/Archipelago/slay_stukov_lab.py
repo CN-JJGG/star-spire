@@ -106,6 +106,11 @@ GRAFT_ICONS = {
     "karak_adept": f"{EXPERIMENT_ICONS}/btn-icon-infested-karak_adept.png",
 }
 HOST_ICONS = {
+    "reaper": "../slay_stukov_heart/icons/btn-unit-collection-reaper-junker.png",
+    "vulture": "../slay_stukov_heart/icons/infestedvultureicon.png",
+    "diamondback": "btn-unit-zerg-infesteddiamondback.png",
+    "raven": "btn-unit-terran-raven.png",
+    "liberator": "btn-unit-zerg-infestedliberator.png",
     "marine": "btn-unit-zerg-infestedmarine.png",
     "tank": "btn-unit-zerg-infestedsiegetank.png",
     "camp": f"{EXPERIMENT_ICONS}/btn-structure-infested-wild_compound.png",
@@ -168,9 +173,9 @@ PRIMAL_PLAGUES = {
 FIRST_ASCENSION = {
     "corrosive": ("1", "腐蚀冲击", "造成100点伤害，使目标5秒内受到的伤害提高30%。",
                   "../slay_stukov_heart/icons/hero/btn-ability-zerg-corrosiveblast.png"),
-    "automated": ("2", "自动精炼厂", "解锁自动精炼厂，无需工人即可开采瓦斯。",
+    "automated": ("2", "自动精炼厂", "解锁自动精炼厂，无需工人。每次从普通气井采集 4 点瓦斯，从高能气井采集 8 点。",
                   "btn-building-terran-refineryautomated.png"),
-    "vespene": ("3", "瓦斯提纯", "工人每趟瓦斯采集量提高25%，自动精炼厂每次开采产量由4提高至5。",
+    "vespene": ("3", "瓦斯提纯", "工人每趟瓦斯采集量提高 25%。自动精炼厂每次从普通气井采集 5 点瓦斯，从高能气井采集 10 点。",
                  "btn-ability-kerrigan-vespeneefficiency.png"),
 }
 
@@ -235,6 +240,36 @@ def enemy_races(ctx, mid, mission=None):
     return tuple(race for race in RACES if mission.flags & MissionFlag["Vs" + race.title()])
 
 
+def _sample_grant(s, ctx):
+    from slay_stukov_hero import SAMPLE_GRANT_ITEM, STUKOV_HERO_UNLOCK, specs
+    from slay_run_options import disabled_items
+
+    if not enabled(ctx):
+        return 0
+    owned = s._logic_owned_item_counts(ctx)
+    required = (SAMPLE_GRANT_ITEM, STUKOV_HERO_UNLOCK)
+    if not all(owned.get(item, 0) > 0 for item in required):
+        return 0
+    if set(required).intersection(disabled_items(s, ctx)):
+        return 0
+    return int(hero_level(s, ctx) >= specs()[SAMPLE_GRANT_ITEM]["required_level"])
+
+
+def sample_count(s, ctx, mid):
+    """Raw samples per enemy race. Keep the preview and the victory receipt in sync."""
+    from slay_gear_rules import mission_scope
+
+    data = s.state(ctx).get("rooms", {}).get("expedition", {}).get("stukov_lab", {})
+    battle = data.get("battles", {}).get(str(mid), {})
+    if battle.get("scope") == mission_scope(s, ctx, mid) and "sample_count" in battle:
+        return battle["sample_count"]
+    node = s.node(ctx, mid) or {}
+    bonus = _sample_grant(s, ctx)
+    if node.get("boss") or node.get("room_type") == "boss" or node.get("act") == 4:
+        return 4 + bonus
+    return (3 if s.mission_is_difficulty_outlier(ctx, mid) else 2) + bonus
+
+
 def award_samples(s, ctx, mid, receipt):
     if not enabled(ctx):
         return
@@ -246,8 +281,9 @@ def award_samples(s, ctx, mid, receipt):
     if races is None:
         races = enemy_races(ctx, mid, launch_mission(ctx, mid))
     raw = data.setdefault("raw_samples", {})
-    for race in races:
-        raw[race] = raw.get(race, 0) + 1
+    amount = sample_count(s, ctx, mid)
+    for race in dict.fromkeys(races):
+        raw[race] = raw.get(race, 0) + amount
     if "protoss" in races:
         remaining, draws = protoss_research_state(s, ctx)
         data["protoss_victories"] = data.get("protoss_victories", 0) + 1
@@ -374,6 +410,8 @@ def capacity(s, ctx):
     data = lab(s, ctx)
     purchases = s.state(ctx).get("purchases", {})
     techs = sum(purchases.get(name, 0) for name, row in specs().items() if row["kind"] == "ability")
+    # Preserve the capacity already bought in older journeys without granting an Overlord upgrade.
+    techs += int(purchases.get("slay_stukov_hero::K5ImprovedOverlords", 0) > 0)
     ascensions = sum(data.get(key) in choices for key, _, _, choices in ASCENSION_TIERS)
     ascensions += int(hero_level(s, ctx) >= PRIMAL_LEVEL)
     # Graft costs are stored in half points to preserve existing save values.
@@ -520,6 +558,19 @@ def active_grafts(owned, data, maximum):
     return result
 
 
+def free_grafts(ctx):
+    from slay_developer_mode import enabled as developer_shop
+    return developer_shop(ctx)
+
+
+def configured_grafts(s, ctx, owned, data):
+    if free_grafts(ctx) and "developer_loadout" in data:
+        recipes = graft_recipes()
+        return {slot: choice for slot, choice in data["developer_loadout"].items()
+                if choice in recipes and recipes[choice][0] == slot}
+    return active_grafts(owned, data, capacity(s, ctx))
+
+
 def equip(s, ctx, host, choice):
     if not enabled(ctx):
         return False
@@ -532,8 +583,15 @@ def equip(s, ctx, host, choice):
     def change():
         data = lab(s, ctx)
         owned = s._logic_owned_item_counts(ctx)
+        loadout = configured_grafts(s, ctx, owned, data)
+        if free_grafts(ctx):
+            if choice is None:
+                loadout.pop(host, None)
+            else:
+                loadout[host] = choice
+            data["developer_loadout"] = loadout
+            return True
         inventory = sample_inventory(owned, data)
-        loadout = active_grafts(owned, data, capacity(s, ctx))
         specimens = {donor for slot, donor in WILD_DONOR_HOSTS.items() if slot in loadout}
         if choice is None:
             loadout.pop(host, None)
@@ -581,13 +639,16 @@ def cultivate(s, ctx, sample):
 def snapshot(s, ctx):
     data = lab(s, ctx)
     owned = s._logic_owned_item_counts(ctx)
-    picks = active_grafts(owned, data, capacity(s, ctx))
+    picks = configured_grafts(s, ctx, owned, data)
     inventory = sample_inventory(owned, data)
     raw = data.get("raw_samples", {})
     level = hero_level(s, ctx)
     recipes = graft_recipes()
     legacy = legacy_grafts()
-    equipped = Counter(recipes[key][1] for key in picks.values())
+    free_mode = free_grafts(ctx)
+    # Trial equipment never reserves or unlocks specimens in the regular lab.
+    regular = active_grafts(owned, data, capacity(s, ctx)) if free_mode else picks
+    equipped = Counter(recipes[key][1] for key in regular.values())
     used = sum(recipes[key][3] for key in picks.values())
     maximum = capacity(s, ctx)
     hosts = []
@@ -601,8 +662,8 @@ def snapshot(s, ctx):
         samples.append({
             "id": sample, "name": name, "icon": sample_icon(sample), "race": race, "raceName": RACES[race],
             "owned": inventory[sample], "equipped": equipped[sample], "cost": cost,
-            "unlocked": not culture_lock(owned, data, picks, inventory, sample, race),
-            "reason": cultivation_blocker(owned, data, picks, inventory, sample, race, cost, len(compatible[sample])),
+            "unlocked": not culture_lock(owned, data, regular, inventory, sample, race),
+            "reason": cultivation_blocker(owned, data, regular, inventory, sample, race, cost, len(compatible[sample])),
             "hosts": [{"id": host, "name": host_names[host]} for host in compatible[sample]],
         })
     for host, name in host_names.items():
@@ -627,7 +688,10 @@ def snapshot(s, ctx):
                 row = variant[4]
                 label = legacy_title(row)
                 description = row["description"]["zhCN"]
-                icon = "../" + row["ui_icon"]
+                if host == "battlecruiser":
+                    icon = f"{EXPERIMENT_ICONS}/btn-unit-infested-battlecruiser_{sample}.png"
+                else:
+                    icon = f"{EXPERIMENT_ICONS}/btn-unit-graft-{host}{sample.replace('_', '')}.png"
                 alternatives = {"Raven": "铁鸦", "stukov_heart::unit::SICivilianStructure": "被感染的移民营"}
                 required_host = "或".join(LEGACY_HOSTS[unit][1] if unit in LEGACY_HOSTS else alternatives[unit]
                                           for unit in variant[3])
@@ -637,7 +701,7 @@ def snapshot(s, ctx):
                 "hostReady": host_ready,
                 "icon": icon, "load": load, "selected": current == key,
                 "free": free,
-                "reason": f"需要宿主 {required_host}" if not host_ready else
+                "reason": "" if free_mode else f"需要宿主 {required_host}" if not host_ready else
                           ("缺少可用样本" if free == 0 else "容量不足" if load > room else ""),
             })
         hosts.append({"id": host, "name": name, "icon": HOST_ICONS.get(host, options[0]["icon"]),
@@ -683,7 +747,7 @@ def snapshot(s, ctx):
     progress = ({"current": int(bool(draws)),
                  "required": PROTOSS_RESEARCH_VICTORIES}
                 if remaining else None)
-    return {"used": used, "capacity": maximum, "hosts": hosts, "samples": samples, "hero": hero,
+    return {"freeGrafts": free_mode, "used": used, "capacity": maximum, "hosts": hosts, "samples": samples, "hero": hero,
             "protossResearch": research, "protossResearchProgress": progress,
             "rawSamples": [{"id": race, "name": name + "原始样本", "count": raw.get(race, 0)}
                            for race, name in RACES.items()]}
@@ -710,7 +774,7 @@ def freeze(s, ctx, mid):
     if previous and previous["scope"] == scope:
         return
     owned = s._logic_owned_item_counts(ctx)
-    picks = active_grafts(owned, data, capacity(s, ctx))
+    picks = configured_grafts(s, ctx, owned, data)
     tank = {"tank_immortal": "1", "tank_swarm_host": "2"}.get(picks.get("tank"), "0")
     level = hero_level(s, ctx)
     plague, tier = hero_progress(level, data)
@@ -724,6 +788,7 @@ def freeze(s, ctx, mid):
         "scope": scope,
         "roster": roster_bits(owned, picks),
         "enemy_races": list(enemy_races(ctx, mid, launch_mission(ctx, mid))),
+        "sample_count": sample_count(s, ctx, mid),
         "packet": f'{int(picks.get("marine") == "marine_zealot")}{tank}{int(picks.get("camp") == "karak_adept")}',
         "hero": f"{PLAGUES[plague][0]}{tier}",
         "ascension": ascensions,
@@ -744,7 +809,7 @@ def native_legacy_strains(s, ctx, mid):
     if battle.get("scope") == mission_scope(s, ctx, mid):
         # Old frozen missions keep their original production state on retry.
         return battle.get("legacy_strains")
-    picks = active_grafts(s._logic_owned_item_counts(ctx), lab(s, ctx), capacity(s, ctx))
+    picks = configured_grafts(s, ctx, s._logic_owned_item_counts(ctx), lab(s, ctx))
     variants = legacy_grafts()
     return [variants[key][2] for key in picks.values() if key in variants]
 
@@ -767,7 +832,7 @@ def roster_command(s, ctx, mid):
     battle = data.get("battles", {}).get(str(mid), {})
     if battle.get("scope") == mission_scope(s, ctx, mid) and "roster" in battle:
         return [f'?SlayStukovRoster {battle["roster"]}']
-    picks = active_grafts(owned, data, capacity(s, ctx)) if enabled(ctx) else {}
+    picks = configured_grafts(s, ctx, owned, data) if enabled(ctx) else {}
     return [f"?SlayStukovRoster {roster_bits(owned, picks)}"]
 
 

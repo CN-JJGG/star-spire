@@ -9583,6 +9583,7 @@ def _reroll_future_nodes(ctx: Any, purchase_index: int) -> int:
         )
 
         forbidden_mut.update(dependency_forbidden_mut)
+        forbidden_mut.update(_slay_upstream130.coop_exclusions(mission_name))
 
         race=str(original.get("race","")).casefold()
 

@@ -111,6 +111,14 @@ class Facility:
         self.quotes.clear()
         self.lab_actions.clear()
         with read_scope(c):
+            if self.commander == "abathur":
+                from slay_abathur import roster, CAPACITY
+                state = data(s,c)
+                builds = roster(state)
+                return dict(commander="abathur", credits=s.credits(c), creditFloor=0,
+                            permissions=[], offers=[], plans=builds, capacity=CAPACITY,
+                            workshop=__import__("slay_abathur_parts").workshop(state),
+                            active=state.get("abathur_active","2" if "2" in builds else None))
             ledger = self.stock()
             wallet, owned = s.credits(c), s._logic_owned_item_counts(c)
             floor = __import__("slay_mengsk_statecraft").credit_floor(s, c)

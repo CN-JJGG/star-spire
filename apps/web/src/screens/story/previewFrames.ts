@@ -11,7 +11,7 @@ import route from "../../fixtures/json/01-route.json";
 
 const CARDS = [
   { id: "9f2c1d8e4b7a3c5f6d0e1a2b", title: "火蝠：凝固汽油", description: "火蝠的攻击造成范围伤害，并能点燃敌方单位。", icon: "/assets/icons/btn-upgrade-terran-infernalpreigniter.png", quality: 2, rarity: "精良", color: "94D8B6", group: "人族单位", unit: true },
-  { id: "3a8b5c9d2e1f4a6b7c8d9e0f", title: "医疗兵：稳定剂", description: "医疗兵的治疗速度提高 30%。", icon: "/assets/icons/btn-ability-terran-heal-color.png", quality: 1, rarity: "普通", color: "B0B8C0", group: "人族单位", unit: true },
+  { id: "3a8b5c9d2e1f4a6b7c8d9e0f", title: "医疗兵：稳定剂", description: "医疗兵的治疗速度提高 30%。", icon: "/assets/icons/btn-upgrade-raynor-stabilizermedpacks.png", quality: 1, rarity: "普通", color: "B0B8C0", group: "人族单位", unit: true },
   { id: "7c1e9a4f6b2d8c3e5a0f1b7d", title: "劫掠者：可携带的药剂", description: "劫掠者可以携带 2 瓶速效兴奋剂。", icon: "/assets/icons/btn-ability-terran-stimpack.png", quality: 3, rarity: "稀有", color: "7ACEEA", group: "人族单位", unit: true },
 ];
 const RELICS = [

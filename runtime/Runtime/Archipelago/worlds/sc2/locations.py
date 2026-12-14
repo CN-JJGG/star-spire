@@ -10,7 +10,7 @@ from .options import (
     GrantStoryTech,
     get_enabled_campaigns,
 )
-from .mission_tables import EPILOGUE_RACE_VARIANTS, SC2Mission, SC2Campaign
+from .mission_tables import EPILOGUE_RACE_VARIANTS, NOVA_RACE_VARIANTS, SC2Mission, SC2Campaign
 
 from BaseClasses import Location
 from worlds.AutoWorld import World
@@ -14132,6 +14132,18 @@ def get_locations(world: Optional["SC2World"]) -> Tuple[LocationData, ...]:
                 location_table.append(make_location_data(
                     variant.mission_name, objective, loc.code + (variant.id - base.id) * 100,
                     loc.type, rule, loc.flags, loc.hard_rule,
+                ))
+
+    # Custom order uses no_logic. Preserve the physical map's check suffixes
+    # without requiring Terran equipment in either non-Terran slot.
+    for base, variants in NOVA_RACE_VARIANTS.items():
+        objectives = [loc for loc in location_table if loc.region == base.mission_name]
+        for variant in variants:
+            for loc in objectives:
+                location_table.append(make_location_data(
+                    variant.mission_name, loc.name.removeprefix(base.mission_name + ": "),
+                    loc.code + (variant.id - base.id) * 100, loc.type,
+                    Location.access_rule, loc.flags, loc.hard_rule,
                 ))
 
     # Filtering out excluded locations

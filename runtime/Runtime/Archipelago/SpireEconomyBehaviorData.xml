@@ -250,28 +250,32 @@
         <MaxStackCountPerCaster value="100"/>
         <Modification><DamageDealtUnscaled index="Ranged" value="1"/></Modification>
     </CBehaviorBuff>
-    <CValidatorPlayerRequirement id="SpireCampCanBecomeNest">
-        <Find value="1"/>
-        <Value value="SpireInfestCampRequired"/>
-    </CValidatorPlayerRequirement>
-    <CEffectMorph id="SpireInfestCamp">
-        <ValidatorArray value="SpireCampCanBecomeNest"/>
-        <WhichUnit Value="Caster"/>
-        <MorphFlags index="IgnoreFacing" value="1"/>
-        <MorphFlags index="IgnorePlacement" value="1"/>
-        <MorphUnit value="AP_ZergMercenaryCompound"/>
-    </CEffectMorph>
-    <CAbilEffectInstant id="SpireInfestCamp">
+    <CEffectModifyPlayer id="SpireSelectInfestedMercenaries">
+        <WhichPlayer Value="Caster"/>
+        <Upgrades Upgrade="AP_ZergMercCompoundBroodWarSelected" Count="-1"/>
+        <Upgrades Upgrade="AP_ZergMercCompoundSC2Selected" Count="-1"/>
+        <Upgrades Upgrade="AP_SH_ZergMercCompoundCerberusSelected" Count="-1"/>
+        <Upgrades Upgrade="AP_ZergMercCompoundInfestedSelected" Count="1"/>
+    </CEffectModifyPlayer>
+    <!-- Morph all unit sections so the nest receives its training queue and tab abilities. -->
+    <CAbilMorph id="SpireInfestCamp">
         <CmdButtonArray index="Execute" DefaultButtonFace="AP_ZergMercenaryCompound" Requirements="SpireInfestCampRequired"/>
-        <Flags index="Transient" value="1"/>
-        <Cost index="0"/>
-        <Effect index="0" value="SpireInfestCamp"/>
-    </CAbilEffectInstant>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="IgnorePlacement" value="1"/>
+        <InfoArray Unit="AP_ZergMercenaryCompound">
+            <SectionArray index="Abils">
+                <EffectArray index="Start" value="SpireSelectInfestedMercenaries"/>
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="0.125"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
     <CActorUnit id="AP_MercCompound">
-        <On Terms="Effect.SpireInfestCamp.Start; At Caster" Send="Destroy"/>
+        <On Terms="AbilMorph.SpireInfestCamp.Finish; MorphFrom AP_MercCompound; MorphTo AP_ZergMercenaryCompound" Send="Destroy"/>
     </CActorUnit>
     <CActorUnit id="AP_ZergMercenaryCompound">
-        <On Terms="Effect.SpireInfestCamp.Start; At Caster" Send="Create"/>
+        <On Terms="AbilMorph.SpireInfestCamp.Finish; MorphFrom AP_MercCompound; MorphTo AP_ZergMercenaryCompound" Send="Create"/>
     </CActorUnit>
     <CBehaviorBuff id="SpireSupportFlyIn">
         <InfoFlags index="Hidden" value="1"/>

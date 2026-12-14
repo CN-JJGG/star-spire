@@ -22,7 +22,7 @@ export async function attachParticles(s,bone,root,texture,geometries,materials){
     }
     uniforms.glow={value:s.emission};
     const material=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
-        blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+        blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:s.blend===1?T.OneMinusSrcAlphaFactor:T.OneFactor,
         blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
         vertexShader:`
             attribute vec3 center; attribute vec4 tint; attribute vec3 display;
@@ -45,10 +45,11 @@ export async function attachParticles(s,bone,root,texture,geometries,materials){
             void main(){
                 vec3 color=(${snippets.diff||'vec3(0.)'})+glow*(${snippets.emis1||'vec3(0.)'});
                 float opacity=shade.a;
-                ${s.blend===3 && snippets.alpha1?'opacity*=clamp(('+snippets.alpha1+').r,0.,1.);':''}
+                ${s.blend===1?'opacity*=1.-smoothstep(.20,.50,length(spriteUv-.5));':''}
+                ${(s.blend===3 || s.blend===1) && snippets.alpha1?'opacity*=clamp(('+snippets.alpha1+').r,0.,1.);':''}
                 gl_FragColor=vec4(color*shade.rgb,1.);
                 #include <colorspace_fragment>
-                gl_FragColor=vec4(gl_FragColor.rgb*opacity,opacity*clamp(max(color.r,max(color.g,color.b)),0.,1.));
+                gl_FragColor=vec4(gl_FragColor.rgb*opacity,opacity*${s.blend===1?'1.':'clamp(max(color.r,max(color.g,color.b)),0.,1.)'});
             }`});
     materials.set(material,material);
     const g=new T.InstancedBufferGeometry();geometries.push(g);

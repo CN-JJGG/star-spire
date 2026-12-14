@@ -33,6 +33,7 @@
         <Effect value="SpireExperiment_SEAshWormBurrowMove2"/>
     </CAbilEffectTarget>
     <CAbilEffectTarget id="SpireExperiment_SEAshWormBurrowMove3">
+        <CursorEffect index="0" value="SpireExperiment_SEUnburrowDamage"/>
         <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
         <Cost>
             <Cooldown TimeUse="30"/>
@@ -411,6 +412,83 @@
             <Button Requirements="SpireExperiment_LarvaMorphRavasaurInfestor" DefaultButtonFace="SpireExperiment_SEInfestRavasaurInfestor" State="Available"/>
             <Unit index="0" value="SpireExperiment_SEInfestedRavasaurInfestor"/>
         </InfoArray>
+        <InfoArray index="Train23" Time="16">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedKarak" DefaultButtonFace="SpireExperiment_TrainRosterKarak" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedKarak"/>
+        </InfoArray>
+        <InfoArray index="Train24" Time="24">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedQuillgor" DefaultButtonFace="SpireExperiment_TrainRosterQuillgor" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedQuillgor"/>
+        </InfoArray>
+        <InfoArray index="Train25" Time="24">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedMitoscarab" DefaultButtonFace="SpireExperiment_TrainRosterMitoscarab" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedMitoscarab"/>
+        </InfoArray>
+        <InfoArray index="Train26" Time="28">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedScantipede" DefaultButtonFace="SpireExperiment_TrainRosterScantipede" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedScantipede"/>
+        </InfoArray>
+        <InfoArray index="Train27" Time="40">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedRavasaur" DefaultButtonFace="SpireExperiment_TrainRosterRavasaur" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedRavasaur"/>
+        </InfoArray>
+        <InfoArray index="Train28" Time="52">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedMatriarch" DefaultButtonFace="SpireExperiment_TrainRosterMatriarch" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedMatriarch"/>
+        </InfoArray>
+        <InfoArray index="Train29" Time="68">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedAshWorm" DefaultButtonFace="SpireExperiment_TrainRosterAshWorm" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedAshWorm"/>
+        </InfoArray>
     </CAbilTrain>
     <CAbilEffectTarget id="SpireExperiment_SEMatriarchLeap">
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
@@ -548,6 +626,7 @@
         </InfoArray>
     </CAbilMorph>
     <CAbilEffectTarget id="SpireExperiment_SEGuardianShield">
+        <CursorEffect index="0" value="SpireExperiment_SEGuardianShieldSA"/>
         <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
         <Effect index="0" value="SpireExperiment_SEGuardianShieldCP"/>
         <Flags index="HomogenousInterrupt" value="1"/>
@@ -598,6 +677,7 @@
         <BehaviorArray value="SpireExperiment_SEInfestedGhostCloak"/>
     </CAbilBehavior>
     <CAbilEffectTarget id="SpireExperiment_SEInfestedGhostSnipe4">
+        <CursorEffect index="0" value="SpireExperiment_PsiStormSearch4"/>
         <Alignment value="Negative"/>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
         <Effect index="0" value="SpireExperiment_SEFeedbackSnipeSet"/>
@@ -605,6 +685,11 @@
             <Vital index="Energy" value="100"/>
         </Cost>
         <TargetFilters value="Visible;Self,Structure,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="8"/>
+        <AutoCastFilters value="Visible,Enemy,CanHaveEnergy,HasEnergy;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+        <AutoCastValidatorArray index="0" value="SlayFeedbackTargetEnergyGT25"/>
         <Range value="10"/>
         <CastIntroTime value="0.5"/>
         <Marker>
@@ -621,6 +706,12 @@
             <Vital index="Energy" value="25"/>
         </Cost>
         <TargetFilters value="Biological,Visible;Self,Structure,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="8"/>
+        <AutoCastFilters value="Visible,Enemy,Biological;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+        <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+        <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
         <Range value="10"/>
         <CastIntroTime value="0.5"/>
         <Marker>
@@ -754,6 +845,11 @@
         </InfoArray>
     </CAbilMorph>
     <CAbilEffectInstant id="SpireExperiment_SEInfestedStimpackAdept">
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="6"/>
+        <AutoCastValidatorArray value="AP_CasterIsFiringWeapon"/>
+        <AutoCastValidatorArray value="SpireNoGraftStim"/>
         <AbilSetId value="Stimpack"/>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
         <InfoTooltipPriority value="1"/>
@@ -1132,6 +1228,7 @@
         <MaxCount value="2"/>
     </CAbilArmMagazine>
     <CAbilEffectTarget id="SpireExperiment_SESeekerMissile">
+        <CursorEffect index="0" value="SpireExperiment_SESeekerDamage"/>
         <Alignment value="Negative"/>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
         <InfoTooltipPriority value="1"/>
@@ -1172,6 +1269,7 @@
         <Arc value="360"/>
     </CAbilEffectTarget>
     <CAbilEffectTarget id="SpireExperiment_SEVirusOnEnemy">
+        <CursorEffect index="0" value="SpireExperiment_SEVirusInitialDamage"/>
         <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
         <Effect index="0" value="SpireExperiment_SEVirusSet"/>
         <Flags index="AllowMovement" value="1"/>
@@ -1768,6 +1866,7 @@
         </InfoArray>
     </CAbilMorph>
     <CAbilEffectTarget id="SpireExperiment_SEAberrantSnipe">
+        <CursorEffect index="0" value="SpireExperiment_SEAberrantSnipeSA"/>
         <Alignment value="Negative"/>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
         <DataCollection value="SEInfestedGhostSnipe"/>
@@ -1776,6 +1875,11 @@
             <Cooldown TimeUse="25"/>
         </Cost>
         <TargetFilters value="Visible;Self,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="8"/>
+        <AutoCastFilters value="Visible,Enemy;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+        <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
         <Range value="10"/>
         <Marker>
             <MatchFlags index="Link" value="0"/>
@@ -2001,6 +2105,61 @@
             <Button Requirements="SpireExperiment_LarvaMorphAberrationScantipede" DefaultButtonFace="SpireExperiment_SEInfestAberrationScantipede" State="Available"/>
             <Unit index="0" value="SpireExperiment_SEInfestedAberrationScantipede"/>
         </InfoArray>
+        <InfoArray index="Train20" Time="12">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedMarineStukov" DefaultButtonFace="SpireExperiment_TrainInfestedMarine" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedMarineStukov"/>
+        </InfoArray>
+        <InfoArray index="Train21" Time="20">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedMarauder" DefaultButtonFace="AP_SH_SpawnInfestedMarauder" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedMarauder"/>
+        </InfoArray>
+        <InfoArray index="Train22" Time="16">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedReaper" DefaultButtonFace="AP_SH_SpawnInfestedReaper" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedReaper"/>
+        </InfoArray>
+        <InfoArray index="Train23" Time="20">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_Queen" DefaultButtonFace="AP_SH_Queen" State="Available"/>
+            <Unit index="0" value="AP_SH_Queen"/>
+        </InfoArray>
+        <InfoArray index="Train24" Time="32">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedGhost" DefaultButtonFace="SpireExperiment_TrainRosterGhost" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedGhost"/>
+        </InfoArray>
     </CAbilTrain>
     <CAbilTrain id="SpireExperiment_SEInfestedFactoryCivilianTrain" parent="SpireExperiment_SEInfestedFactoryTrain">
         <Name value="Abil/Name/SEInfestedFactoryCivilianTrain2"/>
@@ -2186,6 +2345,94 @@
             <Button Requirements="SpireExperiment_LarvaMorphThorArchon" DefaultButtonFace="SpireExperiment_SEInfestThorArchon" State="Available"/>
             <Unit index="0" value="SpireExperiment_SEInfestedThorArchon"/>
         </InfoArray>
+        <InfoArray index="Train17" Time="16">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedVulture" DefaultButtonFace="AP_SH_SpawnInfestedVulture" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedVulture"/>
+        </InfoArray>
+        <InfoArray index="Train18" Time="25.6">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedDiamondback" DefaultButtonFace="AP_SH_SpawnInfestedDiamondback" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedDiamondback"/>
+        </InfoArray>
+        <InfoArray index="Train19" Time="28">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedGoliath" DefaultButtonFace="AP_SH_SpawnInfestedGoliath" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedGoliath"/>
+        </InfoArray>
+        <InfoArray index="Train20" Time="24">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedAbomination" DefaultButtonFace="SpireExperiment_TrainAberration" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedAbomination"/>
+        </InfoArray>
+        <InfoArray index="Train21" Time="24">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_StukovInfestedSiegeTankUprooted" DefaultButtonFace="SpireExperiment_TrainFactoryTank" State="Available"/>
+            <Unit index="0" value="AP_SH_StukovInfestedSiegeTankUprooted"/>
+        </InfoArray>
+        <InfoArray index="Train22" Time="32">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedThor" DefaultButtonFace="SpireExperiment_TrainFactoryThor" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedThor"/>
+        </InfoArray>
+        <InfoArray index="Train23" Time="24">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedHellbat" DefaultButtonFace="SpireExperiment_TrainRosterHellbat" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedHellbat"/>
+        </InfoArray>
+        <InfoArray index="Train24" Time="36">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedCyclone" DefaultButtonFace="SpireExperiment_TrainRosterCyclone" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedCyclone"/>
+        </InfoArray>
     </CAbilTrain>
     <CAbilMorphPlacement id="SpireExperiment_SEBarracksLand" parent="SpireExperiment_SEBuildingRoot" unit="SIBarracks">
         <OrderArray>
@@ -2322,6 +2569,7 @@
         <Effect value="SpireExperiment_SEInfestedGhostHoldFire" index="0"/>
     </CAbilEffectInstant>
     <CAbilEffectTarget id="SpireExperiment_SEInfestedGhostSnipe2">
+        <CursorEffect index="0" value="SpireExperiment_SESnipeBounce1SA"/>
         <Alignment value="Negative"/>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
         <Effect index="0" value="SpireExperiment_SESnipeSet"/>
@@ -2329,6 +2577,12 @@
             <Vital index="Energy" value="25"/>
         </Cost>
         <TargetFilters value="Biological,Visible;Self,Structure,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="8"/>
+        <AutoCastFilters value="Visible,Enemy,Biological;Self,Player,Ally,Neutral,Structure,Worker,Missile,Stasis,Dead,Hidden,Invulnerable,Destructible,Hallucination"/>
+        <AutoCastValidatorArray index="0" value="SlaySnipeTargetLifeGE45"/>
+        <AutoCastValidatorArray index="1" value="SlaySnipeCasterEnergyGE50"/>
         <Range value="10"/>
         <CastIntroTime value="0.5"/>
         <Marker>
@@ -2347,6 +2601,11 @@
         <Effect value="SpireExperiment_SEInfestedGhostWeaponsFree" index="0"/>
     </CAbilEffectInstant>
     <CAbilEffectInstant id="SpireExperiment_SEInfestedStimpack">
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AutoCastRange value="6"/>
+        <AutoCastValidatorArray value="AP_CasterIsFiringWeapon"/>
+        <AutoCastValidatorArray value="SpireNoGraftStim"/>
         <AbilSetId value="Stimpack"/>
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
         <InfoTooltipPriority value="1"/>
@@ -2976,6 +3235,61 @@
             <Button Requirements="SpireExperiment_LarvaMorphBattlecruiserArchon" DefaultButtonFace="SpireExperiment_SEInfestBattlecruiserArchon" State="Available"/>
             <Unit index="0" value="SpireExperiment_SEInfestedBattlecruiserArchon"/>
         </InfoArray>
+        <InfoArray index="Train12" Time="32">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_NovaInfestedBanshee" DefaultButtonFace="AP_SH_TrainInfestedBanshee" State="Available"/>
+            <Unit index="0" value="AP_SH_NovaInfestedBanshee"/>
+        </InfoArray>
+        <InfoArray index="Train13" Time="32">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedLiberator" DefaultButtonFace="AP_SH_SpawnInfestedLiberator" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedLiberator"/>
+        </InfoArray>
+        <InfoArray index="Train14" Time="32">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedRaven" DefaultButtonFace="AP_SH_SpawnInfestedRaven" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedRaven"/>
+        </InfoArray>
+        <InfoArray index="Train15" Time="48">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_AP_SH_InfestedBattlecruiser" DefaultButtonFace="AP_SH_SpawnInfestedBattlecruiser" State="Available"/>
+            <Unit index="0" value="AP_SH_InfestedBattlecruiser"/>
+        </InfoArray>
+        <InfoArray index="Train16" Time="33.6">
+            <Charge>
+                <CountMax value="1"/>
+                <CountStart value="1"/>
+                <CountUse value="1"/>
+                <Link value="Abil/SECivilianLarvaTrain"/>
+                <Location value="Unit"/>
+            </Charge>
+            <Button Requirements="SpireLarva_SpireExperiment_SEInfestedFighterViking" DefaultButtonFace="SpireExperiment_TrainRosterFighterViking" State="Available"/>
+            <Unit index="0" value="SpireExperiment_SEInfestedFighterViking"/>
+        </InfoArray>
     </CAbilTrain>
     <CAbilRedirectInstant id="SpireExperiment_SEStimpackRedirect">
         <AbilSetId value="Stimpack"/>
@@ -2985,6 +3299,7 @@
         </CmdButtonArray>
     </CAbilRedirectInstant>
     <CAbilEffectTarget id="SpireExperiment_SEVirusOnAlly">
+        <CursorEffect index="0" value="SpireExperiment_SEVirusInitialDamage"/>
         <EditorCategories value="AbilityorEffectType:Units,Race:Terran"/>
         <DataCollection value="SpireExperiment_SEVirusOnEnemy"/>
         <Effect index="0" value="SpireExperiment_SEVirusSet"/>

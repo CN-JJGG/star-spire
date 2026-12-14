@@ -1,5 +1,5 @@
 
-"""逐行校验 docs/frames/*.jsonl：合法 JSON、含 event 键、事件名在 PORT-CONTRACT §3 的帧清单里、帧带 sources。"""
+"""逐行校验 docs/frames/*.jsonl：合法 JSON、含 event 键、事件名在 frames.ts 的帧清单里、帧带 sources。"""
 import json
 import re
 import sys
@@ -7,18 +7,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAMES = ROOT / "docs" / "frames"
-CONTRACT = ROOT / "docs" / "PORT-CONTRACT.md"
 NEEDS_READY = {"ready", "route", "message", "notice", "console", "save_prompt", "launch", "error"}
 
 
 def contract_events():
-    """§3 的 **帧** 段落：到 **动作** 段落为止的井号包起来的名字。"""
-    text = CONTRACT.read_text(encoding="utf-8")
-    start = text.index("**帧**")
-    end = text.index("**动作**", start)
-    names = set(re.findall(r"([a-z_]+)", re.sub(r"`([a-z_]+)`", r" \1 ", text[start:end])))
+    # Current contract document only records decisions. Read the actual union.
+    text = (ROOT / "apps/web/src/protocol/frames.ts").read_text(encoding="utf-8")
+    names = set()
+    for decl in re.findall(r"\bevent\s*:\s*([^;]+);", text):
+        names.update(re.findall(r'"([a-z_]+)"', decl))
     if not names:
-        raise SystemExit("PORT-CONTRACT.md §3 里找不到帧清单")
+        raise SystemExit("无法读取 frames.ts 的事件名")
     return names
 
 
@@ -41,7 +40,7 @@ def main():
                 failures.append(where + ' 缺 "event" 键')
                 continue
             if frame["event"] not in allowed:
-                failures.append(where + f" 事件 {frame['event']!r} 不在 PORT-CONTRACT §3")
+                failures.append(where + f" 事件 {frame['event']!r} 不在 frames.ts")
             if not isinstance(frame.get("sources"), list) or not frame["sources"]:
                 failures.append(where + " 缺 sources（来源行号）")
             frames.append(frame)
@@ -57,7 +56,7 @@ def main():
         for item in failures:
             print("  " + item)
         return 1
-    print(f"OK {rows} 帧全部通过（合法 JSON / 含 event / 事件名在 §3 / 第 1 行 ready / 带 sources）")
+    print(f"OK {rows} 帧全部通过（合法 JSON / 含 event / 事件名在 frames.ts / 第 1 行 ready / 带 sources）")
     return 0
 
 

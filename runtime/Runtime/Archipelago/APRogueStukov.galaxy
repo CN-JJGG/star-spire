@@ -14,6 +14,7 @@ trigger g_aprgStukovTechTrigger;
 bool g_aprgStukovConfigured = false;
 bool[16] g_aprgStukovActive;
 trigger g_aprgStukovBorn;
+trigger g_aprgStukovLiberatorMorph;
 int[16] g_aprgStukovTerran;
 int[16] g_aprgStukovZerg;
 int[16] g_aprgStukovInfested;
@@ -207,12 +208,92 @@ void APRG_StukovApplyTroop(unit u) {
     if (current < g_aprgStukovZerg[player]) { UnitBehaviorAdd(u,"APRogueStukovHealth",u,g_aprgStukovZerg[player]-current); }
 }
 
+// Graft choices are player upgrades. Apply to both starting walkers and later
+// spawns after their native cocoon/birth actor has finished initialization.
+void APRG_StukovGoliathArt(unit u) {
+    int owner;
+    actor model;
+    string variant;
+    string suffix;
+    string folder = "Assets\\Textures\\SpireStukovExperiments\\";
+    string wire;
+    if (u == null || !UnitIsAlive(u) || UnitGetType(u) != "AP_SH_InfestedGoliath") { return; }
+    owner = UnitGetOwner(u);
+    if (TechTreeUpgradeCount(owner, "SpireExperiment_ReadyGoliathMutalisk", c_techCountCompleteOnly) > 0) {
+        variant = "SpireGoliathMutalisk";
+        suffix = "mutalisk";
+    } else if (TechTreeUpgradeCount(owner, "SpireExperiment_ReadyGoliathSentry", c_techCountCompleteOnly) > 0) {
+        variant = "SpireGoliathSentry";
+        suffix = "sentry";
+    } else { return; }
+    model = libNtve_gf_MainActorofUnit(u);
+    if (model == null) { return; }
+    wire = folder + "wireframe-infested-goliath_" + suffix + ".dds";
+    ActorSend(model, "ModelSwap " + variant);
+    ActorSend(model, "SetUnitIcon " + folder + "btn-unit-infested-goliath_" + suffix + ".dds");
+    ActorSend(model, "SetGroupIcon 0 " + wire);
+    ActorSend(model, "SetWireframe 0 " + wire);
+}
+
+void APRG_StukovGoliathExisting(int player) {
+    unitgroup units = UnitGroup("AP_SH_InfestedGoliath", player, RegionEntireMap(), UnitFilterStr("-;Dead"), 0);
+    int i = UnitGroupCount(units, c_unitCountAlive);
+    while (i > 0) {
+        APRG_StukovGoliathArt(UnitGroupUnit(units,i));
+        i -= 1;
+    }
+}
+
+// The main actor is recreated during both Liberator mode transitions.
+void APRG_StukovLiberatorArt(unit u) {
+    int owner;
+    actor model;
+    string variant = "SpireLiberatorBase";
+    string suffix = "";
+    string folder = "Assets\\Textures\\SpireStukovExperiments\\";
+    if (u == null || !UnitIsAlive(u)) { return; }
+    if (UnitGetType(u) != "AP_SH_InfestedLiberator" && UnitGetType(u) != "AP_SH_InfestedLiberatorAG") { return; }
+    owner = UnitGetOwner(u);
+    model = libNtve_gf_MainActorofUnit(u);
+    if (model == null) {
+        Wait(0.0625, c_timeGame);
+        if (u == null || !UnitIsAlive(u)) { return; }
+        model = libNtve_gf_MainActorofUnit(u);
+        if (model == null) { return; }
+    }
+    if (TechTreeUpgradeCount(owner, "AP_SH_VariantName_InfestedLiberator_1", c_techCountCompleteOnly) > 0) {
+        variant = "SpireLegacyLiberatorViper";
+        suffix = "liberatorviper";
+    } else if (TechTreeUpgradeCount(owner, "AP_SH_VariantName_InfestedLiberator_2", c_techCountCompleteOnly) > 0) {
+        variant = "SpireLegacyLiberatorViking";
+        suffix = "liberatorviking";
+    }
+    ActorSend(model, "ModelSwap " + variant);
+    if (suffix != "") {
+        ActorSend(model, "SetUnitIcon " + folder + "btn-unit-graft-" + suffix + ".dds");
+        ActorSend(model, "SetGroupIcon 0 " + folder + "wireframe-graft-" + suffix + ".dds");
+        ActorSend(model, "SetWireframe 0 " + folder + "wireframe-graft-" + suffix + ".dds");
+    }
+}
+
+bool APRG_StukovLiberatorMorph_Func(bool testConds,bool runActions) {
+    if (runActions) { APRG_StukovLiberatorArt(EventUnit()); }
+    return true;
+}
+
 bool APRG_StukovBorn_Func(bool testConds,bool runActions) {
     unit born;
     int player;
     if (!runActions) { return true; }
     born = EventUnitCreatedUnit();
     APRG_StukovApplyTroop(born);
+    if (born != null && (UnitGetType(born) == "AP_SH_InfestedLiberator" || UnitGetType(born) == "AP_SH_InfestedLiberatorAG")) {
+        APRG_StukovLiberatorArt(born);
+    }
+    if (born != null && UnitGetType(born) == "AP_SH_InfestedGoliath") {
+        Wait(0.0625, c_timeGame);
+        APRG_StukovGoliathArt(born);
+    }
     if (g_aprgStukovLivingSiegeActive) { APRG_StukovLivingSiegeWatch(born); }
     if (born != null && UnitGetType(born) == "AP_InfestedStukov") {
         player = UnitGetOwner(born);
@@ -382,7 +463,7 @@ void APRG_StukovApplyConstruction(int player, bool active, string flags) {
     if (active) { TechTreeAbilityAllow(player, AbilityCommand("AP_SIFactoryAddOns", 0), allow); }
     if (active) { TechTreeAbilityAllow(player, AbilityCommand("AP_SIStarportAddOns", 0), allow); }
     allow = APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS);
-    TechTreeUnitAllow(player, "AP_ZergMercenaryCompound", allow);
+    TechTreeUnitAllow(player, "AP_ZergMercenaryCompound", active || allow);
     TechTreeAbilityAllow(player, AbilityCommand("APRogueBuildMercenaryContracts", 1), allow);
 }
 void APRG_StukovApplyMercenaryPermissions(int player, bool active, string flags) {
@@ -390,34 +471,37 @@ void APRG_StukovApplyMercenaryPermissions(int player, bool active, string flags)
     owned = active && StringSub(flags,1,1) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_TheUndying", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_TheUndying", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",0), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",0), owned);
     owned = active && StringSub(flags,2,2) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedFirebat", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_InfestedFirebat", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",1), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",1), owned);
     owned = active && StringSub(flags,3,3) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_Ravager", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_Ravager", owned);
     TechTreeUnitAllow(player, "AP_SH_RavagerBurrowed", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",2), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",2), owned);
     TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries", 3), false);
     owned = active && StringSub(flags,5,5) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_EnthralledInfestor", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_EnthralledInfestor", owned);
     TechTreeUnitAllow(player, "AP_SH_EnthralledInfestorBurrowed", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",4), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    if (active) {
+        TechTreeUnitAllow(player, "AP_SH_InfestedHERC", owned || TechTreeUpgradeCount(player, "AP_SH_ProductUnlock_InfestedHERC", c_techCountCompleteOnly) > 0);
+    }
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",4), owned);
     owned = active && StringSub(flags,6,6) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_EnthralledMutalisk", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_EnthralledMutalisk", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",5), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",5), owned);
     owned = active && StringSub(flags,7,7) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_InfestedColonistTransportNova", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_InfestedColonistTransportNova", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",6), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",6), owned);
     owned = active && StringSub(flags,8,8) == "1";
     APRG_StukovConstructionSetLevel(player, "AP_SH_ProductUnlock_QueenMP", BoolToInt(owned));
     TechTreeUnitAllow(player, "AP_SH_QueenMP", owned);
-    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",7), owned && APRG_HasProgression(APRG_PROGRESSION_ZERG_CONTRACTS));
+    TechTreeAbilityAllow(player, AbilityCommand("AP_SH_SummonInfestedMercenaries",7), owned);
 }
 // END STUKOV CONSTRUCTION BRIDGE V8
 
@@ -484,6 +568,136 @@ bool APRG_Stukov_Func(bool testConds, bool runActions) {
     return true;
 }
 
+// Keep native cost, stock and requirements on the existing production command.
+void APRG_LabFace(int player, string face, string name, string tooltip, string icon) {
+    CatalogFieldValueSet(c_gameCatalogButton, face, "Name", player, name);
+    CatalogFieldValueSet(c_gameCatalogButton, face, "Tooltip", player, tooltip);
+    CatalogFieldValueSet(c_gameCatalogButton, face, "Icon", player, icon);
+}
+void APRG_LabProduction(int player) {
+    if (TechTreeUpgradeCount(player, "SpireExperiment_CivilianLarva", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedCivilian", "Button/Name/SpireExperiment_TrainCivilianLarva", "Button/Tooltip/SpireExperiment_SEDescriptionCivilianLarva", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-civilian_larva.dds");
+        APRG_LabFace(player, "AP_SH_ProductTrain_StukovCivilian", "Button/Name/SpireExperiment_TrainCivilianLarva", "Button/Tooltip/SpireExperiment_SEDescriptionCivilianLarva", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-civilian_larva.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_CivilianZergling", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedCivilian", "Button/Name/SpireExperiment_TrainCivilianZergling", "Button/Tooltip/SpireExperiment_SEDescriptionCivilianZergling", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-civilian_zergling.dds");
+        APRG_LabFace(player, "AP_SH_ProductTrain_StukovCivilian", "Button/Name/SpireExperiment_TrainCivilianZergling", "Button/Tooltip/SpireExperiment_SEDescriptionCivilianZergling", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-civilian_zergling.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarineBaneling", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainInfestedMarine", "Button/Name/SpireExperiment_SEInfestMarineBaneling", "Button/Tooltip/SpireExperiment_SEInfestMarineBaneling", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marine_baneling.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarineHydralisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainInfestedMarine", "Button/Name/SpireExperiment_SEInfestMarineHydralisk", "Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marine_hydralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarineQueen", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainInfestedMarine", "Button/Name/SpireExperiment_SEInfestMarineQueen", "Button/Tooltip/SpireExperiment_SEInfestMarineQueen", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marine_queen.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarineAdept", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainInfestedMarine", "Button/Name/SpireExperiment_SEInfestMarineAdept", "Button/Tooltip/SpireExperiment_SEInfestMarineAdept", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marine_adept.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarauderBaneling", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireExperiment_SEInfestMarauderBaneling", "Button/Tooltip/SpireExperiment_SEInfestMarauderBaneling", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marauder_baneling.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarauderHydralisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireExperiment_SEInfestMarauderHydralisk", "Button/Tooltip/SpireExperiment_SEInfestMarauderHydralisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marauder_hydralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarauderQueen", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireExperiment_SEInfestMarauderQueen", "Button/Tooltip/SpireExperiment_SEInfestMarauderQueen", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marauder_queen.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarauderZealot", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireExperiment_SEInfestMarauderZealot", "Button/Tooltip/SpireExperiment_SEInfestMarauderZealot", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marauder_zealot.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyMarauderAdept", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedMarauder", "Button/Name/SpireExperiment_SEInfestMarauderAdept", "Button/Tooltip/SpireExperiment_SEInfestMarauderAdept", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marauder_adept.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyAberrationGhost", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireExperiment_SEInfestAberrationGhost", "Button/Tooltip/SpireExperiment_SEInfestAberrationGhost", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-aberration_ghost.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyAberrationCyclone", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireExperiment_SEInfestAberrationCyclone", "Button/Tooltip/SpireExperiment_SEInfestAberrationCyclone", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-aberration_cyclone.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyAberrationViking", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireExperiment_SEInfestAberrationViking", "Button/Tooltip/SpireExperiment_SEInfestAberrationViking", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-aberration_viking.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyAberrationMitoscarab", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireExperiment_SEInfestAberrationMitoscarab", "Button/Tooltip/SpireExperiment_SEInfestAberrationMitoscarab", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-aberration_mitoscarab.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyAberrationScantipede", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainAberration", "Button/Name/SpireExperiment_SEInfestAberrationScantipede", "Button/Tooltip/SpireExperiment_SEInfestAberrationScantipede", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-aberration_scantipede.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadySiegeTankInfestor", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryTank", "Button/Name/SpireExperiment_SEInfestSiegeTankInfestor", "Button/Tooltip/SpireExperiment_SEInfestSiegeTankInfestor", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-siege_tank_infestor_tank.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadySiegeTankPhoenix", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryTank", "Button/Name/SpireExperiment_SEInfestSiegeTankPhoenix", "Button/Tooltip/SpireExperiment_SEInfestSiegeTankPhoenix", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-siege_tank_phoenix_tank.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyThorUltralisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryThor", "Button/Name/SpireExperiment_SEInfestThorUltralisk", "Button/Tooltip/SpireExperiment_SEInfestThorUltralisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-thor_ultralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyThorBroodlord", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryThor", "Button/Name/SpireExperiment_SEInfestThorBroodlord", "Button/Tooltip/SpireExperiment_SEInfestThorBroodlord", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-thor_broodlord.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyThorArchon", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryThor", "Button/Name/SpireExperiment_SEInfestThorArchon", "Button/Tooltip/SpireExperiment_SEInfestThorArchon", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-thor_archon.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBansheeInfestor", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_TrainInfestedBanshee", "Button/Name/SpireExperiment_SEInfestBansheeInfestor", "Button/Tooltip/SpireExperiment_SEInfestBansheeInfestor", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_infestor.dds");
+        APRG_LabFace(player, "AP_SIBanshee", "Button/Name/SpireExperiment_SEInfestBansheeInfestor", "Button/Tooltip/SpireExperiment_SEInfestBansheeInfestor", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_infestor.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBansheeSwarmHost", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_TrainInfestedBanshee", "Button/Name/SpireExperiment_SEInfestBansheeSwarmHost", "Button/Tooltip/SpireExperiment_SEInfestBansheeSwarmHost", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_swarm_host.dds");
+        APRG_LabFace(player, "AP_SIBanshee", "Button/Name/SpireExperiment_SEInfestBansheeSwarmHost", "Button/Tooltip/SpireExperiment_SEInfestBansheeSwarmHost", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_swarm_host.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBansheeImmortal", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_TrainInfestedBanshee", "Button/Name/SpireExperiment_SEInfestBansheeImmortal", "Button/Tooltip/SpireExperiment_SEInfestBansheeImmortal", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_immortal.dds");
+        APRG_LabFace(player, "AP_SIBanshee", "Button/Name/SpireExperiment_SEInfestBansheeImmortal", "Button/Tooltip/SpireExperiment_SEInfestBansheeImmortal", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_immortal.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBansheePhoenix", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_TrainInfestedBanshee", "Button/Name/SpireExperiment_SEInfestBansheePhoenix", "Button/Tooltip/SpireExperiment_SEInfestBansheePhoenix", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_phoenix.dds");
+        APRG_LabFace(player, "AP_SIBanshee", "Button/Name/SpireExperiment_SEInfestBansheePhoenix", "Button/Tooltip/SpireExperiment_SEInfestBansheePhoenix", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-banshee_phoenix.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBattlecruiserUltralisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedBattlecruiser", "Button/Name/SpireExperiment_SEInfestBattlecruiserUltralisk", "Button/Tooltip/SpireExperiment_SEInfestBattlecruiserUltralisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-battlecruiser_ultralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBattlecruiserBroodlord", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedBattlecruiser", "Button/Name/SpireExperiment_SEInfestBattlecruiserBroodlord", "Button/Tooltip/SpireExperiment_SEInfestBattlecruiserBroodlord", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-battlecruiser_broodlord.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyBattlecruiserArchon", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedBattlecruiser", "Button/Name/SpireExperiment_SEInfestBattlecruiserArchon", "Button/Tooltip/SpireExperiment_SEInfestBattlecruiserArchon", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-battlecruiser_archon.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyGoliathMutalisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedGoliath", "Button/Name/SpireExperiment_TrainGoliathMutalisk", "Button/Tooltip/SpireExperiment_TrainGoliathMutalisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-goliath_mutalisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_ReadyGoliathSentry", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedGoliath", "Button/Name/SpireExperiment_TrainGoliathSentry", "Button/Tooltip/SpireExperiment_TrainGoliathSentry", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-goliath_sentry.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_GraftMarauderHydralisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SH_SpawnInfestedMarauder", "Unit/Name/SpireExperiment_SEInfestedMarauderHydralisk", "Button/Tooltip/SpireExperiment_TrainMarauderHydralisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-marauder_hydralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_GraftThorArchon", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryThor", "Unit/Name/SpireExperiment_SEInfestedThorArchon", "Button/Tooltip/SpireExperiment_MorphThorArchon", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-thor_archon.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_GraftThorUltralisk", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryThor", "Unit/Name/SpireExperiment_SEInfestedThorUltralisk", "Button/Tooltip/SpireExperiment_MorphThorUltralisk", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-thor_ultralisk.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_GraftMarine", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainInfestedMarine", "Unit/Name/SpireExperiment_SEInfestedMarineZealot", "Button/Tooltip/SpireExperiment_TrainMarineZealot", "Assets\\Textures\\SpireStukovExperiments\\btn-icon-infested-marine_zealot.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_GraftTankImmortal", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryTank", "Unit/Name/SpireExperiment_SEInfestedSiegeTankImmortal", "Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankImmortal", "Assets\\Textures\\SpireStukovExperiments\\btn-icon-infested-siegetank_immortal.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_GraftTankSwarmHost", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "SpireExperiment_TrainFactoryTank", "Unit/Name/SpireExperiment_SEInfestedSiegeTankSwarmHost", "Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankSwarmHost", "Assets\\Textures\\SpireStukovExperiments\\btn-icon-infested-siegetank_swarmhost.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_WorkerLarva", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SISCV", "Button/Name/SpireExperiment_SEInfestedSCVLarva", "Button/Tooltip/SpireExperiment_SEInfestedSCVLarva", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-scv_larva.dds");
+        APRG_LabFace(player, "AP_SH_SpawnInfestedSCV", "Button/Name/SpireExperiment_SEInfestedSCVLarva", "Button/Tooltip/SpireExperiment_SEInfestedSCVLarva", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-scv_larva.dds");
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_WorkerZergling", c_techCountCompleteOnly) > 0) {
+        APRG_LabFace(player, "AP_SISCV", "Button/Name/SpireExperiment_SEInfestedSCVZergling", "Button/Tooltip/SpireExperiment_SEInfestedSCVZergling", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-scv_zergling.dds");
+        APRG_LabFace(player, "AP_SH_SpawnInfestedSCV", "Button/Name/SpireExperiment_SEInfestedSCVZergling", "Button/Tooltip/SpireExperiment_SEInfestedSCVZergling", "Assets\\Textures\\SpireStukovExperiments\\btn-unit-infested-scv_zergling.dds");
+    }
+}
 void APRG_StukovLabApply(int player, string loadout, bool extended) {
     bool marine;
     bool pair;
@@ -1127,6 +1341,8 @@ bool APRG_StukovLab_Func(bool testConds, bool runActions) {
                     libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGoliathSentry", 1);
                     APRG_EraCatalogRangeModify(c_gameCatalogWeapon, "AP_SH_ScourgeHivePack", "Range", player, "-1", c_upgradeOperationAdd);
                 }
+                if (goliath) { APRG_StukovGoliathExisting(player); }
+                APRG_LabProduction(player);
                 g_aprgStukovLabApplied[player] = true;
             }
             if (second == 3) { APRG_StukovLabSecondApply(player, second); }
@@ -1158,6 +1374,9 @@ void APRG_StukovInit() {
     trigger conversion;
     trigger elite;
     if (g_aprgStukovTrigger != null) { return; }
+    g_aprgStukovLiberatorMorph = TriggerCreate("APRG_StukovLiberatorMorph_Func");
+    TriggerAddEventUnitAbility(g_aprgStukovLiberatorMorph, null, AbilityCommand("AP_SH_SILiberatorMorphtoAG", 0), c_abilMorphStageUnitEnd, false);
+    TriggerAddEventUnitAbility(g_aprgStukovLiberatorMorph, null, AbilityCommand("AP_SH_SILiberatorMorphtoAA", 0), c_abilMorphStageUnitEnd, false);
     g_aprgStukovBorn = TriggerCreate("APRG_StukovBorn_Func");
     TriggerAddEventUnitCreated(g_aprgStukovBorn,null,null,null);
     g_aprgStukovTrigger = TriggerCreate("APRG_Stukov_Func");

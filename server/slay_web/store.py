@@ -147,6 +147,44 @@ def write_config(name: str, data) -> None:
     _write_json(layout.config_dir() / f"{name}.json", data)
 
 
+# One value per node, paired meshes cannot be split in saved plans.
+_ABATHUR_NODES = {"head": ("crest", "jaws"), "arms": ("blades", "sickles", "claws", "hooks"), "legs": ("legs",),
+                  "back": ("wings", "brood","optic"), "flanks": ("acid",), "spine": ("wings","brood","optic"),
+                  "crown": ("crest",), "extra": ("blades","tusks")}
+
+
+def _abathur_plan(data: dict) -> dict:
+    name, parts = data.get("name"), data.get("parts")
+    if (not isinstance(name, str) or not 1 <= len(name.strip()) <= 16
+            or not name.isprintable() or any(c in name for c in "<>")):
+        raise ValueError("单位名称需为 1 至 16 个可见字符，不能含尖括号。")
+    if (not isinstance(parts, dict) or any(v not in _ABATHUR_NODES.get(k, ())
+                                          for k, v in parts.items())):
+        raise ValueError("组件与节点不匹配。")
+    if data.get("body","scout") not in "scout bulwark roach hydralisk ravager mutalisk broodlord viper guardian devourer lurker leviathan brutalisk overlord drone swarmhost".split():
+        raise ValueError("无效的躯体。")
+    return {"name": name.strip(), "parts": parts, **({"body":data["body"]} if "body" in data else {})}
+
+
+def abathur_lab() -> dict:
+    data = _read_metadata(layout.config_dir() / "abathur_lab.json") or {}
+    unlocked = data.get("version") == 1
+    try:
+        plan = _abathur_plan(data) if unlocked else None
+    except ValueError:
+        plan = None
+    return {"unlocked": unlocked, "plan": plan}
+
+
+def unlock_abathur() -> None:
+    if not abathur_lab()["unlocked"]:
+        _write_json(layout.config_dir() / "abathur_lab.json", {"version": 1})
+
+
+def save_abathur(data: dict) -> None:
+    _write_json(layout.config_dir() / "abathur_lab.json", {"version": 1, **_abathur_plan(data)})
+
+
 def stukov_lab_unlocked() -> bool:
     return (layout.config_dir() / "stukov_lab_unlock.json").is_file()
 

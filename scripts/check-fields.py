@@ -2,7 +2,7 @@
 """帧字段契约检查：前端读的字段，后端真的发吗？
 
 check-protocol.py 只对"动作名 / 事件名"，这一份补它查不到的深层不匹配：
-- 后端：解析 ../基线源代码/*.py 里每个 emit(...) 的关键字参数名，按事件名归档；
+- 后端：解析 runtime/*.py 里每个 emit(...) 的关键字参数名，按事件名归档；
   emit("facility", **facility.snapshot(), running=...) 这类会追进 snapshot() 的返回 dict。
 - 前端：解析 apps/web/src/screens/**/*.tsx 里对帧变量的字段读取
   （useLatest("route") / : RouteFrame / as RouteFrame 绑定出来的变量）。
@@ -17,16 +17,16 @@ check-protocol.py 只对"动作名 / 事件名"，这一份补它查不到的深
 from __future__ import annotations
 
 import argparse
+import ast
+import textwrap
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "apps" / "web" / "src"
-BASELINE = ROOT.parent / "基线源代码"
-ARCH = BASELINE / "Archipelago"
-# Archipelago 是逻辑真源；Backend 只为 slay_mengsk_statecraft 这类被 __import__ 的模块
-PY_ROOTS = (ARCH, BASELINE / "Backend")
+ARCH = ROOT / "runtime"
+PY_ROOTS = (ARCH, ARCH / "Runtime" / "Archipelago")
 DOC = ROOT / "docs" / "PARITY-FIELDS.md"
 
 # 传输层自己加的字段，不属于任何帧的契约
@@ -303,16 +303,25 @@ class PyIndex:
         for line in lines:
             offsets.append(off)
             off += len(line) + 1
-        base = min((indent_of(line) for line in lines if re.match(r"^[ \t]*return\b", line)), default=None)
-        if base is None:
-            return None, False, "函数里没有 return"
+        # Include returns inside if/else branches, excluding nested functions.
+        body = ast.parse(textwrap.dedent(block)).body[0]
+        returns = set()
+        def collect(node):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                return
+            if isinstance(node, ast.Return):
+                returns.add(node.lineno)
+            for child in ast.iter_child_nodes(node):
+                collect(child)
+        for stmt in body.body:
+            collect(stmt)
         keys: set[str] = set()
         complete = True
         saw_return = False
-        for line, line_pos in zip(lines, offsets):
+        for lineno, (line, line_pos) in enumerate(zip(lines, offsets), 1):
             m = re.match(r"^([ \t]*)return\b", line)
-            if not m or len(m.group(1)) != base:
-                continue  # 只认函数顶层的 return，嵌套 def / 内联 def 的不算
+            if not m or lineno not in returns:
+                continue
             saw_return = True
             vm = re.match(r"^[ \t]*return\s+([A-Za-z_]\w*)\s*$", line)
             if vm:
@@ -458,19 +467,24 @@ def frame_events_by_type(frames_ts: Path) -> dict[str, tuple[str, ...]]:
     """protocol/frames.ts：export interface RouteFrame extends FrameBase { event: "route"; … }"""
     if not frames_ts.exists():
         return {}
-    text = read(frames_ts)
+    text = strip_ts_comments(read(frames_ts))
     out: dict[str, tuple[str, ...]] = {}
-    for m in re.finditer(r"export interface (\w+)Frame\b[^{]*\{", text):
-        name = m.group(1) + "Frame"
+    # Resolve shared event discriminants on base interfaces and their unions.
+    for m in re.finditer(r"\binterface (\w+)([^{}]*)\{", text):
+        name, bases = m.groups()
         if name in ("GenericFrame", "UnknownFrame"):
             continue
         body = call_inner(text, m.end() - 1) or ""
         em = re.search(r"\bevent\s*:\s*([^;]+);", body)
-        if not em:
-            continue
-        names = tuple(sorted(set(re.findall(r"""["']([a-z_]+)["']""", em.group(1)))))
-        if names:
-            out[name] = names
+        events = set(re.findall(r'"([a-z_]+)"', em.group(1))) if em else {
+            event for parent in re.findall(r"\w+", bases) for event in out.get(parent, ())
+        }
+        if events:
+            out[name] = tuple(sorted(events))
+    for name, union in re.findall(r"export type (\w+Frame)\s*=\s*([\w\s|]+);", text):
+        parts = re.findall(r"\w+", union)
+        if parts and all(part in out for part in parts):
+            out[name] = tuple(sorted({event for part in parts for event in out[part]}))
     return out
 
 
@@ -604,6 +618,8 @@ def local_type_events(text: str, protocol: dict[str, tuple[str, ...]]) -> dict[s
         em = re.search(r"""\bevent\s*:\s*["']([a-z_]+)["']""", body or "")
         if em:
             out[name] = (em.group(1),)
+            continue
+        if name.endswith("Props") and rest.lstrip().startswith("{"):
             continue
         for tname, events in protocol.items():
             if re.search(r"\b" + re.escape(tname) + r"\b", body or ""):

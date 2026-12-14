@@ -44,8 +44,18 @@
         <On Terms="AnimDone; AnimName Work; IsStatus Mining 1" Send="AnimPlay Work Stand,Work"/>
         <On Terms="Behavior.SpireExperiment_SEAutoHarvestVespene.On" Send="SetTintColor 255,255,255"/>
         <On Terms="Behavior.SpireExperiment_SEAutoHarvestVespene.Off" Send="SetTintColor 255,170,170"/>
-        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespene.Start; !ValidateUnit SpireExperiment_SEHaveStukovGasBonuses" Send="Create AutomatedRefineryTextKicker4"/>
-        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespene.Start; ValidateUnit SpireExperiment_SEHaveStukovGasBonuses" Send="Create AutomatedRefineryTextKicker5"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespene.Start; !ValidateUnit AP_SH_HasMicroFiltering" Send="Create AutomatedRefineryTextKicker4"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespene.Start; ValidateUnit AP_SH_HasMicroFiltering" Send="Create AutomatedRefineryTextKicker5"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start" Send="TimerKill Stopped"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start" Send="TimerSet 5.000000 Stopped"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="AnimPlay Work Stand,Work"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="AnimGroupRemove B"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="AnimGroupApply A"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start; IsStatus Mining 0" Send="StatusSet Mining 1"/>
+        <On Terms="Behavior.SpireExperiment_SEAutoHarvestVespeneRich.On" Send="SetTintColor 255,255,255"/>
+        <On Terms="Behavior.SpireExperiment_SEAutoHarvestVespeneRich.Off" Send="SetTintColor 255,170,170"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start; !ValidateUnit AP_SH_HasMicroFiltering" Send="Create AP_AutomatedRefineryTextKicker8"/>
+        <On Terms="Effect.SpireExperiment_SEAutoHarvestVespeneRich.Start; ValidateUnit AP_SH_HasMicroFiltering" Send="Create AP_AutomatedRefineryTextKicker10"/>
         <On Terms="UnitBirth.SpireExperiment_SEAutomatedRefinery" Send="TimerSet 0.100000 HideGeyser"/>
         <On Terms="TimerExpired; TimerName HideGeyser" Send="Create GeyserBuildFinishCovered"/>
         <On Terms="ActorDestruction" Send="Create GeyserUncovered"/>
@@ -7595,7 +7605,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition"/>
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition"/>
         <On Terms="ActorCreation" Send="Create SpireExperiment_PropsHost"/>
-        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs SEBarracksLegs"/>
+        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs AP_SH_SIBarracksLegs"/>
         <On Terms="UnitBirth.SpireExperiment_SEBarracksFlying" Send="Create"/>
         <On Terms="UnitBirth.SpireExperiment_SEBarracksFlying" Send="AliasRemove _CreepEngulfable"/>
         <On Terms="UnitBirth.SpireExperiment_SEBarracksFlying" Send="CreepEngulfmentStopTransition"/>
@@ -7629,8 +7639,8 @@
         <On Terms="UnitDeath.SpireExperiment_SEBarracks" Target="_BaseLeg" Send="ModelSwap SpireExperiment_SEInfestedSiegeTank_CrawlerDeath"/>
         <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
         <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
-        <On Terms="UnitDeath.SpireExperiment_SEBarracksFlying" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsUnburrowedDeath"/>
-        <On Terms="UnitDeath.SpireExperiment_SEBarracks" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEBarracksFlying" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsUnburrowedDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEBarracks" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsDeath"/>
         <On Terms="UnitDeath" Target="_BaseLeg" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce,Instant"/>
         <On Terms="UnitBirth.SpireExperiment_SEBarracksFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
         <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEBarracksFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
@@ -7913,7 +7923,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition"/>
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition"/>
         <On Terms="ActorCreation" Send="Create SpireExperiment_PropsHost"/>
-        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs SECommandCenterLegs"/>
+        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs AP_SH_SICommandCenterLegs"/>
         <On Terms="UnitBirth.SpireExperiment_SECommandCenterFlying" Send="Create"/>
         <On Terms="UnitBirth.SpireExperiment_SECommandCenterFlying" Send="AliasRemove _CreepEngulfable"/>
         <On Terms="UnitBirth.SpireExperiment_SECommandCenterFlying" Send="CreepEngulfmentStopTransition"/>
@@ -7947,8 +7957,8 @@
         <On Terms="UnitDeath.SpireExperiment_SECommandCenter" Target="_BaseLeg" Send="ModelSwap SpireExperiment_SEInfestedSiegeTank_CrawlerDeath"/>
         <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
         <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
-        <On Terms="UnitDeath.SpireExperiment_SECommandCenterFlying" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsUnburrowedDeath"/>
-        <On Terms="UnitDeath.SpireExperiment_SECommandCenter" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SECommandCenterFlying" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsUnburrowedDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SECommandCenter" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsDeath"/>
         <On Terms="UnitDeath" Target="_BaseLeg" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce,Instant"/>
         <On Terms="UnitBirth.SpireExperiment_SECommandCenterFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
         <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SECommandCenterFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
@@ -8276,7 +8286,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition"/>
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition"/>
         <On Terms="ActorCreation" Send="Create SpireExperiment_PropsHost"/>
-        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs SEFactoryLegs"/>
+        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs AP_SH_SIFactoryLegs"/>
         <On Terms="UnitBirth.SpireExperiment_SEFactoryFlying" Send="Create"/>
         <On Terms="UnitBirth.SpireExperiment_SEFactoryFlying" Send="AliasRemove _CreepEngulfable"/>
         <On Terms="UnitBirth.SpireExperiment_SEFactoryFlying" Send="CreepEngulfmentStopTransition"/>
@@ -8310,8 +8320,8 @@
         <On Terms="UnitDeath.SpireExperiment_SEFactory" Target="_BaseLeg" Send="ModelSwap SpireExperiment_SEInfestedSiegeTank_CrawlerDeath"/>
         <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
         <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
-        <On Terms="UnitDeath.SpireExperiment_SEFactoryFlying" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsUnburrowedDeath"/>
-        <On Terms="UnitDeath.SpireExperiment_SEFactory" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEFactoryFlying" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsUnburrowedDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEFactory" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsDeath"/>
         <On Terms="UnitDeath" Target="_BaseLeg" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce,Instant"/>
         <On Terms="UnitBirth.SpireExperiment_SEFactoryFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
         <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEFactoryFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
@@ -8686,7 +8696,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition"/>
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition"/>
         <On Terms="ActorCreation" Send="Create SpireExperiment_PropsHost"/>
-        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs SEMissileTurretLegs"/>
+        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs AP_SH_SIMissileTurretLegs"/>
         <On Terms="UnitBirth.SpireExperiment_SEMissileTurretFlying" Send="Create"/>
         <On Terms="UnitBirth.SpireExperiment_SEMissileTurretFlying" Send="AliasRemove _CreepEngulfable"/>
         <On Terms="UnitBirth.SpireExperiment_SEMissileTurretFlying" Send="CreepEngulfmentStopTransition"/>
@@ -8720,8 +8730,8 @@
         <On Terms="UnitDeath.SpireExperiment_SEMissileTurret" Target="_BaseLeg" Send="ModelSwap SpireExperiment_SEInfestedSiegeTank_CrawlerDeath"/>
         <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
         <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
-        <On Terms="UnitDeath.SpireExperiment_SEMissileTurretFlying" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsUnburrowedDeath"/>
-        <On Terms="UnitDeath.SpireExperiment_SEMissileTurret" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEMissileTurretFlying" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsUnburrowedDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEMissileTurret" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsDeath"/>
         <On Terms="UnitDeath" Target="_BaseLeg" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce,Instant"/>
         <On Terms="UnitBirth.SpireExperiment_SEMissileTurretFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
         <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEMissileTurretFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
@@ -9029,7 +9039,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition"/>
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition"/>
         <On Terms="ActorCreation" Send="Create SpireExperiment_PropsHost"/>
-        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs SEStarportLegs"/>
+        <On Terms="ActorCreation" Send="Create SpireExperiment_StukovBuildingCrawlerLegs AP_SH_SIStarportLegs"/>
         <On Terms="UnitBirth.SpireExperiment_SEStarportFlying" Send="Create"/>
         <On Terms="UnitBirth.SpireExperiment_SEStarportFlying" Send="AliasRemove _CreepEngulfable"/>
         <On Terms="UnitBirth.SpireExperiment_SEStarportFlying" Send="CreepEngulfmentStopTransition"/>
@@ -9063,8 +9073,8 @@
         <On Terms="UnitDeath.SpireExperiment_SEStarport" Target="_BaseLeg" Send="ModelSwap SpireExperiment_SEInfestedSiegeTank_CrawlerDeath"/>
         <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
         <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
-        <On Terms="UnitDeath.SpireExperiment_SEStarportFlying" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsUnburrowedDeath"/>
-        <On Terms="UnitDeath.SpireExperiment_SEStarport" Target="_BaseLeg" Send="ModelSwap StukovBuildingCrawlerLegsDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEStarportFlying" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsUnburrowedDeath"/>
+        <On Terms="UnitDeath.SpireExperiment_SEStarport" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsDeath"/>
         <On Terms="UnitDeath" Target="_BaseLeg" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce,Instant"/>
         <On Terms="UnitBirth.SpireExperiment_SEStarportFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
         <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEStarportFlying" Target="_BaseLeg" Send="Signal HostResetUprooted"/>
@@ -9891,7 +9901,7 @@
         <On Terms="UnitDeathCustomize; ValidateUnit HasZergGenericDeath" Send="DeathCustomize Detached"/>
         <On Terms="AbilMorph.*.Start; AbilKey Root" Send="Create SpireExperiment_LargeBurrowDownEffects2"/>
         <On Terms="AbilMorph.*.Start; AbilKey Root" Send="Create SpireExperiment_SEBuilding_BurrowDownLarge"/>
-        <On Terms="AbilMorph.SICommandCenterLand.Start; AbilKey Root" Send="Create SICommandCenter_BurrowDown2"/>
+        <On Terms="AbilMorph.SpireExperiment_SECommandCenterLand.Start; AbilKey Root" Send="Create AP_SH_SICommandCenter_BurrowDown"/>
         <On Terms="AbilMorph.*.Start; AbilKey Uproot" Send="Create SpireExperiment_LargeBurrowUpEffects2"/>
         <On Terms="AbilMorph.*.Start; AbilKey Uproot" Send="Create SpireExperiment_SEBuilding_BurrowUpLarge"/>
         <On Terms="Behavior.Corruption.On" Send="AnimSetPaused Morph"/>
@@ -9910,7 +9920,7 @@
         <On Terms="Signal.*.HostResetRooted" Send="RefSet ::HostForProps _Unit"/>
         <On Terms="ActorCreation" Send="AnimBracketStart Stand Birth Stand Death"/>
         <On Terms="AnimBracketState.*.AfterClosing; AnimName BSD" Send="Destroy"/>
-        <On Terms="UnitDeath" Send="Create StukovInfestedSiegeTankCrawlerDeathSound"/>
+        <On Terms="UnitDeath" Send="Create AP_SH_StukovInfestedSiegeTankCrawlerDeathSound"/>
         <On Terms="UnitDeathWhileHidden" Send="Destroy"/>
         <On Terms="UnitConstruction.*.Start" Send="AnimGroupApply Burrow {} {} Instant"/>
         <HostForProps Subject="_Unit"/>
@@ -10093,4 +10103,240 @@
         </TerrainSquibs>
         <Model value="SpireExperiment_SEYamatoWeapon"/>
     </CActorMissile>
+    <CActorTurret id="SpireExperiment_SEInfestedSiegeTankTurret">
+        <On Terms="TurretEnable.SpireExperiment_SESiegeTankTurret" Send="Create" />
+    </CActorTurret>
+    <CModel id="SpireTransitionInfestedVikingMorph" parent="VikingMorphBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingMorph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEAssaultMorphModel" parent="GenericUnitBaseMorphTransition" unitName="AssaultMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterViking; MorphTo SpireExperiment_SEInfestedAssaultViking" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterViking; MorphTo SpireExperiment_SEInfestedAssaultViking" Send="AnimPlay Start Morph,Start PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedFighterViking; MorphTo SpireExperiment_SEInfestedAssaultViking" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedFighterViking; MorphTo SpireExperiment_SEInfestedAssaultViking" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Assault.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\btn-unit-terran-vikingassault.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Assault.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEFighterMorphModel" parent="GenericUnitBaseMorphTransition" unitName="FighterMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultViking; MorphTo SpireExperiment_SEInfestedFighterViking" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultViking; MorphTo SpireExperiment_SEInfestedFighterViking" Send="AnimPlay End Morph,End PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedAssaultViking; MorphTo SpireExperiment_SEInfestedFighterViking" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedAssaultViking; MorphTo SpireExperiment_SEInfestedFighterViking" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Fighter.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\btn-unit-terran-vikingfighter.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-Viking-Fighter.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedVikingMutaliskMorph" parent="VikingMorphBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingMutaliskMorph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEAssaultMorphModelMutalisk" parent="GenericUnitBaseMorphTransition" unitName="AssaultMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingMutalisk; MorphTo SpireExperiment_SEInfestedAssaultVikingMutalisk" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingMutalisk; MorphTo SpireExperiment_SEInfestedAssaultVikingMutalisk" Send="AnimPlay Start Morph,Start PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedFighterVikingMutalisk; MorphTo SpireExperiment_SEInfestedAssaultVikingMutalisk" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedFighterVikingMutalisk; MorphTo SpireExperiment_SEInfestedAssaultVikingMutalisk" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingMutaliskMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait2" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_mutalisk_assault.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_mutalisk_assault.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_mutalisk_assault.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEFighterMorphModelMutalisk" parent="GenericUnitBaseMorphTransition" unitName="FighterMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingMutalisk; MorphTo SpireExperiment_SEInfestedFighterVikingMutalisk" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingMutalisk; MorphTo SpireExperiment_SEInfestedFighterVikingMutalisk" Send="AnimPlay End Morph,End PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedAssaultVikingMutalisk; MorphTo SpireExperiment_SEInfestedFighterVikingMutalisk" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedAssaultVikingMutalisk; MorphTo SpireExperiment_SEInfestedFighterVikingMutalisk" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingMutaliskMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait2" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_mutalisk_fighter.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_mutalisk_fighter.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_mutalisk_fighter.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedVikingRavagerMorph" parent="VikingMorphBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingRavagerMorph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEAssaultMorphModelRavager" parent="GenericUnitBaseMorphTransition" unitName="AssaultMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingRavager; MorphTo SpireExperiment_SEInfestedAssaultVikingRavager" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingRavager; MorphTo SpireExperiment_SEInfestedAssaultVikingRavager" Send="AnimPlay Start Morph,Start PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedFighterVikingRavager; MorphTo SpireExperiment_SEInfestedAssaultVikingRavager" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedFighterVikingRavager; MorphTo SpireExperiment_SEInfestedAssaultVikingRavager" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingRavagerMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingRavagerFighterPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_ravager_assault.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_ravager_assault.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_ravager_assault.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEFighterMorphModelRavager" parent="GenericUnitBaseMorphTransition" unitName="FighterMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingRavager; MorphTo SpireExperiment_SEInfestedFighterVikingRavager" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingRavager; MorphTo SpireExperiment_SEInfestedFighterVikingRavager" Send="AnimPlay End Morph,End PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedAssaultVikingRavager; MorphTo SpireExperiment_SEInfestedFighterVikingRavager" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedAssaultVikingRavager; MorphTo SpireExperiment_SEInfestedFighterVikingRavager" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingRavagerMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingRavagerFighterPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_ravager_fighter.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_ravager_fighter.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_ravager_fighter.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedVikingHighTemplarMorph" parent="VikingMorphBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingHighTemplarMorph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEAssaultMorphModelHighTemplar" parent="GenericUnitBaseMorphTransition" unitName="AssaultMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingHighTemplar; MorphTo SpireExperiment_SEInfestedAssaultVikingHighTemplar" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingHighTemplar; MorphTo SpireExperiment_SEInfestedAssaultVikingHighTemplar" Send="AnimPlay Start Morph,Start PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedFighterVikingHighTemplar; MorphTo SpireExperiment_SEInfestedAssaultVikingHighTemplar" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedFighterVikingHighTemplar; MorphTo SpireExperiment_SEInfestedAssaultVikingHighTemplar" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingHighTemplarMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait3" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_high_templar_assault.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_high_templar_assault.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_high_templar_assault.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEFighterMorphModelHighTemplar" parent="GenericUnitBaseMorphTransition" unitName="FighterMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingHighTemplar; MorphTo SpireExperiment_SEInfestedFighterVikingHighTemplar" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingHighTemplar; MorphTo SpireExperiment_SEInfestedFighterVikingHighTemplar" Send="AnimPlay End Morph,End PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedAssaultVikingHighTemplar; MorphTo SpireExperiment_SEInfestedFighterVikingHighTemplar" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedAssaultVikingHighTemplar; MorphTo SpireExperiment_SEInfestedFighterVikingHighTemplar" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingHighTemplarMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait3" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_high_templar_fighter.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_high_templar_fighter.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_high_templar_fighter.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedVikingSentryMorph" parent="VikingMorphBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedVikingSentryMorph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEAssaultMorphModelSentry" parent="GenericUnitBaseMorphTransition" unitName="AssaultMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingSentry; MorphTo SpireExperiment_SEInfestedAssaultVikingSentry" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedFighterVikingSentry; MorphTo SpireExperiment_SEInfestedAssaultVikingSentry" Send="AnimPlay Start Morph,Start PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedFighterVikingSentry; MorphTo SpireExperiment_SEInfestedAssaultVikingSentry" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedFighterVikingSentry; MorphTo SpireExperiment_SEInfestedAssaultVikingSentry" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingSentryMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait7" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_sentry_assault.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_sentry_assault.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_sentry_assault.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SEFighterMorphModelSentry" parent="GenericUnitBaseMorphTransition" unitName="FighterMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingSentry; MorphTo SpireExperiment_SEInfestedFighterVikingSentry" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedAssaultVikingSentry; MorphTo SpireExperiment_SEInfestedFighterVikingSentry" Send="AnimPlay End Morph,End PlayForever,NonLooping" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedAssaultVikingSentry; MorphTo SpireExperiment_SEInfestedFighterVikingSentry" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedAssaultVikingSentry; MorphTo SpireExperiment_SEInfestedFighterVikingSentry" Send="Destroy" />
+        <Model value="SpireTransitionInfestedVikingSentryMorph" />
+        <PortraitModel value="SpireExperiment_SEVikingFighterPortrait8" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_sentry_fighter.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-viking_sentry_fighter.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-viking_sentry_fighter.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedBattlecruiserUltraliskMorph" parent="UltraliskBase">
+        <Model value="Assets\SpireStukovExperiments\Recovered\Infested Models\Assets\Units\Infested\InfestedBattlecruiserUltraliskMorph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEBattlecruiserDeathMorph" parent="GenericUnitBaseMorphTransition" unitName="TankModeMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBattlecruiserUltralisk; MorphTo SpireExperiment_SEInfestedBattlecruiserUltraliskLanded" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBattlecruiserUltralisk; MorphTo SpireExperiment_SEInfestedBattlecruiserUltraliskLanded" Send="AnimPlay Morph Morph" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBattlecruiserUltralisk; MorphTo SpireExperiment_SEInfestedBattlecruiserUltraliskLanded" Send="SetScale 1.135000 1.500000" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedBattlecruiserUltralisk; MorphTo SpireExperiment_SEInfestedBattlecruiserUltraliskLanded" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedBattlecruiserUltralisk; MorphTo SpireExperiment_SEInfestedBattlecruiserUltraliskLanded" Send="Destroy" />
+        <Model value="SpireTransitionInfestedBattlecruiserUltraliskMorph" />
+        <PortraitModel value="SpireExperiment_SEUltraliskPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-ultralisk_armored.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds" />
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-ultralisk_armored.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-ultralisk_armored.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedBunker_Coop_Birth" parent="Building">
+        <Model value="Assets\Units\Zerg\InfestedBunker_Coop_Birth\InfestedBunker_Coop_Birth.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEBunkerTransition1" parent="GenericUnitBaseMorphTransition" unitName="SiegeModeMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBunker; MorphTo SpireExperiment_SEInfestedBunkerUprooted" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBunker; MorphTo SpireExperiment_SEInfestedBunkerUprooted" Send="$Birth" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedBunker; MorphTo SpireExperiment_SEInfestedBunkerUprooted" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedBunker; MorphTo SpireExperiment_SEInfestedBunkerUprooted" Send="Destroy" />
+        <Model value="SpireTransitionInfestedBunker_Coop_Birth" />
+        <PortraitModel value="ZergAdjutantPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-infestedbunkermorph.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-buildingarmor.dds" />
+        <UnitIcon value="Assets\Textures\btn-building-stukov-infestedbunker.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-infestedbunkermorph.dds" />
+        </Wireframe>
+    </CActorUnit>
+    <CModel id="SpireTransitionInfestedBunker_Coop_Morph" parent="Unit">
+        <Model value="Assets\Units\Zerg\InfestedBunker_Coop_Morph\InfestedBunker_Coop_Morph.m3" />
+    </CModel>
+    <CActorUnit id="SpireExperiment_SEBunkerTransition0" parent="GenericUnitBaseMorphTransition" unitName="TankModeMorphModel">
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBunkerUprooted; MorphTo SpireExperiment_SEInfestedBunker" Send="Create" />
+        <On Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedBunkerUprooted; MorphTo SpireExperiment_SEInfestedBunker" Send="$Birth" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedBunkerUprooted; MorphTo SpireExperiment_SEInfestedBunker" Send="Destroy" />
+        <On Terms="AbilMorph.*.Cancel; MorphFrom SpireExperiment_SEInfestedBunkerUprooted; MorphTo SpireExperiment_SEInfestedBunker" Send="Destroy" />
+        <Model value="SpireTransitionInfestedBunker_Coop_Morph" />
+        <PortraitModel value="ZergAdjutantPortrait" />
+        <GroupIcon>
+            <Image value="Assets\Textures\wireframe-zerg-stukov-infestedbunker.dds" />
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-buildingarmor.dds" />
+        <UnitIcon value="Assets\Textures\btn-building-stukov-infestedbunkerform.dds" />
+        <Wireframe>
+            <Image value="Assets\Textures\wireframe-zerg-stukov-infestedbunker.dds" />
+        </Wireframe>
+    </CActorUnit>
 </Catalog>

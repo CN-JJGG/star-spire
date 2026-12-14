@@ -1,10 +1,39 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <Catalog>
+    <!-- The same command is unlocked independently by the Zerg tech tree. -->
+    <CBehaviorBuff id="SpireWorkerZergProducer">
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CRequirementCountBehavior id="SpireWorkerZergProducerCount">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="SpireWorkerZergProducer" State="CompleteOnlyAtUnit"/>
+    </CRequirementCountBehavior>
+    <CRequirementOr id="SpireWorkerProducerAllowed">
+        <OperandArray value="APRogueStukovCount"/>
+        <OperandArray value="SpireWorkerZergProducerCount"/>
+    </CRequirementOr>
+    <CRequirement id="SpireInfestedWorkerTrain">
+        <NodeArray index="Show" Link="SpireWorkerProducerAllowed"/>
+        <NodeArray index="Use" Link="SpireWorkerProducerAllowed"/>
+    </CRequirement>
+    <CButton id="AP_SISCV">
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <Tooltip value="Slay/ProductionDescription/AP_SH_SpawnInfestedSCV"/>
+    </CButton>
     <CUpgrade id="SpireExperiment_WorkerLarva">
+        <EffectArray Operation="Set" Reference="Button,AP_SISCV,Name" Value="Button/Name/SpireExperiment_SEInfestedSCVLarva"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SISCV,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestedSCVLarva"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedSCV,Name" Value="Button/Name/SpireExperiment_SEInfestedSCVLarva"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedSCV,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestedSCVLarva"/>
         <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVLarva"/>
         <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedSCV,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVLarva"/>
     </CUpgrade>
     <CUpgrade id="SpireExperiment_WorkerZergling">
+        <EffectArray Operation="Set" Reference="Button,AP_SISCV,Name" Value="Button/Name/SpireExperiment_SEInfestedSCVZergling"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SISCV,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestedSCVZergling"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedSCV,Name" Value="Button/Name/SpireExperiment_SEInfestedSCVZergling"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedSCV,Tooltip" Value="Button/Tooltip/SpireExperiment_SEInfestedSCVZergling"/>
         <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVZergling"/>
         <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedSCV,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSCVZergling"/>
     </CUpgrade>

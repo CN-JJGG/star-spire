@@ -434,6 +434,7 @@ export interface StukovFacilityFrame extends FacilityBase {
 }
 
 export interface StukovLabFrame {
+  freeGrafts?: boolean;
   used: number;
   capacity: number;
   rawSamples: { id: string; name: string; count: number }[];
@@ -524,7 +525,17 @@ export interface ArtanisFacilityFrame extends FacilityBase {
   factions: FactionRow[];
 }
 
+export interface AbathurFacilityFrame extends FacilityBase {
+  commander: "abathur";
+  plans: Record<string,import("../ui/assembly").Plan>;
+  workshop: import("../ui/assembly").Workshop;
+  capacity: number;
+  receipt?: string;
+  problem?: string;
+}
+
 export type FacilityFrame =
+  | AbathurFacilityFrame
   | DehakaFacilityFrame
   | RaynorFacilityFrame
   | MengskFacilityFrame

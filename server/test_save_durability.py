@@ -236,6 +236,7 @@ class DurabilityTest(unittest.IsolatedAsyncioTestCase):
                                  "game_mode": mode, "nodes": {str(mission): {"layer": 1}}},
                     slay_state=deepcopy(rules.DEFAULT_STATE), slay_state_loaded=True,
                     checked_locations=set(), locations_checked=set(), items_received=[],
+                    mission_id_to_location_ids={mission: []}, locations_for_mission_id=lambda mid: [],
                     is_mission_completed=lambda mission_id: False, gui_error=Mock(),
                 )
                 lab.lab(rules, ctx).update(samples=["zealot"], loadout={"marine": "marine_zealot"})

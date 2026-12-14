@@ -193,7 +193,7 @@ async def session(run, practice=False):
         from slay_free_select import catalog as battle_catalog, play_copy
         def load_battle_catalog():
             try:
-                return battle_catalog()
+                return battle_catalog(ctx.slay_config.get("developer_nova_campaign") is True)
             except (OSError, RuntimeError) as exc:
                 emit("notice",message=f"未能读取已安装的关卡：{exc}")
                 return []
@@ -254,13 +254,14 @@ async def session(run, practice=False):
             completed = ctx.is_mission_completed(mid) or (ctx.finished_game and mid in ctx.final_mission_ids)
             race_keys = slay_stukov_lab.enemy_races(ctx, mid, physical) if slay_stukov_lab.enabled(ctx) else ()
             enemy_races = [slay_stukov_lab.RACES[race] for race in race_keys]
+            sample_count = slay_stukov_lab.sample_count(rules, ctx, mid) if enemy_races and not completed else 0
             research_progress = (slay_stukov_lab.protoss_research_progress(rules, ctx)
                                  if "protoss" in race_keys and not completed else None)
             emit("briefing",preview=preview,mission=mid,title=model["name"],english=info.get_short_name(),world=info.mission_name,
                  canSkip=not preview and ctx.slay_config.get("developer_skip_battles") is True and mid in rules.current_frontier(ctx),
                  floorToken=rules.state(ctx).get("endless",{}).get("floor",-1),
                  race=tr(physical.race.name.title()),sector=sector,
-                 enemyRaces=enemy_races, sampleRewards=[] if completed else [race + "原始样本" for race in enemy_races],
+                 enemyRaces=enemy_races, sampleRewards=[f"{race}原始样本 ×{sample_count}" for race in enemy_races] if sample_count else [],
                  protossResearchReward=research_progress is not None, protossResearchProgress=research_progress,
                  floor=node.get("act_floor",node.get("layer",0)),difficulty=node.get("mission_difficulty",""),
                  kind="已通关 · 试玩" if free_select and completed else "首领战斗" if boss else "高危战斗" if risk else "普通战斗",
@@ -667,6 +668,24 @@ async def session(run, practice=False):
                     import logging
                     logging.exception("Mengsk statecraft UI")
                     emit("notice", message=f"帝国政务操作失败：{exc}")
+                continue
+            if action == "abathur_save":
+                if facility.commander != "abathur":
+                    continue
+                from slay_abathur import save_plan
+                problem = ""
+                try:
+                    if running() or battle_committed(rules, ctx):
+                        problem = _BATTLE_LOCK_NOTICE
+                    else:
+                        save_plan(rules, ctx, command["plan"], command.get("slot","2"))
+                except ValueError as exc:
+                    problem = str(exc)
+                except Exception:
+                    __import__("logging").exception("Abathur plan save")
+                    problem = "保存失败，原方案已保留。"
+                emit("facility", **facility.snapshot(), running=running() or battle_committed(rules, ctx),
+                     receipt=command.get("receipt"), problem=problem)
                 continue
             if action in ("facility","facility_buy","allocate"):
                 if facility.commander:

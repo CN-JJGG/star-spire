@@ -62,6 +62,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEAutomatedRefinery">
+        <EffectArray index="Create" value="SpireExperiment_SEAutoHarvestVespeneRichSearch"/>
         <DeathRevealRadius value="3"/>
         <Facing value="315"/>
         <Race value="Terr"/>
@@ -141,6 +142,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAshWormUltralisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAshWormUltralisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Campaign"/>
@@ -211,6 +213,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAshWormBroodlord">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAshWormBroodlord"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Campaign"/>
@@ -278,6 +281,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ZergWildMutation"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBansheePhoenix">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBansheePhoenix"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -321,6 +325,13 @@
         <BehaviorArray Link="SpireExperiment_SECanUseGravitationnalTakeover"/>
         <WeaponArray Link="SpireExperiment_SEBacklashRocketsBansheePhoenix"/>
         <WeaponArray Link="SpireExperiment_SILiberatorSwarmFormPermanent"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee"/>
+        <AbilArray Link="AP_SH_BioGrowth"/>
+        <AbilArray Link="AP_SH_BioGrowthTargeted"/>
+        <AbilArray Link="AP_SH_Infect"/>
+        <AbilArray Link="AP_SH_Bolster"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest5"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -347,6 +358,17 @@
             </LayoutButtons>
             <LayoutButtons Face="SpireExperiment_SEGravitationalTakeover" Type="Passive" Requirements="SpireExperiment_SECanUseGravitationnalTakeover" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBansheePhoenix" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBanshee,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_BioGrowth" Type="AbilCmd" AbilCmd="AP_SH_BioGrowth,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_BioGrowthTargeted" Type="AbilCmd" AbilCmd="AP_SH_BioGrowthTargeted,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Infect" Type="AbilCmd" AbilCmd="AP_SH_Infect,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Bolster" Type="AbilCmd" AbilCmd="AP_SH_Bolster,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.75"/>
         <SeparationRadius value="0.75"/>
@@ -369,6 +391,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBansheeImmortal">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBansheeImmortal"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -410,6 +433,13 @@
         <AbilArray Link="SpireExperiment_SECloakingOvercharge"/>
         <BehaviorArray Link="DistortionBlasters"/>
         <WeaponArray Link="SpireExperiment_SEPhaseDisruptorsAntiAir"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee"/>
+        <AbilArray Link="AP_SH_BioGrowth"/>
+        <AbilArray Link="AP_SH_BioGrowthTargeted"/>
+        <AbilArray Link="AP_SH_Infect"/>
+        <AbilArray Link="AP_SH_Bolster"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest5"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -435,6 +465,17 @@
                 <Column value="3"/>
             </LayoutButtons>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBansheeImmortal" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBanshee,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_BioGrowth" Type="AbilCmd" AbilCmd="AP_SH_BioGrowth,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_BioGrowthTargeted" Type="AbilCmd" AbilCmd="AP_SH_BioGrowthTargeted,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Infect" Type="AbilCmd" AbilCmd="AP_SH_Infect,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Bolster" Type="AbilCmd" AbilCmd="AP_SH_Bolster,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.75"/>
         <SeparationRadius value="0.75"/>
@@ -457,6 +498,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBattlecruiserArchon">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserArchon"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -503,6 +545,12 @@
         <AbilArray Link="SpireExperiment_SEYamato2"/>
         <AbilArray Link="que1"/>
         <WeaponArray Link="SpireExperiment_SELightingBlast" Turret="SpireExperiment_SEBattlecruiser"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBattlecruiser"/>
+        <AbilArray Link="AP_SH_DefensiveTransfusion"/>
+        <AbilArray Link="AP_SH_SIScannerSweep"/>
+        <AbilArray Link="AP_SH_LeviathanSpawnMutalisk"/>
+        <AbilArray Link="AP_SH_BiomassStatusTestBattlecruiser"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -511,6 +559,16 @@
             <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
             <LayoutButtons Face="YamatoGun" Type="AbilCmd" AbilCmd="SpireExperiment_SEYamato2,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBattlecruiserArchon" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBattlecruiser,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_DefensiveTransfusion" Type="AbilCmd" AbilCmd="AP_SH_DefensiveTransfusion,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="APRogueSHBCScan" Type="AbilCmd" AbilCmd="AP_SH_SIScannerSweep,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="APRogueSHBCMutalisks" Type="AbilCmd" AbilCmd="AP_SH_LeviathanSpawnMutalisk,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="1.25"/>
         <SeparationRadius value="1.25"/>
@@ -536,6 +594,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMatriarchPhoenix">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMatriarchPhoenix"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Multiplayer"/>
@@ -605,6 +664,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMatriarchSwarmHost">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMatriarchSwarmHost"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Multiplayer"/>
@@ -676,6 +736,7 @@
         <Food value="-4"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMatriarchInfestor">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMatriarchInfestor"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Multiplayer"/>
@@ -747,6 +808,7 @@
         <Food value="-4"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedRavasaurImmortal">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedRavasaurImmortal"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="PreventDestroy" value="1"/>
@@ -799,6 +861,7 @@
         <SubgroupPriority value="7"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankPhoenix">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankPhoenix"/>
         <DeathRevealRadius value="3"/>
         <Race value="InfT"/>
         <Mob value="Campaign"/>
@@ -839,6 +902,10 @@
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankSiege4"/>
         <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankPhoenix" Turret="SpireExperiment_SESiegeTankTurret"/>
         <WeaponArray Link="SpireExperiment_SEIonCannons" Turret="SpireExperiment_SEPhoenixWeaponTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
             <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
@@ -848,6 +915,14 @@
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
             <LayoutButtons Face="SiegeMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankSiege4,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankPhoenix" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -867,6 +942,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankPhoenixSieged">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankPhoenix"/>
         <DeathRevealRadius value="3"/>
         <Facing value="45"/>
         <Race value="InfT"/>
@@ -903,6 +979,10 @@
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankUnsiege5"/>
         <WeaponArray Link="SpireExperiment_SEAntiGravityCannon" Turret="SpireExperiment_SESiegeTankTurret"/>
         <WeaponArray Link="SpireExperiment_SECrucioShockCannonSiegeTankPhoenix" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -911,6 +991,14 @@
             <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
             <LayoutButtons Face="Unsiege" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankUnsiege5,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankPhoenix" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -1043,6 +1131,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedRavasaurSwarmHost">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedRavasaurSwarmHost"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="PreventDestroy" value="1"/>
@@ -1091,6 +1180,7 @@
         <SubgroupPriority value="7"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedRavasaurInfestor">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedRavasaurInfestor"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="PreventDestroy" value="1"/>
@@ -1166,6 +1256,7 @@
         </ReviveInfoBase>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAberrationScantipede">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAberrationScantipede"/>
         <DeathRevealRadius value="3"/>
         <Race value="Zerg"/>
         <Mob value="Multiplayer"/>
@@ -1232,6 +1323,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAberrationMitoscarab">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAberrationMitoscarab"/>
         <DeathRevealRadius value="3"/>
         <Race value="Zerg"/>
         <Mob value="Multiplayer"/>
@@ -1299,6 +1391,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAssaultVikingSentry">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingSentry"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1373,6 +1466,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAssaultVikingHighTemplar">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingHighTemplar"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1447,6 +1541,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCycloneSentry">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCycloneSentry"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1525,6 +1620,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCycloneHighTemplar">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCycloneHighTemplar"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1612,6 +1708,7 @@
         <EditorCategories value="ObjectFamily:Melee,ObjectType:Projectile"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedFighterVikingSentry">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingSentry"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1687,6 +1784,7 @@
         <BehaviorArray Link="SpireExperiment_SEHallucinationDeathSave"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedFighterVikingHighTemplar">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingHighTemplar"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1761,6 +1859,7 @@
         <HotkeyCategory value="Unit/Category/TerranUnits"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedGhostSentry">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedGhostSentry"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1807,6 +1906,11 @@
         <AbilArray Link="SpireExperiment_SEInfestedGhostWeaponsFree"/>
         <AbilArray Link="SpireExperiment_SEGuardianShield"/>
         <WeaponArray Link="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostSentry"/>
+        <AbilArray Link="AP_SH_BiomassHarvestInfestor"/>
+        <AbilArray Link="AP_SH_InjectParasite"/>
+        <AbilArray Link="AP_SH_Mitosis"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -1820,6 +1924,15 @@
             <LayoutButtons Face="WeaponsFree" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostWeaponsFree,Execute" Row="1" Column="3"/>
             <LayoutButtons Face="GuardianShield" Type="AbilCmd" AbilCmd="SpireExperiment_SEGuardianShield,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionGhostSentry" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestInfestor,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_ImplantParasite" Type="AbilCmd" AbilCmd="AP_SH_InjectParasite,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Mitosis" Type="AbilCmd" AbilCmd="AP_SH_Mitosis,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.375"/>
         <SeparationRadius value="0.375"/>
@@ -1849,8 +1962,10 @@
             <ChanceArray index="Turn" value="33"/>
         </Fidget>
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedGhostHighTemplar">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedGhostHighTemplar"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -1895,6 +2010,11 @@
         <AbilArray Link="SpireExperiment_SEInfestedGhostHoldFire"/>
         <AbilArray Link="SpireExperiment_SEInfestedGhostWeaponsFree"/>
         <WeaponArray Link="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostHighTemplar"/>
+        <AbilArray Link="AP_SH_BiomassHarvestInfestor"/>
+        <AbilArray Link="AP_SH_InjectParasite"/>
+        <AbilArray Link="AP_SH_Mitosis"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -1907,6 +2027,15 @@
             <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostCloak3,Off" Row="2" Column="3"/>
             <LayoutButtons Face="WeaponsFree" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostWeaponsFree,Execute" Row="1" Column="3"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionGhostHighTemplar" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestInfestor,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_ImplantParasite" Type="AbilCmd" AbilCmd="AP_SH_InjectParasite,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Mitosis" Type="AbilCmd" AbilCmd="AP_SH_Mitosis,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.375"/>
         <SeparationRadius value="0.375"/>
@@ -1936,8 +2065,10 @@
             <ChanceArray index="Turn" value="33"/>
         </Fidget>
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMitoscarabHighTemplar">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMitoscarabHighTemplar"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -1995,6 +2126,7 @@
         <CargoSize value="4"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMitoscarabMutalisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMitoscarabMutalisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -2046,6 +2178,7 @@
         <CargoSize value="4"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMitoscarabRavager">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMitoscarabRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -2137,6 +2270,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedScantipedeRavager">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedScantipedeRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Campaign"/>
@@ -2193,6 +2327,7 @@
         <CostResource index="Vespene" value="125"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedScantipedeMutalisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedScantipedeMutalisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Campaign"/>
@@ -2249,6 +2384,7 @@
         <CostResource index="Vespene" value="125"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedScantipedeSentry">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedScantipedeSentry"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Campaign"/>
@@ -2363,6 +2499,7 @@
         <CostResource index="Vespene" value="50"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedQuillgorQueen">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedQuillgorQueen"/>
         <Race value="Infe"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
@@ -2409,6 +2546,7 @@
         <SubgroupPriority value="7"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedQuillgorBaneling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedQuillgorBaneling"/>
         <Race value="Infe"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
@@ -2498,6 +2636,7 @@
         <CostResource index="Vespene" value="50"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedQuillgorHydralisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedQuillgorHydralisk"/>
         <Race value="Infe"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
@@ -2637,6 +2776,7 @@
         <CostResource index="Vespene" value="50"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedQuillgorZealot">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedQuillgorZealot"/>
         <Race value="Infe"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
@@ -2681,6 +2821,7 @@
         <SubgroupPriority value="7"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedHellbatZealot">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedHellbatZealot"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -2756,6 +2897,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedHellbatAdept">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedHellbatAdept"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -2829,6 +2971,7 @@
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedKarakHydralisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedKarakHydralisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -2885,6 +3028,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedKarakQueen">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedKarakQueen"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -2944,6 +3088,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedKarakBaneling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedKarakBaneling"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <FlagArray index="UseLineOfSight" value="1"/>
@@ -3001,6 +3146,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarauderZealot">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarauderZealot"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -3072,8 +3218,10 @@
         <TauntDuration index="Cheer" value="5"/>
         <TauntDuration index="Dance" value="5"/>
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarauderAdept">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarauderAdept"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -3146,14 +3294,16 @@
         <TauntDuration index="Dance" value="5"/>
         <BehaviorArray Link="SpireExperiment_SELightShot"/>
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineAdept">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineAdept"/>
         <DeathRevealRadius value="3"/>
         <Mob value="Campaign"/>
         <FlagArray index="PreventDestroy" value="1"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -3208,8 +3358,10 @@
             <ChanceArray index="Turn" value="33"/>
         </Fidget>
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineAdeptBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineAdept"/>
         <Name value="Unit/Name/SpireExperiment_SEInfestedMarineAdept"/>
         <DeathRevealRadius value="3"/>
         <ReviveType value="SpireExperiment_SEInfestedMarineAdept"/>
@@ -3219,7 +3371,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -3261,6 +3413,7 @@
         <SubgroupAlias value="SEInfestedMarine"/>
         <AIEvaluateAlias value="SEInfestedMarine"/>
         <ShieldArmorName value="Unit/ShieldArmorName/ProtossPlasmaShields"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEMitoscarabRavagerSmall">
         <DeathRevealRadius value="3"/>
@@ -3495,6 +3648,7 @@
         <HotkeyCategory value="Unit/Category/ZergStory"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBattlecruiserUltralisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -3538,6 +3692,12 @@
         <AbilArray Link="SpireExperiment_SEInfestedBattlecruiserUltraliskMorphToSEInfestedBattlecruiserUltraliskLanded"/>
         <WeaponArray Link="SpireExperiment_SEATSLaserBatteryBattlecruiserUltralisk" Turret="SpireExperiment_SEBattlecruiser"/>
         <WeaponArray Link="SpireExperiment_SEATALaserBatteryBattlecruiserUltralisk" Turret="SpireExperiment_SEBattlecruiser"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBattlecruiser"/>
+        <AbilArray Link="AP_SH_DefensiveTransfusion"/>
+        <AbilArray Link="AP_SH_SIScannerSweep"/>
+        <AbilArray Link="AP_SH_LeviathanSpawnMutalisk"/>
+        <AbilArray Link="AP_SH_BiomassStatusTestBattlecruiser"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -3547,6 +3707,16 @@
             <LayoutButtons Face="YamatoGun" Type="AbilCmd" AbilCmd="SpireExperiment_SEYamato,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEEnragedCharge" Type="AbilCmd" AbilCmd="SpireExperiment_SEEnragedChargeAir,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBattlecruiserUltralisk" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBattlecruiser,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_DefensiveTransfusion" Type="AbilCmd" AbilCmd="AP_SH_DefensiveTransfusion,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="APRogueSHBCScan" Type="AbilCmd" AbilCmd="AP_SH_SIScannerSweep,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="APRogueSHBCMutalisks" Type="AbilCmd" AbilCmd="AP_SH_LeviathanSpawnMutalisk,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="1.25"/>
         <SeparationRadius value="1.25"/>
@@ -3751,6 +3921,11 @@
         <AbilArray Link="move"/>
         <AbilArray Link="SpireExperiment_SESeekerMissile"/>
         <BehaviorArray Link="Detector11"/>
+        <AbilArray Link="AP_SH_BiomassHarvestRaven"/>
+        <AbilArray Link="AP_SH_PlaceAutoSpine"/>
+        <AbilArray Link="AP_SH_IrradiateInfestedRaven"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest6"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Row="0" Column="0"/>
@@ -3761,6 +3936,15 @@
             <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
             <LayoutButtons Face="Detector" Type="Passive" Row="2" Column="3"/>
             <LayoutButtons Face="HunterSeekerMissile" Type="AbilCmd" AbilCmd="SpireExperiment_SESeekerMissile,Execute" Row="2" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestRaven,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_BuildAutoSpine" Type="AbilCmd" AbilCmd="AP_SH_PlaceAutoSpine,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_IrradiateRaven" Type="AbilCmd" AbilCmd="AP_SH_IrradiateInfestedRaven,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <ScoreMake value="300"/>
         <ScoreKill value="300"/>
@@ -3829,6 +4013,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBattlecruiserBroodlord">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserBroodlord"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -3878,6 +4063,12 @@
         <AbilArray Link="SpireExperiment_SECreateBroodlings"/>
         <WeaponArray Link="SpireExperiment_SEATSLaserBatteryBattlecruiserBroodlord" Turret="SpireExperiment_SEBattlecruiser"/>
         <WeaponArray Link="SpireExperiment_SEATALaserBatteryBattlecruiserBroodlord" Turret="SpireExperiment_SEBattlecruiser"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBattlecruiser"/>
+        <AbilArray Link="AP_SH_DefensiveTransfusion"/>
+        <AbilArray Link="AP_SH_SIScannerSweep"/>
+        <AbilArray Link="AP_SH_LeviathanSpawnMutalisk"/>
+        <AbilArray Link="AP_SH_BiomassStatusTestBattlecruiser"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -3893,6 +4084,16 @@
             <LayoutButtons Face="SpireExperiment_SEDeployInfestedRaven" Type="AbilCmd" AbilCmd="SpireExperiment_SEActivateRavenSupport,On" Row="1" Column="2"/>
             <LayoutButtons Face="SpireExperiment_SECreateBroodlings" Type="AbilCmd" AbilCmd="SpireExperiment_SECreateBroodlings,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBattlecruiserBroodlord" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBattlecruiser,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_DefensiveTransfusion" Type="AbilCmd" AbilCmd="AP_SH_DefensiveTransfusion,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="APRogueSHBCScan" Type="AbilCmd" AbilCmd="AP_SH_SIScannerSweep,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="APRogueSHBCMutalisks" Type="AbilCmd" AbilCmd="AP_SH_LeviathanSpawnMutalisk,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="1.25"/>
         <SeparationRadius value="1.25"/>
@@ -3917,6 +4118,7 @@
         <HotkeyCategory value="Unit/Category/TerranUnits"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankInfestor">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankInfestor"/>
         <DeathRevealRadius value="3"/>
         <Race value="InfT"/>
         <Mob value="Campaign"/>
@@ -3958,6 +4160,10 @@
         <AbilArray Link="attack"/>
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankSiege2"/>
         <AbilArray Link="SpireExperiment_SENeuralParasite"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
             <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
@@ -3968,6 +4174,14 @@
             <LayoutButtons Face="SiegeMode" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankSiege2,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="NeuralParasite" Type="AbilCmd" AbilCmd="SpireExperiment_SENeuralParasite,Execute" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankInfestor" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -3988,10 +4202,10 @@
         <EnergyStart value="50"/>
         <EnergyMax value="200"/>
         <EnergyRegenRate value="1.125"/>
-        <TurretArray value="SpireExperiment_SESiegeTankTurret"/>
-        <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankInfestor"/>
+        <WeaponArray Link="SpireExperiment_SE90mmCannonsSiegeTankInfestor" Turret="SpireExperiment_SESiegeTankTurret"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSiegeTankInfestorSieged">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSiegeTankInfestor"/>
         <DeathRevealRadius value="3"/>
         <Facing value="45"/>
         <Race value="InfT"/>
@@ -4029,6 +4243,10 @@
         <AbilArray Link="SpireExperiment_SEInfestedSiegeTankUnsiege3"/>
         <AbilArray Link="SpireExperiment_SEFungalShell"/>
         <WeaponArray Link="SpireExperiment_SECrucioShockCannonSiegeTankInfestor" Turret="SpireExperiment_SESiegeTankTurret"/>
+        <AbilArray Link="AP_SH_BiomassHarvestSiegeTank"/>
+        <AbilArray Link="AP_SH_StukovInfestedSiegeTankDeepTunnel"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -4038,6 +4256,14 @@
             <LayoutButtons Face="Unsiege" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedSiegeTankUnsiege3,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="FungalGrowth" Type="AbilCmd" AbilCmd="SpireExperiment_SEFungalShell,0" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionSiegeTankInfestor" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestSiegeTank,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_StukovInfestedSiegeTankDeepTunnel" Type="AbilCmd" AbilCmd="AP_SH_StukovInfestedSiegeTankDeepTunnel,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.875"/>
         <SeparationRadius value="1"/>
@@ -4069,6 +4295,7 @@
         <HotkeyAlias value="SpireExperiment_SEInfestedSiegeTankInfestor"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedThorBroodlord">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedThorBroodlord"/>
         <DeathRevealRadius value="3"/>
         <Facing value="135"/>
         <Race value="Terr"/>
@@ -4114,6 +4341,11 @@
         <BehaviorArray Link="MassiveVoidRayVulnerability"/>
         <WeaponArray Link="SpireExperiment_SEJavelinMissileLaunchersThorBroodlord"/>
         <WeaponArray Link="SpireExperiment_SEThorsHammerThorBroodlord"/>
+        <AbilArray Link="AP_SH_BiomassHarvestThor"/>
+        <AbilArray Link="AP_SH_InfestedThorOverclock"/>
+        <AbilArray Link="AP_SH_330mmBarrageCannons"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="CommanderStukovQueenClassic" Type="AbilCmd" AbilCmd="SpireExperiment_SEQueenHangar,Ammo1" Row="0" Column="0"/>
@@ -4124,6 +4356,15 @@
             <LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfested250mmStrikeCannons,Cancel" Row="2" Column="4"/>
             <LayoutButtons Face="250mmStrikeCannons" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfested250mmStrikeCannons,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionThorBroodlord" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="3"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestThor,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_Overclock" Type="AbilCmd" AbilCmd="AP_SH_InfestedThorOverclock,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_330mmBarrageCannons" Type="AbilCmd" AbilCmd="AP_SH_330mmBarrageCannons,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.9375"/>
         <SeparationRadius value="0.9375"/>
@@ -4186,6 +4427,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBansheeInfestor">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBansheeInfestor"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -4228,6 +4470,13 @@
         <AbilArray Link="SpireExperiment_SEBurrowInfestedBansheeInfestorDown"/>
         <BehaviorArray Link="DistortionBlasters"/>
         <WeaponArray Link="SpireExperiment_SEBacklashRocketsBansheeInfestor"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee"/>
+        <AbilArray Link="AP_SH_BioGrowth"/>
+        <AbilArray Link="AP_SH_BioGrowthTargeted"/>
+        <AbilArray Link="AP_SH_Infect"/>
+        <AbilArray Link="AP_SH_Bolster"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest5"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -4253,6 +4502,17 @@
             </LayoutButtons>
             <LayoutButtons Face="SpireExperiment_SENPSwarmBansheeInfestor" Type="AbilCmd" AbilCmd="SpireExperiment_NPSwarm2,Execute" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBansheeInfestor" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBanshee,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_BioGrowth" Type="AbilCmd" AbilCmd="AP_SH_BioGrowth,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_BioGrowthTargeted" Type="AbilCmd" AbilCmd="AP_SH_BioGrowthTargeted,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Infect" Type="AbilCmd" AbilCmd="AP_SH_Infect,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Bolster" Type="AbilCmd" AbilCmd="AP_SH_Bolster,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.75"/>
         <SeparationRadius value="0.75"/>
@@ -4346,6 +4606,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBansheeSwarmHost">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBansheeSwarmHost"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -4386,6 +4647,13 @@
         <AbilArray Link="SpireExperiment_SEBansheeCloak"/>
         <BehaviorArray Link="DistortionBlasters"/>
         <WeaponArray Link="SpireExperiment_SEBacklashRocketsBansheeSwarmHost"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee"/>
+        <AbilArray Link="AP_SH_BioGrowth"/>
+        <AbilArray Link="AP_SH_BioGrowthTargeted"/>
+        <AbilArray Link="AP_SH_Infect"/>
+        <AbilArray Link="AP_SH_Bolster"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest5"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -4411,6 +4679,17 @@
                 <Column value="3"/>
             </LayoutButtons>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBansheeSwarmHost" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBanshee,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_BioGrowth" Type="AbilCmd" AbilCmd="AP_SH_BioGrowth,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_BioGrowthTargeted" Type="AbilCmd" AbilCmd="AP_SH_BioGrowthTargeted,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Infect" Type="AbilCmd" AbilCmd="AP_SH_Infect,Execute" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_Bolster" Type="AbilCmd" AbilCmd="AP_SH_Bolster,Execute" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.75"/>
         <SeparationRadius value="0.75"/>
@@ -4488,7 +4767,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Campaign"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedScantipedeRavagerSmall">
-        <Subtitle value="UnitSubtitle/ParasiticScantipedeSmall"/>
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedScantipedeRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Infe"/>
         <Mob value="Campaign"/>
@@ -4610,6 +4889,7 @@
         </ReviveInfoBase>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAberrationCyclone">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAberrationCyclone"/>
         <DeathRevealRadius value="3"/>
         <Race value="Zerg"/>
         <Mob value="Multiplayer"/>
@@ -4678,6 +4958,7 @@
         <BehaviorArray Link="SpireExperiment_AberrationSpeedAura"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAberrationViking">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAberrationViking"/>
         <DeathRevealRadius value="3"/>
         <Race value="Zerg"/>
         <Mob value="Multiplayer"/>
@@ -4749,6 +5030,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAberrationGhost">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedAberrationGhost"/>
         <DeathRevealRadius value="3"/>
         <Race value="Zerg"/>
         <Mob value="Multiplayer"/>
@@ -4825,6 +5107,7 @@
         <EditorCategories value="ObjectFamily:Melee,ObjectType:Projectile"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCycloneRavager">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCycloneRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -4905,6 +5188,7 @@
         <EditorCategories value="ObjectFamily:Melee,ObjectType:Projectile"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCycloneMutalisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCycloneMutalisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5024,6 +5308,7 @@
         </ReviveInfoBase>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAssaultVikingRavager">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5097,6 +5382,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedAssaultVikingMutalisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingMutalisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5169,6 +5455,7 @@
         </Fidget>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCivilianLarvaBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCivilianLarva"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Campaign"/>
@@ -5176,7 +5463,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -5191,7 +5478,7 @@
         <StationaryTurningRate value="999.8437"/>
         <TurningRate value="999.8437"/>
         <Sight value="8"/>
-        <Food value="-0.5"/>
+        <Food value="0"/>
         <CostCategory value="Army"/>
         <AttackTargetPriority value="20"/>
         <AbilArray Link="SpireExperiment_SEUnburrowInfestedCivilian3"/>
@@ -5212,14 +5499,16 @@
         <AIEvaluateAlias value="SIInfestedCivilian"/>
         <BehaviorArray Link="PermanentSuppressFoodUsed"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCivilianLarva">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCivilianLarva"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Campaign"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -5238,7 +5527,7 @@
         <StationaryTurningRate value="999.8437"/>
         <TurningRate value="999.8437"/>
         <Sight value="8"/>
-        <Food value="-0.5"/>
+        <Food value="0"/>
         <CostCategory value="Army"/>
         <AttackTargetPriority value="20"/>
         <AbilArray Link="stop"/>
@@ -5312,14 +5601,19 @@
             <LayoutButtons Face="SpireExperiment_SEInfestGhostRavager" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train8" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestGhostHighTemplar" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train16" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestGhostSentry" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train17" Row="1" Column="0"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestAberrationGhost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train9" Row="1" Column="1"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestAberrationCyclone" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train10" Row="1" Column="1"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestAberrationViking" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train11" Row="1" Column="1"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestAberrationMitoscarab" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train18" Row="1" Column="1"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestAberrationScantipede" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train19" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainInfestedMarine" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train20" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedMarauder" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train21" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedReaper" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train22" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Queen" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train23" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterGhost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train24" Row="1" Column="0"/>
             <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <CardLayouts CardId="Fact">
+            <LayoutButtons Face="SpireExperiment_SEInfestAberrationScantipede" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train19" Row="1" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestAberrationMitoscarab" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train18" Row="1" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestAberrationViking" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train11" Row="1" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestAberrationCyclone" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train10" Row="1" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestAberrationGhost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksCivilianTrain,Train9" Row="1" Column="2"/>
             <LayoutButtons Face="SpireExperiment_SEInfestHellbatBaneling" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train1" Row="0" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestHellbatHydralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train2" Row="0" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestHellbatQueen" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train3" Row="0" Column="0"/>
@@ -5336,6 +5630,14 @@
             <LayoutButtons Face="SpireExperiment_SEInfestThorUltralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train8" Row="0" Column="3"/>
             <LayoutButtons Face="SpireExperiment_SEInfestThorBroodlord" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train9" Row="0" Column="3"/>
             <LayoutButtons Face="SpireExperiment_SEInfestThorArchon" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train16" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedVulture" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train17" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedDiamondback" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train18" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedGoliath" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train19" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainAberration" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train20" Row="1" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainFactoryTank" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train21" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainFactoryThor" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train22" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterHellbat" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train23" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterCyclone" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryCivilianTrain,Train24" Row="0" Column="1"/>
             <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <CardLayouts CardId="Star">
@@ -5350,6 +5652,11 @@
             <LayoutButtons Face="SpireExperiment_SEInfestBattlecruiserUltralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train5" Row="0" Column="2"/>
             <LayoutButtons Face="SpireExperiment_SEInfestBattlecruiserBroodlord" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train6" Row="0" Column="2"/>
             <LayoutButtons Face="SpireExperiment_SEInfestBattlecruiserArchon" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train11" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_TrainInfestedBanshee" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train12" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedLiberator" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train13" Row="0" Column="3"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedRaven" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train14" Row="0" Column="4"/>
+            <LayoutButtons Face="AP_SH_SpawnInfestedBattlecruiser" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train15" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterFighterViking" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportCivilianTrain,Train16" Row="0" Column="0"/>
             <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <CardLayouts CardId="Comp">
@@ -5371,10 +5678,17 @@
             <LayoutButtons Face="SpireExperiment_SEInfestRavasaurInfestor" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train16" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestRavasaurSwarmHost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train17" Row="1" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestMatriarchInfestor" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train18" Row="1" Column="1"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchPhoenix" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train19" Row="1" Column="1"/>
-            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchSwarmHost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train20" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchPhoenix" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train20" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEInfestMatriarchSwarmHost" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train19" Row="1" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEInfestAshWormBroodlord" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train21" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEInfestAshWormUltralisk" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train22" Row="2" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterKarak" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train23" Row="0" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterQuillgor" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train24" Row="0" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterMitoscarab" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train25" Row="0" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterScantipede" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train26" Row="0" Column="3"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterRavasaur" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train27" Row="1" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterMatriarch" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train28" Row="1" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterAshWorm" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedWildCompoundCivilianTrain,Train29" Row="2" Column="0"/>
             <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.375"/>
@@ -5391,8 +5705,10 @@
         <BehaviorArray Link="PermanentSuppressFoodUsed"/>
         <BehaviorArray Link="SpireExperiment_SEInfestedHordeAura"/>
         <PushPriority value="5"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCivilianZerglingBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCivilianZergling"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Campaign"/>
@@ -5400,7 +5716,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -5415,7 +5731,7 @@
         <StationaryTurningRate value="999.8437"/>
         <TurningRate value="999.8437"/>
         <Sight value="8"/>
-        <Food value="-0.2"/>
+        <Food value="0"/>
         <CostCategory value="Army"/>
         <AttackTargetPriority value="20"/>
         <AbilArray Link="SpireExperiment_SEUnburrowInfestedCivilian2"/>
@@ -5436,14 +5752,16 @@
         <AIEvaluateAlias value="SIInfestedCivilian"/>
         <CostResource index="Minerals" value="10"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedCivilianZergling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedCivilianZergling"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Campaign"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -5463,7 +5781,7 @@
         <StationaryTurningRate value="999.8437"/>
         <TurningRate value="999.8437"/>
         <Sight value="8"/>
-        <Food value="-0.2"/>
+        <Food value="0"/>
         <CostCategory value="Army"/>
         <CostResource index="Minerals" value="10"/>
         <AttackTargetPriority value="20"/>
@@ -5494,8 +5812,10 @@
         <GlossaryWeakArray value="Hellion"/>
         <PushPriority value="5"/>
         <BehaviorArray Link="SpireExperiment_SEInfestedHordeAura"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedFighterVikingRavager">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5570,6 +5890,7 @@
         <LifeArmor value="1"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedFighterVikingMutalisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedFighterVikingMutalisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5671,6 +5992,7 @@
         </ReviveInfoBase>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedGhostRavager">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedGhostRavager"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5713,6 +6035,11 @@
         <AbilArray Link="SpireExperiment_SEInfestedGhostWeaponsFree"/>
         <AbilArray Link="SpireExperiment_SECorrosiveRain"/>
         <WeaponArray Link="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostRavager"/>
+        <AbilArray Link="AP_SH_BiomassHarvestInfestor"/>
+        <AbilArray Link="AP_SH_InjectParasite"/>
+        <AbilArray Link="AP_SH_Mitosis"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -5725,6 +6052,15 @@
             <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostCloak,Off" Row="2" Column="3"/>
             <LayoutButtons Face="WeaponsFree" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostWeaponsFree,Execute" Row="1" Column="3"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionGhostRavager" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestInfestor,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_ImplantParasite" Type="AbilCmd" AbilCmd="AP_SH_InjectParasite,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Mitosis" Type="AbilCmd" AbilCmd="AP_SH_Mitosis,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.375"/>
         <SeparationRadius value="0.375"/>
@@ -5755,8 +6091,10 @@
         </Fidget>
         <LifeRegenRate value="0.2734"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedGhostMutalisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedGhostMutalisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5799,6 +6137,11 @@
         <AbilArray Link="SpireExperiment_SEInfestedGhostHoldFire"/>
         <AbilArray Link="SpireExperiment_SEInfestedGhostWeaponsFree"/>
         <WeaponArray Link="SpireExperiment_SEInfestedGhostC10CanisterRifleGhostMutalisk"/>
+        <AbilArray Link="AP_SH_BiomassHarvestInfestor"/>
+        <AbilArray Link="AP_SH_InjectParasite"/>
+        <AbilArray Link="AP_SH_Mitosis"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest10"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -5811,6 +6154,15 @@
             <LayoutButtons Face="CloakOff" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostCloak2,Off" Row="2" Column="3"/>
             <LayoutButtons Face="WeaponsFree" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedGhostWeaponsFree,Execute" Row="1" Column="3"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionGhostMutalisk" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestInfestor,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_ImplantParasite" Type="AbilCmd" AbilCmd="AP_SH_InjectParasite,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="AP_SH_Mitosis" Type="AbilCmd" AbilCmd="AP_SH_Mitosis,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.375"/>
         <SeparationRadius value="0.375"/>
@@ -5841,8 +6193,10 @@
         </Fidget>
         <LifeRegenRate value="0.2734"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedHellbatHydralisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedHellbatHydralisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5915,6 +6269,7 @@
         <SpeedMultiplierCreep value="1.3"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedHellbatBaneling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedHellbatBaneling"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -5988,6 +6343,7 @@
         <SpeedMultiplierCreep value="1.3"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedHellbatQueen">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedHellbatQueen"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -6069,6 +6425,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarauderQueen">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarauderQueen"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -6140,8 +6497,10 @@
         <TauntDuration index="Dance" value="5"/>
         <LifeRegenRate value="0.2734"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarauderBaneling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarauderBaneling"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -6212,14 +6571,16 @@
         <TauntDuration index="Dance" value="5"/>
         <LifeRegenRate value="0.2734"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireFoodInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineBaneling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineBaneling"/>
         <DeathRevealRadius value="3"/>
         <Mob value="Campaign"/>
         <FlagArray index="PreventDestroy" value="1"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -6275,8 +6636,10 @@
         </Fidget>
         <BehaviorArray Link="SpireExperiment_SEStimpackBombRush"/>
         <BehaviorArray Link="SpireExperiment_BanelingExplode2"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineBanelingBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineBaneling"/>
         <Name value="Unit/Name/SpireExperiment_SEInfestedMarineBaneling"/>
         <DeathRevealRadius value="3"/>
         <ReviveType value="SpireExperiment_SEInfestedMarineBaneling"/>
@@ -6286,7 +6649,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -6327,8 +6690,10 @@
         <SubgroupAlias value="SEInfestedMarine"/>
         <AIEvaluateAlias value="SEInfestedMarine"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineQueenBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineQueen"/>
         <Name value="Unit/Name/SpireExperiment_SEInfestedMarineQueen"/>
         <DeathRevealRadius value="3"/>
         <ReviveType value="SpireExperiment_SEInfestedMarineQueen"/>
@@ -6338,7 +6703,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -6380,14 +6745,16 @@
         <SubgroupAlias value="SEInfestedMarine"/>
         <AIEvaluateAlias value="SEInfestedMarine"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineQueen">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineQueen"/>
         <DeathRevealRadius value="3"/>
         <Mob value="Campaign"/>
         <FlagArray index="PreventDestroy" value="1"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -6444,8 +6811,10 @@
             <ChanceArray index="Idle" value="33"/>
             <ChanceArray index="Turn" value="33"/>
         </Fidget>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineHydraliskBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineHydralisk"/>
         <Name value="Unit/Name/SpireExperiment_SEInfestedMarineHydralisk"/>
         <DeathRevealRadius value="3"/>
         <ReviveType value="SpireExperiment_SEInfestedMarineHydralisk"/>
@@ -6455,7 +6824,7 @@
         <FlagArray index="Cloaked" value="1"/>
         <FlagArray index="Buried" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Burrow" value="1"/>
         <Attributes index="Light" value="1"/>
@@ -6497,14 +6866,16 @@
         <AIEvaluateAlias value="SEInfestedMarine"/>
         <BehaviorArray Link="SpireExperiment_SEStimpackRangeBonus"/>
         <SpeedMultiplierCreep value="1.3"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedMarineHydralisk">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedMarineHydralisk"/>
         <DeathRevealRadius value="3"/>
         <Mob value="Campaign"/>
         <FlagArray index="PreventDestroy" value="1"/>
         <FlagArray index="UseLineOfSight" value="1"/>
         <FlagArray index="IgnoreAttackAlert" value="1"/>
-        <FlagArray index="ArmySelect" value="1"/>
+        <FlagArray index="ArmySelect" value="0"/>
         <PlaneArray index="Ground" value="1"/>
         <Collide index="Ground" value="1"/>
         <Collide index="ForceField" value="1"/>
@@ -6559,6 +6930,7 @@
             <ChanceArray index="Turn" value="33"/>
         </Fidget>
         <BehaviorArray Link="SpireExperiment_SEStimpackRangeBonus"/>
+        <BehaviorArray Link="SpireHordeInfantry"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEArmory">
         <DeathRevealRadius value="3"/>
@@ -7283,6 +7655,7 @@
         <Description value="Button/Tooltip/SpireExperiment_SEInfestedBunker"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSCVLarva">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSCVLarva"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -7383,7 +7756,6 @@
             <LayoutButtons Face="AP_SH_SIStarport" Type="AbilCmd" Row="1" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build12" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons Face="AP_SH_BuildInfestedFusionCore" Type="AbilCmd" Row="1" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build16" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons Face="AP_SH_BuildNydusCanal" Type="AbilCmd" Row="1" Column="2" AbilCmd="AP_SH_InfestedBuildSCV,Build20" index="4" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
-            <LayoutButtons Face="AP_SH_MorphtoPerditionTurret" Type="AbilCmd" Row="2" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build22" index="6" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="7" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons index="8" Face="SpireExperiment_BuildWildCompound" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build24" Row="1" Column="3"/>
             <LayoutButtons index="9" Face="SpireExperiment_BuildSupplyNetworkDepot" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build2" Row="1" Column="4"/>
@@ -7396,6 +7768,7 @@
         </CardLayouts>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedSCVZergling">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedSCVZergling"/>
         <DeathRevealRadius value="3"/>
         <Race value="Terr"/>
         <Mob value="Multiplayer"/>
@@ -7490,7 +7863,6 @@
             <LayoutButtons Face="AP_SH_SIStarport" Type="AbilCmd" Row="1" Column="0" AbilCmd="AP_SH_InfestedBuildSCV,Build12" index="2" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons Face="AP_SH_BuildInfestedFusionCore" Type="AbilCmd" Row="1" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build16" index="3" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons Face="AP_SH_BuildNydusCanal" Type="AbilCmd" Row="1" Column="2" AbilCmd="AP_SH_InfestedBuildSCV,Build20" index="4" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
-            <LayoutButtons Face="AP_SH_MorphtoPerditionTurret" Type="AbilCmd" Row="2" Column="1" AbilCmd="AP_SH_InfestedBuildSCV,Build22" index="6" Behavior="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4" index="7" AbilCmd="" Behavior="" Requirements="" SubmenuAbilState="" SubmenuCardId="" SubmenuFullSubCmdValidation="0" SubmenuIsSticky="0"/>
             <LayoutButtons index="8" Face="SpireExperiment_BuildWildCompound" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build24" Row="1" Column="3"/>
             <LayoutButtons index="9" Face="SpireExperiment_BuildSupplyNetworkDepot" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build2" Row="1" Column="4"/>
@@ -7856,6 +8228,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBansheeInfestorBurrowed">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBansheeInfestor"/>
         <Description value="Button/Tooltip/SpireExperiment_SEInfestedBansheeInfestor"/>
         <DeathRevealRadius value="3"/>
         <ReviveType value="SpireExperiment_SEInfestedBansheeInfestor"/>
@@ -7896,6 +8269,9 @@
         <AbilArray Link="move"/>
         <AbilArray Link="stop"/>
         <BehaviorArray Link="DistortionBlasters"/>
+        <AbilArray Link="AP_SH_BiomassHarvestBanshee"/>
+        <AbilArray Link="AP_SH_BiomassStatusTest5"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -7903,6 +8279,13 @@
             <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Row="0" Column="3"/>
             <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="SpireExperiment_SEBurrowInfestedBansheeInfestorUp,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBansheeInfestor" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBanshee,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="0.75"/>
         <SeparationRadius value="0.75"/>
@@ -7974,8 +8357,8 @@
             <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Row="0" Column="4"/>
             <LayoutButtons Face="AcquireMove" Type="AbilCmd" AbilCmd="move,AcquireMove" Row="0" Column="4"/>
             <LayoutButtons Face="Detector" Type="Passive" Row="2" Column="3"/>
-            <LayoutButtons Face="Irradiate" Type="AbilCmd" AbilCmd="SpireExperiment_SEVirusOnEnemy,Execute" Row="2" Column="0"/>
-            <LayoutButtons Face="Irradiate" Type="AbilCmd" AbilCmd="SpireExperiment_SEVirusOnAlly,Execute" Row="2" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_SEVirusOnEnemy" Type="AbilCmd" AbilCmd="SpireExperiment_SEVirusOnEnemy,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="SpireExperiment_SEVirusOnAlly" Type="AbilCmd" AbilCmd="SpireExperiment_SEVirusOnAlly,Execute" Row="2" Column="1"/>
         </CardLayouts>
     </CUnit>
     <CUnit id="SpireExperiment_SEThorAAWeapon3" parent="MISSILE">
@@ -7984,6 +8367,7 @@
         <EditorCategories value="ObjectType:Projectile,ObjectFamily:Melee"/>
     </CUnit>
     <CUnit id="SpireExperiment_SEInfestedBattlecruiserUltraliskLanded">
+        <Subtitle value="UnitSubtitle/SpireExperiment_SEInfestedBattlecruiserUltralisk"/>
         <DeathRevealRadius value="3"/>
         <Race value="Zerg"/>
         <Mob value="Multiplayer"/>
@@ -8032,6 +8416,11 @@
         <BehaviorArray Link="Frenzy"/>
         <WeaponArray Link="SpireExperiment_SEKaiserBladesBattlecruiserUltraliskLanded"/>
         <WeaponArray/>
+        <AbilArray Link="AP_SH_BiomassHarvestBattlecruiser"/>
+        <AbilArray Link="AP_SH_DefensiveTransfusion"/>
+        <AbilArray Link="AP_SH_SIScannerSweep"/>
+        <AbilArray Link="AP_SH_BiomassStatusTestBattlecruiser"/>
+        <BehaviorArray Link="AP_SH_AutomatedMitosis"/>
         <CardLayouts>
             <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Row="0" Column="0"/>
             <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Row="0" Column="1"/>
@@ -8042,6 +8431,15 @@
             <LayoutButtons Face="YamatoGun" Type="AbilCmd" AbilCmd="SpireExperiment_SEYamato,Execute" Row="2" Column="0"/>
             <LayoutButtons Face="SpireExperiment_SEEnragedCharge" Type="AbilCmd" AbilCmd="SpireExperiment_SEEnragedChargeGround,Execute" Row="2" Column="1"/>
             <LayoutButtons Face="SpireExperiment_SEDescriptionBattlecruiserUltralisk" Type="Passive" Row="1" Column="4"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Submenu" SubmenuCardId="SBIO" SubmenuIsSticky="1" Row="2" Column="4"/>
+        </CardLayouts>
+        <CardLayouts CardId="SBIO">
+            <LayoutButtons Face="AP_SH_ConsumeBiomass" Type="AbilCmd" AbilCmd="AP_SH_BiomassHarvestBattlecruiser,Execute" Row="0" Column="0"/>
+            <LayoutButtons Face="AP_SH_DefensiveTransfusion" Type="AbilCmd" AbilCmd="AP_SH_DefensiveTransfusion,Execute" Row="0" Column="1"/>
+            <LayoutButtons Face="APRogueSHBCScan" Type="AbilCmd" AbilCmd="AP_SH_SIScannerSweep,Execute" Row="0" Column="2"/>
+            <LayoutButtons Face="AP_SH_Biomass" Type="Passive" Row="1" Column="0"/>
+            <LayoutButtons Face="AP_SH_AutoCreateInfestedCivilianAmmo" Type="Passive" Requirements="AP_SH_HaveBiomassRecovery" Row="1" Column="1"/>
+            <LayoutButtons Face="Cancel" Type="CancelSubmenu" Row="2" Column="4"/>
         </CardLayouts>
         <Radius value="1"/>
         <SeparationRadius value="1"/>

@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "apps" / "web" / "src"
-SESSION = ROOT.parent / "基线源代码" / "Archipelago" / "session.py"
+SESSION = ROOT / "runtime" / "session.py"
 
 # 传输层自己造的两个名字：不是 session.py 的事件，由 slay_web 追加
 TRANSPORT_EVENTS = {"ready", "closed"}
@@ -50,7 +50,7 @@ def ts_files() -> list[Path]:
 
 def ts_actions() -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
-    pattern = re.compile(r"""action\s*:\s*["']([a-z_]+)["']""")
+    pattern = re.compile(r"""\baction\s*:\s*["']([a-z_]+)["'](?!\s*\|)""")
     for path in ts_files():
         for name in pattern.findall(read(path)):
             found.setdefault(name, set()).add(path.relative_to(ROOT).as_posix())

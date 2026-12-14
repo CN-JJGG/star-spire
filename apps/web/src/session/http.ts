@@ -190,6 +190,10 @@ export const api = {
 
   config: (file: string, signal?: AbortSignal) => get<Record<string, unknown>>(`/api/config/${file}`, signal),
 
+  abathurLab: (signal?: AbortSignal) => get<import("../ui/assembly").LabState>("/api/experiments/abathur", signal),
+  saveAbathur: (data: import("../ui/assembly").Plan | { code: string }) =>
+    post<import("../ui/assembly").LabState>("/api/experiments/abathur", data),
+
   stukovLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/stukov", signal),
   unlockStukovLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/stukov", { code }),
 

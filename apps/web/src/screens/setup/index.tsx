@@ -11,6 +11,7 @@ import { CustomDifficultyPanel } from "./CustomDifficulty";
 import { DifficultyStep } from "./DifficultyStep";
 import { ProfileStep } from "./ExtraStep";
 import { StartStep } from "./StartStep";
+import type { LabState } from "../../ui/assembly";
 import { isPreviewOnly, MODES, OFFICERS, PRESETS } from "./data";
 import { playerName, setupRequest, validateLobby, type CustomPreset, type JourneyForm } from "./journey";
 import { useSetup } from "./useSetup";
@@ -28,6 +29,19 @@ export default function SetupScreen() {
   const navigate = useNavigate();
 
   const [selected, setSelected] = useState(OFFICERS[0]?.Id ?? "raynor");
+  const [lab, setLab] = useState<LabState>({ unlocked: false, plan: null });
+  useEffect(() => {
+    const req = new AbortController();
+    const unlock = (e: Event) => {
+      req.abort();
+      setLab({ unlocked: true, plan: (e as CustomEvent).detail });
+    };
+    window.addEventListener("spire-abathur-unlocked", unlock);
+    if (!isFixturesEnabled()) void api.abathurLab(req.signal).then(data => {
+      if (!req.signal.aborted) setLab(data);
+    }).catch(() => {});
+    return () => { req.abort(); window.removeEventListener("spire-abathur-unlocked", unlock); };
+  }, []);
   const [stukovUnlocked, setStukovUnlocked] = useState(false);
   useEffect(() => {
     const request = new AbortController();
@@ -79,7 +93,7 @@ export default function SetupScreen() {
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
   const start = async () => {
     if (!officer || busy) return;
-    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked);
+    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked);
     if (invalid) {
       setStartError(invalid);
       return;
@@ -112,9 +126,11 @@ export default function SetupScreen() {
     setDialog((active) => active === "custom" ? "difficulty" : active);
   };
 
+
   return (
     <>
       <CommanderScreen
+        abathurUnlocked={lab.unlocked}
         officer={officer}
         officers={OFFICERS}
         tab={tab}
@@ -123,7 +139,7 @@ export default function SetupScreen() {
         modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
         hint={baseHint}
-        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked)}
+        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked)}
         stukovUnlocked={stukovUnlocked}
         busy={!!busy}
         onSelect={(o) => setSelected(o.Id)}

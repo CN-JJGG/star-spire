@@ -3217,6 +3217,7 @@
         <Amount value="12"/>
     </CEffectDamage>
     <CEffectCreateUnit id="SpireExperiment_SECivilianLarvaProductionDummy">
+        <WhichLocation Value="CasterPoint"/>
         <EditorCategories value=""/>
         <SpawnUnit value="SpireExperiment_SEInvisibleCivilianLarvaDummy"/>
     </CEffectCreateUnit>
@@ -3959,10 +3960,11 @@
         <PeriodicPeriodArray value="0.1"/>
         <AINotifyEffect value="SpireExperiment_SECorrosiveBileSearch"/>
     </CEffectCreatePersistent>
+    <!-- Random impact centers use SpireExperiment_CorrosiveRainRandomPoint.Radius. -->
     <CEffectEnumArea id="SpireExperiment_SECorrosiveBileCursorDummy">
         <EditorCategories value="Race:Zerg"/>
         <SearchFilters value="-;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
-        <AreaArray Radius="0.5"/>
+        <AreaArray Radius="3"/>
     </CEffectEnumArea>
     <CEffectDamage id="SpireExperiment_SECorrosiveBileDamage">
         <ValidatorArray value="NotInvulnerable"/>

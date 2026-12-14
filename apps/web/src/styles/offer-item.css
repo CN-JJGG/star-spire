@@ -28,6 +28,7 @@
   --mh-fg-faint: var(--ck-fg-mute);
   --mh-bg-0: var(--ck-bg);
   --mh-bg-1: var(--ck-surface);
+  --mh-bg-2: var(--ck-surface-2);
   --mh-bg-3: var(--ck-surface-3);
   display: flex;
   flex-direction: column;
@@ -75,6 +76,8 @@
   text-align: center;
 }
 .ck-mono .ck-offer-tag {
+  --mh-fill: var(--ck-bg);
+  --mh-fill-image: none;
   justify-self: end;
   font-size: var(--ss-type-micro);
   line-height: 1.4;
@@ -399,11 +402,12 @@
     rgba(var(--ck-accent-rgb), 0.24) 97%,
     rgba(var(--ck-accent-rgb), 0.6) 99.5%
   );
-  animation: ck-item-scan 3.4s linear infinite;
+  animation: ck-item-scan 4.9s linear infinite;
 }
 @keyframes ck-item-scan {
   to {
-    transform: translateY(240%);
+    /* 位移以光带自身高度为基准。26% × 3.9 让整条光带越过底边后再复位。 */
+    transform: translateY(390%);
   }
 }
 @keyframes ck-item-flicker {
@@ -516,4 +520,11 @@ html[data-anim="off"] .ck-item-fx,
 html[data-anim="off"] .ck-item-scan,
 html[data-anim="off"] .ck-item-vein {
   animation: none !important;
+}
+
+@supports not (color: color-mix(in srgb, red, blue)) {
+  [data-race] .ck-mono .ck-offer-btn.mh-button[data-variant="primary"]:not([data-disabled], :disabled) {
+    background-color: var(--ck-accent) !important;
+    color: var(--ss-action-ink);
+  }
 }

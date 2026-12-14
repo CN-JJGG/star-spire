@@ -9,6 +9,8 @@
         <Count Link="APRogueSHCommander" State="CompleteOnly" />
     </CRequirementCountUpgrade>
     <CAbilEffectTarget id="AP_SH_PlaceInfestedBeacon">
+        <SharedFlags index="TargetCursorVisibleInBlackMask" value="1" />
+        <Range value="999" />
         <CmdButtonArray index="Execute" />
         <Flags index="RequireTargetVision" value="0" />
         <Flags index="Smart" value="0" />
@@ -195,6 +197,7 @@
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-corrosiveblast.dds" />
         <Name value="Button/Name/AP_SH_DevastatingShot" />
         <Tooltip value="Button/Tooltip/AP_SH_DevastatingShot" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroDevastatingShot" />
         <HotkeyAlias value="APRogueSHHeroDevastatingShot" />
     </CButton>
     <CButton id="APRogueSHHeroStukovInfestedTerrans" parent="AP_SH_StukovInfestedTerrans">
@@ -207,54 +210,63 @@
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-protoss-alarak-supplicantsacrifice-lightingstrike.dds" />
         <Name value="Button/Name/AP_SH_DynamicAssault" />
         <Tooltip value="Button/Tooltip/AP_SH_DynamicAssault" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroDynamicAssault" />
         <HotkeyAlias value="APRogueSHHeroDynamicAssault" />
     </CButton>
     <CButton id="APRogueSHHeroAssimilationStrike" parent="AP_SH_AssimilationStrike">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-protoss-feedbackaoe-color.dds" />
         <Name value="Button/Name/AP_SH_AssimilationStrike" />
         <Tooltip value="Button/Tooltip/AP_SH_AssimilationStrike" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroAssimilationStrike" />
         <HotkeyAlias value="APRogueSHHeroAssimilationStrike" />
     </CButton>
     <CButton id="APRogueSHHeroDeployRevitalizer" parent="AP_SH_DeployRevitalizer">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-tychus-marauder-deployrevitalizer.dds" />
         <Name value="Button/Name/AP_SH_DeployRevitalizer" />
         <Tooltip value="Button/Tooltip/AP_SH_DeployRevitalizer" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroDeployRevitalizer" />
         <HotkeyAlias value="APRogueSHHeroDeployRevitalizer" />
     </CButton>
     <CButton id="APRogueSHHeroAcidWave" parent="AP_SH_AcidWave">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-hydriaticacid.dds" />
         <Name value="Button/Name/AP_SH_AcidWave" />
         <Tooltip value="Button/Tooltip/AP_SH_AcidWave" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroAcidWave" />
         <HotkeyAlias value="APRogueSHHeroAcidWave" />
     </CButton>
     <CButton id="APRogueSHHeroMassFrenzy" parent="AP_SH_MassFrenzy">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-upgrade-zerg-frenzy.dds" />
         <Name value="Button/Name/AP_SH_MassFrenzy" />
         <Tooltip value="Button/Tooltip/AP_SH_MassFrenzy" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroMassFrenzy" />
         <HotkeyAlias value="APRogueSHHeroMassFrenzy" />
     </CButton>
     <CButton id="APRogueSHHeroTacticalNydusWorm" parent="AP_SH_TacticalNydusWorm">
         <Icon value="AP_SH\Official\8b04c27bdbbe\talent-kerrigan-level08-greaternydusworm.dds" />
         <Name value="Button/Name/AP_SH_TacticalNydusWorm" />
         <Tooltip value="Button/Tooltip/AP_SH_TacticalNydusWorm" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroTacticalNydusWorm" />
         <HotkeyAlias value="APRogueSHHeroTacticalNydusWorm" />
     </CButton>
     <CButton id="APRogueSHHeroFieldPromotion" parent="AP_SH_FieldPromotion">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-progression-mengsk-15-promotiongranted.dds" />
         <Name value="Button/Name/AP_SH_FieldPromotion" />
         <Tooltip value="Button/Tooltip/AP_SH_FieldPromotion" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroFieldPromotion" />
         <HotkeyAlias value="APRogueSHHeroFieldPromotion" />
     </CButton>
     <CButton id="APRogueSHHeroMassInfestation" parent="AP_SH_MassInfestation">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-mengsk-topbar-contaminatedstrike.dds" />
         <Name value="Button/Name/AP_SH_MassInfestation" />
         <Tooltip value="Button/Tooltip/AP_SH_MassInfestation" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroMassInfestation" />
         <HotkeyAlias value="APRogueSHHeroMassInfestation" />
     </CButton>
     <CButton id="APRogueSHHeroInfestedDominance" parent="AP_SH_InfestedDominance">
         <Icon value="AP_SH\Official\8b04c27bdbbe\btn-ability-zerg-parasiticinvasion.dds" />
         <Name value="Button/Name/AP_SH_InfestedDominance" />
         <Tooltip value="Button/Tooltip/AP_SH_InfestedDominance" />
+        <Hotkey value="Button/Hotkey/APRogueSHHeroInfestedDominance" />
         <HotkeyAlias value="APRogueSHHeroInfestedDominance" />
     </CButton>
     <CUnit id="APRogueSHRallyCaster">
@@ -352,7 +364,7 @@
     </CAbilEffectInstant>
     <CAbilBuild id="AP_SH_InfestedBuildSCV">
         <InfoArray index="Build22">
-            <Button DefaultButtonFace="AP_SH_MorphtoPerditionTurret" State="Restricted" Requirements="APRG_SH_NoStandalonePerditionRequired" />
+            <Button DefaultButtonFace="AP_SH_MorphtoPerditionTurret" Requirements="AP_SH_ProductsDisabledRequirement" State="Suppressed" />
         </InfoArray>
     </CAbilBuild>
     <CRequirementConst id="APRG_SH_NoStandalonePerdition">

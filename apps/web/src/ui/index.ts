@@ -72,3 +72,5 @@ export { RouteDestination, SectorTab, SettingsTab, SettingsTabSelected } from ".
 /* 指挥官页（设施族 / 帝国财政 / 帝国政策 / 原始进化腔）的共用控件层；屏里从 ui/commander 直接取。 */
 export { inWebViewShell, openExternal } from "./external";
 export * from "./commander";
+
+export { AssemblyRoster, AssemblyEditor } from "./assembly";

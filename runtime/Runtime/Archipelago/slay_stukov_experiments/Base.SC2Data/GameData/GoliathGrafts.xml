@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Catalog>
+    <CModel id="SpireGoliathMutalisk" parent="AP_SH_InfestedGoliath">
+        <Model value="Assets\SpireStukovExperiments\Goliath\InfestedGoliathMutalisk.m3"/>
+    </CModel>
+    <CModel id="SpireGoliathSentry" parent="AP_SH_InfestedGoliath">
+        <Model value="Assets\SpireStukovExperiments\Goliath\InfestedGoliathSentry.m3"/>
+    </CModel>
     <CUpgrade id="SpireExperiment_ReadyGoliathMutalisk">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedGoliath,Name" Value="Button/Name/SpireExperiment_TrainGoliathMutalisk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedGoliath,Tooltip" Value="Button/Tooltip/SpireExperiment_TrainGoliathMutalisk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedGoliath,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-goliath_mutalisk.dds"/>
         <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedGoliath,Subtitle" Value="UnitSubtitle/SpireExperiment_GoliathMutalisk"/>
         <MaxLevel value="1"/>
     </CUpgrade>
     <CUpgrade id="SpireExperiment_ReadyGoliathSentry">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedGoliath,Name" Value="Button/Name/SpireExperiment_TrainGoliathSentry"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedGoliath,Tooltip" Value="Button/Tooltip/SpireExperiment_TrainGoliathSentry"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedGoliath,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-goliath_sentry.dds"/>
         <EffectArray Operation="Set" Reference="Unit,AP_SH_InfestedGoliath,Subtitle" Value="UnitSubtitle/SpireExperiment_GoliathSentry"/>
         <MaxLevel value="1"/>
     </CUpgrade>
@@ -83,12 +95,17 @@
             <Kind index="Ranged" value="1"/>
         </DamageResponse>
     </CBehaviorBuff>
+    <CActorAction id="AP_SH_GoliathGroundAttack">
+        <LaunchAssets Sound="AP_GoliathGroundAttackLaunch"/>
+    </CActorAction>
     <CActorModel id="SpireGoliathScreenBubble" parent="ModelAnimationStyleContinuous">
         <Inherits index="CloakEffect" value="1"/>
         <Inherits index="Visibility" value="1"/>
         <On Terms="Behavior.SpireGoliathScreen.On" Send="Create"/>
         <On Terms="Behavior.SpireGoliathScreen.Off" Send="Destroy"/>
         <On Terms="ActorCreation" Send="Create AP_GuardianShieldSoundBirth"/>
+        <On Terms="ActorCreation" Send="AnimPlay GuardianField Stand PlayForever"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
         <Host Subject="_Unit"/>
         <HostSiteOps Ops="SOpAttachOrigin"/>
         <Model value="SpireExperiment_SEGuardianShield"/>

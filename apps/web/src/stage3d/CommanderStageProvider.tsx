@@ -30,7 +30,7 @@ import "./stage.css";
  */
 
 /** 预热顺序 = 名册顺序（screens/setup/data.ts 的 ORDER）。 */
-const PRELOAD_ORDER = ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"];
+const PRELOAD_ORDER = ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka", "abathur"];
 const STAGE_PAGE = "commander-stage/v1/Commanders/stage.html";
 /** 隐藏预热时的固定尺寸：WebGL 要有明确尺寸才能离屏预热。 */
 const HIDDEN_BOX = { left: 0, top: 0, width: 640, height: 720 };
