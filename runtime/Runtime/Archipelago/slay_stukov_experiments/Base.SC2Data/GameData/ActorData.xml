@@ -1,0 +1,548 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CActorUnit id="SpireExperiment_SEInfestedSiegeTankImmortal" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedSiegeTankImmortalSieged">
+        <Aliases value="_UnitLarge"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <On Terms="UnitDeathCustomize.SpireExperiment_SEInfestedSiegeTankImmortal" Send="DeathCustomize Uprooted"/>
+        <On Terms="UnitDeathCustomize; AnimPlaying Morph" Send="DeathCustomize Uprooted"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortal" Send="AnimClear Morph"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortal" Send="AnimPlay Cover Cover PlayForever -1.000000 -1.000000 -1.000000 AsAutomatic 0.000000 10"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="AnimClear Cover"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="AnimPlay Morph Morph NonLooping"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankImmortal" Send="AnimClear Morph"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="AnimPlay Morph Morph NonLooping"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="AnimClear Cover"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankImmortal" Send="AnimPlay Cover Cover PlayForever -1.000000 -1.000000 -1.000000 AsAutomatic 0.000000 10"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Ready"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankImmortal.AttackStart" Send="AnimClear Morph"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankImmortal.AttackStart" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankImmortal.AttackStart; AnimPlaying Birth" Send="AnimClear Birth"/>
+        <On Terms="WeaponStop.SpireExperiment_SECrucioShockCannonSiegeTankImmortal.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Ready"/>
+        <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
+        <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankImmortal" Send="Create"/>
+        <On Terms="UnitDeathCustomize.SpireExperiment_SEInfestedSiegeTankImmortal" Send="DeathCustomize Uprooted"/>
+        <On Terms="UnitDeathCustomize; AnimPlaying Cover" Send="DeathCustomize Uprooted"/>
+        <On Terms="AbilTransport.*.CargoLoad" Target="_Snapshot" Send="SetVisibility"/>
+        <On Terms="AbilTransport.*.CargoUnload" Target="_Snapshot" Send="SetVisibility 1"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create SiegeTank_Land"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortal" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_immortal_tank.dds"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortal" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_immortal_tank.dds"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortal" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_immortal_tank.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_immortal_sieged.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_immortal_sieged.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankImmortalSieged" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_immortal_sieged.dds"/>
+        <Model value="SpireExperiment_SEInfestedSiegeTank4"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <BuildModel value="SpireExperiment_SEInfestedSiegeTank4"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedSiegeTankDeath4" SoundLink="SiegeTank_Explode"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedSiegeTankCoverDeath4" Name="Uprooted"/>
+        <PlacementModel value="SpireExperiment_SEInfestedSiegeTank4"/>
+        <PortraitModel value="SpireExperiment_SEInfestedSiegeTankPortrait4"/>
+        <TerrainSquibs>
+            <GroupName value="RippleStandard"/>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="2.000000"/>
+            <RangeDown value="2.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleMassive15"/>
+        </TerrainSquibs>
+        <WalkAnimMoveSpeed value="1.6015"/>
+        <BarOffset value="65"/>
+        <BarWidth value="102"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_immortal_tank.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_immortal_tank.dds"/>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SEInfestedSiegeTankImmortal"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-vehicleplatinglevel0.dds"/>
+        <NameOffset value="50"/>
+        <SoundArray index="Ready" value="SpireExperiment_SESiegeTank_Ready"/>
+        <SoundArray index="Help" value="SpireExperiment_SESiegeTank_Help"/>
+        <SoundArray index="What" value="SpireExperiment_SESiegeTank_What"/>
+        <SoundArray index="Yes" value="SpireExperiment_SESiegeTank_Yes"/>
+        <SoundArray index="Attack" value="SpireExperiment_SESiegeTank_Attack"/>
+        <SoundArray index="Movement" value="SpireExperiment_SESiegeTank_moveStart"/>
+        <SoundArray index="Construction" value="SpireExperiment_SESiegeTank_MorphWhat"/>
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_immortal_tank.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_immortal_tank.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SESiegeTankSiegedAttack4" parent="GenericAttack" effectAttack="SpireExperiment_SECrucioShockCannonBlastSiegeTankImmortal">
+        <LaunchAssets Model="SpireExperiment_SESiegeTankSiegedAttackLaunch4" Sound="SpireExperiment_SESiegeTank_SiegedAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpActionCenter SOpTargetUnitZ" HoldPosition="1"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackImpact4" Sound="SpireExperiment_SESiegeTank_SiegedAttackImpact"/>
+        <ImpactPhysics Name="Explosion" MatchKeys="Basic" Physics="SiegeTankSiegedForce"/>
+        <DamageSiteOps Ops="SOpAttachHarness"/>
+        <DamageMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDamage4"/>
+        <DamageModel value="SpireExperiment_SiegeTankAttackDamageModel24"/>
+        <ShieldFlashType value="Full"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_SESiegeTankSiegedAttackDirected4" parent="GenericAttack" effectAttack="SpireExperiment_SECrucioShockCannonDirectedSiegeTankImmortal">
+        <LaunchAssets Model="SpireExperiment_SESiegeTankSiegedAttackDirectedLaunch4" Sound="SpireExperiment_SESiegeTank_SiegedAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDirectedImpact4" Sound="SpireExperiment_SESiegeTank_SiegedAttackImpact"/>
+        <ImpactPhysics Name="Explosion" MatchKeys="Basic" Physics="SiegeTankSiegedForce"/>
+        <DamageMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDirectedDamage4"/>
+        <DamageModel value="SpireExperiment_SiegeTankAttackDamageModel24"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorRange id="SpireExperiment_SESiegeTankSiegedRange4">
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankImmortalSieged.Start; ValidateUnit" Send="Create"/>
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankImmortalSieged.StartEditorGround" Send="Create"/>
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankImmortalSieged.StartEditorFlyer" Send="Create"/>
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankImmortalSieged.Stop" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortalSieged; Selected" Send="Create"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankImmortal" Send="Destroy"/>
+        <Weapon value="CrucioShockCannon"/>
+    </CActorRange>
+    <CActorModel id="SpireExperiment_SESiegeTankSiegedTargetImpactFire4" parent="ModelAnimationStyleOneShotUNIT">
+        <On Terms="Effect.ArcliteShockCannonSet.Start; At Target" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SECrucioShockCannonSwitch4.Start; At Target" Send="Create"/>
+        <On Terms="Effect.MengskSiegeTankSiegedSet.Start; At Target" Send="Create"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachTarget"/>
+        <Model value="SpireExperiment_SESiegeTankSiegedAttackDamage4"/>
+        <Scale value="1.200000"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+    </CActorModel>
+    <CActorSound id="SpireExperiment_SEMarine_Stimpack22" parent="SoundOneShot">
+        <On Terms="Abil.SpireExperiment_SEInfestedStimpack2.SourceCastStart" Send="Create"/>
+        <Sound value="Marine_Stimpack"/>
+    </CActorSound>
+    <CActorMissile id="SpireExperiment_SEInfestedKarak22" parent="GenericUnitStandard" unitName="SpireExperiment_SEInfestedKarakAdeptShade">
+        <On Terms="Effect.HotSRaptorLeapLM.Start" Send="AnimBracketStart Jump IGNORE Jump Jump,End"/>
+        <On Terms="Effect.HotSRaptorLeapRemove.Start" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.LeapingCritterJump.Launch" Send="AnimBracketStart Jump Jump,Start Jump Jump,End"/>
+        <On Terms="Behavior.LeapingCritterJump.LandDown" Send="TimerSet 0.075000 LandDownDelay"/>
+        <On Terms="TimerExpired; TimerName LandDownDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.LeapingCritterJump.LandUp" Send="TimerSet 0.075000 LandUpDelay"/>
+        <On Terms="TimerExpired; TimerName LandUpDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimBracketStop Jump"/>
+        <Model value="SpireExperiment_SEInfestedKarak3"/>
+        <BuildModel value="SpireExperiment_SEInfestedKarak3"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedKarakDeath3" SoundLink="SpireExperiment_Zerg_ExplosionSmall3"/>
+        <PlacementModel value="SpireExperiment_SEInfestedKarak3"/>
+        <PortraitModel value="SpireExperiment_SEInfestedKarakPortrait3"/>
+        <WalkAnimMoveSpeed value="2"/>
+        <BarOffset value="40"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-critter-karakmale.dds"/>
+        </GroupIcon>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SEInfestedKarakAdeptShade"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <SoundArray index="What" value="SpireExperiment_Karak_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_Karak_What2"/>
+        <SoundArray index="Attack" value="SpireExperiment_Karak_What2"/>
+        <UnitIcon value="Assets\Textures\Wireframe-critter-karakmale.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-critter-karakmale.dds"/>
+        </Wireframe>
+    </CActorMissile>
+    <CActorMissile id="SpireExperiment_SEInfestedMarineZealot" parent="GenericBurrowerStandard" unitName="SpireExperiment_SEInfestedMarineZealot">
+        <Aliases value="_SIInfestedInfantry"/>
+        <Macros value="ZergBurrowStandardAnimMacro"/>
+        <Macros value="ZergSmallBurrowEffects"/>
+        <On Terms="Behavior.InfestedStukovInfestedTerranTimedLife.On" Send="AnimPlay Unburrow Unburrow"/>
+        <On Terms="Behavior.InfestedStukovInfestedTerranTimedLife.On" Send="Create BurrowUpSmall"/>
+        <On Terms="Behavior.InfestedStukovInfestedTerranTimedLife.On" Send="Create SmallBurrowUpEffects"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create SIInfestedMarine_Land"/>
+        <On Terms="Behavior.SIBarracksTrainTimedLife.On" Send="SetStatusBarOn 1 Duration"/>
+        <Model value="SpireExperiment_SIInfestedMarine25"/>
+        <BuildModel value="SpireExperiment_SIInfestedMarine25"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_InfestedMarineDeath25" SoundLink="InfestedTerran_Explode"/>
+        <DeathArray index="Disintegrate" ModelLink="SpireExperiment_InfestedMarineDeathAcid24" SoundLink="Uni_DeathFXAcid"/>
+        <DeathArray index="Fire" ModelLink="SpireExperiment_InfestedMarineDeathFire24" SoundLink="Uni_DeathFXFire"/>
+        <DeathArray index="Timeout" ModelLink="SpireExperiment_InfestedMarineDeathTimeout24" SoundLink="InfestedTerran_Explode"/>
+        <PlacementModel value="SpireExperiment_SIInfestedMarine25"/>
+        <PortraitModel value="SpireExperiment_InfestedTerranPortrait24"/>
+        <WalkAnimMoveSpeed value="1.5976"/>
+        <BarOffset value="45"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-marine_zealot.dds"/>
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-infantryarmorlevel0.dds"/>
+        <SoundArray index="Ready" value="SpireExperiment_SIInfestedMarine_Ready"/>
+        <SoundArray index="Help" value="SpireExperiment_SIInfestedMarine_Help"/>
+        <SoundArray index="What" value="SpireExperiment_SIInfestedMarine_What"/>
+        <SoundArray index="Yes" value="SpireExperiment_SIInfestedMarine_Yes"/>
+        <SoundArray index="Attack" value="SpireExperiment_SIInfestedMarine_Attack"/>
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marine_zealot.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-marine_zealot.dds"/>
+        </Wireframe>
+    </CActorMissile>
+    <CActorAction id="SpireExperiment_SEInfestedMarineAttack5" parent="GenericAttack" effectAttack="SpireExperiment_SEInfestedMarineDamageMarineZealot">
+        <LaunchAssets Model="SpireExperiment_SEInfestedMarineAttackLaunch23" Sound="InfestedTerran_AttackLaunch"/>
+        <ContainerAssets Model="SpireExperiment_SEInfestedMarineBunkerAttackLaunch22"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEInfestedMarineAttackImpact22" Sound="InfestedMarine_AttackImpact"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorSplat id="SpireExperiment_SEInfestedMarineBurrowedSplat25" parent="BurrowedSplat" unitName="SpireExperiment_SEInfestedMarineZealot"/>
+    <CActorModelMaterial id="SpireExperiment_SEKarakAdeptCloneGlaze" parent="GlazeParent">
+        <On Terms="Behavior.SpireExperiment_SEKarakAdeptClone.On" Send="Create"/>
+        <On Terms="ActorCreation" Send="ModelMaterialApplyTo ::Main"/>
+        <On Terms="Behavior.SpireExperiment_SEKarakAdeptClone.Off" Send="Destroy"/>
+        <Model value="GlazeNovaBaseDecoy"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+    </CActorModelMaterial>
+    <CActorMissile id="SpireExperiment_SEInfestedKarakAdept" parent="GenericUnitStandard" unitName="SpireExperiment_SEInfestedKarakAdept">
+        <On Terms="Effect.HotSRaptorLeapLM.Start" Send="AnimBracketStart Jump IGNORE Jump Jump,End"/>
+        <On Terms="Effect.HotSRaptorLeapRemove.Start" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.LeapingCritterJump.Launch" Send="AnimBracketStart Jump Jump,Start Jump Jump,End"/>
+        <On Terms="Behavior.LeapingCritterJump.LandDown" Send="TimerSet 0.075000 LandDownDelay"/>
+        <On Terms="TimerExpired; TimerName LandDownDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Behavior.LeapingCritterJump.LandUp" Send="TimerSet 0.075000 LandUpDelay"/>
+        <On Terms="TimerExpired; TimerName LandUpDelay" Send="AnimBracketStop Jump"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimBracketStop Jump"/>
+        <Model value="SpireExperiment_SEInfestedKarak3"/>
+        <BuildModel value="SpireExperiment_SEInfestedKarak3"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedKarakDeath3" SoundLink="SpireExperiment_Zerg_ExplosionSmall3"/>
+        <PlacementModel value="SpireExperiment_SEInfestedKarak3"/>
+        <PortraitModel value="SpireExperiment_SEInfestedKarakPortrait3"/>
+        <WalkAnimMoveSpeed value="2"/>
+        <BarOffset value="40"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-karak_adept.dds"/>
+        </GroupIcon>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-dehaka-groundcarapace-level0.dds"/>
+        <SoundArray index="What" value="SpireExperiment_Karak_What2"/>
+        <SoundArray index="Yes" value="SpireExperiment_Karak_What2"/>
+        <SoundArray index="Attack" value="SpireExperiment_Karak_What2"/>
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-karak_adept.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-karak_adept.dds"/>
+        </Wireframe>
+    </CActorMissile>
+    <CActorAction id="SpireExperiment_SEInfestedKarakAttack3" parent="GenericAttack" effectAttack="SpireExperiment_SESharpBeakDamageKarakAdept">
+        <ImpactAttachQuery Methods="AMFilterTargetVolumes"/>
+        <ImpactMap index="None" Sound="SpireExperiment_Hydralisk_MeleeAttackLaunch2"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorModel id="SpireExperiment_SEInfestedKarakDustModel3" parent="ModelAnimationStyleOneShot">
+        <FogVisibility value="Visible"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedKarakJump3.LandUp" Send="Create"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedKarakJump3.LandDown" Send="Create"/>
+        <On Terms="Effect.SpireExperiment_SERaptorLeapRemove4.Start; At Caster" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpShadow" HoldPosition="1" HoldRotation="1"/>
+        <Model value="SpireExperiment_SEInfestedKarakJumpLandDust4"/>
+        <AutoScaleFactor value="1.000000"/>
+    </CActorModel>
+    <CActorSound id="SpireExperiment_SEInfestedKarak_Jump3" parent="SoundOneShot">
+        <On Terms="Behavior.SpireExperiment_SEInfestedKarakJump3.Launch" Send="Create"/>
+        <Sound value="Raptor_Jump"/>
+    </CActorSound>
+    <CActorUnit id="SpireExperiment_Locust2" parent="GenericBurrowerStandard" unitName="SpireExperiment_SELocustCrucio">
+        <Aliases value="_UnitSmall"/>
+        <Macros value="ZergBurrowMobileAnimMacro"/>
+        <Macros value="ZergSmallBurrowEffects"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <Remove Terms="UnitBirth.*.Normal" Send="$Birth 0 0.000000"/>
+        <On Terms="Behavior.LocustStun.On" Send="Create SwarmHostEggCampaign"/>
+        <On Terms="Behavior.LocustStun.On" Send="ModelSwap Invisible"/>
+        <On Terms="Behavior.LocustStun.On" Send="AnimClear Birth"/>
+        <On Terms="Behavior.LocustCreeperStun.On" Send="Create SwarmHostEggCreeperCampaign"/>
+        <On Terms="Behavior.LocustCreeperStun.On" Send="ModelSwap Invisible"/>
+        <On Terms="Behavior.LocustCreeperStun.On" Send="AnimClear Birth"/>
+        <On Terms="Behavior.LocustStun.Off" Target="SwarmHostEggCampaign" Send="$Death"/>
+        <On Terms="Behavior.LocustStun.Off" Send="ModelSwap LocustMP"/>
+        <On Terms="Behavior.LocustStun.Off" Send="$Birth 0 0.000000"/>
+        <On Terms="Behavior.LocustCreeperStun.Off" Target="SwarmHostEggCreeperCampaign" Send="$Death"/>
+        <On Terms="Behavior.LocustCreeperStun.Off" Send="ModelSwap LocustMP"/>
+        <On Terms="Behavior.LocustCreeperStun.Off" Send="$Birth 0 0.000000"/>
+        <On Terms="AnimDone; AnimName Birth" Send="AnimBaselineStart"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Ready"/>
+        <On Terms="WeaponStart.LocustPressurizedGlands.AttackStart; WeaponTargetElevation GE 20.000000" Send="AnimBracketStart AttackSuperior Attack,Superior"/>
+        <On Terms="WeaponStart.LocustPressurizedGlands.AttackStart" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="WeaponStop.LocustPressurizedGlands.AttackStop" Send="AnimBracketStop AttackSuperior"/>
+        <On Terms="WeaponStop.LocustPressurizedGlands.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="WeaponStart.Locust.AttackStart; WeaponTargetElevation GE 20.000000" Send="AnimBracketStart AttackSuperior Attack,Superior"/>
+        <On Terms="WeaponStart.Locust.AttackStart" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="WeaponStop.Locust.AttackStop" Send="AnimBracketStop AttackSuperior"/>
+        <On Terms="WeaponStop.Locust.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="WeaponStart.LocustMelee.AttackStart" Send="AnimBracketStart AttackMelee Spell,A"/>
+        <On Terms="WeaponStop.LocustMelee.AttackStop" Send="AnimBracketStop AttackMelee"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Ready"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create Locust_Land"/>
+        <Model value="SpireExperiment_LocustMP2"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SwarmHostSpawnDeath2" SoundLink="Locust_Death"/>
+        <DeathArray index="Disintegrate" ModelLink="SpireExperiment_SwarmHostSpawnDeathAcid2" SoundLink="Uni_DeathFXAcid"/>
+        <DeathArray index="Fire" ModelLink="SpireExperiment_SwarmHostSpawnDeathFire2" SoundLink="Uni_DeathFXFire"/>
+        <PortraitModel value="SpireExperiment_SwarmHostSpawnPortrait2"/>
+        <TerrainSquibs>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="0.400000"/>
+            <RangeDown value="0.400000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleMedium"/>
+        </TerrainSquibs>
+        <WalkAnimMoveSpeed value="2.25"/>
+        <BarOffset value="45"/>
+        <BarWidth value="36"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Zerg-Locust.dds"/>
+        </GroupIcon>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SELocustCrucio"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-zerg-groundcarapace-level0.dds"/>
+        <ShieldArmorIcon value="Assets\Textures\btn-upgrade-zerg-swarmfrenzy.dds"/>
+        <SoundArray index="Birth" value="InfestedSwarm_Birth"/>
+        <SoundArray index="Ready" value="InfestedSwarm_Ready"/>
+        <SoundArray index="Help" value="InfestedSwarm_Help"/>
+        <SoundArray index="What" value="InfestedSwarm_What"/>
+        <SoundArray index="Yes" value="InfestedSwarm_Yes"/>
+        <SoundArray index="Attack" value="InfestedSwarm_Attack"/>
+        <SoundArray index="Pissed" value="InfestedSwarm_Pissed"/>
+        <SoundArray index="Movement" value="zLocust_moveLoop"/>
+        <StatusColors index="Shields">
+            <ColorArray index="0" value="255,0,128,0"/>
+        </StatusColors>
+        <UnitFlags index="StandAnimBirthVariation" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-unit-zerg-locust.dds"/>
+        <VitalColors index="Shields">
+            <ColorArray value="255,0,128,0"/>
+        </VitalColors>
+        <VitalNames index="Shields" value="Vital/ZergShields"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Zerg-Locust.dds"/>
+        </Wireframe>
+        <WireframeShieldColor value="255,0,128,0"/>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_LocustAttack2" parent="GenericAttack" effectImpact="SpireExperiment_LocustDamage2" effectLaunch="SpireExperiment_LocustLM2">
+        <LaunchAttachQuery Methods="AMFilterWeapon"/>
+        <LaunchAssets Sound="Locust_Spit"/>
+        <Missile value="SpireExperiment_LocustAttackMissile2"/>
+        <ImpactMap index="None" Model="SpireExperiment_LocustAttackImpact2" Sound="Locust_Spit_impact"/>
+        <ImpactPhysics Name="AcidSpit" MatchKeys="Basic" Physics="LocustAttackDeathForce"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_LocustAttackMissile2" parent="GenericAttackMissile" unitName="SpireExperiment_LocustWeapon2">
+        <Model value="SpireExperiment_LocustWeapon2"/>
+    </CActorMissile>
+    <CActorAction id="SpireExperiment_SELocustEggCrucioAttack" parent="GenericAttack" effectImpact="SpireExperiment_SELocustEggCrucioImpactSet" effectLaunch="SpireExperiment_SELocustEggCrucioLM">
+        <LaunchAssets Model="SpireExperiment_SESiegeTankSiegedAttackLaunch2" Sound="SpireExperiment_SESiegeTank_SiegedAttackLaunch"/>
+        <Beam value="LocustFlyingAttack2Beam"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDirectedImpact2" Sound="SpireExperiment_SESiegeTank_SiegedAttackImpact" ModelReaction="LocustFlyingAttack2ImpactReaction"/>
+        <ImpactMap index="Shield" Sound="LocustFlyingAttack2ImpactShield" ModelReaction="LocustFlyingAttack2ImpactReactionShield"/>
+        <DamageMap index="None" Model="LocustFlyingAttack2Damage" Sound="LocustFlyingAttack2Damage" ModelReaction="LocustFlyingAttack2DamageReaction"/>
+        <DamageMap index="Shield" Sound="LocustFlyingAttack2DamageShield" ModelReaction="LocustFlyingAttack2DamageReactionShield"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SELocustEggCrucioAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SELocustEggCrucioMissileWeapon">
+        <Model value="LocustFlyingEggAMissileWeapon"/>
+    </CActorMissile>
+    <CActorAction id="SpireExperiment_LocustMeleeAttack2" parent="GenericAttack" effectAttack="SpireExperiment_LocustMeleeDamage2">
+        <ImpactMap index="None" Sound="Locust_Spit_impact"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorSplat id="SpireExperiment_SEInfestedMarineBurrowedSplat" parent="BurrowedSplat" unitName="SpireExperiment_SEInfestedSiegeTankSwarmHostSieged">
+        <On index="2" Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="Create"/>
+        <On index="3" Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="Create"/>
+        <On index="4" Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="RefClear ::Host"/>
+        <On index="5" Terms="AbilMorph.*.Start; MorphFrom SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="TimerSet 4.000000,2.000000 DelayDestroy"/>
+        <Scale value="2.500000"/>
+        <HostSiteOps Ops="SOpShadow" HoldPosition="1" HoldRotation="1"/>
+    </CActorSplat>
+    <CActorUnit id="SpireExperiment_SEInfestedSiegeTankSwarmHost" parent="GenericUnitBase" unitName="SpireExperiment_SEInfestedSiegeTankSwarmHostSieged">
+        <Aliases value="_UnitLarge"/>
+        <Macros value="TerrainSquibAnimations"/>
+        <On Terms="UnitDeathCustomize.SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="DeathCustomize Uprooted"/>
+        <On Terms="UnitDeathCustomize; AnimPlaying Morph" Send="DeathCustomize Uprooted"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="AnimClear Morph"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="AnimPlay Cover Cover PlayForever -1.000000 -1.000000 -1.000000 AsAutomatic 0.000000 10"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="AnimClear Cover"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="AnimPlay Morph Morph NonLooping"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="AnimClear Morph"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="AnimPlay Morph Morph NonLooping"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="AnimClear Cover"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="AnimPlay Cover Cover PlayForever -1.000000 -1.000000 -1.000000 AsAutomatic 0.000000 10"/>
+        <On Terms="Abil.attack.ReadyStart" Send="AnimGroupApply Ready"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost.AttackStart" Send="AnimClear Morph"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost.AttackStart" Send="AnimBracketStart Attack Attack"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost.AttackStart; AnimPlaying Birth" Send="AnimClear Birth"/>
+        <On Terms="WeaponStop.SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost.AttackStop" Send="AnimBracketStop Attack"/>
+        <On Terms="Abil.attack.ReadyStop" Send="AnimGroupRemove Ready"/>
+        <On Terms="UnitMovementUpdate.*.Walk" Target="_BaseLeg" Send="AnimHookSet BaseWalk ::Main ::Baseline"/>
+        <On Terms="UnitMovementUpdate.*.Stand" Target="_BaseLeg" Send="AnimHookClear BaseWalk"/>
+        <On Terms="UnitBirth.SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="Create"/>
+        <On Terms="UnitDeathCustomize.SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="DeathCustomize Uprooted"/>
+        <On Terms="UnitDeathCustomize; AnimPlaying Cover" Send="DeathCustomize Uprooted"/>
+        <On Terms="WeaponStart.SpireExperiment_SECrucioShockCannonSiegeTankSwarmHost.AttackStart; AnimPlaying Cover" Send="AnimClear Cover"/>
+        <On Terms="AbilTransport.*.CargoLoad" Target="_Snapshot" Send="SetVisibility"/>
+        <On Terms="AbilTransport.*.CargoUnload" Target="_Snapshot" Send="SetVisibility 1"/>
+        <On Terms="UnitHeightUpdate.*.Land" Send="Create SiegeTank_Land"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_swarm_host_tank.dds"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_swarm_host_tank.dds"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_swarm_host_tank.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="SetGroupIcon 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_swarm_host_sieged.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="SetUnitIcon Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_swarm_host_sieged.dds"/>
+        <On Terms="AbilMorph.*.Finish; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" Send="SetWireframe 0 Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_swarm_host_sieged.dds"/>
+        <Model value="SpireExperiment_SEInfestedSiegeTank2"/>
+        <ModelFlags index="OutlineEmitter" value="1"/>
+        <BuildModel value="SpireExperiment_SEInfestedSiegeTank2"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_SEInfestedSiegeTankDeath2" SoundLink="SiegeTank_Explode"/>
+        <DeathCustoms ModelLink="SpireExperiment_SEInfestedSiegeTankCoverDeath2" Name="Uprooted"/>
+        <PlacementModel value="SpireExperiment_SEInfestedSiegeTank2"/>
+        <PortraitModel value="SpireExperiment_SEInfestedSiegeTankPortrait2"/>
+        <TerrainSquibs>
+            <GroupName value="RippleStandard"/>
+            <MovementDistance value="0.150000,0.150000"/>
+            <IdlePeriod value="0.100000,0.250000"/>
+            <RangeUp value="2.000000"/>
+            <RangeDown value="2.000000"/>
+            <AttachQuery Methods="AMFilterCenter"/>
+            <Visuals TerrainPhysicsMaterial="Water" ActorModel="TerrainSquibHarnessContinuous" ModelLink="WaterRippleMassive15"/>
+        </TerrainSquibs>
+        <WalkAnimMoveSpeed value="1.6015"/>
+        <BarOffset value="65"/>
+        <BarWidth value="102"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_swarm_host_tank.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_swarm_host_tank.dds"/>
+        <HighlightTooltip value="Unit/Name/SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-vehicleplatinglevel0.dds"/>
+        <NameOffset value="50"/>
+        <SoundArray index="Ready" value="SpireExperiment_SESiegeTank_Ready"/>
+        <SoundArray index="Help" value="SpireExperiment_SESiegeTank_Help"/>
+        <SoundArray index="What" value="SpireExperiment_SESiegeTank_What"/>
+        <SoundArray index="Yes" value="SpireExperiment_SESiegeTank_Yes"/>
+        <SoundArray index="Attack" value="SpireExperiment_SESiegeTank_Attack"/>
+        <SoundArray index="Movement" value="SpireExperiment_SESiegeTank_moveStart"/>
+        <SoundArray index="Construction" value="SpireExperiment_SESiegeTank_MorphWhat"/>
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-siege_tank_swarm_host_tank.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-siege_tank_swarm_host_tank.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorAction id="SpireExperiment_SESiegeTankSiegedAttack2" parent="GenericAttack" effectAttack="SpireExperiment_SECrucioShockCannonBlastSiegeTankSwarmHost">
+        <LaunchAssets Model="SpireExperiment_SESiegeTankSiegedAttackLaunch2" Sound="SpireExperiment_SESiegeTank_SiegedAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpActionCenter SOpTargetUnitZ" HoldPosition="1"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackImpact2" Sound="SpireExperiment_SESiegeTank_SiegedAttackImpact"/>
+        <ImpactPhysics Name="Explosion" MatchKeys="Basic" Physics="SiegeTankSiegedForce"/>
+        <DamageSiteOps Ops="SOpAttachHarness"/>
+        <DamageMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDamage2"/>
+        <DamageModel value="SpireExperiment_SiegeTankAttackDamageModel22"/>
+        <ShieldFlashType value="Full"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_SESiegeTankSiegedAttackDirected2" parent="GenericAttack" effectAttack="SpireExperiment_SECrucioShockCannonDirectedSiegeTankSwarmHost">
+        <LaunchAssets Model="SpireExperiment_SESiegeTankSiegedAttackDirectedLaunch2" Sound="SpireExperiment_SESiegeTank_SiegedAttackLaunch"/>
+        <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeStandard SOpForwardLaunchGuide"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDirectedImpact2" Sound="SpireExperiment_SESiegeTank_SiegedAttackImpact"/>
+        <ImpactPhysics Name="Explosion" MatchKeys="Basic" Physics="SiegeTankSiegedForce"/>
+        <DamageMap index="None" Model="SpireExperiment_SESiegeTankSiegedAttackDirectedDamage2"/>
+        <DamageModel value="SpireExperiment_SiegeTankAttackDamageModel22"/>
+        <ShieldFlashType value="Header"/>
+    </CActorAction>
+    <CActorRange id="SpireExperiment_SESiegeTankSiegedRange2">
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged.Start; ValidateUnit" Send="Create"/>
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged.StartEditorGround" Send="Create"/>
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged.StartEditorFlyer" Send="Create"/>
+        <On Terms="SelectionLocalUpdate.SpireExperiment_SEInfestedSiegeTankSwarmHostSieged.Stop" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHostSieged; Selected" Send="Create"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SEInfestedSiegeTankSwarmHost" Send="Destroy"/>
+        <Weapon value="CrucioShockCannon"/>
+    </CActorRange>
+    <CActorSound id="SpireExperiment_ShieldAbsorbImmortalSound2" parent="SoundOneShot">
+        <On Terms="Behavior.SpireExperiment_SEHardenedShield.DamageHandled" Send="Create"/>
+        <Sound value="SpireExperiment_Immortal_HardenedShieldImpact2"/>
+    </CActorSound>
+    <CActorModel id="SpireExperiment_ShieldAbsorbImmortalViz2" parent="ModelAnimationStyleOneShot">
+        <Model value="SpireExperiment_ShieldAbsorbImmortalViz2"/>
+        <Terms value="Cap 1"/>
+        <On Terms="Behavior.SpireExperiment_SEHardenedShield.DamageHandled" Send="Create"/>
+        <On Terms="AnimDone" Send="Destroy"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SiegeTankAttackDamageModel22" parent="ModelAnimationStyleOneShotNoOrphan">
+        <Flags index="SuppressCreationErrors" value="1"/>
+        <Inherits index="Visibility" value="1"/>
+        <Supporter Subject="_Selectable"/>
+        <On Terms="SupporterDestruction" Send="AnimBracketStop BSD"/>
+        <Model value="GenericAttackModel"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SEStimpackEndImpact22" parent="ModelAnimationStyleOneShot">
+        <Inherits index="CloakEffect" value="1"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedStimpackZealot.Off; ValidateUnit NotDead" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="StimpackEndImpact"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SEStimpackStartImpact22" parent="ModelAnimationStyleOneShot">
+        <Inherits index="CloakEffect" value="1"/>
+        <On Terms="Abil.SpireExperiment_SEInfestedStimpack2.SourceCastStart" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="StimpackStartImpact"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SiegeTankAttackDamageModel24" parent="ModelAnimationStyleOneShotNoOrphan">
+        <Flags index="SuppressCreationErrors" value="1"/>
+        <Inherits index="Visibility" value="1"/>
+        <Supporter Subject="_Selectable"/>
+        <On Terms="SupporterDestruction" Send="AnimBracketStop BSD"/>
+        <Model value="GenericAttackModel"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SEStimpackEndImpact2" parent="ModelAnimationStyleOneShot">
+        <Inherits index="CloakEffect" value="1"/>
+        <On Terms="Behavior.SpireExperiment_SEInfestedStimpack.Off; ValidateUnit NotDead" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="StimpackEndImpact"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SEWildCompoundBuild" parent="TerranBuildingBuild">
+        <Model value="MercCompoundBuild"/>
+    </CActorModel>
+    <CActorUnit id="SpireExperiment_SEWildCompound" parent="TerranBuilding" unitName="SpireExperiment_SEWildCompound">
+        <Aliases value="_UnitHuge"/>
+        <Macros value="QueueAnim"/>
+        <On Terms="Behavior.ColonyInfestation.On" Send="Create InfestationMercCompound"/>
+        <Model value="SpireExperiment_MercCompound2"/>
+        <CreepHeightClass value="Medium"/>
+        <BuildModel value="SpireExperiment_MercCompound2"/>
+        <DeathArray index="Normal" ModelLink="SpireExperiment_MercCompoundDeath2" SoundLink=""/>
+        <DeathArray index="UnderConstruction" ModelLink="TerranBuildingDeath" SoundLink="MercCompound_Explode"/>
+        <DeathActorModel value="ColonyInfestationBuildingDeath"/>
+        <PlacementModel value="SpireExperiment_MercCompoundPlacement2"/>
+        <PlacementSound value="Terran_BuildingPlacement"/>
+        <PortraitModel value="ZergAdjutantPortrait"/>
+        <BarOffset value="120"/>
+        <BarWidth value="135"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-wild_compount.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-building-terran-merccompound.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-buildingarmor.dds"/>
+        <NameOffset value="150"/>
+        <SoundArray index="Ready" value="MercCompound_What"/>
+        <SoundArray index="What" value="MercCompound_What"/>
+        <SoundArray index="Construction" value="Terran_ConstructionWhat"/>
+        <UnitFlags index="ShowBlobShadow" value="0"/>
+        <UnitIcon value="Assets\Textures\SpireStukovExperiments\btn-structure-infested-wild_compound.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\SpireStukovExperiments\wireframe-infested-wild_compount.dds"/>
+        </Wireframe>
+    </CActorUnit>
+    <CActorSplat id="SpireExperiment_SEWildCompoundSplat" parent="GenericUnitSplat" unitName="SpireExperiment_SEWildCompound">
+        <Model value="SpireExperiment_MercCompoundSplat2"/>
+    </CActorSplat>
+    <CActorAction id="SpireExperiment_SESiegeTankAttack4" parent="GenericAttack" effectAttack="SpireExperiment_SE90mmCannonsSiegeTankImmortal">
+        <LaunchAttachQuery Methods="AMPatternRollingStripe"/>
+        <LaunchAssets Model="SpireExperiment_SESiegeTankAttackLaunch4" Sound="SpireExperiment_SESiegeTank_AttackLaunch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankAttackImpact4" Sound="SpireExperiment_SESiegeTank_AttackImpact"/>
+        <ImpactPhysics Name="90mmCannonImpact" MatchKeys="Basic" Physics="SiegeTankAttackForce"/>
+    </CActorAction>
+    <CActorAction id="SpireExperiment_SESiegeTankAttack2" parent="GenericAttack" effectAttack="SpireExperiment_SE90mmCannonsSiegeTankSwarmHost">
+        <LaunchAttachQuery Methods="AMPatternRollingStripe"/>
+        <LaunchAssets Model="SpireExperiment_SESiegeTankAttackLaunch2" Sound="SpireExperiment_SESiegeTank_AttackLaunch2"/>
+        <ImpactMap index="None" Model="SpireExperiment_SESiegeTankAttackImpact2" Sound="SpireExperiment_SESiegeTank_AttackImpact2"/>
+        <ImpactPhysics Name="90mmCannonImpact" MatchKeys="Basic" Physics="SiegeTankAttackForce"/>
+    </CActorAction>
+    </Catalog>

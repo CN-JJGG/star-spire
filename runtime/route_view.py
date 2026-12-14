@@ -4,7 +4,7 @@ ROOM_LABELS = {"gift": "初始馈赠", "mystery": "随机事件点", "event": "�
 RACE_LABELS = {"terran": "人类", "zerg": "异虫", "protoss": "星灵"}
 
 
-def fog_battle_label(mid, node):
+def battle_race(mid, node):
     race = str(node.get("race", "")).lower()
     if node.get("launch_mission_id") or race not in RACE_LABELS:
         from worlds.sc2.mission_tables import MissionFlag, lookup_id_to_mission
@@ -15,7 +15,11 @@ def fog_battle_label(mid, node):
                 factions = [key for key in RACE_LABELS if mission.flags & MissionFlag[key.title()]]
                 if len(factions) == 1:
                     race = factions[0]
-    faction = RACE_LABELS.get(race)
+    return RACE_LABELS.get(race)
+
+
+def fog_battle_label(mid, node):
+    faction = battle_race(mid, node)
     return f"战斗关卡（{faction}）" if faction else "战斗关卡"
 
 
@@ -61,6 +65,7 @@ def chart_snapshot(rules, ctx, nodes, reachable, translate, view_act=None):
         chart.append(dict(id=mid, layer=node.get("layer",0), lane=node.get("lane",0),
                           x=node.get("route_x"), next=node.get("next",[]),
                           name=name,
+                          playerRace=battle_race(mid, node) if kind == "battle" else None,
                           world=node.get("mission_name","") if not concealed and kind=="battle" else "",
                           preview=not free and mid not in reachable and mid not in completed and can_preview(node, vision, act),kind=kind,
                           boss=boss, risk=risk,

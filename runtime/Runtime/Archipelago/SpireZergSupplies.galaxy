@@ -1,0 +1,707 @@
+const fixed c_spireZergRadius = 6.0;
+const fixed c_spireZergCreepRadius = 8.0;
+const fixed c_spireZergNydusCreepRadius = 6.0;
+const int c_spireZergJobs = 8;
+const fixed c_spireZergPodUnloadDelay = 2.8;
+const fixed c_spireZergPodWaveInterval = 3.0;
+int[c_spireZergJobs] g_spireZergJob;
+point[c_spireZergJobs] g_spireZergPoint;
+fixed[c_spireZergJobs] g_spireZergEnd;
+fixed[c_spireZergJobs] g_spireZergNext;
+int[c_spireZergJobs] g_spireZergWaves;
+unitgroup[c_spireZergJobs * 2] g_spireZergQueuedWaves;
+unit[c_spireZergJobs] g_spireZergWorm;
+unitgroup[c_spireZergJobs * 3] g_spireZergWormTroops;
+unitgroup g_spireZergLanding;
+unitgroup g_spireZergSeekers;
+unitgroup g_spireZergParasites;
+unitgroup g_spireZergAberrations;
+trigger g_spireZergDeath;
+trigger g_spireZergLandingTrigger;
+int g_spireZergPlayer;
+fixed g_spireZergFrenzyUntil;
+fixed g_spireZergMaintenance;
+
+bool SpireZergIsPoint(int kind) {
+    return kind >= 2822 && kind <= 2836 && kind != 2825 && kind != 2830 && kind != 2835;
+}
+
+bool SpireZergEligible(unit u, int player) {
+    return SpireTacticalPlayable(u, player) && !UnitTestState(u, c_unitStateHidden) &&
+        !UnitTestState(u, c_unitStateInsideTransport) && !UnitFilterMatch(u, player, UnitFilterStr("Missile;-"));
+}
+
+unitgroup SpireZergArea(int player, point at, fixed radius, bool enemy) {
+    region footprint = RegionCircle(at, radius);
+    unitfilter filter = UnitFilterStr("-;Missile,Dead,Hidden");
+    unitgroup allies;
+    if (enemy) { return UnitGroupAlliance(player, c_unitAllianceEnemy, footprint, filter, 0); }
+    allies = UnitGroupAlliance(player, c_unitAllianceAlly, footprint, filter, 0);
+    UnitGroupAddUnitGroup(allies, UnitGroup(null, player, footprint, filter, 0));
+    return allies;
+}
+
+void SpireZergRefresh(unit u, string buff, fixed duration) {
+    if (!UnitHasBehavior(u, buff)) { UnitBehaviorAdd(u, buff, u, 1); }
+    if (UnitHasBehavior(u, buff)) { UnitBehaviorSetDurationRemaining(u, buff, duration); }
+}
+
+void SpireZergTimedLife(unit u, fixed duration) {
+    UnitBehaviorAdd(u, "SpireZergLife", u, 1);
+    SpireTacticalLife(u, "SpireZergLife", duration);
+}
+
+void SpireZergDiscard(unitgroup group) {
+    int i = UnitGroupCount(group, c_unitCountAll);
+    while (i > 0) {
+        UnitRemove(UnitGroupUnitFromEnd(group, i));
+        i -= 1;
+    }
+}
+
+unit SpireZergSpawn(int player, string link, point at, fixed spread, int seed) {
+    unitgroup created;
+    unit u;
+    point here;
+    int attempt = 0;
+    if (!CatalogEntryIsValid(c_gameCatalogUnit, link)) { return null; }
+    while (attempt < 5) {
+        here = at;
+        if (spread > 1.0) {
+            here = PointWithOffsetPolar(at, MinF(spread, 1.0 + IntToFixed(seed % 7) * 0.7),
+                IntToFixed(seed * 137 + attempt * 61));
+        }
+        if (RegionContainsPoint(RegionPlayableMap(), here)) {
+            created = UnitCreate(1, link, 0, player, here, IntToFixed((seed * 137) % 360));
+            u = UnitGroupUnitFromEnd(created, 1);
+            if (u != null && UnitIsAlive(u)) {
+                if (DistanceBetweenPoints(UnitGetPosition(u), at) <= MaxF(1.0, spread) &&
+                        (UnitTestPlane(u, c_planeAir) || !PointPathingPassable(at) ||
+                         PointPathingIsConnected(at, UnitGetPosition(u)))) { return u; }
+                UnitRemove(u);
+            }
+        }
+        if (spread <= 1.0) { return null; }
+        attempt += 1;
+    }
+    return null;
+}
+
+unitgroup SpireZergBatch(int player, string link, point at, int count, int seed) {
+    unitgroup group = UnitGroupEmpty();
+    int i = 0;
+    unit u;
+    while (i < count) {
+        u = SpireZergSpawn(player, link, at, c_spireZergRadius, seed + i);
+        if (u == null) {
+            SpireZergDiscard(group);
+            return null;
+        }
+        UnitGroupAdd(group, u);
+        i += 1;
+    }
+    return group;
+}
+
+void SpireZergOrderSeeker(unit u, int player) {
+    bool air = UnitGetType(u) == "AP_Scourge";
+    point origin = UnitGetPosition(u);
+    unitgroup nearby = SpireZergArea(player, origin, 18.0, true);
+    unit target = null;
+    unit candidate;
+    fixed nearest = 19.0;
+    fixed distance;
+    int i = UnitGroupCount(nearby, c_unitCountAlive);
+    while (i > 0) {
+        candidate = UnitGroupUnitFromEnd(nearby, i);
+        if (SpireZergEligible(candidate, player) && APRG_ReinforcementTargetAllowed(candidate, player) &&
+                UnitTestPlane(candidate, c_planeAir) == air &&
+                (air || PointPathingIsConnected(origin, UnitGetPosition(candidate)))) {
+            distance = DistanceBetweenPoints(origin, UnitGetPosition(candidate));
+            if (distance < nearest) { target = candidate; nearest = distance; }
+        }
+        i -= 1;
+    }
+    if (target != null) { UnitIssueOrder(u, OrderTargetingUnit(AbilityCommand("attack", 0), target), c_orderQueueReplace); }
+}
+
+void SpireZergLaunchSeekers(unitgroup group, int player, string buff, fixed duration) {
+    int i = UnitGroupCount(group, c_unitCountAlive);
+    unit u;
+    APRG_MakeGroupUncommandable(group);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(group, i);
+        if (buff != "") { UnitBehaviorAdd(u, buff, u, 1); }
+        if (duration > 0.0) { SpireZergTimedLife(u, duration); }
+        UnitGroupAdd(g_spireZergSeekers, u);
+        SpireZergOrderSeeker(u, player);
+        i -= 1;
+    }
+}
+
+void SpireZergShowHatch(unitgroup group, int player, point center) {
+    int i = UnitGroupCount(group, c_unitCountAlive);
+    while (i > 0) {
+        PlayerCreateEffectPoint(player, "SpireZergHatch", UnitGetPosition(UnitGroupUnitFromEnd(group, i)));
+        i -= 1;
+    }
+    PlayerCreateEffectPoint(player, "SpireZergHatchSound", center);
+}
+
+void SpireZergStageDrop(unitgroup group) {
+    int i = UnitGroupCount(group, c_unitCountAlive);
+    unit u;
+    APRG_MakeGroupUncommandable(group);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(group, i);
+        libNtve_gf_ShowHideUnit(u, false);
+        UnitBehaviorAdd(u, "SpireZergPodPending", u, 1);
+        i -= 1;
+    }
+}
+
+void SpireZergLaunchDrop(unitgroup group, int kind, int player, point at, fixed now) {
+    int i = UnitGroupCount(group, c_unitCountAlive);
+    unit u;
+    string tag;
+    // A delayed wave only starts its descent clock when its own pod is shown.
+    PlayerCreateEffectPoint(player, "SpireZergPod", at);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(group, i);
+        tag = IntToString(UnitGetTag(u));
+        DataTableSetFixed(true, "SpireZergLand" + tag, now + c_spireZergPodUnloadDelay);
+        DataTableSetInt(true, "SpireZergDrop" + tag, kind);
+        UnitGroupAdd(g_spireZergLanding, u);
+        i -= 1;
+    }
+    if (g_spireZergLandingTrigger == null) {
+        g_spireZergLandingTrigger = TriggerCreate("SpireZergLanding_Func");
+        TriggerAddEventTimePeriodic(g_spireZergLandingTrigger, 0.0625, c_timeGame);
+    }
+    TriggerEnable(g_spireZergLandingTrigger, true);
+}
+
+void SpireZergReleaseDrops(int player, fixed now) {
+    int i = UnitGroupCount(g_spireZergLanding, c_unitCountAll);
+    unit u;
+    string tag;
+    int kind;
+    unitgroup single;
+    unitgroup raiders = null;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_spireZergLanding, i);
+        if (u != null) {
+            tag = IntToString(UnitGetTag(u));
+            if (!UnitIsAlive(u) || now >= DataTableGetFixed(true, "SpireZergLand" + tag)) {
+                UnitGroupRemove(g_spireZergLanding, u);
+                kind = DataTableGetInt(true, "SpireZergDrop" + tag);
+                DataTableValueRemove(true, "SpireZergLand" + tag);
+                DataTableValueRemove(true, "SpireZergDrop" + tag);
+                if (UnitIsAlive(u)) {
+                    UnitBehaviorRemove(u, "SpireZergPodPending", 1);
+                    libNtve_gf_ShowHideUnit(u, true);
+                    if (kind == 2836 && UnitGetType(u) == "AP_Zergling") {
+                        UnitBehaviorAdd(u, "SpireZergSwarmfallSpeed", u, 1);
+                    }
+                    PlayerCreateEffectPoint(player, "SpireZergLandingBurst", UnitGetPosition(u));
+                    if (kind == 2824) {
+                        single = UnitGroupEmpty();
+                        UnitGroupAdd(single, u);
+                        SpireZergLaunchSeekers(single, player, "SpireZergDropSpeed", 0.0);
+                    }
+                    else {
+                        if (kind == 2833) {
+                            UnitBehaviorAdd(u, "SpireZergAberration", u, 1);
+                            UnitSetPropertyFixed(u, c_unitPropLife, UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent));
+                            UnitGroupAdd(g_spireZergAberrations, u);
+                        }
+                        if (raiders == null) { raiders = UnitGroupEmpty(); }
+                        UnitGroupAdd(raiders, u);
+                    }
+                }
+            }
+        }
+        i -= 1;
+    }
+    if (raiders != null) {
+        APRG_AddAlliedSupport(raiders, UnitGetPosition(UnitGroupUnitFromEnd(raiders, 1)), player, true);
+    }
+}
+
+bool SpireZergLanding_Func(bool testConds, bool runActions) {
+    if (runActions) {
+        SpireZergReleaseDrops(g_spireZergPlayer, GameGetMissionTime());
+        if (UnitGroupCount(g_spireZergLanding, c_unitCountAll) == 0) {
+            TriggerEnable(g_spireZergLandingTrigger, false);
+        }
+    }
+    return true;
+}
+
+bool SpireZergDeath_Func(bool testConds, bool runActions) {
+    unit dead;
+    unitgroup spawn;
+    int i;
+    if (!runActions) { return true; }
+    dead = EventUnit();
+    if (dead == null) { return true; }
+    if (UnitGroupHasUnit(g_spireZergParasites, dead)) {
+        UnitGroupRemove(g_spireZergParasites, dead);
+        if (GameGetMissionTime() < DataTableGetFixed(true, "SpireZergParasite" + IntToString(UnitGetTag(dead)))) {
+            spawn = SpireZergBatch(g_spireZergPlayer, "AP_Broodling", UnitGetPosition(dead), 4, 0);
+            if (spawn != null) {
+                i = UnitGroupCount(spawn, c_unitCountAlive);
+                while (i > 0) {
+                    SpireZergTimedLife(UnitGroupUnitFromEnd(spawn, i), 15.0);
+                    i -= 1;
+                }
+                APRG_AddAlliedSupport(spawn, UnitGetPosition(dead), g_spireZergPlayer, true);
+            }
+        }
+        DataTableValueRemove(true, "SpireZergParasite" + IntToString(UnitGetTag(dead)));
+    }
+    if (UnitGroupHasUnit(g_spireZergAberrations, dead)) {
+        UnitGroupRemove(g_spireZergAberrations, dead);
+        spawn = SpireZergBatch(g_spireZergPlayer, "AP_Baneling", UnitGetPosition(dead), 4, 0);
+        if (spawn != null) { SpireZergLaunchSeekers(spawn, g_spireZergPlayer, "SpireZergSplitSpeed", 0.0); }
+    }
+    return true;
+}
+
+void SpireZergInit(int player) {
+    if (g_spireZergLanding != null) { return; }
+    g_spireZergPlayer = player;
+    g_spireZergLanding = UnitGroupEmpty();
+    g_spireZergSeekers = UnitGroupEmpty();
+    g_spireZergParasites = UnitGroupEmpty();
+    g_spireZergAberrations = UnitGroupEmpty();
+    g_spireZergDeath = TriggerCreate("SpireZergDeath_Func");
+    TriggerAddEventUnitDied(g_spireZergDeath, null);
+}
+
+bool SpireZergLarvae(int player) {
+    unitgroup bases = APRG_PlayerStructures(player);
+    unitgroup allLarvae = UnitGroupEmpty();
+    unitgroup usedBases = UnitGroupEmpty();
+    unitgroup brood;
+    unit home;
+    int i = UnitGroupCount(bases, c_unitCountAlive);
+    while (i > 0) {
+        home = UnitGroupUnitFromEnd(bases, i);
+        if (UnitGetOwner(home) == player && APRG_IsZergTownHallType(UnitGetType(home)) &&
+                UnitHasBehavior(home, "AP_SpawnLarva") && !UnitTestState(home, c_unitStateUnderConstruction)) {
+            brood = SpireZergBatch(player, "AP_Larva", UnitGetPosition(home), 6, 0);
+            if (brood == null) {
+                SpireZergDiscard(allLarvae);
+                return false;
+            }
+            UnitGroupAddUnitGroup(allLarvae, brood);
+            UnitGroupAdd(usedBases, home);
+        }
+        i -= 1;
+    }
+    if (UnitGroupCount(allLarvae, c_unitCountAlive) == 0) { return false; }
+    i = UnitGroupCount(usedBases, c_unitCountAlive);
+    while (i > 0) {
+        home = UnitGroupUnitFromEnd(usedBases, i);
+        PlayerCreateEffectPoint(player, "SpireZergHatch", UnitGetPosition(home));
+        i -= 1;
+    }
+    PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperAdd, 150);
+    return true;
+}
+
+bool SpireZergFrenzy(int player, fixed duration) {
+    unitgroup owned = UnitGroup(null, player, RegionPlayableMap(), UnitFilterStr("-;Missile,Dead,Hidden"), 0);
+    int i = UnitGroupCount(owned, c_unitCountAlive);
+    unit u;
+    bool affected = false;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(owned, i);
+        if (SpireZergEligible(u, player) && CatalogFieldValueGet(c_gameCatalogUnit, UnitGetType(u), "Race", player) == "Zerg") {
+            SpireZergRefresh(u, "SpireZergFrenzy", duration);
+            affected = true;
+        }
+        i -= 1;
+    }
+    return affected;
+}
+
+void SpireZergHealNearKill(int player, point at) {
+    unitgroup allies = SpireZergArea(player, at, 4.0, false);
+    int i = UnitGroupCount(allies, c_unitCountAlive);
+    unit u;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(allies, i);
+        if (SpireZergEligible(u, player)) { SpireTacticalHeal(u, 0.0, 40.0); }
+        i -= 1;
+    }
+}
+
+bool SpireZergAreaSpell(int player, int kind, point at, fixed now) {
+    bool enemy = kind != 2823;
+    unitgroup targets = SpireZergArea(player, at, c_spireZergRadius, enemy);
+    int i = UnitGroupCount(targets, c_unitCountAlive);
+    unit u;
+    point deathAt;
+    fixed life;
+    int kills = 0;
+    bool used = false;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(targets, i);
+        if (SpireZergEligible(u, player) && (!enemy || APRG_ReinforcementTargetAllowed(u, player))) {
+            life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+            if (kind == 2823 && UnitFilterMatch(u, player, UnitFilterStr("Biological;-")) &&
+                    life < UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent)) {
+                SpireTacticalHeal(u, 0.0, 120.0);
+                PlayerCreateEffectUnit(player, "SpireZergTransfusionApply", u);
+                UnitBehaviorSetDurationRemaining(u, "SpireZergTransfusion", 6.0);
+                used = true;
+            }
+            else if (kind == 2829) {
+                PlayerCreateEffectUnit(player, "SpireZergFungalApply", u);
+                used = true;
+            }
+            else if (kind == 2831) {
+                SpireZergRefresh(u, "SpireZergParasite", 120.0);
+                UnitGroupAdd(g_spireZergParasites, u);
+                DataTableSetFixed(true, "SpireZergParasite" + IntToString(UnitGetTag(u)), now + 120.0);
+                used = true;
+            }
+            else if (kind == 2834 && !UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeHeroic) &&
+                    !UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure) &&
+                    life < 0.35 * UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent)) {
+                deathAt = UnitGetPosition(u);
+                PlayerCreateEffectUnit(player, "SpireZergExecute", u);
+                if (!UnitIsAlive(u)) {
+                    kills += 1;
+                    SpireZergHealNearKill(player, deathAt);
+                    PlayerCreateEffectPoint(player, "SpireZergAcidVictim", deathAt);
+                    PlayerCreateEffectPoint(player, "SpireZergAcidHealRing", deathAt);
+                }
+            }
+        }
+        i -= 1;
+    }
+    if (kills > 0) {
+        PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperAdd, 25 * kills);
+        PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperAdd, 10 * kills);
+        used = true;
+    }
+    if (used) {
+        if (kind == 2823) { PlayerCreateEffectPoint(player, "SpireZergTransfusionCast", at); }
+        if (kind == 2834) { PlayerCreateEffectPoint(player, "SpireZergAcidImpact", at); }
+        if (kind == 2829) { PlayerCreateEffectPoint(player, "SpireZergFungalImpact", at); }
+        else { PlayerCreateEffectPoint(player, "SpireZergImpactRing", at); }
+    }
+    return used;
+}
+
+unitgroup SpireZergSwarmWave(int player, point at) {
+    unitgroup creatures = UnitGroupEmpty();
+    unitgroup group;
+    string link;
+    int count;
+    int i = 0;
+    while (i < 4) {
+        count = 2;
+        link = "AP_Ravager";
+        if (i == 0) { link = "AP_Zergling"; count = 8; }
+        else if (i == 2) { link = "AP_Mutalisk"; }
+        else if (i == 3) { link = "AP_Ultralisk"; }
+        group = SpireZergBatch(player, link, at, count, 3 * i);
+        if (group == null) {
+            SpireZergDiscard(creatures);
+            return null;
+        }
+        UnitGroupAddUnitGroup(creatures, group);
+        i += 1;
+    }
+    return creatures;
+}
+
+bool SpireZergNydusFill(int player, int slot, fixed now, bool initial) {
+    int type = 0;
+    int index;
+    int i;
+    int cap;
+    string link;
+    unit u;
+    unitgroup group;
+    unitgroup added;
+    bool replenished = false;
+    point at = g_spireZergPoint[slot];
+    while (type < 3) {
+        index = slot * 3 + type;
+        group = g_spireZergWormTroops[index];
+        i = UnitGroupCount(group, c_unitCountAll);
+        while (i > 0) {
+            u = UnitGroupUnitFromEnd(group, i);
+            if (u != null && !UnitIsAlive(u)) { UnitGroupRemove(group, u); }
+            i -= 1;
+        }
+        cap = 6;
+        link = "AP_Roach";
+        if (type == 0) { link = "AP_Zergling"; cap = 14; }
+        else if (type == 2) { link = "AP_Hydralisk"; }
+        cap -= UnitGroupCount(group, c_unitCountAlive);
+        if (cap > 0) {
+            added = SpireZergBatch(player, link, at, cap, type * 5);
+            if (added == null && initial) { return false; }
+            if (added != null) {
+                replenished = true;
+                UnitGroupAddUnitGroup(group, added);
+                i = UnitGroupCount(added, c_unitCountAlive);
+                while (i > 0) {
+                    u = UnitGroupUnitFromEnd(added, i);
+                    SpireZergTimedLife(u, g_spireZergEnd[slot] - now);
+                    i -= 1;
+                }
+                APRG_AddAlliedSupport(added, at, player, true);
+            }
+        }
+        type += 1;
+    }
+    if (replenished && !initial) {
+        libNtve_gf_PlayAnimation(libNtve_gf_MainActorofUnit(g_spireZergWorm[slot]), c_animNameDefault, "Spell", 0, c_animTimeDefault);
+        SoundPlayOnUnit(SoundLink("NydusWorm_Unload", -1), PlayerGroupAll(), g_spireZergWorm[slot], 0.0, 100.0, 0.0);
+    }
+    return true;
+}
+
+void SpireZergRemoveNydus(int slot) {
+    int i = 0;
+    if (g_spireZergWorm[slot] != null && UnitIsAlive(g_spireZergWorm[slot])) {
+        UnitSetState(g_spireZergWorm[slot], c_unitStateInvulnerable, false);
+        UnitKill(g_spireZergWorm[slot]);
+    }
+    g_spireZergWorm[slot] = null;
+    while (i < 3) {
+        g_spireZergWormTroops[slot * 3 + i] = null;
+        i += 1;
+    }
+}
+
+void SpireZergTick(int player, fixed now) {
+    int slot = 0;
+    int i;
+    unit u;
+    unitgroup group;
+    fixed radius;
+    bool creep;
+    if (g_spireZergLanding == null) { return; }
+    while (slot < c_spireZergJobs) {
+        if (g_spireZergJob[slot] != 0 && g_spireZergJob[slot] != 2836 && now >= g_spireZergEnd[slot]) {
+            if (g_spireZergJob[slot] == 2832) { SpireZergRemoveNydus(slot); }
+            g_spireZergJob[slot] = 0;
+        }
+        if (g_spireZergJob[slot] != 0 && now >= g_spireZergNext[slot]) {
+            if (g_spireZergJob[slot] == 2832) {
+                g_spireZergNext[slot] += 4.0;
+                if (g_spireZergWorm[slot] != null && UnitIsAlive(g_spireZergWorm[slot])) {
+                    CreepModify(g_spireZergPoint[slot], c_spireZergNydusCreepRadius, true, false);
+                    SpireZergNydusFill(player, slot, now, false);
+                }
+            }
+            else if (g_spireZergJob[slot] == 2836) {
+                i = slot * 2 + 2 - g_spireZergWaves[slot];
+                SpireZergLaunchDrop(g_spireZergQueuedWaves[i], 2836, player, g_spireZergPoint[slot], now);
+                g_spireZergQueuedWaves[i] = null;
+                g_spireZergWaves[slot] -= 1;
+                g_spireZergNext[slot] = now + c_spireZergPodWaveInterval;
+                if (g_spireZergWaves[slot] == 0) { g_spireZergJob[slot] = 0; }
+            }
+            else {
+                creep = g_spireZergJob[slot] == 2822;
+                radius = c_spireZergRadius;
+                if (creep) { radius = c_spireZergCreepRadius; }
+                group = SpireZergArea(player, g_spireZergPoint[slot], radius, false);
+                i = UnitGroupCount(group, c_unitCountAlive);
+                while (i > 0) {
+                    u = UnitGroupUnitFromEnd(group, i);
+                    if (SpireZergEligible(u, player)) {
+                        if (!creep) { SpireZergRefresh(u, "SpireZergDarkSwarm", MinF(0.51, g_spireZergEnd[slot] - now)); }
+                        else if (!UnitTestPlane(u, c_planeAir) && CreepIsPresent(UnitGetPosition(u))) {
+                            SpireZergRefresh(u, "SpireZergCreepSpeed", MinF(0.51, g_spireZergEnd[slot] - now));
+                        }
+                    }
+                    i -= 1;
+                }
+                g_spireZergNext[slot] = now + 0.25;
+            }
+        }
+        slot += 1;
+    }
+    if (now < g_spireZergMaintenance) { return; }
+    g_spireZergMaintenance = now + 0.75;
+    if (now < g_spireZergFrenzyUntil) { SpireZergFrenzy(player, g_spireZergFrenzyUntil - now); }
+    i = UnitGroupCount(g_spireZergSeekers, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_spireZergSeekers, i);
+        if (u != null) {
+            if (!UnitIsAlive(u)) { UnitGroupRemove(g_spireZergSeekers, u); }
+            else { SpireZergOrderSeeker(u, player); }
+        }
+        i -= 1;
+    }
+    i = UnitGroupCount(g_spireZergParasites, c_unitCountAll);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(g_spireZergParasites, i);
+        if (u != null && UnitIsAlive(u) && !UnitHasBehavior(u, "SpireZergParasite")) {
+            UnitGroupRemove(g_spireZergParasites, u);
+            DataTableValueRemove(true, "SpireZergParasite" + IntToString(UnitGetTag(u)));
+        }
+        i -= 1;
+    }
+}
+
+bool SpireZergUse(int player, int kind, point at) {
+    int slot = 0;
+    int i;
+    unit u;
+    unitgroup group;
+    unitgroup spores;
+    point homePoint;
+    unitgroup nextWave;
+    unitgroup finalWave;
+    fixed now = GameGetMissionTime();
+    if (SpireZergIsPoint(kind) && (at == null || !RegionContainsPoint(RegionPlayableMap(), at))) { return false; }
+    if ((kind == 2822 || kind == 2824 || kind == 2827 || kind == 2832 || kind == 2833 || kind == 2836) &&
+            !PointPathingPassable(at)) { return false; }
+    SpireZergInit(player);
+    if (kind == 2821) { return SpireZergLarvae(player); }
+    if (kind == 2823 || kind == 2829 || kind == 2831 || kind == 2834) {
+        return SpireZergAreaSpell(player, kind, at, now);
+    }
+    if (kind == 2830) {
+        if (!SpireZergFrenzy(player, 20.0)) { return false; }
+        g_spireZergFrenzyUntil = now + 20.0;
+        return true;
+    }
+    if (kind == 2835) {
+        SpireTacticalUpgradePair(player, "AP_ZergMeleeWeaponsLevel", "ZergMeleeWeapons");
+        SpireTacticalUpgradePair(player, "AP_ZergMissileWeaponsLevel", "ZergMissileWeapons");
+        SpireTacticalUpgradePair(player, "AP_ZergGroundArmorsLevel", "ZergGroundArmors");
+        SpireTacticalUpgradePair(player, "AP_ZergFlyerWeaponsLevel", "ZergFlyerWeapons");
+        SpireTacticalUpgradePair(player, "AP_ZergFlyerArmorsLevel", "ZergFlyerArmors");
+        return true;
+    }
+    if (kind == 2825) {
+        u = APRG_FindPlayerHomeStructure(player);
+        if (u == null || !UnitIsAlive(u)) { return false; }
+        homePoint = UnitGetPosition(u);
+        group = SpireZergBatch(player, "AP_Overlord", homePoint, 3, 0);
+        if (group == null) { return false; }
+        i = 3;
+        while (i > 0) {
+            u = UnitGroupUnitFromEnd(group, i);
+            UnitBehaviorAdd(u, "SpireZergOverlordSpeed", u, 1);
+            i -= 1;
+        }
+        SpireZergShowHatch(group, player, homePoint);
+        return true;
+    }
+    if (kind == 2824 || kind == 2833) {
+        if (kind == 2824) { group = SpireZergBatch(player, "AP_Baneling", at, 10, 0); }
+        else { group = SpireZergBatch(player, "AP_InfestedAbomination", at, 4, 0); }
+        if (group == null) { return false; }
+        SpireZergStageDrop(group);
+        SpireZergLaunchDrop(group, kind, player, at, now);
+        return true;
+    }
+    if (kind == 2826) {
+        group = SpireZergBatch(player, "AP_Scourge", at, 14, 0);
+        if (group == null) { return false; }
+        SpireZergLaunchSeekers(group, player, "SpireZergScourge", 0.0);
+        SpireZergShowHatch(group, player, at);
+        return true;
+    }
+    if (kind == 2827) {
+        group = SpireZergBatch(player, "AP_SpineCrawler", at, 4, 0);
+        if (group == null) { return false; }
+        spores = SpireZergBatch(player, "AP_SporeCrawler", at, 2, 3);
+        if (spores == null) { SpireZergDiscard(group); return false; }
+        UnitGroupAddUnitGroup(group, spores);
+        APRG_MakeGroupUncommandable(group);
+        i = 6;
+        while (i > 0) {
+            u = UnitGroupUnitFromEnd(group, i);
+            SpireZergTimedLife(u, 60.0);
+            PlayerCreateEffectPoint(player, "SpireZergBurrowFlash", UnitGetPosition(u));
+            i -= 1;
+        }
+        PlayerCreateEffectPoint(player, "SpireZergDigSound", at);
+        return true;
+    }
+    while (slot < c_spireZergJobs && g_spireZergJob[slot] != 0) { slot += 1; }
+    if (slot >= c_spireZergJobs) { return false; }
+    g_spireZergPoint[slot] = at;
+    g_spireZergNext[slot] = now;
+    if (kind == 2822) {
+        u = SpireZergSpawn(player, "AP_CreepTumorBurrowed", at, 1.0, 0);
+        if (u == null) { return false; }
+        CreepModify(at, c_spireZergCreepRadius, true, false);
+        PlayerCreateEffectPoint(player, "SpireZergCreepRing", at);
+        g_spireZergEnd[slot] = now + 30.0;
+    }
+    else if (kind == 2828) {
+        PlayerCreateEffectPoint(player, "SpireZergDarkArea", at);
+        g_spireZergEnd[slot] = now + 15.0;
+    }
+    else if (kind == 2832) {
+        u = SpireZergSpawn(player, "AP_NydusWorm", at, 1.0, 0);
+        if (u == null) { return false; }
+        g_spireZergWorm[slot] = u;
+        g_spireZergPoint[slot] = UnitGetPosition(u);
+        g_spireZergEnd[slot] = now + 60.0;
+        g_spireZergNext[slot] = now + 4.0;
+        i = 0;
+        while (i < 3) {
+            g_spireZergWormTroops[slot * 3 + i] = UnitGroupEmpty();
+            i += 1;
+        }
+        if (!SpireZergNydusFill(player, slot, now, true)) {
+            i = 0;
+            while (i < 3) {
+                SpireZergDiscard(g_spireZergWormTroops[slot * 3 + i]);
+                i += 1;
+            }
+            SpireZergRemoveNydus(slot);
+            return false;
+        }
+        group = UnitGroupEmpty();
+        UnitGroupAdd(group, u);
+        APRG_MakeGroupUncommandable(group);
+        UnitSetState(u, c_unitStateInvulnerable, true);
+        SpireZergTimedLife(u, 60.0);
+        CreepModify(g_spireZergPoint[slot], c_spireZergNydusCreepRadius, true, false);
+        libNtve_gf_PlayAnimation(libNtve_gf_MainActorofUnit(u), c_animNameDefault, "Birth 02", 0, c_animTimeDefault);
+        SoundPlayOnUnit(SoundLink("NydusWorm_Birth", -1), PlayerGroupAll(), u, 0.0, 100.0, 0.0);
+    }
+    else if (kind == 2836) {
+        group = SpireZergSwarmWave(player, at);
+        if (group == null) { return false; }
+        SpireZergStageDrop(group);
+        nextWave = SpireZergSwarmWave(player, at);
+        if (nextWave == null) {
+            SpireZergDiscard(group);
+            return false;
+        }
+        SpireZergStageDrop(nextWave);
+        finalWave = SpireZergSwarmWave(player, at);
+        if (finalWave == null) {
+            SpireZergDiscard(group);
+            SpireZergDiscard(nextWave);
+            return false;
+        }
+        SpireZergStageDrop(finalWave);
+        SpireZergLaunchDrop(group, kind, player, at, now);
+        g_spireZergQueuedWaves[slot * 2] = nextWave;
+        g_spireZergQueuedWaves[slot * 2 + 1] = finalWave;
+        g_spireZergWaves[slot] = 2;
+        g_spireZergNext[slot] = now + c_spireZergPodWaveInterval;
+    }
+    else { return false; }
+    g_spireZergJob[slot] = kind;
+    return true;
+}

@@ -13,7 +13,7 @@
     <CBehaviorBuff id="SlayCoopConcussive">
         <Name value="Slay/Coop/Concussive"/>
         <Tooltip value="Slay/Coop/ConcussiveTip"/>
-        <InfoIcon value="Assets\Textures\btn-upgrade-terran-concussiveshells.dds"/>
+        <InfoIcon value="Assets\Textures\SpireCards\btn-ability-mengsk-marauder-superconcussiveshells.dds"/>
         <Duration value="5"/>
         <MaxStackCount value="1"/>
         <Modification MoveSpeedMultiplier="0.5"/>
@@ -78,31 +78,10 @@
         <ArmorReduction value="0"/>
         <Kind value="Spell"/>
     </CEffectDamage>
-    <CEffectApplyForce id="SlayCoopDeathPullForce">
-        <WhichLocation Effect="SlayCoopDeathPullPersistent" Value="TargetPoint"/>
-        <Amount value="-1"/>
-    </CEffectApplyForce>
-    <CEffectCreatePersistent id="SlayCoopDeathPullPersistent">
-        <PeriodCount value="6"/>
-        <PeriodicEffectArray value="SlayCoopDeathPullSearch"/>
-        <PeriodicPeriodArray value="0.0625"/>
-    </CEffectCreatePersistent>
-    <CEffectEnumArea id="SlayCoopDeathPullSearch">
-        <SearchFilters value=";Player,Ally,Neutral,Structure,Missile,Destructible,Stasis,Dead,Hidden,Invulnerable,Unstoppable"/>
-        <AreaArray Radius="6" Effect="SlayCoopDeathPullSet"/>
-    </CEffectEnumArea>
-    <CEffectApplyBehavior id="SlayCoopDeathPullAB">
-        <EditorCategories value=""/>
-        <Behavior value="SlayCoopDeathPullModifySpeed"/>
-        <Flags index="UseDuration" value="1"/>
-        <Duration value="0.2"/>
-    </CEffectApplyBehavior>
-    <CEffectSet id="SlayCoopDeathPullSet">
-        <EditorCategories value=""/>
-        <EffectArray value="SlayCoopDeathPullAB"/>
-        <EffectArray value="SlayCoopDeathPullForce"/>
-    </CEffectSet>
+    <CEffectSet id="SlayCoopDeathPullVisual"/>
     <CBehaviorBuff id="SlayCoopDeathPullModifySpeed">
+        <Duration value="0.2"/>
+        <MaxStackCount value="1"/>
         <EditorCategories value="AbilityorEffectType:Units"/>
         <Modification MoveSpeedMinimum="10">
             <ModifyFlags index="DisableAbils" value="1"/>
@@ -117,7 +96,7 @@
         <Model value="Assets\Effects\Neutral\PulloftheVoid_Coop\PulloftheVoid_Coop.m3"/>
     </CModel>
     <CActorModel id="SlayCoopDeathPull" parent="ModelAnimationStyleOneShot">
-        <On Terms="Effect.SlayCoopDeathPullPersistent.Start" Send="Create"/>
+        <On Terms="Effect.SlayCoopDeathPullVisual.Start" Send="Create"/>
         <HostSiteOps Ops="SOpShadow SOpMoveUpBy1"/>
         <Model value="SlayCoopDeathPull"/>
     </CActorModel>

@@ -1,5 +1,6 @@
 import type { Action } from "../protocol/actions";
 import type { Frame } from "../protocol/frames";
+import type { CustomPreset, DifficultyDraft, DifficultyImport, DifficultyMode } from "../protocol/difficulties";
 
 /**
  * PORT-CONTRACT §2 的 HTTP 表。非成功 HTTP 响应抛 ApiError（带 status）；
@@ -41,10 +42,11 @@ async function json<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-const post = <T>(url: string, body: unknown, headers?: Record<string, string>) =>
+const post = <T>(url: string, body: unknown, options?: Pick<RequestInit, "headers" | "signal">) =>
   fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json", ...headers },
+    headers: { "content-type": "application/json", ...(options?.headers as Record<string, string> | undefined) },
+    signal: options?.signal,
     body: JSON.stringify(body),
   }).then((r) => json<T>(r));
 
@@ -56,6 +58,20 @@ const patch = <T>(url: string, body: unknown) =>
   }).then((r) => json<T>(r));
 
 const get = <T>(url: string, signal?: AbortSignal) => fetch(url, { signal }).then((r) => json<T>(r));
+
+function downloadFile(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // 立刻 revoke 会让部分浏览器来不及接手这次下载
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+const difficultyQuery = (mode: DifficultyMode, name: string) => new URLSearchParams({ mode, name });
 
 export interface JourneySummary {
   id: string;
@@ -91,7 +107,7 @@ export const api = {
   health: (signal?: AbortSignal) => get<{ ok: boolean; version: string }>("/api/health", signal),
 
   openSession: (body: { run: string; slot?: string; fixtures?: boolean }, key?: string) =>
-    post<SessionOpen>("/api/sessions", body, key === undefined ? undefined : { "X-Session-Resume-Key": key }),
+    post<SessionOpen>("/api/sessions", body, key === undefined ? undefined : { headers: { "X-Session-Resume-Key": key } }),
 
   /** 长轮询：timeout 由后端钳到 25000（PORT-CONTRACT §2）。 */
   frames: (sid: string, after: number, timeout = 20000, signal?: AbortSignal) =>
@@ -131,15 +147,40 @@ export const api = {
   exportJourney: async (id: string) => {
     const res = await fetch(`/api/journeys/${encodeURIComponent(id)}/export`);
     await ensureOk(res);
-    const url = URL.createObjectURL(await res.blob());
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${id}.zip`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    // 立刻 revoke 会让部分浏览器来不及接手这次下载
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadFile(await res.blob(), `${id}.zip`);
+  },
+
+  resolveDifficulty: async (mode: DifficultyMode, index: number, data?: CustomPreset["Data"], signal?: AbortSignal) => {
+    const result = await post<DifficultyDraft>("/api/difficulties/resolve", { Mode: mode, Index: index, Data: data }, { signal });
+    const object = (value: unknown) => !!value && typeof value === "object" && !Array.isArray(value);
+    if (!object(result?.data) || !object(result?.values) || typeof result.values.difficulty !== "string") {
+      throw new Error("难度预览返回的数据不完整。请重新打开菜单重试。");
+    }
+    return result;
+  },
+
+  saveDifficulty: (preset: CustomPreset) =>
+    fetch("/api/difficulties/preset", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(preset),
+    }).then((r) => json<DifficultyImport>(r)),
+
+  deleteDifficulty: (mode: DifficultyMode, name: string) =>
+    fetch(`/api/difficulties/preset?${difficultyQuery(mode, name)}`, { method: "DELETE" })
+      .then((r) => json<{ items: CustomPreset[] }>(r)),
+
+  importDifficulty: (file: File, mode: DifficultyMode, overwrite = false) =>
+    fetch(`/api/difficulties/import?${new URLSearchParams({ mode, overwrite: String(overwrite) })}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: file,
+    }).then((r) => json<DifficultyImport>(r)),
+
+  exportDifficulty: async (mode: DifficultyMode, name: string) => {
+    const res = await fetch(`/api/difficulties/export?${difficultyQuery(mode, name)}`);
+    await ensureOk(res);
+    downloadFile(await res.blob(), "star-spire-difficulties.json");
   },
 
   slots: (id: string, signal?: AbortSignal) =>
@@ -149,6 +190,13 @@ export const api = {
     ),
 
   config: (file: string, signal?: AbortSignal) => get<Record<string, unknown>>(`/api/config/${file}`, signal),
+
+  abathurLab: (signal?: AbortSignal) => get<import("../ui/assembly").LabState>("/api/experiments/abathur", signal),
+  saveAbathur: (data: import("../ui/assembly").Plan | { code: string }) =>
+    post<import("../ui/assembly").LabState>("/api/experiments/abathur", data),
+
+  stukovLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/stukov", signal),
+  unlockStukovLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/stukov", { code }),
 
   saveConfig: (file: string, value: Record<string, unknown>) =>
     fetch(`/api/config/${file}`, {

@@ -26,7 +26,7 @@ export function coopLamps(settings, id) {
         };
     };
     const darkArmor = id === 'raynor';
-    const fill = id === 'dehaka' ? 0.85 : darkArmor ? 0.65 : 0.48;
+    const fill = id === 'abathur' ? 1.24 : id === 'dehaka' ? 0.85 : darkArmor ? 0.65 : 0.48;
     return [
         spot('Key', [1, 0.86, 0.70], darkArmor ? 4.1 : 3.4, darkArmor ? 4.2 : 2.5, true),
         spot('Fill', [0.60, 0.79, 1], fill, 0.18, false),

@@ -5,12 +5,32 @@ TERRAN = ("Marine", "Marauder", "HERC", "Diamondback", "Goliath", "Reaper", "Vul
           "Raven", "Battlecruiser", "Banshee", "Liberator", "Thor", "Siege Tank")
 ZERG = ("Zergling", "Roach", "Baneling", "Aberration", "Swarm Host", "Infestor", "Mutalisk",
         "Corruptor", "Scourge", "Brood Queen", "Defiler", "Overseer", "Brood Lord")
+GRAFT_RECRUITS = ("Ghost", "Hellion", "Cyclone", "Viking", "Hydralisk", "Ultralisk", "Widow Mine", "Science Vessel", "Hercules", "Viper")
 UNIT = "stukov_heart::unit::"
+
+INFESTED_GHOST = "stukov_heart::mercenary::InfestedGhost"
+WILD_HOSTS = {
+    "camp": UNIT + "WildKarak",
+    "camp_quillgor": UNIT + "WildQuillgor",
+    "camp_mitoscarab": UNIT + "WildMitoscarab",
+    "camp_scantipede": UNIT + "WildScantipede",
+    "camp_ravasaur": UNIT + "WildRavasaur",
+    "camp_matriarch": UNIT + "WildMatriarch",
+    "camp_ashworm": UNIT + "WildAshWorm",
+}
+NEW_INFECTED_HOSTS = {
+    "ghost": INFESTED_GHOST,
+    "hellbat": UNIT + "InfestedHellbat",
+    "cyclone": UNIT + "InfestedCyclone",
+    "viking": UNIT + "InfestedViking",
+}
 CIVILIAN = UNIT + "StukovCivilian"
 COLONY = UNIT + "SICivilianStructure"
 BUILDINGS = ("Bunker", "Missile Turret", "Spine Crawler", "Spore Crawler", "Infested Bunker",
              "Infested Missile Turret", COLONY)
 CULTURES = {
+    INFESTED_GHOST: "Ghost", NEW_INFECTED_HOSTS["hellbat"]: "Hellion",
+    NEW_INFECTED_HOSTS["cyclone"]: "Cyclone", NEW_INFECTED_HOSTS["viking"]: "Viking",
     "Infested Bunker": "Bunker", "Infested Missile Turret": "Missile Turret",
     "Infested Marine": "Marine", UNIT+"InfestedMarauder": "Marauder", UNIT+"InfestedHERC": "HERC",
     "Infested Diamondback": "Diamondback", "Bullfrog": "Diamondback", UNIT+"InfestedGoliath": "Goliath",

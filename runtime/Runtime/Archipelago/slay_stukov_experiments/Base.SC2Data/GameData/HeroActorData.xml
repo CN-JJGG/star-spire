@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CActorAction id="SpireExperiment_SESpreadPlagueAttack" parent="GenericAttack" effectImpact="SpireExperiment_SEPlagueControllerAB" effectLaunch="SpireExperiment_SESpreadPlagueMissile">
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Spell_CorrosiveBlast_Launch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEPlagueSpreadAttackImpact" Sound="Spell_CorrosiveBlast_Impact"/>
+        <ShieldFlashType value="Full"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SESpreadPlagueAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SECorrosiveBlastWeapon2">
+        <Model value="SpireExperiment_SEPlagueSpreadWeapon"/>
+    </CActorMissile>
+    <CActorRange id="SpireExperiment_SESpreadPlagueRange" parent="RangeAbil" abil="SpireExperiment_SESpreadPlague"/>
+    <CActorModel id="SpireExperiment_SEPlagueControllerModel" parent="ModelAddition">
+        <On Terms="Behavior.SpireExperiment_SEPlagueController.On" Send="Create"/>
+        <On Terms="Behavior.SpireExperiment_SEPlagueController.Off" Send="Destroy"/>
+        <On Terms="ActorCreation" Send="SetScale 1.400000 0.400000"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <AutoScaleFactor value="0.850000"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SESpiritLinkBuff" parent="ModelAnimationStyleContinuous">
+        <On Terms="Behavior.SpireExperiment_Aspl@BuffSpiritLink.On" Send="Create"/>
+        <On Terms="Behavior.SpireExperiment_Aspl@BuffSpiritLink.Off" Send="Destroy"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+        <Host Subject="_Unit"/>
+        <HostSiteOps Ops="SOpAttachCenter"/>
+        <Model value="SpireExperiment_Bspl"/>
+        <Scale value="1.100000"/>
+    </CActorModel>
+    <CActorModel id="SpireExperiment_SESpiritLinkBuff2" parent="ModelAnimationStyleContinuous">
+        <On Terms="Behavior.SpireExperiment_SENegativeSpiritLink.On" Send="Create"/>
+        <On Terms="Behavior.SpireExperiment_SENegativeSpiritLink.Off" Send="Destroy"/>
+        <On Terms="UnitDeath" Send="Destroy"/>
+        <Host Subject="_Unit"/>
+        <Model value="SpireExperiment_Bspl2"/>
+        <Scale value="1.100000"/>
+    </CActorModel>
+    <CActorSimple id="SpireExperiment_Aspl" anim="Spell">
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourcePrepStart" Target="_Selectable" Send="AnimPlay spell Spell NonLooping -1.000000 -1.000000 1.000000 AsTimeScaleAbsolute"/>
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourcePrepStart" Send="Create"/>
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourcePrepStop" Send="Destroy"/>
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourceCastStart" Send="Create SpireExperiment_Aspl@Caster"/>
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourceCastStart" Send="Create"/>
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourceCastStop" Send="Destroy"/>
+    </CActorSimple>
+    <CActorSplat id="SpireExperiment_SEAOESpiritLink" parent="ZergCursorSplat" abil="SpireExperiment_SEViralAscension"/>
+    <CActorSound id="SpireExperiment_ViralAscensionCharge" parent="SoundOneShot">
+        <On Terms="Abil.SpireExperiment_SEViralAscension.SourcePrepStart" Send="Create"/>
+        <Sound value="Spell_ParasiticInvasion_Cast"/>
+    </CActorSound>
+    <CActorSound id="SpireExperiment_ViralAscensionImpact" parent="SoundOneShot">
+        <On Terms="Effect.SpireExperiment_AOESpiritLinkInitialSet.Start" Send="Create"/>
+        <Sound value="Spell_ParasiticInvasion_Impact"/>
+    </CActorSound>
+    <CActorModel id="SpireExperiment_Aspl@Caster" parent="ModelAddition">
+        <Aliases index="0" removed="1"/>
+        <Flags index="SuppressSaveLoad" value="1"/>
+        <Inherits index="BaseModelScale" value="0"/>
+        <Inherits index="CastShadows" value="0"/>
+        <Inherits index="CreepEngulfment" value="0"/>
+        <Inherits index="Decal" value="0"/>
+        <Inherits index="ModelMaterials" value="0"/>
+        <Inherits index="Opacity" value="0"/>
+        <Inherits index="TeamColor" value="0"/>
+        <Inherits index="TimeScale" value="0"/>
+        <Inherits index="TintColor" value="0"/>
+        <Inherits index="WarpGroup" value="0"/>
+        <On index="0" Terms="ActorCreation; AnimPlayable Birth" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce"/>
+        <On index="1" Terms="ActorCreation; !AnimPlayable Birth" Send="AnimBracketStart BSD Spell Stand Death ContentPlayOnce"/>
+        <On index="2" Terms="AnimBracketState.*.AfterClosing; AnimName BSD" Send="Destroy"/>
+        <On Terms="ActorOrphan" Send="Destroy"/>
+        <AutoScaleFromSelectionFactor value="1.000000"/>
+        <ModelFlags index="AllowHitTest" value="0"/>
+        <ModelFlags index="AutomateGlobalLoops" value="1"/>
+        <ModelFlags index="UseSyncSeed" value="0"/>
+    </CActorModel>
+</Catalog>

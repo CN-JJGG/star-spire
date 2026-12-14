@@ -53,8 +53,13 @@ def gear_race_allowed(ctx,name):
         entries=[row for row in gear_catalog()['potion'].values() if row.get('native_consumable')==name]
     else:return True
     from slay_run_options import selected_shop_races
-    selected=set(selected_shop_races(ctx))
-    return not entries or any(not _entry_races(row) or selected & _entry_races(row) for row in entries)
+    selected = set(selected_shop_races(ctx))
+    from slay_tactical_supplies import tactical_races
+    return not entries or any(
+        not _entry_races(row) or _entry_races(row) &
+        (tactical_races(ctx, selected) if row.get('tactical_support') else selected)
+        for row in entries
+    )
 
 
 def relic_race_allowed(ctx,name):
@@ -188,7 +193,8 @@ def add_gear(s,ctx,name,ignore_races=False,allow_event=False,raynor_reward=False
     if name.startswith(RELIC) and name[len(RELIC):] in __import__('slay_legendary_research').RETIRED:return False
     if not __import__('slay_battle_potions').commander_allows_potion(ctx,name):return False
     explicit_purchase = developer_purchase and bool(ctx.slay_config.get("developer_mode"))
-    if name in (RELIC+'initial_tri_race_covenant',RELIC+'initial_consumable_case',RELIC+'military_warehouse') or (not explicit_purchase and not gear_race_allowed(ctx,name)):return False
+    if name in (RELIC+'initial_tri_race_covenant',RELIC+'initial_consumable_case',RELIC+'military_warehouse'):return False
+    if (not explicit_purchase or catalog_entry(name).get('tactical_support')) and not gear_race_allowed(ctx,name):return False
     if not explicit_purchase and not __import__('slay_commanders').track_allowed(s,ctx,name):return False
     prefix,effect=split(name); data=gear(s,ctx)
     if prefix==RELIC and not explicit_purchase and restricted_blessing_relic(ctx,effect):return False
@@ -272,6 +278,8 @@ def use_potion(ctx,index):
 @lru_cache(maxsize=1)
 def gear_catalog():
     catalog=json.loads((Path(__file__).resolve().parent/'slay_assets/adventure_gear_catalog.json').read_text('utf-8'))
+    from slay_tactical_supplies import gear_entries
+    catalog['potion'].update(gear_entries())
     from slay_overmind import GIFTS
     icons = {'sequence':'btn-building-zerg-evolutionchamber', 'stone':'btn-ability-zeratul-chargedcrystal-psionicwinds',
              'chaos':'btn-ability-zerg-genemutation-carapace', 'will':'btn-ability-protoss-mindcontrol',
@@ -548,6 +556,7 @@ def install(s):
         if effect not in available_catalog(ctx,kind,include_units=True):return False
         offers=stock(s,ctx)
         if name not in offers['potions']+offers['relics']:return False
+        if name in offers.get('sold', ()):return False
         from slay_gear_rules import owned_relic
         return consumable_room(s,ctx,effect) if prefix==POTION else not owned_relic(s,ctx,effect)
     s.can_buy_shop_item=can
@@ -577,6 +586,7 @@ def install(s):
             if not add_gear(s,ctx,name):return False
             s.state(ctx)['spent']+=price
             data=gear(s,ctx);data['bought'][name]=data['bought'].get(name,0)+1
+            data['stock'].setdefault('sold', []).append(name)
             return True
         ok=transaction(s,ctx,action)
         return ok,lang('Purchased','已购买') if ok else lang('No free slot or already owned','消耗品栏已满或已拥有该遗物')

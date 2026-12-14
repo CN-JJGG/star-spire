@@ -45,6 +45,7 @@ const OFFICER: Record<string, string> = {
   artanis: "阿塔尼斯",
   mengsk: "蒙斯克",
   stukov: "斯托科夫",
+  abathur: "阿巴瑟",
   dehaka: "德哈卡",
 };
 
@@ -65,13 +66,14 @@ function ShopCard({
   floor: number;
   onCommand: (action: "buy" | "lock_tech", token: string) => void;
 }) {
-  const lockable = row.category === "technology";   // Market.cs:207 / shop.py:102 —— 只有科技能锁定
+  const part = row.category === "component" || row.category === "catalyst";
+  const lockable = row.category === "technology" || part;
   const canAfford = credits - row.price >= floor;    // Market.cs:282
   const buyable = row.eligible && canAfford;
   // Market.cs:283 —— 按钮文案照基线：不可购买 / 超出透支线 / 军费不足 / 购买
   const buyLabel = !row.eligible ? "不可购买" : !canAfford ? (floor < 0 ? "超出透支线" : "军费不足") : "购买";
   const stateText = !buyable ? buyLabel : row.locked ? "已锁定" : "可购买";
-  const holdLabel = row.locked ? "取消锁定" : row.lockUsed ? "已保留一次" : "锁定科技";   // Market.cs:287
+  const holdLabel = row.locked ? "取消锁定" : row.lockUsed ? "已保留一次" : part ? "锁定商品" : "锁定科技";   // Market.cs:287
   const rows: DataRows = [rankRow(row.quality), { label: "分组", value: row.group }, { label: "军费", value: priceTag(row.price) }];
   return (
     <OfferItem
@@ -232,18 +234,18 @@ export default function ShopScreen() {
   }
 
   const running = frame.running;                 // session.py:588 含 battle_committed
-  const wallet = frame.credits;
+  const wallet = state.wallet?.credits ?? frame.credits;
   // shop.py:128-130 —— 两个键与 canRefresh 在同一个 return dict 里，价格由后端定（非远征时后端自己给 250）
-  const floor = frame.creditFloor;
+  const floor = state.wallet?.creditFloor ?? frame.creditFloor;
   const refreshPrice = frame.refreshPrice;
   const removeCost = frame.removePrice;
   const officer = OFFICER[frame.commander] ?? "";
   const dehaka = frame.commander === "dehaka";   // Market.cs:255-257
 
   const rows = frame.rows;
-  const tech = rows.filter((r) => r.category === "technology" || r.category === "organ");
+  const tech = rows.filter((r) => ["technology","organ","component","catalyst"].includes(r.category));
   const relics = rows.filter((r) => r.category === "relic" || r.category === "primal");
-  const supplies = rows.filter((r) => !["technology", "organ", "relic", "primal"].includes(r.category));
+  const supplies = rows.filter((r) => !["technology", "organ", "component","catalyst","relic", "primal"].includes(r.category));
 
   const canRemove = !running && wallet - removeCost >= floor && frame.removeOptions.length > 0;   // Market.cs:268
   const canDiscard = !running && frame.discardOptions.length > 0;                                 // Market.cs:269
@@ -260,11 +262,11 @@ export default function ShopScreen() {
       onCommand={command}
     />
   );
-  const shelf = (title: string, items: ShopRow[], min: number) => (
+  const shelf = (title: string, items: ShopRow[], grid: { min?: number; className?: string }) => (
     <section className="sh-section">
       <SectionHeader title={title} sub={items.length + " 件"} />
       {items.length ? (
-        <Grid min={min}>{items.map(card)}</Grid>
+        <Grid {...grid}>{items.map(card)}</Grid>
       ) : (
         <Card tone="ghost" className="sh-empty">
           <EmptyState title="本轮暂无商品" />
@@ -286,11 +288,11 @@ export default function ShopScreen() {
       sub={"本轮货架 " + rows.length + " 件"}
       raw
     >
-      <div className="sh-body">
+      <div className="sh-body" data-assembly={frame.commander==="abathur"||undefined}>
         {/* 左栏：军需官柜台 */}
         <aside className="sh-rail">
           <Plate className="sh-officer">
-            <CommanderPortrait id={frame.commander} size={160} />
+            <CommanderPortrait id={frame.commander} size={160} live />
             <div className="sh-officer-text">
               <span className="sh-officer-label">军需官</span>
               <span className="sh-officer-name">{officer}</span>
@@ -334,13 +336,13 @@ export default function ShopScreen() {
 
         {/* 右栏：三段货架（Market.cs:213-226 的三段与 1 : 1.45 的两栏） */}
         <div className="sh-shelf">
-          {shelf(dehaka ? "器官" : "科技", tech, 300)}
+          {shelf(dehaka ? "器官" : frame.commander === "abathur" ? "组件与催化剂" : "科技", tech, { className: "sh-tech-grid" })}
           <div className="sh-lower">
             <TwoPane
               leftStars={4.4}
               rightStars={6.4}
-              left={shelf(dehaka ? "原始单位" : "遗物", relics, 260)}
-              right={shelf(dehaka ? "基因" : "消耗品", supplies, 260)}
+              left={shelf(dehaka ? "原始单位" : "遗物", relics, { min: 260 })}
+              right={shelf(dehaka ? "基因" : "消耗品", supplies, { min: 260 })}
             />
           </div>
         </div>

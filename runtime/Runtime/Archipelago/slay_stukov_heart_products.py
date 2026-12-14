@@ -13,14 +13,15 @@ import json
 ROOT = Path(__file__).resolve().parent
 TRACK = 'Infested Terran'
 COMMAND = '?SlayStukovHeartProducts'
-RETIRED_PRODUCTS = frozenset(('stukov_heart::mercenary::BrocktheHERC',
+QUEEN_CONTRACT = 'stukov_heart::mercenary::QueenMP'
+BROOD_QUEEN = 'Brood Queen'
+RETIRED_PRODUCTS = frozenset((QUEEN_CONTRACT,
+                              'stukov_heart::mercenary::BrocktheHERC',
                               'stukov_heart::mercenary::ZaGara',
                               'stukov_heart::unit::InfestedPerditionTurret',
                               'stukov_heart::unit::ScourgeNest'))
 RETIRED_UNIT_TYPES = frozenset(('AP_SH_BrocktheHERC', 'AP_SH_ZaGara', 'AP_SH_ZaGaraBurrowed'))
-GOLIATH_PRODUCT = 'stukov_heart::unit::InfestedGoliath'
-# Unit purchases are the canonical ownership. Their two evolution upgrades
-# are automatic derived entitlements, never separate acquisition products.
+# Retired morph IDs remain aliases for previously saved ownership.
 EVOLUTION_PRODUCTS = {
     'stukov_heart::upgrade::InfestedTankMorph': 'Infested Siege Tank',
     'stukov_heart::upgrade::InfestedThorMorph': 'stukov_heart::unit::InfestedThor',
@@ -37,11 +38,37 @@ def catalog():
 @lru_cache(maxsize=1)
 def specs():
     rows=dict(catalog()['items'])
+    # Match APRG_StukovGraftResearchSync. These are affected units, never
+    # prerequisites for buying the four shared research lines.
+    from slay_stukov_culture import WILD_HOSTS, NEW_INFECTED_HOSTS, CULTURES
+    for unit in NEW_INFECTED_HOSTS.values():
+        rows[unit] = dict(rows[unit], original_unit=CULTURES[unit])
+    for family, units in (
+        ('biological', (*WILD_HOSTS.values(), NEW_INFECTED_HOSTS['ghost'])),
+        ('biomechanical', tuple(NEW_INFECTED_HOSTS[k] for k in ('hellbat', 'cyclone', 'viking'))),
+    ):
+        for track in ('weapons', 'armor'):
+            key = f'stukov_heart::upgrade::{family}_{track}'
+            related = dict.fromkeys(BROOD_QUEEN if name == QUEEN_CONTRACT else name
+                                    for name in (*rows[key]['related_units'], *units))
+            rows[key] = dict(rows[key], related_units=list(related))
     for tech,unit in EVOLUTION_PRODUCTS.items():
-        rows[tech]=dict(rows[tech],automatic_evolution=True,shop_hidden=True,reward_eligible=False,
-                        requires_any=[unit],related_units=[GOLIATH_PRODUCT,unit])
-        rows[unit]=dict(rows[unit],requires_any=[GOLIATH_PRODUCT])
+        rows[tech] = dict(rows[tech], shop_hidden=True, reward_eligible=False,
+                          requires_any=[], related_units=[])
+        rows[unit] = dict(rows[unit], requires_any=[])
     return rows
+
+
+@lru_cache(maxsize=1)
+def legacy_strain_names():
+    return tuple(name for name, row in specs().items()
+                 if row.get('kind') == 'strain' and name not in EVOLUTION_PRODUCTS)
+
+
+def strain_moved_to_lab(config, name):
+    from slay_stukov_lab import enabled_for_config
+
+    return enabled_for_config(config) and name in legacy_strain_names()
 
 
 def consumables():
@@ -56,9 +83,22 @@ def retire_owned_state(s, ctx):
     """Remove retired standalone products from the established save fields."""
     state = s.state(ctx)
     changed = False
+    # Keep the AP license, even if the old save only owned the mercenary.
+    def replace_contract(items):
+        result = []
+        for item in items:
+            if item == QUEEN_CONTRACT:
+                item = BROOD_QUEEN
+            if item in RETIRED_PRODUCTS or (item == BROOD_QUEEN and item in result):
+                continue
+            result.append(item)
+        return result
+
     for key in ('purchases', 'shop_cycle_purchases'):
         entries = state.get(key, {})
         if isinstance(entries, dict):
+            if entries.get(QUEEN_CONTRACT, 0):
+                entries[BROOD_QUEEN] = 1
             for name in RETIRED_PRODUCTS:
                 if name in entries:
                     entries.pop(name)
@@ -66,7 +106,7 @@ def retire_owned_state(s, ctx):
     for key in ('shop_stock', 'shop_sale_items'):
         entries = state.get(key)
         if isinstance(entries, list):
-            kept = [name for name in entries if name not in RETIRED_PRODUCTS]
+            kept = replace_contract(entries)
             if kept != entries:
                 state[key] = kept
                 changed = True
@@ -74,7 +114,7 @@ def retire_owned_state(s, ctx):
     if isinstance(rooms, dict):
         for key, entries in rooms.get('offers', {}).items():
             if isinstance(entries, list):
-                kept = [name for name in entries if name not in RETIRED_PRODUCTS]
+                kept = replace_contract(entries)
                 if kept != entries:
                     rooms['offers'][key] = kept
                     changed = True
@@ -82,7 +122,7 @@ def retire_owned_state(s, ctx):
         if isinstance(expedition, dict):
             entries = expedition.get('awarded')
             if isinstance(entries, list):
-                kept = [name for name in entries if name not in RETIRED_PRODUCTS]
+                kept = replace_contract(entries)
                 if kept != entries:
                     expedition['awarded'] = kept
                     changed = True
@@ -92,14 +132,14 @@ def retire_owned_state(s, ctx):
                 if isinstance(plan, dict):
                     for key, reward in list(plan.items()):
                         if isinstance(reward, str) and reward in RETIRED_PRODUCTS:
-                            plan[key] = {'kind': 'credits', 'amount': 0, 'retired_product': reward}
+                            plan[key] = BROOD_QUEEN if reward == QUEEN_CONTRACT else {'kind': 'credits', 'amount': 0, 'retired_product': reward}
                             changed = True
             for options in expedition.get('gifts', {}).values():
                 if not isinstance(options, list):
                     continue
                 for option in options:
                     if isinstance(option, dict) and isinstance(option.get('items'), list):
-                        kept = [name for name in option['items'] if name not in RETIRED_PRODUCTS]
+                        kept = replace_contract(option['items'])
                         if kept != option['items']:
                             option['items'] = kept
                             changed = True
@@ -119,18 +159,13 @@ def evolution_product(config, name):
     return EVOLUTION_PRODUCTS.get(name, name) if commander_selected(config) else name
 
 
-def evolution_ready(config, owned):
-    # Match the existing requires_any contract: developer prices/catalogues
-    # alone do not bypass ownership; the explicit all-items option does.
-    return bool(config.get('unlock_all') or owned.get(GOLIATH_PRODUCT, 0) > 0)
-
-
 def evolution_count(owned, name):
     return max(int(owned.get(name, 0)), int(owned.get(EVOLUTION_PRODUCTS[name], 0)))
 
 
 def hidden_for_config(config,name):
-    return retired_product(name) or bool(specs().get(name,{}).get('development_only') and not development_preview(config))
+    return (retired_product(name) or strain_moved_to_lab(config, name)
+            or bool(specs().get(name,{}).get('development_only') and not development_preview(config)))
 
 
 def automatic_infrastructure(name):
@@ -149,21 +184,28 @@ def allowed_for_config(config, name):
     return not shop_hidden_for_config(config,name) and (row is None or not row.get('commander') or commander_selected(config))
 
 
-def product_levels(owned, *, disabled=(), config=None):
-    """Keep 108 slots; old unit purchases enable the matching one-way morph."""
+def product_levels(owned, *, disabled=(), config=None, legacy_strains=None):
+    """Keep the 108 protocol slots and deliver retired mech IDs as unit permissions."""
     blocked = set(disabled)
     config = config or {}
     selected = commander_selected(config)
     result = []
+    lab_strains = legacy_strain_names() if selected and config.get('stukov_experiments') is True else ()
+    equipped = None if legacy_strains is None else set(legacy_strains)
     for name in catalog()['protocol_order']:
         row = specs()[name]
-        if (not selected or hidden_for_config(config,name) or row.get('retired_production')
-                or name in EVOLUTION_ALIASES
-                or name in blocked and not row.get('starting_loadout')):
+        if name == QUEEN_CONTRACT:
+            # Preserve the slot number in both native permission packets.
+            result.append(int(selected and BROOD_QUEEN not in blocked and name not in blocked
+                              and bool(owned.get(BROOD_QUEEN) or owned.get(name))))
+        elif name in lab_strains:
+            result.append(int(name in equipped) if equipped is not None
+                          else int(name not in blocked and owned.get(name, 0) > 0))
+        elif (not selected or hidden_for_config(config,name) or row.get('retired_production')
+              or name in EVOLUTION_PRODUCTS or name in blocked and not row.get('starting_loadout')):
             result.append(0)
-        elif name in EVOLUTION_PRODUCTS:
-            result.append(0 if EVOLUTION_PRODUCTS[name] in blocked
-                          else min(int(row['max_level']),max(0,evolution_count(owned,name))))
+        elif name in EVOLUTION_ALIASES:
+            result.append(min(1, max(0, evolution_count(owned, EVOLUTION_ALIASES[name]))))
         else:
             result.append(min(int(row['max_level']),max(int(bool(row.get('starting_loadout'))),int(owned.get(name,0)))))
     return tuple(result)
@@ -185,8 +227,11 @@ def native_plan(owned, *, disabled=(), config=None):
 
 def native_command(s, ctx, mid=None):
     from slay_run_options import disabled_items
+    from slay_stukov_lab import native_legacy_strains
+
     values = product_levels(s._logic_owned_item_counts(ctx), disabled=disabled_items(s, ctx),
-                            config=getattr(ctx, 'slay_config', {}))
+                            config=getattr(ctx, 'slay_config', {}),
+                            legacy_strains=native_legacy_strains(s, ctx, mid))
     if len(values) != 108 or any(value not in (0, 1, 2, 3) for value in values):
         raise ValueError('Stukov product packet must contain exactly 108 base4 digits')
     return COMMAND + ' 3 ' + ''.join(map(str, values))
@@ -203,8 +248,8 @@ def construction_flags_from_levels(values):
         raise ValueError('Construction ownership vector length differs from products')
     levels = {name: 0 if retired_product(name) else value for name, value in zip(order, values)}
     rows = specs()
-    names = {r['source_unit']: n for n, r in rows.items()
-             if r['kind'] in ('unit', 'worker', 'building', 'defense', 'mercenary')}
+    sources = set(CONSTRUCTION_SOURCES)
+    names = {r['source_unit']: n for n, r in rows.items() if r.get('source_unit') in sources}
     return ''.join(str(int(any(levels.get(n, 0) > 0
                     for n in (names[source], *rows[names[source]].get('auto_unlock_from', ())))))
                    for source in CONSTRUCTION_SOURCES)
@@ -217,7 +262,7 @@ def construction_flags(s, ctx):
         config=getattr(ctx, 'slay_config', {})))
 
 
-MERCENARY_PERMISSION_NAMES = ('stukov_heart::mercenary::TheUndying', 'stukov_heart::mercenary::InfestedFirebat', 'stukov_heart::mercenary::Ravager', 'stukov_heart::mercenary::InfestedGhost', 'stukov_heart::mercenary::EnthralledInfestor', 'stukov_heart::mercenary::EnthralledMutalisk', 'stukov_heart::mercenary::InfestedColonistTransportNova', 'stukov_heart::mercenary::QueenMP')
+MERCENARY_PERMISSION_NAMES = ('stukov_heart::mercenary::TheUndying', 'stukov_heart::mercenary::InfestedFirebat', 'stukov_heart::mercenary::Ravager', None, 'stukov_heart::mercenary::EnthralledInfestor', 'stukov_heart::mercenary::EnthralledMutalisk', 'stukov_heart::mercenary::InfestedColonistTransportNova', QUEEN_CONTRACT)
 
 def construction_packet(s, ctx):
     # Commander selection is independent of disabling its starting relic.
@@ -229,7 +274,8 @@ def construction_packet(s, ctx):
 
 def related_product_names(s, unit):
     """The actual detail grid also needs local products without an AP code."""
-    if retired_product(unit) or unit not in specs() or specs()[unit]['kind'] not in ('unit','worker','defense','mercenary'):
+    if unit != BROOD_QUEEN and (retired_product(unit) or specs().get(unit, {}).get('kind')
+                                not in ('unit', 'worker', 'defense', 'mercenary')):
         return ()
     import slay_balance as balance
     return tuple(name for name in s._item_table() if name != unit
@@ -245,11 +291,12 @@ def _install_related_technology(s):
     import slay_features as features
     old_related=features._unit_tech_rows
     def related(ctx, unit):
-        result=list(old_related(ctx,unit))
+        config = getattr(ctx, 'slay_config', {})
+        result=[row for row in old_related(ctx, unit) if not strain_moved_to_lab(config, row[0])]
         seen={name for name,count in result}
         counts=s._logic_owned_item_counts(ctx)
         for name in related_product_names(s,unit):
-            if name not in seen:
+            if name not in seen and not strain_moved_to_lab(config, name):
                 result.append((name,int(counts.get(name,0))));seen.add(name)
         return result
     features._unit_tech_rows=related
@@ -324,7 +371,7 @@ def _install_automatic_evolution_rewards(s):
             # An obsolete cached single-tech offer becomes the same explicit
             # exhausted-reward state used by checkpoints, without a paid item.
             result.update(item=None,reward='',cost=0,gain=0,actual_gain=0,loss=0,actual_loss=0,failure_loss=0,debt=0,
-                          title='Evolution is provided by unit ownership',title_zh='变种科技随对应单位自动解锁')
+                          title='Infect the corresponding unit in the culture facility',title_zh='在感染培养处解锁对应单位')
         return result
     old_prepare=event_rewards.prepare
     def prepare(module,ctx,option,rng):
@@ -355,18 +402,20 @@ def install(s):
     import slay_commanders as commanders
     import slay_gear_rules as gear_rules
     import slay_stukov as stukov
+    from slay_stukov_culture import CULTURES, INFESTED_GHOST, NEW_INFECTED_HOSTS, WILD_HOSTS
+
     rows = {name: row for name, row in specs().items() if not retired_product(name)}
     for tech,unit in EVOLUTION_PRODUCTS.items():
         rows[tech]=copy.deepcopy(rows[tech])
-        rows[tech]['description']={
-            'enUS':'Automatically unlocked by owning '+rows[unit]['name']['enUS']+'. Not sold or awarded separately. '+rows[tech]['description']['enUS'],
-            'zhCN':'拥有'+rows[unit]['name']['zhCN']+'后自动解锁，不单独出售或作为奖励。'+rows[tech]['description']['zhCN'],
+        rows[tech]['description'] = {
+            'enUS': 'Legacy permission for ' + rows[unit]['name']['enUS'] + '.',
+            'zhCN': rows[unit]['name']['zhCN'] + '的旧版单位许可。',
         }
-        rows[unit]=copy.deepcopy(rows[unit])
-        seconds=30 if tech.endswith('InfestedTankMorph') else 40
-        rows[unit]['description']={
-            'enUS':rows[unit]['description']['enUS']+f' In the Stukov commander, owning this unit automatically unlocks its Goliath evolution. It morphs from an owned Infested Goliath in {seconds} seconds, consuming the Goliath; direct training and switching between Tank and Thor are unavailable.',
-            'zhCN':rows[unit]['description']['zhCN']+f'斯托科夫指挥官下，拥有该单位后自动解锁歌利亚对应变种科技，只能由被感染的歌利亚变异，耗时{seconds}秒并消耗原歌利亚，不能直接生产或在坦克与雷神之间切换。',
+        rows[unit] = copy.deepcopy(rows[unit])
+        unit_text = rows[unit]['description']
+        rows[unit]['description'] = {
+            'enUS': unit_text['enUS'] + ' Stukov can infect the corresponding Terran unit to unlock normal Infested Factory production.',
+            'zhCN': unit_text['zhCN'] + '在感染培养处感染对应人类单位后，可由感染重工厂生产。',
         }
     old_initialize=commanders.initialize
     def initialize(module,ctx):
@@ -380,10 +429,21 @@ def install(s):
         from slay_performance import invalidate,persist_batch
         owned=module._logic_owned_item_counts(ctx)
         purchases=module.state(ctx).get('purchases',{})
-        missing=[name for name,row in rows.items() if row.get('starting_loadout') and not max(owned.get(name,0),purchases.get(name,0))]
-        if missing:
+        from slay_expedition import records
+        lab_state = records(module, ctx).get("stukov_lab", {})
+        graft_hosts = {**WILD_HOSTS, **NEW_INFECTED_HOSTS}
+        inherited = {
+            graft_hosts[host] for host in lab_state.get("loadout", {})
+            if host in graft_hosts
+        } if not lab_state.get("roster_migrated") else set()
+        missing=[name for name,row in rows.items() if (row.get('starting_loadout') or name in inherited)
+                 and not max(owned.get(name,0),purchases.get(name,0))]
+        if inherited:
+            lab_state["roster_migrated"] = True
+        if missing or inherited:
             with persist_batch(module,ctx):
-                award(module,ctx,missing)
+                if missing:
+                    award(module,ctx,missing)
                 invalidate(ctx)
                 module._persist_state(ctx)
     commanders.initialize=initialize
@@ -431,7 +491,7 @@ def install(s):
     s._item_table = lru_cache(maxsize=1)(lambda:table)
     s.DEFENSIVE_STRUCTURE_ITEMS = set(s.DEFENSIVE_STRUCTURE_ITEMS) | {n for n, r in rows.items() if r['kind'] == 'defense'}
     mercs = {n for n, r in rows.items() if r['kind'] == 'mercenary'}
-    s.ZERG_MERCENARY_ITEMS = (set(s.ZERG_MERCENARY_ITEMS) | mercs) - RETIRED_PRODUCTS - {'Brood Queen'}
+    s.ZERG_MERCENARY_ITEMS = (set(s.ZERG_MERCENARY_ITEMS) | mercs) - RETIRED_PRODUCTS - {'Brood Queen', 'stukov_heart::mercenary::InfestedGhost'}
     for name, row in rows.items():
         if row.get('original_unit') and name != row['original_unit']:
             balance.ASSOCIATIONS.setdefault(row['original_unit'],set()).add(name)
@@ -444,8 +504,8 @@ def install(s):
     old_specific = s._is_unit_specific_upgrade
     s._is_unit_specific_upgrade = lambda name,*a,**k:name in technologies or old_specific(name,*a,**k)
     old_mercenary = s._is_mercenary_unit
-    s._is_mercenary_unit = lambda name,*a,**k:False if retired_product(name) or name=='Brood Queen' else name in mercs or old_mercenary(name,*a,**k)
-    s._mercenary_contract_for_item = lambda name,*a,**k:None if retired_product(name) or name=='Brood Queen' else s.ZERG_CONTRACTS if name in mercs else original_contracts[name] if name in original_contracts else old_contract(name,*a,**k)
+    s._is_mercenary_unit = lambda name,*a,**k:False if retired_product(name) or name in {'Brood Queen', INFESTED_GHOST} else name in mercs or old_mercenary(name,*a,**k)
+    s._mercenary_contract_for_item = lambda name,*a,**k:None if retired_product(name) or name in {'Brood Queen', INFESTED_GHOST} else s.ZERG_CONTRACTS if name in mercs else original_contracts[name] if name in original_contracts else old_contract(name,*a,**k)
     old_category = s.shop_category_for_item
     s.shop_category_for_item = lambda name,*a,**k:'Zerg Units' if name=='Brood Queen' else rows[name]['category'] if name in rows and name not in existing_shared else old_category(name,*a,**k)
     old_desc = s.shop_entry_description
@@ -488,7 +548,7 @@ def install(s):
     def can(ctx, name, *args, **kwargs):
         __import__('slay_run_options').normalize_shop_races(ctx)
         config=getattr(ctx,'slay_config',{})
-        if commander_selected(getattr(ctx,'slay_config',{})) and name in EVOLUTION_PRODUCTS:return False,lang('Granted through evolution.', '通过感染培养解锁。')
+        if commander_selected(getattr(ctx,'slay_config',{})) and name in EVOLUTION_PRODUCTS:return False,lang('Unlock the unit in the culture facility.', '请在感染培养处解锁对应单位。')
         if commander_selected(getattr(ctx,'slay_config',{})):
             from slay_stukov_culture import CULTURES,mercenaries
             if name in CULTURES or name in mercenaries():return False
@@ -509,7 +569,7 @@ def install(s):
         if ctx.slay_config.get('game_mode') == 'expedition' and remaining(s,ctx) <= 0:return False
         from slay_run_options import disabled_items,selected_shop_races
         disabled=set(disabled_items(s,ctx))
-        if name in disabled or name in EVOLUTION_ALIASES and EVOLUTION_ALIASES[name] in disabled or row['race'] not in selected_shop_races(ctx):return False
+        if name in disabled or row['race'] not in selected_shop_races(ctx):return False
         owned = s._logic_owned_item_counts(ctx)
         if int(owned.get(name,0)) >= int(row['max_level']):return False
         if row.get('contract') and not s._progression_owned(ctx,s.ZERG_CONTRACTS):return False
@@ -517,7 +577,11 @@ def install(s):
         return not required or bool(ctx.slay_config.get('unlock_all')) or any(owned.get(n,0)>0 for n in required)
     s.can_buy_shop_item = can
     old_eligible = s._eligible_to_buy
-    s._eligible_to_buy = lambda ctx,name:False if retired_product(name) else can(ctx,name) if name in rows and not rows[name].get('existing_product') else old_eligible(ctx,name)
+    def eligible(ctx, name):
+        if retired_product(name) or strain_moved_to_lab(getattr(ctx, 'slay_config', {}), name):
+            return False
+        return can(ctx, name) if name in rows and not rows[name].get('existing_product') else old_eligible(ctx, name)
+    s._eligible_to_buy = eligible
     old_candidates = s.shop_candidates
     def candidates(ctx,*args,**kwargs):
         result = [name for name in old_candidates(ctx,*args,**kwargs) if name not in rows or can(ctx,name)]
@@ -526,11 +590,10 @@ def install(s):
     s.shop_candidates = candidates
     def evolution_offer(ctx,name):
         config=getattr(ctx,'slay_config',{})
-        return (name not in EVOLUTION_PRODUCTS and (not commander_selected(config)
-                or name not in EVOLUTION_ALIASES or evolution_ready(config,s._logic_owned_item_counts(ctx))))
+        return (name not in EVOLUTION_PRODUCTS and not strain_moved_to_lab(config, name)
+                and not (commander_selected(config) and name in CULTURES))
     def reconcile_evolution_stock(ctx):
-        # Remove only automatic technology and pre-Goliath unit offers.
-        # Do not reroll, refill a purchased offer, or alter purchase history.
+        # Reconcile saved offers without rerolling the shop or altering purchases.
         if not s.state_ready(ctx):return
         state=s.state(ctx)
         old=state.get('shop_stock')
@@ -595,9 +658,7 @@ def install(s):
                     for key in ('ap_count','shop_count','total'):
                         merged[name][key]=max(int(merged[name].get(key,0)),int(entry.get(key,0)))
             result=[entry for entry in result if entry.get('canonical_name') not in EVOLUTION_PRODUCTS and entry.get('canonical_name') not in EVOLUTION_ALIASES]+list(merged.values())
-            for unit,entry in merged.items():
-                result.append(dict(entry,canonical_name=EVOLUTION_ALIASES[unit],ap_count=0,shop_count=0,
-                                   automatic=True,derived_from=unit))
+        from slay_stukov_lab import legacy_title
         for entry in result:
             name = entry.get('canonical_name')
             if name in rows and name not in existing_shared:
@@ -606,6 +667,8 @@ def install(s):
                     icon=s.shop_entry_icon(name),race=row['race'].title(),section=row['category'],
                     category='Unit Unlocks' if name in units else 'Upgrades & Abilities',
                     type='Mercenary' if row['kind']=='mercenary' else 'Building' if row['kind'] in ('building','defense') else 'Unit' if name in units else 'Armory')
+            if strain_moved_to_lab(getattr(ctx,'slay_config',{}),name):
+                entry['name'] = legacy_title(rows[name])
         return result
     s.inventory_rows = inventory
     _install_related_technology(s)
@@ -615,7 +678,13 @@ def install(s):
     import slay_expedition as expedition
     old_award, old_grant = features.award, expedition.grant
     def award(module, ctx, names):
+        config = getattr(ctx, 'slay_config', {})
         kept = [name for name in names if not retired_product(name) and name not in EVOLUTION_PRODUCTS]
+        converted = {"legacy::" + name for name in kept if strain_moved_to_lab(config, name)}
+        if converted:
+            from slay_stukov_lab import grant_legacy_samples
+            grant_legacy_samples(module, ctx, converted)
+            kept = [name for name in kept if not strain_moved_to_lab(config, name)]
         if kept:return old_award(module, ctx, kept)
     def grant(module, ctx, names):
         kept = [name for name in names if not retired_product(name) and name not in EVOLUTION_PRODUCTS]
@@ -625,6 +694,8 @@ def install(s):
     old_counts = s._logic_owned_item_counts
     def owned_counts(ctx):
         counts = old_counts(ctx).copy()
+        if counts.get(QUEEN_CONTRACT) and commander_selected(getattr(ctx, 'slay_config', {})):
+            counts[BROOD_QUEEN] = 1
         for name in RETIRED_PRODUCTS:counts.pop(name, None)
         if commander_selected(getattr(ctx,'slay_config',{})):
             for name,alias in EVOLUTION_PRODUCTS.items():
@@ -644,17 +715,24 @@ def install(s):
     old_purchase = s.purchase
     def purchase(ctx, name, *a, **k):
         __import__('slay_run_options').normalize_shop_races(ctx)
-        if commander_selected(getattr(ctx,'slay_config',{})) and name in EVOLUTION_PRODUCTS:return False,lang('Granted through evolution.', '通过感染培养解锁。')
+        if strain_moved_to_lab(getattr(ctx, 'slay_config', {}), name):
+            return False, lang('Cultivate this graft in the gene lab.', '请在基因实验室培育该嫁接样本。')
+        if commander_selected(getattr(ctx,'slay_config',{})) and name in EVOLUTION_PRODUCTS:return False,lang('Unlock the unit in the culture facility.', '请在感染培养处解锁对应单位。')
         if commander_selected(getattr(ctx,'slay_config',{})):
             from slay_stukov_culture import CULTURES,mercenaries
-            if name in CULTURES or name in mercenaries():return False,lang('This evolution is provided automatically by owning its unit.','拥有对应单位后自动解锁该变种科技，无需单独购买。')
+            if name in CULTURES:return False, lang('Unlock the unit in the culture facility.', '请在感染培养处解锁对应单位。')
+            if name in mercenaries():return False, lang('Recruit this unit in the evolution chamber.', '请在进化腔招募对应感染佣兵。')
         if retired_product(name):return False, lang('This mercenary has been retired.', '该佣兵已移除。')
         if not __import__('slay_run_options').shop_race_allowed(s,ctx,name):return False,lang('Race not enabled','未启用该种族')
-        if commander_selected(getattr(ctx,'slay_config',{})) and name in EVOLUTION_ALIASES and not can(ctx,name):return False,lang('Own an Infested Goliath first; this unit may already be owned or unavailable.','请先拥有被感染的歌利亚；该单位也可能已拥有或当前不可购买。')
         return old_purchase(ctx, name, *a, **k)
     s.purchase = purchase
     old_commands = gear_rules.mission_native_commands
-    gear_rules.mission_native_commands = lambda module,ctx,mid:old_commands(module,ctx,mid)+[native_command(module,ctx,mid)]
+    def mission_commands(module, ctx, mid):
+        from slay_stukov_lab import native_commands as lab_commands
+
+        return old_commands(module, ctx, mid) + [native_command(module, ctx, mid)] + lab_commands(module, ctx, mid)
+
+    gear_rules.mission_native_commands = mission_commands
     s.SHOP_STOCK_LOGIC_VERSION = max(s.SHOP_STOCK_LOGIC_VERSION,130)
 
 
@@ -675,8 +753,10 @@ async def sync(bot):
     if now < getattr(bot, 'slay_stukov_heart_products_build_retry_after', 0):return
     try:
         from slay_checkpoint_attempt import battle_view
+        from slay_stukov_lab import native_commands as lab_commands
         with battle_view(s, bot), read_scope(bot.ctx):
             command = native_command(s, bot.ctx, bot.mission_id)
+            graft_commands = lab_commands(s, bot.ctx, bot.mission_id)
     except Exception:
         # Packet construction has no dispatch side effects. Defer its next
         # attempt, but do not cache a revision or claim a native receipt.
@@ -699,6 +779,8 @@ async def sync(bot):
     if first_sent is not None and (replays >= 3 or now < first_sent + (0.5, 2.0, 5.0)[replays]):return
     try:
         await bot.chat_send(command)
+        for graft in graft_commands:
+            await bot.chat_send(graft)
     except Exception:
         bot.slay_stukov_heart_products_send_failures += 1
         bot.slay_stukov_heart_products_retry_after = time.monotonic() + 2.0

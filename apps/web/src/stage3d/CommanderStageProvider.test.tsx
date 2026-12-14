@@ -88,7 +88,7 @@ it("首页建宿主并预热；选人页显示时开动画、隐藏时停动画"
   expect(sent).toEqual([
     { type: "fps", value: 60 },
     { type: "motion", value: false },
-    { type: "preload", ids: ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"] },
+    { type: "preload", ids: ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka", "abathur"] },
   ]);
 
   act(() => api!.select("artanis"));

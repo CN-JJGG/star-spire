@@ -54,12 +54,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  align-self: start;
   gap: 8px;
   overflow: hidden;
 }
 .kr-side > * {
   position: relative;
   z-index: 1;
+}
+.kr-side .ck-art {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.kr-side .ck-art[data-bust] .ck-model-slot {
+  mask-image: linear-gradient(to bottom, transparent, black 8% 90%, transparent);
 }
 .kr-side-art {
   position: absolute;

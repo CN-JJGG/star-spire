@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AssetImage, HudButton, HudFrame } from "../../ui";
 import { MODES } from "./data";
-import type { DifficultyEntry } from "./journey";
+import type { CustomPreset, DifficultyEntry } from "./journey";
 
 /**
  * 模式 / 难度选择浮窗（页内浮窗，CommanderLobby.cs:269-297）。
@@ -19,6 +19,8 @@ export function DifficultyStep({
   onConfirm,
   onCancel,
   onCustomize,
+  onDelete,
+  onExport,
 }: {
   kind: "mode" | "difficulty";
   modeIndex: number;
@@ -26,10 +28,35 @@ export function DifficultyStep({
   entries: DifficultyEntry[];
   onConfirm: (index: number) => void;
   onCancel: () => void;
-  onCustomize: () => void;
+  onCustomize?: (index: number) => void;
+  onDelete?: (preset: CustomPreset) => Promise<void>;
+  onExport?: (preset: CustomPreset) => Promise<void>;
 }) {
   const mode = kind === "mode";
   const [index, setIndex] = useState(mode ? modeIndex : presetIndex);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState("");
+  const custom = mode ? undefined : entries[index]?.custom;
+
+  const manage = async (action: "delete" | "export") => {
+    if (!custom || pending) return;
+    setPending(true);
+    setStatus("");
+    try {
+      if (action === "delete") {
+        await onDelete?.(custom);
+        setIndex(custom.Index);
+        setConfirmDelete(false);
+      } else {
+        await onExport?.(custom);
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPending(false);
+    }
+  };
 
   const art = mode ? `theme/Blizzard/${MODES[index]?.art}` : undefined;
   const title = mode ? MODES[index]?.name : entries[index]?.name;
@@ -45,16 +72,21 @@ export function DifficultyStep({
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
-          onCancel();
+          if (!pending && confirmDelete) setConfirmDelete(false);
+          else if (!pending) onCancel();
         }
       }}
     >
-      <HudFrame className="ss-setup__dialog-frame" title={mode ? "模式选择" : "难度选择"} meta={mode ? "MODE" : "DIFFICULTY"}>
+      <HudFrame className="ss-setup__dialog-frame ss-setup__dialog-frame--difficulty" title={mode ? "模式选择" : "难度选择"} meta={mode ? undefined : MODES[modeIndex].name}>
         <div className="ss-setup__dialog-body">
           <div className="ss-setup__choice">
             <div className="ss-setup__choice-list" role="listbox" aria-label={mode ? "游戏模式" : "难度等级"}>
               {rows.map((row, i) => (
-                <HudButton key={row.name + i} tone="row" role="option" aria-selected={i === index} selected={i === index} disabled={row.disabled} onClick={() => setIndex(i)}>
+                <HudButton key={row.name + i} tone="row" role="option" aria-selected={i === index} selected={i === index} disabled={pending || row.disabled} onClick={() => {
+                  setIndex(i);
+                  setConfirmDelete(false);
+                  setStatus("");
+                }}>
                   {row.disabled ? `${row.name}　（暂未开放）` : row.name}
                 </HudButton>
               ))}
@@ -82,19 +114,30 @@ export function DifficultyStep({
             </div>
           </div>
 
-          <div className="ss-setup__dialog-actions">
-            {!mode && (
-              <HudButton tone="action" block={false} onClick={onCustomize}>
-                自定义难度
-              </HudButton>
-            )}
-            <HudButton tone="hero" block={false} onClick={() => onConfirm(index)}>
-              确定
-            </HudButton>
-            <HudButton tone="action" block={false} onClick={onCancel}>
-              取消
-            </HudButton>
-          </div>
+          {status && <div role="alert" className="ss-setup-custom__status" data-error>{status}</div>}
+          {confirmDelete && custom ? (
+            <div className="ss-setup__dialog-actions">
+              <span className="ss-setup__confirm-copy">删除「{custom.Name}」？</span>
+              <HudButton tone="action" block={false} disabled={pending} onClick={() => void manage("delete")}>确认删除</HudButton>
+              <HudButton tone="action" block={false} disabled={pending} onClick={() => setConfirmDelete(false)}>返回</HudButton>
+            </div>
+          ) : (
+            <div className="ss-setup__dialog-actions">
+              {!mode && (
+                <HudButton tone="action" block={false} disabled={pending} onClick={() => onCustomize?.(index)}>
+                  自定义难度
+                </HudButton>
+              )}
+              {custom && (
+                <>
+                  <HudButton tone="action" block={false} disabled={pending} onClick={() => void manage("export")}>导出预设</HudButton>
+                  <HudButton tone="action" block={false} disabled={pending} onClick={() => setConfirmDelete(true)}>删除预设</HudButton>
+                </>
+              )}
+              <HudButton tone="hero" block={false} disabled={pending} onClick={() => onConfirm(index)}>确定</HudButton>
+              <HudButton tone="action" block={false} disabled={pending} onClick={onCancel}>取消</HudButton>
+            </div>
+          )}
         </div>
       </HudFrame>
     </div>

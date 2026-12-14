@@ -1,0 +1,158 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog><CRequirement id="SpireExperiment_SEHaveStukovGasBonuses">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountUpgradeSEStukovGasBonusesCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveCivilianLarvaSelectedOrSupplyNetwork">
+        <NodeArray index="Use" Link="SpireExperiment_OrCountUpgradeSECivilianLarvaSelectedCompleteOnlyCountUpgradeSEStukovSupplyNetworkCompleteOnly"/>
+        <NodeArray index="Show" Link="SpireExperiment_OrCountUpgradeSECivilianLarvaSelectedCompleteOnlyCountUpgradeSEStukovSupplyNetworkCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveStukovCursedGround">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_CountUpgradeSEStukovCursedGroundCompleteOnly"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountUpgradeSEStukovCursedGroundCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveStukovAutomatedRefinery">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_CountUpgradeSEStukovAutoRefineryCompleteOnly"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountUpgradeSEStukovAutoRefineryCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveStukovHostileTakeover">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountUpgradeSEStukovHostileTakeoverCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SECanUseGravitationnalTakeover">
+        <NodeArray index="Use" Link="SpireExperiment_CountBehaviorSECanUseGravitationnalTakeoverCompleteOnlyAtUnit1130255810"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveStukovLivingSiegeAndNotHostileTakeover">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_AndCountUpgradeSEStukovLivingSiegeCompleteOnlyNotCountUpgradeSEStukovHostileTakeoverCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveStukovLivingSiegeAndHostileTakeover">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_AndCountUpgradeSEStukovLivingSiegeCompleteOnlyCountUpgradeSEStukovHostileTakeoverCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveStukovInfestedHorde">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_CountUpgradeSEStukovInfestedHordeCompleteOnly"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountUpgradeSEStukovInfestedHordeCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SENotHaveStukovHostileTakeover">
+        <EditorCategories value="Race:Zerg,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_NotCountUpgradeSEStukovHostileTakeoverCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEInfestedWildCompoundBuilt">
+        <NodeArray index="Use" Link="SpireExperiment_LarvaOwnSpireExperiment_SEWildCompound"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedInfantryArmor1">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedInfantryArmorLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SECanCreateBroodlings">
+        <NodeArray index="Use" Link="SpireExperiment_LT1401972400CountBehaviorSEStoredBroodlingCompleteOnlyAtUnit5"/>
+        <NodeArray index="Show" Link="SpireExperiment_NotOrCountBehaviorSEMedivacSupportActiveCompleteOnlyAtUnitCountBehaviorSERavenSupportActiveCompleteOnlyAtUnitCountBehaviorSEScienceVesselSupportActiveCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEHaveCivilianLarvaSelected">
+        <NodeArray index="Use" Link="SpireExperiment_CountUpgradeSECivilianLarvaSelectedCompleteOnly"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountUpgradeSECivilianLarvaSelectedCompleteOnly"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEInfestedStarportBuilt">
+        <NodeArray index="Use" Link="SpireExperiment_LarvaUseStarport"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEInfestedFactoryBuilt">
+        <NodeArray index="Use" Link="SpireExperiment_LarvaUseFactory"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEInfestedBarracksBuilt">
+        <NodeArray index="Use" Link="SpireExperiment_LarvaUseBarracks"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEInfestedGhostHoldingFire">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountBehaviorSEInfestedGhostHoldFireBCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEInfestedGhostNotHoldingFire2">
+        <EditorCategories value="Race:Terran,TechType:Ability"/>
+        <NodeArray index="Show" Link="SpireExperiment_NotCountBehaviorSEInfestedGhostHoldFireBCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedShipWeapons3">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_Eq2179682107CountUpgradeSEInfestedShipWeaponsLevel2CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedShipWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedShipWeapons1">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedShipWeaponsLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedVehicleWeapons1">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedVehicleWeaponsLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedVehicleAndShipPlating1">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedVehicleAndShipArmorLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedInfantryArmor2">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_AndEq1392105686CountUpgradeSEInfestedInfantryArmorLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedInfantryArmorLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedInfantryArmor3">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_AndEq4262624430CountUpgradeSEInfestedInfantryArmorLevel2CompleteOnly1CountUnitSEArmoryCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedInfantryArmorLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedInfantryWeapons1">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedInfantryWeaponsLevel1QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedInfantryWeapons2">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_AndEq3725303839CountUpgradeSEInfestedInfantryWeaponsLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedInfantryWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedInfantryWeapons3">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_AndEq1158502902CountUpgradeSEInfestedInfantryWeaponsLevel2CompleteOnly1CountUnitSEArmoryCompleteOnlyTechTreeCheat"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedInfantryWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedVehicleAndShipPlating2">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_Eq502595886CountUpgradeSEInfestedVehicleAndShipArmorLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedVehicleAndShipArmorLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedVehicleAndShipPlating3">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_Eq3173514468CountUpgradeSEInfestedVehicleAndShipArmorLevel2CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedVehicleAndShipArmorLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedVehicleWeapons2">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_Eq526679699CountUpgradeSEInfestedVehicleWeaponsLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedVehicleWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedShipWeapons2">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_Eq526679699CountUpgradeSEInfestedShipWeaponsLevel1CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedShipWeaponsLevel2QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SELearnInfestedVehicleWeapons3">
+        <EditorCategories value="Race:Terran,TechType:Upgrade"/>
+        <NodeArray index="Use" Link="SpireExperiment_Eq2179682107CountUpgradeSEInfestedVehicleWeaponsLevel2CompleteOnly1"/>
+        <NodeArray index="Show" Link="SpireExperiment_EqCountUpgradeSEInfestedVehicleWeaponsLevel3QueuedOrBetter0"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEMedivacSupportIsActive">
+        <NodeArray index="Use" Link="SpireExperiment_CountBehaviorSEMedivacSupportActiveCompleteOnlyAtUnit"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountBehaviorSEMedivacSupportActiveCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SERavenSupportIsActive">
+        <NodeArray index="Use" Link="SpireExperiment_CountBehaviorSERavenSupportActiveCompleteOnlyAtUnit"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountBehaviorSERavenSupportActiveCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SEScienceVesselSupportIsActive">
+        <NodeArray index="Use" Link="SpireExperiment_CountBehaviorSEScienceVesselSupportActiveCompleteOnlyAtUnit"/>
+        <NodeArray index="Show" Link="SpireExperiment_CountBehaviorSEScienceVesselSupportActiveCompleteOnlyAtUnit"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_SESupportIsNotActive">
+        <NodeArray index="Use" Link="SpireExperiment_NotOrCountBehaviorSEMedivacSupportActiveCompleteOnlyAtUnitCountBehaviorSERavenSupportActiveCompleteOnlyAtUnitCountBehaviorSEScienceVesselSupportActiveCompleteOnlyAtUnit"/>
+        <NodeArray index="Show" Link="SpireExperiment_NotOrCountBehaviorSEMedivacSupportActiveCompleteOnlyAtUnitCountBehaviorSERavenSupportActiveCompleteOnlyAtUnitCountBehaviorSEScienceVesselSupportActiveCompleteOnlyAtUnit"/>
+    </CRequirement>
+    </Catalog>

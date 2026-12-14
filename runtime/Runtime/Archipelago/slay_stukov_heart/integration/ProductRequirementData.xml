@@ -1293,16 +1293,20 @@
         <NodeArray index="Show" Link="AP_SH_CerberusMercAvailable"/>
         <NodeArray index="Use" Link="AP_SH_ZergMercCompoundCerberusSelected_Not"/>
     </CRequirement>
+    <CRequirementOr id="SpireNestRecruitment">
+        <OperandArray index="0" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireOwnedMercenaryNests"/>
+    </CRequirementOr>
     <CRequirementAnd id="AP_SH_TheUndyingMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_TheUndying_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_TheUndyingMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_TheUndying_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1312,14 +1316,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_InfestedFirebatMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_InfestedFirebatMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedFirebat_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1329,14 +1333,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_RavagerMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_Ravager_Count"/>
         <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_RavagerMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_Ravager_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1346,14 +1350,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_InfestedGhostMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_InfestedGhostMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedGhost_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1363,14 +1367,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_EnthralledInfestorMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
         <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_EnthralledInfestorMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledInfestor_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1380,14 +1384,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_EnthralledMutaliskMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
         <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_EnthralledMutaliskMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_EnthralledMutalisk_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1397,14 +1401,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_InfestedColonistTransportNovaMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_InfestedColonistTransportNovaMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_InfestedColonistTransportNova_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1414,14 +1418,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_QueenMPMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_QueenMP_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundBroodWarSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_QueenMPMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_QueenMP_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1431,14 +1435,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_BrocktheHERCMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_BrocktheHERCMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_BrocktheHERC_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1448,14 +1452,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_AdrianMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_Adrian_Count"/>
         <OperandArray index="3" value="AP_SH_ZergMercCompoundCerberusSelected_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_AdrianMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_Adrian_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1465,14 +1469,14 @@
     </CRequirement>
     <CRequirementAnd id="AP_SH_ZaGaraMercTabVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_ZaGara_Count"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
     </CRequirementAnd>
     <CRequirementAnd id="AP_SH_ZaGaraMercTabUsable">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_ProductUnlock_ZaGara_Count"/>
         <Tooltip value=""/>
     </CRequirementAnd>
@@ -1487,7 +1491,7 @@
     </CRequirementOr>
     <CRequirementAnd id="AP_SH_InfestedEliteVisible">
         <OperandArray index="0" value="AP_SH_CountProductsEnabled"/>
-        <OperandArray index="1" value="AP_SH_CountExistingZergContracts"/>
+        <OperandArray index="1" value="SpireNestRecruitment"/>
         <OperandArray index="2" value="AP_SH_InfestedEliteOwned"/>
         <OperandArray index="3" value="AP_CountUpgradeZergMercCompoundInfestedSelectedCompleteOnly"/>
         <Tooltip value=""/>
@@ -1705,10 +1709,15 @@
         <CanBeSuppressed index="Use" value="0"/>
         <NodeArray index="Use" Link="AP_SH_CountUnitSIEngineeringBayCompleteOnlyTechTreeCheat"/>
     </CRequirement>
+    <CRequirementCountUnit id="AP_SH_CompletedInfestedBarracks">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SH_SIBarracks" State="CompleteOnly"/>
+        <Tooltip value="Unit/Name/AP_SH_SIBarracks"/>
+    </CRequirementCountUnit>
     <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build7">
         <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIInfestedBunker_Visible"/>
         <CanBeSuppressed index="Use" value="0"/>
-        <NodeArray index="Use" Link="CountUnitAlias_BarracksCompleteOnly789532539TechTreeCheat"/>
+        <NodeArray index="Use" Link="AP_SH_CompletedInfestedBarracks"/>
     </CRequirement>
     <CRequirement id="AP_SH_V6_Production_AP_SH_InfestedBuildSCV_Build9">
         <CanBeSuppressed index="Use" value="0"/>
@@ -1791,7 +1800,7 @@
     </CRequirement>
     <CRequirement id="AP_SH_V6_Production_AP_SH_ProductBarracksTrain_Train1">
         <NodeArray index="Show" Link="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
-        <NodeArray index="Use" Link=""/>
+        <NodeArray index="Use" Link="AP_SH_ProductUnlock_InfestedHERC_Visible"/>
     </CRequirement>
     <CRequirement id="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1">
         <NodeArray index="Show" Link="AP_SH_V6_Production_AP_SH_ProductFactoryTrain_Train1_NonStukov_Show"/>

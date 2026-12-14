@@ -231,7 +231,10 @@ bool APRG_SH_Tick_Func(bool testConds, bool runActions) {
             APRG_SH_TickHero(player, now);
             APRG_SH_TryScrap(player);
             APRG_SH_UpdatePromotion(player);
-            APRG_SH_ResearchGrants(player);
+            // Only legacy journeys send the in-mission research grant bit.
+            if ((g_aprgSHAbilityMask[player] & 65536) != 0) {
+                APRG_SH_ResearchGrants(player);
+            }
             APRG_SH_DiamondbackBonus(player);
         }
         player = player + 1;

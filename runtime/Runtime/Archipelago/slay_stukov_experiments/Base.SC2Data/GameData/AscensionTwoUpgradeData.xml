@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_SEStukovSlowTakeover">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovPlaguedBody">
+        <EffectArray Operation="Set" Reference="Behavior,SpireExperiment_SEPlagueController,Period" Value="0.500000"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_SEStukovPsionicBeacon">
+        <EditorCategories value="Race:Zerg,UpgradeType:Talents"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_SESpreadPlague,Range[0]" Value="1000"/>
+        <EffectArray Operation="Multiply" Reference="Abil,SpireExperiment_SESpreadPlague,Cost[0].Cooldown.TimeUse" Value="0.8"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_SEViralAscension,Range[0]" Value="1000"/>
+        <EffectArray Operation="Multiply" Reference="Abil,SpireExperiment_SEViralAscension,Cost[0].Cooldown.TimeUse" Value="0.8"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_SECorrosiveBlast,Range[0]" Value="1000"/>
+        <EffectArray Operation="Multiply" Reference="Abil,SpireExperiment_SECorrosiveBlast,Cost[0].Cooldown.TimeUse" Value="0.8"/>
+    </CUpgrade>
+</Catalog>

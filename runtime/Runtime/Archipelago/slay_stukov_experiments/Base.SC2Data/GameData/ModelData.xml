@@ -1,0 +1,342 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CModel id="SpireExperiment_SEInfestedSiegeTank4" parent="Unit" Race="Zerg">
+        <Model value="Assets\Textures\SpireStukovExperiments\InfestedSiegeTankImmortal.m3"/>
+        <RequiredAnims value="Assets\Units\Terran\SiegeTank_SwarmAnims\SiegeTank_SwarmAnims.m3a"/>
+        <RequiredAnims value="Assets\Units\Terran\SiegeTankEx2_VoidAnims\SiegeTankEx2_VoidAnims.m3a"/>
+        <Occlusion value="Show"/>
+        <PlanetPanelCamera value="Star2CameraMid08"/>
+        <Radius value="0.875000"/>
+        <ScaleMax value="0.800000,0.800000,0.800000"/>
+        <ScaleMin value="0.800000,0.800000,0.800000"/>
+        <SelectionRadius value="1.250000"/>
+        <ShadowRadius value="1.250000"/>
+        <SquibTypeDefault value="Metal"/>
+        <TechPurchaseCamera value="TechPurchaseSiegeTank"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="0.800000"/>
+        <TipabilityWidth value="0.400000"/>
+        <UnitGlossaryCamera value="Star2CameraMid08"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTankCoverDeath4" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedSiegeTank_CoverDeath\InfestedSiegeTank_CoverDeath.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTankDeath4" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedSiegeTank_Death\InfestedSiegeTank_Death.m3"/>
+        <LowQualityModel value="TerranLargeUnitDeathLow"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTankPortrait4" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\InfestedDiamondBack_Portrait\InfestedDiamondBack_Portrait.m3"/>
+        <FacialController value="LocalizedData\Facial\SiegeTankSiegedPortrait.fxa"/>
+        <Flags index="Facial" value="1"/>
+        <Image value="Assets\Textures\infesteddiamondbackportrait_static.dds"/>
+        <Lighting value="InfestedSiegeTankPortrait"/>
+        <PausedParticleSystemBehavior value="Automatic"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDamage4" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\FireImpact\FireImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDirectedDamage4" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\FireImpact\FireImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDirectedImpact4" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponImpactBuilding\SiegeTankWeaponImpactBuilding.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDirectedLaunch4" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponLaunch\SiegeTankWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackImpact4" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponImpact\SiegeTankWeaponImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackLaunch4" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponLaunch\SiegeTankWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_InfestedMarineDeath25" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedMarineDeath\InfestedMarineDeath.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Events>
+            <Anim value="Death,01"/>
+            <Name value="Infestor_InfestedTerran_Fall"/>
+            <Type value="Sound"/>
+            <Time value="0.300000"/>
+            <Payload value="Infestor_InfestedTerran_Fall"/>
+        </Events>
+        <Occlusion value="Show"/>
+        <VariationCount value="2"/>
+    </CModel>
+    <CModel id="SpireExperiment_InfestedMarineDeathAcid24" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedMarineDeathAcid\InfestedMarineDeathAcid.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Lighting value="InfestedMarineDeath"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_InfestedMarineDeathFire24" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedMarineDeathFire\InfestedMarineDeathFire.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Lighting value="InfestedMarineDeath"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_InfestedMarineDeathTimeout24" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedMarineDeath\InfestedMarineDeath.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Occlusion value="Show"/>
+        <VariationCount value="2"/>
+    </CModel>
+    <CModel id="SpireExperiment_InfestedTerranPortrait24" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\InfestedMarinePortrait\InfestedMarinePortrait.m3"/>
+        <FacialController value="LocalizedData\Facial\InfestedMarinePortrait.fxa"/>
+        <Image value="Assets\Textures\InfestedMarinePortrait_Static.dds"/>
+        <Lighting value="InfestedMarinePortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarak3" parent="Unit">
+        <Model value="Assets\Textures\SpireStukovExperiments\KarakAdept.m3"/>
+        <RequiredAnims value="Assets\Units\Critters\KarakMale_SwarmAnims\KarakMale_SwarmAnims.m3a"/>
+        <Events>
+            <Anim value="Stand,00"/>
+            <Name value="Karak_Yell"/>
+            <Type value="Sound"/>
+            <Time value="1.160000"/>
+            <Payload value="Evolutions_KarakCall_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Attack,00"/>
+            <Name value="Karak_Attack"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Evolutions_Karak_Attack"/>
+        </Events>
+        <Events>
+            <Anim value="Walk,00"/>
+            <Name value="Karak_FootSteps"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+            <Payload value="Karak_FoleyFootStep"/>
+        </Events>
+        <Events>
+            <Anim value="Walk,00"/>
+            <Name value="Karak_FootSteps"/>
+            <Type value="Sound"/>
+            <Time value="0.500000"/>
+            <Payload value="Karak_FoleyFootStep"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.140000"/>
+            <Payload value="Evolutions_KarakCall_Vox"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="Vox"/>
+            <Type value="Sound"/>
+            <Time value="0.140000"/>
+            <Payload value="Evolutions_KarakAttack"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="BodyFall"/>
+            <Type value="Sound"/>
+            <Time value="0.630000"/>
+            <Payload value="Karak_FoleyBodyFall"/>
+        </Events>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarakDeath3" parent="UnitDeath">
+        <Model value="Assets\Units\Critters\KarakMaleDeath\KarakMaleDeath.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <VariationCount value="2"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarakJumpLandDust4" parent="RaceImpactFX" Race="Other">
+        <Model value="Assets\Effects\Other\JumpLandDust\JumpLandDust.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedKarakPortrait3" parent="Portrait">
+        <Model value="Assets\Portraits\Critters\KarakPortrait\KarakPortrait.m3"/>
+        <Image value="Assets\Textures\KarakPortrait_Static.dds"/>
+        <Lighting value="KarakPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMarineAttackImpact22" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\MarineWeaponImpact\MarineWeaponImpact.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMarineAttackLaunch23" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\MarineWeaponLaunch\MarineWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMarineBunkerAttackLaunch22" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\MarineWeaponLaunch\MarineWeaponLaunch.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_LocustAttackImpact2" parent="ImpactFX">
+        <Model value="Assets\Effects\Zerg\SwarmHostSpawnMissileImpact\SwarmHostSpawnMissileImpact.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CModel>
+    <CModel id="SpireExperiment_LocustMP2" parent="LocustBase">
+        <Model value="Assets\Units\Zerg\SwarmHostSpawn\SwarmHostSpawn.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTank2" parent="Unit" Race="Zerg">
+        <Model value="Assets\Textures\SpireStukovExperiments\InfestedSiegeTankSwarmHost.m3"/>
+        <RequiredAnims value="Assets\Units\Terran\SiegeTank_SwarmAnims\SiegeTank_SwarmAnims.m3a"/>
+        <RequiredAnims value="Assets\Units\Terran\SiegeTankEx2_VoidAnims\SiegeTankEx2_VoidAnims.m3a"/>
+        <Occlusion value="Show"/>
+        <PlanetPanelCamera value="Star2CameraMid08"/>
+        <Radius value="0.875000"/>
+        <ScaleMax value="0.800000,0.800000,0.800000"/>
+        <ScaleMin value="0.800000,0.800000,0.800000"/>
+        <SelectionRadius value="1.250000"/>
+        <ShadowRadius value="1.250000"/>
+        <SquibTypeDefault value="Metal"/>
+        <TechPurchaseCamera value="TechPurchaseSiegeTank"/>
+        <Tipability value="0.750000"/>
+        <TipabilityLength value="0.800000"/>
+        <TipabilityWidth value="0.400000"/>
+        <UnitGlossaryCamera value="Star2CameraMid08"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTankCoverDeath2" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedSiegeTank_CoverDeath\InfestedSiegeTank_CoverDeath.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTankDeath2" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\InfestedSiegeTank_Death\InfestedSiegeTank_Death.m3"/>
+        <LowQualityModel value="TerranLargeUnitDeathLow"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedSiegeTankPortrait2" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\InfestedDiamondBack_Portrait\InfestedDiamondBack_Portrait.m3"/>
+        <FacialController value="LocalizedData\Facial\SiegeTankSiegedPortrait.fxa"/>
+        <Flags index="Facial" value="1"/>
+        <Image value="Assets\Textures\infesteddiamondbackportrait_static.dds"/>
+        <Lighting value="InfestedSiegeTankPortrait"/>
+        <PausedParticleSystemBehavior value="Automatic"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDamage2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\FireImpact\FireImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDirectedDamage2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\FireImpact\FireImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDirectedImpact2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponImpactBuilding\SiegeTankWeaponImpactBuilding.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackDirectedLaunch2" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponLaunch\SiegeTankWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackImpact2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponImpact\SiegeTankWeaponImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankSiegedAttackLaunch2" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\SiegeTankWeaponLaunch\SiegeTankWeaponLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SIInfestedMarine25" parent="Unit" Race="Zerg">
+        <Model value="Assets\Textures\SpireStukovExperiments\InfestedMarineZealot.m3"/>
+        <Lighting value="InfestedTerranCampaign"/>
+        <Occlusion value="Show"/>
+        <PlanetPanelCamera value="Star2CameraMid04"/>
+        <SquibTypeDefault value="Flesh"/>
+        <TechPurchaseCamera value="Star2CameraMid04"/>
+        <UnitGlossaryCamera value="Star2CameraMid04"/>
+        <AttachProps Id="Ref_Center" SquibType="Shield" RadiusShield="0.900000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SwarmHostSpawnDeath2" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\SwarmHostSpawnDeath\SwarmHostSpawnDeath.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SwarmHostSpawnDeathAcid2" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\SwarmHostSpawnDeathAcid\SwarmHostSpawnDeathAcid.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SwarmHostSpawnDeathFire2" parent="UnitDeath" Race="Zerg">
+        <Model value="Assets\Units\Zerg\SwarmHostSpawnDeathFire\SwarmHostSpawnDeathFire.m3"/>
+        <LowQualityModel value="ZergSmallUnitDeathLow"/>
+        <Occlusion value="Show"/>
+    </CModel>
+    <CModel id="SpireExperiment_SwarmHostSpawnPortrait2" parent="Portrait" Race="Zerg">
+        <Model value="Assets\Portraits\Zerg\SwarmHostSpawnPortrait\SwarmHostSpawnPortrait.m3"/>
+        <Image value="Assets\Textures\SwarmHostSpawnPortrait_Static.dds"/>
+        <Lighting value="SwarmHostSpawnPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_MercCompound2" parent="Building" Race="Terran">
+        <Model value="Assets\Textures\SpireStukovExperiments\WildCompound.m3"/>
+        <AttachProps Id="Ref_Center" SquibType="Shield" RadiusShield="2.500000"/>
+        <Radius value="1.500000"/>
+        <SelectionLayer value="2"/>
+        <SelectionRadius value="2.300000"/>
+        <ShadowRadius value="2.300000"/>
+        <SquibTypeDefault value="Metal"/>
+    </CModel>
+    <CModel id="SpireExperiment_MercCompoundDeath2" parent="BuildingDeath">
+        <Model value="Assets\Buildings\Terran\MercCompoundDeath\MercCompoundDeath.m3"/>
+        <LowQualityModel value="MercCompoundDeathLow"/>
+        <EditorCategories value="Race:Terran"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="TerranPreExplosionSmall"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+        </Events>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="TerranExplosionLarge"/>
+            <Type value="Sound"/>
+            <Time value="0.633000"/>
+        </Events>
+        <Events>
+            <Anim value="Death,01"/>
+            <Name value="TerranExplosionLarge"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+        </Events>
+        <Radius value="-1.000000"/>
+        <SelectionRadius value="0.000000"/>
+        <ShadowRadius value="0.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_MercCompoundPlacement2" parent="Placement" Race="Terran">
+        <Model value="Assets\Buildings\Terran\MercCompoundPlacement\MercCompoundPlacement.m3"/>
+        <LowQualityModel value="MercCompound"/>
+        <Lighting value="BlackMarket"/>
+    </CModel>
+    <CModel id="SpireExperiment_MercCompoundSplat2" parent="Splat">
+        <Model value="Assets\Splats\Splat_MercCompound\Splat_MercCompound.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankAttackLaunch4" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\TankWeaponLaunch\TankWeaponLaunch.m3"/>
+        <LowQualityModel value="SiegeTankAttackLaunchLow"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankAttackImpact4" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\TankWeaponImpact\TankWeaponImpact.m3"/>
+        <LowQualityModel value="SiegeTankAttackImpactLow"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankAttackLaunch2" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\TankWeaponLaunch\TankWeaponLaunch.m3"/>
+        <LowQualityModel value="SiegeTankAttackLaunchLow"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SESiegeTankAttackImpact2" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\TankWeaponImpact\TankWeaponImpact.m3"/>
+        <LowQualityModel value="SiegeTankAttackImpactLow"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_ShieldAbsorbImmortalViz2" parent="OneShotSpellFX">
+        <Model value="Assets\Effects\Protoss\DragoonForceShield\DragoonForceShield.m3"/>
+        <EditorCategories value="Race:Protoss"/>
+    </CModel>
+    <CModel id="SpireExperiment_LocustWeapon2" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\SwarmHostSpawnMissile\SwarmHostSpawnMissile.m3"/>
+        <EditorCategories value="Race:Zerg"/>
+    </CModel>
+    </Catalog>

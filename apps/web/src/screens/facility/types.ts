@@ -52,7 +52,6 @@ export interface BountyBoard {
  */
 export interface FacilityTabState {
   bounty: boolean;
-  culture: boolean;
 }
 
 /**

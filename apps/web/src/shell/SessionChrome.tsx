@@ -1,16 +1,17 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { latestOf, useFrames } from "../session/store";
+import { latestMengskPage, latestOf, useFrames } from "../session/store";
 import { Hud } from "../screens/route/Hud";
 import { useEffect } from "react";
 import { useAudio } from "../audio";
 import { openWiki } from "../screens/console/wiki";
+import { openConsole } from "../screens/console";
 
 /** 把 route 帧的 race 交给音频层（只认三个合法阵营，其余取值忽略）。 */
 function setRaceFromFrame(audio: ReturnType<typeof useAudio>, frame: unknown) {
   const race = (frame as { race?: unknown } | null)?.race;
   if (typeof race === "string" && ["terran", "zerg", "protoss"].includes(race)) audio.setRace(race);
 }
-import { JourneyDock } from "./dock";
+import { JourneyDock, stukovPanel } from "./dock";
 import { useJourneyMenu } from "./useJourneyMenu";
 import type { ScreenName } from "./frameRoutes";
 import { motion } from "../ui";
@@ -27,21 +28,17 @@ export function SessionChrome() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const state = useFrames();
-  const route = latestOf(state, "route");
-  const shop = latestOf(state, "shop");
+  const frame = latestOf(state, "route");
   // a09 严重 1：这三颗钮在回调缺失时是永久禁用的，基线里它们常驻可用（BridgeWindow.xaml:71-73）
   const audio = useAudio();
   // CommandDeck.cs:58-62 —— 按钮音按阵营换 key；不设就永远停在 terran（审计 a23 S3）
-  useEffect(() => setRaceFromFrame(audio, route), [audio, route]);
-  const match = /^\/session\/([^/]+)\/([^/]+)/.exec(pathname);
+  useEffect(() => setRaceFromFrame(audio, frame), [audio, frame]);
+  const match = /^\/session\/([^/]+)\/([^/]+)(?:\/([^/]+))?/.exec(pathname);
   const run = match?.[1] ?? "";
   const screen = (match?.[2] ?? "") as ScreenName;
   // 星图与事件屏自己渲染这两条，避免重复
-  const showChrome = !!run && !!route && screen !== "route" && screen !== "story";
-  const frame = screen === "shop" && route && shop && shop.seq > route.seq
-    ? { ...route, credits: shop.credits, creditFloor: shop.creditFloor }
-    : route;
-  const onConsole = () => navigate(`/session/${run}/console`);
+  const showChrome = !!run && !!frame && screen !== "route" && screen !== "story";
+  const onConsole = openConsole;
   const onSettings = () => navigate("/settings");
   const openMenu = useJourneyMenu({ journey: frame ?? undefined, onConsole, onSettings, shortcut: showChrome && screen !== "setup" });
   if (!showChrome || !frame) return null;
@@ -67,6 +64,8 @@ export function SessionChrome() {
         <JourneyDock
           frame={frame}
           screen={screen}
+          facilityPanel={screen === "facility" ? stukovPanel(match?.[3]) : undefined}
+          mengskTab={screen === "mengsk" ? latestMengskPage(state)?.tab : undefined}
           onNavigate={(target: string) => {
             if (target === "map") navigate(`/session/${run}/route`);
             else navigate(`/session/${run}/${target === "fiscal" ? "mengsk" : target}`);

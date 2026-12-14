@@ -88,6 +88,7 @@ class GearSourceReads(unittest.TestCase):
             self.assertEqual(self.rows(1), [('relic::commander_hyperion', [])])
             self.assertEqual(self.rows(2), [])
             self.held['relics'].clear()
+            invalidate(self.ctx)
             self.assertEqual(self.rows(1), [])
         self.catalog.assert_not_called()
 

@@ -1,0 +1,384 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CBehaviorBuff id="SpirePSObserverBoost">
+    <Name value="Slay/PotionName/2872"/>
+    <Tooltip value="Slay/PotionHelp/2872"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2872.dds"/>
+    <Modification MoveSpeedMultiplier="1.5">
+      <StateFlags index="Cloak" value="1"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="SpirePSStormReady">
+    <WhichUnit Value="Target"/>
+    <Compare value="Eq"/>
+    <Value value="0"/>
+    <Behavior value="SpirePSStormMark"/>
+  </CValidatorUnitCompareBehaviorCount>
+  <CBehaviorBuff id="SpirePSStormMark">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="0.46875"/>
+    <TimeScaleSource Value="Global"/>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="SpirePSStormMark">
+    <Behavior value="SpirePSStormMark"/>
+  </CEffectApplyBehavior>
+  <CEffectDamage id="SpirePSStormDamage" parent="AP_PsiStormDamageInitial">
+    <Kind value="Spell"/>
+    <Amount value="20"/>
+    <AttributeBonus index="Light" value="5"/>
+    <ArmorReduction value="0"/>
+  </CEffectDamage>
+  <CEffectSet id="SpirePSStormHit">
+    <ValidatorArray value="SpirePSStormReady"/>
+    <EffectArray value="SpirePSStormMark"/>
+    <EffectArray value="SpirePSStormDamage"/>
+  </CEffectSet>
+  <CEffectEnumArea id="SpirePSStormSearch" parent="AP_PsiStormSearch">
+    <AreaArray index="0" Radius="2" Effect="SpirePSStormHit"/>
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="SpirePSStorm">
+    <WhichLocation Value="TargetPoint"/>
+    <InitialEffect value="SpirePSStormSearch"/>
+    <PeriodCount value="5"/>
+    <PeriodicEffectArray value="SpirePSStormSearch"/>
+    <PeriodicPeriodArray value="0.5"/>
+    <ExpireDelay value="0.5"/>
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="SpirePSStormDelay1">
+    <WhichLocation Value="TargetPoint"/>
+    <PeriodCount value="1"/>
+    <PeriodicEffectArray value="SpirePSStorm"/>
+    <PeriodicPeriodArray value="1"/>
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="SpirePSStormDelay2">
+    <WhichLocation Value="TargetPoint"/>
+    <PeriodCount value="1"/>
+    <PeriodicEffectArray value="SpirePSStorm"/>
+    <PeriodicPeriodArray value="2"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpirePSStormVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="HighTemplarPsiStormModel"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <Scale value="1.7333"/>
+    <On Terms="Effect.SpirePSStorm.Start" Send="Create"/>
+    <On Terms="Effect.SpirePSStorm.Stop" Send="AnimBracketStop BSD"/>
+  </CActorModel>
+  <CActorSound id="SpirePSStormSound" parent="SoundContinuous">
+    <Sound value="HighTemplar_PsionicStormLaunch"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpirePSStorm.Start" Send="Create"/>
+    <On Terms="Effect.SpirePSStorm.Stop" Send="Destroy"/>
+  </CActorSound>
+  <CBehaviorBuff id="SpirePSStasisTarget" parent="AP_OracleStasisTrapTarget">
+    <Duration value="10"/>
+    <TimeScaleSource Value="Global"/>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="SpirePSStasisTarget" parent="AP_OracleStasisTrapActivateAB">
+    <Behavior value="SpirePSStasisTarget"/>
+  </CEffectApplyBehavior>
+  <CEffectEnumArea id="SpirePSStasisBurst">
+    <ImpactLocation Value="CasterUnit"/>
+    <SearchFilters value="-;Self,Player,Ally,Neutral,Structure,Missile,Item,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+    <AreaArray Radius="2.5" Effect="SpirePSStasisTarget"/>
+  </CEffectEnumArea>
+  <CActorSimple id="SpirePSStasisGlaze">
+    <Supporter Subject="_Selectable"/>
+    <On Terms="Behavior.SpirePSStasisTarget.On" Send="Create"/>
+    <On Terms="ActorCreation" Target="_Unit" Send="ModelMaterialApply AP_GlazeStasis"/>
+    <On Terms="Behavior.SpirePSStasisTarget.Off" Target="_Unit" Send="ModelMaterialRemove AP_GlazeStasis"/>
+    <On Terms="Behavior.SpirePSStasisTarget.Off" Send="Destroy"/>
+  </CActorSimple>
+  <CBehaviorBuff id="SpirePSStasisCloak">
+    <InfoFlags index="Hidden" value="1"/>
+    <Modification>
+      <StateFlags index="Cloak" value="1"/>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpirePSStasisSpent">
+    <InfoFlags index="Hidden" value="1"/>
+    <Duration value="0.5"/>
+    <ExpireEffect value="SuicideRemove"/>
+  </CBehaviorBuff>
+  <CUnit id="SpirePSStasisWard" parent="AP_OracleStasisTrap">
+    <AbilArray index="0" removed="1"/>
+    <AbilArray index="1" removed="1"/>
+    <AbilArray index="2" removed="1"/>
+    <BehaviorArray index="0" Link="SpirePSStasisCloak"/>
+  </CUnit>
+  <CActorUnit id="SpirePSStasisWard" parent="GenericUnitBase" unitName="SpirePSStasisWard">
+    <On Terms="ActorCreation" Send="Create AP_OracleStasisTrapRange"/>
+    <On Terms="ActorCreation" Send="$Birth PlayForever 0.000000 -1.000000 5.000000 AsDuration"/>
+    <On Terms="UnitBirth" Send="AnimClear Birth"/>
+    <On Terms="Effect.SpirePSStasisBurst.Start" Send="AnimPlay Work Death PlayForever"/>
+    <On Terms="Effect.SpirePSStasisBurst.Start" Send="Create Oracle_StasisTrap_Explode"/>
+    <Model value="OracleStasisTrap"/>
+    <BuildModel value="OracleStasisTrap"/>
+    <PlacementModel value="OracleStasisTrap"/>
+    <ModelFlags index="OutlineEmitter" value="1"/>
+    <DeathArray index="Normal" ModelLink="StasisTrapDeath" SoundLink="AP_Oracle_StasisTrap_Explode"/>
+    <DeathCustoms index="1" ModelLink="AP_ProtossSmallUnitDeathLow"/>
+    <PlacementActorModel value="AP_OracleStasisTrapPlacementModel"/>
+    <PlaceholderActorModel value="PlaceholderModelOracleStasisTrap"/>
+    <PortraitModel value="StasisWardPortrait"/>
+    <BarOffset value="40"/>
+    <BarWidth value="42"/>
+    <GroupIcon>
+      <Image value="Assets\Textures\wireframe-protoss-stasisward.dds"/>
+    </GroupIcon>
+    <HeroIcon value="Assets\Textures\btn-ability-protoss-oracle-stasisward.dds"/>
+    <LifeArmorIcon value="Assets\Textures\btn-armor-protoss-buildingplating.dds"/>
+    <SoundArray index="What" value="Oracle_StasisTrap_What"/>
+    <UnitIcon value="Assets\Textures\btn-ability-protoss-oracle-stasisward.dds"/>
+    <Wireframe>
+      <Image value="Assets\Textures\wireframe-protoss-stasisward.dds"/>
+    </Wireframe>
+    <WireframeShield>
+      <Image value="Assets\Textures\wireframe-protoss-stasisward-shield01.dds"/>
+      <Image value="Assets\Textures\wireframe-protoss-stasisward-shield02.dds"/>
+      <Image value="Assets\Textures\wireframe-protoss-stasisward-shield03.dds"/>
+    </WireframeShield>
+    <On Terms="Behavior.SpirePSWardLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CEffectEnumArea id="SpirePSWebSearch" parent="AP_CorsairMPDisruptionWebSearch">
+    <SearchFilters value="Ground;Self,Player,Ally,Neutral,Missile,Item,Dead,Hidden,Invulnerable"/>
+    <AreaArray index="0" Radius="2.5" Effect="AP_CorsairMPDisruptionWebSet"/>
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="SpirePSWeb" parent="AP_CorsairMPDisruptionWebCreatePersistent">
+    <WhichLocation Value="TargetPoint"/>
+    <InitialEffect value="SpirePSWebSearch"/>
+    <PeriodCount value="48"/>
+    <PeriodicEffectArray index="0" value="SpirePSWebSearch"/>
+  </CEffectCreatePersistent>
+  <CActorModel id="SpirePSWebVisual" parent="ModelAnimationStyleContinuous">
+    <Model value="AP_CorsairMPDisruptionWebImpact"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <Scale value="0.833333"/>
+    <On Terms="Effect.SpirePSWeb.Start" Send="Create"/>
+    <On Terms="Effect.SpirePSWeb.Stop" Send="AnimBracketStop BSD"/>
+  </CActorModel>
+  <CActorSound id="SpirePSWebLaunch" parent="SoundOneShot">
+    <Sound value="AP_CorsairMP_DisruptionWebLaunch"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpirePSWeb.Start" Send="Create"/>
+  </CActorSound>
+  <CActorSound id="SpirePSWebLoop" parent="SoundOneShot">
+    <Sound value="AP_CorsairMP_DisruptionWebLoop"/>
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow"/>
+    <On Terms="Effect.SpirePSWeb.Start" Send="Create"/>
+    <On Terms="Effect.SpirePSWeb.Stop" Send="Destroy"/>
+  </CActorSound>
+  <CBehaviorBuff id="SpirePSHardened">
+    <Name value="Slay/PotionName/2875"/>
+    <Tooltip value="Slay/PotionHelp/2875"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2875.dds"/>
+    <Duration value="8"/>
+    <TimeScaleSource Value="Global"/>
+    <DamageResponse Chance="1" Location="Defender" ClampMaximum="10">
+      <Kind index="Melee" value="1"/>
+      <Kind index="Ranged" value="1"/>
+      <Kind index="Spell" value="1"/>
+      <Kind index="Splash" value="1"/>
+      <Kind index="NoProc" value="1"/>
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpirePSHardened0" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened1" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened2" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened3" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened4" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened5" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened6" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened7" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened8" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened9" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened10" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened11" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened12" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened13" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened14" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened15" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened16" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened17" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened18" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened19" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened20" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened21" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened22" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened23" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened24" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened25" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened26" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened27" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened28" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened29" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened30" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened31" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened32" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened33" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened34" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened35" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened36" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened37" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened38" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened39" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened40" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened41" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened42" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened43" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened44" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened45" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened46" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened47" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened48" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened49" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened50" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened51" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened52" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened53" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened54" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened55" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened56" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened57" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened58" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened59" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened60" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened61" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened62" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened63" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened64" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened65" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened66" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened67" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened68" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened69" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened70" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened71" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened72" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened73" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened74" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened75" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened76" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened77" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened78" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened79" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened80" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened81" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened82" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened83" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened84" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened85" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened86" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened87" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened88" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened89" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened90" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened91" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened92" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened93" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened94" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened95" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened96" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened97" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened98" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened99" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened100" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened101" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened102" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened103" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened104" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened105" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened106" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened107" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened108" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened109" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened110" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened111" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened112" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened113" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened114" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened115" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened116" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened117" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened118" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened119" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened120" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened121" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened122" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened123" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened124" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened125" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened126" parent="SpirePSHardened"/>
+  <CBehaviorBuff id="SpirePSHardened127" parent="SpirePSHardened"/>
+  <CActorUnit id="AP_Observer">
+    <On Terms="Behavior.SpirePSObserverLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_PhotonCannon">
+    <On Terms="Behavior.SpirePSDefenseLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CActorUnit id="AP_ShieldBattery">
+    <On Terms="Behavior.SpirePSDefenseLife.On" Send="SetStatusBarOn 1 Duration"/>
+  </CActorUnit>
+  <CUpgrade id="SpireTacticalExtraProtossGroundWeapons" parent="AP_BaseProtossGroundWeapons">
+    <MaxLevel value="127"/>
+    <Name value="Slay/PotionName/2877"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraProtossGroundArmors" parent="AP_BaseProtossGroundArmors">
+    <MaxLevel value="127"/>
+    <Name value="Slay/PotionName/2877"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraProtossAirWeapons" parent="AP_BaseProtossAirWeapons">
+    <MaxLevel value="127"/>
+    <Name value="Slay/PotionName/2877"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraProtossAirArmors" parent="AP_BaseProtossAirArmors">
+    <MaxLevel value="127"/>
+    <Name value="Slay/PotionName/2877"/>
+  </CUpgrade>
+  <CUpgrade id="SpireTacticalExtraProtossShields" parent="AP_BaseProtossShields">
+    <MaxLevel value="127"/>
+    <Name value="Slay/PotionName/2877"/>
+  </CUpgrade>
+  <CActorSplat id="SpirePSStormCursor" parent="SpireTacticalCursorSplat">
+    <Model value="PsiStormCursorSplat"/>
+    <HostSiteOps Ops=""/>
+  </CActorSplat>
+  <CActorSplat id="SpirePSAreaCursor" parent="SpireTacticalCursorSplat">
+    <Model value="ProtossAOECursorSplat"/>
+    <HostSiteOps Ops=""/>
+  </CActorSplat>
+  <CActorSite id="SpirePSRadiusSite2">
+    <On Terms="ActorCreation" Send="Create SpirePSRadius2"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpirePSRadius2"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+  </CActorSite>
+  <CActorRange id="SpirePSRadius2" parent="SpireTacticalEvacRing">
+    <Host Subject="SpirePSRadiusSite2"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="2"/>
+  </CActorRange>
+  <CActorSite id="SpirePSRadiusSite25">
+    <On Terms="ActorCreation" Send="Create SpirePSRadius25"/>
+    <On Terms="ActorDestruction" Send="Destroy" Target="SpirePSRadius25"/>
+    <Flags index="SuppressSaveLoad" value="1"/>
+  </CActorSite>
+  <CActorRange id="SpirePSRadius25" parent="SpireTacticalEvacRing">
+    <Host Subject="SpirePSRadiusSite25"/>
+    <HostSiteOps Ops="SOpBasicCreatorFollow"/>
+    <Range value="2.5"/>
+  </CActorRange>
+  <CBehaviorBuff id="SpirePSObserverLife" parent="SpireTacticalLife">
+    <Duration value="30"/>
+    <Tooltip value="Slay/Tactical/ZergLifeHelp"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2872.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpirePSWardLife" parent="SpireTacticalLife">
+    <Duration value="60"/>
+    <Tooltip value="Slay/Tactical/ZergLifeHelp"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2874.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpirePSDefenseLife" parent="SpireTacticalLife">
+    <Duration value="60"/>
+    <Tooltip value="Slay/Tactical/ZergLifeHelp"/>
+    <InfoIcon value="Assets\Textures\slay-tactical-info-2879.dds"/>
+  </CBehaviorBuff>
+</Catalog>

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CActorModel id="SpireExperiment_SEEliteGuardBuff" parent="ModelAnimationStyleContinuous">
+    <On Terms="Behavior.SpireExperiment_SEEliteGuardRangedBuff.On" Send="Create"/>
+    <On Terms="Behavior.SpireExperiment_SEEliteGuardRangedBuff.Off" Send="Destroy"/>
+    <On Terms="Behavior.SpireExperiment_SEEliteGuardMeleeBuff.On" Send="Create"/>
+    <On Terms="Behavior.SpireExperiment_SEEliteGuardMeleeBuff.Off" Send="Destroy"/>
+    <Host Subject="_Unit"/>
+    <HostSiteOps Ops="SOpAttachCenter"/>
+    <AutoScaleFactor value="1.000000"/>
+    <On Terms="UnitDeath" Send="Destroy"/>
+    <Model value="SpireExperiment_SEEliteGuardBuff"/>
+  </CActorModel>
+  <CActorSound id="SpireExperiment_SEEliteGuardPromotionSound" parent="SoundOneShot">
+    <Sound value="Kerrigan_Mutate_On"/>
+    <On Terms="Behavior.SpireExperiment_SEEliteGuardMeleeBuff.On" Send="Create"/>
+    <On Terms="Behavior.SpireExperiment_SEEliteGuardRangedBuff.On" Send="Create"/>
+  </CActorSound>
+  <CActorRange id="SpireExperiment_SEEliteGuardRange" parent="RangeAbil" abil="SpireExperiment_SEEliteGuardPromotion"/>
+</Catalog>

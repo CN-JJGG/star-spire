@@ -120,12 +120,10 @@ export function ShelfScroll({
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || orientation !== "horizontal") return;
     const onWheel = (e: WheelEvent) => {
-      if (orientation === "horizontal") {
-        el.scrollLeft += e.deltaY || e.deltaX;
-        e.preventDefault();
-      }
+      el.scrollLeft += e.deltaY || e.deltaX;
+      e.preventDefault();
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);

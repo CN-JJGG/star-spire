@@ -4,6 +4,7 @@
  */
 
 import { EFFECT_NAMES, EVENT_NAMES, ICON_NAMES } from "../../data/asset-index";
+import { runtimeAssetPath, runtimeModArtPath } from "../paths";
 
 export type CommanderId = "raynor" | "kerrigan" | "artanis" | "mengsk" | "stukov" | "dehaka";
 
@@ -20,6 +21,7 @@ export interface CommanderLook {
 }
 
 const TITLES: Record<string, string> = {
+  abathur: "生物编辑器",
   dehaka: "原始进化腔",
   stukov: "斯托科夫进化腔",
   raynor: "佣兵事务所",
@@ -29,6 +31,7 @@ const TITLES: Record<string, string> = {
 };
 
 const OWNERS: Record<string, string> = {
+  abathur: "虫群进化大师 · 利维坦演化室",
   dehaka: "原始异虫 · 泽鲁斯演化系统",
   stukov: "被感染的元帅 · 亚历山大号生化实验室",
   mengsk: "泰伦帝国 · 克哈帝王御前指挥部",
@@ -38,6 +41,7 @@ const OWNERS: Record<string, string> = {
 };
 
 const ACCENTS: Record<string, string> = {
+  abathur: "#70E5B9",
   dehaka: "#9ACD32",
   stukov: "#6CEBC6",
   mengsk: "#F57A66",
@@ -52,6 +56,7 @@ const PREFIXES: Record<string, string> = {
   stukov: "infested",
   mengsk: "dominion",
   artanis: "protoss",
+  abathur: "swarm",
   dehaka: "zerg",
   raynor: "terran",
 };
@@ -80,6 +85,8 @@ export function rankColor(quality: number): string {
       return "#F5DEB3";
     case 6:
       return "#40E0D0";
+    case 9:
+      return "#80DBCB";
     case 7:
       return "#9ACD32";
     case 2:
@@ -106,6 +113,8 @@ export function rankName(quality: number): string {
       return "事件遗物";
     case 8:
       return "指挥官遗物";
+    case 9:
+      return "特殊";
     case 2:
       return "精良";
     case 3:
@@ -259,6 +268,8 @@ function artCandidate(name: string, prefer: "icons" | "effects"): ArtFile | null
 
 export function itemArt(icon: string | null): string {
   if (!icon) return "";
+  const explicitModPath = runtimeModArtPath(icon);
+  if (explicitModPath) return explicitModPath;
   const isUrl = icon.startsWith("http://") || icon.startsWith("https://") || icon.startsWith("//");
   const local = icon.replace(/\\/g, "/").split("/").filter(Boolean).join("/");
   const name = local.split("/").pop() ?? "";
@@ -268,6 +279,8 @@ export function itemArt(icon: string | null): string {
   if (hit) return "assets/" + hit.dir + "/" + hit.file;
   const event = name ? eventArt(name) : null;
   if (event) return event;
+  const runtimePath = runtimeAssetPath(local);
+  if (runtimePath) return runtimePath;
   // 索引里没有：照旧把缺前缀 / 外层路径归到 assets/，由 AssetImage 画占位并登记缺口
   const bare = isUrl ? "icons/" + name : local;
   if (bare.startsWith("assets/")) return bare;

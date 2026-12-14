@@ -38,7 +38,7 @@ MIME = {
     ".yaml": "text/yaml; charset=utf-8", ".yml": "text/yaml; charset=utf-8",
 }
 NO_STORE = {"Cache-Control": "no-store"}
-CACHEABLE = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".mp3", ".ogg", ".glb", ".woff2", ".ttf"}
+CACHEABLE = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".mp3", ".ogg", ".glb", ".woff2", ".ttf", ".otf"}
 
 
 def json_response(payload, status: int = 200) -> web.Response:
@@ -338,6 +338,38 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"ok": True})
 
     @api
+    async def stukov_lab_status(_: web.Request) -> web.Response:
+        return json_response({"unlocked": store.stukov_lab_unlocked()})
+
+    @api
+    async def stukov_lab_unlock(request: web.Request) -> web.Response:
+        data = await request.json()
+        if not isinstance(data, dict) or data.get("code") != "/stukov-experiments":
+            return error(400, "控制台指令无效。")
+        store.unlock_stukov_lab()
+        return json_response({"unlocked": True})
+
+    @api
+    async def abathur_lab(request: web.Request) -> web.Response:
+        if request.method == "GET":
+            return json_response(store.abathur_lab())
+        data = await request.json()
+        if not isinstance(data, dict):
+            return error(400, "无效的装配数据。")
+        if "code" in data:
+            if data["code"] != "/abathur-lab":
+                return error(400, "控制台指令无效。")
+            store.unlock_abathur()
+        else:
+            if not store.abathur_lab()["unlocked"]:
+                return error(403, "阿巴瑟尚未解锁。")
+            try:
+                store.save_abathur(data)
+            except ValueError as exc:
+                return error(400, str(exc))
+        return json_response(store.abathur_lab())
+
+    @api
     async def save_difficulty(request: web.Request) -> web.Response:
         data = difficulties.read_json(await difficulty_body(request))
         preset = difficulties.validate_preset(data)
@@ -358,6 +390,9 @@ def make_app(fixtures: bool = False) -> web.Application:
         if overwrite not in ("true", "false"):
             raise ValueError("overwrite 须为 true 或 false。")
         items = difficulties.decode(await difficulty_body(request))
+        mode = request.query.get("mode")
+        if mode is not None and (mode not in difficulties.MODES or any(item["Mode"] != mode for item in items)):
+            raise difficulties.InvalidFile("此文件含有其他模式的预设，请切换到对应模式后导入。")
         result = store.merge_difficulties(items, overwrite=overwrite == "true")
         if "conflicts" in result:
             return json_response({
@@ -367,6 +402,16 @@ def make_app(fixtures: bool = False) -> web.Application:
                 "conflicts": result["conflicts"],
             }, status=409)
         return json_response(result)
+
+    @api
+    async def delete_difficulty(request: web.Request) -> web.Response:
+        mode, name = request.query.get("mode"), request.query.get("name")
+        if mode not in difficulties.MODES or not name:
+            raise difficulties.InvalidFile("请选择要删除的自定义难度。")
+        items = store.delete_difficulty(mode, name)
+        if items is None:
+            return error(404, "未找到指定的自定义难度。", "DIFFICULTY_NOT_FOUND")
+        return json_response({"items": items})
 
     @api
     async def export_difficulties(request: web.Request) -> web.Response:
@@ -403,7 +448,12 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/install", install)
     app.router.add_get("/api/config/{file}", get_config)
     app.router.add_put("/api/config/{file}", put_config)
+    app.router.add_get("/api/experiments/stukov", stukov_lab_status)
+    app.router.add_post("/api/experiments/stukov", stukov_lab_unlock)
+    app.router.add_get("/api/experiments/abathur", abathur_lab)
+    app.router.add_post("/api/experiments/abathur", abathur_lab)
     app.router.add_put("/api/difficulties/preset", save_difficulty)
+    app.router.add_delete("/api/difficulties/preset", delete_difficulty)
     app.router.add_post("/api/difficulties/resolve", resolve_difficulty)
     app.router.add_post("/api/difficulties/import", import_difficulties)
     app.router.add_get("/api/difficulties/export", export_difficulties)
@@ -418,7 +468,9 @@ def make_app(fixtures: bool = False) -> web.Application:
     stage_aliases = asset_aliases(dist / "commander-stage")
     asset_fallback = (assets, asset_aliases(assets))
     runtime_prefix = os.path.normcase("Archipelago/slay_assets/")
-    runtime_aliases = {runtime_prefix + key: value for key, value in asset_fallback[1].items()}
+    bundled_assets = runtime / "Archipelago" / "slay_assets"
+    bundled_asset_fallback = (bundled_assets, asset_aliases(bundled_assets))
+    runtime_aliases = {runtime_prefix + key: value for key, value in bundled_asset_fallback[1].items()}
     theme = layout.theme_dir()
     theme_fallback = (theme, asset_aliases(theme))
     # Dist aliases refer to this package's Theme, including when SLAY_PORTABLE_ROOT is overridden.
@@ -445,9 +497,14 @@ def make_app(fixtures: bool = False) -> web.Application:
         stage, r.match_info["tail"], stage_local_fallback, (bundled_theme / "Commanders", stage_aliases)))
     # 运行时数据（3D 预览的 manifest 等）在 <root>/Runtime 下，基线用 runtime.Ap 直接读。
     # 不挂这条的话请求会掉进 SPA 回退拿到 index.html，前端 JSON.parse 抛 "Unexpected token '<'"。
-    app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(runtime, r.match_info["tail"], (assets, runtime_aliases)))
+    app.router.add_get("/Runtime/{tail:.*}", lambda r: serve(runtime, r.match_info["tail"], (bundled_assets, runtime_aliases)))
     # HomeMenu.cs:34 的版本号：根目录的 VERSION.txt（不经过 SPA 回退，否则拿到的是 index.html）
     app.router.add_get("/VERSION.txt", lambda r: serve(dist, "VERSION.txt"))
+    wiki = bundled_assets / "wiki"
+    wiki_aliases = {key.removeprefix(os.path.normcase("wiki/")): value
+                    for key, value in bundled_asset_fallback[1].items()
+                    if key.startswith(os.path.normcase("wiki/"))}
+    app.router.add_get("/assets/wiki/{tail:.*}", lambda r: serve(wiki, r.match_info["tail"], (bundled_assets, wiki_aliases)))
     app.router.add_get("/assets/{tail:.*}", lambda r: serve(assets, r.match_info["tail"], asset_fallback))
     # SPA 回退：前端 BrowserRouter 的深链（/session/x/route）交给 index.html。
     # /api、/static、/theme、/assets 的未知路径返回 404，不进入回退分支。

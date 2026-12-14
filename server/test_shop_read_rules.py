@@ -14,6 +14,26 @@ from slay_performance import invalidate, read_scope
 
 
 class RefreshReadRulesTest(unittest.TestCase):
+    def test_support_expiry_uses_mission_and_preserves_non_mission_rewards(self):
+        from slay_battle_supplies import expire
+        rules, ctx = Mock(), SimpleNamespace()
+        rules.node.side_effect = lambda _, mid: {55: {"layer": 4}, 56: {"layer": 5}}.get(mid)
+        old = {"55", "55:iou", "55:statue", "oldkey:55:sup", "ammo:55"}
+        keep = {"oldkey:56:sup", "ammo:56", "commander:hyperion:1", "mengsk_ev:2",
+                "other:55", "oldkey:bad:sup", "ammo:404"}
+        rewards = dict.fromkeys(old | keep, "tactical_2821")
+        ledger = {"stored_potions": rewards}
+        with (patch("slay_battle_supplies.stored", return_value=rewards),
+              patch("slay_expedition.records", return_value={"battle_supplies": ledger}),
+              patch("slay_gear_rules.expire_active_potions", return_value=False)):
+            expire(rules, ctx, 55)
+            self.assertEqual(set(rewards), old | keep)
+            expire(rules, ctx, 56)
+            expire(rules, ctx, 56)
+        self.assertEqual(set(rewards), keep)
+        self.assertEqual(set(ledger["history"]), old)
+        rules._persist_state.assert_called_once_with(ctx)
+
     def test_parent_family_uses_the_actual_owned_and_offered_set(self):
         rules = Mock(_balance_20261015=False, GOLDEN_GOOSE_MUTATIONS={}, EFFECT_DESCRIPTIONS={},
                      MERCENARY_BASE_UNIT_EQUIVALENTS={'Goliath': {'Spartan Company'}},

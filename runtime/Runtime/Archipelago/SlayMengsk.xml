@@ -122,6 +122,14 @@
         </InfoArray>
         <InfoArray index="1" SetOnGround="0" UseFilters="Worker;-" />
     </CAbilRally>
+    <CUpgrade id="APRogueIG_TrooperMengskDropTrain">
+        <EffectArray Operation="Set" Reference="Abil,APRogueIronNestTrain,InfoArray[Train2].Effect" Value="AP_DropTrainSet" />
+        <EffectArray Operation="Set" Reference="Abil,APRogueIronNestTrain,InfoArray[Train2].Location" Value="Rally" />
+        <EffectArray Operation="Subtract" Reference="Abil,APRogueIronNestTrain,InfoArray[Train2].Time" Value="2.3" />
+        <EffectArray Operation="Set" Reference="Abil,AP_BarracksTrain,InfoArray[Train9].Effect" Value="AP_DropTrainSet" />
+        <EffectArray Operation="Set" Reference="Abil,AP_BarracksTrain,InfoArray[Train9].Location" Value="Rally" />
+        <EffectArray Operation="Subtract" Reference="Abil,AP_BarracksTrain,InfoArray[Train9].Time" Value="2.3" />
+    </CUpgrade>
     <CAbilTrain id="APRogueIronNestTrain">
         <Alert value="TrainWorkerComplete" />
         <InfoArray index="Train1" Time="17">
@@ -141,7 +149,7 @@
         <EditorCategories value="Race:Terran" />
         <Options index="DisplayCooldown" value="1" />
         <DisplayAttackCount value="6" />
-        <TargetFilters value="Visible;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <TargetFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
         <AcquireFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
         <AcquireScanFilters value="Visible;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
         <MinScanRange value="0" />
@@ -254,16 +262,21 @@
         <PeriodicPeriodArray value="1.5" />
     </CEffectCreatePersistent>
     <CEffectEnumArea id="APRogueIronNestImpactSearch">
-        <SearchFilters value="-;Player,Ally,Missile,Stasis,Dead,Hidden,Invulnerable" />
+        <SearchFilters value="Enemy;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
         <AreaArray Radius="3" Effect="APRogueIronNestDamage" />
     </CEffectEnumArea>
     <CEffectDamage id="APRogueIronNestDamage" parent="DU_WEAP">
+        <ValidatorArray value="APRogueIronNestHostileTarget" />
         <EditorCategories value="Race:Zerg" />
         <Kind value="Splash" />
         <Amount value="100" />
         <ResponseFlags index="Acquire" value="0" />
         <SearchFlags index="CallForHelp" value="0" />
     </CEffectDamage>
+    <CValidatorUnitFilters id="APRogueIronNestHostileTarget">
+        <WhichUnit Value="Target" />
+        <Filters value="Enemy;Player,Ally,Neutral,Invulnerable,Dead,Stasis" />
+    </CValidatorUnitFilters>
     <CBehaviorVeterancy id="APRogueIronNestVeterancy">
         <EditorCategories value="Race:Terran,AbilityorEffectType:Units" />
         <VeterancyLevelArray>

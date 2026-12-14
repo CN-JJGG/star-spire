@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import lobbyJson from "../../data/lobby-catalog.json";
@@ -83,6 +84,8 @@ export function CommanderScreen({
   difficultyLabel,
   hint,
   canStart,
+  abathurUnlocked,
+  stukovUnlocked = false,
   busy,
   onSelect,
   onTab,
@@ -104,6 +107,8 @@ export function CommanderScreen({
   difficultyLabel: string;
   hint: string;
   canStart: boolean;
+  abathurUnlocked: boolean;
+  stukovUnlocked?: boolean;
   busy: boolean;
   onSelect: (o: Officer) => void;
   onTab: (t: SetupTab) => void;
@@ -119,7 +124,7 @@ export function CommanderScreen({
   const accent = ACCENT[officer?.Id ?? ""] ?? [92, 184, 255];
   const theme = accentOf(officer?.Id ?? "");
 
-  const preview = officer ? isPreviewOnly(officer.Id) : false;
+  const preview = officer ? isPreviewOnly(officer.Id, stukovUnlocked, abathurUnlocked) : false;
 
   // 舞台由常驻宿主渲染（首页预热、选人页复用）：这里只把占位节点的视口矩形和当前角色交给它。
   const stage = useCommanderStage();
@@ -158,7 +163,7 @@ export function CommanderScreen({
       window.clearTimeout(timer);
       stageSetRect(null);
     };
-  }, [stageSetRect]);
+  }, [stageSetRect, officerId]);
 
   /** 信息面板的高度跟着内容走；切页签时靠 CSS 过渡补间，而不是硬切。 */
   const sizer = useRef<HTMLDivElement>(null);
@@ -194,7 +199,8 @@ export function CommanderScreen({
         ref={placeholder}
         className="ss-setup__stage"
         style={{ left: stageLeft * scale, top: 0, width: (width - stageLeft) * scale, height: height * scale }}
-      />
+      >
+      </div>
 
       <div className="ss-setup__canvas" style={{ width, height, transform: `scale(${scale})` }}>
         <header className="ss-setup__bar">
@@ -220,16 +226,16 @@ export function CommanderScreen({
 
         {/* 名册与当前指挥官：钉在顶栏下面，切页签时不跟着信息面板上下移动 */}
         <div className="ss-setup__top" style={{ left: INSET, width: blockWidth }}>
-          <div className="ss-setup__hint">{stage?.failed ? "模型暂时无法播放。" : hint}</div>
+          <div className="ss-setup__hint">{stage?.failed ? "模型暂时无法播放。" : officerId === "abathur" ? (preview ? "实验体装配功能暂未开放" : "进入旅程后，从星图底栏打开生物编辑器") : hint}</div>
 
           <div className="ss-setup__roster" role="radiogroup" aria-label="指挥官">
             {officers.map((o) => (
-              <HudTooltip key={o.Id} content={selectionLabel(o)}>
+              <HudTooltip key={o.Id} content={selectionLabel(o, stukovUnlocked, abathurUnlocked)}>
                 <HudPortrait
                   src={`assets/commanders/${o.Id}_icon.png`}
-                  label={selectionLabel(o)}
+                  label={selectionLabel(o, stukovUnlocked, abathurUnlocked)}
                   selected={o.Id === officer?.Id}
-                  locked={isPreviewOnly(o.Id)}
+                  locked={isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked)}
                   accent={`rgb(${(ACCENT[o.Id] ?? accent).join(",")})`}
                   onClick={() => onSelect(o)}
                 />
@@ -309,7 +315,7 @@ function InfoTab({ officer, onTab }: { officer: Officer | undefined; onTab: (t: 
         <div className="ss-setup__bio-text">{bio?.[1] ?? ""}</div>
         <div className="ss-setup__bio-rule" />
         <div className="ss-setup__bio-sub">机制介绍</div>
-        <div className="ss-setup__bio-mechanics">{bio?.[2] ?? ""}</div>
+        <div className="ss-setup__bio-mechanics">{highlightDescription(bio?.[2] ?? "")}</div>
       </div>
     </div>
   );
@@ -318,7 +324,7 @@ function InfoTab({ officer, onTab }: { officer: Officer | undefined; onTab: (t: 
 /** 单族名（stukov 是双族，图标并排）。 */
 function raceIcon(id?: string) {
   if (!id) return "terran";
-  return ["raynor", "mengsk", "stukov"].includes(id) ? "terran" : ["kerrigan", "dehaka"].includes(id) ? "zerg" : "protoss";
+  return ["raynor", "mengsk", "stukov"].includes(id) ? "terran" : ["kerrigan", "dehaka", "abathur"].includes(id) ? "zerg" : "protoss";
 }
 
 /** 单位池 / 初始军备两页。 */
@@ -378,9 +384,11 @@ function MechanicBanner({ id, mechanic }: { id: string; mechanic: string }) {
   const subline =
     id === "dehaka"
       ? "使用军费购买商店中出现的原始单位。"
-      : match
-        ? "从最多 3 个未拥有的单位中选择 1 个。单位池集齐后，改选已拥有单位的关联科技。"
-        : mechanic.split("。").slice(1).join("。");
+      : id === "stukov"
+        ? "每次从最多 3 个未拥有的基础单位中选 1 个。" + mechanic.split("。").slice(1).join("。")
+        : match
+          ? "从最多 3 个未拥有的单位中选择 1 个。单位池集齐后，改选已拥有单位的关联科技。"
+          : mechanic.split("。").slice(1).join("。");
   return (
     <div className="ss-setup__banner">
       <span className="ss-setup__banner-rail" />

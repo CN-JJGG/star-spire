@@ -2421,7 +2421,7 @@ def _is_specific_upgrade_parent_type(type_name: str) -> bool:
 
 def load_archipelago_catalog(
 
-    ap_root: Path, races: set[str], allow_race_swap: bool,
+    ap_root: Path, races: set[str], allow_race_swap: bool, nova_campaign: bool = False,
 
 ) -> tuple[list[dict[str, Any]], list[str], dict[str, list[str]], list[str]]:
 
@@ -2461,7 +2461,10 @@ def load_archipelago_catalog(
 
     selected = {race_lookup[r] for r in races}
 
+    from worlds.sc2.mission_tables import nova_playable
     allowed_campaigns = set(DEFAULT_CAMPAIGNS)
+    if nova_campaign is True:
+        allowed_campaigns.add(SC2Campaign.NCO.campaign_name)
 
 
 
@@ -2473,7 +2476,7 @@ def load_archipelago_catalog(
 
             continue
 
-        if MissionFlag.NoBuild in mission.flags:
+        if not nova_playable(mission, nova_campaign) or MissionFlag.NoBuild in mission.flags:
 
             continue
 
@@ -5029,6 +5032,7 @@ def main() -> int:
 
 
     args.content_settings=json.loads(args.content_settings_json)
+    nova_campaign = args.content_settings.get("developer_nova_campaign") is True
     races = list(dict.fromkeys(args.races))
 
     run_seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 2**63 - 1)
@@ -5041,7 +5045,7 @@ def main() -> int:
 
         candidates, shop_candidates, unit_candidates_by_race, banned_items = load_archipelago_catalog(
 
-            ap_root, set(races), args.race_swap
+            ap_root, set(races), args.race_swap, nova_campaign
 
         )
 
@@ -5049,7 +5053,7 @@ def main() -> int:
         if commander_standard:args.layers=29
         if args.expedition:
             import slay_expedition
-            all_candidates, _, _, _ = load_archipelago_catalog(ap_root, {'terran', 'zerg', 'protoss'}, args.race_swap)
+            all_candidates, _, _, _ = load_archipelago_catalog(ap_root, {'terran', 'zerg', 'protoss'}, args.race_swap, nova_campaign)
             assigned = slay_expedition.generate(sys.modules[__name__], all_candidates, args, run_seed)
             args.layers = max(layer for layer,lane in assigned)
             edges = {pos: data['next_positions'] for pos, data in assigned.items()}
@@ -5141,6 +5145,10 @@ def main() -> int:
             # Off-filter slots are reserved as rooms; only native epilogue battles
             # are exempt from the player's local race filter.
             yaml_data['Starcraft 2']['selected_races'] = ['Terran', 'Zerg', 'Protoss']
+        if nova_campaign:
+            from worlds.sc2.mission_tables import SC2Campaign
+            options = yaml_data['Starcraft 2']
+            options['enabled_campaigns'] = [*options['enabled_campaigns'], SC2Campaign.NCO.campaign_name]
 
     except Exception as exc:
 

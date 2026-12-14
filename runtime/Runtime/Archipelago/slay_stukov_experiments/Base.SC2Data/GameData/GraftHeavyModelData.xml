@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog><CModel id="SpireExperiment_SEThor4" parent="ThorBase">
+        <Model value="Assets\Textures\SpireStukovExperiments\InfestedThorArchon.m3"/>
+        <AttachProps Id="Ref_Center" SquibType="Shield" RadiusShield="4.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDeath4" parent="ThorDeathBase">
+        <Model value="Assets\Units\Terran\ThorDeathEx1\ThorDeathEx1.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDeathLow4" parent="UnitDeath" Race="Terran">
+        <Model value="Assets\Effects\Terran\TerranLargeUnitDeath\TerranLargeUnitDeath_Low.m3"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="TerranExplosionLarge"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+        </Events>
+        <Flags index="TeenSafe" value="1"/>
+        <Lighting value="TerranLargeUnitDeathLow"/>
+        <SelectionRadius value="0.263000"/>
+        <ShadowRadius value="0.263000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDeathRagdoll4" parent="ThorDeathRagdollBase">
+        <Model value="Assets\Units\Terran\ThorDeathRagdoll\ThorDeathRagdoll.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDefensiveBuffTier2DummyAttackMissile" parent="MissileFX">
+        <Model value="Assets\Effects\Protoss\Alarak_SoulAbsorption_Missile\Alarak_SoulAbsorption_Missile.m3"/>
+        <EditorCategories value="Race:Protoss"/>
+        <Events>
+            <Anim value="Stand,00"/>
+            <Name value="Alarak_SoulSteal_Missile"/>
+            <Type value="Sound"/>
+            <Time value="0.009000"/>
+            <Payload value="Alarak_SoulSteal_Missile"/>
+        </Events>
+        <SelectionRadius value="0.333200"/>
+        <ShadowRadius value="0.333200"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThor2" parent="ThorBase">
+        <Model value="Assets\Textures\SpireStukovExperiments\InfestedThorUltralisk.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDeath2" parent="ThorDeathBase">
+        <Model value="Assets\Units\Terran\ThorDeathEx1\ThorDeathEx1.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDeathLow2" parent="UnitDeath" Race="Terran">
+        <Model value="Assets\Effects\Terran\TerranLargeUnitDeath\TerranLargeUnitDeath_Low.m3"/>
+        <Events>
+            <Anim value="Death,00"/>
+            <Name value="TerranExplosionLarge"/>
+            <Type value="Sound"/>
+            <Time value="0.010000"/>
+        </Events>
+        <Flags index="TeenSafe" value="1"/>
+        <Lighting value="TerranLargeUnitDeathLow"/>
+        <SelectionRadius value="0.263000"/>
+        <ShadowRadius value="0.263000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorDeathRagdoll2" parent="ThorDeathRagdollBase">
+        <Model value="Assets\Units\Terran\ThorDeathRagdoll\ThorDeathRagdoll.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorPortrait2" parent="ThorPortraitBase">
+        <Model value="Assets\Portraits\Zerg\InfestedGenericUnit_Portrait_Stukov\InfestedGenericUnit_Portrait_Stukov.m3"/>
+        <Image value="Assets\Textures\infectedgenericunit_portrait_static.dds"/>
+        <Lighting value="SCVPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorPortrait4" parent="ThorPortraitBase">
+        <Model value="Assets\Portraits\Zerg\InfestedGenericUnit_Portrait_Stukov\InfestedGenericUnit_Portrait_Stukov.m3"/>
+        <Image value="Assets\Textures\infectedgenericunit_portrait_static.dds"/>
+        <Lighting value="SCVPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_Marauder22" parent="MarauderBase">
+        <Model value="Assets\Textures\SpireStukovExperiments\InfestedHydraliskMarauder.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_MarauderAttackLaunch22" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\MarauderMissileLaunch\MarauderMissileLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_MarauderBaseAttackImpact22" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\MarauderBaseMissileImpact\MarauderBaseMissileImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_MarauderDeath22" parent="MarauderDeathBase">
+        <Model value="Assets\Units\Terran\MarauderDeathEx1\MarauderDeathEx1.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_MarauderDeathRagdoll22" parent="MarauderDeathRagdollBase">
+        <Model value="Assets\Units\Terran\MarauderDeathRagdoll\MarauderDeathRagdoll.m3"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEInfestedMarauderPortrait6" parent="MarauderPortraitBase">
+        <Model value="Assets\Portraits\Zerg\InfestedGenericUnit_Portrait_Stukov\InfestedGenericUnit_Portrait_Stukov.m3"/>
+        <Image value="Assets\Textures\infectedgenericunit_portrait_static.dds"/>
+        <Lighting value="SCVPortrait"/>
+    </CModel>
+    <CModel id="SpireExperiment_PunisherGrenadesLMWeapon23" parent="MissileFX">
+        <Model value="Assets\Effects\Zerg\Dakrun_ThornSpike_Missile\Dakrun_ThornSpike_Missile.m3"/>
+        <EditorCategories value="Race:Terran"/>
+        <Lighting value="PunisherGrenadesLMWeapon2"/>
+        <ScaleMax value="2.000000,2.000000,1.000000"/>
+        <ScaleMin value="2.000000,2.000000,1.000000"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorHandGunAttackImpact" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\ThorArmMissileImpact\ThorArmMissileImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorHandGunAttackLaunch" parent="LaunchFX">
+        <Model value="Assets\Effects\Terran\ThorArmMissileLaunch\ThorArmMissileLaunch.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    <CModel id="SpireExperiment_SEThorAAAttackImpactLance" parent="ImpactFX">
+        <Model value="Assets\Effects\Terran\ThorAirCannonImpact\ThorAirCannonImpact.m3"/>
+        <EditorCategories value="Race:Terran"/>
+    </CModel>
+    </Catalog>

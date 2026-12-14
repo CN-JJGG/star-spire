@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CEffectCreateUnit id="SpireExperiment_SESupplyNetworkDeepTunnelLeaveTumor">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichLocation Value="CasterPoint"/>
+        <SpawnUnit value="CreepTumorUsed"/>
+        <SpawnRange value="15"/>
+        <CreateFlags index="Placement" value="0"/>
+        <CreateFlags index="PlacementIgnoreBlockers" value="1"/>
+    </CEffectCreateUnit>
+    <CEffectTeleport id="SpireExperiment_SESupplyNetworkDeepTunnelPlacement">
+        <EditorCategories value="Race:Zerg"/>
+        <WhichUnit Value="Caster"/>
+        <ClearQueuedOrders value="0"/>
+        <TargetLocation Value="TargetPoint"/>
+        <TeleportFlags index="TestFog" value="0"/>
+        <MinDistance value="1"/>
+        <PlacementArc value="360"/>
+        <PlacementRange value="1.25"/>
+        <Range value="7"/>
+        <CanBeBlocked value="1"/>
+        <TeleportFlags index="TestCliff" value="0"/>
+    </CEffectTeleport>
+    <CEffectSet id="SpireExperiment_SESupplyNetworkDeepTunnel">
+        <TargetLocationType value="Point"/>
+        <ValidatorArray value="TargetPointIsCreep"/>
+        <EffectArray value="SpireExperiment_SESupplyNetworkDeepTunnelLeaveTumor"/>
+        <EffectArray value="SpireExperiment_SESupplyNetworkDeepTunnelPlacement"/>
+    </CEffectSet>
+</Catalog>

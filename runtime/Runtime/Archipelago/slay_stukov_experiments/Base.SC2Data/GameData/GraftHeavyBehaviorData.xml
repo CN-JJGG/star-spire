@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog><CBehaviorBuff id="SpireExperiment_PsiStorm5">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\btn-ability-protoss-psistorm.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <TimeScaleSource Value="Global"/>
+        <Duration value="0.6665"/>
+        <Period value="0.571"/>
+        <InitialEffect value="SpireExperiment_SEPsiStormDamageInitial5"/>
+        <PeriodicEffect value="SpireExperiment_SEPsiStormDamage5"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorDefensiveBuffTier1Debuff">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="TargetOnCreep"/>
+        <DisableValidatorArray value="TargetIsGround"/>
+        <Duration value="1"/>
+        <Modification MoveSpeedMultiplier="0.8">
+            <DamageDealtFraction index="Spell" value="-0.2"/>
+            <DamageDealtFraction index="Melee" value="-0.2"/>
+            <DamageDealtFraction index="Ranged" value="-0.2"/>
+            <DamageDealtFraction index="Splash" value="-0.2"/>
+            <DamageDealtFraction index="NoProc" value="-0.2"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorCreepSource id="SpireExperiment_SEThorDefensiveBuffTier1Creep">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Period value="0.75"/>
+        <Grown value="Footprint4x4CreepSourceGrown"/>
+        <DisableValidatorArray value="CasterLifeLT75Percent"/>
+        <DisableValidatorArray value="Pathable"/>
+        <Start value="Footprint4x4CreepSourceStart"/>
+        <Birth value="Footprint4x4CreepSourceStart"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorCreepSource>
+    <CBehaviorBuff id="SpireExperiment_SEThorDefensiveBuffTier3">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="SpireExperiment_CasterLifeLT25Percent"/>
+        <Modification LifeArmorMultiplier="2.5"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorOffensiveBuffTier1">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="SpireExperiment_CasterLifeGT25Percent"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorDefensiveBuffTier1">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterLifeLT75Percent"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="SpireExperiment_SEThorDefensiveBuffTier1DebuffSA"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorOffensiveBuffTier3">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterLifeGT75Percent"/>
+        <DamageResponse Handled="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoTAB" Location="Attacker">
+            <ExcludeEffectArray value="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoTDamage"/>
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorOffensiveBuffTier2">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterLifeGT50Percent"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoT">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="0.5"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="SpireExperiment_SEThorOffensiveBuffTier3DebuffDoTDamage"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorDefensiveBuffTier2">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisableValidatorArray value="CasterLifeLT50Percent"/>
+        <DamageResponse Handled="SpireExperiment_SEThorDefensiveBuffTier2AB" Location="Attacker">
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorDefensiveBuffTier2Debuff">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="0.75"/>
+        <DamageResponse Fatal="1" Handled="SpireExperiment_SEThorDefensiveBuffTier2Search">
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorOffensiveBuffTier1Stun">
+        <Alignment value="Negative"/>
+        <InfoIcon value="Assets\Textures\BTN-Upgrade-Zerg-BurrowCharge.dds"/>
+        <BehaviorCategories index="Stun" value="1"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Duration value="0.25"/>
+        <Modification>
+            <ModifyFlags index="SuppressTurning" value="1"/>
+            <StateFlags index="Stun" value="1"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEThorOffensiveBuffTier1HeroicSlow">
+        <Alignment value="Negative"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InfoIcon value="Assets\Textures\btn-ability-terran-ultrasonicpulse.dds"/>
+        <EditorCategories value="Race:Protoss,AbilityorEffectType:Units"/>
+        <Duration value="0.25"/>
+        <Modification MoveSpeedMultiplier="0.5" AttackSpeedMultiplier="0.5"/>
+    </CBehaviorBuff>
+</Catalog>

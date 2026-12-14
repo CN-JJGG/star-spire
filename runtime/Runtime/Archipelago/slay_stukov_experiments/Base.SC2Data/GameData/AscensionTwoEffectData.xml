@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CEffectLaunchMissile id="SpireExperiment_SESlowTakeoverLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SESlowTakeoverAB"/>
+        <AmmoUnit value="SpireExperiment_SESlowTakeoverWeapon"/>
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="SpireExperiment_SESlowTakeoverAB">
+        <EditorCategories value="Race:Zerg"/>
+        <Behavior value="SpireExperiment_SESlowTakeoverDebuff"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SESlowTakeoverDamage">
+        <EditorCategories value="Race:Zerg"/>
+        <Kind value="Spell"/>
+        <Amount value="2.5"/>
+        <ArmorReduction value="0"/>
+    </CEffectDamage>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlaguedBodyBuffControllerAB">
+        <ValidatorArray index="0" value="SpireExperiment_SENoPlaguedBodyBuffController"/>
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlaguedBodyBuffController"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="SpireExperiment_SEPlaguedBodyControllerPeriodicSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SEPlaguedBodyImpactSet"/>
+        <EffectArray value="SpireExperiment_SEPlaguedBodySpreadSA"/>
+        <ValidatorArray value="SpireExperiment_BodyOwnerHasAscension"/>
+    </CEffectSet>
+    <CEffectSet id="SpireExperiment_SEPlaguedBodyImpactSet">
+        <EditorCategories value=""/>
+        <EffectArray value="SpireExperiment_SEPlaguedBodyDiseaseAB"/>
+        <EffectArray value="SpireExperiment_SEPlaguedBodyFrenzyAB"/>
+        <EffectArray value="SpireExperiment_SEPlaguedBodyMutationAB"/>
+    </CEffectSet>
+    <CEffectEnumArea id="SpireExperiment_SEPlaguedBodySpreadSA">
+        <EditorCategories value=""/>
+        <SearchFilters value="-;Self,Neutral,Enemy,Structure,Missile,Dead,Hidden,Invulnerable"/>
+        <TargetSorts>
+            <SortArray value="TSRandom"/>
+        </TargetSorts>
+        <AreaArray MaxCount="2" Radius="5" Effect="SpireExperiment_SEPlaguedBodyBuffControllerAB"/>
+    </CEffectEnumArea>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlaguedBodyDiseaseAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfDisease"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlaguedBodyFrenzyAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfFrenzy"/>
+    </CEffectApplyBehavior>
+    <CEffectApplyBehavior id="SpireExperiment_SEPlaguedBodyMutationAB">
+        <EditorCategories value=""/>
+        <Behavior value="SpireExperiment_SEPlagueOfMutation"/>
+    </CEffectApplyBehavior>
+    <CEffectSet id="SpireExperiment_ConversionMark"/>
+</Catalog>

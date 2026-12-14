@@ -4,7 +4,9 @@
  * 颜色与尺寸全部来自 styles/commander.css 的 --ck-* 令牌与 ck-* 类。
  */
 import type { CSSProperties, ReactNode } from "react";
+import { CommanderModel, commanderModelStill } from "../../stage3d/CommanderModel";
 import { AssetImage } from "../AssetImage";
+import { pub } from "../paths";
 
 const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
 
@@ -35,22 +37,30 @@ export function ArtBackdrop({
   );
 }
 
-/** 指挥官全身立绘：背后一团主题色辉光，脚部渐隐融进背景。 */
+/** 指挥官模型，保留现有主题背景辉光。 */
 export function CommanderArt({
   id,
   height = 420,
   className,
   style,
+  stillOnly = false,
+  bust = false,
 }: {
   id: string;
   height?: number | string;
   className?: string;
   style?: CSSProperties;
+  stillOnly?: boolean;
+  bust?: boolean;
 }) {
+  const still = commanderModelStill(id, bust ? "bust" : "full");
+  const fallback = still
+    ? <img src={pub(still)} className="ck-model-still" alt="" decoding="async" />
+    : <AssetImage path={"assets/commanders/" + id + ".png"} fit="contain" className="ck-model-still" />;
   return (
-    <div className={"ck-art" + (className ? " " + className : "")} style={{ height, ...(style ?? {}) }} aria-hidden>
+    <div className={"ck-art" + (className ? " " + className : "")} data-bust={bust || undefined} style={{ height, ...(style ?? {}) }} aria-hidden>
       <span className="ck-art-glow" />
-      <AssetImage path={"assets/commanders/" + id + ".png"} fit="contain" className="ck-art-img" />
+      {stillOnly ? fallback : <CommanderModel key={id} id={id} fallback={fallback} bust={bust} />}
     </div>
   );
 }

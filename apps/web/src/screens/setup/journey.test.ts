@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { PRESETS } from "./data";
-import { playerName, setupRequest, type JourneyForm } from "./journey";
+import { difficultyList, playerName, selectedDifficulty, setupRequest, type CustomPreset, type JourneyForm } from "./journey";
 
 /** 一份不带玩家名的最小表单；每条用例只改自己关心的字段。 */
 const form: JourneyForm = { name: "", seed: "", mode: "adventure", preset: 0, player: "", avatar: null, customs: [] };
+
+it("restores a named preset in its own mode and falls back to its base if removed", () => {
+  const standard: CustomPreset = { Name: "同名", Index: 3, Mode: "adventure", Data: { difficulty: "hard", minimum_mutators: 4 } };
+  const expedition: CustomPreset = { Name: "同名", Index: 4, Mode: "expedition", Data: { difficulty: "brutal", act_mutations_1: 0 } };
+  const customs = [standard, expedition];
+  const entries = difficultyList(PRESETS, customs, "adventure");
+  const index = selectedDifficulty(entries, { index: standard.Index, name: standard.Name });
+  expect(entries[index].custom).toBe(standard);
+  expect(setupRequest("raynor", { ...form, customs, preset: index }, PRESETS).custom).toEqual(standard.Data);
+  expect(selectedDifficulty(difficultyList(PRESETS, [expedition], "adventure"), { index: 3, name: "同名" })).toBe(3);
+});
 
 describe("playerName", () => {
   it("留空时用当前指挥官的名字", () => {

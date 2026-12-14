@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAbilEffectTarget id="SpireExperiment_SECorrosiveBlast">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Effect index="0" value="SpireExperiment_SECorrosiveBlastLM"/>
+        <Cost>
+            <Cooldown TimeUse="10"/>
+        </Cost>
+        <TargetFilters value="Visible;Self,Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="12"/>
+        <Arc value="360"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireExperiment_SEDevastatingShot" Requirements="SpireExperiment_SEHaveStukovCorrosiveShot"/>
+        <Flags value="1" index="AutoCast"/>
+        <Flags value="1" index="AutoCastOn"/>
+        <AutoCastAcquireLevel value="Defensive"/>
+        <AutoCastRange value="10"/>
+        <AutoCastFilters value="Visible;Self,Player,Ally,Neutral,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable"/>
+    </CAbilEffectTarget>
+</Catalog>

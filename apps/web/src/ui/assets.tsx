@@ -15,8 +15,10 @@ export function itemArt(icon: string | null | undefined): string {
   const path = icon.replace(/\\/g, "/");
   const name = path.slice(path.lastIndexOf("/") + 1);
   // mod 目录里的图不在图集索引里，保留原来的 /Runtime 静态路由
-  const mod = /^(?:\.\.\/)+(slay_[^/]+)\//.exec(path);
-  if (mod) return `Runtime/Archipelago/${mod[1]}/${/\/effects\//.test(path) ? "effects" : "icons"}/${name}`;
+  const mod = /^(?:\.\.\/)+(slay_[^/]+)\/(.*)$/.exec(path);
+  if (mod && !/^(?:icons|effects)\//.test(mod[2])) {
+    return `Runtime/Archipelago/${mod[1]}/icons/${name}`;
+  }
   // 其余交给指挥官页同一份索引解析（缺阵营段的 btn-unit-marine 等）
   return resolveIcon(path);
 }

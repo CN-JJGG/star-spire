@@ -7,8 +7,19 @@ import {coopLamps} from './coop-rig.js';
 import {coopSurface} from './coop-surface.js';
 import {attachBounce,attachModelAO} from './model-lighting.js';
 import {fitCamera} from './fit-camera.js';
-const commanders=new Set(['raynor','kerrigan','artanis','mengsk','stukov','dehaka']);
-const order=['raynor','kerrigan','artanis','mengsk','stukov','dehaka'];
+const commanders=new Set(['raynor','kerrigan','artanis','mengsk','stukov','dehaka','abathur']);
+const order=['raynor','kerrigan','artanis','mengsk','stukov','dehaka','abathur'];
+// Center and width on the reference 192px square full-body frame, in pixels.
+// Headwear, armor and wing tips can extend past the tighter cuts.
+const portraits={
+    abathur: {avatar:[86,69,78], bust:[90,78,120]},
+    raynor:  {avatar:[90,42,62], bust:[96,60,113]},
+    kerrigan:{avatar:[83,74,53], bust:[89,85,99]},
+    artanis: {avatar:[96,59,85], bust:[96,69,112]},
+    mengsk:  {avatar:[94,36,53], bust:[96,55,98]},
+    stukov:  {avatar:[83,40,57], bust:[93,56,106]},
+    dehaka:  {avatar:[80,53,81], bust:[88,72,114]},
+};
 
 async function fetchFile(path, signal) {
     const response = await fetch(new URL(path,import.meta.url),{signal});
@@ -16,10 +27,12 @@ async function fetchFile(path, signal) {
     return response;
 }
 
-async function loadActor(id, signal, renderer, framing, yieldPreload) {
+async function loadActor(id, signal, renderer, framing, yieldPreload, compact) {
     const [meta, skin, settings, frame, ao] = await Promise.all([
         fetchFile(id+'.json',signal).then(r=>r.json()),
-        fetchFile(id+'.skin.gz',signal).then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+        fetchFile(id+'.skin.gz',signal).then(r=>r.headers.get('content-encoding')?.includes('gzip')
+            ? r.arrayBuffer() // Vite marks .gz as HTTP encoding, so the browser already decodes it.
+            : new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
         fetchFile(id+'.materials.json',signal).then(r=>r.json()),
         framing,
         id==='dehaka' ? null : fetchFile('bake/model-ao-'+id+'.bin',signal).then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b))
@@ -140,6 +153,8 @@ async function loadActor(id, signal, renderer, framing, yieldPreload) {
         if(offset!==skin.byteLength)throw Error('模型数据长度错误');
         const updateEmitters=[];
         for(const emitter of settings.particles||[]){
+            // Lobby fog overwhelms the transparent, close-cropped portraits.
+            if(compact && id==='abathur')continue;
             updateEmitters.push(await attachParticles(emitter,bones[emitter.bone],root,texture,geometry,materials));
         }
         function pose(t){
@@ -162,19 +177,19 @@ async function loadActor(id, signal, renderer, framing, yieldPreload) {
     }catch(e){dispose();throw e;}
 }
 
-export function start(canvas,host) {
-    const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+export function start(canvas,host,{compact=false}={}) {
+    const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:compact?'low-power':'high-performance'});
     renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
     const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,.02,15);
     const cycle=new AbortController();
     const framing=fetchFile('framing.json',cycle.signal).then(r=>r.json());framing.catch(()=>{});
-    const warpAssets=loadWarp().catch(error=>{console.warn(error);return null;});
+    const warpAssets=compact?null:loadWarp().catch(error=>{console.warn(error);return null;});
     const cache=new Map(),warpEffects=new Set();
     let generation=0,released=false,queued=false,pumping=false,queue=[],target=null;
     let firstPreload=true;
     const pendingSelections=new Set();
-    let warp,active,latest,moving=true,raf=0,elapsed=0,lastTime=0,frameLimit=60,nextFrameTime=0;
+    let warp,active,latest,moving=!compact,raf=0,elapsed=0,lastTime=0,frameLimit=compact?24:60,nextFrameTime=0;
     function frame(now){
         raf=0;if(!active)return;
         if(moving && now+0.25<nextFrameTime){raf=requestAnimationFrame(frame);return;}
@@ -190,7 +205,7 @@ export function start(canvas,host) {
     function redraw(){
         cancelAnimationFrame(raf);lastTime=0;nextFrameTime=0;frame(performance.now());
     }
-    let leftPadding=0;
+    let leftPadding=0,portrait=null;
     function frameShot(shot,w,h){
         camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(shot.fov/2))*9/16));
         camera.near=shot.near;camera.far=shot.far;
@@ -202,10 +217,23 @@ export function start(canvas,host) {
     }
     function resize(){
         const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-        const ratio=Math.min(2,window.devicePixelRatio,Math.sqrt(3600000/(w*h)));
+        const ratio=compact
+            ? Math.min(1.25,window.devicePixelRatio,Math.sqrt(540000/(w*h)))
+            : Math.min(2,window.devicePixelRatio,Math.sqrt(3600000/(w*h)));
         if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
         renderer.setSize(w,h,false);
-        if(active)frameShot(active.shot,w,h);
+        if(active){
+            if(compact){
+                const crop=portraits[active.id][portrait];
+                fitCamera(camera,active.shot,active.bounds,crop?1:w/h);
+                if(crop){
+                    const [cx,cy,size]=crop;
+                    const width=w>=h?size:size*w/h;
+                    const height=w>=h?size*h/w:size;
+                    camera.setViewOffset(192,192,cx-width/2,cy-height/2,width,height);
+                }
+            }else frameShot(active.shot,w,h);
+        }
         redraw();
     }
     const observer=new ResizeObserver(resize);observer.observe(canvas);
@@ -247,10 +275,10 @@ export function start(canvas,host) {
         entry.promise=(async()=>{
             try{
                 const yieldPreload=background?()=>latest?.id===id?undefined:wait(0):null;
-                const actor=await loadActor(id,cycle.signal,renderer,framing,yieldPreload);
+                const actor=await loadActor(id,cycle.signal,renderer,framing,yieldPreload,compact);
                 if(background&&latest?.id!==id)await idle();
                 if(gen!==generation||released){actor.dispose();throw Error('舞台已释放');}
-                await warm(actor);
+                if(!compact)await warm(actor);
                 if(gen!==generation||released){actor.dispose();throw Error('舞台已释放');}
                 entry.actor=actor;entry.state='warm';
                 host?.postMessage({type:'warmed',id});
@@ -303,7 +331,7 @@ export function start(canvas,host) {
             if(warp){scene.remove(warp.group);warp=null;}
             if(active)scene.remove(active.group,active.lightGroup);
             warp=effect?.(id);if(warp){warpEffects.add(warp);scene.add(warp.group);}
-            active=next;elapsed=moving?0:Math.max(warp?.end||0,active.settledTime);
+            active=next;elapsed=moving&&!compact?0:Math.max(warp?.end||0,active.settledTime);
             scene.add(active.group,active.lightGroup);resize();
             const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
             host?.postMessage({type:'loaded',request,id,renderer:info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)});
@@ -357,6 +385,9 @@ export function start(canvas,host) {
         if(data.type==='preload' && Array.isArray(data.ids))preload(data.ids);
         if(data.type==='release')release();
         if(data.type==='viewport' && Number.isFinite(data.leftPadding)){leftPadding=data.leftPadding;resize();}
+        if(compact && data.type==='portrait' && (data.value==='avatar' || data.value==='bust')){
+            portrait=data.value;resize();
+        }
         if(data.type==='fps' && Number.isFinite(data.value)){frameLimit=Math.max(1,data.value||60);nextFrameTime=0;}
         if(data.type==='motion' && typeof data.value==='boolean'){moving=data.value;if(!moving && active && warp && elapsed<warp.actorStart)elapsed=warp.end;redraw();}
     }

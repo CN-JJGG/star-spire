@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_GraftMarauderHydralisk">
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_hydralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Name" Value="Unit/Name/SpireExperiment_SEInfestedMarauderHydralisk"/>
+        <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedMarauder,Tooltip" Value="Button/Tooltip/SpireExperiment_TrainMarauderHydralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train5].Unit[0]" Value="SpireExperiment_SEInfestedMarauderHydralisk"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_GraftMarauderHydraliskCount">
+        <Count Link="SpireExperiment_GraftMarauderHydralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ShowMarauderGraft">
+        <NodeArray index="Show" Link="SpireExperiment_GraftMarauderHydraliskCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_TrainMarauderHydralisk" parent="AP_SH_SpawnInfestedMarauder">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMarauderHydralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainMarauderHydralisk"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-marauder_hydralisk.dds"/>
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarauder"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_GraftThorArchon">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_archon.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Name" Value="Unit/Name/SpireExperiment_SEInfestedThorArchon"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Tooltip" Value="Button/Tooltip/SpireExperiment_MorphThorArchon"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train2].Unit[0]" Value="SpireExperiment_SEInfestedThorArchon"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_GraftThorArchonCount">
+        <Count Link="SpireExperiment_GraftThorArchon" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ShowThorArchon">
+        <NodeArray index="Show" Link="SpireExperiment_GraftThorArchonCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_MorphThorArchon" parent="AP_SH_ProductTrain_InfestedThor">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedThorArchon"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_MorphThorArchon"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_archon.dds"/>
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+    </CButton>
+    <CUpgrade id="SpireExperiment_GraftThorUltralisk">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_ultralisk.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Name" Value="Unit/Name/SpireExperiment_SEInfestedThorUltralisk"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryThor,Tooltip" Value="Button/Tooltip/SpireExperiment_MorphThorUltralisk"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train2].Unit[0]" Value="SpireExperiment_SEInfestedThorUltralisk"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_GraftThorUltraliskCount">
+        <Count Link="SpireExperiment_GraftThorUltralisk" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_ShowThorUltralisk">
+        <NodeArray index="Show" Link="SpireExperiment_GraftThorUltraliskCount"/>
+    </CRequirement>
+    <CButton id="SpireExperiment_MorphThorUltralisk" parent="AP_SH_ProductTrain_InfestedThor">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedThorUltralisk"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_MorphThorUltralisk"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-unit-infested-thor_ultralisk.dds"/>
+        <HotkeyAlias value="AP_SH_ProductTrain_InfestedThor"/>
+    </CButton>
+    <CRequirementOr id="SpireExperiment_ThorGraftCount">
+        <OperandArray index="0" value="SpireExperiment_GraftThorArchonCount"/>
+        <OperandArray index="1" value="SpireExperiment_GraftThorUltraliskCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_NoMarauderGraft">
+        <OperandArray index="0" value="SpireExperiment_GraftMarauderHydraliskCount"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_DefaultMarauder">
+        <NodeArray index="Show" Link="SpireExperiment_NoMarauderGraft"/>
+    </CRequirement>
+    <CRequirementNot id="SpireExperiment_NoThorGraft">
+        <OperandArray index="0" value="SpireExperiment_ThorGraftCount"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_DefaultThor">
+        <NodeArray index="Show" Link="SpireExperiment_NoThorGraft"/>
+    </CRequirement>
+</Catalog>

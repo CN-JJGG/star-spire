@@ -7,7 +7,7 @@ import { useFrames } from "../../session/store";
 import { HudButton } from "../../ui";
 import { Input } from "../../ui/monohud";
 import { overlay, type OverlayHandle } from "../../ui/overlay";
-import { gesture } from "../settings/display";
+import { gesture, useDisplay } from "../settings/display";
 import { openCommandHelp } from "./help";
 
 /**
@@ -68,7 +68,7 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
   const { console: storeLines, consoleCount } = useFrames();
   const [lines, setLines] = useState<string[]>([]);
   const [input, setInput] = useState("");
-  const [hotkey, setHotkey] = useState("f10");
+  const hotkey = useDisplay().keys.console_hotkey;
   const seen = useRef(0);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -81,25 +81,12 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
     field.current?.focus();
   }, []);
 
-  /** OptionsDialog.cs:172 要按当前绑定判 console_hotkey（DisplayOptions.cs:17 默认为 f10） */
-  useEffect(() => {
-    let alive = true;
-    void api
-      .config("slay_display")
-      .then((config) => {
-        const value = config.console_hotkey;
-        if (alive && typeof value === "string") setHotkey(value.toLowerCase());
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   /** OptionsDialog.cs:172 —— Esc（浮窗栈负责，OverlayPanel.cs:61-66）或控制台快捷键关窗。 */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || gesture(event) !== hotkey) return;
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.metaKey ||
+          overlay.getSnapshot().stack.at(-1)?.id !== consoleId ||
+          event.key === "Escape" || gesture(event) !== hotkey) return;
       event.preventDefault();
       event.stopPropagation();
       close.current.close();
@@ -135,6 +122,24 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
     setLines((prev) => appendLines(prev, ["> " + command]));
     if (command === "/help") {
       openCommandHelp();
+      return;
+    }
+    if (command === "/abathur-lab") {
+      void api.saveAbathur({ code: command }).then(({ plan }) => {
+        window.dispatchEvent(new CustomEvent("spire-abathur-unlocked", { detail: plan }));
+        setLines((prev) => appendLines(prev, ["阿巴瑟已解锁。使用阿巴瑟开始旅程，在星图底栏打开生物编辑器。"]));
+      }).catch((error: unknown) => {
+        setLines((prev) => appendLines(prev, [error instanceof Error ? error.message : "无法解锁阿巴瑟。"]));
+      });
+      return;
+    }
+    if (command === "/stukov-experiments") {
+      void api.unlockStukovLab(command).then(() => {
+        window.dispatchEvent(new Event("spire-stukov-unlocked"));
+        setLines((prev) => appendLines(prev, ["斯托科夫实验版已解锁。可在指挥官页面新建旅程。"]));
+      }).catch((error: unknown) => {
+        setLines((prev) => appendLines(prev, [error instanceof Error ? error.message : "无法解锁斯托科夫。"]));
+      });
       return;
     }
     const status = session.status;

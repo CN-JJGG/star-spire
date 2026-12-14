@@ -1,0 +1,1004 @@
+// Tactical support is called by the existing six-slot consumable dispatcher.
+unitgroup g_spireTacticalDrones;
+unitgroup g_spireTacticalDepots;
+fixed g_spireTacticalNextRepair = 0.0;
+int[12] g_spireTacticalJob;
+point[12] g_spireTacticalCenter;
+fixed[12] g_spireTacticalNext;
+fixed[12] g_spireTacticalEnd;
+unit[12] g_spireTacticalVisual;
+unit[36] g_spireTacticalBombers;
+region[12] g_spireTacticalBombFootprint;
+actorscope[12] g_spireTacticalBombWarning;
+point g_spireTacticalBombEntry;
+fixed[12] g_spireTacticalBombHeading;
+fixed[12] g_spireTacticalBombHalfLength;
+bool[12] g_spireTacticalBombDeparting;
+const fixed c_spireTacticalBombMaxLength = 14.0;
+const fixed c_spireTacticalBombLaneWidth = 6.0;
+const fixed c_spireTacticalLaserDuration = 20.0;
+const fixed c_spireTacticalLaserRadius = 3.0;
+const fixed c_spireTacticalRepairRadius = 5.0;
+const fixed c_spireTacticalEvacRadius = 7.0;
+const fixed c_spireTacticalEMPRadius = 8.0;
+const fixed c_spireTacticalDropRadius = 9.0;
+const fixed c_spireTacticalMuleRadius = 10.0;
+const int c_spireTacticalBombVolleys = 12;
+const fixed c_spireTacticalBombInterval = 0.125;
+point[12] g_spireTacticalAim;
+fixed[12] g_spireTacticalNextAim;
+int[12] g_spireTacticalPass;
+int[12] g_spireTacticalJobPlayer;
+trigger g_spireTacticalAirSupport;
+void SpireTacticalBombTick(int player, int i, fixed now);
+bool APRG_PotionActivate(int player, int kind, point location, unit target);
+void APRG_PotionConsume(int player, int slot);
+void APRG_PotionEndNativeTarget(int player);
+bool SpireZergUse(int player, int kind, point at);
+void SpireZergTick(int player, fixed now);
+bool SpireZergIsPoint(int kind);
+bool APRG_PotionEnsureNativeCaster(int player);
+bool SpireSpearUse(int player, int kind, point at, unit target);
+bool SpirePSUse(int player, int kind, point at);
+point SpirePSPatternPoint(int kind, point center, int i);
+actorscope g_spireTacticalPreview;
+actor[3] g_spireTacticalRoutePreview;
+actor g_spireTacticalRouteEndPreview;
+actor g_spireTacticalCirclePreview;
+actor g_spireTacticalCircleSite;
+actor[4] g_spirePSPreviewSplat;
+actor[4] g_spirePSPreviewRing;
+fixed g_spireTacticalCircleRadius;
+string g_spireTacticalCircleArt;
+trigger g_spireTacticalPreviewMouse;
+trigger g_spireTacticalPointClick;
+fixed g_spireTacticalNextPointClick;
+fixed g_spireTacticalAmmoUntil = 0.0;
+fixed g_spireTacticalNextAmmo = 0.0;
+
+void SpireTacticalClearPreview() {
+    if (g_spireTacticalPreviewMouse != null) { TriggerEnable(g_spireTacticalPreviewMouse, false); }
+    if (g_spireTacticalPreview != null) {
+        ActorScopeKill(g_spireTacticalPreview);
+        g_spireTacticalPreview = null;
+    }
+    g_spireTacticalRouteEndPreview = null;
+    g_spireTacticalCirclePreview = null;
+    g_spireTacticalCircleSite = null;
+    g_spireTacticalCircleRadius = 0.0;
+    g_spireTacticalCircleArt = "";
+}
+
+point SpireTacticalBombOffset(point center, fixed heading, fixed forward, fixed lateral) {
+    return PointWithOffsetPolar(PointWithOffsetPolar(center, forward, heading), lateral, heading + 90.0);
+}
+
+fixed SpireTacticalBombLength(point entry, point exit) {
+    return MinF(c_spireTacticalBombMaxLength, DistanceBetweenPoints(entry, exit));
+}
+
+void SpireTacticalPlaceBombGuide(actor guide, point laneCenter, fixed heading, fixed length) {
+    if (guide == null) { return; }
+    ActorSend(guide, libNtve_gf_SetPosition2D(PointGetX(laneCenter), PointGetY(laneCenter)));
+    // The stock quad arrows run along local Y, from launch to impact.
+    ActorSend(guide, libNtve_gf_SetRotation(Cos(heading), Sin(heading), 0.0, 0.0, 0.0, 1.0));
+    ActorSend(guide, libNtve_gf_SetScale(1.0, length / c_spireTacticalBombMaxLength, 1.0, 0.0));
+}
+
+void SpireTacticalDrawBombRoute(point cursor) {
+    fixed heading = AngleBetweenPoints(g_spireTacticalBombEntry, cursor);
+    fixed length = SpireTacticalBombLength(g_spireTacticalBombEntry, cursor);
+    point exit = PointWithOffsetPolar(g_spireTacticalBombEntry, length, heading);
+    int lane = 0;
+    point laneCenter;
+    while (lane < 3) {
+        laneCenter = SpireTacticalBombOffset(g_spireTacticalBombEntry, heading, length * 0.5,
+            (IntToFixed(lane) - 1.0) * c_spireTacticalBombLaneWidth);
+        SpireTacticalPlaceBombGuide(g_spireTacticalRoutePreview[lane], laneCenter, heading, length);
+        lane = lane + 1;
+    }
+    if (g_spireTacticalRouteEndPreview != null) {
+        ActorSend(g_spireTacticalRouteEndPreview, libNtve_gf_SetPosition2D(PointGetX(exit), PointGetY(exit)));
+    }
+}
+
+void SpireTacticalClearBombWarning(int job) {
+    if (g_spireTacticalBombWarning[job] != null) {
+        ActorScopeKill(g_spireTacticalBombWarning[job]);
+        g_spireTacticalBombWarning[job] = null;
+    }
+}
+
+void SpireTacticalShowBombWarning(int job, point center, fixed heading, fixed length) {
+    int lane = 0;
+    actor guide;
+    point laneCenter;
+    g_spireTacticalBombWarning[job] = ActorScopeCreate("");
+    while (lane < 3) {
+        guide = ActorCreate(g_spireTacticalBombWarning[job], "SpireTacticalBombPreviewFixed", "", "", "");
+        laneCenter = SpireTacticalBombOffset(center, heading, 0.0, (IntToFixed(lane) - 1.0) * c_spireTacticalBombLaneWidth);
+        SpireTacticalPlaceBombGuide(guide, laneCenter, heading, length);
+        lane = lane + 1;
+    }
+}
+
+void SpireTacticalEndSelection() {
+    g_spireTacticalBombEntry = null;
+    if (g_spireTacticalPointClick != null) { TriggerEnable(g_spireTacticalPointClick, false); }
+    SpireTacticalClearPreview();
+}
+
+void SpireTacticalCreateCircle() {
+    string range = IntToString(FixedToInt(g_spireTacticalCircleRadius));
+    if (g_spireTacticalCircleRadius == 3.5) { range = "35"; }
+    if (g_spireTacticalCircleSite == null) {
+        g_spireTacticalCircleSite = ActorCreate(g_spireTacticalPreview,
+            "SpireTacticalLiveRangeSite" + range, "", "", "");
+    }
+    if (g_spireTacticalCirclePreview == null) {
+        g_spireTacticalCirclePreview = ActorCreate(g_spireTacticalPreview, g_spireTacticalCircleArt, "", "", "");
+        if (g_spireTacticalCirclePreview == null) { return; }
+        // Scanner Sweep already uses a model sized for its native 13-radius effect.
+        if (g_spireTacticalCircleArt != "SpireTacticalScanCursorSplat") {
+            ActorSend(g_spireTacticalCirclePreview, libNtve_gf_SetScale(
+                g_spireTacticalCircleRadius, g_spireTacticalCircleRadius, 1.0, 0.0));
+        }
+    }
+}
+
+void SpireTacticalDrawCircle(point cursor) {
+    SpireTacticalCreateCircle();
+    if (g_spireTacticalCirclePreview != null) {
+        ActorSend(g_spireTacticalCirclePreview, libNtve_gf_SetPosition2D(PointGetX(cursor), PointGetY(cursor)));
+    }
+    if (g_spireTacticalCircleSite != null) {
+        ActorSend(g_spireTacticalCircleSite, libNtve_gf_SetPosition2D(PointGetX(cursor), PointGetY(cursor)));
+    }
+}
+
+void SpireTacticalDrawLanceRoute(point cursor) {
+    fixed heading = AngleBetweenPoints(g_spireTacticalBombEntry, cursor);
+    int lane;
+    point center;
+    for (lane = 0; lane < 3; lane += 1) {
+        center = SpireTacticalBombOffset(g_spireTacticalBombEntry, heading, 4.5, (IntToFixed(lane) - 1.0) * 2.0);
+        SpireTacticalPlaceBombGuide(g_spireTacticalRoutePreview[lane], center, heading, 14.0);
+    }
+}
+
+bool SpireTacticalHasPSPattern(int kind) {
+    return kind == 2873 || kind == 2874 || kind == 2876;
+}
+
+void SpireTacticalDrawPSPattern(int kind, point cursor) {
+    int count = 3;
+    int i;
+    point p;
+    fixed radius = 2.5;
+    string model = "SpirePSAreaCursor";
+    string site = "SpirePSRadiusSite25";
+    if (kind == 2873) {
+        radius = 2.0;
+        model = "SpirePSStormCursor";
+        site = "SpirePSRadiusSite2";
+    }
+    if (kind == 2874) { count = 4; }
+    for (i = 0; i < count; i += 1) {
+        p = SpirePSPatternPoint(kind, cursor, i);
+        if (g_spirePSPreviewSplat[i] == null) {
+            g_spirePSPreviewSplat[i] = ActorCreate(g_spireTacticalPreview, model, "", "", "");
+            g_spirePSPreviewRing[i] = ActorCreate(g_spireTacticalPreview, site, "", "", "");
+            ActorSend(g_spirePSPreviewSplat[i], libNtve_gf_SetScale(radius, radius, 1.0, 0.0));
+        }
+        ActorSend(g_spirePSPreviewSplat[i], libNtve_gf_SetPosition2D(PointGetX(p), PointGetY(p)));
+        ActorSend(g_spirePSPreviewRing[i], libNtve_gf_SetPosition2D(PointGetX(p), PointGetY(p)));
+    }
+}
+
+bool SpireTacticalPreviewMouse_Func(bool testConds, bool runActions) {
+    int kind;
+    point cursor;
+    if (!runActions || g_spireTacticalPreview == null) { return true; }
+    cursor = Point(EventMouseMovedPosXWorld(), EventMouseMovedPosYWorld());
+    if (!RegionContainsPoint(RegionPlayableMap(), cursor)) { return true; }
+    if (g_aprgPotionPendingSlot >= 0 && g_aprgPotionPendingSlot < 6) {
+        kind = g_aprgPotionType[g_aprgPotionPendingSlot];
+        if (SpireTacticalHasPSPattern(kind)) {
+            SpireTacticalDrawPSPattern(kind, cursor);
+            return true;
+        }
+    }
+    if (g_spireTacticalCircleRadius > 0.0) {
+        SpireTacticalDrawCircle(cursor);
+    }
+    else if (g_spireTacticalBombEntry != null &&
+            DistanceBetweenPoints(g_spireTacticalBombEntry, cursor) >= 0.5) {
+        if (g_aprgPotionPendingSlot >= 0 && g_aprgPotionType[g_aprgPotionPendingSlot] == 2856) {
+            SpireTacticalDrawLanceRoute(cursor);
+        }
+        else { SpireTacticalDrawBombRoute(cursor); }
+    }
+    return true;
+}
+
+void SpireTacticalEnablePreviewMouse(int player) {
+    if (g_spireTacticalPreviewMouse == null) {
+        g_spireTacticalPreviewMouse = TriggerCreate("SpireTacticalPreviewMouse_Func");
+        TriggerAddEventMouseMoved(g_spireTacticalPreviewMouse, player);
+    }
+    TriggerEnable(g_spireTacticalPreviewMouse, true);
+}
+
+void SpireTacticalShowBombRoute(int player, int kind) {
+    int lane = 0;
+    SpireTacticalClearPreview();
+    g_spireTacticalPreview = ActorScopeCreate("");
+    while (lane < 3) {
+        if (kind == 2856) {
+            g_spireTacticalRoutePreview[lane] = ActorCreate(g_spireTacticalPreview, "SpireSpearLanceGuide", "", "", "");
+        }
+        else {
+            g_spireTacticalRoutePreview[lane] = ActorCreate(g_spireTacticalPreview, "SpireTacticalBombPreviewFixed", "", "", "");
+        }
+        lane += 1;
+    }
+    if (kind == 2856) {
+        SpireTacticalDrawLanceRoute(PointWithOffset(g_spireTacticalBombEntry, 0.5, 0.0));
+    }
+    else {
+        g_spireTacticalRouteEndPreview = ActorCreate(g_spireTacticalPreview, "SpireTacticalBombExitPreview", "", "", "");
+        SpireTacticalDrawBombRoute(PointWithOffset(g_spireTacticalBombEntry, 0.5, 0.0));
+    }
+    SpireTacticalEnablePreviewMouse(player);
+}
+
+fixed SpireTacticalCursorRadius(int kind) {
+    if (kind == 2801) { return c_spireTacticalMuleRadius; }
+    if (kind == 2805) { return 13.0; }
+    if (kind == 8) { return 8.0; }
+    if (kind == 2808) { return 6.0; }
+    if (kind == 2812) { return c_spireTacticalEvacRadius; }
+    if (kind == 2814) { return c_spireTacticalEMPRadius; }
+    if (kind == 2819) { return c_spireTacticalLaserRadius; }
+    if (kind == 6 || kind == 2802 || kind == 2804 || kind == 2806 || kind == 2807 ||
+            kind == 2809 || kind == 2815 || kind == 2816 || kind == 2820) {
+        return c_spireTacticalDropRadius;
+    }
+    if (kind == 2822) { return 8.0; }
+    if (kind == 2852 || kind == 2856) { return 1.0; }
+    if (kind == 2854 || kind == 2859 || kind == 2860) { return 3.0; }
+    if (kind == 2855) { return 3.5; }
+    if (kind == 2857) { return 5.0; }
+    if (kind == 2862) { return 12.0; }
+    if (kind == 2872) { return 3.0; }
+    if (kind == 2879) { return 5.0; }
+    if (kind == 2873 || kind == 2874 || kind == 2876) { return 3.5; }
+    if (SpireZergIsPoint(kind)) { return 6.0; }
+    return 0.0;
+}
+
+string SpireTacticalCursorArt(int kind) {
+    if (kind == 8) { return "SpireTacticalNukeCursorSplat"; }
+    if (kind == 2805) { return "SpireTacticalScanCursorSplat"; }
+    if (kind == 2812) { return "SpireTacticalRecallCursorSplat"; }
+    if (kind == 2855) { return "SpireSpearTemporalCursor"; }
+    if (kind == 2857) { return "SpireSpearRecallCursor"; }
+    if ((kind >= 2852 && kind <= 2862) || kind == 2872 || kind == 2879) { return "SpireSpearCursor"; }
+    if (kind == 2824 || kind == 2833 || kind == 2836) { return "SpireTacticalZergDropCursorSplat"; }
+    if (SpireZergIsPoint(kind)) { return "SpireTacticalZergCursorSplat"; }
+    return "SpireTacticalCursorSplat";
+}
+
+bool SpireTacticalHandlesPoint(int kind) {
+    return kind == 2810 || SpireTacticalCursorRadius(kind) > 0.0;
+}
+
+void SpireTacticalPickPoint(int player, point position) {
+    int slot = g_aprgPotionPendingSlot;
+    int kind;
+    fixed now = GameGetMissionTime();
+    if (slot < 0 || slot >= 6 || g_aprgPotionUsed[slot] || now < g_spireTacticalNextPointClick) { return; }
+    kind = g_aprgPotionType[slot];
+    if (!SpireTacticalHandlesPoint(kind) || position == null || !RegionContainsPoint(RegionPlayableMap(), position)) { return; }
+    g_spireTacticalNextPointClick = now + 0.0625;
+    if ((kind == 2810 || kind == 2856) && g_spireTacticalBombEntry == null) {
+        g_spireTacticalBombEntry = position;
+        SpireTacticalShowBombRoute(player, kind);
+    }
+    else if ((kind == 2810 || kind == 2856) && DistanceBetweenPoints(g_spireTacticalBombEntry, position) < 0.5) {
+        return;
+    }
+    else if (APRG_PotionActivate(player, kind, position, null)) {
+        APRG_PotionConsume(player, slot);
+        APRG_PotionEndNativeTarget(player);
+    }
+    else {
+        UIDisplayMessage(PlayerGroupSingle(player), c_messageAreaError, StringExternal("Slay/Tactical/InvalidTarget"));
+    }
+}
+
+bool SpireTacticalPointClick_Func(bool testConds, bool runActions) {
+    if (runActions) {
+        SpireTacticalPickPoint(EventPlayer(), Point(EventMouseClickedPosXWorld(), EventMouseClickedPosYWorld()));
+    }
+    return true;
+}
+
+void SpireTacticalShowPreview(int player, int kind) {
+    fixed radius = SpireTacticalCursorRadius(kind);
+    int i;
+    if (!SpireTacticalHandlesPoint(kind)) { return; }
+    if (g_spireTacticalPointClick == null) {
+        g_spireTacticalPointClick = TriggerCreate("SpireTacticalPointClick_Func");
+        TriggerAddEventMouseClicked(g_spireTacticalPointClick, player, c_mouseButtonLeft, true);
+    }
+    g_spireTacticalNextPointClick = GameGetMissionTime() + 0.125;
+    TriggerEnable(g_spireTacticalPointClick, true);
+    SpireTacticalClearPreview();
+    g_spireTacticalPreview = ActorScopeCreate("");
+    if (SpireTacticalHasPSPattern(kind)) {
+        for (i = 0; i < 4; i += 1) {
+            g_spirePSPreviewSplat[i] = null;
+            g_spirePSPreviewRing[i] = null;
+        }
+        SpireTacticalEnablePreviewMouse(player);
+        return;
+    }
+    if (radius > 0.0) {
+        g_spireTacticalCircleRadius = radius;
+        g_spireTacticalCircleArt = SpireTacticalCursorArt(kind);
+        SpireTacticalCreateCircle();
+        SpireTacticalEnablePreviewMouse(player);
+    }
+    else {
+        ActorCreate(g_spireTacticalPreview, "SpireTacticalBombPreview", "", "", "");
+        ActorCreate(g_spireTacticalPreview, "SpireTacticalBombPreviewNorth", "", "", "");
+        ActorCreate(g_spireTacticalPreview, "SpireTacticalBombPreviewSouth", "", "", "");
+    }
+}
+
+bool SpireTacticalTerran(unit u, int player) {
+    return CatalogFieldValueGet(c_gameCatalogUnit, UnitGetType(u), "Race", player) == "Terr";
+}
+
+bool SpireTacticalPlayable(unit u, int player) {
+    return u != null && UnitIsAlive(u) && u != g_aprgPotionTargetCaster &&
+        APRG_IsSlayStructureEffectEligibleType(UnitGetType(u)) &&
+        !APRG_IsSlayDamageProtected(u) && !APRG_IsRakShirObjectiveUnit(u);
+}
+
+unit SpireTacticalNearestMineral(point at) {
+    unitgroup nearby = UnitGroup(null, c_playerAny, RegionCircle(at, c_spireTacticalMuleRadius),
+        UnitFilter(1 << c_targetFilterHarvestableResource, 0, 0, 0), 0);
+    int i = UnitGroupCount(nearby, c_unitCountAlive);
+    fixed best = 11.0;
+    fixed distance;
+    unit candidate;
+    unit result = null;
+    while (i > 0) {
+        candidate = UnitGroupUnitFromEnd(nearby, i);
+        if (candidate != null && StringContains(UnitGetType(candidate), "Mineral", c_stringAnywhere, c_stringNoCase)) {
+            distance = DistanceBetweenPoints(at, UnitGetPosition(candidate));
+            if (distance < best) { best = distance; result = candidate; }
+        }
+        i = i - 1;
+    }
+    return result;
+}
+
+void SpireTacticalHeal(unit u, fixed fraction, fixed flat) {
+    fixed maximum = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
+    fixed life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+    if (life < maximum) {
+        UnitSetPropertyFixed(u, c_unitPropLife, MinF(maximum, life + maximum * fraction + flat));
+    }
+}
+
+bool SpireTacticalCleanse(unit u) {
+    int i = UnitBehaviorCountAll(u);
+    string behavior;
+    bool removed = false;
+    while (i > 0) {
+        behavior = UnitBehaviorGet(u, i);
+        if (behavior == "SpireTacticalPoison" || behavior == "AP_FungalGrowth" ||
+            behavior == "FungalGrowth" || behavior == "AP_ConcussiveShells" ||
+            behavior == "SlayCoopConcussive" || behavior == "SlayCoopPlague" || behavior == "AP_Slow" ||
+            behavior == "AP_VileAcidSlowFlatAmount" || behavior == "AP_VileAcidSlowFlatAmountHeroic" ||
+            behavior == "AP_NovaPlasmaPuddleDamageDebuffSlow" ||
+            behavior == "AP_StukovInfestedDiamondSlimePuddleDamageDebuffSlow" ||
+            behavior == "APRogueIG_DrakkenLaserDrillMengskBeamSlow") {
+            UnitBehaviorRemove(u, behavior, 99);
+            removed = true;
+        }
+        i = i - 1;
+    }
+    return removed;
+}
+
+void SpireTacticalLife(unit u, string original, fixed duration) {
+    if (original == "" || !UnitHasBehavior(u, original)) {
+        original = "SpireTacticalLife";
+        if (!UnitHasBehavior(u, original)) { UnitBehaviorAdd(u, original, u, 1); }
+    }
+    UnitBehaviorSetDuration(u, original, duration);
+    UnitBehaviorSetDurationRemaining(u, original, duration);
+    APRG_RecordTimedLifeUnit(u);
+}
+
+// Stage the entire batch before awarding cargo, bonuses or autonomous orders.
+bool SpireTacticalLand(int player, int kind, point p) {
+    int count = 1;
+    int i = 0;
+    string link;
+    point at;
+    unit u;
+    unit minerals = null;
+    unitgroup result = UnitGroupEmpty();
+    unitgroup spawned;
+    int createFlags = 0;
+    if (kind == 2801) {
+        minerals = SpireTacticalNearestMineral(p);
+        if (minerals == null) { return false; }
+        count = 3;
+    }
+    if (kind == 2802 || kind == 2815) { count = 2; }
+    if (kind == 2804 || kind == 2809) { count = 4; }
+    if (kind == 2806) { count = 8; }
+    if (kind == 2820) { count = 10; }
+    while (i < count) {
+        at = p;
+        if (count > 1) { at = PointWithOffsetPolar(p, 1.25 + 0.36 * IntToFixed(i), IntToFixed(i * 137)); }
+        link = "AP_MissileTurret";
+        if (kind == 2801) { link = "AP_MULE"; }
+        else if (kind == 2802) { link = "AP_SupplyDepotDrop"; createFlags = c_unitCreateConstruct; }
+        else if (kind == 2804) { link = "SpireTacticalRepairDrone"; }
+        else if (kind == 2806) { link = "AP_SpiderMineBurrowed"; }
+        else if (kind == 2807) { link = "AP_Bunker"; }
+        else if (kind == 2809) { link = "AP_AutoTurret"; }
+        else if (kind == 2815) { link = "AP_SiegeBreakerSieged"; }
+        else if (kind == 2820) {
+            if (i < 2) { link = "AP_Thor"; }
+            else if (i < 4) { link = "AP_SiegeTank"; }
+            else { link = "AP_Marauder"; }
+        }
+        u = null;
+        if (RegionContainsPoint(RegionPlayableMap(), at) && CatalogEntryIsValid(c_gameCatalogUnit, link)) {
+            spawned = UnitCreate(1, link, createFlags, player, at, 270.0);
+            u = UnitGroupUnitFromEnd(spawned, 1);
+        }
+        if (u == null || !UnitIsAlive(u) || DistanceBetweenPoints(UnitGetPosition(u), p) > c_spireTacticalDropRadius) {
+            if (u != null) { UnitRemove(u); }
+            while (i > 0) {
+                UnitRemove(UnitGroupUnitFromEnd(result, i));
+                i = i - 1;
+            }
+            return false;
+        }
+        UnitGroupAdd(result, u);
+        i = i + 1;
+    }
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(result, i);
+        if (kind == 2801) {
+            SpireTacticalLife(u, "AP_MULETimedLife", 60.0);
+            UnitBehaviorAdd(u, "SpireTacticalHarvest", u, 1);
+            UnitIssueOrder(u, OrderTargetingUnit(AbilityCommand("AP_MULEGather", 0), minerals), c_orderQueueReplace);
+        }
+        else if (kind == 2802) {
+            if (g_spireTacticalDepots == null) { g_spireTacticalDepots = UnitGroupEmpty(); }
+            DataTableSetFixed(true, "SpireDepotLands" + IntToString(UnitGetTag(u)), GameGetMissionTime() + 3.0);
+            UnitGroupAdd(g_spireTacticalDepots, u);
+        }
+        else if (kind == 2804) {
+            SpireTacticalLife(u, "", 20.0);
+            UnitSetState(u, c_unitStateInvulnerable, true);
+            if (g_spireTacticalDrones == null) { g_spireTacticalDrones = UnitGroupEmpty(); }
+            UnitGroupAdd(g_spireTacticalDrones, u);
+        }
+        else if (kind == 2807) {
+            UnitBehaviorAdd(u, "SpireTacticalFortified", u, 1);
+            UnitCargoCreate(u, "AP_Marine", 4);
+        }
+        else if (kind == 2809) {
+            SpireTacticalLife(u, "AP_AutoTurretTimedLife", 45.0);
+            UnitBehaviorAdd(u, "SpireTacticalAutoTurret", u, 1);
+        }
+        else if (kind == 2815) { SpireTacticalLife(u, "", 60.0); }
+        else if (kind == 2816) {
+            SpireTacticalLife(u, "", 30.0);
+            UnitBehaviorAdd(u, "SpireTacticalMissileTurret", u, 1);
+        }
+        if (kind != 2802 && kind != 2806) { APRG_PlaySummonArrival(u); }
+        i = i - 1;
+    }
+    if (kind == 2820 || kind == 2804) { APRG_MakeGroupUncommandable(result); }
+    if (kind == 2820) {
+        UnitGroupAddUnitGroup(g_aprgAlliedSupport, result);
+        APRG_OrderGroupTowardNearestEnemyStructure(result, p, player);
+    }
+    return true;
+}
+
+void SpireTacticalUpgradePair(int p, string family, string extra) {
+    int i = 1;
+    int count = 0;
+    string key;
+    while (i <= 5 && count < 2) {
+        key = family + IntToString(i);
+        if (CatalogEntryIsValid(c_gameCatalogUpgrade, key) && TechTreeUpgradeCount(p, key, c_techCountCompleteOnly) < 1) {
+            TechTreeUpgradeAddLevel(p, key, 1);
+            count = count + 1;
+        }
+        i = i + 1;
+    }
+    if (count < 2) { TechTreeUpgradeAddLevel(p, "SpireTacticalExtra" + extra, 2 - count); }
+}
+
+bool SpireTacticalMobilize(int p) {
+    SpireTacticalUpgradePair(p, "AP_TerranInfantryWeaponsLevel", "InfantryWeapons");
+    SpireTacticalUpgradePair(p, "AP_TerranInfantryArmorsLevel", "InfantryArmors");
+    SpireTacticalUpgradePair(p, "AP_TerranVehicleWeaponsLevel", "VehicleWeapons");
+    SpireTacticalUpgradePair(p, "AP_TerranVehicleArmorsLevel", "VehicleArmors");
+    SpireTacticalUpgradePair(p, "AP_TerranShipWeaponsLevel", "ShipWeapons");
+    SpireTacticalUpgradePair(p, "AP_TerranShipArmorsLevel", "ShipArmors");
+    return true;
+}
+
+bool SpireTacticalJobStart(int p, int kind, point at) {
+    int i = 0;
+    int j;
+    fixed now = GameGetMissionTime();
+    point start;
+    region playable;
+    fixed heading;
+    unitgroup spawned;
+    unit bomber;
+    unit laser;
+    while (i < 12 && g_spireTacticalJob[i] != 0) { i = i + 1; }
+    if (i >= 12) { return false; }
+    if (kind == 2810 && (g_spireTacticalBombEntry == null || DistanceBetweenPoints(g_spireTacticalBombEntry, at) < 0.5)) { return false; }
+    if (kind == 2819) {
+        spawned = UnitCreate(1, "SpireTacticalLaser", c_unitCreateIgnorePlacement, p, at, 0.0);
+        laser = UnitGroupUnitFromEnd(spawned, 1);
+        if (laser == null || !UnitIsAlive(laser)) { return false; }
+        g_spireTacticalVisual[i] = laser;
+    }
+    g_spireTacticalJob[i] = kind;
+    g_spireTacticalCenter[i] = at;
+    g_spireTacticalNext[i] = now;
+    g_spireTacticalEnd[i] = now + c_spireTacticalLaserDuration;
+    g_spireTacticalNextAim[i] = now;
+    g_spireTacticalAim[i] = null;
+    g_spireTacticalPass[i] = 0;
+    g_spireTacticalJobPlayer[i] = p;
+    if (kind == 2810 || kind == 2819) {
+        if (g_spireTacticalAirSupport == null) {
+            g_spireTacticalAirSupport = TriggerCreate("SpireTacticalAirSupport_Func");
+            TriggerAddEventTimePeriodic(g_spireTacticalAirSupport, 0.0625, c_timeGame);
+        }
+        TriggerEnable(g_spireTacticalAirSupport, true);
+    }
+    if (kind == 2810) {
+        heading = AngleBetweenPoints(g_spireTacticalBombEntry, at);
+        g_spireTacticalBombHeading[i] = heading;
+        g_spireTacticalBombHalfLength[i] = SpireTacticalBombLength(g_spireTacticalBombEntry, at) * 0.5;
+        g_spireTacticalCenter[i] = PointWithOffsetPolar(g_spireTacticalBombEntry, g_spireTacticalBombHalfLength[i], heading);
+        g_spireTacticalBombDeparting[i] = false;
+        g_spireTacticalNext[i] = now + 1.5;
+        g_spireTacticalEnd[i] = now + 4.5;
+        at = g_spireTacticalCenter[i];
+        // Broad phase for the rotated rectangle. The projections below enforce its actual edges.
+        g_spireTacticalBombFootprint[i] = RegionRect(
+            PointGetX(at) - 12.0, PointGetY(at) - 12.0, PointGetX(at) + 12.0, PointGetY(at) + 12.0);
+        SpireTacticalShowBombWarning(i, at, heading, 2.0 * g_spireTacticalBombHalfLength[i]);
+        PlayerCreateEffectPoint(p, "SpireTacticalPrepare", at);
+        playable = RegionPlayableMap();
+        j = 0;
+        while (j < 3) {
+            start = SpireTacticalBombOffset(at, heading, -g_spireTacticalBombHalfLength[i], (IntToFixed(j) - 1.0) * c_spireTacticalBombLaneWidth);
+            if (RegionContainsPoint(playable, start)) {
+                spawned = UnitCreate(1, "SpireTacticalBomber", c_unitCreateIgnorePlacement, p, start, heading);
+                bomber = UnitGroupUnitFromEnd(spawned, 1);
+                g_spireTacticalBombers[i * 3 + j] = bomber;
+                if (bomber != null) { UnitSetHeight(bomber, 4.0, 1.25); }
+            }
+            j = j + 1;
+        }
+    }
+    return true;
+}
+
+bool SpireTacticalUse(int player, int kind, point at, unit target) {
+    unitgroup targets;
+    unit home;
+    unit u;
+    point endPoint;
+    point basePoint;
+    int i;
+    fixed life;
+    bool affected = false;
+    bool cleansed;
+    if (kind >= 2871 && kind <= 2879) { return SpirePSUse(player, kind, at); }
+    if (kind >= 2851 && kind <= 2862) { return SpireSpearUse(player, kind, at, target); }
+    if (kind >= 2821 && kind <= 2836) { return SpireZergUse(player, kind, at); }
+    if (kind == 2818) { return SpireTacticalMobilize(player); }
+    if (at != null) {
+        if (!RegionContainsPoint(RegionPlayableMap(), at)) { return false; }
+        if (kind == 2801 || kind == 2802 || kind == 2804 || kind == 2806 || kind == 2807 ||
+            kind == 2809 || kind == 2815 || kind == 2816 || kind == 2820) {
+            return SpireTacticalLand(player, kind, at);
+        }
+        if (kind == 2810 || kind == 2819) { return SpireTacticalJobStart(player, kind, at); }
+        if (kind == 2805 || kind == 2808) {
+            if (kind == 2805) { PlayerCreateEffectPoint(player, "SpireTacticalScan", at); }
+            else { PlayerCreateEffectPoint(player, "SpireTacticalSmoke", at); }
+            return true;
+        }
+    }
+    if (kind == 2814) {
+        if (at == null) { return false; }
+        PlayerCreateEffectPoint(player, "SpireTacticalEMP", at);
+        PlayerCreateEffectPoint(player, "SpireTacticalEMPRange", at);
+        targets = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionCircle(at, c_spireTacticalEMPRadius), UnitFilterStr("-;Missile,Dead"), 0);
+    }
+    else if (kind == 2812) {
+        if (at == null) { return false; }
+        home = APRG_FindPlayerHomeStructure(player);
+        if (home == null || !UnitIsAlive(home)) { return false; }
+        basePoint = UnitGetPosition(home);
+        targets = UnitGroup(null, player, RegionCircle(at, c_spireTacticalEvacRadius), UnitFilter(0, 0, 1 << c_targetFilterStructure, 0), 0);
+    }
+    else {
+        targets = UnitGroup(null, player, RegionPlayableMap(), UnitFilter(0, 0, 1 << c_targetFilterMissile, 0), 0);
+    }
+    i = UnitGroupCount(targets, c_unitCountAlive);
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(targets, i);
+        if (SpireTacticalPlayable(u, player)) {
+            if (kind == 2803 && UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterBiological, 0, 0, 0))) {
+                life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
+                cleansed = SpireTacticalCleanse(u);
+                SpireTacticalHeal(u, 0.5, 0.0);
+                if (cleansed || UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) > life) {
+                    PlayerCreateEffectUnit(player, "SpireTacticalMedFlash", u);
+                    affected = true;
+                }
+            }
+            else if (kind == 2811 && SpireTacticalTerran(u, player)) {
+                UnitBehaviorAdd(u, "SpireTacticalAPAmmo", u, 1);
+                UnitBehaviorSetDurationRemaining(u, "SpireTacticalAPAmmo", 25.0);
+                affected = true;
+            }
+            else if (kind == 2812 && !UnitTestState(u, c_unitStateInsideTransport) &&
+                    !DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(u)))) {
+                endPoint = APRG_PlayerSafeSpawnPoint(player, PointWithOffsetPolar(basePoint, 4.0 + IntToFixed(i % 4), IntToFixed(i * 137)));
+                if (endPoint != null) {
+                    UnitSetPosition(u, endPoint, false);
+                    if (DistanceBetweenPoints(UnitGetPosition(u), basePoint) <= 10.0) {
+                        SpireTacticalHeal(u, 0.25, 0.0);
+                        affected = true;
+                    }
+                }
+            }
+            else if (kind == 2814 && (UnitTestPlane(u, c_planeAir) ||
+                    UnitFilterMatch(u, player, UnitFilterStr("Mechanical;-")))) {
+                UnitBehaviorAdd(u, "SpireTacticalDisrupted", u, 1);
+                UnitBehaviorSetDurationRemaining(u, "SpireTacticalDisrupted", 4.0);
+            }
+            else if (kind == 2817 && SpireTacticalTerran(u, player)) {
+                UnitBehaviorRemove(u, "SpireTacticalShield", 1);
+                UnitBehaviorAdd(u, "SpireTacticalShield", u, 1);
+                UnitBehaviorAdd(u, "SpireTacticalShieldControl", u, 1);
+                affected = true;
+            }
+        }
+        i = i - 1;
+    }
+    if (kind == 2812 && affected) {
+        PlayerCreateEffectPoint(player, "SpireTacticalRecallOut", at);
+        PlayerCreateEffectPoint(player, "SpireTacticalEvacRing", at);
+        PlayerCreateEffectPoint(player, "SpireTacticalRecallIn", basePoint);
+    }
+    if (kind == 2811 && affected) { g_spireTacticalAmmoUntil = GameGetMissionTime() + 25.0; }
+    return affected || kind == 2814;
+}
+
+void SpireTacticalRepair(int p) {
+    int i;
+    int j;
+    unit u;
+    unit drone;
+    unitgroup group;
+    if (g_spireTacticalDrones == null) { return; }
+    i = UnitGroupCount(g_spireTacticalDrones, c_unitCountAll);
+    while (i > 0) {
+        drone = UnitGroupUnitFromEnd(g_spireTacticalDrones, i);
+        if (drone != null && UnitIsAlive(drone)) {
+            group = UnitGroup(null, p, RegionCircle(UnitGetPosition(drone), c_spireTacticalRepairRadius), UnitFilter(0, 0, 0, 0), 0);
+            j = UnitGroupCount(group, c_unitCountAlive);
+            while (j > 0) {
+                u = UnitGroupUnitFromEnd(group, j);
+                if (SpireTacticalPlayable(u, p) && (UnitFilterMatch(u, p, UnitFilter(1 << c_targetFilterMechanical, 0, 0, 0)) ||
+                        UnitFilterMatch(u, p, UnitFilter(1 << c_targetFilterStructure, 0, 0, 0))) &&
+                        !libNtve_gf_UnitIsUnderConstruction(u) &&
+                        UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent) < UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent)) {
+                    UnitCreateEffectUnit(drone, "SpireTacticalRepairFlash", u);
+                    SpireTacticalHeal(u, 0.0, 18.0);
+                    break;
+                }
+                j = j - 1;
+            }
+        }
+        else if (drone != null) { UnitGroupRemove(g_spireTacticalDrones, drone); }
+        i = i - 1;
+    }
+}
+
+void SpireTacticalMaintainAmmo(int player, fixed now) {
+    unitgroup owned = UnitGroup(null, player, RegionPlayableMap(),
+        UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterStructure), 0), 0);
+    int i = UnitGroupCount(owned, c_unitCountAlive);
+    unit u;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(owned, i);
+        if (SpireTacticalPlayable(u, player) && SpireTacticalTerran(u, player) &&
+                !UnitHasBehavior(u, "SpireTacticalAPAmmo")) {
+            UnitBehaviorAdd(u, "SpireTacticalAPAmmo", u, 1);
+            UnitBehaviorSetDurationRemaining(u, "SpireTacticalAPAmmo", g_spireTacticalAmmoUntil - now);
+        }
+        i = i - 1;
+    }
+}
+
+point SpireTacticalLaserAim(int player, point current) {
+    unitgroup area = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionCircle(current, 12.0),
+        UnitFilter(0, 0, 0, 0), 0);
+    point[48] positions;
+    int count = 0;
+    int i = UnitGroupCount(area, c_unitCountAlive);
+    int j;
+    int hits;
+    int best = 0;
+    fixed distance;
+    fixed nearest = 1000.0;
+    point winner = current;
+    unit u;
+    while (i > 0) {
+        u = UnitGroupUnitFromEnd(area, i);
+        if (SpireTacticalPlayable(u, player) && APRG_ReinforcementTargetAllowed(u, player) &&
+                RegionContainsPoint(RegionPlayableMap(), UnitGetPosition(u))) {
+            // Hold fire in place while any valid target is within the damage radius.
+            if (DistanceBetweenPoints(UnitGetPosition(u), current) <= c_spireTacticalLaserRadius) { return current; }
+            if (count < 48) {
+                positions[count] = UnitGetPosition(u);
+                count = count + 1;
+            }
+        }
+        i = i - 1;
+    }
+    i = 0;
+    while (i < count) {
+        j = 0;
+        hits = 0;
+        while (j < count) {
+            if (DistanceBetweenPoints(positions[i], positions[j]) <= c_spireTacticalLaserRadius) { hits = hits + 1; }
+            j = j + 1;
+        }
+        distance = DistanceBetweenPoints(positions[i], current);
+        if (hits > best || (hits == best && distance < nearest)) {
+            best = hits;
+            nearest = distance;
+            winner = positions[i];
+        }
+        i = i + 1;
+    }
+    return winner;
+}
+
+bool SpireTacticalAirSupport_Func(bool testConds, bool runActions) {
+    int i = 0;
+    int j;
+    int player;
+    bool active = false;
+    fixed now;
+    fixed distance;
+    point position;
+    point aim;
+    unit laser;
+    unit victim;
+    unitgroup nearby;
+    string damage;
+    if (!runActions) { return true; }
+    now = GameGetMissionTime();
+    while (i < 12) {
+        if (g_spireTacticalJob[i] == 2810) {
+            SpireTacticalBombTick(g_spireTacticalJobPlayer[i], i, now);
+            if (g_spireTacticalJob[i] == 2810) { active = true; }
+        }
+        if (g_spireTacticalJob[i] == 2819) {
+            laser = g_spireTacticalVisual[i];
+            if (now >= g_spireTacticalEnd[i] || laser == null || !UnitIsAlive(laser)) {
+                if (laser != null) { UnitRemove(laser); }
+                g_spireTacticalVisual[i] = null;
+                g_spireTacticalAim[i] = null;
+                g_spireTacticalCenter[i] = null;
+                g_spireTacticalJob[i] = 0;
+            }
+            else {
+                active = true;
+                player = UnitGetOwner(laser);
+                position = UnitGetPosition(laser);
+                if (now >= g_spireTacticalNextAim[i]) {
+                    g_spireTacticalAim[i] = SpireTacticalLaserAim(player, position);
+                    g_spireTacticalNextAim[i] = now + 0.5;
+                }
+                aim = g_spireTacticalAim[i];
+                if (aim != null && DistanceBetweenPoints(position, aim) > 0.03) {
+                    distance = MinF(DistanceBetweenPoints(position, aim), 0.134375);
+                    position = PointWithOffsetPolar(position, distance, AngleBetweenPoints(position, aim));
+                    UnitSetPosition(laser, position, true);
+                }
+                if (now >= g_spireTacticalNext[i]) {
+                    g_spireTacticalNext[i] = now + 1.0;
+                    position = UnitGetPosition(laser);
+                    UnitCreateEffectPoint(laser, "SpireTacticalLaserPulse", position);
+                    nearby = UnitGroupAlliance(player, c_unitAllianceEnemy, RegionCircle(position, c_spireTacticalLaserRadius),
+                        UnitFilter(0, 0, 0, 0), 0);
+                    j = UnitGroupCount(nearby, c_unitCountAlive);
+                    while (j > 0) {
+                        victim = UnitGroupUnitFromEnd(nearby, j);
+                        if (SpireTacticalPlayable(victim, player) && APRG_ReinforcementTargetAllowed(victim, player)) {
+                            damage = "SpireTacticalLaserDamage";
+                            if (UnitTypeTestAttribute(UnitGetType(victim), c_unitAttributeStructure)) {
+                                damage = "SpireTacticalLaserDamageStructure";
+                            }
+                            else if (UnitTypeTestAttribute(UnitGetType(victim), c_unitAttributeArmored)) {
+                                damage = "SpireTacticalLaserDamageArmored";
+                            }
+                            UnitCreateEffectUnit(laser, damage, victim);
+                        }
+                        j = j - 1;
+                    }
+                }
+            }
+        }
+        i = i + 1;
+    }
+    if (!active) { TriggerEnable(g_spireTacticalAirSupport, false); }
+    return true;
+}
+
+void SpireTacticalBombTick(int player, int i, fixed now) {
+    int j;
+    int lane;
+    unit u;
+    unit bomber;
+    actor bomberActor;
+    unitgroup group;
+    point center;
+    point impact;
+    fixed advance;
+    fixed heading;
+    fixed sine;
+    fixed cosine;
+    fixed dx;
+    fixed dy;
+    point victimPosition;
+    fixed flight;
+    string damage;
+    if (g_spireTacticalJob[i] == 2810 && now >= g_spireTacticalEnd[i]) {
+        lane = 0;
+        while (lane < 3) {
+            bomber = g_spireTacticalBombers[i * 3 + lane];
+            if (bomber != null && UnitIsAlive(bomber)) { UnitRemove(bomber); }
+            g_spireTacticalBombers[i * 3 + lane] = null;
+            lane = lane + 1;
+        }
+        SpireTacticalClearBombWarning(i);
+        g_spireTacticalBombFootprint[i] = null;
+        g_spireTacticalCenter[i] = null;
+        g_spireTacticalJob[i] = 0;
+    }
+    if (g_spireTacticalJob[i] == 2810 && now >= g_spireTacticalEnd[i] - 3.0) {
+        flight = MinF(1.0, (now - (g_spireTacticalEnd[i] - 3.0)) /
+            (IntToFixed(c_spireTacticalBombVolleys - 1) * c_spireTacticalBombInterval));
+        lane = 0;
+        while (lane < 3) {
+            bomber = g_spireTacticalBombers[i * 3 + lane];
+            if (bomber != null && UnitIsAlive(bomber)) {
+                impact = SpireTacticalBombOffset(g_spireTacticalCenter[i], g_spireTacticalBombHeading[i],
+                    g_spireTacticalBombHalfLength[i] * (2.0 * flight - 1.0), (IntToFixed(lane) - 1.0) * c_spireTacticalBombLaneWidth);
+                if (RegionContainsPoint(RegionPlayableMap(), impact)) { UnitSetPosition(bomber, impact, true); }
+            }
+            lane = lane + 1;
+        }
+    }
+    if (g_spireTacticalJob[i] == 2810 && g_spireTacticalPass[i] == c_spireTacticalBombVolleys &&
+            !g_spireTacticalBombDeparting[i] && now >= g_spireTacticalNext[i]) {
+        SpireTacticalClearBombWarning(i);
+        g_spireTacticalBombDeparting[i] = true;
+        lane = 0;
+        while (lane < 3) {
+            bomber = g_spireTacticalBombers[i * 3 + lane];
+            if (bomber != null && UnitIsAlive(bomber)) { UnitSetHeight(bomber, 18.0, 1.25); }
+            lane = lane + 1;
+        }
+    }
+    if (g_spireTacticalJob[i] == 2810 && g_spireTacticalPass[i] < c_spireTacticalBombVolleys && now >= g_spireTacticalNext[i]) {
+        g_spireTacticalNext[i] = now + c_spireTacticalBombInterval;
+        center = g_spireTacticalCenter[i];
+        heading = g_spireTacticalBombHeading[i];
+        advance = g_spireTacticalBombHalfLength[i] *
+            (2.0 * IntToFixed(g_spireTacticalPass[i]) / IntToFixed(c_spireTacticalBombVolleys - 1) - 1.0);
+        lane = 0;
+        while (lane < 3) {
+            impact = SpireTacticalBombOffset(center, heading, advance, (IntToFixed(lane) - 1.0) * c_spireTacticalBombLaneWidth +
+                (IntToFixed((g_spireTacticalPass[i] + lane) % 3) - 1.0) * c_spireTacticalBombLaneWidth / 3.0);
+            if (RegionContainsPoint(RegionPlayableMap(), impact)) {
+                bomber = g_spireTacticalBombers[i * 3 + lane];
+                if (bomber != null && UnitIsAlive(bomber)) {
+                    if (g_spireTacticalPass[i] % 6 == 0) {
+                        bomberActor = libNtve_gf_MainActorofUnit(bomber);
+                        if (bomberActor != null) { ActorSend(bomberActor, "AnimPlay Attack Attack"); }
+                    }
+                    UnitCreateEffectPoint(bomber, "SpireTacticalBombRocket", impact);
+                }
+                PlayerCreateEffectPoint(player, "SpireTacticalBombImpact", impact);
+            }
+            lane = lane + 1;
+        }
+        g_spireTacticalPass[i] = g_spireTacticalPass[i] + 1;
+        group = UnitGroupAlliance(player, c_unitAllianceEnemy, g_spireTacticalBombFootprint[i],
+            UnitFilter(0, 0, 1 << c_targetFilterMissile, 0), 0);
+        sine = Sin(heading);
+        cosine = Cos(heading);
+        j = UnitGroupCount(group, c_unitCountAlive);
+        while (j > 0) {
+            u = UnitGroupUnitFromEnd(group, j);
+            if (SpireTacticalPlayable(u, player) && APRG_ReinforcementTargetAllowed(u, player)) {
+                victimPosition = UnitGetPosition(u);
+                dx = PointGetX(victimPosition) - PointGetX(center);
+                dy = PointGetY(victimPosition) - PointGetY(center);
+                if (AbsF(dx * cosine + dy * sine) > g_spireTacticalBombHalfLength[i] || AbsF(dy * cosine - dx * sine) > c_spireTacticalBombLaneWidth * 1.5) {
+                    j = j - 1;
+                    continue;
+                }
+                damage = "SpireTacticalBombDamage";
+                if (UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeArmored)) { damage = "SpireTacticalBombDamageArmored"; }
+                else if (UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeLight)) { damage = "SpireTacticalBombDamageLight"; }
+                PlayerCreateEffectUnit(player, damage, u);
+            }
+            j = j - 1;
+        }
+    }
+}
+
+void SpireTacticalTick(int player, fixed now) {
+    int j;
+    unit u;
+    SpireZergTick(player, now);
+    if (g_spireTacticalDepots != null) {
+        j = UnitGroupCount(g_spireTacticalDepots, c_unitCountAll);
+        while (j > 0) {
+            u = UnitGroupUnitFromEnd(g_spireTacticalDepots, j);
+            if (u != null && (!UnitIsAlive(u) ||
+                    now >= DataTableGetFixed(true, "SpireDepotLands" + IntToString(UnitGetTag(u))))) {
+                UnitGroupRemove(g_spireTacticalDepots, u);
+                if (UnitIsAlive(u) && libNtve_gf_UnitIsUnderConstruction(u)) { UnitSetProgressComplete(u, 1, 100); }
+            }
+            j = j - 1;
+        }
+    }
+    if (g_spireTacticalDrones != null && now >= g_spireTacticalNextRepair) {
+        g_spireTacticalNextRepair = now + 0.5;
+        SpireTacticalRepair(player);
+    }
+    if (now < g_spireTacticalAmmoUntil && now >= g_spireTacticalNextAmmo) {
+        g_spireTacticalNextAmmo = now + 0.5;
+        SpireTacticalMaintainAmmo(player, now);
+    }
+}
+
+include "Scripts/SpireZergSupplies"
+include "Scripts/SpireSpearSupplies"
+include "Scripts/SpireProtossSupplies"

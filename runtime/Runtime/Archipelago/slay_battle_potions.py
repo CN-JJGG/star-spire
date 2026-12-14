@@ -52,7 +52,7 @@ def settle_attempt(s, ctx, mid, floor):
 def native_slots(s,ctx,consumed=()):
     """Only victory reconciliation supplies the consumed serials."""
     if not s.enabled(ctx) or not s.state_ready(ctx):return []
-    from slay_adventure_gear import gear,kind_enabled,POTION
+    from slay_adventure_gear import gear, gear_race_allowed, kind_enabled, POTION
     if not kind_enabled(ctx,POTION):return []
     data=gear(s,ctx);st=s.state(ctx);changed=False
     saved=data.setdefault('combat_slots',[])
@@ -86,22 +86,24 @@ def native_slots(s,ctx,consumed=()):
         if slot['effect'] in remaining:remaining.remove(slot['effect'])
     for effect in remaining:
         if len(kept)>=s.POTION_CAPACITY:break
-        if not is_combat(effect):continue
+        if not is_combat(effect) or not gear_race_allowed(ctx, POTION + effect):continue
         st['potion_serial']=max(int(st.get('potion_serial',0)),max([x['serial'] for x in saved]+[0]))+1
         kept.append({'effect':effect,'serial':st['potion_serial']});changed=True
     if kept!=saved:changed=True
     data['combat_slots']=kept
     if changed:s._persist_state(ctx)
-    return [{'id':native_id(x['effect']),'serial':x['serial']} for x in kept]
+    return [{'id': native_id(x['effect']), 'serial': x['serial']} for x in kept
+            if gear_race_allowed(ctx, POTION + x['effect'])]
 
 def select_combat(ctx,index):
     from worlds.sc2 import slay_the_starcraft as s
-    from slay_adventure_gear import gear
+    from slay_adventure_gear import gear, gear_race_allowed, POTION
     from slay_expedition import transaction
     native_slots(s,ctx)
     data=gear(s,ctx)
     if not 0<=index<len(data['support']) or not is_combat(data['support'][index]):return False
     effect=data['support'][index]
+    if not gear_race_allowed(ctx, POTION + effect):return False
     def action():
         # Selection arms a bottle; it does not activate or consume it.
         slots=data.get('combat_slots',[])
@@ -116,10 +118,13 @@ def select_combat(ctx,index):
 def install(s):
     if getattr(s,'_battle_potions_installed',False):return
     s._battle_potions_installed=True
+    from slay_tactical_supplies import register_native
+    register_native(s.POTION_CATALOG)
     s.POTION_CAPACITY=6
     old_eligible = s._potion_unlock_eligible
     def eligible(ctx, name):
-        return name != 'slay_potion::5' and commander_allows_potion(ctx,name) and old_eligible(ctx,name)
+        from slay_adventure_gear import gear_race_allowed
+        return name != 'slay_potion::5' and gear_race_allowed(ctx, name) and old_eligible(ctx,name)
     s._potion_unlock_eligible = eligible
     def combat_slots(ctx):
         slots=s.potion_inventory(ctx)

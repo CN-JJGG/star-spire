@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CEffectLaunchMissile id="SpireExperiment_SECorrosiveBlastLM">
+        <EditorCategories value="Race:Zerg"/>
+        <ImpactEffect value="SpireExperiment_SECorrosiveBlastSet"/>
+        <AmmoUnit value="SpireExperiment_SECorrosiveBlastWeapon"/>
+        <ValidatorArray value="SpireExperiment_SEPsionicBeaconTargeting"/>
+    </CEffectLaunchMissile>
+    <CEffectApplyBehavior id="SpireExperiment_SECorrosiveBlastAB">
+        <EditorCategories value="Race:Zerg"/>
+        <Behavior value="SpireExperiment_SECorrosiveBlastExtraDamage"/>
+    </CEffectApplyBehavior>
+    <CEffectDamage id="SpireExperiment_SECorrosiveBlastDamage">
+        <EditorCategories value="Race:Zerg"/>
+        <Kind value="Spell"/>
+        <Amount value="100"/>
+        <ArmorReduction value="0"/>
+        <Death value="Disintegrate"/>
+    </CEffectDamage>
+    <CEffectSet id="SpireExperiment_SECorrosiveBlastSet">
+        <EffectArray value="SpireExperiment_SECorrosiveBlastDamage"/>
+        <EffectArray value="SpireExperiment_SECorrosiveBlastAB"/>
+    </CEffectSet>
+</Catalog>

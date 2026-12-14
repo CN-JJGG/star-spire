@@ -20,9 +20,14 @@
         <DisplayCancelCommandCard val="false"/>
         <UseGridHotkeys val="false"/>
         <Frame type="CommandButton" name="CommandButton00" template="CommandButton/CommandButtonTemplate">
+            <TooltipFrame val="SpireEmitterTooltip"/>
             <Width val="64"/>
             <Height val="64"/>
             <Anchor side="Top" relative="$parent" pos="Min" offset="0"/>
+            <Anchor side="Left" relative="$parent" pos="Min" offset="0"/>
+        </Frame>
+        <Frame type="CommandTooltip" name="SpireEmitterTooltip" template="CommandButton/CommandTooltipTemplate">
+            <Anchor side="Bottom" relative="$parent" pos="Min" offset="-10"/>
             <Anchor side="Left" relative="$parent" pos="Min" offset="0"/>
         </Frame>
         <Frame type="CommandButton" name="CommandButton01"><Visible val="false"/></Frame>

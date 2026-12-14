@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CBehaviorBuff id="SpireExperiment_SECellularDuplicationInProgress">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="5"/>
+        <FinalEffect value="SpireExperiment_SECellularDuplicationCU"/>
+        <DisplayDuration index="Self" value="1"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SECellularDuplicationTimedLifeDebuff" parent="TimedLife">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <DisplayDuration index="Self" value="1"/>
+        <Duration value="20"/>
+        <Modification RadiusMultiplier="0.75">
+            <DamageDealtFraction index="Spell" value="-0.5"/>
+            <DamageDealtFraction index="Melee" value="-0.5"/>
+            <DamageDealtFraction index="Ranged" value="-0.5"/>
+            <DamageDealtFraction index="Splash" value="-0.5"/>
+            <DamageDealtFraction index="NoProc" value="-0.5"/>
+            <VitalMaxFractionArray index="Life" value="-0.5"/>
+            <VitalMaxFractionArray index="Shields" value="-0.5"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEGeneticAbsorptionDamageStack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="SpireExperiment_SEGeneticAbsorptionControllerIsActive"/>
+        <MaxStackCount value="8"/>
+        <Modification>
+            <DamageDealtFraction index="Melee" value="0.025"/>
+            <DamageDealtFraction index="Ranged" value="0.025"/>
+            <DamageDealtFraction index="Splash" value="0.025"/>
+        </Modification>
+        <MaxStackCountPerCaster value="8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEGeneticAbsorptionLifeRegenerationStack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="SpireExperiment_SEGeneticAbsorptionControllerIsActive"/>
+        <MaxStackCount value="8"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="0.25"/>
+        </Modification>
+        <MaxStackCountPerCaster value="8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEGeneticAbsorptionSpeedStack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="SpireExperiment_SEGeneticAbsorptionControllerIsActive"/>
+        <MaxStackCount value="8"/>
+        <Modification MoveSpeedMultiplier="1.025"/>
+        <MaxStackCountPerCaster value="8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEGeneticAbsorptionLifeStack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="SpireExperiment_SEGeneticAbsorptionControllerIsActive"/>
+        <MaxStackCount value="8"/>
+        <Modification>
+            <VitalMaxFractionArray index="Life" value="0.025"/>
+        </Modification>
+        <MaxStackCountPerCaster value="8"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SELifeAbsorptionInfestation">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Duration value="2.5"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="SpireExperiment_SELifeAbsorptionInfestationDamage"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SELifeDrained">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="-0.3"/>
+            <DamageDealtFraction index="Melee" value="-0.3"/>
+            <DamageDealtFraction index="Ranged" value="-0.3"/>
+            <DamageDealtFraction index="Splash" value="-0.3"/>
+            <DamageDealtFraction index="NoProc" value="-0.3"/>
+        </Modification>
+        <Duration value="5"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEGeneticAbsorptionController">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="30"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEGeneticAbsorptionAttackSpeedStack">
+        <InfoFlags index="Hidden" value="1"/>
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <RemoveValidatorArray value="SpireExperiment_SEGeneticAbsorptionControllerIsActive"/>
+        <MaxStackCount value="8"/>
+        <Modification AttackSpeedMultiplier="1.025"/>
+        <MaxStackCountPerCaster value="8"/>
+    </CBehaviorBuff>
+</Catalog>

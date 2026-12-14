@@ -39,6 +39,13 @@ describe("HomeScreen", () => {
     }
     // HomeMenu.cs:112 —— home 页 HomeConsole 是 Collapsed
     expect(text).not.toContain("返回主菜单");
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const wiki = Array.from(host.querySelectorAll("button")).find((button) =>
+      button.textContent?.includes("在新标签页打开资料库"),
+    );
+    expect(wiki).toBeDefined();
+    await act(async () => wiki?.click());
+    expect(open).toHaveBeenCalledWith(new URL("/assets/wiki/index.html", window.location.href).href, "_blank", "noopener");
     await act(async () => root.unmount());
   });
 });

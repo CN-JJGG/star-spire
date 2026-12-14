@@ -14,6 +14,7 @@ import { frames } from "../../session/store";
 import { overlay, OverlayHost } from "../../ui/overlay";
 import { FrameRouter } from "../FrameRouter";
 import { SessionChrome } from "../SessionChrome";
+import { applyDisplay, DEFAULT_DISPLAY, readDisplay } from "../../screens/settings/display";
 
 const relic = { id: "relic", title: "初始神器样本", description: "样本说明" };
 let host: HTMLDivElement;
@@ -42,6 +43,7 @@ afterEach(async () => {
   await act(async () => {
     while (overlay.size) overlay.closeTop();
     root.unmount();
+    applyDisplay(DEFAULT_DISPLAY);
   });
   host.remove();
   vi.unstubAllGlobals();
@@ -64,6 +66,7 @@ async function mount(path: string, followFrames = false) {
               <Route path="/session/:run/route" element={<RouteScreen />} />
               <Route path="/session/:run/story" element={<StoryScreen />} />
               <Route path="/session/:run/shop" element={<div data-screen="shop"><SessionChrome /></div>} />
+              <Route path="/session/:run/inventory" element={<div data-screen="inventory"><SessionChrome /></div>} />
               <Route path="/session/:run/console" element={<ConsoleScreen />} />
             </Routes>
           </main>
@@ -79,6 +82,53 @@ async function mount(path: string, followFrames = false) {
 function escape(repeat = false) {
   act(() => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, repeat })));
 }
+
+function press(key: string, init: KeyboardEventInit = {}, target: HTMLElement = document.body) {
+  act(() => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init })));
+}
+
+it("旅程快捷键只执行一次，浮窗、输入框和正在进行的关卡优先", async () => {
+  await mount("/session/demo/route");
+  act(() => frames.push({ ...routeFixture, running: false, event: "route", seq: 1 } as RouteFrame));
+  press("F2");
+  expect(host.querySelector('[data-screen="inventory"]')).not.toBeNull();
+  const input = host.appendChild(document.createElement("input"));
+  press("F3", {}, input);
+  press("F3", { repeat: true });
+  press("F10");
+  expect(overlay.size).toBe(1);
+  press("F10", { repeat: true });
+  press("F3");
+  expect(overlay.size).toBe(1);
+  expect(host.querySelector('[data-screen="inventory"]')).not.toBeNull();
+  press("F10");
+  expect(overlay.size).toBe(0);
+  press("F3");
+  expect(host.querySelector('[data-screen="shop"]')).not.toBeNull();
+  act(() => frames.push({ ...routeFixture, running: true, event: "route", seq: 2 } as RouteFrame));
+  press("F2");
+  expect(host.querySelector('[data-screen="shop"]')).not.toBeNull();
+});
+
+it("自定义手势替换默认键并保留 Esc", async () => {
+  applyDisplay(readDisplay({ menu_hotkey: "f7", shop_hotkey: "ctrl+shift+1" }));
+  frames.push({ ...routeFixture, running: false, event: "route", seq: 1 } as RouteFrame);
+  await mount("/session/demo/route");
+  press("F7");
+  expect(overlay.size).toBe(1);
+  escape();
+  press("F3");
+  expect(host.querySelector('[data-screen="shop"]')).toBeNull();
+  press("!", { code: "Digit1", ctrlKey: true, shiftKey: true });
+  expect(host.querySelector('[data-screen="shop"]')).not.toBeNull();
+});
+
+it("旧配置的重复按键和修饰键顺序不会导致操作互相覆盖", () => {
+  const { keys } = readDisplay({ inventory_hotkey: "F3", console_hotkey: "shift+ctrl+1", shop_hotkey: "ctrl+shift+1" });
+  expect(new Set(Object.values(keys)).size).toBe(4);
+  expect(keys.inventory_hotkey).toBe("f3");
+  expect(keys.shop_hotkey).toBe("ctrl+shift+1");
+});
 
 const gift: ChoicesFrame = {
   event: "choices", seq: 2, mission: 1, title: "初始馈赠", scene: "gift", ancient: "ouros", story: "选择初始神器。", options: [relic],
@@ -170,6 +220,34 @@ it("事件内 Esc 查看航线，再按 Esc 可以打开旅程菜单", async () 
   escape();
   expect(overlay.size).toBe(0);
   expect(host.textContent).toContain("返回事件");
+});
+
+const routePreviewScenes: ChoicesFrame[] = [
+  gift,
+  { ...gift, scene: "event", title: "事件", ancient: undefined, preview: false, art: "" },
+  { ...gift, scene: "outcome", title: "事件结算", ancient: undefined, art: "", options: [] },
+];
+
+it.each(routePreviewScenes)("查看航线后可返回原场景 ($title)", async (choice) => {
+  await mount("/session/demo/story");
+  act(() => {
+    frames.push({ ...routeFixture, event: "route", seq: 1 } as RouteFrame);
+    frames.push(choice);
+  });
+  const encounter = () => host.querySelector('[data-story="encounter"]');
+  const chart = host.querySelector(".ss-chart")?.parentElement;
+  const click = (label: string) => act(() => {
+    [...host.querySelectorAll("button")].find((button) => button.textContent?.includes(label))!.click();
+  });
+  const original = encounter()?.textContent;
+  expect(original).toBeTruthy();
+  expect(chart?.getAttribute("aria-hidden")).toBe("true");
+  click("查看航线");
+  expect(encounter()).toBeNull();
+  expect(chart?.getAttribute("aria-hidden")).toBe("false");
+  click("返回事件");
+  expect(encounter()?.textContent).toBe(original);
+  expect(chart?.getAttribute("aria-hidden")).toBe("true");
 });
 
 it("事件返回星图时，同批控制台帧不会吞掉跳转", async () => {

@@ -33,6 +33,9 @@ def asset_file_exists(path: Path) -> bool:
 
 def card_texture_key(path):
     path=Path(path).resolve()
+    # Release images can be name.png.webp, while the SC2 DDS uses name.
+    if path.suffix.lower() == ".webp" and path.with_suffix("").suffix.lower() in {".png", ".jpg", ".jpeg"}:
+        path = path.with_suffix("")
     if path.parent==(ASSETS/"icons").resolve():return path.stem
     relative=path.relative_to(ASSETS.parent.resolve()).as_posix().casefold()
     return "local_"+sha256(relative.encode("utf-8")).hexdigest()[:24]

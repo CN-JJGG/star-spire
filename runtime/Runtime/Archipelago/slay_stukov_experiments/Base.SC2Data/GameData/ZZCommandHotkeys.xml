@@ -1,0 +1,652 @@
+<Catalog>
+  <!-- Keep stock button names, icons and tooltips. Only the selected command cards use these faces. -->
+  <CButton id="SpireNarudCarrier" parent="Carrier">
+    <Name value="Button/Name/Carrier"/>
+    <Tooltip value="Button/Tooltip/Carrier"/>
+    <Hotkey value="Button/Hotkey/SpireNarudCarrier"/>
+    <HotkeyAlias value="SpireNarudCarrier"/>
+  </CButton>
+  <CButton id="SpireNarudZergling" parent="Zergling">
+    <Name value="Button/Name/Zergling"/>
+    <Tooltip value="Button/Tooltip/Zergling"/>
+    <Hotkey value="Button/Hotkey/SpireNarudZergling"/>
+    <HotkeyAlias value="SpireNarudZergling"/>
+  </CButton>
+  <CButton id="SpireNarudTank" parent="SiegeTank">
+    <Name value="Button/Name/SiegeTank"/>
+    <Tooltip value="Button/Tooltip/SiegeTank"/>
+    <Hotkey value="Button/Hotkey/SpireNarudTank"/>
+    <HotkeyAlias value="SpireNarudTank"/>
+  </CButton>
+  <CButton id="SpireVesselHangar" parent="BuildScienceVessel">
+    <Name value="Button/Name/BuildScienceVessel"/>
+    <Tooltip value="Button/Tooltip/BuildScienceVessel"/>
+    <Hotkey value="Button/Hotkey/SpireVesselHangar"/>
+    <HotkeyAlias value="SpireVesselHangar"/>
+  </CButton>
+  <CButton id="SpireRelicBlink" parent="Blink">
+    <Name value="Button/Name/Blink"/>
+    <Tooltip value="Button/Tooltip/Blink"/>
+    <Hotkey value="Button/Hotkey/SpireRelicBlink"/>
+    <HotkeyAlias value="SpireRelicBlink"/>
+  </CButton>
+  <CButton id="SpireWorkerMerge" parent="AWrp">
+    <Name value="Button/Name/AWrp"/>
+    <Tooltip value="Button/Tooltip/AWrp"/>
+    <Hotkey value="Button/Hotkey/SpireWorkerMerge"/>
+    <HotkeyAlias value="SpireWorkerMerge"/>
+  </CButton>
+  <CButton id="SpireProductionUnload" parent="HerculesUnloadAll">
+    <Name value="Button/Name/HerculesUnloadAll"/>
+    <Tooltip value="Button/Tooltip/HerculesUnloadAll"/>
+    <Hotkey value="Button/Hotkey/SpireProductionUnload"/>
+    <HotkeyAlias value="SpireProductionUnload"/>
+  </CButton>
+  <CButton id="SpireCCDrone" parent="AP_Drone">
+    <Name value="Button/Name/AP_Drone"/>
+    <Tooltip value="Button/Tooltip/AP_Drone"/>
+    <Hotkey value="Button/Hotkey/SpireCCDrone"/>
+    <HotkeyAlias value="SpireCCDrone"/>
+  </CButton>
+  <CButton id="SpireGraftParasite" parent="NeuralParasite">
+    <Name value="Button/Name/NeuralParasite"/>
+    <Tooltip value="Button/Tooltip/NeuralParasite"/>
+    <Hotkey value="Button/Hotkey/SpireGraftParasite"/>
+    <HotkeyAlias value="SpireGraftParasite"/>
+  </CButton>
+  <CButton id="SpireGraftShield" parent="GuardianShield">
+    <Name value="Button/Name/GuardianShield"/>
+    <Tooltip value="Button/Tooltip/GuardianShield"/>
+    <Hotkey value="Button/Hotkey/SpireGraftShield"/>
+    <HotkeyAlias value="SpireGraftShield"/>
+  </CButton>
+  <CButton id="SpireNestStop" parent="Stop">
+    <Name value="Button/Name/Stop"/>
+    <Tooltip value="Button/Tooltip/Stop"/>
+    <Hotkey value="Button/Hotkey/SpireNestStop"/>
+    <HotkeyAlias value="SpireNestStop"/>
+  </CButton>
+  <!-- Hotkey fields reference GameHotkeys, never raw letters. Pin inherited keys and isolate unrelated aliases. -->
+  <CButton id="APRogueBuildProtossMercenaryStructure">
+    <Hotkey value="Button/Hotkey/APRogueBuildProtossMercenaryStructure"/>
+    <HotkeyAlias value="APRogueBuildProtossMercenaryStructure"/>
+  </CButton>
+  <CButton id="APRogueHireTemplarWardens">
+    <Hotkey value="Button/Hotkey/APRogueHireTemplarWardens"/>
+    <HotkeyAlias value="APRogueHireTemplarWardens"/>
+  </CButton>
+  <CButton id="APRogueIG_TrooperMengskSpecializeAA">
+    <Hotkey value="Button/Hotkey/APRogueIG_TrooperMengskSpecializeAA"/>
+    <HotkeyAlias value="APRogueIG_TrooperMengskSpecializeAA"/>
+  </CButton>
+  <CButton id="APRogueIG_TrooperMengskSpecializeFlamethrower">
+    <Hotkey value="Button/Hotkey/APRogueIG_TrooperMengskSpecializeFlamethrower"/>
+    <HotkeyAlias value="APRogueIG_TrooperMengskSpecializeFlamethrower"/>
+  </CButton>
+  <CButton id="APRogueIG_TrooperMengskSpecializeImproved">
+    <Hotkey value="Button/Hotkey/APRogueIG_TrooperMengskSpecializeImproved"/>
+    <HotkeyAlias value="APRogueIG_TrooperMengskSpecializeImproved"/>
+  </CButton>
+  <CButton id="APRogueIG_TrooperMengskSpecializeSonicGun">
+    <Hotkey value="Button/Hotkey/APRogueIG_TrooperMengskSpecializeSonicGun"/>
+    <HotkeyAlias value="APRogueIG_TrooperMengskSpecializeSonicGun"/>
+  </CButton>
+  <CButton id="APRogueIM_ArtilleryMengsk">
+    <Hotkey value="Button/Hotkey/APRogueIM_ArtilleryMengsk"/>
+    <HotkeyAlias value="APRogueIM_ArtilleryMengsk"/>
+  </CButton>
+  <CButton id="APRogueIM_SupportUnits">
+    <Hotkey value="Button/Hotkey/APRogueIM_SupportUnits"/>
+    <HotkeyAlias value="APRogueIM_SupportUnits"/>
+  </CButton>
+  <CButton id="APRogueIronNestBombardment">
+    <Hotkey value="Button/Hotkey/APRogueIronNestBombardment"/>
+    <HotkeyAlias value="APRogueIronNestBombardment"/>
+  </CButton>
+  <CButton id="APRogueIronNestGuardTrain">
+    <Hotkey value="Button/Hotkey/APRogueIronNestGuardTrain"/>
+    <HotkeyAlias value="APRogueIronNestGuardTrain"/>
+  </CButton>
+  <CButton id="APRogueIronNestOrbitalMenu">
+    <Hotkey value="Button/Hotkey/APRogueIronNestOrbitalMenu"/>
+    <HotkeyAlias value="APRogueIronNestOrbitalMenu"/>
+  </CButton>
+  <CButton id="APRogueMercenaryBuildings">
+    <Hotkey value="Button/Hotkey/APRogueMercenaryBuildings"/>
+    <HotkeyAlias value="APRogueMercenaryBuildings"/>
+  </CButton>
+  <CButton id="APRogueMorphlingToPrimalHydraliskMerge">
+    <Hotkey value="Button/Hotkey/APRogueMorphlingToPrimalHydraliskMerge"/>
+    <HotkeyAlias value="APRogueMorphlingToPrimalHydraliskMerge"/>
+  </CButton>
+  <CButton id="APRogueMorphlingToPrimalZerglingMerge">
+    <Hotkey value="Button/Hotkey/APRogueMorphlingToPrimalZerglingMerge"/>
+    <HotkeyAlias value="APRogueMorphlingToPrimalZerglingMerge"/>
+  </CButton>
+  <CButton id="APRogueNovaCombine">
+    <Hotkey value="Button/Hotkey/APRogueNovaCombine"/>
+    <HotkeyAlias value="APRogueNovaCombine"/>
+  </CButton>
+  <CButton id="APRoguePrimalHydraliskMerge">
+    <Hotkey value="Button/Hotkey/APRoguePrimalHydraliskMerge"/>
+    <HotkeyAlias value="APRoguePrimalHydraliskMerge"/>
+  </CButton>
+  <CButton id="APRoguePrimalZerglingMerge">
+    <Hotkey value="Button/Hotkey/APRoguePrimalZerglingMerge"/>
+    <HotkeyAlias value="APRoguePrimalZerglingMerge"/>
+  </CButton>
+  <CButton id="APRogueQuakeBeast">
+    <Hotkey value="Button/Hotkey/APRogueQuakeBeast"/>
+    <HotkeyAlias value="APRogueQuakeBeast"/>
+  </CButton>
+  <CButton id="APRogueRelicIceStim">
+    <Hotkey value="Button/Hotkey/APRogueRelicIceStim"/>
+    <HotkeyAlias value="APRogueRelicIceStim"/>
+  </CButton>
+  <CButton id="APRogueSHBCScan">
+    <Hotkey value="Button/Hotkey/APRogueSHBCScan"/>
+    <HotkeyAlias value="APRogueSHBCScan"/>
+  </CButton>
+  <CButton id="AP_BM_Tarrasque_SymbioteStab">
+    <Hotkey value="Button/Hotkey/AP_BM_Tarrasque_SymbioteStab"/>
+    <HotkeyAlias value="AP_BM_Tarrasque_SymbioteStab"/>
+  </CButton>
+  <CButton id="AP_BanelingLaunchTrain">
+    <Hotkey value="Button/Hotkey/AP_BanelingLaunchTrain"/>
+    <HotkeyAlias value="AP_BanelingLaunchTrain"/>
+  </CButton>
+  <CButton id="AP_DH_DehakaNydusDestroyerTopBar">
+    <Hotkey value="Button/Hotkey/AP_DH_DehakaNydusDestroyerTopBar"/>
+    <HotkeyAlias value="AP_DH_DehakaNydusDestroyerTopBar"/>
+  </CButton>
+  <CButton id="AP_HealMengsk">
+    <Hotkey value="Button/Hotkey/AP_HealMengsk"/>
+    <HotkeyAlias value="AP_HealMengsk"/>
+  </CButton>
+  <CButton id="AP_HireMercWraith">
+    <Hotkey value="Button/Hotkey/AP_HireMercWraith"/>
+    <HotkeyAlias value="AP_HireMercWraith"/>
+  </CButton>
+  <CButton id="AP_HunterlingSummon">
+    <Hotkey value="Button/Hotkey/AP_HunterlingSummon"/>
+    <HotkeyAlias value="AP_HunterlingSummon"/>
+  </CButton>
+  <CButton id="AP_InfestedSiegeBreaker">
+    <Hotkey value="Button/Hotkey/AP_InfestedSiegeBreaker"/>
+    <HotkeyAlias value="AP_InfestedSiegeBreaker"/>
+  </CButton>
+  <CButton id="AP_MercUltraliskSummon">
+    <Hotkey value="Button/Hotkey/AP_MercUltraliskSummon"/>
+    <HotkeyAlias value="AP_MercUltraliskSummon"/>
+  </CButton>
+  <CButton id="AP_PE_ReaffirmerSwitchToBesieger">
+    <Hotkey value="Button/Hotkey/AP_PE_ReaffirmerSwitchToBesieger"/>
+    <HotkeyAlias value="AP_PE_ReaffirmerSwitchToBesieger"/>
+  </CButton>
+  <CButton id="AP_PE_TrainButtonTumultor">
+    <Hotkey value="Button/Hotkey/AP_PE_TrainButtonTumultor"/>
+    <HotkeyAlias value="AP_PE_TrainButtonTumultor"/>
+  </CButton>
+  <CButton id="AP_RGX_Armaments">
+    <Hotkey value="Button/Hotkey/AP_RGX_Armaments"/>
+    <HotkeyAlias value="AP_RGX_Armaments"/>
+  </CButton>
+  <CButton id="AP_RGX_bulwark_core_overload">
+    <Hotkey value="Button/Hotkey/AP_RGX_bulwark_core_overload"/>
+    <HotkeyAlias value="AP_RGX_bulwark_core_overload"/>
+  </CButton>
+  <CButton id="AP_RG_HellionMengskTarBomb">
+    <Hotkey value="Button/Hotkey/AP_RG_HellionMengskTarBomb"/>
+    <HotkeyAlias value="AP_RG_HellionMengskTarBomb"/>
+  </CButton>
+  <CButton id="AP_RG_MengskReaperFlightModeDummyButton">
+    <Hotkey value="Button/Hotkey/AP_RG_MengskReaperFlightModeDummyButton"/>
+    <HotkeyAlias value="AP_RG_MengskReaperFlightModeDummyButton"/>
+  </CButton>
+  <CButton id="AP_RG_MengskReaperStash">
+    <Hotkey value="Button/Hotkey/AP_RG_MengskReaperStash"/>
+    <HotkeyAlias value="AP_RG_MengskReaperStash"/>
+  </CButton>
+  <CButton id="AP_RG_ReaperMensgkSkyDive">
+    <Hotkey value="Button/Hotkey/AP_RG_ReaperMensgkSkyDive"/>
+    <HotkeyAlias value="AP_RG_ReaperMensgkSkyDive"/>
+  </CButton>
+  <CButton id="AP_RG_TrainBansheeMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainBansheeMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainBansheeMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainBattlecruiserMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainBattlecruiserMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainBattlecruiserMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainDiamondbackMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainDiamondbackMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainDiamondbackMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainFirebatMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainFirebatMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainFirebatMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainGhostMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainGhostMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainGhostMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainGoliathMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainGoliathMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainGoliathMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainHERCMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainHERCMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainHERCMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainHellionMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainHellionMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainHellionMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainLiberatorMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainLiberatorMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainLiberatorMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainMarauderMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainMarauderMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainMarauderMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainMarineMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainMarineMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainMarineMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainMedicMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainMedicMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainMedicMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainMedivacMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainMedivacMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainMedivacMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainPredatorMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainPredatorMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainPredatorMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainReaperMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainReaperMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainReaperMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainSiegeTankMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainSiegeTankMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainSiegeTankMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainThorMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainThorMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainThorMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainVikingMengskFighter">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainVikingMengskFighter"/>
+    <HotkeyAlias value="AP_RG_TrainVikingMengskFighter"/>
+  </CButton>
+  <CButton id="AP_RG_TrainWarhoundMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainWarhoundMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainWarhoundMengsk"/>
+  </CButton>
+  <CButton id="AP_RG_TrainWraithMengsk">
+    <Hotkey value="Button/Hotkey/AP_RG_TrainWraithMengsk"/>
+    <HotkeyAlias value="AP_RG_TrainWraithMengsk"/>
+  </CButton>
+  <CButton id="AP_SC_SpecialVehicles">
+    <Hotkey value="Button/Hotkey/AP_SC_SpecialVehicles"/>
+    <HotkeyAlias value="AP_SC_SpecialVehicles"/>
+  </CButton>
+  <CButton id="AP_SH_BioGrowthTargeted">
+    <Hotkey value="Button/Hotkey/AP_SH_BioGrowthTargeted"/>
+    <HotkeyAlias value="AP_SH_BioGrowthTargeted"/>
+  </CButton>
+  <CButton id="AP_SH_Biomass">
+    <Hotkey value="Button/Hotkey/AP_SH_Biomass"/>
+    <HotkeyAlias value="AP_SH_Biomass"/>
+  </CButton>
+  <CButton id="AP_SH_BuildInfestedAutomatedRefinery">
+    <Hotkey value="Button/Hotkey/AP_SH_BuildInfestedAutomatedRefinery"/>
+    <HotkeyAlias value="AP_SH_BuildInfestedAutomatedRefinery"/>
+  </CButton>
+  <CButton id="AP_SH_Compat_ZaGaraInfestedTerrans">
+    <Hotkey value="Button/Hotkey/AP_SH_Compat_ZaGaraInfestedTerrans"/>
+    <HotkeyAlias value="AP_SH_Compat_ZaGaraInfestedTerrans"/>
+  </CButton>
+  <CButton id="AP_SH_ConcussiveRocket">
+    <Hotkey value="Button/Hotkey/AP_SH_ConcussiveRocket"/>
+    <HotkeyAlias value="AP_SH_ConcussiveRocket"/>
+  </CButton>
+  <CButton id="AP_SH_ConsumeDNA">
+    <Hotkey value="Button/Hotkey/AP_SH_ConsumeDNA"/>
+    <HotkeyAlias value="AP_SH_ConsumeDNA"/>
+  </CButton>
+  <CButton id="AP_SH_DOMGhostDetectorConeExit">
+    <Hotkey value="Button/Hotkey/AP_SH_DOMGhostDetectorConeExit"/>
+    <HotkeyAlias value="AP_SH_DOMGhostDetectorConeExit"/>
+  </CButton>
+  <CButton id="AP_SH_DOMSnipe">
+    <Hotkey value="Button/Hotkey/AP_SH_DOMSnipe"/>
+    <HotkeyAlias value="AP_SH_DOMSnipe"/>
+  </CButton>
+  <CButton id="AP_SH_DefensiveTransfusion">
+    <Hotkey value="Button/Hotkey/AP_SH_DefensiveTransfusion"/>
+    <HotkeyAlias value="AP_SH_DefensiveTransfusion"/>
+  </CButton>
+  <CButton id="AP_SH_EnthralledRavagers">
+    <Hotkey value="Button/Hotkey/AP_SH_EnthralledRavagers"/>
+    <HotkeyAlias value="AP_SH_EnthralledRavagers"/>
+  </CButton>
+  <CButton id="AP_SH_GrowHugergeAdriana">
+    <Hotkey value="Button/Hotkey/AP_SH_GrowHugergeAdriana"/>
+    <HotkeyAlias value="AP_SH_GrowHugergeAdriana"/>
+  </CButton>
+  <CButton id="AP_SH_HighArchonPsiStorm">
+    <Hotkey value="Button/Hotkey/AP_SH_HighArchonPsiStorm"/>
+    <HotkeyAlias value="AP_SH_HighArchonPsiStorm"/>
+  </CButton>
+  <CButton id="AP_SH_HireInfestedGhosts">
+    <Hotkey value="Button/Hotkey/AP_SH_HireInfestedGhosts"/>
+    <HotkeyAlias value="AP_SH_HireInfestedGhosts"/>
+  </CButton>
+  <CButton id="AP_SH_HybridChannelEnd">
+    <Hotkey value="Button/Hotkey/AP_SH_HybridChannelEnd"/>
+    <HotkeyAlias value="AP_SH_HybridChannelEnd"/>
+  </CButton>
+  <CButton id="AP_SH_HybridChannelStart">
+    <Hotkey value="Button/Hotkey/AP_SH_HybridChannelStart"/>
+    <HotkeyAlias value="AP_SH_HybridChannelStart"/>
+  </CButton>
+  <CButton id="AP_SH_HybridDominatorPlasmaBlast">
+    <Hotkey value="Button/Hotkey/AP_SH_HybridDominatorPlasmaBlast"/>
+    <HotkeyAlias value="AP_SH_HybridDominatorPlasmaBlast"/>
+  </CButton>
+  <CButton id="AP_SH_HybridFAoEStun">
+    <Hotkey value="Button/Hotkey/AP_SH_HybridFAoEStun"/>
+    <HotkeyAlias value="AP_SH_HybridFAoEStun"/>
+  </CButton>
+  <CButton id="AP_SH_JetJump">
+    <Hotkey value="Button/Hotkey/AP_SH_JetJump"/>
+    <HotkeyAlias value="AP_SH_JetJump"/>
+  </CButton>
+  <CButton id="AP_SH_KaiserWormScourgeMissile">
+    <Hotkey value="Button/Hotkey/AP_SH_KaiserWormScourgeMissile"/>
+    <HotkeyAlias value="AP_SH_KaiserWormScourgeMissile"/>
+  </CButton>
+  <CButton id="AP_SH_LocustLaunch">
+    <Hotkey value="Button/Hotkey/AP_SH_LocustLaunch"/>
+    <HotkeyAlias value="AP_SH_LocustLaunch"/>
+  </CButton>
+  <CButton id="AP_SH_LurkerBurrowUp">
+    <Hotkey value="Button/Hotkey/AP_SH_LurkerBurrowUp"/>
+    <HotkeyAlias value="AP_SH_LurkerBurrowUp"/>
+  </CButton>
+  <CButton id="AP_SH_LurkerCancelHoldFire">
+    <Hotkey value="Button/Hotkey/AP_SH_LurkerCancelHoldFire"/>
+    <HotkeyAlias value="AP_SH_LurkerCancelHoldFire"/>
+  </CButton>
+  <CButton id="AP_SH_LurkerHoldFire">
+    <Hotkey value="Button/Hotkey/AP_SH_LurkerHoldFire"/>
+    <HotkeyAlias value="AP_SH_LurkerHoldFire"/>
+  </CButton>
+  <CButton id="AP_SH_MorphtoHunter">
+    <Hotkey value="Button/Hotkey/AP_SH_MorphtoHunter"/>
+    <HotkeyAlias value="AP_SH_MorphtoHunter"/>
+  </CButton>
+  <CButton id="AP_SH_MorphtoInfestedThor">
+    <Hotkey value="Button/Hotkey/AP_SH_MorphtoInfestedThor"/>
+    <HotkeyAlias value="AP_SH_MorphtoInfestedThor"/>
+  </CButton>
+  <CButton id="AP_SH_MorphtoSplitterling">
+    <Hotkey value="Button/Hotkey/AP_SH_MorphtoSplitterling"/>
+    <HotkeyAlias value="AP_SH_MorphtoSplitterling"/>
+  </CButton>
+  <CButton id="AP_SH_NarudEpilogueSpawnModeOff">
+    <Hotkey value="Button/Hotkey/AP_SH_NarudEpilogueSpawnModeOff"/>
+    <HotkeyAlias value="AP_SH_NarudEpilogueSpawnModeOff"/>
+  </CButton>
+  <CButton id="AP_SH_NarudEpilogueSpawnModeOn">
+    <Hotkey value="Button/Hotkey/AP_SH_NarudEpilogueSpawnModeOn"/>
+    <HotkeyAlias value="AP_SH_NarudEpilogueSpawnModeOn"/>
+  </CButton>
+  <CButton id="AP_SH_NarudEpilogueSummonShadeofNarud">
+    <Hotkey value="Button/Hotkey/AP_SH_NarudEpilogueSummonShadeofNarud"/>
+    <HotkeyAlias value="AP_SH_NarudEpilogueSummonShadeofNarud"/>
+  </CButton>
+  <CButton id="AP_SH_NarudEpilogueTrain">
+    <Hotkey value="Button/Hotkey/AP_SH_NarudEpilogueTrain"/>
+    <HotkeyAlias value="AP_SH_NarudEpilogueTrain"/>
+  </CButton>
+  <CButton id="AP_SH_SetRallyPointSwarmHost">
+    <Hotkey value="Button/Hotkey/AP_SH_SetRallyPointSwarmHost"/>
+    <HotkeyAlias value="AP_SH_SetRallyPointSwarmHost"/>
+  </CButton>
+  <CButton id="AP_SH_SummonReinforcements">
+    <Hotkey value="Button/Hotkey/AP_SH_SummonReinforcements"/>
+    <HotkeyAlias value="AP_SH_SummonReinforcements"/>
+  </CButton>
+  <CButton id="AP_SH_SwarmHostBurrowUp">
+    <Hotkey value="Button/Hotkey/AP_SH_SwarmHostBurrowUp"/>
+    <HotkeyAlias value="AP_SH_SwarmHostBurrowUp"/>
+  </CButton>
+  <CButton id="AP_SH_SwarmHostUproot">
+    <Hotkey value="Button/Hotkey/AP_SH_SwarmHostUproot"/>
+    <HotkeyAlias value="AP_SH_SwarmHostUproot"/>
+  </CButton>
+  <CButton id="AP_SH_SwarmHostUprootUnburrow">
+    <Hotkey value="Button/Hotkey/AP_SH_SwarmHostUprootUnburrow"/>
+    <HotkeyAlias value="AP_SH_SwarmHostUprootUnburrow"/>
+  </CButton>
+  <CButton id="AP_SH_SynthesizeInfestedHERC">
+    <Hotkey value="Button/Hotkey/AP_SH_SynthesizeInfestedHERC"/>
+    <HotkeyAlias value="AP_SH_SynthesizeInfestedHERC"/>
+  </CButton>
+  <CButton id="AP_SH_VoidThrasherLightningAoE">
+    <Hotkey value="Button/Hotkey/AP_SH_VoidThrasherLightningAoE"/>
+    <HotkeyAlias value="AP_SH_VoidThrasherLightningAoE"/>
+  </CButton>
+  <CButton id="AP_SH_VoidThrasherLightningAoEExtra">
+    <Hotkey value="Button/Hotkey/AP_SH_VoidThrasherLightningAoEExtra"/>
+    <HotkeyAlias value="AP_SH_VoidThrasherLightningAoEExtra"/>
+  </CButton>
+  <CButton id="AP_SIBarracks">
+    <Hotkey value="Button/Hotkey/AP_SIBarracks"/>
+    <HotkeyAlias value="AP_SIBarracks"/>
+  </CButton>
+  <CButton id="AP_SOAEmergencyRecall">
+    <Hotkey value="Button/Hotkey/AP_SOAEmergencyRecall"/>
+    <HotkeyAlias value="AP_SOAEmergencyRecall"/>
+  </CButton>
+  <CButton id="AP_SOARepairBeam">
+    <Hotkey value="Button/Hotkey/AP_SOARepairBeam"/>
+    <HotkeyAlias value="AP_SOARepairBeam"/>
+  </CButton>
+  <CButton id="AP_VoidMPImmortalRevive">
+    <Hotkey value="Button/Hotkey/AP_VoidMPImmortalRevive"/>
+    <HotkeyAlias value="AP_VoidMPImmortalRevive"/>
+  </CButton>
+  <CButton id="AP_ZergMercenaryCompound">
+    <Hotkey value="Button/Hotkey/AP_ZergMercenaryCompound"/>
+    <HotkeyAlias value="AP_ZergMercenaryCompound"/>
+  </CButton>
+  <CButton id="SlayCoopCandyRefill">
+    <Hotkey value="Button/Hotkey/SlayCoopCandyRefill"/>
+    <HotkeyAlias value="SlayCoopCandyRefill"/>
+  </CButton>
+  <CButton id="SpireBroodlingInvasion">
+    <Hotkey value="Button/Hotkey/SpireBroodlingInvasion"/>
+    <HotkeyAlias value="SpireBroodlingInvasion"/>
+  </CButton>
+  <CButton id="SpireBuildIronNest">
+    <Hotkey value="Button/Hotkey/SpireBuildIronNest"/>
+    <HotkeyAlias value="SpireBuildIronNest"/>
+  </CButton>
+  <CButton id="SpireBunkerTech">
+    <Hotkey value="Button/Hotkey/SpireBunkerTech"/>
+    <HotkeyAlias value="SpireBunkerTech"/>
+  </CButton>
+  <CButton id="SpireHuntAndKill">
+    <Hotkey value="Button/Hotkey/SpireHuntAndKill"/>
+    <HotkeyAlias value="SpireHuntAndKill"/>
+  </CButton>
+  <CButton id="SpireInfestedTraining">
+    <Hotkey value="Button/Hotkey/SpireInfestedTraining"/>
+    <HotkeyAlias value="SpireInfestedTraining"/>
+  </CButton>
+  <CButton id="SpireKRD26DaggothDeepTunnelButton">
+    <Hotkey value="Button/Hotkey/SpireKRD26DaggothDeepTunnelButton"/>
+    <HotkeyAlias value="SpireKRD26DaggothDeepTunnelButton"/>
+  </CButton>
+  <CButton id="SpireLegionAmonCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionAmonCataclysm"/>
+    <HotkeyAlias value="SpireLegionAmonCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionAmonGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionAmonGuard"/>
+    <HotkeyAlias value="SpireLegionAmonGuard"/>
+  </CButton>
+  <CButton id="SpireLegionAmonStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionAmonStrike"/>
+    <HotkeyAlias value="SpireLegionAmonStrike"/>
+  </CButton>
+  <CButton id="SpireLegionCorruptorCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionCorruptorCataclysm"/>
+    <HotkeyAlias value="SpireLegionCorruptorCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionCorruptorGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionCorruptorGuard"/>
+    <HotkeyAlias value="SpireLegionCorruptorGuard"/>
+  </CButton>
+  <CButton id="SpireLegionCorruptorStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionCorruptorStrike"/>
+    <HotkeyAlias value="SpireLegionCorruptorStrike"/>
+  </CButton>
+  <CButton id="SpireLegionCultistCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionCultistCataclysm"/>
+    <HotkeyAlias value="SpireLegionCultistCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionCultistGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionCultistGuard"/>
+    <HotkeyAlias value="SpireLegionCultistGuard"/>
+  </CButton>
+  <CButton id="SpireLegionCultistStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionCultistStrike"/>
+    <HotkeyAlias value="SpireLegionCultistStrike"/>
+  </CButton>
+  <CButton id="SpireLegionDemolisherCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionDemolisherCataclysm"/>
+    <HotkeyAlias value="SpireLegionDemolisherCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionDemolisherGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionDemolisherGuard"/>
+    <HotkeyAlias value="SpireLegionDemolisherGuard"/>
+  </CButton>
+  <CButton id="SpireLegionDemolisherStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionDemolisherStrike"/>
+    <HotkeyAlias value="SpireLegionDemolisherStrike"/>
+  </CButton>
+  <CButton id="SpireLegionQueenCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionQueenCataclysm"/>
+    <HotkeyAlias value="SpireLegionQueenCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionQueenGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionQueenGuard"/>
+    <HotkeyAlias value="SpireLegionQueenGuard"/>
+  </CButton>
+  <CButton id="SpireLegionQueenStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionQueenStrike"/>
+    <HotkeyAlias value="SpireLegionQueenStrike"/>
+  </CButton>
+  <CButton id="SpireLegionReorganizerCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionReorganizerCataclysm"/>
+    <HotkeyAlias value="SpireLegionReorganizerCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionReorganizerGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionReorganizerGuard"/>
+    <HotkeyAlias value="SpireLegionReorganizerGuard"/>
+  </CButton>
+  <CButton id="SpireLegionReorganizerStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionReorganizerStrike"/>
+    <HotkeyAlias value="SpireLegionReorganizerStrike"/>
+  </CButton>
+  <CButton id="SpireLegionSeraphCataclysm">
+    <Hotkey value="Button/Hotkey/SpireLegionSeraphCataclysm"/>
+    <HotkeyAlias value="SpireLegionSeraphCataclysm"/>
+  </CButton>
+  <CButton id="SpireLegionSeraphGuard">
+    <Hotkey value="Button/Hotkey/SpireLegionSeraphGuard"/>
+    <HotkeyAlias value="SpireLegionSeraphGuard"/>
+  </CButton>
+  <CButton id="SpireLegionSeraphStrike">
+    <Hotkey value="Button/Hotkey/SpireLegionSeraphStrike"/>
+    <HotkeyAlias value="SpireLegionSeraphStrike"/>
+  </CButton>
+  <CButton id="SpireSummonMagMine">
+    <Hotkey value="Button/Hotkey/SpireSummonMagMine"/>
+    <HotkeyAlias value="SpireSummonMagMine"/>
+  </CButton>
+  <CButton id="SpireTradeMinerals">
+    <Hotkey value="Button/Hotkey/SpireTradeMinerals"/>
+    <HotkeyAlias value="SpireTradeMinerals"/>
+  </CButton>
+  <CButton id="SpireTradeVespene">
+    <Hotkey value="Button/Hotkey/SpireTradeVespene"/>
+    <HotkeyAlias value="SpireTradeVespene"/>
+  </CButton>
+  <CButton id="SpireTrainInfestedCivilian">
+    <Hotkey value="Button/Hotkey/SpireTrainInfestedCivilian"/>
+    <HotkeyAlias value="SpireTrainInfestedCivilian"/>
+  </CButton>
+  <CButton id="SpireLeviathanSpawn" parent="SpawnBroodLord">
+    <Name value="Button/Name/SpawnBroodLord"/>
+    <Tooltip value="Button/Tooltip/SpawnBroodLord"/>
+    <Hotkey value="Button/Hotkey/SpireLeviathanSpawn"/>
+    <HotkeyAlias value="SpireLeviathanSpawn"/>
+  </CButton>
+  <CButton id="SpirePrimalUproot" parent="PrimalBuildingUproot">
+    <Name value="Button/Name/PrimalBuildingUproot"/>
+    <Tooltip value="Button/Tooltip/PrimalBuildingUproot"/>
+    <Hotkey value="Button/Hotkey/SpirePrimalUproot"/>
+    <HotkeyAlias value="SpirePrimalUproot"/>
+  </CButton>
+  <CButton id="SpireGateScout" parent="WarpInScout">
+    <Name value="Button/Name/WarpInScout"/>
+    <Tooltip value="Button/Tooltip/WarpInScout"/>
+    <Hotkey value="Button/Hotkey/SpireGateScout"/>
+    <HotkeyAlias value="SpireGateScout"/>
+  </CButton>
+  <CButton id="SpireGateColossus" parent="Colossus">
+    <Name value="Button/Name/Colossus"/>
+    <Tooltip value="Button/Tooltip/Colossus"/>
+    <Hotkey value="Button/Hotkey/SpireGateColossus"/>
+    <HotkeyAlias value="SpireGateColossus"/>
+  </CButton>
+  <CButton id="SpireGateProbe" parent="Probe">
+    <Name value="Button/Name/Probe"/>
+    <Tooltip value="Button/Tooltip/Probe"/>
+    <Hotkey value="Button/Hotkey/SpireGateProbe"/>
+    <HotkeyAlias value="SpireGateProbe"/>
+  </CButton>
+  <CButton id="SpireGatePurifier" parent="StalkerPurifier">
+    <Name value="Button/Name/StalkerPurifier"/>
+    <Tooltip value="Button/Tooltip/StalkerPurifier"/>
+    <Hotkey value="Button/Hotkey/SpireGatePurifier"/>
+    <HotkeyAlias value="SpireGatePurifier"/>
+  </CButton>
+  <CButton id="SpireExperiment_SEVirusOnEnemy" parent="Irradiate">
+    <Name value="Button/Name/SpireExperiment_SEVirusOnEnemy"/>
+    <Tooltip value="Button/Tooltip/SpireExperiment_SEVirusOnEnemy"/>
+    <Hotkey value="Button/Hotkey/SpireExperiment_SEVirusOnEnemy"/>
+    <HotkeyAlias value="SpireExperiment_SEVirusOnEnemy"/>
+  </CButton>
+  <CButton id="SpireExperiment_SEVirusOnAlly" parent="Irradiate">
+    <Name value="Button/Name/SpireExperiment_SEVirusOnAlly"/>
+    <Tooltip value="Button/Tooltip/SpireExperiment_SEVirusOnAlly"/>
+    <Hotkey value="Button/Hotkey/SpireExperiment_SEVirusOnAlly"/>
+    <HotkeyAlias value="SpireExperiment_SEVirusOnAlly"/>
+  </CButton>
+  <CButton id="SpireMercWraith" parent="Wraith">
+    <Name value="Button/Name/Wraith"/>
+    <Tooltip value="Button/Tooltip/Wraith"/>
+    <Hotkey value="Button/Hotkey/SpireMercWraith"/>
+    <HotkeyAlias value="SpireMercWraith"/>
+  </CButton>
+</Catalog>

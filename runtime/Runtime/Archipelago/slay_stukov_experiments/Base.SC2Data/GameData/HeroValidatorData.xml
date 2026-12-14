@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CValidatorPlayerRequirement id="SpireExperiment_SEHaveStukovPlagueOfFrenzy">
+        <Find value="1"/>
+        <Value value="SpireExperiment_SEHaveStukovPlagueOfFrenzy"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="SpireExperiment_SEHaveStukovPlagueOfDisease">
+        <Find value="1"/>
+        <Value value="SpireExperiment_SEHaveStukovPlagueOfDisease"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorPlayerRequirement id="SpireExperiment_SEHaveStukovPlagueOfMutation">
+        <Find value="1"/>
+        <Value value="SpireExperiment_SEHaveStukovPlagueOfMutation"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetHasPlagueOfMutation">
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEPlagueOfMutation"/>
+        <WhichUnit Value="Source"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_Aspl@HasBuffSpiritLink">
+        <Compare value="GT"/>
+        <Behavior value="SpireExperiment_Aspl@BuffSpiritLink"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEPlagueNotOnCooldown">
+        <Behavior value="SpireExperiment_SEPlagueCooldown"/>
+        <ResultFailed value="Error,SpireExperiment_SEPlagueCooldown"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_Aspl@HasBuffSpiritLink2">
+        <Compare value="GT"/>
+        <Behavior value="SpireExperiment_SENegativeSpiritLink"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="SpireExperiment_SEPlagueofDiseaseABTargetFilters">
+        <Filters value="Enemy;Missile,Dead,Invulnerable"/>
+    </CValidatorUnitFilters>
+</Catalog>

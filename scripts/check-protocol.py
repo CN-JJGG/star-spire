@@ -25,7 +25,7 @@ SESSION = ROOT / "runtime" / "session.py"
 # 传输层自己造的帧名不是 session.py 的事件，由 server/slay_web/session.py 追加
 TRANSPORT = ROOT / "server" / "slay_web" / "session.py"
 # ready 是会话握手的第 1 帧：session.py 没有发射点，由回放夹具（server/slay_web/fixtures/session.jsonl）
-# 与 server/selfcheck.py:86 的断言一起定义，前端 connect/store 必须认它。
+# 与 server/selfcheck.py:86 的断言一起定义，前端 connect/store 必须认它。closed 同理由传输层 push。
 HANDSHAKE_EVENTS = {"ready"}
 
 
@@ -63,7 +63,7 @@ def ts_files() -> list[Path]:
 
 def ts_actions() -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
-    pattern = re.compile(r"""action\s*:\s*["']([a-z_]+)["']""")
+    pattern = re.compile(r"""\baction\s*:\s*["']([a-z_]+)["'](?!\s*\|)""")
     for path in ts_files():
         for name in pattern.findall(read(path)):
             found.setdefault(name, set()).add(path.relative_to(ROOT).as_posix())

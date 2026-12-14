@@ -1,0 +1,330 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_AttackForced">
+        <Behavior value="SpireExperiment_ForceHeal"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareResourceContents id="SpireExperiment_AutoHarvesterFinish2">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GT"/>
+        <Behavior value="SpireExperiment_SEAutomaticHarvestableVespene"/>
+    </CValidatorUnitCompareResourceContents>
+    <CValidatorPlayerRequirement id="SpireExperiment_AutoHarvesterHarvest2">
+        <WhichPlayer Value="Caster"/>
+        <Value value="DontHaveCommandCenter"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SENotEnragedCharged">
+        <ResultFailed value="CantTargetThatUnit"/>
+        <Compare value="LE"/>
+        <Behavior value="SpireExperiment_SEEnragedChargeDamaged"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="SpireExperiment_SEHaveStukovGasBonuses">
+        <WhichPlayer Value="Caster"/>
+        <Find value="1"/>
+        <Value value="SpireExperiment_SEHaveStukovGasBonuses"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitType id="SpireExperiment_SEIsInfestedCivilianZergling">
+        <Value value="SpireExperiment_SEInfestedCivilianZergling"/>
+    </CValidatorUnitType>
+    <CValidatorPlayerRequirement id="SpireExperiment_SEHaveSupplyNetwork">
+        <Find value="1"/>
+        <Value value="SpireExperiment_SEHaveStukovSupplyNetwork"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitType id="SpireExperiment_SEIsInfestedCivilianLarva">
+        <Value value="SpireExperiment_SEInfestedCivilianZergling"/>
+    </CValidatorUnitType>
+    <CValidatorLocationEnumArea id="SpireExperiment_SENoGroundEnemyInMeleeRange">
+        <WhichLocation Value="CasterUnitOrPoint"/>
+        <AreaArray Radius="0.75"/>
+        <Compare value="Eq"/>
+        <SearchFlags index="ExtendByUnitRadius" value="1"/>
+        <SearchFilters value="Ground;Player,Ally,Neutral"/>
+    </CValidatorLocationEnumArea>
+    <CValidatorUnitCompareVital id="SpireExperiment_SECasterEnergyGE25" parent="CasterEnergyLT50">
+        <ResultNoUnit value="NotEnoughEnergy"/>
+        <Compare value="GE"/>
+        <Value value="25"/>
+    </CValidatorUnitCompareVital>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SECasterGravitationalTakeoverIsActive">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEGravitationalTakeoverActive"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SECasterGravitationalTakeoverIsNotActive">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEGravitationalTakeoverActive"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SETargetIsInfestedMarauderType">
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarauderAdept"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarauderBaneling"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarauderHydralisk"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarauderQueen"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarauderZealot"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="SpireExperiment_SETargetIsInfestedGhostType">
+        <CombineArray value="SpireExperiment_SETargetIsInfestedGhostHighTemplar"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedGhostMutalisk"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedGhostRavager"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedGhostSentry"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="SpireExperiment_SETargetIsInfestedMarineType">
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarineAdept"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarineBaneling"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarineHydralisk"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarineQueen"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarineZealot"/>
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="SpireExperiment_SETargetMoreThanRange4">
+        <Compare value="GT"/>
+        <Range value="4"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetNotGravitationalTakeover">
+        <Behavior value="SpireExperiment_SEGravitationalTakeover"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetisGravityStunned">
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEGravityStunned"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="SpireExperiment_SETargetIsMatriarchInfestor">
+        <Value value="SpireExperiment_SEInfestedMatriarchInfestor"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_SETargetIsPrimalLocust">
+        <Value value="SpireExperiment_SEPrimalLocust"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetMatriarchTakeoverNotOnCooldown">
+        <Behavior value="SpireExperiment_SEMatriarchTakeoverCooldown"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetMatriarchUrsadonSpawnNotOnCooldownCopy">
+        <Behavior value="SpireExperiment_SEMatriarchUrsadonSpawnCooldown"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEVikingSentryDeathSaveNotOnCD">
+        <Behavior value="SpireExperiment_SEHallucinationDeathSaveCooldown"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SELightingChargeMaxed">
+        <WhichUnit Value="Caster"/>
+        <Value value="5"/>
+        <Behavior value="SpireExperiment_SELightingCharge"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_AttackValidator">
+        <CombineArray value="SpireExperiment_ShouldAttackAlly"/>
+        <CombineArray value="SpireExperiment_ShouldAttackEnemy"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_CasterIsNotPhaseShifting2">
+        <WhichUnit Effect="SpireExperiment_AdeptPhaseShiftCU22" Value="Caster"/>
+        <Behavior value="SpireExperiment_AdeptPhaseShiftCancelDummy2"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_CasterNoNeedPhaseShiftDeathRecall">
+        <WhichUnit Effect="SpireExperiment_AdeptPhaseShiftCU22" Value="Caster"/>
+        <Behavior value="SpireExperiment_AdeptPhaseDeathRecallActive"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SELightingChargeNotMaxed">
+        <CombineArray value="SpireExperiment_SELightingChargeMaxed"/>
+        <Negate value="1"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEShieldGeneratorBuffCap">
+        <Compare value="LT"/>
+        <Value value="0">
+            <AccumulatorArray value="SpireExperiment_SEShieldGeneratorMaximumCap"/>
+        </Value>
+        <Behavior value="SpireExperiment_SEShieldGeneratorBuff"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEShieldGeneratorMinimumRemovalThreshold">
+        <Compare value="LE"/>
+        <Value value="10"/>
+        <Behavior value="SpireExperiment_SEShieldGeneratorBuff"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SEShieldGeneratorRemoveBuff">
+        <CombineArray value="SpireExperiment_SEShieldGeneratorMinimumRemovalThreshold"/>
+        <CombineArray value="ShieldGZero"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEStormReady">
+        <WhichUnit Value="Caster"/>
+        <Value value="10"/>
+        <Behavior value="SpireExperiment_SEStormShotCount"/>
+        <Compare value="GE"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitFilters id="SpireExperiment_SEPsiStormUTargetFilters2">
+        <Filters value="-;Missile,Destructible,Stasis,Dead,Hidden,Invulnerable"/>
+    </CValidatorUnitFilters>
+    <CValidatorLocationCompareRange id="SpireExperiment_SEChargeMaxDistance">
+        <ResultFailed value="TargetIsOutOfRange"/>
+        <WhichLocation Value="SourceUnit"/>
+        <Compare value="LT"/>
+        <Range value="6.5"/>
+        <Pathing value="1"/>
+        <Value Value="TargetUnit"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareOrderTargetRange id="SpireExperiment_SEChargeMinTriggerDistance">
+        <ResultFailed value="TargetIsTooClose"/>
+        <WhichUnit Value="Caster"/>
+        <OtherUnit Value="Target"/>
+        <Compare value="GT"/>
+        <AbilLink value="attack"/>
+        <Value value="2.5"/>
+    </CValidatorUnitCompareOrderTargetRange>
+    <CValidatorUnitWeaponFiring id="SpireExperiment_SEChargeTargetAttacked">
+        <WhichUnit Value="Caster"/>
+        <Weapon value="SpireExperiment_SENapalmSprayHellbatZealot"/>
+        <Find value="0"/>
+    </CValidatorUnitWeaponFiring>
+    <CValidatorLocationCompareRange id="SpireExperiment_SERangeCheckLE6dot5">
+        <WhichLocation Value="TargetUnit"/>
+        <Compare value="LE"/>
+        <Range value="6.5"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEBroodlingStored">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GE"/>
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEStoredBroodling"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SEBroodlingNotFired">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEBroodlingFired"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SECanFireBroodling">
+        <Type value="And"/>
+        <CombineArray value="SpireExperiment_SEBroodlingNotFired"/>
+        <CombineArray value="SpireExperiment_SEBroodlingStored"/>
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="SpireExperiment_GanthritorMissileMaxLaunchRangeMoL">
+        <WhichLocation Effect="GranthritorLaunchMissileMoL"/>
+        <Compare value="GE"/>
+        <Range value="13"/>
+        <Value Value="SourceUnit"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SESpineExplosionOvercharged">
+        <WhichUnit Value="Caster"/>
+        <Compare value="GE"/>
+        <Value value="80"/>
+        <Behavior value="SpireExperiment_SEQuillgorSpineExplosionCharge"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SETargetHasNoVirusBehavior">
+        <Type value="And"/>
+        <CombineArray value="SpireExperiment_SETargetHasNoVirusAllyBuff"/>
+        <CombineArray value="SpireExperiment_SETargetHasNoVirusEnemyDebuff"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetHasNoVirusAllyBuff">
+        <Behavior value="SpireExperiment_SEVirusAllyBuff"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SENeuralParasitePeriodicValidator">
+        <Type value="And"/>
+        <CombineArray value="NotHidden"/>
+        <CombineArray value="NotFrenzied"/>
+        <CombineArray value="CasterAndTargetNotDead"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SENotFungalShelled">
+        <Behavior value="SpireExperiment_FungalGrowth2"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorCombine id="SpireExperiment_SEIsInfestedSCV">
+        <CombineArray value="SpireExperiment_SEIsInfestedSCVZergling"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedSCVLarva"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="SpireExperiment_SEIsNotInfestedSCV">
+        <Type value="And"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedSCVZergling"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedSCVLarva"/>
+        <Negate value="1"/>
+    </CValidatorCombine>
+    <CValidatorUnitType id="SpireExperiment_SEIsInfestedSCVLarva">
+        <Value value="SpireExperiment_SEInfestedSCVLarva"/>
+    </CValidatorUnitType>
+    <CValidatorUnitType id="SpireExperiment_IsNotAberrationGhost">
+        <Value value="SpireExperiment_SEInfestedAberrationGhost"/>
+        <Find value="0"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SECycloneWeaponLaunchMissileAlternate">
+        <WhichUnit Value="Caster"/>
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SECycloneWeaponLaunchMissileAlternate"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="SpireExperiment_SEIsInfestedSCVZergling">
+        <Value value="SpireExperiment_SEInfestedSCVZergling"/>
+    </CValidatorUnitType>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SETargetHasNoVirusEnemyDebuff">
+        <Behavior value="SpireExperiment_SEVirusEnemyDebuff"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SELimitedShotCap">
+        <WhichUnit Value="Caster"/>
+        <Value value="3"/>
+        <Behavior value="SpireExperiment_SEScantipedeParasiticLimitedShot"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitType id="SpireExperiment_SETargetIsInAssaultModeVikingSentry">
+        <Value value="SpireExperiment_SEInfestedAssaultVikingSentry"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="SpireExperiment_SETargetHasNoRangedWeapon">
+        <ResultFailed value="MustTargetUnit"/>
+        <CombineArray value="TargetHasRangedWeapon"/>
+        <Negate value="1"/>
+    </CValidatorCombine>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SENotVikingSentryHallucination">
+        <WhichUnit Value="Caster"/>
+        <Behavior value="SpireExperiment_SEHallucinationViking"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorLocationCompareRange id="SpireExperiment_SILiberatorSwarmFormPermanentGreaterThanMinDistance">
+        <Compare value="GT"/>
+        <Range value="0.1"/>
+        <Value Value="CasterPoint"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorCombine id="SpireExperiment_SETargetCanLoadInInfestedBunker">
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarineType"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedMarauderType"/>
+        <CombineArray value="SpireExperiment_SETargetIsInfestedGhostType"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedCivilianZergling"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedCivilianLarva"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedCivilianLarva"/>
+        <CombineArray value="SpireExperiment_SEIsInfestedSCV"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="SpireExperiment_SwapToHeal">
+        <CombineArray value="SpireExperiment_HealingForced"/>
+        <CombineArray value="SpireExperiment_NoGroundEnemyNearby"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="SpireExperiment_SwapToAttack">
+        <CombineArray value="SpireExperiment_AttackForced"/>
+        <CombineArray value="SpireExperiment_NoDamagedGroundBioAllyNearby"/>
+    </CValidatorCombine>
+    <CValidatorLocationEnumArea id="SpireExperiment_NoGroundEnemyNearby">
+        <AreaArray Radius="10"/>
+        <Compare value="Eq"/>
+        <SearchFilters value="Ground;Player,Ally,Neutral"/>
+    </CValidatorLocationEnumArea>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_HasInfestedStimpack">
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_SEInfestedStimpack"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_HealingForced">
+        <Value value="1"/>
+        <Behavior value="SpireExperiment_ForceHeal"/>
+        <WhichUnit Value="Caster"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorLocationEnumArea id="SpireExperiment_NoDamagedGroundBioAllyNearby">
+        <AreaArray Radius="10" Validator="LifeNotFull"/>
+        <Compare value="Eq"/>
+        <SearchFilters value="Ground,Biological;Neutral,Enemy"/>
+        <ExcludeArray/>
+    </CValidatorLocationEnumArea>
+    <CValidatorCombine id="SpireExperiment_ShouldAttackAlly">
+        <Type value="And"/>
+        <CombineArray value="TargetIsAllyorPlayer"/>
+        <CombineArray value="LifeNotFull"/>
+        <CombineArray value="SpireExperiment_SwapToHeal"/>
+        <CombineArray value="IsBiological"/>
+        <CombineArray value="NotUnderConstruction"/>
+    </CValidatorCombine>
+    <CValidatorCombine id="SpireExperiment_ShouldAttackEnemy">
+        <Type value="And"/>
+        <CombineArray value="TargetIsEnemy"/>
+        <CombineArray value="SpireExperiment_SwapToAttack"/>
+    </CValidatorCombine>
+    <CValidatorLocationCompareRange id="SpireExperiment_LessThan3dot5Range">
+        <Compare value="LE"/>
+        <Range value="3.5"/>
+    </CValidatorLocationCompareRange>
+    <CValidatorUnitType id="SpireExperiment_SETargetIsinFighterModeVikingSentry">
+        <Value value="SpireExperiment_SEInfestedFighterVikingSentry"/>
+    </CValidatorUnitType>
+    <CValidatorCombine id="SpireExperiment_SESpineExplosionNotOvercharged">
+        <CombineArray value="SpireExperiment_SESpineExplosionOvercharged"/>
+        <Negate value="1"/>
+    </CValidatorCombine>
+</Catalog>

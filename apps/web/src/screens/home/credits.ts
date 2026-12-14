@@ -27,6 +27,13 @@ export const CREDITS: CreditEntry[] = [
     lead: true,
   },
   {
+    name: "唐天",
+    nameEn: "Tang Tian",
+    desc: "负责前端的大幅重置与美学设计",
+    descEn: "Led the major frontend overhaul and visual design.",
+    lead: false,
+  },
+  {
     name: "fishmaster26",
     nameEn: "fishmaster26",
     desc: "斯托科夫之心的作者，给予了授权，为本Mod提供了被感染的人类的数据和部分模型，感谢它",

@@ -137,6 +137,8 @@ void APRG_ImperialHQConfig(int player,string message) {
     g_aprgIMOverload[player] = StringToInt(StringWord(message,8)) == 1;
     g_aprgIMPollution[player] = StringToInt(StringWord(message,9)) == 1;
     g_aprgIMBuildings[player] = StringToInt(StringWord(message,10)) == 1;
+    libNtve_gf_SetUpgradeLevelForPlayer(player,"APRogueIG_TrooperMengskDropTrain",
+        BoolToInt(StringToInt(StringWord(message,2)) == 2 && StringToInt(StringWord(message,16)) == 1));
 }
 
 void APRG_ImperialDogSkin(unit u,string link) {

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CActorAction id="SpireExperiment_SECorrosiveBlastAttack" parent="GenericAttack" effectImpact="SpireExperiment_SECorrosiveBlastSet" effectLaunch="SpireExperiment_SECorrosiveBlastLM">
+        <LaunchAttachQuery Methods="Weapon"/>
+        <LaunchAssets Sound="Spell_CorrosiveBlast_Launch"/>
+        <ImpactMap index="None" Model="SpireExperiment_SEPlagueSpreadAttackImpact" Sound="Spell_CorrosiveBlast_Impact"/>
+        <ShieldFlashType value="Full"/>
+    </CActorAction>
+    <CActorMissile id="SpireExperiment_SECorrosiveBlastAttackMissile" parent="GenericAttackMissile" unitName="SpireExperiment_SECorrosiveBlastWeapon">
+        <Model value="SpireExperiment_CorrosiveBlastMissile"/>
+    </CActorMissile>
+    <CActorRange id="SpireExperiment_SEDevastatingShotRange" parent="RangeAbil" abil="SpireExperiment_SECorrosiveBlast"/>
+</Catalog>

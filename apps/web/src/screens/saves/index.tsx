@@ -20,7 +20,7 @@ function saveTime(save: JourneySummary): number | undefined {
   const created = Date.parse(save.created);
   return Number.isFinite(last) ? last : Number.isFinite(created) ? created : undefined;
 }
-const portraitIds = ["raynor", "kerrigan", "artanis", "mengsk"];
+const portraitIds = ["raynor", "kerrigan", "artanis", "mengsk", "abathur"];
 const dateFormat = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });

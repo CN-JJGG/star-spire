@@ -172,12 +172,16 @@ def repair_technologies(s, ctx, stock, keep_existing=False):
         specs = local_specs()
         can_buy = cache(lambda name: s.can_buy_shop_item(ctx, name))
         preview = cache(lambda name: royal_preview(s, ctx, name, table, specs))
+        st = s.state(ctx)
+        bought = st.get('shop_cycle_purchases', {}) if keep_existing else {}
+        sold = {name for name in stock if bought.get(name, 0) > 0}
+
         @cache
         def qualified(name):
+            # A sold offer still occupies its slot until the next refresh.
             return (shop_race_allowed(s, ctx, name) and track_available(s, ctx, name)
-                    and allowed(s, ctx, name, stock) and (can_buy(name) or preview(name)))
+                    and allowed(s, ctx, name, stock) and (name in sold or can_buy(name) or preview(name)))
 
-        st = s.state(ctx)
         extra = expansion(s, ctx)
         def retained_candidates():
             return [n for n in stock if technology(n) and shop_race_allowed(s, ctx, n)
@@ -205,7 +209,6 @@ def repair_technologies(s, ctx, stock, keep_existing=False):
         candidates.update(n for n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS if n not in candidates and can_buy(n))
         pool = {n for n in candidates if technology(n)}
         if keep_existing:
-            bought = st.get('shop_cycle_purchases', {})
             # Consumed offers must stay absent when an old quota is topped up.
             pool = {n for n in pool if n in stock or int(bought.get(n, 0)) <= 0}
         rng = random.Random(f"{ctx.slay_config.get('run_seed')}:{VERSION}:repair:"

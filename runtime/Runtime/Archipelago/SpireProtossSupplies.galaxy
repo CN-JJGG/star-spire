@@ -1,0 +1,400 @@
+const int c_spirePSCapSlots = 128;
+fixed[c_spirePSCapSlots] g_spirePSCaps;
+int g_spirePSCapCount;
+fixed g_spirePSGuardEnd;
+fixed g_spirePSWarpEnd;
+int g_spirePSPlayer;
+trigger g_spirePSMaintenance;
+unitgroup g_spirePSWards;
+
+bool SpirePSTick_Func(bool testConds, bool runActions);
+
+void SpirePSWake(int player) {
+    g_spirePSPlayer = player;
+    if (g_spirePSMaintenance == null) {
+        g_spirePSMaintenance = TriggerCreate("SpirePSTick_Func");
+        TriggerAddEventTimePeriodic(g_spirePSMaintenance, 0.25, c_timeGame);
+    }
+    TriggerEnable(g_spirePSMaintenance, true);
+}
+
+bool SpirePSIsProtoss(unit u, int player) {
+    string link;
+    if (!SpireZergEligible(u, player) || UnitGetOwner(u) != player) { return false; }
+    link = UnitGetType(u);
+    return !APRG_IsSpearCasterType(link) && CatalogFieldValueGet(c_gameCatalogUnit, link, "Race", player) == "Prot";
+}
+
+bool SpirePSBasicSpell(string id) {
+    return id == "Blink" || id == "AP_Blink" || id == "AP_BlinkSlayer" || id == "AP_BlinkMultiple" ||
+        id == "AP_BlinkShieldRestore" || id == "AP_DarkTemplarBlink" || id == "AP_DisruptorBlink" ||
+        id == "ForceField" || id == "AP_ForceFieldSentry" || id == "AP_ForceFieldMonitor" ||
+        id == "PsiStorm" || id == "AP_PsiStorm" || id == "AP_PsiStormShakuras" ||
+        id == "AP_HighArchonPsiStorm" || id == "AP_HighArchonPsiStormArchon" ||
+        id == "Feedback" || id == "AP_Feedback" || id == "AP_FeedbackSignifier" ||
+        id == "AP_FeedbackArchon" || id == "AP_FeedbackDarkArchon" ||
+        id == "GuardianShield" || id == "AP_GuardianShieldVoid";
+}
+
+bool SpirePSRecharge(int player) {
+    unitgroup units = UnitGroup(null, player, RegionPlayableMap(), UnitFilterStr("-;Missile,Item,Dead,Hidden"), 0);
+    unit u;
+    fixed maximum;
+    string id;
+    string link;
+    int i;
+    int j;
+    bool affected = false;
+    for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
+        u = UnitGroupUnitFromEnd(units, i);
+        if (!SpirePSIsProtoss(u, player)) { continue; }
+        maximum = UnitGetPropertyFixed(u, c_unitPropEnergyMax, c_unitPropCurrent);
+        if (maximum > UnitGetPropertyFixed(u, c_unitPropEnergy, c_unitPropCurrent)) {
+            UnitSetPropertyFixed(u, c_unitPropEnergy, maximum);
+            affected = true;
+        }
+        for (j = UnitAbilityCount(u); j > 0; j -= 1) {
+            id = UnitAbilityGet(u, j);
+            if (!SpirePSBasicSpell(id)) { continue; }
+            link = CatalogFieldValueGet(c_gameCatalogAbil, id, "Cost[0].Cooldown.Link", player);
+            if (link == "") { link = CatalogFieldValueGet(c_gameCatalogAbil, id, "Cost.Cooldown.Link", player); }
+            if (link == "") { link = "Abil/" + id; }
+            if (UnitAbilityGetCooldown(u, id, link) > 0.0 || UnitGetCooldown(u, link) > 0.0) {
+                libNtve_gf_UnitAbilityRemoveCooldown(u, id, link);
+                UnitModifyCooldown(u, link, 0.0, c_cooldownOperationSet);
+                affected = true;
+            }
+        }
+    }
+    return affected;
+}
+
+string SpirePSCapLink(int slot) {
+    return "SpirePSHardened" + IntToString(slot);
+}
+
+int SpirePSCapSlot(int player, fixed cap) {
+    int i;
+    int lower = -1;
+    for (i = 0; i < g_spirePSCapCount; i += 1) {
+        if (g_spirePSCaps[i] == cap) { return i; }
+        if (g_spirePSCaps[i] <= cap && (lower == -1 || g_spirePSCaps[i] > g_spirePSCaps[lower])) { lower = i; }
+    }
+    if (i >= c_spirePSCapSlots || !CatalogFieldValueSet(c_gameCatalogBehavior, SpirePSCapLink(i),
+        "DamageResponse.ClampMaximum", player, FixedToString(cap, 5))) { return lower; }
+    g_spirePSCaps[i] = cap;
+    g_spirePSCapCount += 1;
+    return i;
+}
+
+bool SpirePSGuard(int player, fixed duration) {
+    unitgroup units = UnitGroup(null, player, RegionPlayableMap(), UnitFilterStr("-;Missile,Item,Dead,Hidden"), 0);
+    unit u;
+    fixed cap;
+    int i;
+    int slot;
+    int old;
+    string key;
+    bool affected = false;
+    for (i = UnitGroupCount(units, c_unitCountAlive); i > 0; i -= 1) {
+        u = UnitGroupUnitFromEnd(units, i);
+        if (!SpirePSIsProtoss(u, player)) { continue; }
+        cap = (UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent) +
+            UnitGetPropertyFixed(u, c_unitPropShieldsMax, c_unitPropCurrent)) / 10.0;
+        slot = SpirePSCapSlot(player, cap);
+        if (slot < 0) { continue; }
+        key = "SpirePSGuardSlot" + IntToString(UnitGetTag(u));
+        old = DataTableGetInt(true, key) - 1;
+        if (old != slot && old >= 0) { UnitBehaviorRemove(u, SpirePSCapLink(old), 1); }
+        SpireZergRefresh(u, SpirePSCapLink(slot), duration);
+        DataTableSetInt(true, key, slot + 1);
+        affected = affected || UnitHasBehavior(u, SpirePSCapLink(slot));
+    }
+    return affected;
+}
+
+string SpirePSWarpAbil(int i) {
+    if (i == 0) { return "AP_WarpGateTrain"; }
+    if (i == 1) { return "AP_WarpGateTrainRedirect"; }
+    if (i == 2) { return "AP_WarpGateTrainSupplicantTrue"; }
+    return "WarpGateTrain";
+}
+
+bool SpirePSWarpField(int p, string abil, string field, bool enable, fixed factor) {
+    string key = "SpirePSWarp." + abil + "." + field;
+    string before;
+    string after;
+    if (enable) {
+        before = CatalogFieldValueGet(c_gameCatalogAbil, abil, field, p);
+        if (before == "" || StringToFixed(before) <= 0.0) { return false; }
+        if (factor == 0.0) { after = "0.125"; }
+        else { after = FixedToString(StringToFixed(before) * factor, 5); }
+        if (!CatalogFieldValueSet(c_gameCatalogAbil, abil, field, p, after)) { return false; }
+        DataTableSetString(true, key, before);
+        DataTableSetString(true, key + ".active", CatalogFieldValueGet(c_gameCatalogAbil, abil, field, p));
+        return true;
+    }
+    before = DataTableGetString(true, key);
+    if (before != "") {
+        after = DataTableGetString(true, key + ".active");
+        if (CatalogFieldValueGet(c_gameCatalogAbil, abil, field, p) == after) {
+            CatalogFieldValueSet(c_gameCatalogAbil, abil, field, p, before);
+        }
+        DataTableValueRemove(true, key);
+        DataTableValueRemove(true, key + ".active");
+    }
+    return false;
+}
+
+bool SpirePSWarpPatch(int player, bool enable) {
+    int i;
+    int j;
+    int entries;
+    string abil;
+    string slot;
+    bool applied = false;
+    for (i = 0; i < 4; i += 1) {
+        abil = SpirePSWarpAbil(i);
+        if (!CatalogEntryIsValid(c_gameCatalogAbil, abil)) { continue; }
+        entries = CatalogFieldValueCount(c_gameCatalogAbil, abil, "InfoArray", player);
+        for (j = 0; j < entries; j += 1) {
+            slot = "InfoArray[" + IntToString(j) + "].";
+            if (CatalogFieldValueGet(c_gameCatalogAbil, abil, slot + "Unit", player) == "") { continue; }
+            if (SpirePSWarpField(player, abil, slot + "Time", enable, 0.0)) { applied = true; }
+            if (SpirePSWarpField(player, abil, slot + "Charge.TimeUse", enable, 0.5)) { applied = true; }
+            SpirePSWarpField(player, abil, slot + "Charge.TimeStart", enable, 0.5);
+            SpirePSWarpField(player, abil, slot + "Cooldown.TimeUse", enable, 0.5);
+        }
+    }
+    return applied;
+}
+
+void SpirePSWarpCurrentCharges(int player) {
+    unitgroup buildings = APRG_PlayerStructures(player);
+    unit gate;
+    string abil;
+    string charge;
+    fixed left;
+    int i;
+    int j;
+    int k;
+    int entries;
+    for (i = UnitGroupCount(buildings, c_unitCountAlive); i > 0; i -= 1) {
+        gate = UnitGroupUnitFromEnd(buildings, i);
+        for (j = 0; j < 4; j += 1) {
+            abil = SpirePSWarpAbil(j);
+            if (!UnitAbilityExists(gate, abil)) { continue; }
+            entries = CatalogFieldValueCount(c_gameCatalogAbil, abil, "InfoArray", player);
+            for (k = 0; k < entries; k += 1) {
+                charge = CatalogFieldValueGet(c_gameCatalogAbil, abil, "InfoArray[" + IntToString(k) + "].Charge.Link", player);
+                if (charge == "") { continue; }
+                // UnitAbilityChargeInfo reports game ticks. The modifier accepts seconds.
+                left = UnitGetChargeRegen(gate, charge);
+                if (left > 0.0) {
+                    UnitAddChargeRegenRemaining(gate, charge, -left * 0.5);
+                    break;
+                }
+            }
+            break;
+        }
+    }
+}
+
+point SpirePSPatternPoint(int kind, point center, int i) {
+    if (kind == 2874) { return PointWithOffsetPolar(center, 2.0, 45.0 + 90.0 * IntToFixed(i)); }
+    if (kind == 2873) { return PointWithOffsetPolar(center, 1.75, 90.0 + 120.0 * IntToFixed(i)); }
+    if (kind == 2876) { return PointWithOffsetPolar(center, 2.0, 90.0 + 120.0 * IntToFixed(i)); }
+    if (kind == 2872) { return PointWithOffset(center, IntToFixed(2 * i - 1), 0.0); }
+    return center;
+}
+
+bool SpirePSDefenseOverlap(point a, point b) {
+    return AbsF(PointGetX(a) - PointGetX(b)) < 2.0 && AbsF(PointGetY(a) - PointGetY(b)) < 2.0;
+}
+
+unitgroup SpirePSDefenseFormation(int player, point center) {
+    const int tests = c_placementTestCreepMask | c_placementTestZoneMask | c_placementTestCliffMask | c_placementTestDensityMask;
+    point battery = UnitTypePlacementTestsFromPoint("AP_ShieldBattery", player, center, 0.75, tests);
+    point left;
+    point right;
+    fixed angle;
+    unitgroup created;
+    int i;
+    if (battery == null || !RegionContainsPoint(RegionPlayableMap(), battery)) { return null; }
+    for (i = 0; i < 4; i += 1) {
+        angle = 45.0 * IntToFixed(i);
+        left = UnitTypePlacementTestsFromPoint("AP_PhotonCannon", player,
+            PointWithOffsetPolar(battery, 2.75, angle), 0.75, tests);
+        right = UnitTypePlacementTestsFromPoint("AP_PhotonCannon", player,
+            PointWithOffsetPolar(battery, 2.75, angle + 180.0), 0.75, tests);
+        if (left == null || right == null || SpirePSDefenseOverlap(left, battery) ||
+            SpirePSDefenseOverlap(right, battery) || SpirePSDefenseOverlap(left, right) ||
+            !RegionContainsPoint(RegionPlayableMap(), left) || !RegionContainsPoint(RegionPlayableMap(), right)) { continue; }
+        created = UnitCreate(1, "AP_ShieldBattery", c_unitCreateIgnorePlacement, player, battery, 270.0);
+        UnitGroupAddUnitGroup(created, UnitCreate(1, "AP_PhotonCannon", c_unitCreateIgnorePlacement, player, left, 270.0));
+        UnitGroupAddUnitGroup(created, UnitCreate(1, "AP_PhotonCannon", c_unitCreateIgnorePlacement, player, right, 270.0));
+        if (UnitGroupCount(created, c_unitCountAlive) == 3) { return created; }
+        SpireZergDiscard(created);
+        return null;
+    }
+    return null;
+}
+
+bool SpirePSDeploy(int player, int kind, point at) {
+    int count = 2;
+    unitgroup created;
+    point p;
+    string type = "AP_Observer";
+    unit u;
+    int i;
+    if (kind == 2879) {
+        created = SpirePSDefenseFormation(player, at);
+        if (created == null) { return false; }
+    }
+    else {
+        created = UnitGroupEmpty();
+        if (kind == 2874) {
+            count = 4;
+            type = "SpirePSStasisWard";
+        }
+        for (i = 0; i < count; i += 1) {
+            p = SpirePSPatternPoint(kind, at, i);
+            if (kind == 2874 && RegionContainsPoint(RegionPlayableMap(), p)) {
+                p = UnitTypePlacementTestsFromPoint(type, player, p, 0.75,
+                    c_placementTestCreepMask | c_placementTestZoneMask | c_placementTestCliffMask | c_placementTestDensityMask);
+            }
+            if (p == null || !RegionContainsPoint(RegionPlayableMap(), p)) {
+                SpireZergDiscard(created);
+                return false;
+            }
+            u = UnitGroupUnitFromEnd(UnitCreate(1, type, c_unitCreateIgnorePlacement, player, p, 270.0), 1);
+            if (u == null || !UnitIsAlive(u)) {
+                SpireZergDiscard(created);
+                return false;
+            }
+            UnitGroupAdd(created, u);
+        }
+    }
+    if (kind != 2872) { APRG_MakeGroupUncommandable(created); }
+    if (kind == 2874 && g_spirePSWards == null) { g_spirePSWards = UnitGroupEmpty(); }
+    for (i = UnitGroupCount(created, c_unitCountAlive); i > 0; i -= 1) {
+        u = UnitGroupUnitFromEnd(created, i);
+        if (kind == 2872) {
+            UnitBehaviorAdd(u, "SpirePSObserverBoost", u, 1);
+            UnitBehaviorAdd(u, "SpirePSObserverLife", u, 1);
+            SpireTacticalLife(u, "SpirePSObserverLife", 30.0);
+        }
+        else {
+            if (kind == 2874) {
+                UnitBehaviorAdd(u, "SpirePSWardLife", u, 1);
+                SpireTacticalLife(u, "SpirePSWardLife", 60.0);
+                UnitGroupAdd(g_spirePSWards, u);
+            }
+            else {
+                UnitBehaviorAdd(u, "SpirePSDefenseLife", u, 1);
+                SpireTacticalLife(u, "SpirePSDefenseLife", 60.0);
+            }
+            if (kind == 2874) { continue; }
+            else if (UnitGetType(u) == "AP_ShieldBattery") {
+                UnitBehaviorRemove(u, "PowerUserQueueSmall", c_unitBehaviorCountAll);
+                UnitSetPropertyFixed(u, c_unitPropEnergy, UnitGetPropertyFixed(u, c_unitPropEnergyMax, c_unitPropCurrent));
+            }
+            else { UnitBehaviorRemove(u, "PowerUserBaseDefenseSmall", c_unitBehaviorCountAll); }
+        }
+        if (kind != 2874) { PlayerCreateEffectPoint(player, "SpireProtossArrival", UnitGetPosition(u)); }
+    }
+    if (kind == 2874) { SpirePSWake(player); }
+    return true;
+}
+
+bool SpirePSWards(int player) {
+    unit ward;
+    unit u;
+    unitgroup nearby;
+    int i;
+    int j;
+    if (g_spirePSWards == null) { return false; }
+    for (i = UnitGroupCount(g_spirePSWards, c_unitCountAll); i > 0; i -= 1) {
+        ward = UnitGroupUnitFromEnd(g_spirePSWards, i);
+        if (ward == null || !UnitIsAlive(ward)) {
+            if (ward != null) { UnitGroupRemove(g_spirePSWards, ward); }
+            continue;
+        }
+        nearby = SpireZergArea(player, UnitGetPosition(ward), 2.5, true);
+        for (j = UnitGroupCount(nearby, c_unitCountAlive); j > 0; j -= 1) {
+            u = UnitGroupUnitFromEnd(nearby, j);
+            if (!SpireZergEligible(u, player) || UnitTestState(u, c_unitStateInvulnerable) ||
+                UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure)) { continue; }
+            UnitCreateEffectPoint(ward, "SpirePSStasisBurst", UnitGetPosition(ward));
+            UnitBehaviorAdd(ward, "SpirePSStasisSpent", ward, 1);
+            UnitGroupRemove(g_spirePSWards, ward);
+            break;
+        }
+    }
+    return UnitGroupCount(g_spirePSWards, c_unitCountAlive) > 0;
+}
+
+bool SpirePSTick_Func(bool testConds, bool runActions) {
+    fixed now;
+    bool wards;
+    if (!runActions) { return true; }
+    now = GameGetMissionTime();
+    wards = SpirePSWards(g_spirePSPlayer);
+    if (g_spirePSGuardEnd > now) { SpirePSGuard(g_spirePSPlayer, g_spirePSGuardEnd - now); }
+    else if (g_spirePSGuardEnd > 0.0) {
+        g_spirePSGuardEnd = 0.0;
+        g_spirePSCapCount = 0;
+    }
+    if (g_spirePSWarpEnd > 0.0 && g_spirePSWarpEnd <= now) {
+        SpirePSWarpPatch(g_spirePSPlayer, false);
+        g_spirePSWarpEnd = 0.0;
+    }
+    if (!wards && g_spirePSGuardEnd == 0.0 && g_spirePSWarpEnd == 0.0) { TriggerEnable(g_spirePSMaintenance, false); }
+    return true;
+}
+
+void SpirePSUpgrade(int player, string upgrade) {
+    TechTreeUpgradeAllow(player, upgrade, true);
+    TechTreeUpgradeAddLevel(player, upgrade, 2);
+}
+
+bool SpirePSUse(int player, int kind, point at) {
+    int i;
+    point p;
+    if (kind == 2871) { return SpirePSRecharge(player); }
+    if (kind == 2875) {
+        if (!SpirePSGuard(player, 8.0)) { return false; }
+        g_spirePSGuardEnd = GameGetMissionTime() + 8.0;
+        SpirePSWake(player);
+        return true;
+    }
+    if (kind == 2877) {
+        SpirePSUpgrade(player, "SpireTacticalExtraProtossGroundWeapons");
+        SpirePSUpgrade(player, "SpireTacticalExtraProtossGroundArmors");
+        SpirePSUpgrade(player, "SpireTacticalExtraProtossAirWeapons");
+        SpirePSUpgrade(player, "SpireTacticalExtraProtossAirArmors");
+        SpirePSUpgrade(player, "SpireTacticalExtraProtossShields");
+        return true;
+    }
+    if (kind == 2878) {
+        if (g_spirePSWarpEnd == 0.0) {
+            if (!SpirePSWarpPatch(player, true)) { return false; }
+            SpirePSWarpCurrentCharges(player);
+        }
+        g_spirePSWarpEnd = GameGetMissionTime() + 20.0;
+        SpirePSWake(player);
+        return true;
+    }
+    if (at == null || !RegionContainsPoint(RegionPlayableMap(), at)) { return false; }
+    if (kind == 2872 || kind == 2874 || kind == 2879) { return SpirePSDeploy(player, kind, at); }
+    for (i = 0; i < 3; i += 1) {
+        if (!RegionContainsPoint(RegionPlayableMap(), SpirePSPatternPoint(kind, at, i))) { return false; }
+    }
+    for (i = 0; i < 3; i += 1) {
+        p = SpirePSPatternPoint(kind, at, i);
+        if (kind == 2876) { PlayerCreateEffectPoint(player, "SpirePSWeb", p); }
+        else if (i == 0) { PlayerCreateEffectPoint(player, "SpirePSStorm", p); }
+        else { PlayerCreateEffectPoint(player, "SpirePSStormDelay" + IntToString(i), p); }
+    }
+    return true;
+}

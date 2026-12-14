@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CValidatorCombine id="SpireExperiment_SEPsionicBeaconTargeting">
+        <CombineArray value="SpireExperiment_SEPlayerPsionicInRange7"/>
+        <CombineArray value="SpireExperiment_SENotHaveStukovPsionicBeacon"/>
+    </CValidatorCombine>
+    <CValidatorLocationEnumArea id="SpireExperiment_SEPlayerPsionicInRange7">
+        <AreaArray Radius="7"/>
+        <SearchFilters value="Psionic;Ally,Neutral,Enemy,Dead,Hidden,Stasis"/>
+    </CValidatorLocationEnumArea>
+    <CValidatorPlayerRequirement id="SpireExperiment_SENotHaveStukovPsionicBeacon">
+        <WhichPlayer Value="Caster"/>
+        <Value value="SpireExperiment_SEHaveStukovPsionicBeacon"/>
+    </CValidatorPlayerRequirement>
+    <CValidatorUnitCompareBehaviorCount id="SpireExperiment_SENoPlaguedBodyBuffController">
+        <Behavior value="SpireExperiment_SEPlaguedBodyBuffController"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CValidatorPlayerRequirement id="SpireExperiment_BodyOwnerHasAscension">
+        <WhichPlayer Value="Caster"/>
+        <Find value="1"/>
+        <Value value="SpireExperiment_SEHaveStukovPlaguedBody"/>
+    </CValidatorPlayerRequirement>
+</Catalog>

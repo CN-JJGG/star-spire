@@ -78,6 +78,9 @@ def kit_tech_allowed(s,name):
 def base_unit(unit):
     """Presentation relationship only; does not grant units or alter eligibility."""
     from worlds.sc2 import slay_the_starcraft as s
+    if unit.startswith("PROGRESSION::royal_"):
+        from slay_balance import ASSOCIATIONS
+        return next((base for base, variants in ASSOCIATIONS.items() if unit in variants), None)
     royal = {
         'Primal Zergling': 'Zergling',
         'Primal Hydralisk': 'Hydralisk',
@@ -147,9 +150,6 @@ def research_chassis(unit):
             "AP_DH_DehakaDakrun": "Ultralisk", "AP_DH_DehakaGlevig": "Roach",
             "AP_DH_DehakaMurvar": "Swarm Host", "AP_DH_DehakaViper": "Viper",
         }.get(native, unit)
-    if unit.startswith("PROGRESSION::royal_"):
-        from slay_balance import ASSOCIATIONS
-        return next((base for base, variants in ASSOCIATIONS.items() if unit in variants), unit)
     if unit.startswith("PROGRESSION::scavenger_"):
         from slay_scavengers import specs
         if specs().get(unit, {}).get("kind") == "unit":

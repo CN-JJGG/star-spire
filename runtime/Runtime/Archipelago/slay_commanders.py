@@ -7,6 +7,7 @@ from slay_expedition import records,lang
 
 COMMANDERS={
  'raynor':dict(name='Raynor',zh='雷诺',race='terran',unit='Marine',relic='commander_hyperion',specialty=None),
+ 'abathur':dict(name='Abathur',zh='阿巴瑟',race='zerg',unit='Roach',relic='commander_evolution',specialty=None),
  'kerrigan':dict(name='Kerrigan',zh='凯瑞甘',race='zerg',unit='Swarm Queen',relic='commander_swarm_fury',specialty='Kerrigan'),
  'artanis':dict(name='Artanis',zh='阿塔尼斯',race='protoss',unit='Dragoon',relic='commander_unity',specialty='Spear of Adun'),
  'stukov':dict(name='Stukov',zh='斯托科夫',race='terran',races=('terran','zerg'),unit='Infested Marine',relic='commander_infested_vodka',specialty='Infested Terran',forbidden_units=('Swarm Queen',),forbidden_items=('relic::boon_energized_queens',)),
@@ -21,11 +22,12 @@ def definition(ctx):
  cfg=getattr(ctx,'slay_config',{})
  return COMMANDERS.get(cfg.get('commander_id')) if cfg.get('game_mode') in ('adventure','expedition') and cfg.get('commander_mode') else None
 
-RECRUIT_INTERVAL = {'raynor':2, 'kerrigan':2, 'artanis':1, 'mengsk':2, 'stukov':1}
+RECRUIT_INTERVAL = {'abathur':2, 'raynor':2, 'kerrigan':2, 'artanis':1, 'mengsk':2, 'stukov':1}
 STARTING_ARMY = {
  'stukov':cultures.START,
  'mengsk':('Dominion Trooper','Imperial Witness'),
  'raynor':('Marine','Firebat','Marauder','Medic'),
+ 'abathur':('Roach','Swarm Queen','Zergling'),
  'kerrigan':('Swarm Queen','Zergling','Hydralisk'),
  'artanis':('Dragoon','Zealot','Observer'),
 }
@@ -66,10 +68,11 @@ def raynor(cfg):return recruitment_id(cfg)=='raynor'
 @lru_cache(maxsize=12)
 def recruit_roster(s,cid):
  from slay_balance import unit,removed
- if cid=='stukov':return cultures.TERRAN + cultures.ZERG + tuple(n for n in cultures.BUILDINGS if n not in cultures.CULTURES)
+ if cid=='stukov':return cultures.TERRAN + cultures.ZERG + cultures.GRAFT_RECRUITS + tuple(cultures.WILD_HOSTS.values()) + tuple(n for n in cultures.BUILDINGS if n not in cultures.CULTURES)
  if cid=='raynor':
   return (*RAYNOR_UNITS,*RAYNOR_STRUCTURES)
  if cid=='mengsk':return MENGSK_UNITS + MENGSK_STRUCTURES
+ if cid=='abathur':return ('Roach', *KERRIGAN_UNITS)
  if cid=='kerrigan':return KERRIGAN_UNITS
  if cid=='artanis':
   units=[n for n,item in s._item_table().items() if item.race.name.lower()=='protoss' and unit(s,n)
@@ -90,6 +93,9 @@ def grant_loadout(s,c,commander):
  counts=s._logic_owned_item_counts(c)
  names=(*starting_units(commander),*starting_defenses(commander))
  if commander is COMMANDERS['stukov']:names+=('slay_stukov_hero::unlock',)
+ if c.slay_config.get('developer_all_units') is True and not data(s,c).get('initialized'):
+  from slay_reward_roster import complete_roster
+  names=sorted(set(names) | complete_roster(s,c))
  award(s,c,[n for n in names if not counts.get(n,0)])
  data(s,c)['loadout_version']=6 if commander is COMMANDERS['stukov'] else 5 if commander is COMMANDERS['mengsk'] else 4
 
@@ -165,6 +171,13 @@ def initialize(s,c):
  commander=definition(c)
  if not commander or not s.state_ready(c):return
  d=data(s,c)
+ if commander is COMMANDERS['stukov']:
+  from slay_performance import invalidate
+  bought=s.state(c).get('purchases',{})
+  if bought.get(HELLBAT,0) and not s._logic_owned_item_counts(c).get('Hellion',0):
+   bought['Hellion']=bought.pop(HELLBAT)
+   invalidate(c)
+   s._persist_state(c)
  if commander is COMMANDERS['mengsk'] and d.get('initialized'):
   from slay_mengsk import SUPPLY_BUNKER
   # Older free rewards and developer grants used the same count as paid stock.
@@ -311,7 +324,7 @@ def specialty_items(s,cid):
   offers = facility_catalog(s,cid)
   if cid == 'mengsk':return sorted(imperial_permissions()) + offers
   if cid == 'raynor':return sorted(raynor_permissions(s)) + offers
-  if cid == 'kerrigan':return offers + list(KERRIGAN_CONSUMABLE_ITEMS)
+  if cid in ('kerrigan','abathur'):return offers + list(KERRIGAN_CONSUMABLE_ITEMS)
   return offers
  commander=COMMANDERS.get(cid)
  if not commander or not commander['specialty']:return []
@@ -379,7 +392,7 @@ def forbidden_items(s,cid):
   if cid=="raynor":keep.update(s.TERRAN_MERCENARY_ITEMS)
   if cid=="kerrigan":keep.update(BROOD_WAR_MERCS)
   restricted={n for n in s._item_table() if (unit(s,n) or n in s.DEFENSIVE_STRUCTURE_ITEMS) and n not in keep}
-  if cid=='kerrigan':restricted.update(kerrigan_infested_exclusions(s)-keep)
+  if cid in ('kerrigan','abathur'):restricted.update(kerrigan_infested_exclusions(s)-keep)
   return tuple(sorted((restricted|result)-set(mercenary_contracts(s))))
  if cid=='mengsk':
   units.update(s.TERRAN_MERCENARY_ITEMS)

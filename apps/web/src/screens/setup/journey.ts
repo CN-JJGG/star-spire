@@ -1,18 +1,12 @@
 import { LAYER_COUNT, isPreviewOnly, MODES, OFFICERS, raceOf, type Preset } from "./data";
+import type { CustomPreset, DifficultyMode } from "../../protocol/difficulties";
+export type { CustomPreset } from "../../protocol/difficulties";
 
 /**
  * 旅程设置 —— 照 JourneySetup.cs:51-57 的 SetupRequest 与 CustomDifficulty.cs 的预设结构。
  * 字段名一律照 generation_options()（Archipelago/generate.py:13-74）读的键，不另起名。
  */
-export type ModeId = (typeof MODES)[number]["id"];
-
-/** CustomDifficulty.cs:9 —— desktop-difficulties.json 里一条自定义预设。 */
-export interface CustomPreset {
-  Name: string;
-  Index: number;
-  Data: Record<string, unknown>;
-  Mode?: ModeId;
-}
+export type ModeId = DifficultyMode;
 
 export const DIFFICULTIES = ["easy", "medium", "hard", "brutal"] as const;
 
@@ -27,9 +21,9 @@ export const playerName = (player: string, commander: string | undefined) =>
 export const difficultyLabel = (key: string) =>
   key === "easy" ? "简单" : key === "medium" ? "普通" : key === "hard" ? "困难" : "残酷";
 
-/** CustomDifficulty.cs:13 —— 没写 Mode 时按有没有 act_* 猜（有就是冒险模式）。 */
+/** 旧预设没写 Mode 时，按冒险专属字段识别。 */
 export const presetMode = (p: CustomPreset): ModeId =>
-  p.Mode ?? (Object.keys(p.Data).some((k) => k.startsWith("act_")) ? "expedition" : "adventure");
+  p.Mode ?? (Object.keys(p.Data).some((k) => k.startsWith("act_") || k === "mutation_quality" || k === "blessing_quality") ? "expedition" : "adventure");
 
 /** CustomDifficulty.cs:14-22 —— 难度浮窗右侧的摘要。 */
 export function difficultySummary(data: Record<string, unknown>, expedition: boolean): string {
@@ -53,8 +47,6 @@ export const customSummary = (p: CustomPreset, defaults: Preset[], mode: ModeId)
   difficultySummary({ ...defaults[p.Index], ...p.Data }, mode === "expedition");
 
 /** CustomDifficulty.cs:63 —— 编辑浮窗读的是「内置档打底 + 这条的覆盖」。 */
-export const customData = (p: CustomPreset, defaults: Preset[]) => ({ ...defaults[p.Index], ...p.Data });
-
 /** 难度列表里选中项的下标：前 defaults.length 个是内置档，之后是当前模式的自定义档。 */
 export interface DifficultyEntry {
   name: string;
@@ -63,6 +55,18 @@ export interface DifficultyEntry {
   index: number;
   preset?: Preset;
   custom?: CustomPreset;
+}
+
+export interface DifficultySelection {
+  index: number;
+  name?: string;
+}
+
+export function selectedDifficulty(entries: DifficultyEntry[], selection?: DifficultySelection): number {
+  const custom = selection?.name ? entries.findIndex((entry) => entry.custom?.Name === selection.name) : -1;
+  if (custom >= 0) return custom;
+  const standard = entries.findIndex((entry) => !entry.custom && entry.index === (selection?.index ?? 2));
+  return Math.max(0, standard);
 }
 
 export function difficultyList(defaults: Preset[], customs: CustomPreset[], mode: ModeId): DifficultyEntry[] {
@@ -115,9 +119,9 @@ export const seedValid = (seed: string) => /^[0-9]*$/.test(seed.trim());
  * CommanderLobby.cs:62-67 ValidateLobby + generate.py:36-41 validate_new_commander：
  * 预览指挥官 / 非法种子 / 未选模式三种情况下不开始。
  */
-export function validateLobby(commander: string | undefined, seed: string, ready: boolean): string | null {
+export function validateLobby(commander: string | undefined, seed: string, ready: boolean, stukovUnlocked = false, abathurUnlocked = false): string | null {
   if (!ready) return "正在读取旅程预设…";
-  if (!commander || isPreviewOnly(commander)) return "此指挥官仅供预览，可查看单位池与初始军备。";
+  if (!commander || isPreviewOnly(commander, stukovUnlocked, abathurUnlocked)) return "此指挥官仅供预览，可查看单位池与初始军备。";
   if (!seedValid(seed)) return "种子须为非负整数，留空则随机。";
   return null;
 }

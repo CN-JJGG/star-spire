@@ -40,6 +40,7 @@ import {
   type Mode,
   type Theme,
 } from "./display";
+import { pickNativeInstallFolder } from "./installFolder";
 import "./settings.css";
 
 /**
@@ -112,6 +113,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
   const [draft, setDraft] = useState<DisplayOptions>(DEFAULT_DISPLAY);
   const [base, setBase] = useState<Record<string, unknown>>({});
   const [folder, setFolder] = useState(""); // OptionsDialog.cs:20 runtime.GameDirectory
+  const [pickingFolder, setPickingFolder] = useState(false);
   const [installed, setInstalled] = useState("");
   const [freeChoice, setFreeChoice] = useState(Boolean(route?.freeSelect));
   const [capturing, setCapturing] = useState<Binding | null>(null);
@@ -181,6 +183,27 @@ function OptionsBody({ exit }: { exit: () => void }) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [capturing, draft.keys]);
 
+  const chooseFolder = async () => {
+    if (!desktop) {
+      pickInstallFolder(folder, setFolder);
+      return;
+    }
+    setPickingFolder(true);
+    try {
+      const selected = await pickNativeInstallFolder(folder);
+      if (selected === null) return;
+      const verdict = await probeInstall(selected);
+      if (verdict === true) setFolder(selected);
+      else showNotice(verdict === false
+        ? "请选择含有 Versions 和 SC2_x64.exe 的游戏目录。"
+        : "无法校验游戏目录，请重试。", "选择安装目录");
+    } catch (error) {
+      showNotice(error instanceof Error ? error.message : "无法打开 Windows 文件夹选择器。", "选择安装目录");
+    } finally {
+      setPickingFolder(false);
+    }
+  };
+
   /** OptionsDialog.cs:104-123 —— 应用：先套用，画面几何变了要确认，失败即回滚。 */
   const apply = async () => {
     if (applyPending.current) return;
@@ -226,13 +249,13 @@ function OptionsBody({ exit }: { exit: () => void }) {
   useEffect(() => {
     if (capturing) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || stack > 0 || applyPending.current) return;
+      if (event.key !== "Escape" || stack > 0 || applyPending.current || pickingFolder) return;
       event.preventDefault();
       exit();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [capturing, stack, exit]);
+  }, [capturing, stack, exit, pickingFolder]);
 
   if (!loaded) return null;
 
@@ -312,7 +335,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
                 </HudField>
                 {/* OptionsDialog.cs:66-72 —— 选目录 → 校验 Versions/Base_/SC2_x64.exe → 通过才收下 */}
                 <HudField label="星际Ⅱ安装目录" sub="StarCraft II folder" hint={folder || "尚未指定安装目录"}>
-                  <HudButton tone="action" block={false} onClick={() => pickInstallFolder(folder, setFolder)}>
+                  <HudButton tone="action" block={false} disabled={pickingFolder || applying} onClick={() => void chooseFolder()}>
                     选择安装目录
                   </HudButton>
                 </HudField>
@@ -389,10 +412,10 @@ function OptionsBody({ exit }: { exit: () => void }) {
         </div>
       </div>
       <div className="ss-settings__footer">
-        <HudButton tone="action" block={false} onClick={exit} disabled={applying}>
+        <HudButton tone="action" block={false} onClick={exit} disabled={applying || pickingFolder}>
           取消
         </HudButton>
-        <HudButton tone="hero" block={false} onClick={() => void apply()} disabled={applying}>
+        <HudButton tone="hero" block={false} onClick={() => void apply()} disabled={applying || pickingFolder}>
           应用
         </HudButton>
       </div>

@@ -169,8 +169,7 @@ async def _play_game_ai(
         if realtime and owner is not None and getattr(ai, "slay_engine_ready", False):
             from slay_native_transition import read_frame, restart_requires_setup
 
-            # Infested's card dialog slows the simulation while it waits for a click.
-            waiting_for_card = getattr(ai, "infested_cards_ready", False) and getattr(ai, "slay_card_sent", 0)
+            waiting_for_card = getattr(ai, "slay_card_sent", 0)
             step = 1 if waiting_for_card else client.game_step
             target = min(gs.game_loop + step, 4294967295)
             state, proto_game_info, transitioned = await read_frame(client, owner, target, gs.game_loop, omen_trace)
@@ -248,9 +247,7 @@ async def _play_game_ai(
             else:
                 await ai.on_end(result)
             return result
-        if (getattr(ai, "mission_completed", False) and ai.__class__.__module__ == "worlds.sc2.client"
-                and not getattr(ai, "infested_cards_finished", False)
-                and (not getattr(ai, "harvest_cards_ready", False) or getattr(ai, "harvest_cards_done", False))):
+        if getattr(ai, "mission_completed", False) and ai.__class__.__module__ == "worlds.sc2.client":
             # Native victory may still await desktop journey settlement.
             await ai.on_end(Result.Victory)
             return Result.Victory

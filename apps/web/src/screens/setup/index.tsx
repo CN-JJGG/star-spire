@@ -11,10 +11,11 @@ import { CustomDifficultyPanel } from "./CustomDifficulty";
 import { DifficultyStep } from "./DifficultyStep";
 import { ProfileStep } from "./ExtraStep";
 import { StartStep } from "./StartStep";
+import type { LabState } from "../../ui/assembly";
 import { isPreviewOnly, MODES, OFFICERS, PRESETS } from "./data";
-import { difficultyList, playerName, presetMode, setupRequest, validateLobby, type CustomPreset, type JourneyForm } from "./journey";
+import { playerName, setupRequest, validateLobby, type CustomPreset, type JourneyForm } from "./journey";
 import { useSetup } from "./useSetup";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * 开局流程：选指挥官 → 旅程设置（模式 / 难度 / 自定义难度）→ 生成中 → /session/{id}/route。
@@ -24,12 +25,41 @@ import { useState } from "react";
  * 等待窗在 BusyModal。提交体照 CommanderLobby.SetupRequest（JourneySetup.cs:51-57）。
  */
 export default function SetupScreen() {
-  const { state, setState, saveCustom } = useSetup();
+  const { state, setState, mode, entries, presetIndex, selectMode, selectDifficulty, updateCustoms } = useSetup();
   const navigate = useNavigate();
 
   const [selected, setSelected] = useState(OFFICERS[0]?.Id ?? "raynor");
+  const [lab, setLab] = useState<LabState>({ unlocked: false, plan: null });
+  useEffect(() => {
+    const req = new AbortController();
+    const unlock = (e: Event) => {
+      req.abort();
+      setLab({ unlocked: true, plan: (e as CustomEvent).detail });
+    };
+    window.addEventListener("spire-abathur-unlocked", unlock);
+    if (!isFixturesEnabled()) void api.abathurLab(req.signal).then(data => {
+      if (!req.signal.aborted) setLab(data);
+    }).catch(() => {});
+    return () => { req.abort(); window.removeEventListener("spire-abathur-unlocked", unlock); };
+  }, []);
+  const [stukovUnlocked, setStukovUnlocked] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    const unlock = () => setStukovUnlocked(true);
+    window.addEventListener("spire-stukov-unlocked", unlock);
+    if (!isFixturesEnabled()) {
+      void api.stukovLab(request.signal).then((state) => {
+        if (state.unlocked) unlock();
+      }).catch(() => { /* Retain preview until the backend confirms the unlock. */ });
+    }
+    return () => {
+      request.abort();
+      window.removeEventListener("spire-stukov-unlocked", unlock);
+    };
+  }, []);
   const [tab, setTab] = useState<"info" | "units" | "supplies">("info");
   const [dialog, setDialog] = useState<null | "mode" | "difficulty" | "custom" | "profile" | "start">(null);
+  const [editorSource, setEditorSource] = useState(0);
   /** 页内浮窗关掉后多挂一小会儿播淡出（关掉动画时立刻卸载）。 */
   const presence = usePresence(dialog);
   /** 开始浮窗里的校验提示（种子填错等）。 */
@@ -45,10 +75,9 @@ export default function SetupScreen() {
   });
 
   const officer = OFFICERS.find((o) => o.Id === selected);
-  const mode = MODES[state.modeIndex].id;
-  const entries = difficultyList(PRESETS, state.customs, mode);
-  const current = entries[state.presetIndex] ?? entries[0];
-  const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: state.presetIndex, player: state.player, avatar: state.avatar, customs: state.customs };
+  const modeIndex = MODES.findIndex((entry) => entry.id === mode);
+  const current = entries[presetIndex] ?? entries[0];
+  const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: presetIndex, player: state.player, avatar: state.avatar, customs: state.customs };
   /** 右上角显示的名字：玩家名优先，留空则用当前指挥官的名字（后端拿的是同一个值）。 */
   const shown = playerName(state.player, officer?.Id);
   /** 右上角头像：没手动选过就跟随当前指挥官。 */
@@ -56,7 +85,7 @@ export default function SetupScreen() {
 
   /** CommanderLobby.cs:59 —— LobbyHint 的常规文案。 */
   const baseHint = officer
-    ? state.modeIndex === 0
+    ? mode === "expedition"
       ? "选择指挥官与初始配置。"
       : "标准模式共 30 层。招募间隔见所选指挥官的单位池。"
     : "正在读取旅程预设…";
@@ -64,7 +93,7 @@ export default function SetupScreen() {
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
   const start = async () => {
     if (!officer || busy) return;
-    const invalid = validateLobby(officer.Id, state.seed, state.ready);
+    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked);
     if (invalid) {
       setStartError(invalid);
       return;
@@ -91,27 +120,27 @@ export default function SetupScreen() {
   };
 
   /** CustomDifficulty.cs:89-94 —— 存盘后回到难度列表并选中新档。自定义难度是页内浮窗，和其它几扇一样吃本页的缩放与主题色。 */
-  const saveCustomDifficulty = (preset: CustomPreset) => {
-    void saveCustom(preset).then((saved) => {
-      if (!saved) showNotice("预设已应用，但未能写入配置文件。", "自定义难度");
-      setDialog("difficulty");
-      const visible = [...state.customs.filter((p) => presetMode(p) === mode && p.Name !== preset.Name), preset];
-      setState((s) => ({ ...s, presetIndex: PRESETS.length + Math.max(0, visible.findIndex((p) => p.Name === preset.Name)) }));
-    });
+  const saveCustomDifficulty = async (preset: CustomPreset) => {
+    const { items } = await api.saveDifficulty(preset);
+    updateCustoms(items, preset);
+    setDialog((active) => active === "custom" ? "difficulty" : active);
   };
+
 
   return (
     <>
       <CommanderScreen
+        abathurUnlocked={lab.unlocked}
         officer={officer}
         officers={OFFICERS}
         tab={tab}
         player={shown}
         avatar={avatar}
-        modeLabel={MODES[state.modeIndex].name}
+        modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
         hint={baseHint}
-        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id)}
+        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked)}
+        stukovUnlocked={stukovUnlocked}
         busy={!!busy}
         onSelect={(o) => setSelected(o.Id)}
         onTab={setTab}
@@ -127,31 +156,37 @@ export default function SetupScreen() {
         <div className="ss-setup__dialogs" data-closing={presence.closing ? "" : undefined}>
         {presence.value === "mode" && (
           <DifficultyStep
-            key={`mode-${state.modeIndex}`}
+            key={`mode-${mode}`}
             kind="mode"
-            modeIndex={state.modeIndex}
-            presetIndex={state.presetIndex}
+            modeIndex={modeIndex}
+            presetIndex={presetIndex}
             entries={entries}
             onCancel={() => setDialog(null)}
-            onCustomize={() => setDialog("custom")}
             onConfirm={(i) => {
-              /** CommanderLobby.cs:320-322 —— 换模式时难度回到当前档在 PRESETS 里的下标。 */
-              setState((s) => ({ ...s, modeIndex: i, presetIndex: entries[s.presetIndex]?.index ?? s.presetIndex }));
+              if (MODES[i]?.available) selectMode(MODES[i].id);
               setDialog(null);
             }}
           />
         )}
         {presence.value === "difficulty" && (
           <DifficultyStep
-            key={`difficulty-${state.presetIndex}`}
+            key={`difficulty-${mode}-${presetIndex}`}
             kind="difficulty"
-            modeIndex={state.modeIndex}
-            presetIndex={state.presetIndex}
+            modeIndex={modeIndex}
+            presetIndex={presetIndex}
             entries={entries}
             onCancel={() => setDialog(null)}
-            onCustomize={() => setDialog("custom")}
+            onCustomize={(index) => {
+              setEditorSource(index);
+              setDialog("custom");
+            }}
+            onDelete={async (preset) => {
+              const { items } = await api.deleteDifficulty(mode, preset.Name);
+              updateCustoms(items);
+            }}
+            onExport={(preset) => api.exportDifficulty(mode, preset.Name)}
             onConfirm={(i) => {
-              setState((s) => ({ ...s, presetIndex: i }));
+              if (entries[i]) selectDifficulty(entries[i]);
               setDialog(null);
             }}
           />
@@ -168,14 +203,14 @@ export default function SetupScreen() {
               }
             }}
           >
-            <HudFrame className="ss-setup__dialog-frame ss-setup__dialog-frame--custom" title="自定义难度" meta="CUSTOM">
+            <HudFrame className="ss-setup__dialog-frame ss-setup__dialog-frame--custom" title="自定义难度" meta={MODES[modeIndex].name}>
               <CustomDifficultyPanel
-                defaults={PRESETS}
                 entries={entries}
                 mode={mode}
-                selectedIndex={state.presetIndex}
+                selectedIndex={editorSource}
                 onCancel={() => setDialog("difficulty")}
                 onSave={saveCustomDifficulty}
+                onImport={({ items }) => updateCustoms(items)}
               />
             </HudFrame>
           </div>
@@ -198,7 +233,7 @@ export default function SetupScreen() {
           <StartStep
             name={state.name}
             seed={state.seed}
-            summary={`${officer?.Name ?? ""} · ${MODES[state.modeIndex].name} · ${current?.name ?? ""}`}
+            summary={`${officer?.Name ?? ""} · ${MODES[modeIndex].name} · ${current?.name ?? ""}`}
             error={startError}
             busy={!!busy}
             onName={(v) => setState((s) => ({ ...s, name: v }))}

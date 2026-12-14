@@ -1,0 +1,465 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CRequirementCountUnit id="AP_SH_CompletedInfestedBarracks">
+        <Flags index="TechTreeCheat" value="0"/>
+        <Count Link="AP_SH_SIBarracks" State="CompleteOnly"/>
+        <Tooltip value="Unit/Name/AP_SH_SIBarracks"/>
+    </CRequirementCountUnit>
+    <CRequirement id="SpireExperiment_BuildInfestedBunker">
+        <NodeArray index="Show" Link="AP_SH_ProductUnlock_SIInfestedBunker_Visible"/>
+        <CanBeSuppressed index="Use" value="0"/>
+        <NodeArray index="Use" Link="AP_SH_CompletedInfestedBarracks"/>
+    </CRequirement>
+    <CUpgrade id="SpireExperiment_GraftMarine">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-icon-infested-marine_zealot.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Name" Value="Unit/Name/SpireExperiment_SEInfestedMarineZealot"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainInfestedMarine,Tooltip" Value="Button/Tooltip/SpireExperiment_TrainMarineZealot"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[0]" Value="SpireExperiment_SEInfestedMarineZealot"/>
+        <EffectArray Operation="Set" Reference="Abil,AP_SIMorphtoInfestedMarine,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedMarineZealot"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_GraftMarinePair">
+        <EffectArray Operation="Set" Reference="Abil,AP_SH_MorphtoInfestedUnit,InfoArray[Train4].Unit[1]" Value="SpireExperiment_SEInfestedMarineZealot"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_GraftTankImmortal">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-icon-infested-siegetank_immortal.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Name" Value="Unit/Name/SpireExperiment_SEInfestedSiegeTankImmortal"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Tooltip" Value="Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankImmortal"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSiegeTankImmortal"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_GraftTankSwarmHost">
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Icon" Value="Assets\Textures\SpireStukovExperiments\btn-icon-infested-siegetank_swarmhost.dds"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Name" Value="Unit/Name/SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Button,SpireExperiment_TrainFactoryTank,Tooltip" Value="Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankSwarmHost"/>
+        <EffectArray Operation="Set" Reference="Abil,SpireExperiment_InfestedMechTrain,InfoArray[Train1].Unit[0]" Value="SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+    </CUpgrade>
+    <CUpgrade id="SpireExperiment_WildCompoundUnlocked"/>
+    <CRequirementCountUpgrade id="SpireExperiment_GraftMarineCount">
+        <Count Link="SpireExperiment_GraftMarine" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementNot id="SpireExperiment_NoMarineGraft">
+        <OperandArray index="0" value="SpireExperiment_GraftMarineCount"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_DefaultMarine">
+        <NodeArray index="Show" Link="SpireExperiment_NoMarineGraft"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_ShowMarineGraft">
+        <NodeArray index="Show" Link="SpireExperiment_GraftMarineCount"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="SpireExperiment_GraftTankImmortalCount">
+        <Count Link="SpireExperiment_GraftTankImmortal" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_GraftTankSwarmHostCount">
+        <Count Link="SpireExperiment_GraftTankSwarmHost" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementOr id="SpireExperiment_TankGraftCount">
+        <OperandArray index="0" value="SpireExperiment_GraftTankImmortalCount"/>
+        <OperandArray index="1" value="SpireExperiment_GraftTankSwarmHostCount"/>
+    </CRequirementOr>
+    <CRequirementNot id="SpireExperiment_NoTankGraft">
+        <OperandArray index="0" value="SpireExperiment_TankGraftCount"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_DefaultTank">
+        <NodeArray index="Show" Link="SpireExperiment_NoTankGraft"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_ShowImmortalGraft">
+        <NodeArray index="Show" Link="SpireExperiment_GraftTankImmortalCount"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_ShowSwarmHostGraft">
+        <NodeArray index="Show" Link="SpireExperiment_GraftTankSwarmHostCount"/>
+    </CRequirement>
+    <CRequirementCountUpgrade id="SpireExperiment_WildCompoundCount">
+        <Count Link="SpireExperiment_WildCompoundUnlocked" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirement id="SpireExperiment_WildCompoundRequire">
+        <NodeArray index="Use" Link="SpireExperiment_WildCompoundCount"/>
+        <NodeArray index="Show" Link="SpireExperiment_WildCompoundCount"/>
+    </CRequirement>
+    <CAbilBuild id="AP_SH_InfestedBuildSCV">
+        <InfoArray index="Build2" Unit="SpireExperiment_SESupplyDepot">
+            <Button DefaultButtonFace="SpireExperiment_BuildSupplyNetworkDepot" Requirements="SpireExperiment_SEHaveStukovSupplyNetwork" State="Available"/>
+        </InfoArray>
+        <InfoArray index="Build24" Unit="SpireExperiment_SEWildCompound" Time="35">
+            <Button DefaultButtonFace="SpireExperiment_BuildWildCompound" Requirements="SpireExperiment_WildCompoundRequire" State="Available"/>
+        </InfoArray>
+        <InfoArray index="Build19">
+            <Button DefaultButtonFace="AP_SH_BuildInfestedAutomatedRefinery" State="Available" Requirements="SpireExperiment_AutoRefineryBuild"/>
+        </InfoArray>
+    </CAbilBuild>
+    <CUnit id="AP_SISCV">
+        <CardLayouts index="2" CardId="TBl2">
+            <LayoutButtons index="8" Face="SpireExperiment_BuildWildCompound" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build24" Row="1" Column="3"/>
+            <LayoutButtons index="9" Face="SpireExperiment_BuildSupplyNetworkDepot" Type="AbilCmd" AbilCmd="AP_SH_InfestedBuildSCV,Build2" Row="1" Column="4"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIBarracks">
+        <CardLayouts index="0">
+            <LayoutButtons index="7" Face="SpireExperiment_TrainInfestedMarine"/>
+            <LayoutButtons index="24" Face="SpireExperiment_SEInfestGhostMutaliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train7" Row="1" Column="0"/>
+            <LayoutButtons index="25" Face="SpireExperiment_SEInfestGhostRavagerProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train8" Row="1" Column="0"/>
+            <LayoutButtons index="26" Face="SpireExperiment_SEInfestGhostHighTemplarProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train16" Row="1" Column="0"/>
+            <LayoutButtons index="27" Face="SpireExperiment_SEInfestGhostSentryProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train17" Row="1" Column="0"/>
+            <LayoutButtons index="28" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="1"/>
+            <LayoutButtons index="29" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="1" Column="2"/>
+            <LayoutButtons index="30" Type="AbilCmd" Face="SpireExperiment_TrainCivilianBrood" AbilCmd="SpireExperiment_TrainCivilianBrood,Train1" Row="2" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterGhost" Type="AbilCmd" AbilCmd="SpireExperiment_BarracksRosterTrain,Train1" Row="1" Column="0" index="31"/>
+        </CardLayouts>
+        <AbilArray index="7" Link="SpireExperiment_SEInfestedBarracksTrain"/>
+        <AbilArray index="8" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <AbilArray index="9" Link="SpireExperiment_TrainCivilianBrood"/>
+        <AbilArray index="30" Link="SpireExperiment_BarracksRosterTrain"/>
+    </CUnit>
+    <CUnit id="AP_SIBarracks">
+        <CardLayouts index="0">
+            <LayoutButtons index="7" Face="SpireExperiment_TrainInfestedMarine"/>
+            <LayoutButtons index="16" Face="SpireExperiment_SEInfestGhostMutaliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train7" Row="1" Column="0"/>
+            <LayoutButtons index="17" Face="SpireExperiment_SEInfestGhostRavagerProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train8" Row="1" Column="0"/>
+            <LayoutButtons index="18" Face="SpireExperiment_SEInfestGhostHighTemplarProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train16" Row="1" Column="0"/>
+            <LayoutButtons index="19" Face="SpireExperiment_SEInfestGhostSentryProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedBarracksTrain,Train17" Row="1" Column="0"/>
+            <LayoutButtons index="20" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="1"/>
+            <LayoutButtons index="21" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="1" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterGhost" Type="AbilCmd" AbilCmd="SpireExperiment_BarracksRosterTrain,Train1" Row="1" Column="0" index="22"/>
+        </CardLayouts>
+        <CardLayouts index="1">
+        </CardLayouts>
+        <AbilArray index="20" Link="SpireExperiment_SEInfestedBarracksTrain"/>
+        <AbilArray index="21" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <AbilArray index="30" Link="SpireExperiment_BarracksRosterTrain"/>
+    </CUnit>
+    <CUnit id="AP_SH_InfestedGoliath">
+        <BehaviorArray Link="SpireGoliathScreen"/>
+        <CardLayouts index="0">
+            <LayoutButtons index="8" Requirements="SpireExperiment_KeepGoliathEvolutionOutsideStukov"/>
+            <LayoutButtons index="12" Requirements="SpireExperiment_KeepGoliathEvolutionOutsideStukov"/>
+            <LayoutButtons index="14" Face="SpireGoliathGlaive" Type="Passive" Requirements="SpireGoliathGlaiveReady" Row="1" Column="3"/>
+            <LayoutButtons index="15" Face="SpireGoliathScreen" Type="Passive" Requirements="SpireGoliathScreenReady" Row="1" Column="3"/>
+        </CardLayouts>
+    </CUnit>
+    <CUpgrade id="SpireExperiment_HeroProgression">
+        <MaxLevel value="1"/>
+    </CUpgrade>
+    <CRequirementCountUpgrade id="SpireExperiment_HeroProgressionCount">
+        <Count Link="SpireExperiment_HeroProgression" State="CompleteOnly"/>
+    </CRequirementCountUpgrade>
+    <CRequirementNot id="SpireExperiment_NoHeroProgression">
+        <OperandArray index="0" value="SpireExperiment_HeroProgressionCount"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_LegacyHero">
+        <NodeArray index="Show" Link="SpireExperiment_NoHeroProgression"/>
+    </CRequirement>
+    <CUnit id="AP_InfestedStukov">
+        <AbilArray index="17" Link="SpireExperiment_SESpreadPlague"/>
+        <AbilArray index="18" Link="SpireExperiment_SEViralAscension"/>
+        <AbilArray index="19" Link="SpireExperiment_SECorrosiveBlast"/>
+        <AbilArray index="20" Link="SpireExperiment_SESlowTakeover"/>
+        <AbilArray index="21" Link="SpireExperiment_SEEliteGuardPromotion"/>
+        <AbilArray index="22" Link="SpireExperiment_SECellularDuplication"/>
+        <WeaponArray index="1" Link="SpireExperiment_SELifeAbsorptionSpread"/>
+        <BehaviorArray Link="SpireExperiment_SEPlaguedBodySourceController"/>
+        <CardLayouts index="0">
+            <LayoutButtons index="5" Requirements="SpireExperiment_LegacyHero"/>
+            <LayoutButtons index="8" Requirements="SpireExperiment_LegacyHero"/>
+            <LayoutButtons index="11" Requirements="SpireExperiment_LegacyHero"/>
+            <LayoutButtons index="15" Face="SpireExperiment_SESpreadPlague" Type="AbilCmd" AbilCmd="SpireExperiment_SESpreadPlague,Execute" Row="1" Column="0"/>
+            <LayoutButtons index="16" Face="SpireExperiment_SEViralAscension" Type="AbilCmd" AbilCmd="SpireExperiment_SEViralAscension,Execute" Row="1" Column="3" Requirements="SpireExperiment_RegularAscensionButton"/>
+            <LayoutButtons index="17" Face="SpireExperiment_PrimalViralAscension" Type="AbilCmd" AbilCmd="SpireExperiment_SEViralAscension,Execute" Row="1" Column="3" Requirements="SpireExperiment_PrimalAscensionButton"/>
+        </CardLayouts>
+        <CardLayouts index="1">
+            <LayoutButtons index="0" Requirements="SpireExperiment_LegacyHero"/>
+            <LayoutButtons index="2" Requirements="SpireExperiment_LegacyHero"/>
+            <LayoutButtons index="4" Face="SpireExperiment_SEDevastatingShot" Type="AbilCmd" AbilCmd="SpireExperiment_SECorrosiveBlast,Execute" Row="1" Column="3"/>
+            <LayoutButtons index="5" Face="SpireExperiment_SESlowTakeover" Type="AbilCmd" AbilCmd="SpireExperiment_SESlowTakeover,Execute" Row="2" Column="0"/>
+            <LayoutButtons index="6" Face="SpireExperiment_SEEliteGuard" Type="AbilCmd" AbilCmd="SpireExperiment_SEEliteGuardPromotion,Execute" Row="2" Column="1"/>
+            <LayoutButtons index="7" Face="SpireExperiment_SECellularDuplication" Type="AbilCmd" AbilCmd="SpireExperiment_SECellularDuplication,Execute" Row="2" Column="2"/>
+        </CardLayouts>
+        <CardLayouts index="2">
+            <LayoutButtons index="10" Face="SpireExperiment_SELifeAbsorption" Type="Passive" Requirements="SpireExperiment_SEHaveStukovLifeAbsorption" Row="2" Column="1"/>
+            <LayoutButtons index="11" Face="SpireExperiment_SEGeneticAbsorption" Type="Passive" Requirements="SpireExperiment_SEHaveStukovGeneticAbsorption" Row="2" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CButton id="SpireExperiment_TrainMarineZealot" parent="AP_SH_SpawnInfestedMarine">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedMarineZealot"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_TrainMarineZealot"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-icon-infested-marine_zealot.dds"/>
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarine"/>
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="SpireExperiment_MorphTankImmortal" parent="AP_SH_ProductTrain_StukovInfestedSiegeTank">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedSiegeTankImmortal"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankImmortal"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-icon-infested-siegetank_immortal.dds"/>
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+    </CButton>
+    <CButton id="SpireExperiment_MorphTankSwarmHost" parent="AP_SH_ProductTrain_StukovInfestedSiegeTank">
+        <Name value="Unit/Name/SpireExperiment_SEInfestedSiegeTankSwarmHost"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankSwarmHost"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-icon-infested-siegetank_swarmhost.dds"/>
+        <HotkeyAlias value="AP_SH_ProductTrain_StukovInfestedSiegeTank"/>
+    </CButton>
+    <CButton id="SpireExperiment_BuildWildCompound">
+        <Name value="Unit/Name/SpireExperiment_SEWildCompound"/>
+        <Tooltip value="Button/Tooltip/SpireExperiment_SEWildCompound"/>
+        <Icon value="Assets\Textures\SpireStukovExperiments\btn-structure-infested-wild_compound.dds"/>
+        <AlertIcon value="Assets\Textures\SpireStukovExperiments\btn-structure-infested-wild_compound.dds"/>
+        <AlertName value="Unit/Name/SpireExperiment_SEWildCompound"/>
+        <AlertTooltip value="Button/Tooltip/SpireExperiment_SEWildCompound"/>
+        <HotkeyAlias value="SpireExperiment_BuildWildCompound"/>
+    </CButton>
+    <CUnit id="AP_SIFactory">
+        <CardLayouts index="0">
+            <LayoutButtons index="9" Requirements="SpireExperiment_LegacyTankProduction"/>
+            <LayoutButtons index="14" Face="SpireExperiment_TrainFactoryTank" Type="AbilCmd" AbilCmd="SpireExperiment_InfestedMechTrain,Train1" Row="0" Column="1"/>
+            <LayoutButtons index="17" Face="SpireExperiment_SEInfestHellbatBanelingProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train1" Row="1" Column="1"/>
+            <LayoutButtons index="18" Face="SpireExperiment_SEInfestHellbatHydraliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train2" Row="1" Column="1"/>
+            <LayoutButtons index="19" Face="SpireExperiment_SEInfestHellbatQueenProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train3" Row="1" Column="1"/>
+            <LayoutButtons index="20" Face="SpireExperiment_SEInfestHellbatAdeptProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train10" Row="1" Column="1"/>
+            <LayoutButtons index="21" Face="SpireExperiment_SEInfestHellbatZealotProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train11" Row="1" Column="1"/>
+            <LayoutButtons index="22" Face="SpireExperiment_SEInfestCycloneMutaliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train4" Row="1" Column="2"/>
+            <LayoutButtons index="23" Face="SpireExperiment_SEInfestCycloneRavagerProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train5" Row="1" Column="2"/>
+            <LayoutButtons index="24" Face="SpireExperiment_SEInfestCycloneSentryProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train12" Row="1" Column="2"/>
+            <LayoutButtons index="25" Face="SpireExperiment_SEInfestCycloneHighTemplarProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train13" Row="1" Column="2"/>
+            <LayoutButtons index="28" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="0"/>
+            <LayoutButtons index="29" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="2" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterHellbat" Type="AbilCmd" AbilCmd="SpireExperiment_FactoryRosterTrain,Train1" Row="1" Column="1" index="30"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterCyclone" Type="AbilCmd" AbilCmd="SpireExperiment_FactoryRosterTrain,Train2" Row="1" Column="2" index="31"/>
+        </CardLayouts>
+        <CardLayouts index="1">
+            <LayoutButtons index="3" Requirements="SpireExperiment_LegacyFactoryProduction"/>
+            <LayoutButtons index="7" Face="SpireExperiment_TrainFactoryThor" Type="AbilCmd" AbilCmd="SpireExperiment_InfestedMechTrain,Train2" Row="0" Column="3"/>
+            <LayoutButtons index="2" Face="SpireExperiment_TrainAberration"/>
+        </CardLayouts>
+        <AbilArray Link="SpireExperiment_InfestedMechTrain" index="12"/>
+        <AbilArray index="20" Link="SpireExperiment_SEInfestedFactoryTrain"/>
+        <AbilArray index="21" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <AbilArray index="30" Link="SpireExperiment_FactoryRosterTrain"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIFactory">
+        <CardLayouts index="0">
+            <LayoutButtons index="12" Requirements="SpireExperiment_LegacyFactoryProduction"/>
+            <LayoutButtons index="13" Requirements="SpireExperiment_LegacyFactoryProduction"/>
+            <LayoutButtons index="14" Face="SpireExperiment_TrainFactoryTank" Type="AbilCmd" AbilCmd="SpireExperiment_InfestedMechTrain,Train1" Row="0" Column="3"/>
+            <LayoutButtons index="19" Face="SpireExperiment_TrainFactoryThor" Type="AbilCmd" AbilCmd="SpireExperiment_InfestedMechTrain,Train2" Row="0" Column="4"/>
+            <LayoutButtons index="25" Face="SpireExperiment_SEInfestHellbatBanelingProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train1" Row="1" Column="1"/>
+            <LayoutButtons index="26" Face="SpireExperiment_SEInfestHellbatHydraliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train2" Row="1" Column="1"/>
+            <LayoutButtons index="27" Face="SpireExperiment_SEInfestHellbatQueenProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train3" Row="1" Column="1"/>
+            <LayoutButtons index="28" Face="SpireExperiment_SEInfestHellbatAdeptProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train10" Row="1" Column="1"/>
+            <LayoutButtons index="29" Face="SpireExperiment_SEInfestHellbatZealotProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train11" Row="1" Column="1"/>
+            <LayoutButtons index="30" Face="SpireExperiment_SEInfestCycloneMutaliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train4" Row="1" Column="2"/>
+            <LayoutButtons index="31" Face="SpireExperiment_SEInfestCycloneRavagerProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train5" Row="1" Column="2"/>
+            <LayoutButtons index="32" Face="SpireExperiment_SEInfestCycloneSentryProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train12" Row="1" Column="2"/>
+            <LayoutButtons index="33" Face="SpireExperiment_SEInfestCycloneHighTemplarProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedFactoryTrain,Train13" Row="1" Column="2"/>
+            <LayoutButtons index="8" Face="SpireExperiment_TrainAberration"/>
+            <LayoutButtons index="39" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="2" Column="1"/>
+            <LayoutButtons index="40" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="2" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterHellbat" Type="AbilCmd" AbilCmd="SpireExperiment_FactoryRosterTrain,Train1" Row="1" Column="1" index="41"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterCyclone" Type="AbilCmd" AbilCmd="SpireExperiment_FactoryRosterTrain,Train2" Row="1" Column="2" index="42"/>
+        </CardLayouts>
+        <AbilArray Link="SpireExperiment_InfestedMechTrain" index="7"/>
+        <AbilArray index="8" Link="SpireExperiment_SEInfestedFactoryTrain"/>
+        <AbilArray index="9" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <AbilArray index="30" Link="SpireExperiment_FactoryRosterTrain"/>
+    </CUnit>
+    <CUnit id="AP_SH_SIStarport">
+        <CardLayouts index="0">
+            <LayoutButtons index="13" Face="SpireExperiment_SEInfestVikingMutaliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train1" Row="0" Column="4"/>
+            <LayoutButtons index="14" Face="SpireExperiment_SEInfestVikingRavagerProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train2" Row="0" Column="4"/>
+            <LayoutButtons index="15" Face="SpireExperiment_SEInfestVikingHighTemplarProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train7" Row="0" Column="4"/>
+            <LayoutButtons index="16" Face="SpireExperiment_SEInfestVikingSentryProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train8" Row="0" Column="4"/>
+            <LayoutButtons index="24" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="2" Column="1"/>
+            <LayoutButtons index="25" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="2" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterFighterViking" Type="AbilCmd" AbilCmd="SpireExperiment_StarportRosterTrain,Train1" Row="0" Column="4" index="26"/>
+        </CardLayouts>
+        <AbilArray index="6" Link="SpireExperiment_SEInfestedStarportTrain"/>
+        <AbilArray index="7" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <AbilArray index="30" Link="SpireExperiment_StarportRosterTrain"/>
+    </CUnit>
+    <CUnit id="AP_SIStarport">
+        <CardLayouts index="0">
+            <LayoutButtons index="14" Face="SpireExperiment_SEInfestVikingMutaliskProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train1" Row="0" Column="2"/>
+            <LayoutButtons index="15" Face="SpireExperiment_SEInfestVikingRavagerProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train2" Row="0" Column="2"/>
+            <LayoutButtons index="16" Face="SpireExperiment_SEInfestVikingHighTemplarProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train7" Row="0" Column="2"/>
+            <LayoutButtons index="17" Face="SpireExperiment_SEInfestVikingSentryProduction" Type="AbilCmd" AbilCmd="SpireExperiment_SEInfestedStarportTrain,Train8" Row="0" Column="2"/>
+            <LayoutButtons index="22" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="0"/>
+            <LayoutButtons index="23" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="2" Column="1"/>
+            <LayoutButtons Face="SpireExperiment_TrainRosterFighterViking" Type="AbilCmd" AbilCmd="SpireExperiment_StarportRosterTrain,Train1" Row="0" Column="2" index="24"/>
+        </CardLayouts>
+        <CardLayouts index="1">
+        </CardLayouts>
+        <AbilArray index="20" Link="SpireExperiment_SEInfestedStarportTrain"/>
+        <AbilArray index="21" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <AbilArray index="30" Link="SpireExperiment_StarportRosterTrain"/>
+    </CUnit>
+    <CUnit id="AP_SH_SICivilianStructure">
+        <AbilArray index="6" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <CardLayouts index="0">
+            <LayoutButtons index="14" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="1"/>
+            <LayoutButtons index="15" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="1" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIArmory">
+        <AbilArray index="12" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <CardLayouts index="0">
+            <LayoutButtons index="10" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="1"/>
+            <LayoutButtons index="11" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="1" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SIEngineeringBay">
+        <AbilArray index="12" Link="SpireExperiment_WorkerLarvaTransport"/>
+        <CardLayouts index="0">
+            <LayoutButtons index="13" Face="SpireExperiment_SELoadSCV" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,Load" Row="1" Column="4"/>
+            <LayoutButtons index="14" Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_WorkerLarvaTransport,UnloadAll" Row="2" Column="1"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SICommandCenter">
+        <AbilArray index="8" Link="SpireExperiment_TrainCivilianBrood"/>
+        <CardLayouts index="0">
+            <LayoutButtons index="10" Type="AbilCmd" Face="SpireExperiment_TrainCivilianBrood" AbilCmd="SpireExperiment_TrainCivilianBrood,Train1" Row="0" Column="2"/>
+        </CardLayouts>
+    </CUnit>
+    <CUnit id="AP_SH_SupplyDepot">
+        <BehaviorArray Link="SpireExperiment_SEInfestedCivilianLarvaPassiveProduction"/>
+    </CUnit>
+    <CRequirementAnd id="SpireExperiment_LegacyPlagueOutsideStukov">
+        <OperandArray index="0" value="AP_SH_NotStukovCommander"/>
+        <OperandArray index="1" value="AP_SH_Compat_OR_AP_SH_CountUpgradePlaguebringerStrainCompleteOnlyOld"/>
+    </CRequirementAnd>
+    <CRequirementOr id="SpireExperiment_PlagueStrainAvailable">
+        <OperandArray index="0" value="AP_SH_CountUpgradePlaguebringerStrainCompleteOnly"/>
+        <OperandArray index="1" value="SpireExperiment_LegacyPlagueOutsideStukov"/>
+    </CRequirementOr>
+    <CRequirement id="AP_SH_HavePlaguebringerStrain">
+        <NodeArray index="Show" Link="SpireExperiment_PlagueStrainAvailable"/>
+        <NodeArray index="Use" Link="SpireExperiment_PlagueStrainAvailable"/>
+    </CRequirement>
+    <CRequirement id="AP_HaveSIPlaguedMunitions">
+        <NodeArray index="Show" Link="SpireExperiment_PlagueStrainAvailable"/>
+        <NodeArray index="Use" Link="SpireExperiment_PlagueStrainAvailable"/>
+    </CRequirement>
+    <CRequirement id="SpireExperiment_LegacyFactoryProduction">
+        <NodeArray index="Show" Link="AP_SH_NotStukovCommander"/>
+    </CRequirement>
+    <CAbilTrain id="AP_SH_InfestedBarracksTrain">
+        <InfoArray index="Train1">
+            <Charge>
+                <Link value="AP_SH_InfestedBarracksTrainMarineStock"/>
+                <CountMax value="10"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="5"/>
+                <TimeUse value="5"/>
+                <CountStart value="3"/>
+            </Charge>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilTrain id="AP_SIBarracksTrain">
+        <InfoArray index="Train1">
+            <Charge>
+                <Link value="AP_SIBarracksTrainMarineStock"/>
+                <CountMax value="10"/>
+                <CountUse value="1"/>
+                <Location value="Unit"/>
+                <TimeStart value="5"/>
+                <TimeUse value="5"/>
+                <CountStart value="3"/>
+            </Charge>
+        </InfoArray>
+    </CAbilTrain>
+    <CButton id="SpireExperiment_TrainInfestedMarine" parent="AP_SIInfestedMarine">
+        <Icon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedmarine.dds"/>
+        <AlertIcon value="AP_SH\Official\8b04c27bdbbe\btn-unit-zerg-infestedmarine.dds"/>
+        <Name value="Button/Name/AP_SH_SpawnInfestedMarine"/>
+        <Tooltip value="Slay/ProductionDescription/AP_SH_SpawnInfestedMarine"/>
+        <HotkeyAlias value="AP_SH_SpawnInfestedMarine"/>
+        <Hotkey value="Button/Hotkey/AP_SH_SpawnInfestedMarine"/>
+        <Universal value="0"/>
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipFlags index="ShowCooldown" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedMarine">
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train4"/>
+    </CButton>
+    <CButton id="AP_SIInfestedMarine">
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedMarine,Train1"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedMarauder">
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train5"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedReaper">
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train6"/>
+    </CButton>
+    <CButton id="AP_SH_Queen">
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train7"/>
+    </CButton>
+    <CButton id="SpireExperiment_TrainMarineZealotLegacy" parent="SpireExperiment_TrainMarineZealot">
+        <HotkeyAlias value="AP_SIInfestedMarine"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SIMorphtoInfestedMarine,Train1"/>
+    </CButton>
+    <CButton id="AP_SH_ProductTrain_InfestedHERC">
+        <TooltipFlags index="ShowRequirements" value="1"/>
+        <TooltipFlags index="ShowResources" value="1"/>
+        <TooltipFlags index="ShowSupply" value="1"/>
+        <TooltipFlags index="ShowTime" value="1"/>
+    </CButton>
+    <CRequirementNot id="SpireExperiment_NoNewTankProduction">
+        <OperandArray index="0" value="SpireExperiment_FactoryTankVisible"/>
+    </CRequirementNot>
+    <CRequirement id="SpireExperiment_LegacyTankProduction">
+        <NodeArray index="Show" Link="SpireExperiment_NoNewTankProduction"/>
+    </CRequirement>
+    <CButton id="AP_SH_SpawnInfestedVulture">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train9"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedDiamondback">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train10"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedGoliath">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train11"/>
+    </CButton>
+    <CButton id="SpireExperiment_TrainAberration" parent="AP_SH_InfestedAbomination">
+        <Name value="Button/Name/AP_SH_InfestedAbomination"/>
+        <Tooltip value="Slay/ProductionDescription/AP_SH_InfestedAbomination"/>
+        <HotkeyAlias value="AP_SH_InfestedAbomination"/>
+        <Hotkey value="Button/Hotkey/AP_SH_InfestedAbomination"/>
+        <Universal value="0"/>
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train12"/>
+    </CButton>
+    <CButton id="AP_SH_TrainInfestedBanshee">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train15"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedLiberator">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train16"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedRaven">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train17"/>
+    </CButton>
+    <CButton id="AP_SH_SpawnInfestedBattlecruiser">
+        <TooltipTimeOverrideAbilCmd AbilCmd="AP_SH_MorphtoInfestedUnit,Train18"/>
+    </CButton>
+</Catalog>

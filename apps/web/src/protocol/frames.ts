@@ -20,6 +20,22 @@ interface FrameBase {
   seq: number;
 }
 
+export interface WalletFrame extends FrameBase {
+  event: "wallet";
+  credits: number;
+  creditFloor: number;
+}
+
+interface SupportStatus {
+  support: GearSlot[];
+  unclaimed: number;
+  gearEnabled: boolean;
+}
+
+export interface SupportFrame extends FrameBase, SupportStatus {
+  event: "support";
+}
+
 /** route_view.py:45-52 —— 星图节点，键名逐个照 chart.append(dict(...)) 抄。 */
 export interface ChartNode {
   id: number;
@@ -29,6 +45,7 @@ export interface ChartNode {
   x: number | null;
   next: number[];
   name: string;
+  playerRace?: string | null;
   world: string;
   preview: boolean;
   kind: "battle" | "gift" | "mystery" | "event" | "chest" | "merchant" | string;
@@ -40,7 +57,7 @@ export interface ChartNode {
 }
 
 /** session.py:394-407 —— report_snapshot() 的整帧；这些键全在同一个 dict(...) 里，无一可选。 */
-export interface RouteFrame extends FrameBase {
+export interface RouteFrame extends FrameBase, SupportStatus {
   event: "route";
   /** facility.py:19-21 —— "dehaka"，否则 recruitment_id(...)（六指挥官之一）。 */
   commander: string;
@@ -48,6 +65,10 @@ export interface RouteFrame extends FrameBase {
   credits: number;
   creditFloor: number;
   mengskPending: number;
+  /** This journey uses the experimental Stukov rules. */
+  stukovLab?: boolean;
+  stukovAscensionPending?: number;
+  stukovResearchPending?: number;
   /** session.py:373-374 —— 三个键总是齐（:374 的初始馈赠硬写 name）。 */
   missions: { id: number; kind: string; name: string }[];
   chart: ChartNode[];
@@ -62,10 +83,7 @@ export interface RouteFrame extends FrameBase {
   viewAct: number | null;
   sectors: { id: number; name: string; enabled: boolean }[];
   sector: string;
-  support: GearSlot[];
   pending: GearSlot[];
-  unclaimed: number;
-  gearEnabled: boolean;
   floor: number;
   supplies: GearSlot[];
   relics: GearSlot[];
@@ -150,6 +168,8 @@ export interface ChoiceOption {
   unit?: Json;
   /** session.py:727 / :772 —— 只有事件场景带「当前是否可选」。 */
   available?: boolean;
+  /** 帝国政务简报中不可执行的选项。 */
+  disabled?: boolean;
 }
 
 /** session.py:346/360/474/737/785 都带 mission；rewards/supply_cache 发 0 或 mid。 */
@@ -158,6 +178,8 @@ interface ChoicesBase extends FrameBase {
   mission: number;
   title: string;
   options: ChoiceOption[];
+  briefingTitle?: Json;
+  briefingStory?: Json;
 }
 
 /**
@@ -178,7 +200,7 @@ export interface RewardChoicesFrame extends ChoicesBase {
   art?: undefined;
   story?: undefined;
   ancient?: undefined;
-  navigation?: undefined;
+  navigation?: { id: string; title: string }[];
 }
 
 /** 待领取物资（session.py:474）。判别键 command="collect"。 */
@@ -307,6 +329,10 @@ export interface BriefingFrame extends FrameBase {
   /** 无尽模式的楼层 token，非无尽为 -1 */
   floorToken: number;
   race: string;
+  enemyRaces?: string[];
+  sampleRewards?: string[];
+  protossResearchReward?: boolean;
+  protossResearchProgress?: number | null;
   sector: string;
   floor: number;
   difficulty: string;
@@ -396,10 +422,89 @@ export interface StukovFacilityFrame extends FacilityBase {
   fee: number;
   bonuses: Json;
   cultures: FacilityQuote[];
+  capacityOffer?: FacilityQuote;
   level: number;
   levelCap: number;
   remaining: number;
   traits: TraitRow[];
+  lab?: StukovLabFrame;
+}
+
+export interface StukovLabFrame {
+  freeGrafts?: boolean;
+  used: number;
+  capacity: number;
+  rawSamples: { id: string; name: string; count: number }[];
+  protossResearchProgress?: { current: number; required: number } | null;
+  protossResearch: {
+    id: string;
+    pending: number;
+    options: { id: string; name: string; icon: string; hosts: string[]; token: string }[];
+  } | null;
+  hero?: {
+    tier: number;
+    level: number;
+    levelCap: number;
+    plagues: {
+      id: string;
+      name: string;
+      description: string;
+      icon?: string;
+      selected: boolean;
+      token: string | null;
+    }[];
+    stages: { level: number; name: string }[];
+    primal?: { level: number; unlocked: boolean; name: string; icon: string; description: string };
+    ascensions?: {
+      title: string;
+      level: number;
+      available: boolean;
+      options: {
+        id: string;
+        name: string;
+        description: string;
+        icon: string;
+        selected: boolean;
+        token: string | null;
+      }[];
+    }[];
+  };
+  hosts: {
+    id: string;
+    name: string;
+    icon?: string;
+    ready: boolean;
+    clearToken: string | null;
+    options: {
+      id: string;
+      name: string;
+      description: string;
+      sample: string;
+      sampleId: string;
+      sampleIcon: string;
+      host: string;
+      icon?: string;
+      load: number;
+      free: number;
+      selected: boolean;
+      reason: string;
+      token: string | null;
+    }[];
+  }[];
+  samples: {
+    id: string;
+    name: string;
+    icon: string;
+    race: string;
+    raceName: string;
+    owned: number;
+    equipped: number;
+    cost: number;
+    unlocked: boolean;
+    reason: string;
+    hosts: { id: string; name: string }[];
+    token: string | null;
+  }[];
 }
 
 /** facility.py:129-133 —— 凯瑞甘：只有等级与属性点。 */
@@ -417,7 +522,17 @@ export interface ArtanisFacilityFrame extends FacilityBase {
   factions: FactionRow[];
 }
 
+export interface AbathurFacilityFrame extends FacilityBase {
+  commander: "abathur";
+  plans: Record<string,import("../ui/assembly").Plan>;
+  workshop: import("../ui/assembly").Workshop;
+  capacity: number;
+  receipt?: string;
+  problem?: string;
+}
+
 export type FacilityFrame =
+  | AbathurFacilityFrame
   | DehakaFacilityFrame
   | RaynorFacilityFrame
   | MengskFacilityFrame
@@ -500,7 +615,8 @@ export interface RelatedTech {
 
 /** inventory.py:45-47 / :74-75 的一行；counter 只有遗物/消耗品行给（其余行没有这个键）。 */
 export interface InventoryRow {
-  counter?: number | string;
+  counter?: number | string | null;
+  progress?: { label: string; current: number; target: number | null }[];
   name: string;
   group: string;
   category: string;
@@ -664,6 +780,8 @@ export type UnknownFrame = FrameBase & Dict;
 
 export type Frame =
   | RouteFrame
+  | WalletFrame
+  | SupportFrame
   | ChoicesFrame
   | BriefingFrame
   | FacilityFrame

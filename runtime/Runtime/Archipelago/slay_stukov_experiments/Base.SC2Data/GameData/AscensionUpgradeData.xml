@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUpgrade id="SpireExperiment_SEStukovCorrosiveBlast"/>
+    <CUpgrade id="SpireExperiment_AscensionAutoRefinery"/>
+    <CUpgrade id="SpireExperiment_AscensionVespene">
+        <EffectArray Reference="Abil,AP_SH_SCVHarvest,ResourceAmountMultiplier[Vespene]" Operation="Set" Value="1.25"/>
+        <EffectArray Reference="Abil,AP_SCVHarvest,ResourceAmountMultiplier[Vespene]" Operation="Set" Value="1.25"/>
+        <EffectArray Reference="Effect,AP_SH_AutoHarvestVespene,Resources" Operation="Set" Value="-5"/>
+        <EffectArray Reference="Effect,AP_SH_AutoHarvestVespeneRich,Resources" Operation="Set" Value="-10"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEAutoHarvestVespene,Resources" Operation="Set" Value="-5"/>
+        <EffectArray Reference="Effect,SpireExperiment_SEAutoHarvestVespeneRich,Resources" Operation="Set" Value="-10"/>
+    </CUpgrade>
+</Catalog>

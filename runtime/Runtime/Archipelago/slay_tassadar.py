@@ -25,7 +25,6 @@ def acquired(s, ctx, effect, mid):
     from slay_battle_supplies import completed_battles
     from slay_expedition import records, grant
     from slay_checkpoint_cards import eligible_cards
-    from slay_reward_roster import roster
     from slay_performance import invalidate
     from slay_balance import unit
     if effect == "tassadar_call":
@@ -33,17 +32,9 @@ def acquired(s, ctx, effect, mid):
     if effect != "tassadar_storm":
         return
     owned = s._logic_owned_item_counts(ctx)
-    from slay_commanders import COMMANDERS, starting_defenses, imperial_permissions, raynor_permissions, BROOD_WAR_MERCS
+    from slay_reward_roster import complete_roster
     commander=ctx.slay_config.get("commander_id")
-    members=set(roster(s,ctx) or ())
-    if commander in COMMANDERS:
-        members.update(starting_defenses(COMMANDERS[commander]))
-    if commander=="mengsk":members.update(imperial_permissions())
-    if commander=="raynor":members.update(raynor_permissions(s))
-    if commander=="kerrigan":members.update(BROOD_WAR_MERCS)
-    if commander=="stukov":
-        from slay_stukov_culture import ADVANCED,mercenaries
-        members.update(ADVANCED,mercenaries())
+    members=complete_roster(s,ctx)
     if commander=="dehaka":
         from slay_dehaka_genetics import unlocked_unit_ids,unit_rows
         members.difference_update(unit_rows()[key].get("item") for key in unlocked_unit_ids(s,ctx))

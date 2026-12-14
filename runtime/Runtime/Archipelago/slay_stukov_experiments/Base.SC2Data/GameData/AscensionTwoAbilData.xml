@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CAbilEffectTarget id="SpireExperiment_SESlowTakeover">
+        <Alignment value="Negative"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Effect index="0" value="SpireExperiment_SESlowTakeoverLM"/>
+        <Cost>
+            <Cooldown TimeUse="30"/>
+        </Cost>
+        <TargetFilters value="Visible;Self,Player,Ally,Neutral,Structure,Heroic,Missile,Stasis,Dead,Hidden,Invulnerable"/>
+        <Range value="12"/>
+        <Arc value="360"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireExperiment_SESlowTakeover" Requirements="SpireExperiment_SEHaveStukovSlowTakeover"/>
+        <Flags value="1" index="AutoCast"/>
+        <Flags value="1" index="AutoCastOn"/>
+        <AutoCastAcquireLevel value="Defensive"/>
+        <AutoCastRange value="9"/>
+        <AutoCastFilters value="Visible;Self,Player,Ally,Neutral,Structure,Worker,Heroic,MapBoss,Missile,Item,Summoned,Stasis,Dead,Hidden,Invulnerable"/>
+        <AutoCastValidatorArray value="SpireExperiment_AutocastTakeoverUnmarked"/>
+    </CAbilEffectTarget>
+</Catalog>

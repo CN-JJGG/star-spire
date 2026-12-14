@@ -1,0 +1,136 @@
+// The packet contains one frozen selection per wild host.
+const int c_spireWildGraftHosts = 7;
+
+bool SpireWildGraftPacketValid(string loadout) {
+    int host = 0;
+    string digit;
+    while (host < c_spireWildGraftHosts) {
+        digit = StringSub(loadout, host + 10, host + 10);
+        if (digit != "0" && digit != "1" && digit != "2" && digit != "3" && digit != "4") { return false; }
+        if (StringToInt(digit) > StringToInt(StringSub("4433332", host + 1, host + 1))) { return false; }
+        host += 1;
+    }
+    return true;
+}
+
+void SpireWildGraftApply(int player, string loadout) {
+    if (StringSub(loadout, 10, 10) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildKarakBaneling", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedKarakBaneling", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 1), true);
+    }
+    if (StringSub(loadout, 10, 10) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildKarakHydralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedKarakHydralisk", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 2), true);
+    }
+    if (StringSub(loadout, 10, 10) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildKarakQueen", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedKarakQueen", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 3), true);
+    }
+    if (StringSub(loadout, 11, 11) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildQuillgorBaneling", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedQuillgorBaneling", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 4), true);
+    }
+    if (StringSub(loadout, 11, 11) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildQuillgorHydralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedQuillgorHydralisk", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 5), true);
+    }
+    if (StringSub(loadout, 11, 11) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildQuillgorQueen", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedQuillgorQueen", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 6), true);
+    }
+    if (StringSub(loadout, 11, 11) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildQuillgorZealot", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedQuillgorZealot", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 7), true);
+    }
+    if (StringSub(loadout, 12, 12) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildMitoscarabHighTemplar", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMitoscarabHighTemplar", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 8), true);
+    }
+    if (StringSub(loadout, 12, 12) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildMitoscarabMutalisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMitoscarabMutalisk", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 9), true);
+    }
+    if (StringSub(loadout, 12, 12) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildMitoscarabRavager", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMitoscarabRavager", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 10), true);
+    }
+    if (StringSub(loadout, 13, 13) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildScantipedeMutalisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedScantipedeMutalisk", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 11), true);
+    }
+    if (StringSub(loadout, 13, 13) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildScantipedeRavager", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedScantipedeRavager", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 12), true);
+    }
+    if (StringSub(loadout, 13, 13) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildScantipedeSentry", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedScantipedeSentry", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 13), true);
+    }
+    if (StringSub(loadout, 14, 14) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildRavasaurImmortal", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedRavasaurImmortal", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 14), true);
+    }
+    if (StringSub(loadout, 14, 14) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildRavasaurInfestor", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedRavasaurInfestor", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 15), true);
+    }
+    if (StringSub(loadout, 14, 14) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildRavasaurSwarmHost", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedRavasaurSwarmHost", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 16), true);
+    }
+    if (StringSub(loadout, 15, 15) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildMatriarchInfestor", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMatriarchInfestor", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 17), true);
+    }
+    if (StringSub(loadout, 15, 15) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildMatriarchSwarmHost", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMatriarchSwarmHost", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 18), true);
+    }
+    if (StringSub(loadout, 15, 15) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildMatriarchPhoenix", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMatriarchPhoenix", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 19), true);
+    }
+    if (StringSub(loadout, 16, 16) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildAshWormBroodlord", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAshWormBroodlord", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 20), true);
+    }
+    if (StringSub(loadout, 16, 16) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_WildAshWormUltralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAshWormUltralisk", true);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedWildCompoundTrain", 21), true);
+    }
+}
+
+bool SpireWildGraftIsUnit(string link) {
+    return link == "SpireExperiment_SEInfestedKarakBaneling" || link == "SpireExperiment_SEInfestedKarakHydralisk" ||
+        link == "SpireExperiment_SEInfestedKarakQueen" || link == "SpireExperiment_SEInfestedQuillgorBaneling" ||
+        link == "SpireExperiment_SEInfestedQuillgorHydralisk" || link == "SpireExperiment_SEInfestedQuillgorQueen" ||
+        link == "SpireExperiment_SEInfestedQuillgorZealot" || link == "SpireExperiment_SEInfestedMitoscarabHighTemplar" ||
+        link == "SpireExperiment_SEInfestedMitoscarabMutalisk" || link == "SpireExperiment_SEInfestedMitoscarabRavager" ||
+        link == "SpireExperiment_SEInfestedScantipedeMutalisk" || link == "SpireExperiment_SEInfestedScantipedeRavager" ||
+        link == "SpireExperiment_SEInfestedScantipedeSentry" || link == "SpireExperiment_SEInfestedRavasaurImmortal" ||
+        link == "SpireExperiment_SEInfestedRavasaurInfestor" || link == "SpireExperiment_SEInfestedRavasaurSwarmHost" ||
+        link == "SpireExperiment_SEInfestedMatriarchInfestor" || link == "SpireExperiment_SEInfestedMatriarchSwarmHost" ||
+        link == "SpireExperiment_SEInfestedMatriarchPhoenix" || link == "SpireExperiment_SEInfestedAshWormBroodlord" ||
+        link == "SpireExperiment_SEInfestedAshWormUltralisk";
+}

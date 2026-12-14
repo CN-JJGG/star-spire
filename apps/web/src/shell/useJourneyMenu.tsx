@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { gesture, useDisplay } from "../screens/settings/display";
 import { useSession } from "../session/client";
 import { HudMenu, type HudMenuItem } from "../ui";
 import { overlay } from "../ui/overlay";
@@ -65,17 +66,42 @@ export function useJourneyMenu({ journey, onSettings, onConsole, onReturnHome, s
     });
   };
 
-  const onEscape = useRef(openMenu);
-  onEscape.current = dismissFirst ?? openMenu;
+  const { pathname } = useLocation();
+  const { keys: bindings } = useDisplay();
+
+  const current = useRef({ menu: openMenu, onConsole, journey, dismissFirst });
+  current.current = { menu: openMenu, onConsole, journey, dismissFirst };
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.repeat || overlay.size > 0) return;
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.metaKey || overlay.size) return;
+      const key = gesture(event);
+      if (!key) return;
+      const actions = current.current;
+      if (key !== "escape" && event.target instanceof Element &&
+          event.target.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]')) return;
+      if (key === "escape" || key === bindings.menu_hotkey) {
+        event.preventDefault();
+        (actions.dismissFirst ?? actions.menu)();
+        return;
+      }
+      if (actions.dismissFirst) return;
+      if (key === bindings.console_hotkey && actions.onConsole) {
+        event.preventDefault();
+        actions.onConsole();
+        return;
+      }
+      // Keep the same navigation gates as the dock. Do not skip an encounter
+      // or enter the shop again while it is already showing an offer.
+      const session = /^(\/session\/[^/]+)\/(route|inventory|shop|facility|mengsk)(?:\/|$)/.exec(pathname);
+      if (!session || !actions.journey || actions.journey.running) return;
+      const target = key === bindings.inventory_hotkey ? "inventory" : key === bindings.shop_hotkey ? "shop" : null;
+      if (!target) return;
       event.preventDefault();
-      onEscape.current();
+      if (target !== session[2]) navigate(`${session[1]}/${target}`);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shortcut]);
+  }, [shortcut, bindings, pathname, navigate]);
   return openMenu;
 }

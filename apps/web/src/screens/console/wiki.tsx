@@ -4,6 +4,7 @@ import { HudButton } from "../../ui";
 import { overlay } from "../../ui/overlay";
 import { reportGap } from "../../diag";
 import { showNotice } from "../../ui/notify";
+import { WIKI_INDEX } from "../../ui/paths";
 
 /**
  * WikiWindow.cs:16-128 —— 资料库。
@@ -12,9 +13,6 @@ import { showNotice } from "../../ui/notify";
  * 不是整屏路由：资料库是独立窗口，这里落成浮窗（title 由 OverlayFrame 出）。
  * 基线的「在浏览器中打开」按钮已删（WikiWindow.cs:84-88）：启动器本身就是网页，再开一个浏览器窗口没有意义。
  */
-
-/** WikiWindow.cs:18-19 —— runtime.Root/Wiki/index.html，Web 端在 public/assets/wiki 下 */
-export const WIKI_INDEX = "/assets/wiki/index.html";
 
 const useStyles = makeStyles({
   /**

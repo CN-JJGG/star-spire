@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CBehaviorBuff id="SpireExperiment_SESlowTakeoverDebuff">
+        <Alignment value="Negative"/>
+        <BehaviorFlags index="Permanent" value="1"/>
+        <BehaviorFlags index="EnabledWhileDead" value="1"/>
+        <InfoIcon value="Assets\Textures\btn-ability-zerg-neuralparasite-color.dds"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <Period value="0.25"/>
+        <PeriodicEffect value="SpireExperiment_SESlowTakeoverDamage"/>
+        <Duration value="30"/>
+        <InitialEffect value="SpireExperiment_ConversionMark"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEPlaguedBodySourceController">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Requirements value="SpireExperiment_SEHaveStukovPlaguedBody"/>
+        <Period value="5"/>
+        <PeriodicEffect value="SpireExperiment_SEPlaguedBodyControllerPeriodicSet"/>
+        <InfoFlags index="Hidden" value="1"/>
+        <InitialEffect value="SpireExperiment_SEPlaguedBodyControllerPeriodicSet"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEPlaguedBodyBuffController">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <InitialEffect value="SpireExperiment_SEPlaguedBodyImpactSet"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+</Catalog>

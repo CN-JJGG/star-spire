@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CUnit id="SpireExperiment_SESupplyDepot">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="Terr"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="350"/>
+        <LifeMax value="350"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranBuildingPlating"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <Food value="8"/>
+        <CostCategory value="Economy"/>
+        <CostResource index="Minerals" value="100"/>
+        <RepairTime value="30"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="BuildInProgress"/>
+        <AbilArray Link="SpireExperiment_SESupplyDepotLower"/>
+        <AbilArray Link="SpireExperiment_SESupplyNetworkTransport"/>
+        <AbilArray Link="SpireExperiment_SESupplyNetworkDeepTunnel"/>
+        <CardLayouts>
+            <LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="BuildInProgress,Halt" Row="2" Column="3"/>
+            <LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel" Row="2" Column="4"/>
+            <LayoutButtons Face="Lower" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyDepotLower,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3"/>
+            <LayoutButtons Face="HerculesLoad" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyNetworkTransport,Load" Row="2" Column="1"/>
+            <LayoutButtons Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyNetworkTransport,UnloadAll" Row="2" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SESupplyTunnel" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyNetworkDeepTunnel,Execute" Row="1" Column="1"/>
+        </CardLayouts>
+        <Radius value="1.25"/>
+        <SeparationRadius value="1.25"/>
+        <Footprint value="SpireExperiment_SEFootprint2x2CreepNormalContour"/>
+        <PlacementFootprint value="SpireExperiment_SEFootprint2x2CreepNormal"/>
+        <ScoreResult value="BuildOrder"/>
+        <SubgroupPriority value="3"/>
+        <MinimapRadius value="1.25"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <TechAliasArray value="Alias_SupplyDepot"/>
+        <GlossaryPriority value="10"/>
+        <BehaviorArray Link="SpireExperiment_NetworkCreep"/>
+        <GlossaryCategory value="Unit/Category/Slay_InfestedBuildings_01"/>
+        <HotkeyCategory value="Unit/Category/Slay_InfestedBuildings_01"/>
+    </CUnit>
+    <CUnit id="SpireExperiment_SESupplyDepotLowered">
+        <DeathRevealRadius value="3"/>
+        <Facing value="315"/>
+        <Race value="Terr"/>
+        <Mob value="Multiplayer"/>
+        <FlagArray index="Turnable" value="0"/>
+        <FlagArray index="PreventDefeat" value="1"/>
+        <FlagArray index="PreventDestroy" value="1"/>
+        <FlagArray index="PenaltyRevealed" value="1"/>
+        <FlagArray index="UseLineOfSight" value="1"/>
+        <FlagArray index="TownAlert" value="1"/>
+        <FlagArray index="Cloaked" value="1"/>
+        <FlagArray index="Buried" value="1"/>
+        <FlagArray index="NoPortraitTalk" value="1"/>
+        <FlagArray index="ArmorDisabledWhileConstructing" value="1"/>
+        <FogVisibility value="Snapshot"/>
+        <PlaneArray index="Ground" value="1"/>
+        <Collide index="Burrow" value="1"/>
+        <Collide index="Ground" value="1"/>
+        <Collide index="Structure" value="1"/>
+        <Collide index="RoachBurrow" value="1"/>
+        <Collide index="ForceField" value="1"/>
+        <Collide index="Small" value="1"/>
+        <Attributes index="Armored" value="1"/>
+        <Attributes index="Biological" value="1"/>
+        <Attributes index="Mechanical" value="1"/>
+        <Attributes index="Structure" value="1"/>
+        <LifeStart value="350"/>
+        <LifeMax value="350"/>
+        <LifeArmor value="1"/>
+        <LifeRegenRate value="0.2734"/>
+        <LifeArmorName value="Unit/LifeArmorName/TerranBuildingPlating"/>
+        <StationaryTurningRate value="719.4726"/>
+        <TurningRate value="719.4726"/>
+        <Sight value="9"/>
+        <Food value="8"/>
+        <CostCategory value="Economy"/>
+        <CostResource index="Minerals" value="100"/>
+        <RepairTime value="30"/>
+        <AttackTargetPriority value="11"/>
+        <AbilArray Link="BuildInProgress"/>
+        <AbilArray Link="SpireExperiment_SESupplyDepotRaise"/>
+        <AbilArray Link="SpireExperiment_SESupplyNetworkTransport"/>
+        <AbilArray Link="SpireExperiment_SESupplyNetworkDeepTunnel"/>
+        <CardLayouts>
+            <LayoutButtons Face="Raise" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyDepotRaise,Execute" Row="2" Column="0"/>
+            <LayoutButtons Face="HerculesLoad" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyNetworkTransport,Load" Row="2" Column="1"/>
+            <LayoutButtons Face="HerculesUnloadAll" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyNetworkTransport,UnloadAll" Row="2" Column="2"/>
+            <LayoutButtons Face="SpireExperiment_SESupplyTunnel" Type="AbilCmd" AbilCmd="SpireExperiment_SESupplyNetworkDeepTunnel,Execute" Row="1" Column="1"/>
+        </CardLayouts>
+        <Radius value="1.25"/>
+        <SeparationRadius value="1.25"/>
+        <Footprint value="Footprint2x2Underground"/>
+        <SubgroupPriority value="3"/>
+        <MinimapRadius value="1.25"/>
+        <EditorCategories value="ObjectType:Structure,ObjectFamily:FactionInfested"/>
+        <LeaderAlias value="SpireExperiment_SESupplyDepot"/>
+        <HotkeyAlias value="SpireExperiment_SESupplyDepot"/>
+        <SelectAlias value="SpireExperiment_SESupplyDepot"/>
+        <TechAliasArray value="Alias_SupplyDepot"/>
+        <BehaviorArray Link="SpireExperiment_NetworkCreepWide"/>
+        <GlossaryCategory value="Unit/Category/Slay_InfestedBuildings_01"/>
+        <HotkeyCategory value="Unit/Category/Slay_InfestedBuildings_01"/>
+        <PlacementFootprint value="SpireExperiment_SEFootprint2x2CreepNormal"/>
+    </CUnit>
+</Catalog>

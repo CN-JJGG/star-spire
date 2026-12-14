@@ -1,3 +1,4 @@
+import { highlightDescription } from "../textHighlights";
 /**
  * 指挥官页的公共控件：外壳、横幅、栏目标题、卡片、栅格、页签、按钮、数值件。
  *
@@ -7,10 +8,12 @@
  * 造型语言由同一处注入的 data-race 决定（见 styles/commander.css 的 [data-race] 三块）。
  */
 import { Tooltip } from "@fluentui/react-components";
-import { cloneElement, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react";
+import { cloneElement, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { deck, type ClickCue } from "../../audio";
+import { CommanderModel, commanderModelStill } from "../../stage3d/CommanderModel";
 import { AssetImage } from "../AssetImage";
+import { pub } from "../paths";
 import { ArtBackdrop } from "./decor";
 import { BUST, commanderLook, hexToRgb, itemArt, rankColor, rankName } from "./theme";
 
@@ -25,6 +28,7 @@ const RACE: Record<string, "terran" | "protoss" | "zerg"> = {
   raynor: "terran",
   mengsk: "terran",
   artanis: "protoss",
+  abathur: "zerg",
   kerrigan: "zerg",
   stukov: "zerg",
   dehaka: "zerg",
@@ -58,18 +62,24 @@ export function CommanderScope({
   );
 }
 
-/** 指挥官立绘头像（BUST 表给取景中心，object-fit: cover 不变形）。 */
-export function CommanderPortrait({ id, size = 72 }: { id: string; size?: number }) {
+/** 标题用模型定帧，军需官柜台用动态模型。 */
+export function CommanderPortrait({ id, size = 72, live = false }: { id: string; size?: number; live?: boolean }) {
   const [left, top, right, bottom] = BUST[id] ?? [0.1, 0.05, 0.9, 0.55];
+  const still = commanderModelStill(id, live ? "bust" : "avatar");
+  const fallback = still ? (
+    <img src={pub(still)} className="ck-model-still" alt="" decoding="async" />
+  ) : (
+    <AssetImage
+      path={"assets/commanders/" + id + ".png"}
+      alt=""
+      fit="cover"
+      style={{ width: "100%", height: "100%", objectPosition: ((left + right) / 2) * 100 + "% " + ((top + bottom) / 2) * 100 + "%" }}
+    />
+  );
   return (
-    <span className="ck-portrait" style={{ width: size, height: size }}>
-      <AssetImage
-        path={"assets/commanders/" + id + ".png"}
-        alt={id}
-        fit="cover"
-        style={{ width: "100%", height: "100%", objectPosition: ((left + right) / 2) * 100 + "% " + ((top + bottom) / 2) * 100 + "%" }}
-      />
-    </span>
+    <div className="ck-portrait" style={{ width: size, height: size }}>
+      {live ? <CommanderModel key={id} id={id} fallback={fallback} bust /> : fallback}
+    </div>
   );
 }
 
@@ -160,6 +170,7 @@ export function CommanderScreen({
   return (
     <div
       className="ck-scope ck-screen"
+      onScrollCapture={markCardScroll}
       data-race={raceOf(id)}
       data-commander={id}
       data-screen={dataScreen}
@@ -259,6 +270,15 @@ export interface CardProps {
 }
 
 /** 卡片：底板 + 细边 + 可选左侧色条。 */
+// Scroll capture is passive in practice (scroll cannot be cancelled). No layout reads.
+let lastCardScroll = -Infinity;
+function markCardScroll() {
+  lastCardScroll = performance.now();
+}
+function cardsScrolling() {
+  return performance.now() - lastCardScroll < 100;
+}
+
 export function Card({ children, stripe, tone, interactive, selected, disabled, hoverSound = "Hover", className, style }: CardProps) {
   return (
     <div
@@ -269,7 +289,7 @@ export function Card({ children, stripe, tone, interactive, selected, disabled, 
       data-selected={selected ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
       style={vars({ "--ck-stripe": stripe, ...(style ?? {}) })}
-      onMouseEnter={hoverSound ? () => deck.click(hoverSound) : undefined}
+      onMouseEnter={hoverSound ? () => { if (!cardsScrolling()) deck.click(hoverSound); } : undefined}
     >
       {children}
     </div>
@@ -301,15 +321,17 @@ export function Tabs({
   onChange,
   sound = "Navigation",
   ariaLabel,
+  className,
 }: {
   items: TabItem[];
   value: string;
   onChange: (key: string) => void;
   sound?: ClickCue | null;
   ariaLabel?: string;
+  className?: string;
 }) {
   return (
-    <div className="ck-tabs" role="tablist" aria-label={ariaLabel}>
+    <div className={className ? `ck-tabs ${className}` : "ck-tabs"} role="tablist" aria-label={ariaLabel}>
       {items.map((item) => (
         <button
           key={item.key}
@@ -484,7 +506,31 @@ export function HoverTip({
     const above = r.top > 200;
     setPos({ left: r.left + r.width / 2, top: above ? r.top - 10 : r.bottom + 10, place: above ? "above" : "below" });
   };
-  const hide = () => setPos(null);
+  // Only the hovered card watches scrolling. Wait for the wheel to settle
+  // before measuring a clipped title or positioning a portal over a moving card.
+  const timer = useRef<number | undefined>(undefined);
+  const hide = () => {
+    window.clearTimeout(timer.current);
+    setPos(null);
+  };
+  const enter = () => {
+    window.clearTimeout(timer.current);
+    if (cardsScrolling()) timer.current = window.setTimeout(enter, 110);
+    else show();
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!pos) return;
+    const el = ref.current;
+    const move = (event: Event) => {
+      if (!(event.target instanceof Element) || !el || !event.target.contains(el)) return;
+      markCardScroll();
+      hide();
+      if (el.matches(":hover")) enter();
+    };
+    document.addEventListener("scroll", move, true);
+    return () => document.removeEventListener("scroll", move, true);
+  }, [pos]);
   const child = children as ReactElement<{
     ref?: Ref<HTMLElement>;
     onMouseEnter?: () => void;
@@ -494,7 +540,7 @@ export function HoverTip({
   }>;
   return (
     <>
-      {cloneElement(child, { ref, onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide })}
+      {cloneElement(child, { ref, onMouseEnter: enter, onMouseLeave: hide, onFocus: show, onBlur: hide })}
       {pos
         ? createPortal(
             <div
@@ -505,7 +551,7 @@ export function HoverTip({
             >
               <span className="ck-card-title">{name}</span>
               <span className="ck-rank">{"　·　" + rankName(quality)}</span>
-              {detail ? <span className="ck-card-text">{detail}</span> : null}
+              {detail ? <span className="ck-card-text">{typeof detail === "string" ? highlightDescription(detail) : detail}</span> : null}
             </div>,
             document.body,
           )
@@ -539,7 +585,7 @@ export function Tip({ name, detail, quality, children }: { name: ReactNode; deta
         <span className="ck-tip" style={vars({ "--ck-rank": rankColor(quality) })}>
           <span className="ck-card-title">{name}</span>
           <span className="ck-rank">{"　·　" + rankName(quality)}</span>
-          <span className="ck-card-text">{detail}</span>
+          <span className="ck-card-text">{typeof detail === "string" ? highlightDescription(detail) : detail}</span>
         </span>
       }
     >

@@ -1,5 +1,5 @@
 import { makeStyles } from "@fluentui/react-components";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AssetImage, BattleOverlay, ChartSectorTabs, ChartZoomBar, HudButton, HudProvider, overlay } from "../../ui";
 import { HudInput } from "../../ui/hud";
 import { useSession } from "../../session/client";
@@ -103,6 +103,7 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
+    pendingZoom.current = null;
     scaleRef.current = 1;
     setScale(1);
     const frameId = requestAnimationFrame(() => {
@@ -119,12 +120,13 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
     const current = scaleRef.current;
     const target = Math.min(MAX_SCALE, Math.max(MIN_SCALE, current * Math.pow(1.12, delta / 120)));
     if (Math.abs(current - target) < 0.00001) return;
-    pendingZoom.current = { lx: (el.scrollLeft + cx) / current, ly: (el.scrollTop + cy) / current, cx, cy };
+    const inset = Math.max(0, (el.clientWidth - model.width * current) / 2);
+    pendingZoom.current = { lx: (el.scrollLeft + cx - inset) / current, ly: (el.scrollTop + cy) / current, cx, cy };
     scaleRef.current = target;
     setScale(target);
-  }, []);
+  }, [model.width]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scroller.current;
     const pending = pendingZoom.current;
     if (!el || !pending) return;
@@ -137,23 +139,37 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const onWheel = (event: WheelEvent) => {
+    // 高频滚轮每帧只量一次视口、提交一次缩放，保留全部滚动量。
+    let raf: number | undefined;
+    let x = 0, y = 0, delta = 0;
+    const flush = () => {
+      raf = undefined;
       const rect = el.getBoundingClientRect();
-      /** RouteChart.cs:35-38 —— WPF 的 e.Delta 上滚为正，浏览器 deltaY 上滚为负；取反才是同一个手势 */
-      zoomAt(event.clientX - rect.left, event.clientY - rect.top, -event.deltaY);
+      zoomAt(x - rect.left, y - rect.top, delta);
+      delta = 0;
+    };
+    const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      x = event.clientX;
+      y = event.clientY;
+      const mode = event.deltaMode;
+      delta -= event.deltaY * (mode === 1 ? 40 : mode === 2 ? size.h : 1);
+      raf ??= requestAnimationFrame(flush);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [zoomAt]);
-
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      if (raf !== undefined) cancelAnimationFrame(raf);
+    };
+  }, [zoomAt, identity, size.h]);
   /** RouteChart.cs:152-166 InspectChartPointer —— 按层带与 x 区间找悬停节点 */
   const inspectAt = useCallback(
     (clientX: number, clientY: number) => {
       const el = scroller.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const x = (el.scrollLeft + clientX - rect.left) / scaleRef.current;
+      const inset = Math.max(0, (el.clientWidth - model.width * scaleRef.current) / 2);
+      const x = (el.scrollLeft + clientX - rect.left - inset) / scaleRef.current;
       const y = (el.scrollTop + clientY - rect.top) / scaleRef.current;
       const index = Math.round((y - 63) / LayerPitch);
       const layer = model.layers[index];
@@ -167,13 +183,14 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
       }
       setInspected(null);
     },
-    [model.layers],
+    [model.layers, model.width],
   );
 
   /** RouteChart.cs:43-48 ChartFocusClick —— 1 倍 + 横向居中 + 当前行落在 62% */
   const focusCurrent = () => {
     const el = scroller.current;
     if (!el) return;
+    pendingZoom.current = null;
     scaleRef.current = 1;
     setScale(1);
     requestAnimationFrame(() => {
@@ -189,6 +206,25 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
   const developerEvents = frame.developerEvents ?? [];
   /** 整张图的主题色 = 本局指挥官的强调色（与底栏同一套） */
   const theme = accentOf(frame.commander);
+  // 缩放只改外层尺寸与变换，复用整张图的节点和连线。
+  const links = useMemo(() => (
+    <ChartLinks model={model} hint={inspected} className={s.svg} showConnections={frame.commander === "mengsk"} />
+  ), [model, inspected, s.svg, frame.commander]);
+  const placedNodes = useMemo(() => model.nodes.map((item) => (
+    <div key={item.node.id} className={s.placed} style={{ left: item.x - CenterOffset, top: item.y - NodeDiameter / 2 - 1, width: NodeWidth }}>
+      <RouteNode
+        node={item.node}
+        icon={routeIcon(item.node.kind, item.node.world)}
+        enabled={!locked && !frame.running && (item.node.state === "open" || item.node.preview || item.node.free)}
+        onInspect={setInspected}
+        onActivate={(id) => {
+          if (locked) return;
+          setLocked(true);
+          onSelect(id, item.node.preview);
+        }}
+      />
+    </div>
+  )), [model.nodes, s.placed, locked, frame.running, onSelect]);
 
   return (
     <HudProvider
@@ -225,7 +261,6 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
           if (!el) return;
           const state = drag.current;
           if (event.buttons !== 1 || !state) {
-            setInspected(null);
             inspectAt(event.clientX, event.clientY);
             return;
           }
@@ -262,22 +297,8 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
         <div className={s.content} style={{ width: model.width * scale, height: model.height * scale, marginLeft: Math.max(0, (size.w - model.width * scale) / 2) }}>
           <div className={s.canvas} style={{ width: model.width, height: model.height, transform: `scale(${scale})` }}>
             {/* RouteChart.cs:193-205 —— 未走通 / 已走通 / 悬停高亮三层连线，各带一层黑色描边 */}
-            <ChartLinks model={model} hint={inspected} className={s.svg} />
-            {model.nodes.map((item) => (
-              <div key={item.node.id} className={s.placed} style={{ left: item.x - CenterOffset, top: item.y - NodeDiameter / 2 - 1, width: NodeWidth }}>
-                <RouteNode
-                  node={item.node}
-                  icon={routeIcon(item.node.kind, item.node.world)}
-                  enabled={!locked && !frame.running && (item.node.state === "open" || item.node.preview || item.node.free)}
-                  onInspect={setInspected}
-                  onActivate={(id) => {
-                    if (locked) return;
-                    setLocked(true);
-                    onSelect(id, item.node.preview);
-                  }}
-                />
-              </div>
-            ))}
+            {links}
+            {placedNodes}
           </div>
         </div>
       </div>
@@ -324,7 +345,12 @@ export function RouteChart({ frame, onSelect }: { frame: RouteFrame; onSelect: (
  * RouteChart.cs:193-205 —— 一层连线（纯图形）。剧情屏的星图内容格直接复用它，不另画一套。
  * hint = 指针悬停节点的 id（RouteChart.cs:209 inspectedLines）。
  */
-export function ChartLinks({ model, hint, className }: { model: Model; hint?: number | null; className?: string }) {
+export function ChartLinks({ model, hint, className, showConnections }: {
+  model: Model;
+  hint?: number | null;
+  className?: string;
+  showConnections?: boolean;
+}) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const hinted = hint == null ? [] : model.links.filter((link) => link.from === hint || link.to === hint);
   const hintedKeys = new Set(hinted.map((link) => link.from + "-" + link.to));
@@ -332,7 +358,7 @@ export function ChartLinks({ model, hint, className }: { model: Model; hint?: nu
   /** 每条连线一条沿航线方向的渐变（起点亮、终点淡），线的颜色由它给 */
   const paint = (link: Model["links"][number]) => `url(#${uid}-${link.from}-${link.to})`;
   return (
-    <svg className={className ? "ss-chart-links " + className : "ss-chart-links"} width={model.width} height={model.height} aria-hidden>
+    <svg className={className ? "ss-chart-links " + className : "ss-chart-links"} data-show-connections={showConnections || undefined} width={model.width} height={model.height} aria-hidden>
       <defs>
         {model.links.map((link) => {
           const from = centre.get(link.from);

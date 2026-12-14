@@ -1,3 +1,4 @@
+import { runtimeAssetPath } from "../../ui/paths";
 /**
  * story 屏的纯逻辑：Encounter.cs:82-111 的 markup 解析、Field() 取值、品级色与物品路径。
  * 与 React 无关，单测只加载这一个文件（src/ui 由其他分支改动，测试不依赖它）。
@@ -97,5 +98,5 @@ export function rankColor(quality: number): string {
  */
 export function itemArt(icon: string): string {
   if (/^https?:/i.test(icon)) return `assets/icons/${icon.split("/").pop() ?? ""}`;
-  return `assets/${icon}`;
+  return runtimeAssetPath(icon) ?? `assets/${icon}`;
 }

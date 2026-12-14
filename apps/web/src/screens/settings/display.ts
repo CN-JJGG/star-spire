@@ -94,9 +94,26 @@ export function readDisplay(json: Record<string, unknown>): DisplayOptions {
   const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
   const keys = { ...DEFAULT_KEYS };
+  const claimed = new Set<string>();
+  const pending: Binding[] = [];
   for (const field of BINDINGS) {
-    const key = String(json[field] ?? "").toLowerCase();
-    if (acceptedKey(field, key)) keys[field] = key;
+    const raw = String(json[field] ?? "").trim().toLowerCase();
+    const parts = raw.split("+");
+    const key = [...["ctrl", "alt", "shift"].filter((part) => parts.includes(part)), parts.at(-1)].join("+");
+    if (!acceptedKey(field, raw) || claimed.has(key)) {
+      pending.push(field);
+      continue;
+    }
+    keys[field] = key;
+    claimed.add(key);
+  }
+  // Older partial configurations can reuse another action's default.
+  // Keep explicit assignments, then choose a free default for every gap.
+  for (const field of pending) {
+    const free = [DEFAULT_KEYS[field], "f2", "f3", "f10", "f4"]
+      .find((key) => acceptedKey(field, key) && !claimed.has(key))!;
+    keys[field] = free;
+    claimed.add(free);
   }
   const fps = number("fps", 60);
   return {
@@ -152,6 +169,8 @@ export function gesture(event: {
     ? event.key.toLowerCase()
     : /^[a-zA-Z]$/.test(event.key)
       ? event.key.toLowerCase()
+      : /^Digit[0-9]$/.test(event.code ?? "")
+        ? event.code!.slice(-1)
       : /^[0-9]$/.test(event.key)
         ? event.key
         : event.code === "Backquote" || event.key === "`"

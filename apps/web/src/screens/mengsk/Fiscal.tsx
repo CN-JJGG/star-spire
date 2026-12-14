@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   Card,
@@ -9,7 +10,6 @@ import {
   Reveal,
   SectionHeader,
   Stat,
-  Tabs,
   signed,
 } from "../../ui/commander";
 import { MonohudProvider, Slider } from "../../ui/monohud";
@@ -114,7 +114,7 @@ function Gauge({ row, running, onPick }: { row: Obj; running: boolean; onPick: (
       <div className="mk-gauge-foot">
         {warn ? <Chip tone="danger">{key === "security" ? "动乱风险" : "哗变风险"}</Chip> : null}
         <span className="mk-effect" data-warn={warn ? "true" : undefined}>
-          {str(row, "effect")}
+          {warn ? str(row, "effect") : highlightDescription(str(row, "effect"))}
         </span>
         {ownedList ? <p className="mk-note">{"当前受影响/可能哗变池：" + ownedList}</p> : null}
       </div>
@@ -125,11 +125,9 @@ function Gauge({ row, running, onPick }: { row: Obj; running: boolean; onPick: (
 export function Fiscal({
   snap,
   onSlider,
-  onPage,
 }: {
   snap: Obj;
   onSlider: (key: string, level: number) => void;
-  onPage: (tab: "policy") => void;
 }) {
   const running = bool(snap, "running");
   const credits = num(snap, "credits");
@@ -200,7 +198,7 @@ export function Fiscal({
               <Chip style={bandChip}>{str(band, "name")}</Chip>
             </div>
             <Meter value={stability} max={100} label="帝国稳定度" />
-            <p className="mk-note">{str(band, "summary")}</p>
+            <p className="mk-note">{highlightDescription(str(band, "summary"))}</p>
           </div>
         </Hero>
       </Reveal>
@@ -211,24 +209,7 @@ export function Fiscal({
         <section className="mk-gauges">
           <Reveal index={1}>
             <div className="mk-gauges-head">
-              {/* BridgeWindow.xaml:232 / RouteHud.cs:19-22 —— 面板顶上的两枚页签；点「帝国政策」发帧，
-                  页由回来的 mengsk_policy 决定（MengskStatecraft.cs:413）。 */}
-              <SectionHeader
-                title="预算与税制"
-                sub={running ? "战斗中已锁定" : undefined}
-                right={
-                  <Tabs
-                    items={[
-                      { key: "fiscal", label: "帝国财政" },
-                      { key: "policy", label: "帝国政策" },
-                    ]}
-                    value="fiscal"
-                    sound={null}
-                    ariaLabel="蒙斯克面板页签"
-                    onChange={() => onPage("policy")}
-                  />
-                }
-              />
+              <SectionHeader title="预算与税制" sub={running ? "战斗中已锁定" : undefined} />
             </div>
           </Reveal>
           {sliders.map((row, i) => (

@@ -40,7 +40,8 @@ export function useScreenNav(frame: Frame | null) {
     const href = `/session/${session[1]}/${page}`;
     // 就算当前已经在目标屏，也要消费该帧；否则手动导航到商店等屏时会被旧帧拉回。
     // 历史记录恢复的旧 story 路由是例外：它已被新 route 帧清空，必须恢复星图。
-    if (frame === last.current && !(page === "route" && pathname.endsWith("/story"))) return;
+    const rewardOverridesShop = frame.event === "choices" && "command" in frame && frame.command === "reward" && pathname.endsWith("/shop");
+    if (frame === last.current && !rewardOverridesShop && !(page === "route" && pathname.endsWith("/story"))) return;
     last.current = frame;
     if (href !== pathname) navigate(href, { replace: true });
   }, [frame, pathname, search, navigate]);

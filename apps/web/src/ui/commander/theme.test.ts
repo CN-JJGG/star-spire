@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { itemArt as resolveItemArt } from "../assets";
+import { pub } from "../paths";
 import { itemArt } from "./theme";
 
 describe("itemArt 候选匹配", () => {
@@ -7,6 +9,7 @@ describe("itemArt 候选匹配", () => {
   });
 
   it("缺阵营段时按 token 签名补全", () => {
+    expect(itemArt("D:/game/slay_assets/events/war3_btnhornofcenarius.png.webp")).toBe("assets/events/war3_btnhornofcenarius.png.webp");
     expect(itemArt("/assets/icons/btn-unit-marine.png")).toBe("assets/icons/btn-unit-terran-marine.png");
     expect(itemArt("/assets/icons/btn-unit-hydralisk.png")).toBe("assets/icons/btn-unit-zerg-hydralisk.png");
     expect(itemArt("/assets/icons/btn-unit-colossus.png")).toBe("assets/icons/btn-unit-protoss-colossus.png");
@@ -62,5 +65,22 @@ describe("itemArt mod 图标目录", () => {
   it("顶栏支援格的治疗图落到显式别名", () => {
     expect(itemArt("icons\\btn-ability-terran-heal.png")).toBe("assets/icons/icon-health-nobg.png");
     expect(itemArt("btn-ability-terran-heal.png")).toBe("assets/icons/icon-health-nobg.png");
+  });
+});
+
+describe("runtime 图标路径", () => {
+  it.each([
+    ["../slay_stukov_experiments/icons/btn-icon-infested-marine_zealot.png",
+      "Runtime/Archipelago/slay_stukov_experiments/icons/btn-icon-infested-marine_zealot.png"],
+    ["../slay_stukov_heart/icons/hero/btn-ability-zerg-corrosiveblast.png",
+      "Runtime/Archipelago/slay_stukov_heart/icons/hero/btn-ability-zerg-corrosiveblast.png"],
+    ["D:\\Game\\Runtime\\Archipelago\\slay_stukov_heart\\icons\\hero\\btn-ability-zerg-corrosiveblast.png",
+      "Runtime/Archipelago/slay_stukov_heart/icons/hero/btn-ability-zerg-corrosiveblast.png"],
+    ["D:/Game/Runtime/Archipelago/slay_stukov_experiments/icons/btn-unit-infested-aberration_mitoscarab.png",
+      "Runtime/Archipelago/slay_stukov_experiments/icons/btn-unit-infested-aberration_mitoscarab.png"],
+  ])("保留模组图标的目录 %s", (given, expected) => {
+    expect(resolveItemArt(given)).toBe(expected);
+    expect(itemArt(given)).toBe(expected);
+    expect(pub(given)).toBe(pub(expected));
   });
 });

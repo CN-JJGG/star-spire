@@ -11,6 +11,7 @@ export type DockSkin = "terran" | "zerg" | "protoss" | "dominion" | "infested" |
 
 const SKIN_OF: Record<string, DockSkin> = {
   raynor: "terran",
+  abathur: "zerg",
   kerrigan: "zerg",
   artanis: "protoss",
   mengsk: "dominion",

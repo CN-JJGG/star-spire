@@ -19,6 +19,8 @@ check-protocol.py 只对"动作名 / 事件名"，这一份补它查不到的深
 from __future__ import annotations
 
 import argparse
+import ast
+import textwrap
 import re
 import sys
 from pathlib import Path
@@ -307,30 +309,27 @@ class PyIndex:
             off += len(line) + 1
         # 条件字段：`if key.startswith("item:"): return dict(..., **item_visuals(s,name))` 与函数末尾
         # 的 return 是同一帧的不同分支，各分支带的键都算这帧的字段（判别联合就是这么发的）。
-        # 内层 def 的 return 属于别的函数（detail() 里的 linked()），不算。
-        nested: list[tuple[int, int]] = []
-        for i, line in enumerate(lines):
-            dm = re.match(r"^([ \t]*)def\b", line)
-            if not dm or i == 0:
-                continue
-            ind = len(dm.group(1))
-            end = len(lines)
-            for j in range(i + 1, len(lines)):
-                if lines[j].strip() and indent_of(lines[j]) <= ind:
-                    end = j
-                    break
-            nested.append((offsets[i], offsets[end - 1] + len(lines[end - 1])))
-        if not any(re.match(r"^[ \t]*return\b", line) for line in lines):
-            return None, False, "函数里没有 return"
+        # Include returns inside if/else branches, excluding nested functions.
+        body = ast.parse(textwrap.dedent(block)).body[0]
+        returns = set()
+
+        def collect(node):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                return
+            if isinstance(node, ast.Return):
+                returns.add(node.lineno)
+            for child in ast.iter_child_nodes(node):
+                collect(child)
+
+        for stmt in body.body:
+            collect(stmt)
         keys: set[str] = set()
         complete = True
         saw_return = False
-        for line, line_pos in zip(lines, offsets):
+        for lineno, (line, line_pos) in enumerate(zip(lines, offsets), 1):
             m = re.match(r"^([ \t]*)return\b", line)
-            if not m:
+            if not m or lineno not in returns:
                 continue
-            if any(lo <= line_pos < hi for lo, hi in nested):
-                continue  # 嵌套 def 里的 return，是另一个函数的
             saw_return = True
             vm = re.match(r"^[ \t]*return\s+([A-Za-z_]\w*)\s*$", line)
             if vm:
@@ -481,11 +480,11 @@ def frame_events_by_type(frames_ts: Path) -> dict[str, tuple[str, ...]]:
     """
     if not frames_ts.exists():
         return {}
-    text = read(frames_ts)
+    text = strip_ts_comments(read(frames_ts))
     # 名字 → (extends 的父接口, 自己声明的事件)
     decls: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
     # ChoicesBase 这类中间层没有 export 前缀，但继承链要经过它，所以不能只认 export 的
-    for m in re.finditer(r"(?:export\s+)?interface (\w+)\b([^{]*)\{", text):
+    for m in re.finditer(r"\binterface (\w+)([^{}]*)\{", text):
         body = call_inner(text, m.end() - 1) or ""
         header = m.group(2)
         parents = tuple(re.findall(r"[A-Za-z_]\w*", header.split("extends", 1)[1])) if "extends" in header else ()
@@ -517,6 +516,11 @@ def frame_events_by_type(frames_ts: Path) -> dict[str, tuple[str, ...]]:
         names = events_of(name)
         if names:
             out[name] = names
+    # 判别联合（`export type ChoicesFrame = RewardChoicesFrame | …`）：自己不带 event，取成员并集
+    for name, union in re.findall(r"export type (\w+Frame)\s*=\s*([\w\s|]+);", text):
+        parts = re.findall(r"\w+", union)
+        if parts and all(part in out for part in parts):
+            out[name] = tuple(sorted({event for part in parts for event in out[part]}))
     return out
 
 
@@ -655,6 +659,8 @@ def local_type_events(text: str, protocol: dict[str, tuple[str, ...]]) -> dict[s
         em = re.search(r"""\bevent\s*:\s*["']([a-z_]+)["']""", body or "")
         if em:
             out[name] = (em.group(1),)
+            continue
+        if name.endswith("Props") and rest.lstrip().startswith("{"):
             continue
         for tname, events in protocol.items():
             if re.search(r"\b" + re.escape(tname) + r"\b", body or ""):

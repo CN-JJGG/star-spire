@@ -59,6 +59,7 @@ void APRG_MengskTopBar(unit caster) {
     if (g_aprgMengskPanelCaster[player] != null && UnitIsAlive(g_aprgMengskPanelCaster[player])) {
         caster = g_aprgMengskPanelCaster[player];
     }
+    UnitSetState(caster,c_unitStateInvulnerable,true);
     if (g_aprgMengskCasterGroup[player] == null) { g_aprgMengskCasterGroup[player] = UnitGroupEmpty(); }
     if (g_aprgMengskPanelCaster[player] != caster) {
         UnitGroupClear(g_aprgMengskCasterGroup[player]);

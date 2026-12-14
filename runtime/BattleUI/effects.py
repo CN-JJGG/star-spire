@@ -15,7 +15,7 @@ def battle_rows(s, ctx, mid):
     import slay_adventure_gear as gear
     from slay_gear_rules import mission_snapshot, sources
     from slay_events import effect_history
-    from slay_assets_resolver import effect_icon
+    from slay_assets_resolver import ASSETS, effect_icon
     from slay_relic_expansion import NATIVE, NATIVE2, NATIVE3, NATIVE4, combat_unit_count, full_tech_unit_count, mutation_severity
     from slay_expedition import records
 
@@ -27,7 +27,7 @@ def battle_rows(s, ctx, mid):
                 events.append(dict(
                     name=f"悬赏：{_b['title']}（{'★'*int(_b['tier'])}）",
                     status='悬赏',
-                    icon=str(Path(effect_icon('void_rifts')).with_name('btn-ability-terran-scanner-color.png')),
+                    icon=str(ASSETS / 'icons' / 'btn-ability-terran-scannersweep-color.png'),
                     description=f"{_b['description']} 奖励：{_b['reward']['label']}｜违约金：{_b['penalty']} 军费",
                 ))
     except Exception:
@@ -37,14 +37,14 @@ def battle_rows(s, ctx, mid):
             events.append(dict(
                 name=_m_row['name'],
                 status=_m_row.get('status', '帝国法令'),
-                icon=str(Path(effect_icon('void_rifts')).with_name('im_hq.png')),
+                icon=str(ASSETS / 'icons' / 'im_hq.png'),
                 description=_m_row['description'],
             ))
     except Exception:
         pass
     if void_factions(s,ctx,mid):
         factors.append(dict(name=lang('Void Curse','虚空诅咒'), status=lang('Curse','诅咒'), blessing=False, severity=0,
-                            icon=str(Path(effect_icon('void_rifts')).with_name('voidrifts_coop.png')), description=lang(
+                            icon=str(ASSETS / 'effects' / 'voidrifts_coop.png'), description=lang(
                                 'Enemy forces gain campaign technology. Terrans field mercenaries, Zerg combine strains and field advanced morphs, and Protoss field faction-specific war council units.',
                                 '埃蒙察觉到了你....并且加强了警备')))
     for blessing, ids in ((False, s._effective_mutations(ctx, mid)),

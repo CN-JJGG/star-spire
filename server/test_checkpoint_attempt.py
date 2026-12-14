@@ -56,6 +56,8 @@ class CheckpointAttemptTest(unittest.IsolatedAsyncioTestCase):
                                    slot=1, server=SimpleNamespace(socket=SimpleNamespace(open=True)),
                                    server_locations={40, 42, 43}, locations_for_mission_id=lambda mid: [40, 42, 43])
         self.rules = SimpleNamespace(state=lambda ctx: ctx.slay_state,
+                                     node=lambda ctx, mid: ctx.slay_config.get("nodes", {}).get(str(mid), {}),
+                                     mission_is_difficulty_outlier=lambda ctx, mid: self.rules.node(ctx, mid).get("high_risk", False),
                                      _persist_state=lambda ctx: True, endless_mode=lambda ctx: False,
                                      _request_live_item_refresh=lambda ctx: None)
         self.ctx.send_msgs = AsyncMock(side_effect=self.receive)
@@ -108,3 +110,216 @@ class CheckpointAttemptTest(unittest.IsolatedAsyncioTestCase):
             self.ctx.send_msgs.assert_awaited_once()
             ok.assert_awaited_once_with(require_goal=False)
             record.assert_called_once()
+
+    async def test_completion_cache_updates_when_acked_victory_is_settled(self):
+        from slay_battle_supplies import pending as pending_supplies
+        from worlds.sc2.client import SC2Context, get_location_id
+        from worlds.sc2 import slay_the_starcraft as rules
+
+        mid = 3
+        victory_location = get_location_id(mid, 0)
+        self.ctx.slay_settle_victory = AsyncMock()
+        self.ctx.slay_state["rooms"][battle.KEY] = {
+            "mid": mid, "floor": -1, "locations": [victory_location],
+            "goal": False, "played": True, "before": {}, "after": {},
+        }
+        self.ctx.checked_locations.add(victory_location)
+        self.ctx.is_mission_completed = lambda mission: SC2Context.is_mission_completed(self.ctx, mission)
+        self.ctx.missing_locations = set()
+        self.ctx.slay_config["starting_credits"] = 10
+        confirm = AsyncMock()
+        with patch.multiple(
+            rules, state=self.rules.state, endless_mode=self.rules.endless_mode,
+            _persist_state=self.rules._persist_state, _request_live_item_refresh=self.rules._request_live_item_refresh,
+            enabled=lambda ctx: True, state_ready=lambda ctx: True,
+            nodes=lambda ctx: {mid: {"credit_reward": 75}},
+            chosen_path=lambda ctx: [mid], node=lambda ctx, mission: {},
+            item_credit_reward=lambda ctx: 0, _received_credit_replacement_locations=lambda ctx: set(),
+            _sync_launcher_manifest_credits=lambda ctx, balance: None,
+        ), patch("slay_adventure_shop.record_victory") as record, \
+                patch("slay_initial_relics.cursed_penalty", return_value=0), \
+                patch("slay_initial_relics.sync_battles"):
+            self.assertEqual(rules.completed_mission_ids(self.ctx), set())
+            self.assertEqual(rules.credits(self.ctx), 10)
+            self.assertEqual(pending_supplies(rules, self.ctx), [])
+
+            self.assertTrue(await battle.settle(rules, self.ctx, confirm))
+            self.assertTrue(self.ctx.is_mission_completed(mid))
+            self.assertEqual(rules.completed_mission_ids(self.ctx), {mid})
+            self.assertEqual(rules.credits(self.ctx), 85)
+            self.assertEqual(pending_supplies(rules, self.ctx), [mid])
+            self.assertTrue(await battle.settle(rules, self.ctx, confirm))
+
+        confirm.assert_awaited_once_with(require_goal=False)
+        record.assert_called_once()
+
+    async def test_stukov_skipped_battles_award_samples_once(self):
+        from slay_stukov_lab import lab
+        from worlds.sc2.mission_tables import SC2Mission
+
+        self.ctx.slay_config.update(game_mode="expedition", commander_mode=True,
+                                    commander_id="stukov", stukov_experiments=True)
+        self.rules.enabled = self.rules.state_ready = lambda _ctx: True
+        self.rules._logic_owned_item_counts = lambda _ctx: {}
+        confirm = AsyncMock()
+        missions = [SC2Mission.WELCOME_TO_THE_JUNGLE, SC2Mission.THE_DIG]
+        with patch.object(battle, 'reserve', side_effect=self.reserve), \
+                patch('slay_adventure_shop.charge_upkeep'), \
+                patch('slay_gear_rules.launch_mission', side_effect=lambda _ctx, mid: next(m for m in missions if m.id == mid)), \
+                patch('slay_battle_potions.settle_attempt') as settle_potions:
+            for count, mission in enumerate(missions, 1):
+                for _ in range(2):
+                    battle.prepare(self.rules, self.ctx, mission.id, -1, [40], False, played=False)
+                    self.assertTrue(await battle.settle(self.rules, self.ctx, confirm))
+                    self.ctx.slay_state = deepcopy(self.ctx.slay_state)
+                    self.assertEqual(lab(self.rules, self.ctx)['raw_samples'], {'protoss': 2 * count})
+                    self.assertEqual(lab(self.rules, self.ctx)['protoss_victories'], count)
+                self.assertIsNone(battle.pending(self.rules, self.ctx))
+            settle_potions.assert_not_called()
+        self.assertEqual([draw['id'] for draw in lab(self.rules, self.ctx)['protoss_draws']], [str(mission.id) for mission in missions])
+
+    def test_stukov_sample_reward_by_encounter(self):
+        import slay_stukov_lab as lab
+        from slay_adventure_shop import record_victory
+
+        self.ctx.slay_config.update(commander_id="stukov", stukov_experiments=True,
+                                    game_mode="expedition", nodes={})
+        self.rules.enabled = self.rules.state_ready = lambda _ctx: True
+        self.rules._logic_owned_item_counts = lambda _ctx: {}
+        cases = [({}, 2), ({"high_risk": True}, 3), ({"boss": True, "high_risk": True}, 4),
+                 ({"act": 4}, 4)]
+        with patch("slay_adventure_shop.charge_upkeep"), patch("slay_battle_potions.settle_attempt"), \
+                patch("slay_gear_rules.launch_mission"), \
+                patch.object(lab, "enemy_races", return_value=["zerg", "protoss", "zerg"]):
+            total = 0
+            for mid, (node, quantity) in enumerate(cases, 1):
+                self.ctx.slay_config["nodes"][str(mid)] = node
+                before = deepcopy(self.ctx.slay_state)
+                self.assertEqual(lab.sample_count(self.rules, self.ctx, mid), quantity)
+                self.assertEqual(before, self.ctx.slay_state)
+                total += quantity
+                for _ in range(2):
+                    record_victory(self.rules, self.ctx, mid)
+                    data = lab.lab(self.rules, self.ctx)
+                    self.assertEqual(data["raw_samples"], {"zerg": total, "protoss": total})
+                    self.assertEqual(data["protoss_victories"], mid)
+                    self.assertEqual(len(data["protoss_draws"]), mid)
+
+    def test_stukov_sample_grant_and_disabled_snapshot(self):
+        import slay_stukov_lab as lab
+        import slay_stukov_hero as hero
+        from slay_adventure_shop import record_victory
+
+        self.ctx.slay_config.update(commander_id="stukov", commander_mode=True, stukov_experiments=True,
+                                    game_mode="expedition", nodes={"1": {}, "2": {"high_risk": True}, "3": {"boss": True}})
+        self.rules.enabled = self.rules.state_ready = lambda _ctx: True
+        self.rules._logic_owned_item_counts = lambda _ctx: {hero.STUKOV_HERO_UNLOCK: 1, hero.SAMPLE_GRANT_ITEM: 2}
+        with patch("slay_adventure_shop.charge_upkeep"), patch("slay_battle_potions.settle_attempt"), \
+                patch("slay_gear_rules.launch_mission"), patch.object(lab, "hero_level", return_value=34) as level, \
+                patch("slay_run_options.disabled_items", return_value=[]) as disabled, \
+                patch("slay_commanders.kerrigan_build", return_value=(35, [0]*6, 0)), \
+                patch.object(lab, "enemy_races", return_value=["protoss", "zerg", "protoss"]):
+            self.assertEqual(lab.sample_count(self.rules, self.ctx, 1), 2)
+            level.return_value = 35
+            self.assertEqual([lab.sample_count(self.rules, self.ctx, mid) for mid in (1, 2, 3)], [3, 4, 5])
+            self.assertFalse(int(hero.native_command(self.rules, self.ctx, 1).split()[4]) & (1 << 16))
+            lab.freeze(self.rules, self.ctx, 1)
+            disabled.return_value = [hero.SAMPLE_GRANT_ITEM]
+            self.assertEqual(lab.sample_count(self.rules, self.ctx, 2), 3)
+            for _ in range(2):
+                record_victory(self.rules, self.ctx, 1)
+            data = lab.lab(self.rules, self.ctx)
+            self.assertEqual(data["raw_samples"], {"protoss": 3, "zerg": 3})
+            self.assertEqual(data["protoss_victories"], 1)
+            disabled.return_value = []
+            self.ctx.slay_config["stukov_experiments"] = False
+            self.assertTrue(int(hero.native_command(self.rules, self.ctx, 2).split()[4]) & (1 << 16))
+            self.assertEqual(lab.sample_count(self.rules, self.ctx, 2), 3)
+
+    def test_stukov_sample_snapshot_and_endless_floor(self):
+        import slay_stukov_lab as lab
+        from slay_adventure_shop import record_victory
+
+        self.ctx.slay_config.update(commander_id="stukov", stukov_experiments=True,
+                                    game_mode="endless", nodes={"3": {"high_risk": True}})
+        self.rules.enabled = self.rules.state_ready = self.rules.endless_mode = lambda _ctx: True
+        self.rules._logic_owned_item_counts = lambda _ctx: {}
+        self.ctx.slay_state["endless"] = {"floor": 7}
+        with patch.object(lab, "hero_level", return_value=1), patch("slay_gear_rules.launch_mission"), \
+                patch.object(lab, "enemy_races", return_value=["terran"]):
+            lab.freeze(self.rules, self.ctx, 3)
+            self.ctx.slay_config["nodes"]["3"]["high_risk"] = False
+            for floor in (7, 7, 8, 8):
+                self.ctx.slay_state["endless"]["floor"] = floor
+                record_victory(self.rules, self.ctx, 3, floor, played=False)
+                expected = 3 if floor == 7 else 5
+                self.assertEqual(lab.lab(self.rules, self.ctx)["raw_samples"], {"terran": expected})
+
+    async def test_stukov_legacy_credit_is_spendable_once(self):
+        import slay_stukov_lab as lab
+        self.ctx.slay_config.update(game_mode="expedition", commander_mode=True,
+                                    commander_id="stukov", stukov_experiments=True)
+        self.rules.enabled = self.rules.state_ready = lambda _ctx: True
+        self.rules._logic_owned_item_counts = lambda _ctx: {}
+        data = lab.lab(self.rules, self.ctx)
+        data["protoss_victories"] = 3
+        data["protoss_unlocked"] = ["zealot"]
+        saved = deepcopy(self.ctx.slay_state)
+        for _ in range(2):
+            self.assertEqual(lab.pending_protoss(self.rules, self.ctx), 1)
+        draw, = lab.protoss_research_state(self.rules, self.ctx)[1]
+        self.assertEqual(saved, self.ctx.slay_state)
+        self.assertNotIn("zealot", draw["order"])
+        self.assertTrue(lab.choose_protoss(self.rules, self.ctx, draw["id"], draw["order"][0]))
+        self.assertFalse(lab.choose_protoss(self.rules, self.ctx, draw["id"], draw["order"][0]))
+        self.assertEqual(lab.pending_protoss(self.rules, self.ctx), 0)
+
+    async def test_stukov_research_queue_survives_reload_and_claims(self):
+        import slay_stukov_lab as lab
+        self.ctx.slay_config.update(commander_id="stukov", stukov_experiments=True)
+        self.rules.enabled = self.rules.state_ready = lambda _ctx: True
+        self.rules._logic_owned_item_counts = lambda _ctx: {}
+        with patch.object(lab, "enemy_races", return_value=["protoss"]), patch("slay_gear_rules.launch_mission"):
+            for mid in (1, 2, 3):
+                lab.award_samples(self.rules, self.ctx, mid, str(mid))
+        for mid in (1, 2, 3):
+            self.ctx.slay_state = deepcopy(self.ctx.slay_state)
+            remaining, queue = lab.protoss_research_state(self.rules, self.ctx)
+            self.assertEqual(len(queue), 4 - mid)
+            self.assertEqual(queue[0]["id"], str(mid))
+            sample = next(item for item in queue[0]["order"] if item in remaining)
+            self.assertTrue(lab.choose_protoss(self.rules, self.ctx, str(mid), sample))
+            self.assertFalse(lab.choose_protoss(self.rules, self.ctx, str(mid), sample))
+        self.assertEqual(lab.pending_protoss(self.rules, self.ctx), 0)
+        self.assertEqual(len(set(lab.lab(self.rules, self.ctx)["protoss_unlocked"])), 3)
+
+    async def test_stukov_free_grafts_isolated_and_frozen(self):
+        import slay_stukov_lab as lab
+        s, ctx = self.rules, self.ctx
+        ctx.slay_config.update(commander_id="stukov", stukov_experiments=True, developer_mode=True)
+        s.enabled = s.state_ready = lambda _ctx: True
+        s._logic_owned_item_counts = lambda _ctx: {}
+        data = lab.lab(s, ctx)
+        data.update(cultivated={}, raw_samples={"protoss": 2}, loadout={})
+        with patch.object(lab, "hero_level", return_value=1), patch.object(lab, "capacity", return_value=0):
+            frame = lab.snapshot(s, ctx)
+            self.assertTrue(frame["freeGrafts"])
+            for host in frame["hosts"]:
+                for option in host["options"]:
+                    self.assertFalse(option["reason"])
+                    self.assertTrue(lab.equip(s, ctx, host["id"], option["id"]))
+            self.assertFalse(lab.equip(s, ctx, "tank", "marine_zealot"))
+            self.assertTrue(lab.equip(s, ctx, "tank", "tank_immortal"))
+            self.assertTrue(lab.equip(s, ctx, "marine", "marine_zealot"))
+            with patch.object(lab, "enemy_races", return_value=[]), patch("slay_gear_rules.launch_mission"):
+                lab.freeze(s, ctx, 5)
+            self.assertTrue(lab.lab(s, ctx)["battles"]["5"]["packet"].startswith("11"))
+            self.assertTrue(lab.equip(s, ctx, "tank", None))
+            ctx.slay_config["developer_mode"] = False
+            self.assertFalse(lab.equip(s, ctx, "tank", "tank_immortal"))
+            data = lab.lab(s, ctx)
+            self.assertEqual(lab.configured_grafts(s, ctx, {}, data), {})
+            self.assertEqual(data["raw_samples"], {"protoss": 2})
+            for key in ("cultivated", "loadout"):
+                self.assertEqual(data[key], {})
+            self.assertNotIn("wild_specimens", data)

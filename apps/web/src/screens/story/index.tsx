@@ -1,7 +1,7 @@
 import { makeStyles } from "@fluentui/react-components";
 import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { ChoicesFrame } from "../../protocol/frames";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import { api } from "../../session/http";
@@ -21,7 +21,6 @@ import { EventText, digitOf, field, itemArt } from "./parts";
 import { Briefing } from "./Briefing";
 import { RewardCards } from "./RewardCards";
 import { Room } from "./Room";
-import { EventDetail } from "./EventDetail";
 import { usePreviewChoices } from "./previewFrames";
 
 /**
@@ -52,6 +51,7 @@ const useStyles = makeStyles({
    */
   root: { position: "absolute", inset: 0, display: "flex", flexDirection: "column", overflow: "hidden", background: "#06101a" },
   content: { position: "relative", flex: 1, minHeight: 0, overflow: "hidden" },
+  routePreview: { position: "absolute", inset: 0, display: "flex", flexDirection: "column" },
 
   /* Encounter —— BridgeWindow.xaml:117-122 */
   encounter: { position: "absolute", inset: 0, overflow: "hidden", background: "#071322" },
@@ -118,6 +118,7 @@ function Encounter({
         onEscape();
         return;
       }
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.isComposing) return;
       const index = digitOf(event.key);
       // Encounter.cs:184-186 —— 第 n 键 = SceneText 里第 n 个带 Tag 的按钮；该项不可用就什么也不发生。
       const target = index < 0 ? undefined : options[index];
@@ -192,12 +193,10 @@ export default function StoryScreen() {
   const state = useFrames();
   const navigate = useNavigate();
   const { run = "" } = useParams();
-  const screen = useLocation().pathname.split("/")[3] ?? "";
   const briefing = latestOf(state, "briefing");
   const choices = latestOf(state, "choices");
   const launch = latestOf(state, "launch");
   const route = latestOf(state, "route");
-  const detail = latestOf(state, "event_detail");
   const noticeSeq = state.notice?.seq ?? -1;
   const commander = route?.commander ?? "raynor";
 
@@ -276,24 +275,6 @@ export default function StoryScreen() {
   }, [launch, asked]);
 
   /**
-   * Encounter.cs:52-81 —— 每份 event_detail 帧在会话主循环里开一扇浮窗（xaml.cs:97），
-   * 与当前停在哪一屏无关：story 屏卸掉时，会话外框接着处理同一份去重记录。
-   */
-  const handledDetail = useRef(-1);
-  useEffect(() => {
-    if (screen !== "story" || currentScene || room || cards || shownBriefing) return;
-    if (!detail || detail.seq <= handledDetail.current) return;
-    handledDetail.current = detail.seq;
-    overlay.push({
-      title: field(detail.title),
-      width: 540,
-      height: 450,
-      payload: "event-detail:" + detail.seq,
-      render: (handle) => <EventDetail frame={detail} commander={commander} send={send} close={handle.close} />,
-    });
-  }, [screen, currentScene, room, cards, shownBriefing, detail, send, commander]);
-
-  /**
    * RouteHud.cs:28-34 EffectsClick —— 双向切换：可见时读「查看航线」，点一下只把 Encounter 设 Collapsed
    * 并把文案换成「返回事件」；再点一下恢复显示。按钮本身常驻（xaml:68），不发任何 action。
    * Encounter.cs:136 —— 每份新事件都把 Encounter 与文案复位成「查看航线」。
@@ -352,14 +333,15 @@ export default function StoryScreen() {
           Encounter.cs:134-135 只点亮 Encounter 与 Route，所以「查看航线」掀开看到的就是星图。
         */}
         {route && currentScene ? (
-          <RouteChart
-            frame={route}
-            /* RouteChart.cs:167 —— Chart.IsEnabled = !running */
-            onSelect={(mission: number, preview: boolean) => {
-              if (running) return;
-              send(preview ? ({ action: "preview", mission } as unknown as Action) : { action: "select", mission });
-            }}
-          />
+          <div className={s.routePreview} aria-hidden={!mapShown} style={{ visibility: mapShown ? "visible" : "hidden" }}>
+            <RouteChart
+              frame={route}
+              onSelect={(mission: number, preview: boolean) => {
+                if (running) return;
+                send(preview ? ({ action: "preview", mission } as unknown as Action) : { action: "select", mission });
+              }}
+            />
+          </div>
         ) : null}
         {currentScene && !mapShown ? (
           <Encounter

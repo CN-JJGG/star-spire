@@ -646,7 +646,7 @@ unit APRG_SoftPlayerTarget(unit mover, unitgroup candidates, bool reverse) {
     int i;
     fixed distance;
     fixed reach;
-    fixed shortest = 999999.0;
+    fixed shortest = 2048.0;
     point origin = UnitGetPosition(mover);
     i = UnitGroupCount(candidates,c_unitCountAlive);
     while (i > 0) {
@@ -657,7 +657,7 @@ unit APRG_SoftPlayerTarget(unit mover, unitgroup candidates, bool reverse) {
         distance = DistanceBetweenPoints(origin,UnitGetPosition(target));
         if (distance >= shortest) { continue; }
         reach = UnitGetPropertyFixed(target,c_unitPropRadius,c_unitPropCurrent) + 1.0;
-        if (!UnitPathableToPoint(mover,UnitGetPosition(target),reach,100000.0)) { continue; }
+        if (!UnitPathableToPoint(mover,UnitGetPosition(target),reach,512.0)) { continue; }
         best = target;
         shortest = distance;
     }
@@ -775,13 +775,20 @@ void APRG_TickSoft(int player, fixed now) {
                 if (reverse && home == null) { home = APRG_SoftPlayerTarget(u,playerStructures,false); }
                 if (home != null) {
                     attack = OrderTargetingUnit(AbilityCommand("attack",0),home);
-                    if (!reverse && libNtve_gf_UnitIsVisibleToPlayer(home,owner) && UnitOrderIsValid(u,attack)) {
+                    if (!reverse && (!stuck || UnitInRangeAndAbleToAttackTarget(u,home)) &&
+                        libNtve_gf_UnitIsVisibleToPlayer(home,owner) && UnitOrderIsValid(u,attack)) {
                         UnitIssueOrder(u,attack,c_orderQueueReplace);
                     }
                     else if (reverse || stuck) { APRG_OrderSoftApproach(u,UnitGetPosition(home),stuck); }
                     else { APRG_OrderAttackMove(u,UnitGetPosition(home)); }
                 }
                 else if (pursue != null && UnitIsAlive(pursue)) { APRG_OrderSoftApproach(u,UnitGetPosition(pursue),stuck); }
+                else {
+                    home = APRG_RandomPlayerStructure(player);
+                    if (home != null && !APRG_ExtraObjective(home)) {
+                        APRG_OrderSoftApproach(u, UnitGetPosition(home), stuck);
+                    }
+                }
             }
             else if (reverse && pursue != null && UnitIsAlive(pursue) && APRG_ReverseEligible(pursue)) {
                 APRG_OrderSoftApproach(u, UnitGetPosition(pursue), stuck);

@@ -2085,11 +2085,6 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
 
             if game_state & 1 and (not getattr(self, "slay_barrier_required", False) or self.slay_barrier_running):
                 from slay_checkpoint_cards import tick as checkpoint_cards_tick
-                harvest = self.mission_id in (SC2Mission.HARVEST_OF_SCREAMS.id, SC2Mission.HARVEST_OF_SCREAMS_T.id, SC2Mission.HARVEST_OF_SCREAMS_P.id)
-                infested = self.mission_id in (SC2Mission.INFESTED.id, SC2Mission.INFESTED_T.id, SC2Mission.INFESTED_P.id)
-                if harvest and not getattr(self, "harvest_cards_ready", False):
-                    await self.chat_send("?HarvestCardsReady")
-                    self.harvest_cards_ready = True
                 if not self.game_running:
                     print("Archipelago Connected")
                     self.game_running = True
@@ -2097,14 +2092,7 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
                 if self.can_read_game:
                     await self._observe_checkpoints(game_state)
                     attempt = self.slay_checkpoint_attempt
-                    if infested and not self.mission_completed:
-                        await self._infested_checkpoint_cards(choice_controller, victory_reported)
-                    elif harvest and victory_reported and not getattr(self, "harvest_cards_done", False):
-                        if not await self._victory_cards(checkpoint_cards_tick, choice_controller):
-                            await self._report_mission_victory()
-                            await self.chat_send("?HarvestCardsDone")
-                            self.harvest_cards_done = True
-                    elif victory_reported and not self.mission_completed:
+                    if victory_reported and not self.mission_completed:
                         await self._report_mission_victory()
                     elif not victory_reported:
                         await checkpoint_cards_tick(self, slay, choice_controller, mission_id=self.mission_id,
@@ -2137,17 +2125,24 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
         from worlds._sc2common.bot.data import Result
         sc2_logger.info("SC2 mission %s ended with %s", self.mission_id, result)
         if result == Result.Victory and self.setup_done and self.can_read_game and not self.mission_completed:
+            bits = 0
             if final_observation is not None and self.slay_checkpoint_attempt is not None:
-                bits = 0
                 for unit in final_observation.observation.raw_data.units:
                     if unit.owner != self.player_id:
                         continue
-                    if unit.health_max == CONTROLLER_HEALTH:
+                    if unit.health_max == CONTROLLER_HEALTH and 0 < unit.health <= CONTROLLER_HEALTH:
                         bits |= int(CONTROLLER_HEALTH - unit.health)
                     elif unit.health_max == CONTROLLER2_HEALTH:
                         bits |= int(CONTROLLER2_HEALTH - unit.health) << 15
-                if bits & 1:
-                    await self._observe_checkpoints(bits)
+            # All-In explicitly sends locationVictory at artifact completion.
+            # SC2 can also return Victory on an early exit without this signal.
+            physical = getattr(self, "slay_physical_mission", None) or lookup_id_to_mission.get(self.mission_id)
+            if (self.slay_checkpoint_attempt is not None and getattr(physical, "map_file", None) == "ap_all_in"
+                    and (bits & 3) != 3):
+                sc2_logger.warning("All-In: ignored unconfirmed native victory (controller bits=%s)", bits)
+                return
+            if bits & 1:
+                await self._observe_checkpoints(bits)
             await self._report_mission_victory()
 
     def _victory_location_ids(self):
@@ -2156,31 +2151,6 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
             for location_id in self.ctx.mission_id_to_location_ids[self.mission_id]
             if location_id % VICTORY_MODULO >= VICTORY_CACHE_OFFSET
         )
-
-    async def _victory_cards(self, tick, controller):
-        from slay_checkpoint_attempt import reserve
-        attempt = self.slay_checkpoint_attempt
-        if not getattr(self, "slay_victory_cards_reserved", False):
-            if attempt is not None:
-                attempt.observe(slay, self.ctx, self.mission_id, self._victory_location_ids())
-            else:
-                reserve(slay, self.ctx, self.mission_id, self._victory_location_ids())
-            self.slay_victory_cards_reserved = True
-        return await tick(self, slay, controller, victory_mid=self.mission_id, mission_id=self.mission_id,
-                          attempt=attempt)
-
-    async def _infested_checkpoint_cards(self, controller, victory):
-        from slay_checkpoint_cards import tick
-
-        if not getattr(self, "infested_cards_ready", False):
-            await self.chat_send("?InfestedCardsReady")
-            self.infested_cards_ready = True
-        if not victory:
-            await tick(self, slay, controller, mission_id=self.mission_id, attempt=self.slay_checkpoint_attempt)
-        elif not await self._victory_cards(tick, controller):
-            await self._report_mission_victory()
-            await self.chat_send("?InfestedCardsDone")
-            self.infested_cards_finished = True
 
     async def _report_mission_victory(self):
         attempt = self.slay_checkpoint_attempt

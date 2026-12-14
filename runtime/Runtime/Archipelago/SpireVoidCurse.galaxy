@@ -1280,6 +1280,9 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
         wasDefending = SpireVoidDefending(u);
     }
     if (form != UnitGetType(u)) {
+        // Morphing a passenger or a loaded transport can break the native cargo link.
+        if (UnitTestState(u,c_unitStateInsideTransport) ||
+            (UnitTestState(u,c_unitStateIsTransport) && UnitCargoValue(u,c_unitCargoUnitCount) > 0)) { return; }
         previous = UnitGetType(u);
         permanentConstruct = UnitHasBehavior(u,"SpireVoidConstructPermanent");
         constructRemaining = UnitBehaviorDuration(u,"SpireVoidConstruct");
@@ -1562,6 +1565,23 @@ bool SpireVoidTrain(bool tc, bool run) {
     }
     SpireVoidConvert(u);
     if (!UnitHasBehavior(u,"SpireVoidVeteran")) { SpireVoidTrackPendingBirth(u); }
+    return true;
+}
+
+bool SpireVoidCargoUnloaded(bool tc, bool run) {
+    unit passenger;
+    unit transport;
+    if (!run) { return true; }
+    passenger = EventUnitCargo();
+    transport = EventUnit();
+    if (UnitIsAlive(passenger) && SpireVoidHostile(UnitGetOwner(passenger)) &&
+        !UnitHasBehavior(passenger,"SpireVoidVeteran")) {
+        UnitGroupAdd(spireVoidQueue,passenger);
+    }
+    if (UnitIsAlive(transport) && SpireVoidHostile(UnitGetOwner(transport)) &&
+        UnitCargoValue(transport,c_unitCargoUnitCount) == 0 && !UnitHasBehavior(transport,"SpireVoidVeteran")) {
+        UnitGroupAdd(spireVoidQueue,transport);
+    }
     return true;
 }
 
@@ -2185,6 +2205,7 @@ void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
     TriggerAddEventUnitDied(TriggerCreate("SpireVoidForgetSpawnType"), null);
     TriggerAddEventUnitTrainProgress(TriggerCreate("SpireVoidTrain"),null,c_unitProgressStageComplete);
     TriggerAddEventUnitChangeOwner(TriggerCreate("SpireVoidOwnerChanged"),null);
+    TriggerAddEventUnitCargo(TriggerCreate("SpireVoidCargoUnloaded"),null,false);
     TriggerAddEventPlayerAIWave(TriggerCreate("SpireVoidWaveSent"),c_playerAny);
     TriggerAddEventTimePeriodic(TriggerCreate("SpireVoidPulse"),0.25,c_timeGame);
 }

@@ -539,6 +539,8 @@ void APRG_EraInitExclusions() {
     DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_ReapplyingDarkShrineRecallBehavior", true);
     DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_RefineryMorph", true);
     DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_RoboticsFacilityWarpMorphInstant", true);
+    DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_SH_AutoHarvestVespeneRich", true);
+    DataTableSetBool(true, "APRGEra.ProtectedBehavior.SpireExperiment_SEAutoHarvestVespeneRich", true);
     DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_SH_AutoHarvestVespene", true);
     DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_SH_AutomaticHarvestableVespene", true);
     DataTableSetBool(true, "APRGEra.ProtectedBehavior.AP_SH_ChronoBoostTarget", true);
@@ -698,17 +700,19 @@ void APRG_EraRestoreRange(int owner, string behavior, string path) {
 void APRG_EraProtectBehavior(int owner, string behavior) {
     string scope;
     string prefix;
+    bool veterancy;
     int i;
     int count;
     if (behavior == "" || !APRG_EraUnchanged()) { return; }
     DataTableSetBool(true, "APRGEra.ProtectedBehavior." + behavior, true);
     scope = CatalogEntryScope(c_gameCatalogBehavior, behavior);
+    veterancy = CatalogFieldExists(scope, "VeterancyLevelArray");
     count = 1;
-    if (CatalogFieldExists(scope, "LevelArray")) { count = CatalogFieldValueCount(c_gameCatalogBehavior, behavior, "LevelArray", owner); }
+    if (veterancy) { count = CatalogFieldValueCount(c_gameCatalogBehavior, behavior, "VeterancyLevelArray", owner); }
     i = 0;
     while (i < count) {
         prefix = "Modification.";
-        if (CatalogFieldExists(scope, "LevelArray")) { prefix = "LevelArray[" + IntToString(i) + "].Modification."; }
+        if (veterancy) { prefix = "VeterancyLevelArray[" + IntToString(i) + "].Modification."; }
         APRG_EraRestoreRange(owner, behavior, prefix + "WeaponRange");
         APRG_EraRestoreRange(owner, behavior, prefix + "MeleeWeaponRange");
         APRG_EraRestoreRange(owner, behavior, prefix + "RangedWeaponRange");
@@ -723,7 +727,7 @@ void APRG_EraClearRangeBonus(int owner, string behavior, string prefix) {
         path = prefix + "MeleeWeaponRange";
         if (StringToFixed(CatalogFieldValueGet(c_gameCatalogBehavior, behavior, path, owner)) != 0.0) {
             APRG_EraRememberRange(owner, behavior, path);
-        CatalogFieldValueSet(c_gameCatalogBehavior, behavior, path, owner, "0");
+            CatalogFieldValueSet(c_gameCatalogBehavior, behavior, path, owner, "0");
         }
         return;
     }
@@ -750,21 +754,40 @@ void APRG_EraClearRangeBonus(int owner, string behavior, string prefix) {
     }
 }
 
+void APRG_EraClampModification(int owner, string behavior, string prefix) {
+    int i;
+    int count;
+    string path;
+    if (APRG_EraUnchanged() && DataTableGetBool(true, "APRGEra.ProtectedBehavior." + behavior)) { return; }
+    APRG_EraClearRangeBonus(owner, behavior, prefix);
+    // Rank effects can grant weapons without changing the unit type or weapon count.
+    path = prefix + "WeaponArray";
+    count = CatalogFieldValueCount(c_gameCatalogBehavior, behavior, path, owner);
+    for (i = 0; i < count; i += 1) {
+        APRG_EraCacheWeapon(owner, CatalogFieldValueGet(c_gameCatalogBehavior, behavior, path + "[" + IntToString(i) + "].Link", owner));
+    }
+    path = prefix + "WeaponEnableArray";
+    count = CatalogFieldValueCount(c_gameCatalogBehavior, behavior, path, owner);
+    for (i = 0; i < count; i += 1) {
+        APRG_EraCacheWeapon(owner, CatalogFieldValueGet(c_gameCatalogBehavior, behavior, path + "[" + IntToString(i) + "]", owner));
+    }
+}
+
 void APRG_EraClampBehavior(int owner, string behavior) {
     string scope;
     int i;
     int count;
     scope = CatalogEntryScope(c_gameCatalogBehavior, behavior);
-    if (CatalogFieldExists(scope, "Modification")) {
-        APRG_EraClearRangeBonus(owner, behavior, "Modification.");
-    }
-    else if (CatalogFieldExists(scope, "LevelArray")) {
-        count = CatalogFieldValueCount(c_gameCatalogBehavior, behavior, "LevelArray", owner);
+    if (CatalogFieldExists(scope, "VeterancyLevelArray")) {
+        count = CatalogFieldValueCount(c_gameCatalogBehavior, behavior, "VeterancyLevelArray", owner);
         i = 0;
         while (i < count) {
-            APRG_EraClearRangeBonus(owner, behavior, "LevelArray[" + IntToString(i) + "].Modification.");
+            APRG_EraClampModification(owner, behavior, "VeterancyLevelArray[" + IntToString(i) + "].Modification.");
             i = i + 1;
         }
+    }
+    else if (CatalogFieldExists(scope, "Modification")) {
+        APRG_EraClampModification(owner, behavior, "Modification.");
     }
 }
 
@@ -798,7 +821,14 @@ void APRG_EraApplyUnit(unit u, bool force) {
     if (owner < 0 || owner >= c_playerAny) { return; }
     if (!UnitFilterMatch(u, owner, UnitFilter(0, 0, (1 << c_targetFilterMissile), 0))) { return; }
     type = UnitGetType(u);
-    if (APRG_EraDrill(type)) { return; }
+    if (APRG_EraDrill(type) || type == "SpireImperialCaster" || type == "APRogueImperialEdictCaster" ||
+        type == "AP_SoACaster" || type == "AP_SoAAutonomousCaster") { return; }
+    if (APRG_EraUnchanged() && (type == "AP_GhostMengsk" || type == "AP_GhostMengskResourceEfficiency")) {
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengsk");
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengskL2");
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengskL3");
+        APRG_EraCacheWeapon(owner, "AP_C10CanisterRifleMengskL4");
+    }
     if (APRG_EraUnchanged() && APRG_EraBuilding(u)) {
         i = UnitBehaviorCountAll(u) - 1;
         while (i >= 0) {
@@ -951,6 +981,7 @@ void APRG_EraInit() {
     TriggerAddEventUnitAbility(g_aprgEraUnitTrigger, null, null, c_unitAbilStageComplete, false);
     g_aprgEraOwnerTrigger = TriggerCreate("APRG_EraOwner_Func");
     TriggerAddEventUnitChangeOwner(g_aprgEraOwnerTrigger, null);
+    TriggerAddEventUnitGainLevel(g_aprgEraOwnerTrigger, null);
     g_aprgEraBehaviorTrigger = TriggerCreate("APRG_EraBehavior_Func");
     TriggerAddEventUnitBehaviorChange(g_aprgEraBehaviorTrigger, null, null, c_unitBehaviorChangeCreate);
     g_aprgEraUpgradeTrigger = TriggerCreate("APRG_EraUpgrade_Func");

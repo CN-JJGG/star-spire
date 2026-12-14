@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+  <CBehaviorBuff id="SpireExperiment_SEEliteGuardMeleeBuff">
+    <Alignment value="Positive"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Modification AttackSpeedMultiplier="1.15" ShieldArmorBonus="1">
+      <DamageDealtFraction index="Spell" value="0.2"/>
+      <DamageDealtFraction index="Melee" value="0.2"/>
+      <DamageDealtFraction index="Ranged" value="0.2"/>
+      <DamageDealtFraction index="Splash" value="0.2"/>
+      <DamageDealtFraction index="NoProc" value="0.2"/>
+      <LifeArmorBonus value="1"/>
+      <VitalMaxFractionArray index="Life" value="0.3"/>
+      <VitalMaxFractionArray index="Shields" value="0.3"/>
+    </Modification>
+    <InfoIcon value="Assets\Textures\SpireStukovExperiments\btn-progression-mengsk-15-promotiongranted.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireExperiment_SEEliteGuardRangedBuff">
+    <Alignment value="Positive"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <Modification WeaponRange="1" ShieldArmorBonus="1">
+      <DamageDealtFraction index="Spell" value="0.2"/>
+      <DamageDealtFraction index="Melee" value="0.2"/>
+      <DamageDealtFraction index="Ranged" value="0.2"/>
+      <DamageDealtFraction index="Splash" value="0.2"/>
+      <DamageDealtFraction index="NoProc" value="0.2"/>
+      <LifeArmorBonus value="1"/>
+      <VitalMaxFractionArray index="Life" value="0.3"/>
+      <VitalMaxFractionArray index="Shields" value="0.3"/>
+    </Modification>
+    <InfoIcon value="Assets\Textures\SpireStukovExperiments\btn-progression-mengsk-15-promotiongranted.dds"/>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpireExperiment_SEEliteGuardCount">
+    <Alignment value="Positive"/>
+    <InfoFlags index="Hidden" value="1"/>
+    <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+    <MaxStackCount value="9"/>
+    <Requirements value="SpireExperiment_SEHaveStukovEliteGuard"/>
+  </CBehaviorBuff>
+</Catalog>

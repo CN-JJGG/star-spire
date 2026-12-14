@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CMoverMissile id="SpireExperiment_LarvaReleaseMissile2">
+        <MotionPhases>
+            <Driver value="Throw"/>
+            <Acceleration value="3"/>
+            <Speed value="6"/>
+            <MaxSpeed value="6"/>
+            <Gravity value="5"/>
+            <Outro value="1.5,4.5"/>
+            <ThrowVector value="0,0,5"/>
+        </MotionPhases>
+        <MotionPhases>
+            <Driver value="Guidance"/>
+            <Acceleration value="2"/>
+            <MaxSpeed value="10"/>
+            <YawPitchRoll value="MAX"/>
+        </MotionPhases>
+    </CMoverMissile>
+    <CMoverMissile id="SpireExperiment_SELifeAbsorptionMissile">
+        <MotionPhases>
+            <Driver value="Throw"/>
+            <Acceleration value="3200"/>
+            <MaxSpeed value="7"/>
+            <ArrivalTestType value="2D"/>
+            <BlendType value="Linear"/>
+            <Outro value="4,4.5"/>
+            <RotationActorType value="LookAtTarget"/>
+            <ThrowVector value="0,-1,0"/>
+            <ThrowBandYaw value="180,-180,14.9963,-14.9963"/>
+            <ThrowBandPitch value="90,4.9987"/>
+        </MotionPhases>
+        <MotionPhases>
+            <Driver value="Guidance"/>
+            <Acceleration value="3200"/>
+            <MaxSpeed value="10"/>
+            <TurnType value="Optimal"/>
+            <ArrivalTestType value="2D"/>
+            <BlendType value="Linear"/>
+            <RotationActorType value="LookAtTarget"/>
+            <YawPitchRoll value="MAX"/>
+        </MotionPhases>
+    </CMoverMissile>
+</Catalog>

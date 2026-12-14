@@ -1,0 +1,280 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CAbilTransport id="SpireExperiment_SELoadUnloadProduction">
+        <CmdButtonArray index="Load" DefaultButtonFace="SpireExperiment_SELoadSCV" Requirements="SpireExperiment_SECivilianLarvaNotSelected"/>
+        <CmdButtonArray index="UnloadAll" DefaultButtonFace="HerculesUnloadAll">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <Flags index="ShowCargoSize" value="0"/>
+        <MaxCargoCount value="1"/>
+        <MaxCargoSize value="1"/>
+        <TotalCargoSpace value="1"/>
+        <LoadTransportBehavior value="SpireExperiment_SELarvalBoost"/>
+        <TargetFilters value="Biological,Worker,Visible;Ally,Neutral,Enemy,Buried,Dead,Hidden"/>
+        <LoadCargoBehavior value="PermanentSuppressFoodUsed"/>
+    </CAbilTransport>
+    <CAbilTrain id="SpireExperiment_SEInfestedWildCompoundTrain">
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Structures"/>
+        <DataCollection value="BarracksTrain"/>
+        <Range value="8"/>
+        <InfoArray index="Train1" Time="20">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestKarakAdept" Requirements="SpireExperiment_WildKarakAdeptReady" State="Available"/>
+            <Unit value="SpireExperiment_SEInfestedKarakAdept"/>
+        </InfoArray>
+        <InfoArray index="Train2" Time="20">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestKarakBaneling" State="Available" Requirements="SpireExperiment_WildKarakBanelingReady"/>
+            <Unit value="SpireExperiment_SEInfestedKarakBaneling"/>
+        </InfoArray>
+        <InfoArray index="Train3" Time="20">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestKarakHydralisk" State="Available" Requirements="SpireExperiment_WildKarakHydraliskReady"/>
+            <Unit value="SpireExperiment_SEInfestedKarakHydralisk"/>
+        </InfoArray>
+        <InfoArray index="Train4" Time="20">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestKarakQueen" State="Available" Requirements="SpireExperiment_WildKarakQueenReady"/>
+            <Unit value="SpireExperiment_SEInfestedKarakQueen"/>
+        </InfoArray>
+        <InfoArray index="Train5" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestQuillgorBaneling" State="Available" Requirements="SpireExperiment_WildQuillgorBanelingReady"/>
+            <Unit value="SpireExperiment_SEInfestedQuillgorBaneling"/>
+        </InfoArray>
+        <InfoArray index="Train6" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestQuillgorHydralisk" State="Available" Requirements="SpireExperiment_WildQuillgorHydraliskReady"/>
+            <Unit value="SpireExperiment_SEInfestedQuillgorHydralisk"/>
+        </InfoArray>
+        <InfoArray index="Train7" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestQuillgorQueen" State="Available" Requirements="SpireExperiment_WildQuillgorQueenReady"/>
+            <Unit value="SpireExperiment_SEInfestedQuillgorQueen"/>
+        </InfoArray>
+        <InfoArray index="Train8" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestQuillgorZealot" State="Available" Requirements="SpireExperiment_WildQuillgorZealotReady"/>
+            <Unit value="SpireExperiment_SEInfestedQuillgorZealot"/>
+        </InfoArray>
+        <InfoArray index="Train9" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestMitoscarabHighTemplar" State="Available" Requirements="SpireExperiment_WildMitoscarabHighTemplarReady"/>
+            <Unit value="SpireExperiment_SEInfestedMitoscarabHighTemplar"/>
+        </InfoArray>
+        <InfoArray index="Train10" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestMitoscarabMutalisk" State="Available" Requirements="SpireExperiment_WildMitoscarabMutaliskReady"/>
+            <Unit value="SpireExperiment_SEInfestedMitoscarabMutalisk"/>
+        </InfoArray>
+        <InfoArray index="Train11" Time="30">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestMitoscarabRavager" State="Available" Requirements="SpireExperiment_WildMitoscarabRavagerReady"/>
+            <Unit value="SpireExperiment_SEInfestedMitoscarabRavager"/>
+        </InfoArray>
+        <InfoArray index="Train12" Time="35">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestScantipedeMutalisk" State="Available" Requirements="SpireExperiment_WildScantipedeMutaliskReady"/>
+            <Unit value="SpireExperiment_SEInfestedScantipedeMutalisk"/>
+        </InfoArray>
+        <InfoArray index="Train13" Time="35">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestScantipedeRavager" State="Available" Requirements="SpireExperiment_WildScantipedeRavagerReady"/>
+            <Unit value="SpireExperiment_SEInfestedScantipedeRavager"/>
+        </InfoArray>
+        <InfoArray index="Train14" Time="35">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestScantipedeSentry" State="Available" Requirements="SpireExperiment_WildScantipedeSentryReady"/>
+            <Unit value="SpireExperiment_SEInfestedScantipedeSentry"/>
+        </InfoArray>
+        <InfoArray index="Train15" Time="50">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestRavasaurImmortal" State="Available" Requirements="SpireExperiment_WildRavasaurImmortalReady"/>
+            <Unit value="SpireExperiment_SEInfestedRavasaurImmortal"/>
+        </InfoArray>
+        <InfoArray index="Train16" Time="50">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestRavasaurInfestor" State="Available" Requirements="SpireExperiment_WildRavasaurInfestorReady"/>
+            <Unit value="SpireExperiment_SEInfestedRavasaurInfestor"/>
+        </InfoArray>
+        <InfoArray index="Train17" Time="50">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestRavasaurSwarmHost" State="Available" Requirements="SpireExperiment_WildRavasaurSwarmHostReady"/>
+            <Unit value="SpireExperiment_SEInfestedRavasaurSwarmHost"/>
+        </InfoArray>
+        <InfoArray index="Train18" Time="65">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestMatriarchInfestor" State="Available" Requirements="SpireExperiment_WildMatriarchInfestorReady"/>
+            <Unit value="SpireExperiment_SEInfestedMatriarchInfestor"/>
+        </InfoArray>
+        <InfoArray index="Train19" Time="65">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestMatriarchSwarmHost" State="Available" Requirements="SpireExperiment_WildMatriarchSwarmHostReady"/>
+            <Unit value="SpireExperiment_SEInfestedMatriarchSwarmHost"/>
+        </InfoArray>
+        <InfoArray index="Train20" Time="65">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestMatriarchPhoenix" State="Available" Requirements="SpireExperiment_WildMatriarchPhoenixReady"/>
+            <Unit value="SpireExperiment_SEInfestedMatriarchPhoenix"/>
+        </InfoArray>
+        <InfoArray index="Train21" Time="85">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestAshWormBroodlord" State="Available" Requirements="SpireExperiment_WildAshWormBroodlordReady"/>
+            <Unit value="SpireExperiment_SEInfestedAshWormBroodlord"/>
+        </InfoArray>
+        <InfoArray index="Train22" Time="85">
+            <Button DefaultButtonFace="SpireExperiment_SEInfestAshWormUltralisk" State="Available" Requirements="SpireExperiment_WildAshWormUltraliskReady"/>
+            <Unit value="SpireExperiment_SEInfestedAshWormUltralisk"/>
+        </InfoArray>
+    </CAbilTrain>
+    <CAbilMorph id="SpireExperiment_SEInfestedSiegeTankSiege3">
+        <AbilSetId value="SiegeMode"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="StukovInfestedSiegeTankRoot"/>
+        <CmdButtonArray index="Cancel" DefaultButtonFace="Cancel"/>
+        <ActorKey value="Root"/>
+        <Flags index="IgnoreCollision" value="0"/>
+        <Flags index="SuppressMovement" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedSiegeTankImmortalSieged" RandomDelayMax="0.5">
+            <SectionArray index="Abils">
+                <DurationArray index="Delay" value="0.5"/>
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Delay" value="0.5"/>
+                <DurationArray index="Duration" value="3.5417"/>
+            </SectionArray>
+            <SectionArray index="Facing">
+                <DurationArray index="Duration" value="0.5"/>
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.5"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="0.5"/>
+                <DurationArray index="Duration" value="3.5417"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_SEInfestedSiegeTankUnsiege4">
+        <AbilSetId value="Unsieged"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="StukovInfestedSiegeTankUproot"/>
+        <CmdButtonArray index="Cancel" DefaultButtonFace="Cancel"/>
+        <ActorKey value="Uproot"/>
+        <Flags index="IgnoreFacing" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedSiegeTankImmortal" RandomDelayMax="0.5">
+            <SectionArray index="Abils">
+                <DurationArray index="Delay" value="1"/>
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="1"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="1"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_SEBurrowInfestedMarine4">
+        <AbilSetId value="BrwD"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="BurrowDown">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <ActorKey value="BurrowDown"/>
+        <Flags index="Interruptible" value="1"/>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="IgnorePlacement" value="1"/>
+        <Flags index="SuppressMovement" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedMarineZealotBurrowed" RandomDelayMax="0.37">
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="1"/>
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.5556"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="1"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilEffectInstant id="SpireExperiment_SEInfestedStimpack2">
+        <AbilSetId value="Stimpack"/>
+        <EditorCategories value="Race:Terran,AbilityorEffectType:Units"/>
+        <InfoTooltipPriority value="1"/>
+        <Effect index="0" value="SpireExperiment_SEStimpackZealot"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <Flags index="Transient" value="1"/>
+        <Cost>
+            <Cooldown TimeUse="30"/>
+        </Cost>
+        <AutoCastRange value="6"/>
+        <AINotifyEffect value="SpireExperiment_SEStimpack"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="SpireExperiment_SEStimZealot">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <AutoCastValidatorArray value="CasterIsFiringWeapon"/>
+    </CAbilEffectInstant>
+    <CAbilAugment id="SpireExperiment_SERaptorCharge4">
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:Units"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="HotSRaptorCharge"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="AutoCastOn" value="1"/>
+        <AbilCmd value="attack,Execute"/>
+        <TargetType value="UnitOrPoint"/>
+        <Cost>
+            <Cooldown Link="HotSRaptorChargeHotSRaptorCharge2HotSRaptorChargeSERaptorChargeHotSRaptorChargeHotSRaptorCharge2HotSRaptorChargeSERaptorCharge4" Location="Unit" TimeUse="2"/>
+        </Cost>
+        <Effect value="SpireExperiment_SERaptorLeap4"/>
+        <AutoCastValidatorArray value="CasterNotHoldingPosition"/>
+    </CAbilAugment>
+    <CAbilMorph id="SpireExperiment_SEInfestedSiegeTankSwarmHostSiege">
+        <AbilSetId value="SiegeMode"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+        <DataCollection value="SEInfestedSiegeTankSiege"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="StukovInfestedSiegeTankRoot"/>
+        <CmdButtonArray index="Cancel" DefaultButtonFace="Cancel"/>
+        <ActorKey value="Root"/>
+        <Flags index="IgnoreCollision" value="0"/>
+        <Flags index="SuppressMovement" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" RandomDelayMax="0.5">
+            <SectionArray index="Abils">
+                <DurationArray index="Delay" value="0.5"/>
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Delay" value="0.5"/>
+                <DurationArray index="Duration" value="3.5417"/>
+            </SectionArray>
+            <SectionArray index="Facing">
+                <DurationArray index="Duration" value="0.5"/>
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.5"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="0.5"/>
+                <DurationArray index="Duration" value="3.5417"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_SEInfestedSiegeTankUnsiege2">
+        <AbilSetId value="Unsieged"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="StukovInfestedSiegeTankUproot"/>
+        <CmdButtonArray index="Cancel" DefaultButtonFace="Cancel"/>
+        <ActorKey value="Uproot"/>
+        <Flags index="IgnoreFacing" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedSiegeTankSwarmHost" RandomDelayMax="0.5">
+            <SectionArray index="Abils">
+                <DurationArray index="Delay" value="1"/>
+            </SectionArray>
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="1"/>
+            </SectionArray>
+            <SectionArray index="Stats">
+                <DurationArray index="Delay" value="1"/>
+            </SectionArray>
+        </InfoArray>
+    </CAbilMorph>
+    <CAbilMorph id="SpireExperiment_UnburrowInfestedMarineZealot">
+        <AbilSetId value="BrwU"/>
+        <EditorCategories value="Race:Zerg,AbilityorEffectType:MorphsandBurrows"/>
+        <CmdButtonArray index="Execute" DefaultButtonFace="BurrowUp">
+            <Flags index="ToSelection" value="1"/>
+        </CmdButtonArray>
+        <ActorKey value="BurrowUp"/>
+        <Flags index="AutoCast" value="1"/>
+        <Flags index="IgnoreFacing" value="1"/>
+        <Flags index="SuppressMovement" value="1"/>
+        <InfoArray Unit="SpireExperiment_SEInfestedMarineZealot" RandomDelayMax="0.5">
+            <SectionArray index="Actor">
+                <DurationArray index="Duration" value="1.333"/>
+            </SectionArray>
+            <SectionArray index="Mover">
+                <DurationArray index="Delay" value="0.0556"/>
+            </SectionArray>
+        </InfoArray>
+        <AutoCastFilters value="Ground,Visible;Player,Ally,Neutral,Air,Missile,Stasis,Dead,Hidden"/>
+        <AutoCastRange value="2"/>
+        <AutoCastCountMin value="1"/>
+    </CAbilMorph>
+</Catalog>

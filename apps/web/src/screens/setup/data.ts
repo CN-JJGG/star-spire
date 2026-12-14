@@ -45,17 +45,18 @@ export const RANDOM_NAMES = [
 export const randomJourneyName = () => RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
 
 /** Landing.cs:35 —— 选角页的固定排位。 */
-const ORDER = ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka"];
+const ORDER = ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka", "abathur"];
 
 export const OFFICERS = ORDER.map((id) => (commandersJson as Officer[]).find((o) => o.Id === id)).filter(
   (o): o is Officer => !!o,
 );
 
 /** Landing.cs:11 —— Dehaka / Stukov 仅供预览。 */
-export const isPreviewOnly = (id: string) => id === "dehaka" || id === "stukov";
+export const isPreviewOnly = (id: string, stukovUnlocked = false, abathurUnlocked = false) => (id === "abathur" && !abathurUnlocked) || id === "dehaka" || (id === "stukov" && !stukovUnlocked);
 
 /** Landing.cs:12 —— 列表里的选择标签带「（仅供预览）」。 */
-export const selectionLabel = (o: Officer) => (isPreviewOnly(o.Id) ? `${o.Name}（仅供预览）` : o.Name);
+export const selectionLabel = (o: Officer, stukovUnlocked = false, abathurUnlocked = false) =>
+  isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked) ? `${o.Name}（仅供预览）` : o.Name;
 
 /** Landing.cs:18 / OfficerImage —— slay_assets/commanders/<id>_icon.png（本机只有 2 张，其余走占位）。 */
 export const officerIcon = (id: string) => `assets/commanders/${id}_icon.png`;
@@ -115,6 +116,11 @@ export const BIO: Record<string, [string, string, string]> = {
     "蒙斯克坐镇铁巢指挥所，以帝国冲锋队和皇家卫队征战。",
     "•  为冲锋队配发重武器，以皇家卫队突破防线。\n•  消耗天命皇权呼叫战场支援。\n•  颁布政策、分配预算，平衡军费与稳定度。",
   ],
+  abathur: [
+    "虫群进化大师",
+    "阿巴瑟能用同一种躯体培育出截然不同的虫群。为破坏者装上棘角与侧鳃，就能激活高压酸炮。",
+    "•  在星图打开生物编辑器，按躯体节点装配。\n•  在商店购买新组件，用催化剂强化旧组件。\n•  保存方案，在主基地选择「实验体孵化」。",
+  ],
   stukov: [
     "被感染的将领",
     "斯托科夫把人类军工与异虫母巢结合，让感染大军沿着菌毯推进。",
@@ -133,6 +139,7 @@ export const BIO: Record<string, [string, string, string]> = {
  */
 export const ACCENT: Record<string, [number, number, number]> = {
   mengsk: [172, 30, 40],
+  abathur: [112, 229, 185],
   stukov: [142, 79, 214],
   kerrigan: [202, 122, 245],
   dehaka: [142, 224, 90],
@@ -155,4 +162,4 @@ export function accentOf(id: string): { accent: string; ink?: string } {
 
 /** CommanderLobby.cs:79 —— 头像格与阵营栏用的单族；stukov 是双族（CommanderLobby.cs:95-98）。 */
 export const raceOf = (id: string) =>
-  ["raynor", "mengsk", "stukov"].includes(id) ? "terran" : ["kerrigan", "dehaka"].includes(id) ? "zerg" : "protoss";
+  ["raynor", "mengsk", "stukov"].includes(id) ? "terran" : ["kerrigan", "dehaka", "abathur"].includes(id) ? "zerg" : "protoss";

@@ -1,3 +1,4 @@
+import { highlightDescription } from "../../ui/textHighlights";
 import { makeStyles } from "@fluentui/react-components";
 import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
@@ -185,7 +186,7 @@ function DeveloperShop({
                 <ItemIcon icon={row.icon} quality={row.quality} size={40} />
                 <div className={s.rowText}>
                   <span className={s.rowName} style={{ color: rankColor(row.quality) }}>{row.name}</span>
-                  <span className={s.rowDesc}>{row.description}</span>
+                  <span className={s.rowDesc}>{highlightDescription(row.description)}</span>
                 </div>
                 {/* DeveloperMarket.cs:73 —— 购买前响 Reward */}
                 <Button

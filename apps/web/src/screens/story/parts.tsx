@@ -1,6 +1,7 @@
 import { Button, makeStyles, mergeClasses } from "@fluentui/react-components";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { AssetImage, CommandSkin } from "../../ui";
+import { highlightDescription } from "../../ui/textHighlights";
 import { itemArt, parseScene, rankColor } from "./scene";
 
 /**
@@ -15,10 +16,11 @@ export type { SceneRun } from "./scene";
 const useScene = makeStyles({
   /** Market.cs:77-78 CardText —— Margin 3,2 · TextWrapping Wrap。 */
   /** span + display:block：正文会放进 Button / span 里，div 会触发 React 的 DOM 嵌套告警。 */
-  root: { display: "block", margin: "2px 3px", whiteSpace: "pre-wrap", wordBreak: "break-word" },
+  root: { display: "block", margin: "2px 3px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "break-word" },
   /** Encounter.cs:107 Hyperlink：内联文字链接，不是控件（源码里也是 Run + Hyperlink，不是 Button）。 */
   ref: {
     display: "inline",
+    pointerEvents: "auto",
     padding: 0,
     margin: 0,
     border: "none",
@@ -27,6 +29,8 @@ const useScene = makeStyles({
     color: "inherit",
     textDecoration: "underline",
     cursor: "pointer",
+    ":hover": { backgroundColor: "color-mix(in oklab, currentColor 16%, transparent)", textShadow: "0 0 9px currentColor" },
+    ":focus-visible": { outline: "1px solid currentColor", outlineOffset: "2px" },
   },
 });
 
@@ -65,9 +69,9 @@ export function EventText({
                 {glyph}
               </span>
             ))
-          : run.text;
+          : run.color || run.ref ? run.text : highlightDescription(run.text);
         const color = run.color ? { color: run.color } : undefined;
-        if (!run.ref) {
+        if (!run.ref || !onRef) {
           return (
             <Fragment key={i}>
               <span style={color}>{body}</span>
@@ -81,8 +85,12 @@ export function EventText({
             key={i}
             type="button"
             className={s.ref}
-            style={{ background: "none", border: "none", padding: 0, font: "inherit", cursor: "pointer", textDecoration: "underline", ...color }}
-            onClick={() => onRef?.(key)}
+            style={{ border: "none", padding: 0, font: "inherit", ...color }}
+            title={`查看${run.text}详情`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onRef(key);
+            }}
           >
             {body}
           </button>

@@ -883,3 +883,25 @@ html[data-anim="off"] .ss-curtain {
     background-position: 0% 0;
   }
 }
+
+/* A single unsupported color-mix invalidates the entire layered background. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .ss-hud {
+    --_a-12: rgba(69, 194, 255, .12);
+    --_a-30: rgba(69, 194, 255, .30);
+    --_a-55: rgba(69, 194, 255, .55);
+  }
+  .ss-hud .ss-hud-btn--hero:not([data-disabled]) {
+    --mh-edge: var(--_a);
+    --mh-fill: var(--_a);
+    --mh-fill-image: linear-gradient(100deg, rgba(255,255,255,.20), transparent 46%, rgba(5,32,58,.25));
+  }
+  .ss-hud .ss-hud-btn--action:not([data-disabled]),
+  .ss-hud .ss-hud-btn--action:hover:not([data-disabled]) {
+    --mh-edge: var(--_a-55);
+    --mh-fill-image: linear-gradient(90deg, var(--_a-30), var(--_a-12), transparent);
+  }
+  .ss-hud .ss-hud-btn--danger:not([data-disabled]):not(:hover) {
+    --mh-fill: var(--mh-bg-1);
+  }
+}

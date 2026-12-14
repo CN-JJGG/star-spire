@@ -27,6 +27,50 @@ WEB = "apps/web/dist"
 AP = "runtime/Runtime/Archipelago"
 ASSETS = f"{AP}/slay_assets"
 PYTHON = "runtime/Runtime/Python/python.exe"
+STUKOV_EXPERIMENTS = f"{AP}/slay_stukov_experiments"
+FONT_SOURCE = "apps/web/src/fonts"
+WEB_FONTS = (
+    "SourceHanSansCN-Regular.otf",
+    "SourceHanSansCN-Bold.otf",
+    "Outfit-VariableFont_wght.ttf",
+)
+LOCAL_WEB_SOURCES = (
+    "apps/web/src/screens/facility/abathur.tsx",
+    "apps/web/src/ui/assembly.tsx", "apps/web/src/ui/assembly.css",
+    "apps/web/public/commander-stage/v1/abathur/scene.html",
+    "apps/web/public/commander-stage/v1/abathur/scene.js",
+    "apps/web/src/screens/facility/StukovLab.tsx",
+    "apps/web/src/screens/facility/StukovCultivation.tsx",
+    "apps/web/src/ui/OrbitPlanet.tsx",
+    "apps/web/src/ui/textHighlights.tsx",
+    "apps/web/src/styles/fonts.css",
+    *(f"{FONT_SOURCE}/{font}" for font in WEB_FONTS),
+)
+ABATHUR_BODIES = "roach hydralisk ravager mutalisk broodlord viper guardian devourer lurker leviathan brutalisk overlord drone swarmhost".split()
+ABATHUR_FILES = (
+    f"{AP}/slay_abathur.py", f"{AP}/slay_abathur_parts.py", f"{AP}/slay_assets/commanders/abathur_icon.png",
+    f"{AP}/slay_assets/commanders/abathur.png",
+    f"{ASSETS}/icons/btn-unit-zerg-brutalisk.png", f"{AP}/abathur_models/BrutaliskIcon.dds",
+    *(f"{AP}/abathur_models/{body}-{mode}.{ext}" for body in ABATHUR_BODIES
+      for mode in ("air", "land") for ext in ("json", "m3")),
+    *(f"{AP}/abathur_models/{body}.dds" for body in [*ABATHUR_BODIES, "hooks", "tusks"] if body != "roach"),
+)
+EXPERIMENT_RUNTIME_MODULES = (*ABATHUR_FILES, f"{AP}/slay_stukov_lab.py", f"{AP}/slay_trigger_messages.py")
+TACTICAL_FILES = (
+    f"{AP}/slay_nova_campaign.py", f"{AP}/slay_nova_clocks.py",
+    f"{AP}/slay_campaign_dialogue.py", f"{AP}/slay_campaign_zh.json",
+    f"{AP}/slay_native/CascLib.dll", f"{AP}/slay_native/CascLib-LICENSE.txt",
+    *(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "runtime/BattleUI/Imperial/Cards").glob("*.dds"))),
+    f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml",
+    f"{AP}/SpireSpearSupplies.galaxy",
+    f"{AP}/SpireZergSupplies.galaxy", f"{AP}/SpireZergSupplies.xml",
+    f"{AP}/SpireProtossSupplies.galaxy", f"{AP}/SpireProtossSupplies.xml",
+    f"{AP}/slay_tactical_supplies.py", f"{AP}/slay_tactical_supplies.json",
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2801, 2821) if index != 2813),
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2821, 2837)),
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2851, 2863)),
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in range(2871, 2880)),
+)
 STATE_PREFIXES = (
     "runtime/Config/", "runtime/Runs/", "runtime/Saves/", "runtime/Runtime/Logs/",
     f"{AP}/logs/", f"{AP}/SlayTheStarCraftPlayers/",
@@ -35,13 +79,23 @@ LICENSES = {
     "LICENSE": "LICENSE",
     "apps/host/Vendor/WebView2/LICENSE.txt": "licenses/WebView2-LICENSE.txt",
     "vendor/monohud/LICENSE": "licenses/monohud-LICENSE.txt",
+    f"{FONT_SOURCE}/SourceHanSans-OFL.txt": "licenses/SourceHanSans-OFL.txt",
+    f"{FONT_SOURCE}/Outfit-OFL.txt": "licenses/Outfit-OFL.txt",
 }
 REQUIRED = (
     EXE, "启动网页版.bat", "apps/host/Program.cs", "apps/web/src/App.tsx",
     f"{WEB}/index.html", f"{WEB}/VERSION.txt", "server/slay_web/__main__.py",
     "server/slay_web/fixtures/session.jsonl", PYTHON, "runtime/VERSION.txt",
     "runtime/session.py", "runtime/generate.py", "runtime/BattleUI/effects.py",
-    f"{AP}/Generate.py", f"{AP}/SlayTheStarCraft.py",
+    f"{AP}/Generate.py", f"{AP}/SlayTheStarCraft.py", *TACTICAL_FILES,
+    *EXPERIMENT_RUNTIME_MODULES, *LOCAL_WEB_SOURCES,
+    *(f"{WEB}/commander-stage/v1/Commanders/{name}" for name in (
+        "abathur.json", "abathur.materials.json", "abathur.skin.gz", "bake/model-ao-abathur.bin",
+        "portraits/abathur-avatar.webp", "portraits/abathur-bust.webp", "portraits/abathur-full.webp")),
+    *(f"{STUKOV_EXPERIMENTS}/{family}_grafts.json" for family in ("wild", "combat", "worker")),
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/LabProduction.xml",
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/GoliathGrafts.xml",
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/Scripts/SpireGraftCombatCallbacks.galaxy",
 )
 
 SMOKE = '''
@@ -55,22 +109,47 @@ sys.path.insert(1, str(server.parent / 'runtime'))
 from aiohttp.test_utils import TestClient, TestServer
 from slay_web.app import make_app
 from slay_web import layout, process
-import primal_chamber
+import primal_chamber, slay_stukov_lab, slay_abathur_parts
+import slay_nova_campaign, slay_nova_clocks
+assert len(slay_nova_campaign.HANDOFF) == 6
+assert slay_nova_campaign.ROSTER["Marine"][1] == "StalkerShakuras"
 
 assert layout.is_complete(layout.portable_root())
 for script in ('session.py', 'generate.py'):
     assert process.resolve_script(script)[1] == layout.portable_root() / script
+assert "goliath_mutalisk" in slay_stukov_lab.graft_recipes()
 
 async def main():
     async with TestClient(TestServer(make_app(True))) as client:
         paths = ['/', '/VERSION.txt', '/api/health', '/theme/Blizzard/mainmenustars.png',
-                 '/assets/commanders/raynor_icon.png', '/assets/wiki/index.html']
+                 '/assets/commanders/raynor_icon.png', '/assets/wiki/index.html',
+                 '/Runtime/Archipelago/slay_stukov_experiments/icons/btn-icon-infested-marine_zealot.png',
+                 '/Runtime/Archipelago/slay_stukov_heart/icons/infestedgoliathicon.png']
         preview = '/Runtime/Archipelago/slay_dehaka_preview/model-preview/'
+        paths.extend('/assets/icons/btn-unit-zerg-' + icon + '.png' for icon in
+                     'brutalisk overlord@scbw drone swarmhost zergling ultralisk'.split())
+        paths.extend('/commander-stage/v1/abathur/bodies/' + name + '.glb'
+                     for name in 'hydralisk ravager mutalisk broodlord viper guardian devourer lurker leviathan brutalisk overlord drone swarmhost claws optic hooks tusks'.split())
+        paths.extend('/assets/icons/btn-'+row['icon']+'.png' for row in slay_abathur_parts.PARTS.values())
+        commander = '/commander-stage/v1/Commanders/'
+        paths.extend(commander + name for name in ('abathur.skin.gz', 'abathur.materials.json', 'abathur.json', 'bake/model-ao-abathur.bin'))
+        paths.extend(commander + 'portraits/abathur-' + crop + '.webp' for crop in ('full', 'avatar', 'bust'))
+        import slay_abathur
+        table = json.loads((slay_abathur.MODELS / 'roach-land.json').read_bytes())
+        mounts = [key.replace(':', '-') for key in table['donors']]
+        paths.extend('/commander-stage/v1/abathur/bodies/part-'+name+'.glb' for name in mounts)
         paths.extend(preview + name + '.json' for name in ('asset-manifest', 'anatomy-map', 'external-organ-manifest'))
+        paths.extend('/commander-stage/v1/abathur/' + file for file in ('scene.html', 'scene.js', 'roach.glb', 'hydralisk.glb', 'mutalisk.glb'))
+        paths.extend(preview + 'assets/' + model + '.glb' for model in
+                     ('organ-brood_sac',))
+        async with client.get('/api/experiments/abathur') as response:
+            assert response.status == 200 and await response.json() == {"unlocked": False, "plan": None}
         paths.extend(sys.argv[2:])
         for path in paths:
             async with client.get(path) as response:
                 assert response.status == 200, (path, response.status)
+        async with client.get('/api/experiments/stukov') as response:
+            assert response.status == 200 and await response.json() == {"unlocked": False}
         async with client.get(preview + 'assets/glevig.glb') as response:
             assert response.status == 200 and response.content_type == 'model/gltf-binary'
             data = await response.read()
@@ -85,6 +164,8 @@ async def main():
              '/theme/Commanders/materials/sm_marine_emissive-emis1-0.png', 'image/webp'),
             ('/Theme/Blizzard/mainmenustars.png', '/theme/Blizzard/mainmenustars.png.webp', 'image/webp'),
             ('/Runtime/Archipelago/slay_assets/events/snake.png', '/assets/events/snake.png.webp', 'image/webp'),
+            ('/assets/events/war3_btnhornofcenarius.png',
+             '/assets/events/war3_btnhornofcenarius.png.webp', 'image/webp'),
             ('/audio/terran.mp3', '/theme/Music/terran.mp3', 'audio/mpeg'),
             ('/assets/wiki/assets/icons/btn-unit-terran-battlecruiser.png',
              '/assets/icons/btn-unit-terran-battlecruiser.png', 'image/png'),
@@ -119,21 +200,25 @@ def runtime_file(path: str) -> bool:
     )
 
 
-def tracked_files(root: Path, *paths: str) -> list[str]:
-    raw = subprocess.check_output(["git", "ls-files", "-z", "--", *paths], cwd=root)
+def tracked_files(root: Path, *paths: str, include_local: bool = False) -> list[str]:
+    flags = ["--cached", "--others", "--exclude-standard"] if include_local else []
+    raw = subprocess.check_output(["git", "ls-files", "-z", *flags, "--", *paths], cwd=root)
     return sorted({path for path in raw.decode("utf-8").split("\0") if path})
 
 
 def copy_sources(stage: Path) -> None:
     paths = tracked_files(ROOT, "apps", "server", "scripts", "docs", ".github", ".gitignore",
                           "AGENTS.md", "SOURCE-GUIDE.md", "README.md", "build-launcher.cmd")
-    for path in paths:
+    font_licenses = (path for path in LICENSES if path.startswith(f"{FONT_SOURCE}/"))
+    for path in sorted({*paths, *LOCAL_WEB_SOURCES, *font_licenses}):
+        if path.startswith(("apps/web/public/assets/", "apps/web/public/theme/")):
+            continue
         if path.startswith(("apps/web/public/audio/", "apps/web/public/commander-stage/")):
             # 大体积资源已有 dist 副本，源目录保留脚本及页面。
             if Path(path).suffix.lower() not in {".js", ".mjs", ".html", ".css"}:
                 continue
         copy(ROOT / path, stage / path)
-    for name in ("package-release.py", "compress-release-models.mjs"):
+    for name in ("package-release.py", "compress-release-models.mjs", "audit_nova_maps.py"):
         copy(ROOT / "scripts" / name, stage / "scripts" / name)
     copy(ROOT / "启动网页版.bat", stage / "启动网页版.bat")
     monohud = ROOT / "vendor/monohud"
@@ -149,11 +234,10 @@ def copy(source: Path, target: Path) -> None:
 
 
 def build(work: Path) -> Path:
-    pnpm = shutil.which("pnpm")
-    if not pnpm:
-        raise ValueError("找不到 pnpm，请先安装前端构建依赖")
+    if not shutil.which("npm.cmd"):
+        raise ValueError("找不到 npm，请先安装 Node.js 和前端构建依赖")
     print("构建 Web 前端与 Windows x64 启动器", flush=True)
-    subprocess.run([pnpm, "-C", "apps/web", "build"], cwd=ROOT, check=True)
+    subprocess.run(["cmd.exe", "/d", "/c", "npm.cmd", "run", "build"], cwd=ROOT / "apps/web", check=True)
     publish = work / "publish"
     subprocess.run([
         "dotnet", "publish", "apps/host/Launcher.csproj", "-c", "Release", "-r", "win-x64",
@@ -322,7 +406,8 @@ def compress_release(stage: Path, work: Path) -> None:
 
 def stage_release(stage: Path, launcher: Path) -> None:
     print("复制运行时、HTTP 服务和前端产物", flush=True)
-    for path in tracked_files(ROOT, "runtime"):
+    experiment_files = tracked_files(ROOT, STUKOV_EXPERIMENTS, include_local=True)
+    for path in sorted({*tracked_files(ROOT, "runtime"), *TACTICAL_FILES, *EXPERIMENT_RUNTIME_MODULES, *experiment_files}):
         if runtime_file(path):
             copy(ROOT / path, stage / path)
     copy_sources(stage)
@@ -335,22 +420,38 @@ def stage_release(stage: Path, launcher: Path) -> None:
     for folder in ("static", "audio", "commander-stage"):
         shutil.copytree(dist / folder, stage / WEB / folder)
     theme = stage / "runtime/Theme"
-    deduplicate_dist(stage / WEB, theme, "commander-stage", "v1/Commanders", "Commanders")
-    deduplicate_dist(stage / WEB, theme, "audio", "", "Music")
-    deduplicate_wiki(stage / ASSETS)
     for path in REQUIRED:
         if not (stage / path).is_file():
             raise ValueError(f"发行物缺少 {path}")
+    # Check built assets before duplicate files are replaced by Theme aliases.
+    deduplicate_dist(stage / WEB, theme, "commander-stage", "v1/Commanders", "Commanders")
+    deduplicate_dist(stage / WEB, theme, "audio", "", "Music")
+    deduplicate_wiki(stage / ASSETS)
     if (stage / WEB / "VERSION.txt").read_text("utf-8-sig").strip() != (
         stage / "runtime/VERSION.txt"
     ).read_text("utf-8-sig").strip():
         raise ValueError("前端和运行时版本不一致，请同步 VERSION.txt 后重新构建前端")
 
 
+def built_fonts(dist: Path) -> list[Path]:
+    html = (dist / "index.html").read_text(encoding="utf-8")
+    styles = re.findall(r"/static/[\w.-]+\.css", html)
+    css = "\n".join((dist / path.lstrip("/")).read_text(encoding="utf-8") for path in styles)
+    assets = {Path(path.lstrip("/")) for path in re.findall(r"/static/[\w.-]+\.(?:otf|ttf)", css)}
+    fonts = []
+    for source in map(Path, WEB_FONTS):
+        matches = [dist / asset for asset in assets
+                   if asset.stem.startswith(source.stem + "-") and asset.suffix == source.suffix]
+        if len(matches) != 1 or not matches[0].is_file():
+            raise ValueError(f"前端产物缺少字体 {source.name}，请重新构建前端")
+        fonts.extend(matches)
+    return fonts
+
+
 def verify(stage: Path) -> None:
     dist = stage / WEB
     files = [next((dist / "static").glob("index-*.js")), next((dist / "audio").glob("*.wav")),
-             dist / "commander-stage/v1/Commanders/stage.js"]
+             dist / "commander-stage/v1/Commanders/stage.js", *built_fonts(dist)]
     env = {key: value for key, value in os.environ.items() if key.upper() not in {
         "SLAY_PORTABLE_ROOT", "SLAY_DIST", "SLAY_PYTHON", "PYTHONPATH", "PYTHONHOME",
     }}

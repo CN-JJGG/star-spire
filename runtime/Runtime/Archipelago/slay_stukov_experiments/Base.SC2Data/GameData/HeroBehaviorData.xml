@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueController">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Period value="1.5"/>
+        <InitialEffect value="SpireExperiment_SEPlagueControllerInitialSet"/>
+        <PeriodicEffect value="SpireExperiment_SEPlagueSpreadSA"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueOfDiseaseDebuff">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="5"/>
+        <Modification>
+            <DamageDealtFraction index="Spell" value="-0.2"/>
+            <DamageDealtFraction index="Melee" value="-0.2"/>
+            <DamageDealtFraction index="Ranged" value="-0.2"/>
+            <DamageDealtFraction index="Splash" value="-0.2"/>
+            <DamageDealtFraction index="NoProc" value="-0.2"/>
+        </Modification>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueOfFrenzy">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Modification MoveSpeedMultiplier="1.4" AttackSpeedMultiplier="1.75" RangedWeaponRange="-1"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueOfMutationBuff">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <Modification MoveSpeedMinimum="0.1015" MoveSpeedBonus="-0.1015">
+            <LifeArmorBonus value="0.25"/>
+            <VitalRegenArray index="Life" value="0.2734"/>
+        </Modification>
+        <RemoveValidatorArray value="SpireExperiment_SETargetHasPlagueOfMutation"/>
+        <MaxStackCount value="100"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_Aspl@BuffSpiritLink">
+        <Name value="Name/SpireExperiment_Bspl"/>
+        <Alignment value="Positive"/>
+        <InfoIcon value="Assets\Textures\btn-upgrade-zerg-tissueassimilation.dds"/>
+        <BehaviorCategories index="Magic" value="1"/>
+        <BehaviorCategories index="CanSteal" value="1"/>
+        <EditorCategories value="Race:orc,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <FinalEffect value="SpireExperiment_Aspl@RemoveTracker"/>
+        <Modification>
+            <VitalRegenArray index="Life" value="3"/>
+        </Modification>
+        <DamageResponse>
+            <Handled value="SpireExperiment_Aspl@DistributeDamage"/>
+            <ModifyFraction value="0.25"/>
+            <ModifyMinimumDamage value="1"/>
+            <HandledValue value="Absorbed"/>
+            <ExcludeEffectArray value="SpireExperiment_War3_SpiritLinkDamage"/>
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SENegativeSpiritLink">
+        <Alignment value="Positive"/>
+        <InfoIcon value="Assets\Textures\btn-upgrade-zerg-tissueassimilation.dds"/>
+        <BehaviorCategories index="Magic" value="1"/>
+        <BehaviorCategories index="CanSteal" value="1"/>
+        <EditorCategories value="Race:orc,AbilityorEffectType:Units"/>
+        <Duration value="15"/>
+        <FinalEffect value="SpireExperiment_Aspl@RemoveTracker2"/>
+        <DamageResponse Handled="SpireExperiment_Aspl@DistributeDamage2" DamageValue="Original" HandledValue="Remaining">
+            <ExcludeEffectArray value="SpireExperiment_War3_SpiritLinkDamage2"/>
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorUnitTracker id="SpireExperiment_Aspl@Tracker">
+        <InfoIcon value="Assets\Textures\renee_war3_btntemp.dds"/>
+        <EditorCategories value="Race:Orc,AbilityorEffectType:Units"/>
+        <TrackingValidatorArray value="SpireExperiment_Aspl@HasBuffSpiritLink"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorUnitTracker>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueOfMutation">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <DamageResponse Handled="SpireExperiment_SEPlagueofMutationBuffAB">
+            <Kind index="NoProc" value="0"/>
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorUnitTracker id="SpireExperiment_Aspl@Tracker2">
+        <InfoIcon value="Assets\Textures\renee_war3_btntemp.dds"/>
+        <EditorCategories value="Race:Orc,AbilityorEffectType:Units"/>
+        <TrackingValidatorArray value="SpireExperiment_Aspl@HasBuffSpiritLink2"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorUnitTracker>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueCooldown">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="50"/>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_SEPlagueOfDisease">
+        <EditorCategories value="AbilityorEffectType:Units"/>
+        <Duration value="10"/>
+        <DamageResponse Handled="SpireExperiment_SEPlagueofDiseaseDebuffAB" Location="Attacker">
+            <Kind index="Spell" value="0"/>
+            <Kind index="NoProc" value="0"/>
+            <Chance value="1"/>
+        </DamageResponse>
+        <InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+</Catalog>

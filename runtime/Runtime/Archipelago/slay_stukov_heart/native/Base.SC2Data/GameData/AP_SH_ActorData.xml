@@ -4284,7 +4284,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition" />
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition" />
         <On Terms="ActorCreation" Send="Create AP_SH_PropsHost" />
-        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs SICivilianStructureLegs" />
+        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs AP_SH_SICivilianStructureLegs" />
         <On Terms="UnitBirth.AP_SH_InfestationSite" Target="_BaseLeg" Send="AnimGroupApply Burrow {} {} Instant" />
         <On Terms="UnitDeath.AP_SH_InfestationSite" Target="_BaseLeg" Send="ModelSwap AP_SH_InfestedSiegeTank_CrawlerDeath" />
         <On Terms="UnitDeath.AP_SH_InfestationSite" Target="_BaseLeg" Send="ModelSwap AP_SH_StukovBuildingCrawlerLegsDeath" />
@@ -24164,7 +24164,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition" />
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition" />
         <On Terms="ActorCreation" Send="Create AP_SH_PropsHost" />
-        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs SIBarracksLegs" />
+        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs AP_SH_SIBarracksLegs" />
         <On Terms="UnitBirth.AP_SH_SIBarracksFlying" Send="Create" />
         <On Terms="UnitBirth.AP_SH_SIBarracksFlying" Send="AliasRemove _CreepEngulfable" />
         <On Terms="UnitBirth.AP_SH_SIBarracksFlying" Send="CreepEngulfmentStopTransition" />
@@ -25412,7 +25412,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition" />
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition" />
         <On Terms="ActorCreation" Send="Create AP_SH_PropsHost" />
-        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs SICivilianStructureLegs" />
+        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs AP_SH_SICivilianStructureLegs" />
         <On Terms="UnitBirth.AP_SH_SICivilianStructureFlying" Send="Create" />
         <On Terms="UnitBirth.AP_SH_SICivilianStructureFlying" Send="AliasRemove _CreepEngulfable" />
         <On Terms="UnitBirth.AP_SH_SICivilianStructureFlying" Send="CreepEngulfmentStopTransition" />
@@ -26217,7 +26217,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition" />
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition" />
         <On Terms="ActorCreation" Send="Create AP_SH_PropsHost" />
-        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs SICommandCenterLegs" />
+        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs AP_SH_SICommandCenterLegs" />
         <On Terms="UnitBirth.AP_SH_SICommandCenterFlying" Send="Create" />
         <On Terms="UnitBirth.AP_SH_SICommandCenterFlying" Send="AliasRemove _CreepEngulfable" />
         <On Terms="UnitBirth.AP_SH_SICommandCenterFlying" Send="CreepEngulfmentStopTransition" />
@@ -26870,7 +26870,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition" />
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition" />
         <On Terms="ActorCreation" Send="Create AP_SH_PropsHost" />
-        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs SIFactoryLegs" />
+        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs AP_SH_SIFactoryLegs" />
         <On Terms="UnitBirth.AP_SH_SIFactoryFlying" Send="Create" />
         <On Terms="UnitBirth.AP_SH_SIFactoryFlying" Send="AliasRemove _CreepEngulfable" />
         <On Terms="UnitBirth.AP_SH_SIFactoryFlying" Send="CreepEngulfmentStopTransition" />
@@ -27904,7 +27904,7 @@
         <On Terms="UnitDeathCustomize; CreepEngulfs" Send="CreepEngulfmentStopTransition" />
         <On Terms="ActorCreation; CreepIntersects" Send="CreepEngulfmentStartTransition" />
         <On Terms="ActorCreation" Send="Create AP_SH_PropsHost" />
-        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs SIMissileTurretLegs" />
+        <On Terms="ActorCreation" Send="Create AP_SH_StukovBuildingCrawlerLegs AP_SH_SIMissileTurretLegs" />
         <On Terms="UnitBirth.AP_SH_SIMissileTurretFlying" Send="Create" />
         <On Terms="UnitBirth.AP_SH_SIMissileTurretFlying" Send="AliasRemove _CreepEngulfable" />
         <On Terms="UnitBirth.AP_SH_SIMissileTurretFlying" Send="CreepEngulfmentStopTransition" />
@@ -29622,7 +29622,7 @@
         <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="RefClear ::Host" />
         <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="RefSet ::Host _BaseLeg" />
         <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="RefSet ::HostForProps PropsHost" />
-        <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="HostSiteOpsSet ::Host SOpAttachLegs" />
+        <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="HostSiteOpsSet ::Host AP_SH_SOpAttachLegs" />
         <On Terms="Signal.*.HostResetUprooted" Send="RefSet ::HostForProps _Unit" />
         <On Terms="Signal.*.HostResetRooted" Send="RefSet ::HostForProps PropsHost" />
         <On Terms="Signal.*.HostResetRooted" Target="::Main" Send="RefSet ::HostForProps Implicit" />
@@ -29900,7 +29900,7 @@
         <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="RefClear ::Host" />
         <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="RefSet ::Host _BaseLeg" />
         <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="RefSet ::HostForProps PropsHost" />
-        <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="HostSiteOpsSet ::Host SOpAttachLegs" />
+        <On Terms="Signal.*.HostResetUprooted" Target="::Main" Send="HostSiteOpsSet ::Host AP_SH_SOpAttachLegs" />
         <On Terms="Signal.*.HostResetUprooted" Send="RefSet ::HostForProps _Unit" />
         <On Terms="ActorCreation" Send="AnimBracketStart Stand Birth Stand Death" />
         <On Terms="UnitDeath.AP_SH_StukovInfestedSiegeTankUprooted" Send="ModelSwap AP_SH_InfestedSiegeTank_CrawlerUnburrowedDeath" />

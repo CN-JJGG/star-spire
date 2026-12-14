@@ -4,14 +4,18 @@ import { api, type JourneySummary } from "../../session/http";
 import { AssetImage, curtain, HudButton, HudFrame, HudProvider, MenuLink, pub, type HudTone } from "../../ui";
 import { inWebViewShell, openExternal } from "../../ui";
 import { quitApplication } from "../../ui/external";
+import { WIKI_INDEX } from "../../ui/paths";
 import { showNotice } from "../../ui/notify";
 import { useAudio } from "../../audio";
 import { changelogText, loadChangelog, type ChangelogRow } from "./changelog";
 import { reportGap } from "../../diag";
 import { CREDITS } from "./credits";
 import { homeMetrics } from "./layout";
-import { useDisplay } from "../settings/display";
+import { gesture, useDisplay } from "../settings/display";
+import { openConsole } from "../console";
+import { overlay } from "../../ui/overlay";
 import { motion } from "../../ui/anim";
+import { OrbitPlanet } from "../../ui/OrbitPlanet";
 import "./home.css";
 
 /**
@@ -50,7 +54,8 @@ export default function HomeScreen() {
   const [page, setPage] = useState<Page>("home");
   const [english, setEnglish] = useState(false);
   const [language, setLanguage] = useState<Record<string, unknown>>({});
-  const effects = useDisplay().effects && motion.enabled;
+  const display = useDisplay();
+  const effects = display.effects && motion.enabled;
   const [changelog, setChangelog] = useState<ChangelogRow[] | null>(null);
   const [version, setVersion] = useState("");
   const [opacity, setOpacity] = useState(1);
@@ -149,14 +154,21 @@ export default function HomeScreen() {
   // HomeMenu.cs:39-41 —— Esc 只把子页退回主菜单
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || page === "home") return;
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.isComposing || overlay.size) return;
+      const key = gesture(event);
+      if (key === display.keys.console_hotkey) {
+        event.preventDefault();
+        openConsole();
+        return;
+      }
+      if ((key !== "escape" && key !== display.keys.menu_hotkey) || page === "home") return;
       event.preventDefault();
       setPage("home");
       focusMenu();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [page, focusMenu]);
+  }, [page, focusMenu, display.keys]);
 
   // HomeMenu.cs:110-111 —— SwitchPanel 先把说明滚回顶部
   useEffect(() => {
@@ -209,21 +221,6 @@ export default function HomeScreen() {
     },
     [language],
   );
-
-  // WikiWindow.cs:18-24 —— 找不到 Wiki/index.html 就提示，不白屏
-  const openWiki = useCallback(async () => {
-    try {
-      const wiki = `${import.meta.env.BASE_URL}wiki/index.html`;
-      const response = await fetch(wiki, { method: "HEAD" });
-      if (response.ok) {
-        openExternal(wiki);
-        return;
-      }
-    } catch {
-      // 落空走同一条提示
-    }
-    showNotice("未找到 Wiki/index.html 文件。", "资料库");
-  }, []);
 
   // BridgeWindow.xaml.cs:30-40 —— Landing 里的按钮：点击 Navigation、悬停 Hover
   const menu = (onClick: () => void) => ({
@@ -288,7 +285,7 @@ export default function HomeScreen() {
       tone: "row",
       zh: inWebViewShell() ? "在浏览器中打开资料库" : "在新标签页打开资料库",
       en: inWebViewShell() ? "Open wiki in browser" : "Open wiki in a new tab",
-      run: () => void openWiki(),
+      run: () => openExternal(WIKI_INDEX),
     },
     { key: "quit", tone: "danger", zh: "退出", en: "Exit", run: () => quitApplication(() => showNotice(
       local("此标签页无法由网页自动关闭，请使用浏览器的关闭标签页按钮。", "This tab cannot close itself. Close it using your browser."),
@@ -361,6 +358,9 @@ export default function HomeScreen() {
               path="theme/Blizzard/prologue-surface.jpg"
               style={{ width: "100%", height: "100%", filter: "brightness(0.42) saturate(0.85) contrast(1.06)" }}
             />
+            <div style={{ position: "absolute", inset: 0, filter: "brightness(0.42) saturate(0.85) contrast(1.06)" }}>
+              <OrbitPlanet path="theme/Blizzard/prologue-surface.jpg" animate={effects} fps={display.fps} />
+            </div>
             {/* 明暗交界（方向 .82,-.48,.57 换算成约 100° 的线性渐变） */}
             <div
               style={{

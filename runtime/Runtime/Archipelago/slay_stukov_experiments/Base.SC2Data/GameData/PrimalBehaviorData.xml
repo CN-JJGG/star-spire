@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+    <CBehaviorBuff id="SpireExperiment_PrimalForm">
+        <Duration value="15"/>
+        <Period value="1"/>
+        <DisplayDuration value="1" index="Self"/>
+        <InitialEffect value="SpireExperiment_PrimalAuraPulse"/>
+        <PeriodicEffect value="SpireExperiment_PrimalAuraPulse"/>
+        <InfoIcon value="Assets\Textures\SpireStukovExperiments\btn-hero-infested-primal_stukov.dds"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_PrimalDisease">
+        <Duration value="1.25"/>
+        <InfoIcon value="Assets\Textures\SpireStukovExperiments\btn-hero-infested-primal_stukov.dds"/>
+        <RemoveValidatorArray value="SpireExperiment_PrimalCasterActive"/>
+        <Modification>
+            <DamageDealtFraction value="0.1" index="Melee"/>
+            <DamageDealtFraction value="0.1" index="Ranged"/>
+            <DamageDealtFraction value="0.1" index="Splash"/>
+        </Modification>
+        <DamageResponse Location="Attacker" Handled="SpireExperiment_SEPlagueofDiseaseDebuffAB">
+            <Kind value="0" index="Spell"/>
+            <Kind value="0" index="NoProc"/>
+            <Chance value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_PrimalFrenzy">
+        <Duration value="1.25"/>
+        <InfoIcon value="Assets\Textures\SpireStukovExperiments\btn-hero-infested-primal_stukov.dds"/>
+        <RemoveValidatorArray value="SpireExperiment_PrimalCasterActive"/>
+        <Modification MoveSpeedMultiplier="1.25" AttackSpeedMultiplier="1.25"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireExperiment_PrimalMutation">
+        <Duration value="1.25"/>
+        <InfoIcon value="Assets\Textures\SpireStukovExperiments\btn-hero-infested-primal_stukov.dds"/>
+        <RemoveValidatorArray value="SpireExperiment_PrimalCasterActive"/>
+        <Modification>
+            <LifeArmorBonus value="2"/>
+            <VitalRegenArray value="4" index="Life"/>
+        </Modification>
+    </CBehaviorBuff>
+</Catalog>

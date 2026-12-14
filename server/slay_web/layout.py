@@ -67,11 +67,13 @@ def dist_dir() -> Path:
 
 
 def theme_dir() -> Path:
-    return portable_root() / "Theme"
+    public = REPO_ROOT / "apps" / "web" / "public" / "theme"
+    return public if public.is_dir() else portable_root() / "Theme"
 
 
 def assets_dir() -> Path:
-    return ap_dir() / "slay_assets"
+    public = REPO_ROOT / "apps" / "web" / "public" / "assets"
+    return public if public.is_dir() else ap_dir() / "slay_assets"
 
 
 def fixtures_dir() -> Path:
@@ -86,4 +88,5 @@ CONFIG_FILES = (
     # 选角页（CommanderLobby.cs:315 / CustomDifficulty.cs:25）写到这两个文件
     "desktop_profile",
     "desktop-difficulties",
+    "desktop-journey-defaults",
 )

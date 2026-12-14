@@ -1,0 +1,256 @@
+// Stable slot order matches combat_grafts.json and battle packet v8.
+const int c_spireCombatGraftHosts = 11;
+
+bool SpireCombatGraftPacketValid(string loadout) {
+    int host = 1;
+    int position;
+    int digit;
+    string token;
+    while (host <= c_spireCombatGraftHosts) {
+        position = 16 + host;
+        token = StringSub(loadout, position, position);
+        digit = StringToInt(token);
+        if (token != IntToString(digit) || digit < 0 ||
+            digit > StringToInt(StringSub("55455443443", host, host))) { return false; }
+        host += 1;
+    }
+    return true;
+}
+
+void SpireCombatGraftApply(int player, string loadout) {
+    if (StringSub(loadout, 17, 17) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarineBaneling", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineBaneling", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineBanelingBurrowed", true);
+    }
+    if (StringSub(loadout, 17, 17) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarineHydralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineHydralisk", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineHydraliskBurrowed", true);
+    }
+    if (StringSub(loadout, 17, 17) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarineQueen", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineQueen", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineQueenBurrowed", true);
+    }
+    if (StringSub(loadout, 17, 17) == "5") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarineAdept", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineAdept", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarineAdeptBurrowed", true);
+    }
+    if (StringSub(loadout, 18, 18) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarauderBaneling", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarauderBaneling", true);
+    }
+    if (StringSub(loadout, 18, 18) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarauderHydralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarauderHydralisk", true);
+    }
+    if (StringSub(loadout, 18, 18) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarauderQueen", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarauderQueen", true);
+    }
+    if (StringSub(loadout, 18, 18) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarauderZealot", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarauderZealot", true);
+    }
+    if (StringSub(loadout, 18, 18) == "5") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyMarauderAdept", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedMarauderAdept", true);
+    }
+    if (StringSub(loadout, 19, 19) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGhostMutalisk", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedBarracksTrain", 6), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedGhostMutalisk", true);
+    }
+    if (StringSub(loadout, 19, 19) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGhostRavager", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedBarracksTrain", 7), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedGhostRavager", true);
+    }
+    if (StringSub(loadout, 19, 19) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGhostHighTemplar", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedBarracksTrain", 15), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedGhostHighTemplar", true);
+    }
+    if (StringSub(loadout, 19, 19) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyGhostSentry", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedBarracksTrain", 16), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedGhostSentry", true);
+    }
+    if (StringSub(loadout, 20, 20) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyAberrationGhost", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAberrationGhost", true);
+    }
+    if (StringSub(loadout, 20, 20) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyAberrationCyclone", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAberrationCyclone", true);
+    }
+    if (StringSub(loadout, 20, 20) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyAberrationViking", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAberrationViking", true);
+    }
+    if (StringSub(loadout, 20, 20) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyAberrationMitoscarab", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAberrationMitoscarab", true);
+    }
+    if (StringSub(loadout, 20, 20) == "5") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyAberrationScantipede", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAberrationScantipede", true);
+    }
+    if (StringSub(loadout, 21, 21) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyHellbatBaneling", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 0), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedHellbatBaneling", true);
+    }
+    if (StringSub(loadout, 21, 21) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyHellbatHydralisk", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 1), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedHellbatHydralisk", true);
+    }
+    if (StringSub(loadout, 21, 21) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyHellbatQueen", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 2), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedHellbatQueen", true);
+    }
+    if (StringSub(loadout, 21, 21) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyHellbatAdept", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 9), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedHellbatAdept", true);
+    }
+    if (StringSub(loadout, 21, 21) == "5") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyHellbatZealot", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 10), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedHellbatZealot", true);
+    }
+    if (StringSub(loadout, 22, 22) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyCycloneMutalisk", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 3), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCycloneMutalisk", true);
+    }
+    if (StringSub(loadout, 22, 22) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyCycloneRavager", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 4), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCycloneRavager", true);
+    }
+    if (StringSub(loadout, 22, 22) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyCycloneSentry", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 11), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCycloneSentry", true);
+    }
+    if (StringSub(loadout, 22, 22) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyCycloneHighTemplar", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedFactoryTrain", 12), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedCycloneHighTemplar", true);
+    }
+    if (StringSub(loadout, 23, 23) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadySiegeTankInfestor", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankInfestor", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankInfestorSieged", true);
+    }
+    if (StringSub(loadout, 23, 23) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadySiegeTankPhoenix", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankPhoenix", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedSiegeTankPhoenixSieged", true);
+    }
+    if (StringSub(loadout, 24, 24) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyThorUltralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedThorUltralisk", true);
+    }
+    if (StringSub(loadout, 24, 24) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyThorBroodlord", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedThorBroodlord", true);
+    }
+    if (StringSub(loadout, 24, 24) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyThorArchon", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedThorArchon", true);
+    }
+    if (StringSub(loadout, 25, 25) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyFighterVikingMutalisk", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedStarportTrain", 0), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAssaultVikingMutalisk", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedFighterVikingMutalisk", true);
+    }
+    if (StringSub(loadout, 25, 25) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyFighterVikingRavager", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedStarportTrain", 1), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAssaultVikingRavager", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedFighterVikingRavager", true);
+    }
+    if (StringSub(loadout, 25, 25) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyFighterVikingHighTemplar", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedStarportTrain", 6), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAssaultVikingHighTemplar", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedFighterVikingHighTemplar", true);
+    }
+    if (StringSub(loadout, 25, 25) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyFighterVikingSentry", 1);
+        TechTreeAbilityAllow(player, AbilityCommand("SpireExperiment_SEInfestedStarportTrain", 7), true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedAssaultVikingSentry", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedFighterVikingSentry", true);
+    }
+    if (StringSub(loadout, 26, 26) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBansheeInfestor", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBansheeInfestor", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBansheeInfestorBurrowed", true);
+    }
+    if (StringSub(loadout, 26, 26) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBansheeSwarmHost", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBansheeSwarmHost", true);
+    }
+    if (StringSub(loadout, 26, 26) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBansheeImmortal", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBansheeImmortal", true);
+    }
+    if (StringSub(loadout, 26, 26) == "4") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBansheePhoenix", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBansheePhoenix", true);
+    }
+    if (StringSub(loadout, 27, 27) == "1") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBattlecruiserUltralisk", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBattlecruiserUltralisk", true);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBattlecruiserUltraliskLanded", true);
+    }
+    if (StringSub(loadout, 27, 27) == "2") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBattlecruiserBroodlord", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBattlecruiserBroodlord", true);
+    }
+    if (StringSub(loadout, 27, 27) == "3") {
+        libNtve_gf_SetUpgradeLevelForPlayer(player, "SpireExperiment_ReadyBattlecruiserArchon", 1);
+        TechTreeUnitAllow(player, "SpireExperiment_SEInfestedBattlecruiserArchon", true);
+    }
+}
+
+bool SpireCombatGraftIsUnit(string link) {
+    return link == "SpireExperiment_SEInfestedAberrationCyclone" || link == "SpireExperiment_SEInfestedAberrationGhost" ||
+        link == "SpireExperiment_SEInfestedAberrationMitoscarab" || link == "SpireExperiment_SEInfestedAberrationScantipede" ||
+        link == "SpireExperiment_SEInfestedAberrationViking" || link == "SpireExperiment_SEInfestedAssaultVikingHighTemplar" ||
+        link == "SpireExperiment_SEInfestedAssaultVikingMutalisk" || link == "SpireExperiment_SEInfestedAssaultVikingRavager" ||
+        link == "SpireExperiment_SEInfestedAssaultVikingSentry" || link == "SpireExperiment_SEInfestedBansheeImmortal" ||
+        link == "SpireExperiment_SEInfestedBansheeInfestor" || link == "SpireExperiment_SEInfestedBansheeInfestorBurrowed" ||
+        link == "SpireExperiment_SEInfestedBansheePhoenix" || link == "SpireExperiment_SEInfestedBansheeSwarmHost" ||
+        link == "SpireExperiment_SEInfestedBattlecruiserArchon" || link == "SpireExperiment_SEInfestedBattlecruiserBroodlord" ||
+        link == "SpireExperiment_SEInfestedBattlecruiserUltralisk" || link == "SpireExperiment_SEInfestedBattlecruiserUltraliskLanded" ||
+        link == "SpireExperiment_SEInfestedCycloneHighTemplar" || link == "SpireExperiment_SEInfestedCycloneMutalisk" ||
+        link == "SpireExperiment_SEInfestedCycloneRavager" || link == "SpireExperiment_SEInfestedCycloneSentry" ||
+        link == "SpireExperiment_SEInfestedFighterVikingHighTemplar" || link == "SpireExperiment_SEInfestedFighterVikingMutalisk" ||
+        link == "SpireExperiment_SEInfestedFighterVikingRavager" || link == "SpireExperiment_SEInfestedFighterVikingSentry" ||
+        link == "SpireExperiment_SEInfestedGhostHighTemplar" || link == "SpireExperiment_SEInfestedGhostMutalisk" ||
+        link == "SpireExperiment_SEInfestedGhostRavager" || link == "SpireExperiment_SEInfestedGhostSentry" ||
+        link == "SpireExperiment_SEInfestedHellbatAdept" || link == "SpireExperiment_SEInfestedHellbatBaneling" ||
+        link == "SpireExperiment_SEInfestedHellbatHydralisk" || link == "SpireExperiment_SEInfestedHellbatQueen" ||
+        link == "SpireExperiment_SEInfestedHellbatZealot" || link == "SpireExperiment_SEInfestedMarauderAdept" ||
+        link == "SpireExperiment_SEInfestedMarauderBaneling" || link == "SpireExperiment_SEInfestedMarauderHydralisk" ||
+        link == "SpireExperiment_SEInfestedMarauderQueen" || link == "SpireExperiment_SEInfestedMarauderZealot" ||
+        link == "SpireExperiment_SEInfestedMarineAdept" || link == "SpireExperiment_SEInfestedMarineAdeptBurrowed" ||
+        link == "SpireExperiment_SEInfestedMarineBaneling" || link == "SpireExperiment_SEInfestedMarineBanelingBurrowed" ||
+        link == "SpireExperiment_SEInfestedMarineHydralisk" || link == "SpireExperiment_SEInfestedMarineHydraliskBurrowed" ||
+        link == "SpireExperiment_SEInfestedMarineQueen" || link == "SpireExperiment_SEInfestedMarineQueenBurrowed" ||
+        link == "SpireExperiment_SEInfestedMarineZealot" || link == "SpireExperiment_SEInfestedMarineZealotBurrowed" ||
+        link == "SpireExperiment_SEInfestedSiegeTankImmortal" || link == "SpireExperiment_SEInfestedSiegeTankImmortalSieged" ||
+        link == "SpireExperiment_SEInfestedSiegeTankInfestor" || link == "SpireExperiment_SEInfestedSiegeTankInfestorSieged" ||
+        link == "SpireExperiment_SEInfestedSiegeTankPhoenix" || link == "SpireExperiment_SEInfestedSiegeTankPhoenixSieged" ||
+        link == "SpireExperiment_SEInfestedSiegeTankSwarmHost" || link == "SpireExperiment_SEInfestedSiegeTankSwarmHostSieged" ||
+        link == "SpireExperiment_SEInfestedThorArchon" || link == "SpireExperiment_SEInfestedThorBroodlord" ||
+        link == "SpireExperiment_SEInfestedThorUltralisk";
+}

@@ -37,18 +37,18 @@ export function RouteNode({
     <StarNode
       icon={icon}
       title={title}
-      faction={faction}
+      faction={node.playerRace ?? faction}
       state={node.state}
       preview={node.preview}
       boss={node.boss}
       risk={node.risk}
-      hint={node.name + " · " + status}
+      hint={`${node.name} · ${status}`}
       disabled={!enabled}
       onFocus={() => onInspect(node.id)}
       onBlur={() => onInspect(null)}
       onClick={() => onActivate(node.id)}
       /** RouteNode.cs:125 —— AutomationProperties.Name 只到「名字，状态」；后面的「、……」让量尺寸的探针能认出来 */
-      aria-label={node.name + "，" + status + "、节点"}
+      aria-label={`${node.name}，${status}，节点`}
     />
   );
 }

@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Catalog>
+    <CActorUnit id="SpireExperiment_SESupplyDepot" parent="TerranBuilding" unitName="SpireExperiment_SESupplyDepot">
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SESupplyDepotLowered" Send="AnimGroupRemove Unburrow"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SESupplyDepotLowered" Send="AnimGroupApply Burrow Burrow Stand,Burrow ClosingFull"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepot" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepotLowered" Send="Create"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepotLowered" Send="AnimGroupRemove Burrow"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepotLowered" Send="AnimGroupApply Unburrow Stand,Unburrow Stand,Unburrow Instant"/>
+        <On Terms="Abil.SpireExperiment_SESupplyNetworkDeepTunnel.SourceCastStart" Send="AnimPlay Tunnel Burrow,A,Superior"/>
+        <On Terms="Abil.SpireExperiment_SESupplyNetworkDeepTunnel.SourceCastStop" Send="AnimPlay Tunnel Unburrow,A,Superior"/>
+        <CreepHeightClass value="Small"/>
+        <DeathArray index="Normal" ModelLink="SupplyDepotDeath" SoundLink="SupplyDepot_Explode"/>
+        <DeathArray index="UnderConstruction" ModelLink="TerranBuildingDeath" SoundLink="SupplyDepot_Explode"/>
+        <PlacementModel value="SupplyDepotPlacement"/>
+        <PlacementSound value="Terran_BuildingPlacementSmall"/>
+        <PortraitModel value="AP_SH_SupplyDepotPortrait"/>
+        <BarOffset value="70"/>
+        <BarWidth value="80"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-SupplyDepot-Raised.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-building-terran-supplydepot.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-buildingarmor.dds"/>
+        <NameOffset value="40"/>
+        <SoundArray index="Construction" value="Terran_ConstructionWhat"/>
+        <UnitFlags index="ShowBlobShadow" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-building-terran-supplydepot.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-SupplyDepot-Raised.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SESupplyNetworkDepot"/>
+    </CActorUnit>
+    <CActorUnit id="SpireExperiment_SESupplyDepotLowered" parent="TerranBuilding" unitName="SpireExperiment_SESupplyDepotLowered">
+        <On Terms="UnitBirth.SpireExperiment_SESupplyDepotLowered" Send="AnimGroupApply Burrow Burrow Stand,Burrow ClosingFull"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SESupplyDepot" Send="AnimGroupRemove Burrow"/>
+        <On Terms="AbilMorph.*.Start; MorphTo SpireExperiment_SESupplyDepot" Send="AnimGroupApply Unburrow Unburrow Stand ClosingFull"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepotLowered" Send="Destroy"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepot" Send="Create"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepot" Send="AnimGroupRemove Unburrow"/>
+        <On Terms="AbilMorph.*.Finish; MorphFrom SpireExperiment_SESupplyDepot" Send="AnimGroupApply Burrow Stand,Burrow Stand,Burrow Instant"/>
+        <On Terms="Abil.SupplyDrop.TargetApproachStart" Send="$Spell"/>
+        <On Terms="Abil.SpireExperiment_SESupplyNetworkDeepTunnel.SourceCastStart" Send="AnimPlay Tunnel Burrow,B,Superior"/>
+        <On Terms="Abil.SpireExperiment_SESupplyNetworkDeepTunnel.SourceCastStop" Send="AnimPlay Tunnel Unburrow,B,Superior"/>
+        <CreepHeightClass value="Tiny"/>
+        <DeathArray index="Normal" ModelLink="SupplyDepotLoweredDeath" SoundLink="SupplyDepot_Explode"/>
+        <PlacementModel value="SupplyDepotPlacement"/>
+        <PlacementSound value="Terran_BuildingPlacementSmall"/>
+        <PortraitModel value="AP_SH_SupplyDepotPortrait"/>
+        <BarOffset value="70"/>
+        <BarWidth value="80"/>
+        <ErrorArray Error="CantBuildLocationInvalid" Text="e_cmdCantRaise" Sound="UI_GenericError"/>
+        <ErrorArray Error="CantFindPlacementLocation" Text="e_cmdCantRaise" Sound="UI_GenericError"/>
+        <ErrorArray Error="CantBuildOnThat" Text="e_cmdCantRaise" Sound="UI_GenericError"/>
+        <GroupIcon>
+            <Image value="Assets\Textures\Wireframe-Terran-SupplyDepot-Lowered.dds"/>
+        </GroupIcon>
+        <HeroIcon value="Assets\Textures\btn-building-terran-supplydepotlowered.dds"/>
+        <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-buildingarmor.dds"/>
+        <SoundArray index="Ready" value="SupplyDepot_Ready"/>
+        <SoundArray index="Help" value="SupplyDepotHelp"/>
+        <SoundArray index="What" value="SupplyDepot_What"/>
+        <SoundArray index="Yes" value="SupplyDepotYes"/>
+        <SoundArray index="Attack" value="SupplyDepotYes"/>
+        <SoundArray index="Pissed" value="SupplyDepotPissed"/>
+        <UnitFlags index="ShowBlobShadow" value="0"/>
+        <UnitIcon value="Assets\Textures\btn-building-terran-supplydepotlowered.dds"/>
+        <Wireframe>
+            <Image value="Assets\Textures\Wireframe-Terran-SupplyDepot-Lowered.dds"/>
+        </Wireframe>
+        <Model value="SpireExperiment_SESupplyNetworkDepotLowered"/>
+    </CActorUnit>
+    <CActorSplat id="SpireExperiment_SESupplyNetworkDeepTunnelSplatStart" parent="BurrowedSplatBase">
+        <On Terms="Abil.SpireExperiment_SESupplyNetworkDeepTunnel.SourceCastStart" Send="Create"/>
+        <On Terms="ActorCreation" Send="RefClear ::Host"/>
+        <On Terms="ActorCreation" Send="TimerSet 4.000000,2.000000 DelayDestroy"/>
+        <On Terms="TimerExpired; TimerName DelayDestroy" Send="Destroy"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary SOpShadow"/>
+        <Scale value="2.000000"/>
+    </CActorSplat>
+    <CActorSplat id="SpireExperiment_SESupplyNetworkDeepTunnelSplatFinish" parent="BurrowedSplatBase">
+        <On Terms="Effect.SpireExperiment_SESupplyNetworkDeepTunnel.Stop" Send="Create"/>
+        <On Terms="ActorCreation" Send="RefClear ::Host"/>
+        <On Terms="ActorCreation" Send="TimerSet 4.000000,2.000000 DelayDestroy"/>
+        <On Terms="TimerExpired; TimerName DelayDestroy" Send="Destroy"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary SOpShadow"/>
+        <Scale value="2.000000"/>
+    </CActorSplat>
+    <CActorRange id="SpireExperiment_SupplyTunnelRange" parent="RangeAbil" abil="SpireExperiment_SESupplyNetworkDeepTunnel"/>
+    <CActorSound id="SpireExperiment_SupplyTunnelSound" parent="SoundOneShot">
+        <Sound value="Zerg_BurrowLarge"/>
+        <On Terms="Abil.SpireExperiment_SESupplyNetworkDeepTunnel.SourceCastStart" Send="Create"/>
+    </CActorSound>
+    <CActorModel id="SpireExperiment_SELivingSiegeDebuff" parent="ModelAnimationStyleContinuous">
+        <On Terms="ActorCreation" Send="AnimBracketStart GL_BSD GLbirth GLstand GLdeath"/>
+        <On Terms="Behavior.SpireExperiment_SELivingSiegeDebuff.On" Send="Create"/>
+        <On Terms="ActorCreation" Send="AnimBracketStart $BSD"/>
+        <On Terms="Behavior.SpireExperiment_SELivingSiegeDebuff.Off" Send="AnimBracketStop BSD"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOverhead"/>
+        <Model value="MindBlastStun2"/>
+    </CActorModel>
+    <CActorSound id="SpireExperiment_SupplyNetworkLoadSound" parent="SoundOneShot">
+        <Sound value="NydusWorm_Load"/>
+        <On Terms="AbilTransport.SpireExperiment_SESupplyNetworkTransport.TransportLoad" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary"/>
+    </CActorSound>
+    <CActorSound id="SpireExperiment_SupplyNetworkUnloadSound" parent="SoundOneShot">
+        <Sound value="NydusWorm_Unload"/>
+        <On Terms="AbilTransport.SpireExperiment_SESupplyNetworkTransport.TransportUnload" Send="Create"/>
+        <Host Subject="_Selectable"/>
+        <HostSiteOps Ops="SOpAttachOriginStationary"/>
+    </CActorSound>
+</Catalog>

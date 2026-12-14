@@ -218,6 +218,7 @@ def sync(s,c):
         # Shop quotes also synchronize rewards. Only a settlement changes their inputs.
         with persist_batch(s,c,invalidate_on_exit=False):
             changed=False
+            piggy_bank_updated=False
             try:
                 if __import__('slay_mengsk_statecraft').sync_progression(s,c,persist=False):
                     changed=True
@@ -280,10 +281,10 @@ def sync(s,c):
                         d['piggy_bank_stacks']=int(d.get('piggy_bank_stacks',0))+(len(chosen)-last_len)
                     d['piggy_bank_last_path_len']=len(chosen)
                     d['piggy_bank_last_spent']=cur_spent
-                    changed=True
+                    piggy_bank_updated=True
                 elif cur_spent!=last_spent:
                     d['piggy_bank_last_spent']=cur_spent
-                    changed=True
+                    piggy_bank_updated=True
             if owned(s,c,'rusty_pocket_watch'):
                 seen=d.setdefault('battle_seen',{}).setdefault('rusty_pocket_watch',list(battles))
                 prev_uses=set(d.setdefault('rusty_watch_seen_serials',sorted(s._potion_bank_uses(c))))
@@ -399,7 +400,9 @@ def sync(s,c):
                                 records(s,c).setdefault('battle_supplies',{'claimed':[],'offers':{}}).setdefault('stored_potions',{})[f'{mid}:statue']=effect
                             d.setdefault('statue_rewards',{})[str(mid)]=effect
             if changed:
-                __import__('slay_adventure_shop').defer_reward_stock(s,c);s._persist_state(c)
+                __import__('slay_adventure_shop').defer_reward_stock(s,c)
+            if changed or piggy_bank_updated:
+                s._persist_state(c)
     finally:c._slay_expansion_sync=False
 
 def temporary(s,c,mid):

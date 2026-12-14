@@ -178,6 +178,7 @@ async def session(run, practice=False):
         from shop import Shop
         shop = Shop(rules,ctx)
         from facility import Facility
+        import slay_stukov_lab
         facility = Facility(rules,ctx)
         from rewards import RewardQueue
         rewards = RewardQueue(rules,ctx)
@@ -192,7 +193,7 @@ async def session(run, practice=False):
         from slay_free_select import catalog as battle_catalog, play_copy
         def load_battle_catalog():
             try:
-                return battle_catalog()
+                return battle_catalog(ctx.slay_config.get("developer_nova_campaign") is True)
             except (OSError, RuntimeError) as exc:
                 emit("notice",message=f"未能读取已安装的关卡：{exc}")
                 return []
@@ -205,6 +206,38 @@ async def session(run, practice=False):
         titles = expedition.act_titles(ctx.slay_config, gear.ACTS) if adventure else []
 
         from slay_performance import read_scope
+        from slay_mengsk_statecraft import credit_floor
+
+        last_wallet = None
+        last_support = None
+
+        def read_wallet():
+            return dict(credits=rules.credits(ctx), creditFloor=credit_floor(rules, ctx))
+
+        def gear_slots(data, key, prefix):
+            return [dict(name=gear.title(rules, prefix+item), icon=gear.catalog_entry(prefix+item).get("icon"),
+                         detail=gear.effect_description(rules, prefix+item),
+                         counter=relic_counter(rules, ctx, item) if key=="relics" else None)
+                    for item in data.get(key, [])]
+
+        def read_support(data, enabled):
+            return dict(support=gear_slots(data, "support", gear.POTION),
+                        unclaimed=len(stored(rules, ctx)) if data else 0, gearEnabled=enabled)
+
+        def publish_hud():
+            nonlocal last_wallet, last_support
+            if save_lock.locked() or pending(rules, ctx):
+                return
+            with read_scope(ctx):
+                wallet = read_wallet()
+                enabled = gear.enabled(ctx)
+                support = read_support(gear.gear(rules, ctx) if enabled else {}, enabled)
+            if wallet != last_wallet:
+                last_wallet = wallet
+                emit("wallet", **wallet)
+            if support != last_support:
+                last_support = support
+                emit("support", **support)
 
         @read_scope(ctx)
         def show_briefing(mid,preview=False):
@@ -217,12 +250,21 @@ async def session(run, practice=False):
             act = node.get("act") or 0
             sector = titles[act-1][1] if 1 <= act <= len(titles) else "任务航线"
             boss, risk = route_view.encounter_marks(rules, ctx, mid, node)
+            physical = launch_mission(ctx, mid)
+            completed = ctx.is_mission_completed(mid) or (ctx.finished_game and mid in ctx.final_mission_ids)
+            race_keys = slay_stukov_lab.enemy_races(ctx, mid, physical) if slay_stukov_lab.enabled(ctx) else ()
+            enemy_races = [slay_stukov_lab.RACES[race] for race in race_keys]
+            sample_count = slay_stukov_lab.sample_count(rules, ctx, mid) if enemy_races and not completed else 0
+            research_progress = (slay_stukov_lab.protoss_research_progress(rules, ctx)
+                                 if "protoss" in race_keys and not completed else None)
             emit("briefing",preview=preview,mission=mid,title=model["name"],english=info.get_short_name(),world=info.mission_name,
                  canSkip=not preview and ctx.slay_config.get("developer_skip_battles") is True and mid in rules.current_frontier(ctx),
                  floorToken=rules.state(ctx).get("endless",{}).get("floor",-1),
-                 race=tr(launch_mission(ctx,mid).race.name.title()),sector=sector,
+                 race=tr(physical.race.name.title()),sector=sector,
+                 enemyRaces=enemy_races, sampleRewards=[f"{race}原始样本 ×{sample_count}" for race in enemy_races] if sample_count else [],
+                 protossResearchReward=research_progress is not None, protossResearchProgress=research_progress,
                  floor=node.get("act_floor",node.get("layer",0)),difficulty=node.get("mission_difficulty",""),
-                 kind="已通关 · 试玩" if free_select and ctx.is_mission_completed(mid) else "首领战斗" if boss else "高危战斗" if risk else "普通战斗",
+                 kind="已通关 · 试玩" if free_select and completed else "首领战斗" if boss else "高危战斗" if risk else "普通战斗",
                  reward=node.get("credit_reward",0),**{key:model[key] for key in ("credits","factors","equipment","events","checkpoints")})
 
         def running():
@@ -344,6 +386,7 @@ async def session(run, practice=False):
                 if save_requested.is_set() or running() or last_failure or pending(rules, ctx):
                     save_requested.clear()
                     await autosave()
+                publish_hud()
 
         async def supervise_ap():
             attempts = 0
@@ -437,6 +480,7 @@ async def session(run, practice=False):
                  layout="cards",unit=False,options=options,navigation=navigation,command="choose")
 
         def report_snapshot():
+            nonlocal last_wallet, last_support
             missions = []
             nodes = rules.nodes(ctx)
             for mid in rules.current_frontier(ctx):
@@ -460,29 +504,33 @@ async def session(run, practice=False):
             if adventure and (view_act is None or not 1<=view_act<=len(titles) or view_act>act and not can_preview):
                 view_act=act
             chart=route_view.chart_snapshot(rules,ctx,nodes,{m["id"] for m in missions},tr,view_act)
-            gear_data = gear.gear(rules, ctx) if gear.enabled(ctx) else {}
-            def slots(key, prefix):
-                return [dict(name=gear.title(rules, prefix+item), icon=gear.catalog_entry(prefix+item).get("icon"),
-                             detail=gear.effect_description(rules,prefix+item),counter=relic_counter(rules,ctx,item) if key=="relics" else None)
-                        for item in gear_data.get(key, [])]
+            gear_enabled = gear.enabled(ctx)
+            gear_data = gear.gear(rules, ctx) if gear_enabled else {}
             ms_mod = __import__("slay_mengsk_statecraft")
             ms_snap = ms_mod.ui_snapshot(rules, ctx) if ms_mod.enabled(ctx) else None
-            emit("route", commander=facility.commander, running=running(), credits=rules.credits(ctx),
-                 creditFloor=ms_mod.credit_floor(rules, ctx),
+            last_wallet = read_wallet()
+            last_support = read_support(gear_data, gear_enabled)
+            emit("route", commander=facility.commander, running=running(), **last_wallet, **last_support,
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
+                 stukovLab=slay_stukov_lab.enabled(ctx),
+                 stukovAscensionPending=slay_stukov_lab.pending_ascensions(rules,ctx),
+                 stukovResearchPending=slay_stukov_lab.pending_protoss(rules,ctx),
                  missions=missions, chart=chart,
                  developerEvents=developer_catalog, developerBattles=free_battles,freeSelect=free_select,
                  race=(__import__("slay_commanders").definition(ctx) or {}).get("race") or (ctx.slay_config.get("races") or ["terran"])[0],mode=ctx.slay_config.get("game_mode",""),activeAct=act,viewAct=view_act,
                  sectors=[dict(id=i,name=pair[1],enabled=i<=act or can_preview) for i,pair in enumerate(titles,1)],
                  sector=titles[view_act-1][1] if titles and view_act else "",
-                 support=slots("support",gear.POTION),pending=slots("pending",gear.POTION),
-                 unclaimed=len(stored(rules,ctx)) if gear_data else 0,gearEnabled=gear.enabled(ctx),
+                 pending=gear_slots(gear_data, "pending", gear.POTION),
                  floor=current.get("act_floor",current.get("layer",0))+1,
-                 supplies=slots("potions",gear.POTION), relics=slots("relics",gear.RELIC),
+                 supplies=gear_slots(gear_data, "potions", gear.POTION), relics=gear_slots(gear_data, "relics", gear.RELIC),
                  capacity=gear_data.get("capacity",0), prepared=len(gear_data.get("pending",[])))
 
         report()
-        while line := await asyncio.to_thread(sys.stdin.readline):
+        while True:
+            publish_hud()
+            line = await asyncio.to_thread(sys.stdin.readline)
+            if not line:
+                break
             command = json.loads(line)
             action = command.get("action")
             if action == "set_free_select":
@@ -620,6 +668,24 @@ async def session(run, practice=False):
                     logging.exception("Mengsk statecraft UI")
                     emit("notice", message=f"帝国政务操作失败：{exc}")
                 continue
+            if action == "abathur_save":
+                if facility.commander != "abathur":
+                    continue
+                from slay_abathur import save_plan
+                problem = ""
+                try:
+                    if running() or battle_committed(rules, ctx):
+                        problem = _BATTLE_LOCK_NOTICE
+                    else:
+                        save_plan(rules, ctx, command["plan"], command.get("slot","2"))
+                except ValueError as exc:
+                    problem = str(exc)
+                except Exception:
+                    __import__("logging").exception("Abathur plan save")
+                    problem = "保存失败，原方案已保留。"
+                emit("facility", **facility.snapshot(), running=running() or battle_committed(rules, ctx),
+                     receipt=command.get("receipt"), problem=problem)
+                continue
             if action in ("facility","facility_buy","allocate"):
                 if facility.commander:
                     try:
@@ -662,6 +728,15 @@ async def session(run, practice=False):
                 emit("developer_shop",request=command.get("request"),**page)
                 continue
             if action in ("shop","buy","lock_tech","reroll_shop","shop_service"):
+                if pending(rules, ctx):
+                    emit("notice", message="胜利正在结算，请先领取战后奖励。")
+                    report()
+                    continue
+                if not running():
+                    offer = rewards.snapshot()
+                    if offer:
+                        emit("choices", **offer)
+                        continue
                 initial_stock_pending = False
                 if action != "shop":
                     operation = {"buy":shop.buy,"lock_tech":shop.lock,"reroll_shop":shop.refresh,"shop_service":shop.service}[action]
