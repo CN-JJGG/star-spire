@@ -2,7 +2,7 @@ import { highlightDescription } from "../../ui/textHighlights";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { StukovLabFrame } from "../../protocol/frames";
 import {
-  Button, Card, Chip, EmptyState, Grid, ItemIcon, Meter, Plate, SectionHeader, Stack, Stat, Tabs, TwoPane,
+  Button, Card, Chip, CommanderArt, EmptyState, Grid, ItemIcon, Meter, Plate, SectionHeader, Stack, Stat, Tabs, TwoPane,
 } from "../../ui/commander";
 import { Switch } from "../../ui/monohud";
 import { StukovCultivation } from "./StukovCultivation";
@@ -87,27 +87,31 @@ function Ascension({ hero, running, onAction }: Pick<Props, "running" | "onActio
   const next = hero.stages[hero.tier]?.level ?? hero.primal?.level;
   return (
     <Stack>
-      <Plate tone="raised">
+      <Plate tone="raised" className="sk-asc-panel">
         <SectionHeader title="病毒飞升" right={`${hero.level} / ${hero.levelCap} 级`}
           sub={next && next > hero.level ? `距下次解锁 ${next - hero.level} 级` : undefined} />
         <Meter label="斯托科夫等级" value={hero.level} max={hero.levelCap} />
-        <div className="sk-genetics-milestones">
+        {/* 等级轨道：四个阶段节点，已达成的点亮，下一个换成金色 */}
+        <div className="sk-asc-track">
           {hero.stages.map((stage) => (
-            <Chip key={stage.level} tone={hero.level >= stage.level ? "ok" : undefined}>
-              {stage.level} 级 · {stage.name}
-            </Chip>
+            <div key={stage.level} className="sk-asc-node"
+              data-reached={hero.level >= stage.level ? "true" : undefined}
+              data-next={hero.level < stage.level && stage.level === next ? "true" : undefined}>
+              <b>{stage.level} 级</b>
+              <span>{stage.name}</span>
+            </div>
           ))}
         </div>
       </Plate>
       {active && (
-        <Stack>
+        <Stack className="sk-ascension-options">
           <SectionHeader title="飞升抉择" right={active.available ? "选择后增加 5 点突变容量" :
             active.options.some((option) => option.selected) ? "已选择" : `${active.level} 级解锁`} />
           <Tabs className="sk-lab-filter" ariaLabel="飞升等级" value={String(active.level)} onChange={setSelectedLevel} items={ascensions.map((stage) => ({
             key: String(stage.level),
             label: `${stage.level} 级${stage.available ? " · 待选择" : stage.options.some((option) => option.selected) ? " · 已选" : ""}`,
           }))} />
-          <Grid min={260}>
+          <Grid min={280} className="sk-grid-fill">
             {active.options.map((option) => (
               <Card key={option.id} tone="raised" selected={option.selected} className="sk-genetics-card" hoverSound={null}>
                 <div className="ck-card-head">
@@ -128,9 +132,9 @@ function Ascension({ hero, running, onAction }: Pick<Props, "running" | "onActio
         </Stack>
       )}
       <SectionHeader title="主修毒株" />
-      <Grid min={235}>
+      <Grid min={250} className="sk-grid-fill">
         {hero.plagues.map((plague) => (
-          <Card key={plague.id} tone="raised" selected={plague.selected} className="sk-genetics-card" hoverSound={null}>
+          <Card key={plague.id} tone="raised" selected={plague.selected} className="sk-genetics-card sk-plague-card" hoverSound={null}>
             <div className="ck-card-head">
               <ItemIcon icon={plague.icon ?? null} quality={1} />
               <span className="ck-card-title">{plague.name}</span>
@@ -177,13 +181,15 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
   const hosts = groupHosts.filter((host) => !availableOnly || host.ready)
     .sort((first, second) => Number(second.ready) - Number(first.ready));
   const host = hosts.find((entry) => entry.id === selected) ?? hosts[0];
+  const equipped = host?.options.find((option) => option.selected);
+  const hostLoad = host ? host.options.filter((option) => option.selected).reduce((sum, option) => sum + option.load, 0) / 2 : 0;
   const equippedBySample = new Map<string, Host[]>();
   for (const entry of frame.hosts) {
-    const equipped = entry.options.find((option) => option.selected);
-    if (!equipped) continue;
-    const holders = equippedBySample.get(equipped.sampleId) ?? [];
+    const equippedOption = entry.options.find((option) => option.selected);
+    if (!equippedOption) continue;
+    const holders = equippedBySample.get(equippedOption.sampleId) ?? [];
     holders.push(entry);
-    equippedBySample.set(equipped.sampleId, holders);
+    equippedBySample.set(equippedOption.sampleId, holders);
   }
   function openHost(entry: Host) {
     focusHost.current = true;
@@ -205,20 +211,34 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
 
   return (
     <Stack className="sk-genetics">
-      <Plate tone="raised" className="sk-genetics-summary">
-        <SectionHeader title="基因实验室" right={running ? "本关配置已锁定" : pending ? <span role="status">正在保存…</span> : undefined} />
-        <div className="sk-genetics-stats">
-          {frame.rawSamples.map((sample) => (
-            <Stat key={sample.id} label={sample.name} value={sample.count} tone="accent" />
-          ))}
-          <div className="sk-genetics-capacity">
-            {frame.freeGrafts ? (
-              <Stat label="开发者 · 自由嫁接" value="无限制" hint="不解锁宿主 · 独立保存" />
-            ) : <>
-            <Stat label="突变容量" value={`${frame.used / 2} / ${frame.capacity / 2}`} hint="科技 +1 · 飞升 +5" />
-            <Meter label="突变容量" value={frame.used / 2} max={frame.capacity / 2} />
-            </>}
+      {/* 页头摘要 HUD：斯托科夫立绘当氛围锚点 + 原始样本库存 + 突变容量 */}
+      <Plate tone="raised" className="sk-lab-hud">
+        <div className="sk-lab-hud-art">
+          <CommanderArt id="stukov" height="100%" bust />
+        </div>
+        <div className="sk-lab-hud-body">
+          <SectionHeader
+            title="实验室摘要"
+            sub="原始样本 · 突变容量"
+            right={running ? "本关配置已锁定" : pending ? <span role="status">正在保存…</span> : undefined}
+          />
+          <div className="sk-lab-hud-stats">
+            {frame.rawSamples.map((sample) => (
+              <Stat key={sample.id} label={sample.name} value={sample.count} tone="accent" />
+            ))}
           </div>
+        </div>
+        <div className="sk-lab-hud-cap">
+          {frame.freeGrafts ? (
+            <Stat label="开发者 · 自由嫁接" value="无限制" hint="不解锁宿主 · 独立保存" />
+          ) : <>
+            <div className="sk-research-track-head">
+              <span>突变容量</span>
+              <b>{frame.used / 2} / {frame.capacity / 2}</b>
+            </div>
+            <Meter label="突变容量" value={frame.used / 2} max={frame.capacity / 2} />
+            <span className="sk-lab-hud-note">科技 +1 · 飞升 +5</span>
+          </>}
         </div>
       </Plate>
       <Tabs className="sk-lab-navigation" ariaLabel="实验室功能" value={view} onChange={(tab) => { setSelectedSample(undefined); setView(tab); }} items={[
@@ -260,8 +280,20 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
             right={host ? (
               <section tabIndex={-1} ref={hostDetails} aria-label={host.name}>
                 <Stack>
-                  <SectionHeader title={host.name} right={`${host.options.length} 种嫁接`} />
-                  <Grid min={290}>
+                  {/* 当前宿主摘要条：选中宿主一眼能看清是谁、装了什么、占多少容量 */}
+                  <Plate className="sk-host-summary">
+                    <ItemIcon icon={host.icon ?? null} quality={1} size={42} />
+                    <div className="sk-host-summary-text">
+                      <strong>{host.name}</strong>
+                      <span>{equipped ? "已装配 " + equipped.name : "尚未装配嫁接"}</span>
+                    </div>
+                    <div className="sk-host-summary-chips">
+                      {frame.freeGrafts ? <Chip>自由嫁接</Chip> : <Chip tone="accent">容量 {hostLoad} / {frame.capacity / 2}</Chip>}
+                      <Chip tone={host.ready ? "ok" : undefined}>{host.ready ? "已拥有" : "尚未拥有"}</Chip>
+                    </div>
+                  </Plate>
+                  <SectionHeader title="嫁接方案" right={`${host.options.length} 种嫁接`} />
+                  <Grid min={290} className="sk-grid-fill">
                     {host.options.map((option) => (
                       <GraftCard freeGrafts={frame.freeGrafts} key={option.id} option={option} clear={host.clearToken}
                         occupiedBy={equippedBySample.get(option.sampleId) ?? []}
@@ -276,12 +308,20 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
       )}
       {view === "research" && (
         <Stack>
-          <SectionHeader title="星灵嫁接研究" right={research ? `${research.pending} 次待选择` : undefined}
-            sub="每赢下一场有星灵敌军的战斗，获得一次研究机会。可累计，按获得顺序逐次选择，直到全部解锁。" />
+          <SectionHeader title="星灵嫁接研究" right={research ? `${research.pending} 次待选择` : undefined} />
+          <span className="sk-lab-note">每赢下一场有星灵敌军的战斗，获得一次研究机会。可累计，按获得顺序逐次选择，直到全部解锁。</span>
           {researchProgress && (
-            <Plate tone="raised">
-              <Stat label={research ? "待领取研究" : "下次研究"} value={research ? `${research.pending} 次` : `${researchProgress.current} / ${researchProgress.required}`} />
-              <Meter label="星灵研究进度" value={researchProgress.current} max={researchProgress.required} />
+            <Plate tone="raised" className="sk-research-progress">
+              <Stat label={research ? "待领取研究" : "下次研究"}
+                value={research ? `${research.pending} 次` : `${researchProgress.current} / ${researchProgress.required}`}
+                tone={research ? "gold" : "accent"} />
+              <div className="sk-research-track">
+                <div className="sk-research-track-head">
+                  <span>星灵研究进度</span>
+                  <b>{researchProgress.current} / {researchProgress.required}</b>
+                </div>
+                <Meter label="星灵研究进度" value={researchProgress.current} max={researchProgress.required} />
+              </div>
             </Plate>
           )}
           {research ? (
@@ -293,6 +333,7 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
                     <div className="ck-card-head">
                       <ItemIcon icon={option.icon} quality={1} />
                       <span className="ck-card-title">{option.name}</span>
+                      <Chip tone="accent">{option.hosts.length} 个宿主</Chip>
                     </div>
                     <details className="sk-genetics-research">
                       <summary>查看 {recipes.length} 项嫁接效果</summary>

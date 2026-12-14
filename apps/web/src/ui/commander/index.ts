@@ -4,6 +4,9 @@
  */
 import "../../styles/commander.css";
 import "../../styles/commander-skins.css";
+// 斯托科夫的精工生化控件层：只在 [data-commander="stukov"][data-race="terran"] 下生效，
+// 必须排在 commander.css / commander-skins.css 之后（泰伦规则先铺底，这里覆盖）。
+import "../../styles/stukov-controls.css";
 
 export {
   BUST,

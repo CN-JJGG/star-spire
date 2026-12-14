@@ -1,0 +1,628 @@
+/*
+ * 斯托科夫 · 精工生化控件层
+ *
+ * 方向：深色精密仪表 + 生化实验室材质。
+ * 不用铺满控件的蒙版、雾气、噪点或随机裁剪；只用干净的渐变表面、细金属描边、
+ * 顶部高光、克制的薄荷绿交互强调和少量紫肉色材质点缀。
+ *
+ * 只在 [data-commander="stukov"][data-race="terran"] 下生效，
+ * 必须排在 commander.css / commander-skins.css 之后载入。
+ */
+
+.ck-scope[data-commander="stukov"][data-race="terran"] {
+  --ck-bg: #050a08;
+  --ck-surface: rgba(11, 21, 16, 0.9);
+  --ck-surface-2: rgba(16, 30, 23, 0.94);
+  --ck-surface-3: rgba(22, 39, 30, 0.97);
+  --ck-line: rgba(130, 160, 143, 0.24);
+  --ck-line-strong: rgba(158, 190, 172, 0.5);
+  --ck-fg: #e9f5ee;
+  --ck-fg-dim: #a8bfb3;
+  --ck-fg-mute: #7d9386;
+  --ck-radius: 4px;
+  --ck-radius-lg: 6px;
+  --ck-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  --ck-race-num: var(--ss-font-code);
+
+  /* 紫肉色材质点缀（页面层沿用这套令牌） */
+  --sk-bio: 201, 123, 140;
+  --sk-spore: 142, 82, 160;
+  --sk-bile: 238, 168, 180;
+  --sk-rust: 92, 38, 82;
+}
+
+/* ───── 卡片 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-card {
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background:
+    linear-gradient(90deg, rgba(var(--sk-bio), 0.6) 0 24px, transparent 24px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 26%),
+    var(--ck-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px rgba(0, 0, 0, 0.22);
+  transition: border-color 160ms var(--ck-ease), background 160ms var(--ck-ease), box-shadow 160ms var(--ck-ease), transform 160ms var(--ck-ease);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-card[data-tone="raised"] {
+  border-color: rgba(158, 190, 172, 0.34);
+  background:
+    linear-gradient(90deg, rgba(var(--sk-bio), 0.72) 0 28px, transparent 28px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%),
+    var(--ck-surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-card[data-tone="ghost"] {
+  background: rgba(8, 16, 12, 0.4);
+  border-style: dashed;
+  box-shadow: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-card[data-interactive="true"]:hover {
+  border-color: rgba(var(--ck-accent-rgb), 0.68);
+  background:
+    linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.68) 0 24px, transparent 24px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 30%),
+    var(--ck-surface-3);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 26px rgba(0, 0, 0, 0.36), 0 0 20px rgba(var(--ck-accent-rgb), 0.12);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-card[data-selected="true"] {
+  border-color: rgba(var(--ck-accent-rgb), 0.85);
+  background:
+    linear-gradient(90deg, var(--ck-accent) 0 24px, transparent 24px) 0 0 / 100% 2px no-repeat,
+    linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.14), rgba(var(--ck-accent-rgb), 0.03) 46%, transparent),
+    var(--ck-surface-2);
+  box-shadow: inset 3px 0 0 var(--ck-accent), inset 0 0 0 1px rgba(var(--ck-accent-rgb), 0.16), 0 0 22px rgba(var(--ck-accent-rgb), 0.14);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-card[data-disabled="true"] {
+  opacity: 0.58;
+  filter: saturate(0.72);
+  box-shadow: none;
+}
+
+/* ───── 切角面板 / 摘要板 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-plate {
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 22%),
+    linear-gradient(120deg, rgba(var(--sk-spore), 0.12), transparent 42%),
+    var(--ck-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.26);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-plate[data-tone="raised"] {
+  border-color: rgba(158, 190, 172, 0.36);
+  background:
+    linear-gradient(90deg, rgba(var(--sk-bio), 0.72) 0 24px, transparent 24px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 24%),
+    linear-gradient(122deg, rgba(var(--sk-spore), 0.16), transparent 44%),
+    var(--ck-surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px rgba(0, 0, 0, 0.34);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-plate[data-tone="ghost"] {
+  background: rgba(8, 16, 12, 0.38);
+  box-shadow: none;
+}
+
+/* ───── 按钮 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn {
+  border: 1px solid var(--ck-line-strong);
+  border-radius: 3px;
+  color: var(--ck-fg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 46%),
+    var(--ck-surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: border-color 140ms var(--ck-ease), background 140ms var(--ck-ease), color 140ms var(--ck-ease), transform 140ms var(--ck-ease), box-shadow 140ms var(--ck-ease);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn:hover:not(:disabled) {
+  border-color: rgba(var(--ck-accent-rgb), 0.7);
+  background:
+    linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.14), transparent 52%),
+    var(--ck-surface-3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 16px rgba(var(--ck-accent-rgb), 0.14);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn:focus-visible {
+  outline: 2px solid rgba(var(--ck-accent-rgb), 0.85);
+  outline-offset: 2px;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn:disabled {
+  border-color: var(--ck-line);
+  color: var(--ss-action-disabled-fg);
+  background: rgba(10, 18, 14, 0.6);
+  box-shadow: none;
+  opacity: 1;
+}
+/* 主按钮：干净的薄荷绿填充 + 深色字，带一层细高光 */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="primary"]:not(:disabled) {
+  border-color: rgba(160, 255, 226, 0.65);
+  color: #052019;
+  background: linear-gradient(180deg, #8ff3d6, #5bd9b4 55%, #43be9a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 14px rgba(var(--ck-accent-rgb), 0.22);
+  font-weight: 700;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="primary"]:hover:not(:disabled) {
+  border-color: #c4ffef;
+  color: #041a14;
+  background: linear-gradient(180deg, #a5f8e0, #6ee6c2 55%, #4fcba5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 20px rgba(var(--ck-accent-rgb), 0.3);
+  filter: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="primary"]:disabled {
+  border-color: var(--ck-line);
+  color: var(--ss-action-disabled-fg);
+  background: rgba(10, 18, 14, 0.6);
+  box-shadow: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="gold"] {
+  border-color: rgba(255, 215, 106, 0.55);
+  color: var(--ck-gold);
+  background:
+    linear-gradient(180deg, rgba(255, 215, 106, 0.14), transparent 52%),
+    var(--ck-surface-2);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="gold"]:hover:not(:disabled) {
+  border-color: var(--ck-gold);
+  background:
+    linear-gradient(180deg, rgba(255, 215, 106, 0.24), transparent 56%),
+    var(--ck-surface-3);
+  box-shadow: 0 0 16px rgba(255, 215, 106, 0.14);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="danger"] {
+  border-color: rgba(255, 111, 97, 0.55);
+  color: var(--ck-danger);
+  background:
+    linear-gradient(180deg, rgba(255, 111, 97, 0.14), transparent 52%),
+    var(--ck-surface-2);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="danger"]:hover:not(:disabled) {
+  border-color: var(--ck-danger);
+  background:
+    linear-gradient(180deg, rgba(255, 111, 97, 0.24), transparent 56%),
+    var(--ck-surface-3);
+  box-shadow: 0 0 16px rgba(255, 111, 97, 0.14);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="ghost"] {
+  border-color: transparent;
+  color: var(--ck-fg-dim);
+  background: transparent;
+  box-shadow: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-btn[data-variant="ghost"]:hover:not(:disabled) {
+  border-color: rgba(var(--ck-accent-rgb), 0.28);
+  color: var(--ck-fg);
+  background: rgba(var(--ck-accent-rgb), 0.08);
+  box-shadow: none;
+}
+
+/* ───── 页签 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-tabs {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: rgba(5, 11, 8, 0.78);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-tab {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--ck-fg-dim);
+  background: transparent;
+  transition: color 140ms var(--ck-ease), border-color 140ms var(--ck-ease), background 140ms var(--ck-ease), box-shadow 140ms var(--ck-ease);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-tab:hover:not(:disabled) {
+  color: var(--ck-fg);
+  background: rgba(var(--ck-accent-rgb), 0.08);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-tab[aria-selected="true"] {
+  border-color: rgba(var(--ck-accent-rgb), 0.5);
+  color: #eafff7;
+  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.2), rgba(var(--ck-accent-rgb), 0.06));
+  box-shadow: inset 0 -2px 0 var(--ck-accent), 0 0 14px rgba(var(--ck-accent-rgb), 0.12);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-tab:disabled {
+  opacity: 0.42;
+}
+
+/* ───── 标签 / 角标 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-chip {
+  border: 1px solid var(--ck-line-strong);
+  border-radius: 3px;
+  background: rgba(7, 14, 10, 0.72);
+  color: var(--ck-fg-dim);
+  letter-spacing: 0.06em;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-chip[data-tone="accent"] {
+  border-color: rgba(var(--ck-accent-rgb), 0.55);
+  background: rgba(var(--ck-accent-rgb), 0.12);
+  color: var(--ck-accent);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-chip[data-tone="ok"] {
+  border-color: rgba(114, 227, 166, 0.55);
+  background: rgba(114, 227, 166, 0.1);
+  color: var(--ck-ok);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-chip[data-tone="gold"] {
+  border-color: rgba(255, 215, 106, 0.55);
+  background: rgba(255, 215, 106, 0.1);
+  color: var(--ck-gold);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-chip[data-tone="danger"] {
+  border-color: rgba(255, 111, 97, 0.55);
+  background: rgba(255, 111, 97, 0.1);
+  color: var(--ck-danger);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-section-sub {
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.35);
+  border-radius: 3px;
+  background: rgba(var(--ck-accent-rgb), 0.07);
+  color: var(--ck-fg-dim);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-section-title {
+  color: var(--ck-accent);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 16px rgba(var(--ck-accent-rgb), 0.18);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-section-rule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.58), rgba(150, 180, 165, 0.2) 55%, transparent);
+}
+
+/* ───── 数值 / 进度条 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-meter {
+  height: 6px;
+  border: 1px solid rgba(130, 160, 143, 0.28);
+  border-radius: 999px;
+  background: rgba(4, 9, 7, 0.85);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-meter-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.52), var(--ck-accent));
+  box-shadow: 0 0 10px rgba(var(--ck-accent-rgb), 0.38);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-meter[data-tone="gold"] .ck-meter-fill {
+  background: linear-gradient(90deg, rgba(255, 215, 106, 0.55), var(--ck-gold));
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.34);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-stat-value,
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-price,
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-wallet-value {
+  font-family: var(--ck-race-num);
+  font-variant-numeric: tabular-nums;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-stat[data-tone="accent"] .ck-stat-value {
+  color: var(--ck-accent);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-stat[data-tone="gold"] .ck-stat-value {
+  color: var(--ck-gold);
+}
+
+/* ───── 加减步进 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-step {
+  border: 1px solid var(--ck-line-strong);
+  border-radius: 3px;
+  background: var(--ck-surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-step .ck-btn.ck-step-btn {
+  width: 34px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ck-accent);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-step .ck-btn.ck-step-btn + .ck-btn.ck-step-btn {
+  border-left: 1px solid var(--ck-line-strong);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-step .ck-btn.ck-step-btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: rgba(var(--ck-accent-rgb), 0.14);
+  box-shadow: inset 0 0 12px rgba(var(--ck-accent-rgb), 0.12);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-step .ck-btn.ck-step-btn:disabled {
+  color: var(--ss-action-disabled-fg);
+  background: transparent;
+  border-color: transparent;
+}
+
+/* ───── 军费胶囊 / 图标 / 头像 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-wallet {
+  border: 1px solid var(--ck-line-strong);
+  border-radius: var(--ck-radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 48%), rgba(6, 13, 9, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-icon {
+  border: 1px solid var(--ck-rank, var(--ck-line-strong));
+  border-radius: 3px;
+  background: #08130d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-portrait {
+  border: 1px solid rgba(var(--ck-accent-rgb), 0.5);
+  border-radius: 4px;
+  box-shadow: 0 0 18px rgba(var(--ck-accent-rgb), 0.16);
+}
+
+/* ───── 主视觉容器（不铺任何蒙版伪元素） ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-hero {
+  border: 1px solid var(--ck-line-strong);
+  border-radius: var(--ck-radius-lg);
+  background:
+    radial-gradient(80% 120% at 18% 0%, rgba(var(--ck-accent-rgb), 0.1), transparent 56%),
+    linear-gradient(180deg, var(--ck-surface-2), var(--ck-bg));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 28px rgba(0, 0, 0, 0.34);
+}
+
+/* ───── 货架卡：保留 monohud Frame 的切角与线条，只用干净的底色与主题线色 ───── */
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-mono .ck-offer {
+  --mh-frame-line: rgba(var(--ck-accent-rgb), 0.48);
+  --mh-frame-accent: var(--ck-accent);
+  background: linear-gradient(180deg, rgba(21, 35, 28, 0.94), rgba(8, 16, 12, 0.97));
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-mono .ck-offer[data-interactive="true"]:hover {
+  --mh-frame-line: rgba(var(--ck-accent-rgb), 0.86);
+  background: linear-gradient(180deg, rgba(27, 45, 36, 0.96), rgba(11, 21, 16, 0.98));
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-mono .ck-offer[data-selected="true"] {
+  --mh-frame-line: var(--ck-accent);
+  box-shadow: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-item-fx,
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-item-scan,
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-item-vein {
+  display: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-item-frame .mh-frame__art {
+  filter: drop-shadow(0 0 5px rgba(var(--ck-accent-rgb), 0.34));
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .ck-empty {
+  color: var(--ck-fg-dim);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * 控件预览页（独立预览入口 stukov-controls.html）
+ * ═══════════════════════════════════════════════════════════════ */
+.sk-preview {
+  position: relative;
+  min-height: 100vh;
+  padding: 26px 34px 40px;
+  color: var(--ck-fg);
+  font-family: var(--ss-font);
+  background:
+    radial-gradient(65% 48% at 88% 0%, rgba(var(--sk-spore), 0.12), transparent 62%),
+    radial-gradient(62% 48% at 0% 100%, rgba(var(--sk-bio), 0.1), transparent 65%),
+    #040a07;
+  background-color: #040a07;
+}
+.sk-preview::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ck-accent), rgba(var(--sk-spore), 0.7) 42%, transparent 82%);
+  opacity: 0.75;
+}
+.sk-preview-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--ck-line-strong);
+  position: relative;
+}
+.sk-preview-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 180px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ck-accent), transparent);
+}
+.sk-preview-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.24em;
+  color: var(--ck-accent);
+}
+.sk-preview-title {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--ck-fg);
+}
+.sk-preview-sub {
+  margin-top: 6px;
+  color: var(--ck-fg-dim);
+  font-size: var(--ss-type-detail);
+}
+.sk-preview-swatches {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: rgba(7, 14, 10, 0.72);
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-micro);
+  color: var(--ck-fg-dim);
+}
+.sk-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sk-swatch i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+  display: inline-block;
+}
+.sk-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 18px;
+  align-items: start;
+}
+.sk-preview-span {
+  grid-column: 1 / -1;
+}
+.sk-demo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.sk-demo-stage {
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 38%),
+    rgba(5, 12, 8, 0.66);
+}
+.sk-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.sk-demo-row + .sk-demo-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(130, 160, 143, 0.22);
+}
+.sk-demo-label {
+  flex-basis: 100%;
+  margin-bottom: -2px;
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.16em;
+  color: var(--ck-fg-mute);
+}
+.sk-demo-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.sk-demo-cards .ck-card {
+  min-height: 148px;
+}
+.sk-demo-offers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.sk-demo-head-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sk-demo-head-mini .ck-card-title {
+  font-size: var(--ss-type-body);
+}
+.sk-demo-text {
+  margin: 8px 0 0;
+  font-size: var(--ss-type-detail);
+  line-height: 1.5;
+  color: var(--ck-fg-dim);
+}
+.sk-demo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.sk-demo-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.sk-demo-meter-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sk-demo-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--ss-type-compact);
+  color: var(--ck-fg-dim);
+}
+.sk-demo-meter-label b {
+  font-family: var(--ss-font-code);
+  color: var(--ck-accent);
+}
+.sk-demo-plate-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+.sk-demo-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.sk-demo-hero-copy strong {
+  display: block;
+  font-size: var(--ss-type-panel);
+  letter-spacing: 0.04em;
+  color: var(--ck-fg);
+  text-shadow: 0 0 18px rgba(var(--ck-accent-rgb), 0.2);
+}
+.sk-demo-hero-copy span {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--ss-type-detail);
+  color: var(--ck-fg-dim);
+  line-height: 1.55;
+}
+.sk-demo-empty {
+  min-height: 92px;
+}
+@media (max-width: 1200px) {
+  .sk-preview-grid { grid-template-columns: minmax(0, 1fr); }
+  .sk-demo-offers { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-scope[data-commander="stukov"][data-race="terran"] * {
+    transition: none !important;
+  }
+}
+html.sk-preview-root,
+html.sk-preview-root body,
+html.sk-preview-root #root {
+  height: auto !important;
+  min-height: 100%;
+  overflow: auto !important;
+  background: #040a07;
+}

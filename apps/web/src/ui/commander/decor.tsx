@@ -90,14 +90,17 @@ export function Plate({
   tone,
   className,
   style,
+  ...rest
 }: {
   children: ReactNode;
   tone?: "raised" | "ghost";
   className?: string;
   style?: CSSProperties;
+  /** 透传给底板的 data-* 属性（页面用它标出这一块面板的类别，样式按类别上色） */
+  [data: `data-${string}`]: string | undefined;
 }) {
   return (
-    <div className={"ck-plate" + (className ? " " + className : "")} data-tone={tone} style={style}>
+    <div className={"ck-plate" + (className ? " " + className : "")} data-tone={tone} style={style} {...rest}>
       {children}
     </div>
   );

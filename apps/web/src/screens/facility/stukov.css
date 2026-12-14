@@ -1,4 +1,21 @@
+/*
+ * 斯托科夫设施页（进化腔 / 感染培养处 / 基因实验室）的版面。
+ *
+ * 控件本体一律走 styles/stukov-controls.css 的「感染泰伦」层（泰伦硬边骨架 + 紫肉色平滑腐化场 +
+ * 随机破边），这里只负责版面：分栏、间距、层级、以及页面自己的装饰件（培养皿环、培养槽、
+ * 宿主列表的选中态、飞升等级轨道）。所以本文件不再画边框、不写 border-radius / clip-path
+ * ——那些都属于控件层；旧版 zerg 体的圆角切角与 ::after 缺口感（.sk-plate::after 等）
+ * 会和控件层的腐化晕染抢同一枚伪元素，已一并清掉。
+ *
+ * 颜色只用 --ck-* / --sk-* 令牌。
+ */
+
 .sk-stage {
+  /* 三种培养基质的辅助色：人类宿主 = 暖琥珀、异虫宿主 = 紫红、感染体矩阵 = 冷蓝 */
+  --sk-host-terran: 235, 176, 92;
+  --sk-host-zerg: 186, 108, 196;
+  --sk-host-matrix: 116, 178, 232;
+
   position: absolute;
   inset: 0;
   display: flex;
@@ -20,38 +37,200 @@
   scrollbar-color: rgba(var(--ck-accent-rgb), 0.4) transparent;
 }
 
-.sk-lab {
+/* ═══════════════════════════════════════════════════════════════
+ * 进化腔：左侧指挥官档案 + 右侧属性加点板
+ * ═══════════════════════════════════════════════════════════════ */
+.sk-chamber {
   display: grid;
-  grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
-  grid-template-rows: auto auto auto;
-  align-items: center;
-  align-content: center;
-  gap: var(--ck-gap) calc(var(--ck-gap) * 1.5);
-  padding: calc(var(--ck-pad) * 1.2);
+  grid-template-columns: minmax(228px, 262px) minmax(0, 1fr);
+  gap: calc(var(--ck-gap) * 1.5);
+  align-items: stretch;
 }
-.sk-lab > .ck-section {
-  grid-column: 1;
+
+/* 指挥官档案：立绘占上半，指标与重置钮在下半，像一张实验室档案卡 */
+.sk-profile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 322px;
+  padding: 0;
+  overflow: hidden;
+}
+/* 立绘铺满整张档案卡，下半被渐变罩住 —— 指标直接压在立绘下方，不留割裂的方块边 */
+.sk-profile-art {
+  position: absolute;
+  inset: 0;
+}
+.sk-profile-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 14%, rgba(6, 12, 9, 0.66) 32%, rgba(6, 12, 9, 0.92) 46%, rgba(6, 12, 9, 0.97) 100%),
+    radial-gradient(70% 60% at 50% 12%, rgba(var(--sk-spore), 0.24), transparent 74%);
+}
+.sk-profile-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px 14px 16px;
+  min-width: 0;
+}
+.sk-profile-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sk-profile-name strong {
+  font-size: var(--ss-type-section);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ck-fg);
+  text-shadow: 0 0 18px rgba(var(--sk-bio), 0.42);
+}
+.sk-profile-rank {
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.12em;
+  color: rgba(var(--sk-bio), 0.95);
+}
+.sk-profile-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ck-line);
+  border-bottom: 1px solid var(--ck-line);
+}
+.sk-profile-level {
+  display: grid;
+  gap: 6px;
+}
+.sk-profile-level-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--ss-type-compact);
+  color: var(--ck-fg-dim);
+}
+.sk-profile-level-head b {
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-detail);
+  color: var(--ck-accent);
+}
+.sk-profile-body .ck-btn {
+  margin-top: 2px;
+}
+
+/* 属性加点板 */
+.sk-traitboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-gap);
+  min-width: 0;
+}
+.sk-traits {
+  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--ck-min, 196px), 100%), 1fr));
+}
+/* 撑满一行的自适应栅格：项目少时卡片变宽，不会被挤在左边、右边空一大块 */
+.sk-grid-fill {
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--ck-min, 380px), 100%), 1fr));
+}
+.sk-trait {
+  gap: 6px;
+  padding: calc(var(--ck-pad) * 0.85) calc(var(--ck-pad) * 0.9);
+}
+.sk-trait .ck-card-head {
+  justify-content: space-between;
+  gap: 8px;
+}
+.sk-trait-points {
+  font-size: var(--ss-type-compact);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ck-rank, var(--ck-fg-mute));
+}
+.sk-trait-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.sk-trait-value b {
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-section);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-accent);
+}
+.sk-trait-value span {
+  font-size: var(--ss-type-detail);
+  color: var(--ck-fg-dim);
+  white-space: nowrap;
+}
+.sk-trait-pips {
+  display: flex;
+  gap: 3px;
+}
+.sk-trait-pips i {
+  flex: 1;
+  height: 5px;
+  border: 1px solid var(--ck-line);
+  background: rgba(var(--sk-bio), 0.1);
+  transition: background 220ms var(--ck-ease), border-color 220ms var(--ck-ease), box-shadow 220ms var(--ck-ease);
+}
+.sk-trait-pips i[data-on="true"] {
+  border-color: rgba(var(--sk-bio), 0.8);
+  background: linear-gradient(90deg, rgba(var(--sk-spore), 0.85), rgb(var(--sk-bile)));
+  box-shadow: 0 0 8px rgba(var(--sk-bio), 0.6);
+}
+.sk-trait[data-allocated="true"] .sk-trait-value b {
+  color: var(--ck-gold);
+  text-shadow: 0 0 12px rgba(var(--sk-bio), 0.4);
+}
+.sk-trait .ck-card-foot {
+  padding-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * 感染培养处：左栏「三培养皿 + 感染点数培养槽」，右栏立绘
+ * ═══════════════════════════════════════════════════════════════ */
+.sk-culture {
+  display: grid;
+  grid-template-columns: minmax(0, 76fr) minmax(0, 24fr);
+  align-items: stretch;
+  gap: var(--ck-gap) calc(var(--ck-gap) * 1.5);
+  padding: calc(var(--ck-pad) * 1.15);
+}
+.sk-culture-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-gap);
+  min-width: 0;
+}
+.sk-culture-side {
+  position: relative;
+  min-height: 0;
+  align-self: stretch;
+}
+.sk-culture-side .ck-art {
+  position: absolute;
+  inset: 0;
 }
 .sk-plates {
-  grid-column: 1;
-  grid-row: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ck-gap);
 }
-.sk-lab-side {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  position: relative;
-  align-self: stretch;
-  min-height: 0;
-}
-.sk-lab-side .ck-art {
-  position: absolute;
-  inset: 0;
-}
 
-/* 培养皿：环形计量 + 皿名 + 当前效果 + 每种加成；左缘粗边、右上缺口、左下圆角 */
+/* 培养皿：环形计量 + 皿名 + 当前效果 + 每种加成（底与边全部交给控件层） */
 .sk-plate {
   display: flex;
   flex-direction: column;
@@ -59,32 +238,32 @@
   gap: calc(var(--ck-gap) * 0.35);
   padding: var(--ck-pad) var(--ck-gap);
   text-align: center;
-  border-width: 1px 1px 1px 3px;
-  border-left-color: rgba(var(--ck-accent-rgb), 0.7);
-  border-radius: var(--ck-radius-lg) 0 0 var(--ck-radius-lg);
-  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
-  background: linear-gradient(90deg, rgba(var(--ck-accent-rgb), 0.12), var(--ck-surface-2) 46%);
+  /* 材质色：直接改腐化场的四个令牌，控件层的浓度场与腐蚀晕染跟着换色（不出新样式） */
+  --sk-host: var(--sk-bio);
 }
-/* 缺口上的斜边线：clip-path 剪掉的是边框，这里补一条线把缺口画出来 */
-.sk-plate::after,
-.sk-tank::after {
-  content: "";
-  position: absolute;
-  top: 13px;
-  right: -6px;
-  width: 40px;
-  height: 2px;
-  background: rgba(var(--ck-accent-rgb), 0.6);
-  transform: rotate(45deg);
-  pointer-events: none;
+.sk-plate[data-plate="terran"] {
+  --sk-bio: 235, 176, 92;
+  --sk-spore: 196, 132, 60;
+  --sk-bile: 250, 216, 158;
+  --sk-rust: 96, 62, 26;
+}
+.sk-plate[data-plate="zerg"] {
+  --sk-bio: 186, 108, 196;
+  --sk-spore: 142, 82, 160;
+  --sk-bile: 226, 178, 236;
+  --sk-rust: 74, 34, 72;
+}
+.sk-plate[data-plate="infested"] {
+  --sk-bio: 116, 178, 232;
+  --sk-spore: 82, 128, 196;
+  --sk-bile: 178, 216, 246;
+  --sk-rust: 32, 58, 96;
 }
 .sk-ring-box {
   position: relative;
   width: 100%;
-  max-width: 8.5rem;
+  max-width: 7.6rem;
   aspect-ratio: 1;
-  /* 环偏向右侧：装饰不居中 */
-  margin-right: -6%;
 }
 .sk-ring {
   display: block;
@@ -98,7 +277,7 @@
   position: absolute;
   inset: 16%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--ck-accent-rgb), 0.14), transparent 72%);
+  background: radial-gradient(circle, rgba(var(--sk-host), 0.18), transparent 72%);
 }
 .sk-ring-tick {
   fill: none;
@@ -107,8 +286,8 @@
   transition: stroke 320ms var(--ck-ease);
 }
 .sk-ring-tick[data-on="true"] {
-  stroke: var(--ck-accent);
-  filter: drop-shadow(0 0 0.3rem rgba(var(--ck-accent-rgb), 0.65));
+  stroke: rgb(var(--sk-host));
+  filter: drop-shadow(0 0 0.3rem rgba(var(--sk-host), 0.7));
 }
 .sk-ring-count {
   position: absolute;
@@ -116,6 +295,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--ss-font-code);
   font-size: var(--ss-type-display);
   font-weight: 800;
   line-height: 1;
@@ -132,7 +312,8 @@
   font-size: var(--ss-type-emphasis);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--ck-accent);
+  color: rgb(var(--sk-host));
+  text-shadow: 0 0 14px rgba(var(--sk-host), 0.4);
 }
 .sk-plate-value {
   font-size: var(--ss-type-body);
@@ -144,17 +325,11 @@
   color: var(--ck-fg-mute);
 }
 
-/* 培养槽：一格一点，亮起的是已用掉的；与培养皿同一手性 */
+/* 培养槽：一格一点，亮起的是已用掉的 */
 .sk-tank {
-  grid-column: 1;
-  grid-row: 3;
   display: flex;
   flex-direction: column;
   gap: var(--ck-gap);
-  border-width: 1px 1px 1px 3px;
-  border-left-color: rgba(var(--ck-accent-rgb), 0.7);
-  border-radius: var(--ck-radius-lg) 0 0 var(--ck-radius-lg);
-  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
 }
 .sk-tank-head {
   display: flex;
@@ -166,6 +341,7 @@
   display: flex;
   align-items: flex-end;
   gap: calc(var(--ck-gap) * 2);
+  min-width: 0;
 }
 .sk-tank-cells {
   display: flex;
@@ -173,182 +349,241 @@
 }
 .sk-tank-cell {
   flex: 1;
-  height: 1.15rem;
-  /* 左端圆、右端尖：胶囊也只圆一头 */
-  border-radius: 999px 0 0 999px;
+  height: 1.05rem;
   border: 1px solid var(--ck-line);
-  background: rgba(var(--ck-accent-rgb), 0.07);
-  transition: background 320ms var(--ck-ease), box-shadow 320ms var(--ck-ease);
+  background:
+    linear-gradient(180deg, rgba(var(--sk-spore), 0.05), rgba(var(--sk-bio), 0.1)),
+    rgba(4, 10, 7, 0.8);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: background 320ms var(--ck-ease), box-shadow 320ms var(--ck-ease), border-color 320ms var(--ck-ease);
 }
 .sk-tank-cell[data-on="true"] {
-  border-color: transparent;
-  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.95), rgba(var(--ck-accent-rgb), 0.5));
-  box-shadow: 0 0 0.9rem rgba(var(--ck-accent-rgb), 0.5);
-}
-.sk-tank-foot {
-  font-size: var(--ss-type-detail);
-  color: var(--ck-fg-mute);
-}
-
-
-@media (max-width: 1100px) {
-  .sk-lab {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sk-lab-side {
-    display: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .sk-plates {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.sk-chamber {
-  display: grid;
-  grid-template-columns: minmax(0, 24fr) minmax(0, 76fr);
-  gap: calc(var(--ck-gap) * 1.5);
-  align-items: stretch;
-}
-.sk-chamber-art {
-  position: relative;
-  min-height: 0;
-}
-.sk-chamber-art .ck-art {
-  position: absolute;
-  inset: 0;
-}
-.sk-chain {
-  position: relative;
-  min-width: 0;
-  padding-left: calc(var(--ck-pad) * 2);
-}
-.sk-chain::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--ck-pad) - 1px);
-  top: 0;
-  bottom: 0;
-  width: 4px;
+  border-color: rgba(var(--sk-bio), 0.8);
   background:
-    linear-gradient(180deg, transparent, rgba(var(--ck-accent-rgb), 0.9) 30%, transparent 50%, rgba(var(--ck-accent-rgb), 0.9) 70%, transparent),
-    repeating-linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.5) 0 5px, transparent 5px 13px);
-  background-size: 2px 200%, 4px 100%;
-  background-repeat: no-repeat, no-repeat;
-  animation: sk-flow 7s linear infinite;
-}
-@keyframes sk-flow {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 -200%, 0 0; }
-}
-.sk-chain .ck-card::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--ck-pad) * -1 - 0.45rem);
-  top: 50%;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-top: -0.375rem;
-  /* 水滴：尖头朝左咬住链脊，圆肚朝右 */
-  border-radius: 0 50% 50% 50%;
-  background: var(--ck-accent);
-  box-shadow: 0 0 0.6rem rgba(var(--ck-accent-rgb), 0.8);
-}
-.sk-chain .ck-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+    linear-gradient(180deg, rgba(255, 232, 238, 0.5), transparent 46%),
+    linear-gradient(90deg, rgba(var(--sk-spore), 0.9), rgb(var(--sk-bio)) 60%, rgb(var(--sk-bile)));
+  box-shadow: 0 0 0.9rem rgba(var(--sk-bio), 0.5);
 }
 
-
-@media (max-width: 1100px) {
-  .sk-chamber {
-    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
-  }
-  .sk-chain .ck-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .sk-chamber {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sk-chamber-art {
-    min-height: 14rem;
-  }
-}
-
+/* ═══════════════════════════════════════════════════════════════
+ * 基因实验室：页头摘要 HUD + 分页 + 四个分区
+ * ═══════════════════════════════════════════════════════════════ */
 .sk-genetics {
   padding-block-end: var(--ck-pad);
 }
 
-.sk-genetics-summary,
-.sk-genetics-capacity {
+/* 页头 HUD：斯托科夫立绘当氛围锚点 + 三组原始样本 + 突变容量 */
+.sk-lab-hud {
   display: grid;
-  gap: calc(var(--ck-gap) * 0.6);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--ck-gap) * 1.5);
+  padding: calc(var(--ck-pad) * 0.9) calc(var(--ck-pad) * 1.2);
 }
-
-.sk-genetics-stats {
+.sk-lab-hud-art {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border: 1px solid rgba(var(--sk-bio), 0.55);
+  background: radial-gradient(70% 70% at 50% 30%, rgba(var(--sk-spore), 0.32), rgba(6, 12, 9, 0.9) 74%);
+  box-shadow: inset 0 0 18px rgba(10, 3, 8, 0.9);
+  overflow: hidden;
+}
+.sk-lab-hud-art .ck-art {
+  position: absolute;
+  inset: 0;
+}
+.sk-lab-hud-art .ck-art-glow {
+  inset: 6% 0 0 0;
+  filter: blur(14px);
+}
+.sk-lab-hud-body {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(9rem, 1.4fr);
+  gap: 10px;
+  min-width: 0;
+}
+.sk-lab-hud-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ck-gap);
-  align-items: start;
+}
+.sk-lab-hud-cap {
+  display: grid;
+  gap: 8px;
+  min-width: min(15rem, 22vw);
+  padding-left: calc(var(--ck-gap) * 1.5);
+  border-left: 1px solid var(--ck-line);
+}
+.sk-lab-hud-cap .ck-stat-value {
+  font-family: var(--ck-race-num, var(--ss-font-code));
+  font-variant-numeric: tabular-nums;
+}
+.sk-lab-hud-note {
+  font-size: var(--ss-type-compact);
+  color: var(--ck-fg-mute);
 }
 
-.sk-genetics-capacity {
-  padding-inline-start: var(--ck-gap);
-  border-inline-start: 1px solid var(--ck-line);
+/* 分页栏：四枚等宽分段 */
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-navigation {
+  display: flex;
+  width: 100%;
+  padding: 4px;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-navigation .ck-tab {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.8rem;
+  font-size: var(--ss-type-detail);
+  text-align: center;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-filter {
+  flex-wrap: wrap;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-filter .ck-tab {
+  padding: 0.35rem 0.85rem;
+  font-size: var(--ss-type-detail);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-navigation .ck-tab:focus-visible,
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-filter .ck-tab:focus-visible {
+  outline: 2px solid rgba(var(--sk-bio), 0.9);
+  outline-offset: -2px;
 }
 
+/* 一段解释性小字（替代原来那条被拉得老长的 SectionHeader 胶囊） */
+.sk-lab-note {
+  display: block;
+  padding: 8px 12px;
+  border-left: 2px solid rgba(var(--sk-bio), 0.7);
+  background: linear-gradient(90deg, rgba(var(--sk-bio), 0.1), transparent 82%);
+  font-size: var(--ss-type-detail);
+  line-height: 1.55;
+  color: var(--ck-fg-dim);
+}
+
+/* 嫁接配置：左宿主列表 + 右嫁接方案 */
 @media (min-width: 850px) {
   .sk-genetics-work .ck-twopane {
-    grid-template-columns: minmax(13rem, var(--ck-left)) minmax(0, var(--ck-right));
+    grid-template-columns: minmax(14rem, var(--ck-left)) minmax(0, var(--ck-right));
   }
-
   .sk-genetics-work .ck-twopane > .ck-stack:first-child {
     position: sticky;
     top: 0;
   }
 }
-
-.sk-genetics-hosts .ck-tabs {
+.sk-genetics-hosts {
+  min-width: 0;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-genetics-hosts .ck-tabs {
   display: grid;
+  gap: 6px;
   width: 100%;
-  max-block-size: min(58vh, 34rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  clip-path: none;
+  max-block-size: min(56vh, 32rem);
   overflow: auto;
   scrollbar-width: thin;
 }
-
-.sk-genetics-hosts .ck-tab {
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-genetics-hosts .ck-tab {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-color: var(--ck-line);
+  background: rgba(8, 16, 12, 0.55);
   text-align: start;
   white-space: normal;
-  padding-inline: 0.55rem;
+  transition: border-color 160ms var(--ck-ease), background 160ms var(--ck-ease);
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-genetics-hosts .ck-tab:hover:not(:disabled) {
+  border-color: rgba(var(--sk-bio), 0.6);
+  background: rgba(var(--sk-bio), 0.14);
+}
+/* 选中态：深底 + 左侧一道亮杠，宿主名与副标题都读得清 */
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-genetics-hosts .ck-tab[aria-selected="true"] {
+  border-color: rgba(var(--sk-bio), 0.9);
+  background: linear-gradient(90deg, rgba(var(--sk-bio), 0.26), transparent 68%), rgba(24, 11, 22, 0.94);
+  box-shadow: inset 3px 0 0 rgb(var(--sk-bile)), 0 0 18px rgba(var(--sk-bio), 0.2);
+  text-shadow: none;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-genetics-hosts .ck-tab[aria-selected="true"]::after {
+  display: none;
+}
+.sk-genetics-hosts .ck-tab .ck-icon {
+  border-width: 1px;
 }
 
 .sk-genetics-host-label {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  min-width: 0;
 }
-
 .sk-genetics-host-label .ck-icon,
 .sk-genetics-lineage .ck-icon {
   flex-shrink: 0;
 }
-
+.sk-genetics-host-label > span {
+  min-width: 0;
+}
+.sk-genetics-host-label strong {
+  display: block;
+  color: var(--ck-fg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .sk-genetics-host-label small {
   display: block;
+  margin-block-start: 0.2rem;
   color: var(--ck-fg-dim);
   font-size: var(--ss-type-compact);
-  margin-block-start: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics-hosts .ck-tab[aria-selected="true"] small {
+  color: rgb(var(--sk-bile));
+}
+
+/* 当前宿主摘要条 */
+.sk-host-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.sk-host-summary .ck-icon {
+  flex-shrink: 0;
+}
+.sk-host-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.sk-host-summary-text strong {
+  font-size: var(--ss-type-emphasis);
+  letter-spacing: 0.03em;
+  color: var(--ck-fg);
+  overflow-wrap: anywhere;
+}
+.sk-host-summary-text span {
+  font-size: var(--ss-type-detail);
+  color: var(--ck-fg-dim);
+}
+.sk-host-summary-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .sk-genetics-filter {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-block: 0.7rem;
+  margin-block: 0.2rem 0.4rem;
   color: var(--ck-fg-dim);
   font-size: var(--ss-type-detail);
   --mh-accent: var(--ck-accent);
@@ -356,37 +591,33 @@
   --mh-line-strong: var(--ck-line-strong);
   --mh-fg-faint: var(--ck-fg-mute);
 }
-
 .sk-genetics-filter .mh-switch {
   cursor: pointer;
 }
-
 .sk-genetics-filter .mh-switch:focus-visible {
   outline: 2px solid var(--ck-accent);
   outline-offset: 3px;
 }
-
 .sk-genetics-filter:has(.mh-switch[data-checked]) {
   color: var(--ck-fg);
 }
 
+/* 卡片（嫁接 / 研究 / 样本 / 毒株 / 飞升共用） */
 .sk-genetics-card {
   min-width: 0;
   min-height: 100%;
+  gap: 6px;
 }
-
 .sk-genetics-card .ck-card-title {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-
 .sk-genetics-card .ck-card-text,
 .sk-genetics-research p {
   margin: 0;
   line-height: 1.55;
 }
-
 .sk-genetics-lineage {
   display: flex;
   flex-wrap: wrap;
@@ -397,79 +628,33 @@
   color: var(--ck-fg-dim);
   font-size: var(--ss-type-detail);
 }
-
 .sk-genetics-lineage strong {
   color: var(--ck-fg);
 }
-
 .sk-genetics-card-foot {
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
+  gap: 0.5rem;
 }
-
 .sk-genetics-card-foot .ck-btn {
   margin-inline-start: auto;
 }
-
-.sk-genetics-sample-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+/* 培育钮：内容只有两个字，给个最小宽度免得比同排卡片的按钮窄一截 */
+.sk-cultivate-action {
+  min-width: 4.5rem;
 }
 
-.sk-genetics-sample-links .ck-btn {
-  max-width: 100%;
-  white-space: normal;
+/* 样本培育：种族色条 + 库存行 */
+.sk-sample-card[data-race-name="terran"] { --sk-race: var(--sk-host-terran); }
+.sk-sample-card[data-race-name="zerg"] { --sk-race: var(--sk-host-zerg); }
+.sk-sample-card[data-race-name="protoss"] { --sk-race: var(--sk-host-matrix); }
+.sk-sample-race {
+  font-family: var(--ss-font-code);
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.12em;
+  color: rgb(var(--sk-race, var(--sk-bio)));
 }
-
-.sk-genetics-milestones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-block-start: 0.85rem;
-}
-
-.sk-genetics-research {
-  line-height: 1.5;
-}
-
-.sk-genetics-research summary {
-  cursor: pointer;
-  color: var(--ck-accent);
-}
-
-.sk-genetics-research ul {
-  display: grid;
-  gap: 0.75rem;
-  padding-inline-start: 1.1rem;
-}
-
-@media (max-width: 849px) {
-  .sk-genetics-hosts .ck-tabs {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    max-block-size: 13rem;
-  }
-}
-
-@media (max-width: 560px) {
-  .sk-genetics-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .sk-genetics-capacity {
-    grid-column: 1 / -1;
-    padding: 0.65rem 0 0;
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--ck-line);
-  }
-}
-
-.sk-facility-summary {
-  display: grid;
-  gap: var(--ck-gap);
-}
-
 .sk-genetics-sample-facts {
   display: flex;
   flex-wrap: wrap;
@@ -477,75 +662,189 @@
   font-size: var(--ss-type-detail);
   color: var(--ck-fg-dim);
 }
-
-.sk-genetics-research .sk-genetics-sample-links {
+.sk-genetics-sample-facts b {
+  font-family: var(--ss-font-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-fg);
+}
+.sk-genetics-sample-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   padding-block-start: 0.45rem;
 }
+.sk-genetics-sample-links .ck-btn {
+  max-width: 100%;
+  white-space: normal;
+}
+.sk-genetics-sample-facts [data-tone="stock"] b {
+  color: rgb(var(--sk-race, var(--sk-bio)));
+}
 
-.sk-genetics .ck-tabs.sk-lab-navigation,
-.sk-genetics .ck-tabs.sk-lab-filter {
-  clip-path: none;
-  flex-wrap: wrap;
-  border: 0;
-  padding: 0;
-  gap: 0.35rem;
-  background: transparent;
-}
-.sk-genetics .ck-tabs.sk-lab-navigation {
-  width: 100%;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--ck-line);
-  border-radius: 0;
-}
-.sk-genetics .sk-lab-navigation .ck-tab,
-.sk-genetics .sk-lab-filter .ck-tab {
-  border: 1px solid var(--ck-line);
-  border-radius: 0.4rem;
-  padding: 0.5rem 0.9rem;
-  min-height: 2.35rem;
-  background: var(--ck-surface);
+.sk-genetics-research {
+  line-height: 1.5;
   font-size: var(--ss-type-detail);
-  line-height: 1.25;
+  color: var(--ck-fg-dim);
 }
-.sk-genetics .sk-lab-filter .ck-tab {
-  border-radius: 1rem;
-  min-height: 2rem;
-  padding: 0.32rem 0.8rem;
-}
-.sk-genetics .sk-lab-navigation .ck-tab[aria-selected="true"],
-.sk-genetics .sk-lab-filter .ck-tab[aria-selected="true"] {
+.sk-genetics-research summary {
+  cursor: pointer;
   color: var(--ck-accent);
-  background: rgba(var(--ck-accent-rgb), 0.15);
-  border-color: rgba(var(--ck-accent-rgb), 0.55);
 }
-.sk-genetics .sk-lab-navigation .ck-tab[aria-selected="true"] {
-  box-shadow: inset 0 -2px var(--ck-accent);
-}
-.sk-genetics .sk-lab-navigation .ck-tab:focus-visible,
-.sk-genetics .sk-lab-filter .ck-tab:focus-visible {
-  outline: 2px solid var(--ck-accent);
-  outline-offset: -3px;
+.sk-genetics-research ul {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline-start: 1.1rem;
 }
 
-.sk-genetics .ck-btn.sk-cultivate-action[data-variant="primary"] {
-  min-width: 5.5rem;
-  min-height: 2.3rem;
-  border-radius: 0.4rem 0.4rem 0.85rem 0.4rem;
-  padding: 0.35rem 0.9rem;
+/* 星灵研究：待领取横幅 */
+.sk-research-progress {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--ck-gap) * 1.5);
+  padding: calc(var(--ck-pad) * 0.9) calc(var(--ck-pad) * 1.2);
+}
+.sk-research-progress .ck-stat {
+  min-width: 9rem;
+}
+.sk-research-track {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sk-research-track-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--ss-type-compact);
+  color: var(--ck-fg-dim);
+}
+.sk-research-track-head b {
+  font-family: var(--ss-font-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-accent);
+}
+
+/* 病毒飞升：等级轨道 + 阶段节点 */
+.sk-asc-panel {
+  display: grid;
+  gap: var(--ck-gap);
+}
+.sk-asc-track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding-top: 4px;
+}
+.sk-asc-node {
+  position: relative;
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 6px 0;
+  border-top: 2px solid var(--ck-line);
+  font-size: var(--ss-type-compact);
+  color: var(--ck-fg-mute);
+  text-align: center;
+}
+.sk-asc-node::before {
+  /* 节点圆点 */
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border: 1px solid var(--ck-line-strong);
+  background: rgba(6, 12, 9, 0.95);
+}
+.sk-asc-node b {
+  font-family: var(--ss-font-code);
   font-size: var(--ss-type-detail);
-  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.sk-asc-node[data-reached="true"] {
+  border-top-color: rgba(var(--sk-bio), 0.9);
   color: var(--ck-fg);
-  border-color: rgba(var(--ck-accent-rgb), 0.72);
-  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.24), rgba(var(--ck-accent-rgb), 0.08)), var(--ck-bg);
 }
-
-.sk-genetics .ck-btn.sk-cultivate-action[data-variant="primary"]:hover:not(:disabled) {
+.sk-asc-node[data-reached="true"]::before {
+  border-color: rgb(var(--sk-bile));
+  background: rgb(var(--sk-bio));
+  box-shadow: 0 0 10px rgba(var(--sk-bio), 0.8);
+}
+.sk-asc-node[data-next="true"] {
+  color: var(--ck-gold);
+}
+.sk-asc-node[data-next="true"]::before {
+  border-color: var(--ck-gold);
+  box-shadow: 0 0 10px rgba(255, 215, 106, 0.5);
+}
+/* 飞升抉择（金色系）与主修毒株（紫肉系）各有一副气质 */
+.sk-ascension-options .sk-genetics-card[data-selected="true"],
+.sk-plague-card[data-selected="true"] {
   border-color: var(--ck-accent);
-  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.38), rgba(var(--ck-accent-rgb), 0.16)), var(--ck-bg);
+}
+@media (max-width: 1100px) {
+  .sk-culture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-culture-side {
+    display: none;
+  }
+  .sk-lab-hud {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .sk-lab-hud-cap {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding-left: 0;
+    padding-top: 10px;
+    border-left: 0;
+    border-top: 1px solid var(--ck-line);
+  }
 }
 
-.sk-genetics .ck-btn.sk-cultivate-action[data-variant="primary"]:disabled {
-  color: var(--ss-action-disabled-fg);
-  background: var(--ck-bg);
-  border-color: var(--ck-line-strong);
+@media (max-width: 1000px) {
+  .sk-chamber {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-profile {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .sk-profile-art {
+    height: auto;
+    width: 40%;
+  }
+  .sk-profile-body {
+    flex: 1;
+  }
+}
+
+@media (max-width: 849px) {
+  .ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-lab-navigation {
+    flex-wrap: wrap;
+  }
+  .ck-scope[data-commander="stukov"][data-race="terran"] .sk-genetics .sk-genetics-hosts .ck-tabs {
+    max-block-size: 13rem;
+  }
+  .sk-lab-hud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-lab-hud-art {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sk-plates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-research-progress {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

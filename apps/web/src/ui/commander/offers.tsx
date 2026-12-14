@@ -84,6 +84,7 @@ export function OfferGrid({
   running,
   onBuy,
   empty = "此轮没有可提供的项目。",
+  className,
 }: {
   rows: OfferRow[];
   min?: number;
@@ -91,10 +92,12 @@ export function OfferGrid({
   running?: boolean;
   onBuy: (token: string) => void;
   empty?: string;
+  /** 栅格自己的版面类（页面按自己的分栏调整列宽，例如让少量卡片撑满一行） */
+  className?: string;
 }) {
   if (rows.length === 0) return <EmptyState text={empty} />;
   return (
-    <Grid min={min}>
+    <Grid min={min} className={className}>
       {rows.map((row) => (
         <OfferCard key={row.token} row={row} compact={compact} running={running} onBuy={onBuy} />
       ))}

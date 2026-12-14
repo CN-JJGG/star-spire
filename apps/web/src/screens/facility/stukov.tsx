@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Action } from "../../protocol/actions";
 import { AssetImage } from "../../ui/AssetImage";
-import { CommanderArt, Divider, Hero, OfferGrid, Plate, Reveal, SectionHeader, Stack, Stat, TraitAllocator } from "../../ui/commander";
+import { CommanderArt, Hero, OfferGrid, Plate, Reveal, SectionHeader, Stack, Stat } from "../../ui/commander";
 import type { StukovProps } from "./types";
+import { StukovProfile, TraitBoard } from "./StukovProfile";
 import { StukovLab } from "./StukovLab";
 import "./stukov.css";
 
@@ -37,7 +38,7 @@ function Cost({ value }: { value: number | string }) {
 function PlateRing({ plate, count }: { plate: (typeof PLATES)[number]; count: number }) {
   const lit = Math.min(RING_TICKS, Math.max(0, count));
   return (
-    <Plate className="sk-plate">
+    <Plate className="sk-plate" data-plate={plate.key}>
       <div className="sk-ring-box">
         <svg className="sk-ring" viewBox="0 0 120 120" role="img" aria-label={plate.label + "：已培养 " + count + " 种"}>
           {Array.from({ length: RING_TICKS }, (_, i) => (
@@ -66,7 +67,7 @@ function PlateRing({ plate, count }: { plate: (typeof PLATES)[number]; count: nu
   );
 }
 
-/** 感染培养处页签：实验室主舞台 + 培养货架 */
+/** 感染培养处：左栏「三培养皿 + 感染点数培养槽」，右栏立绘，下方培养货架。 */
 function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; running: boolean; onBuy: (token: string) => void }) {
   // facility.py:126 —— bonuses 是 slay_stukov.bonuses() 的 {enabled, terran, zerg, infested} 计数；
   // 旧样本帧里它是字符串数组，取不到数就按 0 算（总比 NaN% 好）
@@ -87,44 +88,45 @@ function CultureView({ frame, running, onBuy }: { frame: StukovProps["frame"]; r
   return (
     <>
       <Reveal index={0}>
-        <Hero className="sk-lab" minHeight="52vh">
-          <SectionHeader title="感染菌群" sub="病毒培养皿" />
-          <div className="sk-plates">
-            {PLATES.map((plate) => (
-              <PlateRing key={plate.key} plate={plate} count={count(plate.key)} />
-            ))}
-          </div>
-          <div className="sk-lab-side">
-            <CommanderArt id="stukov" height="100%" bust />
-          </div>
-          <Plate className="sk-tank">
-            <div className="sk-tank-head">
-              <div className="sk-tank-stats">
-                <Stat label="感染点数" value={frame.used + " / " + capacity} tone="accent" />
-                <Stat label="剩余" value={remaining + " 点"} tone={remaining > 0 ? "gold" : undefined} />
-              </div>
-              <Stat label="当前费用" value={<Cost value={frame.fee} />} />
-            </div>
-            <div
-              className="sk-tank-cells"
-              role="progressbar"
-              aria-label="感染点数"
-              aria-valuenow={frame.used}
-              aria-valuemin={0}
-              aria-valuemax={Math.max(1, capacity)}
-            >
-              {Array.from({ length: capacity }, (_, i) => (
-                <span key={i} className="sk-tank-cell" data-on={i < frame.used ? "true" : undefined} />
+        <Hero className="sk-culture" minHeight="50vh">
+          <div className="sk-culture-main">
+            <SectionHeader title="感染菌群" sub="病毒培养皿" />
+            <div className="sk-plates">
+              {PLATES.map((plate) => (
+                <PlateRing key={plate.key} plate={plate} count={count(plate.key)} />
               ))}
             </div>
-            <span className="sk-tank-foot">{"培养永久解锁 · 已培养 " + owned + " 项"}</span>
-          </Plate>
+            <Plate className="sk-tank" tone="raised">
+              <div className="sk-tank-head">
+                <div className="sk-tank-stats">
+                  <Stat label="感染点数" value={frame.used + " / " + capacity} tone="accent" hint={"培养永久解锁 · 已培养 " + owned + " 项"} />
+                  <Stat label="剩余" value={remaining + " 点"} tone={remaining > 0 ? "gold" : undefined} />
+                </div>
+                <Stat label="当前费用" value={<Cost value={frame.fee} />} />
+              </div>
+              <div
+                className="sk-tank-cells"
+                role="progressbar"
+                aria-label="感染点数"
+                aria-valuenow={frame.used}
+                aria-valuemin={0}
+                aria-valuemax={Math.max(1, capacity)}
+              >
+                {Array.from({ length: capacity }, (_, i) => (
+                  <span key={i} className="sk-tank-cell" data-on={i < frame.used ? "true" : undefined} />
+                ))}
+              </div>
+            </Plate>
+          </div>
+          <div className="sk-culture-side">
+            <CommanderArt id="stukov" height="100%" bust />
+          </div>
         </Hero>
       </Reveal>
       <Reveal index={1}>
         <Stack>
           <SectionHeader title="培养货架" sub={shelfSub} />
-          <OfferGrid rows={frame.cultures} min={480} compact running={running} onBuy={onBuy} />
+          <OfferGrid rows={frame.cultures} min={480} compact className="sk-grid-fill" running={running} onBuy={onBuy} />
         </Stack>
       </Reveal>
     </>
@@ -174,36 +176,41 @@ export function StukovFacility({ frame, running, send, panel }: Pick<StukovProps
           <div className="ck-stack">
             <Reveal index={0}>
               <div className="sk-chamber">
-                <div className="sk-chamber-art">
-                  <CommanderArt id="stukov" height="100%" bust />
-                </div>
-                <div className="sk-chain">
-                  <Divider label="感染链 · 属性加点" />
-                  <TraitAllocator
-                    hero="斯托科夫"
-                    level={frame.level}
-                    levelCap={frame.levelCap}
-                    remaining={frame.remaining}
-                    traits={frame.traits}
-                    running={busy}
-                    onAllocate={(key, step) => send({ action: "allocate", key, step })}
-                  />
-                </div>
+                <StukovProfile
+                  level={frame.level}
+                  levelCap={frame.levelCap}
+                  remaining={frame.remaining}
+                  used={frame.used}
+                  capacity={frame.capacity}
+                  running={busy}
+                  onReset={() => send({ action: "allocate", key: "reset", step: 0 })}
+                />
+                <TraitBoard
+                  hero="斯托科夫"
+                  level={frame.level}
+                  levelCap={frame.levelCap}
+                  remaining={frame.remaining}
+                  traits={frame.traits}
+                  running={busy}
+                  onAllocate={(key, step) => send({ action: "allocate", key, step })}
+                />
               </div>
             </Reveal>
             {frame.capacityOffer && (
-              <Stack>
-                <SectionHeader title="特殊科技" />
-                <OfferGrid rows={[frame.capacityOffer]} min={300} running={busy} onBuy={buy} />
-              </Stack>
+              <Reveal index={1}>
+                <Stack>
+                  <SectionHeader title="特殊科技" />
+                  <OfferGrid rows={[frame.capacityOffer]} min={380} className="sk-grid-fill" running={busy} onBuy={buy} />
+                </Stack>
+              </Reveal>
             )}
-            <Reveal index={1}>
+            <Reveal index={2}>
               <Stack>
                 <SectionHeader
                   title="进化序列与感染佣兵"
                   sub={"可购买 " + readyOffers + " / " + frame.offers.length}
                 />
-                <OfferGrid rows={frame.offers} min={300} running={busy} onBuy={buy} />
+                <OfferGrid rows={frame.offers} min={380} className="sk-grid-fill" running={busy} onBuy={buy} />
               </Stack>
             </Reveal>
           </div>

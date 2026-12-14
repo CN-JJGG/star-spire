@@ -30,7 +30,8 @@ const RACE: Record<string, "terran" | "protoss" | "zerg"> = {
   artanis: "protoss",
   abathur: "zerg",
   kerrigan: "zerg",
-  stukov: "zerg",
+  // 斯托科夫走「感染泰伦」：泰伦硬边骨架 + 紫肉色腐化场（styles/stukov-controls.css）。
+  stukov: "terran",
   dehaka: "zerg",
 };
 
