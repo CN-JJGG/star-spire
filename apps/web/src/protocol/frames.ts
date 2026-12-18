@@ -363,7 +363,17 @@ export interface FacilityQuote {
 }
 
 /** facility.py:131-133 —— 凯瑞甘 / 斯托科夫的属性点行。 */
+export interface TrainingRow {
+  id:string;name:string;description:string;price:number;icon:string|null;level:number;
+  status:string;token:string;undo?:string;owned:boolean;source:"new"|"legacy";
+  category:"manual"|"auto"|"passive";
+}
+export interface TrainingFrame {
+  cycle:number;revision:number;rows:TrainingRow[];spent:number;reserve:number;reserves:string[];
+}
+
 export interface TraitRow {
+  cap: number;
   key: string;
   name: string;
   points: number;
@@ -430,6 +440,7 @@ export interface StukovFacilityFrame extends FacilityBase {
   levelCap: number;
   remaining: number;
   traits: TraitRow[];
+  training?: TrainingFrame|null;
   lab?: StukovLabFrame;
 }
 
@@ -517,6 +528,7 @@ export interface KerriganFacilityFrame extends FacilityBase {
   levelCap: number;
   remaining: number;
   traits: TraitRow[];
+  training?: TrainingFrame|null;
 }
 
 /** facility.py:134-137 —— 阿塔尼斯：四议席。 */
@@ -556,7 +568,7 @@ export interface ShopRow {
   lockUsed: boolean;
   canLock: boolean;
   eligible: boolean;
-  bought: boolean;
+  bought: boolean | number;
   description: string;
   token: string;
   quality: number;
@@ -609,6 +621,7 @@ export interface DeveloperShopFrame extends FrameBase {
 
 /** inventory.py:84-86 —— 单位卡下方的关联科技徽标。 */
 export interface RelatedTech {
+  count?: number;
   name: string;
   description: string;
   owned: boolean;
@@ -671,6 +684,7 @@ export interface MengskFrame extends FrameBase {
 
 /** primal_chamber.py:83-124 —— 模块词典的一项。 */
 export interface PrimalModule {
+  categories?: string[];
   name: string;
   description: string;
   half: string;

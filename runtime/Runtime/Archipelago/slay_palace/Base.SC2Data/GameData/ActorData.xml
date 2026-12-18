@@ -1,0 +1,42 @@
+<Catalog>
+  <CActorUnit id="Odin"><CustomUnitStatusFrame value="APRogueIronNestStatus/MengskVeterancy_StatusFrame_SingleBar_Template"/></CActorUnit>
+  <CActorUnit id="SpireWhiteStar" parent="GenericUnitStandard" unitName="SpireWhiteStar">
+    <CustomUnitStatusFrame value="APRogueIronNestStatus/MengskVeterancy_StatusFrame_SingleBar_Template"/><StatusBarOn index="Custom" value="1"/><UnitFlags index="SuppressDefaultStatusBar" value="1"/>
+    <Aliases value="_UnitHuge"/>
+    <Model value="SpireWhiteStar"/>
+    <DeathArray index="Normal" ModelLink="AP_DukesRevengeDeath"/>
+    <PortraitModel value="ArcturusPortrait"/>
+    <BarOffset value="98"/><BarWidth value="160"/>
+    <UnitIcon value="Assets\Textures\btn-unit-terran-battlecruiser-noradII.dds"/>
+    <Wireframe><Image value="Assets\Textures\wireframe-terran-battlecruiser-noradIII.dds"/></Wireframe>
+    <LifeArmorIcon value="Assets\Textures\btn-upgrade-terran-shipplatinglevel0.dds"/>
+    <SoundArray index="Movement" value="Battlecruiser_Movement"/>
+    <SoundArray index="Death" value="Battlecruiser_Death"/>
+  </CActorUnit>
+  <CActorUnit id="SpirePalaceRelay" parent="GenericUnitStandard" unitName="SpirePalaceRelay">
+    <Model value="MissileTurret"/><DeathArray index="Normal" ModelLink="MissileTurretDeath"/>
+    <UnitIcon value="Assets\Textures\btn-building-terran-missileturret.dds"/>
+    <BarWidth value="88"/>
+  </CActorUnit>
+  <CActorModel id="SpireCourtRiftFX" parent="ModelAnimationStyleOneShot">
+    <On Terms="Effect.SpireCourtRift.Start; At Effect" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetTintColor {255,125,32 1.8}"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <Model value="AP_SiegeTankMengskSiegedAttackImprovedAoEImpact"/>
+    <Scale value="2.4"/>
+  </CActorModel>
+  <CActorModel id="SpireCourtSiegeFX" parent="ModelAnimationStyleOneShot">
+    <On Terms="Effect.SpireCourtSiege.Start; At Effect" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetTintColor {255,82,25 1.8}"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <Model value="AP_SpectreNukeExplode"/>
+    <Scale value="0.29"/>
+  </CActorModel>
+  <CActorModel id="SpireCourtAftershockFX" parent="ModelAnimationStyleOneShot">
+    <On Terms="Effect.SpireCourtAftershock.Start; At Effect" Send="Create"/>
+    <On Terms="ActorCreation" Send="SetTintColor {255,165,61 1.8}"/>
+    <HostSiteOps Ops="SOpTargetPointStationary"/>
+    <Model value="AP_SiegeBreakerSiegedAttackImpact"/>
+    <Scale value="1.9"/>
+  </CActorModel>
+</Catalog>

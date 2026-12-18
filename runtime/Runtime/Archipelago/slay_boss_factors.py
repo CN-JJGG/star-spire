@@ -1,7 +1,7 @@
 """Boss-only factor selection and native lifecycle protocol.
 
-Ordinary registries never enumerate these Boss-only factors. A completed Boss roll
-replaces one existing mutation slot. The source installer installs the same
+Ordinary registries never enumerate these Boss-only factors. Selected campaign finales reserve a unit and environment pair.
+Other maps retain the single-factor roll. The source installer installs the same
 hook for command-line generation, dynamically imported rerolls and old runs.
 """
 from __future__ import annotations
@@ -18,17 +18,36 @@ LAST_BASTION = 'AP_BM_LastBastion'
 _RETIRED_OMEN = 'AP_BM_OmenLeviathan'  # Migrate existing journey rows.
 OMEN_REBUILD = 'AP_BM_OmenLeviathanV2'
 DEHAKAS_PACK = 'dehakas_pack'
-FACTORS = (MAD, TARRASQUE, LAST_BASTION, DEHAKAS_PACK, OMEN_REBUILD)
+HOST = 'AP_BM_TwilightHost'
+TRINITY = 'AP_BM_BroodQueens'
+COURT = 'AP_BM_SonsOfKorhal'
+LEGACY_POOL = (MAD, TARRASQUE, LAST_BASTION, DEHAKAS_PACK, OMEN_REBUILD)
+UNIT_FACTORS = (MAD, TARRASQUE, DEHAKAS_PACK, OMEN_REBUILD)
+ENVIRONMENT_FACTORS = (COURT, TRINITY, HOST)
+FACTORS = LEGACY_POOL + ENVIRONMENT_FACTORS
 NATIVE_MODES = {MAD: 1, TARRASQUE: 2, LAST_BASTION: 3, OMEN_REBUILD: 5}
-SEVERITY = {factor: 10 for factor in FACTORS}
+SEVERITY = {factor: 10 for factor in LEGACY_POOL}
+SEVERITY[COURT] = SEVERITY[TRINITY] = SEVERITY[HOST] = 5
 FACTOR_DEFINITIONS = {
+    HOST: dict(name='Twilight Host', zh_name='末日联军', severity=5,
+        icon_asset='slay_assets/icons/btn-unit-collection-taldarim-carrier.png',
+        description='Brood War strains, ranked Royal Guard and elite hybrids reinforce enemy attacks. Mixed fleets of all three races join the assault.',
+        zh_description='母巢之战变种、一至三星皇家卫队和精锐混合体加入攻势。三族精锐舰队协同进攻。'),
+    TRINITY: dict(name='Blade Trinity', zh_name='刀锋三位一体', severity=5,
+        icon_asset='slay_assets/icons/btn-ability-kerrigan-fury.png',
+        description='Brood War strains lead elite assaults from multiple directions, attacking more frequently as the artifact charges. Three Kerrigans attack together, each with distinct abilities and Hardened Shields.',
+        zh_description='母巢之战变种率领精锐虫群从多路进攻，神器充能越高，攻势越频繁。三名凯瑞甘同时出击，各自掌握不同技能，均拥有刚毅护盾。'),
+    COURT: dict(name='Sons of Korhal', zh_name='皇城之子', severity=5,
+        icon_asset='slay_assets/icons/btn-unit-terran-maraudermengsk.png',
+        description='Mercenaries replace some Dominion troops. The Royal Guard reinforces defenses and launches regular assaults. Royal Odin and White Star guard the palace gates.',
+        zh_description='部分帝国军被佣兵替代。皇家卫队加强布防，定期发动进攻。皇家奥丁与白星号共同镇守皇宫大门。'),
     OMEN_REBUILD: dict(name='Omen Leviathan', zh_name='噩兆利维坦', severity=10,
         icon_asset='slay_assets/icons/AP_BM_OmenLeviathan.png',
         description='After 6 minutes, a Leviathan arrives with interceptors and a mobile Void Rift. Its attacks restore shields, and it can sacrifice nearby allies once to survive a fatal hit.',
         zh_description='6分钟后，噩兆利维坦携拦截机和移动虚空裂隙来袭。造成伤害可恢复护盾，濒死时可献祭一次附近友军续命。'),
     DEHAKAS_PACK: dict(name="Dehaka's Pack", zh_name='德哈卡的族群', severity=10, icon_asset='slay_assets/icons/btn-hero-dehaka.png',
-        description='Dehaka and swarms of primal zerg constantly attack your base',
-        zh_description='德哈卡与原始异虫族群会不断进攻你的基地。'),
+        description='Dehaka leads waves of primal zerg with full organ and gene loadouts. Primal Combat victors have two extra active recessive genes',
+        zh_description='德哈卡率领原始异虫持续进攻，全员装满器官和基因。部分异虫已赢得原始决斗，额外激活两条隐性基因。'),
     MAD: dict(name='M.A.D.Z.E.R.G', zh_name='M.A.D.Z.E.R.G', severity=10, icon_asset='slay_assets/icons/AP_BM_MADZERG.png',
         description='At 10 minutes, a 10,000-life M.A.D.Z.E.R.G leaves the enemy main base at half speed toward your starting headquarters. Within 15.6 range of that headquarters or below 1,000 life, it starts a 30-second detonation countdown. Respawns 10 minutes after death.',
         zh_description='10分钟后，10000生命的M.A.D.Z.E.R.G从敌方主基地出现，以半速向你的出生主基地推进。距该主基地15.6范围内或生命低于1000时，开始30秒自爆倒计时。死亡10分钟后重生。'),
@@ -55,7 +74,7 @@ def localized_effect_text(effect_id, field='description', fallback=''):
 
 
 class BossSeverityView(dict):
-    """Display lookups know severity 10; ordinary reward/shop pools do not.
+    """Display lookups know Boss severity; ordinary reward/shop pools do not.
 
     Iteration, membership and items() deliberately retain the ordinary catalog.
     This keeps old generic permanent-mutation rewards and event samplers safe.
@@ -74,16 +93,34 @@ def is_expedition_finale(row, run):
 def is_boss(row, run=None):
     return is_expedition_finale(row, run) or (bool(row.get('boss')) and row.get('room_type', '') in ('', 'boss'))
 
+_HOST_MAPS = ('ap_salvation', 'ap_into_the_void', 'ap_the_essence_of_eternity', 'ap_amon_s_fall')
+
+
 def last_bastion_allowed(row):
     from worlds.sc2.mission_tables import lookup_id_to_mission
 
     mid = row.get('launch_mission_id') or row.get('mission_id') or row.get('id') or 0
     mission = lookup_id_to_mission.get(int(mid))
-    return mission is None or mission.map_file not in ('ap_salvation', 'ap_the_essence_of_eternity')
+    return mission is None or mission.map_file not in _HOST_MAPS
+
+
+def environment_for(row):
+    from worlds.sc2.mission_tables import lookup_id_to_mission
+    mid = row.get('launch_mission_id') or row.get('mission_id') or row.get('id') or 0
+    name = getattr(lookup_id_to_mission.get(int(mid)), 'map_file', '')
+    if name in _HOST_MAPS:
+        return HOST
+    return {'ap_the_reckoning': COURT, 'ap_all_in': TRINITY}.get(name, '')
+
+
+def court_map(row):
+    return environment_for(row) == COURT
 
 
 def boss_pool(row, run):
-    factors = FACTORS if last_bastion_allowed(row) else tuple(e for e in FACTORS if e != LAST_BASTION)
+    if environment_for(row):
+        return UNIT_FACTORS if is_expedition_finale(row, run) else UNIT_FACTORS[:3]
+    factors = LEGACY_POOL if last_bastion_allowed(row) else tuple(e for e in LEGACY_POOL if e != LAST_BASTION)
     if is_expedition_finale(row, run):
         return factors
     early_expedition = run.get('game_mode') == 'expedition' and row.get('act') not in (3, 4)
@@ -101,10 +138,13 @@ def apply_node(row, catalog, run=None, nonce=0, reroll=False):
     result = dict(row)
     original = list(row.get('mutators', ()))
     current = list(original)
+    pair = is_boss(row, run) and environment_for(row)
+    if any(e in current for e in ENVIRONMENT_FACTORS):
+        current = [e for e in current if e not in ENVIRONMENT_FACTORS]
     old_factors = [i for i, effect in enumerate(current) if effect in FACTORS or effect == _RETIRED_OMEN]
     if not is_boss(row, run):
         current = [e for e in current if e not in FACTORS and e != _RETIRED_OMEN]
-    elif current or is_expedition_finale(row, run):
+    elif pair or current or is_expedition_finale(row, run):
         rng = random.Random(node_seed(run, row, nonce))
         eligible = boss_pool(row, run)
         factor = rng.choice(eligible)
@@ -121,6 +161,12 @@ def apply_node(row, catalog, run=None, nonce=0, reroll=False):
             else:
                 current[index] = 'siege_mode'
         current[slot] = factor
+        if pair:
+            # Reserve a second slot only on this map. Reapplying a saved pair
+            # must not consume another ordinary factor.
+            if not any(e in original for e in ENVIRONMENT_FACTORS) and len(current) > 1:
+                current.pop(next(i for i, effect in enumerate(current) if effect != factor))
+            current.append(pair)
     if current != original or old_factors:
         result['mutators'] = current
         result['mutation_value'] = sum(SEVERITY.get(e, catalog.get(e, 0)) for e in current)
@@ -130,7 +176,7 @@ def apply_node(row, catalog, run=None, nonce=0, reroll=False):
         base = (300, 300, 400, 500, 500)[pool]
         multiplier = max(0.0, float(run.get('victory_credit_reward_multiplier', 1.0)))
         result['credit_reward'] = max(0, round((base + 25 * result['mutation_value']) * multiplier))
-        result['boss_factor_version'] = 1 if is_boss(row, run) and current else 0
+        result['boss_factor_version'] = 2 if pair else int(is_boss(row, run) and bool(current))
     return result
 
 
@@ -297,6 +343,11 @@ def developer_override(s, ctx, mid=None):
     if not s.state_ready(ctx):
         return ''
     effect = s.state(ctx).get('developer_boss_factor', '')
+    if effect in ENVIRONMENT_FACTORS:
+        if mid is None:
+            return ''
+        row = s.node(ctx, mid) or {}
+        return effect if environment_for(row) == effect and is_boss(row, ctx.slay_config) else ''
     if effect == LAST_BASTION and mid is not None:
         row = s.node(ctx, mid) or {'mission_id': mid}
         if not last_bastion_allowed(row):
@@ -307,13 +358,19 @@ def developer_override(s, ctx, mid=None):
 def native_command(s, ctx, mid):
     row = s.node(ctx, mid) or {}
     mode = 0
+    court = False
     forced = developer_override(s, ctx, mid)
     if s.enabled(ctx) and (is_boss(row, ctx.slay_config) or forced):
         effects = s._effective_mutations(ctx, mid) if hasattr(s, '_effective_mutations') else row.get('mutators', ())
-        active = forced or next((factor for factor in FACTORS if factor in effects), '')
+        court = environment_for(row) if is_boss(row, ctx.slay_config) else ''
+        if court not in effects:
+            court = ''
+        active = next((factor for factor in LEGACY_POOL if factor in effects), '')
+        if forced and forced not in ENVIRONMENT_FACTORS:
+            active = forced
         if active != LAST_BASTION or last_bastion_allowed(row or {'mission_id': mid}):
             mode = NATIVE_MODES.get(active, 0)
-    return f'?SlayBossFactors 1 {mode}'
+    return f'?SlayBossFactors 1 {mode}' + (' 1' if court == COURT else ' 2' if court == TRINITY else ' 3' if court == HOST else '')
 
 
 async def sync_end(bot):
@@ -329,7 +386,7 @@ def install(s):
     s._apbm_installed = True
     s.GOLDEN_GOOSE_MUTATIONS = BossSeverityView({e: v for e, v in s.GOLDEN_GOOSE_MUTATIONS.items() if e not in FACTORS})
     # Existing native factors retain their original bank bits.
-    s.EFFECT_BANK_BITS.update({e: (5, 0) for e in NATIVE_MODES})
+    s.EFFECT_BANK_BITS.update({e: (5, 0) for e in (*NATIVE_MODES, *ENVIRONMENT_FACTORS)})
     s.EFFECT_DISPLAY_NAMES.update({e: row['name'] for e, row in FACTOR_DEFINITIONS.items()})
     s.EFFECT_DESCRIPTIONS.update({e: row['description'] for e, row in FACTOR_DEFINITIONS.items()})
     # Register both languages with the same translator used by all factor UI.
@@ -397,7 +454,7 @@ def install(s):
             keys = ('mutators', 'mutation_value', 'credit_reward', 'boss_factor_version')
             if getattr(ctx, 'slay_config', {}).get('game_mode') == 'endless':
                 for row in state.get('endless', {}).get('choices', ()):
-                    if is_boss(row) and not any(e in boss_pool(row, ctx.slay_config) for e in row.get('mutators', ())):
+                    if is_boss(row) and (environment_for(row) or any(e in row.get('mutators', ()) for e in ENVIRONMENT_FACTORS) or not any(e in boss_pool(row, ctx.slay_config) for e in row.get('mutators', ()))):
                         updated = apply_node(row, s.GOLDEN_GOOSE_MUTATIONS, ctx.slay_config)
                         if updated != row:
                             row.update(updated)
@@ -408,7 +465,7 @@ def install(s):
                         continue
                     existing = [e for e in row.get('mutators', ()) if e in FACTORS]
                     eligible = boss_pool(row, ctx.slay_config)
-                    if _RETIRED_OMEN not in row.get('mutators', ()) and any(e in eligible for e in existing) and (len(existing) == 1 or not is_expedition_finale(row, ctx.slay_config)):
+                    if not environment_for(row) and not any(e in existing for e in ENVIRONMENT_FACTORS) and _RETIRED_OMEN not in row.get('mutators', ()) and any(e in eligible for e in existing) and (len(existing) == 1 or not is_expedition_finale(row, ctx.slay_config)):
                         continue
                     updated = apply_node(row, s.GOLDEN_GOOSE_MUTATIONS, ctx.slay_config)
                     if updated != row:
@@ -428,6 +485,8 @@ def install(s):
             if developer_override(s, ctx, mid) == effect:
                 return True
             row = s.node(ctx, mid) or {}
+            if effect in ENVIRONMENT_FACTORS:
+                return is_boss(row, ctx.slay_config) and environment_for(row) == effect and effect in row.get('mutators', ())
             return is_boss(row, ctx.slay_config) and effect in boss_pool(row, ctx.slay_config) and effect in row.get('mutators', ())
         return old_allowed(ctx, mid, effect)
     s._mutation_allowed_for_mission = allowed
@@ -436,7 +495,11 @@ def install(s):
     def effective(ctx, mid):
         effects = [e for e in old_effective(ctx, mid) if e != _RETIRED_OMEN]
         forced = developer_override(s, ctx, mid)
-        return [e for e in effects if e not in FACTORS] + [forced] if forced else effects
+        if not forced:
+            return effects
+        if forced in ENVIRONMENT_FACTORS:
+            return [e for e in effects if e not in ENVIRONMENT_FACTORS] + [forced]
+        return [e for e in effects if e not in LEGACY_POOL] + [forced]
     s._effective_mutations = effective
     old_generator = s._generator_module
     def generator():

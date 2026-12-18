@@ -164,7 +164,7 @@ class Inventory:
             if category=="单位":
                 for tech, count in related_tech(self.ctx,canonical):
                     related.append(dict(name=tr(self.rules.shop_entry_display_name(tech)),
-                                        description=tr(self.rules.shop_entry_description(tech) or ""),owned=count>0,
+                                        description=tr(self.rules.shop_entry_description(tech) or ""),owned=count>0,count=count,
                                         **item_visuals(self.rules,tech)))
             name=disable_key(self.rules,canonical)
             capacity_tech = permanent_capacity_tech(self.ctx, canonical)

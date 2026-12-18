@@ -29,12 +29,10 @@ function Pips({ points, canAdd }: { points: number; canAdd: boolean }): ReactEle
 /** Facility.cs:502-535 —— 一节属性：节点 + 名称 / 点数珠 + 当前加成 / 每点步长 / 下一点 + 点数条 + 减一、加一。 */
 function ChainNode({
   trait,
-  maxPoints,
   running,
   onAllocate,
 }: {
   trait: TraitRow;
-  maxPoints: number;
   running: boolean;
   onAllocate: (key: string, step: number) => void;
 }): ReactElement {
@@ -53,8 +51,8 @@ function ChainNode({
         </span>
       </div>
       <div className="kr-node-bar">
-        <Meter value={trait.points} max={maxPoints} label={trait.name + " 已投入点数"} />
-        <span className="kr-step">{trait.points + " 点"}</span>
+        <Meter value={trait.points} max={trait.cap} label={trait.name + " 已投入点数"} />
+        <span className="kr-step">{trait.points + " / " + trait.cap}</span>
       </div>
       <div className="kr-node-ctl">
         <Stepper
@@ -76,7 +74,7 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
   const allocate = (key: string, step: number) => send({ action: "allocate", key, step });
   const buy = (token: string) => send({ action: "facility_buy", token });
   const spent = frame.traits.reduce((sum, trait) => sum + trait.points, 0);
-  const maxPoints = frame.traits.reduce((most, trait) => Math.max(most, trait.points), 1);
+  const full = frame.traits.every(t => t.points >= t.cap);
   const buyable = frame.offers.filter((row) => row.eligible).length;
   return (
     <div className="kr-stage">
@@ -92,8 +90,8 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
               <Stat
                 label="可分配点数"
                 value={frame.remaining}
-                tone={frame.remaining > 0 ? "gold" : undefined}
-                hint={frame.remaining > 0 ? "还有点数没花" : "点数已花完"}
+                tone={!full && frame.remaining > 0 ? "gold" : undefined}
+                hint={full ? "属性已满" : frame.remaining > 0 ? "还有点数没花" : "点数已花完"}
               />
               <Stat label="已投入点数" value={spent} hint={"共 " + frame.traits.length + " 节"} />
             </div>
@@ -123,7 +121,6 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
                 <ChainNode
                   key={trait.key}
                   trait={trait}
-                  maxPoints={maxPoints}
                   running={running}
                   onAllocate={allocate}
                 />

@@ -373,10 +373,10 @@ NOVA_RACE_VARIANTS = {
 }
 
 
-def nova_playable(mission, enabled):
+def nova_playable(mission, enabled=True):
     if mission.campaign != SC2Campaign.NCO:
         return True
-    return enabled is True and any(mission in (base, *alts) for base, alts in NOVA_RACE_VARIANTS.items())
+    return any(mission in (base, *alts) for base, alts in NOVA_RACE_VARIANTS.items())
 
 
 EPILOGUE_RACE_VARIANTS = {

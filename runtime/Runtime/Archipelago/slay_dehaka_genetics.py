@@ -200,6 +200,12 @@ def state(s, ctx):
     data = records_.get('dehaka_genetics')
     if data is None:
         data = new_state()
+        if enabled(ctx):
+            from slay_developer_mode import enabled as developer_shop_enabled
+            if developer_shop_enabled(ctx):
+                ids = [m['id'] for m in catalog()['modules'] if m['kind'] in ('organ', 'gene')]
+                data['unlocked'] = ids
+                data['owned_modules'] = dict.fromkeys(ids, 99)
         records_['dehaka_genetics'] = data
     if 'owned_modules' not in data:
         equipped = equipped_module_counts(data)
@@ -618,12 +624,16 @@ def sync_battles(s, ctx):
 def gene_choices(s, ctx, mid):
     data = state(s, ctx)
     key = str(mid)
-    if key not in data['gene_offers']:
-        pool = [m['id'] for m in catalog()['modules'] if m['kind'] == 'gene']
-        data['gene_offers'][key] = random.Random(f"{ctx.slay_config.get('run_seed')}:dehaka-gene:{mid}").sample(pool, min(3, len(pool)))
+    pool = [m['id'] for m in catalog()['modules'] if m['kind'] == 'gene']
+    saved = data['gene_offers'].get(key)
+    valid = list(dict.fromkeys(x for x in (saved if isinstance(saved, list) else []) if isinstance(x,str) and x in pool))[:3]
+    if len(valid) < min(3,len(pool)):
+        remaining = [x for x in pool if x not in valid]
+        valid.extend(random.Random(f"{ctx.slay_config.get('run_seed')}:dehaka-gene:{mid}").sample(remaining, min(3-len(valid),len(remaining))))
+    if saved != valid:
+        data['gene_offers'][key] = valid
         s._persist_state(ctx)
-    return [MODULE_PREFIX + module_id for module_id in data['gene_offers'][key] if module_id in module_rows()
-            and module_rows()[module_id]['kind'] == 'gene']
+    return [MODULE_PREFIX + module_id for module_id in valid]
 
 
 def reward_text(reward):

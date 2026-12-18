@@ -1,4 +1,4 @@
-"""Check experimental map selection without launching SC2 or touching saves."""
+"""Check default map selection without launching SC2 or touching saves."""
 from pathlib import Path
 import unittest
 
@@ -10,17 +10,39 @@ from worlds.sc2.mission_tables import NOVA_RACE_VARIANTS, SC2Campaign, SC2Missio
 
 
 class NovaCampaignTest(unittest.TestCase):
-    def test_opt_in(self):
+    def test_void_assaults_use_physical_map_and_act(self):
+        from types import SimpleNamespace
+        import slay_mapcache as cache
+        import slay_void_curse as curse
+
+        maps = {m.map_file for m in NOVA_RACE_VARIANTS if m.id != 76}
+        self.assertEqual(set(cache._VOID_NOVA_ASSAULTS), maps)
+        for original, variants in NOVA_RACE_VARIANTS.items():
+            source = '    InitTriggers();'
+            patched = cache._void_assault_policy(source, original.map_file)
+            self.assertEqual(patched.count('SpireVoidNovaPolicy('), int(original.id != 76))
+            for mission in (original, *variants):
+                node = dict(launch_mission_id=mission.id, act=1)
+                rules = SimpleNamespace(node=lambda *_: node)
+                self.assertIsNone(curse.void_curse_command(rules, None, 9999))
+                for act in (2, 3):
+                    node['act'] = act
+                    factions, tier, adaptive = curse._void_curse_config(rules, None, 9999)
+                    self.assertEqual(len(factions), 15)
+                    self.assertEqual(tier, act)
+                    self.assertEqual(adaptive, act == 3 and original.id == 82)
+
+    def test_legacy_switch_ignored(self):
         for mode in ("adventure", "expedition", "endless"):
             key = "developer_nova_campaign"
             self.assertFalse(difficulty_options(mode, 2, None)["content_options"].get(key))
             for enabled in (False, True):
                 options = difficulty_options(mode, 2, {"difficulty": "hard", key: enabled})
-                self.assertIs(options["content_options"][key], enabled)
+                self.assertNotIn(key, options["content_options"])
         for mission in SC2Mission:
             if mission.campaign == SC2Campaign.NCO:
                 for flag in (False, None, "true", 1):
-                    self.assertFalse(nova_playable(mission, flag))
+                    self.assertEqual(nova_playable(mission, flag), nova_playable(mission))
                 if mission.id in (75, 77, 81):
                     self.assertFalse(nova_playable(mission, True))
 
@@ -33,7 +55,8 @@ class NovaCampaignTest(unittest.TestCase):
                 rows = slay.load_archipelago_catalog(base, {race}, *flags)[0]
                 return {m["id"]: m["pool"] for m in rows if m["campaign"] == SC2Campaign.NCO.campaign_name}
             expected = {(m, *alts)[index].id: levels[m.id] for m, alts in NOVA_RACE_VARIANTS.items()}
-            self.assertEqual(selected(True), {})
+            self.assertEqual(selected(True), expected)
+            self.assertEqual(selected(True, False), expected)
             self.assertEqual(selected(True, True), expected)
             self.assertEqual(selected(False, True), expected if index == 0 else {})
 

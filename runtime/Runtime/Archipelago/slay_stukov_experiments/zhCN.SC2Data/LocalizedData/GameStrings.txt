@@ -20,7 +20,7 @@ Button/Name/SpireExperiment_SELoadSCV=装载SCV
 Button/Name/SpireExperiment_SEStimZealot=强化剂
 Button/Tooltip/SpireExperiment_LocustMP2=生命短暂但异常坚韧的危险生物。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEDescriptionKarakAdept=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">使徒</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 跳跃会留下一个幻影，其造成卡拉兽 <c val="FFD680"><d ref="(1+Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee])*100" precision="3"/>%</c> 的伤害，在受到任何伤害或 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> 秒后死亡。<n/><c val="70BCAF">◆</c> 此效果有 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> 秒冷却。
-Button/Tooltip/SpireExperiment_SEDescriptionMarineZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 生命值上限提高至 <c val="FFD680">75</c>，获得 <c val="FFD680">25</c> 点护盾。<n/><c val="70BCAF">◆</c> 攻击伤害提高至 <c val="FFD680">9</c>，攻速提高 <c val="FFD680">20%</c>，射程缩短 <c val="FFD680">2</c>。<n/><c val="70BCAF">◆</c> 强化剂冷却较长，可缩短 <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> 秒，且不再消耗生命。<n/><c val="70BCAF">◆</c> 强化剂持续时间更短，但可自动施放。
+Button/Tooltip/SpireExperiment_SEDescriptionMarineZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 生命值上限提高至 <c val="FFD680">75</c>，获得 <c val="FFD680">25</c> 点护盾。<n/><c val="70BCAF">◆</c> 攻击伤害提高至 <c val="FFD680">9</c>，攻速提高 <c val="FFD680">20%</c>，射程缩短 <c val="FFD680">2</c>。<n/><c val="70BCAF">◆</c> 强化剂冷却较长，可缩短 <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> 秒，且不再消耗生命。<n/><c val="70BCAF">◆</c> 强化剂持续时间更短，但可自动施放。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEDescriptionSCVLarva=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">幼虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得 <c val="FFD680">10</c> 点护甲，可感染并接管人类建筑。<n/><c val="70BCAF">◆</c> 可进驻生产或研究建筑，使其获得反应堆生产能力。进驻时不占用补给，无法进驻指挥中心。
 Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankImmortal=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">不朽者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 在坦克模式下，若将受到致命伤害，获得 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEEmergencyShield,Modification.VitalMaxArray[Shields]"/></c> 点护盾，持续 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEEmergencyShield,Duration"/></c> 秒。<n/><c val="70BCAF">◆</c> 在攻城模式下，缓慢产生护盾，有护盾时单次最多只承受 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEHardenedShield,DamageResponse.ClampMaximum"/></c> 点伤害，且护盾回复启动更快。
 Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankSwarmHost=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫群宿主</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 在攻城模式下同时处于潜地状态。<n/><c val="70BCAF">◆</c> 在攻城模式下攻击时会发射虫卵，孵化出蝗虫。
@@ -28,7 +28,7 @@ Button/Tooltip/SpireExperiment_SEInfestKarak=卡利斯当地的卡拉兽物种�
 Button/Tooltip/SpireExperiment_SEInfestKarakAdept=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">使徒</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 跳跃会留下一个幻影，其造成卡拉兽 <c val="FFD680"><d ref="(1+Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee])*100" precision="3"/>%</c> 的伤害，在受到任何伤害或 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> 秒后死亡。<n/><c val="70BCAF">◆</c> 此效果有 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> 秒冷却。<n/><n/><c val="ffff8a">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedKarakAdept=卡利斯当地的卡拉兽物种。为适应崎岖环境演化出了强壮的四肢。可在空中跳跃袭击敌人并生成一个耐久度较低的幻影。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedKarakAdeptShade=卡利斯当地的卡拉兽物种。为适应恶劣环境进化出了强健的四头肌。可腾跃至空中攻击敌人。
-Button/Tooltip/SpireExperiment_SEInfestedMarineZealot=被感染的陆战队员十分顽强，在近距离可造成高额伤害。强化剂更加强力，但冷却时间较长，且每次攻击后都会缩短。<n/><n/><c val="FFFF8A">可以对地和对空。</c>
+Button/Tooltip/SpireExperiment_SEInfestedMarineZealot=被感染的陆战队员十分顽强，在近距离可造成高额伤害。强化剂更加强力，但冷却时间较长，且每次攻击后都会缩短。<n/><n/><c val="FFFF8A">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEInfestedSiegeTankImmortal=重型坦克。攻城模式下可提供远程炮火支援。在即将死亡时会生成强力护盾并进入攻城模式。处于攻城模式时会缓慢生成护盾，且每次攻击最多只承受 <d ref="Behavior,SpireExperiment_SEHardenedShield,DamageResponse.ClampMaximum"/> 点伤害。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedSiegeTankImmortalSieged=重型坦克。坦克模式下提供机动坦克火力支援。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedSiegeTankSwarmHost=重型坦克。攻城模式下可提供远程炮火支援。处于攻城模式时会潜地，并发射可产生蝗虫的虫卵。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
@@ -620,8 +620,8 @@ Button/Tooltip/SpireExperiment_SEDescriptionBansheeSwarmHost=<c val="85E7D3">嫁
 Button/Tooltip/SpireExperiment_SEDescriptionBattlecruiserArchon=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">执政官</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 重甲属性被替换为灵能。<n/><c val="70BCAF">◆</c> 战列巡航舰 <c val="FFD680">90%</c> 的生命被转换为护盾。<n/><c val="70BCAF">◆</c> 大和炮可恢复战列巡航舰 <c val="FFD680">50%</c> 的护盾。<n/><c val="70BCAF">◆</c> 以能量冲击进行攻击。<n/><c val="70BCAF">◆</c> 攻击会对区域造成伤害，并弹射至另一名目标，目标每被攻击过一次就弹射一次，最多 <c val="FFD680">4</c> 个目标。
 Button/Tooltip/SpireExperiment_SEDescriptionBattlecruiserBroodlord=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">巢虫领主</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 每 <c val="FFD680">10</c> 秒生成一只巢虫，最多 <c val="FFD680">5</c> 只。攻击时会发射巢虫（冷却 <c val="FFD680">1.5</c> 秒）。<n/><c val="70BCAF">◆</c> 可将巢虫替换为一名永久的被感染随从，其拥有特殊技能：<n/><c val="70BCAF">◆</c> <ul indent="<c val="FFD680">2</c>" text="•"><li/>科学船：散布病毒云雾，提高友军攻击与移动速度，同时降低敌人移动速度并对其造成伤害。<li/>铁鸦：发射被感染的猎杀飞弹，在更大范围内造成较低伤害，并生成散播菌毯的被感染的自动机炮。<li/>一对医疗运输机：治疗受伤的友军，并使被治疗单位在造成伤害时附带持续伤害效果。</ul>
 Button/Tooltip/SpireExperiment_SEDescriptionBattlecruiserUltralisk=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">雷兽</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 护甲 <c val="FFD680">+1</c>。<n/><c val="70BCAF">◆</c> 可冲锋，对一条直线上的空中单位造成伤害。<n/><c val="70BCAF">◆</c> 被摧毁时变形为雷兽，改为使用大和炮与冲锋对地面单位造成伤害。
-Button/Tooltip/SpireExperiment_SEDescriptionCivilianLarva=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">幼虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 可变形为任意作战单位，变形速度比正常生产单位快 <c val="FFD680">20%</c>。<n/><c val="70BCAF">◆</c> 可通过折跃按钮选择。<n/><c val="70BCAF">◆</c> 每只王虫、每座补给站（含降下状态）每 <c val="FFD680">2.5</c> 秒自动孵化1名被感染的平民，不占用训练队列（上限见单位被动技能）。<n/><c val="70BCAF">◆</c> 在菌毯外移动速度大幅降低。
-Button/Tooltip/SpireExperiment_SEDescriptionCivilianZergling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">跳虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 以 <c val="FFD680">5</c> 个为一组快速变形。<n/><c val="70BCAF">◆</c> 可由被感染的指挥中心与兵营生产。<n/><c val="70BCAF">◆</c> 攻击与移动速度提高。<n/><c val="70BCAF">◆</c> 在菌毯上获得攻击速度加成。
+Button/Tooltip/SpireExperiment_SEDescriptionCivilianLarva=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">幼虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 可变形为任意作战单位，变形速度比正常生产单位快 <c val="FFD680">20%</c>。<n/><c val="70BCAF">◆</c> 可通过折跃按钮选择。<n/><c val="70BCAF">◆</c> 每只王虫、每座补给站（含降下状态）每 <c val="FFD680">2.5</c> 秒自动孵化1名被感染的平民，不占用训练队列（上限见单位被动技能）。<n/><c val="70BCAF">◆</c> 在菌毯外移动速度大幅降低。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEDescriptionCivilianZergling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">跳虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 以 <c val="FFD680">5</c> 个为一组快速变形。<n/><c val="70BCAF">◆</c> 可由被感染的指挥中心与兵营生产。<n/><c val="70BCAF">◆</c> 攻击与移动速度提高。<n/><c val="70BCAF">◆</c> 在菌毯上获得攻击速度加成。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEDescriptionCycloneHighTemplar=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">高阶圣堂武士</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性，且重甲属性被替换为轻甲。<n/><c val="70BCAF">◆</c> 可在移动中开火。<n/><c val="70BCAF">◆</c> 攻击会从目标身上吸取 <c val="FFD680"><d ref="Effect,SpireExperiment_SECycloneAttackWeaponDamageCycloneHighTemplar,VitalBonus[Energy]"/></c> 点能量。<n/><c val="70BCAF">◆</c> 每 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEStormShotCount,MaxStackCount"/></c> 次攻击，会在目标处生成一次心灵风暴。
 Button/Tooltip/SpireExperiment_SEDescriptionCycloneMutalisk=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">异龙</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 重甲属性被替换为轻甲。<n/><c val="70BCAF">◆</c> 可在移动中开火。<n/><c val="70BCAF">◆</c> 快速发射低伤害的弹射刃虫。刃虫会随机弹射，并可多次命中同一目标。<n/><c val="70BCAF">◆</c> 升级会同时提高伤害与弹射次数。
 Button/Tooltip/SpireExperiment_SEDescriptionCycloneRavager=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">破坏者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 可在移动中开火。<n/><c val="70BCAF">◆</c> 快速发射远程腐蚀胆汁，在短暂延迟后命中目标位置。
@@ -642,10 +642,10 @@ Button/Tooltip/SpireExperiment_SEDescriptionMarauderAdept=<c val="85E7D3">嫁接
 Button/Tooltip/SpireExperiment_SEDescriptionMarauderBaneling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">爆虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 攻击会对目标周围区域造成伤害。<n/><c val="70BCAF">◆</c> 受到伤害的敌人护甲降低 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEAcidSplash,Modification.LifeArmorBonus"/></c>，持续 <c val="FFD680"><d ref="Behavior,SpireExperiment_SEAcidSplash,Duration" precision="2"/></c> 秒，最多降至 <c val="FFD680">-3</c>。（每名劫掠者只能降低同一名敌人的护甲一次）
 Button/Tooltip/SpireExperiment_SEDescriptionMarauderQueen=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫后</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 击杀会生成已用尽的菌毯肿瘤，同时提高菌毯上附近友军的攻击速度。
 Button/Tooltip/SpireExperiment_SEDescriptionMarauderZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 失去对重甲目标的额外伤害，但基础伤害略有提高。<n/><c val="70BCAF">◆</c> 同时以双武器攻击。
-Button/Tooltip/SpireExperiment_SEDescriptionMarineAdept=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">使徒</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 强化剂会留下一个静止的幻影。同一时间只能存在最新的幻影。<n/><c val="70BCAF">◆</c> 若幻影消失或陆战队员本应死亡，则会改为被召回幻影处。
-Button/Tooltip/SpireExperiment_SEDescriptionMarineBaneling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">爆虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 死亡时爆炸，对附近敌人造成伤害。<n/><c val="70BCAF">◆</c> 强化剂会大幅提高爆炸伤害，并迫使陆战队员冲向敌人近身引爆，此外还提高攻击与移动速度。
-Button/Tooltip/SpireExperiment_SEDescriptionMarineHydralisk=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">刺蛇</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 额外获得 <c val="FFD680">+1</c> 射程。<n/><c val="70BCAF">◆</c> 使用高速投射物。<n/><c val="70BCAF">◆</c> 强化剂除提高攻击与移动速度外，还会再增加 <c val="FFD680">+1</c> 射程。
-Button/Tooltip/SpireExperiment_SEDescriptionMarineQueen=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫后</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 强化剂会快速生成菌毯，并额外为菌毯上附近的友军提供 <c val="FFD680">+150%</c> 生命回复，此外还提高攻击与移动速度。
+Button/Tooltip/SpireExperiment_SEDescriptionMarineAdept=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">使徒</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 强化剂会留下一个静止的幻影。同一时间只能存在最新的幻影。<n/><c val="70BCAF">◆</c> 若幻影消失或陆战队员本应死亡，则会改为被召回幻影处。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEDescriptionMarineBaneling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">爆虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 死亡时爆炸，对附近敌人造成伤害。<n/><c val="70BCAF">◆</c> 强化剂会大幅提高爆炸伤害，并迫使陆战队员冲向敌人近身引爆，此外还提高攻击与移动速度。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEDescriptionMarineHydralisk=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">刺蛇</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 额外获得 <c val="FFD680">+1</c> 射程。<n/><c val="70BCAF">◆</c> 使用高速投射物。<n/><c val="70BCAF">◆</c> 强化剂除提高攻击与移动速度外，还会再增加 <c val="FFD680">+1</c> 射程。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEDescriptionMarineQueen=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫后</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 强化剂会快速生成菌毯，并额外为菌毯上附近的友军提供 <c val="FFD680">+150%</c> 生命回复，此外还提高攻击与移动速度。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEDescriptionMatriarchInfestor=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">感染者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 击杀单位时，会感染附近生命值最高的敌人。<n/><c val="70BCAF">◆</c> 此效果会进入冷却，直到族母的击杀量达到被感染单位补给消耗的两倍。<n/><c val="70BCAF">◆</c> 被感染单位的击杀会推进族母的冷却。
 Button/Tooltip/SpireExperiment_SEDescriptionMatriarchPhoenix=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">凤凰</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得机械属性，并将重甲属性替换为轻甲。<n/><c val="70BCAF">◆</c> 使用跃击时，族母会把地面单位托起、把空中单位压向地面，使它们在昏迷期间可被对空与对地攻击同时命中。
 Button/Tooltip/SpireExperiment_SEDescriptionMatriarchSwarmHost=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫群宿主</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 每 <c val="FFD680">4</c> 次击杀生成一只熊齿兽。<n/><c val="70BCAF">◆</c> 这些熊齿兽的击杀会推进族母的冷却。
@@ -718,11 +718,11 @@ Button/Tooltip/SpireExperiment_SEInfestMarauderHydralisk=<c val="85E7D3">嫁接�
 Button/Tooltip/SpireExperiment_SEInfestMarauderQueen=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫后</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 击杀会生成已用尽的菌毯肿瘤，同时提高菌毯上附近友军的攻击速度。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestMarauderZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 失去对重甲目标的额外伤害，但基础伤害略有提高。<n/><c val="70BCAF">◆</c> 同时以双武器攻击。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestMarine=通用步兵。使用强化剂可提高攻击速度和移动速度。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineAdept=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">使徒</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 强化剂会留下一个静止的幻影。同一时间只能存在最新的幻影。<n/><c val="70BCAF">◆</c> 若幻影消失或陆战队员本应死亡，则会改为被召回幻影处。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineBaneling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">爆虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 死亡时爆炸，对附近敌人造成伤害。<n/><c val="70BCAF">◆</c> 强化剂会大幅提高爆炸伤害，并迫使陆战队员冲向敌人近身引爆，此外还提高攻击与移动速度。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">刺蛇</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 额外获得 <c val="FFD680">+1</c> 射程。<n/><c val="70BCAF">◆</c> 使用高速投射物。<n/><c val="70BCAF">◆</c> 强化剂除提高攻击与移动速度外，还会再增加 <c val="FFD680">+1</c> 射程。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineQueen=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫后</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 强化剂会快速生成菌毯，并额外为菌毯上附近的友军提供 <c val="FFD680">+150%</c> 生命回复，此外还提高攻击与移动速度。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 生命值上限提高至 <c val="FFD680">75</c>，获得 <c val="FFD680">25</c> 点护盾。<n/><c val="70BCAF">◆</c> 攻击伤害提高至 <c val="FFD680">9</c>，攻速提高 <c val="FFD680">20%</c>，射程缩短 <c val="FFD680">2</c>。<n/><c val="70BCAF">◆</c> 强化剂冷却较长，可缩短 <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> 秒，且不再消耗生命。<n/><c val="70BCAF">◆</c> 强化剂持续时间更短，但可自动施放。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
+Button/Tooltip/SpireExperiment_SEInfestMarineAdept=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">使徒</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 强化剂会留下一个静止的幻影。同一时间只能存在最新的幻影。<n/><c val="70BCAF">◆</c> 若幻影消失或陆战队员本应死亡，则会改为被召回幻影处。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestMarineBaneling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">爆虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 死亡时爆炸，对附近敌人造成伤害。<n/><c val="70BCAF">◆</c> 强化剂会大幅提高爆炸伤害，并迫使陆战队员冲向敌人近身引爆，此外还提高攻击与移动速度。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">刺蛇</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 额外获得 <c val="FFD680">+1</c> 射程。<n/><c val="70BCAF">◆</c> 使用高速投射物。<n/><c val="70BCAF">◆</c> 强化剂除提高攻击与移动速度外，还会再增加 <c val="FFD680">+1</c> 射程。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestMarineQueen=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">虫后</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 强化剂会快速生成菌毯，并额外为菌毯上附近的友军提供 <c val="FFD680">+150%</c> 生命回复，此外还提高攻击与移动速度。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestMarineZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 生命值上限提高至 <c val="FFD680">75</c>，获得 <c val="FFD680">25</c> 点护盾。<n/><c val="70BCAF">◆</c> 攻击伤害提高至 <c val="FFD680">9</c>，攻速提高 <c val="FFD680">20%</c>，射程缩短 <c val="FFD680">2</c>。<n/><c val="70BCAF">◆</c> 强化剂冷却较长，可缩短 <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> 秒，且不再消耗生命。<n/><c val="70BCAF">◆</c> 强化剂持续时间更短，但可自动施放。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEInfestMatriarch=卡尔迪尔原生熊齿兽亚种中体型异常巨大的个体。可跳跃击晕敌人并攀越悬崖。<n/><n/><c val="ffff8a">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestMatriarchInfestor=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">感染者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得灵能属性。<n/><c val="70BCAF">◆</c> 击杀单位时，会感染附近生命值最高的敌人。<n/><c val="70BCAF">◆</c> 此效果会进入冷却，直到族母的击杀量达到被感染单位补给消耗的两倍。<n/><c val="70BCAF">◆</c> 被感染单位的击杀会推进族母的冷却。<n/><n/><c val="ffff8a">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestMatriarchPhoenix=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">凤凰</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 获得机械属性，并将重甲属性替换为轻甲。<n/><c val="70BCAF">◆</c> 使用跃击时，族母会把地面单位托起、把空中单位压向地面，使它们在昏迷期间可被对空与对地攻击同时命中。<n/><n/><c val="ffff8a">可以对地。</c>
@@ -777,10 +777,10 @@ Button/Tooltip/SpireExperiment_SEInfestedBattlecruiserBroodlord=强大的战舰�
 Button/Tooltip/SpireExperiment_SEInfestedBattlecruiserUltralisk=强大的战舰，装甲经过强化。可沿直线冲锋，对空中单位造成伤害。被摧毁后会重塑为雷兽，并保留冲锋和大和炮能力。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
 Button/Tooltip/SpireExperiment_SEInfestedBattlecruiserUltraliskLanded=重型攻击单位。拥有范围性的顺劈攻击。<n/><n/><c val="ffff8a">可以对地。</c> /// Heavy assault unit. Has an area-damage cleave attack.<n/><n/><c val="ffff8a">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedBunker=防御建筑。<n/>扎根时，步兵可从内部作战。<n/>可拔根转变为可移动的生物，但内部单位无法作战。<n/>可在菌毯之外扎根。
-Button/Tooltip/SpireExperiment_SEInfestedCivilianLarva=炮灰型被感染步兵。可使用虫卵精华蜕变为任何被感染作战单位，但在菌毯之外会失去速度。王虫和补给站每2.5秒自动孵化1名。可通过折跃生产按钮选取。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
-Button/Tooltip/SpireExperiment_SEInfestedCivilianLarvaBurrowed=炮灰型被感染步兵。可使用虫卵精华蜕变为任何被感染作战单位，但在菌毯之外会失去速度。王虫和补给站每2.5秒自动孵化1名。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
-Button/Tooltip/SpireExperiment_SEInfestedCivilianZergling=炮灰型被感染步兵。跳虫精华可提高移动速度和攻击速度，在菌毯上会进一步提高。每次生产 5 个。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
-Button/Tooltip/SpireExperiment_SEInfestedCivilianZerglingBurrowed=炮灰型被感染步兵。跳虫精华可提高移动速度和攻击速度，在菌毯上会进一步提高。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
+Button/Tooltip/SpireExperiment_SEInfestedCivilianLarva=炮灰型被感染步兵。可使用虫卵精华蜕变为任何被感染作战单位，但在菌毯之外会失去速度。王虫和补给站每2.5秒自动孵化1名。可通过折跃生产按钮选取。<n/><n/><c val="#ColorAttackInfo">可以对地。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestedCivilianLarvaBurrowed=炮灰型被感染步兵。可使用虫卵精华蜕变为任何被感染作战单位，但在菌毯之外会失去速度。王虫和补给站每2.5秒自动孵化1名。<n/><n/><c val="#ColorAttackInfo">可以对地。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestedCivilianZergling=炮灰型被感染步兵。跳虫精华可提高移动速度和攻击速度，在菌毯上会进一步提高。每次生产 5 个。<n/><n/><c val="#ColorAttackInfo">可以对地。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestedCivilianZerglingBurrowed=炮灰型被感染步兵。跳虫精华可提高移动速度和攻击速度，在菌毯上会进一步提高。<n/><n/><c val="#ColorAttackInfo">可以对地。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEInfestedCycloneHighTemplar=机动突击载具。可边移动边开火。快速发射可抽取能量并生成风暴的弹体。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
 Button/Tooltip/SpireExperiment_SEInfestedCycloneMutalisk=机动突击载具。可边移动边开火。快速发射异龙飞刃虫。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
 Button/Tooltip/SpireExperiment_SEInfestedCycloneRavager=机动突击载具。可边移动边开火。快速向高空发射破坏者胆汁，随后轰击敌人。<n/><n/><c val="#ColorAttackInfo">可以对地和对空。</c>
@@ -805,10 +805,10 @@ Button/Tooltip/SpireExperiment_SEInfestedMarauderAdept=重型突击步兵。会�
 Button/Tooltip/SpireExperiment_SEInfestedMarauderBaneling=重型突击步兵。弹体散布爆虫酸液，对区域造成伤害并降低护甲。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedMarauderQueen=重型突击步兵。弹体注入虫后的精华，击杀时会产生菌毯肿瘤，使附近单位在菌毯上时攻击速度提高。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedMarauderZealot=通用型重型突击步兵。可同时用两具榴弹发射器攻击。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineAdept=被感染的陆战队员伤害中等。强化剂会生成一个静止的幻影，当其死亡或强化剂失效时会将陆战队员召回。<n/><n/><c val="FFFF8A">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineBaneling=被感染的陆战队员伤害中等。死亡时爆炸并释放爆虫酸液。强化剂可提高酸液伤害，迫使其进入敌人的近战距离，并允许其边移动边开火。<n/><n/><c val="FFFF8A">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineHydralisk=被感染的陆战队员伤害中等。发射刺蛇针刺，伤害和射程都高于普通子弹。强化剂会进一步提高射程。<n/><n/><c val="FFFF8A">可以对地和对空。</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineQueen=被感染的陆战队员伤害中等。使用虫后的精华，在菌毯上时提高附近友方的生命回复。强化剂会在小范围内快速生成菌毯。<n/><n/><c val="FFFF8A">可以对地和对空。</c>
+Button/Tooltip/SpireExperiment_SEInfestedMarineAdept=被感染的陆战队员伤害中等。强化剂会生成一个静止的幻影，当其死亡或强化剂失效时会将陆战队员召回。<n/><n/><c val="FFFF8A">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestedMarineBaneling=被感染的陆战队员伤害中等。死亡时爆炸并释放爆虫酸液。强化剂可提高酸液伤害，迫使其进入敌人的近战距离，并允许其边移动边开火。<n/><n/><c val="FFFF8A">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestedMarineHydralisk=被感染的陆战队员伤害中等。发射刺蛇针刺，伤害和射程都高于普通子弹。强化剂会进一步提高射程。<n/><n/><c val="FFFF8A">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
+Button/Tooltip/SpireExperiment_SEInfestedMarineQueen=被感染的陆战队员伤害中等。使用虫后的精华，在菌毯上时提高附近友方的生命回复。强化剂会在小范围内快速生成菌毯。<n/><n/><c val="FFFF8A">可以对地和对空。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEInfestedMatriarchInfestor=卡尔迪尔原生熊齿兽亚种中体型异常巨大的个体，可跳跃击晕猎物。利用受害者的生物质生成可精神控制的寄生虫。<n/><n/><c val="FFFF8A">可以对地。</c>
 Button/Tooltip/SpireExperiment_SEInfestedMatriarchPhoenix=卡尔迪尔原生熊齿兽亚种中体型异常巨大的个体，可跳跃囚禁猎物。被囚禁的猎物可同时被对地攻击和对空攻击命中。<n/><n/><c val="FFFF8A">可以对地和对空。</c>
 Button/Tooltip/SpireExperiment_SEInfestedMatriarchSwarmHost=卡尔迪尔原生熊齿兽亚种中体型异常巨大的个体，可跳跃击晕猎物。利用受害者的生物质生成体型较小的熊齿兽。<n/><n/><c val="FFFF8A">可以对地。</c>
@@ -864,7 +864,7 @@ Button/Tooltip/SpireExperiment_SEStimQueen=向单位注入强力兴奋剂，在�
 Button/Tooltip/SpireExperiment_SETerranVehicleAndShipPlatingLevel1=为重工厂或星港生产的单位升级护甲。 /// Upgrades the armor of units built at a Factory or Starport.
 Button/Tooltip/SpireExperiment_SETerranVehicleAndShipPlatingLevel2=为重工厂或星港生产的单位升级护甲。 /// Upgrades the armor of units built at a Factory or Starport.
 Button/Tooltip/SpireExperiment_SETerranVehicleAndShipPlatingLevel3=为重工厂或星港生产的单位升级护甲。 /// Upgrades the armor of units built at a Factory or Starport.
-Button/Tooltip/SpireExperiment_SETrainInfestedCivilianZergling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">跳虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 以 <c val="FFD680">5</c> 个为一组快速变形。<n/><c val="70BCAF">◆</c> 可由被感染的指挥中心与兵营生产。<n/><c val="70BCAF">◆</c> 攻击与移动速度提高。<n/><c val="70BCAF">◆</c> 在菌毯上获得攻击速度加成。<n/><n/><c val="#ColorAttackInfo">可以对地。</c>
+Button/Tooltip/SpireExperiment_SETrainInfestedCivilianZergling=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">跳虫</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 以 <c val="FFD680">5</c> 个为一组快速变形。<n/><c val="70BCAF">◆</c> 可由被感染的指挥中心与兵营生产。<n/><c val="70BCAF">◆</c> 攻击与移动速度提高。<n/><c val="70BCAF">◆</c> 在菌毯上获得攻击速度加成。<n/><n/><c val="#ColorAttackInfo">可以对地。</c><n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Button/Tooltip/SpireExperiment_SEUrsadonLocust=当地的熊齿兽亚种。 /// Native Ursadon subspecies.
 Effect/Name/SpireExperiment_AcidSplashAB=Acid Splash AB
 Effect/Name/SpireExperiment_AcidSplashDamage=Acid Splash Damage
@@ -2146,7 +2146,7 @@ Slay/ProductionDescription/AP_SH_SpawnInfestedLiberator=对空攻击附带持续
 Slay/ProductionDescription/AP_SH_SpawnInfestedRaven=空中支援单位，可部署自动脊针并发射猎杀飞弹。能够侦测隐形单位。
 Slay/ProductionDescription/AP_SH_SpawnInfestedBattlecruiser=重型战舰，可在移动时攻击地面和空中目标，并使用大和炮。
 Button/Tooltip/AP_SIInfestedMarine=廉价的限时步兵，可攻击地面和空中目标。
-Button/Tooltip/SpireExperiment_TrainMarineZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 生命值上限提高至 <c val="FFD680">75</c>，获得 <c val="FFD680">25</c> 点护盾。<n/><c val="70BCAF">◆</c> 攻击伤害提高至 <c val="FFD680">9</c>，攻速提高 <c val="FFD680">20%</c>，射程缩短 <c val="FFD680">2</c>。<n/><c val="70BCAF">◆</c> 强化剂冷却较长，可缩短 <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> 秒，且不再消耗生命。<n/><c val="70BCAF">◆</c> 强化剂持续时间更短，但可自动施放。
+Button/Tooltip/SpireExperiment_TrainMarineZealot=<c val="85E7D3">嫁接样本</c>  <c val="FFD680">狂热者</c><n/><n/><c val="85E7D3">获得能力</c><n/><c val="70BCAF">◆</c> 生命值上限提高至 <c val="FFD680">75</c>，获得 <c val="FFD680">25</c> 点护盾。<n/><c val="70BCAF">◆</c> 攻击伤害提高至 <c val="FFD680">9</c>，攻速提高 <c val="FFD680">20%</c>，射程缩短 <c val="FFD680">2</c>。<n/><c val="70BCAF">◆</c> 强化剂冷却较长，可缩短 <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> 秒，且不再消耗生命。<n/><c val="70BCAF">◆</c> 强化剂持续时间更短，但可自动施放。<n/>基础存活时间为 <c val="FFD680">60</c> 秒。
 Unit/Name/SpireExperiment_SEAshWormWeapon=灰烬虫弹体
 Unit/Name/SpireExperiment_SEInfestedAssaultViking=被感染的维京战机（突击模式）
 Unit/Name/SpireExperiment_SEInfestedCycloneMissile=被感染的飓风飞弹
@@ -2285,3 +2285,131 @@ Button/Name/SpireExperiment_SEVirusOnEnemy=病毒（敌方）
 Button/Tooltip/SpireExperiment_SEVirusOnEnemy=病毒持续 30 秒，使目标周围 1.5 范围内的敌军减速，友军的移动和攻击速度提高 50%。<n/><n/>自动施法选择敌方单位。与另一种病毒共用冷却时间。
 Button/Name/SpireExperiment_SEVirusOnAlly=病毒（友方）
 Button/Tooltip/SpireExperiment_SEVirusOnAlly=病毒持续 30 秒，使目标周围 1.5 范围内的敌军减速，友军的移动和攻击速度提高 50%。<n/><n/>自动施法选择正在攻击的友方单位。与另一种病毒共用冷却时间。
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Button/Name/HTAuto=自动施法
+Button/Tooltip/HTAuto=右键切换自动施法，左键手动释放。
+Button/Name/HTPassive=被动技能
+Button/Tooltip/HTPassive=查看当前生效的英雄专精和部队强化。
+Button/Name/HTBack=返回
+Button/Tooltip/HTBack=返回上一页。
+Unit/Name/HTDecoy=残蜕
+Button/Name/HTManualNext=更多主动技能
+Button/Tooltip/HTManualNext=查看其他手动技能。
+Button/Name/HTAutoNext=更多自动技能
+Button/Tooltip/HTAutoNext=查看其他自动施法技能。
+Button/Name/HTBaseNext=更多被动
+Button/Tooltip/HTBaseNext=查看其余已生效的被动技能。
+Button/Name/HTK13=灵能牵引
+Button/Tooltip/HTK13=距离 9，半径 3。0.6 秒后把普通地面敌军向中心拉近最多 2.5 格，造成 55 点伤害。英雄仅受伤害。方便衔接跳击或天启。
+Button/Name/HTK14=蜕壳回溯
+Button/Tooltip/HTK14=原地留下 6 秒残蜕，期间再次使用回到残蜕位置，恢复期间损失生命的 40%，最多 160。残蜕被打破或英雄死亡即失效。禁止跨越剧情区域。
+Button/Name/HTK15=骨刺齐射
+Button/Tooltip/HTK15=7 格内有至少 2 个敌人，对最多 3 个不同目标各造成 32 点伤害，可对空。
+Button/Name/HTK16=猎物标记
+Button/Tooltip/HTK16=标记 8 格内生命最高的重甲敌人 6 秒。凯瑞甘和附近虫群攻击该目标每击额外造成 4 点伤害，每秒最多 40 点。
+Button/Name/HTK17=甲壳闭合
+Button/Tooltip/HTK17=自身生命低于 55% 且受到攻击时，获得 100 点临时护盾，持续 5 秒。
+Button/Name/HTK18=灵能截流
+Button/Tooltip/HTK18=8 格内有至少 50 能量的敌方施法者时，抽取其 40 能量，返还自身 25 能量。对首领无效。
+Button/Name/HTK19=毒脊对空
+Button/Tooltip/HTK19=9 格内聚集 2 架敌机时，在半径 2.5 内造成 65 点对空伤害并减速 25%，持续 3 秒。
+Button/Name/HTK20=虫群接应
+Button/Tooltip/HTK20=6 格内至少 3 名友军受到攻击时，孵出 4 只持续 12 秒的护卫跳虫，自动保护友军。
+Button/Name/HTK21=静默脉冲
+Button/Tooltip/HTK21=8 格内有 2 名敌方施法者时，使目标周围 2.5 格内普通敌人无法使用主动技能 3 秒，英雄仅损失 20 能量。
+Button/Name/HTK22=灵能余震
+Button/Tooltip/HTK22=手动伤害技能命中至少 3 个敌人后，1 秒后在命中区域追加 75 点范围伤害。手动可直接指定 8 格内半径 2.5 的位置。余震本身不触发连锁。
+Button/Name/HTK23=追猎本能
+Button/Tooltip/HTK23=跳击或灵能位移后，下一次普攻伤害提高 60%，保留 4 秒。
+Button/Name/HTK24=残余电荷
+Button/Tooltip/HTK24=手动施法后 4 秒内第一次普攻命中回复 8 能量，内置冷却 6 秒。
+Button/Name/HTK25=反射甲片
+Button/Tooltip/HTK25=单次承受超过 50 点伤害后，接下来 3 秒受到的远程伤害降低 20%，冷却 12 秒。
+Button/Name/HTK26=女王亲卫
+Button/Tooltip/HTK26=自身召唤单位在 7 格内获得 15% 移速和 1 点护甲，离开后消失。
+Button/Name/HTK27=传导突触
+Button/Tooltip/HTK27=每 6 秒一次，普攻对附近第二个目标造成 30 点灵能伤害。不会重复触发连锁反应。
+Button/Name/HTK28=破茧
+Button/Tooltip/HTK28=每次复活后获得 5 秒加速和 80 点临时护盾，首次登场不触发。
+Button/Name/HTK29=群体意志
+Button/Tooltip/HTK29=6 格内有至少 6 名非召唤友军时，手动技能消耗降低 10%，最终消耗不得低于基础值的 50%。
+Button/Name/HTK30=刀锋节律
+Button/Tooltip/HTK30=8 秒内交替使用两种不同手动普通技能后，下一次自动攻击技能强化 35%，每 15 秒最多一次。
+Button/Name/HTK31=连锁反应
+Button/Tooltip/HTK31=普攻弹射至附近敌人。
+Button/Name/HTK32=感染巢虫
+Button/Tooltip/HTK32=攻击感染敌人，阵亡时孵出巢虫。
+Button/Name/HTK33=英勇刚毅
+Button/Tooltip/HTK33=强化凯瑞甘的生存能力。
+Button/Name/HTK34=技能专精
+Button/Tooltip/HTK34=降低技能消耗与冷却时间。
+Button/Name/HTK35=狂怒
+Button/Tooltip/HTK35=持续攻击提高攻击速度。
+Button/Name/HTK36=狂放之力
+Button/Tooltip/HTK36=提高伤害和能量上限，延长复活时间。
+Button/Name/HTK37=狂放之速
+Button/Tooltip/HTK37=提高移速和攻速，延长复活时间。
+Button/Name/HTS13=紧急疏散
+Button/Tooltip/HTS13=选定 10 格内半径 3 区域，将最多 8 名己方限时感染步兵撤到斯托科夫身边并恢复 40 点生命。保留剩余寿命、嫁接、集结及发射器控制。不能提取驻军或剧情单位。
+Button/Name/HTS14=前线隔离带
+Button/Tooltip/HTS14=在 10 格内画出长 8、宽 2 的区域，持续 10 秒。敌方地面单位穿越时减速 45% 持续 3 秒，并在 5 秒内受到 60 点伤害。每个目标最多触发一次，不封锁寻路。
+Button/Name/HTS15=活体缝合
+Button/Tooltip/HTS15=7 格内有低于 55% 生命的被感染机械时，4 秒恢复 80 点生命。优先高价值单位。
+Button/Name/HTS16=孢子感应
+Button/Tooltip/HTS16=附近友军受到攻击且 8 格内没有可见攻击者时，在受击点生成半径 5 的侦测区，持续 7 秒。手动可直接指定位置。
+Button/Name/HTS17=生物质调拨
+Button/Tooltip/HTS17=在 8 格内从储备至少 4 的己方载具转移 2 点给储备为 0 的交战载具。无供体或容量不足不发动，手动指定受体。
+Button/Name/HTS18=应急孵化
+Button/Tooltip/HTS18=6 格内 4 秒内阵亡至少 3 名限时感染步兵时，召唤 2 名持续 20 秒的临时感染陆战队员，接受发射器指挥。手动可指定 6 格内地点。
+Button/Name/HTS19=寄生破甲
+Button/Tooltip/HTS19=9 格内有被至少 3 名友军攻击的重甲敌人时，降低其 2 点护甲，持续 6 秒。首领减半，不叠加。
+Button/Name/HTS20=抑制孢子
+Button/Tooltip/HTS20=9 格内有至少 2 架敌机时，半径 2.5 内敌机攻击速度降低 30%，持续 5 秒并显形。
+Button/Name/HTS21=活体掩体
+Button/Tooltip/HTS21=7 格内至少 4 名友方感染步兵受到攻击时，生成半径 3 的保护区，持续 6 秒，普通远程伤害降低 30%。
+Button/Name/HTS22=病灶转移
+Button/Tooltip/HTS22=8 格内带瘟疫的限时步兵剩余寿命不足 5 秒时，把当前毒株传给半径 4 内最多 4 名未感染友军，持续 8 秒。手动指定有效宿主。保留传播冷却。
+Button/Name/HTS23=末期攻势
+Button/Tooltip/HTS23=自身训练的限时感染步兵最后 8 秒攻速提高 20%。驻军暂停寿命时同时暂停加成。
+Button/Name/HTS24=消毒腺体
+Button/Tooltip/HTS24=斯托科夫施放传播瘟疫时为首个目标移除一次减速或定身，每 12 秒一次，无法解除剧情控制。
+Button/Name/HTS25=发射器校准
+Button/Tooltip/HTS25=受发射器控制的步兵在距目标 8 格以外且脱战时移速提高 15%，接敌即停止。
+Button/Name/HTS26=残骸再利用
+Button/Tooltip/HTS26=每 10 秒最多一次，6 格内有正式训练的感染步兵战死时，为最近的未满感染机械补充 1 点生物质。自然到期、吞噬及自杀不触发。
+Button/Name/HTS27=交叉培养
+Button/Tooltip/HTS27=6 格内同时有嫁接平民和嫁接陆战队员时，两者受到的范围伤害降低 12%，同类不叠加。
+Button/Name/HTS28=扎根防线
+Button/Tooltip/HTS28=已扎根的感染生产建筑周围 5 格内，感染步兵每秒恢复 2 点生命。多个建筑不叠加。
+Button/Name/HTS29=随军菌毯
+Button/Tooltip/HTS29=自己的感染建筑完成拔根后，在原地保留半径 4 的临时菌毯 15 秒。同一建筑冷却 30 秒，不能生成肿瘤。
+Button/Name/HTS30=病毒记忆
+Button/Tooltip/HTS30=病毒飞升结束后保留所选毒株的普通效果 12 秒。未解锁病毒飞升时不可购买。不能延长原始形态或继续传播终极光环。
+Button/Name/HTS31=瘟疫催化
+Button/Tooltip/HTS31=传播瘟疫的冷却时间缩短5秒。
+Button/Name/HTS32=嫁接护甲
+Button/Tooltip/HTS32=嫁接的陆战队员、攻城坦克和卡拉兽护甲提高1点。
+Button/Name/HTS33=腺体病原体
+Button/Tooltip/HTS33=击杀时强化友军，强化中的友军击杀时继续传播。
+Button/Name/HTS34=再生光环
+Button/Tooltip/HTS34=持续恢复附近友军生命。
+Button/Name/HTS35=能量虹吸
+Button/Tooltip/HTS35=能量不足时可用生命施法。
+Button/Name/HTS36=志愿征召
+Button/Tooltip/HTS36=提高被感染的移民营上限，并降低人口消耗。
+Button/Name/HTS37=愤怒菌毯
+Button/Tooltip/HTS37=菌毯降低敌方移速与受治疗效果。
+Button/Name/HTS38=生物质回收
+Button/Tooltip/HTS38=感染机械每30秒获得1点生物质。
+Button/Name/HTS39=瓦斯效率
+Button/Tooltip/HTS39=提高被感染的SCV瓦斯采集量。

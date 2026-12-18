@@ -310,7 +310,16 @@ void APBM_Spawn(int mode) {
     if (APBM_FixedSpawnOwner >= 0) {
         site = APBM_FixedSpawn;
         owner = APBM_FixedSpawnOwner;
-        placement = c_unitCreateIgnorePlacement;
+        if (mode == 1 || mode == 2) {
+            // The cinematic spawn is behind the hive line. Use the same lane's open rally.
+            if (StringContains(GameMapPath(), "ap_all_in", c_stringAnywhere, c_stringNoCase)) {
+                site = PointFromId(713);
+            }
+            approach = APRG_GroundApproach(APBM_OpeningHQPoint);
+            if (site == null || approach == null || !PointPathingPassable(site) || !PointPathingIsConnected(site, approach)) {
+                site = APRG_FindConnectedBossPoint(site, APBM_OpeningHQPoint, 2.0, 24.0);
+            }
+        } else { placement = c_unitCreateIgnorePlacement; }
     } else if (APRG_IsEpilogueBattle()) {
         gate = APRG_EpilogueBossGate(APBM_Player);
         if (gate != null) { owner = UnitGetOwner(gate); site = g_aprgEpilogueEntry; }
@@ -322,8 +331,8 @@ void APBM_Spawn(int mode) {
     if (site == null) { APBM_NextSpawn[mode] = GameGetMissionTime() + 5.0; return; }
     created = UnitCreate(1, APBM_Type(mode), placement, owner, site, 270.0);
     boss = UnitGroupUnitFromEnd(created, 1);
-    if (boss == null) { return; }
-    if (APBM_FixedSpawnOwner < 0) {
+    if (boss == null) { APBM_NextSpawn[mode] = GameGetMissionTime() + 5.0; return; }
+    if (APBM_FixedSpawnOwner < 0 || mode == 1 || mode == 2) {
         approach = APRG_GroundApproach(APBM_OpeningHQPoint);
         if (approach == null || !PointPathingIsConnected(UnitGetPosition(boss), approach)) {
             UnitRemove(boss);
@@ -539,6 +548,8 @@ bool APBM_Config(bool testConds, bool runActions) {
     mode = StringToInt(StringWord(message, 3));
     if (mode < 0 || (mode > 3 && mode != APO2_MODE) || APBM_Ended) { return true; }
     if (mode == 3 && (StringContains(GameMapPath(), "ap_salvation", c_stringAnywhere, c_stringNoCase) ||
+                      StringContains(GameMapPath(), "ap_into_the_void", c_stringAnywhere, c_stringNoCase) ||
+                      StringContains(GameMapPath(), "ap_amon_s_fall", c_stringAnywhere, c_stringNoCase) ||
                       StringContains(GameMapPath(), "ap_the_essence_of_eternity", c_stringAnywhere, c_stringNoCase))) {
         mode = 0;
     }

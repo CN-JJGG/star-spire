@@ -117,6 +117,7 @@ def victory_location(mid,loc):
 def active(s,ctx,in_battle=False,victory_mid=None,mission_id=None):
     from slay_hero_level_caps import available
     from slay_mengsk import SUPPLY_BUNKER
+    pools = {}
     for candidate in list(rows(s,ctx).values()):
         loc=candidate["loc"]
         if candidate.get("picked"):continue
@@ -124,6 +125,11 @@ def active(s,ctx,in_battle=False,victory_mid=None,mission_id=None):
         if in_battle and (candidate.get("postbattle") or (candidate.get("victory") and candidate.get("mid") != victory_mid)):continue
         cards=candidate.get("cards",())
         capped=bool(cards) and not primal(ctx) and len(available(s,ctx,cards)) != len(cards)
+        if cards and primal(ctx):
+            victory = bool(candidate.get("victory"))
+            if victory not in pools:
+                pools[victory] = set(pool(s,ctx,victory))
+            capped = len(set(cards)) != len(cards) or not set(cards).issubset(pools[victory])
         if capped or candidate.get("pending_deal") or SUPPLY_BUNKER in candidate.get("cards",()) or any(not panel_skill_available(s,ctx,n) for n in candidate.get("cards",())):
             def deal():
                 names=pool(s,ctx,candidate.get("victory",False))

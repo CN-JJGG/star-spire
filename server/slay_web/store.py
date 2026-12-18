@@ -185,6 +185,14 @@ def save_abathur(data: dict) -> None:
     _write_json(layout.config_dir() / "abathur_lab.json", {"version": 1, **_abathur_plan(data)})
 
 
+def dehaka_lab_unlocked() -> bool:
+    return (layout.config_dir() / "dehaka_lab_unlock.json").is_file()
+
+
+def unlock_dehaka_lab() -> None:
+    _write_json(layout.config_dir() / "dehaka_lab_unlock.json", {"version": 1})
+
+
 def stukov_lab_unlocked() -> bool:
     return (layout.config_dir() / "stukov_lab_unlock.json").is_file()
 

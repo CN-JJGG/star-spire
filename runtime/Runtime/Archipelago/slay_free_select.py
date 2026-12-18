@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 
-def catalog(nova_campaign=False):
+def catalog(nova_campaign=True):
     from worlds.sc2.mission_tables import SC2Campaign, SC2Mission, nova_playable
     from slay_launch_api import bind_installation
     from slay_zhcn import tr
@@ -99,7 +99,7 @@ async def play_local(ctx, rules, request, emit):
     if physical is not None:
         from worlds.sc2.mission_tables import nova_playable
         mission = lookup_id_to_mission[physical]
-        if not nova_playable(mission, cfg.get("developer_nova_campaign")):
+        if not nova_playable(mission):
             raise ValueError("当前旅程未开放该诺娃关卡。")
         data = catalog_node(ctx, rules, mid, mission)
         if data.get("act") == 4:

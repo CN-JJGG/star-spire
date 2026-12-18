@@ -99,11 +99,13 @@ function RelatedTechs({ techs }: { techs: RelatedTech[] }) {
   return (
     <div className="iv-related" role="group" aria-label="关联科技">
       {techs.map((tech) => {
-        const label = tech.name + (tech.owned ? "（已获得）" : "（未获得）");
+        const stack = tech.owned && (tech.count ?? 0) > 1 ? "×" + tech.count : "";
+        const label = tech.name + (stack ? " " + stack : tech.owned ? "（已获得）" : "（未获得）");
         return (
           <Tip key={tech.name} name={label} detail={tech.description} quality={tech.quality}>
             <span className="iv-tech" role="img" aria-label={label} tabIndex={0} data-owned={tech.owned ? "true" : "false"}>
               <ItemIcon icon={tech.icon} quality={tech.quality} size={34} />
+              {stack && <span className="iv-stack">{stack}</span>}
             </span>
           </Tip>
         );
@@ -130,12 +132,18 @@ function RowCard({
   const count = countText(row);
   const progress = progressOf(row);
   const title = (effect ? row.group + "\u3000" : "") + row.name + (row.disabled ? "（停用）" : "");
-  const tipName = effect ? row.group + "\u3000" + row.name : row.name;
+  const stack = technology && Number(count) > 1 ? "×" + count : "";
+  const tipName = effect ? row.group + "\u3000" + row.name : row.name + (stack ? " " + stack : "");
   const head = (
     <div className="iv-head" tabIndex={unit ? 0 : undefined} aria-label={unit ? row.name : undefined}>
       <ItemIcon icon={row.icon} quality={row.quality} size={technology ? 34 : unit ? 52 : 56} />
       <div className="iv-head-text">
-        {technology ? <span className="ck-card-title iv-name">{row.name}</span> : (
+        {technology ? (
+          <div className="iv-tech-title">
+            <span className="ck-card-title iv-name">{row.name}</span>
+            {stack && <Chip tone="accent">{stack}</Chip>}
+          </div>
+        ) : (
           <div className="iv-head-line">
             <span className="ck-card-title iv-name">{title}</span>
             <span className="iv-meta">
@@ -157,7 +165,7 @@ function RowCard({
       className={"iv-row " + (unit ? "iv-row-unit" : technology ? "iv-row-tech" : "iv-row-flat")}
       role={details ? "button" : undefined}
       tabIndex={unit ? undefined : 0}
-      aria-label={row.name}
+      aria-label={stack ? tipName : row.name}
       onClick={details ? () => onDetails(row) : undefined}
       onContextMenu={(event: MouseEvent<HTMLDivElement>) => {
         event.preventDefault();

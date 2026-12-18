@@ -1,0 +1,290 @@
+// Char: keep mission ownership, retreat and objective counters on the original.
+bool broodOn;
+point broodSite;
+unitgroup broodEscort;
+unit[3] broodQueen;
+int[3] broodPrimary;
+int[3] broodSecondary;
+int broodWave;
+trigger broodClock;
+
+// Separate from the mission AI's pending waves and their escort budget.
+unitgroup broodColumns;
+int broodColumnIndex;
+fixed broodNextCharge=60.0;
+
+void SpireColumnAdd(unitgroup team,int player,point origin,string kind,int amount) {
+    int i;
+    unit u;
+    for(i=0;i<amount;i+=1){
+        u=UnitGroupUnit(UnitCreate(1,kind,0,player,origin,270.0),1);
+        if(u==null){return;}
+        if(kind=="AP_MercUltralisk"){UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1);}
+        AISetUnitScriptControlled(u,true);
+        UnitGroupAdd(team,u);
+        UnitGroupAdd(broodColumns,u);
+    }
+}
+
+void SpireColumnStep(unitgroup team,point dest,int mode){
+    UnitGroupIssueOrder(team,OrderTargetingPoint(AbilityCommand("attack",0),dest),mode);
+}
+
+// Only new combat units, never the original garrisons or a reserved AI wave.
+unitgroup broodOriginal;
+unitgroup[5] broodIdle;
+int broodSample;
+int broodWait;
+int broodRecovered;
+void SpireHiveCheck(){
+    int j;
+    int i;
+    int sample;
+    int player;
+    unit u;
+    unit hive;
+    point rally;
+    unitgroup nearby;
+    unitgroup ready;
+    string kind;
+    if(gv_artifactChargeCurrent<1.0 || !UnitIsAlive(gv_artifact)){return;}
+    if(broodOriginal==null){
+        broodOriginal=UnitGroup(null,c_playerAny,RegionEntireMap(),UnitFilterStr("-;Dead,Missile,Structure"),0);
+        for(i=0;i<5;i+=1){broodIdle[i]=UnitGroupEmpty();}
+    }
+    broodWait-=1;
+    if(broodWait>0){return;}
+    broodWait=20;
+    UnitGroupClear(broodIdle[broodSample]);
+    for(j=0;j<6;j+=1){
+        if(j==0){hive=UnitFromId(1148); rally=PointFromId(713);}
+        else if(j==1){hive=UnitFromId(345); rally=PointFromId(715);}
+        else if(j==2){hive=UnitFromId(1160); rally=PointFromId(714);}
+        else if(j==3){hive=UnitFromId(348); rally=PointFromId(746);}
+        else if(j==4){hive=UnitFromId(453); rally=PointFromId(747);}
+        else {hive=UnitFromId(617); rally=PointFromId(742);}
+        if(hive==null || !UnitIsAlive(hive)){continue;}
+        player=UnitGetOwner(hive);
+        if(player!=gv_pLAYER_ZERG_MAIN && player!=gv_pLAYER_ZERG_SOUTH && player!=gv_pLAYER_ZERG_EAST){continue;}
+        ready=UnitGroupEmpty();
+        nearby=UnitGroup(null,player,RegionCircle(UnitGetPosition(hive),10.0),UnitFilterStr("-;Dead,Hidden,Invulnerable,Structure,Worker,Missile,Heroic,Stasis"),0);
+        for(i=UnitGroupCount(nearby,c_unitCountAll);i>0;i-=1){
+            u=UnitGroupUnit(nearby,i);
+            if(UnitGroupHasUnit(broodOriginal,u) || UnitOrderCount(u)>0 || AIUnitGetWave(u)!=null || AIIsSuicideUnit(u)){continue;}
+            kind=SpireVoidMissionOriginalType(u);
+            if(kind!="Zergling" && kind!="Baneling" && kind!="Hydralisk" && kind!="Roach" && kind!="Ultralisk" && kind!="Mutalisk" && kind!="BroodLord" && kind!="Corruptor" && kind!="Ravager"){continue;}
+            UnitGroupAdd(broodIdle[broodSample],u);
+            for(sample=0;sample<5;sample+=1){
+                if(!UnitGroupHasUnit(broodIdle[sample],u)){break;}
+            }
+            if(sample!=5){continue;}
+            AISetUnitScriptControlled(u,true);
+            UnitGroupAdd(ready,u);
+            broodRecovered+=1;
+        }
+        if(UnitGroupCount(ready,c_unitCountAlive)>0){
+            SpireColumnStep(ready,rally,c_orderQueueReplace);
+            SpireColumnStep(ready,UnitGetPosition(gv_artifact),c_orderQueueAddToEnd);
+        }
+    }
+    broodSample=(broodSample+1)%5;
+}
+
+void SpireColumnDispatch(){
+    int player=gv_pLAYER_ZERG_MAIN;
+    int lane=broodColumnIndex%4;
+    int formation=(broodColumnIndex+broodColumnIndex/4)%4;
+    int extra=0;
+    fixed interval=55.0;
+    point origin;
+    unitgroup team;
+    if(gv_artifactChargeCurrent<broodNextCharge || gv_artifactChargeCurrent>=gv_artifactChargeMax || !UnitIsAlive(gv_artifact)){return;}
+    if(gv_artifactChargeCurrent>=gv_artifactChargeMax*0.65){interval=32.0; extra=2;}
+    else if(gv_artifactChargeCurrent>=gv_artifactChargeMax*0.30){interval=43.0; extra=1;}
+    // Reserve room for a complete formation. Never accumulate deferred waves.
+    if(UnitGroupCount(broodColumns,c_unitCountAlive)>60){broodNextCharge=gv_artifactChargeCurrent+6.0; return;}
+    if(lane==0){origin=PointFromId(713);}
+    else if(lane==1){origin=PointFromId(746); player=gv_pLAYER_ZERG_EAST;}
+    else if(lane==2){origin=PointFromId(714);}
+    else {origin=PointFromId(747); player=gv_pLAYER_ZERG_EAST;}
+    team=UnitGroupEmpty();
+    if(formation==0){
+        SpireColumnAdd(team,player,origin,"AP_MercZergling",4+extra);
+        SpireColumnAdd(team,player,origin,"AP_Hunterling",2);
+        SpireColumnAdd(team,player,origin,"AP_MercRoach",2);
+    }
+    else if(formation==1){
+        SpireColumnAdd(team,player,origin,"AP_HunterKiller",3+extra);
+        SpireColumnAdd(team,player,origin,"AP_MercRoach",3);
+        SpireColumnAdd(team,player,origin,"AP_Ravager",2);
+    }
+    else if(formation==2){
+        SpireColumnAdd(team,player,origin,"AP_MercUltralisk",1);
+        SpireColumnAdd(team,player,origin,"AP_HunterKiller",2);
+        SpireColumnAdd(team,player,origin,"AP_InfestedAbomination",2);
+        SpireColumnAdd(team,player,origin,"AP_MercZergling",3+extra);
+    }
+    else {
+        SpireColumnAdd(team,player,origin,"AP_HunterKiller",2);
+        SpireColumnAdd(team,player,origin,"AP_MercZergling",3+extra);
+        SpireColumnAdd(team,player,origin,"AP_Tyrannozor",1);
+        SpireColumnAdd(team,player,origin,"AP_Hunterling",2);
+    }
+    if(extra>0){SpireColumnAdd(team,player,origin,"AP_HunterKiller",extra);}
+    if(lane==0){
+        SpireColumnStep(team,PointFromId(112),c_orderQueueReplace);
+        SpireColumnStep(team,PointFromId(308),c_orderQueueAddToEnd);
+        SpireColumnStep(team,PointFromId(241),c_orderQueueAddToEnd);
+    }
+    else if(lane==1){
+        SpireColumnStep(team,PointFromId(685),c_orderQueueReplace);
+        SpireColumnStep(team,PointFromId(700),c_orderQueueAddToEnd);
+    }
+    else if(lane==2){
+        SpireColumnStep(team,PointFromId(113),c_orderQueueReplace);
+        SpireColumnStep(team,PointFromId(273),c_orderQueueAddToEnd);
+        SpireColumnStep(team,PointFromId(701),c_orderQueueAddToEnd);
+    }
+    else {
+        SpireColumnStep(team,PointFromId(703),c_orderQueueReplace);
+        SpireColumnStep(team,PointFromId(702),c_orderQueueAddToEnd);
+    }
+    SpireColumnStep(team,UnitGetPosition(gv_artifact),c_orderQueueAddToEnd);
+    broodColumnIndex+=1;
+    broodNextCharge=gv_artifactChargeCurrent+interval;
+}
+
+void SpireBroodReinforce(int player) {
+    unit u;
+    string kind;
+    int i;
+    int count=2;
+    if (!broodOn || gv_gameOver || broodSite==null) { return; }
+    broodWave+=1;
+    kind="AP_MercZergling";
+    if (broodWave%2==0) { kind="AP_HunterKiller"; count=1; }
+    if (broodWave%6==0) { kind="AP_MercUltralisk"; count=1; }
+    if (player==gv_pLAYER_ZERG_SPECIAL && broodWave%3==0) { kind="AP_Yggdrasil"; count=1; }
+    for (i=0;i<count && UnitGroupCount(broodEscort,c_unitCountAlive)<24;i+=1) {
+        u=UnitGroupUnit(UnitCreate(1,kind,0,player,broodSite,270.0),1);
+        if (u==null) { return; }
+        if (kind=="AP_MercUltralisk") { UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1); }
+        UnitGroupAdd(broodEscort,u);
+        AISetUnitScriptControlled(u,false);
+        AIAttackWaveUseUnit(player,u);
+    }
+}
+
+void SpireBroodReset() {
+    int i;
+    for (i=1;i<3;i+=1) {
+        if (broodQueen[i]!=null && UnitIsAlive(broodQueen[i])) {
+            AIRemoveUnitFromAnyWaves(broodQueen[i]);
+            UnitRemove(broodQueen[i]);
+        }
+        broodQueen[i]=null;
+    }
+    broodQueen[0]=null;
+}
+
+void SpireBroodSpawn() {
+    int i;
+    unit u;
+    if (!broodOn || gv_gameOver) { return; }
+    SpireBroodReset();
+    broodQueen[0]=gv_kerrigan;
+    for(i=0;i<3;i+=1) {
+        if(i>0) {
+            u=UnitGroupUnit(UnitCreate(1,"KerriganChar",0,gv_pLAYER_ZERG_MAIN,PointWithOffsetPolar(PointFromId(819),3.0,IntToFixed(i)*180.0),270.0),1);
+            if(u==null) { continue; }
+            broodQueen[i]=u;
+            UnitBehaviorRemove(u,"TValerian03QueenOfBladesDontDie",1);
+            UnitAbilityEnable(u,"Implosion",false);
+            UnitAbilityEnable(u,"OmegaStorm",false);
+            UnitSetPropertyFixed(u,c_unitPropLifeMax,gv_kerriganMaxHP*0.7);
+            UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+            UnitSetPropertyFixed(u,c_unitPropEnergyMax,gv_kerriganMaxEnergy);
+            UnitSetPropertyFixed(u,c_unitPropEnergyPercent,100.0);
+        }
+        u=broodQueen[i];
+        if (!UnitHasBehavior(u,"SpireBladeShield"+IntToString(i))) {
+            UnitBehaviorAdd(u,"SpireBladeShield"+IntToString(i),u,1);
+            if (UnitHasBehavior(u,"SpireBladeShield"+IntToString(i))) { UnitBehaviorRemove(u,"ForceShield",1); }
+        }
+        if(i==0){ UnitSetInfoText2(u,StringToText("凯瑞甘 · 灵能")); }
+        if(i==1){ UnitSetInfoText2(u,StringToText("凯瑞甘 · 原始")); }
+        if(i==2){ UnitSetInfoText2(u,StringToText("凯瑞甘 · 虫群")); }
+        broodPrimary[i]=10+i;
+        broodSecondary[i]=16+i;
+    }
+}
+
+void SpireBroodJoin() {
+    int i;
+    if (!broodOn) { return; }
+    for(i=1;i<3;i+=1) {
+        if (broodQueen[i]!=null && UnitIsAlive(broodQueen[i])) {
+            AISetUnitScriptControlled(broodQueen[i],false);
+            AIAttackWaveUseUnit(gv_pLAYER_ZERG_MAIN,broodQueen[i]);
+        }
+    }
+    SpireBroodReinforce(gv_pLAYER_ZERG_MAIN);
+}
+
+bool SpireBroodTick(bool testConds,bool runActions) {
+    int i;
+    unit u;
+    unit target;
+    fixed energy;
+    fixed reach;
+    point center;
+    if (!runActions || !broodOn || gv_inCinematic) { return true; }
+    if (gv_gameOver) { SpireBroodReset(); TriggerEnable(broodClock,false); return true; }
+    SpireHiveCheck();
+    SpireColumnDispatch();
+    for(i=0;i<3;i+=1) {
+        u=broodQueen[i];
+        if(u==null || !UnitIsAlive(u)) { continue; }
+        broodPrimary[i]-=1;
+        broodSecondary[i]-=1;
+        if(broodPrimary[i]>0 && broodSecondary[i]>0) { continue; }
+        energy=UnitGetPropertyFixed(u,c_unitPropEnergy,c_unitPropCurrent);
+        if(energy<30.0) { continue; }
+        center=UnitGetPosition(u);
+        reach=6.0;
+        if(i==0) { reach=8.0; }
+        target=UnitGroupClosestToPoint(UnitGroup(null,1,RegionCircle(center,reach),UnitFilterStr("-;Dead,Hidden,Missile,Invulnerable,Structure,Air,Stasis"),0),center);
+        if (target==null) { continue; }
+        if (broodSecondary[i]<=0 && energy>=50.0 && (i!=1 || UnitGetPropertyFixed(u,c_unitPropLifePercent,c_unitPropCurrent)<70.0)) {
+            if(i==0){ UnitCreateEffectPoint(u,"AP_PsionicLift",UnitGetPosition(target)); }
+            if(i==1){ UnitCreateEffectUnit(u,"AP_PrimalHeal",u); }
+            if(i==2){ UnitCreateEffectPoint(u,"AP_WildMutationSet",center); }
+            broodSecondary[i]=40;
+            UnitSetPropertyFixed(u,c_unitPropEnergy,energy-50.0);
+        }
+        else if(broodPrimary[i]<=0) {
+            if(i==0){ UnitCreateEffectUnit(u,"AP_MindBoltLaunchMissile",target); }
+            if(i==1){ UnitCreateEffectUnit(u,"AP_PrimalSlashUpgraded",target); }
+            if(i==2){ UnitCreateEffectPoint(u,"AP_SpawnBanelings",UnitGetPosition(target)); }
+            broodPrimary[i]=20;
+            UnitSetPropertyFixed(u,c_unitPropEnergy,energy-30.0);
+        }
+    }
+    return true;
+}
+bool SpireBroodConfig(bool testConds,bool runActions) {
+    string msg=EventChatMessage(false);
+    if(!runActions || EventPlayer()!=1 || StringWord(msg,1)!="?SlayBossFactors" || StringWord(msg,2)!="1") { return true; }
+    broodOn=StringWord(msg,4)=="2";
+    if(!broodOn) { SpireBroodReset(); }
+    TriggerEnable(broodClock,broodOn);
+    return true;
+}
+void SpireBroodInit() {
+    broodColumns=UnitGroupEmpty();
+    broodEscort=UnitGroupEmpty();
+    broodClock=TriggerCreate("SpireBroodTick");
+    TriggerAddEventTimePeriodic(broodClock,0.5,c_timeGame);
+    TriggerEnable(broodClock,false);
+    TriggerAddEventChatMessage(TriggerCreate("SpireBroodConfig"),1,"?SlayBossFactors",false);
+}

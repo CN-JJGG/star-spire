@@ -23,7 +23,6 @@ const SWITCHES = [
   ["developer_skip_battles", "允许跳关"],
   ["developer_free_select", "自由选关"],
   ["developer_all_units", "开局解锁全部单位"],
-  ["developer_nova_campaign", "试验性加入诺娃战役关卡"],
 ] as const;
 const BATTLE_OPTIONS: HudOption[] = DIFFICULTIES.map((key) => ({ value: key, label: difficultyLabel(key) }));
 

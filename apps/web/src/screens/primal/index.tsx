@@ -1,35 +1,19 @@
-/**
- * 原始进化腔 —— PrimalChamber.xaml + PrimalChamber.xaml.cs 的移植总装。
- *
- * 设计意图（整屏是一具活体）：
- *  1. 第一印象：走进德哈卡的巢穴 —— 腔顶在滴黏液，中央的培养囊里装着被骨肋环抱的 3D 标本，
- *     左翼的孢子囊挂在一条血管上，右翼的基因序列是一架 DNA 梯，底部是一条会跳的心室条。
- *  2. 视觉重心：培养囊（最大面积 + 呼吸的囊膜 + 内发光），所有选择控件都朝它生长。
- *  3. 信息三层：身份层（横幅：立绘 / 名称 / 器官容量 / 军费）→ 活体层（孢子囊 · 培养囊 · 螺旋）→ 心室层（状态 + 撤销 / 确认）。
- *
- * 帧：primal / primal_error（session.py:493-512）。
- * 动作：primal_open / primal_close / primal_edit（session.py:489-513）；
- *      科技页的购买复用 facility_buy（session.py:541-548，买完补发一帧 primal 刷新容量）。
- * 进出时机照 Facility.cs:108-113：进入时生成 visit 并发 primal_open，离开时发 primal_close 作废它。
- * 窄窗与面板显隐照 PrimalChamber.xaml.cs:287-313 RefreshLayout。
- */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AssetImage } from "../../ui";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { frames, useFrames, useLatest, useWallet } from "../../session/store";
-import { Button, Chip, CommanderScreen, EmptyState, Meter, Reveal, Stat, Wallet } from "../../ui/commander";
+import { rankColor, Button, Chip, CommanderScreen, EmptyState, Meter, Reveal, Stat, Wallet } from "../../ui/commander";
 import { SUPPLY_ICON } from "./bits";
 import { CorePlate } from "./CorePlate";
 import { Genome } from "./Genome";
 import { Market } from "./Market";
-import { Drips, PodVein, Ribs, SacVeins } from "./Organism";
 import type { PrimalScene } from "../../stage3d/messages";
 import { Preview, type PreviewCommand, type PreviewHover } from "./Preview";
 import { previewPrimalFrame } from "./previewFrame";
 import { Roster } from "./Roster";
 import { Tabs } from "./Tabs";
-import type { EditArgs, Tab } from "./types";
+import { CYCLE_MIME, type DragCycle, type EditArgs, type Tab } from "./types";
 
 /** 行 883-889 —— 动作名 → 中文（SetClip 的 switch）。 */
 const CLIP_LABEL: Record<string, string> = { Idle: "待机", Walk: "移动", Attack: "攻击", Birth: "出生", Death: "死亡" };
@@ -90,7 +74,7 @@ export default function PrimalScreen() {
     const el = root.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      const r = el.getBoundingClientRect();
+      const r = { width: el.clientWidth, height: el.clientHeight };
       setSize({ w: r.width, h: r.height });
     });
     ro.observe(el);
@@ -114,7 +98,7 @@ export default function PrimalScreen() {
     setUnitId((prev) => (list.some((u) => u.id === prev) ? prev : list.find((u) => u.unlocked)?.id ?? ""));
     setFeedback(
       primalFrame.message ||
-        (primalFrame.dirty ? "有尚未保存的改造，请点击右下角确认生效。" : "基因与器官配置已同步"),
+        "改造自动保存 · 器官拖回背包或右键卸下",
     );
   }, [primalFrame, visit]);
 
@@ -134,7 +118,6 @@ export default function PrimalScreen() {
   const credits = useWallet()?.credits ?? (facilityFrame?.commander === "dehaka" ? facilityFrame.credits : null);
   // 行 114 —— Editable = !running && !busy && 单位已解锁
   const editable = !!unit && unit.unlocked && !running && !busy;
-  const canCommit = ready && dirty && !running && !busy; // 行 317
 
   // 行 645-648 —— 越界下标回落；行 556 —— 槽位回落到第一个
   const expressions = unit?.expressions ?? [];
@@ -142,12 +125,28 @@ export default function PrimalScreen() {
   const genes = unit?.genes ?? [];
   const geneIndex = gene >= genes.length ? genes.length - 1 : gene;
   const slots = unit?.slots ?? [];
-  const activeSlotId = slots.some((s) => s.id === slotId) ? slotId : slots[0]?.id ?? "";
+  const activeSlotId = slots.some((s) => s.id === slotId) ? slotId : slots.find(s => !s.module && s.choices.some(id => (state?.inventory[id]?.spare ?? 0) > 0))?.id ?? slots[0]?.id ?? "";
 
   const pushCmd = useCallback((op: string, value?: string | null) => {
     seq.current += 1;
     setCmd({ op, value: value ?? null, seq: seq.current });
   }, []);
+  const [focusOrgan, setFocusOrgan] = useState("");
+  const [dragOrgan, setDragOrgan] = useState<DragCycle | null>(null);
+  const [allOrgans, setAllOrgans] = useState(true);
+  const [categories, setCategories] = useState<string[] | null>(null);
+  useEffect(() => { setFocusOrgan(""); setDragOrgan(null); }, [tab, unitId, state, categories, allOrgans]);
+  const organTargets = (d: DragCycle) => {
+    if (tab !== "organ" || !state || !editable || !d || d.gene !== -1) return [];
+    const m = state.inventory[d.module];
+    const source = slots.find(s => s.id === d.slot);
+    if (!m || m.kind !== "organ" || (d.slot ? source?.module !== d.module : !m.spare)) return [];
+    const free = Math.min(state.capacity - state.used, state.limit - slots.reduce((n,s) => n + (state.inventory[s.module]?.cost ?? 0), 0));
+    return slots.filter(s => s !== source && s.choices.includes(d.module) &&
+      (source ? !s.module || source.choices.includes(s.module) :
+       s.module !== d.module && m.cost <= free + (state.inventory[s.module]?.cost ?? 0))).map(s => s.id);
+  };
+  const targets = dragOrgan || focusOrgan ? organTargets(dragOrgan ?? { module: focusOrgan, slot: null, gene: -1 }) : null;
   const pushHover = useCallback((slot: string, index = -1) => {
     hoverSeq.current += 1;
     setHover({ slot, index, seq: hoverSeq.current });
@@ -157,6 +156,8 @@ export default function PrimalScreen() {
   const change = useCallback(
     (op: string, args: EditArgs = {}) => {
       if (busy || running || !ready) return;
+      if (op === "organ" && args.slot) setSlotId(args.slot);
+      if (op === "move" && args.target != null) setGene(args.target);
       setBusy(true);
       void send({
         action: "primal_edit",
@@ -169,10 +170,22 @@ export default function PrimalScreen() {
         target: args.target ?? -1,
         targetSlot: args.targetSlot ?? null,
         expression: args.expr ?? null,
-      }).catch(() => setBusy(false));
+      }).catch(() => { setBusy(false); setFeedback("未收到保存确认，请检查连接并重新进入进化腔。"); });
     },
     [busy, running, ready, send, visit, unitId],
   );
+
+  function onOrgan(action: string, slot: string, d?: DragCycle) {
+    if (action !== "start") { setDragOrgan(null); setFocusOrgan(""); }
+    if (!editable || tab !== "organ") return;
+    const source = slots.find(s => s.id === slot);
+    if (action === "unload" && source?.module) change("organ", { slot });
+    if (!d || d.gene !== -1) return;
+    if (action === "start") setDragOrgan(d);
+    if (action !== "drop" || !organTargets(d).includes(slot)) return;
+    if (d.slot) change("swap", { module: d.module, slot: d.slot, targetSlot: slot });
+    else change("organ", { module: d.module, slot });
+  }
 
   // 行 264-270 SelectUnit
   const selectUnit = useCallback(
@@ -213,7 +226,7 @@ export default function PrimalScreen() {
     (slot: string, index: number) => {
       if (!ready) return;
       if (tab === "gene") setGene(index);
-      else if (slot && unit?.slots.some((s) => s.id === slot)) setSlotId(slot);
+      else if (slot && unit?.slots.some((s) => s.id === slot)) { setSlotId(slot); setAllOrgans(false); }
     },
     [ready, tab, unit],
   );
@@ -225,7 +238,6 @@ export default function PrimalScreen() {
     [tab],
   );
   const onError = useCallback((message: string) => {
-    setBusy(false);
     setFeedback(message);
   }, []);
 
@@ -245,6 +257,7 @@ export default function PrimalScreen() {
         anchor: s.anchor,
         zone: s.zone,
         name: s.name,
+        module: s.module, editable, rank: rankColor(state.inventory[s.module]?.quality ?? 1),
         filled: s.module !== "",
         icon: s.module ? state.inventory[s.module]?.icon ?? "" : "",
       })),
@@ -257,11 +270,11 @@ export default function PrimalScreen() {
         icon: state.inventory[e.module]?.icon ?? "",
       })),
     };
-  }, [unit, state, stage, layer, tab, activeSlotId, geneIndex]);
+  }, [unit, state, stage, layer, tab, activeSlotId, geneIndex, editable]);
 
   // 行 287-313 —— 全部按窗口尺寸算
-  const wide = size.w >= 1100;
-  const compact = size.w < 750;
+  const wide = size.w >= 1120;
+  const compact = size.w < 820;
   const market = tab === "market";
   const showRoster = wide && !market; // 行 295-296
   const showSpecimen = !market && (!compact || focusModel); // 行 303
@@ -279,29 +292,11 @@ export default function PrimalScreen() {
       id="dehaka"
       dataScreen="primal"
       raw
-      backdrop="assets/commanders/background_swarm.png"
-      backdropOpacity={0.55}
-      backdropPosition="center 35%"
-      right={
-        <>
-          {/* 行 110-118 —— 器官容量框 */}
-          <div className="ck-wallet">
-            <AssetImage path={SUPPLY_ICON} width={20} height={20} />
-            <div style={{ minWidth: 132 }}>
-              <Stat label="器官容量" value={used === null || capacity === null ? "—" : used + " / " + capacity} />
-              <div style={{ marginTop: 4 }}>
-                <Meter value={used ?? 0} max={Math.max(1, capacity ?? 1)} label="器官容量" />
-              </div>
-            </div>
-          </div>
-          {/* 行 119-123 —— 军费框 */}
-          <Wallet label="军费" value={credits === null ? "—" : credits} />
-        </>
-      }
+      banner={null}
     >
       <div className="pm-root" ref={root}>
-        <Drips />
-
+        <header className="pm-header">
+          <h1>原始进化腔</h1>
         <Reveal index={0}>
           <Tabs
             tab={tab}
@@ -315,12 +310,27 @@ export default function PrimalScreen() {
             onToggleSpecimen={() => setFocusModel((v) => !v)}
           />
         </Reveal>
+          <div className="pm-balances">
+            <div className="pm-capacity">
+              <AssetImage path={SUPPLY_ICON} width={18} height={18} />
+              <Stat label="全军容量" value={used === null || capacity === null ? "—" : used + " / " + capacity} />
+              <Meter value={used ?? 0} max={Math.max(1, capacity ?? 1)} label="全军器官容量" />
+            </div>
+            <Wallet label="军费" value={credits ?? "—"} />
+          </div>
+        </header>
 
         {/* 行 149-202 —— 活体：孢子囊 / 培养囊 / 螺旋；科技页整块铺开 */}
-        <div className="pm-stage" data-compact={compact ? "true" : undefined} data-market={market ? "true" : undefined}>
+        <div className="pm-stage"
+          onDragStart={e => {
+            if (tab !== "organ") return;
+            const raw = e.dataTransfer.getData(CYCLE_MIME);
+            if (raw) onOrgan("start", "", JSON.parse(raw));
+          }}
+          onDragEnd={() => onOrgan("end", "")}
+          onDrop={() => onOrgan("end", "")} data-roster={showRoster} data-compact={compact ? "true" : undefined} data-market={market ? "true" : undefined}>
           {showRoster ? (
             <Reveal index={1} className="pm-pods">
-              <PodVein />
               <Roster
                 units={state?.units ?? []}
                 unitId={unitId}
@@ -344,7 +354,7 @@ export default function PrimalScreen() {
                   {/* 行 169-171 —— 状态徽章 */}
                   <span style={{ marginLeft: "auto" }}>
                     <Chip tone={unit?.unlocked ? "ok" : "gold"}>
-                      {unit?.unlocked ? "已解锁 · 可改造" : "未解锁 · 仅预览"}
+                      {unit?.unlocked ? "可改造" : "仅预览"}
                     </Chip>
                   </span>
                 </div>
@@ -355,14 +365,13 @@ export default function PrimalScreen() {
                     config={previewConfig}
                     visible={showSpecimen}
                     command={cmd}
+                    targets={targets} onOrgan={onOrgan}
                     hover={hover}
                     onModel={onModel}
                     onPick={onPick}
                     onHover={onPreviewHover}
                     onError={onError}
                   />
-                  <Ribs />
-                  <SacVeins />
                 </div>
 
                 {/* 行 184-188 —— 视角常显；行 517 —— 旋转/动作/形态/组织只在器官页 */}
@@ -410,6 +419,12 @@ export default function PrimalScreen() {
                   ) : null}
                 </div>
               </div>
+              {tab === "organ" && slots.map(s => {
+                const m = state?.inventory[s.module];
+                return m && hoverKey === "slot:" + s.id ? (
+                  <div className="pm-node-effect" key={s.id}><strong>{m.name}</strong>　{m.description}</div>
+                ) : null;
+              })}
               {state && unit ? <CorePlate state={state} unit={unit} /> : null}
             </Reveal>
           ) : null}
@@ -426,10 +441,13 @@ export default function PrimalScreen() {
                     slotId={activeSlotId}
                     gene={geneIndex}
                     expression={expr}
+                    targets={targets} onOrgan={onOrgan} onFocusOrgan={setFocusOrgan}
+                    allOrgans={allOrgans} setAllOrgans={setAllOrgans}
+                    categories={categories} setCategories={setCategories}
                     hoverKey={hoverKey}
                     onlySpare={onlySpare}
                     editable={editable}
-                    onSelectSlot={(id) => setSlotId(id)}
+                    onSelectSlot={(id) => { setSlotId(id); setAllOrgans(false); }}
                     onSelectGene={(index, e) => {
                       setGene(index);
                       setExpression(e);
@@ -467,15 +485,7 @@ export default function PrimalScreen() {
         <Reveal index={4}>
           <div className="pm-heart" data-dirty={dirty ? "true" : undefined}>
             <span className="pm-heart-dot" style={{ background: dot, color: dot }} aria-hidden="true" />
-            <span className="pm-heart-text">{feedback}</span>
-            <div className="pm-heart-buttons">
-              <Button variant="ghost" disabled={!canCommit} onClick={() => change("discard")}>
-                撤销更改
-              </Button>
-              <Button variant="primary" size="lg" disabled={!canCommit} onClick={() => change("save")}>
-                确认改造
-              </Button>
-            </div>
+            <span className="pm-heart-text" role="status">{busy ? "正在保存改造…" : feedback}</span>
           </div>
         </Reveal>
       </div>

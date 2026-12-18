@@ -63,6 +63,7 @@ export function openDeveloperShop(commander: string, onClosed?: () => void) {
     title: "全商品商店",   // DeveloperMarket.cs:20
     width: 820,
     height: 690,
+    picker: true,
     render: (handle) => <DeveloperShop handle={handle} commander={commander} onClosed={onClosed} />,
   });
 }

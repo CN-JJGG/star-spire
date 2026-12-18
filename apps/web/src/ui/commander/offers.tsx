@@ -126,11 +126,11 @@ export function TraitAllocator({
 }) {
   return (
     <>
-      <SectionHeader title={hero + " · 等级 " + level + " / " + levelCap} sub={"可用属性点 " + remaining} />
+      <SectionHeader title={hero + " · 等级 " + level + " / " + levelCap} sub={traits.every(t => t.points >= t.cap) ? "属性已满" : "可用属性点 " + remaining} />
       <Card tone="raised">
         <div className="ck-card-head" style={{ justifyContent: "space-between", gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Stat label="可分配点数" value={remaining} tone={remaining > 0 ? "gold" : undefined} hint="每点按下方步长提升属性" />
+            <Stat label="可分配点数" value={remaining} tone={remaining > 0 ? "gold" : undefined} hint={traits.every(t => t.points >= t.cap) ? "属性已满，可重置分配" : "每点按下方步长提升属性"} />
             <div style={{ marginTop: 8 }}>
               <Meter value={level} max={levelCap} label="等级进度" />
             </div>
@@ -146,7 +146,7 @@ export function TraitAllocator({
             <div className="ck-card-head" style={{ justifyContent: "space-between" }}>
               <span className="ck-card-title">{trait.name}</span>
               <span className="ck-rank" style={vars({ "--ck-rank": trait.points > 0 ? "var(--ck-gold)" : "var(--ck-fg-mute)" })}>
-                {trait.points + " 点"}
+                {trait.points + " / " + trait.cap}
               </span>
             </div>
             <span className="ck-card-text" style={{ color: "var(--ck-accent)" }}>

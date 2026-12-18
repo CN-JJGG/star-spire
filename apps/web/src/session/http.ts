@@ -194,7 +194,9 @@ export const api = {
   saveAbathur: (data: import("../ui/assembly").Plan | { code: string }) =>
     post<import("../ui/assembly").LabState>("/api/experiments/abathur", data),
 
+  dehakaLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/dehaka", signal),
   stukovLab: (signal?: AbortSignal) => get<{ unlocked: boolean }>("/api/experiments/stukov", signal),
+  unlockDehakaLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/dehaka", { code }),
   unlockStukovLab: (code: string) => post<{ unlocked: boolean }>("/api/experiments/stukov", { code }),
 
   saveConfig: (file: string, value: Record<string, unknown>) =>

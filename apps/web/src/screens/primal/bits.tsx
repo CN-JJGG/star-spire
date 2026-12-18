@@ -24,6 +24,9 @@ export const vars = (values: Record<string, string | number | undefined>): CSSPr
  */
 export function assetPath(icon?: string | null): string {
   if (!icon) return "";
+  // Keep the packaged filenames intact on case-sensitive asset servers.
+  icon = icon.replace(/btn-unit-zerg-primalzergling\.png$/i, "btn-unit-Zerg-PrimalZergling.png")
+             .replace(/btn-unit-zerg-primalhydralisk\.png$/i, "btn-unit-Zerg-PrimalHydralisk.png");
   if (icon.startsWith("slay_assets/")) return "assets/" + icon.slice("slay_assets/".length);
   if (icon.startsWith("assets/") || icon.startsWith("theme/")) return icon;
   return "assets/" + icon.replace(/^[/]+/, "");

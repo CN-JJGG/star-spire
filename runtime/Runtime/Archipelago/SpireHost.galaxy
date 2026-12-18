@@ -1,0 +1,153 @@
+// Shared by Salvation and the three epilogue missions. Hook only hostile send sites.
+bool hostEnabled;
+unitgroup hostAlive;
+int hostGround;
+int hostFleet;
+int hostSlot;
+// Rift and streaming batches can share an owner. Throttle by nearby entry, not by army.
+fixed[64] hostNext;
+point[64] hostOrigin;
+int[64] hostOwner;
+bool SpireHostReady(int playerId,point pos,fixed now) {
+    int i;
+    int slot=-1;
+    for(i=0;i<64;i+=1){
+        if(hostNext[i]<=now){if(slot<0){slot=i;}}
+        else if(hostOwner[i]==playerId && DistanceBetweenPoints(hostOrigin[i],pos)<14.0){return false;}
+    }
+    if(slot<0){return false;}
+    hostOrigin[slot]=pos;
+    hostOwner[slot]=playerId;
+    hostNext[slot]=now+12.0;
+    return true;
+}
+
+bool SpireHostConfig(bool testConds,bool runActions) {
+    string msg=EventChatMessage(false);
+    if(runActions && EventPlayer()==1 && StringWord(msg,1)=="?SlayBossFactors" && StringWord(msg,2)=="1") {
+        hostEnabled=StringWord(msg,4)=="3";
+    }
+    return true;
+}
+
+void SpireHostInit(){
+    hostAlive=UnitGroupEmpty();
+    TriggerAddEventChatMessage(TriggerCreate("SpireHostConfig"),1,"?SlayBossFactors",false);
+}
+
+// Retain the mission's flagship, warp prism, escort offsets and assault waypoints.
+string SpireHostWing(string original) {
+    if(!hostEnabled){return original;}
+    hostSlot=(hostSlot+1)%16;
+    if(hostSlot==1){return "AP_VoidRayAiur";}
+    if(hostSlot==2){return "AP_GuardianSCBW";}
+    if(hostSlot==3){return "AP_DuskWing";}
+    if(hostSlot==4){return "AP_CarrierTaldarim";}
+    if(hostSlot==5){return "AP_DevourerSCBW";}
+    if(hostSlot==6){return "AP_PhoenixPurifier";}
+    if(hostSlot==7){return "AP_VoidRayShakuras";}
+    if(hostSlot==8){return "AP_BroodLord";}
+    if(hostSlot==9){return "AP_ArbiterMP";}
+    if(hostSlot==10){return "AP_CarrierPurifier";}
+    if(hostSlot==11){return "AP_VoidRayPurifier";}
+    if(hostSlot==12){return "AP_CorsairMP";}
+    if(hostSlot==13){return "AP_VoidRayTaldarim";}
+    if(hostSlot==14){return "AP_ScoutMP";}
+    if(hostSlot==15){return "AP_TempestPurifier";}
+    return "AP_CarrierAiur";
+}
+
+void SpireHostAdd(unitgroup team,int playerId,point pos,string kind,int count,int rank) {
+    int i;
+    unit u;
+    string vet="AP_MengskVeterancy"+kind;
+    if(kind=="VikingMengskFighter"){vet="AP_MengskVeterancyVikingMengsk";}
+    if(rank>0){kind="AP_"+kind;}
+    for(i=0;i<count;i+=1){
+        u=UnitGroupUnit(UnitCreate(1,kind,0,playerId,pos,225.0),1);
+        if(u==null){continue;}
+        if(rank>0 && UnitHasBehavior(u,vet)){
+            UnitXPSetCurrentLevel(u,vet,rank+1);
+            UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+        }
+        if(kind=="AP_MercUltralisk"){UnitBehaviorRemove(u,"AP_MercTorrasqueDontDie",1);}
+        AISetUnitScriptControlled(u,false);
+        UnitGroupAdd(team,u);
+        UnitGroupAdd(hostAlive,u);
+    }
+}
+
+void SpireHostAir(unitgroup team,int playerId,point pos) {
+    int rank;
+    hostFleet+=1;
+    rank=1+(hostFleet-1)%3;
+    SpireHostAdd(team,playerId,pos,"BattlecruiserMengsk",1,rank);
+    SpireHostAdd(team,playerId,pos,"VikingMengskFighter",2,1+rank%3);
+    SpireHostAdd(team,playerId,pos,"BansheeMengsk",1,1+(rank+1)%3);
+    SpireHostAdd(team,playerId,pos,"AP_DuskWing",2,0);
+    if(rank==1){SpireHostAdd(team,playerId,pos,"AP_DukesRevenge",1,0);}
+    else if(rank==2){SpireHostAdd(team,playerId,pos,"AP_HelsAngelFighter",2,0);}
+    else {SpireHostAdd(team,playerId,pos,"AP_MercLiberator",1,0);}
+    SpireHostAdd(team,playerId,pos,"AP_DevourerSCBW",1,0);
+    SpireHostAdd(team,playerId,pos,"AP_GuardianSCBW",1,0);
+    if(rank==3){SpireHostAdd(team,playerId,pos,"AP_MothershipTaldarim",1,0);}
+    else {SpireHostAdd(team,playerId,pos,"AP_TempestPurifier",1,0);}
+    SpireHostAdd(team,playerId,pos,SpireHostWing("Carrier"),1,0);
+    SpireHostAdd(team,playerId,pos,SpireHostWing("Tempest"),1,0);
+    SpireHostAdd(team,playerId,pos,"HybridNemesis",2,0);
+}
+
+void SpireHostWave(int playerId,point pos,bool airOnly,point attackPoint,unitgroup tracked) {
+    unitgroup team;
+    int rank;
+    int i;
+    fixed now=GameGetMissionTime();
+    if(!hostEnabled || pos==null || libVCMI_gf_GameIsOver()){return;}
+    if(tracked==null){
+        if(UnitGroupCount(hostAlive,c_unitCountAlive)>=144){return;}
+        if(!SpireHostReady(playerId,pos,now)){return;}
+    }
+    team=UnitGroupEmpty();
+    if(!airOnly){
+        hostGround+=1;
+        rank=1+(hostGround-1)%3;
+        SpireHostAdd(team,playerId,pos,"AP_MercZergling",6,0);
+        SpireHostAdd(team,playerId,pos,"AP_HunterKiller",3,0);
+        SpireHostAdd(team,playerId,pos,"AP_MercRoach",2,0);
+        SpireHostAdd(team,playerId,pos,"MarineMengsk",2,1+rank%3);
+        if(rank==1){SpireHostAdd(team,playerId,pos,"GoliathMengsk",2,rank);}
+        if(rank==2){SpireHostAdd(team,playerId,pos,"MarauderMengsk",2,rank);}
+        if(rank==3){
+            SpireHostAdd(team,playerId,pos,"ThorMengsk",1,rank);
+            SpireHostAdd(team,playerId,pos,"AP_MercUltralisk",1,0);
+        }
+        SpireHostAdd(team,playerId,pos,"HybridDestroyer",1,0);
+        if(hostGround%2==0){SpireHostAdd(team,playerId,pos,"HybridDominator",1,0);}
+        else {SpireHostAdd(team,playerId,pos,"HybridBehemoth",1,0);}
+    }
+    if(airOnly || (attackPoint==null && hostGround%2==0)){SpireHostAir(team,playerId,pos);}
+    if(tracked!=null){UnitGroupAddUnitGroup(tracked,team);}
+    if(attackPoint!=null){
+        UnitGroupIssueOrder(team,OrderTargetingPoint(AbilityCommand("attack",0),attackPoint),c_orderQueueReplace);
+        AISetGroupSuicide(team,true);
+    }
+    else {
+        for(i=UnitGroupCount(team,c_unitCountAlive);i>0;i-=1){
+            AIAttackWaveUseUnit(playerId,UnitGroupUnit(team,i));
+        }
+    }
+}
+
+void SpireHostGroup(int playerId,unitgroup sourceGroup) {
+    int i;
+    unit u;
+    if(!hostEnabled || UnitGroupCount(sourceGroup,c_unitCountAlive)==0){return;}
+    for(i=UnitGroupCount(sourceGroup,c_unitCountAll);i>0;i-=1){
+        u=UnitGroupUnit(sourceGroup,i);
+        if(UnitIsAlive(u) && UnitFilterMatch(u,playerId,UnitFilterStr("Ground;Dead,Missile,Structure"))){
+            SpireHostWave(playerId,UnitGetPosition(u),false,null,null);
+            return;
+        }
+    }
+    SpireHostWave(playerId,UnitGroupCenterOfGroup(sourceGroup),true,null,null);
+}

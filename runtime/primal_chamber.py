@@ -1,4 +1,4 @@
-"""The WPF facility edits an isolated loadout until the player confirms."""
+"""Validate each edit in isolation and commit it before acknowledging the client."""
 from copy import deepcopy
 
 import slay_dehaka_genetics as genetics
@@ -73,7 +73,16 @@ class PrimalChamber:
             result = genetics.set_genes(self.draft, unit, entries)
         else:
             return "未知改造操作。"
-        return "改造已暂存，确认后生效。" if result[0] else result[1]
+        if not result[0]:
+            return result[1]
+        try:
+            ok, message = confirm_draft(self.rules, self.ctx, self.draft, self.baseline)
+        except OSError:
+            return "保存失败，请检查存档目录和可用空间。"
+        finally:
+            # Re-read the committed state even after rollback or a stale baseline.
+            self.reset()
+        return "改造已自动保存，下次启动关卡时生效。" if ok else message
 
     def snapshot(self):
         self.sync_inventory()
@@ -82,6 +91,7 @@ class PrimalChamber:
         owned, used = genetics.module_counts(data), genetics.equipped_module_counts(data)
         inventory = {mid: dict(name=m["name"], description=m["description"], half=m.get("half_description",m["description"]),
                                details=genetics.module_details(m), kind=m["kind"],
+                               categories=[genetics.SLOT_NAMES.get(k,k) for k in m["slot_types"]],
                                dominantCost=genetics.module_cost_delta(m,"dominant"), recessiveCost=genetics.module_cost_delta(m,"recessive"),
                                icon=m.get("icon", ""), quality=m.get("display_quality", 1),
                                count=n, spare=n-used.get(mid, 0), cost=m.get("cost", 0))
