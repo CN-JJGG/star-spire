@@ -40,8 +40,9 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 | GET | `/api/sessions/{sid}/frames?after=&timeout=` | 长轮询，`{next, frames[]}`；timeout 默认 20000，上限 25000 |
 | POST | `/api/sessions/{sid}/actions` | body 是一个动作对象 → `{ok:true}` |
 | DELETE | `/api/sessions/{sid}` | 发 `{"action":"close"}`，正常退出预算 120 秒，超时强制收尾并返回 504 |
+| GET | `/api/progression` | `{clears, cleared, unlocked}`：各主线指挥官通关一周目的次数与由此解锁的指挥官（雷诺默认，之后依次解锁凯瑞甘 / 阿塔尼斯 / 蒙斯克） |
 | GET | `/api/journeys` | `{items:[…]}`，同 `CampaignRuntime.Saves()` |
-| POST | `/api/journeys` | body 是 generate.py 的 setup 请求 → `{id}`（stdout 最后一行） |
+| POST | `/api/journeys` | body 是 generate.py 的 setup 请求 → `{id}`（stdout 最后一行）；未解锁的主线指挥官回 403 `COMMANDER_LOCKED` |
 | GET | `/api/journeys/{id}/slots` | 存档槽（`checkpoints/*/slot.json`） |
 | POST | `/api/journeys/import` | 请求体为 `application/zip`（最大 64 MiB）；成功 201，返回旅程摘要 |
 | GET | `/api/journeys/{id}/export` | 下载当前旅程与所属分档的 ZIP |

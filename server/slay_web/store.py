@@ -201,6 +201,49 @@ def unlock_stukov_lab() -> None:
     _write_json(layout.config_dir() / "stukov_lab_unlock.json", {"version": 1})
 
 
+# 主线指挥官的解锁链：前一位通关一周目（完成一次完整旅程）后解锁下一位。
+PROGRESSION_FILE = "commander_progression.json"
+UNLOCK_CHAIN = {"kerrigan": "raynor", "artanis": "kerrigan", "mengsk": "artanis"}
+CHAIN_ORDER = ("raynor", "kerrigan", "artanis", "mengsk")
+
+
+def _progression_path() -> Path:
+    return layout.config_dir() / PROGRESSION_FILE
+
+
+def _progression_clears() -> dict[str, int]:
+    data = _read_metadata(_progression_path()) or {}
+    raw = data.get("clears")
+    if not isinstance(raw, dict):
+        return {}
+    return {key: value for key, value in raw.items()
+            if key in CHAIN_ORDER and isinstance(value, int) and not isinstance(value, bool) and value > 0}
+
+
+def progression() -> dict:
+    """主线指挥官的解锁状态：clears 是各指挥官通关一周目的次数，unlocked 是由此解锁的指挥官。"""
+    clears = _progression_clears()
+    unlocked = ["raynor"]
+    for commander in CHAIN_ORDER[1:]:
+        if clears.get(UNLOCK_CHAIN[commander], 0) > 0:
+            unlocked.append(commander)
+    return {"clears": clears, "cleared": [c for c in CHAIN_ORDER if clears.get(c, 0) > 0], "unlocked": unlocked}
+
+
+def commander_unlocked(commander: str) -> bool:
+    return commander in progression()["unlocked"]
+
+
+def record_clear(commander: str) -> bool:
+    """记录一次通关（一周目）。非主线指挥官不计入解锁链。"""
+    if commander not in CHAIN_ORDER:
+        return False
+    clears = _progression_clears()
+    clears[commander] = clears.get(commander, 0) + 1
+    _write_json(_progression_path(), {"version": 1, "clears": clears})
+    return True
+
+
 def install(candidate: str | None = None) -> dict:
     """不带 candidate：探测已保存/自动发现的安装目录。
     带 candidate：只校验那个目录（OptionsDialog.cs:66-72 的「请选择含有 Versions 和 SC2_x64.exe 的游戏目录」），

@@ -306,9 +306,91 @@ async def session(run, practice=False):
         async def confirm_victory(**kwargs):
             return await journey_saves.flush_server(run, server, ctx, **kwargs)
 
+        goal_announced = False
+
+        def victory_summary():
+            """通关结算画面用的统计（victory 帧）。"""
+            from datetime import datetime, timezone
+            won = victories()
+            created = str(manifest.get("created_utc") or "")
+            try:
+                duration = max(0, int((datetime.now(timezone.utc) - datetime.fromisoformat(created)).total_seconds()))
+            except ValueError:
+                duration = 0
+            return dict(
+                commander=facility.commander or str(ctx.slay_config.get("commander_id") or ""),
+                mode=str(ctx.slay_config.get("game_mode") or manifest.get("game_mode") or ""),
+                name=str(manifest.get("save_name") or ""),
+                seed=manifest.get("run_seed") or 0,
+                difficulty=str(manifest.get("difficulty") or ""),
+                battles=len(won),
+                bosses=sum(1 for _, node in won if route_view.is_boss(node)),
+                credits=rules.credits(ctx),
+                durationSeconds=duration,
+            )
+
+        def journey_cleared():
+            if rules.endless_mode(ctx):
+                return False
+            if getattr(ctx, "finished_game", False):
+                return True
+            finals = {int(mid) for mid in (ctx.final_mission_ids or [])}
+            return bool(finals & rules.completed_mission_ids(ctx))
+
+        def settlement_summary(mid):
+            """单关结算页面用的数据（settlement 帧）。"""
+            node = rules.node(ctx, mid) or {}
+            title = node.get("mission_name") or ""
+            if not title:
+                try:
+                    from worlds.sc2.client import lookup_id_to_mission
+                    title = lookup_id_to_mission[int(mid)].mission_name
+                except (KeyError, TypeError, ValueError, ImportError):
+                    title = ""
+            act = node.get("act") or 0
+            sector = titles[act-1][1] if 1 <= act <= len(titles) else ""
+            floor = int(node.get("act_floor", node.get("layer", 0)) or 0) + 1
+            boss = route_view.is_boss(node)
+            try:
+                risk = not boss and bool(rules.mission_is_difficulty_outlier(ctx, mid))
+            except Exception:
+                risk = False
+            try:
+                mission = int(mid)
+            except (TypeError, ValueError):
+                mission = 0
+            return dict(
+                commander=facility.commander or str(ctx.slay_config.get("commander_id") or ""),
+                mission=mission,
+                title=str(tr(title)),
+                sector=str(sector),
+                floor=floor,
+                boss=boss,
+                risk=risk,
+                reward=int(node.get("credit_reward", 0) or 0),
+                credits=rules.credits(ctx),
+                battles=len(victories()),
+            )
+
+        async def finish_pending_victory():
+            """在 save_lock 内调用：结算待确认的胜利。
+            终局胜利（一周目通关）发一次 victory 帧；其余任意关卡胜利发一次 settlement 帧。"""
+            nonlocal goal_announced
+            row = pending(rules, ctx)
+            goal = isinstance(row, dict) and bool(row.get("goal"))
+            played = not (isinstance(row, dict) and row.get("played") is False)
+            mid = row.get("mid") if isinstance(row, dict) else None
+            done = await settle(rules, ctx, confirm_victory)
+            if done and goal and not goal_announced:
+                goal_announced = True
+                emit("victory", played=played, **victory_summary())
+            elif done and mid is not None:
+                emit("settlement", played=played, **settlement_summary(mid))
+            return done
+
         async def settle_victory():
             async with save_lock:
-                done = await settle(rules, ctx, confirm_victory)
+                done = await finish_pending_victory()
                 if done:
                     save_requested.set()
                 return done
@@ -340,7 +422,7 @@ async def session(run, practice=False):
             nonlocal last_failure
             async with save_lock:
                 if pending(rules, ctx):
-                    if not await settle(rules, ctx, confirm_victory):
+                    if not await finish_pending_victory():
                         if last_failure != "胜利结算等待 AP 重连或确认。":
                             last_failure = "胜利结算等待 AP 重连或确认。"
                             emit("notice", message=last_failure)
@@ -527,7 +609,7 @@ async def session(run, practice=False):
                  stukovLab=slay_stukov_lab.enabled(ctx),
                  stukovAscensionPending=slay_stukov_lab.pending_ascensions(rules,ctx),
                  stukovResearchPending=slay_stukov_lab.pending_protoss(rules,ctx),
-                 missions=missions, chart=chart,
+                 missions=missions, chart=chart, cleared=journey_cleared(),
                  developerEvents=developer_catalog, developerBattles=free_battles,freeSelect=free_select,
                  race=(__import__("slay_commanders").definition(ctx) or {}).get("race") or (ctx.slay_config.get("races") or ["terran"])[0],mode=ctx.slay_config.get("game_mode",""),activeAct=act,viewAct=view_act,
                  sectors=[dict(id=i,name=pair[1],enabled=i<=act or can_preview) for i,pair in enumerate(titles,1)],

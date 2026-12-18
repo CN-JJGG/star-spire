@@ -36,8 +36,8 @@ export function SessionChrome() {
   const match = /^\/session\/([^/]+)\/([^/]+)(?:\/([^/]+))?/.exec(pathname);
   const run = match?.[1] ?? "";
   const screen = (match?.[2] ?? "") as ScreenName;
-  // 星图与事件屏自己渲染这两条，避免重复
-  const showChrome = !!run && !!frame && screen !== "route" && screen !== "story";
+  // 星图、事件屏与通关结算画面自己铺满整屏，不挂这两条
+  const showChrome = !!run && !!frame && screen !== "route" && screen !== "story" && screen !== "victory";
   const onConsole = openConsole;
   const onSettings = () => navigate("/settings");
   const openMenu = useJourneyMenu({ journey: frame ?? undefined, onConsole, onSettings, shortcut: showChrome && screen !== "setup" });

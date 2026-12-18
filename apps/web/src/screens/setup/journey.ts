@@ -1,4 +1,4 @@
-import { LAYER_COUNT, isPreviewOnly, MODES, OFFICERS, raceOf, type Preset } from "./data";
+import { LAYER_COUNT, COMING_SOON_LABEL, isChainLocked, isComingSoon, isPreviewOnly, lockHint, MODES, OFFICERS, raceOf, type Preset } from "./data";
 import type { CustomPreset, DifficultyMode } from "../../protocol/difficulties";
 export type { CustomPreset } from "../../protocol/difficulties";
 
@@ -117,11 +117,14 @@ export const seedValid = (seed: string) => /^[0-9]*$/.test(seed.trim());
 
 /**
  * CommanderLobby.cs:62-67 ValidateLobby + generate.py:36-41 validate_new_commander：
- * 预览指挥官 / 非法种子 / 未选模式三种情况下不开始。
+ * 未解锁 / 开发中 / 非法种子 / 未选模式几种情况下不开始。
  */
-export function validateLobby(commander: string | undefined, seed: string, ready: boolean, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false): string | null {
+export function validateLobby(commander: string | undefined, seed: string, ready: boolean, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false, cleared: readonly string[] = []): string | null {
   if (!ready) return "正在读取旅程预设…";
-  if (!commander || isPreviewOnly(commander, stukovUnlocked, abathurUnlocked, dehakaUnlocked)) return "此指挥官仅供预览，可查看单位池与初始军备。";
+  if (!commander) return "请选择指挥官。";
+  if (isComingSoon(commander, stukovUnlocked, abathurUnlocked, dehakaUnlocked)) return `该指挥官${COMING_SOON_LABEL}。`;
+  if (isChainLocked(commander, cleared)) return lockHint(commander, cleared);
+  if (isPreviewOnly(commander, stukovUnlocked, abathurUnlocked, dehakaUnlocked, cleared)) return "此指挥官暂未开放。";
   if (!seedValid(seed)) return "种子须为非负整数，留空则随机。";
   return null;
 }

@@ -9,6 +9,7 @@ import { SessionChrome } from "./shell/SessionChrome";
 import { GapOverlay } from "./shell/GapOverlay";
 import { ManualSaveBridge } from "./shell/ManualSave";
 import { DetailBridge } from "./shell/DetailBridge";
+import { SettlementBridge } from "./shell/SettlementBridge";
 import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { AudioHost } from "./audio";
 import { NoticeBridge, showNotice } from "./ui/notify";
@@ -154,6 +155,7 @@ export default function App() {
                 <Route path="setup" element={renderScreen("setup")} />
                 <Route path="route" element={renderScreen("route")} />
                 <Route path="story" element={renderScreen("story")} />
+                <Route path="victory" element={renderScreen("victory")} />
                 <Route path="shop" element={renderScreen("shop")} />
                 <Route path="inventory" element={renderScreen("inventory")} />
                 <Route path="facility/:panel?" element={renderScreen("facility")} />
@@ -185,6 +187,8 @@ export default function App() {
           <DetailBridge />
           {/* 手动存档浮窗：save_prompt 帧到了就弹（SaveBrowser.cs:29-42） */}
           <ManualSaveBridge />
+          {/* 单关结算：settlement 帧到了就盖一层结算页，任意关卡胜利都走这里 */}
+          <SettlementBridge />
         </div>
       </SessionProvider>
     </FluentProvider>

@@ -6,6 +6,7 @@ import { useCommanderStage } from "../../stage3d/CommanderStageProvider";
 import {
   AssetImage,
   HudButton,
+  HudDataList,
   HudDossier,
   HudPanel,
   HudPortrait,
@@ -13,9 +14,10 @@ import {
   HudTabBar,
   HudTile,
   HudTooltip,
+  openExternal,
   type HudTabItem,
 } from "../../ui";
-import { ACCENT, accentOf, BIO, isPreviewOnly, selectionLabel, type Officer } from "./data";
+import { ACCENT, accentOf, BIO, COMING_SOON_LABEL, isChainLocked, isComingSoon, isPreviewOnly, lockHint, PREVIEW_NOTE, PREVIEW_URL, selectionLabel, type Officer } from "./data";
 import "./setup.css";
 
 /**
@@ -43,6 +45,10 @@ const GROUP_GAP = 14;
 const TOP_H = 134;
 /** 左下信息块里除信息面板外各行的合计高度（页签 / 按钮）。 */
 const BLOCK_FIXED_H = 90;
+/** 未解锁 / 开发中指挥官的「抢先预览」条占掉的高度（面板要让出这一条）。 */
+const PREVIEW_H = 68;
+/** 名册下方常驻的「解锁方式」数据行占掉的高度（只显示当前选中的那一位，一行）。 */
+const UNLOCK_H = 36;
 function layoutMetrics() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -87,6 +93,7 @@ export function CommanderScreen({
   abathurUnlocked,
   stukovUnlocked = false,
   dehakaUnlocked = false,
+  cleared = [],
   busy,
   onSelect,
   onTab,
@@ -111,6 +118,8 @@ export function CommanderScreen({
   abathurUnlocked: boolean;
   stukovUnlocked?: boolean;
   dehakaUnlocked?: boolean;
+  /** 已通关一周目的主线指挥官（解锁链依据）。 */
+  cleared?: string[];
   busy: boolean;
   onSelect: (o: Officer) => void;
   onTab: (t: SetupTab) => void;
@@ -126,7 +135,11 @@ export function CommanderScreen({
   const accent = ACCENT[officer?.Id ?? ""] ?? [92, 184, 255];
   const theme = accentOf(officer?.Id ?? "");
 
-  const preview = officer ? isPreviewOnly(officer.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked) : false;
+  const preview = officer ? isPreviewOnly(officer.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked, cleared) : false;
+  const comingSoon = officer ? isComingSoon(officer.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked) : false;
+  const lockedHint = officer ? lockHint(officer.Id, cleared) : "";
+  /** 当前选中的指挥官若还没解锁，就在名册下方只显示这一位的解锁方式（常驻，不靠悬停）。 */
+  const lockedOfficer = officer && isChainLocked(officer.Id, cleared) ? officer : null;
 
   // 舞台由常驻宿主渲染（首页预热、选人页复用）：这里只把占位节点的视口矩形和当前角色交给它。
   const stage = useCommanderStage();
@@ -228,35 +241,55 @@ export function CommanderScreen({
 
         {/* 名册与当前指挥官：钉在顶栏下面，切页签时不跟着信息面板上下移动 */}
         <div className="ss-setup__top" style={{ left: INSET, width: blockWidth }}>
-          <div className="ss-setup__hint">{stage?.failed ? "模型暂时无法播放。" : officerId === "abathur" ? (preview ? "实验体装配功能暂未开放" : "进入旅程后，从星图底栏打开生物编辑器") : hint}</div>
+          <div className="ss-setup__hint">{stage?.failed ? "模型暂时无法播放。" : comingSoon ? `该指挥官${COMING_SOON_LABEL}。` : lockedHint || (officerId === "abathur" ? "进入旅程后，从星图底栏打开生物编辑器" : hint)}</div>
 
           <div className="ss-setup__roster" role="radiogroup" aria-label="指挥官">
-            {officers.map((o) => (
-              <HudTooltip key={o.Id} content={selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked)}>
-                <HudPortrait
-                  src={`assets/commanders/${o.Id}_icon.png`}
-                  label={selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked)}
-                  selected={o.Id === officer?.Id}
-                  locked={isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked)}
-                  accent={`rgb(${(ACCENT[o.Id] ?? accent).join(",")})`}
-                  onClick={() => onSelect(o)}
-                />
-              </HudTooltip>
-            ))}
+            {officers.map((o) => {
+              const coming = isComingSoon(o.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked);
+              const chainLocked = !coming && isChainLocked(o.Id, cleared);
+              const tip = chainLocked ? (
+                <span className="ss-setup__tip">
+                  <span>{selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked, cleared)}</span>
+                  <span className="ss-setup__tip-cond">{lockHint(o.Id, cleared)}</span>
+                </span>
+              ) : (
+                selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked, cleared)
+              );
+              return (
+                <HudTooltip key={o.Id} content={tip}>
+                  <HudPortrait
+                    src={`assets/commanders/${o.Id}_icon.png`}
+                    label={selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked, cleared)}
+                    selected={o.Id === officer?.Id}
+                    locked={isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked, cleared)}
+                    accent={`rgb(${(ACCENT[o.Id] ?? accent).join(",")})`}
+                    onClick={() => onSelect(o)}
+                  />
+                </HudTooltip>
+              );
+            })}
           </div>
 
           <div className="ss-setup__officer">
             <span className="ss-setup__officer-name">{officer?.Name ?? ""}</span>
             <span className="ss-setup__officer-race">{officer?.Race ?? ""}</span>
-            {preview && <span className="ss-setup__tag">仅供预览</span>}
+            {preview && <span className="ss-setup__tag">{comingSoon ? COMING_SOON_LABEL : "未解锁"}</span>}
           </div>
+
+          {lockedOfficer && (
+            <HudDataList
+              className="ss-setup__unlock-list"
+              aria-label="解锁方式"
+              rows={[{ label: `${lockedOfficer.Name} · 未解锁`, value: lockHint(lockedOfficer.Id, cleared) }]}
+            />
+          )}
         </div>
 
         {/* 介绍页签 + 信息面板 + 开始按钮：贴左下角，面板按内容收高 */}
         <div className="ss-setup__block" style={{ left: INSET, width: blockWidth }}>
           <HudTabBar className="ss-setup__tabs" items={TABS} value={tab} onChange={onTab} />
 
-          <HudPanel className="ss-setup__panel" style={{ height: panelHeight != null ? Math.min(panelHeight, panelMax) : undefined }}>
+          <HudPanel className="ss-setup__panel" style={{ height: panelHeight != null ? Math.min(panelHeight, panelMax - (preview ? PREVIEW_H : 0) - (lockedOfficer ? UNLOCK_H : 0)) : undefined }}>
             <div className="ss-setup__panel-scroll">
               <div className="ss-setup__panel-sizer" ref={sizer}>
                 <div key={tab} className="ss-setup__panel-content">
@@ -266,9 +299,30 @@ export function CommanderScreen({
             </div>
           </HudPanel>
 
+          {preview && (
+            <div className="ss-setup__preview">
+              <HudButton
+                tone="action"
+                block={false}
+                sub="Bilibili"
+                arrow
+                className="ss-setup__preview-btn"
+                onClick={() => openExternal(PREVIEW_URL)}
+              >
+                抢先预览
+              </HudButton>
+              <div className="ss-setup__preview-note">
+                <span>{PREVIEW_NOTE}</span>
+                <button type="button" className="ss-setup__preview-link" onClick={() => openExternal(PREVIEW_URL)}>
+                  跳转到：{PREVIEW_URL}
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="ss-setup__actions">
             <HudButton tone="hero" sub="Start" arrow disabled={!canStart || busy} onClick={onStart}>
-              {preview ? "暂未开放" : "开始游戏"}
+              {comingSoon ? "暂未开放" : preview ? "未解锁" : "开始游戏"}
             </HudButton>
             <HudButton tone="action" sub="模式" arrow disabled={busy} onClick={onMode}>
               {modeLabel}

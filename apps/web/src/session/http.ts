@@ -127,6 +127,10 @@ export const api = {
 
   createJourney: (request: unknown) => post<{ id: string }>("/api/journeys", request),
 
+  /** 指挥官解锁进度：clears = 各主线指挥官通关一周目的次数，unlocked = 已解锁的主线指挥官。 */
+  progression: (signal?: AbortSignal) =>
+    get<{ clears: Record<string, number>; cleared: string[]; unlocked: string[] }>("/api/progression", signal),
+
   /** 重命名：后端要求 body 只有 name 一个键（app.py 的 rename_journey），回的是该旅程的一行。 */
   renameJourney: (id: string, name: string) =>
     patch<JourneySummary>(`/api/journeys/${encodeURIComponent(id)}`, { name }),

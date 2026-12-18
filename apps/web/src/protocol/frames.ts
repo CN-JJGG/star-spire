@@ -72,6 +72,8 @@ export interface RouteFrame extends FrameBase, SupportStatus {
   /** session.py:373-374 —— 三个键总是齐（:374 的初始馈赠硬写 name）。 */
   missions: { id: number; kind: string; name: string }[];
   chart: ChartNode[];
+  /** session.py report_snapshot() —— 这一局是否已通关一周目（终局首领已击败）；旧夹具可能没有。 */
+  cleared?: boolean;
   developerEvents: Dict[];
   developerBattles: Dict[];
   freeSelect: boolean;
@@ -122,9 +124,57 @@ export interface ErrorFrame extends FrameBase {
   message: string;
 }
 
+/**
+ * 终局胜利（一周目通关）结算帧 —— session.py 的 finish_pending_victory() 在终局胜利落盘后发一次。
+ * 前端据此切到通关结算画面；服务端据此记一次通关并解锁下一位指挥官。
+ */
+export interface VictoryFrame extends FrameBase {
+  event: "victory";
+  commander: string;
+  mode: string;
+  name: string;
+  seed: number;
+  difficulty: string;
+  /** 本周目打赢的战斗场数。 */
+  battles: number;
+  /** 其中首领战数量。 */
+  bosses: number;
+  credits: number;
+  /** 从创建旅程到通关的秒数（创建时间读不到时为 0）。 */
+  durationSeconds: number;
+  /** 开发者跳关（played=false）不算实际通关，服务端不会据此解锁。 */
+  played: boolean;
+}
+
 export interface LaunchFrame extends FrameBase {
   event: "launch";
   accepted: boolean;
+}
+
+/**
+ * 单关结算帧 —— session.py 的 finish_pending_victory() 在任意一场战斗胜利落盘后发一次
+ * （终局胜利走 VictoryFrame，不发这个）。前端据此弹出关卡结算页面。
+ */
+export interface SettlementFrame extends FrameBase {
+  event: "settlement";
+  commander: string;
+  mission: number;
+  /** 关卡名（已翻译）。 */
+  title: string;
+  /** 区域名（标准模式没有区域时为空串）。 */
+  sector: string;
+  /** 1 起算的层数。 */
+  floor: number;
+  boss: boolean;
+  risk: boolean;
+  /** 本关军费奖励。 */
+  reward: number;
+  /** 结算后的军费余额。 */
+  credits: number;
+  /** 本周目已通关的战斗场数（含本关）。 */
+  battles: number;
+  /** 开发者跳关（played=false）不算实际通关。 */
+  played: boolean;
 }
 
 /** 传输层追加：会话进程退出（server/slay_web/session.py:84），之后 /frames 返回 410。 */
@@ -812,6 +862,8 @@ export type Frame =
   | NoticeFrame
   | ConsoleFrame
   | ErrorFrame
+  | VictoryFrame
+  | SettlementFrame
   | LaunchFrame
   | SavePromptFrame
   | ClosedFrame

@@ -1,0 +1,100 @@
+/*
+ * 单关结算页（screens/settlement）—— 任意关卡胜利后的居中结算卡，盖在局内界面之上。
+ * 主题色是当前指挥官的强调色（index.tsx 写进 --ss-home-accent）。
+ */
+
+.ss-settlement-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ss-main-bg) 72%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.ss-settlement {
+  width: min(560px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  color: var(--ss-window-fg);
+  font-family: var(--ss-font);
+  line-height: 1.45;
+}
+
+.ss-settlement__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  animation: ss-settlement-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ss-settlement-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-settlement__card { animation: none; }
+}
+
+.ss-settlement__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ss-home-accent) 78%, var(--ss-window-fg));
+}
+
+.ss-settlement__eyebrow-line {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.ss-settlement__eyebrow-line:last-child {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.ss-settlement__title {
+  margin: 0;
+  font-size: var(--ss-type-display);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: var(--ss-title-leading);
+  color: var(--ss-window-fg);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--ss-home-accent) 46%, transparent);
+}
+
+.ss-settlement__sub {
+  font-size: var(--ss-type-detail);
+  color: var(--ss-secondary-fg);
+}
+
+.ss-settlement__frame {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ss-settlement__frame .ss-hud-datalist {
+  margin: 0;
+}
+
+.ss-settlement__note {
+  font-size: var(--ss-type-compact);
+  color: var(--ss-description-resource);
+}
+
+.ss-settlement__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.ss-settlement__actions .ss-hud-btn {
+  min-width: 200px;
+}

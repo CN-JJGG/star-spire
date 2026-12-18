@@ -15,6 +15,7 @@ import { routeFrame, type ScreenName, type ViewState } from "./frameRoutes";
 const PAGE: Partial<Record<ScreenName, string>> = {
   route: "route",
   story: "story",
+  victory: "victory",
   shop: "shop",
   inventory: "inventory",
   facility: "facility",
@@ -33,6 +34,8 @@ export function useScreenNav(frame: Frame | null) {
     }
     // 浮窗路由暂不切屏，回到旅程后再消费；探针禁止帧驱动跳转。
     if (pathname.endsWith("/saves") || new URLSearchParams(search).has("probe")) return;
+    // 通关结算画面是这一程的终点：停在这里，等玩家自己选「返回星图」或「返回主菜单」。
+    if (pathname.endsWith("/victory")) return;
     const session = /^\/session\/([^/]+)/.exec(pathname);
     if (!session) return;
     const page = PAGE[routeFrame(frame, {} as ViewState).screen];

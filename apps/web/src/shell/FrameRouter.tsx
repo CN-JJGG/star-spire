@@ -18,7 +18,7 @@ export function FrameRouter() {
   const state = useFrames();
   const { last, latest } = state;
   const navigate = useNavigate();
-  const screenFrame = [latest.route, latest.choices, latest.briefing].reduce(
+  const screenFrame = [latest.route, latest.choices, latest.briefing, latest.victory].reduce(
     (newest, frame) => frame && (!newest || frame.seq > newest.seq) ? frame : newest,
     undefined,
   );

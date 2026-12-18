@@ -112,6 +112,17 @@ class Sessions:
             raise KeyError(sid)
         return item
 
+    @staticmethod
+    def _observe_frame(frame: dict) -> None:
+        """会话里一局通关（终局胜利结算成功）就记一次通关，作为解锁下一位指挥官的依据。"""
+        if frame.get("event") != "victory":
+            return
+        if frame.get("played") is False:
+            return  # 开发者跳关不算通关
+        commander = frame.get("commander")
+        if isinstance(commander, str) and commander:
+            store.record_clear(commander)
+
     async def open(self, run_id: str, slot: str | None, fixtures: bool, resume_key: str | None) -> sessions.Session:
         async with self.save_lock:
             self.require_open()
@@ -122,7 +133,8 @@ class Sessions:
             if item is None or replay:
                 if not fixtures and not (run_dir / "manifest.json").is_file():
                     raise FileNotFoundError(f"旅程不存在：{run_id}")
-                item = sessions.Session(sessions.new_id("s"), run_id, run_dir, slot, fixtures, resume_key=resume_key)
+                item = sessions.Session(sessions.new_id("s"), run_id, run_dir, slot, fixtures, resume_key=resume_key,
+                                        on_frame=None if fixtures else self._observe_frame)
                 await item.start()
                 self.items[item.sid] = item
             else:
@@ -262,6 +274,11 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"items": store.saves()})
 
     @api
+    async def progression(_: web.Request) -> web.Response:
+        """指挥官解锁进度：clears = 各主线指挥官通关一周目的次数，unlocked = 已解锁的主线指挥官。"""
+        return json_response(store.progression())
+
+    @api
     async def create_journey(request: web.Request) -> web.Response:
         body = await request.json()
         if not isinstance(body, dict):
@@ -269,6 +286,11 @@ def make_app(fixtures: bool = False) -> web.Application:
         if body.get("custom") is not None:
             difficulties.validate_selection(body.get("mode"), body.get("preset"), body["custom"])
         pool.require_open()
+        commander = body.get("commander")
+        if not pool.fixtures and isinstance(commander, str) and commander in store.UNLOCK_CHAIN \
+                and not store.commander_unlocked(commander):
+            return error(403, "该指挥官尚未解锁：请先以解锁链中的上一位指挥官通关一周目。",
+                         "COMMANDER_LOCKED", "完成一次完整旅程后即可解锁下一位指挥官。")
         if pool.fixtures:
             # 真生成器（Desktop/generate.py）要完整 Archipelago 运行时；开发机上没有，
             # 但 /setup 的「开始游戏」必须走得通，所以 fixtures 模式下本地合成一个旅程目录。
@@ -450,6 +472,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/health", health)
     app.router.add_get("/api/sessions", create_session)
     app.router.add_post("/api/sessions", create_session)
+    app.router.add_get("/api/progression", progression)
     app.router.add_get("/api/journeys", journeys)
     app.router.add_get("/api/journeys/{id}/slots", slots)
     app.router.add_post("/api/journeys", create_journey)

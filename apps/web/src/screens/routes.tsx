@@ -17,6 +17,7 @@ export type ScreenName =
   | "setup"
   | "route"
   | "story"
+  | "victory"
   | "shop"
   | "inventory"
   | "facility"
@@ -31,6 +32,7 @@ const registry: Record<ScreenName, LazyExoticComponent<ComponentType>> = {
   setup: lazy(() => import("./setup")),
   route: lazy(() => import("./route")),
   story: lazy(() => import("./story")),
+  victory: lazy(() => import("./victory")),
   shop: lazy(() => import("./shop")),
   inventory: lazy(() => import("./inventory")),
   facility: lazy(() => import("./facility")),

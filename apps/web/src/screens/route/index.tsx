@@ -88,8 +88,8 @@ export default function RouteScreen() {
       <Hud
         frame={frame}
         title={title}
-        /** BridgeWindow.xaml.cs:92 —— running 时顶栏右侧的状态字 */
-        status={frame.running ? "关卡启动中或进行中" : ""}
+        /** BridgeWindow.xaml.cs:92 —— running 时顶栏右侧的状态字；已通关的旅程常驻「一周目已通关」 */
+        status={frame.running ? "关卡启动中或进行中" : frame.cleared ? "一周目已通关" : ""}
         onMenu={openMenu}
         onConsole={onConsole}
         onSettings={onSettings}

@@ -32,11 +32,12 @@ class Busy(Exception):
 
 class Session:
     def __init__(self, sid: str, run_id: str, run_dir: Path | None, slot: str | None, fixtures: bool,
-                 *, resume_key: str | None = None) -> None:
+                 *, resume_key: str | None = None, on_frame=None) -> None:
         self.sid, self.run_id, self.slot = sid, run_id, slot
         self.run_dir = run_dir
         self.fixtures = fixtures
         self.resume_key = resume_key
+        self.on_frame = on_frame
         self.last_activity = time.monotonic()
         self.pending_polls = 0
         self.frames: list[dict] = []
@@ -61,6 +62,13 @@ class Session:
         self.frames.append(frame)
         del self.frames[: max(0, len(self.frames) - BUFFER_LIMIT)]
         self.next += 1
+        if self.on_frame is not None and not self.fixtures:
+            try:
+                self.on_frame(frame)
+            except Exception:
+                # 进度记录失败不能拖垮帧转发（结算画面照常显示，下次通关会再记）。
+                import logging
+                logging.getLogger(__name__).exception("Frame observer failed")
         self.changed.set()
         self.changed = asyncio.Event()
 

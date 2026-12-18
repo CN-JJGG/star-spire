@@ -51,12 +51,53 @@ export const OFFICERS = ORDER.map((id) => (commandersJson as Officer[]).find((o)
   (o): o is Officer => !!o,
 );
 
-/** Landing.cs:11 —— Dehaka / Stukov 仅供预览。 */
-export const isPreviewOnly = (id: string, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false) => (id === "abathur" && !abathurUnlocked) || (id === "dehaka" && !dehakaUnlocked) || (id === "stukov" && !stukovUnlocked);
+/**
+ * 主线指挥官解锁链：雷诺默认解锁；前一位通关一周目后解锁下一位。
+ * （cleared = 已经通关过一周目的指挥官 Id 列表，来自 /api/progression）
+ */
+export const CHAIN_ORDER = ["raynor", "kerrigan", "artanis", "mengsk"] as const;
+export const UNLOCK_REQUIRES: Record<string, string> = { kerrigan: "raynor", artanis: "kerrigan", mengsk: "artanis" };
+/** 其余三位尚未开放：选角页统一显示这句。 */
+export const COMING_SOON_LABEL = "开发中，敬请期待";
 
-/** Landing.cs:12 —— 列表里的选择标签带「（仅供预览）」。 */
-export const selectionLabel = (o: Officer, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false) =>
-  isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked) ? `${o.Name}（仅供预览）` : o.Name;
+/** 主线指挥官是否已按解锁链开放（雷诺始终开放）。 */
+export const isChainUnlocked = (id: string, cleared: readonly string[] = []) => {
+  if (!(CHAIN_ORDER as readonly string[]).includes(id)) return true;
+  const need = UNLOCK_REQUIRES[id];
+  return !need || cleared.includes(need);
+};
+
+/** 主线解锁链上锁着的指挥官（凯瑞甘 / 阿塔尼斯 / 蒙斯克）。 */
+export const isChainLocked = (id: string, cleared: readonly string[] = []) =>
+  (CHAIN_ORDER as readonly string[]).includes(id) && !isChainUnlocked(id, cleared);
+
+/** 选角页锁着的主线指挥官的提示：先以谁通关一周目。 */
+export const lockHint = (id: string, cleared: readonly string[] = []) => {
+  if (!isChainLocked(id, cleared)) return "";
+  const need = UNLOCK_REQUIRES[id];
+  const name = OFFICERS.find((o) => o.Id === need)?.Name ?? need;
+  return `先以${name}通关一周目后解锁。`;
+};
+
+/** 尚未开放的指挥官（斯托科夫 / 德哈卡 / 阿巴瑟）：未通过实验通道解锁时显示「开发中，敬请期待」。 */
+export const isComingSoon = (id: string, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false) =>
+  (id === "abathur" && !abathurUnlocked) || (id === "dehaka" && !dehakaUnlocked) || (id === "stukov" && !stukovUnlocked);
+
+/** 不能开始旅程的指挥官：开发中的三位 + 解锁链上还没解锁的主线指挥官。 */
+export const isPreviewOnly = (id: string, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false, cleared: readonly string[] = []) =>
+  isComingSoon(id, stukovUnlocked, abathurUnlocked, dehakaUnlocked) || isChainLocked(id, cleared);
+
+/** 未解锁 / 开发中指挥官的抢先预览入口：UP主的 Bilibili 空间。 */
+export const PREVIEW_URL = "https://space.bilibili.com/32724316?spm_id_from=333.337.0.0";
+/** 抢先预览的说明文案。 */
+export const PREVIEW_NOTE = "指挥官发布前会发布实况视频，可关注UP主获取更新消息";
+
+/** 列表里的选择标签：开发中 → 「（开发中，敬请期待）」，未解锁 → 「（未解锁）」。 */
+export const selectionLabel = (o: Officer, stukovUnlocked = false, abathurUnlocked = false, dehakaUnlocked = false, cleared: readonly string[] = []) => {
+  if (isComingSoon(o.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked)) return `${o.Name}（${COMING_SOON_LABEL}）`;
+  if (isChainLocked(o.Id, cleared)) return `${o.Name}（未解锁）`;
+  return o.Name;
+};
 
 /** Landing.cs:18 / OfficerImage —— slay_assets/commanders/<id>_icon.png（本机只有 2 张，其余走占位）。 */
 export const officerIcon = (id: string) => `assets/commanders/${id}_icon.png`;

@@ -57,6 +57,18 @@ export default function SetupScreen() {
       window.removeEventListener("spire-dehaka-unlocked", unlock);
     };
   }, []);
+  /** 已通关一周目的指挥官（解锁链：雷诺 → 凯瑞甘 → 阿塔尼斯 → 蒙斯克）。 */
+  /** 开发预览：?cleared=raynor,kerrigan 顶掉后端进度（出图用，不出现在生产构建）。 */
+  const devCleared = import.meta.env.DEV ? new URLSearchParams(location.search).get("cleared") : null;
+  const [cleared, setCleared] = useState<string[]>(() => (devCleared ? devCleared.split(",").filter(Boolean) : []));
+  useEffect(() => {
+    if (isFixturesEnabled() || devCleared !== null) return;
+    const request = new AbortController();
+    void api.progression(request.signal).then((state) => {
+      if (!request.signal.aborted && Array.isArray(state.cleared)) setCleared(state.cleared);
+    }).catch(() => { /* 读不到进度时按默认（仅雷诺）处理。 */ });
+    return () => request.abort();
+  }, []);
   const [stukovUnlocked, setStukovUnlocked] = useState(false);
   useEffect(() => {
     const request = new AbortController();
@@ -108,7 +120,7 @@ export default function SetupScreen() {
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
   const start = async () => {
     if (!officer || busy) return;
-    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked, dehakaUnlocked);
+    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked, dehakaUnlocked, cleared);
     if (invalid) {
       setStartError(invalid);
       return;
@@ -154,7 +166,8 @@ export default function SetupScreen() {
         modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
         hint={baseHint}
-        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked, dehakaUnlocked)}
+        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked, dehakaUnlocked, cleared)}
+        cleared={cleared}
         stukovUnlocked={stukovUnlocked}
         dehakaUnlocked={dehakaUnlocked}
         busy={!!busy}

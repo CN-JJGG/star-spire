@@ -1,0 +1,201 @@
+/*
+ * 通关结算画面（screens/victory）—— 终局首领击败后的整屏结算。
+ * 主题色是通关指挥官的强调色（index.tsx 写进 --ss-home-accent），
+ * 颜色只用令牌与主题色派生，不写字面量。
+ */
+
+.ss-victory {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--ss-main-bg);
+  color: var(--ss-window-fg);
+  font-family: var(--ss-font);
+  line-height: 1.45;
+}
+
+.ss-victory__sky {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.34;
+}
+
+.ss-victory__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 30%, color-mix(in srgb, var(--ss-home-accent) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ss-main-bg) 62%, transparent) 0%, color-mix(in srgb, var(--ss-main-bg) 86%, transparent) 55%, var(--ss-main-bg) 100%);
+}
+
+.ss-victory__inner {
+  position: relative;
+  z-index: 2;
+  width: min(880px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 0;
+  animation: ss-victory-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ss-victory-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-victory__inner { animation: none; }
+}
+
+/* ── 抬头 ─────────────────────────────────────────────── */
+
+.ss-victory__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.ss-victory__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--ss-type-compact);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ss-home-accent) 78%, var(--ss-window-fg));
+}
+
+.ss-victory__eyebrow-line {
+  width: clamp(28px, 6vw, 72px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.ss-victory__eyebrow-line:last-child {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.ss-victory__title {
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: var(--ss-title-leading);
+  color: var(--ss-window-fg);
+  text-shadow: 0 0 34px color-mix(in srgb, var(--ss-home-accent) 46%, transparent);
+}
+
+.ss-victory__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: var(--ss-type-body);
+  color: var(--ss-secondary-fg);
+}
+
+.ss-victory__journey {
+  padding-left: 14px;
+  border-left: 1px solid color-mix(in srgb, var(--ss-home-accent) 42%, transparent);
+  color: var(--ss-reading-fg);
+}
+
+/* ── 结算面板（HudFrame + HudDataList） ──────────────── */
+
+.ss-victory__panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 通关统计行数多：两列排，面板不至于竖着拉太长 */
+.ss-victory__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  margin: 6px 0 14px;
+}
+
+.ss-victory__list dd {
+  overflow-wrap: anywhere;
+}
+
+.ss-victory__unlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: var(--ss-type-detail);
+}
+
+.ss-victory__unlock-tag {
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--ss-home-accent) 55%, transparent);
+  color: color-mix(in srgb, var(--ss-home-accent) 72%, var(--ss-window-fg));
+  font-size: var(--ss-type-micro);
+  letter-spacing: 0.14em;
+}
+
+.ss-victory__unlock[data-played="false"] .ss-victory__unlock-tag {
+  border-color: color-mix(in srgb, var(--ss-quiet-fg) 60%, transparent);
+  color: var(--ss-quiet-fg);
+}
+
+.ss-victory__unlock-name {
+  font-size: var(--ss-type-heading);
+  font-weight: 600;
+  color: var(--ss-window-fg);
+}
+
+.ss-victory__unlock-note {
+  color: var(--ss-secondary-fg);
+}
+
+/* ── 操作按钮 ─────────────────────────────────────────── */
+
+.ss-victory__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ss-victory__actions .ss-hud-btn {
+  min-width: 190px;
+}
+
+/* ── 无结算帧的回退 ───────────────────────────────────── */
+
+.ss-victory__missing {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 460px;
+  text-align: center;
+  color: var(--ss-secondary-fg);
+}
+
+.ss-victory__missing-title {
+  font-size: var(--ss-type-heading);
+  color: var(--ss-window-fg);
+}
+
+@media (max-width: 620px) {
+  .ss-victory__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-victory__panel { padding: 20px 18px 18px; }
+}

@@ -80,6 +80,62 @@ export function usePreviewShopFrame(): void {
   }, [state]);
 }
 
+/**
+ * 预览用：地址带 ?victory=1 时往帧 store 里推一份通关结算样本帧，单看结算屏。
+ * 可选 ?victoryCommander=<id>（默认 raynor）与 ?victoryPlayed=0（开发者跳关样式）。
+ * 只在开发环境生效；请与 ?probe=1 一起用（否则帧会把这屏拽走）。
+ */
+export function usePreviewVictoryFrame(): void {
+  const state = useFrames();
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const query = new URLSearchParams(location.search);
+    if (!query.has("victory") || state.latest.victory) return;
+    frameStore.push({
+      event: "victory",
+      seq: Date.now(),
+      commander: query.get("victoryCommander") ?? "raynor",
+      mode: "expedition",
+      name: "光速爪机之旅",
+      seed: 1190702762954369,
+      difficulty: "hard",
+      battles: 17,
+      bosses: 4,
+      credits: 1234,
+      durationSeconds: 3661,
+      played: query.get("victoryPlayed") !== "0",
+    } as unknown as Frame);
+  }, [state]);
+}
+
+/**
+ * 预览用：地址带 ?settlement=1 时推一份单关结算样本帧（可带 ?settlementCommander=<id>）。
+ * 只在开发环境生效。
+ */
+export function usePreviewSettlementFrame(): void {
+  const state = useFrames();
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const query = new URLSearchParams(location.search);
+    if (!query.has("settlement") || state.latest.settlement) return;
+    frameStore.push({
+      event: "settlement",
+      seq: Date.now(),
+      commander: query.get("settlementCommander") ?? "raynor",
+      mission: 7,
+      title: "解放日",
+      sector: "第 1 区域",
+      floor: 3,
+      boss: query.get("settlementBoss") === "1",
+      risk: false,
+      reward: 120,
+      credits: 1354,
+      battles: 3,
+      played: query.get("settlementPlayed") !== "0",
+    } as unknown as Frame);
+  }, [state]);
+}
+
 export function usePreviewShopOverride(): void {
   const id = previewCommander();
   const shop = latestOf(useFrames(), "shop");

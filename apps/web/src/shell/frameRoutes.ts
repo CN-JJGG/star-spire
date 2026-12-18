@@ -15,6 +15,7 @@ export type ScreenName =
   | "setup"
   | "route"
   | "story"
+  | "victory"
   | "shop"
   | "inventory"
   | "facility"
@@ -55,6 +56,9 @@ export function routeFrame(frame: Frame, state: ViewState): RouteResult {
     case "launch":
       // :116 —— 只把战斗锁成 accepted；accepted=false 额外弹提示，不切屏。
       return stay;
+    case "victory":
+      // 终局胜利结算（一周目通关）：切到通关结算画面。
+      return { screen: "victory", overlay: null, effectsVisible: false };
     case "briefing":
       // Briefing.cs:40 —— BriefingPanel 盖住全局（xaml:135 RowSpan=3），是**跨屏覆盖层**：
       // 星图上点关卡（preview）或「开始任务」都会来这一帧，所以必须切到承载它的屏，
