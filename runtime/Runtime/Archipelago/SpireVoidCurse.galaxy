@@ -34,6 +34,21 @@ void SpireVoidSetAssaultPolicy(int startSeconds, bool secondWave, bool scriptedD
     spireVoidScriptedDefenseWaves = scriptedDefense;
 }
 
+int spireVoidNovaInterval;
+int spireVoidNovaSize;
+int spireVoidNovaOwners;
+int spireVoidNovaNext;
+int spireVoidNovaCursor;
+bool spireVoidNovaLanes;
+
+void SpireVoidNovaPolicy(int startSeconds, int interval, int size, int owners, bool lanes) {
+    SpireVoidSetAssaultPolicy(startSeconds,lanes,false);
+    spireVoidNovaInterval = interval * 4;
+    spireVoidNovaSize = size;
+    spireVoidNovaOwners = owners;
+    spireVoidNovaLanes = lanes;
+}
+
 void SpireVoidSetAssaultPhase(bool airOnly) {
     spireVoidAssaultNeedsPhase = true;
     spireVoidAssaultAirOnly = airOnly;
@@ -122,6 +137,7 @@ bool SpireVoidForgetSpawnType(bool testConds, bool runActions) {
         if (spireVoidAssaultWatch != null && UnitGroupHasUnit(spireVoidAssaultWatch,EventUnit())) {
             SpireVoidClearAssaultWatch(EventUnit());
         }
+        DataTableValueRemove(true,"SpireVoidExpected_"+IntToString(UnitGetTag(EventUnit())));
         DataTableValueRemove(true, SpireVoidSpawnTypeKey(EventUnit()));
         DataTableValueRemove(true,"SpireVoidNydusStock_" + IntToString(UnitGetTag(EventUnit())));
         DataTableValueRemove(true,"SpireVoidRiftStock_" + IntToString(UnitGetTag(EventUnit())));
@@ -143,6 +159,7 @@ unitgroup spireVoidNativeDeployed;
 unitgroup[16] spireVoidNativeDeployedByOwner;
 int spireVoidReserveCursor;
 unitgroup spireVoidAppearance;
+unitgroup spireVoidMorphPending;
 unitgroup spireVoidGarrison;
 unitgroup spireVoidAttackers;
 int spireVoidTick;
@@ -400,14 +417,16 @@ void SpireVoidKeepNativeUnit(unit u) {
     else if (!UnitHasBehavior(u,"SpireVoidVeteran")) { UnitBehaviorAdd(u,"SpireVoidVeteran",u,1); }
 }
 
+// Mission aliases can be used without enabling Void Curse or its wave scaling.
+bool spireCourtAliases = false;
 bool SpireVoidUsesMissionType(string kind, int owner) {
-    return spireVoidActive && kind != "" && (owner == c_playerAny || SpireVoidHostile(owner)) &&
+    return (spireVoidActive || spireCourtAliases) && kind != "" && (owner == c_playerAny || SpireVoidHostile(owner)) &&
         DataTableGetBool(true,"SpireVoidSourceType_" + kind);
 }
 
 bool SpireVoidMissionTypeMatches(unit member, string kind) {
     return UnitGetType(member) == kind ||
-        (spireVoidActive && member != null && DataTableGetString(true,SpireVoidSpawnTypeKey(member)) == kind);
+        ((spireVoidActive || spireCourtAliases) && member != null && DataTableGetString(true,SpireVoidSpawnTypeKey(member)) == kind);
 }
 
 string SpireVoidMissionOriginalType(unit member) {
@@ -725,6 +744,8 @@ void SpireVoidRestoreKit(unit u,string previous,string form,bool protoss) {
     string path;
     bool present;
     while (i>0) {
+        if (!UnitIsAlive(u) || UnitGetType(u)!=form) { return; }
+        if (i>UnitWeaponCount(u)) { i-=1; continue; }
         link=UnitWeaponGet(u,i);
         if (link!="" && SpireVoidHasWeapon(previous,owner,link) && !SpireVoidHasWeapon(form,owner,link)) { UnitWeaponRemove(u,link); }
         i-=1;
@@ -740,7 +761,7 @@ void SpireVoidRestoreKit(unit u,string previous,string form,bool protoss) {
             if (UnitWeaponGet(u,j)==link) { present=true; break; }
             j-=1;
         }
-        if (link!="" && !present) { UnitWeaponAdd(u,link,CatalogFieldValueGet(c_gameCatalogUnit,form,path+".Turret",owner)); }
+        if (link!="" && !present && CatalogEntryIsValid(c_gameCatalogWeapon,link) && UnitIsAlive(u) && UnitGetType(u)==form) { UnitWeaponAdd(u,link,CatalogFieldValueGet(c_gameCatalogUnit,form,path+".Turret",owner)); }
     }
     if (!protoss) { return; }
     i=CatalogFieldValueCount(c_gameCatalogUnit,form,"AbilArray",owner);
@@ -1294,6 +1315,7 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
         spireVoidMorphing = u;
         UnitCreateEffectUnit(u,"SpireVoidTo"+form,u);
         spireVoidMorphing = previousMorph;
+        if (!UnitIsAlive(u)) { return; }
         if (UnitGetType(u) != form) { UnitBehaviorAdd(u,"SpireVoidVeteran",u,1); return; }
         if (permanentConstruct && !UnitHasBehavior(u,"SpireVoidConstructPermanent")) {
             UnitBehaviorAdd(u,"SpireVoidConstructPermanent",u,1);
@@ -1306,11 +1328,14 @@ void SpireVoidConvertUnit(unit u, bool deployed) {
         if (DataTableGetString(true, SpireVoidSpawnTypeKey(u)) == "") {
             SpireVoidRememberSpawnType(u,previous);
         }
-        SpireVoidRestoreKit(u,previous,form,race=="Prot");
+        // Never edit a live weapon list in the morph callback. Recheck the
+        // owner and the resulting chassis on a later simulation frame.
+        DataTableSetString(true,"SpireVoidExpected_"+IntToString(UnitGetTag(u)),form);
+        UnitGroupAdd(spireVoidMorphPending,u);
         UnitBehaviorAdd(u,"SpireVoidTurretRebind",u,1);
         ActorSend(oldActor,"Destroy");
         ActorCreate(ActorScopeFromUnit(u),SpireVoidActor(form),"","","");
-        UnitGroupAdd(spireVoidAppearance,u);
+
         if (assignedWave != null && AIUnitGetWave(u) != assignedWave) { AIWaveAddUnit(assignedWave,u); }
         if (route != null && UnitOrderCount(u) == 0 && UnitOrderIsValid(u,route)) {
             UnitIssueOrder(u,route,c_orderQueueReplace);
@@ -1687,6 +1712,7 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
     }
     if (lead == null) { return; }
     owner = UnitGetOwner(lead);
+    if (spireVoidNovaLanes && (owner != 4 || spireVoidTick < spireVoidNextWaveReinforcement[owner])) { return; }
     if (spireVoidSecondWaveReinforcement) {
         if (spireVoidActThreeByOwner[owner] == null) { spireVoidActThreeByOwner[owner] = UnitGroupEmpty(); }
         space = MinI(2,MinI(18 - UnitGroupCount(spireVoidActThreeAttackers,c_unitCountAlive),
@@ -1702,6 +1728,7 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
     if (carrier == null) { return; }
     if (airWave) { UnitBehaviorAdd(carrier,"SpireVoidWaveCarrier",carrier,1); }
     spireVoidNextWaveReinforcement[owner] = spireVoidTick + 160;
+    if (spireVoidNovaLanes) { spireVoidNextWaveReinforcement[owner] = spireVoidTick + spireVoidNovaInterval; }
     if (spireVoidSecondWaveReinforcement) { SpireVoidTrackActThreeAttacker(carrier); }
     if (outgoing == null) { UnitGroupAdd(members,carrier); }
     else {
@@ -1882,6 +1909,7 @@ void SpireVoidSetRiftMissionBuildings(unitgroup buildings) {
 
 bool SpireVoidRiftEligible(unit building, int player) {
     if (building == null || !UnitIsAlive(building) || !SpireVoidHostile(UnitGetOwner(building))) { return false; }
+    if (spireVoidNovaInterval > 0 && (spireVoidNovaOwners & (1 << UnitGetOwner(building))) == 0) { return false; }
     if (!RegionContainsPoint(RegionPlayableMap(),UnitGetPosition(building))) { return false; }
     if (spireVoidRiftMissionBuildings != null && UnitGroupHasUnit(spireVoidRiftMissionBuildings,building)) {
         return UnitFilterMatch(building,player,UnitFilterStr("Structure;Dead,Hidden,Invulnerable,Heroic,MapBoss,UnderConstruction,Stasis"));
@@ -1918,6 +1946,43 @@ unit SpireVoidRiftSpawn(unit anchor, string kind, unit connectedTo) {
     return null;
 }
 
+// Share one budget across enemy bases. Destroyed rifts stop sending attackers.
+// Use the field clock, which freezes in the Night Terrors side mission.
+void SpireVoidNovaAssault(int player) {
+    int i;
+    int slot;
+    int room;
+    int sent = 0;
+    unit anchor;
+    unit target;
+    unit member;
+    if (spireVoidNovaInterval == 0 || spireVoidAct != 3 || spireVoidTick < spireVoidNovaNext ||
+        !SpireVoidExtraAssaultAllowed()) { return; }
+    spireVoidNovaNext = spireVoidTick + 40;
+    target = APRG_FindPlayerHomeStructure(player);
+    if (target == null) { return; }
+    room = MinI(spireVoidNovaSize, 2 * spireVoidNovaSize - UnitGroupCount(spireVoidRiftAttackers,c_unitCountAlive));
+    for (i = 0; i < c_spireVoidRiftLimit && room > 0; i += 1) {
+        slot = (spireVoidNovaCursor + i) % c_spireVoidRiftLimit;
+        anchor = spireVoidRifts[slot];
+        if (!SpireVoidRiftEligible(anchor,player) || (spireVoidNovaOwners & (1 << UnitGetOwner(anchor))) == 0 ||
+            DistanceBetweenPoints(UnitGetPosition(anchor),UnitGetPosition(target)) < 28.0) { continue; }
+        while (sent < room) {
+            member = SpireVoidSpawnRiftAttacker(anchor,target);
+            if (member == null) { break; }
+            UnitGroupAdd(spireVoidRiftAttackers,member);
+            APRG_OrderAttackMove(member,UnitGetPosition(target));
+            SpireVoidWatchAttacker(member,player,target,null,4);
+            sent += 1;
+        }
+        if (sent > 0) {
+            spireVoidNovaCursor = (slot + 1) % c_spireVoidRiftLimit;
+            spireVoidNovaNext = spireVoidTick + spireVoidNovaInterval;
+            return;
+        }
+    }
+}
+
 void SpireVoidRiftPulse(int player) {
     int slot;
     int empty = 0;
@@ -1943,7 +2008,7 @@ void SpireVoidRiftPulse(int player) {
                 !UnitIsAlive(spireVoidRiftGuard[slot]) || UnitGetOwner(spireVoidRiftGuard[slot]) != UnitGetOwner(building))) {
                 spireVoidRiftGuard[slot] = SpireVoidRiftSpawn(building,"HybridDestroyer",null);
             }
-            if (SpireVoidExtraAssaultAllowed() &&
+            if (spireVoidNovaInterval == 0 && SpireVoidExtraAssaultAllowed() &&
                 UnitGroupCount(spireVoidRiftAttackers,c_unitCountAlive) < SpireVoidSpawnCap(60)) {
                 if (target == null) {
                     target = APRG_FindPlayerHomeStructure(player);
@@ -1977,6 +2042,7 @@ void SpireVoidRiftPulse(int player) {
         spawned = UnitGroupUnitFromEnd(spireVoidRiftAttackers, index);
         if (!UnitIsAlive(spawned) || !SpireVoidHostile(UnitGetOwner(spawned))) { UnitGroupRemove(spireVoidRiftAttackers, spawned); }
     }
+    SpireVoidNovaAssault(player);
     if (spireVoidTick < spireVoidNextRift) { return; }
     while (empty < c_spireVoidRiftLimit && spireVoidRifts[empty] != null) { empty += 1; }
     if (empty == c_spireVoidRiftLimit) { return; }
@@ -2114,6 +2180,23 @@ bool SpireVoidPulse(bool tc, bool run) {
     int reserveSize;
     if (!run) {return true;}
     spireVoidTick += 1;
+    i=UnitGroupCount(spireVoidMorphPending,c_unitCountAll);
+    while (i>0) {
+        u=UnitGroupUnitFromEnd(spireVoidMorphPending,i);
+        i-=1;
+        UnitGroupRemove(spireVoidMorphPending,u);
+        if (u==null) { continue; }
+        key="SpireVoidExpected_"+IntToString(UnitGetTag(u));
+        if (UnitIsAlive(u)) {
+            if (SpireVoidHostile(UnitGetOwner(u)) && UnitGetType(u)==DataTableGetString(true,key) &&
+                !UnitTestState(u,c_unitStateInsideTransport)) {
+                SpireVoidRestoreKit(u,DataTableGetString(true,SpireVoidSpawnTypeKey(u)),UnitGetType(u),
+                    CatalogFieldValueGet(c_gameCatalogUnit,UnitGetType(u),"Race",UnitGetOwner(u))=="Prot");
+            }
+            UnitGroupAdd(spireVoidAppearance,u);
+        }
+        DataTableValueRemove(true,key);
+    }
     reserveSize = UnitGroupCount(spireVoidNativeReserve,c_unitCountAll);
     remaining = MinI(24,reserveSize);
     while (remaining > 0 && reserveSize > 0) {
@@ -2176,7 +2259,7 @@ bool SpireVoidPulse(bool tc, bool run) {
 void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
     spireVoidAct = act;
     if (act >= 3) {
-        if (adaptiveWaves) { spireVoidAdaptiveWaves = true; }
+        if (adaptiveWaves || spireVoidNovaLanes) { spireVoidAdaptiveWaves = true; }
         else if (!spireVoidRiftsEnabled) {
             spireVoidRiftsEnabled = true;
             spireVoidOpeningRiftsRemaining = c_spireVoidOpeningRiftQuota;
@@ -2192,6 +2275,7 @@ void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
     spireVoidAssaultWatch=UnitGroupEmpty();
     spireVoidPendingBirths=UnitGroupEmpty();
     spireVoidAppearance=UnitGroupEmpty();
+    spireVoidMorphPending=UnitGroupEmpty();
     spireVoidCasters=UnitGroupEmpty();
     spireVoidGarrison=UnitGroupEmpty();
     spireVoidAttackers=UnitGroupEmpty();

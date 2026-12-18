@@ -95,7 +95,7 @@ function reset(){
     }
     const radius=framedSize;
     orbit.target.copy(center);
-    const distance=radius*1.6/Math.min(1,Math.max(.55,camera.aspect));
+    const distance=radius*(currentInfo?.cameraScale??1.6)/Math.min(1,Math.max(.55,camera.aspect));
     camera.position.copy(center).addScaledVector(v.set(.61,.25,1).normalize(),distance);
     orbit.minDistance=radius*.42;orbit.maxDistance=radius*4;camera.near=radius*.001;camera.far=radius*15;
     camera.updateProjectionMatrix();orbit.update();
@@ -336,6 +336,14 @@ canvas.addEventListener('pointerup',e=>{
 });
 const lines=document.querySelector('#links'), pins=document.querySelector('#pins'), pager=document.querySelector('#pages');
 let shown=[],page=0,pinKey='';
+let organTargets=null, draggingPin=false;
+function markTargets(){
+    for(const {r,b} of shown){
+        const active=state.mode==='organ' && Array.isArray(organTargets);
+        b.style.boxShadow=active && organTargets.includes(r.id)?'inset 0 0 0 2px #bafa61':'';
+        b.style.opacity=active && !organTargets.includes(r.id)?'.58':'';
+    }
+}
 function buildPins(paging=false){
     const isGene=state.mode==='gene', height=canvas.clientHeight;
     const maxSide=Math.max(2,Math.min(5,Math.floor((height-44)/52)));
@@ -371,11 +379,42 @@ function buildPins(paging=false){
         b.onmouseenter=()=>setHover(isGene?'':r.id,isGene?r.index:-1);
         b.onmouseleave=()=>setHover('',-1);
         b.onclick=()=>post({type:'pick',slot:isGene?'':r.id,index:isGene?r.index:-1});
+        if(!isGene && r.filled && r.rank){
+            const icon=b.querySelector('img');
+            if(icon){icon.style.outline='2px solid '+r.rank;icon.style.outlineOffset='-1px';icon.style.borderRadius='3px';}
+        }
+        if(!isGene && r.editable){
+            const mime='application/x-primal-cycle';
+            const send=(action,drag)=>post({type:'organ',action,slot:r.id,drag});
+            const img=b.querySelector('img');
+            if(img)img.draggable=false;
+            b.draggable=!!r.module;
+            b.ondragstart=e=>{
+                if(!r.module){e.preventDefault();return;}
+                const d={module:r.module,slot:r.id,gene:-1};
+                e.dataTransfer.setData(mime,JSON.stringify(d));
+                e.dataTransfer.effectAllowed='move';
+                draggingPin=true;send('start',d);
+            };
+            b.ondragend=()=>{draggingPin=false;send('end');};
+            b.oncontextmenu=e=>{e.preventDefault();if(r.module)send('unload');};
+            b.ondragover=e=>{
+                if(!e.dataTransfer.types.includes(mime))return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect=organTargets?.includes(r.id)?'move':'none';
+            };
+            b.ondrop=e=>{
+                e.preventDefault();
+                if(!organTargets?.includes(r.id))return;
+                try{send('drop',JSON.parse(e.dataTransfer.getData(mime)));}catch{return;}
+            };
+        }
         const n=Math.ceil((slice.length-(left?0:1))/2);
         const fraction=(Math.floor(i/2)+.5)/n;
         b.style.top=Math.max(4,fraction*(height-34)-16)+'px';b.style[left?'left':'right']='7px';
         pins.append(b);shown.push({r,b,left,active,sideY:parseFloat(b.style.top)+16});
     });
+    markTargets();
 }
 function drawLeaders(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -459,6 +498,18 @@ function start(){if(!paused&&!scheduled&&!document.hidden){scheduled=true;reques
 document.addEventListener('visibilitychange',start);
 chrome.webview.addEventListener('message',e=>{
     const {op,value}=e.data;
+    if(op==='targets'){
+        organTargets=value;
+        if(state?.mode==='organ' && value?.length && !shown.some(x=>value.includes(x.r.id)) && !draggingPin){
+            const index=anchors.findIndex(s=>value.includes(s.id));
+            if(index>=0){
+                const perPage=2*Math.max(2,Math.min(5,Math.floor((canvas.clientHeight-44)/52)));
+                page=Math.floor(index/perPage);
+                buildPins(true);
+            }
+        }
+        markTargets();
+    }
     if(op==='scene')show(value).catch(error=>post({type:'error',message:error.message}));
     if(op==='clip')play(value);
     if(op==='reset')reset();

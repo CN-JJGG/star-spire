@@ -86,6 +86,7 @@ export function CommanderScreen({
   canStart,
   abathurUnlocked,
   stukovUnlocked = false,
+  dehakaUnlocked = false,
   busy,
   onSelect,
   onTab,
@@ -109,6 +110,7 @@ export function CommanderScreen({
   canStart: boolean;
   abathurUnlocked: boolean;
   stukovUnlocked?: boolean;
+  dehakaUnlocked?: boolean;
   busy: boolean;
   onSelect: (o: Officer) => void;
   onTab: (t: SetupTab) => void;
@@ -124,7 +126,7 @@ export function CommanderScreen({
   const accent = ACCENT[officer?.Id ?? ""] ?? [92, 184, 255];
   const theme = accentOf(officer?.Id ?? "");
 
-  const preview = officer ? isPreviewOnly(officer.Id, stukovUnlocked, abathurUnlocked) : false;
+  const preview = officer ? isPreviewOnly(officer.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked) : false;
 
   // 舞台由常驻宿主渲染（首页预热、选人页复用）：这里只把占位节点的视口矩形和当前角色交给它。
   const stage = useCommanderStage();
@@ -230,12 +232,12 @@ export function CommanderScreen({
 
           <div className="ss-setup__roster" role="radiogroup" aria-label="指挥官">
             {officers.map((o) => (
-              <HudTooltip key={o.Id} content={selectionLabel(o, stukovUnlocked, abathurUnlocked)}>
+              <HudTooltip key={o.Id} content={selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked)}>
                 <HudPortrait
                   src={`assets/commanders/${o.Id}_icon.png`}
-                  label={selectionLabel(o, stukovUnlocked, abathurUnlocked)}
+                  label={selectionLabel(o, stukovUnlocked, abathurUnlocked, dehakaUnlocked)}
                   selected={o.Id === officer?.Id}
-                  locked={isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked)}
+                  locked={isPreviewOnly(o.Id, stukovUnlocked, abathurUnlocked, dehakaUnlocked)}
                   accent={`rgb(${(ACCENT[o.Id] ?? accent).join(",")})`}
                   onClick={() => onSelect(o)}
                 />

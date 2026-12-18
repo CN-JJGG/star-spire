@@ -302,4 +302,4 @@ def apply_runtime_updates(payload, ap_root):
 
 # Keep full factor sentences ahead of later dynamic proper-name replacements.
 register_translations({key: value for key, value in TRANSLATIONS.items()
-                       if key.startswith('Dehaka and swarms of primal ') or key == "Dehaka's Pack"})
+                       if key.startswith(('Dehaka and swarms of primal ', 'Dehaka leads waves of primal ')) or key == "Dehaka's Pack"})

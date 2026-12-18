@@ -35,6 +35,7 @@ WEB_FONTS = (
     "Outfit-VariableFont_wght.ttf",
 )
 LOCAL_WEB_SOURCES = (
+    "apps/web/src/ui/commander/Training.tsx", "apps/web/src/ui/commander/training.css",
     "apps/web/src/screens/facility/abathur.tsx",
     "apps/web/src/ui/assembly.tsx", "apps/web/src/ui/assembly.css",
     "apps/web/public/commander-stage/v1/abathur/scene.html",
@@ -57,6 +58,10 @@ ABATHUR_FILES = (
 )
 EXPERIMENT_RUNTIME_MODULES = (*ABATHUR_FILES, f"{AP}/slay_stukov_lab.py", f"{AP}/slay_trigger_messages.py")
 TACTICAL_FILES = (
+    f"{AP}/slay_hero_training.py", f"{AP}/hero_skills.json",
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/ZZZHeroTraining.xml",
+    *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/Scripts/{name}" for name in (
+        "HeroTraining.galaxy", "HeroTrainingIds.galaxy", "HeroTrainingCards.xml")),
     f"{AP}/slay_nova_campaign.py", f"{AP}/slay_nova_clocks.py",
     f"{AP}/slay_campaign_dialogue.py", f"{AP}/slay_campaign_zh.json",
     f"{AP}/slay_native/CascLib.dll", f"{AP}/slay_native/CascLib-LICENSE.txt",
@@ -110,7 +115,8 @@ from aiohttp.test_utils import TestClient, TestServer
 from slay_web.app import make_app
 from slay_web import layout, process
 import primal_chamber, slay_stukov_lab, slay_abathur_parts
-import slay_nova_campaign, slay_nova_clocks
+import slay_nova_campaign, slay_nova_clocks, slay_hero_training
+assert all(len(slay_hero_training.skills()[h]) == 18 for h in ("kerrigan", "stukov"))
 assert len(slay_nova_campaign.HANDOFF) == 6
 assert slay_nova_campaign.ROSTER["Marine"][1] == "StalkerShakuras"
 
@@ -218,7 +224,7 @@ def copy_sources(stage: Path) -> None:
             if Path(path).suffix.lower() not in {".js", ".mjs", ".html", ".css"}:
                 continue
         copy(ROOT / path, stage / path)
-    for name in ("package-release.py", "compress-release-models.mjs", "audit_nova_maps.py"):
+    for name in ("package-release.py", "build_hero_training.py", "compress-release-models.mjs", "audit_nova_maps.py"):
         copy(ROOT / "scripts" / name, stage / "scripts" / name)
     copy(ROOT / "启动网页版.bat", stage / "启动网页版.bat")
     monohud = ROOT / "vendor/monohud"

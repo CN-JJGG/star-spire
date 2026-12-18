@@ -744,6 +744,7 @@ async def guarded_step(bot,iteration,original):
     await __import__('slay_zerg_research').sync(bot)
     await __import__('slay_stukov_heart_products').sync(bot)
     await __import__('slay_stukov_hero').sync(bot)
+    await __import__('slay_hero_training').sync(bot)
     await __import__('slay_boss_factors').sync_end(bot)
     if (getattr(bot,'mission_completed',False) and not getattr(bot,'slay_quota_victory_done',False)
             and not getattr(bot.ctx, "slay_settle_victory", None)):

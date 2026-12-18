@@ -45,6 +45,7 @@ function promptReplace(policyId: string, policyName: string, compatSlots: number
     title: "装入《" + policyName + "》",
     width: 480,
     height: 420,
+    picker: true,
     render: (handle) => (
       <ReplacePanel policyId={policyId} compatSlots={compatSlots} slots={slots} close={handle.close} />
     ),

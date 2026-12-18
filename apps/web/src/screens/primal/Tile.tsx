@@ -1,8 +1,3 @@
-/**
- * 46×46 器官/基因格 —— PrimalChamber.xaml.cs:602-641 SlotTile。
- * 外形是一颗被膜包着的细胞（primal.css 的 .pm-cell-btn）；
- * 拖拽 / 右键卸下 / 悬停上报 / 提示气泡全部照旧。
- */
 import { Tooltip } from "@fluentui/react-components";
 import { AssetImage } from "../../ui";
 import { rankColor } from "../../ui/commander";
@@ -16,7 +11,7 @@ export interface SlotTileProps {
   selected: boolean;
   quality: number;
   hovered: boolean;
-  tip: string;
+  tip: string | React.ReactElement;
   /** 拖拽载荷；null = 不可拖（PrimalChamber.xaml.cs:635 只在已装配时 Draggable）。 */
   drag?: DragCycle | null;
   onActivate: () => void;
@@ -76,6 +71,7 @@ export function SlotTile({
         }}
       >
         <button
+          draggable={false}
           type="button"
           className="pm-cell-btn"
           aria-label={caption}

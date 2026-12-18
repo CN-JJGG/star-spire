@@ -133,6 +133,15 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
       });
       return;
     }
+    if (command === "/dehaka-primal") {
+      void api.unlockDehakaLab(command).then(() => {
+        window.dispatchEvent(new Event("spire-dehaka-unlocked"));
+        setLines((prev) => appendLines(prev, ["德哈卡实验版已解锁。可在指挥官页面新建旅程。"]));
+      }).catch((error: unknown) => {
+        setLines((prev) => appendLines(prev, [error instanceof Error ? error.message : "无法解锁德哈卡。"]));
+      });
+      return;
+    }
     if (command === "/stukov-experiments") {
       void api.unlockStukovLab(command).then(() => {
         window.dispatchEvent(new Event("spire-stukov-unlocked"));

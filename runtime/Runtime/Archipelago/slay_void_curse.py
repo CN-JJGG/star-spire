@@ -32,6 +32,7 @@ VOID_FACTIONS = {
 }
 
 VOID_ADAPTIVE_WAVE_MAPS = frozenset({
+    "ap_dark_skies",
     "ap_the_crucible",
     "ap_in_utter_darkness",
     "ap_last_stand",

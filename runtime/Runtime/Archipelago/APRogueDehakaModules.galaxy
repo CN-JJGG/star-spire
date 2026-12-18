@@ -1648,7 +1648,366 @@ void APRG_DHInformationUpdate(unit host, int index, bool modern) {
     DataTableSetBool(true, "APDH7U_" + IntToString(UnitGetTag(host)) + "_InfoSent", true);
 }
 
-void APRG_DH7Apply(unit host, int index, int player) {
+// Fixed enemy organs in slot_defs order, then dominant and recessive genes.
+void APRG_FillPackKit(int index, bool elite) {
+    if (index == 0) {
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[80] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[109] = 1;
+        g_aprgDH7Half[124] = 1;
+        if (elite) { g_aprgDH7Full[33] = 1; } else { g_aprgDH7Dormant[33] = 1; }
+        if (elite) { g_aprgDH7Full[109] = 1; } else { g_aprgDH7Dormant[109] = 1; }
+        g_aprgDH7Dormant[5] = 1;
+        g_aprgDH7Dormant[34] = 1;
+        g_aprgDH7Dormant[32] = 1;
+        return;
+    }
+    if (index == 2) {
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[88] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[83] = 1;
+        g_aprgDH7Full[29] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[78] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[114] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[35] = 1;
+        if (elite) { g_aprgDH7Full[32] = 1; } else { g_aprgDH7Dormant[32] = 1; }
+        if (elite) { g_aprgDH7Full[114] = 1; } else { g_aprgDH7Dormant[114] = 1; }
+        g_aprgDH7Dormant[6] = 1;
+        g_aprgDH7Dormant[109] = 1;
+        g_aprgDH7Dormant[33] = 1;
+        return;
+    }
+    if (index == 1) {
+        g_aprgDH7Full[72] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[85] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[34] = 1;
+        g_aprgDH7Half[115] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[109] = 1;
+        if (elite) { g_aprgDH7Full[120] = 1; } else { g_aprgDH7Dormant[120] = 1; }
+        if (elite) { g_aprgDH7Full[32] = 1; } else { g_aprgDH7Dormant[32] = 1; }
+        g_aprgDH7Dormant[6] = 1;
+        g_aprgDH7Dormant[119] = 1;
+        g_aprgDH7Dormant[33] = 1;
+        return;
+    }
+    if (index == 9) {
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[88] = 1;
+        g_aprgDH7Full[9] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[83] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[78] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[114] = 1;
+        g_aprgDH7Half[116] = 1;
+        g_aprgDH7Half[5] = 1;
+        if (elite) { g_aprgDH7Full[109] = 1; } else { g_aprgDH7Dormant[109] = 1; }
+        if (elite) { g_aprgDH7Full[6] = 1; } else { g_aprgDH7Dormant[6] = 1; }
+        g_aprgDH7Dormant[34] = 1;
+        g_aprgDH7Dormant[33] = 1;
+        g_aprgDH7Dormant[114] = 1;
+        return;
+    }
+    if (index == 4) {
+        g_aprgDH7Full[72] = 1;
+        g_aprgDH7Full[80] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[74] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[85] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[83] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Full[79] = 1;
+        g_aprgDH7Full[39] = 1;
+        g_aprgDH7Full[84] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[109] = 1;
+        g_aprgDH7Half[120] = 1;
+        if (elite) { g_aprgDH7Full[6] = 1; } else { g_aprgDH7Dormant[6] = 1; }
+        if (elite) { g_aprgDH7Full[119] = 1; } else { g_aprgDH7Dormant[119] = 1; }
+        g_aprgDH7Dormant[33] = 1;
+        g_aprgDH7Dormant[115] = 1;
+        g_aprgDH7Dormant[124] = 1;
+        return;
+    }
+    if (index == 13) {
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[80] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[3] = 2;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[74] = 1;
+        g_aprgDH7Full[81] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[83] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Full[79] = 1;
+        g_aprgDH7Full[39] = 1;
+        g_aprgDH7Full[84] = 1;
+        g_aprgDH7Full[33] = 1;
+        g_aprgDH7Full[120] = 1;
+        g_aprgDH7Full[109] = 1;
+        g_aprgDH7Full[6] = 1;
+        g_aprgDH7Full[119] = 1;
+        return;
+    }
+    if (index == 3) {
+        g_aprgDH7Full[72] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[84] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[8] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[109] = 1;
+        if (elite) { g_aprgDH7Full[34] = 1; } else { g_aprgDH7Dormant[34] = 1; }
+        if (elite) { g_aprgDH7Full[119] = 1; } else { g_aprgDH7Dormant[119] = 1; }
+        g_aprgDH7Dormant[33] = 1;
+        g_aprgDH7Dormant[114] = 1;
+        g_aprgDH7Dormant[6] = 1;
+        return;
+    }
+    if (index == 5) {
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[85] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[40] = 1;
+        g_aprgDH7Full[78] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[109] = 1;
+        g_aprgDH7Half[114] = 1;
+        if (elite) { g_aprgDH7Full[115] = 1; } else { g_aprgDH7Dormant[115] = 1; }
+        if (elite) { g_aprgDH7Full[32] = 1; } else { g_aprgDH7Dormant[32] = 1; }
+        g_aprgDH7Dormant[33] = 1;
+        g_aprgDH7Dormant[6] = 1;
+        g_aprgDH7Dormant[34] = 1;
+        return;
+    }
+    if (index == 6) {
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[78] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[114] = 1;
+        g_aprgDH7Half[115] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[5] = 1;
+        if (elite) { g_aprgDH7Full[109] = 1; } else { g_aprgDH7Dormant[109] = 1; }
+        if (elite) { g_aprgDH7Full[34] = 1; } else { g_aprgDH7Dormant[34] = 1; }
+        g_aprgDH7Dormant[7] = 1;
+        g_aprgDH7Dormant[33] = 1;
+        g_aprgDH7Dormant[32] = 1;
+        return;
+    }
+    if (index == 7) {
+        g_aprgDH7Full[72] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[102] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[88] = 1;
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[85] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[114] = 1;
+        g_aprgDH7Half[109] = 1;
+        g_aprgDH7Half[33] = 1;
+        if (elite) { g_aprgDH7Full[120] = 1; } else { g_aprgDH7Dormant[120] = 1; }
+        if (elite) { g_aprgDH7Full[119] = 1; } else { g_aprgDH7Dormant[119] = 1; }
+        g_aprgDH7Dormant[6] = 1;
+        g_aprgDH7Dormant[34] = 1;
+        g_aprgDH7Dormant[32] = 1;
+        return;
+    }
+    if (index == 8) {
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[10] = 1;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[78] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[115] = 1;
+        if (elite) { g_aprgDH7Full[114] = 1; } else { g_aprgDH7Dormant[114] = 1; }
+        if (elite) { g_aprgDH7Full[109] = 1; } else { g_aprgDH7Dormant[109] = 1; }
+        g_aprgDH7Dormant[120] = 1;
+        g_aprgDH7Dormant[32] = 1;
+        g_aprgDH7Dormant[34] = 1;
+        return;
+    }
+    if (index == 10) {
+        g_aprgDH7Full[72] = 1;
+        g_aprgDH7Full[4] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[81] = 1;
+        g_aprgDH7Full[73] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[86] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[78] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Full[39] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[115] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[109] = 1;
+        g_aprgDH7Half[6] = 1;
+        if (elite) { g_aprgDH7Full[114] = 1; } else { g_aprgDH7Dormant[114] = 1; }
+        if (elite) { g_aprgDH7Full[119] = 1; } else { g_aprgDH7Dormant[119] = 1; }
+        g_aprgDH7Dormant[5] = 1;
+        g_aprgDH7Dormant[34] = 1;
+        g_aprgDH7Dormant[32] = 1;
+        return;
+    }
+    if (index == 11) {
+        g_aprgDH7Full[72] = 1;
+        g_aprgDH7Full[80] = 2;
+        g_aprgDH7Full[2] = 1;
+        g_aprgDH7Full[3] = 1;
+        g_aprgDH7Full[1] = 1;
+        g_aprgDH7Full[0] = 1;
+        g_aprgDH7Full[74] = 1;
+        g_aprgDH7Full[30] = 1;
+        g_aprgDH7Full[85] = 1;
+        g_aprgDH7Full[31] = 1;
+        g_aprgDH7Full[82] = 1;
+        g_aprgDH7Full[76] = 1;
+        g_aprgDH7Full[83] = 1;
+        g_aprgDH7Full[75] = 1;
+        g_aprgDH7Full[87] = 1;
+        g_aprgDH7Full[91] = 1;
+        g_aprgDH7Full[90] = 1;
+        g_aprgDH7Full[79] = 1;
+        g_aprgDH7Full[39] = 1;
+        g_aprgDH7Full[84] = 1;
+        g_aprgDH7Half[6] = 1;
+        g_aprgDH7Half[7] = 1;
+        g_aprgDH7Half[33] = 1;
+        g_aprgDH7Half[5] = 1;
+        g_aprgDH7Half[120] = 1;
+        if (elite) { g_aprgDH7Full[119] = 1; } else { g_aprgDH7Dormant[119] = 1; }
+        if (elite) { g_aprgDH7Full[109] = 1; } else { g_aprgDH7Dormant[109] = 1; }
+        g_aprgDH7Dormant[115] = 1;
+        g_aprgDH7Dormant[34] = 1;
+        g_aprgDH7Dormant[124] = 1;
+        return;
+    }
+}
+
+void APRG_DH7ApplyKit(unit host, int index, int player, bool pack, bool elite) {
     int n;
     int j;
     int moduleIndex;
@@ -1670,9 +2029,9 @@ void APRG_DH7Apply(unit host, int index, int player) {
     string signature;
     string link;
     if (!UnitIsValid(host) || !UnitIsAlive(host) || APRG_DH7NoPropagation(host)) { return; }
-    if (!APRG_DH7Enabled(player) || !DataTableGetBool(true, APRG_DH7ProfileKey(player, index) + "_Ready")) { return; }
+    if (!pack && (!APRG_DH7Enabled(player) || !DataTableGetBool(true, APRG_DH7ProfileKey(player, index) + "_Ready"))) { return; }
     key = APRG_DH7UnitKey(host);
-    mask = APRG_DH7Mask(host, index, player);
+    if (pack) { DataTableSetInt(true, key + "_PackOwner", player + 1); mask = 0; } else { mask = APRG_DH7Mask(host, index, player); }
     signature = UnitGetType(host) + "_" + IntToString(g_aprgDehakaLoadoutRevision[player]) + "_" + IntToString(mask);
     if (APRG_DH7DominantOnly(index)) { signature = signature + "_GeneRule4"; }
     if (DataTableGetString(true, key + "_Applied") == signature) { return; }
@@ -1700,22 +2059,25 @@ void APRG_DH7Apply(unit host, int index, int player) {
     }
     n = 0;
     while (n < 160) { g_aprgDH7Full[n] = 0; g_aprgDH7Half[n] = 0; g_aprgDH7Dormant[n] = 0; n = n + 1; }
-    n = 0;
-    while (n < 33) {
-        moduleIndex = APRG_DH7At(player, index, 0, n);
-        if (moduleIndex >= 0) { g_aprgDH7Full[moduleIndex] = g_aprgDH7Full[moduleIndex] + 1; }
-        n = n + 1;
-    }
-    n = 0;
-    while (n < 5) {
-        moduleIndex = APRG_DH7At(player, index, 1, n);
-        if (moduleIndex >= 0 && index != 13) { g_aprgDH7Half[moduleIndex] = g_aprgDH7Half[moduleIndex] + 1; }
-        moduleIndex = APRG_DH7At(player, index, 2, n);
-        if (moduleIndex >= 0) {
-            if ((mask & (1 << n)) != 0) { g_aprgDH7Full[moduleIndex] = g_aprgDH7Full[moduleIndex] + 1; }
-            else { g_aprgDH7Dormant[moduleIndex] = g_aprgDH7Dormant[moduleIndex] + 1; }
+    if (pack) { APRG_FillPackKit(index,elite); }
+    else {
+        n = 0;
+        while (n < 33) {
+            moduleIndex = APRG_DH7At(player, index, 0, n);
+            if (moduleIndex >= 0) { g_aprgDH7Full[moduleIndex] = g_aprgDH7Full[moduleIndex] + 1; }
+            n = n + 1;
         }
-        n = n + 1;
+        n = 0;
+        while (n < 5) {
+            moduleIndex = APRG_DH7At(player, index, 1, n);
+            if (moduleIndex >= 0 && index != 13) { g_aprgDH7Half[moduleIndex] = g_aprgDH7Half[moduleIndex] + 1; }
+            moduleIndex = APRG_DH7At(player, index, 2, n);
+            if (moduleIndex >= 0) {
+                if ((mask & (1 << n)) != 0) { g_aprgDH7Full[moduleIndex] = g_aprgDH7Full[moduleIndex] + 1; }
+                else { g_aprgDH7Dormant[moduleIndex] = g_aprgDH7Dormant[moduleIndex] + 1; }
+            }
+            n = n + 1;
+        }
     }
     n = 0;
     while (n < 9) { g_aprgDH7Positive[n] = 0.0; g_aprgDH7Negative[n] = 0.0; g_aprgDH7Largest[n] = 0.0; n = n + 1; }
@@ -1725,6 +2087,7 @@ void APRG_DH7Apply(unit host, int index, int player) {
     while (moduleIndex < 160) {
         full = g_aprgDH7Full[moduleIndex];
         half = g_aprgDH7Half[moduleIndex];
+        if (pack && full == 0 && half == 0 && g_aprgDH7Dormant[moduleIndex] == 0) { moduleIndex += 1; continue; }
         if (APRG_DH7IsGene(moduleIndex)) { APRG_DHSetGeneStacks(host, "AP_DH_Module_" + IntToString(moduleIndex) + "_Equipped", APRG_DH7Flag(full + half > 0)); }
         else { APRG_DHSetGeneStacks(host, "AP_DH_Module_" + IntToString(moduleIndex) + "_Equipped", full + half); }
         if (APRG_DH7IsGene(moduleIndex)) {
@@ -1766,19 +2129,28 @@ void APRG_DH7Apply(unit host, int index, int player) {
         j = j + 1;
     }
     APRG_DH7WriteStats(host);
+    if (index == 2 && g_aprgDH7Full[94] > 0) {
+        // Weapon sets have no inherited impact amount. Apply damage bonuses once, in the ranged effect.
+        UnitSetCustomValue(host, 53, StringToFixed(CatalogFieldValueGet(c_gameCatalogEffect, "AP_PrimalNeedleSpinesDamage", "Amount", player)) * 3.0 / 10.0);
+    }
     DataTableSetInt(true, key + "_Stage", 3);
     APRG_DH7SyncProcs(host);
     n = 0;
     while (n < 45) { DataTableSetInt(true, key + "_Winner" + IntToString(n), g_aprgDH7Winner[n]); n = n + 1; }
     APRG_DH7SyncTraits(host);
-    if (index == 13) { APRG_DH7SkillsApply(host, player); }
+    if (!pack && index == 13) { APRG_DH7SkillsApply(host, player); }
     DataTableSetInt(true, key + "_Stage", 4);
     UnitSetPropertyFixed(host, c_unitPropLifePercent, lifePercent);
-    APRG_DHInformationUpdate(host, index, true);
+    if (!pack || index != 13) { APRG_DHInformationUpdate(host, index, true); }
     DataTableSetInt(true, key + "_Stage", 5);
     DataTableSetString(true, key + "_Applied", signature);
     DataTableSetInt(true, key + "_Stage", 6);
 }
+
+void APRG_DH7Apply(unit host, int index, int player) {
+    APRG_DH7ApplyKit(host,index,player,false,false);
+}
+
 
 // Read-only gameplay audit. Only diagnostic Data Table keys are written.
 void APRG_DH7CheckFailure(string key, string detail) {
@@ -2458,6 +2830,16 @@ string APRG_DH7TokenKey(unit host, unit target, int code) {
     return APRG_DH7UnitKey(host) + "_Token" + IntToString(code) + "_" + IntToString(UnitGetTag(target));
 }
 
+// Pack units receive only their own procs. The army group can drop dead
+// members before the death callback, so bind by unit tag and original owner.
+bool APRG_DH7MayProc(unit host) {
+    int owner;
+    if (!UnitIsValid(host)) { return false; }
+    owner = UnitGetOwner(host);
+    return APRG_DH7Enabled(owner) || (DataTableGetInt(true, APRG_DH7UnitKey(host) + "_PackOwner") == owner + 1
+        && libNtve_gf_PlayerIsEnemy(APRG_GetPrimaryPlayer(),owner,libNtve_ge_PlayerRelation_Enemy));
+}
+
 void APRG_DH7Execute(unit host, unit target, int code, bool deathAllowed) {
     int player;
     int typeIndex;
@@ -2469,7 +2851,7 @@ void APRG_DH7Execute(unit host, unit target, int code, bool deathAllowed) {
     if (!UnitIsValid(host) || APRG_DH7NoPropagation(host)) { return; }
     player = UnitGetOwner(host);
     typeIndex = APRG_DH7CodeType(code);
-    if (!APRG_DH7Enabled(player) || typeIndex < 0 || APRG_DH7NativeAuto(code)) { return; }
+    if (!APRG_DH7MayProc(host) || typeIndex < 0 || APRG_DH7NativeAuto(code)) { return; }
     deadProc = APRG_DH7DeathType(typeIndex);
     if ((deadProc || APRG_DH7KillType(typeIndex)) && !deathAllowed) { return; }
     if (DataTableGetInt(true, APRG_DH7UnitKey(host) + "_Winner" + IntToString(typeIndex)) != code) { return; }
@@ -2526,6 +2908,7 @@ void APRG_DH7SummonCleanup(unit child) {
 
 void APRG_DH7SyncOffspring(unit child) {
     unit parent;
+    int rangeStep;
     fixed damage;
     fixed attack;
     fixed move;
@@ -2537,7 +2920,7 @@ void APRG_DH7SyncOffspring(unit child) {
     parent = DataTableGetUnit(true, key + "_Parent");
     // Surviving offspring retain their last valid offensive snapshot when the
     // parent dies, morphs out of existence, or changes owner.
-    if (!UnitIsValid(parent) || !UnitIsAlive(parent) || UnitGetOwner(parent) != UnitGetOwner(child) || !APRG_DH7Enabled(UnitGetOwner(child))) { return; }
+    if (!UnitIsValid(parent) || !UnitIsAlive(parent) || UnitGetOwner(parent) != UnitGetOwner(child) || !APRG_DH7MayProc(parent)) { return; }
     damage = UnitGetCustomValue(parent, 48);
     attack = UnitGetCustomValue(parent, 51);
     elite = UnitBehaviorEnabled(parent, "AP_DH_PrimalElite");
@@ -2547,6 +2930,12 @@ void APRG_DH7SyncOffspring(unit child) {
         APRG_DHSetGeneStacks(child, "AP_DH_Module26_OffspringWeapons", 1);
     }
     else { APRG_DHSetGeneStacks(child, "AP_DH_Module26_OffspringWeapons", 0); }
+    // Mirror the resolved range bits without granting a second organ proc.
+    rangeStep = 0;
+    while (rangeStep < 5) {
+        APRG_DHSetGeneStacks(child, "AP_DH_StatRange_P" + IntToString(rangeStep), APRG_DHBehaviorCount(parent, "AP_DH_StatRange_P" + IntToString(rangeStep)));
+        rangeStep += 1;
+    }
     signature = FixedToString(damage, 4) + "_" + FixedToString(attack, 4) + "_" + FixedToString(move, 4) + "_" + IntToString(APRG_DH7Flag(elite));
     if (DataTableGetString(true, key + "_OffspringStats") == signature) { return; }
     // Only safe offensive stats cross the parent/child boundary. The child
@@ -2577,7 +2966,7 @@ void APRG_DH7InheritOffspring(unit parent, unit child) {
         index = APRG_DehakaSpineIndex(UnitGetType(parent));
     }
     player = UnitGetOwner(parent);
-    if ((index != 7 && index != 8 && index != 18) || UnitGetOwner(child) != player || !APRG_DH7Enabled(player)) { return; }
+    if ((index != 7 && index != 8 && index != 18) || UnitGetOwner(child) != player || !APRG_DH7MayProc(parent)) { return; }
     if (!APRG_DehakaIsNativeOffspring(UnitGetType(child)) || APRG_DH7NoPropagation(parent)) { return; }
     key = APRG_DH7UnitKey(child);
     if (DataTableGetBool(true, key + "_OffspringBound")) { return; }
@@ -2585,7 +2974,7 @@ void APRG_DH7InheritOffspring(unit parent, unit child) {
     DataTableSetBool(true, key + "_NoPropagation", true);
     DataTableSetUnit(true, key + "_Parent", parent);
     UnitBehaviorAdd(child, "AP_DH_ModuleSummon_NoPropagation", child, 1);
-    APRG_DH7Apply(parent, index, player);
+    if (APRG_DH7Enabled(player)) { APRG_DH7Apply(parent, index, player); }
     APRG_DH7SyncOffspring(child);
     code = DataTableGetInt(true, APRG_DH7UnitKey(parent) + "_Winner38");
     if (code > 0) { APRG_DH7Execute(parent, child, code, false); }
@@ -2700,28 +3089,16 @@ void APRG_DH7SummonTick() {
     }
 }
 
-// Essence display is derived from actual Growth XP, including native XP gains.
-// Hidden binary attribute modifiers avoid an unverified attribute setter API.
+// Zero-valued attributes may not have a behavior handle until first written.
+// Write base points only. Preserve bonuses and avoid an attribute-change loop.
 void APRG_DH7EssenceSync(unit hero) {
     int points;
-    int n;
-    int wanted;
-    string link;
-    string key;
     if (!UnitIsValid(hero) || !UnitIsAlive(hero) || UnitGetType(hero) != "AP_DH_DehakaCoop") { return; }
-    if (!UnitHasBehavior(hero, "AP_DH_DehakaGrowth") || !UnitHasBehavior(hero, "AP_DH_DehakaAttEssence")) { return; }
+    if (!UnitHasBehavior(hero, "AP_DH_DehakaGrowth")) { return; }
     points = MinI(65535, MaxI(0, FixedToInt(UnitXPGetCurrentXP(hero, "AP_DH_DehakaGrowth"))));
-    key = APRG_DH7UnitKey(hero) + "_EssenceDisplay";
-    if (DataTableGetBool(true, key + "_Ready") && DataTableGetInt(true, key + "_Points") == points) { return; }
-    n = 0;
-    while (n < 16) {
-        link = "AP_DH_EssenceDisplayBit" + IntToString(n);
-        wanted = APRG_DH7Flag((points & (1 << n)) != 0);
-        if (APRG_DHBehaviorCount(hero, link) != wanted || (wanted == 0 && UnitHasBehavior(hero, link))) { APRG_DHSetGeneStacks(hero, link, wanted); }
-        n = n + 1;
+    if (UnitGetAttributePoint(hero, "AP_DH_DehakaAttEssence", false) - UnitGetAttributePoint(hero, "AP_DH_DehakaAttEssence", true) != points) {
+        UnitSetAttributePoint(hero, "AP_DH_DehakaAttEssence", false, points);
     }
-    DataTableSetInt(true, key + "_Points", points);
-    DataTableSetBool(true, key + "_Ready", true);
 }
 
 void APRG_DH7EssenceFlush(int player) {
@@ -2836,7 +3213,7 @@ bool APRG_DH7Request_Func(bool testConds, bool runActions) {
     typeIndex = APRG_DH7CodeType(code);
     now = GameGetMissionTime();
     if (APRG_DH7NativeAuto(code)) {
-        if (!UnitIsAlive(host) || !APRG_DH7Enabled(UnitGetOwner(host)) || !UnitBehaviorEnabled(host, APRG_DH7ActiveName(code))) { return true; }
+        if (!UnitIsAlive(host) || !APRG_DH7MayProc(host) || !UnitBehaviorEnabled(host, APRG_DH7ActiveName(code))) { return true; }
         if (DataTableGetInt(true, APRG_DH7UnitKey(host) + "_Winner" + IntToString(typeIndex)) != code) { return true; }
         // Native already validated readiness and started the shared cooldown.
         // Preserve the event-side guard across winner replacement as well.
@@ -2872,6 +3249,8 @@ bool APRG_DH7Request_Func(bool testConds, bool runActions) {
 bool APRG_DH7Damage_Func(bool testConds, bool runActions) {
     unit victim;
     unit source;
+    unit parent;
+    string effect;
     string key;
     if (!runActions) { return true; }
     victim = EventUnit();
@@ -2879,6 +3258,21 @@ bool APRG_DH7Damage_Func(bool testConds, bool runActions) {
     if (!UnitIsValid(victim) || !UnitIsValid(source) || victim == source) { return true; }
     if (!libNtve_gf_PlayerIsEnemy(UnitGetOwner(victim), UnitGetOwner(source), libNtve_ge_PlayerRelation_Enemy)) { return true; }
     key = APRG_DH7UnitKey(victim);
+    // Only native offspring attacks can credit a living parent. Summoned
+    // helpers and damage produced by an organ cannot feed this path.
+    effect = EventUnitDamageEffect();
+    if (effect == "AP_DH_DehakaLocustDamage" || effect == "AP_DH_DehakaLocustMeleeDamage" || effect == "AP_DH_DehakaCreeperSuicideDamage" || effect == "AP_DH_CreeperExplodeSearchDamage") {
+        parent = DataTableGetUnit(true, APRG_DH7UnitKey(source) + "_Parent");
+        if (UnitIsValid(parent) && UnitIsAlive(parent) && UnitGetOwner(parent) == UnitGetOwner(source) && APRG_DH7MayProc(parent)) {
+            source = parent;
+            UnitCreateEffectUnit(parent, "SpireDHWeaponOnHit", victim);
+        }
+    }
+    if (effect == "AP_DH_YagdraFireballDamage" && UnitGetType(source) == "AP_DH_DehakaGlevig" && APRG_DH7MayProc(source)) {
+        // The fireball starts on a point. Validate unit-only effects at impact.
+        UnitCreateEffectUnit(source, "AP_DH_Proc_46_Execute", victim);
+        UnitCreateEffectUnit(source, "AP_DH_Proc_70_Execute", victim);
+    }
     DataTableSetUnit(true, key + "_Killer", source);
     return true;
 }
@@ -2908,7 +3302,7 @@ bool APRG_DH7Death_Func(bool testConds, bool runActions) {
     if (!UnitIsValid(killer)) { killer = DataTableGetUnit(true, "APRG_LastAttacker_" + IntToString(UnitGetTag(dead))); }
     DataTableValueRemove(true, key + "_Killer");
     if (!allowed) { return true; }
-    if (!APRG_DH7NoPropagation(dead) && APRG_DH7Enabled(UnitGetOwner(dead))) {
+    if (!APRG_DH7NoPropagation(dead) && APRG_DH7MayProc(dead)) {
         typeIndex = 0;
         while (typeIndex < 45) {
             if (APRG_DH7DeathType(typeIndex)) {
@@ -2918,7 +3312,7 @@ bool APRG_DH7Death_Func(bool testConds, bool runActions) {
             typeIndex = typeIndex + 1;
         }
     }
-    if (UnitIsValid(killer) && UnitIsAlive(killer) && !APRG_DH7NoPropagation(killer) && APRG_DH7Enabled(UnitGetOwner(killer)) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(dead), UnitGetOwner(killer), libNtve_ge_PlayerRelation_Enemy)) {
+    if (UnitIsValid(killer) && UnitIsAlive(killer) && !APRG_DH7NoPropagation(killer) && APRG_DH7MayProc(killer) && libNtve_gf_PlayerIsEnemy(UnitGetOwner(dead), UnitGetOwner(killer), libNtve_ge_PlayerRelation_Enemy)) {
         typeIndex = 0;
         while (typeIndex < 45) {
             if (APRG_DH7KillType(typeIndex)) {
@@ -2993,7 +3387,10 @@ bool APRG_DH7Created_Func(bool testConds, bool runActions) {
     parent = EventUnit();
     if (!UnitIsValid(child)) { return true; }
     player = UnitGetOwner(child);
-    if (!APRG_DH7Enabled(player)) { return true; }
+    if (!APRG_DH7Enabled(player)) {
+        if (APRG_DehakaIsNativeOffspring(UnitGetType(child)) && !APRG_DH7NoPropagation(child)) { APRG_DH7InheritOffspring(parent, child); }
+        return true;
+    }
     if (UnitGetType(child) == "AP_DH_DehakaCoop" || UnitGetType(child) == "AP_DH_DehakaCoopClone") { APRG_DH7SkillsApply(child, player); }
     if (UnitGetType(child) == "AP_DH_DehakaCoop") { APRG_DH7EssenceFlush(player); }
     if (APRG_DH7NoPropagation(child)) { return true; }

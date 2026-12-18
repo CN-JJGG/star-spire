@@ -43,7 +43,7 @@ export type PrimalScene = {
   slot: string | null;
   index: number;
   core: string;
-  slots: { id: string; anchor: string; zone: string; filled: boolean; icon: string }[];
+  slots: { id: string; anchor: string; zone: string; module: string; rank: string; editable: boolean; filled: boolean; icon: string }[];
   visuals: string[];
   genes: { module: string; expression: string; quality: number; name: string; icon: string }[];
 };

@@ -24,13 +24,17 @@ export function Market({
 }) {
   if (!facility) {
     // 行 822 —— 没有 facility 快照就不画（原版直接 return）
-    return <EmptyState text="科技页需要设施快照（facility 帧）。" />;
+    return <EmptyState text="正在读取进化科技…" />;
   }
   return (
     <>
+      <div className="pm-tools pm-context">
+        <strong>进化研究</strong>
+        <span>{running ? "战斗中暂停购买" : "胜利后刷新 · 可购 " + facility.offers.filter(o => o.eligible).length + " / " + facility.offers.length}</span>
+      </div>
       {SECTIONS.map((sec) => (
         <div key={sec.field} style={{ marginBottom: 14 }}>
-          <SectionHeader title={sec.title} />
+          <SectionHeader title={sec.title} sub={sec.field === "services" ? "每次购买增加 1 点全军容量" : "每项每轮限购一次"} />
           <OfferGrid
             rows={facility[sec.field] ?? []}
             min={300}

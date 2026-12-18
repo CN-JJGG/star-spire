@@ -1,0 +1,629 @@
+// Per mission. The primary player's journey sends one flag for each learned skill.
+int htHero;
+int htPlayer;
+string[23] htCmd;
+int[23] htCost;
+bool[40] htHas;
+int htReserve;
+include "Scripts/HeroTrainingIds"
+
+
+unit htLeader;
+unit htShell;
+fixed htBefore;
+int htClock;
+int[40] htNext;
+int htLast;
+int htLastAt;
+int htDeaths;
+int[3] htDied;
+point htImpact;
+point htCover;
+int htUntil;
+unit htRecent;
+bool htDead;
+bool htDealing;
+int htOrdered;
+int htPending;
+unitgroup htVictims;
+unitgroup htBuildings;
+string htBio="AP_SH_Biomass";
+string htPlague="SpireExperiment_SEPlagueOf";
+
+bool HTAlive(unit u) {return u!=null && UnitIsValid(u) && UnitIsAlive(u);}
+bool HTMatch(unit u,string f) {return UnitFilterMatch(u,htPlayer,UnitFilterStr(f));}
+fixed HTP(unit u,int k) {return UnitGetPropertyFixed(u,k,true);}
+void HTAdd(unit u,int k,fixed x) {UnitSetPropertyFixed(u,k,MaxF(0.0,HTP(u,k)+x));}
+bool HTBuff(unit u,string b) {return UnitBehaviorCount(u,b)>0;}
+void HTGive(unit u,string b) {UnitBehaviorAdd(u,b,htLeader,1);}
+unitgroup HTNear(point p,fixed radius,bool enemy) {
+    if (enemy) {return UnitGroupFilterAlliance(UnitGroup(null,c_playerAny,RegionCircle(p,radius),UnitFilterStr("Visible;Dead,Hidden,Missile,Structure,Invulnerable,Stasis"),0),htPlayer,c_unitAllianceEnemy,0);}
+    return UnitGroup(null,htPlayer,RegionCircle(p,radius),UnitFilterStr("-;Dead,Hidden,Missile,Structure,Stasis"),0);
+}
+int HTSize(unitgroup g) {return UnitGroupCount(g,c_unitCountAll);}
+bool HTClose(unit u,point p,fixed radius) {return DistanceBetweenPoints(UnitGetPosition(u),p)<=radius;}
+void HTHit(unit source,unit u,int amount) {
+    if (!HTAlive(u) || !HTAlive(source)) {return;}
+    htDealing=true;
+    UnitCreateEffectUnit(source,"HTHit"+IntToString(amount),u);
+    htDealing=false;
+}
+string HTLife(unit u) {
+    if (HTBuff(u,"SpireGraftMarineTimedLife")) {return "SpireGraftMarineTimedLife";}
+    if (HTBuff(u,"SpireGraftCivilianTimedLife")) {return "SpireGraftCivilianTimedLife";}
+    if (HTBuff(u,"AP_SH_InfestedMarineTimedLife")) {return "AP_SH_InfestedMarineTimedLife";}
+    if (HTBuff(u,"AP_SH_InfestedCivilianTimedLife")) {return "AP_SH_InfestedCivilianTimedLife";}
+    if (HTBuff(u,"HTTroop")) {return "HTTroop";}
+    if (HTBuff(u,"AP_InfestedTerranTimedLife")) {return "AP_InfestedTerranTimedLife";}
+    if (HTBuff(u,"AP_SIBarracksTrainTimedLife")) {return "AP_SIBarracksTrainTimedLife";}
+    return "";
+}
+string HTStrain(unit u) {
+    if (HTBuff(u,htPlague+"Disease")) {return htPlague+"Disease";}
+    if (HTBuff(u,htPlague+"Frenzy")) {return htPlague+"Frenzy";}
+    if (HTBuff(u,htPlague+"Mutation")) {return htPlague+"Mutation";}
+    return "";
+}
+unit HTDonor(unit recipient) {
+    unitgroup g=HTNear(UnitGetPosition(htLeader),8.0,false);
+    int i;
+    unit v;
+    if (APRG_SH_BiomassCapacity(recipient)<2 || HTBuff(recipient,htBio)) {return null;}
+    for (i=HTSize(g);i>0;i-=1) {
+        v=UnitGroupUnit(g,i);
+        if (UnitBehaviorCount(v,htBio)>=4 && APRG_SH_BiomassCapacity(v)>0) {return v;}
+    }
+    return null;
+}
+void HTSpawn(unit h,point p,bool zerg) {
+    unitgroup g;
+    unit u;
+    int i;
+    if (zerg) {g=UnitCreate(4,"AP_Zergling",0,htPlayer,p,270.0);}
+    else {g=UnitCreate(2,"AP_SH_InfestedMarineStukov",0,htPlayer,p,270.0);}
+    for (i=HTSize(g);i>0;i-=1) {
+        u=UnitGroupUnit(g,i);
+        if (zerg) {HTGive(u,"HTMinion"); HTGive(u,"HTChild");}
+        else {
+            UnitBehaviorRemove(u,"AP_SH_InfestedMarineTimedLife",c_unitBehaviorCountAll);
+            HTGive(u,"HTTroop");
+            if (g_aprgSHRallyPoint[htPlayer]!=null) {UnitIssueOrder(u,OrderTargetingPoint(AbilityCommand("attack",0),g_aprgSHRallyPoint[htPlayer]),c_orderQueueReplace);}
+        }
+    }
+}
+
+void HTZone(unit h,point p) {
+    unitgroup touched=UnitGroupEmpty();
+    unitgroup g;
+    int n;
+    int i;
+    unit u;
+    fixed dir=AngleBetweenPoints(UnitGetPosition(h),p);
+    fixed a;
+    fixed d;
+    for (n=0;n<40;n+=1) {
+        g=HTNear(p,4.13,true);
+        for (i=HTSize(g);i>0;i-=1) {
+            u=UnitGroupUnit(g,i);
+            if (!UnitGroupHasUnit(touched,u) && HTMatch(u,"Ground;-")) {
+                a=AngleBetweenPoints(p,UnitGetPosition(u))-dir;
+                d=DistanceBetweenPoints(p,UnitGetPosition(u));
+                if (AbsF(Cos(a)*d)<=1.0 && AbsF(Sin(a)*d)<=4.0) {
+                    UnitGroupAdd(touched,u);
+                    UnitBehaviorAdd(u,"HTQuarantine",h,1);
+                    UnitBehaviorAdd(u,"HTDecay",h,1);
+                }
+            }
+        }
+        Wait(0.25,c_timeGame);
+    }
+}
+void HTRewind(unit h) {
+    point p=UnitGetPosition(h);
+    unit anchor;
+    if (HTAlive(htShell)) {
+        if (UnitPathableToPoint(h,UnitGetPosition(htShell),1.0,24.0)) {
+            UnitSetPosition(h,UnitGetPosition(htShell),false);
+            HTAdd(h,c_unitPropLife,MinF(160.0,MaxF(0.0,htBefore-HTP(h,c_unitPropLife))*0.4));
+        }
+        libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,"HTRewindFree",0);
+        UnitRemove(htShell);
+        htShell=null;
+        return;
+    }
+    htBefore=HTP(h,c_unitPropLife);
+    anchor=UnitGroupUnit(UnitCreate(1,"HTDecoy",c_unitCreateIgnorePlacement,htPlayer,p,270.0),1);
+    if (anchor==null) {return;}
+    htShell=anchor;
+    HTGive(anchor,"HTShell");
+    Wait(0.125,c_timeGame);
+    if (!HTAlive(h) || !HTAlive(anchor)) {return;}
+    libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,"HTRewindFree",1);
+    UnitAbilityAddCooldown(h,"HTK14","HTK14",-75.0);
+    Wait(5.875,c_timeGame);
+    if (anchor==htShell && HTAlive(h)) {libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,"HTRewindFree",0);htShell=null;UnitAbilityAddCooldown(h,"HTK14","HTK14",69.0);}
+}
+void HTKCast(int id,unit h,unit v,point p,bool boosted) {
+    unitgroup g;
+    int i;
+    unit u;
+    int n=0;
+    fixed d;
+    if (id==14) {HTRewind(h);return;}
+    if (id==16) {HTGive(v,"HTMark");return;}
+    if (id==17) {HTGive(h,"HTBarrier");return;}
+    if (id==18) {
+        if (!HTMatch(v,"Heroic;-") && HTP(v,c_unitPropEnergy)>=40.0) {HTAdd(v,c_unitPropEnergy,-40.0);HTAdd(h,c_unitPropEnergy,25.0);}
+        return;
+    }
+    if (id==20) {HTSpawn(h,UnitGetPosition(h),true);return;}
+    if (id==13) {Wait(0.6,c_timeGame);g=HTNear(p,3.0,true);}
+    else if (id==15) {
+        g=HTNear(UnitGetPosition(h),7.0,true);
+        if (boosted) {HTHit(h,v,43);} else {HTHit(h,v,32);}
+        UnitGroupRemove(g,v);
+        n=1;
+    }
+    else {
+        if (id==22) {Wait(1.0,c_timeGame);}
+        g=HTNear(p,2.5,true);
+    }
+    for (i=HTSize(g);i>0;i-=1) {
+        u=UnitGroupUnit(g,i);
+        if (id==13 && HTMatch(u,"Ground;-")) {
+            d=DistanceBetweenPoints(UnitGetPosition(u),p);
+            if (!HTMatch(u,"Heroic;-") && d>0.1 && UnitPathableToPoint(u,p,1.0,4.0)) {
+                UnitSetPosition(u,PointWithOffsetPolar(p,MaxF(0.0,d-2.5),AngleBetweenPoints(p,UnitGetPosition(u))),true);
+            }
+            HTHit(h,u,55);
+        }
+        if (id==15 && n<3) {if (boosted) {HTHit(h,u,43);} else {HTHit(h,u,32);} n+=1;}
+        if (id==19 && HTMatch(u,"Air;-")) {HTGive(u,"HTSlow"); if (boosted) {HTHit(h,u,88);} else {HTHit(h,u,65);}}
+        if (id==21) {
+            if (HTMatch(u,"Heroic;-")) {HTAdd(u,c_unitPropEnergy,-20.0);}
+            else {HTGive(u,"HTMute");}
+        }
+        if (id==22) {if (boosted) {HTHit(h,u,101);} else {HTHit(h,u,75);}}
+    }
+}
+void HTSCast(int id,unit h,unit v,point p) {
+    unitgroup g;
+    int i;
+    int n=0;
+    unit u;
+    string b;
+    if (id==13) {
+        g=HTNear(p,3.0,false);
+        for (i=HTSize(g);i>0 && n<8;i-=1) {
+            u=UnitGroupUnit(g,i);
+            if (HTLife(u)!="" && HTMatch(u,"Ground;Heroic")) {
+                UnitSetPosition(u,PointWithOffsetPolar(UnitGetPosition(h),1.5,n*45.0),false);
+                HTAdd(u,c_unitPropLife,40.0);n+=1;
+            }
+        }
+    }
+    if (id==14) {HTZone(h,p);}
+    if (id==15 && APRG_SH_BiomassCapacity(v)>0) {HTGive(v,"HTMend");}
+    if (id==16) {UnitCreate(1,"HTSensor",c_unitCreateIgnorePlacement,htPlayer,p,0.0);}
+    if (id==17) {
+        u=HTDonor(v);
+        if (u!=null) {UnitBehaviorRemove(u,htBio,2);UnitBehaviorAdd(v,htBio,h,2);}
+    }
+    if (id==18) {HTSpawn(h,p,false);htDeaths=0;}
+    if (id==19) {if (HTMatch(v,"Heroic;-")) {HTGive(v,"HTCrackBoss");} else {HTGive(v,"HTCrack");}}
+    if (id==20) {
+        g=HTNear(p,2.5,true);
+        for (i=HTSize(g);i>0;i-=1) {u=UnitGroupUnit(g,i);if (HTMatch(u,"Air;-")) {HTGive(u,"HTAir");}}
+    }
+    if (id==21) {htCover=p;htUntil=htClock+12;}
+    if (id==22) {
+        b=HTStrain(v);
+        if (b=="" || HTLife(v)=="") {return;}
+        g=HTNear(UnitGetPosition(v),4.0,false);
+        for (i=HTSize(g);i>0 && n<4;i-=1) {
+            u=UnitGroupUnit(g,i);
+            if (HTStrain(u)=="" && !HTBuff(u,"SpireExperiment_SEPlagueCooldown")) {
+                HTGive(u,b);UnitBehaviorSetDurationRemaining(u,b,8.0);n+=1;
+            }
+        }
+    }
+}
+
+bool HTReady(unit h,int id) {
+    abilcmd c=AbilityCommand(htCmd[id],0);
+    if (!htHas[id] || !UnitAbilityExists(h,htCmd[id])) {return false;}
+    return UnitCheckAbilCmdState(h,c,c_cmdStateIsAutoCast) && !UnitCheckAbilCmdState(h,c,c_cmdStateDisabled|c_cmdStateCooldown|c_cmdStateExecuting|c_cmdStateNoEnergy|c_cmdStateHidden) && HTP(h,c_unitPropEnergy)>=htReserve+htCost[id];
+}
+bool HTOrder(unit h,int id,unit u,point p) {
+    abilcmd c=AbilityCommand(htCmd[id],0);
+    order o;
+    if (!HTReady(h,id)) {return false;}
+    if (u!=null) {o=OrderTargetingUnit(c,u);}
+    else if (p!=null) {o=OrderTargetingPoint(c,p);}
+    else {o=Order(c);}
+    if (!UnitOrderIsValid(h,o)) {return false;}
+    htOrdered=id;
+    htPending=htClock+2;
+    if (UnitIssueOrder(h,o,c_orderQueueAddToFront)) {return true;}
+    htOrdered=0;
+    return false;
+}
+void HTThink(unit h,point p,unitgroup own) {
+    unitgroup enemies=HTNear(p,9.0,true);
+    int foes=HTSize(enemies);
+    int i;
+    int air=0;
+    int magic=0;
+    int hurt=0;
+    int army=0;
+    int close=0;
+    unit heavy;
+    unit caster;
+    unit plane;
+    unit repair;
+    unit drain;
+    unit sick;
+    unit receiver;
+    unit ally;
+    unit host;
+    unit u;
+    unit nearest=UnitGroupNearestUnit(enemies,p);
+    string life;
+    bool k=htHero==1;
+    if (htPending>htClock || (UnitOrderCount(h)>0 && !UnitOrderIsAcquired(h,0))) {return;}
+    for (i=foes;i>0;i-=1) {
+        u=UnitGroupUnit(enemies,i);
+        if (HTClose(u,p,7.0)) {close+=1;}
+        if (HTMatch(u,"Air;-")) {air+=1;plane=u;}
+        if (HTMatch(u,"Armored;-") && HTClose(u,p,9.0-IntToFixed(htHero%2)) && (k || HTBuff(u,"HTFocus")) && (heavy==null || HTP(u,c_unitPropLife)>HTP(heavy,c_unitPropLife))) {heavy=u;}
+        if (HTP(u,c_unitPropEnergyMax)>0.0 && HTClose(u,p,8.0)) {
+            caster=u;magic+=1;
+            if (HTP(u,c_unitPropEnergy)>=50.0 && !HTMatch(u,"Heroic;-")) {drain=u;}
+        }
+    }
+    for (i=HTSize(own);i>0;i-=1) {
+        u=UnitGroupUnit(own,i);
+        if (u!=h && HTClose(u,p,6.0)) {
+            army+=1;
+            if (HTBuff(u,"HTRecent") && (k || HTLife(u)!="")) {hurt+=1;ally=u;}
+        }
+        if (!k) {
+            if (APRG_SH_BiomassCapacity(u)>0) {
+                if (HTP(u,c_unitPropLifePercent)<55.0 && HTClose(u,p,7.0) && (repair==null || HTP(u,c_unitPropLifeMax)>HTP(repair,c_unitPropLifeMax))) {repair=u;}
+                if (HTBuff(u,"HTRecent") && !HTBuff(u,htBio)) {receiver=u;}
+            }
+            life=HTLife(u);
+            if (life!="") {
+                if (HTStrain(u)!="" && UnitBehaviorDuration(u,life)<5.0) {sick=u;}
+                if (HTStrain(u)=="" && !HTBuff(u,"SpireExperiment_SEPlagueCooldown")) {host=u;}
+            }
+        }
+    }
+    if (k) {
+        if (HTP(h,c_unitPropLifePercent)<55.0 && HTBuff(h,"HTRecent") && HTOrder(h,17,null,null)) {return;}
+        if ((hurt>=3 || HTP(h,c_unitPropLifePercent)<45.0) && HTOrder(h,9,null,null)) {return;}
+        if (hurt>=3 && HTOrder(h,20,null,null)) {return;}
+        if (drain!=null && HTOrder(h,18,drain,null)) {return;}
+        if (magic>=2 && HTOrder(h,21,null,UnitGetPosition(caster))) {return;}
+        if (htImpact!=null && htNext[22]>htClock && HTClose(h,htImpact,8.0) && HTOrder(h,22,null,htImpact)) {htImpact=null;return;}
+        if (air>=2 && HTSize(UnitGroupFilter(null,c_playerAny,HTNear(UnitGetPosition(plane),2.5,true),UnitFilterStr("Air;-"),0))>=2 && HTOrder(h,19,null,UnitGetPosition(plane))) {return;}
+        if (heavy!=null && !HTBuff(heavy,"HTMark") && HTOrder(h,16,heavy,null)) {return;}
+        if (close>=2 && HTOrder(h,15,nearest,null)) {return;}
+        if (close>=3 && HTOrder(h,8,null,UnitGetPosition(nearest))) {return;}
+        if (foes>0 && army>=4 && HTOrder(h,10,null,p)) {return;}
+        if (foes>0 && HTP(nearest,c_unitPropLife)>=90.0 && HTOrder(h,7,nearest,null)) {return;}
+        if (foes>=4 && HTOrder(h,12,null,null)) {return;}
+        if (close>=2 && HTMatch(nearest,"Ground;-") && HTClose(nearest,p,6.0)) {HTOrder(h,11,null,UnitGetPosition(nearest));}
+    }
+    else {
+        if (repair!=null && HTOrder(h,15,repair,null)) {return;}
+        if (HTAlive(htRecent) && HTClose(htRecent,p,8.0) && HTBuff(htRecent,"HTRecent") && HTSize(HTNear(p,8.0,true))==0 && HTOrder(h,16,null,UnitGetPosition(htRecent))) {return;}
+        if (hurt>=4 && HTOrder(h,21,null,UnitGetPosition(ally))) {return;}
+        if (htDeaths>=3 && htClock-htDied[htDeaths%3]<=8 && HTOrder(h,18,null,p)) {return;}
+        if (sick!=null && HTOrder(h,22,sick,null)) {return;}
+        if (receiver!=null && HTDonor(receiver)!=null && HTOrder(h,17,receiver,null)) {return;}
+        if (air>=2 && HTOrder(h,20,null,UnitGetPosition(plane))) {return;}
+        if (heavy!=null && HTOrder(h,19,heavy,null)) {return;}
+        if (hurt>=2 && HTOrder(h,7,null,UnitGetPosition(ally))) {return;}
+        if (foes<1) {return;}
+        if (host!=null && HTOrder(h,6,host,null)) {return;}
+        if (nearest!=null && HTOrder(h,8,nearest,null)) {return;}
+        if (close>=3 && HTOrder(h,12,null,UnitGetPosition(nearest))) {return;}
+        if (army>=2 && HTOrder(h,11,nearest,null)) {return;}
+        if (close>0 && !HTMatch(nearest,"Heroic;-") && HTOrder(h,9,nearest,null)) {return;}
+        HTOrder(h,10,null,UnitGetPosition(nearest));
+    }
+}
+
+int htChain;
+int htEnergy;
+int htCrit;
+int htFirst;
+int htMarkDmg;
+bool htCombo;
+unit htTarget;
+unit htA;
+unit htB;
+int htFocus;
+bool HTDamage(bool testConds,bool runActions) {
+    unit h=htLeader;
+    unit u=EventUnit();
+    unit a=EventUnitDamageSourceUnit();
+    unitgroup g;
+    int i;
+    if (!runActions || htDealing || !HTAlive(h) || !HTAlive(a)) {return true;}
+    if (UnitGetOwner(u)==htPlayer && HTClose(u,UnitGetPosition(h),10.0)) {
+        htRecent=u;
+        HTGive(u,"HTRecent");
+        if (htHero==1 && htHas[25] && u==h && EventUnitDamageAmount()>50.0 && htClock>=htNext[25]) {HTGive(h,"HTReflect");htNext[25]=htClock+24;}
+    }
+    if (UnitGetOwner(a)!=htPlayer || !HTMatch(u,"Enemy;-")) {return true;}
+    if (htHero==2) {
+        if (htHas[17] && HTClose(a,UnitGetPosition(h),8.0)) {HTGive(a,"HTRecent");}
+        if (htHas[19] && HTClose(u,UnitGetPosition(h),9.0)) {
+            if (htTarget!=u || htClock>htFocus) {htTarget=u;htFocus=htClock+4;htA=a;htB=null;}
+            else if (a!=htA && a!=htB) {
+                if (htB==null) {htB=a;} else {HTGive(u,"HTFocus");}
+            }
+        }
+        return true;
+    }
+    if (htHas[16] && HTBuff(u,"HTMark") && HTClose(a,UnitGetPosition(h),8.0) && htMarkDmg<10) {htMarkDmg+=1;HTHit(h,u,4);}
+    if (a!=h) {return true;}
+    if (htCrit>htClock) {
+        htCrit=0;
+        UnitBehaviorRemove(h,"HTPounce",1);
+    }
+    if (htEnergy>htClock && htClock>=htNext[24]) {htEnergy=0;htNext[24]=htClock+12;HTAdd(h,c_unitPropEnergy,8.0);}
+    if (htHas[27] && htClock>=htNext[27]) {
+        g=HTNear(UnitGetPosition(u),4.0,true);UnitGroupRemove(g,u);
+        if (HTSize(g)>0) {htNext[27]=htClock+12;HTHit(h,UnitGroupNearestUnit(g,UnitGetPosition(u)),30);}
+    }
+    return true;
+}
+bool HTSpellDamage(bool testConds,bool runActions) {
+    if (runActions && htFirst>htClock && EventUnitDamageSourceUnit()==htLeader && HTMatch(EventUnit(),"Enemy;-")) {
+        UnitGroupAdd(htVictims,EventUnit());
+        if (HTSize(htVictims)>=3) {htImpact=UnitGetPosition(EventUnit());htFirst=0;htNext[22]=htClock+4;}
+    }
+    return true;
+}
+bool HTDeath(bool testConds,bool runActions) {
+    unit u=EventUnit();
+    unitgroup g;
+    unit v;
+    unit best;
+    int i;
+    point p;
+    if (!runActions || UnitGetOwner(u)!=htPlayer) {return true;}
+    if (u==htShell || (htShell!=null && u==htLeader)) {
+        libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,"HTRewindFree",0);
+        if (HTAlive(htLeader) && u!=htLeader) {UnitAbilityAddCooldown(htLeader,"HTK14","HTK14",69.0);}
+        if (u==htShell) {htShell=null;}
+    }
+    if (u==htLeader) {
+        htDead=true;
+        if (HTAlive(htShell)) {UnitRemove(htShell);}
+        htShell=null;return true;
+    }
+    if (htHero!=2 || !HTAlive(htLeader) || !HTClose(u,UnitGetPosition(htLeader),6.0) || HTLife(u)=="") {return true;}
+    htDied[htDeaths%3]=htClock;htDeaths+=1;
+    if (!htHas[26] || htNext[26]>htClock || HTBuff(u,"HTTroop") || EventUnitDamageSourceUnit()==null || !HTMatch(EventUnitDamageSourceUnit(),"Enemy;-")) {return true;}
+    p=UnitGetPosition(u);
+    g=HTNear(p,6.0,false);
+    for (i=HTSize(g);i>0;i-=1) {
+        v=UnitGroupUnit(g,i);
+        if (APRG_SH_BiomassCapacity(v)>UnitBehaviorCount(v,htBio) && (best==null || DistanceBetweenPoints(UnitGetPosition(v),p)<DistanceBetweenPoints(UnitGetPosition(best),p))) {best=v;}
+    }
+    if (best!=null) {HTGive(best,htBio);htNext[26]=htClock+20;}
+    return true;
+}
+void HTArmy(point p,unitgroup g) {
+    int i;
+    unit u;
+    bool civ=false;
+    bool marine=false;
+    string b;
+    string t;
+    point rally=g_aprgSHRallyPoint[htPlayer];
+    if (htHas[27]) {
+        for (i=HTSize(g);i>0;i-=1) {
+            u=UnitGroupUnit(g,i);
+            if (HTClose(u,p,6.0)) {
+                if (HTBuff(u,"SpireGraftCivilianTimedLife") || (HTBuff(u,"AP_SH_InfestedCivilianTimedLife") && UnitGetType(u)!="AP_SH_StukovCivilian")) {civ=true;}
+                if (HTBuff(u,"SpireGraftMarineTimedLife") || (HTBuff(u,"AP_SH_InfestedMarineTimedLife") && UnitGetType(u)!="AP_SH_InfestedMarineStukov")) {marine=true;}
+            }
+        }
+    }
+    if (htUntil>htClock) {
+        g=HTNear(htCover,3.0,false);
+        for (i=HTSize(g);i>0;i-=1) {HTGive(UnitGroupUnit(g,i),"HTCover");}
+    }
+    if (htClock%2==1) {return;}
+    if (!htHas[23] && !htHas[25] && !htHas[27] && !htHas[28]) {return;}
+    if (htHas[28]) {
+        g=UnitGroup(null,htPlayer,RegionPlayableMap(),UnitFilterStr("Structure;Dead,Hidden,UnderConstruction"),0);
+        for (i=HTSize(g);i>0;i-=1) {
+            u=UnitGroupUnit(g,i);t=UnitGetType(u);
+            if (t=="AP_SH_SIBarracks" || t=="AP_SH_SIFactory" || t=="AP_SH_SIStarport" || t=="AP_SH_SICivilianStructure") {
+                if (htHas[28]) {UnitGroupAdd(htBuildings,u);}
+            }
+        }
+    }
+    g=UnitGroup(null,htPlayer,RegionPlayableMap(),UnitFilterStr("Ground;Dead,Hidden,Structure,Missile"),0);
+    for (i=HTSize(g);i>0;i-=1) {
+        u=UnitGroupUnit(g,i);
+        b=HTLife(u);
+        if (b!="") {
+            if (htHas[23] && b!="HTTroop" && UnitBehaviorDuration(u,b)<=8.0) {HTGive(u,"HTRush");}
+            if (civ && marine && HTClose(u,p,6.0) && UnitGetType(u)!="AP_SH_StukovCivilian" && UnitGetType(u)!="AP_SH_InfestedMarineStukov") {HTGive(u,"HTPair");}
+            if (htHas[28] && HTSize(htBuildings)>0 && HTClose(u,UnitGetPosition(UnitGroupNearestUnit(htBuildings,UnitGetPosition(u))),5.0)) {HTAdd(u,c_unitPropLife,2.0);}
+            if (htHas[25] && rally!=null && !HTClose(u,rally,8.0) && APRG_SH_IsHordeUnit(u) && !HTBuff(u,"HTRecent") && HTSize(HTNear(UnitGetPosition(u),5.0,true))==0) {HTGive(u,"HTMarch");}
+        }
+    }
+    htBuildings=UnitGroupEmpty();
+}
+bool HTTick(bool testConds,bool runActions) {
+    unit h;
+    unitgroup g;
+    point p;
+    int i;
+    if (!runActions) {return true;}
+    htClock+=1;
+    if (htClock%2==0) {htMarkDmg=0;}
+    h=htLeader;
+    if (!HTAlive(h)) {
+        if (htHero==2) {h=APRG_StukovFindHero(htPlayer);}
+        else {
+            h=lib15EF4C78_gf_AP_Player_getKerriganUnit(htPlayer);
+            if (!HTAlive(h)) {h=UnitGroupUnit(UnitGroup("AP_K5Kerrigan",htPlayer,RegionPlayableMap(),UnitFilterStr("-;Dead"),1),1);}
+        }
+    }
+    if (!HTAlive(h) || UnitGetOwner(h)!=htPlayer) {return true;}
+    htLeader=h;
+    if (htDead && htHas[28] && htHero==1) {HTGive(h,"HTSprint");HTGive(h,"HTRebirth");}
+    htDead=false;
+    p=UnitGetPosition(h);g=HTNear(p,8.0,false);
+    if (htHero==2) {HTArmy(p,g);}
+    else if (htHas[26] && htClock%2==0) {
+        for (i=HTSize(g);i>0;i-=1) {
+            if (HTBuff(UnitGroupUnit(g,i),"HTChild") && HTClose(UnitGroupUnit(g,i),p,7.0)) {HTGive(UnitGroupUnit(g,i),"HTGuard");}
+        }
+    }
+    HTThink(h,p,g);
+    return true;
+}
+
+bool HTCast(bool testConds,bool runActions) {
+    unit h=EventUnit();
+    unit v;
+    point p;
+    int id;
+    string a;
+    bool manual;
+    bool boost=false;
+    int j;
+    string debuff;
+    if (!runActions || UnitGetOwner(h)!=htPlayer) {return true;}
+    a=AbilityCommandGetAbility(EventUnitAbility());
+    if (htHero==2 && htHas[29] && StringFind(a,"LiftOff",true)>0 && !HTBuff(h,"HTCreepLock")) {
+        HTGive(h,"HTCreepLock");
+        UnitCreate(1,"HTCreepSource",c_unitCreateIgnorePlacement,htPlayer,UnitGetPosition(h),0.0);
+        return true;
+    }
+    if (h!=htLeader && ((htHero==1 && UnitGetType(h)!="AP_K5Kerrigan") || (htHero==2 && UnitGetType(h)!="AP_InfestedStukov"))) {return true;}
+    htLeader=h;
+    for (id=1;id<=22;id+=1) {if (htCmd[id]==a) {break;}}
+    if (id>22 || !htHas[id]) {return true;}
+    v=EventUnitTargetUnit();
+    p=EventUnitTargetPoint();
+    if (p==null && v!=null) {p=UnitGetPosition(v);}
+    if (p==null) {p=UnitGetPosition(h);}
+    manual=htOrdered!=id || htClock>htPending;
+    htOrdered=0;
+    if (htHero==1) {
+        if (id<=2 && htHas[23]) {htCrit=htClock+8;HTGive(h,"HTPounce");}
+        if (manual && !(id==14 && HTAlive(htShell))) {
+            if (htHas[24]) {htEnergy=htClock+8;}
+            if (htHas[22] && id!=22) {htVictims=UnitGroupEmpty();htFirst=htClock+4;}
+            if (htHas[29] && HTSize(UnitGroup(null,htPlayer,RegionCircle(UnitGetPosition(h),6.0),UnitFilterStr("-;Dead,Hidden,Missile,Structure,Summoned"),7))>=7) {
+                HTAdd(h,c_unitPropEnergy,htCost[id]*0.1);
+            }
+            if (htHas[30] && (id<3 || id>6)) {
+                if (htLast!=0 && htLast!=id && htClock-htLastAt<=16 && htNext[30]<=htClock) {htCombo=true;htNext[30]=htClock+30;}
+                htLastAt=htClock;htLast=id;
+            }
+        }
+        else if (htCombo && (id==15 || id==19 || id==22)) {htCombo=false;boost=true;}
+        if (id>=13) {HTKCast(id,h,v,p,boost);}
+    }
+    else {
+        if (id>=13) {HTSCast(id,h,v,p);}
+        if (id==6 && v!=null && htHas[24] && htNext[24]<=htClock) {
+            for (j=1;j<=UnitBehaviorCountAll(v);j+=1) {
+                debuff=UnitBehaviorGet(v,j);
+                if (debuff=="HTSlow" || debuff=="HTQuarantine" || debuff=="FungalGrowth" || debuff=="AP_FungalGrowth" || debuff=="MarauderSlow" || debuff=="AP_MarauderSlow" || debuff=="TimeWarpProduction") {
+                    UnitBehaviorRemove(v,debuff,1);htNext[24]=htClock+24;break;
+                }
+            }
+        }
+    }
+    return true;
+}
+bool HTMemory(bool testConds,bool runActions) {
+    unit u=EventUnit();
+    string b;
+    if (!runActions || !HTAlive(u) || UnitGetOwner(u)!=htPlayer) {return true;}
+    if (TechTreeUpgradeCount(htPlayer,"SpireExperiment_SEStukovPlagueOfDisease",c_techCountCompleteOnly)>0) {b=htPlague+"Disease";}
+    else if (TechTreeUpgradeCount(htPlayer,"SpireExperiment_SEStukovPlagueOfFrenzy",c_techCountCompleteOnly)>0) {b=htPlague+"Frenzy";}
+    else {b=htPlague+"Mutation";}
+    HTGive(u,b);UnitBehaviorSetDurationRemaining(u,b,12.0);
+    return true;
+}
+bool HTBorn(bool testConds,bool runActions) {
+    if (runActions && EventUnit()==htLeader && HTAlive(EventUnitCreatedUnit())) {HTGive(EventUnitCreatedUnit(),"HTChild");}
+    return true;
+}
+void HTStart() {
+    int i;
+    trigger t=TriggerCreate("HTCast");
+    htBuildings=UnitGroupEmpty();
+    for (i=1;i<=22;i+=1) {
+        if (htHas[i]) {TriggerAddEventUnitAbility(t,null,AbilityCommand(htCmd[i],0),c_unitAbilStageExecute,false);}
+    }
+    if (htHero==2 && htHas[29]) {
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SIBarracksLiftOff",0),c_unitAbilStageComplete,false);
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SICivilianStructureLiftOff",0),c_unitAbilStageComplete,false);
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SICommandCenterLiftOff",0),c_unitAbilStageComplete,false);
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SIFactoryLiftOff",0),c_unitAbilStageComplete,false);
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SIMissileTurretLiftOff",0),c_unitAbilStageComplete,false);
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SH_SIStarportLiftOff",0),c_unitAbilStageComplete,false);
+    }
+    if (htHero==2 && htHas[30]) {
+        t=TriggerCreate("HTMemory");
+        TriggerAddEventUnitBehaviorChange(t,null,"SpireExperiment_PrimalForm",c_unitBehaviorChangeDestroy);
+        TriggerAddEventUnitBehaviorChange(t,null,"SpireExperiment_Aspl@BuffSpiritLink",c_unitBehaviorChangeDestroy);
+    }
+    if (htHero==1 && htHas[26]) {t=TriggerCreate("HTBorn");TriggerAddEventUnitCreated(t,null,"","");}
+    t=TriggerCreate("HTDamage");
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeMelee,c_unitDamageEither,null);
+    TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeRanged,c_unitDamageEither,null);
+    if (htHero==1 && htHas[22]) {
+        t=TriggerCreate("HTSpellDamage");
+        TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSpell,c_unitDamageEither,null);
+        TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeSplash,c_unitDamageEither,null);
+    }
+    t=TriggerCreate("HTDeath");TriggerAddEventUnitDied(t,null);
+    t=TriggerCreate("HTTick");TriggerAddEventTimePeriodic(t,0.5,c_timeGame);
+}
+
+bool HTReceive(bool testConds, bool runActions) {
+    string msg = EventChatMessage(false);
+    string encoded = StringWord(msg,4);
+    int hero = StringToInt(StringWord(msg,2));
+    int i;
+    string prefix = "HTK";
+    if (!runActions || htHero != 0 || EventPlayer()!=APRG_GetPrimaryPlayer() || StringWord(msg,1)!="?SpireHeroes" || StringLength(encoded)!=39 || (hero!=1 && hero!=2)) {return true;}
+    if (hero==2) {prefix="HTS";}
+    htHero=hero;
+    htPlayer=EventPlayer();
+    htReserve=MaxI(0,MinI(50,StringToInt(StringWord(msg,3))));
+    HTConfigure();
+    libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Mode",1);
+    for (i=1;i<=39;i+=1) {
+        if (StringSub(encoded,i,i)=="1") {
+            if (i>=31) {
+                libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Base"+IntToString(i),1);
+            } else {
+                htHas[i]=true;
+                libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+IntToString(i)+"Ready",1);
+            }
+        }
+    }
+    HTStart();
+    return true;
+}
+void HTInit() {
+    trigger t=TriggerCreate("HTReceive");
+    TriggerAddEventChatMessage(t,c_playerAny,"?SpireHeroes",false);
+}

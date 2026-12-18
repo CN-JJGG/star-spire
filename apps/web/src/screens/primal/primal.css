@@ -1,796 +1,209 @@
-/*
- * 原始进化腔：整屏是一具活体 —— 骨肋、囊膜、菌毯血管、黏液、DNA 梯。
- * 只用 styles/commander.css 的 --ck-* 令牌与 ck-* 类；这里不写颜色字面量。
- * 动效（呼吸 / 脉动 / 流动 / 滴落）都走 CSS 动画，系统「减少动态效果」时由 commander.css 的总闸关掉。
- */
-
+/* 原始进化腔单独使用低饱和配色，保留公共控件的状态和品质色。 */
+.ck-screen[data-screen="primal"] {
+  --ck-accent: #95d8ab;
+  --ck-accent-rgb: 149,216,171;
+  --ck-ok: #8dd6b5;
+  --ck-fg: #e4eeeb;
+  --ck-fg-dim: #afc3c2;
+  --ck-fg-mute: #91a8a7;
+  --pm-line: #2b4044;
+  --pm-panel: #101d23;
+  background: #091318;
+}
 .pm-root {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 8px 16px 12px;
+  flex:1; min-height:0; display:flex; flex-direction:column; gap:12px;
+  padding:10px 18px; container-type:inline-size; color:var(--ck-fg);
+  font-size:var(--ss-type-detail); line-height:1.45;
 }
-
-.pm-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+.pm-root :is(.ck-card,.ck-chip,.ck-icon,.ck-btn,.ck-wallet) {
+  border-radius:5px; clip-path:none; box-shadow:none; text-shadow:none;
 }
-
+.pm-root .ck-chip { border:0; background:#203037; padding:3px 7px; letter-spacing:normal; }
+.pm-root .ck-card { background:#15252b; border:1px solid var(--pm-line); }
+.pm-root .ck-wallet {background:none; border:0; padding:0;}
+.pm-header,.pm-balances,.pm-topbar,.pm-pods-head,.pm-sac-head,.pm-sac-tools,
+.pm-bone-bar,.pm-bone-head,.pm-detail,.pm-actions,.pm-heart,.pm-context,.pm-search {
+  display:flex; align-items:center; gap:10px;
+}
+.pm-header {gap:24px; padding:4px 0 12px; border-bottom:1px solid var(--pm-line);flex-wrap:wrap;}
+.pm-header h1 {font-size:clamp(19px,1.6vw,26px);letter-spacing:.04em;margin:0;}
+.pm-balances {margin-left:auto;gap:24px;}
+.pm-capacity { display:grid;grid-template-columns:auto minmax(114px,auto); align-items:center;gap:4px 8px; }
+.pm-capacity .ck-meter {grid-column:1/-1;}
+.pm-topbar,.pm-sac-head,.pm-sac-tools,.pm-bone-bar,.pm-actions,.pm-bone-head {flex-wrap:wrap;}
 .pm-stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 216px minmax(0, 1fr) 436px;
+  flex:1; min-height:0; display:grid; gap:12px;
+  grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr) clamp(405px,38%,600px);
 }
-.pm-stage[data-compact="true"],
-.pm-stage[data-market="true"] {
-  grid-template-columns: minmax(0, 1fr);
+.pm-stage[data-roster="true"] { grid-template-columns:clamp(212px,16%,290px) minmax(0,1fr) clamp(430px,36%,600px); }
+.pm-stage:is([data-compact="true"],[data-market="true"]) {grid-template-columns:minmax(0,1fr);}
+.pm-stage > * {min-width:0;min-height:0;}
+.pm-pods,.pm-sac,.pm-sac-vessel,.pm-helix,.pm-market,.pm-helix-scroll,.pm-module {
+  display:flex; flex-direction:column; min-height:0; min-width:0;
 }
-
-/* ───── 腔顶黏液 ───── */
-.pm-drips {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -2px;
-  height: 22px;
-  z-index: 3;
-  pointer-events: none;
+.pm-pods,.pm-sac-vessel,.pm-helix,.pm-bone,.pm-market {
+  border:1px solid var(--pm-line); border-radius:9px; background:var(--pm-panel);overflow:hidden;
 }
-.pm-drip {
-  fill: rgba(var(--ck-accent-rgb), 0.3);
-  transform-origin: 50% 0;
-  transform-box: fill-box;
-  animation: pm-drip 7s ease-in-out infinite;
-  animation-delay: calc(var(--pm-i, 0) * -1.3s);
+.pm-pods-head,.pm-sac-head {padding:10px 14px; border-bottom:1px solid var(--pm-line); min-height:48px;}
+.pm-pods-list,.pm-bone,.pm-helix-scroll {overflow:auto; scrollbar-width:thin; scrollbar-color:#425a5d transparent;overscroll-behavior:contain;}
+.pm-pods-list {padding:0 8px 10px;}
+.pm-pod-group,.pm-pod-sub,.pm-zone-label,.pm-context,.pm-hint,.pm-heart,.pm-slot-label,.pm-cost,.pm-dna-count {
+  color:var(--ck-fg-dim); font-size:var(--ss-type-compact);
 }
-@keyframes pm-drip {
-  0%, 100% { transform: scaleY(0.55); }
-  50% { transform: scaleY(1.3); }
-}
-
-/* ───── 左翼：孢子囊挂在一条血管上 ───── */
-.pm-pods {
-  position: relative;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.pm-pods-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pm-pod-vein {
-  position: absolute;
-  left: 6px;
-  top: 40px;
-  bottom: 6px;
-  width: 22px;
-  pointer-events: none;
-}
-.pm-vein-path {
-  fill: none;
-  stroke: rgba(var(--ck-accent-rgb), 0.95);
-  stroke-width: 3;
-  stroke-dasharray: 5 9;
-  vector-effect: non-scaling-stroke;
-  animation: pm-flow 5s linear infinite;
-}
-@keyframes pm-flow {
-  to { stroke-dashoffset: -28; }
-}
-.pm-pods-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 2px 4px 6px 26px;
-}
-.pm-pod-group {
-  margin-left: 4px;
-  font-size: var(--ss-type-compact);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--ck-fg-mute);
-}
+.pm-pod-group {padding:13px 8px 5px;color:var(--ck-fg-mute);font-weight:600;}
 .pm-pod {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  margin-bottom: 6px;
-  padding: 8px 12px 8px 10px;
-  border: 1px solid rgba(var(--ck-accent-rgb), 0.3);
-  /* 囊：不是一个矩形，是一颗被膜包着的孢子 */
-  border-radius: 26px 14px 24px 16px / 18px 26px 14px 24px;
-  background: radial-gradient(85% 95% at 28% 28%, rgba(var(--ck-accent-rgb), 0.16), var(--ck-surface) 72%);
-  color: var(--ck-fg);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 200ms var(--ck-ease), border-color 160ms var(--ck-ease), box-shadow 200ms var(--ck-ease);
-}
-.pm-pod::before {
-  /* 囊柄：把这一颗挂在血管上 */
-  content: "";
-  position: absolute;
-  left: -15px;
-  top: 50%;
-  width: 14px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(var(--ck-accent-rgb), 0.8);
-}
-.pm-pod:hover {
-  border-color: rgba(var(--ck-accent-rgb), 0.75);
-  transform: translateX(4px) scale(1.02);
-}
-.pm-pod[aria-current="true"] {
-  border-color: var(--ck-accent);
-  /* 选中：外面再裹一层膜 */
-  box-shadow: 0 0 0 3px rgba(var(--ck-accent-rgb), 0.22), 0 0 0 1px rgba(var(--ck-accent-rgb), 0.5), 0 0 30px rgba(var(--ck-accent-rgb), 0.4);
-}
-.pm-pod[data-locked="true"] {
-  color: var(--ck-fg-mute);
-  opacity: 0.72;
-}
-.pm-pod-icon {
-  position: relative;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
-.pm-pod-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.pm-pod-name {
-  font-size: var(--ss-type-detail);
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pm-pod[aria-current="true"] .pm-pod-name {
-  color: var(--ck-accent);
-}
-.pm-pod-sub {
-  font-size: var(--ss-type-compact);
-  color: var(--ck-fg-mute);
-}
-.pm-pod[data-locked="false"] .pm-pod-sub {
-  color: var(--ck-ok);
-}
-
-/* ───── 中央：培养囊 ───── */
-.pm-sac {
-  position: relative;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.pm-sac-vessel {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 3px solid rgba(var(--ck-accent-rgb), 0.5);
-  outline: 1px solid rgba(var(--ck-accent-rgb), 0.22);
-  outline-offset: -9px;
-  border-radius: 42px 26px 46px 30px / 30px 46px 26px 42px;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.2), rgba(6, 13, 21, 0.74) 62%);
-  animation: pm-breathe 6s ease-in-out infinite alternate;
-}
-@keyframes pm-breathe {
-  from { box-shadow: inset 0 0 60px rgba(var(--ck-accent-rgb), 0.14), 0 0 26px rgba(var(--ck-accent-rgb), 0.1); }
-  to { box-shadow: inset 0 0 110px rgba(var(--ck-accent-rgb), 0.28), 0 0 64px rgba(var(--ck-accent-rgb), 0.22); }
-}
-.pm-sac-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 22px 6px;
-}
-.pm-sac-name {
-  font-size: var(--ss-type-panel);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ck-fg);
-  text-shadow: 0 0 26px rgba(var(--ck-accent-rgb), 0.5);
-}
-.pm-sac-view {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: 0 16px;
-  overflow: hidden;
-  border-radius: 30px 20px 34px 22px / 22px 34px 20px 30px;
-  background: var(--ck-bg);
-}
-.pm-sac-view::after {
-  /* 培养液：观察窗内一圈内发光 */
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 90px rgba(var(--ck-accent-rgb), 0.34);
-}
-/* 骨肋与血管：画在标本上面两侧，不挡中间 */
-.pm-ribs,
-.pm-veins {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
-}
-.pm-rib {
-  fill: var(--ck-fg);
-  opacity: 0.13;
-}
-.pm-rib-knob {
-  fill: var(--ck-fg);
-  opacity: 0.22;
-}
-.pm-vein-base {
-  fill: none;
-  stroke: rgba(var(--ck-accent-rgb), 0.3);
-  stroke-width: 2.5;
-  vector-effect: non-scaling-stroke;
-}
-.pm-vein {
-  fill: none;
-  stroke: rgba(var(--ck-accent-rgb), 0.9);
-  stroke-width: 2.5;
-  stroke-dasharray: 10 22;
-  vector-effect: non-scaling-stroke;
-  animation: pm-flow 6s linear infinite;
-}
-.pm-sac-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 18px 14px;
-}
-
-/* 核心谱系：一块被啃过的骨板 */
-.pm-bone {
-  position: relative;
-  min-width: 0;
-  padding: 12px 18px;
-  border: 1px solid var(--ck-line-strong);
-  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.09), rgba(8, 16, 25, 0.8) 44%);
-  clip-path: polygon(0 8px, 10px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 8px), calc(100% - 10px) 100%, 16px 100%, 0 calc(100% - 16px));
-}
-.pm-bone-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.pm-bone-name {
-  font-size: var(--ss-type-emphasis);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ck-accent);
-}
-.pm-bone-desc {
-  display: block;
-  margin-top: 4px;
-  font-size: var(--ss-type-detail);
-  line-height: 1.5;
-  color: var(--ck-fg-dim);
-}
-.pm-bone-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 7px;
-}
-.pm-bone-bar > .ck-meter {
-  flex: 1;
-}
-.pm-bone-costs {
-  display: flex;
-  flex-shrink: 0;
-}
-.pm-bone-traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
-}
-.pm-bone-bonus {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--ss-type-detail);
-  line-height: 1.5;
-  color: var(--ck-fg-dim);
-}
-.pm-bone-key {
-  font-size: var(--ss-type-compact);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ck-ok);
-}
-
-/* ───── 右翼：基因工坊（螺旋） ───── */
-.pm-helix {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid rgba(var(--ck-accent-rgb), 0.3);
-  border-radius: 24px 14px 26px 16px / 16px 26px 14px 24px;
-  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.09), rgba(6, 13, 21, 0.74) 38%);
-}
-.pm-helix-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 12px 10px;
-}
-.pm-hint {
-  font-size: var(--ss-type-detail);
-  line-height: 1.5;
-  color: var(--ck-fg-dim);
-}
-
-/* 器官槽位：一排骨槽 */
-.pm-socket-zone {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.pm-zone-label {
-  width: 34px;
-  flex-shrink: 0;
-  margin-top: 16px;
-  font-size: var(--ss-type-compact);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ck-fg-mute);
-}
-.pm-socket-zone[data-zone="internal"] .pm-zone-label {
-  color: var(--ck-ok);
-}
-.pm-socket-zone[data-zone="external"] .pm-zone-label {
-  color: var(--ck-accent);
-}
-.pm-sockets {
-  flex: 1;
-  min-width: 0;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 46px);
-  gap: 10px 10px;
-  padding: 12px 14px;
-  border: 1px dashed rgba(var(--ck-accent-rgb), 0.32);
-  border-radius: 18px 10px 20px 12px / 12px 20px 10px 18px;
-  background: rgba(var(--ck-accent-rgb), 0.05);
-}
-
-/* 双螺旋：两股序列 + 每列一根横档，格子就坐在横档上 */
-.pm-dna {
-  position: relative;
-  width: 306px;
-  margin: 0 auto;
-  padding: 6px 0;
-}
-.pm-dna-svg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 44px;
-  right: 0;
-  width: auto;
-  height: 100%;
-  pointer-events: none;
-}
-.pm-strand-base {
-  fill: none;
-  stroke: rgba(var(--ck-accent-rgb), 0.32);
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-}
-.pm-strand {
-  fill: none;
-  stroke: rgba(var(--ck-accent-rgb), 0.95);
-  stroke-width: 3;
-  stroke-dasharray: 9 20;
-  vector-effect: non-scaling-stroke;
-  animation: pm-flow 4s linear infinite;
-}
-.pm-strand-b {
-  animation-direction: reverse;
-}
-.pm-rung {
-  fill: none;
-  stroke: var(--ck-fg);
-  stroke-width: 5;
-  stroke-linecap: round;
-  opacity: 0.42;
-  vector-effect: non-scaling-stroke;
-}
-.pm-dna-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, 46px);
-  gap: 14px 8px;
-  justify-content: start;
-}
-.pm-dna-line {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 8px 0;
-}
-.pm-dna-label {
-  width: 34px;
-  flex-shrink: 0;
-  margin-top: 12px;
-  font-size: var(--ss-type-detail);
-  font-weight: 700;
-  color: var(--ck-ok);
-}
-.pm-dna-label[data-expr="recessive"] {
-  color: var(--ck-accent);
-}
-.pm-dna-count {
-  display: block;
-  font-size: var(--ss-type-compact);
-  font-weight: 400;
-  color: var(--ck-fg-mute);
-}
-
-.pm-detail {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.pm-detail-text {
-  flex: 1;
-  min-width: 0;
-}
-.pm-detail-title {
-  display: block;
-  font-size: var(--ss-type-body);
-  font-weight: 700;
-  color: var(--ck-accent);
-}
-.pm-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.pm-cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-right: 10px;
-  font-size: var(--ss-type-detail);
-  color: var(--ck-fg-dim);
-}
-.pm-module {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 92px;
-  padding: 9px 11px;
-}
-.pm-module-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.pm-module-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.pm-module-costs {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-.pm-module-buttons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-/* ───── 基因格：一颗被膜包着的细胞 ───── */
-.pm-cell {
-  position: relative;
-  display: inline-block;
-  width: 46px;
-  height: 46px;
-  animation: pm-grow 280ms var(--ck-ease) both;
-}
-@keyframes pm-grow {
-  from { transform: scale(0.55); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-.pm-cell::before {
-  /* 细胞膜的辉光：悬停 / 选中时亮起来 */
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(var(--ck-accent-rgb), 0.32), transparent);
-  opacity: 0;
-  transition: opacity 160ms var(--ck-ease);
-}
-.pm-cell:hover::before,
-.pm-cell[data-on="true"]::before {
-  opacity: 1;
-}
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left; font:inherit;
+  padding:8px; background:transparent; color:inherit; border:1px solid transparent; border-radius:6px; cursor:pointer;
+}
+.pm-pod:hover,.pm-cell-btn:hover {background:#1c3036;}
+.pm-pod[aria-current="true"] {background:#1c3734; border-color:#416c5d;color:var(--ck-accent);}
+.pm-pod[data-locked="true"] {color:var(--ck-fg-dim);}
+.pm-pod-icon {position:relative;flex:none;}
+.pm-pod-text,.pm-detail-text {display:grid;gap:2px;min-width:0;}
+.pm-pod-name,.pm-detail-title,.pm-bone-name {font-weight:650;}
+.pm-sac {gap:12px;}
+.pm-sac-vessel {flex:1;}
+.pm-sac-name {font-weight:700;font-size:var(--ss-type-panel);}
+.pm-sac-view {position:relative;flex:1;min-height:0;overflow:hidden;background:#081116;}
+.pm-sac-tools {padding:9px 12px; gap:6px;border-top:1px solid var(--pm-line);max-height:30%;overflow:auto;}
+.pm-bone {padding:12px 16px;max-height:35%;flex:none;}
+.pm-bone-main {display:grid;gap:7px;}
+.pm-bone-desc,.pm-bone-key,.pm-hint {color:var(--ck-fg-dim);}
+.pm-bone-bar .ck-meter {flex:1;min-width:80px;}
+.pm-bone-costs,.pm-bone-traits,.pm-module-title,.pm-module-costs,.pm-module-buttons {display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.pm-helix-scroll {padding:14px;gap:12px;flex:1;}
+.pm-helix-scroll > * {flex-shrink:0;}
+.pm-socket-zone,.pm-dna-line {display:flex;align-items:flex-start;gap:10px;}
+.pm-zone-label,.pm-dna-label {width:38px;flex:none;padding-top:10px;font-weight:600;}
+.pm-sockets {flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(71px,1fr));gap:9px 8px;}
+.pm-slot-label {display:grid;justify-items:center;gap:4px;text-align:center;}
+.pm-slot-label[data-active="true"],.pm-context strong,.pm-dna-count {color:var(--ck-accent);}
+.pm-cell {display:inline-flex;}
 .pm-cell-btn {
-  position: relative;
-  display: block;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  overflow: hidden;
-  border: 1.5px solid var(--ck-rank, var(--ck-line-strong));
-  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
-  background: radial-gradient(78% 78% at 50% 34%, rgba(var(--ck-accent-rgb), 0.24), var(--ck-surface-2) 72%);
-  color: var(--ck-fg-mute);
-  font: inherit;
-  cursor: pointer;
-  transition: transform 160ms var(--ck-ease), box-shadow 160ms var(--ck-ease), border-color 160ms var(--ck-ease);
+  width:42px;height:42px;display:grid;place-items:center;position:relative;
+  border:1px solid var(--ck-rank,#466469);background:#0a151a; border-radius:7px;
+  padding:3px;color:#92a9ac;cursor:pointer; transition:background .15s,border-color .15s;
 }
-.pm-cell-btn img {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 3px;
-  object-fit: contain;
+.pm-cell-btn img {width:100%;height:100%;object-fit:contain;border-radius:4px;}
+.pm-cell-btn[data-empty] {border:1px dashed #496067;}
+.pm-cell-btn[data-hovered],.pm-cell-btn:hover {border-color:var(--ck-accent);}
+.pm-cell-btn[data-selected] {border:1px solid var(--ck-accent);background:#203e35;color:var(--ck-accent);box-shadow:0 0 0 2px #36564c;}
+.pm-cell-plus {font-size:20px;font-weight:400;}
+.pm-dna {display:grid;gap:10px;}
+.pm-dna-row {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:320px;flex:1;}
+.pm-dna-count {display:block;}
+.pm-detail,.pm-context,.pm-search {justify-content:space-between;}
+.pm-detail-title,.pm-detail-text {display:block;}
+.pm-actions {margin-top:6px;}
+.pm-tools {position:sticky; top:-14px;z-index:3; background:var(--pm-panel);border-block:1px solid var(--pm-line);padding:10px 0;}
+.pm-context {margin-bottom:7px;}
+.pm-search input {font:inherit;padding:6px 10px;min-width:0;flex:1;border-radius:5px;background:#0a151a;border:1px solid #344b51;color:inherit;}
+.pm-search input::placeholder {color:var(--ck-fg-mute);}
+.pm-root :is(input,button,select):focus-visible {outline:2px solid var(--ck-accent);outline-offset:2px;}
+.pm-module {padding:11px 12px;gap:7px;}
+.pm-module-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pm-module-head > div:nth-child(2) {min-width:130px!important;}
+.pm-module-costs {margin-top:5px;gap:12px;}
+.pm-cost {display:inline-flex;align-items:center;gap:4px;}
+.pm-heart {gap:8px;min-height:21px;}
+.pm-heart-dot {width:7px;height:7px;border-radius:50%;flex:none;}
+.pm-market {flex:1;}
+.pm-market .pm-tools {margin:0;padding-block:12px;}
+@container (max-width:1050px) {
+  .pm-header {gap:10px;}
+  .pm-header > div:first-of-type {order:3;width:100%;}
+  .pm-balances {gap:12px;}
+  .pm-topbar {gap:8px;}
 }
-.pm-cell-btn[data-empty="true"] {
-  border-style: dashed;
-  background: rgba(var(--ck-accent-rgb), 0.06);
+@container (max-width:600px) {
+  .pm-header h1 {font-size:17px;}
+  .pm-slot-label {font-size:13px;}
+  .pm-capacity {grid-template-columns:auto;}
+  .pm-capacity > :first-child {display:none;}
+  .pm-topbar > :first-child {width:100%;}
+  .pm-helix-scroll {padding:10px;}
+  .pm-tools {top:-10px;}
+  .pm-balances {flex-wrap:wrap;}
+  .pm-sockets {grid-template-columns:repeat(auto-fill,minmax(71px,1fr));}
+  .pm-dna-row {gap:4px;}
+  .pm-dna-row .pm-cell-btn {width:min(42px,12cqw);height:min(42px,12cqw);}
 }
-.pm-cell-btn:hover {
-  transform: scale(1.08);
-}
-.pm-cell-btn[data-hovered="true"] {
-  border-color: var(--ck-accent);
-}
-.pm-cell-btn[data-selected="true"] {
-  border-color: var(--ck-accent);
-  box-shadow: 0 0 0 2px rgba(var(--ck-accent-rgb), 0.55), 0 0 22px rgba(var(--ck-accent-rgb), 0.5);
-}
-.pm-cell-plus {
-  display: block;
-  font-size: var(--ss-type-section);
-  line-height: 42px;
-  text-align: center;
-}
-
-/* ───── 底部：心室条 ───── */
-.pm-heart {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 30px;
-  border: 1px solid rgba(var(--ck-accent-rgb), 0.42);
-  border-radius: 30px 18px 28px 20px / 20px 28px 18px 30px;
-  background: linear-gradient(180deg, rgba(var(--ck-accent-rgb), 0.15), rgba(6, 13, 21, 0.88));
-  box-shadow: inset 0 0 40px rgba(var(--ck-accent-rgb), 0.12);
-}
-.pm-heart[data-dirty="true"] {
-  box-shadow: inset 0 0 60px rgba(var(--ck-accent-rgb), 0.26), 0 0 30px rgba(var(--ck-accent-rgb), 0.2);
-}
-.pm-heart-dot {
-  width: 10px;
-  height: 10px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  animation: pm-beat 1.7s ease-in-out infinite;
-}
-@keyframes pm-beat {
-  0%, 100% { transform: scale(1); }
-  12% { transform: scale(1.55); }
-  24% { transform: scale(1); }
-  36% { transform: scale(1.35); }
-  48% { transform: scale(1); }
-}
-.pm-heart-text {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--ss-type-detail);
-  color: var(--ck-fg-dim);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.pm-heart-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.pm-heart-buttons .ck-btn[data-size="lg"] {
-  min-width: 152px;
+@media(max-height:600px) {
+  .pm-tools {position:static;}
+  .pm-root {gap:5px;padding-block:4px;}
+  .pm-header {padding-bottom:4px;}
 }
 
-/* 科技页：一整块菌毯膜，货架卡摆在里面 */
-.pm-market {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 3px solid rgba(var(--ck-accent-rgb), 0.45);
-  outline: 1px solid rgba(var(--ck-accent-rgb), 0.2);
-  outline-offset: -9px;
-  border-radius: 38px 24px 42px 28px / 28px 42px 24px 38px;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--ck-accent-rgb), 0.16), rgba(6, 13, 21, 0.76) 60%);
-}
+.pm-bag,.pm-card-list {display:flex;flex-direction:column;gap:10px}
+.pm-bag {flex:1 0 auto;min-height:160px;border-radius:6px;padding:6px;margin:-6px}
+.pm-bag[data-over] {outline:1px dashed var(--ck-accent);background:#203e35}
+.pm-items {display:grid;grid-template-columns:repeat(auto-fill,56px);gap:10px}
+.pm-item {position:relative;display:grid;place-items:center;padding:0;background:#071217;border:2px solid;border-radius:7px;width:56px;height:56px;cursor:grab;overflow:hidden}
+.pm-item > *,.pm-cell-btn img {pointer-events:none}
+.pm-item > .ck-icon {border:0;border-radius:4px}
+.pm-item > span:last-child {position:absolute;bottom:0;right:0;background:#040a10e8;color:white;font:bold 13px/18px system-ui;padding:0 4px;border-radius:5px 0 0 0}
+.pm-item[data-empty] {opacity:.55;cursor:default}
+.pm-item:hover,.pm-item:focus-visible {outline:2px solid #e1f9eb;outline-offset:2px;opacity:1;filter:brightness(1.2)}
+.pm-organ-tip {display:grid;gap:5px;max-width:290px;font:14px/1.5 system-ui;color:#e1ebef;background:#101e26;padding:9px;border-radius:5px}
+.pm-organ-tip > span:nth-last-child(-n+2) {font-size:12px;color:#bfcece}
+.pm-stage:has(.pm-cell:hover) .pm-node-effect {display:none}
+.pm-node-effect {position:absolute;bottom:10px;left:10px;right:10px;z-index:4;background:#101e26fa;padding:12px;pointer-events:none;font-size:14px;line-height:1.5;border:1px solid #436153;border-radius:6px}
+.pm-node-effect strong {color:var(--ck-accent)}
+.pm-sac {position:relative}
 
-/* ───── 种族语言：异虫 —— 非对称 ─────
-   一侧切角 / 缺口、边框粗细不均、角半径一侧圆一侧尖、装饰偏向一侧；不左右镜像。 */
+.pm-switch,.pm-filters,.pm-filters > div {display:flex;gap:5px;flex-wrap:wrap}
+.pm-filters > div {width:100%;justify-content:flex-end}
+.pm-switch button,.pm-filters button {border:1px solid #354b51;background:#0a171c;color:#afc2c6;padding:4px 8px;font:inherit;font-size:13px;border-radius:5px;cursor:pointer}
+.pm-switch button {flex:1}
+.pm-switch [aria-pressed=true],.pm-filters [aria-pressed=true] {color:#cff5de;border-color:#488268;background:#1c3934}
+.pm-switch button:hover,.pm-filters button:hover {border-color:#b2e66b}
+.pm-items .pm-item {border:0;padding:2px}
+.pm-items .pm-item::after {content:"";position:absolute;inset:0;border:2px solid var(--organ-quality,#aec0cf);border-radius:7px;z-index:3;pointer-events:none}
+.pm-item > span:last-child {right:2px;bottom:2px}
+.pm-slot-label[data-match=true] .pm-cell-btn {outline:2px solid #bafa61;outline-offset:2px;box-shadow:0 0 8px #a8ee4655}
+.pm-slot-label[data-match=true] > span:last-child {color:#bafa61}
+.pm-slot-label[data-match=false] {opacity:.58}
+.pm-cell-btn:not([data-empty])::after {content:"";position:absolute;inset:0;border:2px solid var(--ck-rank);border-radius:5px;pointer-events:none}
 
-/* 孢子囊：连着血管的左端粗边 + 圆，右端细边 + 尖 */
-.pm-pod {
-  border-width: 1px 1px 1px 4px;
-  border-radius: 28px 6px 4px 22px / 22px 4px 6px 26px;
-}
+.pm-helix-scroll .pm-bag {min-height:min-content;flex:1 0 auto}
+.pm-bag .pm-items {overflow-y:auto;min-height:128px;flex:1 1 130px;height:130px;align-content:start;scrollbar-width:thin;scrollbar-color:#425a5d transparent;padding:5px;margin:-4px}
+.pm-bag .pm-tools {position:static}
+.pm-bag .pm-filters {gap:4px}
+.pm-bag .pm-filters button {font-size:12px;padding:3px 7px}
+.pm-bag .pm-switch + .pm-filters > div {justify-content:flex-start;width:auto}
+.pm-bag .pm-filters > div button {color:#a0d9eb}
 
-/* 培养囊：左、下两边厚，右上角开一个斜缺口 */
-.pm-sac-vessel {
-  border-width: 3px 1px 4px 2px;
-  border-radius: 48px 12px 34px 40px / 40px 12px 34px 46px;
-  -webkit-mask-image: linear-gradient(225deg, transparent 26px, #000 27px);
-  mask-image: linear-gradient(225deg, transparent 26px, #000 27px);
-}
 
-/* 工坊：左侧一道粗边，左上角切掉 */
-.pm-helix {
-  border-width: 1px 1px 1px 4px;
-  border-radius: 8px 26px 18px 30px / 8px 22px 18px 30px;
-  -webkit-mask-image: linear-gradient(135deg, transparent 20px, #000 21px);
-  mask-image: linear-gradient(135deg, transparent 20px, #000 21px);
-}
+.pm-bag-settings,.pm-organ-name,.pm-organ-fee,.pm-organ-foot {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pm-bag-settings {justify-content:flex-end}
+.pm-bag-settings .pm-switch button {white-space:nowrap}
+.pm-bag .pm-organ-cards {display:flex;flex-direction:column;gap:9px;min-height:174px}
+.pm-organ-card {display:grid;flex:none;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:9px 12px;padding:12px;border-radius:7px;border:1px solid #30474d;border-left:3px solid var(--organ-quality);background:#14252b;color:#e5eff2;font:inherit;text-align:left;cursor:grab}
+.pm-organ-card > * {pointer-events:none}
+.pm-organ-card:hover,.pm-organ-card:focus-visible {border-color:var(--organ-quality);background:#1a3036;outline:none}
+.pm-organ-thumb {border:1px solid var(--organ-quality);border-radius:6px;overflow:hidden;display:flex}
+.pm-organ-name strong {font-size:15px}
+.pm-organ-name b {font-size:12px;color:var(--organ-quality)}
+.pm-organ-name small {margin-left:auto;color:#b8ceca;font-size:12px}
+.pm-organ-fee {margin-top:5px;font-size:12px;color:#c9d7dd;gap:12px}
+.pm-organ-desc,.pm-organ-foot {grid-column:1/-1;font-size:13px;line-height:1.55}
+.pm-organ-foot {border-top:1px solid #2a4348;padding-top:7px;justify-content:space-between;color:#aac3c5;font-size:12px}
+.pm-organ-foot strong {color:var(--ck-accent)}
+.pm-organ-card[aria-disabled=true] .pm-organ-foot strong {color:#c3a790}
+.pm-organ-card[data-empty] .pm-organ-thumb {filter:grayscale(1)}
 
-/* 基因格：一侧圆一侧尖，边框也不均匀 */
-.pm-cell-btn {
-  border-width: 2px 1px 1px 2px;
-  border-radius: 50% 44% 52% 4% / 46% 52% 50% 4%;
-}
-
-/* 祭坛条：下边厚，右下角切掉 */
-.pm-heart {
-  border-width: 1px 1px 3px 2px;
-  border-radius: 10px 28px 24px 30px / 10px 24px 28px 30px;
-  -webkit-mask-image: linear-gradient(315deg, transparent 16px, #000 17px);
-  mask-image: linear-gradient(315deg, transparent 16px, #000 17px);
-}
-
-/* 科技页：左上角切得更大 */
-.pm-market {
-  border-width: 3px 1px 3px 2px;
-  border-radius: 10px 38px 30px 42px / 10px 34px 30px 40px;
-  -webkit-mask-image: linear-gradient(135deg, transparent 30px, #000 31px);
-  mask-image: linear-gradient(135deg, transparent 30px, #000 31px);
-}
-
-/* 血管：右下那一支流得慢一点，两支不同步；整体加粗一档 */
-.pm-vein-slow {
-  animation-duration: 9s;
-}
-.pm-vein-base,
-.pm-vein {
-  stroke-width: 3.5;
-}
-/* 右侧那几根短肋更淡：左右不是一套东西 */
-.pm-rib-thin {
-  opacity: 0.15;
-}
-/* 选中的孢子囊朝血管探出去一截，左边更粗 */
-.pm-pod[aria-current="true"] {
-  transform: translateX(8px);
-  border-left-width: 6px;
-}
-/* 星球块：右下角切掉 */
-.pm-world {
-  -webkit-mask-image: linear-gradient(315deg, transparent 18px, #000 19px);
-  mask-image: linear-gradient(315deg, transparent 18px, #000 19px);
-}
-
-/* ───── 上一轮保留的排布：泽鲁斯星球与立绘 ───── */
-.pm-world {
-  position: relative;
-  height: 108px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 8px 22px 14px 24px / 8px 18px 14px 22px;
-  border: 1px solid rgba(var(--ck-accent-rgb), 0.4);
-  border-left-width: 4px;
-}
-.pm-world-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.8;
-}
-.pm-world::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(6, 13, 21, 0.1) 20%, rgba(6, 13, 21, 0.9));
-}
-.pm-world-name {
-  position: absolute;
-  left: 12px;
-  bottom: 8px;
-  z-index: 1;
-  font-size: var(--ss-type-detail);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--ck-fg);
-  text-shadow: 0 0 12px rgba(var(--ck-accent-rgb), 0.6);
-}
-
-/* 核心骨板：左边站着德哈卡的全身立绘，左侧切角更大；立绘与文字并排，不撑高 */
-.pm-bone {
-  display: flex;
-  align-items: stretch;
-  gap: 14px;
-  border-width: 1px 1px 1px 4px;
-  clip-path: polygon(0 18px, 22px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 6px), calc(100% - 8px) 100%, 12px 100%, 0 calc(100% - 12px));
-}
-.pm-bone-art {
-  flex: 0 0 176px;
-  min-height: 0;
-  margin: -10px 0 -12px;
-}
-.pm-bone-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* ───── 窄窗 ───── */
-@media (max-width: 1100px) {
-  .pm-stage {
-    grid-template-columns: 180px minmax(0, 1.2fr) minmax(0, 1fr);
-  }
-}
-@media (max-width: 750px) {
-  .pm-root {
-    padding: 8px 10px 10px;
-  }
-  .pm-heart {
-    padding: 9px 18px;
-  }
-}
+.pm-summary {container-type:inline-size;display:grid;gap:10px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere;}
+.pm-summary-stats,.pm-effects h4 {display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;color:var(--ck-fg-dim);}
+.pm-summary-stat {color:var(--ck-fg);background:#20383d;border-radius:4px;padding:1px 7px;font-variant-numeric:tabular-nums;}
+.pm-effects {--effect-color:var(--ck-ok);}
+.pm-effects.is-recessive {--effect-color:var(--ck-accent);}
+.pm-effects h4 {margin:0 0 4px;font-size:inherit;font-weight:600;color:var(--effect-color);}
+.pm-effects h4::after {content:"";flex:1;height:1px;background:#30484e;}
+.pm-effects small {font-size:.9em;color:var(--ck-fg-dim);font-weight:400;}
+.pm-effects ul {margin:0;padding:0;list-style:none;}
+.pm-effects li {display:grid;grid-template-columns:7.5em 1fr;gap:0 12px;padding:4px 0;}
+.pm-effects li+li {border-top:1px solid #ffffff0e;}
+.pm-effects strong {font-weight:600;color:var(--effect-color);}
+.pm-effects strong span {font-size:.88em;margin-left:6px;border-radius:4px;padding:0 4px;background:#ffffff12;white-space:nowrap;}
+@container (max-width: 26em) { .pm-effects li {grid-template-columns:1fr;} }

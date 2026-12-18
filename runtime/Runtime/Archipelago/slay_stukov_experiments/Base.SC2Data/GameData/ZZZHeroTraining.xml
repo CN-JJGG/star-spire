@@ -1,0 +1,2027 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Catalog>
+  <CUpgrade id="HTKMode" />
+  <CRequirementCountUpgrade id="HTKMode">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKMode" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKMode">
+    <NodeArray index="Show" Link="HTKMode" />
+  </CRequirement>
+  <CUpgrade id="HTSMode" />
+  <CRequirementCountUpgrade id="HTSMode">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSMode" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSMode">
+    <NodeArray index="Show" Link="HTSMode" />
+  </CRequirement>
+  <CUpgrade id="HTRewindFree">
+    <EffectArray Operation="Set" Reference="Abil,HTK14,Cost[0].Vital[Energy]" Value="0" />
+  </CUpgrade>
+  <CRequirementNot id="HTKLegacyOff">
+    <OperandArray value="HTKMode" index="0" />
+  </CRequirementNot>
+  <CRequirement id="HTKLegacy">
+    <NodeArray index="Show" Link="HTKLegacyOff" />
+  </CRequirement>
+  <CRequirementNot id="HTSLegacyOff">
+    <OperandArray value="HTSMode" index="0" />
+  </CRequirementNot>
+  <CRequirement id="HTSLegacy">
+    <NodeArray index="Show" Link="HTSLegacyOff" />
+  </CRequirement>
+  <CRequirementNot id="HTLegacyStimOff">
+    <OperandArray value="HTKMode" index="0" />
+  </CRequirementNot>
+  <CRequirementAnd id="HTLegacyStimBoth">
+    <OperandArray value="HTLegacyStimOff" index="0" />
+    <OperandArray value="APRogueRelicIceCount" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTLegacyStim">
+    <NodeArray index="Show" Link="HTLegacyStimBoth" />
+  </CRequirement>
+  <CButton id="HTAuto">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-abilityefficiency.dds" />
+    <Name value="Button/Name/HTAuto" />
+    <Tooltip value="Button/Tooltip/HTAuto" />
+    <Hotkey value="Button/Hotkey/HTAuto" />
+  </CButton>
+  <CButton id="HTPassive">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-carapace.dds" />
+    <Name value="Button/Name/HTPassive" />
+    <Tooltip value="Button/Tooltip/HTPassive" />
+    <Hotkey value="Button/Hotkey/HTPassive" />
+  </CButton>
+  <CButton id="HTBack">
+    <Icon value="Assets\Textures\btn-ability-zerg-burrow.dds" />
+    <Name value="Button/Name/HTBack" />
+    <Tooltip value="Button/Tooltip/HTBack" />
+    <Hotkey value="Button/Hotkey/HTBack" />
+  </CButton>
+  <CValidatorUnitCompareBehaviorCount id="HTScheduled">
+    <WhichUnit Value="Caster" />
+    <Behavior value="HTGate" />
+    <Compare value="GT" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CBehaviorBuff id="HTGate" />
+  <CEffectDamage id="HTHit12">
+    <Amount value="12" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit32">
+    <Amount value="32" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit55">
+    <Amount value="55" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit65">
+    <Amount value="65" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit75">
+    <Amount value="75" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit30">
+    <Amount value="30" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit60">
+    <Amount value="60" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit43">
+    <Amount value="43" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit88">
+    <Amount value="88" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit101">
+    <Amount value="101" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit4">
+    <Amount value="4" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit2">
+    <Amount value="2" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit1">
+    <Amount value="1" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectDamage id="HTHit3">
+    <Amount value="3" />
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CBehaviorBuff id="HTMark">
+    <Duration value="6" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTRecent">
+    <Duration value="2" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTTrace">
+    <Duration value="1" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTField">
+    <Duration value="10" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTChild">
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTTagged">
+    <Duration value="5" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTPulse">
+    <Duration value="1" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTCoated">
+    <Duration value="8" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTCover">
+    <Duration value="1.25" />
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Location="Defender" Chance="1" ModifyFraction="0.7">
+      <Kind index="Spell" value="0" />
+      <Kind index="Melee" value="0" />
+      <Kind index="Ranged" value="1" />
+      <Kind index="Splash" value="0" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTReflect">
+    <Duration value="3" />
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Location="Defender" Chance="1" ModifyFraction="0.8">
+      <Kind index="Spell" value="0" />
+      <Kind index="Melee" value="0" />
+      <Kind index="Ranged" value="1" />
+      <Kind index="Splash" value="0" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTPair">
+    <Duration value="1.25" />
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Location="Defender" Chance="1" ModifyFraction="0.88">
+      <Kind index="Spell" value="0" />
+      <Kind index="Melee" value="0" />
+      <Kind index="Ranged" value="0" />
+      <Kind index="Splash" value="1" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTBarrier">
+    <Duration value="5" />
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Location="Defender" Chance="1" ModifyFraction="0" ModifyLimit="100" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTRebirth">
+    <Duration value="5" />
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Location="Defender" Chance="1" ModifyFraction="0" ModifyLimit="80" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTCrack">
+    <Duration value="6" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <LifeArmorBonus value="-2" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTCrackBoss">
+    <Duration value="6" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <LifeArmorBonus value="-1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTSlow">
+    <Duration value="3" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <MoveSpeedMultiplier value="0.75" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTQuarantine">
+    <Duration value="3" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <MoveSpeedMultiplier value="0.55" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTGuard">
+    <Duration value="1.25" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <MoveSpeedMultiplier value="1.15" />
+      <LifeArmorBonus value="1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTMarch">
+    <Duration value="1.25" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <MoveSpeedMultiplier value="1.15" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTSprint">
+    <Duration value="5" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <MoveSpeedMultiplier value="1.3" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTRush">
+    <Duration value="1.25" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <AttackSpeedMultiplier value="1.2" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTAir">
+    <Duration value="5" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <AttackSpeedMultiplier value="0.7" />
+      <StateFlags index="SuppressCloak" value="1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTMute">
+    <Duration value="3" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <StateFlags index="Silence" value="1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTMend">
+    <Duration value="4" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalRegenArray index="Life" value="20" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTDetect">
+    <Duration value="7" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <Detect value="5" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTMinion">
+    <Duration value="12" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <StateFlags value="1" index="Summoned" />
+      <StateFlags value="1" index="SuppressFoodUsed" />
+    </Modification>
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTTroop">
+    <Duration value="20" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <StateFlags value="1" index="Summoned" />
+      <StateFlags value="1" index="SuppressFoodUsed" />
+      <StateFlags value="1" index="SuppressArmySelect" />
+    </Modification>
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTShell">
+    <Duration value="6" />
+    <InfoFlags value="1" index="Hidden" />
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTRadar">
+    <Duration value="7" />
+    <InfoFlags value="1" index="Hidden" />
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTCreepLock">
+    <Duration value="30" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTFocus">
+    <Duration value="2" />
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTDecay">
+    <Duration value="5.1" />
+    <InfoFlags value="1" index="Hidden" />
+    <Period value="1" />
+    <PeriodicEffect value="HTHit12" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTPounce">
+    <Duration value="4" />
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <DamageDealtFraction index="Melee" value="0.6" />
+      <DamageDealtFraction index="Ranged" value="0.6" />
+    </Modification>
+  </CBehaviorBuff>
+  <CUnit id="HTSensor">
+    <FlagArray value="1" index="Unselectable" />
+    <FlagArray value="1" index="Invulnerable" />
+    <FlagArray value="1" index="NoDraw" />
+    <FlagArray value="1" index="NoMinimap" />
+    <LifeMax value="1" />
+    <LifeStart value="1" />
+    <Sight value="5" />
+    <BehaviorArray Link="HTDetect" />
+    <BehaviorArray Link="HTSensorFate" />
+  </CUnit>
+  <CBehaviorBuff id="HTSensorFate">
+    <Duration value="7" />
+    <InfoFlags value="1" index="Hidden" />
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CUnit id="HTCreepSource">
+    <FlagArray value="1" index="Unselectable" />
+    <FlagArray value="1" index="Invulnerable" />
+    <FlagArray value="1" index="NoDraw" />
+    <FlagArray value="1" index="NoMinimap" />
+    <LifeMax value="1" />
+    <LifeStart value="1" />
+    <Sight value="0" />
+    <BehaviorArray Link="HTCreep" />
+    <BehaviorArray Link="HTCreepSourceFate" />
+  </CUnit>
+  <CBehaviorBuff id="HTCreepSourceFate">
+    <Duration value="15" />
+    <InfoFlags value="1" index="Hidden" />
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CBehaviorCreepSource id="HTCreep">
+    <Start value="Footprint4x4CreepSourceGrown" />
+    <Birth value="Footprint4x4CreepSourceGrown" />
+    <Grown value="Footprint4x4CreepSourceGrown" />
+  </CBehaviorCreepSource>
+  <CUnit id="HTDecoy">
+    <LifeMax value="100" />
+    <LifeStart value="100" />
+    <Radius value="0.4" />
+    <FlagArray value="1" index="Uncommandable" />
+    <PlaneArray value="1" index="Ground" />
+  </CUnit>
+  <CActorUnit id="HTDecoy" parent="GenericUnitStandard" unitName="HTDecoy">
+    <Model value="Egg" />
+  </CActorUnit>
+  <CEffectCreatePersistent id="HTPoint">
+    <WhichLocation Value="TargetPoint" />
+    <PeriodCount value="1" />
+    <PeriodDurations value="0.0625" />
+    <PeriodicEffectArray value="HTMarker" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="HTMarker" />
+  <CEffectApplyBehavior id="HTUnit">
+    <WhichUnit Value="TargetUnit" />
+    <Behavior value="HTTrace" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="HTSelf">
+    <WhichUnit Value="Caster" />
+    <Behavior value="HTTrace" />
+  </CEffectApplyBehavior>
+  <CUpgrade id="HTK1Ready" />
+  <CRequirementCountUpgrade id="HTK1Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK1Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK1Ready">
+    <NodeArray index="Show" Link="HTK1Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK2Ready" />
+  <CRequirementCountUpgrade id="HTK2Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK2Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK2Ready">
+    <NodeArray index="Show" Link="HTK2Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK3Ready" />
+  <CRequirementCountUpgrade id="HTK3Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK3Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK3Ready">
+    <NodeArray index="Show" Link="HTK3Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK4Ready" />
+  <CRequirementCountUpgrade id="HTK4Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK4Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK4Ready">
+    <NodeArray index="Show" Link="HTK4Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK5Ready" />
+  <CRequirementCountUpgrade id="HTK5Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK5Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK5Ready">
+    <NodeArray index="Show" Link="HTK5Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK6Ready" />
+  <CRequirementCountUpgrade id="HTK6Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK6Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK6Ready">
+    <NodeArray index="Show" Link="HTK6Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK7Ready" />
+  <CRequirementCountUpgrade id="HTK7Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK7Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK7Ready">
+    <NodeArray index="Show" Link="HTK7Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK8Ready" />
+  <CRequirementCountUpgrade id="HTK8Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK8Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK8Ready">
+    <NodeArray index="Show" Link="HTK8Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK9Ready" />
+  <CRequirementCountUpgrade id="HTK9Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK9Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK9Ready">
+    <NodeArray index="Show" Link="HTK9Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK10Ready" />
+  <CRequirementCountUpgrade id="HTK10Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK10Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK10Ready">
+    <NodeArray index="Show" Link="HTK10Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK11Ready" />
+  <CRequirementCountUpgrade id="HTK11Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK11Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK11Ready">
+    <NodeArray index="Show" Link="HTK11Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK12Ready" />
+  <CRequirementCountUpgrade id="HTK12Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK12Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK12Ready">
+    <NodeArray index="Show" Link="HTK12Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK23Ready" />
+  <CRequirementCountUpgrade id="HTK23Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK23Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK23Ready">
+    <NodeArray index="Show" Link="HTK23Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK24Ready" />
+  <CRequirementCountUpgrade id="HTK24Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK24Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK24Ready">
+    <NodeArray index="Show" Link="HTK24Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK25Ready" />
+  <CRequirementCountUpgrade id="HTK25Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK25Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK25Ready">
+    <NodeArray index="Show" Link="HTK25Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK26Ready" />
+  <CRequirementCountUpgrade id="HTK26Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK26Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK26Ready">
+    <NodeArray index="Show" Link="HTK26Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK27Ready" />
+  <CRequirementCountUpgrade id="HTK27Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK27Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK27Ready">
+    <NodeArray index="Show" Link="HTK27Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK28Ready" />
+  <CRequirementCountUpgrade id="HTK28Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK28Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK28Ready">
+    <NodeArray index="Show" Link="HTK28Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK29Ready" />
+  <CRequirementCountUpgrade id="HTK29Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK29Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK29Ready">
+    <NodeArray index="Show" Link="HTK29Ready" />
+  </CRequirement>
+  <CUpgrade id="HTK30Ready" />
+  <CRequirementCountUpgrade id="HTK30Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK30Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK30Ready">
+    <NodeArray index="Show" Link="HTK30Ready" />
+  </CRequirement>
+  <CUpgrade id="HTKBase31" />
+  <CRequirementCountUpgrade id="HTKBase31">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase31" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase31">
+    <NodeArray index="Show" Link="HTKBase31" />
+  </CRequirement>
+  <CUpgrade id="HTKBase32" />
+  <CRequirementCountUpgrade id="HTKBase32">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase32" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase32">
+    <NodeArray index="Show" Link="HTKBase32" />
+  </CRequirement>
+  <CUpgrade id="HTKBase33" />
+  <CRequirementCountUpgrade id="HTKBase33">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase33" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase33">
+    <NodeArray index="Show" Link="HTKBase33" />
+  </CRequirement>
+  <CUpgrade id="HTKBase34" />
+  <CRequirementCountUpgrade id="HTKBase34">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase34" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase34">
+    <NodeArray index="Show" Link="HTKBase34" />
+  </CRequirement>
+  <CUpgrade id="HTKBase35" />
+  <CRequirementCountUpgrade id="HTKBase35">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase35" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase35">
+    <NodeArray index="Show" Link="HTKBase35" />
+  </CRequirement>
+  <CUpgrade id="HTKBase36" />
+  <CRequirementCountUpgrade id="HTKBase36">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase36" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase36">
+    <NodeArray index="Show" Link="HTKBase36" />
+  </CRequirement>
+  <CUpgrade id="HTKBase37" />
+  <CRequirementCountUpgrade id="HTKBase37">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase37" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase37">
+    <NodeArray index="Show" Link="HTKBase37" />
+  </CRequirement>
+  <CUpgrade id="HTKBase38" />
+  <CRequirementCountUpgrade id="HTKBase38">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase38" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase38">
+    <NodeArray index="Show" Link="HTKBase38" />
+  </CRequirement>
+  <CUpgrade id="HTKBase39" />
+  <CRequirementCountUpgrade id="HTKBase39">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTKBase39" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTKBase39">
+    <NodeArray index="Show" Link="HTKBase39" />
+  </CRequirement>
+  <CUpgrade id="HTS1Ready" />
+  <CRequirementCountUpgrade id="HTS1Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS1Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS1Ready">
+    <NodeArray index="Show" Link="HTS1Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS2Ready" />
+  <CRequirementCountUpgrade id="HTS2Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS2Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS2Ready">
+    <NodeArray index="Show" Link="HTS2Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS3Ready" />
+  <CRequirementCountUpgrade id="HTS3Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS3Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS3Ready">
+    <NodeArray index="Show" Link="HTS3Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS4Ready" />
+  <CRequirementCountUpgrade id="HTS4Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS4Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS4Ready">
+    <NodeArray index="Show" Link="HTS4Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS5Ready" />
+  <CRequirementCountUpgrade id="HTS5Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS5Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS5Ready">
+    <NodeArray index="Show" Link="HTS5Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS6Ready" />
+  <CRequirementCountUpgrade id="HTS6Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS6Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS6Ready">
+    <NodeArray index="Show" Link="HTS6Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS7Ready" />
+  <CRequirementCountUpgrade id="HTS7Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS7Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS7Ready">
+    <NodeArray index="Show" Link="HTS7Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS8Ready" />
+  <CRequirementCountUpgrade id="HTS8Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS8Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS8Ready">
+    <NodeArray index="Show" Link="HTS8Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS9Ready" />
+  <CRequirementCountUpgrade id="HTS9Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS9Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS9Ready">
+    <NodeArray index="Show" Link="HTS9Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS10Ready" />
+  <CRequirementCountUpgrade id="HTS10Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS10Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS10Ready">
+    <NodeArray index="Show" Link="HTS10Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS11Ready" />
+  <CRequirementCountUpgrade id="HTS11Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS11Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS11Ready">
+    <NodeArray index="Show" Link="HTS11Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS12Ready" />
+  <CRequirementCountUpgrade id="HTS12Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS12Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS12Ready">
+    <NodeArray index="Show" Link="HTS12Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS23Ready" />
+  <CRequirementCountUpgrade id="HTS23Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS23Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS23Ready">
+    <NodeArray index="Show" Link="HTS23Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS24Ready" />
+  <CRequirementCountUpgrade id="HTS24Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS24Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS24Ready">
+    <NodeArray index="Show" Link="HTS24Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS25Ready" />
+  <CRequirementCountUpgrade id="HTS25Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS25Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS25Ready">
+    <NodeArray index="Show" Link="HTS25Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS26Ready" />
+  <CRequirementCountUpgrade id="HTS26Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS26Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS26Ready">
+    <NodeArray index="Show" Link="HTS26Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS27Ready" />
+  <CRequirementCountUpgrade id="HTS27Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS27Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS27Ready">
+    <NodeArray index="Show" Link="HTS27Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS28Ready" />
+  <CRequirementCountUpgrade id="HTS28Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS28Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS28Ready">
+    <NodeArray index="Show" Link="HTS28Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS29Ready" />
+  <CRequirementCountUpgrade id="HTS29Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS29Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS29Ready">
+    <NodeArray index="Show" Link="HTS29Ready" />
+  </CRequirement>
+  <CUpgrade id="HTS30Ready" />
+  <CRequirementCountUpgrade id="HTS30Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS30Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS30Ready">
+    <NodeArray index="Show" Link="HTS30Ready" />
+  </CRequirement>
+  <CUpgrade id="HTSBase31" />
+  <CRequirementCountUpgrade id="HTSBase31">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase31" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase31">
+    <NodeArray index="Show" Link="HTSBase31" />
+  </CRequirement>
+  <CUpgrade id="HTSBase32" />
+  <CRequirementCountUpgrade id="HTSBase32">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase32" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase32">
+    <NodeArray index="Show" Link="HTSBase32" />
+  </CRequirement>
+  <CUpgrade id="HTSBase33" />
+  <CRequirementCountUpgrade id="HTSBase33">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase33" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase33">
+    <NodeArray index="Show" Link="HTSBase33" />
+  </CRequirement>
+  <CUpgrade id="HTSBase34" />
+  <CRequirementCountUpgrade id="HTSBase34">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase34" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase34">
+    <NodeArray index="Show" Link="HTSBase34" />
+  </CRequirement>
+  <CUpgrade id="HTSBase35" />
+  <CRequirementCountUpgrade id="HTSBase35">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase35" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase35">
+    <NodeArray index="Show" Link="HTSBase35" />
+  </CRequirement>
+  <CUpgrade id="HTSBase36" />
+  <CRequirementCountUpgrade id="HTSBase36">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase36" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase36">
+    <NodeArray index="Show" Link="HTSBase36" />
+  </CRequirement>
+  <CUpgrade id="HTSBase37" />
+  <CRequirementCountUpgrade id="HTSBase37">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase37" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase37">
+    <NodeArray index="Show" Link="HTSBase37" />
+  </CRequirement>
+  <CUpgrade id="HTSBase38" />
+  <CRequirementCountUpgrade id="HTSBase38">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase38" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase38">
+    <NodeArray index="Show" Link="HTSBase38" />
+  </CRequirement>
+  <CUpgrade id="HTSBase39" />
+  <CRequirementCountUpgrade id="HTSBase39">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTSBase39" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTSBase39">
+    <NodeArray index="Show" Link="HTSBase39" />
+  </CRequirement>
+  <CButton id="HTManualNext">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-abilityefficiency.dds" />
+    <Name value="Button/Name/HTManualNext" />
+    <Tooltip value="Button/Tooltip/HTManualNext" />
+    <Hotkey value="Button/Hotkey/HTManualNext" />
+  </CButton>
+  <CButton id="HTAutoNext">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-abilityefficiency.dds" />
+    <Name value="Button/Name/HTAutoNext" />
+    <Tooltip value="Button/Tooltip/HTAutoNext" />
+    <Hotkey value="Button/Hotkey/HTAutoNext" />
+  </CButton>
+  <CButton id="HTBaseNext">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-carapace.dds" />
+    <Name value="Button/Name/HTBaseNext" />
+    <Tooltip value="Button/Tooltip/HTBaseNext" />
+    <Hotkey value="Button/Hotkey/HTBaseNext" />
+  </CButton>
+  <CAbilEffectTarget id="AP_MindBolt">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_PsionicLift">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectInstant id="AP_PrimalHeal">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectInstant>
+  <CAbilEffectTarget id="AP_WildMutation">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_SpawnBanelings">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="0" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectInstant id="AP_KerriganVoidCoopEconDrop">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="0" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectInstant>
+  <CButton id="HTK13">
+    <Icon value="Assets\Textures\btn-ability-zerg-abduct.dds" />
+    <Name value="Button/Name/HTK13" />
+    <Tooltip value="Button/Tooltip/HTK13" />
+  </CButton>
+  <CAbilEffectTarget id="HTK13">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="9" />
+    <CursorEffect value="HTK13Area" index="0" />
+    <Cost>
+      <Vital value="45" index="Energy" />
+      <Cooldown TimeUse="30" Link="HTK13" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK13" Requirements="HTK13Ready" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK13Range" parent="RangeAbil" abil="HTK13" />
+  <CActorSplat id="HTK13Cursor" parent="ZergCursorSplat" abil="HTK13" />
+  <CEffectEnumArea id="HTK13Area">
+    <AreaArray Radius="3" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTK13Ready" />
+  <CRequirementCountUpgrade id="HTK13Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK13Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK13Ready">
+    <NodeArray index="Show" Link="HTK13Ready" />
+  </CRequirement>
+  <CButton id="HTK14">
+    <Icon value="Assets\Textures\btn-ability-zerg-burrow-color.dds" />
+    <Name value="Button/Name/HTK14" />
+    <Tooltip value="Button/Tooltip/HTK14" />
+  </CButton>
+  <CAbilEffectInstant id="HTK14">
+    <Effect value="HTSelf" index="0" />
+    <Cost>
+      <Vital value="60" index="Energy" />
+      <Cooldown TimeUse="75" Link="HTK14" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK14" Requirements="HTK14Ready" />
+  </CAbilEffectInstant>
+  <CUpgrade id="HTK14Ready" />
+  <CRequirementCountUpgrade id="HTK14Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK14Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK14Ready">
+    <NodeArray index="Show" Link="HTK14Ready" />
+  </CRequirement>
+  <CButton id="HTK15">
+    <Icon value="Assets\Textures\btn-ability-zerg-stabburst.dds" />
+    <Name value="Button/Name/HTK15" />
+    <Tooltip value="Button/Tooltip/HTK15" />
+  </CButton>
+  <CAbilEffectTarget id="HTK15">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="7" />
+    <TargetFilters value="Visible;Self,Player,Ally,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <Cost>
+      <Vital value="10" index="Energy" />
+      <Cooldown TimeUse="7" Link="HTK15" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK15" Requirements="HTK15Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK15Range" parent="RangeAbil" abil="HTK15" />
+  <CUpgrade id="HTK15Ready" />
+  <CRequirementCountUpgrade id="HTK15Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK15Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK15Ready">
+    <NodeArray index="Show" Link="HTK15Ready" />
+  </CRequirement>
+  <CButton id="HTK16">
+    <Icon value="Assets\Textures\btn-ability-zerg-viper-ocularparasite.dds" />
+    <Name value="Button/Name/HTK16" />
+    <Tooltip value="Button/Tooltip/HTK16" />
+  </CButton>
+  <CAbilEffectTarget id="HTK16">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <TargetFilters value="Visible;Self,Player,Ally,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <Cost>
+      <Vital value="15" index="Energy" />
+      <Cooldown TimeUse="14" Link="HTK16" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK16" Requirements="HTK16Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK16Range" parent="RangeAbil" abil="HTK16" />
+  <CUpgrade id="HTK16Ready" />
+  <CRequirementCountUpgrade id="HTK16Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK16Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK16Ready">
+    <NodeArray index="Show" Link="HTK16Ready" />
+  </CRequirement>
+  <CButton id="HTK17">
+    <Icon value="Assets\Textures\btn-ability-zerg-carapace.dds" />
+    <Name value="Button/Name/HTK17" />
+    <Tooltip value="Button/Tooltip/HTK17" />
+  </CButton>
+  <CAbilEffectInstant id="HTK17">
+    <Effect value="HTSelf" index="0" />
+    <Cost>
+      <Vital value="20" index="Energy" />
+      <Cooldown TimeUse="24" Link="HTK17" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK17" Requirements="HTK17Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectInstant>
+  <CUpgrade id="HTK17Ready" />
+  <CRequirementCountUpgrade id="HTK17Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK17Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK17Ready">
+    <NodeArray index="Show" Link="HTK17Ready" />
+  </CRequirement>
+  <CButton id="HTK18">
+    <Icon value="Assets\Textures\btn-ability-zerg-siphon.dds" />
+    <Name value="Button/Name/HTK18" />
+    <Tooltip value="Button/Tooltip/HTK18" />
+  </CButton>
+  <CAbilEffectTarget id="HTK18">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <TargetFilters value="Visible;Self,Player,Ally,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <Cost>
+      <Vital value="15" index="Energy" />
+      <Cooldown TimeUse="16" Link="HTK18" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK18" Requirements="HTK18Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK18Range" parent="RangeAbil" abil="HTK18" />
+  <CUpgrade id="HTK18Ready" />
+  <CRequirementCountUpgrade id="HTK18Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK18Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK18Ready">
+    <NodeArray index="Show" Link="HTK18Ready" />
+  </CRequirement>
+  <CButton id="HTK19">
+    <Icon value="Assets\Textures\btn-ability-zerg-parasiticbomb.dds" />
+    <Name value="Button/Name/HTK19" />
+    <Tooltip value="Button/Tooltip/HTK19" />
+  </CButton>
+  <CAbilEffectTarget id="HTK19">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="9" />
+    <CursorEffect value="HTK19Area" index="0" />
+    <Cost>
+      <Vital value="25" index="Energy" />
+      <Cooldown TimeUse="15" Link="HTK19" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK19" Requirements="HTK19Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK19Range" parent="RangeAbil" abil="HTK19" />
+  <CActorSplat id="HTK19Cursor" parent="ZergCursorSplat" abil="HTK19" />
+  <CEffectEnumArea id="HTK19Area">
+    <AreaArray Radius="2.5" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTK19Ready" />
+  <CRequirementCountUpgrade id="HTK19Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK19Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK19Ready">
+    <NodeArray index="Show" Link="HTK19Ready" />
+  </CRequirement>
+  <CButton id="HTK20">
+    <Icon value="Assets\Textures\btn-ability-zerg-swarmseeds-color.dds" />
+    <Name value="Button/Name/HTK20" />
+    <Tooltip value="Button/Tooltip/HTK20" />
+  </CButton>
+  <CAbilEffectInstant id="HTK20">
+    <Effect value="HTSelf" index="0" />
+    <Cost>
+      <Vital value="30" index="Energy" />
+      <Cooldown TimeUse="22" Link="HTK20" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK20" Requirements="HTK20Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectInstant>
+  <CUpgrade id="HTK20Ready" />
+  <CRequirementCountUpgrade id="HTK20Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK20Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK20Ready">
+    <NodeArray index="Show" Link="HTK20Ready" />
+  </CRequirement>
+  <CButton id="HTK21">
+    <Icon value="Assets\Textures\btn-ability-zerg-slivan-disablingcloud.dds" />
+    <Name value="Button/Name/HTK21" />
+    <Tooltip value="Button/Tooltip/HTK21" />
+  </CButton>
+  <CAbilEffectTarget id="HTK21">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <CursorEffect value="HTK21Area" index="0" />
+    <Cost>
+      <Vital value="35" index="Energy" />
+      <Cooldown TimeUse="26" Link="HTK21" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK21" Requirements="HTK21Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK21Range" parent="RangeAbil" abil="HTK21" />
+  <CActorSplat id="HTK21Cursor" parent="ZergCursorSplat" abil="HTK21" />
+  <CEffectEnumArea id="HTK21Area">
+    <AreaArray Radius="2.5" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTK21Ready" />
+  <CRequirementCountUpgrade id="HTK21Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK21Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK21Ready">
+    <NodeArray index="Show" Link="HTK21Ready" />
+  </CRequirement>
+  <CButton id="HTK22">
+    <Icon value="Assets\Textures\btn-ability-zerg-yagdra-aoe.dds" />
+    <Name value="Button/Name/HTK22" />
+    <Tooltip value="Button/Tooltip/HTK22" />
+  </CButton>
+  <CAbilEffectTarget id="HTK22">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <CursorEffect value="HTK22Area" index="0" />
+    <Cost>
+      <Vital value="30" index="Energy" />
+      <Cooldown TimeUse="20" Link="HTK22" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTK22" Requirements="HTK22Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTK22Range" parent="RangeAbil" abil="HTK22" />
+  <CActorSplat id="HTK22Cursor" parent="ZergCursorSplat" abil="HTK22" />
+  <CEffectEnumArea id="HTK22Area">
+    <AreaArray Radius="2.5" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTK22Ready" />
+  <CRequirementCountUpgrade id="HTK22Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTK22Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTK22Ready">
+    <NodeArray index="Show" Link="HTK22Ready" />
+  </CRequirement>
+  <CButton id="HTK23">
+    <Icon value="Assets\Textures\btn-ability-zerg-dehaka-leapattack.dds" />
+    <Name value="Button/Name/HTK23" />
+    <Tooltip value="Button/Tooltip/HTK23" />
+  </CButton>
+  <CButton id="HTK24">
+    <Icon value="Assets\Textures\btn-ability-zerg-quantumray.dds" />
+    <Name value="Button/Name/HTK24" />
+    <Tooltip value="Button/Tooltip/HTK24" />
+  </CButton>
+  <CButton id="HTK25">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-thornsaura.dds" />
+    <Name value="Button/Name/HTK25" />
+    <Tooltip value="Button/Tooltip/HTK25" />
+  </CButton>
+  <CButton id="HTK26">
+    <Icon value="Assets\Textures\btn-ability-zerg-armoraura.dds" />
+    <Name value="Button/Name/HTK26" />
+    <Tooltip value="Button/Tooltip/HTK26" />
+  </CButton>
+  <CButton id="HTK27">
+    <Icon value="Assets\Textures\btn-ability-zerg-acidspores.dds" />
+    <Name value="Button/Name/HTK27" />
+    <Tooltip value="Button/Tooltip/HTK27" />
+  </CButton>
+  <CButton id="HTK28">
+    <Icon value="Assets\Textures\btn-ability-zerg-ultralisk-revive.dds" />
+    <Name value="Button/Name/HTK28" />
+    <Tooltip value="Button/Tooltip/HTK28" />
+  </CButton>
+  <CButton id="HTK29">
+    <Icon value="Assets\Textures\btn-ability-zerg-cosmicfury.dds" />
+    <Name value="Button/Name/HTK29" />
+    <Tooltip value="Button/Tooltip/HTK29" />
+  </CButton>
+  <CButton id="HTK30">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-attackspeed.dds" />
+    <Name value="Button/Name/HTK30" />
+    <Tooltip value="Button/Tooltip/HTK30" />
+  </CButton>
+  <CButton id="HTK31">
+    <Icon value="Assets\Textures\btn-ability-zerg-slivan-disablingcloud.dds" />
+    <Name value="Button/Name/HTK31" />
+    <Tooltip value="Button/Tooltip/HTK31" />
+  </CButton>
+  <CButton id="HTK32">
+    <Icon value="Assets\Textures\btn-ability-zerg-yagdra-aoe.dds" />
+    <Name value="Button/Name/HTK32" />
+    <Tooltip value="Button/Tooltip/HTK32" />
+  </CButton>
+  <CButton id="HTK33">
+    <Icon value="Assets\Textures\btn-ability-zerg-dehaka-leapattack.dds" />
+    <Name value="Button/Name/HTK33" />
+    <Tooltip value="Button/Tooltip/HTK33" />
+  </CButton>
+  <CButton id="HTK34">
+    <Icon value="Assets\Textures\btn-ability-zerg-quantumray.dds" />
+    <Name value="Button/Name/HTK34" />
+    <Tooltip value="Button/Tooltip/HTK34" />
+  </CButton>
+  <CButton id="HTK35">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-thornsaura.dds" />
+    <Name value="Button/Name/HTK35" />
+    <Tooltip value="Button/Tooltip/HTK35" />
+  </CButton>
+  <CButton id="HTK36">
+    <Icon value="Assets\Textures\btn-ability-zerg-armoraura.dds" />
+    <Name value="Button/Name/HTK36" />
+    <Tooltip value="Button/Tooltip/HTK36" />
+  </CButton>
+  <CButton id="HTK37">
+    <Icon value="Assets\Textures\btn-ability-zerg-acidspores.dds" />
+    <Name value="Button/Name/HTK37" />
+    <Tooltip value="Button/Tooltip/HTK37" />
+  </CButton>
+  <CButton id="HTKFace0N1" parent="AP_PrimalSlash">
+    <HotkeyAlias value="HTKFace0N1" />
+    <Name value="Button/Name/AP_PrimalSlash" />
+    <Tooltip value="Button/Tooltip/AP_PrimalSlash" />
+    <Hotkey value="Button/Hotkey/HTKFace0N1" />
+  </CButton>
+  <CButton id="HTKFace1N2" parent="AP_PsiStrike">
+    <HotkeyAlias value="HTKFace1N2" />
+    <Name value="Button/Name/AP_PsiStrike" />
+    <Tooltip value="Button/Tooltip/AP_PsiStrike" />
+    <Hotkey value="Button/Hotkey/HTKFace1N2" />
+  </CButton>
+  <CButton id="HTKFace2N13" parent="HTK13">
+    <HotkeyAlias value="HTKFace2N13" />
+    <Name value="Button/Name/HTK13" />
+    <Tooltip value="Button/Tooltip/HTK13" />
+    <Hotkey value="Button/Hotkey/HTKFace2N13" />
+  </CButton>
+  <CButton id="HTKFace3N14" parent="HTK14">
+    <HotkeyAlias value="HTKFace3N14" />
+    <Name value="Button/Name/HTK14" />
+    <Tooltip value="Button/Tooltip/HTK14" />
+    <Hotkey value="Button/Hotkey/HTKFace3N14" />
+  </CButton>
+  <CButton id="HTKFace4N3" parent="AP_Apocalypse">
+    <HotkeyAlias value="HTKFace4N3" />
+    <Name value="Button/Name/AP_Apocalypse" />
+    <Tooltip value="Button/Tooltip/AP_Apocalypse" />
+    <Hotkey value="Button/Hotkey/HTKFace4N3" />
+  </CButton>
+  <CButton id="HTKFace5N4" parent="AP_K5Leviathan">
+    <HotkeyAlias value="HTKFace5N4" />
+    <Name value="Button/Name/AP_K5Leviathan" />
+    <Tooltip value="Button/Tooltip/AP_K5Leviathan" />
+    <Hotkey value="Button/Hotkey/HTKFace5N4" />
+  </CButton>
+  <CButton id="HTKFace6N5" parent="AP_K5DropPods">
+    <HotkeyAlias value="HTKFace6N5" />
+    <Name value="Button/Name/AP_K5DropPods" />
+    <Tooltip value="Button/Tooltip/AP_K5DropPods" />
+    <Hotkey value="Button/Hotkey/HTKFace6N5" />
+  </CButton>
+  <CButton id="HTKFace7N6" parent="AP_KerriganVoidCoopCrushingGripWave">
+    <HotkeyAlias value="HTKFace7N6" />
+    <Name value="Button/Name/AP_KerriganVoidCoopCrushingGripWave" />
+    <Tooltip value="Button/Tooltip/AP_KerriganVoidCoopCrushingGripWave" />
+    <Hotkey value="Button/Hotkey/HTKFace7N6" />
+  </CButton>
+  <CButton id="HTKFace0N7" parent="AP_MindBolt">
+    <HotkeyAlias value="HTKFace0N7" />
+    <Name value="Button/Name/AP_MindBolt" />
+    <Tooltip value="Button/Tooltip/AP_MindBolt" />
+    <Hotkey value="Button/Hotkey/HTKFace0N7" />
+  </CButton>
+  <CButton id="HTKFace1N8" parent="AP_PsionicLift">
+    <HotkeyAlias value="HTKFace1N8" />
+    <Name value="Button/Name/AP_PsionicLift" />
+    <Tooltip value="Button/Tooltip/AP_PsionicLift" />
+    <Hotkey value="Button/Hotkey/HTKFace1N8" />
+  </CButton>
+  <CButton id="HTKFace2N9" parent="AP_PrimalHeal">
+    <HotkeyAlias value="HTKFace2N9" />
+    <Name value="Button/Name/AP_PrimalHeal" />
+    <Tooltip value="Button/Tooltip/AP_PrimalHeal" />
+    <Hotkey value="Button/Hotkey/HTKFace2N9" />
+  </CButton>
+  <CButton id="HTKFace3N10" parent="AP_WildMutation">
+    <HotkeyAlias value="HTKFace3N10" />
+    <Name value="Button/Name/AP_WildMutation" />
+    <Tooltip value="Button/Tooltip/AP_WildMutation" />
+    <Hotkey value="Button/Hotkey/HTKFace3N10" />
+  </CButton>
+  <CButton id="HTKFace4N11" parent="AP_SpawnBanelings">
+    <HotkeyAlias value="HTKFace4N11" />
+    <Name value="Button/Name/AP_SpawnBanelings" />
+    <Tooltip value="Button/Tooltip/AP_SpawnBanelings" />
+    <Hotkey value="Button/Hotkey/HTKFace4N11" />
+  </CButton>
+  <CButton id="HTKFace5N12" parent="AP_KerriganVoidCoopEconDrop">
+    <HotkeyAlias value="HTKFace5N12" />
+    <Name value="Button/Name/AP_KerriganVoidCoopEconDrop" />
+    <Tooltip value="Button/Tooltip/AP_KerriganVoidCoopEconDrop" />
+    <Hotkey value="Button/Hotkey/HTKFace5N12" />
+  </CButton>
+  <CButton id="HTKFace6N15" parent="HTK15">
+    <HotkeyAlias value="HTKFace6N15" />
+    <Name value="Button/Name/HTK15" />
+    <Tooltip value="Button/Tooltip/HTK15" />
+    <Hotkey value="Button/Hotkey/HTKFace6N15" />
+  </CButton>
+  <CButton id="HTKFace7N16" parent="HTK16">
+    <HotkeyAlias value="HTKFace7N16" />
+    <Name value="Button/Name/HTK16" />
+    <Tooltip value="Button/Tooltip/HTK16" />
+    <Hotkey value="Button/Hotkey/HTKFace7N16" />
+  </CButton>
+  <CButton id="HTKFace8N17" parent="HTK17">
+    <HotkeyAlias value="HTKFace8N17" />
+    <Name value="Button/Name/HTK17" />
+    <Tooltip value="Button/Tooltip/HTK17" />
+    <Hotkey value="Button/Hotkey/HTKFace8N17" />
+  </CButton>
+  <CButton id="HTKFace9N18" parent="HTK18">
+    <HotkeyAlias value="HTKFace9N18" />
+    <Name value="Button/Name/HTK18" />
+    <Tooltip value="Button/Tooltip/HTK18" />
+    <Hotkey value="Button/Hotkey/HTKFace9N18" />
+  </CButton>
+  <CButton id="HTKFace10N19" parent="HTK19">
+    <HotkeyAlias value="HTKFace10N19" />
+    <Name value="Button/Name/HTK19" />
+    <Tooltip value="Button/Tooltip/HTK19" />
+    <Hotkey value="Button/Hotkey/HTKFace10N19" />
+  </CButton>
+  <CButton id="HTKFace11N20" parent="HTK20">
+    <HotkeyAlias value="HTKFace11N20" />
+    <Name value="Button/Name/HTK20" />
+    <Tooltip value="Button/Tooltip/HTK20" />
+    <Hotkey value="Button/Hotkey/HTKFace11N20" />
+  </CButton>
+  <CButton id="HTKFace12N21" parent="HTK21">
+    <HotkeyAlias value="HTKFace12N21" />
+    <Name value="Button/Name/HTK21" />
+    <Tooltip value="Button/Tooltip/HTK21" />
+    <Hotkey value="Button/Hotkey/HTKFace12N21" />
+  </CButton>
+  <CButton id="HTKFace13N22" parent="HTK22">
+    <HotkeyAlias value="HTKFace13N22" />
+    <Name value="Button/Name/HTK22" />
+    <Tooltip value="Button/Tooltip/HTK22" />
+    <Hotkey value="Button/Hotkey/HTKFace13N22" />
+  </CButton>
+  <CRequirementOr id="HTAutoNextK">
+    <OperandArray value="HTK21Ready" index="0" />
+    <OperandArray value="HTK22Ready" index="1" />
+  </CRequirementOr>
+  <CRequirement id="HTAutoNextK">
+    <NodeArray index="Show" Link="HTAutoNextK" />
+  </CRequirement>
+  <CRequirementOr id="HTBaseNextK">
+    <OperandArray value="HTKBase36" index="0" />
+    <OperandArray value="HTKBase37" index="1" />
+  </CRequirementOr>
+  <CRequirement id="HTBaseNextK">
+    <NodeArray index="Show" Link="HTBaseNextK" />
+  </CRequirement>
+  <CRequirementOr id="HTManualNextK">
+    <OperandArray value="HTK4Ready" index="0" />
+    <OperandArray value="HTK5Ready" index="1" />
+    <OperandArray value="HTK6Ready" index="2" />
+  </CRequirementOr>
+  <CRequirement id="HTManualNextK">
+    <NodeArray index="Show" Link="HTManualNextK" />
+  </CRequirement>
+  <CAbilEffectTarget id="SpireExperiment_SESpreadPlague">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_SH_DeployRevitalizer">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="SpireExperiment_SECorrosiveBlast">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="SpireExperiment_SESlowTakeover">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_SH_StukovInfestedTerrans">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="0" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_SH_DynamicAssault">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="0" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CAbilEffectTarget id="AP_SH_AcidWave">
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CButton id="HTS13">
+    <Icon value="Assets\Textures\btn-ability-zerg-creepteleport.dds" />
+    <Name value="Button/Name/HTS13" />
+    <Tooltip value="Button/Tooltip/HTS13" />
+  </CButton>
+  <CAbilEffectTarget id="HTS13">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="10" />
+    <CursorEffect value="HTS13Area" index="0" />
+    <Cost>
+      <Vital value="40" index="Energy" />
+      <Cooldown TimeUse="40" Link="HTS13" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS13" Requirements="HTS13Ready" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS13Range" parent="RangeAbil" abil="HTS13" />
+  <CActorSplat id="HTS13Cursor" parent="ZergCursorSplat" abil="HTS13" />
+  <CEffectEnumArea id="HTS13Area">
+    <AreaArray Radius="3" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTS13Ready" />
+  <CRequirementCountUpgrade id="HTS13Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS13Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS13Ready">
+    <NodeArray index="Show" Link="HTS13Ready" />
+  </CRequirement>
+  <CButton id="HTS14">
+    <Icon value="Assets\Textures\btn-ability-zerg-defilerplague.dds" />
+    <Name value="Button/Name/HTS14" />
+    <Tooltip value="Button/Tooltip/HTS14" />
+  </CButton>
+  <CAbilEffectTarget id="HTS14">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="10" />
+    <Cost>
+      <Vital value="65" index="Energy" />
+      <Cooldown TimeUse="75" Link="HTS14" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS14" Requirements="HTS14Ready" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS14Range" parent="RangeAbil" abil="HTS14" />
+  <CActorQuad id="HTS14Cursor" parent="ZergGuideVisualQuad" abil="HTS14">
+    <Quad value="-0.5,-0.5,0.5,0.5" />
+    <Width value="2" />
+    <Height value="8" />
+    <On Terms="ActorCreation" Send="Create GuideRegionQuadPerpendicular" />
+  </CActorQuad>
+  <CUpgrade id="HTS14Ready" />
+  <CRequirementCountUpgrade id="HTS14Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS14Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS14Ready">
+    <NodeArray index="Show" Link="HTS14Ready" />
+  </CRequirement>
+  <CButton id="HTS15">
+    <Icon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <Name value="Button/Name/HTS15" />
+    <Tooltip value="Button/Tooltip/HTS15" />
+  </CButton>
+  <CAbilEffectTarget id="HTS15">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="7" />
+    <TargetFilters value="Visible;Enemy,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <Cost>
+      <Vital value="12" index="Energy" />
+      <Cooldown TimeUse="8" Link="HTS15" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS15" Requirements="HTS15Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS15Range" parent="RangeAbil" abil="HTS15" />
+  <CUpgrade id="HTS15Ready" />
+  <CRequirementCountUpgrade id="HTS15Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS15Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS15Ready">
+    <NodeArray index="Show" Link="HTS15Ready" />
+  </CRequirement>
+  <CButton id="HTS16">
+    <Icon value="Assets\Textures\btn-ability-zerg-overlord-oversight.dds" />
+    <Name value="Button/Name/HTS16" />
+    <Tooltip value="Button/Tooltip/HTS16" />
+  </CButton>
+  <CAbilEffectTarget id="HTS16">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <CursorEffect value="HTS16Area" index="0" />
+    <Cost>
+      <Vital value="15" index="Energy" />
+      <Cooldown TimeUse="18" Link="HTS16" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS16" Requirements="HTS16Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS16Range" parent="RangeAbil" abil="HTS16" />
+  <CActorSplat id="HTS16Cursor" parent="ZergCursorSplat" abil="HTS16" />
+  <CEffectEnumArea id="HTS16Area">
+    <AreaArray Radius="5" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTS16Ready" />
+  <CRequirementCountUpgrade id="HTS16Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS16Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS16Ready">
+    <NodeArray index="Show" Link="HTS16Ready" />
+  </CRequirement>
+  <CButton id="HTS17">
+    <Icon value="Assets\Textures\btn-ability-zerg-carrybiomass.dds" />
+    <Name value="Button/Name/HTS17" />
+    <Tooltip value="Button/Tooltip/HTS17" />
+  </CButton>
+  <CAbilEffectTarget id="HTS17">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <TargetFilters value="Visible;Enemy,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <Cost>
+      <Vital value="20" index="Energy" />
+      <Cooldown TimeUse="18" Link="HTS17" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS17" Requirements="HTS17Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS17Range" parent="RangeAbil" abil="HTS17" />
+  <CUpgrade id="HTS17Ready" />
+  <CRequirementCountUpgrade id="HTS17Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS17Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS17Ready">
+    <NodeArray index="Show" Link="HTS17Ready" />
+  </CRequirement>
+  <CButton id="HTS18">
+    <Icon value="Assets\Textures\btn-ability-zerg-infestation.dds" />
+    <Name value="Button/Name/HTS18" />
+    <Tooltip value="Button/Tooltip/HTS18" />
+  </CButton>
+  <CAbilEffectTarget id="HTS18">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="6" />
+    <CursorEffect value="HTS18Area" index="0" />
+    <Cost>
+      <Vital value="25" index="Energy" />
+      <Cooldown TimeUse="20" Link="HTS18" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS18" Requirements="HTS18Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS18Range" parent="RangeAbil" abil="HTS18" />
+  <CActorSplat id="HTS18Cursor" parent="ZergCursorSplat" abil="HTS18" />
+  <CEffectEnumArea id="HTS18Area">
+    <AreaArray Radius="1.5" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTS18Ready" />
+  <CRequirementCountUpgrade id="HTS18Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS18Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS18Ready">
+    <NodeArray index="Show" Link="HTS18Ready" />
+  </CRequirement>
+  <CButton id="HTS19">
+    <Icon value="Assets\Textures\btn-ability-zerg-corruption-color.dds" />
+    <Name value="Button/Name/HTS19" />
+    <Tooltip value="Button/Tooltip/HTS19" />
+  </CButton>
+  <CAbilEffectTarget id="HTS19">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="9" />
+    <TargetFilters value="Visible;Self,Player,Ally,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <Cost>
+      <Vital value="20" index="Energy" />
+      <Cooldown TimeUse="16" Link="HTS19" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS19" Requirements="HTS19Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS19Range" parent="RangeAbil" abil="HTS19" />
+  <CUpgrade id="HTS19Ready" />
+  <CRequirementCountUpgrade id="HTS19Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS19Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS19Ready">
+    <NodeArray index="Show" Link="HTS19Ready" />
+  </CRequirement>
+  <CButton id="HTS20">
+    <Icon value="Assets\Textures\btn-ability-zerg-sporecloud.dds" />
+    <Name value="Button/Name/HTS20" />
+    <Tooltip value="Button/Tooltip/HTS20" />
+  </CButton>
+  <CAbilEffectTarget id="HTS20">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="9" />
+    <CursorEffect value="HTS20Area" index="0" />
+    <Cost>
+      <Vital value="25" index="Energy" />
+      <Cooldown TimeUse="20" Link="HTS20" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS20" Requirements="HTS20Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS20Range" parent="RangeAbil" abil="HTS20" />
+  <CActorSplat id="HTS20Cursor" parent="ZergCursorSplat" abil="HTS20" />
+  <CEffectEnumArea id="HTS20Area">
+    <AreaArray Radius="2.5" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTS20Ready" />
+  <CRequirementCountUpgrade id="HTS20Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS20Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS20Ready">
+    <NodeArray index="Show" Link="HTS20Ready" />
+  </CRequirement>
+  <CButton id="HTS21">
+    <Icon value="Assets\Textures\btn-ability-zerg-darkswarm.dds" />
+    <Name value="Button/Name/HTS21" />
+    <Tooltip value="Button/Tooltip/HTS21" />
+  </CButton>
+  <CAbilEffectTarget id="HTS21">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="7" />
+    <CursorEffect value="HTS21Area" index="0" />
+    <Cost>
+      <Vital value="30" index="Energy" />
+      <Cooldown TimeUse="28" Link="HTS21" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS21" Requirements="HTS21Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS21Range" parent="RangeAbil" abil="HTS21" />
+  <CActorSplat id="HTS21Cursor" parent="ZergCursorSplat" abil="HTS21" />
+  <CEffectEnumArea id="HTS21Area">
+    <AreaArray Radius="3" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTS21Ready" />
+  <CRequirementCountUpgrade id="HTS21Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS21Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS21Ready">
+    <NodeArray index="Show" Link="HTS21Ready" />
+  </CRequirement>
+  <CButton id="HTS22">
+    <Icon value="Assets\Textures\btn-ability-zerg-plague.dds" />
+    <Name value="Button/Name/HTS22" />
+    <Tooltip value="Button/Tooltip/HTS22" />
+  </CButton>
+  <CAbilEffectTarget id="HTS22">
+    <Effect value="HTUnit" index="0" />
+    <Arc value="360" />
+    <Range value="8" />
+    <TargetFilters value="Visible;Enemy,Neutral,Missile,Structure,Dead,Hidden,Invulnerable,Stasis" />
+    <CursorEffect value="HTS22Area" index="0" />
+    <Cost>
+      <Vital value="35" index="Energy" />
+      <Cooldown TimeUse="25" Link="HTS22" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="HTS22" Requirements="HTS22Ready" />
+    <Flags value="1" index="AutoCast" />
+    <Flags value="1" index="AutoCastOn" />
+    <AutoCastValidatorArray value="HTScheduled" />
+  </CAbilEffectTarget>
+  <CActorRange id="HTS22Range" parent="RangeAbil" abil="HTS22" />
+  <CActorSplat id="HTS22Cursor" parent="ZergCursorSplat" abil="HTS22" />
+  <CEffectEnumArea id="HTS22Area">
+    <AreaArray Radius="4" />
+  </CEffectEnumArea>
+  <CUpgrade id="HTS22Ready" />
+  <CRequirementCountUpgrade id="HTS22Ready">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="HTS22Ready" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="HTS22Ready">
+    <NodeArray index="Show" Link="HTS22Ready" />
+  </CRequirement>
+  <CButton id="HTS23">
+    <Icon value="Assets\Textures\btn-ability-zerg-frenzy.dds" />
+    <Name value="Button/Name/HTS23" />
+    <Tooltip value="Button/Tooltip/HTS23" />
+  </CButton>
+  <CButton id="HTS24">
+    <Icon value="Assets\Textures\btn-ability-zerg-rapidregeneration-color.dds" />
+    <Name value="Button/Name/HTS24" />
+    <Tooltip value="Button/Tooltip/HTS24" />
+  </CButton>
+  <CButton id="HTS25">
+    <Icon value="Assets\Textures\btn-ability-zerg-creepmove.dds" />
+    <Name value="Button/Name/HTS25" />
+    <Tooltip value="Button/Tooltip/HTS25" />
+  </CButton>
+  <CButton id="HTS26">
+    <Icon value="Assets\Textures\btn-ability-zerg-harvestcorpse.dds" />
+    <Name value="Button/Name/HTS26" />
+    <Tooltip value="Button/Tooltip/HTS26" />
+  </CButton>
+  <CButton id="HTS27">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-carapace.dds" />
+    <Name value="Button/Name/HTS27" />
+    <Tooltip value="Button/Tooltip/HTS27" />
+  </CButton>
+  <CButton id="HTS28">
+    <Icon value="Assets\Textures\btn-ability-zerg-regenaura.dds" />
+    <Name value="Button/Name/HTS28" />
+    <Tooltip value="Button/Tooltip/HTS28" />
+  </CButton>
+  <CButton id="HTS29">
+    <Icon value="Assets\Textures\btn-ability-zerg-creepspread.dds" />
+    <Name value="Button/Name/HTS29" />
+    <Tooltip value="Button/Tooltip/HTS29" />
+  </CButton>
+  <CButton id="HTS30">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-lifeleech.dds" />
+    <Name value="Button/Name/HTS30" />
+    <Tooltip value="Button/Tooltip/HTS30" />
+  </CButton>
+  <CButton id="HTS31">
+    <Icon value="Assets\Textures\btn-ability-zerg-darkswarm.dds" />
+    <Name value="Button/Name/HTS31" />
+    <Tooltip value="Button/Tooltip/HTS31" />
+  </CButton>
+  <CButton id="HTS32">
+    <Icon value="Assets\Textures\btn-ability-zerg-plague.dds" />
+    <Name value="Button/Name/HTS32" />
+    <Tooltip value="Button/Tooltip/HTS32" />
+  </CButton>
+  <CButton id="HTS33">
+    <Icon value="Assets\Textures\btn-ability-zerg-frenzy.dds" />
+    <Name value="Button/Name/HTS33" />
+    <Tooltip value="Button/Tooltip/HTS33" />
+  </CButton>
+  <CButton id="HTS34">
+    <Icon value="Assets\Textures\btn-ability-zerg-rapidregeneration-color.dds" />
+    <Name value="Button/Name/HTS34" />
+    <Tooltip value="Button/Tooltip/HTS34" />
+  </CButton>
+  <CButton id="HTS35">
+    <Icon value="Assets\Textures\btn-ability-zerg-creepmove.dds" />
+    <Name value="Button/Name/HTS35" />
+    <Tooltip value="Button/Tooltip/HTS35" />
+  </CButton>
+  <CButton id="HTS36">
+    <Icon value="Assets\Textures\btn-ability-zerg-harvestcorpse.dds" />
+    <Name value="Button/Name/HTS36" />
+    <Tooltip value="Button/Tooltip/HTS36" />
+  </CButton>
+  <CButton id="HTS37">
+    <Icon value="Assets\Textures\btn-ability-zerg-genemutation-carapace.dds" />
+    <Name value="Button/Name/HTS37" />
+    <Tooltip value="Button/Tooltip/HTS37" />
+  </CButton>
+  <CButton id="HTS38">
+    <Icon value="Assets\Textures\btn-ability-zerg-regenaura.dds" />
+    <Name value="Button/Name/HTS38" />
+    <Tooltip value="Button/Tooltip/HTS38" />
+  </CButton>
+  <CButton id="HTS39">
+    <Icon value="Assets\Textures\btn-ability-zerg-creepspread.dds" />
+    <Name value="Button/Name/HTS39" />
+    <Tooltip value="Button/Tooltip/HTS39" />
+  </CButton>
+  <CButton id="HTSFace0N1" parent="APRogueSHHeroTacticalNydusWorm">
+    <HotkeyAlias value="HTSFace0N1" />
+    <Name value="Button/Name/AP_SH_TacticalNydusWorm" />
+    <Tooltip value="Button/Tooltip/AP_SH_TacticalNydusWorm" />
+    <Hotkey value="Button/Hotkey/HTSFace0N1" />
+  </CButton>
+  <CButton id="HTSFace1N2" parent="SpireExperiment_SEViralAscension">
+    <HotkeyAlias value="HTSFace1N2" />
+    <Name value="Button/Name/SpireExperiment_SEViralAscension" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_SEViralAscension" />
+    <Hotkey value="Button/Hotkey/HTSFace1N2" />
+  </CButton>
+  <CButton id="HTSFace2N13" parent="HTS13">
+    <HotkeyAlias value="HTSFace2N13" />
+    <Name value="Button/Name/HTS13" />
+    <Tooltip value="Button/Tooltip/HTS13" />
+    <Hotkey value="Button/Hotkey/HTSFace2N13" />
+  </CButton>
+  <CButton id="HTSFace3N14" parent="HTS14">
+    <HotkeyAlias value="HTSFace3N14" />
+    <Name value="Button/Name/HTS14" />
+    <Tooltip value="Button/Tooltip/HTS14" />
+    <Hotkey value="Button/Hotkey/HTSFace3N14" />
+  </CButton>
+  <CButton id="HTSFace4N3" parent="APRogueSHHeroMassInfestation">
+    <HotkeyAlias value="HTSFace4N3" />
+    <Name value="Button/Name/AP_SH_MassInfestation" />
+    <Tooltip value="Button/Tooltip/AP_SH_MassInfestation" />
+    <Hotkey value="Button/Hotkey/HTSFace4N3" />
+  </CButton>
+  <CButton id="HTSFace5N4" parent="SpireExperiment_SEEliteGuard">
+    <HotkeyAlias value="HTSFace5N4" />
+    <Name value="Button/Name/SpireExperiment_SEEliteGuard" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_SEEliteGuard" />
+    <Hotkey value="Button/Hotkey/HTSFace5N4" />
+  </CButton>
+  <CButton id="HTSFace6N5" parent="SpireExperiment_SECellularDuplication">
+    <HotkeyAlias value="HTSFace6N5" />
+    <Name value="Button/Name/SpireExperiment_SECellularDuplication" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_SECellularDuplication" />
+    <Hotkey value="Button/Hotkey/HTSFace6N5" />
+  </CButton>
+  <CButton id="HTSFace0N6" parent="SpireExperiment_SESpreadPlague">
+    <HotkeyAlias value="HTSFace0N6" />
+    <Name value="Button/Name/SpireExperiment_SESpreadPlague" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_SESpreadPlague" />
+    <Hotkey value="Button/Hotkey/HTSFace0N6" />
+  </CButton>
+  <CButton id="HTSFace1N7" parent="APRogueSHHeroDeployRevitalizer">
+    <HotkeyAlias value="HTSFace1N7" />
+    <Name value="Button/Name/AP_SH_DeployRevitalizer" />
+    <Tooltip value="Button/Tooltip/AP_SH_DeployRevitalizer" />
+    <Hotkey value="Button/Hotkey/HTSFace1N7" />
+  </CButton>
+  <CButton id="HTSFace2N8" parent="SpireExperiment_SEDevastatingShot">
+    <HotkeyAlias value="HTSFace2N8" />
+    <Name value="Button/Name/SpireExperiment_SEDevastatingShot" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_SEDevastatingShot" />
+    <Hotkey value="Button/Hotkey/HTSFace2N8" />
+  </CButton>
+  <CButton id="HTSFace3N9" parent="SpireExperiment_SESlowTakeover">
+    <HotkeyAlias value="HTSFace3N9" />
+    <Name value="Button/Name/SpireExperiment_SESlowTakeover" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_SESlowTakeover" />
+    <Hotkey value="Button/Hotkey/HTSFace3N9" />
+  </CButton>
+  <CButton id="HTSFace4N10" parent="APRogueSHHeroStukovInfestedTerrans">
+    <HotkeyAlias value="HTSFace4N10" />
+    <Name value="Button/Name/AP_SH_StukovInfestedTerrans" />
+    <Tooltip value="Button/Tooltip/AP_SH_StukovInfestedTerrans" />
+    <Hotkey value="Button/Hotkey/HTSFace4N10" />
+  </CButton>
+  <CButton id="HTSFace5N11" parent="APRogueSHHeroDynamicAssault">
+    <HotkeyAlias value="HTSFace5N11" />
+    <Name value="Button/Name/AP_SH_DynamicAssault" />
+    <Tooltip value="Button/Tooltip/AP_SH_DynamicAssault" />
+    <Hotkey value="Button/Hotkey/HTSFace5N11" />
+  </CButton>
+  <CButton id="HTSFace6N12" parent="APRogueSHHeroAcidWave">
+    <HotkeyAlias value="HTSFace6N12" />
+    <Name value="Button/Name/AP_SH_AcidWave" />
+    <Tooltip value="Button/Tooltip/AP_SH_AcidWave" />
+    <Hotkey value="Button/Hotkey/HTSFace6N12" />
+  </CButton>
+  <CButton id="HTSFace7N15" parent="HTS15">
+    <HotkeyAlias value="HTSFace7N15" />
+    <Name value="Button/Name/HTS15" />
+    <Tooltip value="Button/Tooltip/HTS15" />
+    <Hotkey value="Button/Hotkey/HTSFace7N15" />
+  </CButton>
+  <CButton id="HTSFace8N16" parent="HTS16">
+    <HotkeyAlias value="HTSFace8N16" />
+    <Name value="Button/Name/HTS16" />
+    <Tooltip value="Button/Tooltip/HTS16" />
+    <Hotkey value="Button/Hotkey/HTSFace8N16" />
+  </CButton>
+  <CButton id="HTSFace9N17" parent="HTS17">
+    <HotkeyAlias value="HTSFace9N17" />
+    <Name value="Button/Name/HTS17" />
+    <Tooltip value="Button/Tooltip/HTS17" />
+    <Hotkey value="Button/Hotkey/HTSFace9N17" />
+  </CButton>
+  <CButton id="HTSFace10N18" parent="HTS18">
+    <HotkeyAlias value="HTSFace10N18" />
+    <Name value="Button/Name/HTS18" />
+    <Tooltip value="Button/Tooltip/HTS18" />
+    <Hotkey value="Button/Hotkey/HTSFace10N18" />
+  </CButton>
+  <CButton id="HTSFace11N19" parent="HTS19">
+    <HotkeyAlias value="HTSFace11N19" />
+    <Name value="Button/Name/HTS19" />
+    <Tooltip value="Button/Tooltip/HTS19" />
+    <Hotkey value="Button/Hotkey/HTSFace11N19" />
+  </CButton>
+  <CButton id="HTSFace12N20" parent="HTS20">
+    <HotkeyAlias value="HTSFace12N20" />
+    <Name value="Button/Name/HTS20" />
+    <Tooltip value="Button/Tooltip/HTS20" />
+    <Hotkey value="Button/Hotkey/HTSFace12N20" />
+  </CButton>
+  <CButton id="HTSFace13N21" parent="HTS21">
+    <HotkeyAlias value="HTSFace13N21" />
+    <Name value="Button/Name/HTS21" />
+    <Tooltip value="Button/Tooltip/HTS21" />
+    <Hotkey value="Button/Hotkey/HTSFace13N21" />
+  </CButton>
+  <CButton id="HTSFace14N22" parent="HTS22">
+    <HotkeyAlias value="HTSFace14N22" />
+    <Name value="Button/Name/HTS22" />
+    <Tooltip value="Button/Tooltip/HTS22" />
+    <Hotkey value="Button/Hotkey/HTSFace14N22" />
+  </CButton>
+  <CRequirementOr id="HTAutoNextS">
+    <OperandArray value="HTS20Ready" index="0" />
+    <OperandArray value="HTS21Ready" index="1" />
+    <OperandArray value="HTS22Ready" index="2" />
+  </CRequirementOr>
+  <CRequirement id="HTAutoNextS">
+    <NodeArray index="Show" Link="HTAutoNextS" />
+  </CRequirement>
+  <CRequirementOr id="HTBaseNextS">
+    <OperandArray value="HTSBase36" index="0" />
+    <OperandArray value="HTSBase37" index="1" />
+    <OperandArray value="HTSBase38" index="2" />
+    <OperandArray value="HTSBase39" index="3" />
+  </CRequirementOr>
+  <CRequirement id="HTBaseNextS">
+    <NodeArray index="Show" Link="HTBaseNextS" />
+  </CRequirement>
+  <CButton id="HTSPrimal1" parent="SpireExperiment_PrimalViralAscension">
+    <Name value="Button/Name/SpireExperiment_PrimalViralAscension" />
+    <Tooltip value="Button/Tooltip/SpireExperiment_PrimalViralAscension" />
+    <HotkeyAlias value="HTSPrimal1" />
+    <Hotkey value="Button/Hotkey/HTSPrimal1" />
+  </CButton>
+  <CRequirementAnd id="HTSPrimal1Regular">
+    <OperandArray value="HTS2Ready" index="0" />
+    <OperandArray value="SpireExperiment_BeforePrimal" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTSPrimal1Regular">
+    <NodeArray index="Show" Link="HTSPrimal1Regular" />
+  </CRequirement>
+  <CRequirementAnd id="HTSPrimal1Final">
+    <OperandArray value="HTS2Ready" index="0" />
+    <OperandArray value="SpireExperiment_PrimalCount" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTSPrimal1Final">
+    <NodeArray index="Show" Link="HTSPrimal1Final" />
+  </CRequirement>
+  <CRequirementNot id="HTLegacyVirusOff">
+    <OperandArray value="HTSMode" index="0" />
+  </CRequirementNot>
+  <CRequirementAnd id="HTLegacyVirusBoth">
+    <OperandArray value="HTLegacyVirusOff" index="0" />
+    <OperandArray value="SpireExperiment_BeforePrimal" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTLegacyVirus">
+    <NodeArray index="Show" Link="HTLegacyVirusBoth" />
+  </CRequirement>
+  <CRequirementNot id="HTLegacyPrimalOff">
+    <OperandArray value="HTSMode" index="0" />
+  </CRequirementNot>
+  <CRequirementAnd id="HTLegacyPrimalBoth">
+    <OperandArray value="HTLegacyPrimalOff" index="0" />
+    <OperandArray value="SpireExperiment_PrimalCount" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTLegacyPrimal">
+    <NodeArray index="Show" Link="HTLegacyPrimalBoth" />
+  </CRequirement>
+</Catalog>

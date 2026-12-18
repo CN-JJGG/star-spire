@@ -1687,4 +1687,29 @@
         <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Name" Value="Button/Name/SpireTrainScattershotStrain"/>
         <EffectArray Operation="Set" Reference="Button,AP_SH_SpawnInfestedBattlecruiser,Tooltip" Value="Button/Tooltip/AP_SH_ScattershotStrain"/>
     </CUpgrade>
+    <!-- Grafted infantry retain the host expiry effect, serum and bunker rules. -->
+    <CUpgrade id="SpireGraftCivilianAgeSerum">
+        <EffectArray Reference="Behavior,SpireGraftCivilianTimedLife,Duration" Value="30"/>
+    </CUpgrade>
+    <CBehaviorBuff id="SpireGraftCivilianTimedLife" parent="AP_SH_InfestedCivilianTimedLife">
+        <Duration value="60"/>
+    </CBehaviorBuff>
+    <CUpgrade id="SpireGraftMarineAgeSerum">
+        <EffectArray Reference="Behavior,SpireGraftMarineTimedLife,Duration" Value="30"/>
+    </CUpgrade>
+    <CBehaviorBuff id="SpireGraftMarineTimedLife" parent="AP_SH_InfestedMarineTimedLife">
+        <Duration value="60"/>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_SuppressInfestedTimedLife">
+        <Modification>
+            <BehaviorLinkDisableArray value="SpireGraftCivilianTimedLife"/>
+            <BehaviorLinkDisableArray value="SpireGraftMarineTimedLife"/>
+        </Modification>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="AP_SH_BunkerWeaponRangeBonus">
+        <Modification>
+            <BehaviorLinkDisableArray value="SpireGraftCivilianTimedLife"/>
+            <BehaviorLinkDisableArray value="SpireGraftMarineTimedLife"/>
+        </Modification>
+    </CBehaviorBuff>
 </Catalog>

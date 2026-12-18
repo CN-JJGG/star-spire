@@ -202,8 +202,28 @@
     border-left: 1px solid var(--ck-line);
   }
 }
+.iv-tech-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
 .iv-tech {
   display: inline-flex;
+  position: relative;
+}
+.iv-stack {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--ss-window-bg, #081420);
+  color: var(--ck-accent);
+  font-size: var(--ss-type-compact);
+  font-weight: 700;
+  line-height: 1.1;
+  pointer-events: none;
 }
 .iv-tech:focus-visible {
   outline: 1px solid var(--ck-accent);

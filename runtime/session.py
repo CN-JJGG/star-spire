@@ -193,7 +193,7 @@ async def session(run, practice=False):
         from slay_free_select import catalog as battle_catalog, play_copy
         def load_battle_catalog():
             try:
-                return battle_catalog(ctx.slay_config.get("developer_nova_campaign") is True)
+                return battle_catalog()
             except (OSError, RuntimeError) as exc:
                 emit("notice",message=f"未能读取已安装的关卡：{exc}")
                 return []
@@ -717,7 +717,7 @@ async def session(run, practice=False):
             if action in ("facility","facility_buy","allocate"):
                 if facility.commander:
                     try:
-                        if action!="facility" and (running() or not (facility.buy(command.get("token")) if action=="facility_buy" else facility.allocate(command.get("key"),command.get("step")))):
+                        if action!="facility" and (running() or battle_committed(rules, ctx) or not (facility.buy(command.get("token")) if action=="facility_buy" else facility.allocate(command.get("key"),command.get("step")))):
                             emit("notice",message="当前无法进行该操作。")
                         emit("facility",**facility.snapshot(),running=running() or battle_committed(rules, ctx))
                         if action=="facility_buy" and chamber_visit is not None:

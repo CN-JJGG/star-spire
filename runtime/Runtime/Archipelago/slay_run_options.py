@@ -10,7 +10,7 @@ def validate_new_commander(commander):
     if commander == "abathur":
         from slay_abathur import check_unlock
         check_unlock(root)
-    if commander == "dehaka" or (commander == "stukov" and not (root / "Config/stukov_lab_unlock.json").is_file()):
+    if (commander == "dehaka" and not (root / "Config/dehaka_lab_unlock.json").is_file()) or (commander == "stukov" and not (root / "Config/stukov_lab_unlock.json").is_file()):
         raise ValueError("该指挥官仅供预览，暂未开放新建旅程。")
 
 

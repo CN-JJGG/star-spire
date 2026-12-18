@@ -27,6 +27,8 @@ export interface OverlayEntry {
   /** OverlayPanel.cs:17-18 的构造参数 */
   width?: number;
   height?: number;
+  /** 固定选择窗的可用空间，让列表独立滚动，底部操作始终可见。 */
+  picker?: boolean;
   /** ContentControl.DataContext —— ShowNotice 用它去重同一句提示（OverlayPanel.cs:60-61）。 */
   payload?: string;
   /** 自带外框的浮窗（ESC 菜单的 HudMenu）：不套 HudFrame，正文就是整扇浮窗。 */
@@ -170,6 +172,10 @@ const useStyles = makeStyles({
   },
   /** 栈顶那扇才收点击：下层留着 Dialog 自身的焦点陷阱，Tab 不会跳进看不见的浮窗 */
   top: { zIndex: 1 },
+  pickerBody: {
+    display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0,
+    "& .ss-hud-frame__body": { display: "flex", flexDirection: "column" },
+  },
   /** DialogContent 的默认内边距要去掉，浮窗自己的内边距在 HudFrame 里 */
   content: { padding: "0", margin: "0", display: "flex", flexDirection: "column", flex: 1, minHeight: 0 },
 });
@@ -273,10 +279,16 @@ function OverlaySurface({
         // OverlayPanel.cs:30/:39 —— 非栈顶 Visibility=Collapsed。要占位的是关掉之后才会换一个新的栈顶，
         // 所以用 visibility 而不是 display，关了不会整页跳一下。
         // OverlayPanel.cs:16-18 —— width / height 是 MaxWidth / MaxHeight（不是 Width），浮窗按内容收窄
-        style={{ maxWidth: entry.width, maxHeight: entry.height, visibility: top || leaving ? undefined : "hidden" }}
+        style={{
+          maxWidth: entry.width && `min(${entry.width}px, 100vw - 36px)`,
+          maxHeight: entry.height && `min(${entry.height}px, 100vh - 36px)`,
+          width: entry.picker ? entry.width : undefined,
+          height: entry.picker ? entry.height : undefined,
+          visibility: top || leaving ? undefined : "hidden",
+        }}
         aria-label={entry.title}
       >
-        <DialogBody>
+        <DialogBody className={entry.picker ? s.pickerBody : undefined}>
           <DialogContent className={s.content}>
             {entry.bare ? entry.render(handle) : <HudFrame title={entry.title}>{entry.render(handle)}</HudFrame>}
           </DialogContent>

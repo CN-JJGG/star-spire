@@ -416,6 +416,7 @@ function openDeveloperBattles(catalog: unknown[], running: boolean, send: (actio
     title: "自由选关",
     width: 500,
     height: 440,
+    picker: true,
     render: (handle) => <DeveloperBattlePicker catalog={catalog as DictRow[]} running={running} send={send} close={handle.close} />,
   });
 }
@@ -426,6 +427,7 @@ function openDeveloperEvents(catalog: unknown[], running: boolean, send: (action
     title: "触发开发者事件",
     width: 470,
     height: 300,
+    picker: true,
     render: (handle) => <DeveloperEventPicker catalog={catalog as DictRow[]} running={running} send={send} close={handle.close} />,
   });
 }
@@ -476,7 +478,7 @@ const usePickerStyles = makeStyles({
   hint: { fontSize: "var(--ss-type-detail)", color: "var(--ss-caption-fg)" },
   /** hud.css 让 .mh-input-shell 在弹性容器里 flex:1（撑满横向剩余宽度）；竖排里会把它拉高，所以套一层不伸缩的块 */
   search: { flexShrink: 0 },
-  rows: { flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: "3px" },
+  rows: { flex: 1, minHeight: 0, overflow: "auto", "& > *": { flexShrink: 0 }, display: "flex", flexDirection: "column", gap: "3px" },
   foot: { display: "flex", justifyContent: "flex-end", gap: "6px", flexShrink: 0 },
 });
 

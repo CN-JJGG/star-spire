@@ -74,3 +74,5 @@ export { inWebViewShell, openExternal } from "./external";
 export * from "./commander";
 
 export { AssemblyRoster, AssemblyEditor } from "./assembly";
+
+export { Training } from "./commander/Training";

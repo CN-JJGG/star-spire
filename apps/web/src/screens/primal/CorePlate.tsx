@@ -1,10 +1,6 @@
 import { highlightDescription } from "../../ui/textHighlights";
-/**
- * 核心谱系 —— PrimalChamber.xaml.cs:392-535 DrawEditor 的核心卡。
- * 贴在培养囊下面的一块骨板：这一屏的「标本是谁、还剩多少器官预算、加成是什么」都在这里。
- */
 import { CostPill, GAS_ICON, MINERAL_ICON, Pill } from "./bits";
-import { CommanderArt, Meter } from "../../ui/commander";
+import { Meter } from "../../ui/commander";
 import type { PrimalFrame, Unit } from "./types";
 
 export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
@@ -25,7 +21,6 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
 
   return (
     <div className="pm-bone" title={tipLines.length ? tipLines.join("\n") : undefined}>
-      <CommanderArt id="dehaka" height={230} className="pm-bone-art" stillOnly />
       <div className="pm-bone-main">
       <div className="pm-bone-head">
         <span className="pm-bone-name">{core.name}</span>
@@ -40,16 +35,16 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
       {/* 行 412 —— 描述 */}
       <span className="pm-bone-desc">{highlightDescription(core.description)}</span>
 
-      {/* 行 424-445 —— 特性药丸：◆ 固有 / ✧ 进化潜能 */}
+      {/* 行 424-445 —— 特性药丸：固有 / 进化潜能 */}
       {traits.length > 0 || (core.unlockable_traits ?? []).length > 0 ? (
         <div className="pm-bone-traits">
           {traits.map((t, i) => {
             const name = typeof t === "string" ? t : t.name;
             const desc = typeof t === "string" ? "" : t.description;
-            return <Pill key={"t" + i} text={"◆ " + name} color="var(--ck-ok)" title={desc || undefined} />;
+            return <Pill key={"t" + i} text={"" + name} color="var(--ck-ok)" title={desc || undefined} />;
           })}
           {(core.unlockable_traits ?? []).map((t, i) => (
-            <Pill key={"u" + i} text={"✧ " + t.name} color="var(--ck-accent)" title={"进化潜能：" + t.requirement} />
+            <Pill key={"u" + i} text={"" + t.name} color="var(--ck-accent)" title={"进化潜能：" + t.requirement} />
           ))}
         </div>
       ) : null}
@@ -63,37 +58,47 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
         </div>
       </div>
 
-      {/* 行 465-511 —— 默认加成 / 特殊加成 / 隐性基因 */}
-      <div style={{ marginTop: 6 }}>
-        <span className="pm-bone-key">默认加成　</span>
-        {unit.bonuses ? (
-          <span className="pm-bone-bonus" style={{ display: "inline" }}>
-            {unit.bonuses}
-          </span>
-        ) : !hasSpecial ? (
-          <span className="pm-bone-bonus" style={{ display: "inline", color: "var(--ck-fg-mute)" }}>
-            暂无（装配器官或显性基因后生效）
-          </span>
+      <div className="pm-summary">
+        {unit.bonuses || !hasSpecial ? (
+          <div className="pm-summary-stats">
+            <span className="pm-bone-key">默认加成</span>
+            {unit.bonuses ? unit.bonuses.split(/[·・]/).map((part,i) => (
+              <span key={i} className="pm-summary-stat">{part.trim()}</span>
+            )) : <span>装配器官或显性基因后生效</span>}
+          </div>
         ) : null}
-        {(unit.special_bonuses ?? []).map((sp, i) => (
-          <span key={"sp" + i} className="pm-bone-bonus">
-            {"◆ " + sp.name + "：" + sp.text}
-          </span>
-        ))}
-        {hasRecessive ? (
-          <>
-            <span className="pm-bone-key" style={{ display: "block", marginTop: 4, color: "var(--ck-fg-dim)" }}>
-              原始决斗后有概率激发（隐性基因）
-            </span>
-            {(unit.recessive_bonuses ?? []).map((rc, i) => (
-              <span key={"rc" + i} className="pm-bone-bonus" style={{ color: "var(--ck-accent)" }}>
-                {"✧ " + rc.name + "：" + rc.text}
-              </span>
-            ))}
-          </>
-        ) : null}
+        {hasSpecial && <EffectList effects={unit.special_bonuses} />}
+        {hasRecessive && <EffectList effects={unit.recessive_bonuses} recessive />}
       </div>
       </div>
     </div>
+  );
+}
+
+function EffectList({ effects, recessive = false }: {
+  effects: Unit["special_bonuses"];
+  recessive?: boolean;
+}) {
+  const groups = new Map<string, { name: string; text: string; count: number }>();
+  for (const { name, text } of effects) {
+    const key = JSON.stringify([name, text]);
+    const group = groups.get(key);
+    if (group) group.count++;
+    else groups.set(key, { name, text, count: 1 });
+  }
+  return (
+    <section className={recessive ? "pm-effects is-recessive" : "pm-effects"}>
+      <h4>{recessive ? "隐性基因" : "已生效特性"}
+        {recessive && <small>原始决斗后有概率激发</small>}
+      </h4>
+      <ul>
+        {Array.from(groups, ([key, { name, text, count }]) => (
+          <li key={key}>
+            <strong>{name}{count > 1 && <span title="相同效果的条目数">×{count}</span>}</strong>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

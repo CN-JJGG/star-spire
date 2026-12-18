@@ -338,6 +338,18 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"ok": True})
 
     @api
+    async def dehaka_lab_status(_: web.Request) -> web.Response:
+        return json_response({"unlocked": store.dehaka_lab_unlocked()})
+
+    @api
+    async def dehaka_lab_unlock(request: web.Request) -> web.Response:
+        data = await request.json()
+        if not isinstance(data, dict) or data.get("code") != "/dehaka-primal":
+            return error(400, "控制台指令无效。")
+        store.unlock_dehaka_lab()
+        return json_response({"unlocked": True})
+
+    @api
     async def stukov_lab_status(_: web.Request) -> web.Response:
         return json_response({"unlocked": store.stukov_lab_unlocked()})
 
@@ -448,7 +460,9 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/install", install)
     app.router.add_get("/api/config/{file}", get_config)
     app.router.add_put("/api/config/{file}", put_config)
+    app.router.add_get("/api/experiments/dehaka", dehaka_lab_status)
     app.router.add_get("/api/experiments/stukov", stukov_lab_status)
+    app.router.add_post("/api/experiments/dehaka", dehaka_lab_unlock)
     app.router.add_post("/api/experiments/stukov", stukov_lab_unlock)
     app.router.add_get("/api/experiments/abathur", abathur_lab)
     app.router.add_post("/api/experiments/abathur", abathur_lab)

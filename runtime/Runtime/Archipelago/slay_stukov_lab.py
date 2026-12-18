@@ -410,6 +410,8 @@ def capacity(s, ctx):
     data = lab(s, ctx)
     purchases = s.state(ctx).get("purchases", {})
     techs = sum(purchases.get(name, 0) for name, row in specs().items() if row["kind"] == "ability")
+    point_skills=records(s,ctx).get('commander',{}).get('training',{}).get('stukov',{}).get('native',[])
+    techs -= sum(1 for name in point_skills if purchases.get(name,0)>0)
     # Preserve the capacity already bought in older journeys without granting an Overlord upgrade.
     techs += int(purchases.get("slay_stukov_hero::K5ImprovedOverlords", 0) > 0)
     ascensions = sum(data.get(key) in choices for key, _, _, choices in ASCENSION_TIERS)

@@ -20,7 +20,7 @@ Button/Name/SpireExperiment_SELoadSCV=Load SCV
 Button/Name/SpireExperiment_SEStimZealot=Stimpack
 Button/Tooltip/SpireExperiment_LocustMP2=Timed life creature. Durable and dangerous.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEDescriptionKarakAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Jumps create a shade that deals <c val="FFD680"><d ref="(1+Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee])*100" precision="3"/>%</c> of the damage of the Karak and dies after taking any damage or <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> This effect has a <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> seconds cooldown.
-Button/Tooltip/SpireExperiment_SEDescriptionMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.
+Button/Tooltip/SpireExperiment_SEDescriptionMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEDescriptionSCVLarva=<c val="85E7D3">Sample</c>  <c val="FFD680">Larva</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> <c val="FFD680">+10</c> armor.<n/><c val="70BCAF">◆</c> Allows structures to produce combat units.<n/><c val="70BCAF">◆</c> Can Infest Terran structures and take control of them.<n/><c val="70BCAF">◆</c> Can garrison in a (non Command Center) production or research structure to give it Reactor production (the SCV doesn't take up supply when doing so).
 Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankImmortal=<c val="85E7D3">Sample</c>  <c val="FFD680">Immortal</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> While in tank mode, if it would die, gain <c val="FFD680"><d ref="Behavior,SpireExperiment_SEEmergencyShield,Modification.VitalMaxArray[Shields]"/></c> shield for <c val="FFD680"><d ref="Behavior,SpireExperiment_SEEmergencyShield,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> While in siege mode, slowly generates shield, only take up to <c val="FFD680"><d ref="Behavior,SpireExperiment_SEHardenedShield,DamageResponse.ClampMaximum"/></c> damage while shielded and shield regeneration starts faster.
 Button/Tooltip/SpireExperiment_SEDescriptionSiegeTankSwarmHost=<c val="85E7D3">Sample</c>  <c val="FFD680">Swarm Host</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> While Sieged, is also burrowed.<n/><c val="70BCAF">◆</c> When attacking in siege mode, fires eggs that hatch into Locusts.
@@ -28,7 +28,7 @@ Button/Tooltip/SpireExperiment_SEInfestKarak=Native Karak species of Calus. Fast
 Button/Tooltip/SpireExperiment_SEInfestKarakAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Jumps create a shade that deals <c val="FFD680"><d ref="(1+Behavior,SpireExperiment_SEKarakAdeptClone,Modification.DamageDealtFraction[Melee])*100" precision="3"/>%</c> of the damage of the Karak and dies after taking any damage or <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptClone,Duration"/></c> seconds.<n/><c val="70BCAF">◆</c> This effect has a <c val="FFD680"><d ref="Behavior,SpireExperiment_SEKarakAdeptCloneCooldown,Duration"/></c> seconds cooldown.<n/><n/><c val="ffff8a">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedKarakAdept=Native Karak species of Calus. Evolved powerful quadriceps to adapt to the rugged environment. Leaps through the air to attack foes and generate a low durability shade.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedKarakAdeptShade=Native Karak species of Calus. Evolved powerful quadriceps to adapt to the rugged environment. Leaps through the air to attack foes.
-Button/Tooltip/SpireExperiment_SEInfestedMarineZealot=Infested Marines are resilient and do high damage at short range. Stimpack is more powerful but has a cooldown that gets reduced after every attacks.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
+Button/Tooltip/SpireExperiment_SEInfestedMarineZealot=Infested Marines are resilient and do high damage at short range. Stimpack is more powerful but has a cooldown that gets reduced after every attacks.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEInfestedSiegeTankImmortal=Heavy tank. Long-range artillery in Siege Mode. When about to die, generates a powerful shield and goes into Siege Mode. While Sieged, slowly generates shields and can only take up to <d ref="Behavior,SpireExperiment_SEHardenedShield,DamageResponse.ClampMaximum"/> damage per attacks.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedSiegeTankImmortalSieged=Heavy tank. Can switch into Tank Mode to provide mobile tank support.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedSiegeTankSwarmHost=Heavy tank. Long-range artillery in Siege Mode. While in Siege Mode,  is burrowed and fires Eggs that create Locusts.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
@@ -620,8 +620,8 @@ Button/Tooltip/SpireExperiment_SEDescriptionBansheeSwarmHost=<c val="85E7D3">Sam
 Button/Tooltip/SpireExperiment_SEDescriptionBattlecruiserArchon=<c val="85E7D3">Sample</c>  <c val="FFD680">Archon</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> The Armored attribute is replaced with Psionic.<n/><c val="70BCAF">◆</c> <c val="FFD680">90%</c> of the Battlecruiser's life is changed to shields.<n/><c val="70BCAF">◆</c> Yamato Cannon restores <c val="FFD680">50%</c> of the Battlecruiser's shields.<n/><c val="70BCAF">◆</c> Attacks using energy blast.<n/><c val="70BCAF">◆</c> Attacks deal damage in an area and bounce to an additional target for every previous attack on it up to <c val="FFD680">4</c> targets.
 Button/Tooltip/SpireExperiment_SEDescriptionBattlecruiserBroodlord=<c val="85E7D3">Sample</c>  <c val="FFD680">Brood Lord</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Every <c val="FFD680">10</c> seconds, creates a Broodling up to <c val="FFD680">5</c>. Broodlings are fired when attacking (<c val="FFD680">1.5</c> second cooldown).<n/><c val="70BCAF">◆</c> Can replace the broodlings with a permanent infested follower with a special ability :<n/><c val="70BCAF">◆</c> <ul indent="<c val="FFD680">2</c>" text="•"><li/>Science Vessel that spreads a virus cloud that improves allies attack and movement speed while decreasing enemies movement speed and damaging them.<li/>Raven that fires infested seeker missiles that deal lower damage in a larger area and create an infested Auto-Turret that spreads creep.<li/>A pair of Medivac that heal damaged allies while allowing them to apply a damage over time effect when the healed unit deals damage.</ul>
 Button/Tooltip/SpireExperiment_SEDescriptionBattlecruiserUltralisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Ultralisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> <c val="FFD680">+1</c> Armor.<n/><c val="70BCAF">◆</c> Can Charge to deal damage in a line to air units.<n/><c val="70BCAF">◆</c> When destroyed, morphs into an Ultralisk that can use Yamato Cannon and Charge to deal damage to ground units instead.
-Button/Tooltip/SpireExperiment_SEDescriptionCivilianLarva=<c val="85E7D3">Sample</c>  <c val="FFD680">Larva</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Can morph into any combat unit and morphs <c val="FFD680">20%</c> faster than producing units normally.<n/><c val="70BCAF">◆</c> Can be selected using the Warp In Button.<n/><c val="70BCAF">◆</c> Every supply structure generates them freely every <c val="FFD680">2.5</c> seconds (limit indicated on the unit passive).<n/><c val="70BCAF">◆</c> Movement drastically slower out of creep.
-Button/Tooltip/SpireExperiment_SEDescriptionCivilianZergling=<c val="85E7D3">Sample</c>  <c val="FFD680">Zergling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Rapidly morphs in groups of <c val="FFD680">5</c>.<n/><c val="70BCAF">◆</c> Can be produced by Infested Command Center and Barracks.<n/><c val="70BCAF">◆</c> Attack and movement speed increased.<n/><c val="70BCAF">◆</c> Gains bonus attack speed on creep.
+Button/Tooltip/SpireExperiment_SEDescriptionCivilianLarva=<c val="85E7D3">Sample</c>  <c val="FFD680">Larva</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Can morph into any combat unit and morphs <c val="FFD680">20%</c> faster than producing units normally.<n/><c val="70BCAF">◆</c> Can be selected using the Warp In Button.<n/><c val="70BCAF">◆</c> Every supply structure generates them freely every <c val="FFD680">2.5</c> seconds (limit indicated on the unit passive).<n/><c val="70BCAF">◆</c> Movement drastically slower out of creep.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEDescriptionCivilianZergling=<c val="85E7D3">Sample</c>  <c val="FFD680">Zergling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Rapidly morphs in groups of <c val="FFD680">5</c>.<n/><c val="70BCAF">◆</c> Can be produced by Infested Command Center and Barracks.<n/><c val="70BCAF">◆</c> Attack and movement speed increased.<n/><c val="70BCAF">◆</c> Gains bonus attack speed on creep.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEDescriptionCycloneHighTemplar=<c val="85E7D3">Sample</c>  <c val="FFD680">High Templar</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute and the Armored attribute is replaced with Light.<n/><c val="70BCAF">◆</c> Can Fire while moving.<n/><c val="70BCAF">◆</c> Attacks drain <c val="FFD680"><d ref="Effect,SpireExperiment_SECycloneAttackWeaponDamageCycloneHighTemplar,VitalBonus[Energy]"/></c> energy from the target.<n/><c val="70BCAF">◆</c> Every <c val="FFD680"><d ref="Behavior,SpireExperiment_SEStormShotCount,MaxStackCount"/></c> attacks, a Psi Storm is generated on the target.
 Button/Tooltip/SpireExperiment_SEDescriptionCycloneMutalisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Mutalisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> The Armored attribute is replaced with Light.<n/><c val="70BCAF">◆</c> Can Fire while moving.<n/><c val="70BCAF">◆</c> Rapidly fires low damage bouncing Glaive Wurm. Those Wurm bounce their target randomly and can hit the same target multiple time.<n/><c val="70BCAF">◆</c> Upgrades increase both damage and bounce count.
 Button/Tooltip/SpireExperiment_SEDescriptionCycloneRavager=<c val="85E7D3">Sample</c>  <c val="FFD680">Ravager</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Can Fire while moving.<n/><c val="70BCAF">◆</c> Rapidly fires long range Corrosive Biles that hit the target's position after a small delay.
@@ -642,10 +642,10 @@ Button/Tooltip/SpireExperiment_SEDescriptionMarauderAdept=<c val="85E7D3">Sample
 Button/Tooltip/SpireExperiment_SEDescriptionMarauderBaneling=<c val="85E7D3">Sample</c>  <c val="FFD680">Baneling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Attacks deal damage in an area around the target.<n/><c val="70BCAF">◆</c> Enemies damaged lose <c val="FFD680"><d ref="Behavior,SpireExperiment_SEAcidSplash,Modification.LifeArmorBonus"/></c> armor for <c val="FFD680"><d ref="Behavior,SpireExperiment_SEAcidSplash,Duration" precision="2"/></c> seconds, up to <c val="FFD680">-3</c>. (Each marauder can only reduce the armor of an enemy once)
 Button/Tooltip/SpireExperiment_SEDescriptionMarauderQueen=<c val="85E7D3">Sample</c>  <c val="FFD680">Queen</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> Kills creates used creep tumors that also increase the attack speed of nearby allies on creep.
 Button/Tooltip/SpireExperiment_SEDescriptionMarauderZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Loses bonus damage against Armored but slightly increased base damage.<n/><c val="70BCAF">◆</c> Attacks with both weapons at once.
-Button/Tooltip/SpireExperiment_SEDescriptionMarineAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Stimpack creates a static shade. Only the most recent shade can exist.<n/><c val="70BCAF">◆</c> If the shade expires or the marine would die, it is recalled to the shade instead.
-Button/Tooltip/SpireExperiment_SEDescriptionMarineBaneling=<c val="85E7D3">Sample</c>  <c val="FFD680">Baneling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Explodes on Death, dealing damage to nearby enemies.<n/><c val="70BCAF">◆</c> Stimpack massively increases explosion damage and forces marines to rush in melee range of enemies to explode in addition to attack and movement speed.
-Button/Tooltip/SpireExperiment_SEDescriptionMarineHydralisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Hydralisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains <c val="FFD680">+1</c> extra range.<n/><c val="70BCAF">◆</c> Uses a fast projectile.<n/><c val="70BCAF">◆</c> Stimpack increases range by an additional <c val="FFD680">+1</c> in addition to attack and movement speed.
-Button/Tooltip/SpireExperiment_SEDescriptionMarineQueen=<c val="85E7D3">Sample</c>  <c val="FFD680">Queen</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> Stimpack rapidly generates creep and grants <c val="FFD680">+150%</c> increased life regeneration to nearby allies that are on creep in addition to attack and movement speed.
+Button/Tooltip/SpireExperiment_SEDescriptionMarineAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Stimpack creates a static shade. Only the most recent shade can exist.<n/><c val="70BCAF">◆</c> If the shade expires or the marine would die, it is recalled to the shade instead.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEDescriptionMarineBaneling=<c val="85E7D3">Sample</c>  <c val="FFD680">Baneling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Explodes on Death, dealing damage to nearby enemies.<n/><c val="70BCAF">◆</c> Stimpack massively increases explosion damage and forces marines to rush in melee range of enemies to explode in addition to attack and movement speed.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEDescriptionMarineHydralisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Hydralisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains <c val="FFD680">+1</c> extra range.<n/><c val="70BCAF">◆</c> Uses a fast projectile.<n/><c val="70BCAF">◆</c> Stimpack increases range by an additional <c val="FFD680">+1</c> in addition to attack and movement speed.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEDescriptionMarineQueen=<c val="85E7D3">Sample</c>  <c val="FFD680">Queen</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> Stimpack rapidly generates creep and grants <c val="FFD680">+150%</c> increased life regeneration to nearby allies that are on creep in addition to attack and movement speed.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEDescriptionMatriarchInfestor=<c val="85E7D3">Sample</c>  <c val="FFD680">Infestor</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> When killing an unit, infests the highest life enemy nearby.<n/><c val="70BCAF">◆</c> This effect is in cooldown until the Matriarch kills twice the infested unit supply cost.<n/><c val="70BCAF">◆</c> Kills from the infested units help progress the Matriarch cooldown.
 Button/Tooltip/SpireExperiment_SEDescriptionMatriarchPhoenix=<c val="85E7D3">Sample</c>  <c val="FFD680">Phoenix</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Mechanical attribute and replace the Armored attribute with Light.<n/><c val="70BCAF">◆</c> When using her leap, the Matriarch lifts ground units and forces air units to the ground, making them targetable by both anti-air and anti-ground attacks while they are stunned.
 Button/Tooltip/SpireExperiment_SEDescriptionMatriarchSwarmHost=<c val="85E7D3">Sample</c>  <c val="FFD680">Swarm Host</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Every <c val="FFD680">4</c> kills, creates an Ursadon.<n/><c val="70BCAF">◆</c> Kills from those Ursadons help progress the Matriarch cooldown.
@@ -718,11 +718,11 @@ Button/Tooltip/SpireExperiment_SEInfestMarauderHydralisk=<c val="85E7D3">Sample<
 Button/Tooltip/SpireExperiment_SEInfestMarauderQueen=<c val="85E7D3">Sample</c>  <c val="FFD680">Queen</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> Kills creates used creep tumors that also increase the attack speed of nearby allies on creep.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestMarauderZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Loses bonus damage against Armored but slightly increased base damage.<n/><c val="70BCAF">◆</c> Attacks with both weapons at once.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestMarine=General-purpose infantry. Can increase attack and movement speed by using Stimpacks.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Stimpack creates a static shade. Only the most recent shade can exist.<n/><c val="70BCAF">◆</c> If the shade expires or the marine would die, it is recalled to the shade instead.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineBaneling=<c val="85E7D3">Sample</c>  <c val="FFD680">Baneling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Explodes on Death, dealing damage to nearby enemies.<n/><c val="70BCAF">◆</c> Stimpack massively increases explosion damage and forces marines to rush in melee range of enemies to explode in addition to attack and movement speed.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Hydralisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains <c val="FFD680">+1</c> extra range.<n/><c val="70BCAF">◆</c> Uses a fast projectile.<n/><c val="70BCAF">◆</c> Stimpack increases range by an additional <c val="FFD680">+1</c> in addition to attack and movement speed.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineQueen=<c val="85E7D3">Sample</c>  <c val="FFD680">Queen</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> Stimpack rapidly generates creep and grants <c val="FFD680">+150%</c> increased life regeneration to nearby allies that are on creep in addition to attack and movement speed.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
+Button/Tooltip/SpireExperiment_SEInfestMarineAdept=<c val="85E7D3">Sample</c>  <c val="FFD680">Adept</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Stimpack creates a static shade. Only the most recent shade can exist.<n/><c val="70BCAF">◆</c> If the shade expires or the marine would die, it is recalled to the shade instead.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestMarineBaneling=<c val="85E7D3">Sample</c>  <c val="FFD680">Baneling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Explodes on Death, dealing damage to nearby enemies.<n/><c val="70BCAF">◆</c> Stimpack massively increases explosion damage and forces marines to rush in melee range of enemies to explode in addition to attack and movement speed.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestMarineHydralisk=<c val="85E7D3">Sample</c>  <c val="FFD680">Hydralisk</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains <c val="FFD680">+1</c> extra range.<n/><c val="70BCAF">◆</c> Uses a fast projectile.<n/><c val="70BCAF">◆</c> Stimpack increases range by an additional <c val="FFD680">+1</c> in addition to attack and movement speed.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestMarineQueen=<c val="85E7D3">Sample</c>  <c val="FFD680">Queen</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> Stimpack rapidly generates creep and grants <c val="FFD680">+150%</c> increased life regeneration to nearby allies that are on creep in addition to attack and movement speed.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEInfestMatriarch=An exceptionally large specimen of Kaldir's native Ursadon subspecies. Can jump to stun enemies and scale cliffs.<n/><n/><c val="ffff8a">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestMatriarchInfestor=<c val="85E7D3">Sample</c>  <c val="FFD680">Infestor</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Psionic attribute.<n/><c val="70BCAF">◆</c> When killing an unit, infests the highest life enemy nearby.<n/><c val="70BCAF">◆</c> This effect is in cooldown until the Matriarch kills twice the infested unit supply cost.<n/><c val="70BCAF">◆</c> Kills from the infested units help progress the Matriarch cooldown.<n/><n/><c val="ffff8a">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestMatriarchPhoenix=<c val="85E7D3">Sample</c>  <c val="FFD680">Phoenix</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Gains the Mechanical attribute and replace the Armored attribute with Light.<n/><c val="70BCAF">◆</c> When using her leap, the Matriarch lifts ground units and forces air units to the ground, making them targetable by both anti-air and anti-ground attacks while they are stunned.<n/><n/><c val="ffff8a">Can attack ground units.</c>
@@ -777,10 +777,10 @@ Button/Tooltip/SpireExperiment_SEInfestedBattlecruiserBroodlord=Powerful warship
 Button/Tooltip/SpireExperiment_SEInfestedBattlecruiserUltralisk=Powerful warship with increased plating. Can Charge in a line to deal damage to flying units. When destroyed, regenerates itself into an ultralisk that keeps the Charge and Yamato Abilities.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedBattlecruiserUltraliskLanded=Heavy assault unit. Has an area-damage cleave attack.<n/><n/><c val="ffff8a">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedBunker=Defensive structure. <n/>Infantry fights from inside while rooted.<n/>Can uproot to transform into a moving creature but prevents units inside from fighting.<n/>Can root off creep.
-Button/Tooltip/SpireExperiment_SEInfestedCivilianLarva=Cannon fodder Infested infantry. Can use the larva essence to morph into any Infested combat unit but loses speed outside of creep. Produced for free from structures that provide supply. Can be selected using the Warp Production Button.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedCivilianLarvaBurrowed=Cannon fodder Infested infantry. Can use the larva essence to morph into any Infested combat unit but loses speed outside of creep. Produced freely from structures that provide supply.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedCivilianZergling=Cannon fodder Infested infantry. Zergling essence grant increased movement speed and attack speed, further increased on creep. Produced in groups of 5.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedCivilianZerglingBurrowed=Cannon fodder Infested infantry. Zergling essence grant increased movement speed and attack speed, further increased on creep.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
+Button/Tooltip/SpireExperiment_SEInfestedCivilianLarva=Cannon fodder Infested infantry. Can use the larva essence to morph into any Infested combat unit but loses speed outside of creep. Produced for free from structures that provide supply. Can be selected using the Warp Production Button.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestedCivilianLarvaBurrowed=Cannon fodder Infested infantry. Can use the larva essence to morph into any Infested combat unit but loses speed outside of creep. Produced freely from structures that provide supply.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestedCivilianZergling=Cannon fodder Infested infantry. Zergling essence grant increased movement speed and attack speed, further increased on creep. Produced in groups of 5.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestedCivilianZerglingBurrowed=Cannon fodder Infested infantry. Zergling essence grant increased movement speed and attack speed, further increased on creep.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEInfestedCycloneHighTemplar=Mobile assault drone. Can fire while moving. Rapidly fires projectiles that drain energy and generate storms.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedCycloneMutalisk=Mobile assault drone. Can fire while moving. Rapidly fires Mutalisk glaive wurms.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedCycloneRavager=Mobile assault drone. Can fire while moving. Rapidly fires Ravager bile high in the air to strike enemies.<n/><n/><c val="#ColorAttackInfo">Can attack ground and air units.</c>
@@ -805,10 +805,10 @@ Button/Tooltip/SpireExperiment_SEInfestedMarauderAdept=Heavy assault infantry. A
 Button/Tooltip/SpireExperiment_SEInfestedMarauderBaneling=Heavy assault infantry. Projectiles spread Baneling acid, dealing damage in an area and reducing armor.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedMarauderQueen=Heavy assault infantry. Projectiles are infused with Queen essence, allowing kills to create a Creep Tumor that increase nearby units attack speed while on creep.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedMarauderZealot=Generalist heavy assault infantry. Attacks with both grenade launchers at once.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineAdept=Infested Marines do moderate damage. Stimpack generates a static shade that recalls the Marine when it dies or Stimpack expires.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineBaneling=Infested Marines do moderate damage. When dying, explode releasing Baneling acid. Stimpack grants increased acid damage, forces to move in melee range of the enemy and allows to fire while moving.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineHydralisk=Infested Marines do moderate damage. Fire Hydralisk spines with higher damage and range than normal bullets. Stimpack further increase range.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
-Button/Tooltip/SpireExperiment_SEInfestedMarineQueen=Infested Marines do moderate damage. Uses Queen essence to increase nearby allies health regeneration while on creep. Stimpack rapidly generates creep in a small area.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
+Button/Tooltip/SpireExperiment_SEInfestedMarineAdept=Infested Marines do moderate damage. Stimpack generates a static shade that recalls the Marine when it dies or Stimpack expires.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestedMarineBaneling=Infested Marines do moderate damage. When dying, explode releasing Baneling acid. Stimpack grants increased acid damage, forces to move in melee range of the enemy and allows to fire while moving.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestedMarineHydralisk=Infested Marines do moderate damage. Fire Hydralisk spines with higher damage and range than normal bullets. Stimpack further increase range.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
+Button/Tooltip/SpireExperiment_SEInfestedMarineQueen=Infested Marines do moderate damage. Uses Queen essence to increase nearby allies health regeneration while on creep. Stimpack rapidly generates creep in a small area.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEInfestedMatriarchInfestor=An exceptionally large specimen of Kaldir's native Ursadon subspecies able to leap to stun its preys. Uses its victim's biomass to generate mind-controlling parasite.<n/><n/><c val="FFFF8A">Can attack ground units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedMatriarchPhoenix=An exceptionally large specimen of Kaldir's native Ursadon subspecies able to leap to Imprison its preys. Imprisoned preys can be targeted by both anti-ground and anti-air attacks.<n/><n/><c val="FFFF8A">Can attack ground and air units.</c>
 Button/Tooltip/SpireExperiment_SEInfestedMatriarchSwarmHost=An exceptionally large specimen of Kaldir's native Ursadon subspecies able to leap to stun its preys. Uses its victim's biomass to generate smaller Ursadons.<n/><n/><c val="FFFF8A">Can attack ground units.</c>
@@ -864,7 +864,7 @@ Button/Tooltip/SpireExperiment_SEStimQueen=Injects the unit with powerful stimul
 Button/Tooltip/SpireExperiment_SETerranVehicleAndShipPlatingLevel1=Upgrades the armor of units built at a Factory or Starport.
 Button/Tooltip/SpireExperiment_SETerranVehicleAndShipPlatingLevel2=Upgrades the armor of units built at a Factory or Starport.
 Button/Tooltip/SpireExperiment_SETerranVehicleAndShipPlatingLevel3=Upgrades the armor of units built at a Factory or Starport.
-Button/Tooltip/SpireExperiment_SETrainInfestedCivilianZergling=<c val="85E7D3">Sample</c>  <c val="FFD680">Zergling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Rapidly morphs in groups of <c val="FFD680">5</c>.<n/><c val="70BCAF">◆</c> Can be produced by Infested Command Center and Barracks.<n/><c val="70BCAF">◆</c> Attack and movement speed increased.<n/><c val="70BCAF">◆</c> Gains bonus attack speed on creep.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c>
+Button/Tooltip/SpireExperiment_SETrainInfestedCivilianZergling=<c val="85E7D3">Sample</c>  <c val="FFD680">Zergling</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Rapidly morphs in groups of <c val="FFD680">5</c>.<n/><c val="70BCAF">◆</c> Can be produced by Infested Command Center and Barracks.<n/><c val="70BCAF">◆</c> Attack and movement speed increased.<n/><c val="70BCAF">◆</c> Gains bonus attack speed on creep.<n/><n/><c val="#ColorAttackInfo">Can attack ground units.</c><n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Button/Tooltip/SpireExperiment_SEUrsadonLocust=Native Ursadon subspecies.
 Effect/Name/SpireExperiment_AcidSplashAB=Acid Splash AB
 Effect/Name/SpireExperiment_AcidSplashDamage=Acid Splash Damage
@@ -2146,7 +2146,7 @@ Slay/ProductionDescription/AP_SH_SpawnInfestedLiberator=Aircraft whose anti-air 
 Slay/ProductionDescription/AP_SH_SpawnInfestedRaven=Aerial support unit that can deploy Auto-Spines and launch Seeker Missiles. Detects cloaked units.
 Slay/ProductionDescription/AP_SH_SpawnInfestedBattlecruiser=Heavy warship that can fire at ground and air units while moving. Can use Yamato Cannon.
 Button/Tooltip/AP_SIInfestedMarine=Low-cost infantry with a limited lifespan. Can attack ground and air units.
-Button/Tooltip/SpireExperiment_TrainMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.
+Button/Tooltip/SpireExperiment_TrainMarineZealot=<c val="85E7D3">Sample</c>  <c val="FFD680">Zealot</c><n/><n/><c val="85E7D3">Effects</c><n/><c val="70BCAF">◆</c> Increase life and shield by <c val="FFD680">25</c>, damage by <c val="FFD680">150%</c> (<c val="FFD680">9</c>), attack speed by <c val="FFD680">20%</c>.<n/><c val="70BCAF">◆</c> Range is reduced by <c val="FFD680">2</c> and cost is increased to <c val="FFD680">75</c>.<n/><c val="70BCAF">◆</c> Stimpack has a long cooldown that gets reduced by <c val="FFD680"><d ref="-Effect,SpireExperiment_SEInfestedMarineZealotReduceStimpackCD,Cost[0].CooldownTimeUse" precision="1"/></c> second instead of costing health.<n/><c val="70BCAF">◆</c> Stimpack is shorter but autocast.<n/>Base lifetime: <c val="FFD680">60</c> seconds.
 Unit/Name/SpireExperiment_SEAshWormWeapon=Ash Worm Projectile
 Unit/Name/SpireExperiment_SEInfestedAssaultViking=Infested Viking (Assault Mode)
 Unit/Name/SpireExperiment_SEInfestedCycloneMissile=Infested Cyclone Missile
@@ -2276,3 +2276,131 @@ Button/Name/SpireExperiment_SEVirusOnEnemy=Virus (Enemy)
 Button/Tooltip/SpireExperiment_SEVirusOnEnemy=For 30 seconds, slows enemies within 1.5 of the target and increases nearby allies’ movement and attack speed by 50%.<n/><n/>Autocasts on enemies. Shares a cooldown with the other virus command.
 Button/Name/SpireExperiment_SEVirusOnAlly=Virus (Ally)
 Button/Tooltip/SpireExperiment_SEVirusOnAlly=For 30 seconds, slows enemies within 1.5 of the target and increases nearby allies’ movement and attack speed by 50%.<n/><n/>Autocasts on attacking allies. Shares a cooldown with the other virus command.
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Unit/Name/HTDecoy=残蜕
+Button/Name/HTAuto=自动施法
+Button/Tooltip/HTAuto=右键切换自动施法，左键手动释放。
+Button/Name/HTPassive=被动技能
+Button/Tooltip/HTPassive=查看当前生效的英雄专精和部队强化。
+Button/Name/HTBack=返回
+Button/Tooltip/HTBack=返回上一页。
+Unit/Name/HTDecoy=残蜕
+Button/Name/HTManualNext=更多主动技能
+Button/Tooltip/HTManualNext=查看其他手动技能。
+Button/Name/HTAutoNext=更多自动技能
+Button/Tooltip/HTAutoNext=查看其他自动施法技能。
+Button/Name/HTBaseNext=更多被动
+Button/Tooltip/HTBaseNext=查看其余已生效的被动技能。
+Button/Name/HTK13=灵能牵引
+Button/Tooltip/HTK13=距离 9，半径 3。0.6 秒后把普通地面敌军向中心拉近最多 2.5 格，造成 55 点伤害。英雄仅受伤害。方便衔接跳击或天启。
+Button/Name/HTK14=蜕壳回溯
+Button/Tooltip/HTK14=原地留下 6 秒残蜕，期间再次使用回到残蜕位置，恢复期间损失生命的 40%，最多 160。残蜕被打破或英雄死亡即失效。禁止跨越剧情区域。
+Button/Name/HTK15=骨刺齐射
+Button/Tooltip/HTK15=7 格内有至少 2 个敌人，对最多 3 个不同目标各造成 32 点伤害，可对空。
+Button/Name/HTK16=猎物标记
+Button/Tooltip/HTK16=标记 8 格内生命最高的重甲敌人 6 秒。凯瑞甘和附近虫群攻击该目标每击额外造成 4 点伤害，每秒最多 40 点。
+Button/Name/HTK17=甲壳闭合
+Button/Tooltip/HTK17=自身生命低于 55% 且受到攻击时，获得 100 点临时护盾，持续 5 秒。
+Button/Name/HTK18=灵能截流
+Button/Tooltip/HTK18=8 格内有至少 50 能量的敌方施法者时，抽取其 40 能量，返还自身 25 能量。对首领无效。
+Button/Name/HTK19=毒脊对空
+Button/Tooltip/HTK19=9 格内聚集 2 架敌机时，在半径 2.5 内造成 65 点对空伤害并减速 25%，持续 3 秒。
+Button/Name/HTK20=虫群接应
+Button/Tooltip/HTK20=6 格内至少 3 名友军受到攻击时，孵出 4 只持续 12 秒的护卫跳虫，自动保护友军。
+Button/Name/HTK21=静默脉冲
+Button/Tooltip/HTK21=8 格内有 2 名敌方施法者时，使目标周围 2.5 格内普通敌人无法使用主动技能 3 秒，英雄仅损失 20 能量。
+Button/Name/HTK22=灵能余震
+Button/Tooltip/HTK22=手动伤害技能命中至少 3 个敌人后，1 秒后在命中区域追加 75 点范围伤害。手动可直接指定 8 格内半径 2.5 的位置。余震本身不触发连锁。
+Button/Name/HTK23=追猎本能
+Button/Tooltip/HTK23=跳击或灵能位移后，下一次普攻伤害提高 60%，保留 4 秒。
+Button/Name/HTK24=残余电荷
+Button/Tooltip/HTK24=手动施法后 4 秒内第一次普攻命中回复 8 能量，内置冷却 6 秒。
+Button/Name/HTK25=反射甲片
+Button/Tooltip/HTK25=单次承受超过 50 点伤害后，接下来 3 秒受到的远程伤害降低 20%，冷却 12 秒。
+Button/Name/HTK26=女王亲卫
+Button/Tooltip/HTK26=自身召唤单位在 7 格内获得 15% 移速和 1 点护甲，离开后消失。
+Button/Name/HTK27=传导突触
+Button/Tooltip/HTK27=每 6 秒一次，普攻对附近第二个目标造成 30 点灵能伤害。不会重复触发连锁反应。
+Button/Name/HTK28=破茧
+Button/Tooltip/HTK28=每次复活后获得 5 秒加速和 80 点临时护盾，首次登场不触发。
+Button/Name/HTK29=群体意志
+Button/Tooltip/HTK29=6 格内有至少 6 名非召唤友军时，手动技能消耗降低 10%，最终消耗不得低于基础值的 50%。
+Button/Name/HTK30=刀锋节律
+Button/Tooltip/HTK30=8 秒内交替使用两种不同手动普通技能后，下一次自动攻击技能强化 35%，每 15 秒最多一次。
+Button/Name/HTK31=连锁反应
+Button/Tooltip/HTK31=普攻弹射至附近敌人。
+Button/Name/HTK32=感染巢虫
+Button/Tooltip/HTK32=攻击感染敌人，阵亡时孵出巢虫。
+Button/Name/HTK33=英勇刚毅
+Button/Tooltip/HTK33=强化凯瑞甘的生存能力。
+Button/Name/HTK34=技能专精
+Button/Tooltip/HTK34=降低技能消耗与冷却时间。
+Button/Name/HTK35=狂怒
+Button/Tooltip/HTK35=持续攻击提高攻击速度。
+Button/Name/HTK36=狂放之力
+Button/Tooltip/HTK36=提高伤害和能量上限，延长复活时间。
+Button/Name/HTK37=狂放之速
+Button/Tooltip/HTK37=提高移速和攻速，延长复活时间。
+Button/Name/HTS13=紧急疏散
+Button/Tooltip/HTS13=选定 10 格内半径 3 区域，将最多 8 名己方限时感染步兵撤到斯托科夫身边并恢复 40 点生命。保留剩余寿命、嫁接、集结及发射器控制。不能提取驻军或剧情单位。
+Button/Name/HTS14=前线隔离带
+Button/Tooltip/HTS14=在 10 格内画出长 8、宽 2 的区域，持续 10 秒。敌方地面单位穿越时减速 45% 持续 3 秒，并在 5 秒内受到 60 点伤害。每个目标最多触发一次，不封锁寻路。
+Button/Name/HTS15=活体缝合
+Button/Tooltip/HTS15=7 格内有低于 55% 生命的被感染机械时，4 秒恢复 80 点生命。优先高价值单位。
+Button/Name/HTS16=孢子感应
+Button/Tooltip/HTS16=附近友军受到攻击且 8 格内没有可见攻击者时，在受击点生成半径 5 的侦测区，持续 7 秒。手动可直接指定位置。
+Button/Name/HTS17=生物质调拨
+Button/Tooltip/HTS17=在 8 格内从储备至少 4 的己方载具转移 2 点给储备为 0 的交战载具。无供体或容量不足不发动，手动指定受体。
+Button/Name/HTS18=应急孵化
+Button/Tooltip/HTS18=6 格内 4 秒内阵亡至少 3 名限时感染步兵时，召唤 2 名持续 20 秒的临时感染陆战队员，接受发射器指挥。手动可指定 6 格内地点。
+Button/Name/HTS19=寄生破甲
+Button/Tooltip/HTS19=9 格内有被至少 3 名友军攻击的重甲敌人时，降低其 2 点护甲，持续 6 秒。首领减半，不叠加。
+Button/Name/HTS20=抑制孢子
+Button/Tooltip/HTS20=9 格内有至少 2 架敌机时，半径 2.5 内敌机攻击速度降低 30%，持续 5 秒并显形。
+Button/Name/HTS21=活体掩体
+Button/Tooltip/HTS21=7 格内至少 4 名友方感染步兵受到攻击时，生成半径 3 的保护区，持续 6 秒，普通远程伤害降低 30%。
+Button/Name/HTS22=病灶转移
+Button/Tooltip/HTS22=8 格内带瘟疫的限时步兵剩余寿命不足 5 秒时，把当前毒株传给半径 4 内最多 4 名未感染友军，持续 8 秒。手动指定有效宿主。保留传播冷却。
+Button/Name/HTS23=末期攻势
+Button/Tooltip/HTS23=自身训练的限时感染步兵最后 8 秒攻速提高 20%。驻军暂停寿命时同时暂停加成。
+Button/Name/HTS24=消毒腺体
+Button/Tooltip/HTS24=斯托科夫施放传播瘟疫时为首个目标移除一次减速或定身，每 12 秒一次，无法解除剧情控制。
+Button/Name/HTS25=发射器校准
+Button/Tooltip/HTS25=受发射器控制的步兵在距目标 8 格以外且脱战时移速提高 15%，接敌即停止。
+Button/Name/HTS26=残骸再利用
+Button/Tooltip/HTS26=每 10 秒最多一次，6 格内有正式训练的感染步兵战死时，为最近的未满感染机械补充 1 点生物质。自然到期、吞噬及自杀不触发。
+Button/Name/HTS27=交叉培养
+Button/Tooltip/HTS27=6 格内同时有嫁接平民和嫁接陆战队员时，两者受到的范围伤害降低 12%，同类不叠加。
+Button/Name/HTS28=扎根防线
+Button/Tooltip/HTS28=已扎根的感染生产建筑周围 5 格内，感染步兵每秒恢复 2 点生命。多个建筑不叠加。
+Button/Name/HTS29=随军菌毯
+Button/Tooltip/HTS29=自己的感染建筑完成拔根后，在原地保留半径 4 的临时菌毯 15 秒。同一建筑冷却 30 秒，不能生成肿瘤。
+Button/Name/HTS30=病毒记忆
+Button/Tooltip/HTS30=病毒飞升结束后保留所选毒株的普通效果 12 秒。未解锁病毒飞升时不可购买。不能延长原始形态或继续传播终极光环。
+Button/Name/HTS31=瘟疫催化
+Button/Tooltip/HTS31=传播瘟疫的冷却时间缩短5秒。
+Button/Name/HTS32=嫁接护甲
+Button/Tooltip/HTS32=嫁接的陆战队员、攻城坦克和卡拉兽护甲提高1点。
+Button/Name/HTS33=腺体病原体
+Button/Tooltip/HTS33=击杀时强化友军，强化中的友军击杀时继续传播。
+Button/Name/HTS34=再生光环
+Button/Tooltip/HTS34=持续恢复附近友军生命。
+Button/Name/HTS35=能量虹吸
+Button/Tooltip/HTS35=能量不足时可用生命施法。
+Button/Name/HTS36=志愿征召
+Button/Tooltip/HTS36=提高被感染的移民营上限，并降低人口消耗。
+Button/Name/HTS37=愤怒菌毯
+Button/Tooltip/HTS37=菌毯降低敌方移速与受治疗效果。
+Button/Name/HTS38=生物质回收
+Button/Tooltip/HTS38=感染机械每30秒获得1点生物质。
+Button/Name/HTS39=瓦斯效率
+Button/Tooltip/HTS39=提高被感染的SCV瓦斯采集量。

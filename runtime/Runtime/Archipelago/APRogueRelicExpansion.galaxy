@@ -49,7 +49,8 @@ fixed g_aprgRelicNextOil = 10.0;
 int g_aprgRelicPacemaker = 0;
 fixed g_aprgRelicFlareEnd = -1.0;
 bool g_aprgRelicHourglassPaid = false;
-bool g_aprgRelicScaleWorkers = false;
+int g_aprgRelicScaleWorkers = 0;
+int g_aprgRelicLunchboxWorkers = 0;
 bool g_aprgRelicFrogSpawned = false;
 bool g_aprgRelicPaperclipUsed = false;
 bool g_aprgRelicBrokenWatchFired = false;
@@ -61,7 +62,7 @@ int g_aprgRelicMask4 = 0;
 int g_aprgRelic4RGCount = 0;
 int g_aprgRelic4DehakaOrgans = 0;
 bool g_aprgRelic4BonusPaid = false;
-bool g_aprgRelic4RustySpawned = false;
+int g_aprgRelic4RustySpawned = 0;
 bool g_aprgRelic4TinBucketFired = false;
 bool g_aprgRelic4CombatLost = false;
 bool g_aprgRelic4PencilFired = false;
@@ -161,19 +162,44 @@ point APRG_RelicBasePoint(int player) {
     return PlayerStartLocation(player);
 }
 
+string APRG_RelicInfestedWorker(int player) {
+    if (TechTreeUpgradeCount(player, "SpireExperiment_WorkerLarva", c_techCountCompleteOnly) > 0) {
+        return "SpireExperiment_SEInfestedSCVLarva";
+    }
+    if (TechTreeUpgradeCount(player, "SpireExperiment_WorkerZergling", c_techCountCompleteOnly) > 0) {
+        return "SpireExperiment_SEInfestedSCVZergling";
+    }
+    return "AP_SISCV";
+}
+
 string APRG_RelicWorkerType(int player) {
     string r;
-    r = PlayerRace(player);
-    if (TechTreeUpgradeCount(player, "APRogueStukovEnabled", c_techCountCompleteOnly) > 0 &&
-        CatalogEntryIsValid(c_gameCatalogUnit, "AP_SH_InfestedSCV")) { return "AP_SH_InfestedSCV"; }
-    if (r == "Zerg") {
-        if (CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalDrone") && UnitGroupCount(UnitGroup("AP_PrimalHive", player, RegionEntireMap(), null, 1), c_unitCountAlive) > 0) {
-            return "AP_PrimalDrone";
-        }
-        return "AP_Drone";
+    if (TechTreeUpgradeCount(player, "APRogueStukovEnabled", c_techCountCompleteOnly) > 0) {
+        return APRG_RelicInfestedWorker(player);
     }
+    if (UnitGroupCount(UnitGroup("AP_DH_DehakaHatchery", player, RegionEntireMap(), null, 1), c_unitCountAlive) > 0 ||
+        UnitGroupCount(UnitGroup("AP_DH_DehakaHatcheryUprooted", player, RegionEntireMap(), null, 1), c_unitCountAlive) > 0) {
+        return "AP_DH_DehakaDrone";
+    }
+    r = APRG_ContractMissionRace(player);
+    if (r == "Zerg") { return "AP_Drone"; }
     if (r == "Prot") { return "AP_Probe"; }
     return "AP_SCV";
+}
+
+// Count successful grants, never living workers. Retry only unplaced grants.
+int APRG_RelicPlaceWorkers(int player, string worker, int granted, int target) {
+    point basePoint = APRG_RelicBasePoint(player);
+    point pt;
+    unitgroup grp;
+    int i;
+    for (i = 0; basePoint != null && i < 36 && granted < target; i += 1) {
+        pt = PointWithOffsetPolar(basePoint, 4.5 + (i / 12) * 2.0, 270.0 + (i % 12) * 30.0);
+        if (!RegionContainsPoint(RegionPlayableMap(), pt) || !PointPathingPassable(pt)) { continue; }
+        grp = UnitCreate(1, worker, 0, player, pt, 270.0);
+        if (grp != null && UnitGroupCount(grp, c_unitCountAlive) > 0) { granted += 1; }
+    }
+    return granted;
 }
 
 string APRG_RelicFrogUnitType(int player) {
@@ -754,7 +780,7 @@ void APRG_UnityBirthHealth(unit u, bool complete) {
 
 bool APRG_RelicCreated_Func(bool testConds, bool runActions) {
     unit u;
-    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && g_aprgRelicMask4 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
     u = EventUnitCreatedUnit();
     if (u == null) { u = EventUnitProgressUnit(); }
     if (u == null) { u = EventUnit(); }
@@ -987,7 +1013,7 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
     fixed now;
     int flowers;
     if (runActions && g_aprgStarted && g_aprgBountyAnyActive) { APRG_BountyTick(APRG_GetPrimaryPlayer(), GameGetMissionTime()); }
-    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
+    if (!runActions || !g_aprgStarted || (!g_aprgRelicConfigured && !g_aprgTeaConfigured && !g_aprgGuideConfigured && !g_aprgSnakeConfigured) || (g_aprgRelicMask == 0 && g_aprgRelicMask2 == 0 && g_aprgRelicMask3 == 0 && g_aprgRelicMask4 == 0 && !g_aprgTeaBitter && !g_aprgGuideConfigured && !g_aprgSnakeConfigured)) { return true; }
     if (g_aprgSnakeBite) { APRG_SnakeHookArmyButton(); }
     now = GameGetMissionTime();
     if (!g_aprgRelicFive && now >= 300.0) {
@@ -1031,10 +1057,19 @@ bool APRG_RelicTick_Func(bool testConds, bool runActions) {
             i += 1;
         }
     }
-    if (APRG_Relic3Has(25) && !g_aprgRelicLunchboxFired && now >= 30.0) {
-        g_aprgRelicLunchboxFired = true;
-        UnitCreate(4, APRG_RelicWorkerType(APRG_GetPrimaryPlayer()), c_unitCreateIgnorePlacement, APRG_GetPrimaryPlayer(), APRG_RelicBasePoint(APRG_GetPrimaryPlayer()), 0.0);
-        APRG_RelicResources(300, 150);
+    if (APRG_Relic3Has(13) && g_aprgRelicScaleWorkers < 2 && now >= 1.0) {
+        player = APRG_GetPrimaryPlayer();
+        g_aprgRelicScaleWorkers = APRG_RelicPlaceWorkers(player, APRG_RelicWorkerType(player), g_aprgRelicScaleWorkers, 2);
+    }
+    if (APRG_Relic3Has(25) && now >= 30.0) {
+        if (!g_aprgRelicLunchboxFired) {
+            g_aprgRelicLunchboxFired = true;
+            APRG_RelicResources(300, 150);
+        }
+        if (g_aprgRelicLunchboxWorkers < 4) {
+            player = APRG_GetPrimaryPlayer();
+            g_aprgRelicLunchboxWorkers = APRG_RelicPlaceWorkers(player, APRG_RelicWorkerType(player), g_aprgRelicLunchboxWorkers, 4);
+        }
     }
     if (APRG_Relic3Has(18) && !g_aprgRelicBrokenWatchFired && now >= 420.0) {
         g_aprgRelicBrokenWatchFired = true;
@@ -1249,21 +1284,15 @@ bool APRG_RelicConfig2_Func(bool testConds, bool runActions) {
 bool APRG_RelicConfig3_Func(bool testConds, bool runActions) {
     string msg;
     int mask3;
-    int player;
     if (!runActions) { return true; }
     msg = EventChatMessage(false);
     if (StringWord(msg, 1) != "?SlayRelics3") { return true; }
     mask3 = StringToInt(StringWord(msg, 2));
     g_aprgRelicMask3 = g_aprgRelicMask3 | mask3;
     g_aprgRelicConfigured = true;
-    player = APRG_GetPrimaryPlayer();
     if (APRG_Relic3Has(12) && !g_aprgRelicHourglassPaid) {
         g_aprgRelicHourglassPaid = true;
         APRG_RelicResources(600, 300);
-    }
-    if (APRG_Relic3Has(13) && !g_aprgRelicScaleWorkers) {
-        g_aprgRelicScaleWorkers = true;
-        UnitCreate(2, APRG_RelicWorkerType(player), c_unitCreateIgnorePlacement, player, APRG_RelicBasePoint(player), 0.0);
     }
     APRG_RelicTick_Func(false, true);
     return true;
@@ -1702,7 +1731,6 @@ void APRG_Relic4Tick(int player, fixed now) {
     point pt;
     fixed shCur;
     fixed shMax;
-    string scvType;
 
     // 9: Tin Bucket - at 90s if no combat units lost -> +700M, +300G
     if (APRG_Relic4Has(9) && !g_aprgRelic4TinBucketFired && now >= 90.0) {
@@ -1731,11 +1759,8 @@ void APRG_Relic4Tick(int player, fixed now) {
     }
 
     // 20: Rusty Badge - start with 2 extra Infested SCVs at main base
-    if (APRG_Relic4Has(20) && !g_aprgRelic4RustySpawned && now >= 1.0) {
-        g_aprgRelic4RustySpawned = true;
-        scvType = "AP_SH_InfestedSCV";
-        if (!CatalogEntryIsValid(c_gameCatalogUnit, scvType)) { scvType = "AP_SCV"; }
-        UnitCreate(2, scvType, c_unitCreateIgnorePlacement, player, APRG_RelicBasePoint(player), 0.0);
+    if (APRG_Relic4Has(20) && g_aprgRelic4RustySpawned < 2 && now >= 1.0) {
+        g_aprgRelic4RustySpawned = APRG_RelicPlaceWorkers(player, APRG_RelicInfestedWorker(player), g_aprgRelic4RustySpawned, 2);
     }
 
     // 23: Brass Epaulet - at 60s deploy 3 free Dominion Troopers at Iron Nest + grant XP

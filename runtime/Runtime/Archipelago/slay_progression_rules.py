@@ -181,9 +181,9 @@ def install(s):
         if row.get('Description'):s.EFFECT_DESCRIPTIONS.setdefault(effect,row['Description'])
     s.BLESSING_SEVERITY.update(general_boon_qualities())
     s.SHOP_DESCRIPTION_OVERRIDES.update({'Primal Zergling': 'Fast, durable melee attacker. Can attack ground units. Created by merging two Zerglings.'})
-    s._AP_ITEM_DOCS.setdefault('Primal Zergling', {})["icon"] = 'btn-unit-Zerg-PrimalZergling.png'
+    s._AP_ITEM_DOCS.setdefault('Primal Zergling', {})["icon"] = 'btn-unit-collection-primal-zergling.png'
     s.SHOP_DESCRIPTION_OVERRIDES.update({'Primal Hydralisk': 'Durable, high-damage ranged attacker. Can attack ground and air units. Created by merging two Hydralisks.'})
-    s._AP_ITEM_DOCS.setdefault('Primal Hydralisk', {})["icon"] = 'btn-unit-Zerg-PrimalHydralisk.png'
+    s._AP_ITEM_DOCS.setdefault('Primal Hydralisk', {})["icon"] = 'btn-unit-collection-primal-hydralisk.png'
     old_init=s.initialize_context
     def init(ctx):
         old_init(ctx);initialize_opening(s,ctx)

@@ -620,16 +620,17 @@
         <On Terms="Abil.APRogueIG_BunkerMengskTransport.TransportOccupy" Send="AnimBracketStart Work Work,Start Work,Stand Work,End" />
         <On Terms="Abil.APRogueIG_BunkerMengskTransport.TransportEmpty" Send="AnimBracketStop Work" />
         <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIG_BunkerDepotMengskDrop; ValidateUnit APRogueIG_HaveMengskStructureArmor" Send="ModelSwap APRogueIG_BunkerDepotMengskUpgraded" />
-        <On Terms="ActorCreation; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
-        <On Terms="Upgrade.APRogueIG_BunkerMengskShrikeTurret.Add; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
-        <On Terms="UnitBirth.APRogueIG_BunkerDepotMengsk" Send="StatusSet BunkerBuilt 1" />
-        <On Terms="Behavior.APRogueIG_ShrikeTurretMengsk.On; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
+        <On Terms="ActorCreation" Send="StatusSet ShrikeTurret 0" />
+        <On Terms="ActorCreation; ValidateUnit NotDeadOrConstruction; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
+        <On Terms="UnitBirth.APRogueIG_BunkerDepotMengsk; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
+        <On Terms="UnitConstruction.APRogueIG_BunkerDepotMengsk.Finish; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
+        <On Terms="AbilMorph.*.Finish; MorphFrom APRogueIG_BunkerDepotMengskDrop; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
+        <On Terms="Upgrade.APRogueIG_BunkerMengskShrikeTurret.Add; ValidateUnit NotDeadOrConstruction; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
+        <On Terms="Behavior.APRogueIG_ShrikeTurretMengsk.On; ValidateUnit NotDeadOrConstruction; ValidateUnit APRogueIG_HasSupplyBunkerShrikeTurret" Send="Signal EnsureShrikeTurret" />
         <On Terms="Signal.*.EnsureShrikeTurret; IsStatus ShrikeTurret 0" Send="Create APRogueIG_ShrikeTurretMengsk" />
         <On Terms="Signal.*.EnsureShrikeTurret; IsStatus ShrikeTurret 0" Send="StatusSet ShrikeTurret 1" />
-        <On Terms="Behavior.APRogueIG_ShrikeTurretMengsk.On; IsStatus BunkerBuilt 0" Target="APRogueIG_ShrikeTurretMengsk" Send="Signal TurretHide" />
         <On Terms="UnitDeathCustomize; IsStatus ShrikeTurret 1" Target="APRogueIG_ShrikeTurretMengsk" Send="Signal TurretDeath" />
         <On Terms="UnitDeath.APRogueIG_BunkerDepotMengsk" Target="APRogueIG_ShrikeTurretMengsk" Send="Destroy" />
-        <On Terms="UnitBirth.APRogueIG_BunkerDepotMengsk" Target="APRogueIG_ShrikeTurretMengsk" Send="Signal TurretShow" />
         <EventDataFootprint index="0" Model="BunkerFootprint" />
         <CreepHeightClass value="Tiny" />
         <DeathArray index="Normal" VoiceLink="BunkerDeathVoice" />
@@ -3983,6 +3984,7 @@
         <NodeArray index="Show" Link="APRogueIG_OrGTECountBehaviorMengskVeterancyMeidcMengskCompleteOnlyAtUnit3" />
     </CRequirement>
     <CActorModel id="APRogueIG_ShrikeTurretMengsk">
+        <Model value="APRogueIG_ShrikeTurretMengsk" />
         <Aliases value="_Snapshot" />
         <Inherits index="CloakEffect" value="1" />
         <Inherits index="LocalTintColor" value="1" />
@@ -3991,13 +3993,11 @@
         <Inherits index="TintColor" value="1" />
         <Inherits index="Visibility" value="1" />
         <Inherits index="WarpGroup" value="1" />
-        <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death" />
-        <On Terms="Signal.*.TurretDeath" Send="ModelSwap ShrikeTurretDeath" />
+        <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+        <On Terms="Signal.*.TurretDeath" Send="ModelSwap AP_ShrikeTurretDeath" />
         <On Terms="Signal.*.TurretDeath" Send="$Death" />
         <On Terms="UnitDeath.APRogueIG_BunkerDepotMengsk" Send="Destroy" />
         <On Terms="ActorOrphan" Send="Destroy" />
-        <On Terms="Signal.*.TurretHide" Send="SetVisibility" />
-        <On Terms="Signal.*.TurretShow" Send="SetVisibility 1" />
         <On Terms="AnimDone; AnimName Death" Send="Destroy" />
         <Host Subject="::Main" />
         <HostSiteOps Ops="SOpAttachTurret" />

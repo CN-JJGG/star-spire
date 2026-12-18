@@ -3,7 +3,7 @@ import random
 from secrets import token_hex
 import slay_stukov_culture as cultures
 from inventory import item_visuals
-from slay_commanders import (FACTIONS, TRAITS, data, facility_catalog as catalog, kerrigan_build,
+from slay_commanders import (FACTIONS, TRAITS, trait_caps, data, facility_catalog as catalog, kerrigan_build,
                              imperial_permissions, panel_skill_available, raynor_permissions, recruitment_id, unity)
 from slay_expedition import transaction
 from slay_hero_level_caps import level_items, maxed, research_cap, research_maxed
@@ -65,7 +65,13 @@ class Facility:
         cycle = s.victory_count(c)
         if ledger.get("cycle") != cycle or ledger.get("commander") != self.commander:
             owned = s._logic_owned_item_counts(c)
-            pool = [n for n in (__import__("slay_dehaka_shop").rows() if self.commander=="dehaka" else catalog(s,self.commander)) if n.startswith("potion::") or self.has_room(n,owned)]
+            if self.commander == "dehaka":
+                from slay_shop_stock import stock_scope
+                from slay_dehaka_shop import rows
+                with stock_scope(c):
+                    pool = [n for n in rows() if self.has_room(n, owned)]
+            else:
+                pool = [n for n in catalog(s,self.commander) if n.startswith("potion::") or self.has_room(n,owned)]
             if self.commander == "stukov":
                 pool = [name for name in pool if not permanent_capacity_tech(c, name)]
             rng = random.Random(f"{c.slay_config.get('run_seed')}:{self.commander}:facility:{cycle}")
@@ -95,6 +101,12 @@ class Facility:
         display_name, description = lab_passive_text(self.ctx, name) or (
             s.shop_entry_display_name(name), s.shop_entry_description(name))
         visuals = item_visuals(s, name)
+        if self.commander == "dehaka":
+            from slay_dehaka_shop import rows, counts
+            skill = rows().get(name)
+            if skill and skill["max_rank"] > 1:
+                rank = skill["default_rank"] + counts(s,self.ctx)[skill["short"]]
+                display_name = f"{tr(display_name)} · {rank}/{skill['max_rank']} 级"
         if self.commander == "stukov":
             from slay_stukov_hero import specs
             from slay_stukov_lab import enabled
@@ -128,8 +140,12 @@ class Facility:
             if self.commander == "dehaka":
                 from slay_dehaka_management import ITEM
                 fee=s.price_for_item(ITEM,c)
+                import slay_dehaka_genetics as genetics
+                from slay_adventure_shop import remaining
+                exhausted = not __import__("slay_developer_mode").enabled(c) and remaining(s, c) <= 0
+                capacity_full = genetics.state(s,c)["organ_capacity"] >= genetics.catalog()["limits"]["organ_capacity_cap"]
                 available=self.has_room(ITEM,owned)
-                result["services"]=[self.quote_row(ITEM,fee,available and can_afford(fee),"购买" if available and can_afford(fee) else "军费不足" if not can_afford(fee) else "容量已满",cycle)]
+                result["services"]=[self.quote_row(ITEM,fee,available and can_afford(fee),"容量已满" if capacity_full else "次数用尽" if exhausted else "军费不足" if not can_afford(fee) else "购买",cycle)]
             if self.commander == "raynor":
                 for name in sorted(raynor_permissions(s)):
                     bases = [n for n, mercs in s.MERCENARY_BASE_UNIT_EQUIVALENTS.items() if name in mercs]
@@ -159,10 +175,13 @@ class Facility:
                 if lab.enabled(c):
                     result["lab"] = self.lab_snapshot(lab)
             if self.commander in ("kerrigan","stukov"):
+                caps=trait_caps(s,c,self.commander)
                 level, points, remaining = kerrigan_build(s,c,self.commander)
+                from slay_hero_training import snapshot as training_snapshot
+                result['training']=training_snapshot(self,owned,level,remaining)
                 result.update(level=level, levelCap=__import__("slay_overmind").level_cap(s,c,self.commander), remaining=remaining, traits=[
-                    dict(key=key,name=label,points=count,delta=round(increment*count,2), step=increment,
-                         add=remaining>0 and count<(14 if key=="speed" else 100)) for (key,label,increment),count in zip(TRAITS,points)])
+                    dict(key=key,name=label,points=count,cap=caps[key],delta=round(increment*count,2), step=increment,
+                         add=remaining>0 and count<caps[key]) for (key,label,increment),count in zip(TRAITS,points)])
             if self.commander == "artanis":
                 counts = unity(s,c)
                 result["factions"] = [dict(key=k,name=FACTIONS[k][1],count=counts[k],bonus=round(counts[k]*FACTIONS[k][3],2))
@@ -182,6 +201,13 @@ class Facility:
                 price = s.price_for_item(name,c)
                 bought = (self.records_sale(name) and name in ledger["sold"]) or not self.has_room(name,owned)
                 status = "支援栏已满" if name.startswith("potion::") and name not in ledger["sold"] and bought else "已获得" if bought else "军费不足" if not can_afford(price) else "购买"
+                if self.commander == "dehaka":
+                    if name in ledger["sold"]:
+                        status = "本轮已购"
+                    elif exhausted:
+                        status = "次数用尽"
+                    elif bought:
+                        status = "已满级"
                 result["offers"].append(self.quote_row(name,price,not bought and can_afford(price),status,cycle))
             return result
 
@@ -296,7 +322,7 @@ class Facility:
         if key=="reset":points=[0]*len(names)
         elif key in names and step in (-1,1):
             i=names.index(key)
-            if step==1 and (remaining==0 or points[i]>=(14 if key=="speed" else 100)) or step==-1 and not points[i]:return False
+            if step==1 and (remaining==0 or points[i]>=trait_caps(s,c,self.commander)[key]) or step==-1 and not points[i]:return False
             points[i]+=step
         else:return False
         transaction(s,c,lambda:data(s,c).update({"stukov_traits" if self.commander=="stukov" else "traits":dict(zip(names,points))}))

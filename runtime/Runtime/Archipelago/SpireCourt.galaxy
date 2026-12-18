@@ -1,0 +1,775 @@
+// The Reckoning only. The original map retains ownership of Odin and the gate.
+bool spireCourtEnabled = false;
+int spireCourtClock = 0;
+int spireCourtWave = 0;
+int spireCourtPost = 0;
+unitgroup spireCourtMarch;
+unitgroup spireCourtPosts;
+unitgroup spireCourtPending;
+unitgroup spireCourtRebind;
+
+// The palace shares a single casting lane. All deadlines use active game ticks.
+unit[2] palaceGuard;
+unit palaceRelay;
+int palaceClock;
+int palaceNext;
+int palaceCycle;
+int palaceVolley;
+int palaceDeadline;
+int palaceCaster;
+int palaceSpots;
+int palaceRelayNext;
+int palaceFighterNext;
+int palacePanel;
+int palaceLabel;
+bool palaceStarted;
+bool palaceDone;
+bool palaceEnraged;
+point[9] palacePoint;
+actor[9] palaceWarning;
+unitgroup palaceWing;
+fixed palaceChargeHP;
+string palaceAction;
+
+bool PalaceAlive(int i) {
+    return palaceGuard[i]!=null && UnitIsAlive(palaceGuard[i]);
+}
+
+fixed PalaceLife(int i) {
+    if (!PalaceAlive(i)) { return 0.0; }
+    return UnitGetPropertyFixed(palaceGuard[i],c_unitPropLife,c_unitPropCurrent);
+}
+
+actor[36] palaceTransient;
+int palaceSlot;
+int[2] palaceHP;
+int[2] palaceName;
+int[2] palaceRankBar;
+int palaceTimer;
+int palaceBreak;
+int palaceTip;
+int palaceNoticeUntil;
+int palaceWindow;
+point palaceFocus;
+actor[9] palaceFloor;
+
+// Boss drops share a field cap. Only active combat advances the call timers.
+int[2] palaceDropNext;
+int[2] palaceDropLand;
+unit[2] palacePod;
+point[2] palaceLZ;
+unitgroup palaceReserves;
+bool palaceRing;
+
+int PalaceStrip(int x,int y,int w,int h,color tint) {
+    libNtve_gf_CreateDialogItemImage(palacePanel,w,h,c_anchorTopLeft,x,y,StringToText(""),"Assets\\Textures\\white.dds",c_triggerImageTypeNormal,false,tint,c_triggerBlendModeNormal);
+    return DialogControlLastCreated();
+}
+
+int PalaceText(int x,int y,int w) {
+    int label=DialogControlCreate(palacePanel,c_triggerControlTypeLabel);
+    DialogControlSetSize(label,PlayerGroupSingle(1),w,25);
+    DialogControlSetPosition(label,PlayerGroupSingle(1),c_anchorTopLeft,x,y);
+    DialogControlSetVisible(label,PlayerGroupSingle(1),true);
+    return label;
+}
+
+void PalaceSetText(int id,string s) {
+    DialogControlSetPropertyAsText(id,c_triggerControlPropertyText,PlayerGroupSingle(1),StringToText(s));
+}
+
+void PalaceFill(int id,int width,int height) {
+    DialogControlSetVisible(id,PlayerGroupSingle(1),width>0);
+    if (width>0) { DialogControlSetSize(id,PlayerGroupSingle(1),width,height); }
+}
+
+void PalaceHUD() {
+    int i;
+    int hp;
+    int maxHP;
+    int remain;
+    int progress;
+    string name;
+    string tip;
+    if (palacePanel==0) {
+        palacePanel=DialogCreate(628,104,c_anchorTop,0,77,false);
+        DialogSetImageVisible(palacePanel,false);
+        PalaceStrip(0,0,628,104,ColorWithAlpha(2,4,8,90));
+        PalaceStrip(0,0,310,2,Color(100,49,16));
+        PalaceStrip(318,0,310,2,Color(28,78,100));
+        for (i=0;i<2;i+=1) {
+            palaceName[i]=PalaceText(13+314*i,6,292);
+            PalaceStrip(13+314*i,30,288,9,Color(16,21,26));
+        }
+        palaceHP[0]=PalaceStrip(13,30,288,9,Color(100,43,12));
+        palaceHP[1]=PalaceStrip(327,30,288,9,Color(21,73,100));
+        palaceLabel=PalaceText(13,44,604);
+        palaceTip=PalaceText(13,70,604);
+        PalaceStrip(13,67,602,2,Color(19,23,28));
+        palaceTimer=PalaceStrip(13,66,602,4,Color(100,72,18));
+        palaceBreak=PalaceStrip(13,96,602,4,Color(25,100,74));
+    }
+    for (i=0;i<2;i+=1) {
+        hp=FixedToInt(PalaceLife(i));
+        maxHP=8200;
+        name="<c val=\"FFB274\">皇家奥丁";
+        if (i==1) { maxHP=6400; name="<c val=\"85DCFF\">白星号"; }
+        if (PalaceAlive(i)) { name+="  ★★★★★</c>   "+IntToString(hp)+" / "+IntToString(maxHP); }
+        else { name+="</c>    <c val=\"83919D\">已击毁</c>"; }
+        PalaceSetText(palaceName[i],name);
+        PalaceFill(palaceHP[i],MinI(288,hp*288/maxHP),9);
+    }
+    progress=0;
+    if (palaceVolley!=0) {
+        remain=palaceDeadline-palaceClock;
+        PalaceSetText(palaceLabel,"<c val=\"FFD574\">"+palaceAction+"    "+FixedToString(IntToFixed(remain)*0.25,1)+" 秒</c>");
+        PalaceFill(palaceTimer,602*remain/palaceWindow,4);
+    }
+    else {
+        remain=MaxI(0,palaceNext-palaceClock);
+        name="下一轮攻击";
+        if (palaceEnraged) { name="背水决战    攻速提高 35%"; }
+        if (palaceClock<palaceNoticeUntil) { name="施法已打断    趁机进攻"; }
+        PalaceSetText(palaceLabel,name+"    "+FixedToString(IntToFixed(remain)*0.25,1)+" 秒");
+        PalaceFill(palaceTimer,0,4);
+    }
+    tip="白星屏障已解除，集火旗舰";
+    if (!PalaceAlive(1)) { tip="击毁皇家奥丁，解除皇宫封锁"; }
+    if (palaceRelay!=null) { tip="白星屏障    击毁中继器可解除限伤，并反噬旗舰 1250 点生命"; }
+    if (palaceVolley==3) {
+        progress=MinI(550,MaxI(0,FixedToInt(palaceChargeHP-PalaceLife(0))));
+        tip="打断合击    奥丁所受伤害  "+IntToString(progress)+" / 550";
+        if (palaceRelay!=null) { tip+="    或击毁中继器"; }
+    }
+    PalaceFill(palaceBreak,progress*602/550,4);
+    if (palaceVolley!=3 && palaceLZ[0]!=null && palaceClock<palaceDropLand[0]) { tip="皇家奥丁呼叫空投    皇家卫队即将登陆"; }
+    if (palaceVolley!=3 && palaceLZ[1]!=null && palaceClock<palaceDropLand[1]) { tip="白星号呼叫空投    皇家卫队即将登陆"; }
+    PalaceSetText(palaceTip,"<c val=\"B4D3DC\">"+tip+"</c>");
+    DialogSetVisible(palacePanel,PlayerGroupSingle(1),true);
+}
+
+void PalaceFx(string model,point p,fixed scale) {
+    actor fx=libNtve_gf_CreateModelAtPoint(model,p);
+    if (fx!=null) {
+        if (palaceTransient[palaceSlot]!=null) { ActorSend(palaceTransient[palaceSlot],"Destroy"); }
+        palaceTransient[palaceSlot]=fx;
+        palaceSlot=(palaceSlot+1)%36;
+        ActorSend(fx,libNtve_gf_SetScale(scale,scale,scale,0.0));
+    }
+}
+
+void PalaceClear() {
+    int i;
+    for (i=0;i<palaceSpots;i+=1) {
+        if (palaceFloor[i]!=null) { ActorSend(palaceFloor[i],"Destroy"); palaceFloor[i]=null; }
+        if (palaceWarning[i]!=null) { ActorSend(palaceWarning[i],"Destroy"); palaceWarning[i]=null; }
+    }
+    palaceSpots=0;
+    palaceVolley=0;
+    palaceAction="";
+}
+
+void PalaceCancelDrop(int i) {
+    if (palacePod[i]!=null && UnitIsAlive(palacePod[i])) { UnitRemove(palacePod[i]); }
+    palacePod[i]=null;
+    palaceLZ[i]=null;
+}
+
+void PalaceDeployGuard(string kind,point p,unit target) {
+    string rank="AP_MengskVeterancy"+kind;
+    unit u;
+    if (UnitGroupCount(palaceReserves,c_unitCountAlive)>=8) { return; }
+    u=UnitGroupUnit(UnitCreate(1,"AP_"+kind,0,2,p,225.0),1);
+    if (u==null) { return; }
+    if (!UnitHasBehavior(u,rank)) { UnitRemove(u); return; }
+    UnitXPSetCurrentLevel(u,rank,RandomInt(2,4));
+    UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+    UnitGroupAdd(palaceReserves,u);
+    AISetUnitScriptControlled(u,true);
+    APRG_OrderAttackMove(u,UnitGetPosition(target));
+}
+
+void PalaceDropTick(unit target) {
+    int i;
+    int j;
+    unit u;
+    point site;
+    unit walker;
+    for (j=UnitGroupCount(palaceReserves,c_unitCountAll);j>0;j-=1) {
+        u=UnitGroupUnit(palaceReserves,j);
+        if (!UnitIsAlive(u) || UnitGetOwner(u)!=2) { UnitGroupRemove(palaceReserves,u); }
+        else if (target!=null && palaceClock%12==0 && UnitOrderCount(u)==0) { APRG_OrderAttackMove(u,UnitGetPosition(target)); }
+    }
+    for (i=0;i<2;i+=1) {
+        if (!PalaceAlive(i) || target==null) {
+            if (palaceLZ[i]!=null) { PalaceCancelDrop(i); palaceDropNext[i]=palaceClock+24+8*i; }
+            continue;
+        }
+        if (palaceLZ[i]!=null) {
+            if (palaceClock>=palaceDropLand[i]+16) { PalaceCancelDrop(i); }
+            else if (palaceClock==palaceDropLand[i]) {
+                site=palaceLZ[i];
+                if (i==0) {
+                    if (RandomInt(1,3)==3) { PalaceDeployGuard("ThorMengsk",site,target); }
+                    else { PalaceDeployGuard("MarauderMengsk",site,target); }
+                    PalaceDeployGuard("MarineMengsk",site,target);
+                }
+                else {
+                    PalaceDeployGuard("GoliathMengsk",site,target);
+                    PalaceDeployGuard("MarauderMengsk",site,target);
+                }
+            }
+            continue;
+        }
+        if (palaceClock<palaceDropNext[i] || UnitGroupCount(palaceReserves,c_unitCountAlive)>=8) { continue; }
+        palaceDropNext[i]=palaceClock+8;
+        walker=APRG_SpawnPathWalker(1,PlayerStartLocation(1));
+        for (j=0;j<6;j+=1) {
+            site=APRG_FindGroundPointNear(UnitGetPosition(palaceGuard[i]),4.0,9.0);
+            if (site!=null && PointPathingPassable(site) && (walker==null || APRG_WalkerCanReachSpawn(walker,site))) { break; }
+        }
+        if (j>=6) { continue; }
+        palacePod[i]=UnitGroupUnit(UnitCreate(1,"TerranDropPod",c_unitCreateIgnorePlacement,2,site,225.0),1);
+        if (palacePod[i]==null) { continue; }
+        UnitSetState(palacePod[i],c_unitStateInvulnerable,true);
+        UnitSetState(palacePod[i],c_unitStateUsingSupply,false);
+        palaceLZ[i]=site;
+        palaceDropLand[i]=palaceClock+11;
+        palaceDropNext[i]=palaceClock+96;
+        if (palaceEnraged) { palaceDropNext[i]=palaceClock+64; }
+    }
+}
+
+void PalaceRelease() {
+    unit gate=UnitFromId(675);
+    int i;
+    for (i=0;i<36;i+=1) { if (palaceTransient[i]!=null) { ActorSend(palaceTransient[i],"Destroy"); } }
+    PalaceClear();
+    PalaceCancelDrop(0);
+    PalaceCancelDrop(1);
+    if (gate!=null && UnitHasBehavior(gate,"SpirePalaceLock")) { UnitBehaviorRemove(gate,"SpirePalaceLock",1); }
+    if (palaceRelay!=null && UnitIsAlive(palaceRelay)) { UnitRemove(palaceRelay); }
+    if (PalaceAlive(1)) { UnitBehaviorRemove(palaceGuard[1],"SpirePalaceScreen",1); }
+    if (palacePanel>0) { DialogDestroy(palacePanel); }
+    palaceDone=true;
+}
+
+void PalaceInit() {
+    int i;
+    unit u;
+    actor main;
+    palaceStarted=true;
+    palaceGuard[0]=UnitFromId(603);
+    palaceGuard[1]=UnitGroupUnit(UnitCreate(1,"SpireWhiteStar",0,2,Point(158.5,161.0),225.0),1);
+    palaceWing=UnitGroupEmpty();
+    palaceReserves=UnitGroupEmpty();
+    palaceDropNext[0]=24;
+    palaceDropNext[1]=72;
+    for (i=0;i<2;i+=1) {
+        if (!PalaceAlive(i)) { continue; }
+        u=palaceGuard[i];
+        AISetUnitScriptControlled(u,true);
+        UnitBehaviorAdd(u,"SpirePalaceRank",u,1);
+        if (UnitHasBehavior(u,"SpirePalaceRank")) { UnitXPSetCurrentLevel(u,"SpirePalaceRank",6); }
+        if (i==0) {
+            main=ActorFromScope(ActorScopeFromUnit(u),"::Main");
+            if (main!=null) { ActorSend(main,"ModelSwap SpirePalaceOdin"); }
+            UnitSetInfoText2(u,StringToText("皇家奥丁"));
+            UnitSetPropertyFixed(u,c_unitPropLifeMax,8200.0);
+        }
+        UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+        UnitIssueOrder(u,Order(AbilityCommand("move",2)),c_orderQueueReplace);
+    }
+    if (PalaceAlive(0) && PalaceAlive(1)) { UnitBehaviorAdd(UnitFromId(675),"SpirePalaceLock",UnitFromId(675),1); }
+    palaceNext=16;
+    palaceFighterNext=40;
+    palaceRelayNext=1;
+}
+
+void PalaceRelayTick(bool engaged) {
+    point p;
+    unit walker;
+    int attempt;
+    if (!PalaceAlive(1)) {
+        if (palaceRelay!=null && UnitIsAlive(palaceRelay)) { UnitRemove(palaceRelay); }
+        palaceRelay=null;
+        return;
+    }
+    if (palaceRelay!=null && !UnitIsAlive(palaceRelay)) {
+        palaceRelay=null;
+        UnitBehaviorRemove(palaceGuard[1],"SpirePalaceScreen",1);
+        UnitCreateEffectUnit(palaceGuard[1],"SpirePalaceFeedback",palaceGuard[1]);
+        PalaceFx("AP_ScienceVesselSCBWEMPShockwave@Impact",UnitGetPosition(palaceGuard[1]),1.6);
+        if (palaceVolley==2 || palaceVolley==3) {
+            PalaceClear();
+            palaceNoticeUntil=palaceClock+12;
+        palaceNext=palaceClock+32;
+            UIDisplayMessage(PlayerGroupSingle(1),c_messageAreaChat,StringToText("中继器崩溃，施法已打断"));
+        }
+        palaceRelayNext=palaceClock+88;
+    }
+    if (engaged && palaceRelay==null && palaceClock>=palaceRelayNext && PalaceAlive(1)) {
+        walker=APRG_SpawnPathWalker(1,PlayerStartLocation(1));
+        for (attempt=0;attempt<6;attempt+=1) {
+            p=APRG_FindGroundPointNear(Point(156.0,149.0),2.0,6.0);
+            if (p!=null && (walker==null || APRG_WalkerCanReachSpawn(walker,p))) { break; }
+        }
+        if (attempt>=6) { palaceRelayNext=palaceClock+4; return; }
+        palaceRelay=UnitGroupUnit(UnitCreate(1,"SpirePalaceRelay",0,2,p,225.0),1);
+        if (palaceRelay!=null) {
+            AISetUnitScriptControlled(palaceRelay,true);
+            UnitBehaviorAdd(palaceGuard[1],"SpirePalaceScreen",palaceGuard[1],1);
+            MinimapPing(PlayerGroupSingle(1),UnitGetPosition(palaceRelay),3.0,Color(15.0,85.0,100.0));
+        }
+    }
+}
+
+void PalaceMark(point p) {
+    actor fx;
+    string tint="SetTintColor {255,75,16 2.500000}";
+    string target="AP_SpectreNukeIndicator";
+    if (palaceSpots>=9 || !RegionContainsPoint(RegionPlayableMap(),p)) { return; }
+    if (palaceVolley==2) { tint="SetTintColor {55,192,255 3.000000}"; target="AP_SOAOrbitalStrikeTargetModel"; }
+    if (palaceVolley==3) { tint="SetTintColor {255,40,105 3.000000}"; }
+    fx=libNtve_gf_CreateModelAtPoint(target,p);
+    if (fx!=null) { ActorSend(fx,tint); ActorSend(fx,libNtve_gf_SetScale(1.15,1.15,1.15,0.0)); }
+    palacePoint[palaceSpots]=p;
+    palaceWarning[palaceSpots]=fx;
+    fx=libNtve_gf_CreateModelAtPoint("AP_SOA_GroundTargetCursor",p);
+    if (fx!=null) { ActorSend(fx,tint); ActorSend(fx,libNtve_gf_SetScale(0.8,0.8,0.8,0.0)); }
+    palaceFloor[palaceSpots]=fx;
+    palaceSpots+=1;
+}
+
+void PalacePulse() {
+    int i;
+    fixed scale=1.05;
+    int left=palaceDeadline-palaceClock;
+    if (left<=0) { return; }
+    if (left%4==0 || (left<=4 && left%2==0)) { scale=1.42; }
+    for (i=0;i<palaceSpots;i+=1) {
+        if (palaceWarning[i]!=null) { ActorSend(palaceWarning[i],libNtve_gf_SetScale(scale,scale,scale,0.2)); }
+        if (left==4 && palaceFloor[i]!=null) { ActorSend(palaceFloor[i],libNtve_gf_SetScale(0.22,0.22,0.22,1.0)); }
+    }
+}
+
+void PalaceCast(point at) {
+    int i;
+    fixed angle;
+    point origin;
+    palaceRing=false;
+    palaceFocus=at;
+    palaceWindow=12;
+    palaceCycle+=1;
+    palaceCaster=(palaceCycle-1)%2;
+    if (!PalaceAlive(palaceCaster)) { palaceCaster=1-palaceCaster; }
+    origin=UnitGetPosition(palaceGuard[palaceCaster]);
+    angle=AngleBetweenPoints(origin,at);
+    palaceVolley=1;
+    palaceDeadline=palaceClock+12;
+    palaceChargeHP=PalaceLife(palaceCaster);
+    if (palaceCycle%5==0 && PalaceAlive(0) && PalaceAlive(1)) {
+        palaceVolley=3;
+        palaceCaster=0;
+        palaceChargeHP=PalaceLife(0);
+        palaceWindow=20;
+        palaceDeadline=palaceClock+20;
+        palaceAction="皇城裁决    撤离标记区域或打断合击";
+        MinimapPing(PlayerGroupSingle(1),at,5.0,Color(100,16,40));
+        PalaceMark(at);
+        for (i=0;i<6;i+=1) { PalaceMark(PointWithOffsetPolar(at,4.5,IntToFixed(i)*60.0)); }
+    }
+    else if (palaceCaster==0) {
+        if (palaceCycle%4==1 || palaceCycle%4==2) {
+            palaceAction="裂地齐射   横向撤离橙红色弹道";
+            for (i=-2;i<=2;i+=1) { PalaceMark(PointWithOffsetPolar(at,IntToFixed(i)*3.5,angle)); }
+        }
+        else {
+            palaceRing=true;
+            palaceAction="震荡围城   进入中心或撤出圆环";
+            for (i=0;i<8;i+=1) { PalaceMark(PointWithOffsetPolar(at,5.5,IntToFixed(i)*45.0)); }
+        }
+    }
+    else {
+        palaceVolley=2;
+        palaceAction="白星轨道切割   离开交叉火线";
+        PalaceMark(at);
+        for (i=0;i<4;i+=1) {
+            PalaceMark(PointWithOffsetPolar(at,3.5,angle+90.0*IntToFixed(i)));
+            PalaceMark(PointWithOffsetPolar(at,7.0,angle+90.0*IntToFixed(i)));
+        }
+    }
+}
+
+void PalaceImpact() {
+    int i;
+    int j;
+    unit u;
+    unitgroup targets;
+    unitgroup hit=UnitGroupEmpty();
+    string effect="SpirePalaceBlast";
+    string fx="";
+    if (palaceVolley==1) {
+        if (palaceRing) { fx="SpireCourtSiege"; }
+        else { fx="SpireCourtRift"; }
+        SoundPlayAtPoint(SoundLink("AP_SiegeBreaker_SiegedAttackImpact",-1),PlayerGroupSingle(1),palaceFocus,0.0,100.0,0.0);
+    }
+    if (palaceVolley==2) { effect="SpirePalaceBeam"; fx="AP_SOAOrbitalStrikeImpact"; }
+    if (palaceVolley==3) { effect="SpirePalaceNova"; fx="AP_BattlecruiserMengskYamatoAoEAttackImpact"; PalaceFx("AP_SpectreNukeExplode",palaceFocus,0.65); }
+    for (i=0;i<palaceSpots;i+=1) {
+        if (palaceVolley==1) { UnitCreateEffectPoint(palaceGuard[0],fx,palacePoint[i]); }
+        else { PalaceFx(fx,palacePoint[i],2.1); }
+        if (palaceVolley==2) { PalaceFx("AP_ScienceVesselSCBWEMPShockwave@Impact",palacePoint[i],0.75); }
+        if (palaceVolley==3) { PalaceFx("AP_SOAOrbitalStrikeImpact",palacePoint[i],2.5); }
+        targets=UnitGroupAlliance(2,c_unitAllianceEnemy,RegionCircle(palacePoint[i],2.25),UnitFilterStr("-;Dead,Hidden,Invulnerable,Structure,Missile,MapBoss"),0);
+        for (j=UnitGroupCount(targets,c_unitCountAlive);j>0;j-=1) {
+            u=UnitGroupUnit(targets,j);
+            if (!UnitGroupHasUnit(hit,u)) {
+                UnitGroupAdd(hit,u);
+                UnitCreateEffectUnit(palaceGuard[palaceCaster],effect,u);
+            }
+        }
+    }
+    PalaceClear();
+    palaceNext=palaceClock+20;
+    if (palaceEnraged) { palaceNext=palaceClock+12; }
+}
+
+void PalaceTick() {
+    point home=Point(162.0,155.0);
+    unitgroup enemies;
+    unit target;
+    unit u;
+    int i;
+    unitgroup wing;
+    actor main;
+    if (palaceDone) { return; }
+    if (gv_gameOver || !spireCourtEnabled || !UnitIsAlive(UnitFromId(675))) {
+        if (palaceStarted) { PalaceRelease(); }
+        return;
+    }
+    if (gv_inCinematic || libNtve_gf_PlayerInCinematicMode(1) || g_aprgMacroReadyTime<0.0) {
+        if (palacePanel>0) { DialogSetVisible(palacePanel,PlayerGroupSingle(1),false); }
+        return;
+    }
+    if (!palaceStarted) { PalaceInit(); }
+    for (i=0;i<2;i+=1) {
+        if (PalaceAlive(i) && palaceRankBar[i]<=0) {
+            main=ActorFromScope(ActorScopeFromUnit(palaceGuard[i]),"::Main");
+            if (main!=null) {
+                ActorSend(main,"SetStatusBarOn 1 Custom");
+                ActorSend(main,"SetShowStatusBar 1 Custom");
+                ActorSend(main,"SetShowStatusBar 0 Life");
+                palaceRankBar[i]=DialogControlHookupUnitStatus(c_triggerControlTypeUnitStatusBar,"HealthBar",palaceGuard[i]);
+                if (palaceRankBar[i]>0) { DialogControlSetAnimationState(palaceRankBar[i],PlayerGroupAll(),"Rank","6"); }
+            }
+        }
+    }
+    if (!PalaceAlive(0) && !PalaceAlive(1)) { PalaceRelease(); return; }
+    if (!palaceEnraged && (!PalaceAlive(0) || !PalaceAlive(1))) {
+        palaceEnraged=true;
+        PalaceClear();
+        palaceNext=palaceClock+16;
+        for (i=0;i<2;i+=1) {
+            if (PalaceAlive(i)) {
+                UnitBehaviorAdd(palaceGuard[i],"SpirePalaceFury",palaceGuard[i],1);
+                PalaceFx("AP_BM_OmenV2DestructionWave",UnitGetPosition(palaceGuard[i]),1.4);
+            }
+        }
+    }
+    for (i=0;i<2;i+=1) {
+        if (PalaceAlive(i) && DistanceBetweenPoints(UnitGetPosition(palaceGuard[i]),home)>16.0) {
+            UnitIssueOrder(palaceGuard[i],OrderTargetingPoint(AbilityCommand("move",0),home),c_orderQueueReplace);
+        }
+    }
+    enemies=UnitGroup(null,1,RegionCircle(home,27.0),UnitFilterStr("-;Dead,Invulnerable,Hidden,Missile,Structure,MapBoss"),0);
+    target=UnitGroupClosestToPoint(enemies,home);
+    if (target==null) {
+        PalaceDropTick(null);
+        PalaceRelayTick(false);
+        if (palacePanel>0) { DialogSetVisible(palacePanel,PlayerGroupSingle(1),false); }
+        if (palaceVolley!=0) { PalaceClear(); palaceNext=palaceClock+12; }
+        return;
+    }
+    palaceClock+=1;
+    PalaceRelayTick(true);
+    PalaceDropTick(target);
+    if (!PalaceAlive(0) && !PalaceAlive(1)) { PalaceRelease(); return; }
+    if (PalaceAlive(1) && palaceClock>=palaceFighterNext) {
+        palaceFighterNext=palaceClock+96;
+        if (UnitGroupCount(palaceWing,c_unitCountAlive)<=2) {
+            wing=UnitCreate(2,"AP_HelsAngelFighter",0,2,UnitGetPosition(palaceGuard[1]),225.0);
+            UnitGroupAddUnitGroup(palaceWing,wing);
+            for (i=UnitGroupCount(wing,c_unitCountAlive);i>0;i-=1) {
+                u=UnitGroupUnit(wing,i);
+                AISetUnitScriptControlled(u,true);
+                APRG_OrderAttackMove(u,UnitGetPosition(target));
+            }
+        }
+    }
+    if (palaceVolley!=0 && (!PalaceAlive(palaceCaster) || (palaceVolley==3 && (palaceChargeHP-PalaceLife(0)>=550.0 || !PalaceAlive(1))))) {
+        PalaceClear();
+        palaceNoticeUntil=palaceClock+12;
+        palaceNext=palaceClock+32;
+        UIDisplayMessage(PlayerGroupSingle(1),c_messageAreaChat,StringToText("皇城裁决已打断"));
+    }
+    if (palaceVolley==0 && palaceClock>=palaceNext) { PalaceCast(UnitGetPosition(target)); }
+    if (palaceVolley!=0) { PalacePulse(); }
+    if (palaceVolley!=0 && palaceClock>=palaceDeadline) { PalaceImpact(); }
+    PalaceHUD();
+}
+
+bool SpireCourtDominion(unit u) {
+    int owner = UnitGetOwner(u);
+    return owner >= 2 && owner <= 5 && SpireVoidHostile(owner);
+}
+
+// Retain placed references, AI waves, orders and cargo. Do not activate Void Curse.
+void SpireCourtMerc(unit u) {
+    string old;
+    string form;
+    actor main;
+    wave army;
+    order route;
+    if (!UnitIsAlive(u) || !SpireCourtDominion(u) || !UnitFilterMatch(u,2,UnitFilterStr("-;Heroic,MapBoss,Structure,Invulnerable,Missile,Dead"))) { return; }
+    old = UnitGetType(u);
+    form = SpireVoidMercenaryForm(SpireVoidSpawnBaseType(old));
+    if (form == "" || !CatalogEntryIsValid(c_gameCatalogUnit,form) || !CatalogEntryIsValid(c_gameCatalogEffect,"SpireVoidTo"+form)) { return; }
+    if (UnitTestState(u,c_unitStateUnderConstruction) || UnitTestState(u,c_unitStateInsideTransport) ||
+        (UnitTestState(u,c_unitStateIsTransport) && UnitCargoValue(u,c_unitCargoUnitCount)>0)) { return; }
+    main = ActorFromScope(ActorScopeFromUnit(u),"::Main");
+    army = AIUnitGetWave(u);
+    if (UnitOrderCount(u)>0) { route = UnitOrder(u,0); }
+    UnitCreateEffectUnit(u,"SpireVoidTo"+form,u);
+    if (UnitGetType(u)!=form) { return; }
+    SpireVoidRememberSpawnType(u,old);
+    SpireVoidRestoreKit(u,old,form,false);
+    UnitBehaviorAdd(u,"SpireVoidTurretRebind",u,1);
+    if (main!=null) { ActorSend(main,"Destroy"); }
+    ActorCreate(ActorScopeFromUnit(u),SpireVoidActor(form),"","","");
+    UnitGroupAdd(spireCourtRebind,u);
+    if (army!=null && AIUnitGetWave(u)!=army) { AIWaveAddUnit(army,u); }
+    if (route!=null && UnitOrderCount(u)==0 && UnitOrderIsValid(u,route)) { UnitIssueOrder(u,route,c_orderQueueReplace); }
+}
+
+// Initial cargo is requested before the launcher sends the factor packet.
+// Defer that single request rather than removing a bunker full of passengers.
+unitgroup spireCourtBunkers;
+bool spireCourtConfigured=false;
+trigger spireCourtTimeout;
+
+void SpireCourtFill(unit bunker) {
+    string form;
+    int j;
+    unitgroup passengers;
+    if (!UnitIsAlive(bunker)) { return; }
+    if (!spireCourtConfigured && UnitGetOwner(bunker)>=2 && UnitGetOwner(bunker)<=5) {
+        UnitGroupAdd(spireCourtBunkers,bunker);
+        return;
+    }
+    form=SpireVoidMercenaryForm("MengskMarine");
+    if (!spireCourtEnabled || !SpireCourtDominion(bunker) || form=="" || !CatalogEntryIsValid(c_gameCatalogUnit,form)) {
+        SpireVoidCreateCargo(bunker,"MengskMarine",4);
+        return;
+    }
+    UnitCargoCreate(bunker,form,4);
+    passengers=UnitCargoLastCreatedGroup();
+    for (j=UnitGroupCount(passengers,c_unitCountAlive);j>0;j-=1) {
+        SpireVoidRememberSpawnType(UnitGroupUnit(passengers,j),"MengskMarine");
+    }
+}
+
+bool SpireCourtFillPending(bool testConds, bool runActions) {
+    int i;
+    if (!runActions) { return true; }
+    spireCourtConfigured=true;
+    for (i=UnitGroupCount(spireCourtBunkers,c_unitCountAlive);i>0;i-=1) {
+        SpireCourtFill(UnitGroupUnit(spireCourtBunkers,i));
+    }
+    spireCourtBunkers=UnitGroupEmpty();
+    TriggerEnable(spireCourtTimeout,false);
+    return true;
+}
+
+point SpireCourtSite(int lane) {
+    unitgroup bases;
+    unit anchor;
+    point p;
+    int i;
+    unit walker = APRG_SpawnPathWalker(1,PlayerStartLocation(1));
+    bases = UnitGroup(null,lane,RegionPlayableMap(),UnitFilterStr("Structure;Dead,Hidden,Invulnerable"),0);
+    for (i=UnitGroupCount(bases,c_unitCountAlive);i>0;i-=1) {
+        anchor = UnitGroupUnit(bases,i);
+        if (UnitGetType(anchor)!="Factory" && UnitGetType(anchor)!="Barracks" && UnitGetType(anchor)!="PlanetaryFortress" && UnitGetType(anchor)!="Starport") { continue; }
+        p = APRG_FindGroundPointNear(UnitGetPosition(anchor),4.0,8.0);
+        // The north-west Dominion base shares its footprint with Raynor's arrival.
+        if (p==null || DistanceBetweenPoints(p,Point(33.7,96.3))<26.0) { continue; }
+        if (DistanceBetweenPoints(p,PlayerStartLocation(1))>30.0 && APRG_WalkerCanReachSpawn(walker,p)) { return p; }
+    }
+    return null;
+}
+
+void SpireCourtAdd(unitgroup team, string kind, int count, point p) {
+    UnitGroupAddUnitGroup(team,UnitCreate(count,kind,0,2,p,225.0));
+}
+
+bool SpireCourtDeploy(int lane, int formation, bool defense) {
+    point p = SpireCourtSite(lane);
+    unitgroup team = UnitGroupEmpty();
+    string kind = "MarauderMengsk";
+    unit leader;
+    unit u;
+    int i;
+    string vet;
+    unit goal;
+    if (p==null) { return false; }
+    if (formation==1) { kind="GoliathMengsk"; }
+    if (formation==2) { kind="ThorMengsk"; }
+    SpireCourtAdd(team,"AP_"+kind,1,p);
+    leader=UnitGroupUnit(team,1);
+    vet="AP_MengskVeterancy"+kind;
+    if (leader==null) { return false; }
+    if (!UnitHasBehavior(leader,vet)) { UnitRemove(leader); return false; }
+    UnitXPSetCurrentLevel(leader,vet,4);
+    UnitSetPropertyFixed(leader,c_unitPropLife,UnitGetPropertyFixed(leader,c_unitPropLifeMax,c_unitPropCurrent));
+    if (formation==0) {
+        SpireCourtAdd(team,"AP_MarineMengsk",4,p);
+        SpireCourtAdd(team,"AP_MedicMengsk",2,p);
+    }
+    else if (formation==1) {
+        SpireCourtAdd(team,"AP_MarauderMengsk",2,p);
+        SpireCourtAdd(team,"AP_MarineMengsk",3,p);
+    }
+    else {
+        SpireCourtAdd(team,"AP_GoliathMengsk",2,p);
+        SpireCourtAdd(team,"AP_MarauderMengsk",2,p);
+    }
+    if (defense) { SpireCourtAdd(team,"AP_SiegeTankMengskSieged",2,p); }
+    else { SpireCourtAdd(team,"AP_SiegeTankMengsk",1,p); }
+    APRG_RegisterMutationEnemyGroup(team);
+    if (!defense) { goal=APRG_NearestPathablePlayerStructure(leader,1); }
+    for (i=UnitGroupCount(team,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnit(team,i);
+        if (defense) {
+            UnitGroupAdd(spireCourtPosts,u);
+            if (UnitAbilityExists(u,"move")) { UnitIssueOrder(u,Order(AbilityCommand("move",2)),c_orderQueueReplace); }
+        }
+        else {
+            UnitGroupAdd(spireCourtMarch,u);
+            if (goal!=null) { APRG_OrderAttackMove(u,UnitGetPosition(goal)); }
+            else { APRG_OrderAttackPlayer(u,1); }
+        }
+    }
+    return true;
+}
+
+bool SpireCourtBirth(bool testConds, bool runActions) {
+    unit u;
+    if (!runActions || !spireCourtEnabled || gv_gameOver) { return true; }
+    u=EventUnitCreatedUnit();
+    if (u!=null && SpireCourtDominion(u) && SpireVoidMercenaryForm(SpireVoidSpawnBaseType(UnitGetType(u)))!="") {
+        UnitGroupAdd(spireCourtPending,u);
+    }
+    return true;
+}
+
+bool SpireCourtPulse(bool testConds, bool runActions) {
+    int n;
+    unit u;
+    int lane;
+    if (runActions) { PalaceTick(); }
+    if (!runActions || !spireCourtEnabled || gv_gameOver || gv_inCinematic || g_aprgMacroReadyTime<0.0 || libNtve_gf_PlayerInCinematicMode(1)) { return true; }
+    spireCourtClock+=1;
+    for (n=UnitGroupCount(spireCourtRebind,c_unitCountAll);n>0;n-=1) {
+        u=UnitGroupUnit(spireCourtRebind,n);
+        if (UnitIsAlive(u)) { SpireVoidAppearance(u); }
+        UnitGroupRemove(spireCourtRebind,u);
+    }
+    if (spireCourtClock%24==1 && UnitGroupCount(spireCourtPending,c_unitCountAll)==0) {
+        UnitGroupAddUnitGroup(spireCourtPending,UnitGroupAlliance(1,c_unitAllianceEnemy,RegionEntireMap(),UnitFilterStr("-;Structure,Missile,Heroic,MapBoss,Dead,Invulnerable"),0));
+    }
+    for (n=0;n<32 && UnitGroupCount(spireCourtPending,c_unitCountAll)>0;n+=1) {
+        u=UnitGroupUnitFromEnd(spireCourtPending,1);
+        UnitGroupRemove(spireCourtPending,u);
+        SpireCourtMerc(u);
+    }
+    if (spireCourtClock%4!=0) { return true; }
+    // Two posts per front, then one replacement post every three minutes.
+    if ((spireCourtClock<=480 && spireCourtClock%60==0) || (spireCourtClock>480 && spireCourtClock%720==0)) {
+        lane=2+spireCourtPost%4;
+        if (UnitGroupCount(spireCourtPosts,c_unitCountAlive)<=55) {
+            if (!SpireCourtDeploy(lane,spireCourtPost%3,true) && lane!=2) { SpireCourtDeploy(2,spireCourtPost%3,true); }
+        }
+        spireCourtPost+=1;
+    }
+    if (spireCourtClock>=720 && (spireCourtClock-720)%480==0 && UnitGroupCount(spireCourtMarch,c_unitCountAlive)<=24) {
+        lane=2+spireCourtWave%4;
+        if (SpireCourtDeploy(lane,spireCourtWave%3,false) || (lane!=2 && SpireCourtDeploy(2,spireCourtWave%3,false))) { spireCourtWave+=1; }
+    }
+    if (spireCourtClock%32==0) {
+        for (n=UnitGroupCount(spireCourtMarch,c_unitCountAll);n>0;n-=1) {
+            u=UnitGroupUnit(spireCourtMarch,n);
+            if (!UnitIsAlive(u) || !SpireCourtDominion(u)) { UnitGroupRemove(spireCourtMarch,u); }
+            else if (UnitOrderCount(u)==0) { APRG_OrderAttackPlayer(u,1); }
+        }
+    }
+    return true;
+}
+
+bool SpireCourtConfig(bool testConds, bool runActions) {
+    string msg = EventChatMessage(false);
+    if (!runActions || EventPlayer()!=1 || StringWord(msg,1)!="?SlayBossFactors" || StringWord(msg,2)!="1") { return true; }
+    spireCourtEnabled=StringWord(msg,4)=="1";
+    spireCourtAliases=spireCourtEnabled;
+    if (!spireCourtConfigured) { SpireCourtFillPending(false,true); }
+    if (spireCourtEnabled && spireCourtMarch==null) {
+        if (!spireVoidActive) { TriggerAddEventUnitDied(TriggerCreate("SpireVoidForgetSpawnType"),null); }
+        spireCourtMarch=UnitGroupEmpty();
+        spireCourtPosts=UnitGroupEmpty();
+        spireCourtPending=UnitGroupEmpty();
+        spireCourtRebind=UnitGroupEmpty();
+        TriggerAddEventUnitCreated(TriggerCreate("SpireCourtBirth"),null,"","");
+        TriggerAddEventTimePeriodic(TriggerCreate("SpireCourtPulse"),0.25,c_timeGame);
+    }
+    return true;
+}
+
+void SpireCourtInit() {
+    spireCourtBunkers=UnitGroupEmpty();
+    spireCourtTimeout=TriggerCreate("SpireCourtFillPending");
+    TriggerAddEventTimePeriodic(spireCourtTimeout,15.0,c_timeGame);
+    TriggerAddEventChatMessage(TriggerCreate("SpireCourtConfig"),1,"?SlayBossFactors",false);
+}
+
+
+// Re-evaluate after replacements and after cinematic units are restored.
+unitgroup SpireLandingTargets() {
+    unitgroup g=UnitGroupAlliance(1,c_unitAllianceEnemy,RegionFromId(24),UnitFilterStr("-;Dead,Missile,Hidden,MapBoss,RawResource"),0);
+    int i;
+    unit u;
+    for (i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnit(g,i);
+        if (u==UnitFromId(603) || u==UnitFromId(675) || u==gv_hYPERION || UnitTransport(u)!=null) { UnitGroupRemove(g,u); }
+    }
+    return g;
+}
+
+void SpireClearLanding() {
+    unitgroup g=SpireLandingTargets();
+    int i;
+    for (i=UnitGroupCount(g,c_unitCountAll);i>0;i-=1) { UnitRemove(UnitGroupUnit(g,i)); }
+}
+
+bool SpireLandingDefense(bool testConds, bool runActions) {
+    if (!runActions) { return true; }
+    if (gv_gameOver || !UnitIsAlive(gv_hYPERION)) { TriggerDestroy(TriggerGetCurrent()); return true; }
+    if (!gv_inCinematic && !libNtve_gf_PlayerInCinematicMode(1)) {
+        APRG_TryFriendlyAutonomousAbility(gv_hYPERION,UnitGetOwner(gv_hYPERION));
+    }
+    return true;
+}
+
+void SpireLandingReady() {
+    APRG_ConfigureHyperionYamato(UnitGetOwner(gv_hYPERION));
+    TriggerAddEventTimePeriodic(TriggerCreate("SpireLandingDefense"),1.0,c_timeGame);
+}

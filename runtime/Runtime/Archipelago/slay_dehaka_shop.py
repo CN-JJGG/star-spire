@@ -64,7 +64,7 @@ def install(s):
         if n not in skill_rows:return old_can(ctx,n,*a,**kw)
         if not genetics.enabled(ctx) or not s.state_ready(ctx):return False
         from slay_adventure_shop import remaining
-        if not __import__('slay_developer_mode').enabled(ctx) and remaining(s,ctx)<=0:return False
+        if not getattr(ctx,'_slay_building_stock',False) and not __import__('slay_developer_mode').enabled(ctx) and remaining(s,ctx)<=0:return False
         return counts(s,ctx)[skill_rows[n]['short']]<skill_rows[n]['max_purchase_level']
     s.can_buy_shop_item=can
     old_eligible=s._eligible_to_buy

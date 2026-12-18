@@ -1995,11 +1995,16 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
 
             # Archipelago reads the health
             controller1_state = 0
+            primary_count = 0
             controller2_state = 0
             choice_controller = None
             for unit in self.all_own_units():
                 if unit.health_max == CONTROLLER_HEALTH:
-                    controller1_state = int(CONTROLLER_HEALTH - unit.health)
+                    primary_count += 1
+                    if 0 < unit.health <= CONTROLLER_HEALTH and primary_count == 1:
+                        controller1_state = int(CONTROLLER_HEALTH - unit.health)
+                    else:
+                        controller1_state = 0
                     self.can_read_game = True
                 elif unit.health_max == CONTROLLER2_HEALTH:
                     choice_controller = unit
@@ -2126,20 +2131,24 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
         sc2_logger.info("SC2 mission %s ended with %s", self.mission_id, result)
         if result == Result.Victory and self.setup_done and self.can_read_game and not self.mission_completed:
             bits = 0
+            if getattr(self, "slay_barrier_required", False) and not getattr(self, "slay_barrier_running", False):
+                return
             if final_observation is not None and self.slay_checkpoint_attempt is not None:
+                primary_seen = False
                 for unit in final_observation.observation.raw_data.units:
                     if unit.owner != self.player_id:
                         continue
-                    if unit.health_max == CONTROLLER_HEALTH and 0 < unit.health <= CONTROLLER_HEALTH:
+                    if unit.health_max == CONTROLLER_HEALTH:
+                        if primary_seen or not 0 < unit.health <= CONTROLLER_HEALTH:
+                            return
+                        primary_seen = True
                         bits |= int(CONTROLLER_HEALTH - unit.health)
-                    elif unit.health_max == CONTROLLER2_HEALTH:
+                    elif unit.health_max == CONTROLLER2_HEALTH and 0 < unit.health <= CONTROLLER2_HEALTH:
                         bits |= int(CONTROLLER2_HEALTH - unit.health) << 15
-            # All-In explicitly sends locationVictory at artifact completion.
-            # SC2 can also return Victory on an early exit without this signal.
-            physical = getattr(self, "slay_physical_mission", None) or lookup_id_to_mission.get(self.mission_id)
-            if (self.slay_checkpoint_attempt is not None and getattr(physical, "map_file", None) == "ap_all_in"
-                    and (bits & 3) != 3):
-                sc2_logger.warning("All-In: ignored unconfirmed native victory (controller bits=%s)", bits)
+            # Every campaign script reports locationVictory. SC2 can return
+            # Victory for a player leaving before that objective fires.
+            if self.slay_checkpoint_attempt is not None and (bits & 3) != 3:
+                sc2_logger.warning("Mission %s: ignored unconfirmed native victory (controller bits=%s)", self.mission_id, bits)
                 return
             if bits & 1:
                 await self._observe_checkpoints(bits)

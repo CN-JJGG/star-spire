@@ -1,5 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Catalog>
+    <!-- Captured campaign bases retain CommandCenterTrain. Only the player with
+         Havenfall Pathogen should train the same worker as AP_CommandCenter. -->
+    <CUpgrade id="SpireRogueInfestCC">
+        <EffectArray Operation="Set" Reference="Abil,CommandCenterTrain,InfoArray[Train1].Unit[0]" Value="AP_SCV"/>
+    </CUpgrade>
     <CWeaponLegacy id="AP_CrucioShockCannon">
         <Arc value="12" />
         <ArcSlop value="0" />
@@ -898,4 +903,1771 @@
     <CWeaponLegacy id="AP_SpartanCompanyG"><Arc value="5"/></CWeaponLegacy>
     <CWeaponLegacy id="AP_SpartanCompanyGUpgraded"><Arc value="5"/></CWeaponLegacy>
     <CWeaponLegacy id="AP_SpartanCompanyA"><Arc value="5"/></CWeaponLegacy>
+
+    <!-- Dehaka: these campaign weapons dispatch sets instead of a direct impact.
+         Each payload checks its own equipped validator and shared cooldown. -->
+    <CEffectSet id="SpireDHWeaponOnHit">
+        <ValidatorArray value="SpireDHHasStats"/>
+        <EffectArray value="AP_DH_Proc_28_Execute"/>
+        <EffectArray value="AP_DH_Proc_43_Execute"/>
+        <EffectArray value="AP_DH_Proc_45_Execute"/>
+        <EffectArray value="AP_DH_Proc_46_Execute"/>
+        <EffectArray value="AP_DH_Proc_47_Execute"/>
+        <EffectArray value="AP_DH_Proc_48_Execute"/>
+        <EffectArray value="SpireDHMoreOnHit"/>
+    </CEffectSet>
+    <CEffectSet id="SpireDHMoreOnHit">
+        <EffectArray value="AP_DH_Proc_49_Execute"/>
+        <EffectArray value="AP_DH_Proc_50_Execute"/>
+        <EffectArray value="AP_DH_Proc_51_Execute"/>
+        <EffectArray value="AP_DH_Proc_52_Execute"/>
+        <EffectArray value="AP_DH_Proc_53_Execute"/>
+        <EffectArray value="AP_DH_Proc_69_Execute"/>
+        <EffectArray value="AP_DH_Proc_70_Execute"/>
+    </CEffectSet>
+    <CValidatorUnitCompareBehaviorCount id="SpireDHHasStats">
+        <Behavior value="AP_DH_Stats"/><WhichUnit Value="Caster"/><Compare value="GT"/><Value value="0"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CEffectSet id="SpireDHCountSpine">
+        <ValidatorArray value="AP_DH_Proc_94_HasActive"/>
+        <EffectArray value="AP_DH_Proc_94_CounterStep"/>
+    </CEffectSet>
+    <CAccumulatorUnitCustomValue id="SpireDHSpineAmount">
+        <Index value="53"/><FallbackValue value="6"/><UnitSource Value="Caster"/><ApplicationRule value="Add"/>
+    </CAccumulatorUnitCustomValue>
+    <CEffectDamage id="SpireDHSpineSplash">
+        <Amount value="0"><AccumulatorArray value="SpireDHSpineAmount"/></Amount><Kind value="Ranged"/><Flags index="Impact" value="0"/>
+    </CEffectDamage>
+
+    <CEffectCreatePersistent id="SpireDHDelayedCharge">
+        <InitialDelay value="0.125"/><PeriodCount value="1"/><PeriodDurations value="0.125"/>
+        <PeriodicEffectArray value="AP_DH_Module17_ChargeCooldownReduction"/>
+    </CEffectCreatePersistent>
+    <!-- The original campaign unit has the revive morph but no fatal response. -->
+    <CEffectIssueOrder id="SpireDHReconstitute">
+        <Abil value="AP_DH_DehakaMutaliskRevive"/><WhichUnit Value="Caster"/>
+    </CEffectIssueOrder>
+    <CBehaviorBuff id="AP_DH_Module_23_Equipped">
+        <DamageResponse>
+            <Location value="Defender"/><Fatal value="1"/><ModifyFraction value="0"/>
+            <Chance value="1"/><Handled value="SpireDHReconstitute"/>
+            <Cost><Cooldown TimeUse="60"/></Cost>
+            <Kind index="NoProc" value="1"/>
+        </DamageResponse>
+    </CBehaviorBuff>
+    <CBehaviorBuff id="SpireDHArcHit">
+        <Duration value="0.25"/><InfoFlags index="Hidden" value="1"/>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireDHArcMark"><Behavior value="SpireDHArcHit"/><WhichUnit Value="Target"/></CEffectApplyBehavior>
+    <CValidatorUnitCompareBehaviorCount id="SpireDHArcFresh">
+        <WhichUnit Value="Target"/><Behavior value="SpireDHArcHit"/><Compare value="EQ"/><Value value="0"/>
+    </CValidatorUnitCompareBehaviorCount>
+    <CBehaviorBuff id="SpireDHExposed">
+        <Duration value="4"/><InfoFlags index="Hidden" value="1"/>
+        <Modification><StateFlags index="SuppressCloak" value="1"/></Modification>
+    </CBehaviorBuff>
+    <CEffectApplyBehavior id="SpireDHDecloak"><Behavior value="SpireDHExposed"/><WhichUnit Value="Target"/></CEffectApplyBehavior>
+
+  <CModel id="SpireDHTriSpine" parent="Unit">
+    <Model value="AP_DH_\ExternalOrgans\TriSpine.m3" />
+    <VariationCount value="0" />
+  </CModel>
+  <CValidatorCombine id="SpireDHTriWanted">
+    <Type value="Or" />
+    <CombineArray index="0" value="AP_DH_Module_4_Equipped_InfoPresent" />
+    <CombineArray index="1" value="AP_DH_Module_8_Equipped_InfoPresent" />
+    <CombineArray index="2" value="AP_DH_Module_14_Equipped_InfoPresent" />
+    <CombineArray index="3" value="AP_DH_Module_15_Equipped_InfoPresent" />
+    <CombineArray index="4" value="AP_DH_Module_16_Equipped_InfoPresent" />
+    <CombineArray index="5" value="AP_DH_Module_21_Equipped_InfoPresent" />
+    <CombineArray index="6" value="AP_DH_Module_25_Equipped_InfoPresent" />
+    <CombineArray index="7" value="AP_DH_Module_27_Equipped_InfoPresent" />
+    <CombineArray index="8" value="AP_DH_Module_28_Equipped_InfoPresent" />
+    <CombineArray index="9" value="AP_DH_Module_45_Equipped_InfoPresent" />
+    <CombineArray index="10" value="AP_DH_Module_47_Equipped_InfoPresent" />
+    <CombineArray index="11" value="AP_DH_Module_48_Equipped_InfoPresent" />
+    <CombineArray index="12" value="AP_DH_Module_49_Equipped_InfoPresent" />
+    <CombineArray index="13" value="AP_DH_Module_51_Equipped_InfoPresent" />
+    <CombineArray index="14" value="AP_DH_Module_52_Equipped_InfoPresent" />
+    <CombineArray index="15" value="AP_DH_Module_70_Equipped_InfoPresent" />
+    <CombineArray index="16" value="AP_DH_Module_94_Equipped_InfoPresent" />
+    <CombineArray index="17" value="AP_DH_Module_96_Equipped_InfoPresent" />
+    <CombineArray index="18" value="AP_DH_Module_97_Equipped_InfoPresent" />
+    <CombineArray index="19" value="AP_DH_Module_100_Equipped_InfoPresent" />
+  </CValidatorCombine>
+  <CValidatorCombine id="SpireDHTriEnabled">
+    <Type value="And" />
+    <CombineArray index="0" value="SpireDHTriWanted" />
+    <CombineArray index="1" value="AP_DH_Module_88_Equipped_InfoAbsent" />
+  </CValidatorCombine>
+  <CActorModel id="SpireDHNode_primalzergling" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalzergling AP_DH_ExternalOrganOffset_spore_barrel_primalzergling" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.60291,0.60291,0.60291" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalZergling; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalZergling; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalZerglingBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalZerglingBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalzergling_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalzergling" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalroach" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalroach AP_DH_ExternalOrganOffset_spore_barrel_primalroach" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.40461,0.40461,0.40461" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalRoach; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalRoach; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalRoachBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalRoachBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalroach_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalroach" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalhydralisk" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalhydralisk AP_DH_ExternalOrganOffset_spore_barrel_primalhydralisk" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.84787,0.84787,0.84787" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalHydralisk; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalHydralisk; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalHydraliskBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalHydraliskBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalhydralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhydralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primaligniter" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primaligniter AP_DH_ExternalOrganOffset_spore_barrel_primaligniter" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.50866,0.50866,0.50866" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalIgniter; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalIgniter; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalIgniterBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalIgniterBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primaligniter_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primaligniter" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalultralisk" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalultralisk AP_DH_ExternalOrganOffset_spore_barrel_primalultralisk" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.54,0.54,0.54" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalUltralisk; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalUltralisk; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_PrimalUltraliskBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="UnitRevive.AP_PrimalUltraliskBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalultralisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalultralisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_ravasaur" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_ravasaur AP_DH_ExternalOrganOffset_spore_barrel_ravasaur" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.53771,0.53771,0.53771" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaRavasaur; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaRavasaur; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaRavasaurBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaRavasaurBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_ravasaur_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_ravasaur" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_impaler" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_impaler AP_DH_ExternalOrganOffset_spore_barrel_impaler" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.56118,0.56118,0.56118" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_ImpalerDehaka; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_ImpalerDehaka; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_ImpalerDehakaBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_ImpalerDehakaBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_impaler_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_impaler" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_swarmhost" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_swarmhost AP_DH_ExternalOrganOffset_spore_barrel_swarmhost" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.64843,0.64843,0.64843" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaSwarmHost; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaSwarmHost; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaSwarmHostBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaSwarmHostBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_swarmhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_swarmhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_creeperhost" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_creeperhost AP_DH_ExternalOrganOffset_spore_barrel_creeperhost" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.73026,0.73026,0.73026" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaPrimalSwarmHost; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaPrimalSwarmHost; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaPrimalSwarmHostBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaPrimalSwarmHostBurrowed; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_creeperhost_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_creeperhost" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalmutalisk" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalmutalisk AP_DH_ExternalOrganOffset_spore_barrel_primalmutalisk" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.93083,0.93083,0.93083" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaMutaliskLevel3; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaMutaliskLevel3; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaMutaliskLevel3FightMorph; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaMutaliskLevel3FightMorph; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalmutalisk_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalmutalisk" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalguardian" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalguardian AP_DH_ExternalOrganOffset_spore_barrel_primalguardian" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.66678,0.66678,0.66678" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaGuardian; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaGuardian; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaGuardianFightMorph; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaGuardianFightMorph; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalguardian_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalguardian" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_tyrannozor" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_tyrannozor AP_DH_ExternalOrganOffset_spore_barrel_tyrannozor" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.74962,0.74962,0.74962" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaUltraliskLevel3; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaUltraliskLevel3; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaUltraliskLevel3Burrowed; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaUltraliskLevel3Burrowed; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_tyrannozor_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_tyrannozor" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_dehaka" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_dehaka AP_DH_ExternalOrganOffset_spore_barrel_dehaka" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="1.21376,1.21376,1.21376" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaCoop; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaCoop; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_dehaka_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_dehaka-mammoth" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_dehaka-mammoth AP_DH_ExternalOrganOffset_spore_barrel_dehaka-mammoth" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="1.29617,1.29617,1.29617" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaCoop; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaCoop; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_dehaka_mammoth_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_dehaka-mammoth_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dehaka-mammoth" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalhatchery" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalhatchery AP_DH_ExternalOrganOffset_spore_barrel_primalhatchery" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="1.7676,1.7676,1.7676" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaHatchery; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaHatchery; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaHatcheryUprooted; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaHatcheryUprooted; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalhatchery_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalhatchery" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalbarracks" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalbarracks AP_DH_ExternalOrganOffset_spore_barrel_primalbarracks" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="1.36831,1.36831,1.36831" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaBarracks; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaBarracks; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaBarracksUprooted; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaBarracksUprooted; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalbarracks_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalbarracks" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_primalwurm" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_primalwurm AP_DH_ExternalOrganOffset_spore_barrel_primalwurm" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="3.82067,3.82067,3.82067" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaNydusDestroyer; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaNydusDestroyer; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaNydusDestroyerTimedNoFood; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaNydusDestroyerTimedNoFood; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_primalwurm_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_primalwurm" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_glevig" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_glevig AP_DH_ExternalOrganOffset_spore_barrel_glevig" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="3.33592,3.33592,3.33592" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaGlevig; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaGlevig; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_glevig_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_glevig" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_murvar" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_murvar AP_DH_ExternalOrganOffset_spore_barrel_murvar" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="0.78083,0.78083,0.78083" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaMurvar; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaMurvar; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_murvar_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_murvar" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHNode_dakrun" parent="ModelAdditionNoAnims">
+    <Model value="SpireDHTriSpine" />
+    <Aliases value="_SpireDHNode" />
+    <Host Subject="_Unit" />
+    <HostSiteOps Ops="AP_DH_ExternalOrganAttach SOp2DRotation AP_DH_ExternalOrganYaw_dakrun AP_DH_ExternalOrganOffset_spore_barrel_dakrun" />
+    <Inherits index="BaseModelScale" value="1" />
+    <Inherits index="Scale" value="1" />
+    <Scale value="1.95554,1.95554,1.95554" />
+    <Sharing value="Always" />
+    <CopySource value="" />
+    <AcceptedTransfers index="Animator" value="0" />
+    <AcceptedTransfers index="AnimProps" value="0" />
+    <Inherits index="TimeScale" value="0" />
+    <On Terms="AbilMorph.*.Finish; MorphTo AP_DH_DehakaDakrun; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="UnitRevive.AP_DH_DehakaDakrun; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="AbilMorph.*.Finish; !ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types" Send="Destroy" />
+    <On Terms="ActorCreation" Send="AnimPlay Stand Stand PlayForever" />
+    <On Terms="UnitDeath.*" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_4_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_8_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_14_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_15_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_16_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_21_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_25_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_27_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_28_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_45_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_47_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_48_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_49_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_51_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_52_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_70_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_94_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_96_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_97_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.On; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_100_Equipped.Off; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.Off; ValidateUnit AP_DH_SpineGraftV7Host_dakrun_Types; ValidateUnit SpireDHTriEnabled; !ScopeContains SpireDHNode_dakrun" Send="Create" />
+    <On Terms="Behavior.AP_DH_Module_88_Equipped.On; !ValidateUnit SpireDHTriEnabled" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_28_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_28_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_43_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_43_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_45_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_45_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_46_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_46_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_47_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_47_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_48_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_48_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_49_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_49_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_52_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_52_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_53_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_53_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_59_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_59_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_97_Execute_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="0.75" />
+    <On Terms="Effect.AP_DH_Proc_97_Execute.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_37_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_37_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_38_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_38_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_39_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_39_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_42_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_42_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_44_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_44_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_50_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_50_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_51_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact" />
+    <Scale value="0.24" />
+    <On Terms="Effect.AP_DH_Proc_51_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_54_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact" />
+    <Scale value="0.24" />
+    <On Terms="Effect.AP_DH_Proc_54_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_60_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_60_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_61_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_61_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_62_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_62_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_67_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_67_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_69_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_69_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_70_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_70_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_92_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_92_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_94_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_94_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_95_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact" />
+    <Scale value="0.24" />
+    <On Terms="Effect.AP_DH_Proc_95_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_96_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_96_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_98_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_98_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_99_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_99_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_100_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_ModuleArcImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_100_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_101_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_101_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_105_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="0.62" />
+    <On Terms="Effect.AP_DH_Proc_105_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_106_Execute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact" />
+    <Scale value="0.24" />
+    <On Terms="Effect.AP_DH_Proc_106_Execute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Module17_ChargeExecute_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="1.1" />
+    <On Terms="Effect.AP_DH_Module17_ChargeExecute.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_DehakaGuardianMineChargeLaunch_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_DehakaRoachMissileImpact" />
+    <Scale value="1.1" />
+    <On Terms="Effect.AP_DH_DehakaGuardianMineChargeLaunch.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_DehakaTyrannozorFanOfKnivesSearch_Caster" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="1.1" />
+    <On Terms="Effect.AP_DH_DehakaTyrannozorFanOfKnivesSearch.Start; At Caster" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_SpireDHSpineSplash_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_Dakrun_ThornSpike_Missile_Impact" />
+    <Scale value="0.85" />
+    <On Terms="Effect.SpireDHSpineSplash.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
+  <CActorModel id="SpireDHFX_AP_DH_Proc_51_Damage_Target" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_DH_YagdraFireballImpact" />
+    <Scale value="0.3" />
+    <On Terms="Effect.AP_DH_Proc_51_Damage.Start; At Target" Send="Create" />
+    <Host Subject="_Selectable" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+    <On Terms="ActorCreation" Send="TimerSet 1.5 SpireEnd" />
+    <On Terms="TimerExpired.SpireEnd" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+  </CActorModel>
 </Catalog>

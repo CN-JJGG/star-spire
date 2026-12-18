@@ -1,3 +1,4 @@
+import type { DragCycle } from "./types";
 /**
  * 3D 预览 —— 照 基线源代码/Desktop/PrimalPreview.cs 移植。
  *
@@ -56,6 +57,7 @@ export function Preview({
   visible,
   command,
   hover,
+  targets, onOrgan,
   onModel,
   onPick,
   onHover,
@@ -66,6 +68,8 @@ export function Preview({
   visible: boolean;
   command: PreviewCommand | null;
   hover: PreviewHover | null;
+  targets: string[] | null;
+  onOrgan: (action: string, slot: string, drag?: DragCycle) => void;
   onModel: (clips: string[]) => void;
   onPick: (slot: string, index: number) => void;
   onHover: (slot: string, index: number) => void;
@@ -81,6 +85,11 @@ export function Preview({
   const onMessage = (data: unknown) => {
     const m = (data ?? {}) as { type?: string; slot?: string; index?: number; clips?: string[]; message?: string };
     switch (m.type) {
+      case "organ": {
+        const msg = data as { action: string; slot: string; drag?: DragCycle };
+        onOrgan(msg.action, msg.slot, msg.drag);
+        break;
+      }
       case "model":
         onModel(m.clips ?? []);
         break;
@@ -111,6 +120,10 @@ export function Preview({
   useEffect(() => {
     if (ready && config) post({ op: "scene", value: config });
   }, [ready, config]);
+
+  useEffect(() => {
+    if (ready) post({ op: "targets", value: targets });
+  }, [ready, targets]);
 
   // 行 28-30 SendVisibility
   useEffect(() => {

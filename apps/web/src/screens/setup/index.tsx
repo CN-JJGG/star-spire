@@ -42,6 +42,21 @@ export default function SetupScreen() {
     }).catch(() => {});
     return () => { req.abort(); window.removeEventListener("spire-abathur-unlocked", unlock); };
   }, []);
+  const [dehakaUnlocked, setDehakaUnlocked] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    const unlock = () => setDehakaUnlocked(true);
+    window.addEventListener("spire-dehaka-unlocked", unlock);
+    if (!isFixturesEnabled()) {
+      void api.dehakaLab(request.signal).then((state) => {
+        if (state.unlocked) unlock();
+      }).catch(() => { /* Retain preview until the backend confirms the unlock. */ });
+    }
+    return () => {
+      request.abort();
+      window.removeEventListener("spire-dehaka-unlocked", unlock);
+    };
+  }, []);
   const [stukovUnlocked, setStukovUnlocked] = useState(false);
   useEffect(() => {
     const request = new AbortController();
@@ -93,7 +108,7 @@ export default function SetupScreen() {
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
   const start = async () => {
     if (!officer || busy) return;
-    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked);
+    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked, dehakaUnlocked);
     if (invalid) {
       setStartError(invalid);
       return;
@@ -139,8 +154,9 @@ export default function SetupScreen() {
         modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
         hint={baseHint}
-        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked)}
+        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked, dehakaUnlocked)}
         stukovUnlocked={stukovUnlocked}
+        dehakaUnlocked={dehakaUnlocked}
         busy={!!busy}
         onSelect={(o) => setSelected(o.Id)}
         onTab={setTab}

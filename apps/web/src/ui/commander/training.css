@@ -1,0 +1,31 @@
+.ht-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(345px,1fr);gap:20px;align-items:start}
+.ht-line,.ht-entry,.ht-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ht-line{justify-content:space-between}
+.ht-list,.ht-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ht-side{position:sticky;top:0;padding:20px;max-height:calc(100dvh - 255px);overflow:auto;scrollbar-width:thin}
+.ht-side>*{flex:none}
+.ht-entry{appearance:none;background:transparent;color:var(--ck-fg);border:0;font:inherit;cursor:pointer}
+.ht-entry{width:100%;text-align:left;flex-wrap:nowrap;padding:12px;gap:10px}
+.ht-entry>span{min-width:0}
+.ht strong{color:var(--ck-gold);white-space:nowrap;margin-left:auto}
+.ht small{display:block;font-size:.88em;color:var(--ck-fg-dim);line-height:1.5}
+.ht-copy{white-space:pre-line;line-height:1.7;color:var(--ck-fg);overflow-wrap:anywhere}
+.ht-notice{color:var(--ck-accent);min-height:1.5em}
+.ht-entry img{pointer-events:none}
+@media(max-width:850px){.ht-body{grid-template-columns:1fr 320px;gap:10px}.ht-side{padding:12px}.ht-entry{padding:8px}.ht-entry strong{font-size:.85em}}
+@media(max-width:620px){.ht-body{display:flex;flex-direction:column-reverse}.ht-side,.ht-list{width:100%;position:static;max-height:none}}
+@media(prefers-reduced-motion:reduce){.ht .ck-reveal{animation:none}}
+
+.ht-side .ck-stack{gap:10px}
+.ht-entry{transition:background-color .16s ease}
+.ht-entry:hover{background:rgba(var(--ck-accent-rgb),.07)}
+.ht-side .ck-tabs{max-width:100%;flex-wrap:wrap}
+@media(max-height:800px){.ht-side{padding:12px;max-height:calc(100dvh - 225px)}.ht-side .ck-stack{gap:7px}.ht-notice:empty{display:none}}
+
+.ht-side .ht-notice:not(:empty){position:sticky;bottom:0;z-index:1;padding:.5em .8em;background:var(--ck-surface,#0b1a22);border-inline-start:2px solid var(--ck-accent)}
+.ht-entry strong{flex-shrink:0}
+.ht-entry b{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  .ht-notice:not(:empty){animation:ht-in .2s ease-out both}
+  @keyframes ht-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}

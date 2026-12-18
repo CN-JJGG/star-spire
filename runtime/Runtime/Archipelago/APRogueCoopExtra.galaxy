@@ -230,6 +230,9 @@ unit APRG_ExtraSpawn(string kind, int owner, point p) {
     if (!APRG_MutationSpawnsReady()) { return null; }
     if (p == null || owner < 0 || !CatalogEntryIsValid(c_gameCatalogUnit, kind)) { return null; }
     created = UnitCreate(1, kind, c_unitCreateIgnorePlacement, owner, p, 270.0);
+    if (g_aprgRendezvous && (owner == 3 || owner == 7 || owner == 4) && g_aprgSlaySpawnedEnemies != null) {
+        UnitGroupAddUnitGroup(g_aprgSlaySpawnedEnemies, created);
+    }
     return UnitGroupUnitFromEnd(created, 1);
 }
 

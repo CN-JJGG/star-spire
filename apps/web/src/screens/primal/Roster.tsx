@@ -1,11 +1,6 @@
-/**
- * 左翼「孢子囊」—— PrimalChamber.xaml:151-162 + PrimalChamber.xaml.cs:198-262 DrawRoster。
- * 每个单位是一颗挂在血管上的孢子囊；选中的那一颗被膜点亮。
- * 分组顺序照行 201 的 GroupBy 保序：按首次出现的顺序输出。
- */
 import { Tooltip } from "@fluentui/react-components";
 import { AssetImage } from "../../ui";
-import { Button, Chip } from "../../ui/commander";
+import { Button } from "../../ui/commander";
 import { assetPath } from "./bits";
 import type { Unit } from "./types";
 
@@ -81,13 +76,8 @@ export function Roster({
   }
   return (
     <>
-      {/* 泽鲁斯：德哈卡的母星（真实美术） */}
-      <div className="pm-world">
-        <AssetImage path="assets/planets/planetviewzerusgrass_diff.png" fit="cover" className="pm-world-img" />
-        <span className="pm-world-name">泽鲁斯</span>
-      </div>
       <div className="pm-pods-head">
-        <Chip tone="accent">原始种群</Chip>
+        <strong>原始种群</strong>
         <span style={{ marginLeft: "auto" }}>
           <Button size="sm" variant="ghost" onClick={onToggleFilter}>
             {onlyUnlocked ? "已解锁" : "全部"}

@@ -7,7 +7,7 @@ from slay_run_options import PRESETS, shop_price_defaults, validate_new_commande
 
 DIFFICULTY_FIELDS = ("difficulty", "mutation_frequency", "blessing_frequency",
                      "victory_credit_reward_multiplier", "starting_credits", "item_credit_reward")
-SWITCHES = ("developer_mode", "developer_events_enabled", "developer_skip_battles", "developer_free_select", "developer_all_units", "developer_nova_campaign")
+SWITCHES = ("developer_mode", "developer_events_enabled", "developer_skip_battles", "developer_free_select", "developer_all_units")
 MINIMUMS = ("minimum_mutators", "minimum_blessings")
 QUALITY = ("mutation_quality", "blessing_quality")
 ACT_COUNTS = tuple(f"act_{kind}_{i}" for i in range(1, 5) for kind in ("mutations", "blessings"))
@@ -105,7 +105,7 @@ def generation_options(request):
     officer = selected if mode != "endless" else None
     if not officer and not races:
         raise ValueError("请至少启用一个种族。")
-    if mode != "endless" and officer not in ("raynor","kerrigan","artanis","mengsk","stukov","abathur"):
+    if mode != "endless" and officer not in ("raynor","kerrigan","artanis","mengsk","stukov","dehaka","abathur"):
         raise ValueError("请选择指挥官。")
     length = 30 if mode == "adventure" else 12
     choices = int(request["choices"]) if mode == "endless" else 4

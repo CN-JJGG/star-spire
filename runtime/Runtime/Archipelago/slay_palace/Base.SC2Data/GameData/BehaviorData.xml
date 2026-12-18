@@ -1,0 +1,29 @@
+<Catalog>
+  <CBehaviorVeterancy id="SpirePalaceRank">
+    <InfoIcon value="Assets\Textures\btn-ability-mengsk-siegetank-shockandawe.dds"/>
+    <Tooltip value="Behavior/Tooltip/SpirePalaceRank"/>
+    <BehaviorFlags index="Permanent" value="1"/>
+    <XPFraction index="Kills" value="0"/>
+    <VeterancyLevelArray RankNameSchema="Behavior/RankName/SpirePalace0"/>
+    <VeterancyLevelArray MinVeterancyXP="1000" RankNameSchema="Behavior/RankName/SpirePalace1"/>
+    <VeterancyLevelArray MinVeterancyXP="2000" RankNameSchema="Behavior/RankName/SpirePalace2"/>
+    <VeterancyLevelArray MinVeterancyXP="3000" RankNameSchema="Behavior/RankName/SpirePalace3"/>
+    <VeterancyLevelArray MinVeterancyXP="4000" RankNameSchema="Behavior/RankName/SpirePalace4"/>
+    <VeterancyLevelArray MinVeterancyXP="5000" RankNameSchema="Behavior/RankName/SpirePalace5"/>
+  </CBehaviorVeterancy>
+  <CBehaviorBuff id="SpirePalaceScreen">
+    <InfoIcon value="Assets\Textures\btn-ability-mengsk-marauder-selfabsorbshield.dds"/>
+    <Tooltip value="Behavior/Tooltip/SpirePalaceScreen"/>
+    <DamageResponse ClampMaximum="45" Minimum="45"><Chance value="1"/></DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpirePalaceFury">
+    <InfoIcon value="Assets\Textures\btn-ability-mengsk-marauder-royalstimpack.dds"/>
+    <Tooltip value="Behavior/Tooltip/SpirePalaceFury"/>
+    <Modification><AttackSpeedMultiplier value="1.35"/></Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="SpirePalaceLock">
+    <InfoIcon value="Assets\Textures\btn-building-terran-planetaryfortress.dds"/>
+    <Tooltip value="Behavior/Tooltip/SpirePalaceLock"/>
+    <Modification><StateFlags index="Invulnerable" value="1"/></Modification>
+  </CBehaviorBuff>
+</Catalog>

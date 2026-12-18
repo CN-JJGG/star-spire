@@ -462,6 +462,14 @@ def normal_offer(s,c,name):
 TRAITS=(('life','生命值',20),('damage','伤害',2),('armor','护甲',1),
         ('energy','能量恢复',0.15),('regen','生命恢复',0.2),('speed','攻击间隔',-0.1))
 
+# Heart of the Stukov, gf_UpdateAttributeButton. Both heroes use one point per rank.
+TRAIT_CAPS = dict(life=10, damage=10, armor=4, energy=8, regen=10, speed=5)
+
+def trait_caps(s,c,hero):
+ if hero=='kerrigan' and __import__('slay_overmind').level_cap(s,c,hero)==200:
+  return {k:v*2 for k,v in TRAIT_CAPS.items()}
+ return TRAIT_CAPS
+
 def kerrigan_build(s,c,hero='kerrigan'):
  from slay_hero_level_caps import owned_levels
  checked=set(getattr(c,'checked_locations',()))
@@ -473,9 +481,11 @@ def kerrigan_build(s,c,hero='kerrigan'):
  level=min(__import__("slay_overmind").level_cap(s,c,hero),1+len(completed)+owned_levels(s,c,hero))
  points=data(s,c).get('stukov_traits' if hero=='stukov' else 'traits',{})
  allocations=[]
- remaining=level
+ caps=trait_caps(s,c,hero)
+ spent=data(s,c).get('training',{}).get(hero,{}).get('spent',0)
+ remaining=max(0,level-spent)
  for key,_,_ in TRAITS:
-  value=min(remaining,14 if key=='speed' else 100,max(0,int(points.get(key,0))))
+  value=min(remaining,caps[key],max(0,int(points.get(key,0))))
   allocations.append(value)
   remaining-=value
  return level,allocations,remaining
@@ -483,7 +493,7 @@ def kerrigan_build(s,c,hero='kerrigan'):
 def kerrigan_packet(s,c):
  if recruitment_id(getattr(c,'slay_config',{}))!='kerrigan':return None
  level,points,_=kerrigan_build(s,c)
- return '?SlayKerriganBuild '+' '.join(str(n) for n in (level,*points))
+ return '?SlayKerriganBuild '+' '.join(str(n) for n in (level,*points))+(' 2' if trait_caps(s,c,'kerrigan')!=TRAIT_CAPS else '')
 
 def install(s):
  if getattr(s,'_commanders_installed',False):return

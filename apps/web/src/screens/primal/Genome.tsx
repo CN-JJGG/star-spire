@@ -1,17 +1,11 @@
+import { Tooltip } from "@fluentui/react-components";
+import { useState } from "react";
 import { highlightDescription } from "../../ui/textHighlights";
-/**
- * 右翼「基因工坊」—— PrimalChamber.xaml.cs:537-818。
- * 三块：器官槽位（DrawSlots:537-600）、双螺旋基因序列（DrawGenes:643-731）、
- * 可装配模块列表（DrawInventorySection:733-818）。
- * 每表达 5 格（行 690 的 for (n = 0; n < 5; n++)），格子是 46×46 的 SlotTile，
- * 两股序列坐在同一架 DNA 梯上（Organism.tsx 的 DnaLadder）；核心谱系在 CorePlate 里。
- */
 import { rankColor } from "../../ui/commander";
 import { Button, Card, SectionHeader } from "../../ui/commander";
-import { CostPill, GAS_ICON, IconBox, MINERAL_ICON, Pill, qualityLabel, SUPPLY_ICON, assetPath } from "./bits";
-import { DnaLadder } from "./Organism";
+import { CostPill, GAS_ICON, IconBox, MINERAL_ICON, Pill, qualityLabel, assetPath } from "./bits";
 import { SlotTile } from "./Tile";
-import { CYCLE_MIME, type EditArgs, type Module, type PrimalFrame, type Slot, type Unit } from "./types";
+import { CYCLE_MIME, type DragCycle, type EditArgs, type Module, type PrimalFrame, type Slot, type Unit } from "./types";
 
 /** 行 477 —— ExprName。 */
 function exprName(s: string): string {
@@ -19,6 +13,13 @@ function exprName(s: string): string {
 }
 
 export interface GenomeProps {
+  targets: string[] | null;
+  onOrgan: (action: string, slot: string, d?: DragCycle) => void;
+  onFocusOrgan: (id: string) => void;
+  allOrgans: boolean;
+  setAllOrgans: (all: boolean) => void;
+  categories: string[] | null;
+  setCategories: (names: string[] | null) => void;
   state: PrimalFrame;
   unit: Unit;
   tab: "organ" | "gene";
@@ -46,7 +47,7 @@ export function Genome(props: GenomeProps) {
 
 /** 行 543-600 —— 器官槽位（体内先、体外后）：一排骨槽。 */
 function SlotSection({
-  slots,
+  slots, targets, onOrgan, onFocusOrgan, allOrgans, setAllOrgans, categories, setCategories,
   slotId,
   expression,
   editable,
@@ -71,11 +72,25 @@ function SlotSection({
 
   const active = slots.find((sl) => sl.id === slotId) ?? slots[0];
   const current = active ? active.module : "";
+  const used = slots.reduce((sum, s) => sum + (inventory[s.module]?.cost ?? 0), 0);
+  const room = Math.min(state.limit - used, state.capacity - state.used) + (inventory[current]?.cost ?? 0);
+  const organs = Object.keys(inventory).filter(id => inventory[id].kind === "organ");
+  const groupsOf = (id: string) => inventory[id].categories ?? ["其他"];
+  const names = [...new Set(organs.flatMap(groupsOf))].sort((a,b) => a.localeCompare(b,"zh"));
+  const selected = categories ?? names;
+  const filtered = organs.filter(id => groupsOf(id).some(name => selected.includes(name)));
+  const mFits = (s: Slot, id: string) => inventory[id].cost <= Math.min(state.limit - used, state.capacity - state.used) + (inventory[s.module]?.cost ?? 0);
+  const destination = (id: string) => {
+    const fits = (s: Slot) => s.module !== id && s.choices.includes(id) &&
+      mFits(s,id);
+    if (active && fits(active)) return active;
+    return allOrgans ? slots.find(s => !s.module && fits(s)) : undefined;
+  };
   const quality = current ? inventory[current]?.quality ?? 1 : 0;
 
   return (
     <>
-      <SectionHeader title="器官槽位" sub={"已装配 " + slots.filter((s) => s.module !== "").length + " / " + slots.length} />
+      <SectionHeader title="器官槽位" sub={`已装 ${slots.filter(s => s.module).length}/${slots.length}　个体容量 ${used}/${state.limit}`} />
       {groups.map((g) => (
         <div key={g.zone} className="pm-socket-zone" data-zone={g.zone}>
           {/* 行 545-552 —— 区域标签 */}
@@ -86,8 +101,8 @@ function SlotSection({
               const mid = sl.module;
               const mod = mid ? inventory[mid] : undefined;
               return (
+                <div key={sl.id} className="pm-slot-label" data-match={targets?.includes(sl.id)} data-active={sl.id === slotId}>
                 <SlotTile
-                  key={sl.id}
                   caption={sl.name}
                   icon={mod ? assetPath(mod.icon) : ""}
                   filled={mid !== ""}
@@ -97,7 +112,7 @@ function SlotSection({
                   tip={
                     mid === ""
                       ? sl.name + " · 空槽（点击选择或拖入器官）"
-                      : sl.name + " · " + (mod?.name ?? "") + "（右键卸下 / 拖拽互换）"
+                      : mod ? <OrganTip m={mod} hint="拖回背包或右键卸下" /> : sl.name
                   }
                   drag={mid !== "" && editable ? { module: mid, slot: sl.id, gene: -1 } : null}
                   onActivate={() => onSelectSlot(sl.id)}
@@ -108,14 +123,12 @@ function SlotSection({
                   onUnload={mid !== "" && editable ? () => edit("organ", { slot: sl.id }) : undefined}
                   onDrop={
                     editable
-                      ? (d) => {
-                          if (d.gene >= 0) return;
-                          if (!d.slot) edit("organ", { module: d.module, slot: sl.id });
-                          else if (d.slot !== sl.id) edit("swap", { module: d.module, slot: d.slot, targetSlot: sl.id });
-                        }
+                      ? (d) => onOrgan("drop", sl.id, d)
                       : undefined
                   }
                 />
+                <span>{sl.name}</span>
+                </div>
               );
             })}
           </div>
@@ -123,7 +136,7 @@ function SlotSection({
       ))}
 
       {/* 行 565-595 —— 选中槽位的详情（左边品质条） */}
-      <Card stripe={current === "" ? undefined : rankColor(quality)} style={{ padding: "9px 11px" }}>
+      {current && <Card stripe={current === "" ? undefined : rankColor(quality)} style={{ padding: "9px 11px" }}>
         <div className="pm-detail">
           <div className="pm-detail-text">
             <span className="pm-detail-title">
@@ -137,19 +150,44 @@ function SlotSection({
             </Button>
           ) : null}
         </div>
-      </Card>
+      </Card>}
 
+      <OrganBag slots={slots} editable={editable} unload={slot => edit("organ", { slot })}>
       <InventorySection
-        row={unit}
+        key={unit.id}
+        row={allOrgans ? { choices: filtered } : active ?? { choices: [] }}
+        focusOrgan={onFocusOrgan}
+        organAction={id => {
+          const dest = destination(id);
+          if (dest) return { text: (dest.module ? "替换 · " : "装配 · ") + dest.name, enabled: true };
+          const compatible = slots.filter(s => s.choices.includes(id));
+          return { text: !compatible.length ? "当前单位不适配" : compatible.some(s => s.module !== id && mFits(s, id)) ? "拖至高亮槽位替换" : compatible.every(s => s.module === id) ? "已装配" : "容量不足", enabled: false };
+        }}
+        filters={<>
+          <div className="pm-switch">
+            <button type="button" aria-pressed={allOrgans} onClick={() => setAllOrgans(true)}>全部器官</button>
+            <button type="button" aria-pressed={!allOrgans} onClick={() => setAllOrgans(false)}>当前槽位</button>
+          </div>
+          {allOrgans && <div className="pm-filters">
+            <div><button type="button" onClick={() => setCategories(null)}>全部选择</button>
+            <button type="button" onClick={() => setCategories([])}>全部取消</button></div>
+            {names.map(name => <button type="button" key={name} aria-pressed={selected.includes(name)}
+              onClick={() => setCategories(selected.includes(name) ? selected.filter(n => n !== name) : [...selected, name])}>{name}</button>)}
+          </div>}
+        </>}
+        room={room}
+        replacing={!!current}
+        context={allOrgans ? "分类 " + selected.length + "/" + names.length : active?.name}
         inventory={inventory}
         tab="organ"
         expression={expression}
         onlySpare={onlySpare}
         editable={editable}
         onToggleOnlySpare={onToggleOnlySpare}
-        onEquip={(mid) => edit("organ", { module: mid, slot: active?.id ?? "" })}
+        onEquip={mid => { const dest = destination(mid); if (dest) edit("organ", { module: mid, slot: dest.id }); }}
         onReplace={null}
       />
+      </OrganBag>
     </>
   );
 }
@@ -198,7 +236,7 @@ function GeneSection({
       </span>
 
       <div className="pm-dna">
-        <DnaLadder rows={allowed.length} />
+
         {allowed.map((expr) => {
           const indices = genes.map((g, i) => (g.expression === expr ? i : -1)).filter((i) => i >= 0);
           return (
@@ -242,7 +280,8 @@ function GeneSection({
                       onDrop={
                         editable
                           ? (d) => {
-                              if (d.gene >= 0 && index >= 0) edit("move", { index: d.gene, target: index });
+                              if (d.gene >= 0 && genes[d.gene]?.expression !== expr) edit("expression", { index: d.gene, expr });
+                              else if (d.gene >= 0 && index >= 0) edit("move", { index: d.gene, target: index });
                               else if (d.gene < 0 && index >= 0) edit("replace", { module: d.module, index });
                               else if (d.gene < 0) edit("append", { module: d.module, expr });
                             }
@@ -310,7 +349,10 @@ function GeneSection({
       </div>
 
       <InventorySection
+        key={unit.id}
         row={unit}
+        full={genes.filter(g => g.expression === expression).length >= 5}
+        context={exprName(expression) + "序列"}
         inventory={inventory}
         tab="gene"
         expression={expression}
@@ -326,7 +368,7 @@ function GeneSection({
 
 /** 行 733-762 —— 可装配模块列表头 + 过滤。 */
 function InventorySection({
-  row,
+  row, room, replacing, full, context, filters, focusOrgan, organAction,
   inventory,
   tab,
   expression,
@@ -336,7 +378,14 @@ function InventorySection({
   onEquip,
   onReplace,
 }: {
-  row: Unit;
+  row: Pick<Slot, "choices">;
+  filters?: React.ReactNode;
+  focusOrgan?: (mid: string) => void;
+  organAction?: (mid: string) => { text: string; enabled: boolean };
+  room?: number;
+  replacing?: boolean;
+  full?: boolean;
+  context?: string;
   inventory: Record<string, Module>;
   tab: "organ" | "gene";
   expression: string;
@@ -346,24 +395,67 @@ function InventorySection({
   onEquip: (mid: string) => void;
   onReplace: ((mid: string) => void) | null;
 }) {
-  const choices = row.choices ?? [];
+  const [cards, setCards] = useState(() => {
+    try { return localStorage.getItem("spire.primal.bagView") === "cards"; } catch { return false; }
+  });
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<"rank" | "cost">("rank");
+  const choices = (row.choices ?? []).filter(id => inventory[id]?.kind === tab);
   const inStock = choices.filter((mid) => (inventory[mid]?.spare ?? 0) > 0).length;
-  const list = choices.filter((mid) => !onlySpare || (inventory[mid]?.spare ?? 0) > 0);
+  const list = choices.filter(mid => {
+    const m = inventory[mid];
+    return (!onlySpare || m.spare > 0) && (m.name + " " + m.description).includes(query.trim());
+  }).sort((a, b) => {
+    const x = inventory[a], y = inventory[b];
+    const price = (m: Module) => {
+      const fee = expression === "recessive" && tab === "gene" ? m.recessiveCost : m.dominantCost;
+      return tab === "organ" ? m.cost : Number(fee.minerals) + Number(fee.gas);
+    };
+    return Number(y.spare > 0) - Number(x.spare > 0) ||
+      (sort === "cost" ? price(x) - price(y) : y.quality - x.quality) || x.name.localeCompare(y.name, "zh");
+  });
 
   return (
     <>
       <SectionHeader
-        title={tab === "organ" ? "可装配器官模块" : "可注入基因片段"}
+        title={tab === "organ" ? "器官背包" : "适配基因"}
         right={
+          <div className="pm-bag-settings">
+          {tab === "organ" && <div className="pm-switch" role="group" aria-label="背包视图">
+            {["图标", "卡牌"].map((label,i) => (
+              <button key={label} type="button" aria-pressed={cards === !!i} onClick={() => {
+                setCards(!!i);
+                try { localStorage.setItem("spire.primal.bagView", i ? "cards" : "icons"); } catch { /* session only */ }
+              }}>{label}</button>
+            ))}
+          </div>}
           <Button size="sm" variant="ghost" onClick={onToggleOnlySpare}>
             {onlySpare ? "仅有库存 (" + inStock + ")" : "全部 (" + choices.length + ")"}
           </Button>
+          </div>
         }
       />
 
+      {filters}
+      <div className="pm-tools">
+        <div className="pm-context">
+          <strong>{context}</strong>
+          <span>{room != null ? (replacing ? "替换可用 " : "可用容量 ") + room : full ? "已满，可替换" : "可注入"}　{list.length} 项</span>
+        </div>
+        <div className="pm-search">
+          <input type="search" aria-label="检索模块" placeholder="搜索名称或效果" value={query}
+            onChange={e => setQuery(e.currentTarget.value)} onKeyDown={e => {
+              if (e.key === "Escape" && query) { e.stopPropagation(); setQuery(""); }
+            }} />
+          <Button size="sm" variant="ghost" onClick={() => setSort(sort === "rank" ? "cost" : "rank")}>
+            {sort === "rank" ? "品质 ↓" : tab === "organ" ? "容量 ↑" : "费用 ↑"}
+          </Button>
+        </div>
+      </div>
+      <div key={tab + cards} className={tab === "organ" && list.length ? cards ? "pm-items pm-organ-cards" : "pm-items" : "pm-card-list"}>
       {list.length === 0 ? (
         <span className="pm-hint">
-          {choices.length === 0
+          {query.trim() ? "没有匹配的模块，请更换关键词。" : filters && context?.startsWith("分类 0/") ? "请选择器官类别。" : choices.length === 0
             ? "背包中暂无与此位置兼容的模块。"
             : "当前有库存的兼容模块为空，可点击右上角切换“全部”。"}
         </span>
@@ -374,11 +466,14 @@ function InventorySection({
           return (
             <ModuleCard
               key={mid}
+              cards={cards} focusOrgan={focusOrgan} action={organAction?.(mid)}
               mid={mid}
               m={m}
               tab={tab}
               expression={expression}
               editable={editable}
+              reason={room != null && m.cost > room ? "容量不足" : full ? "序列已满" : ""}
+              replacing={replacing}
               hasReplace={onReplace !== null}
               onEquip={onEquip}
               onReplace={onReplace}
@@ -386,27 +481,32 @@ function InventorySection({
           );
         })
       )}
+      </div>
     </>
   );
 }
 
 /** 行 764-816 —— 模块卡：品质条 + 图标 + 名称/品质/库存 + 费用 + 装配按钮。 */
 function ModuleCard({
+  cards, focusOrgan, action,
   mid,
   m,
   tab,
   expression,
   editable,
-  hasReplace,
+  reason, replacing, hasReplace,
   onEquip,
   onReplace,
 }: {
+  focusOrgan?: (mid: string) => void;
+  cards: boolean;
+  action?: { text: string; enabled: boolean };
   mid: string;
   m: Module;
   tab: "organ" | "gene";
   expression: string;
   editable: boolean;
-  hasReplace: boolean;
+  reason: string; replacing?: boolean; hasReplace: boolean;
   onEquip: (mid: string) => void;
   onReplace: ((mid: string) => void) | null;
 }) {
@@ -416,6 +516,39 @@ function ModuleCard({
   const fee = recessiveFee ? m.recessiveCost : m.dominantCost;
   const dominant = tab === "gene" && expression === "dominant";
   const can = editable && m.spare > 0;
+
+  if (tab === "organ") {
+    const hint = !editable ? "仅预览" : !m.spare ? "已用完" : action?.text ?? "";
+    return (
+      <Tooltip relationship="description" content={cards ? (m.details || hint) : <OrganTip m={m} hint={hint} />} positioning={cards ? "before" : "above"}>
+        <button type="button" className={cards ? "pm-organ-card" : "pm-item"} aria-label={m.name}
+          onMouseEnter={() => focusOrgan?.(mid)} onMouseLeave={() => focusOrgan?.("")}
+          onFocus={() => focusOrgan?.(mid)} onBlur={() => focusOrgan?.("")}
+          aria-disabled={!can || !action?.enabled} data-empty={!m.spare || undefined}
+          style={{ "--organ-quality": rankColor(q) } as React.CSSProperties} draggable={can}
+          onClick={() => { if (can && action?.enabled) onEquip(mid); }}
+          onDragStart={e => {
+            if (!can) { e.preventDefault(); return; }
+            e.dataTransfer.setData(CYCLE_MIME, JSON.stringify({ module: mid, slot: null, gene: -1 }));
+            e.dataTransfer.effectAllowed = "move";
+          }}>
+          {cards ? <>
+            <span className="pm-organ-thumb"><IconBox icon={m.icon} quality={q} size={46} /></span>
+            <span className="pm-organ-main">
+              <span className="pm-organ-name"><strong>{m.name}</strong><b>{qualityLabel(q)}</b><small>可用 {m.spare}/{m.count}</small></span>
+              <span className="pm-organ-fee">
+                <span>容量 {m.cost}</span>
+                <CostPill icon={MINERAL_ICON} text={"+" + fee.minerals} color="var(--ck-fg)" />
+                <CostPill icon={GAS_ICON} text={"+" + fee.gas} color="var(--ck-ok)" />
+              </span>
+            </span>
+            <span className="pm-organ-desc">{highlightDescription(m.description)}</span>
+            <span className="pm-organ-foot"><span>{m.categories?.join(" · ")}</span><strong>{hint}</strong></span>
+          </> : <><IconBox icon={m.icon} quality={q} size={52} /><span>{m.spare}</span></>}
+        </button>
+      </Tooltip>
+    );
+  }
 
   return (
     <div
@@ -434,17 +567,16 @@ function ModuleCard({
             <div className="pm-module-title">
               <span className="ck-card-title">{m.name}</span>
               <Pill text={qualityLabel(q)} color={rankColor(q)} />
-              <Pill text={"剩余 ×" + m.spare} color={m.spare > 0 ? "var(--ck-ok)" : "var(--ck-fg-mute)"} />
+              <Pill text={"可用 " + m.spare + "/" + m.count} color={m.spare > 0 ? "var(--ck-ok)" : "var(--ck-fg-mute)"} />
             </div>
             <div className="pm-module-costs">
-              {tab === "organ" ? <CostPill icon={SUPPLY_ICON} text={"容量 " + m.cost} color="var(--ck-accent)" /> : null}
               <CostPill icon={MINERAL_ICON} text={"+" + fee.minerals} color="var(--ck-fg)" />
               <CostPill icon={GAS_ICON} text={"+" + fee.gas} color="var(--ck-ok)" />
             </div>
           </div>
           <div className="pm-module-buttons">
-            <Button size="sm" variant="primary" disabled={!can} onClick={() => onEquip(mid)}>
-              装配
+            <Button size="sm" variant="primary" disabled={!can || !!reason} onClick={() => onEquip(mid)}>
+              {!m.spare ? "已用完" : reason || (replacing ? "替换" : tab === "gene" ? "注入" : "装配")}
             </Button>
             {hasReplace && onReplace ? (
               <Button size="sm" disabled={!can} onClick={() => onReplace(mid)}>
@@ -457,5 +589,43 @@ function ModuleCard({
         <span className="ck-card-text">{highlightDescription(dominant ? m.half || m.description : m.description)}</span>
       </Card>
     </div>
+  );
+}
+
+function OrganTip({ m, hint }: { m: Module; hint: string }) {
+  return (
+    <span className="pm-organ-tip">
+      <strong style={{ color: rankColor(m.quality) }}>{m.name} · {qualityLabel(m.quality)}</strong>
+      <span>{highlightDescription(m.description)}</span>
+      <span>容量 {m.cost}　晶体矿 +{m.dominantCost.minerals}　瓦斯 +{m.dominantCost.gas}</span>
+      <span>可用 {m.spare}/{m.count}　{hint}</span>
+    </span>
+  );
+}
+
+function OrganBag({ slots, editable, unload, children }: {
+  slots: Slot[]; editable: boolean; unload: (slot: string) => void; children: React.ReactNode;
+}) {
+  const [over, setOver] = useState(false);
+  return (
+    <section className="pm-bag" data-over={over || undefined} aria-label="器官背包"
+      onDragOver={e => {
+        if (!editable || !e.dataTransfer.types.includes(CYCLE_MIME)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setOver(true);
+      }}
+      onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+      onDrop={e => {
+        setOver(false);
+        if (!editable || !e.dataTransfer.types.includes(CYCLE_MIME)) return;
+        e.preventDefault();
+        try {
+          const d = JSON.parse(e.dataTransfer.getData(CYCLE_MIME));
+          if (d?.gene === -1 && d.slot && slots.some(s => s.id === d.slot && s.module && s.module === d.module)) unload(d.slot);
+        } catch { return; }
+      }}>
+      {children}
+    </section>
   );
 }

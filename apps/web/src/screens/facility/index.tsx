@@ -1,9 +1,11 @@
+import PrimalScreen from "../primal";
+import { Training } from "../../ui/commander/Training";
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
-import { Button, Card, CommanderScreen, EmptyState, SectionHeader, Wallet } from "../../ui/commander";
+import { Button, CommanderScreen, EmptyState, Wallet } from "../../ui/commander";
 import { AbathurFacility } from "./abathur";
 import { ArtanisFacility } from "./artanis";
 import { KerriganFacility } from "./kerrigan";
@@ -47,6 +49,16 @@ export default function FacilityScreen() {
   // ?commander=xxx 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
   const frame = previewFacilityFrame(previewCommander()) ?? latestOf(state, "facility");
   const credits = state.wallet?.credits ?? frame?.credits;
+  const [training,setTraining]=useState(false);
+  useEffect(()=>setTraining(false),[run,section,frame?.commander]);
+  useEffect(()=>{
+    if(!training)return;
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!e.defaultPrevented){
+      e.stopPropagation();e.preventDefault();setTraining(false);
+    }};
+    window.addEventListener("keydown",escape,true);
+    return ()=>window.removeEventListener("keydown",escape,true);
+  },[training]);
   const [tabs, setTabs] = useState<FacilityTabState>(INITIAL_TABS);
 
   // Facility.cs:89 OpenFacility -> Send({action:"facility"})：进这一屏就先要一份快照。
@@ -66,39 +78,23 @@ export default function FacilityScreen() {
     );
   }
 
-  // Facility.cs:206-210 —— 德哈卡的设施就是原始进化腔（PrimalStage 整块接管）。
-  // 但**不做渲染期自动跳转**：帧是流式到达的，只要有一瞬「最新的帧是 dehaka」就会被踢到 /primal，
-  // 回放或快速切帧时表现为"点佣兵事务所却进了进化腔"。改成给一颗显式入口，玩家点了才走。
   if (frame.commander === "abathur") {
     return <AbathurFacility key={run} frame={frame} onExit={() => navigate("../route")} />;
   }
   if (frame.commander === "dehaka") {
-    return (
-      <CommanderScreen
-        id="dehaka"
-        dataScreen="facility"
-        backdrop={BACKDROP.dehaka.path}
-        backdropOpacity={BACKDROP.dehaka.opacity}
-        backdropPosition={BACKDROP.dehaka.position}
-        right={<Wallet label="可用军费" value={credits ?? frame.credits} />}
-      >
-        <SectionHeader title="原始进化腔" sub="德哈卡的设施在进化腔里" />
-        <Card tone="raised">
-          <span className="ck-card-text">基因与器官配置在原始进化腔里进行。</span>
-          <div className="ck-card-foot">
-            <Button variant="primary" size="lg" onClick={() => navigate("../primal")}>
-              进入原始进化腔
-            </Button>
-          </div>
-        </Card>
-      </CommanderScreen>
-    );
+    // A stale facility frame must never open another commander's editor.
+    if (!previewCommander() && route?.commander && route.commander !== "dehaka") {
+      return <EmptyState text="指挥官设施正在载入…" />;
+    }
+    return <PrimalScreen key={run} />;
   }
 
   const running = frame.running;
   // 帧由各页显式传（每页拿到的是自己那个成员），common 只放跨指挥官一样的部分
   const common = { running, send, tabs, onTabs: setTabs };
   const art = BACKDROP[frame.commander];
+  const hero=!section&&(frame.commander==="stukov"||frame.commander==="kerrigan")?frame:null;
+  const open=training&&hero?.training;
 
   return (
     <CommanderScreen
@@ -108,9 +104,15 @@ export default function FacilityScreen() {
       backdrop={art?.path}
       backdropOpacity={art?.opacity}
       backdropPosition={art?.position}
-      right={<Wallet label="可用军费" value={credits ?? frame.credits} />}
+      right={<div className="ht-nav">
+        {hero && <Button variant="primary" disabled={!hero.training} title={hero.training?"每层刷新四个英雄技能":"解锁英雄后开放"} onClick={()=>setTraining(!training)}>
+          {open?"返回进化腔":"点数商店 · "+hero.remaining}
+        </Button>}
+        {open&&hero?<Wallet label="可用属性点" value={hero.remaining}/>:<Wallet label="可用军费" value={credits ?? frame.credits}/>}
+      </div>}
     >
-      {frame.commander === "stukov" ? (
+      {open&&hero?<Training key={open.cycle} shop={open} balance={hero.remaining} busy={!!running}
+        buy={token=>send({action:"facility_buy",token})}/>:frame.commander === "stukov" ? (
         <StukovFacility key={section ?? "chamber"} frame={frame} running={running} send={send} panel={section} />
       ) : frame.commander === "kerrigan" ? (
         <KerriganFacility {...common} frame={frame} />

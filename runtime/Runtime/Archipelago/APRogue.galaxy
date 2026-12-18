@@ -45,6 +45,7 @@ trigger g_aprgInitStartTrigger;
 trigger g_aprgInitWatchdogTrigger;
 int g_aprgInitDialog = -1;
 int g_aprgInitLabel = -1;
+bool APRG_StukovIsTroop(string link);
 bool APRG_DHUiReady(int player);
 void APRG_DHUiRetry(int player);
 bool APRG_ProfileNat(string word, int maxValue);
@@ -768,6 +769,9 @@ unitgroup g_aprgBanelingStreamUnits;
 fixed g_aprgNextBanelingStreamRetargetTime = 20.0;
 fixed g_aprgActivationTime = 0.0;
 bool g_aprgMacroBaseReady = false;
+// Set by the physical map independently of the race swap and chat packet.
+bool g_aprgRendezvous = false;
+bool g_aprgRendezvousLive = false;
 int g_aprgSpawnOpeningRegion = 0;
 string g_aprgSpawnStageObjective = "";
 bool g_aprgOutlawsCloseObjectiveUIRestored = false;
@@ -2179,6 +2183,16 @@ bool APRG_LabRatStageTwoReady() {
 // Read the original objective, not AP location associations: associations are
 // absent on replay and removed when checks are collected. Campaign objective
 // names use the same localized data as the original mission script.
+unit APRG_SpawnPathWalker(int player, point near);
+bool APRG_WalkerCanReachSpawn(unit walker, point p);
+
+bool APRG_RendezvousGroundAllowed(point p, int player) {
+    if (!g_aprgRendezvous) { return true; }
+    // Region 23 is the concealed cannon compound beyond the retractable bridge.
+    if (!g_aprgRendezvousLive || p == null || RegionContainsPoint(RegionFromId(23), p)) { return false; }
+    return APRG_WalkerCanReachSpawn(APRG_SpawnPathWalker(player, PlayerStartLocation(player)), p);
+}
+
 bool APRG_SpawnStageObjectiveReady() {
     int objective;
     string source;
@@ -2212,6 +2226,9 @@ bool APRG_MutationSpawnsReady() {
     fixed now;
     bool labRat;
     labRat = (g_aprgMissionFlags & APRG_MISSION_FLAG_LAB_RAT_OPENING) != 0 || g_aprgSpawnOpeningRegion == 47;
+    if (g_aprgRendezvous) {
+        return g_aprgRendezvousLive && !libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer());
+    }
     if (g_aprgSpawnOpeningRegion <= 0) { return true; }
     if (libNtve_gf_PlayerInCinematicMode(APRG_GetPrimaryPlayer())) {
         g_aprgSpawnOpeningStableAt = -1.0;
@@ -2328,6 +2345,7 @@ bool APRG_AirSpawnPointAllowed(point candidate) {
     fixed xCut;
     fixed yCut;
     if (candidate == null) { return false; }
+    if (g_aprgRendezvous && RegionContainsPoint(RegionFromId(23), candidate)) { return false; }
     if ((g_aprgMissionFlags & APRG_MISSION_FLAG_PHANTOMS_AIR_EXCLUSION) == 0) { return true; }
     lo = RegionGetBoundsMin(RegionPlayableMap());
     hi = RegionGetBoundsMax(RegionPlayableMap());
@@ -2355,6 +2373,7 @@ bool APRG_LabRatEnemySpawnAllowed(point candidate, int player) {
 bool APRG_HostileGroundAnchorConnectedToPlayer(unit anchor, int player) {
     unit home;
     if (anchor == null || !UnitIsAlive(anchor)) { return false; }
+    if (g_aprgRendezvous && RegionContainsPoint(RegionFromId(23), UnitGetPosition(anchor))) { return false; }
     if (!APRG_GroundSpawnsNeedPlayerPathing()) { return true; }
     home = APRG_FindPlayerHomeStructure(player);
     if (home == null || !UnitIsAlive(home)) { return false; }
@@ -2567,7 +2586,7 @@ point APRG_FindHostileGroundPointNear(int player, point anchor, fixed minRadius,
     point candidate;
     unit home;
     if (anchor == null) { return null; }
-    if ((g_aprgMissionFlags & APRG_MISSION_FLAG_LAB_RAT_OPENING) == 0) {
+    if (!g_aprgRendezvous && (g_aprgMissionFlags & APRG_MISSION_FLAG_LAB_RAT_OPENING) == 0) {
         return APRG_FindGroundPointNear(anchor, minRadius, maxRadius);
     }
     home = APRG_FindPlayerHomeStructure(player);
@@ -2582,6 +2601,7 @@ point APRG_FindHostileGroundPointNear(int player, point anchor, fixed minRadius,
         if (candidate == null || !RegionContainsPoint(RegionPlayableMap(), candidate) ||
             !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player) ||
             APRG_PointNearRakShirDuel(candidate, 24.0)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
         return candidate;
     }
@@ -2979,7 +2999,8 @@ string APRG_PlayerSpawnCatalogTypeForPlayer(string unitType, int player) {
     apType = APRG_KnownPlayerAPType(unitType);
     if (apType == "" &&
         (StringFind(unitType, "AP_", c_stringCase) == 1 ||
-         StringFind(unitType, "APRogue", c_stringCase) == 1)) {
+         StringFind(unitType, "APRogue", c_stringCase) == 1 ||
+         (StringFind(unitType, "SpireExperiment_", c_stringCase) == 1 && APRG_StukovIsTroop(unitType)))) {
         // Preserve exact AP/custom forms already supplied by native production,
         // cloning, mercenaries or a unit's own morph chain.
         apType = unitType;
@@ -3158,6 +3179,7 @@ point APRG_FindRaidOriginGroundPoint(int player) {
         if (anchor == null) { break; }
         candidate = PointWithOffsetPolar(UnitGetPosition(anchor), RandomFixed(8.0, 18.0), libNtve_gf_RandomAngle());
         if (!RegionContainsPoint(RegionPlayableMap(), candidate) || !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 30.0) {
@@ -3167,6 +3189,7 @@ point APRG_FindRaidOriginGroundPoint(int player) {
     for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
         candidate = RegionRandomPoint(RegionPlayableMap());
         if (candidate == null || !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 20.0) { return candidate; }
@@ -3192,6 +3215,7 @@ point APRG_FindHeroPatrolOrigin(int player) {
             if (anchor == null) { break; }
             candidate = PointWithOffsetPolar(UnitGetPosition(anchor), RandomFixed(4.0, 22.0), libNtve_gf_RandomAngle());
             if (!RegionContainsPoint(RegionPlayableMap(), candidate) || !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player)) { continue; }
+            if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
             if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
             nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
             if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 14.0) {
@@ -3202,6 +3226,7 @@ point APRG_FindHeroPatrolOrigin(int player) {
     for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
         candidate = RegionRandomPoint(RegionPlayableMap());
         if (candidate == null || !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 14.0) { return candidate; }
@@ -3245,6 +3270,7 @@ void APRG_CacheFixedPatrolPoints(int player) {
     point candidate;
     unit nearestPlayerStructure;
     g_aprgFixedPatrolPointCount = 0;
+    if (g_aprgRendezvous && !g_aprgRendezvousLive) { return; }
     hostileStructures = APRG_EnemyStructures(player);
 
     for (i = UnitGroupCount(hostileStructures, c_unitCountAlive); i > 0 && g_aprgFixedPatrolPointCount < 6; i -= 1) {
@@ -3252,6 +3278,7 @@ void APRG_CacheFixedPatrolPoints(int player) {
         if (anchor == null) { continue; }
         candidate = PointWithOffsetPolar(UnitGetPosition(anchor), RandomFixed(7.0, 15.0), libNtve_gf_RandomAngle());
         if (candidate == null || !RegionContainsPoint(RegionPlayableMap(), candidate) || !PointPathingPassable(candidate)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (!APRG_PatrolPointFarEnough(candidate, 12.0)) { continue; }
         g_aprgFixedPatrolPoints[g_aprgFixedPatrolPointCount] = candidate;
         g_aprgFixedPatrolPointCount += 1;
@@ -3262,6 +3289,7 @@ void APRG_CacheFixedPatrolPoints(int player) {
         if (candidate == null || !PointPathingPassable(candidate) || APRG_PointNearRakShirDuel(candidate, 24.0)) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure != null && DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) < 12.0) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (!APRG_PatrolPointFarEnough(candidate, 12.0)) { continue; }
         g_aprgFixedPatrolPoints[g_aprgFixedPatrolPointCount] = candidate;
         g_aprgFixedPatrolPointCount += 1;
@@ -3494,7 +3522,7 @@ void APRG_RegisterCongaSources(int player, unitgroup hostileStructures, fixed no
     int slot = 0;
 
     if (g_aprgCongaSourcesInitialized || hostileStructures == null) { return; }
-    if (UnitGroupCount(hostileStructures, c_unitCountAlive) < 3) { return; }
+    if (!g_aprgRendezvous && UnitGroupCount(hostileStructures, c_unitCountAlive) < 3) { return; }
     preferred = UnitGroupEmpty();
     for (i = UnitGroupCount(hostileStructures, c_unitCountAlive); i > 0; i -= 1) {
         base = UnitGroupUnitFromEnd(hostileStructures, i);
@@ -3511,6 +3539,10 @@ void APRG_RegisterCongaSources(int player, unitgroup hostileStructures, fixed no
         UnitGroupRemove(preferred, base);
         UnitGroupRemove(hostileStructures, base);
         slot += 1;
+    }
+    if (g_aprgRendezvous) {
+        g_aprgCongaSourcesInitialized = slot > 0;
+        return;
     }
     while (slot < 3 && UnitGroupCount(hostileStructures, c_unitCountAlive) > 0) {
         base = UnitGroupRandomUnit(hostileStructures, c_unitCountAlive);
@@ -3541,7 +3573,8 @@ void APRG_CongaSpawnFromBase(unit base, int player) {
         spawnCount = 2;
     }
 
-    spawnPoint = APRG_FindGroundPointNear(UnitGetPosition(base), 3.0, 8.0);
+    if (g_aprgRendezvous) { spawnPoint = APRG_FindHostileGroundPointNear(player, UnitGetPosition(base), 3.0, 8.0); }
+    else { spawnPoint = APRG_FindGroundPointNear(UnitGetPosition(base), 3.0, 8.0); }
     if (spawnPoint == null) { return; }
     spawned = UnitCreate(spawnCount, spawnType, 0, UnitGetOwner(base), spawnPoint, libNtve_gf_RandomAngle());
     APRG_RegisterMutationEnemyGroup(spawned);
@@ -4572,6 +4605,7 @@ unit APRG_SpawnPathWalker(int player, point near) {
 
 bool APRG_WalkerCanReachSpawn(unit walker, point p) {
     return walker != null && p != null && RegionContainsPoint(RegionPlayableMap(), p) &&
+        (!g_aprgRendezvous || !RegionContainsPoint(RegionFromId(23), p)) &&
         PointPathingPassable(p) && PointPathingIsConnected(UnitGetPosition(walker), p) &&
         UnitPathableToPoint(walker, p, 0.75, 1000.0);
 }
@@ -4600,6 +4634,7 @@ point APRG_FindStaticPatrolGroundPointWithBuildingClearance(int player, fixed cl
     for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
         candidate = RegionRandomPoint(RegionPlayableMap());
         if (candidate == null || !PointPathingPassable(candidate)) { continue; }
+        if (g_aprgRendezvous && RegionContainsPoint(RegionFromId(23), candidate)) { continue; }
         if (walker != null && !APRG_WalkerCanReachSpawn(walker, candidate)) { continue; }
         if (APRG_PointNearPlayerOrAlliedBuilding(candidate, player, clearance)) { continue; }
         return candidate;
@@ -5935,7 +5970,9 @@ point APRG_FindEnemyDrillPoint(int player) {
     for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
         anchor = APRG_RandomHostileBaseAnchor(player);
         if (anchor == null) { continue; }
+        if (g_aprgRendezvous && RegionContainsPoint(RegionFromId(23), UnitGetPosition(anchor))) { continue; }
         p = APRG_FindGroundPointNear(UnitGetPosition(anchor), 0.0, 14.0);
+        if (!APRG_RendezvousGroundAllowed(p, player)) { continue; }
         if (p == null || !RegionContainsPoint(RegionPlayableMap(), p) || !PointPathingPassable(p)) { continue; }
         if (DistanceBetweenPoints(p, UnitGetPosition(base)) < 30.0) { continue; }
         if (APRG_PointNearPlayerOrAlliedBuilding(p, player, 15.0)) { continue; }
@@ -11156,8 +11193,22 @@ void APRG_TickZagarasAid(int player, fixed now) {
     g_aprgNextZagaraAidTime = now + 600.0;
 }
 
+bool APRG_TicketLimitActive();
+
 void APRG_ApplyLogistics(int player) {
-    PlayerModifyPropertyFixed(player, c_playerPropSuppliesLimit, c_playerPropOperSetTo, 300.0);
+    int bonus = lib5BD4895D_gv_aP_Core_BonusMaxSupply;
+    bool logistics = APRG_HasBlessing(APRG_BLESS_LOGISTICS);
+    bool ticket = APRG_TicketLimitActive();
+    int cap = 200 + bonus;
+    if (!logistics && !ticket && bonus == 0) { return; }
+    if (logistics) { cap = 300; }
+    if (ticket) { cap = MaxI(120, cap - 40); }
+    // Preserve extra mission supply granted after race changes.
+    if (PlayerGetPropertyInt(player, c_playerPropSuppliesLimit) > MaxI(300, cap)) { return; }
+    if (!ticket && bonus >= 0 && PlayerGetPropertyInt(player, c_playerPropSuppliesLimit) >= cap) { return; }
+    if (PlayerGetPropertyInt(player, c_playerPropSuppliesLimit) != cap) {
+        PlayerModifyPropertyInt(player, c_playerPropSuppliesLimit, c_playerPropOperSetTo, cap);
+    }
 }
 
 void APRG_BeginNuclearAnnihilation(int player, fixed now) {
@@ -15130,7 +15181,21 @@ unit APRG_RandomPlayerStructure(int player) {
     return UnitGroupRandomUnit(structures, c_unitCountAlive);
 }
 
+void APRG_EquipEnemyPack(unit host, int kind, bool elite);
+
 string APRG_DehakaPackType(int kind) {
+    if (kind == 6 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalIgniter")) { return "AP_PrimalIgniter"; }
+    if (kind == 7 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_DehakaRavasaur")) { return "AP_DH_DehakaRavasaur"; }
+    if (kind == 8 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_ImpalerDehaka")) { return "AP_DH_ImpalerDehaka"; }
+    if (kind == 9 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_DehakaSwarmHost")) { return "AP_DH_DehakaSwarmHost"; }
+    if (kind == 10 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_DehakaPrimalSwarmHost")) { return "AP_DH_DehakaPrimalSwarmHost"; }
+    if (kind == 11 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_DehakaGuardian")) { return "AP_DH_DehakaGuardian"; }
+    if (kind == 12 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_DehakaUltraliskLevel3")) { return "AP_DH_DehakaUltraliskLevel3"; }
+    if (kind == 0 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalZergling")) { return "AP_PrimalZergling"; }
+    if (kind == 1 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalHydralisk")) { return "AP_PrimalHydralisk"; }
+    if (kind == 2 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalRoach")) { return "AP_PrimalRoach"; }
+    if (kind == 3 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_DH_DehakaMutaliskLevel3")) { return "AP_DH_DehakaMutaliskLevel3"; }
+    if (kind == 4 && CatalogEntryIsValid(c_gameCatalogUnit, "AP_PrimalUltralisk")) { return "AP_PrimalUltralisk"; }
     if (kind == 0) {
         if (CatalogEntryIsValid(c_gameCatalogUnit, "PrimalZergling")) { return "PrimalZergling"; }
         if (CatalogEntryIsValid(c_gameCatalogUnit, "DehakaZerglingLevel2")) { return "DehakaZerglingLevel2"; }
@@ -15168,7 +15233,7 @@ void APRG_OrderDehakaPackUnit(unit u, int player) {
     APRG_OrderAttackMove(u, UnitGetPosition(target));
 }
 
-void APRG_SpawnDehakaPackUnit(int player, string unitType) {
+void APRG_SpawnDehakaPackUnit(int player, string unitType, int kind, bool elite) {
     unit anchor;
     point p;
     int owner;
@@ -15191,30 +15256,55 @@ void APRG_SpawnDehakaPackUnit(int player, string unitType) {
     u = UnitGroupUnitFromEnd(created, 1);
     if (u == null) { return; }
     UnitGroupAdd(g_aprgDehakaPackUnits, u);
+    APRG_EquipEnemyPack(u, kind, elite);
     APRG_OrderDehakaPackUnit(u, player);
 }
 
+// Keep the five original wave budgets. Kind 5 belongs to the separate hero timer.
+int APRG_PackMemberKind(int groupId) {
+    int roll = RandomInt(1, 100);
+    if (groupId == 0 && roll <= 20) { return 7; } // Ravasaur
+    if (groupId == 1) {
+        if (roll <= 20) { return 8; } // Impaler
+        if (roll <= 35) { return 9; } // Swarm Host
+        if (roll <= 50) { return 10; } // Creeper Host
+    }
+    if (groupId == 2 && roll <= 40) { return 6; } // Igniter
+    if (groupId == 3) {
+        if (roll <= 30) { return 11; } // Guardian
+    }
+    if (groupId == 4 && roll <= 40) { return 12; } // Tyrannozor
+    return groupId;
+}
+
 void APRG_SpawnDehakaPackWave(int player) {
+    int groupId;
     int i;
     int count;
+    int kind;
     string unitType;
+    bool elite;
+    bool promoted;
     if (!APRG_MutationSpawnsReady()) { return; }
-    unitType = APRG_DehakaPackType(0);
-    count = RandomInt(0, 8);
-    for (i = 0; i < count; i += 1) { APRG_SpawnDehakaPackUnit(player, unitType); }
-    unitType = APRG_DehakaPackType(1);
-    count = RandomInt(0, 2);
-    for (i = 0; i < count; i += 1) { APRG_SpawnDehakaPackUnit(player, unitType); }
-    unitType = APRG_DehakaPackType(2);
-    count = RandomInt(0, 2);
-    for (i = 0; i < count; i += 1) { APRG_SpawnDehakaPackUnit(player, unitType); }
-    unitType = APRG_DehakaPackType(3);
-    count = RandomInt(0, 2);
-    for (i = 0; i < count; i += 1) { APRG_SpawnDehakaPackUnit(player, unitType); }
-    unitType = APRG_DehakaPackType(4);
-    count = 0;
-    if (RandomInt(1, 100) > 75) { count = 1; }
-    for (i = 0; i < count; i += 1) { APRG_SpawnDehakaPackUnit(player, unitType); }
+    for (groupId = 0; groupId < 5; groupId += 1) {
+        promoted = false;
+        if (groupId == 0) { count = RandomInt(0, 8); }
+        else if (groupId == 4) {
+            count = 0;
+            if (RandomInt(1, 100) > 75) { count = 1; }
+        } else { count = RandomInt(0, 2); }
+        for (i = 0; i < count; i += 1) {
+            kind = APRG_PackMemberKind(groupId);
+            unitType = APRG_DehakaPackType(kind);
+            if (unitType == "") {
+                kind = groupId;
+                unitType = APRG_DehakaPackType(kind);
+            }
+            elite = !promoted && (kind == 0 || kind == 1 || kind == 4);
+            if (elite) { promoted = true; }
+            APRG_SpawnDehakaPackUnit(player, unitType, kind, elite);
+        }
+    }
 }
 
 void APRG_EnableDehakaPackHeroAbilities(unit hero) {
@@ -15270,6 +15360,7 @@ void APRG_SpawnDehakaPackHero(int player) {
     APRG_RegisterAlwaysVisibleUnit(g_aprgDehakaPackHero, player);
     APRG_EnableDehakaPackHeroAbilities(g_aprgDehakaPackHero);
     UnitGroupAdd(g_aprgDehakaPackUnits, g_aprgDehakaPackHero);
+    APRG_EquipEnemyPack(g_aprgDehakaPackHero, 5, false);
     APRG_OrderDehakaPackUnit(g_aprgDehakaPackHero, player);
 }
 
@@ -17235,6 +17326,12 @@ void APRG_OrderCloneTowardValidTarget(unit clone, int player) {
     APRG_OrderAttackMove(clone, UnitGetPosition(target));
 }
 
+bool APRG_ProtectedRoyalProduct(string link) {
+    return link == "AP_MarineMengsk" || link == "AP_RG_MarineMengsk" || link == "MarineMengsk" ||
+        link == "AP_GoliathMengsk" || link == "AP_RG_GoliathMengsk" || link == "GoliathMengsk" ||
+        link == "AP_BansheeMengsk" || link == "AP_RG_BansheeMengsk" || link == "BansheeMengsk";
+}
+
 void APRG_TryCloneProducedUnit(unit produced, int player) {
     unitgroup created;
     unit clone;
@@ -17242,6 +17339,7 @@ void APRG_TryCloneProducedUnit(unit produced, int player) {
     string unitType;
     point p;
     if (!APRG_HasExtension2(APRG_EXT2_BOON_CLONING_TECHNOLOGY) || !APRG_ProductionBoonUnitEligible(produced, player)) { return; }
+    if (APRG_ProtectedRoyalProduct(UnitGetType(produced))) { return; }
     key = "APRG_CloningHandled_" + IntToString(UnitGetTag(produced));
     if (DataTableGetBool(true, key)) { return; }
     DataTableSetBool(true, key, true);
@@ -17263,6 +17361,7 @@ void APRG_TryGoliathsOnlineProducedUnit(unit produced, int player) {
     string unitType;
     if (!APRG_HasExtension4(APRG_EXT4_BOON_GOLIATHS_ONLINE) || produced == null || UnitGetOwner(produced) != player || !UnitIsAlive(produced)) { return; }
     unitType = UnitGetType(produced);
+    if (APRG_ProtectedRoyalProduct(UnitGetType(produced))) { return; }
     if (!APRG_IsGoliathFamilyType(unitType) || UnitTypeTestAttribute(unitType, c_unitAttributeStructure)) { return; }
     key = "APRG_GoliathsOnlineHandled_" + IntToString(UnitGetTag(produced));
     if (DataTableGetBool(true, key)) { return; }
@@ -17334,7 +17433,7 @@ void APRG_TryMeatGrinderProducedUnit(unit produced, int player) {
     string key;
     string type=UnitGetType(produced);
     if (!APRG_HasExtension4(APRG_EXT4_BOON_MEAT_GRINDER) || !APRG_ProductionBoonUnitEligible(produced, player)) { return; }
-    if (type=="AP_MarineMengsk" || type=="AP_RG_MarineMengsk") { return; }
+    if (APRG_ProtectedRoyalProduct(UnitGetType(produced))) { return; }
     if (!APRG_IsMarineBoonType(type) && StringFind(type,"AP_TrooperMengsk",true)!=1 &&
         type!="APRogueIM_DominionSonicTrooper" && type!="APRogueIM_DominionSniperTrooper" &&
         type!="APRogueIM_DominionVanguardTrooper") { return; }
@@ -17733,13 +17832,24 @@ bool APRG_BansheeSwarm_Func(bool testConds, bool runActions) {
     trained = EventUnitProgressUnit();
     if (trained == null || !UnitIsAlive(trained)) { return true; }
     unitType = UnitGetType(trained);
-    if (!StringContains(unitType, "Banshee", c_stringAnywhere, c_stringNoCase)) { return true; }
+    // Only pilotable Terran Banshees. Infested forms, cocoons and dummy
+    // weapons also contain "Banshee" but must never enter the replacement.
+    if (unitType != "Banshee" && unitType != "AP_Banshee" &&
+        unitType != "AP_SH_Banshee") { return true; }
     if (DataTableGetBool(true, "APRG_MiniBanshee_" + IntToString(UnitGetTag(trained)))) { return true; }
     p = UnitGetPosition(trained);
     facing = UnitGetFacing(trained);
+    created = APRG_CreatePlayerUnitsSafe(6, unitType, player, p, facing);
+    if (UnitGroupCount(created, c_unitCountAlive) != 6) {
+        // Do not consume the trained unit or change its damage on failure.
+        for (i = UnitGroupCount(created, c_unitCountAll); i > 0; i -= 1) {
+            mini = UnitGroupUnitFromEnd(created, i);
+            if (mini != null) { UnitRemove(mini); }
+        }
+        return true;
+    }
     APRG_HalveBansheeDamageForType(trained, player);
     UnitRemove(trained);
-    created = APRG_CreatePlayerUnitsSafe(6, unitType, player, p, facing);
     for (i = UnitGroupCount(created, c_unitCountAlive); i > 0; i -= 1) {
         mini = UnitGroupUnitFromEnd(created, i);
         if (mini == null) { continue; }
@@ -22090,6 +22200,7 @@ point APRG_FindOrlanFortressPoint(int player) {
         if (candidate == null || !PointPathingPassable(candidate)) { continue; }
         if (APRG_PointNearPlayerOrAlliedBuilding(candidate, player, 40.0)) { continue; }
         if (!APRG_PointNearPlayerOrAlliedBuilding(candidate, player, 60.0)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && home != null && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
         return candidate;
     }
@@ -22098,6 +22209,7 @@ point APRG_FindOrlanFortressPoint(int player) {
         candidate = PointWithOffsetPolar(UnitGetPosition(home), RandomFixed(42.0, 58.0), libNtve_gf_RandomAngle());
         if (candidate == null || !RegionContainsPoint(RegionPlayableMap(), candidate) || !PointPathingPassable(candidate)) { continue; }
         if (APRG_PointNearPlayerOrAlliedBuilding(candidate, player, 40.0)) { continue; }
+        if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
         return candidate;
     }
@@ -24248,6 +24360,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     if (now < g_aprgActivationTime) {
         return true;
     }
+    APRG_ApplyLogistics(player);
     APRG_TickDominationAnyPicker(now);
     APRG_TickAmonNormalKerrigan(player, now);
     APRG_TickDevilsPlaygroundZergVictory(player, now);
@@ -24361,9 +24474,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     if (APRG_HasBlessing(APRG_BLESS_ZAGARAS_AID)) {
         APRG_TickZagarasAid(player, now);
     }
-    if (APRG_HasBlessing(APRG_BLESS_LOGISTICS)) {
-        APRG_ApplyLogistics(player);
-    }
+
     if (APRG_HasExtension(APRG_EXT_BLESS_HORDE_MODE)) {
         APRG_ApplyHordeMode(player);
         APRG_TickHordeLarva(player, now);
@@ -24904,6 +25015,8 @@ bool APRG_EnsureOriginalInit_Func(bool testConds, bool runActions) {
 }
 
 include "Scripts/APRogueRelicExpansion"
+
+bool APRG_TicketLimitActive() { return g_aprgRelicTicketCapApplied; }
 include "Scripts/APBossMutations"
 include "Scripts/APAdaptedCoop"
 
@@ -25732,6 +25845,7 @@ void APRG_DehakaSpineUpdate(unit host) {
     }
 }
 
+fixed[16] g_aprgDHNextWorkerCheck;
 bool APRG_DehakaSpineTick_Func(bool testConds, bool runActions) {
     int player;
     int index;
@@ -25741,6 +25855,19 @@ bool APRG_DehakaSpineTick_Func(bool testConds, bool runActions) {
     player = PlayerGroupNextPlayer(lib5BD4895D_gv_aP_Core_affectedPlayers, -1);
     while (player >= 0) {
         APRG_DHTopbarTick(player);
+        // Recheck completed construction and same-tag re-rooting outside the starting HQ group.
+        if (g_aprgDehakaEnabled[player] && GameGetMissionTime() >= g_aprgDHNextWorkerCheck[player]) {
+            g_aprgDHNextWorkerCheck[player] = GameGetMissionTime() + 2.0;
+            hosts = UnitGroup("AP_DH_DehakaHatchery", player, RegionPlayableMap(), UnitFilter(0,0,0,0), 0);
+            index = UnitGroupCount(hosts, c_unitCountAll);
+            while (index > 0) {
+                host = UnitGroupUnitFromEnd(hosts, index);
+                index -= 1;
+                if (!UnitIsAlive(host) || UnitTestState(host, c_unitStateUnderConstruction)) { continue; }
+                if (!UnitGroupHasUnit(g_aprgDHSpineHosts, host)) { UnitGroupAdd(g_aprgDHSpineHosts, host); }
+                APRG_DHEnsureHQ(host);
+            }
+        }
         // A second initial HQ may finish construction after the first grants
         // the hero. Retry only that frozen pending group, never later bases.
         if (g_aprgDehakaEnabled[player] && g_aprgDehakaGiven[player] && g_aprgDehakaStartingHQs[player] != null && UnitGroupCount(g_aprgDehakaStartingHQs[player], c_unitCountAll) > 0) {
@@ -26334,8 +26461,12 @@ void APRG_DHRestoreWorkerCommands(unit home) {
     int player;
     player = UnitGetOwner(home);
     key = "APDHWorkerCommands_" + IntToString(UnitGetTag(home));
-    if (DataTableGetBool(true, key)) { return; }
+    if (DataTableGetBool(true, key) && UnitAbilityExists(home, "que5Passive") &&
+        UnitAbilityExists(home, "AP_DH_DehakaHatcheryTrainEgg") && UnitAbilityCheck(home, "AP_DH_DehakaHatcheryTrainEgg", true)) { return; }
     APRG_DHWorkerCatalog(player);
+    // Newly built primal halls can lack live abilities despite their catalog links.
+    if (!UnitAbilityExists(home, "que5Passive")) { UnitAbilityAdd(home, "que5Passive"); }
+    if (!UnitAbilityExists(home, "AP_DH_DehakaHatcheryTrainEgg")) { UnitAbilityAdd(home, "AP_DH_DehakaHatcheryTrainEgg"); }
     if (UnitAbilityExists(home, "AP_DH_DehakaHatcheryTrainEgg")) {
         UnitAbilityShow(home, "AP_DH_DehakaHatcheryTrainEgg", true);
         UnitAbilityEnable(home, "AP_DH_DehakaHatcheryTrainEgg", true);
@@ -26479,8 +26610,9 @@ void APRG_DHEnsureHQ(unit home) {
     int count;
     string key;
     if (home == null || UnitGetType(home) != "AP_DH_DehakaHatchery") { return; }
+    if (UnitTestState(home, c_unitStateUnderConstruction)) { return; }
     APRG_DHRestoreWorkerCommands(home);
-    if (UnitTestState(home, c_unitStateUnderConstruction) || !UnitAbilityExists(home, "AP_DH_DehakaHatcheryTrainEgg")) { return; }
+    if (!UnitAbilityExists(home, "AP_DH_DehakaHatcheryTrainEgg")) { return; }
     key = "APDHHQPostMorph_" + IntToString(UnitGetTag(home));
     if (DataTableGetBool(true, key)) { return; }
     // The type check proves the same-handle native morph completed. Actor
@@ -27191,28 +27323,40 @@ void APRG_ApplyKerriganFormPoints(string form, int player, int life, int armor, 
     CatalogFieldValueModify(c_gameCatalogUnit, form, "LifeRegenRate", player, FixedToString(0.2*IntToFixed(regen), c_fixedPrecisionAny), c_upgradeOperationAdd);
 }
 
+int APRG_KerriganTraitCap(int index) {
+    if (index == 2) { return 4; }
+    if (index == 3) { return 8; }
+    if (index == 5) { return 5; }
+    return 10;
+}
+
+include "Scripts/HeroTraining"
+
 bool APRG_KerriganAllocation_Func(bool testConds, bool runActions) {
     string message;
     int player;
     int index;
     int total;
     int level;
+    int capScale = 1;
     int[6] points;
     int[6] delta;
     if (!runActions || EventPlayer() != APRG_GetPrimaryPlayer()) { return true; }
     player = EventPlayer();
     message = EventChatMessage(false);
-    if (StringWord(message, 1) != "?SlayKerriganBuild" || StringWord(message, 9) != "" || !APRG_ProfileNat(StringWord(message, 2), 200)) { return true; }
+    if (StringWord(message, 1) != "?SlayKerriganBuild" || StringWord(message, 10) != "" || !APRG_ProfileNat(StringWord(message, 2), 200)) { return true; }
+    if (StringWord(message, 9) == "2") { capScale = 2; }
+    else if (StringWord(message, 9) != "") { return true; }
     level = StringToInt(StringWord(message, 2));
     index = 0;
     while (index < 6) {
         if (!APRG_ProfileNat(StringWord(message, index+3), 100)) { return true; }
-        points[index] = StringToInt(StringWord(message, index+3));
+        points[index] = MinI(capScale * APRG_KerriganTraitCap(index), StringToInt(StringWord(message, index+3)));
         total += points[index];
         delta[index] = points[index] - g_aprgAllocated[index];
         index += 1;
     }
-    if (level < 1 || total > level || points[5] > 14) { return true; }
+    if (level < 1 || total > level) { return true; }
     // A mission may impose a story minimum on each GiveZergTech update.
     lib15EF4C78_gf_ZS_ApplyKerriganLevelBonus(player, 0);
     g_aprgAllocationLevel = level;
@@ -27353,6 +27497,7 @@ void APRogue_Init() {
     if (g_aprgExtensionInitRegistered) { return; }
     g_aprgExtensionInitRegistered = true;
     ST_Init();
+    HTInit();
     g_aprgAllocationTrigger = TriggerCreate("APRG_KerriganAllocation_Func");
     TriggerAddEventChatMessage(g_aprgAllocationTrigger, c_playerAny, "?SlayKerriganBuild", false);
     g_aprgExtensionInitInspectTrigger = TriggerCreate("APRG_ExtensionInitInspect_Func");
@@ -27895,3 +28040,15 @@ void APRG_InitBarrierInit() {
 
 // Reviewed hand-authored module bridge, included after existing helpers.
 include "Scripts/APRogueDehakaModules"
+// Enemy-only presets: do not enable commander progression for campaign AI.
+void APRG_EquipEnemyPack(unit host, int kind, bool elite) {
+    int index;
+    if (!UnitIsValid(host) || !UnitIsAlive(host) || !UnitGroupHasUnit(g_aprgDehakaPackUnits,host) ||
+        !libNtve_gf_PlayerIsEnemy(APRG_GetPrimaryPlayer(),UnitGetOwner(host),libNtve_ge_PlayerRelation_Enemy)) { return; }
+    index = APRG_DehakaSpineIndex(UnitGetType(host));
+    if (kind == 5) { index = 13; }
+    if (index < 0) { return; }
+    APRG_DH7ApplyKit(host,index,UnitGetOwner(host),true,elite);
+    if (elite && index != 13) { APRG_DHSetGeneStacks(host,"AP_DH_PrimalElite",1); }
+    UnitSetPropertyFixed(host,c_unitPropLifePercent,100.0);
+}
