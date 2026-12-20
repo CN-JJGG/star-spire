@@ -4,6 +4,8 @@ int spireCourtClock = 0;
 int spireCourtWave = 0;
 int spireCourtPost = 0;
 unitgroup spireCourtMarch;
+unitgroup spireCourtDeployed;
+unitgroup[16] spireCourtByOwner;
 unitgroup spireCourtPosts;
 unitgroup spireCourtPending;
 unitgroup spireCourtRebind;
@@ -533,15 +535,23 @@ void SpireCourtMerc(unit u) {
     order route;
     if (!UnitIsAlive(u) || !SpireCourtDominion(u) || !UnitFilterMatch(u,2,UnitFilterStr("-;Heroic,MapBoss,Structure,Invulnerable,Missile,Dead"))) { return; }
     old = UnitGetType(u);
+    // Rebuild slots and gathering waves count exact unit IDs. Keep those IDs until departure.
+    army = AIUnitGetWave(u);
+    if (!SpireVoidIsAttackWave(army) && !AIIsSuicideUnit(u)) { return; }
+    if (UnitGroupHasUnit(spireCourtDeployed,u) ||
+        UnitGroupCount(spireCourtDeployed,c_unitCountAlive)>=32) { return; }
+    if (spireCourtByOwner[UnitGetOwner(u)]==null) { spireCourtByOwner[UnitGetOwner(u)]=UnitGroupEmpty(); }
+    if (SpireVoidLiveStock(spireCourtByOwner[UnitGetOwner(u)],UnitGetOwner(u))>=12) { return; }
     form = SpireVoidMercenaryForm(SpireVoidSpawnBaseType(old));
     if (form == "" || !CatalogEntryIsValid(c_gameCatalogUnit,form) || !CatalogEntryIsValid(c_gameCatalogEffect,"SpireVoidTo"+form)) { return; }
     if (UnitTestState(u,c_unitStateUnderConstruction) || UnitTestState(u,c_unitStateInsideTransport) ||
         (UnitTestState(u,c_unitStateIsTransport) && UnitCargoValue(u,c_unitCargoUnitCount)>0)) { return; }
     main = ActorFromScope(ActorScopeFromUnit(u),"::Main");
-    army = AIUnitGetWave(u);
     if (UnitOrderCount(u)>0) { route = UnitOrder(u,0); }
     UnitCreateEffectUnit(u,"SpireVoidTo"+form,u);
     if (UnitGetType(u)!=form) { return; }
+    UnitGroupAdd(spireCourtDeployed,u);
+    UnitGroupAdd(spireCourtByOwner[UnitGetOwner(u)],u);
     SpireVoidRememberSpawnType(u,old);
     SpireVoidRestoreKit(u,old,form,false);
     UnitBehaviorAdd(u,"SpireVoidTurretRebind",u,1);
@@ -622,7 +632,14 @@ bool SpireCourtDeploy(int lane, int formation, bool defense) {
     int i;
     string vet;
     unit goal;
+    int size = 7 - formation;
+    if (defense) { size+=2; }
+    else { size+=1; }
     if (p==null) { return false; }
+    if (defense && UnitGroupCount(spireCourtPosts,c_unitCountAlive)+size>56) { return false; }
+    if (!defense && UnitGroupCount(spireCourtMarch,c_unitCountAlive)+size>32) { return false; }
+    if (UnitGroupCount(UnitGroupAlliance(1,c_unitAllianceEnemy,RegionEntireMap(),
+        UnitFilterStr("-;Structure,Missile,Worker,Dead,Invulnerable"),240),c_unitCountAlive)+size>240) { return false; }
     if (formation==1) { kind="GoliathMengsk"; }
     if (formation==2) { kind="ThorMengsk"; }
     SpireCourtAdd(team,"AP_"+kind,1,p);
@@ -725,6 +742,7 @@ bool SpireCourtConfig(bool testConds, bool runActions) {
     if (spireCourtEnabled && spireCourtMarch==null) {
         if (!spireVoidActive) { TriggerAddEventUnitDied(TriggerCreate("SpireVoidForgetSpawnType"),null); }
         spireCourtMarch=UnitGroupEmpty();
+        spireCourtDeployed=UnitGroupEmpty();
         spireCourtPosts=UnitGroupEmpty();
         spireCourtPending=UnitGroupEmpty();
         spireCourtRebind=UnitGroupEmpty();

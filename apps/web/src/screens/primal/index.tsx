@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AssetImage } from "../../ui";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
-import { frames, useFrames, useLatest, useWallet } from "../../session/store";
+import { frames, useConnected, useLatest, useWallet } from "../../session/store";
 import { rankColor, Button, Chip, CommanderScreen, EmptyState, Meter, Reveal, Stat, Wallet } from "../../ui/commander";
 import { SUPPLY_ICON } from "./bits";
 import { CorePlate } from "./CorePlate";
@@ -28,7 +28,7 @@ function newVisit(): string {
 
 export default function PrimalScreen() {
   const { send } = useSession();
-  const { connected } = useFrames();
+  const connected = useConnected();
   const sessionPrimal = useLatest("primal");
   const sessionFacility = useLatest("facility");
   // ?commander=dehaka 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。

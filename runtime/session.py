@@ -280,6 +280,7 @@ async def session(run, practice=False):
                     emit("notice",message=f"无法启动试玩：{exc}")
             practice_task = ctx.sc2_run_task = asyncio.create_task(play())
 
+        @read_scope(ctx)
         def victories():
             if rules.endless_mode(ctx):
                 return [(str(i),n) for i,n in enumerate(rules.state(ctx)["endless"]["history"],1)
@@ -429,8 +430,9 @@ async def session(run, practice=False):
                         return last_failure
                     last_failure = None
                     report()
+                seen = set(rules.state(ctx)["rooms"].setdefault(seen_key,[]))
                 for key,node in victories():
-                    if key in rules.state(ctx)["rooms"].setdefault(seen_key,[]):continue
+                    if key in seen:continue
                     try:
                         name=slot_name(node,int(key) if rules.endless_mode(ctx) else None)
                         receipt=await journey_saves.flush_server(run,server,ctx)
@@ -465,9 +467,21 @@ async def session(run, practice=False):
                     await asyncio.wait_for(save_requested.wait(), 1)
                 except TimeoutError:
                     pass
-                if save_requested.is_set() or running() or last_failure or pending(rules, ctx):
+                # No new victory can be committed in combat without the
+                # receipt/event above. Avoid walking the entire route every second.
+                if save_requested.is_set() or last_failure or pending(rules, ctx):
                     save_requested.clear()
                     await autosave()
+                if not running() and not pending(rules, ctx):
+                    waiting = rules.state(ctx).get("rooms", {}).get("checkpoint_cards", {}).get("unscouted", {})
+                    if any(int(key) in ctx.locations_info for key in waiting):
+                        # AP scouting may complete after the battle task's final route frame.
+                        from slay_checkpoint_cards import reconcile, rows
+                        before = set(rows(rules, ctx))
+                        reconcile(rules, ctx)
+                        save_requested.set()
+                        if set(rows(rules, ctx)) - before and not rewards.actions:
+                            report()
                 publish_hud()
 
         async def supervise_ap():
@@ -502,13 +516,12 @@ async def session(run, practice=False):
 
         watcher=asyncio.create_task(watch_victories())
         supervisor=asyncio.create_task(supervise_ap())
-        def report(surface_rewards=True):
+        def report():
             """Render the route; reward choices are offered once, never required.
 
             A settled victory unlocks the next node by itself, so this frame can
-            always be drawn with rewards still queued. ``surface_rewards=False``
-            is used right after a claim: the queue stays claimable from the top
-            bar instead of pulling the player back into the reward scene.
+            always be drawn with rewards still queued. Claiming continues the
+            queue immediately, but returning to the route still defers it.
             """
             nonlocal initial_stock_pending
             if initial_stock_pending and not running():
@@ -525,9 +538,6 @@ async def session(run, practice=False):
             if running() or pending(rules, ctx):
                 return
             save_requested.set()
-            if not surface_rewards:
-                rewards.dismiss(signature)
-                return
             offer = rewards.offer(signature=signature)
             if offer:
                 emit("choices",**offer)
@@ -718,8 +728,7 @@ async def session(run, practice=False):
                     if next_reward:emit("choices",**next_reward)
                     else:report()
                     continue
-                # One claim returns to the route; the remaining queue waits there.
-                report(surface_rewards=False)
+                report()
                 continue
             if action == "refresh":
                 report()
@@ -811,7 +820,7 @@ async def session(run, practice=False):
                 if facility.commander == "raynor":
                     try:
                         rb = __import__("slay_raynor_bounty")
-                        if running():
+                        if running() or battle_committed(rules, ctx):
                             ok = False
                         elif action == "bounty_accept":
                             ok = rb.accept(rules, ctx, str(command.get("id", "")))

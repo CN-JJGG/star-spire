@@ -110,7 +110,7 @@ class Inventory:
         for storage, label in groups:
             for index, effect in enumerate(data.get(storage, [])):
                 name = (gear.RELIC if storage == "relics" else gear.POTION) + effect
-                action = "toggle" if storage == "relics" else "arm"
+                action = "" if storage == "relics" else "arm"
                 token = token_hex(12)
                 frozen, reason = owned_selection(self.rules,self.ctx,name,index,storage) if storage in ("potions","support") else (None,"")
                 self.tokens[token] = (storage,index,effect,action,frozen if not reason else None)
@@ -191,6 +191,6 @@ class Inventory:
             return toggle_disabled(self.rules,self.ctx,effect)
         values=gear.gear(self.rules,self.ctx).get(storage,[])
         if not 0<=index<len(values) or values[index]!=effect:return False
-        if action=="toggle":return toggle_disabled(self.rules,self.ctx,gear.RELIC+effect)
+        if storage=="relics":return False
         from slay_battle_potions import select_combat
         return action=="arm" and select_combat(self.ctx,index)

@@ -1169,7 +1169,7 @@ def open_room(manager, mid):
     from slay_adventure_gear import POTION,RELIC,icon_path,description
     from slay_initial_relics import first_gift,GIFT_TEXT
     initial=first_gift(s,manager.ctx,mid)
-    story=lang(*GIFT_TEXT) if initial else lang('Choose one opening gift for this act.','选择本大层的一项初始馈赠。')
+    story=lang(*GIFT_TEXT) if initial else lang('Choose one opening gift for this act.','选择当前星区的一项初始馈赠。')
     popup,content,footer,status=event_shell(lang('Initial Gift','初始馈赠'),story)
     manager.slay_gift_popup=popup;popup.gift_options=[]
     status.text=lang('Choose one of three','三选一') if initial else lang('Opening Gift','初始馈赠')

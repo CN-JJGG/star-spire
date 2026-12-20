@@ -9,6 +9,8 @@ PRICES = (125, 175, 200, 225)
 @lru_cache(maxsize=1)
 def entries():
     rows = json.loads(Path(__file__).with_suffix('.json').read_text('utf-8'))
+    from slay_raynor_bar import catalog
+    rows.extend(list(catalog(rows)))
     return tuple((row['id'], {key: value for key, value in row.items() if key != 'id'}) for row in rows)
 
 
@@ -42,11 +44,33 @@ def register_native(catalog):
 
 def game_strings(locale):
     status = {
+        'RyAllies': ('联合作战','Joint Operations'),
+        'RyAlliesHelp': ('盟军攻击速度提高15%。','Allied recruits attack 15% faster.'),
+        'RyScale': ('支援火力','Support Firepower'),
+        'RyScaleHelp': ('每层提高15%常规攻击伤害。','Each stack increases weapon damage by 15%.'),
+        'NeedVision': ('目标区域需要视野，支援品未消耗。','You need vision of the target area. Support was not consumed.'),
+        'Escort': ('呼叫增援','Call Reinforcements'),
+        'EscortHelp': ('在任意地点召唤承诺提供的援军，由你操控，不占人口。自动施法时部署在基地旁。所有指挥中心、轨道控制基地和行星要塞共享 60 秒冷却。','Call your pledged reinforcements anywhere. You control them and they cost no supply. Autocast deploys beside the base. All Command Centers, Orbital Commands and Planetary Fortresses share a 60-second cooldown.'),
+        'Recruit': ('招募盟军','Recruit Allies'),
+        'Air': ('净空行动','Clear the Skies'),
+        'Light': ('清扫前线','Sweep the Front'),
+        'Home': ('需要一座可用的主基地。','Requires an operational town hall.'),
+        'Minerals': ('晶体矿不足。','Not enough minerals.'),
+        'Gas': ('高能瓦斯不足。','Not enough vespene gas.'),
+        'Supply': ('补给不足。','Not enough supply.'),
+        'Cooldown': ('该编队尚未就绪。','Squad still on cooldown.'),
+        'Seconds': ('秒','s'),
+        'MineralCost': ('矿',' minerals'),
+        'GasCost': ('气',' gas'),
         'Life': ('限时支援', 'Timed Support'),
         'Scan': ('雷达标记', 'Radar Mark'),
         'Smoke': ('烟幕掩护', 'Smoke Cover'),
         'NoEligibleUnits': ('当前没有符合条件的单位，消耗品未使用。', 'No eligible units. The consumable was not used.'),
     }
+    from slay_raynor_bar import PLEDGES, requires_vision
+    for i,(zh,en,help_zh,help_en) in enumerate(PLEDGES):
+        status[f'Pledge{i}']=(zh,en)
+        status[f'PledgeHelp{i}']=(help_zh,help_en)
     status['ZergLifeHelp'] = ('剩余时间耗尽时，召唤物死亡。', 'The summoned unit dies when this timer expires.')
     language = ('zhCN', 'enUS').index(locale)
     lines = [f'Slay/Tactical/{key}={value[language]}' for key, value in status.items()]
@@ -59,6 +83,8 @@ def game_strings(locale):
             'unit': ('选择己方单位', 'Select a friendly target'),
         }
         prompt = prompts.get(target, ('立即使用', 'Use immediately'))[language]
+        if requires_vision(index):
+            prompt = ('选择视野内的目标位置', 'Select a location in vision')[language]
         lines.extend((
             f"Slay/PotionName/{index}={row['name'][locale]}",
             f"Slay/PotionHelp/{index}={row['description'][locale]}",

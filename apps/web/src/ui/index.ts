@@ -76,3 +76,4 @@ export * from "./commander";
 export { AssemblyRoster, AssemblyEditor } from "./assembly";
 
 export { Training } from "./commander/Training";
+export { ContactPortrait } from "./ContactPortrait";

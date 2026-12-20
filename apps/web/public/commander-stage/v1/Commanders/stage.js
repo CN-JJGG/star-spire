@@ -224,7 +224,7 @@ export function start(canvas,host,{compact=false}={}) {
         renderer.setSize(w,h,false);
         if(active){
             if(compact){
-                const crop=portraits[active.id][portrait];
+                const crop=(portraits[active.id] ?? active.bounds.portraits)?.[portrait];
                 fitCamera(camera,active.shot,active.bounds,crop?1:w/h);
                 if(crop){
                     const [cx,cy,size]=crop;
@@ -319,7 +319,7 @@ export function start(canvas,host,{compact=false}={}) {
         const gen=generation;latest={id,request};pendingSelections.add(request);
         let entry=null;
         try{
-            if(!commanders.has(id))throw Error('未知指挥官');
+            if(!commanders.has(id) && (!compact || !/^[a-z0-9_-]+$/.test(id) || !Object.hasOwn((await framing).actors,id)))throw Error('未知指挥官');
             queue=queue.filter(queued=>queued!==id);
             let cached=cache.get(id);
             if(cached?.state==='failed'){cache.delete(id);cached=null;}

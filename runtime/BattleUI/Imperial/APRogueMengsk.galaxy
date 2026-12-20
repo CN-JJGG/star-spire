@@ -127,6 +127,23 @@ void APRG_MengskReady(unit u) {
 
 }
 
+// Keep the last valid per-player period across equipment changes.
+void APRG_CheckTrooperPeriod(int p, string weapon, fixed initial) {
+    fixed period;
+    fixed saved;
+    string key;
+    if (!CatalogEntryIsValid(c_gameCatalogWeapon,weapon)) { return; }
+    period=StringToFixed(CatalogFieldValueGet(c_gameCatalogWeapon,weapon,"Period",p));
+    key="SpireTrooperPeriod_"+IntToString(p)+"_"+weapon;
+    saved=DataTableGetFixed(true,key);
+    if (period>0.06) {
+        if (period!=saved) { DataTableSetFixed(true,key,period); }
+        return;
+    }
+    if (saved<=0.06) { saved=initial; }
+    CatalogFieldValueSet(c_gameCatalogWeapon,weapon,"Period",p,FixedToString(saved,c_fixedPrecisionAny));
+}
+
 bool APRG_MengskTick_Func(bool testConds,bool runActions) {
     int p;
     unit caster;
@@ -148,6 +165,17 @@ bool APRG_MengskTick_Func(bool testConds,bool runActions) {
             PlayerSetConsoleSkin(p,"ConsoleZerg_RCZ");
         }
         if (g_aprgMengskEnabled[p]) {
+            APRG_CheckTrooperPeriod(p,"AP_TrooperMengsk",0.8608);
+            APRG_CheckTrooperPeriod(p,"AP_TrooperMengskImproved",0.8608);
+            APRG_CheckTrooperPeriod(p,"AP_TrooperMengskRocket",1.5);
+            APRG_CheckTrooperPeriod(p,"AP_TrooperMengskFlamethrower",1.4);
+            APRG_CheckTrooperPeriod(p,"APRogueIM_SonicCannon",0.8608);
+            APRG_CheckTrooperPeriod(p,"APRogueIM_MengskHercShoot",0.8608);
+            APRG_CheckTrooperPeriod(p,"APRogueIG_TrooperMaxMengskFlamethrower",1.1);
+            APRG_CheckTrooperPeriod(p,"APRogueIG_TrooperMengskImprovedMax",0.63);
+            APRG_CheckTrooperPeriod(p,"APRogueIG_TrooperMengskMaxInfernalFlamethrower",1.2);
+            APRG_CheckTrooperPeriod(p,"APRogueIG_TrooperMengskRocketMax",1.5);
+            APRG_CheckTrooperPeriod(p,"APRogueIG_TrooperSonicDisruptionGun",0.8);
             if (g_spireImperialFaction[p] && !g_spireImperialSkin[p]) {
                 PlayerSetCommander(p,"Mengsk");
                 PlayerSetRace(p,"TerM");

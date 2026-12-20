@@ -59,13 +59,17 @@ ABATHUR_FILES = (
 EXPERIMENT_RUNTIME_MODULES = (*ABATHUR_FILES, f"{AP}/slay_stukov_lab.py", f"{AP}/slay_trigger_messages.py")
 TACTICAL_FILES = (
     f"{AP}/slay_hero_training.py", f"{AP}/hero_skills.json",
-    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/ZZZHeroTraining.xml",
+    *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/{name}.xml" for name in (
+        "ZZZHeroTraining", "ZZCommandHotkeys", "HeroButtonData",
+        "GraftMatrixButtonData", "AscensionThreeSupportButtonData")),
     *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/Scripts/{name}" for name in (
         "HeroTraining.galaxy", "HeroTrainingIds.galaxy", "HeroTrainingCards.xml")),
     f"{AP}/slay_nova_campaign.py", f"{AP}/slay_nova_clocks.py",
     f"{AP}/slay_campaign_dialogue.py", f"{AP}/slay_campaign_zh.json",
     f"{AP}/slay_native/CascLib.dll", f"{AP}/slay_native/CascLib-LICENSE.txt",
     *(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "runtime/BattleUI/Imperial/Cards").glob("*.dds"))),
+    f"{AP}/SpireRaynor.galaxy", f"{AP}/slay_raynor_bar.py", f"{AP}/slay_raynor_bounty.py",
+    *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in (*range(2901,2944), *range(2960,2995))),
     f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml",
     f"{AP}/SpireSpearSupplies.galaxy",
     f"{AP}/SpireZergSupplies.galaxy", f"{AP}/SpireZergSupplies.xml",
@@ -94,6 +98,10 @@ REQUIRED = (
     "runtime/session.py", "runtime/generate.py", "runtime/BattleUI/effects.py",
     f"{AP}/Generate.py", f"{AP}/SlayTheStarCraft.py", *TACTICAL_FILES,
     *EXPERIMENT_RUNTIME_MODULES, *LOCAL_WEB_SOURCES,
+    f"{WEB}/commander-stage/v1/contacts/player.js",
+    *(f"{WEB}/commander-stage/v1/contacts/{name}.{ext}" for name in
+      "horner swann stetmann hill tosh hanson valerian mira zeratul artanis kerrigan tychus stukov".split()
+      for ext in ("bin","webp")),
     *(f"{WEB}/commander-stage/v1/Commanders/{name}" for name in (
         "abathur.json", "abathur.materials.json", "abathur.skin.gz", "bake/model-ao-abathur.bin",
         "portraits/abathur-avatar.webp", "portraits/abathur-bust.webp", "portraits/abathur-full.webp")),
@@ -455,6 +463,14 @@ def built_fonts(dist: Path) -> list[Path]:
 
 
 def verify(stage: Path) -> None:
+    # Incremental packages can inherit stale XML even if the launcher starts.
+    for name in REQUIRED:
+        if not (stage / name).is_file() and not name.startswith(ASSETS + "/"):
+            raise ValueError(f"发行物缺少 {name}")
+    for source in (ROOT / STUKOV_EXPERIMENTS).rglob("*.xml"):
+        relative = source.relative_to(ROOT)
+        if (stage / relative).read_bytes().replace(b"\r\n", b"\n") != source.read_bytes().replace(b"\r\n", b"\n"):
+            raise ValueError(f"发行物游戏数据版本不一致 {relative}")
     dist = stage / WEB
     files = [next((dist / "static").glob("index-*.js")), next((dist / "audio").glob("*.wav")),
              dist / "commander-stage/v1/Commanders/stage.js", *built_fonts(dist)]

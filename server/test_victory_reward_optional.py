@@ -148,7 +148,96 @@ class SettledVictoryUnlocksRouteTest(JourneyCase):
             self.assertEqual(self.chart(rules, ctx), {1: "done", 2: "open", 3: "locked"})
 
 
+class PotionReceiptTest(JourneyCase):
+    async def test_redirected_bank_survives_reconnect_and_next_node(self):
+        import slay_adventure_gear as gear
+        import slay_battle_potions as potions
+        rules, ctx, _ = self.open_journey(chosen=[1], completed=[])
+        ctx.slay_config.update(commander_mode=True, commander_id="raynor", enable_potions=True)
+        gear.gear(rules, ctx)["support"][:] = ["combat_1"] * 6
+        token = rules.test_potion_run_token(ctx)
+        self.addCleanup(rules._POTION_BANK_USE_CACHE.pop, token, None)
+        with tempfile.TemporaryDirectory() as directory, patch.object(Path, "home", return_value=Path(directory)), \
+                patch.dict(os.environ, {"USERPROFILE": directory, "OneDrive": "", "OneDriveConsumer": ""}), \
+                patch("slay_hotkey_profiles.default_userdata", return_value=Path(directory) / "redirected"):
+            bank = Path(directory) / "redirected/Banks/SlayTheStarCraftPotions.SC2Bank"
+            bank.parent.mkdir(parents=True)
+
+            def receipt(serial):
+                bank.write_text(f'<Bank><Section name="PotionUses"><Key name="Serialbad"><Value int="{token}"/></Key>'
+                                f'<Key name="Serial{serial}"><Value int="{token}"/></Key></Section></Bank>')
+
+            receipt(87)
+            potions.begin_attempt(rules, ctx, 1, None)
+            slots = gear.gear(rules, ctx)["combat_slots"]
+            self.assertEqual(len(slots), 6)
+            self.assertGreater(slots[0]["serial"], 87)
+            receipt(slots[0]["serial"])
+            battle.prepare(rules, ctx, 1, -1, [], False)
+            self.assertEqual(battle.pending(rules, ctx)["potion_uses"], [slots[0]["serial"]])
+            receipt(slots[1]["serial"])
+            potions.settle_attempt(rules, ctx, 1, None)
+            potions.settle_attempt(rules, ctx, 1, None)
+            self.assertEqual(len(gear.gear(rules, ctx)["support"]), 4)
+            potions.begin_attempt(rules, ctx, 2, None)
+            potions.settle_attempt(rules, ctx, 2, None)
+            self.assertEqual(len(gear.gear(rules, ctx)["support"]), 4)
+
+
 class UnclaimedRewardQueueTest(JourneyCase):
+    async def test_late_scout_and_reroll_surface_without_another_win(self):
+        import slay_checkpoint_cards as cards
+        rules, ctx, _ = self.open_journey(chosen=[1], completed=[])
+        ctx.slay_config.update(commander_mode=True, commander_id="raynor", enable_potions=True)
+        rewards = self.open_rewards(rules, ctx)
+        cards.ledger(rules, ctx)["unscouted"] = {"42": 1}
+        self.assertIsNone(rewards.offer())
+        ctx.locations_info[42] = SimpleNamespace(player=ctx.slot)
+        with patch.object(cards, "standard_technology", return_value=True), \
+                patch.object(cards, "pool", return_value=["Stimpack (Marine)"]):
+            frame = rewards.offer()
+            self.assertEqual(frame["title"], "科技抽取")
+            self.assertTrue(rewards.submit(frame["refresh"]["id"]))
+            again = rewards.offer()
+            self.assertEqual(again["refresh"]["count"], frame["refresh"]["count"] - 1)
+            self.assertNotEqual(again["options"][0]["id"], frame["options"][0]["id"])
+
+
+    async def test_cantina_bonus_is_separate_persistent_and_collectible(self):
+        import slay_adventure_gear as gear
+        import slay_battle_supplies as supplies
+        import slay_raynor_bar as bar
+        rules,ctx,_=self.open_journey(chosen=[1],completed=[1])
+        ctx.slay_config.update(commander_mode=True,commander_id="raynor",enable_potions=True)
+        bag=gear.gear(rules,ctx)['support']
+        bag[:]=['combat_1']*6
+        rewards=self.open_rewards(rules,ctx)
+        frame=rewards.offer(replay=True)
+        initial=list(supplies.offers(rules,ctx,1)['cantina'])
+        import slay_raynor_bounty as bounty
+        bounty.state(rules,ctx)['trust']={str(i):50 for i in range(13)}
+        self.assertEqual(initial,supplies.offers(rules,ctx,1)['cantina'])
+        self.assertTrue(rewards.submit(frame['options'][0]['id']))
+        self.assertEqual(rewards.pending()[1],1)
+        bonus=rewards.offer()
+        self.assertIn("朋友的支援",bonus["title"])
+        self.assertEqual(len(set(r["title"] for r in bonus["options"])),3)
+        rewards=self.open_rewards(rules,ctx)
+        replay=rewards.offer(replay=True)
+        self.assertEqual([r["title"] for r in bonus["options"]],[r["title"] for r in replay["options"]])
+        token=replay["options"][0]["id"]
+        self.assertTrue(rewards.submit(token))
+        self.assertFalse(rewards.submit(token))
+        self.assertEqual(rewards.pending()[1],0)
+        key="commander:cantina:1"
+        chosen=supplies.stored(rules,ctx)[key]
+        self.assertIn(int(chosen.split('_')[1]),bar.DROPS)
+        self.assertFalse(supplies.collect_potion(rules,ctx,key))
+        gear.gear(rules,ctx)['support'].pop()
+        self.assertTrue(supplies.collect_potion(rules,ctx,key))
+        self.assertEqual(gear.gear(rules,ctx)['support'][-1],chosen)
+        self.assertFalse(supplies.collect_potion(rules,ctx,key))
+
     async def test_old_rewards_survive_reopen_and_are_claimed_once(self):
         rules, ctx, _ = self.open_journey(chosen=[1, 2], completed=[1, 2])
         rewards = self.open_rewards(rules, ctx)
@@ -173,7 +262,9 @@ class UnclaimedRewardQueueTest(JourneyCase):
             self.assertEqual(ledger()["claimed"], [1])
             self.assertEqual(sorted(ledger()["history"]), ["1"])
 
-            # Dismissing (as after a claim) keeps the rest quiet but claimable.
+            # Chain the next pick on the same settlement without a second victory.
+            self.assertIsNotNone(rewards.offer())
+            # Explicitly returning to the route keeps the rest claimable.
             rewards.dismiss()
             self.assertIsNone(rewards.offer())
             # A stale token cannot pay the same win twice.

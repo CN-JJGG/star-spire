@@ -119,6 +119,13 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
             raise ValueError("Another battle victory is awaiting confirmation")
         return
 
+    # Freeze confirmed uses before AP synchronization; the Bank may change on reconnect.
+    gear = rules.state(ctx).get("rooms", {}).get("expedition", {}).get("gear", {})
+    if played and gear.get("combat_attempt") == [int(mid), floor if rules.endless_mode(ctx) else None]:
+        rules._POTION_BANK_USE_CACHE.pop(rules.test_potion_run_token(ctx), None)
+        serials = {slot["serial"] for slot in gear.get("combat_slots", [])}
+        row["potion_uses"] = sorted(serials.intersection(rules._potion_bank_uses(ctx)))
+
     attempt = attempt or Attempt()
     with attempt.scope(rules, ctx):
         reserve(rules, ctx, mid, set(row["locations"]) - attempt.locations)

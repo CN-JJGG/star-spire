@@ -14,7 +14,7 @@ def rule_text(effect,rule=None):
         lines.append(lang('High-risk battle: +500 starting minerals and +500 starting vespene gas; your first three buildings complete instantly.',
                           '高危战斗开局额外获得500晶体矿和500高能瓦斯，前三座建筑瞬间建造。'))
     if rule.get('combat_consumable'):lines.append(lang('Use this consumable inside the battle.','在战斗中点击消耗品按钮使用。'))
-    if rule.get('shop_refreshes'):lines.append(lang('Immediately gain merchant refresh charges: +','立即获得本大层商店刷新次数：+')+str(rule['shop_refreshes']))
+    if rule.get('shop_refreshes'):lines.append(lang('Immediately gain merchant refresh charges: +','立即获得当前星区商店刷新次数：+')+str(rule['shop_refreshes']))
     if rule.get('race_override'):lines.append(lang('Next battle race: ','下一关我方种族：')+{'terran':lang('Terran','人类'),'zerg':lang('Zerg','异虫'),'protoss':lang('Protoss','星灵')}[rule['race_override']])
     if rule.get('reveal_route'):lines.append(lang('Reveals the route while fog of war is enabled.','启用战争迷雾时揭示航线。'))
     if rule.get('potion_slots'):lines.append(lang('Supply capacity (maximum 10) +','物资栏位上限（最多10格） +')+str(rule['potion_slots']))

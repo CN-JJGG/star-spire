@@ -463,7 +463,6 @@ bool APRG_MS_RescueGuard(int p, string kind, point at, timer deployment) {
     DataTableSetFixed(true, "APRG_MS_RescueTag_" + IntToString(UnitGetTag(u)), GameGetMissionTime() + c_aprgMSBlackboxCooldown);
     APRG_MS_ApplyUnitState(u, p);
     UnitSetPropertyFixed(u, c_unitPropLife, UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent) * 0.40);
-    UIDisplayMessage(PlayerGroupSingle(p), c_messageAreaSubtitle, StringExternal("APRG/MS/Blackbox"));
     return true;
 }
 

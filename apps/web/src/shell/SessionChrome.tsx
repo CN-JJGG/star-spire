@@ -64,7 +64,7 @@ export function SessionChrome() {
         <JourneyDock
           frame={frame}
           screen={screen}
-          facilityPanel={screen === "facility" ? stukovPanel(match?.[3]) : undefined}
+          facilityPanel={screen === "facility" ? (match?.[3] === "bounty" || match?.[3] === "cantina" ? match[3] : stukovPanel(match?.[3])) : undefined}
           mengskTab={screen === "mengsk" ? latestMengskPage(state)?.tab : undefined}
           onNavigate={(target: string) => {
             if (target === "map") navigate(`/session/${run}/route`);

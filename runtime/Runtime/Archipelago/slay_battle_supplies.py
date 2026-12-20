@@ -166,7 +166,12 @@ def _offers(s,ctx,mid):
         existing.update(items=victory_items(s,ctx,mid),offer_version=version,recruiter=cid,recruit_kind=kind)
         records(s,ctx)['battle_supplies']['offers'][key]=existing
         s._persist_state(ctx)
-    return records(s,ctx)['battle_supplies']['offers'][key]
+    offer=records(s,ctx)['battle_supplies']['offers'][key]
+    if 'cantina' not in offer and __import__('slay_raynor_bounty').enabled(ctx):
+        # Snapshot eligibility with the regular reward, before the player can defer it.
+        offer['cantina']=__import__('slay_raynor_bar').victory_draft(s,ctx,mid)
+        s._persist_state(ctx)
+    return offer
 
 def discard_drop(s,ctx,mid,kind,expected):
     if kind not in ("potion","relic") or not expected:return False
@@ -222,6 +227,8 @@ def claim(s,ctx,mid,name):
                 __import__('slay_overmind').free_tech(s,ctx,'recruit:'+str(mid),name)
         receipt=receive_drops(s,ctx,mid,reward)
         ledger=records(s,ctx)['battle_supplies']
+        draft=reward.get('cantina')
+        if draft:ledger.setdefault('cantina_drafts',{})[str(mid)]=draft
         ledger['claimed'].append(mid)
         ledger.setdefault('history',{})[str(mid)]={'item':name,**receipt}
         return True
@@ -356,7 +363,13 @@ def collect_potion(s,ctx,key,discard=False):
     if str(key) not in stored(s,ctx):return False
     def action():
         rewards=stored(s,ctx);effect=rewards[str(key)]
-        if not discard and not add_gear(s,ctx,POTION+effect,raynor_reward=str(key).startswith("commander:hyperion:")):return False
+        if not discard and str(key).startswith('commander:cantina:'):
+            from slay_adventure_gear import gear
+            from slay_raynor_bounty import enabled
+            bag=gear(s,ctx)['support']
+            if not enabled(ctx) or len(bag)>=6:return False
+            bag.append(effect)
+        elif not discard and not add_gear(s,ctx,POTION+effect,raynor_reward=str(key).startswith("commander:hyperion:")):return False
         from slay_expedition import records
         history=records(s,ctx)['battle_supplies'].setdefault('history',{}).setdefault(str(key),{})
         history['potion_received']=not discard;history['potion_abandoned']=discard

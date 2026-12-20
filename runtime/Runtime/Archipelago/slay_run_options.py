@@ -224,7 +224,7 @@ def setup_controls(manager,add_field,mode,races,length,controls,extras=None):
         register_paint(w,paint)
         field=add_field(lang(en,zh),w,group);content_widgets[key]=w;registry[key]=w
         content_fields.append((field,group,modes));return w
-    all_acts_field,all_acts=check_field('Show all later acts (Fog of War off)','显示后续所有大层（需关闭战争迷雾）')
+    all_acts_field,all_acts=check_field('Show all later acts (Fog of War off)','显示后续所有星区（需关闭战争迷雾）')
     content_widgets['show_future_acts']=all_acts;registry['show_future_acts']=all_acts
     content_fields.append((all_acts_field,'extra',('expedition',)))
     def sync_all_acts(*_):
@@ -233,8 +233,8 @@ def setup_controls(manager,add_field,mode,races,length,controls,extras=None):
         if all_acts.disabled:all_acts.active=False
     if registry.get('fog'):registry['fog'].bind(active=sync_all_acts)
     mode.bind(text=sync_all_acts)
-    numeric('supply_count','Supply nodes per act / route','每大层／航线补给点数量',4,modes=('adventure','endless'))
-    numeric('signal_count','Signal nodes per act / route','每大层／航线情报点数量',4,modes=('adventure','endless'))
+    numeric('supply_count','Supply nodes per act / route','每个星区／航线补给点数量',4,modes=('adventure','endless'))
+    numeric('signal_count','Signal nodes per act / route','每个星区／航线情报点数量',4,modes=('adventure','endless'))
     for key,en,zh in [('enable_potions','Enable consumables','启用消耗品'),('enable_relics','Enable relics','启用遗物'),('unlock_all','All shop items available','全物品解锁'),('developer_mode','Developer shop (all items free)','开发者商店（全物品免费）'),('developer_events_enabled','Developer events (manual trigger)','开发者事件（手动触发）')]:
         section='developer' if key in ('developer_mode','developer_events_enabled') else 'extra'
         field,w=check_field(en,zh,section);w.active=key in ('enable_potions','enable_relics');content_widgets[key]=w;registry[key]=w
@@ -560,7 +560,7 @@ def open_extra_supply(manager):
     pop.bind(on_dismiss=lambda *_:setattr(manager,'slay_extra_supply_popup',None));pop.open()
 
 def disabled_items(s,ctx):
-    values=list(s.state(ctx).get('rooms',{}).get('disabled_items',[]))
+    values=[item for item in s.state(ctx).get('rooms',{}).get('disabled_items',[]) if not item.startswith('relic::')]
     from slay_commanders import definition,forbidden_items
     if definition(ctx):
         from slay_commanders import mercenary_contracts
@@ -572,6 +572,7 @@ def disabled_items(s,ctx):
     return list(dict.fromkeys(values))
 
 def toggle_disabled(s,ctx,name):
+    if name.startswith("relic::"):return False
     from slay_expedition import transaction
     def action():
         values=s.state(ctx).setdefault('rooms',{}).setdefault('disabled_items',[])

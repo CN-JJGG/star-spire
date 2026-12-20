@@ -1,3 +1,4 @@
+import { ContactPortrait } from "../../ui/ContactPortrait";
 import { highlightDescription } from "../../ui/textHighlights";
 import { useRef, type ReactNode } from "react";
 import { AssetImage } from "../../ui/AssetImage";
@@ -14,19 +15,11 @@ import {
   SectionHeader,
   Stack,
   Stat,
-  Tabs,
+
 } from "../../ui/commander";
 import type { BountyBoard, BountyRow, RaynorProps } from "./types";
 import "./raynor.css";
-
-/**
- * Facility.cs:239-374 —— 雷诺：两枚页签（佣兵事务所 / 悬赏栏）。
- *
- * 设计意图：这一屏是一块**雇佣兵合同板**。第一眼看到的是右侧的雷诺全身立绘和左侧钉着的合同；
- * 视觉重心在合同本身（火漆印难度、星级绶带、虚线以下的条款与金额）；信息分三层——
- * 页签与简报（现在能做什么）→ 合同 / 货架（逐条的决定）→ 记录（已经发生了什么）。
- * 交互控件全部来自 ui/commander；本文件只写合同卡这类展示件，颜色在 raynor.css 里取令牌。
- */
+import { Cantina, type Market } from "./Cantina";
 
 const MINERAL = "theme/Blizzard/Factions/icon_minerals.png";
 
@@ -79,6 +72,7 @@ function ActiveContract({ row, running, onCancel }: { row: BountyRow; running: b
           <Seal tier={tier} />
         </span>
       </div>
+      {row.contact && <div className="ry-client"><span className="ry-contact-label">{row.portrait && <ContactPortrait avatar id={row.portrait}/>}{row.contact}</span><Chip tone="ok">好感度 +{row.trust}</Chip></div>}
       <div className="ry-contract-title">{row.title}</div>
       <p className="ry-contract-desc">{highlightDescription(row.description)}</p>
       <div className="ry-terms">
@@ -120,6 +114,7 @@ function Contract({
         <Stars tier={tier} />
         <Seal tier={tier} />
       </div>
+      {row.contact && <div className="ry-client"><span className="ry-contact-label">{row.portrait && <ContactPortrait avatar id={row.portrait}/>}{row.contact}</span><Chip tone="ok">好感度 +{row.trust}</Chip></div>}
       <div className="ry-contract-title">{row.title}</div>
       <p className="ry-contract-desc">{highlightDescription(row.description)}</p>
       <div className="ry-terms">
@@ -253,37 +248,24 @@ function BoardView({ bounty, running, send }: { bounty: BountyBoard; running: bo
   );
 }
 
-export function RaynorFacility({ frame, running, send, tabs, onTabs }: RaynorProps) {
-  /** Facility.cs:239 raynorBountyTab —— 状态在设施屏上（BridgeWindow 的实例字段），进出设施不重置 */
-  const bountyTab = tabs.bounty;
-  // facility.py:112-114 —— bounty 键一定在，抓取失败时值是 null（那是「后端取不到」，不是「缺字段」）
+export function RaynorFacility({ frame, running, send, panel }: RaynorProps & {panel?:string}) {
+  const bountyTab = panel === "bounty";
   const bounty = frame.bounty as BountyBoard | null;
   const activeCount = bounty?.active.length ?? 0;
   const maxActive = bounty?.maxActive ?? 2;
   const scroll = useRef<HTMLDivElement>(null);
-  const select = (next: boolean) => {
-    onTabs({ ...tabs, bounty: next });
-    // Facility.cs:254 —— 换页签后回到顶部
-    scroll.current?.scrollTo({ top: 0 });
-  };
   const buy = (token: string) => send({ action: "facility_buy", token });
   const readyPermissions = frame.permissions.filter((row) => row.eligible).length;
   const readyOffers = frame.offers.filter((row) => row.eligible).length;
   const showBoard = bountyTab && bounty !== null;
+  if (panel === "cantina") return <Cantina data={(frame as typeof frame & { cantina?:Market }).cantina} buy={buy} running={!!running}/>;
+  if (bountyTab && !bounty) return <EmptyState text="悬赏数据暂不可用" />;
 
   return (
     <div className="ry-stage">
       <div className="ry-main">
         <div className="ry-head">
-          <Tabs
-            ariaLabel="雷诺设施"
-            value={bountyTab ? "bounty" : "office"}
-            onChange={(key) => select(key === "bounty")}
-            items={[
-              { key: "office", label: "佣兵事务所" },
-              { key: "bounty", label: "悬赏栏 (" + activeCount + "/" + maxActive + ")" },
-            ]}
-          />
+          <SectionHeader title={bountyTab ? "游骑兵委托中心" : "人类佣兵"} sub={bountyTab ? "每颗星获得 2 点好感度。酒吧指定委托额外 +2。" : "签订部署合同，研发专属科技"} />
         </div>
         <div className="ry-scroll" ref={scroll}>
           {/* key 让两枚页签各自重新挂载：分块进场在切换时重播 */}

@@ -1,0 +1,338 @@
+// Manifest and recruitment roster are generated from slay_raynor_bar.
+bool RyDeploy(int p, int k, point at);
+void RySetup();
+void RyEscort(int p,point at,int mask);
+void RyResearch(int p,int mask);
+bool ryDeployed;
+void RyLearn(int p,string key) {
+    if (CatalogEntryIsValid(c_gameCatalogUpgrade,key) && TechTreeUpgradeCount(p,key,c_techCountCompleteOnly)==0) {
+        TechTreeUpgradeAddLevel(p,key,1);
+    }
+}
+int ryPanel;
+int ryToggle;
+bool ryOpen;
+int ryPlayer;
+int[7] ryButton;
+int[7] ryMinerals;
+int[7] ryGas;
+int[7] ryQty;
+int[7] ryDelay;
+fixed[7] ryReady;
+string[7] ryUnit;
+text[7] ryTitle;
+fixed ryNext;
+fixed ryRegen;
+fixed ryEnergy;
+
+bool RyHas(int mask) {
+    return (DataTableGetInt(true,"RyTech") & mask) != 0;
+}
+
+void RySync(int p, string origin, string destination) {
+    int i;
+    string key;
+    for (i=1;i<=5;i+=1) {
+        key="AP_"+destination+"Level"+IntToString(i);
+        if (CatalogEntryIsValid(c_gameCatalogUpgrade,key) &&
+            TechTreeUpgradeCount(p,"AP_Terran"+origin+"Level"+IntToString(i),c_techCountCompleteOnly)>0 &&
+            TechTreeUpgradeCount(p,key,c_techCountCompleteOnly)==0) {
+            TechTreeUpgradeAddLevel(p,key,1);
+        }
+    }
+}
+
+void RyShare(int p, string link) {
+    if (link=="AP_StalkerShakuras") { RyLearn(p,"AP_BlinkTech"); }
+    if (link=="AP_ImmortalAiur") { RyLearn(p,"AP_ImmortalBarrier"); }
+    if (link=="AP_Zergling") { RyLearn(p,"AP_HotSMetabolicBoost"); }
+    if (link=="AP_Hydralisk") { RyLearn(p,"AP_HotSGroovedSpines"); }
+    if (link=="AP_ZealotAiur" || link=="AP_DarkTemplarShakuras" || link=="AP_StalkerShakuras" || link=="AP_ImmortalAiur" || link=="AP_Colossus") {
+        if (link=="AP_ZealotAiur" || link=="AP_DarkTemplarShakuras") {
+            RySync(p,"InfantryWeapons","ProtossGroundWeapons");
+            RySync(p,"InfantryArmors","ProtossGroundArmors");
+            RySync(p,"InfantryArmors","ProtossShields");
+        } else {
+            RySync(p,"VehicleWeapons","ProtossGroundWeapons");
+            RySync(p,"VehicleArmors","ProtossGroundArmors");
+            RySync(p,"VehicleArmors","ProtossShields");
+        }
+    } else if (link=="AP_CarrierAiur" || link=="AP_VoidRayShakuras" || link=="AP_PhoenixAiur") {
+        RySync(p,"ShipWeapons","ProtossAirWeapons");
+        RySync(p,"ShipArmors","ProtossAirArmors");
+        RySync(p,"ShipArmors","ProtossShields");
+    } else if (link=="AP_Corruptor" || link=="AP_Mutalisk") {
+        RySync(p,"ShipWeapons","ZergFlyerWeapons");
+        RySync(p,"ShipArmors","ZergFlyerArmors");
+    } else if (link=="AP_Ultralisk") {
+        RySync(p,"VehicleWeapons","ZergMeleeWeapons");
+        RySync(p,"VehicleArmors","ZergGroundArmors");
+    } else if (link=="AP_Roach" || link=="AP_Hydralisk" || link=="AP_Zergling" || link=="AP_Baneling" || link=="AP_Queen") {
+        RySync(p,"InfantryWeapons","ZergMeleeWeapons");
+        RySync(p,"InfantryWeapons","ZergMissileWeapons");
+        RySync(p,"InfantryArmors","ZergGroundArmors");
+    }
+}
+
+// Arrival actors briefly stun units. Dispatch them as soon as the capsule opens.
+unitgroup ryLanding;
+void RyLaunch(int p) {
+    int i;
+    unit u;
+    unit target;
+    unit ground;
+    unit air;
+    unitgroup structures;
+    bool checkedAir=false;
+    bool checkedGround=false;
+    bool flying;
+    if (ryLanding==null) { return; }
+    for (i=UnitGroupCount(ryLanding,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(ryLanding,i);
+        if (!UnitIsAlive(u)) { UnitGroupRemove(ryLanding,u); continue; }
+        if (UnitHasBehavior(u,"SpireTerranArrival") || UnitHasBehavior(u,"SpireProtossArrival") ||
+                UnitHasBehavior(u,"SpireZergArrival") || UnitHasBehavior(u,"AP_MercAirDrop") ||
+                UnitHasBehavior(u,"AP_MercAirDropB") || UnitHasBehavior(u,"AP_MercAirDropC")) { continue; }
+        if (structures==null) { structures=APRG_EnemyTargetableStructures(p); }
+        flying=UnitTestPlane(u,c_planeAir);
+        if (flying) { target=air; }
+        else { target=ground; }
+        if ((flying && !checkedAir) || (!flying && !checkedGround)) {
+            target=APRG_NearestPathableEnemyStructureFromGroup(u,p,structures);
+            if (target==null) { target=APRG_NearestEligibleEnemyMobileUnit(UnitGetPosition(u),p); }
+            if (flying) { air=target; checkedAir=true; }
+            else { ground=target; checkedGround=true; }
+        }
+        if (target!=null && APRG_OrderAttackMove(u,UnitGetPosition(target))) { UnitGroupRemove(ryLanding,u); }
+    }
+}
+
+bool RyDrop(int p, string link, int n, point at, bool support, bool escort) {
+    unitgroup group;
+    unit u;
+    int i;
+    fixed hp;
+    fixed bonus=0.0;
+    if (at==null || !RegionContainsPoint(RegionPlayableMap(),at) || !CatalogEntryIsValid(c_gameCatalogUnit,link)) { return false; }
+    if (support) {
+        if (RyHas(2)) { n+=n/4; }
+        bonus=IntToFixed(MaxI(0,DataTableGetInt(true,"RyAct")-1))*0.15;
+        if (RyHas(1)) { bonus+=0.2; }
+    }
+    group=UnitCreate(n,link,0,p,at,270.0);
+    if (UnitGroupCount(group,c_unitCountAlive)==0) { return false; }
+    RyShare(p,link);
+    if (support && !escort) {
+        APRG_MakeGroupUncommandable(group);
+        UnitGroupAddUnitGroup(g_aprgAlliedSupport,group);
+        if (ryLanding==null) { ryLanding=UnitGroupEmpty(); }
+        UnitGroupAddUnitGroup(ryLanding,group);
+    }
+    for (i=UnitGroupCount(group,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(group,i);
+        if (support) {
+            if (escort) { UnitSetState(u,c_unitStateUsingSupply,false); }
+            APRG_BeginSummonArrival(u,(i-1)%6==0);
+            if (bonus>0.0) {
+                hp=UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent)*(1.0+bonus);
+                UnitSetPropertyFixed(u,c_unitPropLifeMax,hp);
+                UnitSetPropertyFixed(u,c_unitPropLife,hp);
+            }
+            if (DataTableGetInt(true,"RyAct")>=2) { UnitBehaviorAdd(u,"SpireRyScale",u,DataTableGetInt(true,"RyAct")-1); }
+        } else if (RyHas(16)) { UnitBehaviorAdd(u,"SpireRyAllies",u,1); }
+    }
+    return true;
+}
+
+bool RyBuff(int p,int kind,bool initial) {
+    unitgroup team=UnitGroup(null,p,RegionEntireMap(),UnitFilterStr("-;Dead,Structure,Missile,Hidden,Invulnerable"),0);
+    unit u;
+    int i;
+    bool ok=false;
+    for (i=UnitGroupCount(team,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(team,i);
+        if (kind==2908 && UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0) {
+            if (initial) { UnitBehaviorAdd(u,"SpireRyEnergy",u,1); }
+            UnitSetPropertyFixed(u,c_unitPropEnergy,UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent));
+            ok=true;
+        } else if (kind==2909) {
+            UnitBehaviorAdd(u,"SpireRyStim",u,1);
+            ok=true;
+        } else if (kind==2918 && UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeBiological)) {
+            if (!UnitHasBehavior(u,"SpireRyHeal")) { UnitBehaviorAdd(u,"SpireRyHeal",u,1); }
+            UnitSetPropertyFixed(u,c_unitPropLife,UnitGetPropertyFixed(u,c_unitPropLife,c_unitPropCurrent)+0.05*UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent));
+            ok=true;
+        }
+    }
+    return ok;
+}
+
+bool RyUse(int p,int kind,point at) {
+    bool ok;
+    if (kind!=2908 && kind!=2909 && kind!=2918) { return RyDeploy(p,kind,at); }
+    ok=RyBuff(p,kind,true);
+    if (ok && kind==2908) { ryEnergy=GameGetMissionTime()+30.0; }
+    if (ok && kind==2918) { ryRegen=GameGetMissionTime()+30.0; }
+    return ok;
+}
+
+bool RyReject(int p,string reason) {
+    UIDisplayMessage(PlayerGroupSingle(p),c_messageAreaError,StringExternal("Slay/Tactical/"+reason));
+    return false;
+}
+
+bool RyRecruit(int p,int i) {
+    unit home=APRG_FindPlayerHomeStructure(p);
+    fixed needed;
+    if (i<0 || i>=7 || ryButton[i]==0) { return false; }
+    if (home==null || !UnitIsAlive(home)) { return RyReject(p,"Home"); }
+    if (ryReady[i]>GameGetMissionTime()) { return RyReject(p,"Cooldown"); }
+    needed=UnitTypeGetProperty(ryUnit[i],c_unitPropSuppliesUsed)*IntToFixed(ryQty[i]);
+    if (PlayerGetPropertyInt(p,c_playerPropMinerals)<ryMinerals[i]) { return RyReject(p,"Minerals"); }
+    if (PlayerGetPropertyInt(p,c_playerPropVespene)<ryGas[i]) { return RyReject(p,"Gas"); }
+    if (PlayerGetPropertyFixed(p,c_playerPropSuppliesUsed)+needed>MinF(PlayerGetPropertyFixed(p,c_playerPropSuppliesMade),PlayerGetPropertyFixed(p,c_playerPropSuppliesLimit))) { return RyReject(p,"Supply"); }
+    if (!RyDrop(p,ryUnit[i],ryQty[i],UnitGetPosition(home),false,false)) { return RyReject(p,"InvalidTarget"); }
+    PlayerModifyPropertyInt(p,c_playerPropMinerals,c_playerPropOperAdd,-ryMinerals[i]);
+    PlayerModifyPropertyInt(p,c_playerPropVespene,c_playerPropOperAdd,-ryGas[i]);
+    ryReady[i]=GameGetMissionTime()+IntToFixed(ryDelay[i]);
+    return true;
+}
+
+bool RyClick(bool testConds,bool runActions) {
+    int i;
+    if (!runActions || EventPlayer()!=ryPlayer) { return true; }
+    if (EventDialogControl()==ryToggle) {
+        ryOpen=!ryOpen;
+        DialogSetVisible(ryPanel,PlayerGroupSingle(ryPlayer),ryOpen);
+    } else {
+        for (i=0;i<7;i+=1) {
+            if (ryButton[i]!=0 && EventDialogControl()==ryButton[i] ) {
+                RyRecruit(ryPlayer,i);
+            }
+        }
+    }
+    return true;
+}
+
+int RyMakeButton(int dialog,int w,int y,text label) {
+    playergroup players=PlayerGroupSingle(ryPlayer);
+    int b=DialogControlCreate(dialog,c_triggerControlTypeButton);
+    DialogControlSetSize(b,players,w,40);
+    DialogControlSetPosition(b,players,c_anchorTopLeft,0,y);
+    DialogControlSetPropertyAsText(b,c_triggerControlPropertyText,players,label);
+    TriggerAddEventDialogControl(TriggerCreate("RyClick"),ryPlayer,b,c_triggerControlEventTypeClick);
+    return b;
+}
+
+int ryRows;
+void RyRegister(int i,string link,int n,int minerals,int gas,int delay) {
+    if ((DataTableGetInt(true,"RyAllies") & (1<<i))==0) { return; }
+    if (RyHas(4)) { delay=delay*3/4; }
+    if (RyHas(8)) { minerals=minerals*85/100; gas=gas*85/100; }
+    ryUnit[i]=link;
+    ryQty[i]=n;
+    ryDelay[i]=delay;
+    ryMinerals[i]=minerals;
+    ryGas[i]=gas;
+    ryTitle[i]=StringExternal("Unit/Name/"+link)+StringToText(" ×"+IntToString(n)+"   "+IntToString(minerals))+StringExternal("Slay/Tactical/MineralCost")+StringToText(" "+IntToString(gas))+StringExternal("Slay/Tactical/GasCost");
+    ryButton[i]=RyMakeButton(ryPanel,360,ryRows*42,ryTitle[i]);
+    ryRows+=1;
+}
+
+fixed ryPulse;
+fixed ryPayday = 60.0;
+void RyPledge(int p, fixed now, int mask) {
+    int id=0;
+    unitgroup team;
+    unit u;
+    int i;
+    fixed heal;
+    string buff;
+    if (mask<=0 || mask>4096 || now<ryPulse) { return; }
+    ryPulse=now+2.0;
+    while (mask>1) { mask=mask/2; id+=1; }
+    if ((id==6 || id==7) && now>=ryPayday) {
+        ryPayday=now+60.0;
+        PlayerModifyPropertyInt(p,c_playerPropMinerals,c_playerPropOperAdd,120*(id-5));
+        PlayerModifyPropertyInt(p,c_playerPropVespene,c_playerPropOperAdd,60*(id-5));
+    }
+    buff="SpireRyPledge"+IntToString(id);
+    team=UnitGroup(null,p,RegionEntireMap(),UnitFilterStr("-;Dead,Structure,Missile,Hidden,Invulnerable"),0);
+    for (i=UnitGroupCount(team,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(team,i);
+        if (UnitHasBehavior(u,buff)) { UnitBehaviorSetDurationRemaining(u,buff,6.0); }
+        else { UnitBehaviorAdd(u,buff,u,1); }
+        heal=0.0;
+        if (id==1 && UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeMechanical)) { heal=0.04; }
+        if (id==5) { heal=0.03; }
+        if (id==12) { heal=0.02; }
+        if (heal>0.0 && UnitGetPropertyFixed(u,c_unitPropLife,c_unitPropCurrent)<UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent)) {
+            UnitSetPropertyFixed(u,c_unitPropLife,UnitGetPropertyFixed(u,c_unitPropLife,c_unitPropCurrent)+heal*UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent));
+        }
+        if (id==2 && UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0) {
+            UnitSetPropertyFixed(u,c_unitPropEnergy,UnitGetPropertyFixed(u,c_unitPropEnergy,c_unitPropCurrent)+5.0);
+        }
+    }
+}
+
+trigger ryCall;
+fixed ryCalledUntil;
+bool RyCallEscort(bool testConds,bool runActions) {
+    unit base=EventUnit();
+    int p=UnitGetOwner(base);
+    int mask=DataTableGetInt(true,"RyPledges");
+    point at=EventUnitTargetPoint();
+    if (!runActions || p!=APRG_GetPrimaryPlayer() || mask==0 || GameGetMissionTime()<ryCalledUntil) { return true; }
+    if (at==null || DistanceBetweenPoints(at,UnitGetPosition(base))<3.0) {
+        at=PointWithOffsetPolar(UnitGetPosition(base),5.0,270.0);
+        if (!RegionContainsPoint(RegionPlayableMap(),at)) { at=UnitGetPosition(base); }
+    }
+    ryCalledUntil=GameGetMissionTime()+59.9375;
+    RyEscort(p,at,mask);
+    return true;
+}
+
+void RyTick(int p,fixed now) {
+    int i;
+    int d;
+    int toggle;
+    unit base;
+    text label;
+    RyLaunch(p);
+    if (now<ryNext || DataTableGetInt(true,"RyAct")==0) { return; }
+    ryNext=now+1.0;
+    if (!ryDeployed && now>=10.0) {
+        base=APRG_FindPlayerHomeStructure(p);
+        if (base!=null && UnitIsAlive(base)) {
+            ryDeployed=true;
+            RyResearch(p,DataTableGetInt(true,"RyResearch"));
+            if (DataTableGetInt(true,"RyPledges")>0) {
+                ryCall=TriggerCreate("RyCallEscort");
+                TriggerAddEventUnitAbility(ryCall,null,AbilityCommand("SpireRyEscort",0),c_unitAbilStageComplete,false);
+                RyLearn(p,"SpireRyEscortReady");
+            }
+        }
+    }
+    RyPledge(p,now,DataTableGetInt(true,"RyPledges"));
+    if (now<ryRegen) { RyBuff(p,2918,false); }
+    if (now<ryEnergy) { RyBuff(p,2908,false); }
+    if (ryPanel==0 && DataTableGetInt(true,"RyAllies")>0) {
+        ryPlayer=p;
+        toggle=DialogCreate(130,42,c_anchorBottomLeft,404,238,false);
+        DialogSetTransparency(toggle,0.0);
+        ryToggle=RyMakeButton(toggle,130,0,StringExternal("Slay/Tactical/Recruit"));
+        DialogSetVisible(toggle,PlayerGroupSingle(p),true);
+        ryPanel=DialogCreate(364,300,c_anchorBottomLeft,404,282,false);
+        DialogSetTransparency(ryPanel,0.0);
+        RySetup();
+        DialogSetVisible(ryPanel,PlayerGroupSingle(p),false);
+    }
+    if (!ryOpen) { return; }
+    for (i=0;i<7;i+=1) {
+        if (ryButton[i]==0) { continue; }
+        label=ryTitle[i];
+        d=FixedToInt(ryReady[i]-now+0.99);
+        if (d>0) { label=label+StringToText("  "+IntToString(d))+StringExternal("Slay/Tactical/Seconds"); }
+        DialogControlSetPropertyAsText(ryButton[i],c_triggerControlPropertyText,PlayerGroupSingle(p),label);
+    }
+}

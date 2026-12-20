@@ -32,7 +32,7 @@ def _entry_races(row):
 
 
 def retired_slot_relic(effect):
-    return effect in {'initial_consumable_case','military_warehouse'} or bool(gear_catalog()['relic'].get(effect,{}).get('mechanics',{}).get('potion_slots'))
+    return effect in {'horde_mode','initial_consumable_case','military_warehouse'} or bool(gear_catalog()['relic'].get(effect,{}).get('mechanics',{}).get('potion_slots'))
 
 
 def gear_race_allowed(ctx,name):
@@ -89,7 +89,7 @@ def available_catalog(ctx,kind,include_initial=False,include_legendary=False,ign
     result=_available_catalog(kind,include_initial or config.get('game_mode') in ('adventure','endless'),include_legendary,False,
         tuple(selected_shop_races(ctx)),bool(config.get('fog_of_war',False)),__import__('slay_expedition').shop_refresh_enabled(ctx),include_units)
     active_cid=config.get('commander_id') if config.get('commander_mode') else None
-    eligible={effect:row for effect,row in result.items() if effect not in ("military_warehouse","initial_consumable_case") and gear_race_allowed(ctx,prefix+effect)
+    eligible={effect:row for effect,row in result.items() if not row.get("cantina") and effect not in ("military_warehouse","initial_consumable_case") and gear_race_allowed(ctx,prefix+effect)
             and (prefix!=RELIC or random_relic_allowed(effect))
             and (not row.get('commanders') or (active_cid and active_cid in row.get('commanders')))}
     if kind=='potion':eligible.pop('combat_5',None)
@@ -158,6 +158,14 @@ def gear(s,ctx):
         data=records(s,ctx)['gear']
     retired={effect for effect in data.get('relics',()) if retired_slot_relic(effect)}
     if retired:
+        if 'horde_mode' in retired:
+            contributed = ownership.pop('horde_mode', ['horde_mode'])
+            mutations = s.state(ctx).get('permanent_mutations', [])
+            if 'horde_mode' in contributed and 'horde_mode' in mutations:
+                mutations.remove('horde_mode')
+            for mission in rec.get('gear_missions', {}).values():
+                if 'sources' in mission:
+                    mission['sources'] = [r for r in mission['sources'] if r.get('name') != RELIC+'horde_mode']
         if 'extra_material_slots' not in data:
             data['extra_material_slots']=max(0,int(data.get('capacity',5))-material_capacity(data))
         data['relics']=[effect for effect in data['relics'] if effect not in retired]
@@ -354,7 +362,7 @@ def description(s,name):
     prefix,effect=split(name);entry=catalog_entry(name)
     effect_text=effect_description(s,name)
     rule='' if entry.get('initial_only') else lang('Consume on the route: applies to the next compatible battle only.','在航线中使用：仅在下一场兼容的战斗中生效。') if prefix==POTION else lang('Permanent blessing for the remainder of this run.','获得后，在本次旅程中永久生效。')
-    if entry.get('mechanics',{}).get('shop_refreshes'):rule=lang('Use immediately. Charges expire when this act is completed.','使用后立即生效，完成本大层时刷新次数清零。')
+    if entry.get('mechanics',{}).get('shop_refreshes'):rule=lang('Use immediately. Charges expire when this act is completed.','使用后立即生效，完成当前星区时刷新次数清零。')
     metadata=[quality_line(s,name)]
     if entry.get('relic_races'):
         names={'terran':lang('Terran','人类'),'zerg':lang('Zerg','异虫'),'protoss':lang('Protoss','星灵')}

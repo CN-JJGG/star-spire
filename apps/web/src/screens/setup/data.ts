@@ -64,7 +64,7 @@ export const COMING_SOON_LABEL = "开发中，敬请期待";
 export const isChainUnlocked = (id: string, cleared: readonly string[] = []) => {
   if (!(CHAIN_ORDER as readonly string[]).includes(id)) return true;
   const need = UNLOCK_REQUIRES[id];
-  return !need || cleared.includes(need);
+  return !need || cleared.includes(need) || cleared.includes("unlocked:" + id);
 };
 
 /** 主线解锁链上锁着的指挥官（凯瑞甘 / 阿塔尼斯 / 蒙斯克）。 */

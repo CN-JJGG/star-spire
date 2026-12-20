@@ -186,7 +186,7 @@ DEFERRED_EFFECTS: list[str] = ["shrinkage", "enemy_spear_of_adun"]
 
 
 
-LIMITED_BANK_MISSION_EXCLUSIONS = {"Devil's Playground", "Cutthroat"}
+from slay_coop_mutators import has_resource_goal
 
 
 
@@ -3141,7 +3141,7 @@ def _effect_exclusions_for_mission(mission: dict[str, Any]) -> tuple[set[str], s
 
     forbidden_mutators = (
 
-        {"limited_bank"} if str(mission.get("short_name") or mission.get("name", "")).split(" (", 1)[0].strip() in LIMITED_BANK_MISSION_EXCLUSIONS else set()
+        {"limited_bank"} if has_resource_goal(mission, mission.get("mission_id", mission.get("id"))) else set()
 
     )
 

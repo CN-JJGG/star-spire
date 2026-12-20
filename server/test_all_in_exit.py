@@ -28,6 +28,21 @@ class AllInExitTest(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(bot._report_mission_victory.await_count, int(accepted))
 
 
+    async def test_receipt_retries_before_settlement(self):
+        from unittest.mock import patch
+        ctx = NS(slay_settle_victory=AsyncMock())
+        bot = NS(ctx=ctx, mission_id=29, slay_floor_token=1, mission_completed=False,
+                 slay_checkpoint_attempt=NS(locations={10, 11}), _victory_location_ids=lambda: [12])
+        with patch("slay_checkpoint_attempt.prepare", side_effect=[OSError("busy"), None]) as save, \
+             patch("slay_checkpoint_attempt.is_goal", return_value=False), \
+             patch("asyncio.sleep", new_callable=AsyncMock), \
+             patch("worlds.sc2.client.sc2_logger.exception"):
+            await ArchipelagoBot._report_mission_victory(bot)
+        self.assertTrue(bot.mission_completed)
+        self.assertEqual(save.call_count, 2)
+        self.assertEqual(save.call_args_list[0], save.call_args_list[1])
+        ctx.slay_settle_victory.assert_awaited_once()
+
     def test_no_leave_to_victory_trigger(self):
         from pathlib import Path
         import re

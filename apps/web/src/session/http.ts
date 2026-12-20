@@ -128,6 +128,7 @@ export const api = {
   createJourney: (request: unknown) => post<{ id: string }>("/api/journeys", request),
 
   /** 指挥官解锁进度：clears = 各主线指挥官通关一周目的次数，unlocked = 已解锁的主线指挥官。 */
+  unlockMain: (code: string) => post<{ unlocked: string[] }>("/api/progression/unlock", { code }),
   progression: (signal?: AbortSignal) =>
     get<{ clears: Record<string, number>; cleared: string[]; unlocked: string[] }>("/api/progression", signal),
 

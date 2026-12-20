@@ -15,6 +15,37 @@ from worlds._sc2common.bot.protocol import ConnectionAlreadyClosed
 
 
 class NativePauseTest(unittest.IsolatedAsyncioTestCase):
+    async def test_final_frame_before_target_and_reload_cache(self):
+        from worlds.sc2.client import CONTROLLER_HEALTH
+        bridge = SimpleNamespace(player_id=1, slay_checkpoint_attempt=object())
+        client = SimpleNamespace(_status=Status.in_game, slay_active_ai=bridge)
+        owner = SimpleNamespace(_process=SimpleNamespace(poll=lambda: None))
+        calls = []
+        observations = iter([(45, 1), (46, 127), (2, 1)])
+
+        async def execute(**request):
+            if "game_info" in request:
+                calls.append(1)
+                info = pb.Response(game_info=pb.ResponseGameInfo(map_name="fixture"))
+                info.game_info.start_raw.SetInParent()
+                return info
+            response = pb.Response(observation=pb.ResponseObservation())
+            frame = response.observation.observation
+            frame.game_loop, bits = next(observations)
+            frame.raw_data.units.add(owner=1, health_max=CONTROLLER_HEALTH, health=CONTROLLER_HEALTH-bits)
+            return response
+
+        client._execute = execute
+        _, info, _ = await transition.read_frame(client, owner, 45, 40)
+        state, reused, reset = await transition.read_frame(client, owner, 53, 45)
+        self.assertIs(reused, info)
+        self.assertFalse(reset)
+        self.assertEqual(state.observation.observation.game_loop, 46)
+        _, fresh, reset = await transition.read_frame(client, owner, 54, 46)
+        self.assertTrue(reset)
+        self.assertIsNot(info, fresh)
+        self.assertEqual(len(calls), 2)
+
     async def test_paused_match_stays_connected_past_transition_timeout(self):
         elapsed = 0
 

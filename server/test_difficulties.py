@@ -55,6 +55,27 @@ class DifficultyTransferTest(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.client.close)
         await self.client.start_server()
 
+    async def test_retired_nova_switch_does_not_block_other_presets(self):
+        legacy = {**PRESET, "Data": {**PRESET["Data"], "developer_nova_campaign": True}}
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        original = json.dumps({"items": [legacy]}).encode()
+        self.path.write_bytes(original)
+        response = await self.client.get(CONFIG)
+        self.assertEqual(await response.json(), {"items": [PRESET]})
+        self.assertEqual(self.path.read_bytes(), original)
+        draft = await self.resolve_preset(legacy["Mode"], legacy["Index"], legacy["Data"])
+        self.assertEqual(draft["data"], PRESET["Data"])
+        other = {**PRESET, "Name": "新预设"}
+        response = await self.client.put(SAVE, json=other)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(self.path.read_bytes())["items"], [PRESET, other])
+        legacy["Data"].update(developer_nova_campaign=False, starting_credits=910)
+        response = await self.client.post(IMPORT + "?overwrite=true", json=difficulties.document([legacy]))
+        self.assertEqual(response.status, 200)
+        items = (await (await self.client.get(EXPORT)).json())["items"]
+        self.assertEqual(items[0]["Data"], {**PRESET["Data"], "starting_credits": 910})
+        self.assertEqual(items[1], other)
+
     async def test_download_reimports_and_is_idempotent(self):
         response = await self.client.put(CONFIG, json={"items": [PRESET]})
         self.assertEqual(response.status, 200)

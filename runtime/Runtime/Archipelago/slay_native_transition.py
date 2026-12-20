@@ -15,7 +15,7 @@ from worlds._sc2common.bot.protocol import ConnectionAlreadyClosed, ProtocolErro
 
 LOG = logging.getLogger("Starcraft2")
 TEMPORARY = ("A game has not been started yet", "Not in a game", "Game is loading")
-FRAME_RESPONSE_TIMEOUT = 4
+FRAME_RESPONSE_TIMEOUT = 16
 TRANSITION_RESPONSE_TIMEOUT = 35
 OMEN_TYPES = {
     "AP_BM_OmenLeviathanV2": "Nemesis Enforcer",
@@ -140,6 +140,17 @@ async def reconnect(client, owner):
     client._ws = owner._ws = socket
 
 
+def _objective_finished(bridge, frame):
+    # The simulation can stop advancing during the last cinematic. Wake the
+    # regular handler for validation, never infer victory from a disconnect.
+    if getattr(bridge, "slay_checkpoint_attempt", None) is None:
+        return False
+    from worlds.sc2.client import CONTROLLER_HEALTH
+    return any(u.owner == bridge.player_id and u.health_max == CONTROLLER_HEALTH
+               and 0 < u.health <= CONTROLLER_HEALTH and int(CONTROLLER_HEALTH - u.health) & 3 == 3
+               for u in frame.raw_data.units)
+
+
 async def read_frame(client, owner, target_loop, previous_loop, omen_trace=None):
     """Retry only read operations. A loading response is not a completed match."""
     deadline = time.monotonic() + TRANSITION_RESPONSE_TIMEOUT
@@ -166,15 +177,25 @@ async def read_frame(client, owner, target_loop, previous_loop, omen_trace=None)
                 return state, None, False
             frame = state.observation.observation
             if client._status == Status.in_game and frame.HasField("raw_data"):
-                if target_loop is not None and previous_loop <= frame.game_loop < target_loop and not state.observation.chat:
+                bridge = getattr(client, "slay_active_ai", None)
+                if target_loop is not None and previous_loop <= frame.game_loop < target_loop and not state.observation.chat and not _objective_finished(bridge, frame):
                     # The F10 menu can pause simulation while the API keeps returning valid frames.
                     deadline = time.monotonic() + TRANSITION_RESPONSE_TIMEOUT
                     await asyncio.sleep(0.08)
                     continue
+                # The AP bridge never queries dynamic pathing. Reuse GameInfo only
+                # within a continuous timeline, never after a load or reconnect.
+                continuous = not recovery_started and frame.game_loop >= previous_loop
+                if continuous and getattr(bridge, "slay_checkpoint_attempt", None) is not None:
+                    cached = getattr(bridge, "_slay_frame_info", None)
+                    if cached is not None:
+                        return state, cached, False
                 info = await client._execute(
                     game_info=pb.RequestGameInfo(), _response_timeout=FRAME_RESPONSE_TIMEOUT
                 )
                 if info.game_info.HasField("start_raw"):
+                    if getattr(bridge, "slay_checkpoint_attempt", None) is not None:
+                        bridge._slay_frame_info = info
                     reset = state.observation.observation.game_loop < previous_loop
                     if recovery_started or reset:
                         LOG.info("SC2 observation recovered after native transition; frame=%s reset=%s",

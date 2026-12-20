@@ -552,7 +552,7 @@ unit g_aprgShopNova = null;
 bool g_aprgShopNovaGiven = false;
 // A successful UnitCreate or UnitRevive is not enough: native campaign triggers
 // can remove the hero on the next update. Confirm before clearing the timer.
-// Meat Grinder production is distributed across fast ticks, preserving all five Marines.
+// Meat Grinder production is distributed across fast ticks, spawning two escorts per trained unit.
 int[1024] g_aprgMeatGrinderOwner;
 string[1024] g_aprgMeatGrinderType;
 point[1024] g_aprgMeatGrinderPoint;
@@ -2125,6 +2125,13 @@ unitgroup APRG_EnemyMobileUnits(int player) {
         if (APRG_IsRakShirObjectiveUnit(u)) { UnitGroupRemove(result, u); }
     }
     return result;
+}
+
+bool APRG_IsDominionInfantry(string kind) {
+    return kind=="AP_TrooperMengsk" || kind=="AP_TrooperMengskImproved" ||
+        kind=="AP_TrooperMengskAA" || kind=="AP_TrooperMengskFlamethrower" ||
+        kind=="APRogueIM_DominionSonicTrooper" || kind=="APRogueIM_DominionSniperTrooper" ||
+        kind=="APRogueIM_DominionVanguardTrooper";
 }
 
 unitgroup APRG_PlayerWorkers(int player) {
@@ -5064,13 +5071,16 @@ void APRG_RetargetAlliedSupport(int player) {
     unit u;
     unit target;
     point fromPoint;
-    unitgroup structures = APRG_EnemyTargetableStructures(player);
+    unitgroup structures = null;
     for (i = UnitGroupCount(g_aprgAlliedSupport, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(g_aprgAlliedSupport, i);
         if (u == null || !UnitIsAlive(u)) { continue; }
         if (!DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(u)))) { continue; }
         if (g_aprgMSVolunteers[UnitGetOwner(u)] != null && UnitGroupHasUnit(g_aprgMSVolunteers[UnitGetOwner(u)], u)) { continue; }
-        if (!APRG_ReinforcementBusy(u,player)) { APRG_AdvanceReinforcement(u,player,structures); }
+        if (!APRG_ReinforcementBusy(u,player)) {
+            if (structures == null) { structures = APRG_EnemyTargetableStructures(player); }
+            APRG_AdvanceReinforcement(u,player,structures);
+        }
     }
 }
 
@@ -6275,27 +6285,13 @@ void APRG_TickDecay(int player, fixed now) {
 
 
 void APRG_EnforceLimitedBank(int player) {
-    int minerals = PlayerGetPropertyInt(player, c_playerPropMinerals);
-    int gas = PlayerGetPropertyInt(player, c_playerPropVespene);
-    int excess = minerals + gas - 1500;
-    int reduce;
-    if (excess <= 0) {
-        return;
+    const int cap = 1500;
+    if (PlayerGetPropertyInt(player, c_playerPropMinerals) > cap) {
+        PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperSetTo, cap);
     }
-    if (minerals >= gas) {
-        reduce = MinI(minerals, excess);
-        minerals -= reduce;
-        excess -= reduce;
-        gas = MaxI(0, gas - excess);
+    if (PlayerGetPropertyInt(player, c_playerPropVespene) > cap) {
+        PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperSetTo, cap);
     }
-    else {
-        reduce = MinI(gas, excess);
-        gas -= reduce;
-        excess -= reduce;
-        minerals = MaxI(0, minerals - excess);
-    }
-    PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperSetTo, minerals);
-    PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperSetTo, gas);
 }
 
 fixed APRG_LeviathanNextInterval(fixed now) {
@@ -7262,7 +7258,12 @@ bool APRG_TryCategorizedAutonomousAbility(unit caster, int player, bool friendly
     bool inCombat;
     bool hadPriorOrder;
     order priorOrder;
+    bool managed;
+    string cloak = "";
     if (caster == null || !UnitIsAlive(caster)) { return false; }
+    managed = friendlyToPlayer && UnitGetOwner(caster) == player &&
+        DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(caster)));
+    if (managed && UnitTestState(caster, c_unitStateStunned)) { return false; }
     // Covert Assistance Tosh's reactive matrix/Psi Shield is issued by his
     // dedicated tick. This shared caster must never drain his shield reserve.
     // 200 energy leaves >=100 after any 100-energy offensive cast.
@@ -7273,7 +7274,14 @@ bool APRG_TryCategorizedAutonomousAbility(unit caster, int player, bool friendly
     // This is what lets scripted units use abilities without forgetting where
     // they were going and standing idle after the cast finishes.
     hadPriorOrder = UnitOrderCount(caster) > 0;
-    if (hadPriorOrder) { priorOrder = UnitOrder(caster, 0); }
+    if (hadPriorOrder) {
+        priorOrder = UnitOrder(caster, 0);
+        if (managed) {
+            abilityType = AbilityCommandGetAbility(OrderGetAbilityCommand(priorOrder));
+            if (abilityType != "attack" && abilityType != "move" && abilityType != "stop" &&
+                abilityType != "Attack" && abilityType != "Move") { return false; }
+        }
+    }
 
     if (APRG_TryAttackDeploymentPosture(caster, player, friendlyToPlayer)) { return true; }
     // Prioritize storm even if native autocast is enabled for this ability.
@@ -7290,8 +7298,24 @@ bool APRG_TryCategorizedAutonomousAbility(unit caster, int player, bool friendly
         // retry their Vortex on the generic structure/point target pool.
         if ((caster == g_aprgPurifier || caster == g_aprgPurifierAlliance) &&
             APRG_AIHas(abilityType, "Vortex")) { continue; }
-        if (APRG_AbilityUsesNativeAutocastCached(abilityType, UnitGetOwner(caster))) { continue; }
+        if (APRG_AbilityUsesNativeAutocastCached(abilityType, UnitGetOwner(caster))) {
+            if (!managed || UnitCheckAbilCmdState(caster, AbilityCommand(abilityType, 0), c_cmdStateIsAutoCast)) { continue; }
+        }
         category = APRG_AutonomousAbilityCategoryCached(abilityType);
+        if (managed) {
+            // Campaign links do not always contain the multiplayer skill name.
+            if (abilityType == "AP_Banshee_BlackOpsAirstrike" || abilityType == "AP_VoidHighTemplarPsiOrb") { category = APRG_AI_AOE_DAMAGE; }
+            else if (abilityType == "AP_DisablingCloud") { category = APRG_AI_AOE_CONTROL; }
+            else if (abilityType == "AP_Yoink") { category = APRG_AI_FORCED_MOVE; }
+            else if (abilityType == "AP_NPSwarm") { category = APRG_AI_CAPTURE; }
+            else if (abilityType == "AP_AmorphousArmorcloud") { category = APRG_AI_DEFENSIVE_AREA; }
+            else if (abilityType == "AP_MedicSCBWOpticFlare") { category = APRG_AI_DEBUFF; }
+            else if (abilityType == "AP_OracleRevelation") { category = APRG_AI_AOE_CONTROL; }
+            if (category == APRG_AI_NONE || UnitCheckAbilCmdState(caster, AbilityCommand(abilityType,0),
+                c_cmdStateDisabled | c_cmdStateHidden | c_cmdStateCooldown | c_cmdStateNoEnergy | c_cmdStateExecuting)) { continue; }
+            // Reserve opening energy for a valid offensive spell before cloaking.
+            if (category == APRG_AI_CLOAK) { cloak = abilityType; continue; }
+        }
         if (category == APRG_AI_NONE || !APRG_AICastThrottleReady(caster, abilityType, category)) { continue; }
 
         for (commandIndex = 0; commandIndex < 4; commandIndex += 1) {
@@ -7372,6 +7396,21 @@ bool APRG_TryCategorizedAutonomousAbility(unit caster, int player, bool friendly
             }
         }
     }
+    if (cloak != "" && inCombat && !UnitTestState(caster, c_unitStateCloaked) &&
+        DistanceBetweenPoints(UnitGetPosition(caster),UnitGetPosition(enemyTarget)) <= 10.0 &&
+        libNtve_gf_UnitIsVisibleToPlayer(enemyTarget, player) &&
+        APRG_AICastThrottleReady(caster, cloak, APRG_AI_CLOAK)) {
+        // Do not spend the Spectre's first pulse on cloak while it moves into range.
+        if (UnitAbilityExists(caster, "AP_UltrasonicPulse") &&
+            UnitGetPropertyFixed(caster,c_unitPropEnergy,c_unitPropCurrent) < 75.0) { return false; }
+        castOrder = Order(AbilityCommand(cloak, 0));
+        if (UnitOrderIsValid(caster, castOrder)) {
+            UnitIssueOrder(caster, castOrder, c_orderQueueReplace);
+            // Transient cloak preserves the active attack order.
+            APRG_RecordAICast(caster, cloak);
+            return true;
+        }
+    }
     return false;
 }
 
@@ -7388,6 +7427,132 @@ bool APRG_IsTrackedActiveEnemy(unit u) {
     return false;
 }
 
+// Autocast does not reliably interrupt scripted move orders on weaponless escorts.
+int[8] g_aprgCareCursor;
+unitgroup[8] g_aprgCareGroups;
+fixed[8] g_aprgCareRefresh;
+
+void APRG_RegisterCareUnit(unit u) {
+    int slot;
+    string kind=UnitGetType(u);
+    if (kind=="AP_Medic") { slot=0; }
+    else if (kind=="AP_ScienceVessel") { slot=1; }
+    else if (kind=="Medic") { slot=2; }
+    else if (kind=="ScienceVessel") { slot=3; }
+    else if (kind=="AP_MercMedic") { slot=4; }
+    else if (kind=="AP_MedicMengsk") { slot=5; }
+    else if (kind=="AP_InfestedMedic") { slot=6; }
+    else { return; }
+    if (g_aprgCareGroups[slot]!=null) { UnitGroupAdd(g_aprgCareGroups[slot],u); }
+}
+
+void APRG_CareSquad(string kind, string primary, string upgradeLink, int slot, int player) {
+    unitgroup squad;
+    int count;
+    int i;
+    int j;
+    int owner;
+    unit u;
+    unit ally;
+    unitgroup nearby;
+    string action;
+    order healOrder;
+    fixed best;
+    fixed hp;
+    order chosen;
+    order travel;
+    // Birth events cover production. Reconcile preplaced and morphed units
+    // occasionally, staggered by the fast tick, instead of seven scans per second.
+    if (g_aprgCareGroups[slot]==null || GameGetMissionTime()>=g_aprgCareRefresh[slot]) {
+        g_aprgCareGroups[slot]=UnitGroup(kind,c_playerAny,RegionPlayableMap(),UnitFilterStr("-;Dead"),0);
+        g_aprgCareRefresh[slot]=GameGetMissionTime()+15.0;
+    }
+    squad=UnitGroupFilter(kind,c_playerAny,g_aprgCareGroups[slot],UnitFilterStr("-;Dead,Hidden"),0);
+    count=UnitGroupCount(squad,c_unitCountAlive);
+    for (i=0;i<count && i<12;i+=1) {
+        u=UnitGroupUnitFromEnd(squad,1+((g_aprgCareCursor[slot]+i)%count));
+        owner=UnitGetOwner(u);
+        if (owner==player) {
+            if (!DataTableGetBool(true,"APRG_Uncommandable_"+IntToString(UnitGetTag(u)))) { continue; }
+        } else if (PlayerType(owner)!=c_playerTypeComputer && !libNtve_gf_PlayerIsEnemy(owner,player,libNtve_ge_PlayerRelation_Enemy)) { continue; }
+        if (UnitOrderCount(u)>0) {
+            action=AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0)));
+            if (action!="attack" && action!="move" && action!="Move" && action!="ScanMove") { continue; }
+        }
+        nearby=UnitGroupAlliance(owner,c_unitAllianceAlly,RegionCircle(UnitGetPosition(u),9.0),UnitFilterStr("-;Dead,Hidden,Missile,Structure,Invulnerable"),0);
+        best=100.0;
+        for (j=UnitGroupCount(nearby,c_unitCountAlive);j>0;j-=1) {
+            ally=UnitGroupUnitFromEnd(nearby,j);
+            if (ally==u) { continue; }
+            hp=UnitGetPropertyFixed(ally,c_unitPropLifePercent,c_unitPropCurrent);
+            if (hp>=best || hp<=0.0) { continue; }
+            healOrder=OrderTargetingUnit(AbilityCommand(primary,0),ally);
+            if (!UnitOrderIsValid(u,healOrder)) {
+                if (upgradeLink=="") { continue; }
+                healOrder=OrderTargetingUnit(AbilityCommand(upgradeLink,0),ally);
+                if (!UnitOrderIsValid(u,healOrder)) { continue; }
+            }
+            chosen=healOrder;
+            best=hp;
+        }
+        if (best<100.0) {
+            travel=null;
+            if (UnitOrderCount(u)>0) { travel=UnitOrder(u,0); }
+            UnitIssueOrder(u,chosen,c_orderQueueReplace);
+            if (travel!=null && UnitOrderCount(u)>0 && UnitOrderIsValid(u,travel)) {
+                UnitIssueOrder(u,travel,c_orderQueueAddToEnd);
+            }
+        }
+    }
+    if (count>0) { g_aprgCareCursor[slot]=(g_aprgCareCursor[slot]+i)%count; }
+}
+
+// AP Viking morph links differ from the campaign tactical AI's stock links.
+void APRG_VikingPosture(string kind,string mode,bool flying,int player,fixed now) {
+    unitgroup squad=UnitGroup(kind,c_playerAny,RegionPlayableMap(),UnitFilterStr("-;Dead,Hidden,Invulnerable"),0);
+    unitgroup nearby;
+    unit u;
+    unit enemy;
+    unit ground;
+    unit air;
+    int i;
+    int j;
+    int owner;
+    string tag;
+    order change;
+    order prior;
+    bool resume;
+    for (i=UnitGroupCount(squad,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(squad,i);
+        owner=UnitGetOwner(u);
+        tag=IntToString(UnitGetTag(u));
+        if (owner==player) {
+            if (!DataTableGetBool(true,"APRG_Uncommandable_"+tag)) { continue; }
+        } else if (PlayerType(owner)!=c_playerTypeComputer && !libNtve_gf_PlayerIsEnemy(owner,player,libNtve_ge_PlayerRelation_Enemy)) { continue; }
+        if (now<DataTableGetFixed(true,"APRG_VikingNext"+tag)) { continue; }
+        nearby=UnitGroupAlliance(owner,c_unitAllianceEnemy,RegionCircle(UnitGetPosition(u),10.0),UnitFilterStr("-;Dead,Hidden,Invulnerable,Missile"),0);
+        ground=null;
+        air=null;
+        for (j=UnitGroupCount(nearby,c_unitCountAlive);j>0;j-=1) {
+            enemy=UnitGroupUnitFromEnd(nearby,j);
+            if (!libNtve_gf_UnitIsVisibleToPlayer(enemy,owner)) { continue; }
+            if (UnitTestPlane(enemy,c_planeAir)) { air=enemy; break; }
+            if (DistanceBetweenPoints(UnitGetPosition(u),UnitGetPosition(enemy))<=8.0) { ground=enemy; }
+        }
+        if (flying && (air!=null || ground==null)) { continue; }
+        if (!flying && air==null && ground!=null) { continue; }
+        change=Order(AbilityCommand(mode,0));
+        if (!UnitOrderIsValid(u,change)) { continue; }
+        resume=UnitOrderCount(u)>0;
+        if (resume) { prior=UnitOrder(u,0); }
+        UnitIssueOrder(u,change,c_orderQueueReplace);
+        if (resume && OrderGetTargetPosition(prior)!=null) {
+            UnitIssueOrder(u,OrderTargetingPoint(AbilityCommand("attack",0),OrderGetTargetPosition(prior)),c_orderQueueAddToEnd);
+        }
+        DataTableSetFixed(true,"APRG_VikingNext"+tag,now+4.0);
+    }
+}
+
 void APRG_TickFriendlyAutonomousAbilities(int player, fixed now) {
     int count;
     int processed;
@@ -7395,6 +7560,10 @@ void APRG_TickFriendlyAutonomousAbilities(int player, fixed now) {
     unit u;
     if (now < g_aprgNextFriendlyAutonomousAbilityTime) { return; }
     g_aprgNextFriendlyAutonomousAbilityTime = now + 0.5;
+    APRG_VikingPosture("AP_VikingFighter","AP_AssaultMode",true,player,now);
+    APRG_VikingPosture("AP_VikingAssault","AP_FighterMode",false,player,now);
+    APRG_VikingPosture("AP_HelsAngelFighter","AP_WreckingCrewAssaultMode",true,player,now);
+    APRG_VikingPosture("AP_HelsAngelAssault","AP_WreckingCrewFighterMode",false,player,now);
 
     count = UnitGroupCount(g_aprgAirSupportUnits, c_unitCountAlive);
     if (count <= 0) { g_aprgFriendlyAirAbilityCursor = 0; }
@@ -14046,6 +14215,7 @@ void APRG_ApplyCombatWorkers(int player) {
         if (u == null) { break; }
         if (UnitGroupHasUnit(g_aprgCombatWorkersProcessed, u)) { continue; }
         unitType = UnitGetType(u);
+        if (APRG_IsDominionInfantry(unitType)) { continue; }
 
         oldMax = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
         oldCurrent = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
@@ -17378,9 +17548,8 @@ void APRG_SpawnMeatGrinderExtra(string unitType, int player, point p, fixed faci
 void APRG_EnqueueMeatGrinderMarines(unit produced, int player) {
     int slot;
     if (g_aprgMeatGrinderQueued >= 1024) {
-        // At extreme backlog, preserve all five Marines instead of dropping
-        // a purchased boon effect. This path is exceptional (>5120 queued).
-        APRG_SpawnMeatGrinderExtra(UnitGetType(produced), player, UnitGetPosition(produced), UnitGetFacing(produced));
+        // At extreme backlog, preserve both escorts instead of dropping
+        // a purchased boon effect. This path is exceptional (1024 queued batches).
         APRG_SpawnMeatGrinderExtra(UnitGetType(produced), player, UnitGetPosition(produced), UnitGetFacing(produced));
         APRG_SpawnMeatGrinderExtra(UnitGetType(produced), player, UnitGetPosition(produced), UnitGetFacing(produced));
         return;
@@ -17390,7 +17559,7 @@ void APRG_EnqueueMeatGrinderMarines(unit produced, int player) {
     g_aprgMeatGrinderType[slot] = UnitGetType(produced);
     g_aprgMeatGrinderPoint[slot] = UnitGetPosition(produced);
     g_aprgMeatGrinderFacing[slot] = UnitGetFacing(produced);
-    g_aprgMeatGrinderRemaining[slot] = 3;
+    g_aprgMeatGrinderRemaining[slot] = 2;
     g_aprgMeatGrinderTail = (slot + 1) % 1024;
     g_aprgMeatGrinderQueued += 1;
 }
@@ -17412,8 +17581,7 @@ void APRG_SpawnMeatGrinderExtra(string unitType, int player, point p, fixed faci
 void APRG_ProcessMeatGrinderQueue() {
     int count = 0;
     int slot;
-    // Two creations per 0.1 game seconds: ten times fewer in one tick than
-    // two simultaneous original Marine completions (5 each).
+    // Process one pair per fast tick.
     while (g_aprgMeatGrinderQueued > 0 && count < 2) {
         slot = g_aprgMeatGrinderHead;
         APRG_SpawnMeatGrinderExtra(g_aprgMeatGrinderType[slot], g_aprgMeatGrinderOwner[slot],
@@ -17431,12 +17599,11 @@ void APRG_ProcessMeatGrinderQueue() {
 
 void APRG_TryMeatGrinderProducedUnit(unit produced, int player) {
     string key;
-    string type=UnitGetType(produced);
-    if (!APRG_HasExtension4(APRG_EXT4_BOON_MEAT_GRINDER) || !APRG_ProductionBoonUnitEligible(produced, player)) { return; }
-    if (APRG_ProtectedRoyalProduct(UnitGetType(produced))) { return; }
-    if (!APRG_IsMarineBoonType(type) && StringFind(type,"AP_TrooperMengsk",true)!=1 &&
-        type!="APRogueIM_DominionSonicTrooper" && type!="APRogueIM_DominionSniperTrooper" &&
-        type!="APRogueIM_DominionVanguardTrooper") { return; }
+    string type;
+    if (!APRG_HasExtension4(APRG_EXT4_BOON_MEAT_GRINDER) || !UnitIsAlive(produced) || UnitGetOwner(produced)!=player) { return; }
+    type=UnitGetType(produced);
+    if (APRG_ProtectedRoyalProduct(type)) { return; }
+    if (!APRG_IsDominionInfantry(type) && (!APRG_IsMarineBoonType(type) || !APRG_ProductionBoonUnitEligible(produced,player))) { return; }
     key = "APRG_MeatGrinderHandled_" + IntToString(UnitGetTag(produced));
     if (DataTableGetBool(true, key)) { return; }
     DataTableSetBool(true, key, true);
@@ -17554,6 +17721,7 @@ bool APRG_ProductionCreated_Func(bool testConds, bool runActions) {
     bool structureSource = false;
     bool mercenarySource = false;
     if (!runActions || !g_aprgStarted) { return true; }
+    APRG_RegisterCareUnit(EventUnitCreatedUnit());
     APRG_TrackWarpBirth(EventUnitCreatedUnit(), EventUnitCreatedAbil());
     if (libNtve_gf_UnitIsUnderConstruction(EventUnitCreatedUnit())) { return true; }
     if (
@@ -20645,6 +20813,13 @@ bool APRG_FastBoonTick_Func(bool testConds, bool runActions) {
     APRG_TickRegenerativeAberrations(player, now);
     APRG_TickInvasionFleet(player, now);
     APRG_TickPotionSpawnQueues(player, now);
+    if (g_aprgFastPhase==0) { APRG_CareSquad("AP_Medic","AP_heal","AP_HealPlusMech",0,player); }
+    if (g_aprgFastPhase==1) { APRG_CareSquad("AP_ScienceVessel","AP_NanoRepair","AP_ScienceVesselNanoRepairDouble",1,player); }
+    if (g_aprgFastPhase==2) { APRG_CareSquad("Medic","heal","",2,player); }
+    if (g_aprgFastPhase==3) { APRG_CareSquad("ScienceVessel","NanoRepair","",3,player); }
+    if (g_aprgFastPhase==4) { APRG_CareSquad("AP_MercMedic","AP_MercMedicHeal","AP_MercMedicHealPlusMech",4,player); }
+    if (g_aprgFastPhase==5) { APRG_CareSquad("AP_MedicMengsk","AP_MengskMedicHeal","AP_MengskMedicHealPlusMech",5,player); }
+    if (g_aprgFastPhase==6) { APRG_CareSquad("AP_InfestedMedic","AP_InfestedMedicMercHeal","AP_InfestedMedicMercHealPlusMech",6,player); }
     SpireCheckEnemyBroodLords(player, now);
     APRG_TickSoft(player, now);
     APRG_SyncBoyfriendCloak();
@@ -22791,7 +22966,7 @@ bool APRG_PotionLiveUpdate_Func(bool testConds, bool runActions) {
     int kind;
     int serial;
     bool changed = false;
-    if (!runActions || !g_aprgStarted || g_aprgTestPotionRunToken <= 0) { return true; }
+    if (!runActions || g_aprgTestPotionRunToken <= 0) { return true; }
     token = StringToInt(StringWord(EventChatMessage(false), 2));
     if (token != g_aprgTestPotionRunToken) { return true; }
     for (i = 0; i < 6; i += 1) {
@@ -22804,7 +22979,7 @@ bool APRG_PotionLiveUpdate_Func(bool testConds, bool runActions) {
         g_aprgPotionUsed[i] = false;
         changed = true;
     }
-    if (changed) {
+    if (changed && g_aprgStarted) {
         if (g_aprgPotionPendingSlot >= 0) {
             g_aprgPotionPendingSlot = -1;
             UISetTargetingOrder(PlayerGroupSingle(APRG_GetPrimaryPlayer()), g_aprgPotionTargetCasterGroup, null, false);
@@ -23006,6 +23181,7 @@ void APRG_TickPotionSpawnQueues(int player, fixed now) {
     int n;
     int active;
     int massBudget;
+    unitgroup structures = null;
     unitgroup created;
     unit spawned;
     unit target;
@@ -23076,8 +23252,9 @@ void APRG_TickPotionSpawnQueues(int player, fixed now) {
                 // shared autonomous attack AI. Bottled heroes register separately.
                 APRG_MakeGroupUncommandable(created);
                 UnitGroupAdd(g_aprgPotionAutoUnits, spawned);
-                if (kind == 18) { UnitGroupAdd(g_aprgPotionAutoSpellcasters, spawned); }
-                APRG_AdvanceReinforcement(spawned,player,APRG_EnemyTargetableStructures(player));
+                if (kind == 18 || (kind >= 1901 && kind <= 1918)) { UnitGroupAdd(g_aprgPotionAutoSpellcasters, spawned); }
+                if (structures == null) { structures = APRG_EnemyTargetableStructures(player); }
+                APRG_AdvanceReinforcement(spawned,player,structures);
             }
         }
         // Advance even if some unit links are invalid, to avoid an infinite
@@ -23105,7 +23282,8 @@ void APRG_TickPotionSpawnQueues(int player, fixed now) {
             APRG_TryFriendlyAutonomousAbility(spawned, player);
         }
         if (APRG_ReinforcementBusy(spawned,player)) { continue; }
-        APRG_AdvanceReinforcement(spawned,player,APRG_EnemyTargetableStructures(player));
+        if (structures == null) { structures = APRG_EnemyTargetableStructures(player); }
+        APRG_AdvanceReinforcement(spawned,player,structures);
     }
     g_aprgPotionAutoCursor = (g_aprgPotionAutoCursor + n) % active;
 }

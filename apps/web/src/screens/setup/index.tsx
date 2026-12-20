@@ -64,10 +64,15 @@ export default function SetupScreen() {
   useEffect(() => {
     if (isFixturesEnabled() || devCleared !== null) return;
     const request = new AbortController();
-    void api.progression(request.signal).then((state) => {
-      if (!request.signal.aborted && Array.isArray(state.cleared)) setCleared(state.cleared);
+    const refresh = () => void api.progression(request.signal).then((state) => {
+      if (!request.signal.aborted && Array.isArray(state.cleared)) setCleared(prev => [...new Set([...prev, ...state.cleared, ...state.unlocked.map(id => "unlocked:" + id)])]);
     }).catch(() => { /* 读不到进度时按默认（仅雷诺）处理。 */ });
-    return () => request.abort();
+    refresh();
+    window.addEventListener("spire-main-unlocked", refresh);
+    return () => {
+      request.abort();
+      window.removeEventListener("spire-main-unlocked", refresh);
+    };
   }, []);
   const [stukovUnlocked, setStukovUnlocked] = useState(false);
   useEffect(() => {

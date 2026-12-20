@@ -147,6 +147,10 @@ class Facility:
                 available=self.has_room(ITEM,owned)
                 result["services"]=[self.quote_row(ITEM,fee,available and can_afford(fee),"容量已满" if capacity_full else "次数用尽" if exhausted else "军费不足" if not can_afford(fee) else "购买",cycle)]
             if self.commander == "raynor":
+                from slay_raynor_bar import snapshot as bar_snapshot, buy as bar_buy
+                result["cantina"] = bar_snapshot(s,c)
+                for key in result["cantina"].pop("actions"):
+                    self.lab_actions[key] = (bar_buy, (key,))
                 for name in sorted(raynor_permissions(s)):
                     bases = [n for n, mercs in s.MERCENARY_BASE_UNIT_EQUIVALENTS.items() if name in mercs]
                     present = any(owned.get(n,0) > 0 for n in bases)

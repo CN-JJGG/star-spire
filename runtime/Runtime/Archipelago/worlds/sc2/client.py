@@ -1885,14 +1885,19 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
         from slay_game_init import guarded_step
         await guarded_step(self, iteration, self._slay_original_on_step)
 
-    async def _slay_original_on_step(self, iteration: int):
-        if iteration > 0 and iteration % 22 == 0 and self.setup_done and slay.enabled(self.ctx) and slay.state_ready(self.ctx):
+    async def _slay_send_slots(self):
+        if slay.enabled(self.ctx) and slay.state_ready(self.ctx):
             token = slay.test_potion_run_token(self.ctx)
             slots = slay.combat_handshake_slots(self.ctx)
             snapshot = (id(self), token) + slots
             if token > 0 and getattr(self.ctx, "_slay_live_consumable_snapshot", None) != snapshot:
                 await self.chat_send(f"?SlayConsumables {token} " + " ".join(map(str, slots)))
                 self.ctx._slay_live_consumable_snapshot = snapshot
+            self._slay_initial_slots_sent = True
+
+    async def _slay_original_on_step(self, iteration: int):
+        if self.setup_done and (not getattr(self, "_slay_initial_slots_sent", False) or iteration % 22 == 0):
+            await self._slay_send_slots()
         if self.want_close:
             self.want_close = False
             await self._client.quit()
@@ -1964,6 +1969,8 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
             from slay_game_init import mission_start_packet
             packet, progression_flags = mission_start_packet(slay, self.ctx, self.mission_id, mission_race_code)
             await self.chat_send(packet)
+            self.ctx._slay_live_consumable_snapshot = None
+            await self._slay_send_slots()
             # SLAY_DH_INIT_BARRIER: prepare before native LOAD_FINISHED can start gameplay.
             from slay_game_init import prepare_barrier
             await prepare_barrier(self)
@@ -2167,7 +2174,17 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
             from slay_checkpoint_attempt import prepare, is_goal
             locations = set(self._victory_location_ids()) | attempt.locations
             goal = is_goal(slay, self.ctx, self.mission_id, locations)
-            prepare(slay, self.ctx, self.mission_id, self.slay_floor_token, locations, goal, attempt=attempt)
+            # The game may already be gone. Retry the same confirmed receipt,
+            # without requiring another SC2 observation or replaying rewards.
+            for delay in (0.1, 0.4, 1.0, None):
+                try:
+                    prepare(slay, self.ctx, self.mission_id, self.slay_floor_token, locations, goal, attempt=attempt)
+                    break
+                except OSError:
+                    sc2_logger.exception("Mission %s: victory receipt write failed", self.mission_id)
+                    if delay is None:
+                        raise
+                    await asyncio.sleep(delay)
             self.mission_completed = True  # Native victory, not yet a journey completion.
             await self.ctx.slay_settle_victory()
             return

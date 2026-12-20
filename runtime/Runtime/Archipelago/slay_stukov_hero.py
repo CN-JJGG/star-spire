@@ -434,7 +434,7 @@ def install_native(player_mod, trigger_mod):
     for field in ('PortraitActor','PortraitModel'):
         node=actor.find(field)
         if node is None:node=ET.SubElement(actor,field)
-        node.set('value','SpireCampaignStukovPortrait')
+        node.set('value','AP_SH_InfestedStukovPortrait')
     ambience=native_map['Sound'].get('InfestedStukov_Ambience')
     if not ambience:
         # Audited legacy PS-only dangling ID: no official Sound definition or

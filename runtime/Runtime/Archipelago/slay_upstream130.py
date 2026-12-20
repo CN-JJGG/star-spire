@@ -3,7 +3,10 @@ CRUCIBLE = {'tower_defense', 'drakken_laser_drill_enemy', 'viking_raids', 'dark_
 
 def coop_exclusions(name):
     # Shared by route generation, saved-node activation and future-node rerolls.
-    if str(name).split(" (", 1)[0].strip().casefold() == "waking the ancient":
+    base = str(name).split(" (", 1)[0].strip().casefold()
+    if base == "haven's fall":
+        return {"coop_black_fog"}
+    if base == "waking the ancient":
         return {"coop_lazy_workers"}
     return set()
 

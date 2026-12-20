@@ -49,7 +49,7 @@ RELICS=[
  ('scroll_case','卷轴箱','Scroll Case','拾取时，从两套单位组合中选择一套获得。每套包含两个初级单位和一个中级单位。','On pickup, choose one of two unit bundles. Each contains two basic units and one intermediate unit.'),
  ('jade_charm','玉兽的护符','Jade Beast Charm','拾取时，随机获得一项种族通用科技和一项史诗单位科技（不含攻防升级），单位科技优先选择已有史诗单位。','On pickup, gain a random race-wide technology and a random Epic-unit technology (excluding weapon and armor upgrades), prioritizing an owned Epic unit.'),
  ('shrimp_dice','虾米的骰子','Shrimp Dice','拾取时，随机获得两个其他初始遗物（不会再获得虾米的骰子）。','On pickup, gain two other random initial relics. Shrimp Dice cannot grant itself.'),
- ('cursed_pearl','诅咒珍珠','Cursed Pearl','拾取时，当前军费翻倍；第一大层第3小层的全部检查点奖励改为军费。','On pickup, double current credits. All checkpoint rewards on the third floor of the first act become credits.'),
+ ('cursed_pearl','诅咒珍珠','Cursed Pearl','拾取时，当前军费翻倍；帝国领域第 3 层的全部检查点奖励改为军费。','On pickup, double current credits. All checkpoint rewards on the third floor of the first act become credits.'),
  ('consumable_case','消耗品收纳袋','Consumable Case','拾取时，物资栏位上限增加1（最多10格），并随机获得两件消耗品（物资或支援）。支援栏位固定为6格。','On pickup, increase supply capacity by one (maximum ten) and gain two random consumables (supplies or support). Support capacity stays at six.')
 ]
 RELICS=[row for row in RELICS if row[0] not in {'heavy_tablet','orange_censer','scroll_case','small_capsule','consumable_case'}]

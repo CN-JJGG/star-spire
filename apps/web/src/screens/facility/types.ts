@@ -26,6 +26,7 @@ export type FacilityShellFrame =
 
 /** slay_raynor_bounty.py:156-170 _make_bounty() 的一条 */
 export interface BountyRow {
+  contact?: string; portrait?: string; trust?: number;
   id: string;
   tier: number;
   title: string;

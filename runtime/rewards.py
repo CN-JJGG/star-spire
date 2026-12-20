@@ -24,7 +24,8 @@ def pending_summary(s,ctx):
     if not s.enabled(ctx) or not s.state_ready(ctx):
         return (), 0
     queue = tuple(supplies.pending(s, ctx))
-    from slay_checkpoint_cards import rows
+    from slay_checkpoint_cards import rows, reconcile
+    reconcile(s, ctx)
     cards = tuple(sorted(str(row.get("loc")) for row in rows(s, ctx).values() if not row.get("picked")))
     from slay_mengsk_statecraft import enabled as mengsk_enabled
     mengsk = ()
@@ -37,8 +38,16 @@ def pending_summary(s,ctx):
         mengsk = (tuple(data.get("pending_gov_acts") or ()),
                   tuple(int(row.get("index", -1)) for row in data.get("pending_policy_drafts") or ()),
                   tuple(data.get("pending_events") or ()))
-    signatures = (queue, cards, mengsk)
-    return signatures, len(queue) + len(cards) + sum(len(part) for part in mengsk)
+    drafts=tuple(cantina_drafts(s,ctx))
+    signatures = (queue, cards, mengsk, drafts)
+    return signatures, len(queue) + len(cards) + len(drafts) + sum(len(part) for part in mengsk)
+
+
+def cantina_drafts(s,ctx):
+    from slay_expedition import records
+    from slay_raynor_bounty import enabled
+    if not enabled(ctx):return {}
+    return records(s,ctx).get('battle_supplies',{}).get('cantina_drafts',{})
 
 
 class RewardQueue:
@@ -62,7 +71,7 @@ class RewardQueue:
         if not replay and signature == self._shown:
             return None
         self._shown = signature
-        return self.snapshot() if signature[0] or signature[1] or signature[2] else None
+        return self.snapshot() if any(signature) else None
 
     def dismiss(self, signature=None):
         """Mark the queued rewards as already surfaced so they stay optional."""
@@ -127,6 +136,20 @@ class RewardQueue:
                     "\n".join(tr(s.shop_entry_description(n)) for n in names),initial.choose_pending,s,ctx,i)
                 if card_picker:decorate(names[0])
         else:
+            drafts=cantina_drafts(s,ctx)
+            if drafts:
+                from slay_raynor_bar import claim_draft,DROPS,CONTACTS
+                from slay_item_quality import QUALITIES
+                from inventory import item_visuals
+                key=next(iter(drafts))
+                for code in drafts[key]:
+                    contact,q,_,_,_=DROPS[code]
+                    name=gear.POTION+'tactical_'+str(code)
+                    add(gear.title(s,name),gear.effect_description(s,name),claim_draft,s,ctx,key,code)
+                    choices[-1].update(item_visuals(s,name))
+                    choices[-1].update(group=CONTACTS[contact],quality=q,rarity=QUALITIES[q][1],color=QUALITIES[q][2])
+                title="朋友的支援" + (" · 支援栏已满，领取后暂存" if len(gear.gear(s,ctx)['support'])>=6 else "")
+                return dict(mission=0,title=title,options=choices,command="reward",layout="cards",unit=False,refresh=None)
             remaining = supplies.pending(s,ctx)
             if not remaining:
                 ms_offer = __import__("slay_mengsk_statecraft").pending_reward_offer(s, ctx, self.actions)
@@ -163,4 +186,8 @@ class RewardQueue:
             return False
         self.actions.clear()
         callback, args = action
-        return callback(*args)
+        accepted = callback(*args)
+        if accepted:
+            # Rerolls and individual drops keep the same mission/location signature.
+            self._shown = None
+        return accepted

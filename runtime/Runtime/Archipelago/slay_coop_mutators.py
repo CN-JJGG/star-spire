@@ -44,6 +44,25 @@ def install(s):
         s.GOLDEN_GOOSE_MUTATIONS[key]=severity
 
 
+# Quota, contract, tutorial and gas collection achievement. Resource crates
+# counted as objects do not depend on the player's bank.
+_RESOURCE_GOALS = {
+    "devil's playground", "cutthroat", "lab rat", "ghosts in the fog",
+    "恶魔游乐场", "博弈", "神勇小白鼠", "雾中幽灵",
+}
+
+def has_resource_goal(mission, mission_id=None):
+    if str(mission_id) in {"13","108","109","18","118","119","30","142","143","51","184","185"}:
+        return True
+    for key in ("mission_name", "short_name", "name", "map_file", "map_name"):
+        value = str(mission.get(key) or "").lower().replace("’", "'").replace("（","(")
+        value = value.replace(chr(92),"/").rsplit("/",1)[-1].split("(",1)[0].strip()
+        if value in _RESOURCE_GOALS or value.removesuffix(".sc2map") in {
+            "ap_devils_playground", "ap_cutthroat", "ap_lab_rat", "ap_ghosts_in_the_fog"
+        }:
+            return True
+    return False
+
 def propagator_allowed(mode, layer=None, act=None):
     """Layers are zero-based; acts are one-based. Missing generation context adds no gate."""
     if mode == 'expedition':

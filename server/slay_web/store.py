@@ -220,12 +220,21 @@ def _progression_clears() -> dict[str, int]:
             if key in CHAIN_ORDER and isinstance(value, int) and not isinstance(value, bool) and value > 0}
 
 
+def unlock_main(code):
+    for commander in CHAIN_ORDER:
+        if code == "/unlock-" + commander:
+            _write_json(layout.config_dir() / f"{commander}_code_unlock.json", {"version": 1})
+            return commander
+    return None
+
+
 def progression() -> dict:
     """主线指挥官的解锁状态：clears 是各指挥官通关一周目的次数，unlocked 是由此解锁的指挥官。"""
     clears = _progression_clears()
     unlocked = ["raynor"]
     for commander in CHAIN_ORDER[1:]:
-        if clears.get(UNLOCK_CHAIN[commander], 0) > 0:
+        if clears.get(UNLOCK_CHAIN[commander], 0) > 0 or (
+                layout.config_dir() / f"{commander}_code_unlock.json").is_file():
             unlocked.append(commander)
     return {"clears": clears, "cleared": [c for c in CHAIN_ORDER if clears.get(c, 0) > 0], "unlocked": unlocked}
 

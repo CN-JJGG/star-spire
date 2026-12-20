@@ -15,6 +15,25 @@ class ProgressionStoreTest(unittest.IsolatedAsyncioTestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch("slay_web.layout.config_dir", return_value=root))
 
+    async def test_codes_do_not_grant_clears(self):
+        async with TestClient(TestServer(make_app())) as client:
+            url = "/api/progression/unlock"
+            self.assertEqual((await client.post(url, json={"code": "/unlock-invalid"})).status, 400)
+            for key in reversed(store.CHAIN_ORDER):
+                for _ in range(2):
+                    response = await client.post(url, json={"code": "/unlock-" + key})
+                    self.assertEqual(response.status, 200)
+                    self.assertTrue(store.commander_unlocked(key))
+                    self.assertEqual(store.progression()["clears"], {})
+                if key == "mengsk":
+                    self.assertEqual(store.progression()["unlocked"], ["raynor", "mengsk"])
+            for key, code in [("stukov", "/stukov-experiments"), ("dehaka", "/dehaka-primal"), ("abathur", "/abathur-lab")]:
+                path = "/api/experiments/" + key
+                self.assertEqual((await client.post(path, json={"code": code})).status, 200)
+                self.assertTrue((await (await client.get(path)).json())["unlocked"])
+            store.record_clear("raynor")
+            self.assertEqual(store.progression()["unlocked"], list(store.CHAIN_ORDER))
+
     def test_chain_unlocks_in_order_and_ignores_unknown_commanders(self):
         self.assertEqual(store.progression(), {"clears": {}, "cleared": [], "unlocked": ["raynor"]})
         self.assertFalse(store.commander_unlocked("kerrigan"))

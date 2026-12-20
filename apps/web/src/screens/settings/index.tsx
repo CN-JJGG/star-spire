@@ -5,7 +5,7 @@ import { isFixturesEnabled } from "../../fixtures";
 import type { RouteFrame } from "../../protocol/frames";
 import { useSession } from "../../session/client";
 import { api } from "../../session/http";
-import { useFrames, useLatest } from "../../session/store";
+import { useConnected, useLatest } from "../../session/store";
 import {
   AssetImage,
   HudButton,
@@ -96,7 +96,7 @@ function OptionsBody({ exit }: { exit: () => void }) {
   const desktop = inWebViewShell();
   const session = useSession();
   const route = useLatest("route") as RouteFrame | null;
-  const { connected } = useFrames();
+  const connected = useConnected();
   /**
    * OptionsDialog.cs:21-22 —— journey = client、hasJourney = journey != null && lastHud 是对象。
    * 在进入设置这一屏之前取一次：会话随路由卸载（session/client.tsx:33-41）之后仍按当时的判断显示「开发者」。

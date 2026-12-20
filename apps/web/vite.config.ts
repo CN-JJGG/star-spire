@@ -1,4 +1,4 @@
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -50,7 +50,17 @@ const serveRuntime = (): Plugin => ({
 });
 
 // 开发时 /api 走本机 Python 服务；VITE_FIXTURES=1 时前端根本不发请求（见 src/session/connect.ts）。
+// The compact stage and the roster share the same framed, ready-to-render models.
+const stageRoot = fileURLToPath(new URL("./public/commander-stage/v1/Commanders/", import.meta.url));
+const framed = JSON.parse(readFileSync(path.join(stageRoot,"framing.json"),"utf8")).actors;
+const stageIds = Object.keys(framed).filter(id => /^[a-z0-9_-]+$/.test(id) && [
+  id+".json", id+".skin.gz", id+".materials.json", "portraits/"+id+"-avatar.webp",
+  "portraits/"+id+"-bust.webp", "portraits/"+id+"-full.webp",
+  ...(id === "dehaka" ? [] : ["bake/model-ao-"+id+".bin"]),
+].every(file => existsSync(path.join(stageRoot,file))));
+
 export default defineConfig({
+  define: { "import.meta.env.SPIRE_STAGE_IDS": JSON.stringify(stageIds) },
   plugins: [react(), tailwindcss(), serveRuntime()],
   server: {
     port: 5183,

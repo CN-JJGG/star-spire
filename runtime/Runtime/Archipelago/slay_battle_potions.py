@@ -5,6 +5,9 @@ LEGACY_CONVERSIONS={'rich_minerals':'combat_1','odin':'combat_3'}
 MENGSK_SUPPORT_ITEMS=tuple('potion::combat_'+str(index) for index in (22,23,24))
 
 def commander_allows_potion(ctx, name):
+    if str(name).startswith(('tactical_29','potion::tactical_29','slay_potion::29')) and str(name)[-4:].isdigit() and int(str(name)[-4:]) in __import__('slay_raynor_bar').DROPS:
+        from slay_raynor_bounty import enabled
+        return enabled(ctx)
     if name not in ('combat_14','potion::combat_14','slay_potion::14'):
         return True
     config=ctx.slay_config
@@ -18,6 +21,28 @@ def is_combat(effect):
 def native_id(effect):
     from slay_adventure_gear import gear_catalog
     return gear_catalog()['potion'].get(effect,{}).get('native_consumable','')
+
+def bank_paths():
+    """Use the same redirected Documents directory as the SC2 profile manager."""
+    import os
+    from pathlib import Path
+    from slay_hotkey_profiles import default_userdata, ProfileError
+    roots = {Path.home() / "Documents" / "StarCraft II"}
+    try:
+        roots.add(default_userdata())
+    except (OSError, ProfileError):
+        pass
+    for name in ("USERPROFILE", "OneDrive", "OneDriveConsumer"):
+        if os.environ.get(name):
+            roots.add(Path(os.environ[name]) / "Documents" / "StarCraft II")
+    banks = set()
+    for root in roots:
+        try:
+            banks.update(root.rglob("SlayTheStarCraftPotions.SC2Bank"))
+        except OSError:
+            continue
+    return banks
+
 
 def begin_attempt(s, ctx, mid, floor):
     from slay_adventure_gear import kind_enabled, POTION, gear
@@ -44,7 +69,10 @@ def settle_attempt(s, ctx, mid, floor):
     if data.get('combat_attempt') != [int(mid), floor]:
         return
     s._POTION_BANK_USE_CACHE.pop(s.test_potion_run_token(ctx), None)
-    used = s._potion_bank_uses(ctx)
+    used = set(s._potion_bank_uses(ctx))
+    pending = s.state(ctx).get('rooms',{}).get('pending_battle_victory',{})
+    if pending.get('mid')==mid and (floor is None or pending.get('floor')==floor):
+        used.update(pending.get('potion_uses',()))
     del data['combat_attempt']
     native_slots(s, ctx, used)
 
@@ -225,7 +253,9 @@ def install(s):
             rng=random.Random(f"{ctx.slay_config.get('run_seed')}:single-use-tools:{victory}")
             ag.add_gear(s,ctx,ag.POTION+rng.choice(pool))
         s.state(ctx)['single_use_tools_last_victory']=count;s._persist_state(ctx)
+        return True
     original_slots=s.potion_inventory
     def inventory_slots(ctx):
-        original_slots(ctx);grant_single_use(ctx);return original_slots(ctx)
+        slots = original_slots(ctx)
+        return original_slots(ctx) if grant_single_use(ctx) else slots
     s.potion_inventory=inventory_slots

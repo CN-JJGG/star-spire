@@ -39,6 +39,8 @@ def sc2_path_problem(value: str) -> str | None:
 def environment(run_dir: Path | None = None) -> dict[str, str]:
     root = layout.portable_root()
     env = {k: v for k, v in os.environ.items() if k != "SLAY_DESKTOP_RUN"}
+    # Per-observation DEBUG lines otherwise flood the UI event pipe.
+    env.setdefault("LOGURU_LEVEL", "INFO")
     env.update({
         "SLAY_PORTABLE_ROOT": str(root),
         "SLAY_LAUNCHER_MODE": "1",

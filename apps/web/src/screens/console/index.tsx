@@ -116,10 +116,24 @@ function ConsoleBody({ handle }: { handle: OverlayHandle }) {
    * 用 connected 会把命令悄悄吞掉（审计 #06 严重 9）。
    */
   const submit = () => {
-    const command = input.trim();
+    const raw = input.trim();
+    const command = new Map([
+      ["/unlock-abathur", "/abathur-lab"], ["/unlock-stukov", "/stukov-experiments"],
+      ["/unlock-dehaka", "/dehaka-primal"],
+    ]).get(raw) ?? raw;
     if (!command) return;
     setInput("");
     setLines((prev) => appendLines(prev, ["> " + command]));
+    if (command.startsWith("/unlock-")) {
+      const name = new Map([["raynor", "雷诺"], ["kerrigan", "凯瑞甘"], ["artanis", "阿塔尼斯"], ["mengsk", "蒙斯克"]]).get(command.slice(8));
+      void api.unlockMain(command).then(() => {
+        window.dispatchEvent(new Event("spire-main-unlocked"));
+        setLines((prev) => appendLines(prev, [name + "已解锁。"]));
+      }).catch((error: unknown) => {
+        setLines((prev) => appendLines(prev, [error instanceof Error ? error.message : "无法解锁指挥官。"]));
+      });
+      return;
+    }
     if (command === "/help") {
       openCommandHelp();
       return;

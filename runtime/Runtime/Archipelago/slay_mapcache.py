@@ -997,10 +997,32 @@ _GROUND_BOSSES = {
 }
 
 
+_TARRASQUE_STATS = {
+    'Base.SC2Data/GameData/BossMutations/tarrasque/AP_BM_Tarrasque' + suffix + 'Data.xml'
+    for suffix in ('Abil', 'Weapon', 'Effect')
+}
+
+
 def _ground_boss(name, data):
     from xml.etree import ElementTree as ET
     root = ET.fromstring(data)
+    def scale(node, field='value', factor=0.5):
+        node.set(field, format(float(node.attrib[field]) * factor, 'g'))
+
+    if name in _TARRASQUE_STATS:
+        for cooldown in root.findall('.//Cooldown[@TimeUse]'):
+            scale(cooldown, 'TimeUse')
+        for period in root.findall("CWeaponLegacy[@id='AP_BM_Tarrasque_TarrasqueAutocratBlades']/Period"):
+            scale(period, factor=2)
+        for dmg in root.findall('CEffectDamage'):
+            if dmg.get('id','').endswith(('CleaveAttackDamageTarrasque','HeadbuttDamageTarrasque','DevoursChildrenConsumeDamage','SymbioteSpikeBurstDamage','SymbioteStabDamage')):
+                scale(dmg.find('Amount'))
+        return ET.tostring(root,encoding='utf-8',xml_declaration=True)
     unit = root.find(f"CUnit[@id='{_GROUND_BOSSES[name]}']")
+    if _GROUND_BOSSES[name] == 'AP_BM_Tarrasque':
+        for key in ('LifeStart','LifeMax','LifeArmor','LifeRegenRate','Speed'):
+            for stat in unit.findall(key):
+                scale(stat)
     if unit is None or unit.find('Mover') is None:
         raise ValueError('Missing boss chassis: ' + name)
     unit.find('Mover').set('value','Ground')
@@ -1149,6 +1171,7 @@ def _command_faces(data):
 
 
 _BATTLE_HOTKEYS = {
+    'SpireRyEscort': 'J',
     'APRogueIM_PatriotOn': 'D', 'APRogueIM_PatriotOff': 'D',
     'APRogueIM_Requisition': 'Control+Q', 'APRogueIM_Overload': 'Control+D',
     'APRogueIM_Pollution': 'Control+F',
@@ -1412,6 +1435,23 @@ def _domination_timers(data):
 def _phantoms_duel_hud(data):
     """Keep the native mission's duel and replace its Flash progress display."""
     text = data.decode('utf-8').replace('\r\n', '\n')
+    # Report only from the actual duel win, before the outro hides the map.
+    start = text.index('        if ((gv_templesDeactivated >= 5)) {', text.index('gv_templesDeactivated);'))
+    early = text.index('            if ((gv_victorySent == false)) {', start)
+    end = text.index('            gv_templesDeactivated = 5;', early)
+    if 'locationVictory' not in text[early:end] or 'TriggerExecute' in text[early:end]:
+        raise ValueError('Unexpected temple victory signal')
+    # Five temples lock forward movement. Fall back to the same one-shot
+    # region trigger if the moving objective stalls or misses its enter event.
+    text = text[:early] + (
+        '            TriggerAddEventTimePeriodic(gt_VictoryDuelWin, 30.0, c_timeGame);\n'
+    ) + text[end:]
+    win = text.index('    gv_gameOver = true;', text.index('bool gt_VictorySequence_Func ('))
+    text = text[:win] + '    ST_Close();\n' + text[win:]
+    marker = '    autoEB1786C7_g = gv_cinematicHiddenUnits;'
+    text = text.replace(marker, ''.join(
+        f'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller{suffix});\n'
+        for suffix in ('', '2')) + marker)
     original_fade = '    DialogControlFadeTransparency(gv_nullZoneBarPanel, PlayerGroupAll(), 1.0, 100.0);'
     if text.count(original_fade) != 1:
         raise ValueError('Unexpected Phantoms duel HUD cinematic hook')
@@ -1977,12 +2017,16 @@ def _source_signature(source):
     if source.name.lower() == 'ap_domination.sc2map':
         signature['MapScript.galaxy'].append('zagara-timer-below-hud-1')
     if source.name.lower() == 'ap_phantoms_of_the_void.sc2map':
-        signature['MapScript.galaxy'].append('phantoms-native-duel-hud-1')
+        signature['MapScript.galaxy'].append('phantoms-native-duel-hud-3')
     ui = _hud_assets(source)
     if ui:
-        for member in _GROUND_BOSSES:
-            signature[member].append('ground-boss-2')
+        for member in _GROUND_BOSSES.keys() | _TARRASQUE_STATS:
+            signature[member].append('ground-boss-3')
         tactical = _file_digest(Path(__file__).with_name('slay_tactical_supplies.json')).hex()
+        tactical += _file_digest(Path(__file__).with_name('slay_raynor_bar.py')).hex()
+        # A running launcher may still have the previous generator in sys.modules.
+        # Fingerprint its actual output so a restart cannot reuse that stale build.
+        tactical += _tactical_output_digest()
         tactical_text = _file_digest(Path(__file__).with_name('slay_tactical_supplies.py')).hex()
         announcement_code = _file_digest(Path(__file__).with_name('slay_trigger_messages.py')).hex()
         for name in _TACTICAL_STRINGS:
@@ -2003,7 +2047,7 @@ def _source_signature(source):
         script = 'Base.SC2Data/APRogue.galaxy'
         signature[script].extend([_file_digest(Path(__file__).with_name('APRogue.galaxy')).hex(),
                                   _file_digest(ui / 'Hud.galaxy').hex(), "battle-hud-6-panel-casters",
-                                  'tactical-supplies-script-20', tactical, announcement_code,
+                                  'tactical-supplies-script-21', tactical, tactical_text, announcement_code,
                                   _file_digest(source / 'enUS.SC2Data/LocalizedData/GameStrings.txt').hex()])
         signature['Base.SC2Data/UI/Layout/DescIndex.SC2Layout'].append('spire-coop-notice')
         signature['Base.SC2Data/UI/FontStyles.SC2Style'].append(_file_digest(ui / 'NoticeStyle.xml').hex())
@@ -2036,6 +2080,7 @@ def _source_signature(source):
             signature[catalog].extend(('dehaka-combat-9', signature[_COMBAT_FIXES][1]))
         signature[_SH_ACTORS].extend(('liberator-voice-5', 'crawler-legs-1', signature[_COMBAT_FIXES][1]))
         signature[_SH_ACTORS].append('targeting-tokens-1')
+        signature['Base.SC2Data/GameData/PlayerSummons/PlayerSummonActorData.xml'].append('stukov-native-portrait-1')
         for member in (*_FIELD_OWNERS, _FIELD_FIXES):
             signature[member].extend(('field-owners-4', signature[_FIELD_FIXES][1]))
         signature[_ROGUE_CATALOG].append(_file_digest(source / _ROYAL_RELICS).hex())
@@ -2048,7 +2093,7 @@ def _source_signature(source):
     opening = _opening_base_overlay(source)
     if opening:
         signature[_PLAYER_ACTORS].extend(('reserved-turret-1', _file_digest(_VOID_TURRETS).hex()))
-        signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','training-1',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
+        signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','raynor-command-center-1','training-1',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
         signature[_SI_MARINE_REQUIREMENTS].extend(('grafted-plague-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_EQUIPMENT_FILE].extend(('infested-barracks-stock-1-scv-ability-gate-2', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_PLAYER_LIB].append(_file_digest(opening).hex())
@@ -2114,8 +2159,21 @@ _TACTICAL_STRINGS = {
 }
 
 
+def _tactical_output_digest():
+    from slay_raynor_bar import dispatch
+    from slay_tactical_supplies import entries, game_strings
+    digest = hashlib.sha256(dispatch())
+    for index, row in entries():
+        digest.update(f"{index}:{row['target']};".encode('ascii'))
+    for locale in ('zhCN', 'enUS'):
+        digest.update(game_strings(locale))
+    return digest.hexdigest()
+
+
 def _tactical_supplies_script(data):
     from slay_tactical_supplies import entries
+    from slay_raynor_bar import dispatch
+    data = data.replace(b'bool APRG_PotionNeedsTarget(int kind) {',dispatch() + b'bool APRG_PotionNeedsTarget(int kind) {',1)
     active = entries()
     point_kinds = ' || '.join(
         f'kind == {index}' for index, row in active
@@ -2798,6 +2856,11 @@ def _stukov_worker_cards(data):
         if base is not None and base.find("BehaviorArray[@Link='SpireWorkerZergProducer']") is None:
             ET.SubElement(base, 'BehaviorArray', Link='SpireWorkerZergProducer')
     for producer in ('AP_CommandCenter', 'AP_OrbitalCommand', 'AP_PlanetaryFortress'):
+        base = root.find(f"CUnit[@id='{producer}']")
+        if base is not None and base.find("AbilArray[@Link='SpireRyEscort']") is None:
+            ET.SubElement(base, "AbilArray", Link="SpireRyEscort")
+            ET.SubElement(base.find("CardLayouts"), "LayoutButtons", Face="SpireRyEscort",
+                          Type="AbilCmd", AbilCmd="SpireRyEscort,Execute", Row="0", Column="2")
         for button in root.findall(f"CUnit[@id='{producer}']/CardLayouts/LayoutButtons[@AbilCmd='AP_SICommandCenterTrain,Train1']"):
             if button.get('Requirements') == 'APRogueStukovHave':
                 del button.attrib['Requirements']
@@ -2817,6 +2880,7 @@ def _trigger_overlay_members(ui):
     bundled = Path(__file__).resolve().parent
     yield 'Base.SC2Assets/AP_DH_/ExternalOrgans/TriSpine.m3', bundled / 'TriSpine.m3'
     yield 'Base.SC2Data/Scripts/APRogueDehakaModules.galaxy', bundled / 'APRogueDehakaModules.galaxy'
+    yield 'Base.SC2Data/Scripts/SpireRaynor.galaxy', bundled / 'SpireRaynor.galaxy'
     yield 'Base.SC2Data/Scripts/SpireTacticalSupplies.galaxy', bundled / 'SpireTacticalSupplies.galaxy'
     yield 'Base.SC2Data/GameData/SpireTacticalSupplies.xml', bundled / 'SpireTacticalSupplies.xml'
     yield 'Base.SC2Data/Scripts/SpireZergSupplies.galaxy', bundled / 'SpireZergSupplies.galaxy'
@@ -3209,7 +3273,7 @@ def _compiled_document(source, target, *, clean=False):
                     data = _merge_experiment_strings(data, (_STUKOV_EXPERIMENTS / name).read_bytes())
                     local_source = work / f'{_TACTICAL_STRINGS[name]}-TacticalStrings.txt'
                     local_source.write_bytes(data)
-                if ui and name in _GROUND_BOSSES:
+                if ui and (name in _GROUND_BOSSES or name in _TARRASQUE_STATS):
                     data = _ground_boss(name, local_source.read_bytes())
                     local_source = work / Path(name).name
                     local_source.write_bytes(data)
@@ -3332,6 +3396,10 @@ def _compiled_document(source, target, *, clean=False):
                     opening = _opening_base_overlay(source).read_bytes().rstrip()
                     local_source = work / 'ImperialPlayer.galaxy'
                     local_source.write_bytes(data.replace(anchor, opening + b' else ' + anchor.lstrip()))
+                if ui and name == 'Base.SC2Data/GameData/PlayerSummons/PlayerSummonActorData.xml':
+                    portrait = local_source.read_bytes().replace(b'SpireCampaignStukovPortrait', b'AP_SH_InfestedStukovPortrait')
+                    local_source = work / 'StukovPortrait.xml'
+                    local_source.write_bytes(portrait)
                 if ui and name == 'Base.SC2Data/APRogue.galaxy':
                     from slay_trigger_messages import localize_script
                     english = (source / 'enUS.SC2Data/LocalizedData/GameStrings.txt').read_text('utf-8-sig')

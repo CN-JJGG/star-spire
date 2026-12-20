@@ -274,6 +274,13 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"items": store.saves()})
 
     @api
+    async def unlock_main(request: web.Request) -> web.Response:
+        data = await request.json()
+        if not isinstance(data, dict) or not store.unlock_main(data.get("code")):
+            return error(400, "指挥官解锁代码无效。")
+        return json_response(store.progression())
+
+    @api
     async def progression(_: web.Request) -> web.Response:
         """指挥官解锁进度：clears = 各主线指挥官通关一周目的次数，unlocked = 已解锁的主线指挥官。"""
         return json_response(store.progression())
@@ -284,7 +291,7 @@ def make_app(fixtures: bool = False) -> web.Application:
         if not isinstance(body, dict):
             raise ValueError("body 必须是 JSON 对象。")
         if body.get("custom") is not None:
-            difficulties.validate_selection(body.get("mode"), body.get("preset"), body["custom"])
+            body["custom"] = difficulties.validate_selection(body.get("mode"), body.get("preset"), body["custom"])
         pool.require_open()
         commander = body.get("commander")
         if not pool.fixtures and isinstance(commander, str) and commander in store.UNLOCK_CHAIN \
@@ -415,7 +422,7 @@ def make_app(fixtures: bool = False) -> web.Application:
         if not isinstance(data, dict) or set(data) - {"Mode", "Index", "Data"}:
             raise difficulties.InvalidFile("请提交 Mode、Index 和可选的 Data。")
         mode, index, custom = data.get("Mode"), data.get("Index"), data.get("Data")
-        difficulties.validate_selection(mode, index, custom)
+        custom = difficulties.validate_selection(mode, index, custom)
         return json_response(await process.resolve_difficulty(mode, index, custom))
 
     @api
@@ -472,6 +479,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     app.router.add_get("/api/health", health)
     app.router.add_get("/api/sessions", create_session)
     app.router.add_post("/api/sessions", create_session)
+    app.router.add_post("/api/progression/unlock", unlock_main)
     app.router.add_get("/api/progression", progression)
     app.router.add_get("/api/journeys", journeys)
     app.router.add_get("/api/journeys/{id}/slots", slots)

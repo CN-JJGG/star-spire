@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
-import { frames, useFrames } from "../session/store";
+import { frames, useLatest } from "../session/store";
 import { motion } from "./anim";
 import "./hud.css";
 
@@ -56,7 +56,7 @@ export const curtain = {
 export function CurtainHost() {
   const { on } = useSyncExternalStore(curtain.subscribe, curtain.getSnapshot, curtain.getSnapshot);
   const { pathname } = useLocation();
-  const { route } = useFrames();
+  const route = useLatest("route");
   useEffect(() => {
     if (!on) return;
     if (pathname !== state.origin && !pathname.startsWith("/session/")) {

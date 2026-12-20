@@ -90,6 +90,11 @@ export function useFrames(): FrameState {
   return useSyncExternalStore(frames.subscribe, frames.getSnapshot, frames.getSnapshot);
 }
 
+const connectedSnapshot = () => frames.getSnapshot().connected;
+export function useConnected() {
+  return useSyncExternalStore(frames.subscribe, connectedSnapshot, connectedSnapshot);
+}
+
 const walletSnapshot = () => frames.getSnapshot().wallet;
 
 export function useWallet(): Wallet | null {
@@ -110,8 +115,8 @@ export function useSupport() {
 
 /** 只拿某一种帧的最新一份；没有返回 null。类型按 event 取（FrameOf），屏幕不再自己写断言。 */
 export function useLatest<E extends string>(event: E): FrameOf<E> | null {
-  const state = useFrames();
-  return (state.latest[event] as FrameOf<E> | undefined) ?? null;
+  const snapshot = () => latestOf(frames.getSnapshot(), event);
+  return useSyncExternalStore(frames.subscribe, snapshot, snapshot);
 }
 
 /** 同上，但取的是调用方已经订阅到的那份快照里的帧（不必再订阅一次）。 */
@@ -128,5 +133,6 @@ export function latestMengskPage(state: FrameState) {
 
 /** 只拿控制台行。 */
 export function useConsole(): string[] {
-  return useFrames().console;
+  const snapshot = () => frames.getSnapshot().console;
+  return useSyncExternalStore(frames.subscribe, snapshot, snapshot);
 }

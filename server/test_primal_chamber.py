@@ -187,15 +187,12 @@ class PrimalChamberTest(unittest.TestCase):
         self.assertEqual(message, "配置已在其他窗口更新，请重新打开进化腔。")
         self.assertEqual(self.rules.writes, 0)
 
-    def test_commit_persists_confirmed_loadout(self):
-        """正向提交：已解锁单位的合法改动确认后落盘，重新读取仍在。"""
+    def test_organ_change_autosaves_loadout(self):
+        """已解锁单位的合法改动立即落盘，重新读取仍在。"""
         self.save.write(saved_state())
         chamber = primal_chamber.PrimalChamber(self.rules, self.ctx())
         self.assertEqual(chamber.change({"op": "organ", "unit": UNIT, "slot": "carapace:3",
-                                         "module": "layered_carapace"}), "改造已暂存，确认后生效。")
-        self.assertEqual(self.rules.writes, 0, "暂存阶段不得写存档")
-        self.assertTrue(chamber.dirty)
-        self.assertEqual(chamber.change({"op": "save"}), "改造已确认；下次启动关卡时应用。")
+                                         "module": "layered_carapace"}), "改造已自动保存，下次启动关卡时生效。")
         self.assertEqual(self.rules.writes, 1)
         self.assertFalse(chamber.dirty)
         expected = {"body:0": "vital_heart", "carapace:3": "layered_carapace"}

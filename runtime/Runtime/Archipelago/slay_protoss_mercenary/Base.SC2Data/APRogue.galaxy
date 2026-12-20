@@ -5836,27 +5836,13 @@ void APRG_TickDecay(int player, fixed now) {
 
 
 void APRG_EnforceLimitedBank(int player) {
-    int minerals = PlayerGetPropertyInt(player, c_playerPropMinerals);
-    int gas = PlayerGetPropertyInt(player, c_playerPropVespene);
-    int excess = minerals + gas - 1500;
-    int reduce;
-    if (excess <= 0) {
-        return;
+    const int cap = 1500;
+    if (PlayerGetPropertyInt(player, c_playerPropMinerals) > cap) {
+        PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperSetTo, cap);
     }
-    if (minerals >= gas) {
-        reduce = MinI(minerals, excess);
-        minerals -= reduce;
-        excess -= reduce;
-        gas = MaxI(0, gas - excess);
+    if (PlayerGetPropertyInt(player, c_playerPropVespene) > cap) {
+        PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperSetTo, cap);
     }
-    else {
-        reduce = MinI(gas, excess);
-        gas -= reduce;
-        excess -= reduce;
-        minerals = MaxI(0, minerals - excess);
-    }
-    PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperSetTo, minerals);
-    PlayerModifyPropertyInt(player, c_playerPropVespene, c_playerPropOperSetTo, gas);
 }
 
 fixed APRG_LeviathanNextInterval(fixed now) {

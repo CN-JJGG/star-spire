@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Caption } from "../../ui";
 import { useSession } from "../../session/client";
 import { useJourneyMenu } from "../../shell/useJourneyMenu";
-import { useFrames } from "../../session/store";
+import { useLatest } from "../../session/store";
 import { api } from "../../session/http";
 import { FIXTURE_JOURNEYS, isFixturesEnabled } from "../../fixtures";
 import type { Action } from "../../protocol/actions";
@@ -30,7 +30,7 @@ export default function RouteScreen() {
   /** BridgeWindow.xaml:73 —— 静音钮：CommandDeck.cs:119-124 的 Toggle。 */
   const audio = useAudio();
   usePreviewRouteFrame();   // 出图用：?route=1 时推一份星图样本帧（后端没有对局时也能看星图）
-  const { route } = useFrames();
+  const route = useLatest("route");
   const frame = route as RouteFrame | null;
   const [title, setTitle] = useState("当前旅程");
   const giftOpened = useRef(false);

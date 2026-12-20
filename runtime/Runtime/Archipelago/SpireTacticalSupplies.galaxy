@@ -253,6 +253,10 @@ void SpireTacticalShowBombRoute(int player, int kind) {
 }
 
 fixed SpireTacticalCursorRadius(int kind) {
+    if (kind == 2908 || kind == 2909 || kind == 2912 || kind == 2918 || kind == 2960 ||
+            kind == 2963 || kind == 2971 || kind == 2975 || kind == 2978 || kind == 2986 || kind == 2987) { return 0.0; }
+    if (kind == 2904) { return 13.0; }
+    if ((kind >= 2901 && kind <= 2943) || (kind >= 2960 && kind <= 2994)) { return 6.0; }
     if (kind == 2801) { return c_spireTacticalMuleRadius; }
     if (kind == 2805) { return 13.0; }
     if (kind == 8) { return 8.0; }
@@ -279,7 +283,10 @@ fixed SpireTacticalCursorRadius(int kind) {
 
 string SpireTacticalCursorArt(int kind) {
     if (kind == 8) { return "SpireTacticalNukeCursorSplat"; }
-    if (kind == 2805) { return "SpireTacticalScanCursorSplat"; }
+    if (kind == 2805 || kind == 2904) { return "SpireTacticalScanCursorSplat"; }
+    if (kind == 2982 || (kind >= 2923 && kind <= 2927) || kind == 2935 || kind == 2981 || (kind >= 2983 && kind <= 2985)) { return "SpireTacticalRecallCursorSplat"; }
+    if (kind == 2993) { return "SpireTacticalZergCursorSplat"; }
+    if ((kind >= 2928 && kind <= 2931) || kind == 2936 || (kind >= 2941 && kind <= 2943) || kind == 2992 || kind == 2994) { return "SpireTacticalZergDropCursorSplat"; }
     if (kind == 2812) { return "SpireTacticalRecallCursorSplat"; }
     if (kind == 2855) { return "SpireSpearTemporalCursor"; }
     if (kind == 2857) { return "SpireSpearRecallCursor"; }
@@ -293,6 +300,13 @@ bool SpireTacticalHandlesPoint(int kind) {
     return kind == 2810 || SpireTacticalCursorRadius(kind) > 0.0;
 }
 
+bool APRG_PotionNeedsTarget(int kind);
+
+// Use the existing support target list. Orbital scan grants vision itself.
+bool RyNeedsVision(int kind) {
+    return kind >= 2901 && kind <= 2994 && kind != 2904 && APRG_PotionNeedsTarget(kind);
+}
+
 void SpireTacticalPickPoint(int player, point position) {
     int slot = g_aprgPotionPendingSlot;
     int kind;
@@ -301,6 +315,10 @@ void SpireTacticalPickPoint(int player, point position) {
     kind = g_aprgPotionType[slot];
     if (!SpireTacticalHandlesPoint(kind) || position == null || !RegionContainsPoint(RegionPlayableMap(), position)) { return; }
     g_spireTacticalNextPointClick = now + 0.0625;
+    if (RyNeedsVision(kind) && !VisIsVisibleForPlayer(player,position)) {
+        UIDisplayMessage(PlayerGroupSingle(player),c_messageAreaError,StringExternal("Slay/Tactical/NeedVision"));
+        return;
+    }
     if ((kind == 2810 || kind == 2856) && g_spireTacticalBombEntry == null) {
         g_spireTacticalBombEntry = position;
         SpireTacticalShowBombRoute(player, kind);
@@ -608,6 +626,66 @@ bool SpireTacticalJobStart(int p, int kind, point at) {
     return true;
 }
 
+bool RyOperation(int p, int kind, point at) {
+    unitgroup targets;
+    unit u;
+    int i;
+    fixed radius=SpireTacticalCursorRadius(kind);
+    string buff="SpireRyOp"+IntToString(kind);
+    bool affected=false;
+    bool hostile=kind==2904 || kind==2982 || kind==2990 || kind==2993;
+    if (kind==2978) {
+        PlayerModifyPropertyInt(p,c_playerPropMinerals,c_playerPropOperAdd,1000);
+        PlayerModifyPropertyInt(p,c_playerPropVespene,c_playerPropOperAdd,1000);
+        UIDisplayMessage(PlayerGroupSingle(p),c_messageAreaChat,StringExternal("Slay/PotionHelp/2978"));
+        return true;
+    }
+    if (hostile || kind==2967) {
+        if (at==null || !RegionContainsPoint(RegionPlayableMap(),at)) { return false; }
+        if (kind==2904) {
+            PlayerCreateEffectPoint(p,"SpireTacticalScan",at);
+            affected=true;
+        }
+        if (kind==2967) {
+            PlayerCreateEffectPoint(p,"SpireTacticalSmoke",at);
+            targets=UnitGroup(null,p,RegionCircle(at,radius),UnitFilterStr("-;Dead,Structure,Missile,Hidden,Invulnerable"),0);
+            affected=true;
+        } else {
+            targets=UnitGroupAlliance(p,c_unitAllianceEnemy,RegionCircle(at,radius),UnitFilterStr("-;Dead,Structure,Missile,Hidden,Invulnerable"),0);
+        }
+    } else if (kind==2975) {
+        targets=UnitGroup(null,p,RegionEntireMap(),UnitFilterStr("Structure;Dead,Missile,Hidden,Invulnerable"),0);
+    } else {
+        targets=UnitGroup(null,p,RegionEntireMap(),UnitFilterStr("-;Dead,Structure,Missile,Hidden,Invulnerable"),0);
+    }
+    for (i=UnitGroupCount(targets,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnitFromEnd(targets,i);
+        if (hostile && UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeHeroic)) { continue; }
+        if (kind==2960 && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeMechanical)) { continue; }
+        if ((kind==2971 || kind==2987) && !UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeBiological)) { continue; }
+        if (kind==2960) { SpireTacticalHeal(u,0.6,0.0); }
+        if (kind==2971) { SpireTacticalCleanse(u); SpireTacticalHeal(u,1.0,0.0); }
+        if (kind==2975) { SpireTacticalHeal(u,0.5,0.0); }
+        if (kind==2963 && UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0) {
+            UnitSetPropertyFixed(u,c_unitPropEnergy,MinF(UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent),UnitGetPropertyFixed(u,c_unitPropEnergy,c_unitPropCurrent)+50.0));
+        }
+        if (kind==2986 && UnitGetPropertyFixed(u,c_unitPropShieldsMax,c_unitPropCurrent)>0.0) {
+            UnitSetPropertyFixed(u,c_unitPropShields,UnitGetPropertyFixed(u,c_unitPropShieldsMax,c_unitPropCurrent));
+        }
+        if (UnitHasBehavior(u,buff)) { UnitBehaviorRemove(u,buff,1); }
+        UnitBehaviorAdd(u,buff,u,1);
+        affected=true;
+    }
+    if (affected && hostile && kind!=2904) { PlayerCreateEffectPoint(p,"SpireRySignal",at); }
+    if (affected && kind==2993) {
+        PlayerCreateEffectPoint(p,"SpireZergAcidImpact",at);
+        PlayerCreateEffectPoint(p,"SpireZergAcidVictim",at);
+    }
+    if (affected && kind==2982) { PlayerCreateEffectPoint(p,"SpireTacticalEMP",at); }
+    if (affected && kind==2990) { PlayerCreateEffectPoint(p,"SpireTacticalBombImpact",at); }
+    return affected;
+}
+
 bool SpireTacticalUse(int player, int kind, point at, unit target) {
     unitgroup targets;
     unit home;
@@ -618,6 +696,9 @@ bool SpireTacticalUse(int player, int kind, point at, unit target) {
     fixed life;
     bool affected = false;
     bool cleansed;
+    if (RyNeedsVision(kind) && (at==null || !VisIsVisibleForPlayer(player,at))) { return false; }
+    if (kind==2904 || kind==2912 || kind==2960 || kind==2963 || kind==2967 || kind==2971 || kind==2975 || kind==2978 || kind==2982 || kind==2986 || kind==2987 || kind==2990 || kind==2993) { return RyOperation(player,kind,at); }
+    if ((kind >= 2901 && kind <= 2943) || (kind >= 2960 && kind <= 2994)) { return RyUse(player,kind,at); }
     if (kind >= 2871 && kind <= 2879) { return SpirePSUse(player, kind, at); }
     if (kind >= 2851 && kind <= 2862) { return SpireSpearUse(player, kind, at, target); }
     if (kind >= 2821 && kind <= 2836) { return SpireZergUse(player, kind, at); }
@@ -976,6 +1057,7 @@ void SpireTacticalBombTick(int player, int i, fixed now) {
 void SpireTacticalTick(int player, fixed now) {
     int j;
     unit u;
+    RyTick(player, now);
     SpireZergTick(player, now);
     if (g_spireTacticalDepots != null) {
         j = UnitGroupCount(g_spireTacticalDepots, c_unitCountAll);

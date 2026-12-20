@@ -15,6 +15,17 @@ MISSIONS = (SC2Mission.WAKING_THE_ANCIENT, SC2Mission.WAKING_THE_ANCIENT_T,
 
 
 class WakingAncientTest(unittest.TestCase):
+    def test_haven_generation_and_saved_nodes(self):
+        for mission in (SC2Mission.HAVENS_FALL, SC2Mission.HAVENS_FALL_Z, SC2Mission.HAVENS_FALL_P):
+            ctx = SimpleNamespace(slay_config={"game_mode": "adventure"})
+            row = dict(mission_name=mission.mission_name, race=mission.race.name,
+                       mutators=["coop_black_fog"], layer=8, act=2)
+            forbidden, _ = gen._effect_exclusions_for_mission(dict(row, name=mission.mission_name, game_mode="adventure"))
+            self.assertIn("coop_black_fog", forbidden)
+            with patch.object(game, "node", return_value=row):
+                self.assertFalse(game._mutation_allowed_for_mission(ctx, mission.id, "coop_black_fog"))
+                self.assertTrue(game._mutation_allowed_for_mission(ctx, mission.id, "coop_fear"))
+
     def test_route_and_saved_nodes(self):
         for mission in MISSIONS:
             allowed = mission == SC2Mission.FIRE_IN_THE_SKY

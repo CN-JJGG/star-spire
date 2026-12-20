@@ -28,6 +28,20 @@ class CampaignRegressions(unittest.TestCase):
             with self.subTest(mission=mission):
                 script = cache._void_wave_production(path.read_text("utf-8"), mission)
                 self.assertRegex(script, r"collectLocation\w*[(].*locationVictory")
+                if mission == "ap_phantoms_of_the_void":
+                    patched = cache._phantoms_duel_hud(path.read_bytes()).decode()
+                    self.assertEqual(patched.count("gv_aP_Core_locationVictory"), 1)
+                    win = patched.split("bool gt_VictorySequence_Func (")[1].split("\n}")[0]
+                    self.assertIn("gv_aP_Core_locationVictory", win)
+                    self.assertIn("ST_Close();", win)
+                    self.assertIn("TriggerAddEventTimePeriodic(gt_VictoryDuelWin, 30.0", patched)
+                    for suffix in ("", "2"):
+                        self.assertIn("UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller" + suffix + ");", patched)
+                if mission == "ap_the_reckoning":
+                    court = cache._COURT_SCRIPT.read_text("utf-8")
+                    merc = court.split("void SpireCourtMerc(unit u) {")[1].split("\n}")[0]
+                    for guard in ("SpireVoidIsAttackWave(army)", "c_unitCountAlive)>=32", ">=12"):
+                        self.assertLess(merc.index(guard), merc.index("UnitCreateEffectUnit"))
                 if mission == "ap_rendezvous":
                     script = cache._rendezvous_stages(script.encode()).decode()
                     self.assertEqual(script.count("g_aprgRendezvous = true;"), 1)

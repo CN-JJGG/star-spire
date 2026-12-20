@@ -44,6 +44,7 @@ export default function FacilityScreen() {
   const navigate = useNavigate();
   const { run, panel } = useParams();
   const section = stukovPanel(panel);
+  const rayPanel = panel === "bounty" || panel === "cantina";
   const route = latestOf(state, "route");
   // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts）。
   // ?commander=xxx 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
@@ -64,9 +65,9 @@ export default function FacilityScreen() {
   // Facility.cs:89 OpenFacility -> Send({action:"facility"})：进这一屏就先要一份快照。
   useEffect(() => {
     if (state.connected) send({ action: "facility" });
-  }, [section, state.connected, send]);
+  }, [panel, state.connected, send]);
 
-  if (panel && (!section || (route && route.commander !== "stukov") || (section === "lab" && route?.stukovLab === false))) {
+  if (panel && !(rayPanel && (!route || route.commander === "raynor")) && (!section || (route && route.commander !== "stukov") || (section === "lab" && route?.stukovLab === false))) {
     return <Navigate to={`/session/${encodeURIComponent(run ?? "")}/facility`} replace />;
   }
 
@@ -99,7 +100,7 @@ export default function FacilityScreen() {
   return (
     <CommanderScreen
       id={frame.commander}
-      title={section ? STUKOV_PANELS[section].title : undefined}
+      title={section ? STUKOV_PANELS[section].title : panel === "bounty" ? "悬赏栏" : panel === "cantina" ? "游骑兵酒吧" : undefined}
       dataScreen="facility"
       backdrop={art?.path}
       backdropOpacity={art?.opacity}
@@ -121,7 +122,7 @@ export default function FacilityScreen() {
       ) : frame.commander === "mengsk" ? (
         <MengskFacility {...common} frame={frame} />
       ) : frame.commander === "raynor" ? (
-        <RaynorFacility {...common} frame={frame} />
+        <RaynorFacility key={panel} {...common} frame={frame} panel={panel} />
       ) : null}
     </CommanderScreen>
   );

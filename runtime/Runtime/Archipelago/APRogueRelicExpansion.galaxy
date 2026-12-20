@@ -90,26 +90,28 @@ void APRG_Relic4Death(unit u, unit killer);
 void APRG_Relic4Tick(int player, fixed now);
 bool APRG_RelicBuildDone_Func(bool testConds, bool runActions);
 bool APRG_RelicConfig4_Func(bool testConds, bool runActions);
-bool[3] g_aprgBountyActive;
-int[3] g_aprgBountyKind;
-int[3] g_aprgBountyTarget;
-int[3] g_aprgBountyTier;
-int[3] g_aprgBountyBossIdx;
-int[3] g_aprgBountyAct;
-bool[3] g_aprgBountyPhased;
+bool[5] g_aprgBountyActive;
+int[5] g_aprgBountyKind;
+int[5] g_aprgBountyTarget;
+int[5] g_aprgBountyTier;
+int[5] g_aprgBountyBossIdx;
+int[5] g_aprgBountyAct;
+bool[5] g_aprgBountyPhased;
 int g_aprgBountyResearchReserve = -1;
-string[3] g_aprgBountyUnit;
-int[3] g_aprgBountyObj;
-bool[3] g_aprgBountyObjReg;
-int[3] g_aprgBountyReceipt;
-int[3] g_aprgBountySavedState;
-int[3] g_aprgBountyState;
-int[3] g_aprgBountyLastDisplay;
-int[3] g_aprgBountyRowLabel;
-int[3] g_aprgBountyLastState;
-unit[3] g_aprgBountyBossUnit;
-bool[3] g_aprgBountySpawned;
-int[3] g_aprgBountyPing;
+string[5] g_aprgBountyUnit;
+int[5] g_aprgBountyObj;
+bool[5] g_aprgBountyObjReg;
+int[5] g_aprgBountyReceipt;
+int[5] g_aprgBountySavedState;
+int[5] g_aprgBountyState;
+int[5] g_aprgBountyLastDisplay;
+int[5] g_aprgBountyRowLabel;
+int[5] g_aprgBountyLastState;
+unit[5] g_aprgBountyBossUnit;
+bool[5] g_aprgBountySpawned;
+int[5] g_aprgBountyPing;
+int g_aprgBountyAir = 0;
+int g_aprgBountyLight = 0;
 int g_aprgBountyKillsAny = 0;
 int g_aprgBountyKillsArmored = 0;
 int g_aprgBountyKillsStruct = 0;
@@ -2183,6 +2185,8 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
     tgt = g_aprgBountyTarget[slot];
     cur = 0;
     if (kind == 1) { cur = MaxI(0, tgt - FixedToInt(now)); }
+    else if (kind == 8) { cur = MinI(tgt, g_aprgBountyAir); }
+    else if (kind == 9) { cur = MinI(tgt, g_aprgBountyLight); }
     else if (kind == 2) { cur = MinI(tgt, g_aprgBountyKillsAny); }
     else if (kind == 3) { cur = MinI(tgt, g_aprgBountyKillsArmored); }
     else if (kind == 4) { cur = MinI(tgt, g_aprgBountyKillsStruct); }
@@ -2203,6 +2207,8 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
         label = StringExternal("Slay/Bounty/Prefix") + APRG_BountyBossName(g_aprgBountyBossIdx[slot]) + StringToText(" (" + IntToString(g_aprgBountyState[slot]) + "/1)");
     } else {
         if (kind == 2) { label = StringExternal("Slay/Bounty/KillsAny"); }
+        else if (kind == 8) { label = StringExternal("Slay/Tactical/Air"); }
+        else if (kind == 9) { label = StringExternal("Slay/Tactical/Light"); }
         else if (kind == 3) { label = StringExternal("Slay/Bounty/KillsArmored"); }
         else if (kind == 4) { label = StringExternal("Slay/Bounty/KillsStruct"); }
         else if (kind == 5) { label = StringExternal("Slay/Bounty/CollectMin"); }
@@ -2236,7 +2242,8 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
                     DialogControlCreateInPanel(lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_objectives[objIdx].lv_panel, c_triggerControlTypeLabel);
                     rowLabel = DialogControlLastCreated();
                     g_aprgBountyRowLabel[slot] = rowLabel;
-                    DialogControlSetSize(rowLabel, PlayerGroupAll(), 650, 30);
+                    DialogControlSetSize(rowLabel, PlayerGroupAll(), 330, 30);
+                    DialogControlSetPropertyAsBool(rowLabel, c_triggerControlPropertyAcceptMouseTarget, PlayerGroupAll(), false);
                     DialogControlSetPosition(rowLabel, PlayerGroupAll(), c_anchorTopLeft, 40, 4);
                     libNtve_gf_SetDialogItemStyle(rowLabel, "ObjectivePanelActive", PlayerGroupAll());
                     DialogControlSetVisible(lib5BD4895D_gv_aP_Core_objectivePanel.lv_categories[category].lv_objectives[objIdx].lv_label, PlayerGroupAll(), false);
@@ -2244,7 +2251,6 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
                 if (g_aprgBountyState[slot] == 1) { libNtve_gf_SetDialogItemStyle(rowLabel, "ObjectivePanelCompleted", PlayerGroupAll()); }
                 if (g_aprgBountyState[slot] == 2) { libNtve_gf_SetDialogItemStyle(rowLabel, "ObjectivePanelFailed", PlayerGroupAll()); }
                 libNtve_gf_SetDialogItemText(rowLabel, label, PlayerGroupAll());
-                libNtve_gf_SetDialogItemTooltip(rowLabel, label, PlayerGroupAll());
                 if (g_aprgBountyState[slot] == 1) { lib5BD4895D_gf_AP_Core_setObjectiveCompleted(g_aprgBountyObj[slot]); }
                 if (g_aprgBountyState[slot] == 2) { lib5BD4895D_gf_AP_Core_setObjectiveFailed(g_aprgBountyObj[slot]); }
             }
@@ -2268,13 +2274,15 @@ void APRG_BountyOnDeath(unit u, int player) {
             g_aprgBountyKillsStruct += 1;
         } else {
             g_aprgBountyKillsAny += 1;
+            if (UnitFilterMatch(u, player, UnitFilter(1 << c_targetFilterAir, 0, 0, 0))) { g_aprgBountyAir += 1; }
+            if (UnitTypeTestAttribute(link, c_unitAttributeLight)) { g_aprgBountyLight += 1; }
             if (UnitTypeTestAttribute(link, c_unitAttributeArmored)) {
                 g_aprgBountyKillsArmored += 1;
             }
         }
     }
     slot = 0;
-    while (slot < 3) {
+    while (slot < 5) {
         if (g_aprgBountyActive[slot] && g_aprgBountyKind[slot] == 7 && g_aprgBountyState[slot] == 0 && g_aprgBountyBossUnit[slot] == u) {
             g_aprgBountyState[slot] = 1;
             APRG_BountySaveDone(slot, true);
@@ -2305,7 +2313,7 @@ void APRG_BountyTick(int player, fixed now) {
         g_aprgBountyLastMin = curMin;
     }
     slot = 0;
-    while (slot < 3) {
+    while (slot < 5) {
         if (g_aprgBountyActive[slot]) {
             kind = g_aprgBountyKind[slot];
             tgt = g_aprgBountyTarget[slot];
@@ -2325,6 +2333,8 @@ void APRG_BountyTick(int player, fixed now) {
                     if (FixedToInt(now) > tgt) { failed = true; }
                     else { APRG_BountySaveDone(slot, true); }
                 } else if (kind == 2 && g_aprgBountyKillsAny >= tgt) { done = true; }
+                else if (kind == 8 && g_aprgBountyAir >= tgt) { done = true; }
+                else if (kind == 9 && g_aprgBountyLight >= tgt) { done = true; }
                 else if (kind == 3 && g_aprgBountyKillsArmored >= tgt) { done = true; }
                 else if (kind == 4 && g_aprgBountyKillsStruct >= tgt) { done = true; }
                 else if (kind == 5 && g_aprgBountyMinCollected >= tgt) { done = true; }
@@ -2362,8 +2372,19 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
     if (!runActions) { return true; }
     msg = EventChatMessage(false);
     if (StringWord(msg, 1) != "?SlayBounty") { return true; }
+    if (StringWord(msg, 2) == "bar") {
+        DataTableSetInt(true,"RyAct",MaxI(1,MinI(3,StringToInt(StringWord(msg,3)))));
+        DataTableSetInt(true,"RyTech",StringToInt(StringWord(msg,4)));
+        if (DataTableGetInt(true,"RyPledgeLocked")==0) {
+            DataTableSetInt(true,"RyPledges",StringToInt(StringWord(msg,6)));
+            DataTableSetInt(true,"RyPledgeLocked",1);
+        }
+        DataTableSetInt(true,"RyResearch",StringToInt(StringWord(msg,7)));
+        DataTableSetInt(true,"RyAllies",StringToInt(StringWord(msg,5)));
+        return true;
+    }
     slot = StringToInt(StringWord(msg, 2));
-    if (slot < 0 || slot >= 3) { return true; }
+    if (slot < 0 || slot >= 5) { return true; }
     kind = StringToInt(StringWord(msg, 3));
     tgt = StringToInt(StringWord(msg, 4));
     tier = StringToInt(StringWord(msg, 5));

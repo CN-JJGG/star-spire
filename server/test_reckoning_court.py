@@ -50,6 +50,22 @@ class ReckoningCourt(unittest.TestCase):
                 with patch.object(s, "node", return_value=row), patch.object(s,"enabled",return_value=True), patch.object(s,"state_ready",return_value=False), patch.object(s,"_test_override_for_mission",return_value={"effects":[],"clear":False}):
                     self.assertEqual(b.native_command(s,NS(slay_config={}),mid), "?SlayBossFactors 1 1 "+token)
 
+    def test_tarrasque_stats(self):
+        path = next(p for p, unit in cache._GROUND_BOSSES.items() if unit == "AP_BM_Tarrasque")
+        src = b'<Catalog><CUnit id="AP_BM_Tarrasque"><Mover value="Fly"/><LifeMax value="20000"/><LifeArmor value="26"/><Speed value="1.6015"/></CUnit></Catalog>'
+        boss = ET.fromstring(cache._ground_boss(path, src)).find("CUnit")
+        self.assertEqual([boss.find(k).get("value") for k in ("LifeMax","LifeArmor","Speed")],
+                         ["10000","13","0.80075"])
+        src = b'<Catalog><CWeaponLegacy id="AP_BM_Tarrasque_TarrasqueAutocratBlades"><Period value="1.2053"/></CWeaponLegacy><CWeaponLegacy id="baby"><Period value="1"/></CWeaponLegacy></Catalog>'
+        root = ET.fromstring(cache._ground_boss(path.replace("UnitData","WeaponData"),src))
+        self.assertEqual([x.get("value") for x in root.iter("Period")], ["2.4106","1"])
+
+    def test_havens_fall_excludes_black_fog(self):
+        from slay_upstream130 import coop_exclusions
+        for race in ("Terran","Zerg","Protoss"):
+            self.assertIn("coop_black_fog", coop_exclusions(f"Haven's Fall ({race})"))
+        self.assertNotIn("coop_black_fog", coop_exclusions("Safe Haven"))
+
     def test_ground_boss_chassis_only(self):
         for path, uid in cache._GROUND_BOSSES.items():
             src = (f'<Catalog><CUnit id="{uid}"><Mover value="Fly"/>'

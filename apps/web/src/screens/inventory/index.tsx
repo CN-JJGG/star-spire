@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { useLocation } from "react-router-dom";
 import type { Action } from "../../protocol/actions";
 import { useSession } from "../../session/client";
-import { useFrames, useLatest } from "../../session/store";
+import { useConnected, useLatest } from "../../session/store";
 import { overlay } from "../../ui";
 import {
   Button,
@@ -272,7 +272,7 @@ function Shelf({ kind, rows, children }: { kind: string; rows: InventoryRow[]; c
 /** Bag.cs:21-56 —— 军备库 / 图鉴屏。 */
 export default function InventoryScreen() {
   const session = useSession();
-  const { connected } = useFrames();
+  const connected = useConnected();
   const location = useLocation();
   const frame = useLatest("inventory");
   const route = useLatest("route");

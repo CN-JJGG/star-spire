@@ -110,13 +110,14 @@ def validate_preset(item: object, *, require_mode: bool = True) -> dict:
     if mode is None and not require_mode and isinstance(data, dict):
         # 已保存的 Web 预设曾允许省略 Mode，沿用指挥官页 presetMode 的推断。
         mode = "expedition" if (ACT_COUNTS | QUALITY).intersection(data) else "adventure"
-    validate_selection(mode, index, data)
+    data = validate_selection(mode, index, data)
     if data is None:
         raise InvalidFile("预设的 Data 须包含战斗难度。")
     return {"Name": name, "Mode": mode, "Index": index, "Data": data}
 
 
-def validate_selection(mode: object, index: object, data: object) -> None:
+def validate_selection(mode: object, index: object, data: object) -> dict | None:
+    """Validate and return the active settings without changing the source preset."""
     if mode not in MODES:
         raise InvalidFile("Mode 须为 adventure、expedition 或 endless。")
     if type(index) is not int or not 0 <= index < len(BUILTINS):
@@ -125,6 +126,12 @@ def validate_selection(mode: object, index: object, data: object) -> None:
         return
     if not isinstance(data, dict) or data.get("difficulty") not in DIFFICULTIES:
         raise InvalidFile("Data.difficulty 须为 easy、medium、hard 或 brutal。")
+
+    # Nova missions now belong to the normal pool. Older v1 presets saved this switch.
+    if "developer_nova_campaign" in data:
+        data = data.copy()
+        if type(data.pop("developer_nova_campaign")) is not bool:
+            raise InvalidFile("Data.developer_nova_campaign 须为布尔值。")
 
     limits = {key: 1_000_000 for key in CREDITS}
     if mode == "expedition":
@@ -146,6 +153,7 @@ def validate_selection(mode: object, index: object, data: object) -> None:
                 raise InvalidFile(f"Data.{key} 须为 0 至 {limits[key]} 的整数。")
         else:
             raise InvalidFile(f"当前模式不支持 Data 字段 {key!r}。")
+    return data
 
 
 def document(items: list[dict]) -> dict:

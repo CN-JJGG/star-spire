@@ -25,12 +25,13 @@ export const STUKOV_PANELS = {
   lab: { title: "基因实验室", icon: "btn-upgrade-zerg-rapidgenesis.png" },
 } as const;
 type StukovPanel = keyof typeof STUKOV_PANELS;
+type FacilityPanel = StukovPanel | "bounty" | "cantina";
 
 export function stukovPanel(value?: string): StukovPanel | undefined {
   if (value === "culture" || value === "lab") return value;
 }
 
-export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy" | StukovPanel;
+export type DockActive = "map" | "shop" | "inventory" | "facility" | "fiscal" | "policy" | FacilityPanel;
 
 const ACTIVE: Partial<Record<ScreenName, DockActive>> = {
   route: "map",
@@ -42,7 +43,7 @@ const ACTIVE: Partial<Record<ScreenName, DockActive>> = {
 };
 
 /** 这一屏该点亮哪个导航钮；null = 这屏没有 RaceDock（主菜单 / 选角 / 独立窗口）。 */
-export function dockActive(screen: ScreenName, mengskTab?: "fiscal" | "policy", facilityPanel?: StukovPanel): DockActive | null {
+export function dockActive(screen: ScreenName, mengskTab?: "fiscal" | "policy", facilityPanel?: FacilityPanel): DockActive | null {
   if (screen === "facility" && facilityPanel) return facilityPanel;
   return screen === "mengsk" && mengskTab ? mengskTab : ACTIVE[screen] ?? null;
 }
@@ -51,20 +52,20 @@ export interface JourneyDockProps {
   frame: RouteFrame | null;
   screen: ScreenName;
   mengskTab?: "fiscal" | "policy";
-  facilityPanel?: StukovPanel;
+  facilityPanel?: FacilityPanel;
   onNavigate: (screen: string) => void;
 }
 
 /** 星图屏以外、由路由壳补挂的 RaceDock；没有 route 帧就没有旅程，不渲染。 */
 export function JourneyDock({ frame, screen, mengskTab, facilityPanel, onNavigate }: JourneyDockProps) {
-  const active = dockActive(screen, mengskTab, frame?.commander === "stukov" ? facilityPanel : undefined);
+  const active = dockActive(screen, mengskTab, frame?.commander === "stukov" || frame?.commander === "raynor" ? facilityPanel : undefined);
   if (!frame || active === null) return null;
   return <RaceDock frame={frame} active={active} onNavigate={onNavigate} />;
 }
 
 /* ───────────── RaceDock（RouteHud.cs:14-22 DockSelection + xaml:466-470） ───────────── */
 
-export type DockScreen = "route" | "shop" | "inventory" | "facility" | "mengsk" | `facility/${StukovPanel}`;
+export type DockScreen = "route" | "shop" | "inventory" | "facility" | "mengsk" | `facility/${FacilityPanel}`;
 
 export interface RaceDockProps {
   frame: RouteFrame;
@@ -131,6 +132,10 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
           {stukov ? "进化腔" : facility}
         </DockButton>
       )}
+      {frame.commander === "raynor" && <>
+        <DockButton index="05" active={active === "bounty"} onClick={() => onNavigate?.("facility/bounty")}>悬赏栏</DockButton>
+        <DockButton index="06" active={active === "cantina"} onClick={() => onNavigate?.("facility/cantina")}>游骑兵酒吧</DockButton>
+      </>}
       {stukov && (["culture", "lab"] as const).map((panel, index) => {
         if (panel === "lab" && !frame.stukovLab) return null;
         const { title, icon } = STUKOV_PANELS[panel];

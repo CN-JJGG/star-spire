@@ -315,6 +315,15 @@ def _tick_commands(bot,s,controller,victory_mid=None,mission_id=None):
 
 
 async def tick(bot,s,controller,victory_mid=None,mission_id=None,attempt=None):
+    # An empty queue needs no preview copy or scout/item merge. Always recheck
+    # on this tick if a checkpoint was observed or a card must be dismissed.
+    if attempt is not None and not getattr(bot, "slay_card_sent", 0) and not attempt.locations:
+        cards = s.state(bot.ctx).get("rooms", {}).get("checkpoint_cards", {})
+        if not cards.get("unscouted") and not any(
+            not row.get("picked") and (mission_id is None or row.get("mid") == mission_id)
+            for row in cards.get("missions", {}).values()
+        ):
+            return False
     if attempt is None:
         token, commands = _tick_commands(bot,s,controller,victory_mid,mission_id)
     else:

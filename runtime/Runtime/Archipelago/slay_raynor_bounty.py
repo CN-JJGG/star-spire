@@ -1,5 +1,6 @@
 """Raynor Bounty Board: random tiered contracts, boss hunts, penalties, and Bank settlement."""
 import random
+import slay_raynor_bar as bar
 from slay_expedition import records, transaction
 
 # Boss index table shared with APRogueRaynorBounty.galaxy (index -> (tier, unit_link, zh_name, en_name))
@@ -39,7 +40,7 @@ KIND_CODES = {
     "kill_structure": 4,
     "collect_minerals": 5,
     "max_losses": 6,
-    "boss_hunt": 7,
+    "boss_hunt": 7, "kill_air": 8, "kill_light": 9,
 }
 
 
@@ -49,13 +50,15 @@ def enabled(ctx):
 
 
 def state(s, ctx):
-    return records(s, ctx).setdefault("raynor_bounty", {})
+    d = records(s, ctx).setdefault("raynor_bounty", {})
+    bar.migrate(d)
+    return d
 
 
 def max_active(s, ctx):
-    # Default 2 active bounties; expandable to 3 via future relics/techs.
+    # Default 2 active bounties; expandable to 5 via future relics/techs.
     d = state(s, ctx)
-    return max(2, min(3, int(d.get("max_slots", 2))))
+    return max(2, min(5, int(d.get("max_slots", 2))))
 
 
 def _tier_weights(wins):
@@ -108,7 +111,7 @@ def _build_reward(s, ctx, rng, tier):
 
 
 def _make_bounty(s, ctx, rng, bid, tier, used_kinds):
-    kinds = ["boss_hunt", "kill_any", "kill_armored", "kill_structure", "collect_minerals", "max_losses", "speedrun"]
+    kinds = ["kill_air", "kill_light", "boss_hunt", "kill_any", "kill_armored", "kill_structure", "collect_minerals", "max_losses", "speedrun"]
     pool = [k for k in kinds if k not in used_kinds] or kinds
     # Bias toward boss_hunt so players regularly see fun boss bounties
     if "boss_hunt" in pool and rng.randrange(100) < 35:
@@ -124,6 +127,11 @@ def _make_bounty(s, ctx, rng, bid, tier, used_kinds):
         target = mins * 60
         title = f"闪电突袭（{mins}分钟）"
         desc = f"在 {mins} 分钟内赢得下一场战斗。"
+    elif kind in ("kill_air", "kill_light"):
+        air = kind == "kill_air"
+        target = ([4, 8, 12, 18, 25] if air else [15, 30, 45, 65, 90])[tier-1]
+        title = "净空行动" if air else "清扫前线"
+        desc = f"在下一场战斗中击杀 {target} 个敌方{'空中' if air else '轻甲'}非建筑单位。"
     elif kind == "kill_any":
         target = {1: 80, 2: 150, 3: 240, 4: 350, 5: 500}[tier]
         title = f"战场清剿（{target}杀）"
@@ -155,6 +163,7 @@ def _make_bounty(s, ctx, rng, bid, tier, used_kinds):
     reward = _build_reward(s, ctx, rng, tier)
     return {
         "id": bid,
+
         "tier": tier,
         "kind": kind,
         "kind_code": KIND_CODES[kind],
@@ -177,14 +186,27 @@ def ensure_board(s, ctx, force_refresh=False, persist=True):
     cycle = int(s.victory_count(ctx))
     d.setdefault("active", [])
     d.setdefault("history", [])
+    count = bar.unlocked_count(s,ctx)
+    for b in d["active"] + d.get("board",[]):
+        if b.get("patron",count)>=count:
+            b["patron"]=bar.assign(ctx,b["id"],count)
     if force_refresh or d.get("cycle") != cycle or "board" not in d:
         nonce = int(d.get("refresh_nonce", 0)) + (1 if force_refresh else 0)
         rng = random.Random(f"{ctx.slay_config.get('run_seed')}:raynor-bounty:{cycle}:{nonce}")
         used_kinds = set()
         board = []
-        for idx in range(3):
+        for idx in range(5 if "intel" in d.get("tech", []) else 3):
             tier = _pick_tier(rng, cycle)
             board.append(_make_bounty(s, ctx, rng, f"b:{cycle}:{nonce}:{idx}", tier, used_kinds))
+        patrons = list(range(count))
+        rng.shuffle(patrons)
+        focus = d.get("focus")
+        if focus in patrons:
+            patrons.remove(focus)
+            patrons.insert(0,focus)
+            board[0]["priority"]=True
+        for b,patron in zip(board,patrons):
+            b["patron"]=patron
         d["cycle"] = cycle
         d["refresh_nonce"] = nonce
         d["board"] = board
@@ -253,20 +275,11 @@ def _receipt(token, bounty):
 
 
 def _read_bank_bounty_slots(s, ctx, active):
-    import os
     import xml.etree.ElementTree as ET
-    from pathlib import Path
+    from slay_battle_potions import bank_paths
 
     token = s.test_potion_run_token(ctx)
-    roots = {Path.home(), *(Path(os.environ[k]) for k in ("USERPROFILE", "OneDrive", "OneDriveConsumer") if os.environ.get(k))}
-    banks = set()
-    for root in roots:
-        docs = root / "Documents" / "StarCraft II"
-        for pattern in ("Banks", "Accounts/*/*/Banks", "Accounts/*/*/Banks/*"):
-            for folder in docs.glob(pattern):
-                path = folder / "SlayTheStarCraftPotions.SC2Bank"
-                if path.is_file():
-                    banks.add(path)
+    banks = bank_paths()
     legacy = None
     for path in sorted(banks, key=lambda p: p.stat().st_mtime_ns, reverse=True):
         try:
@@ -274,7 +287,7 @@ def _read_bank_bounty_slots(s, ctx, active):
             section = root.find(".//Section[@name='RelicStats']")
             if section is None:
                 continue
-            values = {v.get("int") for i in range(3)
+            values = {v.get("int") for i in range(5)
                       if (v := section.find(f"Key[@name='BountyContract{i}']/Value")) is not None}
             if not values and legacy is None:
                 old = [section.find(f"Key[@name='BountySlot{i}']/Value") for i in range(len(active))]
@@ -402,10 +415,10 @@ def _settle(s, ctx, d, wins, active):
             remaining.append(bounty)
             continue
         if slot_idx in completed_slots:
-            got = _grant_reward(s, ctx, bounty)
+            got = _grant_reward(s, ctx, bounty) + bar.fulfill(ctx, d, bounty, rooms)
             hist.append(f"完成悬赏：{bounty['title']} -> 获得 {got}")
         else:
-            pen = int(bounty.get("penalty", 50))
+            pen = bar.penalty(d, bounty)
             rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) - pen
             bounty["penalties_paid"] = int(bounty.get("penalties_paid", 0)) + 1
             bounty["accepted_cycle"] = wins
@@ -422,15 +435,15 @@ def native_commands(s, ctx, mid):
         return []
     d = state(s, ctx)
     active = list(d.get("active", []))
-    cmds = []
-    for slot_idx, b in enumerate(active[:3]):
+    cmds = bar.commands(s, ctx, d, mid)
+    for slot_idx, b in enumerate(active[:5]):
         unit_link = b.get("unit_link") or "NONE"
         extra = ""
         if b["kind_code"] == 7:
             if s.endless_mode(ctx):
                 act = 1 + int(s.state(ctx).get("endless", {}).get("floor", 0)) // 4
             else:
-                act = int((s.node(ctx, mid) or {}).get("act", 1))
+                act = bar.node_act(s.node(ctx, mid) or {})
             extra = f" {max(1, min(4, act))}"
         cmds.append(
             f"?SlayBounty {slot_idx} {int(b['kind_code'])} {int(b['target'])} {int(b['tier'])} {unit_link} {int(b.get('boss_idx', -1))} {_receipt(s.test_potion_run_token(ctx), b)}{extra}"
@@ -448,7 +461,7 @@ def snapshot(s, ctx):
         "maxActive": max_active(s, ctx),
         "refreshCost": REFRESH_COST,
         "canRefresh": can_refresh,
-        "active": list(d.get("active", [])),
-        "board": list(d.get("board", [])),
+        "active": [bar.describe(ctx,d,b) for b in d.get("active", [])],
+        "board": [bar.describe(ctx,d,b) for b in d.get("board", [])],
         "history": [_localize_history_line(s, x) for x in list(d.get("history", []))[-6:]],
     }
