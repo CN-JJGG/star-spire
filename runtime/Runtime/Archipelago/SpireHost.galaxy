@@ -31,6 +31,7 @@ bool SpireHostConfig(bool testConds,bool runActions) {
 }
 
 void SpireHostInit(){
+    DataTableSetBool(true,"SpireHostDefense",true);
     hostAlive=UnitGroupEmpty();
     TriggerAddEventChatMessage(TriggerCreate("SpireHostConfig"),1,"?SlayBossFactors",false);
 }
@@ -103,6 +104,7 @@ void SpireHostWave(int playerId,point pos,bool airOnly,point attackPoint,unitgro
     int i;
     fixed now=GameGetMissionTime();
     if(!hostEnabled || pos==null || libVCMI_gf_GameIsOver()){return;}
+    if(!APRG_ClearOfDefense(1,pos,26.0)){return;}
     if(tracked==null){
         if(UnitGroupCount(hostAlive,c_unitCountAlive)>=144){return;}
         if(!SpireHostReady(playerId,pos,now)){return;}
@@ -141,13 +143,17 @@ void SpireHostWave(int playerId,point pos,bool airOnly,point attackPoint,unitgro
 void SpireHostGroup(int playerId,unitgroup sourceGroup) {
     int i;
     unit u;
+    unit air=null;
     if(!hostEnabled || UnitGroupCount(sourceGroup,c_unitCountAlive)==0){return;}
     for(i=UnitGroupCount(sourceGroup,c_unitCountAll);i>0;i-=1){
         u=UnitGroupUnit(sourceGroup,i);
-        if(UnitIsAlive(u) && UnitFilterMatch(u,playerId,UnitFilterStr("Ground;Dead,Missile,Structure"))){
+        if(!UnitIsAlive(u) || UnitGetOwner(u)!=playerId){continue;}
+        if(!APRG_ClearOfDefense(1,UnitGetPosition(u),26.0)){continue;}
+        if(UnitFilterMatch(u,playerId,UnitFilterStr("Air;Dead,Missile,Structure"))){air=u;}
+        if(UnitFilterMatch(u,playerId,UnitFilterStr("Ground;Dead,Missile,Structure"))){
             SpireHostWave(playerId,UnitGetPosition(u),false,null,null);
             return;
         }
     }
-    SpireHostWave(playerId,UnitGroupCenterOfGroup(sourceGroup),true,null,null);
+    if(air!=null){SpireHostWave(playerId,UnitGetPosition(air),true,null,null);}
 }

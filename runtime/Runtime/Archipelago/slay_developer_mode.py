@@ -81,12 +81,13 @@ def install(s):
             if name in EXTRA:return s.purchased_count(ctx,name)<EXTRA[name][3]
             data=s._item_table().get(name)
             if data:
-                cap=s._max_owned_copies(data)
+                cap=s._shop_cap(ctx,name,data)
                 return cap is None or s._logic_owned_item_counts(ctx).get(name,0)<cap
             if name==__import__('slay_mengsk').RANGE:return s.purchased_count(ctx,name)<5
             if name in (s.SPEAR_ENERGY_REGEN,s.SPEAR_COOLDOWN_REDUCTION,s.NOVA_BOYFRIEND):return s.purchased_count(ctx,name)<3
             from slay_hero_level_caps import research_cap
-            if research_cap(s,name) is not None:return True
+            cap=research_cap(s,name,ctx)
+            if cap is not None:return s.purchased_count(ctx,name)<cap
             return s.purchased_count(ctx,name)==0
     def stock(ctx):return [name for name in catalog(s,False) if ag.gear_race_allowed(ctx,name)] if enabled(ctx) else old_stock(ctx)
     def sections(ctx,stock=None):

@@ -66,7 +66,10 @@ def maxed(s, ctx, hero='kerrigan'):
 def research_cap(s, name, ctx=None):
     if name in s.MERCENARY_CUSTOM_UPGRADE_ITEMS:
         from slay_balance import mercenary_cap
-        return mercenary_cap(s, name)
+        return mercenary_cap(s, name, ctx)
+    from slay_balance import FAST_DELIVERY, raynor_mercenary
+    if name == FAST_DELIVERY and raynor_mercenary(ctx):
+        return 4
     if name in (s.KERRIGAN_RECKLESS_POWER, s.KERRIGAN_RECKLESS_SPEED):
         return 255
     if name in (s.SPEAR_ENERGY_REGEN, s.SPEAR_COOLDOWN_REDUCTION, s.NOVA_BOYFRIEND):

@@ -33,6 +33,7 @@ import hashlib
 import importlib.util
 
 import json
+import threading
 
 import logging
 
@@ -1287,7 +1288,7 @@ POTION_DEFINITIONS = (
     ("Gas Reserves", 1, 'Gain 1000 vespene gas', "instant"),
     ("Odin in a Bottle", 4, 'Spawn the Odin', "point"),
     ("Leviathan in a Bottle", 3, 'Spawn the WoL leviathan, but you cannot control it', "point"),
-    ("Hyperion in a Bottle", 4, 'Spawn the WoL hyperion, but you cannot control it', "point"),
+    ("Hyperion in a Bottle", 4, 'Summon the Wings of Liberty Hyperion at the target location under your control. It has no legendary resistance.', "point"),
     ("Drop Pod Wave", 4, 'Call down 10 terran drop pods on target area.', "point"),
     ("Mass EMP", 1, 'Reduce all shields and energy of all units to 0 and remove all cloaked for 30 seconds', "instant"),
     ("Tactical Nuke", 1, 'Immediately detonate a single tactical nuke at target location', "point"),
@@ -2214,22 +2215,18 @@ def _load_local_state(ctx: Any) -> dict[str, Any]:
 
     path = _state_file(ctx)
 
-    if not path.is_file():
-
-        return _fresh_state_from_config(ctx)
-
     try:
-
-        return _sanitize_state(json.loads(path.read_text(encoding="utf-8")))
-
-    except Exception as exc:
-
-        logger.error("Slay the StarCraft: could not read state %s: %s; using fresh state.", path, exc)
-
-        return copy.deepcopy(DEFAULT_STATE)
-
-
-
+        raw = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return _fresh_state_from_config(ctx)
+    # Never turn a failed read into a new journey that autosaves over the old one.
+    try:
+        saved = json.loads(raw)
+        if not isinstance(saved, dict):
+            raise ValueError("Invalid journey state")
+        return _sanitize_state(saved)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise ValueError(f"Cannot load journey state {path}: {exc}") from exc
 
 
 def initialize_context(ctx: Any) -> None:
@@ -2676,25 +2673,37 @@ def state(ctx: Any) -> dict[str, Any]:
 
 
 
+_state_write_lock = threading.RLock()
+
+
 def _persist_state(ctx: Any) -> bool:
+    with _state_write_lock:
+        return _write_local_state(ctx)
+
+
+def _write_local_state(ctx: Any) -> bool:
+    import tempfile
     if getattr(ctx, "slay_checkpoint_preview", False):
         return True
     if not enabled(ctx):
         return False
 
-    payload = _sanitize_state(state(ctx))
-    path = _state_file(ctx)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = None
     try:
-        with tmp.open("w", encoding="utf-8") as stream:
+        payload = _sanitize_state(state(ctx))
+        path = _state_file(ctx)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=path.name + ".", suffix=".tmp", delete=False) as stream:
+            tmp = Path(stream.name)
             stream.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         tmp.replace(path)
     except (OSError, TypeError, ValueError) as exc:
-        logger.error("Slay the StarCraft: failed to persist run state to %s: %s", path, exc)
+        logger.error("Slay the StarCraft: failed to persist run state: %s", exc)
         try:
-            tmp.unlink(missing_ok=True)
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
         except OSError:
             pass
         return False
@@ -5191,7 +5200,7 @@ def mercenary_upgrade_packed(ctx: Any) -> int:
 
     for index, item_name in enumerate(MERCENARY_CUSTOM_UPGRADE_ITEMS[:6]):
 
-        stacks = min(__import__("slay_balance").mercenary_cap(__import__("sys").modules[__name__],item_name), max(0, _purchased_count(ctx, item_name)))
+        stacks = min(_merc_cap(ctx, item_name), max(0, _purchased_count(ctx, item_name)))
 
         packed |= stacks << (5 * index)
 
@@ -5209,11 +5218,15 @@ def mercenary_upgrade_packed2(ctx: Any) -> int:
 
         return 0
 
+    from slay_balance import FAST_DELIVERY, raynor_mercenary
     packed = 0
+    if raynor_mercenary(ctx):
+        level = _effective_actual_item_count(ctx, FAST_DELIVERY) + _purchased_count(ctx, FAST_DELIVERY)
+        packed = max(0, min(4, level) - 2) << 10
 
     for index, item_name in enumerate(MERCENARY_CUSTOM_UPGRADE_ITEMS[6:]):
 
-        stacks = min(__import__("slay_balance").mercenary_cap(__import__("sys").modules[__name__],item_name), max(0, _purchased_count(ctx, item_name)))
+        stacks = min(_merc_cap(ctx, item_name), max(0, _purchased_count(ctx, item_name)))
 
         packed |= stacks << (5 * index)
 
@@ -6078,11 +6091,24 @@ def _duplicate_owned_cap(item_name: str, item_data: Any) -> int | None:
 
 
 
+def _merc_cap(ctx, name):
+    import sys
+    from slay_balance import mercenary_cap
+    return mercenary_cap(sys.modules[__name__], name, ctx)
+
+
+def _shop_cap(ctx, name, data):
+    from slay_balance import FAST_DELIVERY, raynor_mercenary
+    if name == FAST_DELIVERY and raynor_mercenary(ctx):
+        return 4
+    return _max_owned_copies(data)
+
+
 def _purchased_count(ctx: Any, item_name: str) -> int:
 
     count = int(state(ctx).get("purchases", {}).get(item_name, 0))
     if item_name in MERCENARY_CUSTOM_UPGRADE_ITEMS:
-        return min(3, max(0, count))
+        return min(_merc_cap(ctx, item_name), max(0, count))
     return count
 
 
@@ -6204,7 +6230,7 @@ def _eligible_to_buy(ctx: Any, item_name: str) -> bool:
 
         return False
 
-    cap = _max_owned_copies(data)
+    cap = _shop_cap(ctx, item_name, data)
 
     if cap is None:
 
@@ -7109,7 +7135,7 @@ def shop_candidates(
 
             continue
 
-        cap = _max_owned_copies(data)
+        cap = _shop_cap(ctx, name, data)
 
         if cap is not None and not _is_kerrigan_level_item(name, data):
 
@@ -8933,7 +8959,7 @@ def can_buy_shop_item(ctx: Any, item_name: str) -> bool:
         return _progression_owned(ctx, PROTOSS_CONTRACTS) and not _progression_owned(ctx, item_name)
     if item_name in MERCENARY_CUSTOM_UPGRADE_ITEMS:
 
-        return _purchased_count(ctx, item_name) < 3 and any(_progression_owned(ctx, n) for n in (TERRAN_CONTRACTS, ZERG_CONTRACTS, PROTOSS_CONTRACTS))
+        return _purchased_count(ctx, item_name) < _merc_cap(ctx, item_name) and any(_progression_owned(ctx, n) for n in (TERRAN_CONTRACTS, ZERG_CONTRACTS, PROTOSS_CONTRACTS))
 
     if item_name in {SPEAR_ENERGY_REGEN, SPEAR_COOLDOWN_REDUCTION}:
 
@@ -9126,7 +9152,7 @@ def shop_render_states(
 
             else:
 
-                cap = _max_owned_copies(data)
+                cap = _shop_cap(ctx, item_name, data)
 
                 if cap is None:
 
@@ -10717,6 +10743,8 @@ def sync_duplicate_item_replacements(ctx: Any) -> None:
 
 
         cap = _duplicate_owned_cap(original, data) if data is not None else 1
+        if original == "Progressive Fast Delivery (Terran)":
+            cap = _shop_cap(ctx, original, data)
 
         true_unique_duplicate = cap is not None and counts[original] >= cap
 

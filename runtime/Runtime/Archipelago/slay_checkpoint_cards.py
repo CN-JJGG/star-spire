@@ -38,11 +38,17 @@ def pool(s, ctx, victory=False):
         return eligible_cards(s,ctx)
 
 
+def mercenary_unit(s, name):
+    from slay_commanders import BROOD_WAR_MERCS
+    from slay_stukov_culture import mercenaries
+    return name in BROOD_WAR_MERCS or name in mercenaries() or s._is_mercenary_unit(name)
+
+
 def eligible_cards(s, ctx):
     from slay_mengsk import ITEMS, SUPPLY_BUNKER
     from slay_hero_level_caps import research_cap, research_maxed
     from slay_hero_level_caps import level_items
-    from slay_commanders import kerrigan_build, raynor_permissions
+    from slay_commanders import kerrigan_build
     table = s._item_table()
     counts = s._logic_owned_item_counts(ctx)
     owned = s._owned_unlock_names(ctx, counts)
@@ -51,14 +57,12 @@ def eligible_cards(s, ctx):
     normal = (name for name in s.shop_candidates(ctx,counts,owned,table) if name in table and not s._is_deprecated_item(name,table[name])
               and technology_bucket(s,ctx,name,table,owned,races))
     names = owned_technology_pool(s,ctx,normal,table,owned) | {n for n in facility_catalog(s,cid) if not n.startswith("potion::")}
-    if cid=="raynor":
-        names.update(merc for merc in raynor_permissions(s)
-                     if any(base in owned and merc in variants for base,variants in s.MERCENARY_BASE_UNIT_EQUIVALENTS.items()))
     levels=level_items(s,cid) if cid in ("kerrigan","stukov") else {}
     if cid=="stukov":names.difference_update(__import__("slay_stukov_culture").CULTURES)
     result=[]
     names.discard(SUPPLY_BUNKER)
     for name in sorted(names):
+        if mercenary_unit(s,name):continue
         if not panel_skill_available(s,ctx,name):continue
         if cid=="stukov":
             from slay_stukov_hero import specs
@@ -66,7 +70,7 @@ def eligible_cards(s, ctx):
             if row and kerrigan_build(s,ctx,cid)[0]<row.get("required_level",0):continue
         if name in levels and kerrigan_build(s,ctx,cid)[0]>=__import__("slay_overmind").level_cap(s,ctx,cid):continue
         if research_maxed(s,ctx,name,counts):continue
-        cap=(research_cap(s,name) if research_cap(s,name) is not None else
+        cap=(research_cap(s,name,ctx) if research_cap(s,name,ctx) is not None else
              255 if name in (*s.KERRIGAN_CUSTOM_ITEMS,*s.SPEAR_CUSTOM_ITEMS) else
              (s._duplicate_owned_cap(name,table[name]) or 1) if name in table else 1)
         from slay_meta_tech import TECH
@@ -125,6 +129,8 @@ def active(s,ctx,in_battle=False,victory_mid=None,mission_id=None):
         if in_battle and (candidate.get("postbattle") or (candidate.get("victory") and candidate.get("mid") != victory_mid)):continue
         cards=candidate.get("cards",())
         capped=bool(cards) and not primal(ctx) and len(available(s,ctx,cards)) != len(cards)
+        if cards and not primal(ctx) and any(mercenary_unit(s,n) for n in cards):
+            capped=True  # Redeal old, unclaimed unit offers without spending a reroll.
         if cards and primal(ctx):
             victory = bool(candidate.get("victory"))
             if victory not in pools:
@@ -147,7 +153,7 @@ def was_reserved(s,ctx,loc):
     return str(loc) in data or any(r["loc"]==loc for key,r in data.items() if key.isdigit() and int(key)!=r["loc"])
 
 def is_technology(s,ctx,name):
-    if not name:return False
+    if not name or mercenary_unit(s,name):return False
     from slay_balance import unit
     from slay_expedition import UNIT_CATEGORIES, REWARD_CATEGORIES
     from slay_commanders import facility_exclusive

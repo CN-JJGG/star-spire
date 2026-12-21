@@ -212,6 +212,26 @@ class DurabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results, [True, True])
         self.assertEqual(pickle.loads(zlib.decompress(ctx.save_filename.read_bytes())), {'seq': 2})
 
+    def test_corrupt_state_and_failed_replace_preserve_original(self):
+        from worlds.sc2 import slay_the_starcraft as rules
+        ctx = SimpleNamespace(slay_state={}, slay_state_loaded=True)
+        with tempfile.TemporaryDirectory() as folder, patch.object(rules, "enabled", return_value=True):
+            path = Path(folder) / "slay_state.json"
+            with patch.object(rules, "_state_file", return_value=path):
+                for bad in (b"{", b"[]", b"null"):
+                    path.write_bytes(bad)
+                    with self.assertRaises(ValueError):
+                        rules._load_local_state(ctx)
+                    self.assertEqual(path.read_bytes(), bad)
+                ctx.slay_state = {"purchases": {rules.MERC_ARMORED: 6}}
+                self.assertTrue(rules._persist_state(ctx))
+                before = path.read_bytes()
+                self.assertEqual(rules._load_local_state(ctx)["purchases"][rules.MERC_ARMORED], 6)
+                with patch.object(Path, "replace", side_effect=OSError("disk error")):
+                    self.assertFalse(rules._persist_state(ctx))
+                self.assertEqual(path.read_bytes(), before)
+                self.assertEqual(list(path.parent.iterdir()), [path])
+
     def test_expedition_transaction_rolls_back_on_persist_failure(self):
         rules = SimpleNamespace(state=lambda ctx: ctx.slay_state, _persist_state=lambda ctx: False,
                                 _request_live_item_refresh=lambda ctx: self.fail('uncommitted refresh'))

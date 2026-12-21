@@ -144,6 +144,9 @@ class Inventory:
         from slay_expedition import records
         commander = records(self.rules, self.ctx).get("commander", {})
         inherent.update(entry["technology"] for entry in commander.get("talent_history", ()) if entry.get("technology"))
+        from slay_raynor_bar import armory_technologies
+        bar_tech = armory_technologies(self.rules,self.ctx)
+        bar_items = {entry["item"]:entry for entry in bar_tech if entry["item"]}
         for row in inventory:
             canonical=row.get("canonical_name",row["name"])
             if canonical in inherent or canonical in self.rules.RETIRED_BASIC_RESEARCH or canonical.startswith((gear.RELIC,gear.POTION)):continue
@@ -175,6 +178,16 @@ class Inventory:
             self.tokens[token]=("inventory",0,name,action,None)
             rows.append(dict(name=TECH[canonical][0] if canonical in TECH else RECRUIT_LABELS.get(canonical,tr(row.get("display_name",row["name"]))),group=tr(section),category=category,
                              description=TECH[canonical][1] if canonical in TECH else tr(row.get("description") or self.rules.shop_entry_description(canonical) or ""),related=related,count=row.get("total",1),**visuals,token=token,action=action,discard=False,disabled=name in disabled and not capacity_tech))
+            if category=="科技" and canonical in bar_items:
+                entry = bar_items.pop(canonical)
+                rows[-1]["description"] += "\n来源 · " + entry["source"]
+        for entry in bar_tech:
+            if entry["item"] and entry["item"] not in bar_items:
+                continue
+            rows.append(dict(name=entry["name"], group="游骑兵酒馆", category="科技",
+                             description=entry["desc"]+"\n来源 · "+entry["source"],
+                             icon=entry["icon"], quality=1, count=1, token="", action="",
+                             discard=False, disabled=False, related=[]))
         return dict(rows=rows,primal=chamber,summary="　".join(f"{label} {len(data.get(key,[]))}" for key,label in groups))
 
     def use(self,token,discard=False):

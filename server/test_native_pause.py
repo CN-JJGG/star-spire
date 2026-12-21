@@ -15,6 +15,28 @@ from worlds._sc2common.bot.protocol import ConnectionAlreadyClosed
 
 
 class NativePauseTest(unittest.IsolatedAsyncioTestCase):
+    async def test_ended_frame_with_objective_but_no_result(self):
+        from worlds.sc2.client import CONTROLLER_HEALTH, ArchipelagoBot
+        from worlds._sc2common.bot.data import Result
+        bridge = SimpleNamespace(player_id=1, mission_id=74, setup_done=True, can_read_game=True,
+                                 mission_completed=False, slay_checkpoint_attempt=object(),
+                                 _observe_checkpoints=AsyncMock())
+        async def settle():
+            bridge.mission_completed = True
+        bridge._report_mission_victory = AsyncMock(side_effect=settle)
+        bridge.on_end = lambda *args: ArchipelagoBot.on_end(bridge, *args)
+        response = pb.Response(observation=pb.ResponseObservation())
+        frame = response.observation.observation
+        frame.game_loop = 101
+        frame.raw_data.units.add(owner=1, health_max=CONTROLLER_HEALTH, health=CONTROLLER_HEALTH-7)
+        client = SimpleNamespace(_status=Status.ended, slay_active_ai=bridge,
+                                 _execute=AsyncMock(return_value=response))
+        owner = SimpleNamespace(_process=SimpleNamespace(poll=lambda: None))
+        await transition.read_frame(client, owner, 108, 100)
+        bridge._observe_checkpoints.assert_awaited_once_with(7)
+        bridge._report_mission_victory.assert_awaited_once()
+        self.assertEqual(client._game_result, {1: Result.Victory})
+
     async def test_final_frame_before_target_and_reload_cache(self):
         from worlds.sc2.client import CONTROLLER_HEALTH
         bridge = SimpleNamespace(player_id=1, slay_checkpoint_attempt=object())

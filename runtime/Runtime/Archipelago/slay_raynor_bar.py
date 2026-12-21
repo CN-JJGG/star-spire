@@ -147,7 +147,7 @@ PLEDGES = (
     ('暗影猎杀', 'Shadow Hunt', '移速提高 35%，普攻伤害提高 20%。', '+35% movement speed and +20% weapon damage.'),
     ('守护者之誓', "Guardian's Oath", '受到的伤害降低 25%。', '25% less damage taken.'),
     ('虫群狂怒', 'Swarm Fury', '攻速提高 20%，技能伤害提高 25%。', '+20% attack speed and +25% spell damage.'),
-    ('全力开火', 'Full Throttle', '攻速提高 35%。', '+35% attack speed.'),
+    ('呼叫奥丁', 'Call Odin', '援军空投呼叫一台奥丁，继承雷神战斗科技。同时在场上限为 1 台，满好感度时为 2 台。', 'Call down one Odin with Thor combat upgrades. Limit 1 active Odin, or 2 at maximum affinity.'),
     ('共生菌株', 'Symbiotic Strain', '攻速提高 15%，每 2 秒恢复 2% 生命。', '+15% attack speed. Restores 2% life every 2 seconds.'),
 )
 
@@ -175,13 +175,34 @@ def migrate(d):
     d.pop('day',None)
     d['revision']=d.get('revision',0)+1
 
-def selected_pledge(d):
-    # Migrating multi-select saves retains the first eligible selection.
-    return next((i for i in d.get('pledges',[]) if type(i) is int and 0<=i<len(CONTACTS)
-                 and d.get('trust',{}).get(str(i),0)>=35),None)
+def pledge_limit(s,c):
+    from slay_overmind import has
+    return 2 if has(s,c,'sequence') else 1
+
+def selected_pledges(s,c,d,available):
+    return list(dict.fromkeys(i for i in d.get('pledges',[]) if type(i) is int and 0<=i<available
+                and d.get('trust',{}).get(str(i),0)>=35))[:pledge_limit(s,c)]
+
+# Fixed, non-legendary catalog upgrades, applied without stacking purchased levels.
+CONTACT_TECH=(
+ (('战机射程','AresClassWeaponsSystemViking'),('智能伺服系统','MultiTaskMAFServosViking')),
+ (('涡流炮弹','MaelstromRounds'),('渐进射程','SiegeTankSiegeModeProgressiveRangeIncease')),
+ (('强化纳米修复','ScienceVesselResearchAdditionalNano'),('防御矩阵','ScienceVesselDefensiveMatrix')),
+ (('战斗护盾','CombatShield'),('磁轨弹药','MagrailMunitionsMarine')),
+ (('穿刺弹','ImpalerRounds'),('永久隐形','PermanentCloakSpectre')),
+ (('稳定剂医疗包','StabilizerMedPacks'),('自适应医疗包','AdaptiveMedPacks')),
+ (('动能泡沫','MarauderLifeBoost'),('磁轨弹药','MagrailMunitionsMarauder')),
+ (('离子推进器','VultureIonThrusters'),('自动维修','VultureAutoRepair')),
+ (('闪现','DarkTemplarBlinkUpgrade'),('暗影卫士训练','DarkTemplarShadowGuardTraining')),
+ (('奇点充能','DragoonRange'),('护盾容量','ZealotShieldCapacity')),
+ (('附属甲壳','HotSHydraliskHealth'),('神经胶质重组','HotSRoachSpeed')),
+ (('激光瞄准系统','LaserTargetingSystemThor'),('快速装填','ThorRapidReload')),
+ (('浓缩喷吐','InfestedDiamondbackConcentratedSpew'),('狂暴酶','InfestedDiamondbackViolentEnzymes')),
+)
+TECH_THRESHOLDS=(15,35)
 
 ESCORTS=('VikingFighter:2','SiegeTank:1','ScienceVessel:1','WarPig:4','Spectre:2','Medic:4',
-         'MarauderMengsk:1','Vulture:3','DarkTemplarShakuras:2','StalkerShakuras:3','Hydralisk:4','Marauder:3','StukovInfestedDiamondBack:2')
+         'MarauderMengsk:1','Vulture:3','DarkTemplarShakuras:2','Dragoon:3 ZealotAiur:2','Hydralisk:4 Roach:2','Odin:1','StukovInfestedDiamondBack:2')
 SPECIAL=(
  ('护盾容量','ZealotShieldCapacity'),('暗影恢复','VoidStalkerBlinkShieldRestore'),
  ('黑暗圣堂武士闪现','DarkTemplarBlinkUpgrade'),('强化屏障','ImmortalImprovedBarrier'),
@@ -201,16 +222,40 @@ def describe(ctx,d,b):
                           2*b['tier']+2*int('trust' in d.get('tech',[]))+2*int(b.get('priority',False))),
                 penalty=penalty(d,b))
 
-def fulfill(ctx,d,b,rooms):
+def _raise_trust(s,ctx,d,k,value,rooms):
+    rep=d.setdefault('trust',{})
+    before=rep.get(k,0)
+    rep[k]=value
+    refund=0
+    i=int(k)
+    for j,need in enumerate(TECH_THRESHOLDS):
+        if not before < need <= value:
+            continue
+        key=CONTACT_TECH[i][j][1]
+        settled=d.setdefault('contact_tech_settled',[])
+        if key in settled:
+            continue
+        settled.append(key)
+        item=CONTACT_ITEMS[i][j]
+        contract=any(item==name and 'ally'+str(n) in d.get('tech',()) for n,name in enumerate(SPECIAL_ITEMS))
+        if contract or s._logic_owned_item_counts(ctx).get(item,0)>0:
+            # No run modifiers, temporary sales or repeat-purchase premiums.
+            refund+=s.price_for_item(item)*4//5
+    if refund:
+        rooms['credit_bonus']=rooms.get('credit_bonus',0)+refund
+    return refund
+
+
+def fulfill(s,ctx,d,b,rooms):
     from slay_raynor_bounty import CREDIT_REWARDS
     r=describe(ctx,d,b)
     rep=d.setdefault('trust',{})
     k=str(r['patron'])
     gain=min(50-rep.get(k,0),r['trust'])
-    rep[k]=rep.get(k,0)+gain
+    refund=_raise_trust(s,ctx,d,k,rep.get(k,0)+gain,rooms)
     bonus=CREDIT_REWARDS[b['tier']]//5 if 'broker' in d.get('tech',[]) else 0
     rooms['credit_bonus']=rooms.get('credit_bonus',0)+bonus
-    return f" · {r['contact']}好感 +{gain}" + (f" · 谈判 +{bonus} 军费" if bonus else "")
+    return f" · {r['contact']}好感 +{gain}" + (f" · 谈判 +{bonus} 军费" if bonus else "") + (f" · 重复科技补偿 +{refund} 军费" if refund else "")
 
 def description(manifest):
     if manifest.startswith('@'):
@@ -337,6 +382,14 @@ def pool(s,c,d):
     rep=d.get('trust',{})
     tech=d.get('tech',[])
     available=unlocked_count(s,c)
+    from slay_commanders import RAYNOR_UNITS
+    from slay_assets_resolver import item_icon_index
+    from slay_zhcn import tr
+    owned=s._logic_owned_item_counts(c)
+    for unit in RAYNOR_UNITS:
+        if owned.get(unit,0) or unit not in s._item_table():continue
+        yield 'recruit:'+unit,dict(title=tr(unit),price=150,
+            desc='解锁该兵种，本次旅程可在对应建筑中训练。',kind='单位',icon='assets/icons/'+item_icon_index()[unit])
     for key,(title,cost,desc) in TECH.items():
         if key in ('fast','deal','friends') and not any(k in CONTRACTS for k in d.get('contracts',[])):continue
         if key.startswith('ally') and (available==6 or 2951+int(key[4:]) not in d.get('contracts',[])):continue
@@ -392,7 +445,72 @@ def stock(s,c,d,cycle,nonce,locked):
         need=n-sum(offers[k]['kind']==kind for k in keep)
         choices=[k for k,r in offers.items() if r['kind']==kind and k not in keep]
         if need>0:keep.extend(rng.sample(choices,min(len(choices),need)))
+    units=[k for k,r in offers.items() if r['kind']=='单位']
+    if units and not any(k in units for k in keep) and rng.random()<0.35:
+        keep.append(rng.choice(units))
     return keep
+
+# The campaign upgrade ID is the identity, including contract/trust overlaps.
+CONTACT_ITEMS = (
+    ("Phobos-Class Weapons System (Viking)", "Smart Servos (Viking)"),
+    ("Maelstrom Rounds (Siege Tank)", "Graduating Range (Siege Tank)"),
+    ("Improved Nano-Repair (Science Vessel)", "Defensive Matrix (Science Vessel)"),
+    ("Combat Shield (Marine)", "Magrail Munitions (Marine)"),
+    ("Impaler Rounds (Spectre)", "Nyx-Class Cloaking Module (Spectre)"),
+    ("Stabilizer Medpacks (Medic)", "Adaptive Medpacks (Medic)"),
+    ("Kinetic Foam (Marauder)", "Magrail Munitions (Marauder)"),
+    ("Ion Thrusters (Vulture)", "Jerry-Rigged Patchup (Vulture)"),
+    ("Blink (Dark Templar/Avenger/Blood Hunter)", "Shadow Guard Training (Dark Templar/Avenger/Blood Hunter)"),
+    ("Singularity Charge (Dragoon)", "Shield Capacity (Zealot/Sentinel/Centurion)"),
+    ("Ancillary Carapace (Hydralisk)", "Glial Reconstitution (Roach)"),
+    ("Laser Targeting System (Thor)", "Rapid Reload (Thor)"),
+    ("Concentrated Spew (Infested Diamondback)", "Violent Enzymes (Infested Diamondback)"),
+)
+SPECIAL_ITEMS = (CONTACT_ITEMS[9][1], "Phase Reactor (Stalker)", CONTACT_ITEMS[8][0],
+                 "Improved Barrier (Immortal)", "Hardened Carapace (Zergling)",
+                 CONTACT_ITEMS[10][0], "Chitinous Plating (Ultralisk)")
+FIELD_TECH = frozenset(("armor", "bulk", "fast", "deal", "friends"))
+
+
+def technology_ledger(s, d, available):
+    from slay_assets_resolver import item_icon_index
+    from slay_zhcn import tr
+    icons = item_icon_index()
+    rows = {}
+    for key in dict.fromkeys(d.get("tech", ())):
+        if key not in TECH:
+            continue
+        title, _, desc = TECH[key]
+        icon = TECH_ICONS[key]
+        canonical = ""
+        if key.startswith("ally"):
+            if available <= 6:
+                continue
+            index = int(key[4:])
+            key = SPECIAL[index][1]
+            canonical = SPECIAL_ITEMS[index]
+            desc = tr(s.shop_entry_description(canonical))
+        rows[key] = dict(id=key, name=title, desc=desc, icon="assets/icons/"+icon, item=canonical,
+            group="部队强化" if canonical or key in FIELD_TECH else "酒馆经营", source="游骑兵酒馆")
+    for i, pair in enumerate(CONTACT_TECH[:available]):
+        for j, (title, key) in enumerate(pair):
+            if d.get("trust", {}).get(str(i), 0) < TECH_THRESHOLDS[j]:
+                continue
+            item = CONTACT_ITEMS[i][j]
+            source = CONTACTS[i]
+            if key in rows:
+                source = rows.pop(key)["source"]+" · "+source
+            rows[key] = dict(id=key, name=title, desc=tr(s.shop_entry_description(item)),
+                             icon="assets/icons/"+icons[item], item=item, group="人脉科技", source=source)
+    return list(rows.values())
+
+
+def armory_technologies(s, c):
+    from slay_raynor_bounty import enabled, state
+    if not enabled(c):
+        return []
+    return [r for r in technology_ledger(s, state(s,c), unlocked_count(s,c)) if r["group"] != "酒馆经营"]
+
 
 def snapshot(s,c):
     from slay_raynor_bounty import state,enabled,max_active
@@ -427,8 +545,10 @@ def snapshot(s,c):
         goods.append(dict(r,buy=button('take',k,r['price'],reason),lock=button('lock',k),locked=k in locked))
     developer=bool(c.slay_config.get('developer_mode'))
     contacts=[]
+    from slay_assets_resolver import item_icon_index
+    item_icons=item_icon_index()
     available=unlocked_count(s,c)
-    chosen=selected_pledge(d)
+    chosen=selected_pledges(s,c,d,available)
     for i,name in enumerate(CONTACTS):
         k=str(i)
         v=rep.get(k,0)
@@ -436,6 +556,7 @@ def snapshot(s,c):
         locked_reason='边缘星区解锁' if i>=available else ''
         reason=locked_reason or ('已满级' if v>=50 else '')
         pledge_reason=locked_reason or ('需要 35 好感度' if v<35 else '')
+        if len(chosen)==2 and i not in chosen and not pledge_reason:pledge_reason='请先撤下一份承诺'
         focus_reason=locked_reason or ('需要 5 好感度' if v<5 else '')
         unlock=[]
         for code,(j,q,_,title,_) in DROPS.items():
@@ -446,19 +567,25 @@ def snapshot(s,c):
                 order=button('order',str(code),offers[str(code)]['price'],blocked)
             test=button('test',str(code),0,'支援已满' if count>=6 else '') if developer else None
             unlock.append(dict(name=title,quality=q,test=test,need=QUALITY_NEED[q],order=order,desc=description(DROPS[code][-1])))
-        unit,n=ESCORTS[i].split(':')
-        amount=int(n)*(2 if v>=50 else 1)
-        if 'bulk' in tech:amount+=amount//4
+        escort=[]
+        for pair in ESCORTS[i].split():
+            unit,n=pair.split(':')
+            amount=int(n)*(2 if v>=50 and unit!='Odin' else 1)
+            if 'bulk' in tech:amount+=amount//4
+            label={'Dragoon':'艾尔龙骑士','ZealotAiur':'艾尔狂热者','Odin':'奥丁'}.get(unit) or NAMES[unit]
+            escort.append(f'{label} ×{amount}')
         levels=[button('level',f'{i}-{value}') for value in LEVELS] if developer else []
-        contacts.append(dict(testLevels=levels,pledge=button('pledge',k,0,pledge_reason),chosen=not locked_reason and i==chosen,
+        contacts.append(dict(testLevels=levels,pledge=button('pledge',k,0,pledge_reason),chosen=not locked_reason and i in chosen,
+            research=[dict(need=need,name=item[0],icon="assets/icons/"+item_icons[CONTACT_ITEMS[i][j]])
+                      for j,(need,item) in enumerate(zip(TECH_THRESHOLDS,CONTACT_TECH[i]))],
             locked=bool(locked_reason),focus=button('focus',k,0,focus_reason),focused=not locked_reason and d.get('focus')==i,
-            promise=PLEDGES[i][0],effect=PLEDGES[i][2],portrait=PORTRAITS[i],
-            escort=f'{NAMES[unit]} ×{amount}',name=name,faction=FACTIONS[i],value=v,level=level,
+            cooldown=240 if i==11 else (180 if v>=50 else 120) if i==6 else 60,odin=i==11,promise=PLEDGES[i][0],effect=PLEDGES[i][2],portrait=PORTRAITS[i],
+            escort='、'.join(escort),name=name,faction=FACTIONS[i],value=v,level=level,
             unlock=sorted(unlock,key=lambda u:u['need']),giftGain=int(v<50),
             gift=button('gift',k,GIFT_PRICES[level] * (4 if 'sponsorship' in tech else 5) // 5,reason)))
     cap=max_active(s,c)
-    return dict(goods=goods,contacts=contacts,actions=actions,slots=cap,count=count,
-        upgrades=[TECH[k][0] for k in tech if k in TECH],
+    return dict(pledgeLimit=pledge_limit(s,c),goods=goods,contacts=contacts,actions=actions,slots=cap,count=count,
+        upgrades=technology_ledger(s,d,available),
         allies=[NAMES[CONTRACTS[k][1]] for k in d.get('contracts',[]) if k in CONTRACTS and CONTRACTS[k][0]<available],
         expand=button('expand','',(120,240,400,0)[cap-2],'已满级' if cap>=5 else ''),
         refresh=button('refresh','',0 if nonce==0 and 'liaison' in tech else min(160,60+nonce*20)))
@@ -474,7 +601,7 @@ def buy(s,c,token):
         d=state(s,c)
         cycle=int(s.victory_count(c))
         # Clear obsolete unit offers on the next successful transaction.
-        valid_keys=set(TECH).union(map(str,DROPS))
+        valid_keys=set(dict(pool(s,c,d)))
         for field in ('locked','shelf'):
             if field in d:
                 d[field]=[key for key in d[field] if key in valid_keys]
@@ -483,14 +610,18 @@ def buy(s,c,token):
             d.update(day=cycle,roll=0,shelf=stock(s,c,d,cycle,0,locked))
         if op=='expand':d['max_slots']=max_active(s,c)+1
         elif op=='pledge':
-            d['pledges']=[] if selected_pledge(d)==int(k) else [int(k)]
+            chosen=selected_pledges(s,c,d,unlocked_count(s,c))
+            if int(k) in chosen:chosen.remove(int(k))
+            elif len(chosen)==2:return False
+            else:chosen=(chosen+[int(k)])[-pledge_limit(s,c):]
+            d['pledges']=chosen
         elif op=='focus':
             if d.get('focus')==int(k):d.pop('focus')
             else:d['focus']=int(k)
         elif op=='level':
             who,value=k.split('-')
             d.setdefault('trust',{})[who]=int(value)
-            if int(value)<35 and int(who) in d.get('pledges',[]):d['pledges']=[]
+            if int(value)<35:d['pledges']=[i for i in d.get('pledges',[]) if i!=int(who)]
             if int(value)<5 and d.get('focus')==int(who):d.pop('focus')
         elif op=='test':
             gear(s,c)['support'].append('tactical_'+k)
@@ -499,7 +630,7 @@ def buy(s,c,token):
             d['ordered']=cycle
         elif op=='gift':
             rep=d.setdefault('trust',{})
-            rep[k]=min(50,rep.get(k,0)+1)
+            _raise_trust(s,c,d,k,min(50,rep.get(k,0)+1),s.state(c).setdefault('rooms',{}))
         elif op=='refresh':
             d['roll']+=1
             d['shelf']=stock(s,c,d,cycle,d['roll'],locked)
@@ -507,7 +638,12 @@ def buy(s,c,token):
             if k in locked:locked.remove(k)
             else:locked.append(k)
         elif op=='take':
-            if k in TECH:d.setdefault('tech',[]).append(k)
+            if k.startswith('recruit:'):
+                from slay_features import award
+                unit=k.split(':',1)[1]
+                award(s,c,[unit])
+                if not s.state(c).get('purchases',{}).get(unit):return False
+            elif k in TECH:d.setdefault('tech',[]).append(k)
             else:gear(s,c)['support'].append('tactical_'+k)
             d['shelf'].remove(k)
             if k in locked:locked.remove(k)
@@ -522,14 +658,16 @@ def commands(s,c,d,mid):
     act=1+int(s.state(c).get('endless',{}).get('floor',0))//4 if s.endless_mode(c) else node_act(s.node(c,mid) or {})
     flags=sum(1<<i for i,k in enumerate(('armor','bulk','fast','deal','friends')) if k in d.get('tech',[]))
     roster=sum(1<<(k-2951) for k in d.get('contracts',[]) if k in CONTRACTS)
-    chosen=selected_pledge(d)
-    if act<2:
-        roster=0
-        if chosen is not None and chosen>=6:chosen=None
-    if chosen is not None and d['trust'][str(chosen)]>=50:flags|=32
-    pledges=0 if chosen is None else 1<<chosen
+    available=6 if act<2 else len(CONTACTS)
+    chosen=selected_pledges(s,c,d,available)
+    if act<2:roster=0
+    pledges=sum(1<<i for i in chosen)
+    for i in chosen:
+        if d['trust'][str(i)]>=50:flags|=32 if len(chosen)==1 else 1<<(6+i)
+    grants=sum(1<<(2*i+j) for i in range(available) for j,v in enumerate(TECH_THRESHOLDS)
+               if d.get('trust',{}).get(str(i),0)>=v)
     research=sum(1<<i for i in range(len(SPECIAL)) if act>=2 and 'ally'+str(i) in d.get('tech',[]))
-    return [f'?SlayBounty bar {max(1,min(3,act))} {flags} {roster} {pledges} {research}']
+    return [f'?SlayBounty bar {max(1,min(3,act))} {flags} {roster} {pledges} {research} {grants}']
 
 
 def requires_vision(kind):
@@ -552,13 +690,25 @@ def dispatch():
         lines.append(f'        if (ok) {{ PlayerCreateEffectPoint(p,"SpireRySignal",at); PlayerCreateEffectPoint(p,"{arrival}",at); }}')
         lines.append('        return ok; }')
     lines+=['    return false;', '}', 'void RyEscort(int p,point at,int mask) {']
-    lines.append('    int multiplier = 1; if (RyHas(32)) { multiplier = 2; }')
+    lines.append('    int multiplier; bool sent; fixed now=GameGetMissionTime();')
     for i,group in enumerate(ESCORTS):
-        link,n=group.split(':')
-        lines.append(f'    if (mask=={1<<i}) {{ RyDrop(p,"AP_{link}",{n}*multiplier,at,true, true); }}')
+        gate=' && RyOdinAvailable(p)' if i==11 else ''
+        lines.append(f'    if ((mask & {1<<i})!=0 && now>=ryEscortReady[{i}]{gate}) {{')
+        lines.append('        sent=false; multiplier=1;')
+        if i!=11:
+            lines.append(f'        if (RyHas(32) || RyHas({1<<(6+i)})) {{ multiplier=2; }}')
+        for pair in group.split():
+            link,n=pair.split(':')
+            lines.append(f'        if (RyDrop(p,"AP_{link}",{n}*multiplier,at,true,true)) {{ sent=true; }}')
+        lines.append(f'        if (sent) {{ ryEscortReady[{i}]=now+RyEscortDelay({i}); }}')
+        lines.append('    }')
     lines+=['}', 'void RyResearch(int p,int mask) {']
     for i,(_,key) in enumerate(SPECIAL):
         lines.append(f'    if ((mask & {1<<i})!=0) {{ RyLearn(p,"AP_{key}"); }}')
+    lines.append('    mask=DataTableGetInt(true,"RyGrants");')
+    for i,row in enumerate(CONTACT_TECH):
+        for j,(_,key) in enumerate(row):
+            lines.append(f'    if ((mask & {1<<(2*i+j)})!=0) {{ RyLearn(p,"AP_{key}"); }}')
     lines+=['}', 'void RySetup() {']
     for key,(_,unit,n,m,g,t) in CONTRACTS.items():
         lines.append(f'    RyRegister({key-2951},"AP_{unit}",{n},{m},{g},{t});')

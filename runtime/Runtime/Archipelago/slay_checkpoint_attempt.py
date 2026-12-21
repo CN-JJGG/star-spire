@@ -127,6 +127,9 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
         row["potion_uses"] = sorted(serials.intersection(rules._potion_bank_uses(ctx)))
 
     attempt = attempt or Attempt()
+    import slay_raynor_bounty as bounty
+    if played and bounty.enabled(ctx):
+        row["bounty_checks"] = bounty.victory_checks(rules, ctx, row, attempt)
     with attempt.scope(rules, ctx):
         reserve(rules, ctx, mid, set(row["locations"]) - attempt.locations)
     row["before"] = {k: v for k, v in attempt.base.items() if v != attempt.local.get(k, ABSENT)}
@@ -178,6 +181,9 @@ async def settle(rules, ctx, confirm):
             else:
                 state[key] = value
         invalidate(ctx)
+        if row.get("bounty_checks"):
+            import slay_raynor_bounty as bounty
+            bounty.state(rules, ctx)["victory_checks"] = row["bounty_checks"]
         record_victory(rules, ctx, row['mid'], row['floor'], played=row['played'])
         if rules.endless_mode(ctx):
             if not rules.complete_endless_mission(ctx, row['mid'], row['floor']):

@@ -5,6 +5,32 @@
     <CUpgrade id="SpireRogueInfestCC">
         <EffectArray Operation="Set" Reference="Abil,CommandCenterTrain,InfoArray[Train1].Unit[0]" Value="AP_SCV"/>
     </CUpgrade>
+    <CActorSound id="SpireHyperionYamatoCharge" parent="SoundContinuous">
+        <On Terms="Effect.AP_PS_YamatoGunSpecialPersistent.Start; At Caster" Send="Create" />
+        <On Terms="Effect.AP_PS_YamatoGunSpecialPersistent.Stop; At Caster" Send="Destroy" />
+        <On Terms="UnitDeath" Send="Destroy" />
+        <Sound value="HyperionYamatoAttackChargeSound" />
+    </CActorSound>
+    <CActorAction id="SpireHyperionYamatoAttack" parent="GenericAttack" effectLaunch="AP_PS_YamatoGunSpecialLaunchMissile" effectImpact="AP_PS_YamatoGunSpecialDamage">
+        <Missile value="AP_PS_HyperionYamatoSpecialWeapon" />
+        <LaunchAssets Sound="HyperionYamatoSpecialAttackLaunch" />
+        <ImpactMap index="None" Sound="HyperionYamatoSpecialAttackImpact" />
+    </CActorAction>
+    <!-- Match the tank's firing tolerance. All AP ground/air and flight variants inherit this. -->
+    <CWeaponLegacy id="AP_TwinIbiksCannon">
+        <Arc value="12" />
+        <ArcSlop value="0" />
+    </CWeaponLegacy>
+    <CWeaponLegacy id="TwinIbiksCannon">
+        <Arc value="12" />
+        <ArcSlop value="0" />
+    </CWeaponLegacy>
+    <!-- One impact per pulse, including empty ground. Never multiply by victim count. -->
+    <CActorModel id="SpireOdinBarrageImpact" parent="ModelAnimationStyleOneShot">
+        <On Terms="Effect.AP_PS_BarrageSearchArea.Impact" Send="Create" />
+        <Model value="AP_330mmBarrageCannonsImpact" />
+        <HostSiteOps Ops="SOpTargetPoint AP_330mmBarrageCannonsVariance" />
+    </CActorModel>
     <CWeaponLegacy id="AP_CrucioShockCannon">
         <Arc value="12" />
         <ArcSlop value="0" />

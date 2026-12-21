@@ -511,6 +511,14 @@ def _void_essence_stream(text):
         spireRiftBatch = SpireVoidCreateWaveBatch(lp_qTY, lp_uNIT_TYPE, 0, lp_pLAYER, lp_sPAWN_POINT, 0.0, 2, true);
         if (SpireVoidHostile(lp_pLAYER)) { SpireVoidTrackSpecialGroup(spireRiftBatch); }'''
         dispatch = '        AIAttackWaveSend(lp_pLAYER, FixedToInt(lp_dELAY), false);'
+        # Attach before the AI consumes the batch, including buildingless lanes.
+        attach = '        auto541CD92D_g = UnitLastCreatedGroup();'
+        if body.count(attach) != 1:
+            raise ValueError('Essence wave handoff changed')
+        body = body.replace(attach, '''        if (spireVoidActive && spireVoidAct == 3 && spireVoidTick >= spireEssenceNextEscort && SpireVoidHostile(lp_pLAYER)) {
+            SpireVoidReinforceWave(null, spireRiftBatch);
+        }
+''' + attach)
         body = body.replace(dispatch, '        SpireVoidWatchAssault(spireRiftBatch,APRG_GetPrimaryPlayer(),'
                             'gv_kERRIGAN,null,MaxI(8,FixedToInt(lp_dELAY) + 5));\n' + dispatch)
         return (match['head'] + '    unitgroup spireRiftStock;\n    unitgroup spireRiftBatch;\n'
@@ -519,10 +527,36 @@ def _void_essence_stream(text):
     updated = _VOID_FUNCTION.sub(patch, text)
     if updated == text:
         raise ValueError('The Essence of Eternity stream trigger missing')
+    # The layout animation can leave the panel visible after its flag changes.
+    anchor = 'lib5BD4895D_gf_AP_Core_MapConfig_setChatboxPosition(c_anchorTopRight, 500, 350, 0, 175);'
+    if updated.count(anchor) != 1 or updated.count('void InitTriggers () {') != 1:
+        raise ValueError('Essence chat controls changed')
+    updated = updated.replace(anchor, anchor.replace('0, 175);', '32, 215);'))
+    updated = updated.replace('void InitTriggers () {', '''bool SpireEssenceChatClick(bool testConds, bool runActions) {
+    if (!runActions) { return true; }
+    if (EventDialogControl() == lib5BD4895D_gv_aP_Core_chatbox.lv_hidebutton) {
+        lib5BD4895D_gf_AP_Core_showHideChatbox(EventPlayer(), false);
+    }
+    else if (EventDialogControl() == lib5BD4895D_gv_aP_Core_chatbox.lv_showbutton) {
+        lib5BD4895D_gf_AP_Core_showHideChatbox(EventPlayer(), true);
+    }
+    return true;
+}
+
+void InitTriggers () {
+    spireVoidEssenceLanes = true;
+    TriggerAddEventDialogControl(TriggerCreate("SpireEssenceChatClick"), c_playerAny, c_invalidDialogControlId, c_triggerControlEventTypeClick);''')
     return updated
 
 
 def _void_amon_chasms(text):
+    # The story tag already excludes the mission hero from the K5 morph.
+    # Keep her ability list stable through selection and revival.
+    if 'SpireEpilogueStoryHero_' in text:
+        text = text.replace('UnitAbilityRemove(gv_kerrigan, "AP_PS_AmonNormalKerrigan");', '')
+        text = text.replace('''if (UnitAbilityExists(hero, "AP_PS_AmonNormalKerrigan")) {
+                    UnitAbilityRemove(hero, "AP_PS_AmonNormalKerrigan");
+                }''', '')
     remember = '    UnitGroupAdd(spireAmonRiftStock[index][role], u);'
     stock = 'unitgroup[8][13] spireAmonRiftStock;'
     if text.count(remember) != 1 or text.count(stock) != 1:
@@ -745,7 +779,7 @@ _VOID_NOVA_ASSAULTS = {
     'ap_trouble_in_paradise': (210, 105, 2, (5, 6, 7)),
     'ap_night_terrors': (180, 105, 2, (2, 4, 8)),
     'ap_flashpoint': (180, 90, 2, (2, 3)),
-    'ap_dark_skies': (180, 90, 2, (4,)),
+    'ap_dark_skies': (180, 40, 3, (4,)),
     'ap_end_game': (210, 120, 3, (2, 3, 6)),
 }
 
@@ -816,6 +850,7 @@ def _void_assault_policy(text, map_id):
         start, interval, size, owners = _VOID_NOVA_ASSAULTS[map_id]
         lanes = 'true' if map_id == 'ap_dark_skies' else 'false'
         if map_id == 'ap_dark_skies':
+            text = text.replace('    InitTriggers();', '    DataTableSetBool(true,"SpireDarkLanes",true);\n    InitTriggers();')
             # The map builds the party before sending it to the AI. A sent
             # event may arrive while that wave is still gathering.
             text = re.sub(
@@ -873,6 +908,15 @@ def _void_wave_production(text, map_id, *, companion=False):
         text = _void_essence_stream(text.replace('\r\n', '\n'))
     if map_id == 'ap_amon_s_fall' and not companion:
         text = _void_amon_chasms(text.replace('\r\n', '\n'))
+        # Publish before the queued transmission and game-over transition.
+        signal = '    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
+        objective = '    lib5BD4895D_gf_AP_Core_setObjectiveCompleted(gv_objective_DestroyCrystals);'
+        if text.count(signal) != 1 or text.count(objective) != 1:
+            raise ValueError("Amon's Fall victory trigger changed")
+        text = text.replace(signal + '\n', '').replace(objective, objective + '''
+    if ((gv_crystalsDestroyed == gv_crystalsNeeded) && (libVCMI_gf_GameIsOver() == false)) {
+    ''' + signal + '''
+    }''')
     if map_id in _VOID_CAMPAIGN_NYDUS and not companion:
         text = _void_campaign_nydus(text.replace('\r\n', '\n'), map_id)
     if map_id in {'ap_shatter_the_sky', 'ap_all_in'} and not companion:
@@ -1432,6 +1476,50 @@ def _domination_timers(data):
         raise ValueError('Unexpected Zagara respawn timer layout')
     return data.replace(old, anchor)
 
+def _summon_actor_audio(data):
+    # This catalog is loaded after combat corrections and explicitly blanks VO.
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    unit = root.find("CActorUnit[@id='AP_Hyperion']")
+    for slot in ('Ready', 'Help', 'What', 'Yes', 'Attack', 'Pissed', 'Movement'):
+        node = unit.find(f"SoundArray[@index='{slot}']")
+        if node is None:
+            node = ET.SubElement(unit, 'SoundArray', index=slot)
+        node.set('value', 'Hyperion_' + slot)
+    for mode in ('', 'Direct', 'Air'):
+        action = root.find(f"CActorAction[@id='AP_PS_Hyperion{mode}Attack']")
+        sound = 'HyperionAirAttack' if mode == 'Air' else 'HyperionAttack'
+        launch = action.find('LaunchAssets')
+        if launch is None:
+            launch = ET.SubElement(action, 'LaunchAssets')
+        launch.set('Sound', sound + 'Launch')
+        impact = action.find("ImpactMap[@index='None']")
+        if impact is None:
+            impact = ET.SubElement(action, 'ImpactMap', index='None')
+        impact.set('Sound', sound + 'Impact')
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
+def _media_base(data):
+    # RecreateBase runs before the cinematic repositions Odin. Reserve the
+    # mineral-line anchor before placing the auxiliary buildings.
+    start = data.index(b'bool gt_RecreateBase_Func (bool testConds, bool runActions) {')
+    first = data.index(b'            libNtve_gf_CreateUnitsWithDefaultFacing(1, "AP_Armory"', start)
+    hq = data.index(b'            libNtve_gf_CreateUnitsWithDefaultFacing(1, "AP_CommandCenter"', first)
+    end = data.index(b'            libNtve_gf_CreateUnitsWithDefaultFacing(1, "AP_MercCompound"', hq)
+    clear = b"""            autoFA2FD761_g = UnitGroup(null, c_playerAny, RegionCircle(PointFromId(34), 4.0), UnitFilter((1 << c_targetFilterGround), 0, (1 << c_targetFilterStructure) | (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32))), 0);
+            for (autoFA2FD761_u = UnitGroupCount(autoFA2FD761_g, c_unitCountAlive); autoFA2FD761_u > 0; autoFA2FD761_u -= 1) {
+                autoFA2FD761_var = UnitGroupUnitFromEnd(autoFA2FD761_g, autoFA2FD761_u);
+                if (UnitGetOwner(autoFA2FD761_var) == lv_player || UnitGetOwner(autoFA2FD761_var) == gv_p01_USER) {
+                    UnitSetPosition(autoFA2FD761_var, PointWithOffsetPolar(PointFromId(34), 5.5, 45.0), true);
+                }
+            }
+"""
+    center = data[hq:end].replace(b'"AP_CommandCenter", 0, lv_player, RegionGetCenter(RegionFromId(22))',
+                                  b'"AP_CommandCenter", c_unitCreateIgnorePlacement, lv_player, PointFromId(34)')
+    return data[:first] + clear + center + data[first:hq] + data[end:]
+
+
 def _phantoms_duel_hud(data):
     """Keep the native mission's duel and replace its Flash progress display."""
     text = data.decode('utf-8').replace('\r\n', '\n')
@@ -1446,8 +1534,25 @@ def _phantoms_duel_hud(data):
     text = text[:early] + (
         '            TriggerAddEventTimePeriodic(gt_VictoryDuelWin, 30.0, c_timeGame);\n'
     ) + text[end:]
-    win = text.index('    gv_gameOver = true;', text.index('bool gt_VictorySequence_Func ('))
-    text = text[:win] + '    ST_Close();\n' + text[win:]
+    # The duel can reach Narud during an early push. Keep its enter event
+    # armed and never synthesize outstanding checkpoints during the outro.
+    count = '        gv_templesDeactivated += 1;'
+    if text.count(count) != 1:
+        raise ValueError('Unexpected Phantoms temple counter')
+    text = text.replace(count, '        if (gv_templeSent[lv_location - gv_tEMPLE_LOCATION_OFFSET]) { return true; }\n' + count)
+    guard = ('    if (gv_gameOver || gv_templesDeactivated < 5 || ' +
+             ' || '.join(f'!gv_templeSent[{i}]' for i in range(5)) +
+             ') { return false; }\n')
+    duel = text.index('bool gt_VictoryDuelWin_Func (')
+    disable = text.index('    TriggerEnable(TriggerGetCurrent(), false);', duel)
+    seq = text.index('bool gt_VictorySequence_Func (', duel)
+    win = text.index('    gv_gameOver = true;', seq)
+    fill = text.index('    lv_index = 0;', win)
+    complete = text.index('    TriggerExecute(gt_ObjectiveDeactivateTemplesComplete', fill)
+    if not disable < seq or 'gv_templeSent[lv_index]' not in text[fill:complete]:
+        raise ValueError('Unexpected Phantoms victory sequence')
+    text = (text[:disable] + guard + text[disable:win] + guard + '    ST_Close();\n' +
+            text[win:fill] + text[complete:])
     marker = '    autoEB1786C7_g = gv_cinematicHiddenUnits;'
     text = text.replace(marker, ''.join(
         f'    UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller{suffix});\n'
@@ -1653,7 +1758,7 @@ def _campaign_hotkeys(catalog, void_cards, wol_cards=False):
             ET.SubElement(card, 'LayoutButtons', index=str(index), Face=face)
 
 
-def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False):
+def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False, amon=False):
     raw = path.read_bytes() if path.is_file() else b'<Catalog/>'
     # The engine resolves the stationary command in the map's catalog layer.
     # Keep its effect and the corresponding unit command bindings together.
@@ -1690,7 +1795,19 @@ def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False):
 
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
     catalog = ET.fromstring(raw, parser=parser)
+    if amon:
+        # Keep the map's explicit command links. AP dependencies do not
+        # always retain the original campaign button ordering.
+        hero = catalog.find("CUnit[@id='KerriganEpilogue03']")
+        if hero is not None:
+            for button in hero.findall("CardLayouts/LayoutButtons"):
+                if button.get("AbilCmd"):
+                    button.set("Type", "AbilCmd")
+                    button.set("Requirements", "")
+                    if button.get("Face") in ("Cancel", "KerriganEpilogue03CreepTeleport"):
+                        button.set("Row", "2")
     _campaign_hotkeys(catalog, void_cards, wol_cards)
+    catalog.extend(ET.parse(Path(__file__).with_name("SpireCommandAndOdin.xml")).getroot())
     catalog.extend(ET.fromstring(b'<Catalog>' + b''.join(parts) + b'</Catalog>'))
     production = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml')
     address = "CUnit[@id='AP_SISCV']"
@@ -1978,10 +2095,14 @@ def _source_signature(source):
         production = _STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml'
         signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).extend(
             ('rooted-crawler-tunnel-3', 'stukov-worker-cards-5', _file_digest(production).hex(),
-             'campaign-card-2', _file_digest(source / 'DocumentInfo').hex())
+             'campaign-card-4' if source.name.lower() == 'ap_amon_s_fall.sc2map' else 'campaign-card-2', _file_digest(Path(__file__).with_name('SpireCommandAndOdin.xml')).hex(), _file_digest(source / 'DocumentInfo').hex())
         )
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
-        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-2', 'void-wave-production-13'])
+        signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-2', 'void-wave-production-14'])
+        if source.stem.lower() == 'ap_the_essence_of_eternity':
+            signature['MapScript.galaxy'].append('essence-escort-chat-3')
+        if source.stem.lower() == 'ap_amon_s_fall':
+            signature['MapScript.galaxy'].append('amon-crystal-victory-1')
         if source.stem.lower() in slay_nova_campaign.HANDOFF:
             signature['MapScript.galaxy'].append(_file_digest(Path(slay_nova_campaign.__file__)).hex())
             signature['MapScript.galaxy'].append(repr(_VOID_NOVA_ASSAULTS.get(source.stem.lower())))
@@ -1993,7 +2114,7 @@ def _source_signature(source):
             signature['MapScript.galaxy'].append(signature['Objects'][:2])
         for member in signature:
             if _VOID_MAP_COMPANION.fullmatch(member):
-                signature[member].append('void-wave-production-13')
+                signature[member].append('void-wave-production-14')
     if source.name.lower() == 'ap_lab_rat.sc2map':
         signature['Objects'].append('lab-rat-free-flight-1')
     if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'}:
@@ -2016,8 +2137,10 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('campaign-time-stop-2')
     if source.name.lower() == 'ap_domination.sc2map':
         signature['MapScript.galaxy'].append('zagara-timer-below-hud-1')
+    if source.stem.lower() == 'ap_media_blitz':
+        signature['MapScript.galaxy'].append('media-base-anchor-1')
     if source.name.lower() == 'ap_phantoms_of_the_void.sc2map':
-        signature['MapScript.galaxy'].append('phantoms-native-duel-hud-3')
+        signature['MapScript.galaxy'].append('phantoms-five-temples-4')
     ui = _hud_assets(source)
     if ui:
         for member in _GROUND_BOSSES.keys() | _TARRASQUE_STATS:
@@ -2038,7 +2161,7 @@ def _source_signature(source):
             _file_digest(ui / 'Imperial/SupplyBunkerCard.xml').hex(),
             _file_digest(Path(__file__).with_name('SlayIronNestGuard.xml')).hex(),
             'shrike-display-v1', _has_shrike_assets(source)))
-        signature[_ROGUE_CATALOG].extend(['worker-merge-3', _file_digest(Path(__file__).with_name('SlayCombatCorrections.xml')).hex()])
+        signature[_ROGUE_CATALOG].extend(['worker-merge-3', 'flying-land-1', _file_digest(Path(__file__).with_name('SlayCombatCorrections.xml')).hex()])
         for locale in ('zhCN', 'enUS'):
             name = f'{locale}.SC2Data/LocalizedData/GameHotkeys.txt'
             if name in signature:
@@ -2080,7 +2203,7 @@ def _source_signature(source):
             signature[catalog].extend(('dehaka-combat-9', signature[_COMBAT_FIXES][1]))
         signature[_SH_ACTORS].extend(('liberator-voice-5', 'crawler-legs-1', signature[_COMBAT_FIXES][1]))
         signature[_SH_ACTORS].append('targeting-tokens-1')
-        signature['Base.SC2Data/GameData/PlayerSummons/PlayerSummonActorData.xml'].append('stukov-native-portrait-1')
+        signature['Base.SC2Data/GameData/PlayerSummons/PlayerSummonActorData.xml'].append('stukov-native-portrait-hyperion-audio-2')
         for member in (*_FIELD_OWNERS, _FIELD_FIXES):
             signature[member].extend(('field-owners-4', signature[_FIELD_FIXES][1]))
         signature[_ROGUE_CATALOG].append(_file_digest(source / _ROYAL_RELICS).hex())
@@ -2119,6 +2242,7 @@ def _source_signature(source):
     if source.stem.lower() in _HOST_MAPS:
         signature['MapScript.galaxy'].extend(('host-1', _file_digest(_HOST).hex()))
     if source.stem.lower() == 'ap_all_in':
+        signature['Base.SC2Data/GameData/UnitData.xml'].append('artifact-repair-1')
         for member in _BROOD_MEMBERS:
             signature[member].extend(('brood-1', _file_digest(_BROOD).hex(), _file_digest(_BROOD.with_suffix('.xml')).hex()))
     if source.stem.lower() == 'ap_the_reckoning':
@@ -2306,6 +2430,13 @@ def _field_catalog(data, name):
     else:
         patch = ET.parse(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/ZStukovFieldFixes.xml')
         if name == _ROGUE_CATALOG:
+            # Flying Terran buildings reserve (2,3) for Land, even without the relic.
+            for building in ("CommandCenter", "OrbitalCommand", "PlanetaryFortress",
+                             "Barracks", "Factory", "Starport", "BarracksMengsk",
+                             "FactoryMengsk", "StarportMengsk"):
+                for blink in root.findall(f"CUnit[@id='AP_{building}Flying']/CardLayouts/LayoutButtons[@AbilCmd='APRogueBlink,Execute']"):
+                    blink.set("Row", "1")
+                    blink.set("Column", "4")
             # The normal Queen uses (2, 3) for Ensnare.
             for blink in root.findall("CUnit[@id='AP_SIQueen']/CardLayouts/LayoutButtons[@AbilCmd='APRogueBlink,Execute']"):
                 blink.set('Row', '1')
@@ -3197,7 +3328,8 @@ def _compiled_document(source, target, *, clean=False):
                     info = (source / 'DocumentInfo').read_bytes().lower()
                     void_cards = b'archipelagoplayerlotv.sc2mod' in info or b'archipelagoplayernco.sc2mod' in info
                     wol_cards = b'archipelagoplayerwol.sc2mod' in info
-                    catalog = _rooted_tunnel_map_catalog(local_source, void_cards, wol_cards)
+                    catalog = _rooted_tunnel_map_catalog(local_source, void_cards, wol_cards,
+                                                          source.name.lower() == 'ap_amon_s_fall.sc2map')
                     local_source = work / 'CrawlerUnitData.xml'
                     local_source.write_bytes(catalog)
                 if source.name.lower() == 'ap_lab_rat.sc2map' and name == 'Objects':
@@ -3232,6 +3364,10 @@ def _compiled_document(source, target, *, clean=False):
                     timer_script = _domination_timers(local_source.read_bytes())
                     local_source = work / 'Domination.galaxy'
                     local_source.write_bytes(timer_script)
+                if source.stem.lower() == 'ap_media_blitz' and name == 'MapScript.galaxy':
+                    anchored = _media_base(local_source.read_bytes())
+                    local_source = work / 'MediaBase.galaxy'
+                    local_source.write_bytes(anchored)
                 if source.name.lower() == 'ap_phantoms_of_the_void.sc2map' and name == 'MapScript.galaxy':
                     duel_script = _phantoms_duel_hud(local_source.read_bytes())
                     local_source = work / 'PhantomsDuelHud.galaxy'
@@ -3399,7 +3535,7 @@ def _compiled_document(source, target, *, clean=False):
                 if ui and name == 'Base.SC2Data/GameData/PlayerSummons/PlayerSummonActorData.xml':
                     portrait = local_source.read_bytes().replace(b'SpireCampaignStukovPortrait', b'AP_SH_InfestedStukovPortrait')
                     local_source = work / 'StukovPortrait.xml'
-                    local_source.write_bytes(portrait)
+                    local_source.write_bytes(_summon_actor_audio(portrait))
                 if ui and name == 'Base.SC2Data/APRogue.galaxy':
                     from slay_trigger_messages import localize_script
                     english = (source / 'enUS.SC2Data/LocalizedData/GameStrings.txt').read_text('utf-8-sig')
@@ -3483,6 +3619,13 @@ def _compiled_document(source, target, *, clean=False):
                 if source.stem.lower() in _HOST_MAPS and name == 'MapScript.galaxy':
                     data = _host_member(source.stem.lower(), local_source.read_bytes())
                     local_source = work / 'Host.galaxy'
+                    local_source.write_bytes(data)
+                if source.stem.lower() == 'ap_all_in' and name == 'Base.SC2Data/GameData/UnitData.xml':
+                    # UnitFromId(42) uses Artifact, not the unused Val03Artifact.
+                    data = local_source.read_bytes().replace(
+                        b'</Catalog>', b'  <CUnit id="Artifact"><Attributes index="Mechanical" value="1"/>'
+                        b'<RepairTime value="120"/></CUnit></Catalog>')
+                    local_source = work / 'AllInArtifact.xml'
                     local_source.write_bytes(data)
                 if source.stem.lower() == 'ap_all_in' and name in _BROOD_MEMBERS:
                     data = _brood_member(name, local_source.read_bytes())

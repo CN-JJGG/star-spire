@@ -40,6 +40,8 @@ int spireVoidNovaOwners;
 int spireVoidNovaNext;
 int spireVoidNovaCursor;
 bool spireVoidNovaLanes;
+bool spireVoidEssenceLanes;
+int spireEssenceNextEscort;
 
 void SpireVoidNovaPolicy(int startSeconds, int interval, int size, int owners, bool lanes) {
     SpireVoidSetAssaultPolicy(startSeconds,lanes,false);
@@ -1700,6 +1702,15 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
     int owner;
     bool airWave;
     int space = 2;
+    int ownerLimit = 6;
+    if (spireVoidEssenceLanes) {
+        if (spireVoidTick < spireEssenceNextEscort) { return; }
+        space = 3;
+    }
+    if (spireVoidNovaLanes) {
+        space = spireVoidNovaSize;
+        ownerLimit = 3 * space;
+    }
     if (!SpireVoidExtraAssaultAllowed() || (outgoing != null && !SpireVoidIsAttackWave(outgoing))) { return; }
     for (i = UnitGroupCount(members, c_unitCountAlive); i > 0; i -= 1) {
         member = UnitGroupUnitFromEnd(members, i);
@@ -1712,11 +1723,12 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
     }
     if (lead == null) { return; }
     owner = UnitGetOwner(lead);
+    if (!APRG_InvasionOrigin(APRG_GetPrimaryPlayer(),UnitGetPosition(lead))) { return; }
     if (spireVoidNovaLanes && (owner != 4 || spireVoidTick < spireVoidNextWaveReinforcement[owner])) { return; }
-    if (spireVoidSecondWaveReinforcement) {
+    if (spireVoidSecondWaveReinforcement || spireVoidEssenceLanes) {
         if (spireVoidActThreeByOwner[owner] == null) { spireVoidActThreeByOwner[owner] = UnitGroupEmpty(); }
-        space = MinI(2,MinI(18 - UnitGroupCount(spireVoidActThreeAttackers,c_unitCountAlive),
-            6 - SpireVoidLiveStock(spireVoidActThreeByOwner[owner],owner)));
+        space = MinI(space,MinI(18 - UnitGroupCount(spireVoidActThreeAttackers,c_unitCountAlive),
+            ownerLimit - SpireVoidLiveStock(spireVoidActThreeByOwner[owner],owner)));
         if (space <= 0) { return; }
     }
     else if (spireVoidTick < spireVoidNextWaveReinforcement[owner]) { return; }
@@ -1728,13 +1740,29 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
     if (carrier == null) { return; }
     if (airWave) { UnitBehaviorAdd(carrier,"SpireVoidWaveCarrier",carrier,1); }
     spireVoidNextWaveReinforcement[owner] = spireVoidTick + 160;
+    if (spireVoidEssenceLanes) { spireEssenceNextEscort = spireVoidTick + 160; }
     if (spireVoidNovaLanes) { spireVoidNextWaveReinforcement[owner] = spireVoidTick + spireVoidNovaInterval; }
-    if (spireVoidSecondWaveReinforcement) { SpireVoidTrackActThreeAttacker(carrier); }
+    if (spireVoidSecondWaveReinforcement || spireVoidEssenceLanes) { SpireVoidTrackActThreeAttacker(carrier); }
     if (outgoing == null) { UnitGroupAdd(members,carrier); }
     else {
         AISetUnitScriptControlled(carrier,false);
         AIWaveAddUnit(outgoing,carrier);
         SpireVoidWatchAttacker(carrier,APRG_GetPrimaryPlayer(),null,null,7);
+    }
+    // Dark Skies routes all three lanes through one owner. Attach the
+    // extra hybrid to the map's actual wave before handing it to the AI.
+    if (((spireVoidNovaLanes && outgoing == null) || spireVoidEssenceLanes) && space >= 3) {
+        if (airWave) { escort = SpireVoidSpawnAirWaveUnit(lead,"HybridNemesis"); }
+        else { escort = SpireVoidRiftSpawn(lead,"HybridDominator",lead); }
+        if (escort != null) {
+            SpireVoidTrackActThreeAttacker(escort);
+            if (outgoing == null) { UnitGroupAdd(members,escort); }
+            else {
+                AISetUnitScriptControlled(escort,false);
+                AIWaveAddUnit(outgoing,escort);
+                SpireVoidWatchAttacker(escort,APRG_GetPrimaryPlayer(),null,null,7);
+            }
+        }
     }
     if (space == 1) { return; }
     // The dedicated Seraph already fills the aura role in this wave.
@@ -1746,7 +1774,7 @@ void SpireVoidReinforceWave(wave outgoing, unitgroup members) {
         escort = SpireVoidSpawnAssaultHybrid(lead,lead);
     }
     if (escort != null) {
-        if (spireVoidSecondWaveReinforcement) { SpireVoidTrackActThreeAttacker(escort); }
+        if (spireVoidSecondWaveReinforcement || spireVoidEssenceLanes) { SpireVoidTrackActThreeAttacker(escort); }
         if (outgoing == null) { UnitGroupAdd(members,escort); }
         else {
             AISetUnitScriptControlled(escort,false);
@@ -1787,6 +1815,7 @@ void SpireVoidAddActThreeAttackers(wave outgoing, unitgroup members) {
     owner = UnitGetOwner(lead);
     count = 1;
     if (UnitGroupCount(members,c_unitCountAlive) >= 8) { count = 2; }
+    if (!APRG_InvasionOrigin(APRG_GetPrimaryPlayer(),UnitGetPosition(lead))) { return; }
     count = SpireVoidActThreeRoom(owner,count);
     if (count <= 0) { return; }
     race = CatalogFieldValueGet(c_gameCatalogUnit,UnitGetType(lead),"Race",owner);
@@ -1932,7 +1961,7 @@ unit SpireVoidRiftSpawn(unit anchor, string kind, unit connectedTo) {
     }
     for (attempt = 0; attempt < 4; attempt += 1) {
         candidate = APRG_FindGroundPointNear(at, 3.0, 7.0);
-        if (candidate != null && (approach == null || PointPathingIsConnected(candidate,approach))) {
+        if (candidate != null && APRG_InvasionOrigin(APRG_GetPrimaryPlayer(),candidate) && (approach == null || PointPathingIsConnected(candidate,approach))) {
             created = UnitCreate(1, kind, 0, owner, candidate, 270.0);
             spawned = UnitGroupUnitFromEnd(created, 1);
             if (spawned != null) {

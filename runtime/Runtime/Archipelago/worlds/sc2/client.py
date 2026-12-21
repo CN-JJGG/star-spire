@@ -1582,6 +1582,12 @@ def calculate_items(ctx: SC2Context) -> typing.Dict[SC2Race, typing.List[int]]:
 
             # Generic upgrades apply only to Weapon / Armor upgrades
             if item_data.number >= 0:
+                # Extra Raynor tiers travel in the mercenary word, never
+                # overflow the two-bit AP field into the adjacent upgrade.
+                if name == item_names.PROGRESSIVE_FAST_DELIVERY and (
+                    (accumulators[item_data.race][flaggroup] >> item_data.number) & 3
+                ) >= 2:
+                    continue
                 accumulators[item_data.race][flaggroup] += 1 << item_data.number
             else:
                 if name == item_names.PROGRESSIVE_PROTOSS_GROUND_UPGRADE:
@@ -2105,6 +2111,8 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
                     await self._observe_checkpoints(game_state)
                     attempt = self.slay_checkpoint_attempt
                     if victory_reported and not self.mission_completed:
+                        if attempt is not None:
+                            attempt.spent_gas = self.state.score.spent_vespene
                         await self._report_mission_victory()
                     elif not victory_reported:
                         await checkpoint_cards_tick(self, slay, choice_controller, mission_id=self.mission_id,
@@ -2158,6 +2166,9 @@ class ArchipelagoBot(bot.bot_ai.BotAI):
                 sc2_logger.warning("Mission %s: ignored unconfirmed native victory (controller bits=%s)", self.mission_id, bits)
                 return
             if bits & 1:
+                score = getattr(final_observation.observation, "score", None)
+                if score is not None and score.HasField("score_details") and hasattr(self.slay_checkpoint_attempt, "__dict__"):
+                    self.slay_checkpoint_attempt.spent_gas = score.score_details.spent_vespene
                 await self._observe_checkpoints(bits)
             await self._report_mission_victory()
 

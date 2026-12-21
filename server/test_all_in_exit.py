@@ -10,7 +10,7 @@ from worlds._sc2common.bot.data import Result
 
 class AllInExitTest(unittest.IsolatedAsyncioTestCase):
     async def test_native_result_needs_artifact_signal(self):
-        for mid in (29, 140, 141, 1, 71, 72, 226, 227):
+        for mid in (29, 140, 141, 1, 71, 72, 226, 227, 74, 230, 231):
             for bits in (None, 0, 1, 5, 3, 7):
                 with self.subTest(mission=mid, bits=bits):
                     bot = NS(mission_id=mid, player_id=1, setup_done=True, can_read_game=True,

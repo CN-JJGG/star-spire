@@ -185,6 +185,78 @@ class PotionReceiptTest(JourneyCase):
 
 
 class UnclaimedRewardQueueTest(JourneyCase):
+    async def test_raynor_new_contract_receipts(self):
+        from worlds.sc2.client import get_location_id
+        import slay_raynor_bounty as board
+        rules, ctx, identity = self.open_journey(chosen=[1], completed=[])
+        ctx.slay_config.update(commander_mode=True,commander_id="raynor",races=["terran"])
+        ctx.mission_id_to_location_ids[1]=[0,1,2]
+        checks={get_location_id(1,n) for n in (0,1,2)}
+        ctx.server_locations=checks
+        ctx.missing_locations=set(checks)
+        async def ack(messages):
+            ctx.checked_locations.update(messages[0]["locations"])
+        ctx.send_msgs=ack
+        d=board.state(rules,ctx)
+        d.update(active=[dict(id=k,kind=k,target=v,tier=1,title=k,penalty=50,
+                              patron=0,accepted_cycle=0,reward={"kind":"credits"})
+                         for k,v in (("gas",750),("all_bonus",1),("shopping",1))],settled_wins=0)
+        attempt=battle.Attempt()
+        attempt.spent_gas=750
+        with patch.object(battle,"reserve"),patch.object(board,"_read_bank_bounty_slots",return_value=set()), \
+                patch.object(board,"_grant_reward",return_value="ok"):
+            battle.prepare(rules,ctx,1,-1,checks,False,attempt=attempt)
+            self.assertEqual(battle.pending(rules,ctx)["bounty_checks"],dict(gas=True,all_bonus=True,shopping=True))
+            self.assertTrue(await battle.settle(rules,ctx,AsyncMock()))
+            board.sync_victory(rules,ctx)
+            settled=board.state(rules,ctx)
+            self.assertFalse(settled["active"])
+            self.assertEqual(len(settled["history"]),3)
+            self.assertFalse(board.sync_victory(rules,ctx))
+
+    async def test_cantina_and_armory_share_combat_technology(self):
+        from inventory import Inventory
+        import slay_raynor_bar as bar
+        from slay_raynor_bounty import state
+        rules, ctx, _ = self.open_journey(chosen=[1], completed=[])
+        ctx.slay_config.update(commander_mode=True,commander_id="raynor",races=["terran"])
+        d = state(rules, ctx)
+        d.update(tech=["armor","broker","ally0"],trust={"0":15,"9":35})
+        inventory = Inventory(rules,ctx)
+        with patch.object(bar,"unlocked_count",return_value=6):
+            rows = [r for r in inventory.snapshot()["rows"] if r["group"]=="游骑兵酒馆"]
+            self.assertEqual({r["name"] for r in rows},{"战机射程","休伯利安后勤"})
+        with patch.object(bar,"unlocked_count",return_value=13):
+            rows = [r for r in inventory.snapshot()["rows"] if r["group"]=="游骑兵酒馆"]
+            self.assertEqual(len(rows),4)
+            self.assertEqual(sum(r["name"]=="护盾容量" for r in rows),1)
+            self.assertFalse(any(r["action"] for r in rows))
+        all_rows = bar.technology_ledger(rules,dict(tech=list(bar.TECH),trust={str(i):50 for i in range(13)}),13)
+        self.assertEqual(len(all_rows),43)
+        self.assertTrue(all(r["desc"] and r["icon"].startswith("assets/icons/") for r in all_rows))
+        ctx.slay_config["commander_id"]="mengsk"
+        self.assertFalse(bar.armory_technologies(rules,ctx))
+
+    async def test_tech_draw_excludes_mercenaries_and_redeals_old_offer(self):
+        import slay_checkpoint_cards as cards
+        from slay_commanders import raynor_permissions
+        from slay_stukov_culture import mercenaries
+        rules, ctx, _ = self.open_journey(chosen=[1], completed=[])
+        ctx.slay_config.update(commander_mode=True, commander_id="raynor", races=["terran"])
+        mercs = raynor_permissions(rules) | mercenaries()
+        with patch.object(rules, "_owned_unlock_names", return_value={"Marine"}), \
+             patch.object(cards, "owned_technology_pool", return_value=set(mercs)):
+            available = cards.pool(rules,ctx)
+            self.assertFalse(mercs.intersection(available))
+            self.assertIn(rules.MERC_ELITE, available)
+            data = cards.ledger(rules,ctx)
+            data["missions"]["42"] = dict(mid=1,loc=42,token=0,cards=[sorted(mercs)[0]])
+            with patch.object(rules, "_state_file", return_value=self.run/"slay_state.json"):
+                row = cards.active(rules,ctx)
+            self.assertNotEqual(row["token"],0)
+            self.assertFalse(mercs.intersection(row["cards"]))
+            self.assertEqual(cards.ledger(rules,ctx)["spent"],0)
+
     async def test_late_scout_and_reroll_surface_without_another_win(self):
         import slay_checkpoint_cards as cards
         rules, ctx, _ = self.open_journey(chosen=[1], completed=[])

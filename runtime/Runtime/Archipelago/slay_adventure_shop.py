@@ -335,6 +335,8 @@ def install(s):
                 success[0],message[0]=old_purchase(ctx,name,**kw)
                 if success[0] and name!='shop::remove_unit':
                     apply_purchase_relics(s,ctx,name,paid_before,was_free_voucher)
+                    from slay_raynor_bounty import record_purchase
+                    record_purchase(s,ctx,name)
             return success[0]
         ok=transaction(s,ctx,action)
         if ok and success[0] and name in (EXPAND,REFRESH):s.shop_sale_items(ctx,preserve=False)

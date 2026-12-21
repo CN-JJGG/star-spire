@@ -160,7 +160,7 @@ unitgroup SpireNovaGround (region area, int limit) {
     i = UnitGroupCount(candidates, c_unitCountAll);
     while (i > 0) {
         u = UnitGroupUnit(candidates, i);
-        if (UnitWeaponCount(u) > 0) {
+        if (UnitWeaponCount(u) > 0 && !DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(u)))) {
             UnitGroupAdd(result, u);
             if (limit == 1) { return result; }
         }
@@ -284,6 +284,9 @@ bool SpireNovaPartyAt (region gate) {
     if (!SpireNovaInside) {
         return false;
     }
+    // The death poll must not replace a living cinematic actor during waits.
+    if (gate == null && UnitIsAlive(gv_nova) && UnitGetOwner(gv_nova) == gv_pLAYER_01_USER &&
+        UnitGroupHasUnit(SpireNovaParty,gv_nova)) { return true; }
     if (gate != null) { SpireNovaClearGate(gate); }
     i = UnitGroupCount(SpireNovaParty, c_unitCountAll);
     while (i > 0) {
@@ -352,6 +355,23 @@ def _field_interactions(text):
     text = text.replace("gf_BonusObjectivePauseUnpauseUnitGroup(false, libNtve_gf_ConvertUnitToUnitGroup(gv_nova));", "")
     text = text.replace('gt_PlayerEntersTerrazineBeacon, UnitRefFromVariable("gv_nova"),', 'gt_PlayerEntersTerrazineBeacon, null,')
     text = _guard(text, 'PlayerEntersTerrazineBeacon', 'UnitGetOwner(EventUnit()) != gv_pLAYER_01_USER || SpireNovaInside')
+    # The original room seals behind one hero. Keep the corridor open for
+    # stragglers and let any living squad member initiate the native scene.
+    text = _patch_trigger(text, "BonusObjectiveEradicatorNovaEntersRoom",
+                          'UnitIssueOrder(UnitFromId(896), Order(AbilityCommand("UmojanLabDoorsThinLeft", 0)), c_orderQueueReplace);', '')
+    text = _patch_trigger(text, "BonusObjectiveSpawnEradicatorScene",
+                          "libNtve_gf_UnitInRegion(gv_nova, RegionFromId(96))",
+                          "(gv_bonusObjectiveNovaInScienceFacility && SpireNovaPartyAt(RegionFromId(96)))")
+    # Resume AI orders, retaining the same restrictions as APRG_MakeGroupUncommandable.
+    unit = "auto725FFC0D_var"
+    ai = f'DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag({unit})))'
+    for old, new in ((f"UnitSetState({unit}, c_unitStateSelectable, true);",
+                      f"UnitSetState({unit}, c_unitStateSelectable, !{ai});"),
+                     (f"libNtve_gf_MakeUnitUncommandable({unit}, false);",
+                      f"libNtve_gf_MakeUnitUncommandable({unit}, {ai});")):
+        if text.count(old) != 1:
+            raise ValueError("Night Terrors unit resume changed")
+        text = text.replace(old, new)
     for k in ("Blightbringer", "EradicatorNovaEntersRoom", "PlayerReturnsToEradicatorEntrance", "PlayerLeftEradicatorEntrance"):
         name = "BonusObjective" + k
         text = text.replace(name + ', UnitRefFromVariable("gv_nova"),', name + ', null,')

@@ -3143,6 +3143,41 @@ unitgroup APRG_CreatePreferredPlayerUnitsSafe(int count, string preferredType, s
     return APRG_CreatePlayerUnitsSafe(count, spawnType, player, preferred, facing);
 }
 
+bool APRG_ClearOfDefense(int player,point pos,fixed distance) {
+    if (pos==null || !RegionContainsPoint(RegionPlayableMap(),pos)) { return false; }
+    return UnitGroupCount(UnitGroupAlliance(player,c_unitAllianceAlly,RegionCircle(pos,distance),
+        UnitFilterStr("Structure;Dead,Missile"),1),c_unitCountAlive)==0;
+}
+
+bool APRG_InvasionOrigin(int player,point pos) {
+    if (DataTableGetBool(true,"SpireDarkLanes")) {
+        if (PointGetX(pos)<194.0 && PointGetY(pos)<194.0) { return false; }
+    } else if (!DataTableGetBool(true,"SpireHostDefense")) { return true; }
+    return APRG_ClearOfDefense(player,pos,22.0);
+}
+
+// Dark Skies has no hostile base. Only use its seven scripted invasion lanes.
+point APRG_DarkLane(int player, bool air) {
+    int first = RandomInt(0,6);
+    int i;
+    int id;
+    point p;
+    unit home = APRG_FindPlayerHomeStructure(player);
+    point approach;
+    if (!air && home != null) { approach = APRG_GroundApproach(UnitGetPosition(home)); }
+    for (i=0;i<7;i+=1) {
+        id=32+(first+i)%7;
+        if (id==32) { id=31; }
+        if (id==38) { id=39; }
+        p=RegionRandomPoint(RegionFromId(id));
+        if (p==null || !RegionContainsPoint(RegionPlayableMap(),p)) { continue; }
+        if (!APRG_InvasionOrigin(player,p) || !APRG_ClearOfDefense(player,p,24.0)) { continue; }
+        if (air && APRG_AirSpawnPointAllowed(p)) { return p; }
+        if (!air && PointPathingPassable(p) && approach!=null && PointPathingIsConnected(p,approach)) { return p; }
+    }
+    return null;
+}
+
 point APRG_FindRaidOriginAirPoint(int player) {
     unitgroup hostileStructures = APRG_EnemyStructures(player);
     int hostileCount = UnitGroupCount(hostileStructures, c_unitCountAlive);
@@ -3150,6 +3185,7 @@ point APRG_FindRaidOriginAirPoint(int player) {
     unit anchor;
     unit nearestPlayerStructure;
     point candidate;
+    if (DataTableGetBool(true,"SpireDarkLanes")) { return APRG_DarkLane(player,true); }
 
     for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
         anchor = APRG_RandomHostileBaseAnchor(player);
@@ -3158,6 +3194,7 @@ point APRG_FindRaidOriginAirPoint(int player) {
         if (!RegionContainsPoint(RegionPlayableMap(), candidate) || !APRG_AirSpawnPointAllowed(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player) || APRG_PointNearRakShirDuel(candidate, 24.0)) {
             continue;
         }
+        if (!APRG_InvasionOrigin(player,candidate)) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 30.0) {
             return candidate;
@@ -3166,6 +3203,7 @@ point APRG_FindRaidOriginAirPoint(int player) {
     for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
         candidate = RegionRandomPoint(RegionPlayableMap());
         if (candidate == null || !APRG_AirSpawnPointAllowed(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player) || APRG_PointNearRakShirDuel(candidate, 24.0)) { continue; }
+        if (!APRG_InvasionOrigin(player,candidate)) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 20.0) { return candidate; }
     }
@@ -3178,6 +3216,7 @@ point APRG_FindRaidOriginGroundPoint(int player) {
     unit home;
     unit nearestPlayerStructure;
     point candidate;
+    if (DataTableGetBool(true,"SpireDarkLanes")) { return APRG_DarkLane(player,false); }
     home = APRG_FindPlayerHomeStructure(player);
     if (home == null) { return null; }
 
@@ -3188,6 +3227,7 @@ point APRG_FindRaidOriginGroundPoint(int player) {
         if (!RegionContainsPoint(RegionPlayableMap(), candidate) || !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player)) { continue; }
         if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
+        if (!APRG_InvasionOrigin(player,candidate)) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 30.0) {
             return candidate;
@@ -3198,6 +3238,7 @@ point APRG_FindRaidOriginGroundPoint(int player) {
         if (candidate == null || !PointPathingPassable(candidate) || !APRG_LabRatEnemySpawnAllowed(candidate, player)) { continue; }
         if (!APRG_RendezvousGroundAllowed(candidate, player)) { continue; }
         if (APRG_GroundSpawnsNeedPlayerPathing() && !PointPathingIsConnected(candidate, UnitGetPosition(home))) { continue; }
+        if (!APRG_InvasionOrigin(player,candidate)) { continue; }
         nearestPlayerStructure = APRG_NearestPlayerStructure(candidate, player);
         if (nearestPlayerStructure == null || DistanceBetweenPoints(candidate, UnitGetPosition(nearestPlayerStructure)) >= 20.0) { return candidate; }
     }
@@ -4733,6 +4774,29 @@ void APRG_OrderGroupTowardNearestEnemyStructure(unitgroup group, point fromPoint
     }
 }
 
+// Morph can restore the destination unit's supply flag. Track only
+// granted handles, so trained copies of the same type still use supply.
+unitgroup g_aprgSupplyExempt;
+trigger g_aprgSupplyMorph;
+bool APRG_SupplyMorph_Func(bool testConds, bool runActions) {
+    unit u = EventUnit();
+    if (runActions && u != null && UnitGroupHasUnit(g_aprgSupplyExempt, u)) {
+        UnitSetState(u, c_unitStateUsingSupply, false);
+    }
+    return true;
+}
+
+void APRG_ExemptReinforcement(unit u) {
+    if (u == null) { return; }
+    if (g_aprgSupplyExempt == null) {
+        g_aprgSupplyExempt = UnitGroupEmpty();
+        g_aprgSupplyMorph = TriggerCreate("APRG_SupplyMorph_Func");
+        TriggerAddEventUnitAbility(g_aprgSupplyMorph, null, null, c_abilMorphStageUnitEnd, false);
+    }
+    UnitGroupAdd(g_aprgSupplyExempt, u);
+    UnitSetState(u, c_unitStateUsingSupply, false);
+}
+
 void APRG_MakeGroupUncommandable(unitgroup group) {
     int i = UnitGroupCount(group, c_unitCountAlive);
     unit u;
@@ -4745,7 +4809,7 @@ void APRG_MakeGroupUncommandable(unitgroup group) {
         UnitSetState(u, c_unitStateSelectable, false);
         UnitSelect(u, UnitGetOwner(u), false);
         DataTableSetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(u)), true);
-        UnitSetState(u, c_unitStateUsingSupply, false);
+        APRG_ExemptReinforcement(u);
     }
 }
 
@@ -5576,7 +5640,7 @@ void APRG_SetGroupNoSupply(unitgroup created) {
     for (i = UnitGroupCount(created, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(created, i);
         if (u == null) { continue; }
-        UnitSetState(u, c_unitStateUsingSupply, false);
+        APRG_ExemptReinforcement(u);
     }
 }
 
@@ -9805,16 +9869,22 @@ void APRG_NuclearStructureDeath(point p, int player) {
     PlayerCreateEffectPoint(player, "SlayNuclearStructureDamage", p);
 }
 
-string APRG_RichGasStructureReplacement(string unitType) {
+// Gas buildings are attached to a resource. Replacing one can release the
+// underlying geyser and displace the new building. Preserve the unit and its gas.
+void APRG_RichGasYield(int player, string behavior) {
+    if (CatalogEntryIsValid(c_gameCatalogBehavior, behavior) &&
+        StringToInt(CatalogFieldValueGet(c_gameCatalogBehavior, behavior, "HarvestAmount", player)) < 6) {
+        CatalogFieldValueSet(c_gameCatalogBehavior, behavior, "HarvestAmount", player, "6");
+    }
+}
+
+void APRG_RichAutoGas(unit u, string normal) {
     string rich;
-    rich = unitType + "Rich";
-    if (unitType == "AP_ExtractorPipes") { rich = "AP_ExtractorRich"; }
-    if (unitType == "AP_AssimilatorProtossGeyser" || unitType == "AP_AssimilatorPurifierGeyser" || unitType == "AP_AssimilatorShakurasGeyser") { rich = "AP_AssimilatorRich"; }
-    if ((StringContains(unitType, "Refinery", c_stringAnywhere, c_stringNoCase) ||
-         StringContains(unitType, "Extractor", c_stringAnywhere, c_stringNoCase) ||
-         StringContains(unitType, "Assimilator", c_stringAnywhere, c_stringNoCase)) &&
-        CatalogEntryIsValid(c_gameCatalogUnit, rich)) { return rich; }
-    return "";
+    if (UnitBehaviorCount(u, normal) == 0) { return; }
+    rich = normal + "Rich";
+    if (!CatalogEntryIsValid(c_gameCatalogBehavior, rich)) { return; }
+    if (UnitBehaviorCount(u, rich) == 0) { UnitBehaviorAdd(u, rich, u, 1); }
+    if (UnitBehaviorCount(u, rich) > 0) { UnitBehaviorRemove(u, normal, c_unitBehaviorCountAll); }
 }
 
 void APRG_SetResourceAmount(unit u, int amount) {
@@ -9874,14 +9944,24 @@ void APRG_ApplyRichResources(int player, bool minerals, bool vespene) {
     int i;
     unit u;
     string kind;
-    string rich;
     if (vespene) {
+        APRG_RichGasYield(player, "AP_HarvestableVespeneGeyserGas");
+        APRG_RichGasYield(player, "AP_HarvestableVespeneGeyserGasZerg");
+        APRG_RichGasYield(player, "AP_HarvestableVespeneGeyserGasProtoss");
+        APRG_RichGasYield(player, "AP_SH_HarvestableVespeneGeyserGas");
+        APRG_RichGasYield(player, "HarvestableVespeneGeyserGas");
+        APRG_RichGasYield(player, "HarvestableVespeneGeyserGasZerg");
+        APRG_RichGasYield(player, "HarvestableVespeneGeyserGasProtoss");
         playerUnits = APRG_PlayerAllUnits(player);
         for (i = UnitGroupCount(playerUnits, c_unitCountAlive); i > 0; i -= 1) {
             u = UnitGroupUnitFromEnd(playerUnits, i);
             if (u == null || !UnitTypeTestAttribute(UnitGetType(u), c_unitAttributeStructure) || libNtve_gf_UnitIsUnderConstruction(u)) { continue; }
-            rich = APRG_RichGasStructureReplacement(UnitGetType(u));
-            if (rich != "") { APRG_ReplaceResource(u, rich); }
+            kind = UnitGetType(u);
+            if (kind == "AP_AutomatedRefinery" || kind == "AP_AutomatedRefineryRich") { APRG_RichAutoGas(u, "AP_AutoHarvestVespeneTerran"); }
+            else if (kind == "AP_AutomatedExtractor" || kind == "AP_AutomatedExtractorRich") { APRG_RichAutoGas(u, "AP_AutoHarvestVespeneZerg"); }
+            else if (kind == "AP_AutomatedAssimilator" || kind == "AP_AutomatedAssimilatorRich") { APRG_RichAutoGas(u, "AP_AutoHarvestVespeneProtoss"); }
+            else if (kind == "AP_SH_AutomatedRefinery") { APRG_RichAutoGas(u, "AP_SH_AutoHarvestVespene"); }
+            else if (kind == "SpireExperiment_SEAutomatedRefinery") { APRG_RichAutoGas(u, "SpireExperiment_SEAutoHarvestVespene"); }
         }
     }
     resources = UnitGroup(null, 0, RegionPlayableMap(), UnitFilter(0,0,1 << c_targetFilterMissile,1 << (c_targetFilterDead - 32)), 0);
@@ -12295,7 +12375,7 @@ void APRG_ApplyConcussedShells(int player) {
 
 bool APRG_IsThorFamilyType(string unitType) {
     if (unitType == "") { return false; }
-    return StringContains(unitType, "Thor", c_stringAnywhere, c_stringNoCase) ||
+    return unitType=="AP_Odin" || unitType=="SpireOdinAP" || StringContains(unitType, "Thor", c_stringAnywhere, c_stringNoCase) ||
         StringContains(unitType, "Jotun", c_stringAnywhere, c_stringNoCase);
 }
 
@@ -12409,7 +12489,7 @@ int APRG_MercenaryUpgradeStacks(int slot) {
         packed = g_aprgMercenaryUpgradePacked2;
     }
     for (; i < slot; i += 1) { divisor *= 32; }
-    return MinI(3, (packed / divisor) % 32);
+    return MinI(6, (packed / divisor) % 32);
 }
 
 // Applied both during Slay's own Repeat Contractor reduction and by the
@@ -14371,7 +14451,7 @@ void APRG_RemovePlayerOdinNuclearStrike(unit odin, int player) {
     }
     for (abilityIndex = MinI(64, UnitAbilityCount(odin)); abilityIndex > 0; abilityIndex -= 1) {
         abilityType = UnitAbilityGet(odin, abilityIndex);
-        if (abilityType == "" ||
+        if (abilityType == "" || abilityType == "AP_TacNukeStrikeThor" ||
             (!StringContains(abilityType, "Nuke", c_stringAnywhere, c_stringNoCase) &&
              !StringContains(abilityType, "Nuclear", c_stringAnywhere, c_stringNoCase))) { continue; }
         UnitAbilityShow(odin, abilityType, false);
@@ -14389,6 +14469,7 @@ void APRG_RemovePlayerOdinNuclearStrike(unit odin, int player) {
         for (buttonIndex = 0; buttonIndex < buttonCount; buttonIndex += 1) {
             face = CatalogFieldValueGet(c_gameCatalogUnit, unitType, path + "[" + IntToString(buttonIndex) + "].Face", player);
             command = CatalogFieldValueGet(c_gameCatalogUnit, unitType, path + "[" + IntToString(buttonIndex) + "].AbilCmd", player);
+            if (StringContains(command, "AP_TacNukeStrikeThor,", c_stringAnywhere, c_stringNoCase)) { continue; }
             if (!StringContains(face, "Nuke", c_stringAnywhere, c_stringNoCase) &&
                 !StringContains(face, "Nuclear", c_stringAnywhere, c_stringNoCase) &&
                 !StringContains(command, "Nuke", c_stringAnywhere, c_stringNoCase) &&
@@ -17712,6 +17793,22 @@ bool APRG_Cloning_Func(bool testConds, bool runActions) {
     return true;
 }
 
+// A crowded morph tree can omit the native Land instance even with its command card intact.
+void APRG_RestoreLanding(unit u) {
+    if (u!=null && UnitGetType(u)=="AP_CommandCenterFlying" && !UnitAbilityExists(u,"AP_CommandCenterLand")) {
+        UnitAbilityAdd(u,"AP_CommandCenterLand");
+    }
+}
+
+bool APRG_AfterLift(bool testConds, bool runActions) {
+    unit u=EventUnit();
+    if (runActions) {
+        Wait(0.125,c_timeGame);
+        if (UnitIsValid(u)) { APRG_RestoreLanding(u); }
+    }
+    return true;
+}
+
 bool APRG_ProductionCreated_Func(bool testConds, bool runActions) {
     int player;
     unit creator;
@@ -17721,6 +17818,7 @@ bool APRG_ProductionCreated_Func(bool testConds, bool runActions) {
     bool structureSource = false;
     bool mercenarySource = false;
     if (!runActions || !g_aprgStarted) { return true; }
+    APRG_RestoreLanding(EventUnitCreatedUnit());
     APRG_RegisterCareUnit(EventUnitCreatedUnit());
     APRG_TrackWarpBirth(EventUnitCreatedUnit(), EventUnitCreatedAbil());
     if (libNtve_gf_UnitIsUnderConstruction(EventUnitCreatedUnit())) { return true; }
@@ -21107,6 +21205,7 @@ void APRG_ActivateEffects(int player) {
     g_aprgWarpBirthCompleteTrigger = TriggerCreate("APRG_WarpBirthComplete_Func");
     TriggerAddEventUnitConstructProgress(g_aprgWarpBirthCompleteTrigger, null, c_unitProgressStageComplete);
     TriggerAddEventUnitTrainProgress(g_aprgWarpBirthCompleteTrigger, null, c_unitProgressStageComplete);
+    TriggerAddEventUnitAbility(TriggerCreate("APRG_AfterLift"),null,AbilityCommand("AP_CommandCenterLiftOff",0),c_unitAbilStageComplete,true);
     g_aprgProductionCreatedTrigger = TriggerCreate("APRG_ProductionCreated_Func");
     TriggerAddEventUnitCreated(g_aprgProductionCreatedTrigger, null, null, null);
     if (APRG_HasBlessing(APRG_BOON_ENHANCED_CONTROL)) {
@@ -21164,7 +21263,7 @@ void APRG_ActivateEffects(int player) {
             APRG_HasExtension3(APRG_EXT3_BLESS_RICH_VESPENE)
         );
         g_aprgRichMineralsApplied = APRG_HasExtension3(APRG_EXT3_BLESS_RICH_MINERALS);
-        g_aprgRichVespeneApplied = APRG_HasExtension3(APRG_EXT3_BLESS_RICH_VESPENE);
+        g_aprgRichVespeneApplied = g_aprgRichVespeneApplied || APRG_HasExtension3(APRG_EXT3_BLESS_RICH_VESPENE);
     }
 }
 
@@ -23246,7 +23345,7 @@ void APRG_TickPotionSpawnQueues(int player, fixed now) {
                 UnitSetPropertyFixed(spawned, c_unitPropEnergy,
                     UnitGetPropertyFixed(spawned, c_unitPropEnergyMax, c_unitPropCurrent));
             }
-            UnitSetState(spawned, c_unitStateUsingSupply, false);
+            APRG_ExemptReinforcement(spawned);
             if (kind == 17 || kind == 18 || (kind >= 1901 && kind <= 1918)) {
                 // Spawn X units, Mass Marines and Mass Spellcasters all use the
                 // shared autonomous attack AI. Bottled heroes register separately.
@@ -23488,8 +23587,6 @@ bool APRG_PotionActivate(int player, int kind, point location, unit target) {
     else if (kind == 3 || kind == 4 || kind == 5) {
         if (location == null) { return false; }
         unitType = "Odin";
-        // Reuse the exact boon unit types, but only these bottled heroes become
-        // uncommandable autonomous attackers (unlike the normal boons).
         if (kind == 4) { unitType = "Leviathan"; }
         if (kind == 5) { unitType = "Hyperion"; }
         unitType = APRG_PlayerSpawnCatalogTypeForPlayer(unitType, player);
@@ -23517,10 +23614,10 @@ bool APRG_PotionActivate(int player, int kind, point location, unit target) {
             // Resistance normalization is an internal implementation detail.
             // Keep player-only Yamato energy requirement and 15s cooldown.
             APRG_NormalizeHyperionBoon(u, player);
+            APRG_ExemptReinforcement(u);
         }
-        if (kind == 4 || kind == 5) {
-            // Only bottled heroes are uncontrollable: the ordinary Hyperion
-            // and Leviathan boons remain under normal player control.
+        if (kind == 4) {
+            // Only the bottled Leviathan is AI-controlled.
             APRG_MakeGroupUncommandable(created);
             UnitGroupAdd(g_aprgPotionAutoUnits, u);
             UnitGroupAdd(g_aprgPotionAutoSpellcasters, u);
@@ -23615,7 +23712,7 @@ bool APRG_PotionActivate(int player, int kind, point location, unit target) {
                 mercUnit = UnitGroupUnitFromEnd(created, mercIndex);
                 if (mercUnit == null) { continue; }
                 APRG_StripVoidEntityBehavior(mercUnit);
-                UnitSetState(mercUnit, c_unitStateUsingSupply, false);
+                APRG_ExemptReinforcement(mercUnit);
                 mercSpawned += 1;
             }
         }

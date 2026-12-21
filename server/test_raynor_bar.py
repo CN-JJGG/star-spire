@@ -25,7 +25,7 @@ class BarTest(unittest.TestCase):
         self.s._logic_owned_item_counts.return_value={}
         self.s.credits.side_effect=lambda c:4000+c.slay_state['rooms'].get('credit_bonus',0)
         self.d=bounty.state(self.s,self.c)
-        self.bag={'support':[]}
+        self.bag={'support':[], 'relics':[], 'potions':[]}
         g=patch.object(gear,'gear',return_value=self.bag)
         g.start()
         self.addCleanup(g.stop)
@@ -35,6 +35,62 @@ class BarTest(unittest.TestCase):
 
     def pay(self,q):
         self.assertTrue(bar.buy(self.s,self.c,q['token']))
+
+    def test_shopping_before_accept_and_reaccept(self):
+        self.s._is_mercenary_unit.side_effect=lambda n:n=="War Pigs"
+        st=self.c.slay_state
+        st.update(shop_cycle_purchase_victory_count=0,shop_cycle_purchases={"Marine":1})
+        bounty.record_purchase(self.s,self.c,"Marine")
+        bounty.record_purchase(self.s,self.c,"War Pigs")
+        st["shop_cycle_purchases"]={}
+        with patch.object(bounty,"ensure_board",return_value=self.d), patch.object(
+                bounty,"transaction",side_effect=lambda s,c,f:f()):
+            for n in (1,2):
+                self.d.update(board=[dict(id="test",kind="shopping",target=2)],active=[])
+                self.assertTrue(bounty.accept(self.s,self.c,"test"))
+                self.assertEqual(self.d["active"][0]["bought"],n)
+                self.assertEqual(bounty.victory_checks(self.s,self.c,dict(mid=73),None)["test"],n<2)
+                bounty.record_purchase(self.s,self.c,"Marine")
+        self.s.victory_count.return_value=1
+        self.assertEqual(bounty._shopping_count(self.s,self.c,self.d),0)
+
+    def test_shopping_old_save(self):
+        self.s._is_mercenary_unit.side_effect=lambda n:n=="War Pigs"
+        self.c.slay_state.update(shop_cycle_purchase_victory_count=0,
+                                 shop_cycle_purchases={"Marine":3,"War Pigs":2})
+        self.d["active"]=[dict(kind="shopping",accepted_cycle=0,bought=1)]
+        self.assertEqual(bounty._shopping_count(self.s,self.c,self.d),3)
+
+    def test_duplicate_gift_once(self):
+        self.d['trust']={'0':14}
+        self.s._logic_owned_item_counts.return_value={bar.CONTACT_ITEMS[0][0]:1}
+        self.s.price_for_item.return_value=120
+        q=self.view()['contacts'][0]['gift']
+        self.pay(q)
+        self.assertFalse(bar.buy(self.s,self.c,q['token']))
+        self.assertEqual(self.s.credits(self.c),4000-q['price']+96)
+        self.s.price_for_item.assert_called_once_with(bar.CONTACT_ITEMS[0][0])
+
+    def test_duplicate_bounty_and_reload(self):
+        import json
+        self.d['trust']={'1':34}
+        self.s._logic_owned_item_counts.return_value={bar.CONTACT_ITEMS[1][1]:2}
+        self.s.price_for_item.return_value=85
+        rooms={}
+        job=dict(id='x',tier=1,patron=1,penalty=0)
+        self.assertIn('+68',bar.fulfill(self.s,self.c,self.d,job,rooms))
+        saved=json.loads(json.dumps(self.d))
+        saved['trust']['1']=34
+        bar.fulfill(self.s,self.c,saved,job,rooms)
+        self.assertEqual(rooms['credit_bonus'],68)
+
+    def test_contract_and_new_tech(self):
+        rooms={}
+        self.d['tech']=['ally0']
+        self.s.price_for_item.return_value=100
+        self.assertEqual(bar._raise_trust(self.s,self.c,self.d,'9',35,rooms),80)
+        self.assertEqual(bar._raise_trust(self.s,self.c,self.d,'0',35,rooms),0)
+        self.assertEqual(bar._raise_trust(self.s,self.c,{'trust':{'9':35}},'9',36,rooms),0)
 
     def test_replay_refresh_and_gifts(self):
         v=self.view()
@@ -97,6 +153,40 @@ class BarTest(unittest.TestCase):
         self.pay(row['buy'])
         self.assertIn(self.bag['support'][-1],gear.gear_catalog()['potion'])
         self.assertEqual(self.d['locked'],[])
+
+    def test_contract_targets_and_thresholds(self):
+        from worlds.sc2.client import get_location_id
+        import random
+        self.s.current_frontier.return_value=[73]
+        self.s.node.return_value={"mutators":["Void Rifts"]}
+        self.s._effective_mutations.return_value=["Void Rifts"]
+        self.c.mission_id_to_location_ids={73:set(range(8))}
+        offers=bounty._offers(self.s,self.c)
+        self.assertEqual([n for _,n,_ in offers[1]],[2,3,4,5])
+        contracts={}
+        for key, code in bounty.KIND_CODES.items():
+            if code<10:continue
+            contracts[key]=bounty._make_bounty(self.s,self.c,random.Random(12),key,4,
+                                              set(bounty.KIND_CODES)-{key},offers)
+            self.assertEqual(contracts[key]["kind"],key)
+        self.d["active"]=list(contracts.values())
+        row=dict(mid=73,locations=[get_location_id(73,n) for n in range(2,6)],potion_uses=[1])
+        attempt=SimpleNamespace(spent_gas=1500)
+        self.s._is_mercenary_unit.side_effect=lambda n:n=="War Pigs"
+        bounty.record_purchase(self.s,self.c,"War Pigs")
+        bounty.record_purchase(self.s,self.c,"Marine")
+        self.assertEqual(contracts["shopping"]["bought"],1)
+        before=bounty.victory_checks(self.s,self.c,row,attempt)
+        self.assertEqual(before,dict(shopping=True,potions=True,factor=True,gas=True,all_bonus=True))
+        row["potion_uses"].append(2)
+        row["locations"].pop()
+        attempt.spent_gas+=1
+        bounty.record_purchase(self.s,self.c,"Marine")
+        self.s._effective_mutations.return_value=[]
+        self.assertFalse(any(bounty.victory_checks(self.s,self.c,row,attempt).values()))
+        row["mid"]=74
+        self.assertIsNone(bounty.victory_checks(self.s,self.c,row,attempt)["timed_bonus"])
+        self.assertIsNone(bounty.victory_checks(self.s,self.c,row,attempt)["all_bonus"])
 
     def test_five_contracts_and_once_only(self):
         self.d['tech']=['intel','broker','trust']
@@ -198,6 +288,19 @@ class BarTest(unittest.TestCase):
         self.assertFalse(any(r['locked'] for r in self.view()['contacts']))
         self.assertIn('2941',dict(bar.pool(self.s,self.c,self.d)))
 
+    def test_mixed_escorts_and_odin(self):
+        self.s.node.return_value={'act':2}
+        self.d.update(trust={'9':35,'10':35,'11':49},pledges=[11])
+        rows=self.view()['contacts']
+        self.assertEqual(rows[9]['escort'],'艾尔龙骑士 ×3、艾尔狂热者 ×2')
+        self.assertEqual(rows[10]['escort'],'刺蛇 ×4、蟑螂 ×2')
+        self.assertEqual(rows[11]['escort'],'奥丁 ×1')
+        self.d['tech']=['bulk']
+        self.d['trust']['11']=50
+        self.assertEqual(self.view()['contacts'][11]['escort'],'奥丁 ×1')
+        self.assertEqual(bar.commands(self.s,self.c,self.d,17)[0].split()[3:6],['34','0','2048'])
+        self.assertIn(b'RyOdinAvailable(p)',bar.dispatch())
+
     def test_escort_stacking_and_cap(self):
         self.s.node.return_value={'act':2}
         self.d.update(trust={'12':49},pledges=[12])
@@ -285,7 +388,7 @@ class BarTest(unittest.TestCase):
         self.c.slay_config['commander_id']='stukov'
         self.assertEqual(bar.victory_draft(self.s,self.c,1),[])
 
-    def test_support_and_tech_only(self):
+    def test_support_tech_and_ray_units(self):
         self.s.node.return_value={'act':2}
         self.d['trust']={str(i):50 for i in range(len(bar.CONTACTS))}
         v=self.view()
@@ -293,8 +396,89 @@ class BarTest(unittest.TestCase):
         self.assertEqual({r['kind'] for r in v['goods']},{'支援','科技'})
         offers=dict(bar.pool(self.s,self.c,self.d))
         self.assertFalse({'fast','deal','friends'} & offers.keys())
-        self.assertTrue(all(k in bar.TECH or k in set(map(str,bar.DROPS)) for k in offers))
+        self.assertTrue(all(k in bar.TECH or k in set(map(str,bar.DROPS)) or k.startswith("recruit:") for k in offers))
         self.assertEqual(sum(len(r['unlock']) for r in v['contacts']),len(bar.DROPS))
+
+    def test_evolved_pair_masks_and_independent_limits(self):
+        self.s.node.return_value={'act':2}
+        self.c.slay_state['rooms']['expedition']['gear']={'relics':['overmind_sequence']}
+        self.d['trust']={str(i):35 for i in range(13)}
+        for first in range(13):
+            for second in range(13):
+                if first==second:continue
+                self.d['pledges']=[first,second]
+                self.d['trust'][str(first)]=50
+                command=bar.commands(self.s,self.c,self.d,17)[0].split()
+                self.assertEqual(int(command[5]),(1<<first)|(1<<second))
+                self.assertEqual(int(command[3]),1<<(6+first))
+                self.assertEqual(int(command[7]),(1<<26)-1)
+                self.d['trust'][str(first)]=35
+        self.d['pledges']=[]
+        for i in [11,9]:self.pay(self.view()['contacts'][i]['pledge'])
+        self.assertEqual(self.d['pledges'],[11,9])
+        self.assertTrue(self.view()['contacts'][0]['pledge']['reason'])
+        self.pay(self.view()['contacts'][11]['pledge'])
+        self.assertEqual(self.d['pledges'],[9])
+        self.d['trust']={'0':14,'1':15,'2':34,'3':35}
+        self.assertEqual(int(bar.commands(self.s,self.c,self.d,17)[0].split()[7]),4+16+192)
+
+    def test_free_escorts_keep_supply_exemption_on_morph(self):
+        source = (AP/"APRogue.galaxy").read_text(encoding="utf8")
+        bar_source = (AP/"SpireRaynor.galaxy").read_text(encoding="utf8")
+        self.assertIn("if (escort) { APRG_ExemptReinforcement(u); }", bar_source)
+        self.assertIn("UnitGroupHasUnit(g_aprgSupplyExempt, u)", source)
+        self.assertIn("TriggerAddEventUnitAbility(g_aprgSupplyMorph, null, null, c_abilMorphStageUnitEnd", source)
+
+    def test_mercenary_limits_and_wire_format(self):
+        from worlds.sc2 import slay_the_starcraft as s
+        from slay_balance import FAST_DELIVERY
+        from slay_hero_level_caps import research_cap
+        names = (*s.MERCENARY_CUSTOM_UPGRADE_ITEMS, FAST_DELIVERY)
+        cfg = self.c.slay_config
+        cfg["game_mode"] = "adventure"
+        counts = dict.fromkeys(names, 9)
+        with patch.object(s,"enabled",return_value=True), patch.object(s,"state_ready",return_value=True), \
+             patch.object(s,"state",return_value={"purchases":counts}), patch.object(s,"_logic_owned_item_counts",return_value=counts):
+            for cid, limits in (("raynor",[4,6,1,1,1,4,1,6,4]), ("mengsk",[2,3,1,1,1,2,1,3,2])):
+                cfg["commander_id"] = cid
+                self.assertEqual([research_cap(s,n,self.c) for n in names], limits)
+                first, second = s.mercenary_upgrade_packed(self.c), s.mercenary_upgrade_packed2(self.c)
+                self.assertEqual([(first >> (5*i)) & 31 for i in range(6)], limits[:6])
+                self.assertEqual([second & 31, second >> 5 & 31, 2 + (second >> 10)], limits[6:])
+
+    def test_escort_cooldowns_and_odin_forms(self):
+        import xml.etree.ElementTree as ET
+        self.s.node.return_value={'act':2}
+        for val,tychus,expected in [(35,35,120),(49,50,120),(50,35,180),(50,50,180)]:
+            self.d.update(trust={'6':val,'11':tychus})
+            rows=self.view()['contacts']
+            self.assertEqual([rows[i]['cooldown'] for i in (0,6,11)],[60,expected,240])
+        catalog=ET.parse(AP/'SpireCommandAndOdin.xml')
+        for ability,form in [('Piercing','SpireOdinAP'),('Normal','AP_Odin'),('Break','SpireOdinWreck'),
+                             ('Repair','AP_Odin'),('RepairFree','AP_Odin')]:
+            self.assertEqual(catalog.find(f"CAbilMorph[@id='SpireOdin{ability}']/InfoArray").get('Unit'),form)
+        self.assertEqual(catalog.find("CUnit[@id='SpireOdinAP']/WeaponArray").get('Link'),'SpireOdinLance')
+        self.assertIn('OdinWrecked',catalog.find("CModel[@id='SpireOdinWreck']/Model").get('value'))
+        self.assertIn('AMFilterOdinAA',catalog.find("CActorAction[@id='SpireOdinLanceAttack']/LaunchAttachQuery").get('Methods'))
+        for i in range(len(bar.CONTACTS)):
+            self.assertIn(f'ryEscortReady[{i}]=now+RyEscortDelay({i})',bar.dispatch().decode())
+
+    def test_shop_unit_roll_and_purchase(self):
+        rolls=[bar.stock(self.s,self.c,self.d,0,n,[]) for n in range(100)]
+        items=[k for row in rolls for k in row if k.startswith('recruit:')]
+        self.assertTrue(20<len(items)<50)
+        self.d.update(day=0,shelf=[items[0]])
+        q=self.view()['goods'][0]['buy']
+        unit=items[0].split(':')[1]
+        def grant(s,c,names):
+            c.slay_state.setdefault('purchases',{}).update({n:1 for n in names})
+        with patch('slay_features.award',side_effect=grant) as issue:
+            self.pay(q)
+        issue.assert_called_once_with(self.s,self.c,[unit])
+        self.assertEqual(self.c.slay_state['purchases'][unit],1)
+        self.assertFalse(bar.buy(self.s,self.c,q['token']))
+        self.s._logic_owned_item_counts.return_value={unit:1}
+        self.assertNotIn(items[0],dict(bar.pool(self.s,self.c,self.d)))
 
     def test_old_shelf_rejects_unit_tokens_and_preserves_paid_contracts(self):
         self.s.node.return_value={'act':2}

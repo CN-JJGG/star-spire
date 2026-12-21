@@ -1,4 +1,4 @@
-// Fast Delivery is a shared pool of 1 / 3 successful immediate calldowns.
+// Fast Delivery is a shared pool of 1 / 3 immediate hires, extended to 5 / 7 for Raynor.
 // Recruitment charges and resource costs remain owned by the native ability.
 trigger g_aprgFastDeliveryCompleteTrigger;
 bool g_aprgFastDeliveryHooked = false;
@@ -18,9 +18,15 @@ bool APRG_FastDeliveryTerranIndex(int index) {
         kind == lib15EF4C78_ge_AP_Player_MercenaryType_STARSHIP;
 }
 
+int g_aprgExtraDeliveryUsed = 0;
+
+int APRG_ExtraDelivery() {
+    return 2 * MinI(2, (g_aprgMercenaryUpgradePacked2 / 1024) % 32);
+}
+
 int APRG_FastDeliveryTotal(int player) {
     if (TechTreeUpgradeCount(player, "AP_FastDeliveryLevel1", c_techCountCompleteOnly) <= 0) { return 0; }
-    if (TechTreeUpgradeCount(player, "AP_FastDelivery", c_techCountCompleteOnly) > 0) { return 3; }
+    if (TechTreeUpgradeCount(player, "AP_FastDelivery", c_techCountCompleteOnly) > 0) { return 3 + APRG_ExtraDelivery(); }
     return 1;
 }
 
@@ -105,6 +111,13 @@ bool APRG_FastDeliveryComplete_Func(bool testConds, bool runActions) {
             g_aprgFastDeliveryUsed[i] = true;
             if (remaining <= 0) {
                 lib15EF4C78_gf_AP_Player_MercCompoundUpdateAvailableCount(player);
+                return true;
+            }
+            // Spend Raynor's bonus before the native three-charge track.
+            if (APRG_FastDeliveryTotal(player) > 3 + g_aprgExtraDeliveryUsed) {
+                g_aprgExtraDeliveryUsed += 1;
+                g_aprgFastDeliveryObservedUses = -1;
+                APRG_TickFastDelivery(player);
                 return true;
             }
             lib15EF4C78_gv_aP_Player_MercInstantUseIndex[lib15EF4C78_gv_aP_Player_MercInstantUsesUsed] = i;

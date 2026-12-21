@@ -70,7 +70,7 @@ TACTICAL_FILES = (
     *(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "runtime/BattleUI/Imperial/Cards").glob("*.dds"))),
     f"{AP}/SpireRaynor.galaxy", f"{AP}/slay_raynor_bar.py", f"{AP}/slay_raynor_bounty.py",
     *(f"{AP}/slay_tactical_icons/slay-consumable-button-{index}.dds" for index in (*range(2901,2944), *range(2960,2995))),
-    f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml",
+    f"{AP}/SpireTacticalSupplies.galaxy", f"{AP}/SpireTacticalSupplies.xml", f"{AP}/SpireCommandAndOdin.xml",
     f"{AP}/SpireSpearSupplies.galaxy",
     f"{AP}/SpireZergSupplies.galaxy", f"{AP}/SpireZergSupplies.xml",
     f"{AP}/SpireProtossSupplies.galaxy", f"{AP}/SpireProtossSupplies.xml",

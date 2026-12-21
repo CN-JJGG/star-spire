@@ -1,0 +1,242 @@
+<Catalog>
+  <!-- Thor technology on the player summon only. Campaign Odin stays independent. -->
+  <CAbilMorph id="SpireOdinPiercing" parent="AP_ThorAPMode">
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <InfoArray index="0" Unit="SpireOdinAP"/>
+  </CAbilMorph>
+  <CAbilMorph id="SpireOdinNormal" parent="AP_ThorNormalMode">
+    <Flags index="IgnoreUnitCost" value="1"/>
+    <InfoArray index="0" Unit="AP_Odin"/>
+  </CAbilMorph>
+  <CAbilMorph id="SpireOdinBreak" parent="AP_ThorWreckage">
+    <InfoArray index="0" Unit="SpireOdinWreck"/>
+  </CAbilMorph>
+  <CEffectIssueOrder id="SpireOdinBreak" parent="AP_ThorWreckageAbil">
+    <Abil value="SpireOdinBreak"/>
+  </CEffectIssueOrder>
+  <CEffectSet id="SpireOdinFatal">
+    <EffectArray value="AP_ThorCancel330"/>
+    <EffectArray value="SpireOdinBreak"/>
+    <EffectArray value="SlayThorWreckageFailsafeApply"/>
+  </CEffectSet>
+  <CBehaviorBuff id="SpireOdinProtocol" parent="AP_ThorDontDie">
+    <DamageResponse Fatal="1" Handled="SpireOdinFatal" ModifyFraction="0"/>
+  </CBehaviorBuff>
+  <CAbilMorph id="SpireOdinRepair" parent="AP_ThorReborn">
+    <InfoArray index="0" Unit="AP_Odin"><SectionArray index="Stats"><EffectArray index="Finish" value="PostMorphHeal"/></SectionArray></InfoArray>
+  </CAbilMorph>
+  <CAbilMorph id="SpireOdinRepairFree" parent="AP_ThorRebornFree">
+    <InfoArray index="0" Unit="AP_Odin"><SectionArray index="Stats"><EffectArray index="Finish" value="PostMorphHeal"/></SectionArray></InfoArray>
+  </CAbilMorph>
+  <CUnit id="SpireOdinWreck" parent="AP_ThorWreckage">
+    <Name value="Unit/Name/AP_Odin"/>
+    <Food value="0"/>
+    <CostResource index="Minerals" value="500"/>
+    <WeaponArray index="0" removed="1"/>
+    <WeaponArray index="1" removed="1"/>
+    <AbilArray index="0" Link="SpireOdinRepair"/>
+    <AbilArray index="1" Link="SpireOdinRepairFree"/>
+    <CardLayouts index="0">
+      <LayoutButtons index="0" Face="AP_ImmortalityProtocol" Type="AbilCmd" AbilCmd="SpireOdinRepairFree,Execute" Row="2" Column="0"/>
+      <LayoutButtons index="1" Face="AP_ImmortalityProtocol" Type="AbilCmd" AbilCmd="SpireOdinRepair,Execute" Row="2" Column="0"/>
+    </CardLayouts>
+  </CUnit>
+  <CUnit id="AP_Odin">
+    <TechAliasArray value="Alias_Thor"/>
+    <AbilArray Link="AP_330mmBarrageCannons"/>
+    <AbilArray Link="AP_330mmBarrageCannonsTargetUnit"/>
+    <AbilArray Link="AP_TacNukeStrikeThor"/>
+    <AbilArray Link="SpireOdinBreak"/>
+    <AbilArray index="12" Link="SpireOdinPiercing"/>
+    <BehaviorArray Link="SpireOdinProtocol"/>
+    <CardLayouts index="0">
+      <LayoutButtons Face="AP_330mmBarrageCannons" Type="AbilCmd" AbilCmd="AP_330mmBarrageCannons,Execute" Row="2" Column="1"/>
+      <LayoutButtons Face="AP_NukeCalldown" Type="AbilCmd" AbilCmd="AP_TacNukeStrikeThor,Execute" Row="1" Column="0"/>
+      <LayoutButtons index="12" Face="AP_ArmorpiercingMode" Type="AbilCmd" AbilCmd="SpireOdinPiercing,Execute" Row="2" Column="2"/>
+    </CardLayouts>
+  </CUnit>
+  <CUnit id="SpireOdinAP" parent="AP_Odin">
+    <Name value="Unit/Name/AP_Odin"/>
+    <WeaponArray index="0" Link="SpireOdinLance"/>
+    <AbilArray index="12" Link="SpireOdinNormal"/>
+    <CardLayouts index="0">
+      <LayoutButtons index="12" Face="AP_ExplosiveMode" Type="AbilCmd" AbilCmd="SpireOdinNormal,Execute" Row="2" Column="3"/>
+    </CardLayouts>
+  </CUnit>
+  <CActorUnit id="AP_Odin">
+    <!-- 64/65 in PlayerSummonActorData recreate the actor for every morph.
+         Keep the same selection, portrait and attachments across weapon modes. -->
+    <On index="64" Terms="AbilMorph.SpireOdinRepair.Finish; MorphTo AP_Odin" Send="Create"/>
+    <On index="65" Terms="AbilMorph.SpireOdinBreak.Finish; MorphTo SpireOdinWreck" Send="Destroy"/>
+    <On Terms="AbilMorph.SpireOdinRepairFree.Finish; MorphTo AP_Odin" Send="Create"/>
+    <On Terms="UnitBirth.SpireOdinAP" Send="Create"/>
+    <On Terms="AbilMorph.SpireOdinPiercing.Start" Send="AnimPlay SiegeSwitch Morph NonLooping"/>
+    <On Terms="AbilMorph.SpireOdinNormal.Start" Send="AnimPlay SiegeSwitch Morph,End NonLooping"/>
+    <On Terms="AbilMorph.SpireOdinPiercing.Finish" Send="ModelSwap AP_PS_Odin"/>
+    <On Terms="AbilMorph.SpireOdinNormal.Finish" Send="ModelSwap SpireOdinCoopBody"/>
+    <On Terms="AbilMorph.SpireOdinRepair.Finish" Send="ModelSwap SpireOdinCoopBody"/>
+    <On Terms="AbilMorph.SpireOdinRepairFree.Finish" Send="ModelSwap SpireOdinCoopBody"/>
+    <On Terms="AbilMorph.SpireOdinRepair.Finish" Send="AnimPlay Rebuild Morph,End NonLooping"/>
+    <On Terms="AbilMorph.SpireOdinRepairFree.Finish" Send="AnimPlay Rebuild Morph,End NonLooping"/>
+  </CActorUnit>
+  <CModel id="SpireOdinWreck" parent="Unit">
+    <Model value="Assets\Units\Terran\OdinWrecked\OdinWrecked.m3"/>
+    <ScaleMin value="0.9,0.9,0.9"/>
+    <ScaleMax value="0.9,0.9,0.9"/>
+  </CModel>
+  <CActorUnit id="SpireOdinWreck" parent="GenericUnitStandard" unitName="SpireOdinWreck">
+    <Model value="SpireOdinWreck"/>
+    <PortraitModel value="AP_PS_MPOdinPortrait"/>
+    <UnitIcon value="Assets\Textures\PS_-unit-terran-odin.dds"/>
+    <GroupIcon><Image value="Assets\Textures\Wireframe-Terran-OdinWreckage.dds"/></GroupIcon>
+    <Wireframe><Image value="Assets\Textures\Wireframe-Terran-OdinWreckage.dds"/></Wireframe>
+    <DeathArray index="Normal" ModelLink="AP_PS_OdinDeath" SoundLink="Odin_Explode"/>
+    <BarWidth value="220"/>
+    <BarOffset value="200"/>
+    <On Terms="AbilMorph.SpireOdinBreak.Finish; MorphTo SpireOdinWreck" Send="Create"/>
+    <On Terms="ActorCreation" Send="$Birth"/>
+    <On Terms="AbilMorph.SpireOdinRepair.Finish" Send="Destroy"/>
+    <On Terms="AbilMorph.SpireOdinRepairFree.Finish" Send="Destroy"/>
+  </CActorUnit>
+  <CWeaponLegacy id="SpireOdinLance" parent="AP_LanceMissileLaunchers">
+    <DisplayName value="Weapon/Name/AP_LanceMissileLaunchers"/>
+    <DisplayEffect value="SpireOdinLanceDamage"/>
+    <Effect value="SpireOdinLanceDamage"/>
+  </CWeaponLegacy>
+  <CEffectDamage id="SpireOdinLanceDamage" parent="AP_LanceMissileLaunchersDamage"/>
+  <CActorAction id="SpireOdinLanceAttack" parent="GenericAttack" effectAttack="SpireOdinLanceDamage">
+    <LaunchAttachQuery Methods="AMFilterOdinAA AMPatternOdinAA" Fallback="Center"/>
+    <LaunchAssets Model="APRogueOdinAAAttackLaunch" Sound="AP_PS_OdinLeftAttackLaunch"/>
+    <ImpactMap index="None" Model="ThorAAAttackImpactLance" Sound="250mmStrikeCannonsSound"/>
+  </CActorAction>
+  <CUpgrade id="AP_BaseTerranVehicleArmors">
+    <EffectArray Reference="Unit,AP_Odin,LifeArmorLevel" Value="1" />
+    <EffectArray Reference="Unit,SpireOdinAP,LifeArmorLevel" Value="1" />
+    <EffectArray Reference="Unit,AP_Odin,LifeArmor" Value="1" />
+    <EffectArray Reference="Unit,SpireOdinAP,LifeArmor" Value="1" />
+  </CUpgrade>
+  <CUpgrade id="AP_BaseTerranVehicleArmorsVanadiumPlating">
+    <EffectArray Operation="Multiply" Reference="Unit,AP_Odin,LifeMax" Value="1.05" />
+    <EffectArray Operation="Multiply" Reference="Unit,SpireOdinAP,LifeMax" Value="1.05" />
+    <EffectArray Operation="Multiply" Reference="Unit,AP_Odin,LifeStart" Value="1.05" />
+    <EffectArray Operation="Multiply" Reference="Unit,SpireOdinAP,LifeStart" Value="1.05" />
+  </CUpgrade>
+  <CUpgrade id="AP_BaseTerranVehicleWeapons">
+    <EffectArray Reference="Weapon,SpireOdinLance,Level" Value="1" />
+    <EffectArray Reference="Effect,SpireOdinLanceDamage,Amount" Value="3" />
+    <EffectArray Reference="Effect,SpireOdinLanceDamage,AttributeBonus[Massive]" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,Level" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,Level" Value="1" />
+    <EffectArray Reference="Effect,AP_PS_OdinDamageLeft,Amount" Value="5" />
+    <EffectArray Reference="Effect,AP_PS_OdinDamageRight,Amount" Value="5" />
+    <EffectArray Reference="Effect,AP_PS_OdinAADamage,Amount" Value="1.000000" />
+    <EffectArray Reference="Effect,AP_PS_OdinAADamage,AttributeBonus[Light]" Value="1" />
+  </CUpgrade>
+  <CUpgrade id="AP_BaseTerranVehicleWeaponsUltraCapacitors">
+    <EffectArray Reference="Weapon,SpireOdinLance,RateMultiplier" Value="0.05" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,RateMultiplier" Value="0.05" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,RateMultiplier" Value="0.05" />
+  </CUpgrade>
+  <CUpgrade id="AP_RegenerativeBioSteel">
+    <EffectArray Operation="Set" Reference="Unit,AP_Odin,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,SpireOdinAP,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,AP_Odin,LifeRegenRate" Value="0.601500" />
+    <EffectArray Operation="Set" Reference="Unit,SpireOdinAP,LifeRegenRate" Value="0.601500" />
+  </CUpgrade>
+  <CUpgrade id="AP_RegenerativeBioSteelLevel2">
+    <EffectArray Operation="Set" Reference="Unit,AP_Odin,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,SpireOdinAP,LifeRegenDelay" Value="3.000000" />
+    <EffectArray Operation="Set" Reference="Unit,AP_Odin,LifeRegenRate" Value="2" />
+    <EffectArray Operation="Set" Reference="Unit,SpireOdinAP,LifeRegenRate" Value="2" />
+  </CUpgrade>
+  <CUpgrade id="AP_RegenerativeBioSteelLevel3">
+    <EffectArray Operation="Set" Reference="Unit,AP_Odin,LifeRegenDelay" Value="2" />
+    <EffectArray Operation="Set" Reference="Unit,SpireOdinAP,LifeRegenDelay" Value="2" />
+    <EffectArray Operation="Set" Reference="Unit,AP_Odin,LifeRegenRate" Value="10" />
+    <EffectArray Operation="Set" Reference="Unit,SpireOdinAP,LifeRegenRate" Value="10" />
+  </CUpgrade>
+  <CUpgrade id="AP_CellularReactors">
+    <EffectArray Reference="Unit,AP_Odin,EnergyStart" Value="100" />
+    <EffectArray Reference="Unit,SpireOdinAP,EnergyStart" Value="100" />
+    <EffectArray Reference="Unit,AP_Odin,EnergyMax" Value="100" />
+    <EffectArray Reference="Unit,SpireOdinAP,EnergyMax" Value="100" />
+  </CUpgrade>
+  <CUpgrade id="AP_MultiTaskMAFServosThor">
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinNormal,InfoArray[0].SectionArray[Abils].DurationArray[Delay]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinNormal,InfoArray[0].SectionArray[Actor].DurationArray[Delay]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinNormal,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinNormal,InfoArray[0].SectionArray[Mover].DurationArray[Duration]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinNormal,InfoArray[0].SectionArray[Stats].DurationArray[Delay]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinNormal,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinPiercing,InfoArray[0].SectionArray[Abils].DurationArray[Delay]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinPiercing,InfoArray[0].SectionArray[Actor].DurationArray[Delay]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinPiercing,InfoArray[0].SectionArray[Actor].DurationArray[Duration]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinPiercing,InfoArray[0].SectionArray[Facing].DurationArray[Duration]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinPiercing,InfoArray[0].SectionArray[Stats].DurationArray[Delay]" Value="4.000000" />
+    <EffectArray Operation="Divide" Reference="Abil,SpireOdinPiercing,InfoArray[0].SectionArray[Stats].DurationArray[Duration]" Value="4.000000" />
+  </CUpgrade>
+  <CUpgrade id="AP_LaserTargetingSystemThor">
+    <EffectArray Reference="Weapon,SpireOdinLance,Range" Value="1" />
+    <EffectArray Reference="Weapon,SpireOdinLance,MinScanRange" Value="1" />
+    <EffectArray Reference="Unit,AP_Odin,SightBonus[Dusk]" Value="2" />
+    <EffectArray Reference="Unit,SpireOdinAP,SightBonus[Dusk]" Value="2" />
+    <EffectArray Reference="Unit,AP_Odin,SightBonus[Dawn]" Value="2" />
+    <EffectArray Reference="Unit,SpireOdinAP,SightBonus[Dawn]" Value="2" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,Range" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,MinScanRange" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,Range" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,MinScanRange" Value="1" />
+  </CUpgrade>
+  <CUpgrade id="AP_SwannCommanderVehicleWeaponRange">
+    <EffectArray Reference="Weapon,SpireOdinLance,Range" Value="1" />
+    <EffectArray Reference="Weapon,SpireOdinLance,MinScanRange" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,Range" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,MinScanRange" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,Range" Value="1" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,MinScanRange" Value="1" />
+  </CUpgrade>
+  <CUpgrade id="AP_ThorRapidReload">
+    <EffectArray Operation="Multiply" Reference="Weapon,AP_PS_Odin,Period" Value="0.663" />
+  </CUpgrade>
+  <CUpgrade id="AP_MechanicalKnowHow">
+    <EffectArray Operation="Multiply" Reference="Unit,AP_Odin,LifeMax" Value="1.2001" />
+    <EffectArray Operation="Multiply" Reference="Unit,SpireOdinAP,LifeMax" Value="1.2001" />
+    <EffectArray Operation="Multiply" Reference="Unit,AP_Odin,LifeStart" Value="1.2001" />
+    <EffectArray Operation="Multiply" Reference="Unit,SpireOdinAP,LifeStart" Value="1.2001" />
+  </CUpgrade>
+  <CUpgrade id="AP_MercenaryMunitions">
+    <EffectArray Reference="Weapon,SpireOdinLance,RateMultiplier" Value="0.15" />
+    <EffectArray Reference="Weapon,AP_PS_Odin,RateMultiplier" Value="0.15" />
+    <EffectArray Reference="Weapon,AP_PS_OdinAntiAir,RateMultiplier" Value="0.15" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsLevel1">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel1.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsLevel2">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel2.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsLevel3">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel3.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsLevel4">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-vehicleweaponslevel4.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsLevel5">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-vehicleweaponslevel5.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsUltraCapacitorsLevel1">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel1.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsUltraCapacitorsLevel2">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel2.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsUltraCapacitorsLevel3">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="Assets\Textures\btn-upgrade-terran-vehicleweaponslevel3.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsUltraCapacitorsLevel4">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-vehicleweaponslevel4.dds" />
+  </CUpgrade>
+  <CUpgrade id="AP_TerranVehicleWeaponsUltraCapacitorsLevel5">
+    <EffectArray Operation="Set" Reference="Weapon,SpireOdinLance,Icon" Value="AP\Assets\Custom\Textures\btn-upgrade-terran-vehicleweaponslevel5.dds" />
+  </CUpgrade>
+</Catalog>

@@ -4,6 +4,8 @@ void RySetup();
 void RyEscort(int p,point at,int mask);
 void RyResearch(int p,int mask);
 bool ryDeployed;
+// Ready times belong to each ally, not to the building that issued the order.
+fixed[13] ryEscortReady;
 void RyLearn(int p,string key) {
     if (CatalogEntryIsValid(c_gameCatalogUpgrade,key) && TechTreeUpgradeCount(p,key,c_techCountCompleteOnly)==0) {
         TechTreeUpgradeAddLevel(p,key,1);
@@ -47,7 +49,7 @@ void RyShare(int p, string link) {
     if (link=="AP_ImmortalAiur") { RyLearn(p,"AP_ImmortalBarrier"); }
     if (link=="AP_Zergling") { RyLearn(p,"AP_HotSMetabolicBoost"); }
     if (link=="AP_Hydralisk") { RyLearn(p,"AP_HotSGroovedSpines"); }
-    if (link=="AP_ZealotAiur" || link=="AP_DarkTemplarShakuras" || link=="AP_StalkerShakuras" || link=="AP_ImmortalAiur" || link=="AP_Colossus") {
+    if (link=="AP_Dragoon" || link=="AP_ZealotAiur" || link=="AP_DarkTemplarShakuras" || link=="AP_StalkerShakuras" || link=="AP_ImmortalAiur" || link=="AP_Colossus") {
         if (link=="AP_ZealotAiur" || link=="AP_DarkTemplarShakuras") {
             RySync(p,"InfantryWeapons","ProtossGroundWeapons");
             RySync(p,"InfantryArmors","ProtossGroundArmors");
@@ -131,7 +133,7 @@ bool RyDrop(int p, string link, int n, point at, bool support, bool escort) {
     for (i=UnitGroupCount(group,c_unitCountAlive);i>0;i-=1) {
         u=UnitGroupUnitFromEnd(group,i);
         if (support) {
-            if (escort) { UnitSetState(u,c_unitStateUsingSupply,false); }
+            if (escort) { APRG_ExemptReinforcement(u); }
             APRG_BeginSummonArrival(u,(i-1)%6==0);
             if (bonus>0.0) {
                 hp=UnitGetPropertyFixed(u,c_unitPropLifeMax,c_unitPropCurrent)*(1.0+bonus);
@@ -239,20 +241,26 @@ void RyRegister(int i,string link,int n,int minerals,int gas,int delay) {
     ryRows+=1;
 }
 
+bool RyOdinAvailable(int p) {
+    int limit=1;
+    if (RyHas(32) || RyHas(131072)) { limit=2; }
+    // Wreckage reserves its slot until destroyed or rebuilt.
+    limit-=UnitGroupCount(UnitGroup("AP_Odin",p,null,UnitFilterStr("-;Dead"),2),c_unitCountAlive);
+    limit-=UnitGroupCount(UnitGroup("SpireOdinAP",p,null,UnitFilterStr("-;Dead"),2),c_unitCountAlive);
+    return limit>UnitGroupCount(UnitGroup("SpireOdinWreck",p,null,UnitFilterStr("-;Dead"),2),c_unitCountAlive);
+}
+
 fixed ryPulse;
 fixed ryPayday = 60.0;
-void RyPledge(int p, fixed now, int mask) {
-    int id=0;
+void RyApplyPledge(int p, fixed now, int id) {
     unitgroup team;
     unit u;
     int i;
     fixed heal;
     string buff;
-    if (mask<=0 || mask>4096 || now<ryPulse) { return; }
-    ryPulse=now+2.0;
-    while (mask>1) { mask=mask/2; id+=1; }
+    if (id==11) { return; }
     if ((id==6 || id==7) && now>=ryPayday) {
-        ryPayday=now+60.0;
+
         PlayerModifyPropertyInt(p,c_playerPropMinerals,c_playerPropOperAdd,120*(id-5));
         PlayerModifyPropertyInt(p,c_playerPropVespene,c_playerPropOperAdd,60*(id-5));
     }
@@ -275,6 +283,52 @@ void RyPledge(int p, fixed now, int mask) {
     }
 }
 
+void RyPledge(int p, fixed now, int mask) {
+    int id=0;
+    if (mask<=0 || mask>8191 || now<ryPulse) { return; }
+    ryPulse=now+2.0;
+    while (mask>0) {
+        if ((mask & 1)!=0) { RyApplyPledge(p,now,id); }
+        mask=mask/2;
+        id+=1;
+    }
+    if (now>=ryPayday) { ryPayday=now+60.0; }
+}
+
+fixed RyEscortDelay(int id) {
+    if (id==11) { return 240.0; }
+    if (id==6) {
+        if (RyHas(32) || RyHas(4096)) { return 180.0; }
+        return 120.0;
+    }
+    return 60.0;
+}
+
+bool ryCallBlocked;
+void RyRefreshCall(int p, int mask, fixed now) {
+    int i=0;
+    fixed next=now+240.0;
+    fixed cd;
+    bool available=false;
+    while (mask>0 && i<13) {
+        if ((mask & 1)!=0 && (i!=11 || RyOdinAvailable(p))) {
+            available=true;
+            next=MinF(next,ryEscortReady[i]);
+        }
+        i+=1;
+        mask=mask/2;
+    }
+    if (ryCallBlocked==available) {
+        TechTreeAbilityAllow(p,AbilityCommand("SpireRyEscort",0),available);
+        ryCallBlocked=!available;
+    }
+    if (!available) { next=ryEscortReady[11]; }
+    cd=PlayerGetCooldown(p,"SpireRyEscort");
+    if ((next-now-cd>0.125 || next-now-cd< -0.125) && (next>now || cd>0.0)) {
+        PlayerAddCooldown(p,"SpireRyEscort",MaxF(0.0,next-now)-cd);
+    }
+}
+
 trigger ryCall;
 fixed ryCalledUntil;
 bool RyCallEscort(bool testConds,bool runActions) {
@@ -287,8 +341,9 @@ bool RyCallEscort(bool testConds,bool runActions) {
         at=PointWithOffsetPolar(UnitGetPosition(base),5.0,270.0);
         if (!RegionContainsPoint(RegionPlayableMap(),at)) { at=UnitGetPosition(base); }
     }
-    ryCalledUntil=GameGetMissionTime()+59.9375;
+    ryCalledUntil=GameGetMissionTime()+0.25;
     RyEscort(p,at,mask);
+    RyRefreshCall(p,mask,GameGetMissionTime());
     return true;
 }
 
@@ -304,14 +359,24 @@ void RyTick(int p,fixed now) {
     if (!ryDeployed && now>=10.0) {
         base=APRG_FindPlayerHomeStructure(p);
         if (base!=null && UnitIsAlive(base)) {
+            if (!RyDrop(p,"AP_WarPig",1,APRG_PlayerSafeSpawnPoint(p,UnitGetPosition(base)),false,true)) { return; }
             ryDeployed=true;
             RyResearch(p,DataTableGetInt(true,"RyResearch"));
             if (DataTableGetInt(true,"RyPledges")>0) {
+                i=DataTableGetInt(true,"RyPledges");
+                if (i==64 || i==2112 || i==2048) {
+                    d=6;
+                    if (i==2048) { d=11; }
+                    CatalogFieldValueSet(c_gameCatalogAbil,"SpireRyEscort","Cost[0].Cooldown.TimeUse",p,FixedToString(RyEscortDelay(d),0));
+                }
                 ryCall=TriggerCreate("RyCallEscort");
                 TriggerAddEventUnitAbility(ryCall,null,AbilityCommand("SpireRyEscort",0),c_unitAbilStageComplete,false);
                 RyLearn(p,"SpireRyEscortReady");
             }
         }
+    }
+    if (ryDeployed && DataTableGetInt(true,"RyPledges")>0) {
+        RyRefreshCall(p,DataTableGetInt(true,"RyPledges"),now);
     }
     RyPledge(p,now,DataTableGetInt(true,"RyPledges"));
     if (now<ryRegen) { RyBuff(p,2918,false); }

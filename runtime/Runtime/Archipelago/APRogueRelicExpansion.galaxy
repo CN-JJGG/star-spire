@@ -112,6 +112,8 @@ bool[5] g_aprgBountySpawned;
 int[5] g_aprgBountyPing;
 int g_aprgBountyAir = 0;
 int g_aprgBountyLight = 0;
+int g_aprgTrained;
+int[5] g_aprgContractParam;
 int g_aprgBountyKillsAny = 0;
 int g_aprgBountyKillsArmored = 0;
 int g_aprgBountyKillsStruct = 0;
@@ -796,6 +798,9 @@ bool APRG_RelicTrained_Func(bool testConds, bool runActions) {
     unit u;
     if (!runActions || !g_aprgStarted) { return true; }
     u = EventUnitProgressUnit();
+    if (g_aprgBountyAnyActive && u != null && UnitGetOwner(u) == APRG_GetPrimaryPlayer() && !UnitFilterMatch(u,UnitGetOwner(u),UnitFilterStr("Structure;-"))) {
+        g_aprgTrained += 1;
+    }
     if (g_aprgRelicConfigured && APRG_RelicHas(5)) { APRG_RelicApply(u,true); }
     APRG_UnityBirthHealth(u,true);
     return true;
@@ -2095,7 +2100,9 @@ void APRG_BountySpawnBoss(int slot, int player) {
     int trait;
     int index;
     string guard;
-    if (g_aprgBountySpawned[slot]) { return; }
+    // Wait for the campaign opening to finish. Rendezvous opens during the holdout.
+    // Leave the slot pending so the regular bounty tick retries after the transition.
+    if (g_aprgBountySpawned[slot] || !APRG_MutationSpawnsReady()) { return; }
     enemyP = APRG_BountyFindEnemyPlayer(player);
     pt = APRG_BountyFindSpawnPoint(player);
     bossIdx = g_aprgBountyBossIdx[slot];
@@ -2168,6 +2175,8 @@ void APRG_BountySpawnBoss(int slot, int player) {
 }
 
 void APRG_BountyUpdateObj(int slot, fixed now) {
+    int n;
+    int param = g_aprgContractParam[slot];
     int kind;
     int tgt;
     int cur;
@@ -2192,17 +2201,37 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
     else if (kind == 4) { cur = MinI(tgt, g_aprgBountyKillsStruct); }
     else if (kind == 5) { cur = MinI(tgt, g_aprgBountyMinCollected); }
     else if (kind == 6) { cur = g_aprgBountyLosses; }
+    else if (kind == 10 || kind == 13) { cur = param; }
+    else if (kind == 11) { cur = MinI(tgt,g_aprgTrained); }
+    else if (kind == 12) {
+        cur = param;
+        for (n = 0; n < 6; n += 1) {
+            if (g_aprgPotionUsed[n] && g_aprgPotionType[n] > 0) { cur += 1; }
+        }
+    }
+    else if (kind == 14) {
+        tgt = 0;
+        for (n = 1; n <= 15; n += 1) {
+            if ((param & (1 << n)) != 0) {
+                tgt += 1;
+                if (lib5BD4895D_gf_AP_Core_isLocationSent(n)) { cur += 1; }
+            }
+        }
+    }
+    else if (kind == 15) { cur = MaxI(0,tgt-FixedToInt(now)); }
     if (g_aprgBountyObjReg[slot] && (g_aprgBountyLastDisplay[slot] == cur || g_aprgBountyState[slot] != 0) && g_aprgBountyLastState[slot] == g_aprgBountyState[slot]) { return; }
     g_aprgBountyLastDisplay[slot] = cur;
     g_aprgBountyLastState[slot] = g_aprgBountyState[slot];
-    if (kind == 1) {
+    if (kind == 1 || kind == 15) {
         rem = tgt - FixedToInt(now);
         if (rem < 0) { rem = 0; }
         mm = rem / 60;
         ss = rem - mm * 60;
         ssStr = IntToString(ss);
         if (ss < 10) { ssStr = "0" + ssStr; }
-        label = StringExternal("Slay/Bounty/Speedrun") + StringToText("(" + IntToString(mm) + ":" + ssStr + ")");
+        label = StringExternal("Slay/Bounty/Speedrun");
+        if (kind == 15) { label = StringExternal("Slay/Tactical/Contract15"); }
+        label = label + StringToText("(" + IntToString(mm) + ":" + ssStr + ")");
     } else if (kind == 7) {
         label = StringExternal("Slay/Bounty/Prefix") + APRG_BountyBossName(g_aprgBountyBossIdx[slot]) + StringToText(" (" + IntToString(g_aprgBountyState[slot]) + "/1)");
     } else {
@@ -2212,8 +2241,13 @@ void APRG_BountyUpdateObj(int slot, fixed now) {
         else if (kind == 3) { label = StringExternal("Slay/Bounty/KillsArmored"); }
         else if (kind == 4) { label = StringExternal("Slay/Bounty/KillsStruct"); }
         else if (kind == 5) { label = StringExternal("Slay/Bounty/CollectMin"); }
+        else if (kind >= 10) { label = StringExternal("Slay/Tactical/Contract" + IntToString(kind)); }
         else { label = StringExternal("Slay/Bounty/MaxLosses"); }
-        label = label + StringToText("(" + IntToString(cur) + "/" + IntToString(tgt) + ")");
+        if (kind == 16) { label = label + StringToText(" ≤ " + IntToString(tgt)); }
+        else {
+            if (kind == 12 || kind == 13) { tgt -= 1; }
+            label = label + StringToText("(" + IntToString(cur) + "/" + IntToString(tgt) + ")");
+        }
     }
     ObjectiveSetName(g_aprgBountyObj[slot], label);
     ObjectiveShow(g_aprgBountyObj[slot], PlayerGroupAll(), true);
@@ -2333,6 +2367,11 @@ void APRG_BountyTick(int player, fixed now) {
                     if (FixedToInt(now) > tgt) { failed = true; }
                     else { APRG_BountySaveDone(slot, true); }
                 } else if (kind == 2 && g_aprgBountyKillsAny >= tgt) { done = true; }
+                else if (kind == 11 && g_aprgTrained >= tgt) { done = true; }
+                else if (kind == 15) {
+                    if (FixedToInt(now) > tgt) { failed = true; }
+                    else if (lib5BD4895D_gf_AP_Core_isLocationSent(g_aprgContractParam[slot])) { done = true; }
+                }
                 else if (kind == 8 && g_aprgBountyAir >= tgt) { done = true; }
                 else if (kind == 9 && g_aprgBountyLight >= tgt) { done = true; }
                 else if (kind == 3 && g_aprgBountyKillsArmored >= tgt) { done = true; }
@@ -2379,6 +2418,7 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
             DataTableSetInt(true,"RyPledges",StringToInt(StringWord(msg,6)));
             DataTableSetInt(true,"RyPledgeLocked",1);
         }
+        DataTableSetInt(true,"RyGrants",StringToInt(StringWord(msg,8)));
         DataTableSetInt(true,"RyResearch",StringToInt(StringWord(msg,7)));
         DataTableSetInt(true,"RyAllies",StringToInt(StringWord(msg,5)));
         return true;
@@ -2392,6 +2432,7 @@ bool APRG_BountyConfig_Func(bool testConds, bool runActions) {
     bossIdx = StringToInt(StringWord(msg, 7));
     if (g_aprgBountyActive[slot]) { return true; }
     g_aprgBountyReceipt[slot] = StringToInt(StringWord(msg, 8));
+    g_aprgContractParam[slot] = StringToInt(StringWord(msg, 9));
     g_aprgBountyAct[slot] = MaxI(1, MinI(4, StringToInt(StringWord(msg, 9))));
     g_aprgBountyActive[slot] = true;
     g_aprgBountyKind[slot] = kind;

@@ -41,6 +41,8 @@ KIND_CODES = {
     "collect_minerals": 5,
     "max_losses": 6,
     "boss_hunt": 7, "kill_air": 8, "kill_light": 9,
+    "factor": 10, "train": 11, "potions": 12, "shopping": 13,
+    "all_bonus": 14, "timed_bonus": 15, "gas": 16,
 }
 
 
@@ -110,8 +112,123 @@ def _build_reward(s, ctx, rng, tier):
     return {"kind": "credits", "label": f"{CREDIT_REWARDS[tier]} 军费", "credits": CREDIT_REWARDS[tier]}
 
 
-def _make_bounty(s, ctx, rng, bid, tier, used_kinds):
+# Local checkpoint IDs linked to Secondary / Extra objectives in the campaign
+# scripts. Primary progress, challenge and mastery checks do not count.
+SIDE_CHECKS = {
+    "ap_back_in_the_saddle": (2, 3),
+    "ap_conviction": (1, 2),
+    "ap_death_from_above": (1, 2, 3, 4, 5),
+    "ap_domination": (1, 2, 3, 4, 5, 6, 7, 8, 9),
+    "ap_enemy_within": (1, 3, 4),
+    "ap_fire_in_the_sky": (1, 2, 3, 5, 6, 7, 8, 9),
+    "ap_hand_of_darkness": (1, 2),
+    "ap_harvest_of_screams": (2, 3, 8),
+    "ap_infested": (1, 2, 3, 7, 8, 9, 10, 11),
+    "ap_lab_rat": (2, 3, 4),
+    "ap_old_soldiers": (1, 2, 6, 7),
+    "ap_phantoms_of_the_void": (1, 2, 3),
+    "ap_planetfall": (1, 2, 3, 9, 10, 11, 12),
+    "ap_rendezvous": (1, 2, 3),
+    "ap_shoot_the_messenger": (1, 2, 3, 5, 6, 7, 8, 9),
+    "ap_supreme": (1, 2, 3, 4),
+    "ap_the_crucible": (1,),
+    "ap_the_reckoning": (1, 2, 3, 4),
+    "ap_waking_the_ancient": (1, 2, 3),
+    "ap_with_friends_like_these": (1, 2, 3, 4),
+    "ap_amon_s_reach": (1, 2, 3),
+    "ap_brothers_in_arms": (1, 2, 3, 4, 5),
+    "ap_dark_whispers": (3, 4),
+    "ap_evil_awoken": (3, 4, 5),
+    "ap_for_aiur": (1, 2, 3, 4),
+    "ap_forbidden_weapon": (1, 2, 3, 4),
+    "ap_ghosts_in_the_fog": (1, 2, 3),
+    "ap_harbinger_of_oblivion": (6, 7, 8),
+    "ap_into_the_void": (2, 3, 4, 5),
+    "ap_last_stand": (5,),
+    "ap_purification": (13,),
+    "ap_rak_shir": (1, 2, 3, 4),
+    "ap_sky_shield": (1, 2, 3, 9, 10),
+    "ap_steps_of_the_rite": (6, 7),
+    "ap_templar_s_charge": (4, 5),
+    "ap_temple_of_unification": (6,),
+    "ap_the_essence_of_eternity": (2, 3, 4, 5),
+    "ap_the_growing_shadow": (1, 2, 3),
+    "ap_the_host": (6, 7, 8),
+    "ap_the_infinite_cycle": (3, 4, 5),
+    "ap_the_spear_of_adun": (1, 2, 3),
+    "ap_unsealing_the_past": (6, 7),
+    "ap_dark_skies": (4,),
+    "ap_end_game": (2, 3, 4, 5),
+    "ap_enemy_intelligence": (7,),
+    "ap_flashpoint": (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+    "ap_in_the_enemy_s_shadow": (1, 2, 6, 7, 8, 9, 10, 11, 12, 13),
+    "ap_night_terrors": (6, 7, 8, 9, 10),
+    "ap_sudden_strike": (1, 2, 3, 4),
+    "ap_the_escape": (3, 4, 5),
+    "ap_trouble_in_paradise": (1, 2, 3, 4, 5, 6, 11),
+    "ap_a_sinister_turn": (1, 2, 3, 4, 6),
+    "ap_belly_of_the_beast": (4, 5, 6),
+    "ap_breakout": (1, 2, 3, 4),
+    "ap_cutthroat": (2, 3, 4, 5, 6, 7),
+    "ap_devils_playground": (1, 2, 3, 4, 5, 6, 7),
+    "ap_echoes_of_the_future": (1, 2),
+    "ap_engine_of_destruction": (3, 4, 5),
+    "ap_evacuation": (1, 2, 3, 5),
+    "ap_gates_of_hell": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+    "ap_ghost_of_a_chance": (3, 4, 5),
+    "ap_havens_fall": (9, 10, 11),
+    "ap_in_utter_darkness": (1,),
+    "ap_liberation_day": (1, 2, 3, 4, 5, 6, 7, 8),
+    "ap_maw_of_the_void": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13),
+    "ap_media_blitz": (4, 5, 6, 7),
+    "ap_outbreak": (1, 2, 3, 4, 5, 6, 7),
+    "ap_piercing_the_shroud": (1, 2, 3, 4, 5, 7, 8, 9),
+    "ap_safe_haven": (4, 5, 6),
+    "ap_shatter_the_sky": (5, 6, 7, 8),
+    "ap_smash_and_grab": (1, 2, 3, 4, 5, 6),
+    "ap_supernova": (1, 2, 3, 4, 6, 7),
+    "ap_the_dig": (1, 2, 3),
+    "ap_the_great_train_robbery": (1, 2, 3, 4, 5, 6, 7, 8, 9),
+    "ap_the_moebius_factor": (3, 4, 5, 6, 7, 8),
+    "ap_the_outlaws": (1, 2, 3, 4),
+    "ap_welcome_to_the_jungle": (1, 2, 3, 4),
+    "ap_whispers_of_doom": (1, 2, 3),
+    "ap_zero_hour": (1, 2, 3),
+}
+
+
+def _sides(ctx, mid):
+    from worlds.sc2.mission_tables import lookup_id_to_mission
+    mission = lookup_id_to_mission.get(mid)
+    enabled_ids = getattr(ctx, "mission_id_to_location_ids", {}).get(mid, ())
+    return [n for n in SIDE_CHECKS.get(getattr(mission, "map_file", ""), ()) if n in enabled_ids]
+
+
+def _offers(s, ctx):
+    from worlds.sc2.client import get_location_id
+    from worlds.sc2.locations import DEFAULT_LOCATION_LIST
+    from slay_zhcn import tr
+    effects, sides = set(), []
+    names = {loc.code: loc.name.split(": ",1)[-1] for loc in DEFAULT_LOCATION_LIST}
+    for mid in s.current_frontier(ctx):
+        if (s.node(ctx, mid) or {}).get("room_type"):
+            continue
+        effects.update((s.node(ctx, mid) or {}).get("mutators", ()))
+        for n in _sides(ctx, mid):
+            name = names.get(get_location_id(mid,n))
+            if name:
+                sides.append((mid, n, tr(name)))
+    return sorted(effects), sorted(sides)
+
+
+def _make_bounty(s, ctx, rng, bid, tier, used_kinds, offers=((), ())):
     kinds = ["kill_air", "kill_light", "boss_hunt", "kill_any", "kill_armored", "kill_structure", "collect_minerals", "max_losses", "speedrun"]
+    effects, sides = offers
+    kinds.extend(["train","potions","shopping","gas"])
+    if effects:
+        kinds.append("factor")
+    if sides:
+        kinds.extend(["all_bonus","timed_bonus"])
     pool = [k for k in kinds if k not in used_kinds] or kinds
     # Bias toward boss_hunt so players regularly see fun boss bounties
     if "boss_hunt" in pool and rng.randrange(100) < 35:
@@ -122,7 +239,35 @@ def _make_bounty(s, ctx, rng, bid, tier, used_kinds):
 
     boss_idx = -1
     unit_link = ""
-    if kind == "speedrun":
+    params = {}
+    if kind == "factor":
+        from slay_zhcn import tr
+        params["effect"] = rng.choice(effects)
+        title, target = "险境求胜", 1
+        desc = f"启用「{tr(params['effect'])}」因子并赢得下一场战斗。未达成则扣款并结束合同。"
+    elif kind == "train":
+        title, target = "扩军备战", (15,30,50,75,100)[tier-1]
+        desc = f"本关至少训练 {target} 个单位。召唤和增援不计入。"
+    elif kind == "potions":
+        title, target = "有限补给", 6-tier
+        desc = f"本关使用的消耗品少于 {target} 件，包含战前生效的消耗品和局内支援。"
+    elif kind == "shopping":
+        title, target = "节制采购", 6-tier
+        desc = f"本层购买商店物品少于 {target} 件，接取前也计入。佣兵和酒馆不计入。"
+    elif kind == "gas":
+        title, target = "节气作战", (6000,4000,2500,1500,750)[tier-1]
+        desc = f"本关累计消耗瓦斯不超过 {target}。"
+    elif kind == "all_bonus":
+        title, target = "事无巨细", 1
+        desc = "完成本关所有奖励目标的检查点。无支线时顺延，不扣军费。"
+    elif kind == "timed_bonus":
+        from worlds.sc2.mission_tables import lookup_id_to_mission
+        from slay_zhcn import tr
+        mid, local, label = rng.choice(sides)
+        params.update(mission=mid, objective=local)
+        title, target = "争分夺秒", (30,25,20,16,12)[tier-1]*60
+        desc = f"在《{tr(lookup_id_to_mission[mid].mission_name)}》开战 {target//60} 分钟内完成「{label}」。选择其他关卡时失效，不扣军费。"
+    elif kind == "speedrun":
         mins = {1: 16, 2: 13, 3: 10, 4: 8, 5: 6}[tier]
         target = mins * 60
         title = f"闪电突袭（{mins}分钟）"
@@ -167,6 +312,7 @@ def _make_bounty(s, ctx, rng, bid, tier, used_kinds):
         "tier": tier,
         "kind": kind,
         "kind_code": KIND_CODES[kind],
+        **params,
         "target": target,
         "boss_idx": boss_idx,
         "unit_link": unit_link,
@@ -195,9 +341,10 @@ def ensure_board(s, ctx, force_refresh=False, persist=True):
         rng = random.Random(f"{ctx.slay_config.get('run_seed')}:raynor-bounty:{cycle}:{nonce}")
         used_kinds = set()
         board = []
+        offers = _offers(s, ctx)
         for idx in range(5 if "intel" in d.get("tech", []) else 3):
             tier = _pick_tier(rng, cycle)
-            board.append(_make_bounty(s, ctx, rng, f"b:{cycle}:{nonce}:{idx}", tier, used_kinds))
+            board.append(_make_bounty(s, ctx, rng, f"b:{cycle}:{nonce}:{idx}", tier, used_kinds, offers))
         patrons = list(range(count))
         rng.shuffle(patrons)
         focus = d.get("focus")
@@ -230,6 +377,8 @@ def accept(s, ctx, bid):
         d["board"] = [b for b in board if b.get("id") != bid]
         picked = dict(picked)
         picked["accepted_cycle"] = int(s.victory_count(ctx))
+        if picked["kind"] == "shopping":
+            picked["bought"] = _shopping_count(s, ctx, d)
         active.append(picked)
         return True
     return bool(transaction(s, ctx, action))
@@ -386,6 +535,74 @@ def _grant_reward(s, ctx, bounty):
     return f"{amt} 军费"
 
 
+def _counts_for_shopping(s, name):
+    from slay_stukov_culture import mercenaries
+    from slay_commanders import BROOD_WAR_MERCS
+    return (name not in BROOD_WAR_MERCS and name not in mercenaries()
+            and not s._is_mercenary_unit(name))
+
+
+def _shopping_count(s, ctx, d, increment=0):
+    wins = int(s.victory_count(ctx))
+    if d.get("shopping_cycle") == wins:
+        return d["shopping_count"] + increment
+    # Old saves may only have stock history or the active contract. They overlap.
+    st = s.state(ctx)
+    stock = 0
+    if st.get("shop_cycle_purchase_victory_count", st.get("shop_cycle")) == wins:
+        stock = sum(int(n) for name, n in st.get("shop_cycle_purchases", {}).items()
+                    if _counts_for_shopping(s, name))
+    prior = max((b.get("bought", 0) for b in d.get("active", ())
+                 if b["kind"] == "shopping" and b.get("accepted_cycle", wins) == wins), default=0)
+    # The shop has already recorded this transaction in stock history.
+    return max(stock, prior + increment)
+
+
+def record_purchase(s, ctx, name):
+    if not enabled(ctx) or not _counts_for_shopping(s, name):
+        return
+    d = state(s, ctx)
+    d["shopping_count"] = _shopping_count(s, ctx, d, 1)
+    d["shopping_cycle"] = int(s.victory_count(ctx))
+    for b in d.get("active", ()):
+        if b["kind"] == "shopping":
+            b["bought"] = d["shopping_count"]
+
+
+def _prebattle_items(s, ctx, mid):
+    from slay_adventure_gear import POTION
+    from slay_gear_rules import mission_snapshot
+    snapshot = mission_snapshot(s, ctx, mid) or {}
+    return sum(entry["name"].startswith(POTION) for entry in snapshot.get("sources", ()))
+
+
+def victory_checks(s, ctx, row, attempt):
+    """Freeze mission-dependent checks before the route changes or the bank is reused."""
+    from worlds.sc2.client import get_location_id
+    results = {}
+    mid = row["mid"]
+    for b in state(s, ctx).get("active", ()):
+        kind, limit = b["kind"], b["target"]
+        if kind == "factor":
+            ok = b["effect"] in s._effective_mutations(ctx, mid)
+        elif kind == "shopping":
+            ok = _shopping_count(s, ctx, state(s, ctx)) < limit
+        elif kind == "potions":
+            ok = len(row.get("potion_uses", ())) + _prebattle_items(s,ctx,mid) < limit
+        elif kind == "gas":
+            spent = getattr(attempt, "spent_gas", None)
+            ok = None if spent is None else spent <= limit
+        elif kind == "all_bonus":
+            ids = _sides(ctx, mid)
+            ok = all(get_location_id(mid,n) in row["locations"] for n in ids) if ids else None
+        elif kind == "timed_bonus" and b["mission"] != mid:
+            ok = None
+        else:
+            continue
+        results[b["id"]] = ok
+    return results
+
+
 def sync_victory(s, ctx):
     if not enabled(ctx):
         return False
@@ -408,20 +625,32 @@ def _settle(s, ctx, d, wins, active):
     remaining = []
     rooms = s.state(ctx).setdefault("rooms", {})
     hist = d.setdefault("history", [])
+    checks = d.pop("victory_checks", {})
     completed_slots = _read_bank_bounty_slots(s, ctx, active)
     for slot_idx, bounty in enumerate(active):
         # Only settle bounties that were accepted BEFORE this victory
         if int(bounty.get("accepted_cycle", wins)) >= wins:
             remaining.append(bounty)
             continue
-        if slot_idx in completed_slots:
-            got = _grant_reward(s, ctx, bounty) + bar.fulfill(ctx, d, bounty, rooms)
+        result = checks.get(bounty["id"], slot_idx in completed_slots)
+        if result is None:
+            if bounty["kind"] != "timed_bonus":
+                remaining.append(bounty)
+            hist.append(f"本关不适用：{bounty['title']}，免除违约金。")
+            continue
+        if result:
+            got = _grant_reward(s, ctx, bounty) + bar.fulfill(s,ctx, d, bounty, rooms)
             hist.append(f"完成悬赏：{bounty['title']} -> 获得 {got}")
         else:
             pen = bar.penalty(d, bounty)
             rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) - pen
             bounty["penalties_paid"] = int(bounty.get("penalties_paid", 0)) + 1
             bounty["accepted_cycle"] = wins
+            if bounty["kind"] == "shopping":
+                bounty["bought"] = 0
+            if bounty["kind"] in ("timed_bonus", "factor"):
+                hist.append(f"悬赏违约：{bounty['title']} -> 扣除 {pen} 军费，合同结束。")
+                continue
             remaining.append(bounty)
             hist.append(f"悬赏违约：{bounty['title']} -> 扣除 {pen} 军费（悬赏延续至下一关）")
     d["settled_wins"] = wins
@@ -439,7 +668,22 @@ def native_commands(s, ctx, mid):
     for slot_idx, b in enumerate(active[:5]):
         unit_link = b.get("unit_link") or "NONE"
         extra = ""
-        if b["kind_code"] == 7:
+        if b["kind"] == "timed_bonus":
+            if mid != b["mission"]:
+                continue
+            extra = f" {b['objective']}"
+        elif b["kind"] == "potions":
+            extra = f" {_prebattle_items(s,ctx,mid)}"
+        elif b["kind"] == "shopping":
+            extra = f" {_shopping_count(s, ctx, d)}"
+        elif b["kind"] == "factor":
+            extra = f" {int(b['effect'] in s._effective_mutations(ctx,mid))}"
+        elif b["kind"] == "all_bonus":
+            sides = _sides(ctx, mid)
+            if not sides:
+                continue
+            extra = f" {sum(1 << i for i in sides)}"
+        elif b["kind_code"] == 7:
             if s.endless_mode(ctx):
                 act = 1 + int(s.state(ctx).get("endless", {}).get("floor", 0)) // 4
             else:
@@ -457,11 +701,16 @@ def snapshot(s, ctx):
     d = ensure_board(s, ctx)
     floor = -300 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
     can_refresh = int(s.credits(ctx)) - REFRESH_COST >= floor
+    def describe(b):
+        if b["kind"] == "shopping":
+            n = _shopping_count(s, ctx, d)
+            b = dict(b, bought=n, description=f"本层购买商店物品少于 {b['target']} 件，接取前也计入。佣兵和酒馆不计入。已购买 {n} 件。")
+        return bar.describe(ctx,d,b)
     return {
         "maxActive": max_active(s, ctx),
         "refreshCost": REFRESH_COST,
         "canRefresh": can_refresh,
-        "active": [bar.describe(ctx,d,b) for b in d.get("active", [])],
-        "board": [bar.describe(ctx,d,b) for b in d.get("board", [])],
+        "active": [describe(b) for b in d.get("active", [])],
+        "board": [describe(b) for b in d.get("board", [])],
         "history": [_localize_history_line(s, x) for x in list(d.get("history", []))[-6:]],
     }

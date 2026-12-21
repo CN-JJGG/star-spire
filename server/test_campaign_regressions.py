@@ -17,6 +17,28 @@ class CampaignRegressions(unittest.TestCase):
         self.assertNotIn("rendezvous", slay.MISSION_SPAWN_STAGE_OBJECTIVES)
         self.assertEqual(slay.MISSION_SPAWN_OPENING_REGIONS["lab rat"], 47)
 
+    def test_bounty_spawn_uses_campaign_stage(self):
+        import test_save_durability
+        from worlds.sc2 import slay_the_starcraft as slay
+        stages = slay.MISSION_SPAWN_STAGE_OBJECTIVES
+        self.assertEqual(set(stages), set(slay.MISSION_SPAWN_OPENING_REGIONS))
+        self.assertEqual(len(stages), 12)
+        ap = Path(cache.__file__).parent
+        main = (ap / "APRogue.galaxy").read_text("utf-8-sig")
+        self.assertLess(main.index("bool APRG_MutationSpawnsReady()"), main.index('include "Scripts/APRogueRelicExpansion"'))
+        overlay = dict(cache._trigger_overlay_members(cache._hud_assets(Path("ArchipelagoTriggers.SC2Mod"))))
+        relic = overlay["Base.SC2Data/Scripts/APRogueRelicExpansion.galaxy"].read_text("utf-8-sig")
+        spawn = relic.split("void APRG_BountySpawnBoss(int slot, int player) {")[1].split("\n}")[0]
+        gate = spawn.index("if (g_aprgBountySpawned[slot] || !APRG_MutationSpawnsReady()) { return; }")
+        self.assertLess(gate, spawn.index("APRG_BountyFindSpawnPoint"))
+        self.assertLess(gate, spawn.index("g_aprgBountySpawned[slot] = true"))
+        maps = ROOT.parent / "Maps/ArchipelagoCampaign"
+        if maps.is_dir():
+            for name, key in stages.items():
+                with self.subTest(name=name):
+                    script, = maps.glob("*/ap_" + name.replace(" ", "_") + ".SC2Map/MapScript.galaxy")
+                    self.assertIn("673" if name == "lab rat" else key, script.read_text("utf-8-sig"))
+
     def test_campaign_scripts(self):
         maps = ROOT.parent / "Maps/ArchipelagoCampaign"
         if not maps.is_dir():
@@ -28,12 +50,27 @@ class CampaignRegressions(unittest.TestCase):
             with self.subTest(mission=mission):
                 script = cache._void_wave_production(path.read_text("utf-8"), mission)
                 self.assertRegex(script, r"collectLocation\w*[(].*locationVictory")
+                if mission == "ap_media_blitz":
+                    anchored = cache._media_base(path.read_bytes()).decode()
+                    base = cache._void_wave_production(anchored, mission).split("bool gt_RecreateBase_Func (")[-1].split("\n}")[0]
+                    self.assertIn('"AP_CommandCenter", c_unitCreateIgnorePlacement, lv_player, PointFromId(34)', base)
+                    self.assertLess(base.index('"AP_CommandCenter"'), base.index('AISetUnitScriptControlled(UnitLastCreated()'))
+                    self.assertLess(base.index('AISetUnitScriptControlled(UnitLastCreated()'), base.index('"AP_Armory"'))
                 if mission == "ap_phantoms_of_the_void":
                     patched = cache._phantoms_duel_hud(path.read_bytes()).decode()
                     self.assertEqual(patched.count("gv_aP_Core_locationVictory"), 1)
                     win = patched.split("bool gt_VictorySequence_Func (")[1].split("\n}")[0]
                     self.assertIn("gv_aP_Core_locationVictory", win)
                     self.assertIn("ST_Close();", win)
+                    duel = patched.split("bool gt_VictoryDuelWin_Func (")[1].split("\n}")[0]
+                    for body, action in ((duel, "TriggerEnable("), (win, "ST_Close();")):
+                        self.assertLess(body.index("gv_templesDeactivated < 5"), body.index(action))
+                        for i in range(5):
+                            self.assertLess(body.index(f"!gv_templeSent[{i}]"), body.index(action))
+                    self.assertNotIn("gv_templeSent[lv_index]", win)
+                    self.assertNotIn("lv_index + gv_tEMPLE_LOCATION_OFFSET", win)
+                    self.assertLess(patched.index("if (gv_templeSent[lv_location - gv_tEMPLE_LOCATION_OFFSET])"),
+                                    patched.index("gv_templesDeactivated += 1;"))
                     self.assertIn("TriggerAddEventTimePeriodic(gt_VictoryDuelWin, 30.0", patched)
                     for suffix in ("", "2"):
                         self.assertIn("UnitGroupRemove(gv_cinematicHiddenUnits, lib5BD4895D_gv_aP_Core_controller" + suffix + ");", patched)

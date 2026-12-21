@@ -52,9 +52,18 @@ def track_available(s,ctx,name):
         return s._progression_owned(ctx,contract) if contract else any(s._progression_owned(ctx,n) for n in (s.TERRAN_CONTRACTS,s.ZERG_CONTRACTS,s.PROTOSS_CONTRACTS))
     return True
 
-def mercenary_cap(s,name):
-    return {s.MERC_SPOTTERS:1,s.MERC_SNIPER:1,s.MERC_REPEAT_CONTRACTOR:2,
+FAST_DELIVERY = 'Progressive Fast Delivery (Terran)'
+
+
+def raynor_mercenary(ctx):
+    from slay_commanders import raynor
+    return raynor(getattr(ctx, 'slay_config', {}) or {})
+
+
+def mercenary_cap(s,name,ctx=None):
+    cap = {s.MERC_SPOTTERS:1,s.MERC_SNIPER:1,s.MERC_REPEAT_CONTRACTOR:2,
             s.MERC_REGENERATIVE:1,s.MERC_ELITE:2,s.MERC_ARMORED:3,s.MERC_AFFORDABLE:1}.get(name,3)
+    return cap * 2 if cap > 1 and raynor_mercenary(ctx) else cap
 
 def advanced(s,name):
     return name in s.ROYAL_GUARD_UNIT_ITEMS or name in s.PROTOSS_MERCENARY_ITEMS or name.startswith('Primal ') or name=='Tyrannozor' or s._is_mercenary_unit(name,s._item_table().get(name))
@@ -120,7 +129,7 @@ def install(s):
     old_can=s.can_buy_shop_item
     def can(c,n):
         if removed(n):return False
-        if n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS and s._purchased_count(c,n)>=mercenary_cap(s,n):return False
+        if n in s.MERCENARY_CUSTOM_UPGRADE_ITEMS and s._purchased_count(c,n)>=mercenary_cap(s,n,c):return False
         return old_can(c,n)
     s.can_buy_shop_item=can
     old_description=s.shop_entry_description
@@ -141,7 +150,10 @@ def install(s):
                 s.MERC_SUPPORT_CREW:('佣兵附近的己方非佣兵单位生命值、伤害、护甲和射程提高15%。','Your non-mercenary units near mercenaries gain 15% health, damage, armor and range.'),
             }
             zh,en=descriptions[n];cap=mercenary_cap(s,n)
-            return zh+f'最高{cap}级。' if LANGUAGE=='zhCN' else en+f' Maximum level: {cap}.'
+            extra = ('雷诺上限为%d级。' if LANGUAGE=='zhCN' else ' Raynor limit: %d.') % (2*cap) if cap>1 else ''
+            return (zh+f'最高{cap}级。' if LANGUAGE=='zhCN' else en+f' Maximum level: {cap}.')+extra
+        if n == FAST_DELIVERY:
+            return ('每关可立即招募人类佣兵1/3次。雷诺可升至4级，第3/4级为5/7次。' if LANGUAGE=='zhCN' else 'Instant Terran mercenary hires per mission: 1/3. Raynor can reach levels 3/4 for 5/7 hires.')
         text=rules().get('descriptions',{}).get(n)
         if not text:return old_description(n)
         if isinstance(text,dict):

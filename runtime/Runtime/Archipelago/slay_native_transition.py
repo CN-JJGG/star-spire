@@ -176,6 +176,16 @@ async def read_frame(client, owner, target_loop, previous_loop, omen_trace=None)
                 client._game_result = {entry.player_id: Result(entry.result) for entry in state.observation.player_result}
                 return state, None, False
             frame = state.observation.observation
+            # SC2 may stop before publishing player_result. Only forward a
+            # confirmed final objective on the same uninterrupted timeline.
+            if (client._status == Status.ended and not recovery_started
+                    and frame.game_loop >= previous_loop and frame.HasField("raw_data")):
+                bridge = getattr(client, "slay_active_ai", None)
+                if _objective_finished(bridge, frame):
+                    await bridge.on_end(Result.Victory, state.observation)
+                    if bridge.mission_completed:
+                        client._game_result = {bridge.player_id: Result.Victory}
+                        return state, None, False
             if client._status == Status.in_game and frame.HasField("raw_data"):
                 bridge = getattr(client, "slay_active_ai", None)
                 if target_loop is not None and previous_loop <= frame.game_loop < target_loop and not state.observation.chat and not _objective_finished(bridge, frame):

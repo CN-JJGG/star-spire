@@ -227,7 +227,7 @@ def install_final(s):
                 if name.startswith('relic::'):return owned_relic(s,ctx,name.split('::',1)[1])
                 if name.startswith('potion::') or name in s.POTION_CATALOG:return False
                 if name in table:
-                    cap=s._max_owned_copies(table[name])
+                    cap=s._shop_cap(ctx,name,table[name])
                     return cap is not None and counts.get(name,0)>=cap
                 return s.purchased_count(ctx,name)>0 and not s.can_buy_shop_item(ctx,name)
             return [(category,remaining) for category,names in rows
