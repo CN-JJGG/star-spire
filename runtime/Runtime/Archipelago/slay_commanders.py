@@ -625,6 +625,8 @@ def install(s):
 
 def active_effects(s,c):
  """Persistent commander rows, evaluated by the event view on every open."""
+ # Bounty generation reads mutations during starting gear sync. Raynor has no event rows.
+ if definition(c) is COMMANDERS['raynor']:return []
  initialize(s,c)
  result=[]
  if active(s,c,'commander_unity'):

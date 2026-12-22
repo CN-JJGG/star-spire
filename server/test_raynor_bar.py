@@ -15,6 +15,8 @@ class BarTest(unittest.TestCase):
     def setUp(self):
         self.c=SimpleNamespace(slay_config=dict(run_seed=39,commander_mode=True,commander_id='raynor',enable_potions=True),slay_state={})
         self.s=Mock()
+        self.s._effective_mutations.return_value=[]
+        self.s._mutation_allowed_for_mission.return_value=True
         self.s.state.side_effect=lambda c:c.slay_state
         self.s.victory_count.return_value=0
         self.s.endless_mode.return_value=False
@@ -53,6 +55,40 @@ class BarTest(unittest.TestCase):
                 bounty.record_purchase(self.s,self.c,"Marine")
         self.s.victory_count.return_value=1
         self.assertEqual(bounty._shopping_count(self.s,self.c,self.d),0)
+
+    def test_factor_frontier_exclusions(self):
+        self.s.current_frontier.return_value=[17,18]
+        self.s.node.side_effect=lambda c,m:dict(mutators=["coop_barrier"] if m==17 else ["AP_BM_Tarrasque"])
+        self.s._effective_mutations.return_value=["coop_fear"]
+        self.s._mutation_allowed_for_mission.side_effect=lambda c,m,e:not(m==18 and e=="coop_avenger")
+        effects,_=bounty._offers(self.s,self.c)
+        self.assertTrue(effects)
+        self.assertFalse(set(effects)&{"coop_barrier","coop_fear","AP_BM_Tarrasque","coop_avenger"})
+        for effect in effects:
+            self.assertNotIn(effect,bounty._factor_desc(effect))
+
+    def test_contract_bank_snapshot_survives_next_floor(self):
+        import tempfile
+        self.s.test_potion_run_token.return_value=123
+        kinds=[k for k in bounty.KIND_CODES if k not in ("factor","potions","shopping","gas","all_bonus")]
+        with tempfile.TemporaryDirectory() as td:
+            for offset in range(0,len(kinds),5):
+                group=kinds[offset:offset+5]
+                active=[dict(kind=k,id=k,accepted_cycle=0,target=10,mission=73) for k in group]
+                self.d["active"]=active
+                files=[]
+                for i,b in enumerate(active):
+                    path=Path(td)/str(i)
+                    value=bounty._receipt(123,b)
+                    path.write_text(f'<Bank><Section name="RelicStats"><Key name="BountyContract{i}"><Value int="{value}"/></Key></Section></Bank>')
+                    files.append(path)
+                with patch("slay_battle_potions.bank_paths",return_value=files):
+                    checks=bounty.freeze_bounties(self.s,self.c,dict(mid=73),None)
+                    for path in files:path.unlink()
+                    self.assertEqual(checks,dict.fromkeys(group,True))
+                    self.assertEqual(bounty.freeze_bounties(self.s,self.c,dict(mid=73),None),dict.fromkeys(group,None))
+                    files[0].write_text(f'<Bank><Section name="RelicStats"><Key name="BountyContract0"><Value int="{-bounty._receipt(123,active[0])}"/></Key></Section></Bank>')
+                    self.assertIs(bounty.freeze_bounties(self.s,self.c,dict(mid=73),None)[group[0]],False)
 
     def test_shopping_old_save(self):
         self.s._is_mercenary_unit.side_effect=lambda n:n=="War Pigs"
@@ -175,6 +211,10 @@ class BarTest(unittest.TestCase):
         self.s._is_mercenary_unit.side_effect=lambda n:n=="War Pigs"
         bounty.record_purchase(self.s,self.c,"War Pigs")
         bounty.record_purchase(self.s,self.c,"Marine")
+        effect = contracts["factor"]["effect"]
+        self.assertNotIn(effect, self.s.node.return_value["mutators"])
+        self.assertEqual(list(bounty.contract_effects(self.c.slay_state,self.c)), [effect])
+        self.s._effective_mutations.return_value=[effect]
         self.assertEqual(contracts["shopping"]["bought"],1)
         before=bounty.victory_checks(self.s,self.c,row,attempt)
         self.assertEqual(before,dict(shopping=True,potions=True,factor=True,gas=True,all_bonus=True))

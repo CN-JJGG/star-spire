@@ -129,7 +129,7 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
     attempt = attempt or Attempt()
     import slay_raynor_bounty as bounty
     if played and bounty.enabled(ctx):
-        row["bounty_checks"] = bounty.victory_checks(rules, ctx, row, attempt)
+        row["bounty_checks"] = bounty.freeze_bounties(rules, ctx, row, attempt)
     with attempt.scope(rules, ctx):
         reserve(rules, ctx, mid, set(row["locations"]) - attempt.locations)
     row["before"] = {k: v for k, v in attempt.base.items() if v != attempt.local.get(k, ABSENT)}

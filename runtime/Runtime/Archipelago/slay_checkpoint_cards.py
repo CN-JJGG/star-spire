@@ -54,7 +54,7 @@ def eligible_cards(s, ctx):
     owned = s._owned_unlock_names(ctx, counts)
     races = set(ctx.slay_config.get("races", []))
     cid = recruitment_id(ctx.slay_config)
-    normal = (name for name in s.shop_candidates(ctx,counts,owned,table) if name in table and not s._is_deprecated_item(name,table[name])
+    normal = (name for name in s.shop_candidates(ctx,counts,owned,table) if (name in s.COLOSSUS_TECH or (name in table and not s._is_deprecated_item(name,table[name])))
               and technology_bucket(s,ctx,name,table,owned,races))
     names = owned_technology_pool(s,ctx,normal,table,owned) | {n for n in facility_catalog(s,cid) if not n.startswith("potion::")}
     levels=level_items(s,cid) if cid in ("kerrigan","stukov") else {}
@@ -76,6 +76,8 @@ def eligible_cards(s, ctx):
         from slay_meta_tech import TECH
         if name in TECH:cap=TECH[name][3]
         count=counts.get(name,0)
+        if name in s.COLOSSUS_TECH:
+            count=max(count,s.purchased_count(ctx,name))
         if name in ITEMS:
             cap=s._duplicate_owned_cap(name,table.get(name))
             count=max(count,s.purchased_count(ctx,name))
@@ -158,7 +160,7 @@ def is_technology(s,ctx,name):
     from slay_expedition import UNIT_CATEGORIES, REWARD_CATEGORIES
     from slay_commanders import facility_exclusive
     from slay_legendary_research import ROWS
-    if name in ROWS or name in s.FIVE_X_GENERIC_UPGRADE_ITEMS:return True
+    if name in s.COLOSSUS_TECH or name in ROWS or name in s.FIVE_X_GENERIC_UPGRADE_ITEMS:return True
     data=s._item_table().get(name)
     if data is not None and data.type.display_name not in {
         "Armory","Mutation","Forge","War Council","Upgrade","Progressive Upgrade","Laboratory",

@@ -10,6 +10,16 @@ import slay_mapcache as cache
 
 
 class CampaignRegressions(unittest.TestCase):
+    def test_mini_archon_actor_upgrade(self):
+        old = b'<Catalog><CActorUnit id="APRogueMiniArchon" parent="AP_Archon"/><CUnit id="Other"/></Catalog>'
+        data = cache._mini_archon_visuals(old)
+        root = ET.fromstring(cache._mini_archon_visuals(data))
+        actor, = root.findall("CActorUnit[@id='APRogueMiniArchon']")
+        self.assertEqual(actor.get("parent"), "GenericUnitBase")
+        self.assertEqual(actor.get("unitName"), "APRogueMiniArchon")
+        self.assertEqual(actor.find("Model").get("value"), "Archon")
+        self.assertIsNotNone(root.find("CUnit[@id='Other']"))
+
     def test_rendezvous_no_stage_gate(self):
         import test_save_durability
         from worlds.sc2 import slay_the_starcraft as slay
@@ -50,6 +60,22 @@ class CampaignRegressions(unittest.TestCase):
             with self.subTest(mission=mission):
                 script = cache._void_wave_production(path.read_text("utf-8"), mission)
                 self.assertRegex(script, r"collectLocation\w*[(].*locationVictory")
+                if mission == "ap_templar_s_charge":
+                    patched = cache._templar_cores(path.read_bytes()).decode()
+                    self.assertNotIn('UnitBehaviorAdd(gv_powerCores[lv_iter], "GenericDontDie"', patched)
+                    self.assertNotIn("TriggerAddEventPlayerEffectUsed(gt_CoreDestroyedFinalCore", patched)
+                    self.assertIn("gv_coresDestroyed < 3", patched)
+                    for uid in (109, 275, 276):
+                        self.assertIn(f"TriggerAddEventUnitDied(gt_CoreDestroyedNotFinalCore, UnitRefFromUnit(UnitFromId({uid})))", patched)
+                    self.assertIn("TriggerExecute(gt_VictorySequence, true, false)", patched)
+                if mission == "ap_steps_of_the_rite":
+                    rite = cache._rite_shrines(path.read_bytes()).decode()
+                    credit = rite.split("bool SpireRiteCredit(")[1].split("bool gt_ShrineDestroyed_Func")[0]
+                    self.assertEqual(rite.count("TriggerAddEventUnitDied(deaths, UnitRefFromUnit("), 4)
+                    self.assertLess(credit.index("spireRiteCredited[slot] = true"), credit.index("UnitKill(shrine)"))
+                    self.assertNotIn("TriggerEnable(TriggerGetCurrent()", credit)
+                    self.assertEqual(credit.count("gv_shrinesDestroyed += 1"), 1)
+                    self.assertEqual(credit.count("collectLocationUpdateObjective("), 4)
                 if mission == "ap_media_blitz":
                     anchored = cache._media_base(path.read_bytes()).decode()
                     base = cache._void_wave_production(anchored, mission).split("bool gt_RecreateBase_Func (")[-1].split("\n}")[0]

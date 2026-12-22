@@ -204,21 +204,43 @@ def _sides(ctx, mid):
     return [n for n in SIDE_CHECKS.get(getattr(mission, "map_file", ""), ()) if n in enabled_ids]
 
 
+from slay_coop_mutators import MUTATORS as _COOP
+_CONTRACT_FACTORS = {r[0]: (r[3], r[6]) for r in _COOP if r[0] in {
+    "coop_barrier", "coop_concussive", "coop_side_step", "coop_life_leech",
+    "coop_fear", "coop_avenger", "coop_diffusion", "coop_silence"}}
+
+
+def _factor_desc(effect):
+    name, detail = _CONTRACT_FACTORS[effect]
+    return f"下一战额外启用「{name}」并获胜。{detail} 未达成则扣款并结束合同。"
+
+
+def contract_effects(run, ctx):
+    if enabled(ctx):
+        for b in run.get("rooms", {}).get("expedition", {}).get("raynor_bounty", {}).get("active", ()):
+            if b.get("kind") == "factor" and b.get("additional") and b.get("effect") in _CONTRACT_FACTORS:
+                yield b["effect"]
+
+
 def _offers(s, ctx):
     from worlds.sc2.client import get_location_id
     from worlds.sc2.locations import DEFAULT_LOCATION_LIST
     from slay_zhcn import tr
-    effects, sides = set(), []
+    effects, sides = set(_CONTRACT_FACTORS), []
+    found = False
     names = {loc.code: loc.name.split(": ",1)[-1] for loc in DEFAULT_LOCATION_LIST}
     for mid in s.current_frontier(ctx):
         if (s.node(ctx, mid) or {}).get("room_type"):
             continue
-        effects.update((s.node(ctx, mid) or {}).get("mutators", ()))
+        found = True
+        effects.difference_update((s.node(ctx, mid) or {}).get("mutators", ()))
+        effects.difference_update(s._effective_mutations(ctx, mid))
+        effects = {e for e in effects if s._mutation_allowed_for_mission(ctx, mid, e)}
         for n in _sides(ctx, mid):
             name = names.get(get_location_id(mid,n))
             if name:
                 sides.append((mid, n, tr(name)))
-    return sorted(effects), sorted(sides)
+    return sorted(effects) if found else [], sorted(sides)
 
 
 def _make_bounty(s, ctx, rng, bid, tier, used_kinds, offers=((), ())):
@@ -241,10 +263,10 @@ def _make_bounty(s, ctx, rng, bid, tier, used_kinds, offers=((), ())):
     unit_link = ""
     params = {}
     if kind == "factor":
-        from slay_zhcn import tr
+        params["additional"] = True
         params["effect"] = rng.choice(effects)
         title, target = "险境求胜", 1
-        desc = f"启用「{tr(params['effect'])}」因子并赢得下一场战斗。未达成则扣款并结束合同。"
+        desc = _factor_desc(params["effect"])
     elif kind == "train":
         title, target = "扩军备战", (15,30,50,75,100)[tier-1]
         desc = f"本关至少训练 {target} 个单位。召唤和增援不计入。"
@@ -336,6 +358,8 @@ def ensure_board(s, ctx, force_refresh=False, persist=True):
     for b in d["active"] + d.get("board",[]):
         if b.get("patron",count)>=count:
             b["patron"]=bar.assign(ctx,b["id"],count)
+    if any(b.get("kind") == "factor" and not b.get("additional") for b in d.get("board", [])):
+        d.pop("cycle", None)
     if force_refresh or d.get("cycle") != cycle or "board" not in d:
         nonce = int(d.get("refresh_nonce", 0)) + (1 if force_refresh else 0)
         rng = random.Random(f"{ctx.slay_config.get('run_seed')}:raynor-bounty:{cycle}:{nonce}")
@@ -373,6 +397,8 @@ def accept(s, ctx, bid):
         board = d.get("board", [])
         picked = next((b for b in board if b.get("id") == bid), None)
         if not picked:
+            return False
+        if picked.get("kind") == "factor" and picked["effect"] not in _offers(s, ctx)[0]:
             return False
         d["board"] = [b for b in board if b.get("id") != bid]
         picked = dict(picked)
@@ -423,14 +449,22 @@ def _receipt(token, bounty):
     return (int.from_bytes(digest[:4], "big") % 2147483646) + 1
 
 
-def _read_bank_bounty_slots(s, ctx, active):
+def _bank_results(s, ctx, active):
     import xml.etree.ElementTree as ET
     from slay_battle_potions import bank_paths
 
     token = s.test_potion_run_token(ctx)
     banks = bank_paths()
+    expected = [_receipt(token, b) for b in active]
+    results = {}
     legacy = None
-    for path in sorted(banks, key=lambda p: p.stat().st_mtime_ns, reverse=True):
+    candidates = []
+    for path in banks:
+        try:
+            candidates.append((path.stat().st_mtime_ns, path))
+        except OSError:
+            continue
+    for _, path in sorted(candidates, reverse=True):
         try:
             root = ET.parse(path)
             section = root.find(".//Section[@name='RelicStats']")
@@ -442,12 +476,30 @@ def _read_bank_bounty_slots(s, ctx, active):
                 old = [section.find(f"Key[@name='BountySlot{i}']/Value") for i in range(len(active))]
                 if all(v is not None for v in old) and any(v.get("int") == str(token) for v in old):
                     legacy = {i for i, v in enumerate(old) if v.get("int") == str(token)}
-            expected = [_receipt(token, b) for b in active]
-            if any(str(value) in values or str(-value) in values for value in expected):
-                return {i for i, value in enumerate(expected) if str(value) in values}
+            # A newer profile may contain only some of the signed contracts.
+            for i, value in enumerate(expected):
+                if str(value) in values or str(-value) in values:
+                    results.setdefault(i, str(value) in values)
         except (OSError, ET.ParseError):
             continue
-    return legacy or set()
+    if results or legacy is None:
+        return results
+    return {i: i in legacy for i in range(len(active))}
+
+
+def _read_bank_bounty_slots(s, ctx, active):
+    return {i for i, done in _bank_results(s, ctx, active).items() if done}
+
+
+def freeze_bounties(s, ctx, row, attempt):
+    checks = victory_checks(s, ctx, row, attempt)
+    active = state(s, ctx).get("active", [])
+    if any(b["id"] not in checks for b in active):
+        signed = _bank_results(s, ctx, active)
+        for i, b in enumerate(active):
+            if b["id"] not in checks:
+                checks[b["id"]] = signed.get(i)
+    return checks
 
 
 def _zh_name(s, name):
@@ -626,7 +678,7 @@ def _settle(s, ctx, d, wins, active):
     rooms = s.state(ctx).setdefault("rooms", {})
     hist = d.setdefault("history", [])
     checks = d.pop("victory_checks", {})
-    completed_slots = _read_bank_bounty_slots(s, ctx, active)
+    completed_slots = _read_bank_bounty_slots(s, ctx, active) if any(b["id"] not in checks for b in active) else set()
     for slot_idx, bounty in enumerate(active):
         # Only settle bounties that were accepted BEFORE this victory
         if int(bounty.get("accepted_cycle", wins)) >= wins:
@@ -702,6 +754,12 @@ def snapshot(s, ctx):
     floor = -300 if __import__("slay_relic_expansion").owned(s, ctx, "iou_note") else 0
     can_refresh = int(s.credits(ctx)) - REFRESH_COST >= floor
     def describe(b):
+        if b["kind"] == "factor" and not b.get("additional"):
+            from slay_boss_factors import FACTOR_DEFINITIONS
+            from slay_zhcn import tr
+            effect = b["effect"]
+            name = FACTOR_DEFINITIONS.get(effect, {}).get("zh_name") or tr(s.EFFECT_DISPLAY_NAMES[effect])
+            b = dict(b, description=f"启用「{name}」因子并赢得下一场战斗。未达成则扣款并结束合同。")
         if b["kind"] == "shopping":
             n = _shopping_count(s, ctx, d)
             b = dict(b, bought=n, description=f"本层购买商店物品少于 {b['target']} 件，接取前也计入。佣兵和酒馆不计入。已购买 {n} 件。")

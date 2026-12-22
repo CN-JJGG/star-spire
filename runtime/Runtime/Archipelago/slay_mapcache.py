@@ -1500,6 +1500,47 @@ def _summon_actor_audio(data):
     return ET.tostring(root, encoding='utf-8', xml_declaration=True)
 
 
+def _rite_shrines(data):
+    """Keep simultaneous lethal hits independent, including direct kills."""
+    text = data.decode('utf8')
+    start = text.index('bool gt_ShrineDestroyed_Func (bool testConds, bool runActions) {')
+    end = text.index('void gt_ShrineDestroyed_Init ()', start)
+    body = text[start:end]
+    body = body.replace('bool gt_ShrineDestroyed_Func (bool testConds, bool runActions)',
+                        'bool[4] spireRiteCredited;\nbool SpireRiteCredit(unit shrine, bool testConds, bool runActions)')
+    body = body.replace('    unit lv_ascendant;', '    int slot;\n    unit lv_ascendant;')
+    body = body[:body.index('        if (!((libVCMI_gf_PlayerInCinematicModeCampaign()')] + """    }
+    if (!runActions) { return true; }
+    if (shrine == null || gv_shrinesDestroyed >= 4) { return false; }
+    if (shrine == gv_shrineNorthUnit) { slot = 0; }
+    else if (shrine == gv_shrineSouthUnit) { slot = 1; }
+    else if (shrine == gv_shrineEastUnit) { slot = 2; }
+    else if (shrine == gv_shrineWestUnit) { slot = 3; }
+    else { return false; }
+    if (spireRiteCredited[slot]) { return false; }
+    spireRiteCredited[slot] = true;
+    gv_shrinesDestroyed += 1;
+    if (gv_shrinesDestroyed < 4 && UnitIsAlive(shrine)) { UnitKill(shrine); }
+""" + body[body.index('    PingDestroy('):]
+    body = body.replace('EventPlayerEffectUsedUnit(c_effectUnitCaster)', 'shrine')
+    body = body.replace('TriggerEnable(TriggerGetCurrent(), false);', 'TriggerEnable(gt_ShrineDestroyed, false);')
+    body += """bool gt_ShrineDestroyed_Func (bool testConds, bool runActions) {
+    return SpireRiteCredit(EventPlayerEffectUsedUnit(c_effectUnitCaster), testConds, runActions);
+}
+bool SpireRiteDeath(bool testConds, bool runActions) {
+    return SpireRiteCredit(EventUnit(), testConds, runActions);
+}
+
+"""
+    init = text[end:].replace('void gt_ShrineDestroyed_Init () {', """void gt_ShrineDestroyed_Init () {
+    trigger deaths = TriggerCreate("SpireRiteDeath");
+    TriggerAddEventUnitDied(deaths, UnitRefFromUnit(UnitFromId(524)));
+    TriggerAddEventUnitDied(deaths, UnitRefFromUnit(UnitFromId(383)));
+    TriggerAddEventUnitDied(deaths, UnitRefFromUnit(UnitFromId(286)));
+    TriggerAddEventUnitDied(deaths, UnitRefFromUnit(UnitFromId(441)));""", 1)
+    return (text[:start] + body + init).encode('utf8')
+
+
 def _media_base(data):
     # RecreateBase runs before the cinematic repositions Odin. Reserve the
     # mineral-line anchor before placing the auxiliary buildings.
@@ -1871,6 +1912,44 @@ _BROOD_MEMBERS = ('MapScript.galaxy', 'Base.SC2Data/GameData/BehaviorData.xml',
                   'zhCN.SC2Data/LocalizedData/GameStrings.txt','enUS.SC2Data/LocalizedData/GameStrings.txt')
 
 
+def _templar_cores(data):
+    # The victory cinematic already kills the remaining core before the camera cut.
+    # Use the three preplaced death subscriptions even for the last hit.
+    edits = (
+        (b'UnitBehaviorAdd(gv_powerCores[lv_iter], "GenericDontDie", gv_powerCores[lv_iter], 1);', b'// Final core remains destructible.'),
+        (b'if (!((gv_coresDestroyed < 2)))', b'if (!((gv_coresDestroyed < 3)))'),
+        (b'TriggerAddEventPlayerEffectUsed(gt_CoreDestroyedFinalCore, gv_pLAYER_02_DOMINION2, "GenericDontDieDummy");', b'// Death event owns the final checkpoint.'),
+        (b'UnitKill(gv_powerCores[lv_i]);', b'if (UnitIsAlive(gv_powerCores[lv_i])) { UnitKill(gv_powerCores[lv_i]); }'),
+    )
+    for old, new in edits:
+        if data.count(old) != 1:
+            raise ValueError(f"Unexpected Templar core script: {old!r}")
+        data = data.replace(old, new)
+    return data
+
+
+def _haven_fleet(data):
+    text = data.decode('utf8').replace('\r', '')
+    # A replacement move used to flush the preceding power-down order.
+    def depart(match):
+        return match[1] + "c_orderQueueReplace" + match[2] + "c_orderQueueAddToEnd"
+    text, count = re.subn(
+        r'(UnitIssueOrder\(gv_purifier, Order\(AbilityCommand\("PurifierTogglePower", 1\)\), )c_orderQueueAddToEnd'
+        r'(\);\n    UnitIssueOrder\(gv_purifier, OrderTargetingPoint\(AbilityCommand\("move", 0\), .+?, )c_orderQueueReplace',
+        depart, text)
+    if count != 4:
+        raise ValueError("Safe Haven departure sequence changed")
+    # The previous outpost has already fallen. A transmission must not discard
+    # the one-shot transition or the fleet dispatch.
+    for wave, base in zip(("Alpha", "Beta", "Gamma"), ("Beta", "Gamma", "Omega")):
+        for name in ("PurifierAfter" + wave, "Send" + base + "BaseTerrorFleet"):
+            i = text.index("bool gt_" + name + "_Func (")
+            j = text.index("    // Actions", i)
+            conditions = text[i:j].replace("if (!((gv_inCinematic == false))) {", "while (gv_inCinematic && !gv_gameOver) { Wait(0.25, c_timeGame); }\n        if (gv_gameOver || !UnitIsAlive(gv_purifier)) {")
+            text = text[:i] + conditions + text[j:]
+    return text.encode('utf8')
+
+
 def _brood_member(name, data):
     if name.endswith('.xml'):
         if data.count(b'</Catalog>') != 1:
@@ -1883,6 +1962,33 @@ def _brood_member(name, data):
         tip = '单次非技能伤害最多为6点。' if name.startswith('zh') else 'Caps non-spell damage at 6 per hit. '
         return data + ''.join(f'\nBehavior/Name/SpireBladeShield{i}={title}\nBehavior/Tooltip/SpireBladeShield{i}={tip}<n/>{skill}' for i,skill in enumerate(skills)).encode() + b'\n'
     text = data.decode('utf8').replace('\r','')
+    # Burst damage can kill the queen between two low-life polls. Rebuild
+    # only the hidden reserve, leaving the attack schedule to the mission.
+    dead = """        if ((UnitIsAlive(gv_kerrigan) == false)) {
+            return true;
+        }"""
+    if text.count(dead) != 1:
+        raise ValueError("Char queen retreat hook")
+    text = text.replace(dead, """        if (gv_gameOver) { return true; }
+        if (!UnitIsAlive(gv_kerrigan)) {
+            PingSetVisible(gv_kerriganPing, false);
+            gv_kerriganHasRetreated = false;
+            gv_kerrigan = UnitGroupUnit(UnitCreate(1, "KerriganChar", c_unitCreateIgnorePlacement, 0, PointFromId(132), 315.0), 1);
+            if (gv_kerrigan == null) { continue; }
+            UnitSetState(gv_kerrigan, c_unitStateTargetable, false);
+            UnitSetState(gv_kerrigan, c_unitStateSelectable, false);
+            UnitSetState(gv_kerrigan, c_unitStateStatusBar, false);
+            libNtve_gf_MakeUnitInvulnerable(gv_kerrigan, true);
+            libNtve_gf_ShowHideUnit(gv_kerrigan, false);
+            libNtve_gf_PauseUnit(gv_kerrigan, true);
+            gv_kerriganHasRetreated = true;
+            continue;
+        }""")
+    text = text.replace("        PingSetPosition(gv_kerriganPing,", """        if (!UnitIsAlive(gv_kerrigan) || gv_kerriganHasRetreated) {
+            PingSetVisible(gv_kerriganPing, false);
+            continue;
+        }
+        PingSetPosition(gv_kerriganPing,""")
     for marker, addition, after in (
         ('void gf_SetAttackWaveParameters (region lp_location) {', _BROOD.read_text('utf8'), False),
         ('void InitMap () {', '    SpireBroodInit();', True),
@@ -2137,6 +2243,8 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('campaign-time-stop-2')
     if source.name.lower() == 'ap_domination.sc2map':
         signature['MapScript.galaxy'].append('zagara-timer-below-hud-1')
+    if source.stem.lower() == 'ap_steps_of_the_rite':
+        signature['MapScript.galaxy'].append('rite-credit-1')
     if source.stem.lower() == 'ap_media_blitz':
         signature['MapScript.galaxy'].append('media-base-anchor-1')
     if source.name.lower() == 'ap_phantoms_of_the_void.sc2map':
@@ -2161,7 +2269,7 @@ def _source_signature(source):
             _file_digest(ui / 'Imperial/SupplyBunkerCard.xml').hex(),
             _file_digest(Path(__file__).with_name('SlayIronNestGuard.xml')).hex(),
             'shrike-display-v1', _has_shrike_assets(source)))
-        signature[_ROGUE_CATALOG].extend(['worker-merge-3', 'flying-land-1', _file_digest(Path(__file__).with_name('SlayCombatCorrections.xml')).hex()])
+        signature[_ROGUE_CATALOG].extend(['worker-merge-3', 'flying-land-1', _file_digest(Path(__file__).with_name('APRogueData.xml')).hex(), _file_digest(Path(__file__).with_name('SlayCombatCorrections.xml')).hex()])
         for locale in ('zhCN', 'enUS'):
             name = f'{locale}.SC2Data/LocalizedData/GameHotkeys.txt'
             if name in signature:
@@ -2241,10 +2349,14 @@ def _source_signature(source):
                 signature[_ROGUE_CATALOG].extend(('talent-cards-1', _file_digest(source / member).hex()))
     if source.stem.lower() in _HOST_MAPS:
         signature['MapScript.galaxy'].extend(('host-1', _file_digest(_HOST).hex()))
+    if source.stem.lower() == 'ap_templar_s_charge':
+        signature['MapScript.galaxy'].append('templar-core-death-1')
+    if source.stem.lower() == 'ap_safe_haven':
+        signature['MapScript.galaxy'].append('haven-fleet-1')
     if source.stem.lower() == 'ap_all_in':
         signature['Base.SC2Data/GameData/UnitData.xml'].append('artifact-repair-1')
         for member in _BROOD_MEMBERS:
-            signature[member].extend(('brood-1', _file_digest(_BROOD).hex(), _file_digest(_BROOD.with_suffix('.xml')).hex()))
+            signature[member].extend(('brood-queen-2', _file_digest(_BROOD).hex(), _file_digest(_BROOD.with_suffix('.xml')).hex()))
     if source.stem.lower() == 'ap_the_reckoning':
         signature['MapScript.galaxy'].append(_file_digest(_COURT_SCRIPT).hex())
         for name, path in _palace_members():
@@ -3183,6 +3295,18 @@ _DH_CATALOGS = {_ROGUE_CATALOG, _COMBAT_FIXES, *(
     for part in ('Stat', 'Proc', 'Trait'))}
 
 
+def _mini_archon_visuals(data):
+    """Older trigger mods inherit AP_Archon without a dedicated unit actor."""
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(data)
+    source = ET.parse(Path(__file__).with_name('APRogueData.xml'))
+    selector = "CActorUnit[@id='APRogueMiniArchon']"
+    for actor in root.findall(selector):
+        root.remove(actor)
+    root.append(source.find(selector))
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
+
 def _dehaka_combat_catalog(data, name):
     # SC2 ignores later duplicate entries in the same mod. Edit the owner.
     from xml.etree import ElementTree as ET
@@ -3364,6 +3488,10 @@ def _compiled_document(source, target, *, clean=False):
                     timer_script = _domination_timers(local_source.read_bytes())
                     local_source = work / 'Domination.galaxy'
                     local_source.write_bytes(timer_script)
+                if source.stem.lower() == 'ap_steps_of_the_rite' and name == 'MapScript.galaxy':
+                    credited = _rite_shrines(local_source.read_bytes())
+                    local_source = work / 'Rite.galaxy'
+                    local_source.write_bytes(credited)
                 if source.stem.lower() == 'ap_media_blitz' and name == 'MapScript.galaxy':
                     anchored = _media_base(local_source.read_bytes())
                     local_source = work / 'MediaBase.galaxy'
@@ -3471,6 +3599,8 @@ def _compiled_document(source, target, *, clean=False):
                     local_source.write_bytes(ET.tostring(catalog, encoding='utf-8', xml_declaration=True))
                 if ui and name in (_ROGUE_CATALOG,_COMBAT_FIXES):
                     data = _worker_merge_catalog(local_source.read_bytes(), members[_COMBAT_FIXES].read_bytes(), name == _ROGUE_CATALOG)
+                    if name == _ROGUE_CATALOG:
+                        data = _mini_archon_visuals(data)
                     local_source = work / local_source.name
                     local_source.write_bytes(data)
                 if ui and name in _DH_CATALOGS:
@@ -3627,6 +3757,14 @@ def _compiled_document(source, target, *, clean=False):
                         b'<RepairTime value="120"/></CUnit></Catalog>')
                     local_source = work / 'AllInArtifact.xml'
                     local_source.write_bytes(data)
+                if source.stem.lower() == 'ap_templar_s_charge' and name == 'MapScript.galaxy':
+                    cores = _templar_cores(local_source.read_bytes())
+                    local_source = work / 'TemplarCores.galaxy'
+                    local_source.write_bytes(cores)
+                if source.stem.lower() == 'ap_safe_haven' and name == 'MapScript.galaxy':
+                    fleet = _haven_fleet(local_source.read_bytes())
+                    local_source = work / 'HavenFleet.galaxy'
+                    local_source.write_bytes(fleet)
                 if source.stem.lower() == 'ap_all_in' and name in _BROOD_MEMBERS:
                     data = _brood_member(name, local_source.read_bytes())
                     local_source = work / ('Brood-' + name[:4] + Path(name).name)

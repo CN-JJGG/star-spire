@@ -6,7 +6,7 @@ def coop_exclusions(name):
     base = str(name).split(" (", 1)[0].strip().casefold()
     if base == "haven's fall":
         return {"coop_black_fog"}
-    if base == "waking the ancient":
+    if base in {"waking the ancient", "welcome to the jungle"}:
         return {"coop_lazy_workers"}
     return set()
 

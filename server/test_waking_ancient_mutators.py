@@ -11,7 +11,8 @@ from worlds.sc2.mission_tables import SC2Mission
 
 EFFECT = "coop_lazy_workers"
 MISSIONS = (SC2Mission.WAKING_THE_ANCIENT, SC2Mission.WAKING_THE_ANCIENT_T,
-            SC2Mission.WAKING_THE_ANCIENT_P, SC2Mission.FIRE_IN_THE_SKY)
+            SC2Mission.WAKING_THE_ANCIENT_P, SC2Mission.WELCOME_TO_THE_JUNGLE,
+            SC2Mission.WELCOME_TO_THE_JUNGLE_Z, SC2Mission.WELCOME_TO_THE_JUNGLE_P, SC2Mission.FIRE_IN_THE_SKY)
 
 
 class WakingAncientTest(unittest.TestCase):

@@ -4760,6 +4760,9 @@ def _effective_mutations(ctx: Any, mission_id: int) -> list[str]:
     if enabled(ctx) and state_ready(ctx):
 
         result.extend(str(x) for x in state(ctx).get("permanent_mutations", []))
+        if not test_override["clear"]:
+            from slay_raynor_bounty import contract_effects
+            result.extend(contract_effects(state(ctx), ctx))
 
     return list(dict.fromkeys(x for x in result if x in EFFECT_BANK_BITS and _mutation_allowed_for_mission(ctx, mission_id, x)))
 
@@ -12028,9 +12031,14 @@ def shop_stock(ctx):
     result=list(_colossus_old_stock(ctx))
     if ctx.slay_config.get('unlock_all'):result.extend(n for n in COLOSSUS_TECH if can_buy_shop_item(ctx,n) and n not in result)
     return result
+COLOSSUS_ICONS = {
+    PROGRESSION_PREFIX+'colossus_lance': 'btn-ability-spearofadun-solarlance.png',
+    PROGRESSION_PREFIX+'colossus_shadow': 'btn-ability-spearofadun-shieldovercharge.png',
+    PROGRESSION_PREFIX+'colossus_terror': 'btn-unit-protoss-colossus-taldarim.png',
+}
 _colossus_old_icon=shop_entry_icon
 def shop_entry_icon(name):
-    if name in COLOSSUS_TECH:return str(Path(__import__('slay_zhcn').__file__).with_name('slay_assets')/'icons'/'btn-unit-protoss-colossus.png')
+    if name in COLOSSUS_ICONS:return str(Path(__import__('slay_zhcn').__file__).with_name('slay_assets')/'icons'/COLOSSUS_ICONS[name])
     return _colossus_old_icon(name)
 _colossus_old_inventory=inventory_rows
 def inventory_rows(ctx):
