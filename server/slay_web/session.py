@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hmac
 import json
 import queue
 import subprocess
@@ -20,6 +21,11 @@ KILL_TIMEOUT = 2
 DRAIN_TIMEOUT = 3
 PENDING_ACTIONS = 64
 _CLOSE = '{"action":"close"}\n'
+# 瞬时帧仅在生成时对在线客户端有效；新接入的客户端回放状态快照时不含这些帧，避免重复弹出提示或浮窗。
+SNAPSHOT_SKIP = frozenset({
+    "notice", "error", "event_detail", "settlement", "save_prompt",
+    "primal_error", "launch", "closed",
+})
 
 
 class Closed(Exception):
@@ -28,6 +34,10 @@ class Closed(Exception):
 
 class Busy(Exception):
     pass
+
+
+class Superseded(Exception):
+    """会话已移交给新的客户端窗口。"""
 
 
 class Session:
@@ -41,6 +51,7 @@ class Session:
         self.last_activity = time.monotonic()
         self.pending_polls = 0
         self.frames: list[dict] = []
+        self.latest: dict[str, dict] = {}   # 每种 event 的最近一帧（最久未更新的在前）
         self.next = 0                       # 下一帧的 seq；只增不减
         self.closed = False
         self.code: int | None = None
@@ -61,6 +72,10 @@ class Session:
             return
         self.frames.append(frame)
         del self.frames[: max(0, len(self.frames) - BUFFER_LIMIT)]
+        event = frame.get("event")
+        if isinstance(event, str):
+            self.latest.pop(event, None)
+            self.latest[event] = frame
         self.next += 1
         if self.on_frame is not None and not self.fixtures:
             try:
@@ -76,7 +91,41 @@ class Session:
         # 缓冲满时丢掉最旧的帧，但 seq 不回退：after 落在丢失区之前就从现有最早的帧开始。
         return self.frames[max(after - (self.next - len(self.frames)), 0):]
 
+    def acknowledge(self, after: int) -> None:
+        """释放客户端已确认读取的帧（after 为本次轮询使用的游标）。
+
+        after 表示客户端已处理到的帧位置，seq ≤ after 的帧不会再被读取。
+        稳态下缓冲仅保留未读取的帧，并以 BUFFER_LIMIT 为上限。
+        """
+        base = self.next - len(self.frames)
+        drop = min(len(self.frames), max(0, after - base))
+        if drop:
+            del self.frames[:drop]
+
+    def snapshot(self) -> list[dict]:
+        """返回当前状态快照：每种事件保留最近一帧，按最近更新顺序排列。
+
+        刷新页面或新开窗口接入时用于重建前端状态。帧缓冲中已确认的帧会被
+        acknowledge 释放，但界面仍需恢复当前屏幕与资源数据。
+        """
+        return [frame for event, frame in self.latest.items() if event not in SNAPSHOT_SKIP]
+
+    def authorize(self, key: str | None) -> None:
+        """带续接键的请求须与会话当前的续接键一致，否则视为已被新窗口接管。"""
+        if key is not None and not (self.resume_key is not None and hmac.compare_digest(self.resume_key, key)):
+            raise Superseded()
+
+    def hand_over(self, resume_key: str | None) -> None:
+        """将会话移交给接续的客户端（刷新后的页面或新开的前端窗口）。"""
+        self.resume_key = resume_key
+        self.touch()
+
     async def poll(self, after: int, timeout: float) -> list[dict]:
+        if not self.fixtures and after == 0 and self.next > 0:
+            # 新接入的客户端：直接返回状态快照，不重放历史帧，避免瞬时帧重复生效。
+            self.touch()
+            return self.snapshot()
+        self.acknowledge(after)
         frames = self.read(after)
         if not self.closed:
             self.touch()

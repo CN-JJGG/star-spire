@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { pub } from "../ui/paths";
 import { READY } from "./messages";
+import { deliverPrefetch, type PrefetchSource, type PrefetchTarget } from "./prefetch";
+import { STAGE_SHIM } from "./shim";
 
 /** CommanderStage.cs:90 —— 基线等 40 秒才判定舞台失败；这里沿用同一数值，超时不得短于它。 */
 const HANDSHAKE_MS = 40000;
@@ -26,6 +28,12 @@ export type WebViewHostProps = {
   note?: ReactNode;
   /** 舞台只做装饰、不接鼠标（CommanderStage.cs:37 Focusable=false / IsHitTestVisible=false）。 */
   inert?: boolean;
+  /**
+   * 页面随后会请求的资源（见 `stage3d/prefetch`）：宿主在页面写入 iframe 后预取并
+   * 转入桩缓存，页面的 `fetch` 可直接命中，不再重复下载。
+   * 传入函数时需自行 memo（保持引用一致），否则每次渲染都会重新预热。
+   */
+  prefetch?: PrefetchSource;
 };
 
 /**
@@ -47,13 +55,17 @@ const GHOST = "[data-stage]:not([data-failed]) iframe, [data-stage]:not([data-fa
  * window.postMessage 会直接丢掉，两边不等价的地方就在这里。
  */
 export function WebViewHostInner(
-  { page, onReady, onMessage, onFail, fallback, title, className, style, note, inert }: WebViewHostProps,
+  { page, onReady, onMessage, onFail, fallback, title, className, style, note, inert, prefetch }: WebViewHostProps,
   ref: React.ForwardedRef<WebViewHostHandle>,
 ) {
   const frame = useRef<HTMLIFrameElement>(null);
 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** 页面写入 iframe 的次数；预取需在桩（页面中第一段脚本）安装完成后投递。 */
+  const [written, setWritten] = useState(0);
+  /** 当前 iframe 文档已投递的资源 URL；清单随单位或装配变化时仅补投新增项。 */
+  const delivered = useRef<Set<string>>(new Set());
   /** 页面注册的 chrome.webview 监听器；宿主 → 页面就走这里（postMessage 到 iframe 内部是够不到的）。 */
   const listeners = useRef<((event: { data: unknown }) => void)[]>([]);
   /** ready 之前发的消息先排队（WebView2 的 postMessage 在页面注册监听前到达会排队在页面侧）。 */
@@ -88,6 +100,28 @@ export function WebViewHostInner(
     for (const item of pending) target.postMessage(item, window.location.origin);
   }, [ready]);
 
+  // 预取资源在页面写入 iframe（桩已安装）后投递，使页面的 fetch 能够命中缓存。
+  // 与握手独立：在页面 ready 之前到达，页面首次请求时资源已在缓存中。
+  useEffect(() => {
+    if (!written || !prefetch) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const urls = typeof prefetch === "function" ? await prefetch() : prefetch;
+        const target = frame.current?.contentWindow;
+        if (cancelled || !target || !urls?.length) return;
+        const fresh = urls.filter((url) => !delivered.current.has(url));
+        for (const url of fresh) delivered.current.add(url);
+        await deliverPrefetch(target as unknown as PrefetchTarget, fresh);
+      } catch {
+        // 预热失败时由页面自行请求
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [written, prefetch]);
+
   useEffect(() => {
     const win = frame.current?.contentWindow as (Window & { chrome?: unknown }) | null;
     if (!win) return;
@@ -101,7 +135,7 @@ export function WebViewHostInner(
     // 页面侧要有一个 window.chrome.webview。它必须**活在 iframe 里**：
     // 页面调 host.postMessage 时，消息要以 iframe 的 window 为 source 发到 parent；
     // 如果在父窗口的闭包里定义，window.postMessage 就成了"父窗口发给自己"，event.source 永远对不上。
-    // 所以下面把桩作为内联 <script> 注入页面 HTML（见 doc.write 那一段），宿主这边只负责收和发。
+    // 因此将桩（stage3d/shim）以内联 <script> 注入页面 HTML（见 doc.write 部分），宿主仅负责收发消息。
     listeners.current = [];
     const receive = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== win) return; // PrimalPreview.cs:79、CommanderStage.cs:58
@@ -131,26 +165,18 @@ export function WebViewHostInner(
         doc.open();
         // 页面用 `./stage.js` 这类相对地址；about:blank 下会解析到本站根，补 <base> 让它们落回页面目录
         const base = `<base href="${url.slice(0, url.lastIndexOf("/") + 1)}">`;
-        // stage.html 没有 <html>/<head>，只有前置的 <base> 才压得住它自己的相对 import
-        const shim = `<script>(function(){
-  var handlers = [];
-  window.chrome = { webview: {
-    addEventListener: function (_type, fn) { handlers.push(fn); },
-    postMessage: function (data) { parent.postMessage(data, "*"); }
-  } };
-  window.addEventListener("message", function (event) {
-    if (event.source !== parent) return;
-    for (var i = 0; i < handlers.length; i += 1) handlers[i]({ data: event.data });
-  });
-})();</script>`;
         // <base> 得落在 doctype 之后（有 <head> 就放进 <head>）：顶在最前面会把文档挤成怪异模式
         const withBase = /<head>/i.test(html)
           ? html.replace(/<head>/i, `<head>${base}`)
           : /<!doctype[^>]*>/i.test(html)
             ? html.replace(/<!doctype[^>]*>/i, (doctype) => `${doctype}${base}`)
             : base + html;
-        doc.write(withBase.replace(/<script/i, shim + "<script"));
+        // stage.html 没有 <html>/<head>，只有前置的 <base> 才能约束其相对 import。
+        // 桩（chrome.webview 与预取缓存）必须位于页面首段脚本之前：页面加载时即会发起 fetch。
+        doc.write(/<script/i.test(withBase) ? withBase.replace(/<script/i, STAGE_SHIM + "<script") : withBase + STAGE_SHIM);
         doc.close();
+        delivered.current = new Set(); // 新文档，重置已投递记录
+        setWritten((count) => count + 1); // 桩已就绪，可投递预取资源
       })
       .catch(() => fail(`页面不存在：${url}`));
     return () => {

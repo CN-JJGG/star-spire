@@ -187,27 +187,32 @@ it("进程退出时忘记续接项并停止轮询", async () => {
   expect(poll).toHaveBeenCalledTimes(1);
 });
 
-it("同旅程第二个标签页不能续接、轮询、操作或删除，刷新保留票据并交还锁", async () => {
-  const open = openSession.mockResolvedValue({ sid: "shared", port: 8770 });
+it("会话被新窗口接管后停止轮询：不显示错误提示，也不关闭新窗口的会话", async () => {
+  openSession.mockResolvedValue({ sid: "shared", port: 8770 });
+  const poll = vi.spyOn(api, "frames").mockRejectedValue(new ApiError(409, "会话已由新的窗口接管。", "SESSION_SUPERSEDED"));
+  const close = vi.spyOn(api, "closeSession").mockResolvedValue(undefined);
+  const onStatus = vi.fn();
+  const session = connectSession({ run: "run-a", onFrame: vi.fn(), onStatus });
+  await vi.waitFor(() => expect(session.status).toBe("ended"));
+  expect(onStatus).toHaveBeenLastCalledWith("ended", undefined);
+  expect(forgetResumableSession).toHaveBeenCalledWith("run-a", "shared");
+  expect(poll).toHaveBeenCalledTimes(1);
+  await session.close();
+  expect(close).not.toHaveBeenCalled();
+});
+
+it("会话请求携带当前窗口的续接键；页面离开时仅保留续接票据，不关闭会话", async () => {
+  const key = "c".repeat(32);
+  openSession.mockResolvedValue({ sid: "shared", port: 8770, key });
   const poll = vi.spyOn(api, "frames").mockImplementation(pending);
   const action = vi.spyOn(api, "actions").mockResolvedValue({ ok: true });
   const close = vi.spyOn(api, "closeSession").mockResolvedValue(undefined);
-  const owner = connectSession({ run: "run-a", onFrame: vi.fn() });
-  await vi.waitFor(() => expect(owner.status).toBe("live"));
-
   const onStatus = vi.fn();
-  const duplicate = connectSession({ run: "run-a", onFrame: vi.fn(), onStatus });
-  await vi.waitFor(() => expect(duplicate.status).toBe("ended"));
-  expect(onStatus).toHaveBeenLastCalledWith("ended", expect.stringContaining("另一个标签页"));
-  expect(duplicate.sid).toBeNull();
-  await expect(duplicate.send({ action: "refresh" })).rejects.toThrow("尚未连接");
-  await duplicate.close();
-  expect(open).toHaveBeenCalledTimes(1);
-  expect(poll).toHaveBeenCalledTimes(1);
-  expect(action).not.toHaveBeenCalled();
-  expect(close).not.toHaveBeenCalled();
+  const owner = connectSession({ run: "run-a", onFrame: vi.fn(), onStatus });
+  await vi.waitFor(() => expect(owner.status).toBe("live"));
+  expect(poll.mock.calls[0][4]).toBe(key);
   await owner.send({ action: "refresh" });
-  expect(action).toHaveBeenCalledExactlyOnceWith("shared", { action: "refresh" });
+  expect(action).toHaveBeenCalledExactlyOnceWith("shared", { action: "refresh" }, key);
 
   window.dispatchEvent(new PageTransitionEvent("pagehide"));
   expect(owner.status).toBe("ended");
@@ -215,11 +220,7 @@ it("同旅程第二个标签页不能续接、轮询、操作或删除，刷新�
   expect(forgetResumableSession).not.toHaveBeenCalled();
   await owner.close();
   expect(close).not.toHaveBeenCalled();
-
-  const refreshed = connectSession({ run: "run-a", onFrame: vi.fn() });
-  await vi.waitFor(() => expect(refreshed.sid).toBe("shared"));
-  await refreshed.close();
-  expect(close).toHaveBeenCalledExactlyOnceWith("shared");
+  expect(onStatus).toHaveBeenCalled();
 });
 
 it("显示后端给出的关闭失败原因", async () => {

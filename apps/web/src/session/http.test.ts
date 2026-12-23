@@ -37,6 +37,30 @@ it("重命名只提交 name 一个键，并回该旅程的一行", async () => {
   });
 });
 
+it("查询后端已打开的存档；会话帧与动作请求携带续接键请求头", async () => {
+  const key = "b".repeat(32);
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({ run: "run-a", slot: null }))
+    .mockResolvedValueOnce(Response.json({ next: 0, frames: [] }))
+    .mockResolvedValueOnce(Response.json({ ok: true }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(api.activeSession()).resolves.toEqual({ run: "run-a", slot: null });
+  expect(fetch).toHaveBeenNthCalledWith(1, "/api/sessions/active", { signal: undefined });
+  await api.frames("sid-1", 3, 1000, undefined, key);
+  expect(fetch).toHaveBeenNthCalledWith(2, "/api/sessions/sid-1/frames?after=3&timeout=1000", {
+    signal: undefined,
+    headers: { "X-Session-Resume-Key": key },
+  });
+  await api.actions("sid-1", { action: "refresh" }, key);
+  expect(fetch).toHaveBeenNthCalledWith(3, "/api/sessions/sid-1/actions", {
+    method: "POST",
+    headers: { "content-type": "application/json", "X-Session-Resume-Key": key },
+    signal: undefined,
+    body: JSON.stringify({ action: "refresh" }),
+  });
+  expect(new ApiError(409, "x", "SESSION_SUPERSEDED")).toMatchObject({ status: 409, code: "SESSION_SUPERSEDED" });
+});
+
 it("删除不解析 204 的空响应体，失败时给出后端的人话", async () => {
   const fetch = vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 204 }))

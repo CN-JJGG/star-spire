@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDisplay } from "../screens/settings/display";
 import { WebViewHost, type WebViewHostHandle } from "./WebViewHost";
+import { commanderStageAssets } from "./prefetch";
 
 const ASSETS = "commander-stage/v1/Commanders";
 const COMMANDERS = new Set<string>(import.meta.env.SPIRE_STAGE_IDS);
@@ -19,6 +20,8 @@ export function CommanderModel({ id, fallback, bust = false }: { id: string; fal
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const { effects } = useDisplay();
+  // 立绘复用同一份 stage.js（compact 模式）：进入页面即加载的数据先由宿主预取并转入 iframe。
+  const prefetch = useMemo(() => commanderStageAssets(id), [id]);
 
   useEffect(() => {
     const node = slot.current;
@@ -56,6 +59,7 @@ export function CommanderModel({ id, fallback, bust = false }: { id: string; fal
           page={`${ASSETS}/compact.html`}
           title="指挥官模型"
           inert
+          prefetch={prefetch}
           style={{ inset: 0, opacity: loaded ? 1 : 0 }}
           onReady={() => {
             setReady(true);

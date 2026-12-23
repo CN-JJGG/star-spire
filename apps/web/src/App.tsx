@@ -112,6 +112,21 @@ export default function App() {
   const rawRun = location.pathname.startsWith("/session/")
     ? decodeURIComponent(location.pathname.split("/")[2] ?? "")
     : "";
+  // 新开的前端窗口或在首页刷新时：后端已有打开的存档则直接进入该存档页面，不留在首页。
+  useEffect(() => {
+    if (isFixturesEnabled()) return;
+    if (location.pathname !== "/" && location.pathname !== "/home") return;
+    const controller = new AbortController();
+    void api.activeSession(controller.signal)
+      .then((active) => {
+        if (controller.signal.aborted || !active.run) return;
+        navigate(`/session/${encodeURIComponent(active.run)}/route`, { replace: true });
+      })
+      .catch(() => { /* 查询失败时按普通首页处理 */ });
+    return () => controller.abort();
+    // 仅在启动挂载时检查一次；应用内主动返回首页时不恢复会话。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // 设置是浮窗（OptionsDialog.cs:163 的 ToolWindow），打开它**不**断开旅程：
   // 基线里会话是独立进程，翻设置页时游戏照常跑；这里用最后一次 run 续命。
   const inSettings = location.pathname.startsWith("/settings");

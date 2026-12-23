@@ -97,8 +97,8 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
   let current: ConnectStatus = "connecting";
   let disposed = false;
   const polling = new AbortController();
-  let releaseLock: (() => void) | undefined;
-  let lockRequest: Promise<void> | undefined;
+  /** 当前窗口的会话续接键；请求携带此键，会话被接管后旧窗口据此识别并停止轮询。 */
+  let ownerKey: string | undefined;
 
   const setStatus = (s: ConnectStatus, detail?: string) => {
     if (s === current && detail === undefined) return;
@@ -112,7 +112,6 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
     disposed = true;
     polling.abort();
     window.removeEventListener("pagehide", onPageHide);
-    releaseLock?.();
     setStatus("ended", detail);
   };
 
@@ -137,6 +136,7 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
             const opened = await opening;
             if (disposed) return;
             sid = opened.sid;
+            ownerKey = opened.key;
             hasOpened = true;
           } finally {
             opening = undefined;
@@ -145,7 +145,9 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
           if (disposed) return;
         }
         setStatus("live");
-        const res = await api.frames(sid!, lastSeq, timeoutMs, polling.signal);
+        const res = ownerKey
+          ? await api.frames(sid!, lastSeq, timeoutMs, polling.signal, ownerKey)
+          : await api.frames(sid!, lastSeq, timeoutMs, polling.signal);
         if (closing) await closing.catch(() => undefined);
         if (disposed) return;
         backoff = BACKOFF_START;
@@ -159,6 +161,11 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
       } catch (err) {
         if (closing) await closing.catch(() => undefined);
         if (disposed) return;
+        // 会话已被新窗口接管：停止轮询并退出，不显示错误提示。
+        if (err instanceof ApiError && err.code === "SESSION_SUPERSEDED") {
+          end();
+          return;
+        }
         // 网络错误可能只是丢了打开回复，续接票能安全重试同一次打开。
         if (!hasOpened && opts.onOpenError && err instanceof ApiError) {
           end();
@@ -189,25 +196,12 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
 
   status("connecting");
   window.addEventListener("pagehide", onPageHide);
-  const controlError = "无法锁定旅程，请使用支持 Web Locks 的浏览器。";
-  lockRequest = Promise.resolve().then(async () => {
+  // 后端已有打开的存档时，新开或刷新的窗口直接接入；会话接管由后端完成，
+  // 旧窗口收到 SESSION_SUPERSEDED 后停止轮询。
+  void Promise.resolve().then(() => {
     if (disposed || closing) return;
-    if (!navigator.locks) {
-      rejectControl(controlError);
-      return;
-    }
-    await navigator.locks.request(`star-spire.session:${opts.run.toLowerCase()}`, { ifAvailable: true }, async (lock) => {
-      if (disposed || closing) return;
-      if (!lock) {
-        rejectControl("此旅程已在另一个标签页中打开，请在原标签页继续，或关闭它后重试。");
-        return;
-      }
-      // Retain ownership across retries and until explicit close or document teardown.
-      const held = new Promise<void>((resolve) => { releaseLock = resolve; });
-      void loop().catch((error: unknown) => rejectControl(messageOf(error)));
-      await held;
-    });
-  }).catch(() => rejectControl(controlError));
+    void loop().catch((error: unknown) => rejectControl(messageOf(error)));
+  });
 
   return {
     get sid() {
@@ -221,7 +215,8 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
       if (!target || disposed || closing) return Promise.reject(new Error("当前会话尚未连接或正在关闭。"));
       const submission = actions.then(async () => {
         if (sid !== target || disposed) throw new Error("原旅程会话已结束，动作未提交。");
-        await api.actions(target, action);
+        if (ownerKey) await api.actions(target, action, ownerKey);
+        else await api.actions(target, action);
       });
       actions = submission.catch(() => undefined);
       return submission;
@@ -233,11 +228,15 @@ export function connectSession(opts: ConnectOptions): SessionHandle {
       const target = sid;
       const pendingOpen = opening;
       closing = actions.then(async () => {
-        const activeSid = target ?? (await pendingOpen?.catch(() => undefined))?.sid;
+        const pending = target ? undefined : await pendingOpen?.catch(() => undefined);
+        const activeSid = target ?? pending?.sid;
+        const activeKey = ownerKey ?? pending?.key;
         if (disposed) return;
-        if (activeSid) await api.closeSession(activeSid);
+        if (activeSid) {
+          if (activeKey) await api.closeSession(activeSid, activeKey);
+          else await api.closeSession(activeSid);
+        }
         end();
-        await lockRequest;
       }).finally(() => { closing = undefined; });
       await closing;
     },

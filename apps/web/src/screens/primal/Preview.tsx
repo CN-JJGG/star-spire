@@ -6,11 +6,12 @@ import type { DragCycle } from "./types";
  * 这里把 React 的 props 和全局画面设置同步给预览页。
  * 页面缺失 / 3 秒不握手 → 占位 + 提示，不白屏。
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { pub } from "../../ui/paths";
 import { reportGap } from "../../diag";
 import { WebViewHost, type WebViewHostHandle } from "../../stage3d/WebViewHost";
 import type { PrimalScene } from "../../stage3d/messages";
+import { primalStageAssets } from "../../stage3d/prefetch";
 import { useDisplay } from "../settings/display";
 import { motion } from "../../ui/anim";
 
@@ -81,6 +82,13 @@ export function Preview({
 
   const post = (message: object) => frame.current?.postMessage(message);
 
+  // 页面加载时即请求的三份清单与当前单位模型：先由宿主取回并转入 iframe，
+  // 避免等待 three.js 与清单加载完成后才开始下载 GLB（见 stage3d/prefetch）。
+  const prefetch = useCallback(
+    () => primalStageAssets(config?.unit ?? null, config?.stage ?? "young"),
+    [config?.unit, config?.stage],
+  );
+
   // PrimalPreview.cs:78-89 —— 只处理页面发来的那几种 type（ready 由宿主处理）。
   const onMessage = (data: unknown) => {
     const m = (data ?? {}) as { type?: string; slot?: string; index?: number; clips?: string[]; message?: string };
@@ -145,6 +153,7 @@ export function Preview({
       ref={frame}
       page={SCENE}
       title="原始进化腔 3D 预览"
+      prefetch={prefetch}
       style={{ position: "absolute", inset: 0, background: "var(--ck-bg)" }}
       // 打不开就画占位并登记缺口；拿星空图顶上会把缺图藏起来。
       fallback={<PreviewMissing />}

@@ -74,6 +74,8 @@ def api(handler):
                          "确认运行目录存在且可写。")
         except sessions.Closed:
             return error(410, "会话进程已退出")
+        except sessions.Superseded:
+            return error(409, "会话已由新的窗口接管。", "SESSION_SUPERSEDED")
         except KeyError:
             return error(404, "未找到")
         except difficulties.InvalidStore as exc:
@@ -138,12 +140,23 @@ class Sessions:
                 await item.start()
                 self.items[item.sid] = item
             else:
+                compatible = item.accepting and fixtures == item.fixtures and slot in (None, item.slot)
+                if not compatible:
+                    raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
+                # 该存档已有活动会话：刷新后的页面或新开的前端窗口直接接入。
+                # 续接键不同的客户端接管会话；旧窗口后续请求因续接键不匹配，
+                # 会收到 SESSION_SUPERSEDED 并停止轮询。
                 owns_session = (resume_key is not None and item.resume_key is not None
                                 and hmac.compare_digest(item.resume_key, resume_key))
-                if not (owns_session and item.accepting and fixtures == item.fixtures and slot in (None, item.slot)):
-                    raise save_archive.SaveBusy("旅程正在运行，请先关闭会话。")
+                if not owns_session:
+                    item.hand_over(resume_key)
             item.touch()
             return item
+
+    def active_current(self) -> sessions.Session | None:
+        """当前已打开且仍可接续的非 fixture 会话（新前端启动时据此直接进入存档页面）。"""
+        return next((item for item in self.items.values()
+                     if not item.closed and not item.fixtures and item.accepting), None)
 
     async def start_reaper(self, _: web.Application) -> None:
         self._reaper = asyncio.create_task(self._reap_idle())
@@ -240,8 +253,14 @@ def make_app(fixtures: bool = False) -> web.Application:
         return json_response({"sid": item.sid, "port": request.transport.get_extra_info("sockname")[1]})
 
     @api
+    async def active_session(_: web.Request) -> web.Response:
+        item = pool.active_current()
+        return json_response({"run": item.run_id if item else None, "slot": item.slot if item else None})
+
+    @api
     async def frames(request: web.Request) -> web.Response:
         item = pool.get(request.match_info["sid"])
+        item.authorize(request.headers.get(RESUME_HEADER))
         after = int(request.query.get("after") or 0)
         timeout = min(max(int(request.query.get("timeout") or DEFAULT_TIMEOUT), 0), MAX_TIMEOUT) / 1000
         batch = await item.poll(after, timeout)
@@ -250,6 +269,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     @api
     async def action(request: web.Request) -> web.Response:
         item = pool.get(request.match_info["sid"])
+        item.authorize(request.headers.get(RESUME_HEADER))
         body = await request.json()
         if not isinstance(body, dict) or not isinstance(body.get("action"), str):
             raise ValueError("动作必须带 action 字符串。")
@@ -260,6 +280,7 @@ def make_app(fixtures: bool = False) -> web.Application:
     @api
     async def delete_session(request: web.Request) -> web.Response:
         item = pool.get(request.match_info["sid"])
+        item.authorize(request.headers.get(RESUME_HEADER))
         code = await item.kill()
         if item.closed:
             pool.items.pop(item.sid, None)
@@ -478,6 +499,7 @@ def make_app(fixtures: bool = False) -> web.Application:
 
     app.router.add_get("/api/health", health)
     app.router.add_get("/api/sessions", create_session)
+    app.router.add_get("/api/sessions/active", active_session)
     app.router.add_post("/api/sessions", create_session)
     app.router.add_post("/api/progression/unlock", unlock_main)
     app.router.add_get("/api/progression", progression)

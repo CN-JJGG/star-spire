@@ -40,7 +40,10 @@ export function forgetResumableSession(run: string, sid: string): void {
   if (read(run)?.sid === sid) remember(run);
 }
 
-export function openResumableSession(run: string, slot?: string, fixtures?: boolean): Promise<SessionOpen> {
+/** 会话打开结果与本次使用的续接键；后续会话请求携带该键，用于识别被接管的旧窗口。 */
+export type ResumableOpen = SessionOpen & { key?: string };
+
+export function openResumableSession(run: string, slot?: string, fixtures?: boolean): Promise<ResumableOpen> {
   if (fixtures) return api.openSession({ run, ...(slot ? { slot } : {}), fixtures: true });
   const pending = opening.get(run);
   if (pending) {
@@ -62,7 +65,7 @@ export function openResumableSession(run: string, slot?: string, fixtures?: bool
   const body = { run, ...(requestedSlot ? { slot: requestedSlot } : {}) };
   const result = api.openSession(body, ticket.key).then((opened) => {
     if (read(run)?.key === ticket.key) remember(run, { ...ticket, sid: opened.sid });
-    return opened;
+    return { ...opened, key: ticket.key };
   }, (err: unknown) => {
     // 这些响应明确拒绝了本次打开。释放未确认的票，让下一次显式读档创建新意图。
     if (!ticket.sid && err instanceof ApiError && [400, 404, 409].includes(err.status)) {

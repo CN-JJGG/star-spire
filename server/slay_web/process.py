@@ -173,7 +173,8 @@ async def generate(request: dict) -> str:
 async def resolve_difficulty(mode: str, index: int, custom: dict | None) -> dict:
     request = {"Mode": mode, "Index": index, "Data": custom}
     try:
-        result = await _run_generator(["--resolve-difficulty"], request, stage="读取难度预设", timeout=15)
+        # 首次启动需加载完整运行时，磁盘较慢或杀毒软件扫描时 15 秒可能不足；该超时仅影响自定义难度弹窗，放宽到 60 秒。
+        result = await _run_generator(["--resolve-difficulty"], request, stage="读取难度预设", timeout=60)
         payload = json.loads(result)
         if not isinstance(payload, dict) or not all(isinstance(payload.get(key), dict) for key in ("data", "values")):
             raise ValueError("生成器未返回预设数据和生效值。")

@@ -229,7 +229,10 @@ def _validate_profile(data):
             if key in keys:
                 return False, 'duplicate binding entry'
             keys.add(key)
-    if not {'hotkeys', 'commands'} <= sections:
+    # SC2 stores a custom layout as a delta: only the bindings the player
+    # changed. A profile that overrides just the command card has no [Hotkeys]
+    # section at all, so either native binding section is enough here.
+    if not sections & {'hotkeys', 'commands'}:
         return False, 'missing Hotkeys or Commands section'
     return True, ''
 
@@ -371,20 +374,54 @@ class ProfileSession:
     def _seed(self, variables):
         # Existing SlayStarCraft profiles are sources only; never replace them.
         folders = [self.userdata / 'Hotkeys'] + [p.parent / 'Hotkeys' for p in variables if p.parent != self.userdata]
-        candidates = [p / 'SlayStarCraft.SC2Hotkeys' for p in folders]
-        candidates = [p for p in candidates if p.is_file()]
-        if not candidates:
-            names = {_selected(p.read_bytes()) for p in variables}
-            candidates = [folder / (name + '.SC2Hotkeys') for folder in folders for name in names
-                          if name and '/' not in name and '\\' not in name]
-            candidates = [p for p in candidates if p.is_file()]
-        if candidates:
-            source = max(candidates, key=lambda p: (p.stat().st_mtime_ns, str(p)))
-            return source.read_bytes(), str(source)
-        names = {_selected(p.read_bytes()) for p in variables} - {''}
+        names = {_selected(p.read_bytes()) for p in variables}
+        tiers = [[p / 'SlayStarCraft.SC2Hotkeys' for p in folders],
+                 [folder / (name + '.SC2Hotkeys') for folder in folders for name in names
+                  if name and '/' not in name and '\\' not in name]]
+        rejected = []
+        for tier in tiers:
+            # Newest first, exactly as before, but a damaged or foreign file is
+            # never migrated or staged: keep looking for another native source.
+            for source in sorted((p for p in tier if p.is_file()),
+                                 key=lambda p: (p.stat().st_mtime_ns, str(p)), reverse=True):
+                data = _read(source)
+                valid, reason = _validate_profile(data)
+                if valid:
+                    return data, str(source)
+                rejected.append(str(source) + ' (' + reason + ')')
+        if rejected:
+            LOG.warning('Ignoring native hotkey file(s) that cannot seed the local AP profile: %s', '; '.join(rejected))
+        names -= {''}
         if names - {'0_Default'}:
-            raise ProfileError(_text('This native hotkey layout has no custom file to migrate. Save it as SlayStarCraft first, or provide the local AP profile.SC2Hotkeys.', '当前使用非标准原生快捷键方案且没有可迁移的自定义文件；请先将该方案另存为SlayStarCraft，或提供群岛本地profile.SC2Hotkeys。'))
+            detail = _text(' Unusable native file(s): ', ' 不可用的原生文件：') + '; '.join(rejected) if rejected else ''
+            raise ProfileError(_text('This native hotkey layout has no custom file to migrate. Save it as SlayStarCraft first, or provide the local AP profile.SC2Hotkeys.', '当前使用非标准原生快捷键方案且没有可迁移的自定义文件；请先将该方案另存为SlayStarCraft，或提供群岛本地profile.SC2Hotkeys。') + detail)
         return b'[Settings]\n\n[Hotkeys]\n\n[Commands]\n', 'native 0_Default inheritance'
+
+    def _choose_seed(self, variables):
+        """Return (seed bytes, journal migration source, problem). Reads only.
+
+        A local AP profile that is damaged or foreign, or a native layout that
+        cannot be migrated, is reported as a problem instead of being replaced:
+        the caller decides whether the launch may continue without hotkeys.
+        """
+        if self.canonical.is_file():
+            seed, migration, origin = _read(self.canonical), 'existing local AP profile', str(self.canonical)
+        else:
+            try:
+                seed, migration = self._seed(variables)
+            except ProfileError as error:
+                return None, '', str(error)
+            origin = migration
+        valid, reason = _validate_profile(seed)
+        if not valid:
+            return None, '', origin + ': ' + reason
+        return seed, migration, None
+
+    def _release(self):
+        if self.lease is not None:
+            self.lease.close(); self.lease = None
+        if self.store_lease is not None:
+            self.store_lease.close(); self.store_lease = None
 
     def begin(self, allow_uninitialized=False):
         self._idle()
@@ -411,9 +448,20 @@ class ProfileSession:
             for folder in folders:
                 _check_writable(folder)
             self.store.mkdir(parents=True, exist_ok=True)
-            seed, migration = (_read(self.canonical), 'existing local AP profile') if self.canonical.is_file() else self._seed(variables)
-            if not _validate_profile(seed)[0]:
-                raise ProfileError(_text('The local AP hotkey file is missing [Hotkeys] or [Commands]; user settings were not switched.', '群岛本地快捷键文件缺少原生[Hotkeys]/[Commands]区段；未切换用户配置。'))
+            seed, migration, problem = self._choose_seed(variables)
+            if problem is not None:
+                if not allow_uninitialized:
+                    raise ProfileError(_text(
+                        f'The local AP hotkey file is unusable ({problem}); user settings were not switched.',
+                        f'群岛本地快捷键文件不可用（{problem}）；未切换用户配置。'))
+                # A damaged or foreign hotkey file must not block the mission.
+                # Nothing is staged, no selector is switched and no file is
+                # replaced: the launch keeps SC2's own hotkeys, exactly like the
+                # "user settings are not initialized" branch above.
+                LOG.warning('Local AP hotkey profile is unusable (%s); hotkeys were not switched and no file was changed. '
+                            'This launch uses SC2 native hotkeys.', problem)
+                self._release()
+                return None
             if not self.canonical.exists():
                 _atomic(self.canonical, seed)
             config = json.loads((self.store / 'identity.json').read_text('utf-8')) if (self.store / 'identity.json').is_file() else {}
@@ -465,10 +513,7 @@ class ProfileSession:
                 if self.lease is not None and self.pending.is_file() and not self.probe():
                     self.finish()
             finally:
-                if self.lease is not None:
-                    self.lease.close(); self.lease = None
-                if self.store_lease is not None:
-                    self.store_lease.close(); self.store_lease = None
+                self._release()
             raise
 
     def _recover(self):
@@ -631,17 +676,26 @@ class ProfileSession:
                     LOG.exception('Profile selector recovery also failed; journal retained')
             raise
         finally:
-            if self.lease is not None:
-                self.lease.close(); self.lease = None
-            if self.store_lease is not None:
-                self.store_lease.close(); self.store_lease = None
+            self._release()
 
 
 def prepare_for_launch():
+    """Best-effort staging: a hotkey problem must never block a mission launch.
+
+    Every validation, access or timing failure is logged as a warning and
+    reported as ``None`` — no private profile was staged, nothing in the
+    user's SC2 settings was changed, and the launch continues with SC2's
+    own hotkeys.
+    """
     try:
         return ProfileSession().begin(allow_uninitialized=True)
-    except OSError as error:
-        raise _access_error(_text('prepare', '准备'), getattr(error, 'filename', None) or default_store(), error) from error
+    except Exception as error:
+        # Includes ProfileError/OSError and malformed-json ValueError/KeyError
+        # from identity/pending/journal files: a broken hotkey bookkeeping
+        # file must not block the mission either.
+        LOG.warning('Hotkey profile preparation skipped (%s); user settings were not changed. '
+                    'This launch uses SC2 native hotkeys.', error)
+        return None
 
 
 def recover_pending(userdata=None, store=None, process_probe=None):

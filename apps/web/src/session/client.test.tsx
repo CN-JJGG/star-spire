@@ -73,14 +73,12 @@ describe("SessionProvider", () => {
     expect(showNotice).toHaveBeenCalledWith(expect.stringContaining("尚未连接"), "无法确认动作提交");
   });
 
-  it("普通刷新拿不到旅程锁时明确提示，退出不发 DELETE", async () => {
-    const { held } = mockWebLocks();
-    held.add("star-spire.session:run-a");
+  it("会话被新窗口接管时停止连接，不显示错误提示，也不关闭会话", async () => {
+    vi.spyOn(api, "frames").mockRejectedValue(new ApiError(409, "会话已由新的窗口接管。", "SESSION_SUPERSEDED"));
     await act(async () => root.render(<SessionProvider run="run-a"><Probe /></SessionProvider>));
-    expect(session.status).toBe("ended");
-    expect(showNotice).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("另一个标签页"), "无法连接旅程");
+    await vi.waitFor(() => expect(session.status).toBe("ended"));
+    expect(showNotice).not.toHaveBeenCalled();
     await session.close();
-    expect(openResumableSession).not.toHaveBeenCalled();
     expect(api.closeSession).not.toHaveBeenCalled();
   });
 

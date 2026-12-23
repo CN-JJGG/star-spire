@@ -10,6 +10,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** 后端返回的结构化错误码（如 SESSION_SUPERSEDED、SAVE_BUSY）；未返回时为 undefined。 */
+    readonly code?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -32,7 +34,8 @@ async function ensureOk(res: Response): Promise<void> {
   if (typeof payload === "object" && payload !== null &&
       "error" in payload && typeof payload.error === "string" && payload.error) {
     const hint = "hint" in payload && typeof payload.hint === "string" ? payload.hint : "";
-    throw new ApiError(res.status, hint ? `${payload.error}\n${hint}` : payload.error);
+    const code = "code" in payload && typeof payload.code === "string" ? payload.code : undefined;
+    throw new ApiError(res.status, hint ? `${payload.error}\n${hint}` : payload.error, code);
   }
   throw new ApiError(res.status, text || res.statusText);
 }
@@ -109,18 +112,29 @@ export const api = {
   openSession: (body: { run: string; slot?: string; fixtures?: boolean }, key?: string) =>
     post<SessionOpen>("/api/sessions", body, key === undefined ? undefined : { headers: { "X-Session-Resume-Key": key } }),
 
-  /** 长轮询：timeout 由后端钳到 25000（PORT-CONTRACT §2）。 */
-  frames: (sid: string, after: number, timeout = 20000, signal?: AbortSignal) =>
-    get<FramesResponse>(
+  /** 后端当前已打开的存档；新前端启动时据此直接进入存档页面，无则为 null。 */
+  activeSession: (signal?: AbortSignal) =>
+    get<{ run: string | null; slot?: string | null }>("/api/sessions/active", signal),
+
+  /** 长轮询：timeout 由后端限制到 25000（PORT-CONTRACT §2）；携带续接键以识别被接管的旧窗口。 */
+  frames: (sid: string, after: number, timeout = 20000, signal?: AbortSignal, key?: string) =>
+    fetch(
       `/api/sessions/${encodeURIComponent(sid)}/frames?after=${after}&timeout=${timeout}`,
-      signal,
+      key === undefined ? { signal } : { signal, headers: { "X-Session-Resume-Key": key } },
+    ).then((r) => json<FramesResponse>(r)),
+
+  actions: (sid: string, action: Action, key?: string) =>
+    post<{ ok: true }>(
+      `/api/sessions/${encodeURIComponent(sid)}/actions`,
+      action,
+      key === undefined ? undefined : { headers: { "X-Session-Resume-Key": key } },
     ),
 
-  actions: (sid: string, action: Action) =>
-    post<{ ok: true }>(`/api/sessions/${encodeURIComponent(sid)}/actions`, action),
-
-  closeSession: (sid: string) =>
-    fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" })
+  closeSession: (sid: string, key?: string) =>
+    fetch(`/api/sessions/${encodeURIComponent(sid)}`, {
+      method: "DELETE",
+      ...(key === undefined ? {} : { headers: { "X-Session-Resume-Key": key } }),
+    })
       .then((res) => res.status === 404 ? undefined : ensureOk(res)),
 
   journeys: (signal?: AbortSignal) => get<{ items: JourneySummary[] }>("/api/journeys", signal),

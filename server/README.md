@@ -36,8 +36,9 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/health` | `{ok, version, fixtures, sessions, pid}` |
-| POST | `/api/sessions` | body `{run, slot?, fixtures?}` → `{sid, port}`；`--fixtures` 或 `fixtures:true` 时不起 SC2 |
-| GET | `/api/sessions/{sid}/frames?after=&timeout=` | 长轮询，`{next, frames[]}`；timeout 默认 20000，上限 25000 |
+| GET | `/api/sessions/active` | `{run, slot}`：后端当前已打开的存档（新前端启动时据此直接进入存档页面），没有则 `run` 为 `null` |
+| POST | `/api/sessions` | body `{run, slot?, fixtures?}` → `{sid, port}`；`--fixtures` 或 `fixtures:true` 时不起 SC2。同一存档已有会话时，相同续接键复用现有会话，新窗口直接接管（旧窗口的后续请求返回 409 `SESSION_SUPERSEDED`） |
+| GET | `/api/sessions/{sid}/frames?after=&timeout=` | 长轮询，`{next, frames[]}`；timeout 默认 20000，上限 25000。`after=0` 的新连接直接返回当前状态快照（每种事件最近一帧，不含提示、结算等瞬时帧） |
 | POST | `/api/sessions/{sid}/actions` | body 是一个动作对象 → `{ok:true}` |
 | DELETE | `/api/sessions/{sid}` | 发 `{"action":"close"}`，正常退出预算 120 秒，超时强制收尾并返回 504 |
 | GET | `/api/progression` | `{clears, cleared, unlocked}`：各主线指挥官通关一周目的次数与由此解锁的指挥官（雷诺默认，之后依次解锁凯瑞甘 / 阿塔尼斯 / 蒙斯克） |
@@ -58,8 +59,10 @@ Python 优先用 `SLAY_PYTHON`，其次 `<root>/Runtime/Python/python.exe`，都
 | GET | 其它非 `/api`、`/static`、`/theme`、`/assets` 路径 | SPA 回退到 `dist/index.html`（200），供 BrowserRouter 深链 |
 | GET | `/theme/*`、`/assets/*` | `<安装根>/Theme`、`<安装根>/Runtime/Archipelago/slay_assets` |
 
+会话请求（frames、actions、DELETE）携带 `X-Session-Resume-Key` 时须与会话当前续接键一致，否则返回 409 `SESSION_SUPERSEDED`。
+
 - 浏览器按标签页和旅程在 `sessionStorage` 保存随机的 32 位小写十六进制键，打开会话时通过 `X-Session-Resume-Key` 提交。活跃旅程收到原键和原 `slot`（也可省略 `slot`）时返回原 `sid`。首次打开未收到回复时，可用原键和原分档重试。确认打开后的刷新省略 `slot`，这样服务端重启后也会从主档继续。
-- 明确重读分档时，先等待旧会话关闭，再用新键和所选 `slot` 打开。真实旅程已有会话或正在关闭时，冲突的打开请求返回 `409 SAVE_BUSY`。旧客户端仍可省略键打开空闲旅程。无键的 fixture 回放保留独立实例。
+- 明确重读分档时，先等待旧会话关闭，再用新键和所选 `slot` 打开。真实旅程已有会话且分档兼容时，新窗口直接接管现有会话，旧窗口后续请求返回 `409 SESSION_SUPERSEDED`；分档不兼容、会话正在关闭或 fixture 模式不一致时仍返回 `409 SAVE_BUSY`。旧客户端仍可省略键打开空闲旅程。无键的 fixture 回放保留独立实例。
 - 成功打开或续接、读取帧和提交动作都会刷新活跃时间。服务端每 10 秒检查一次，挂起的长轮询受保护。最后一次客户端活动满 120 秒后，服务端发出正常的 `close` 动作，等待进程写完存档并退出，再释放旅程。
 - JSON 响应统一 `Cache-Control: no-store`；图片/音频/glb/字体不设。MIME 按扩展名查表（`.glb` 是 `model/gltf-binary`）。
 - 会话进程退出：`/frames` 最后一轮交出 `{event:"closed", code:n}`，之后返回 **410**。

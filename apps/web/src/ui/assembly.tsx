@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HudButton, HudInput, HudPanel, HudProvider } from "./hud";
 import { AssetImage } from "./AssetImage";
 import { WebViewHost, type WebViewHostHandle } from "../stage3d/WebViewHost";
+import { abathurStageAssets } from "../stage3d/prefetch";
 import { useDisplay } from "../screens/settings/display";
 import "./assembly.css";
 
@@ -270,6 +271,18 @@ export function AssemblyEditor({ initial, save, onExit, locked, draft, workshop,
   const [status, report] = useState("正在载入模型…");
   const stage = useRef<WebViewHostHandle>(null);
   const [ready, connected] = useState(false);
+  // 预览页启动时加载 roach，再按 parts 逐个加载组件 GLB；父窗口提前取回并转入 iframe，
+  // 使下载与 three.js 模块加载并行（见 stage3d/prefetch）。仅随已装配节点更新，悬停试装不触发重新获取。
+  const prefetch = useMemo(
+    () =>
+      abathurStageAssets(
+        pick
+          ? []
+          : slots.flatMap((k) => (parts[k] ? [{ slot: k, mesh: library.find((c) => c.id === parts[k])?.mesh ?? "" }] : [])),
+        pick ?? body,
+      ),
+    [pick, body, parts, library],
+  );
   const links = useRef<Partial<Record<Slot, SVGLineElement | null>>>({});
   const { effects } = useDisplay();
   const savedParts = migrate(initial);
@@ -405,7 +418,7 @@ export function AssemblyEditor({ initial, save, onExit, locked, draft, workshop,
       </HudPanel>}
       <section className="ab-center">
         <div className="ab-stage" data-drag={drag ? "" : undefined}>
-          <WebViewHost ref={stage} title="阿巴瑟装配预览" page="commander-stage/v1/abathur/scene.html"
+          <WebViewHost ref={stage} title="阿巴瑟装配预览" page="commander-stage/v1/abathur/scene.html" prefetch={prefetch}
             style={{ inset: 0 }} onReady={() => connected(true)} onFail={() => report("模型加载失败，仍可编辑方案")}
             onMessage={raw => {
               const msg = raw as {type:string; points?: Partial<Record<Slot, number[]>>; error?:string};

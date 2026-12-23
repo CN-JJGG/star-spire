@@ -118,10 +118,14 @@ class SessionResumeTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(state.read_bytes()), {"credits": 9})
         self.launch.assert_called_once()
         await self.assert_busy(self.open(KEY, slot="3" * 32))
-        await self.assert_busy(self.open(OTHER_KEY))
-        await self.assert_busy(self.open())
         await self.assert_busy(self.open(KEY, fixtures=True))
         await self.assert_busy(self.open(fixtures=True))
+        # 同一旅程、同一分档的另一个窗口直接接管已有会话。
+        self.assertEqual(await self.opened(OTHER_KEY), first)
+        stale = await self.client.get(url + "/frames?after=0", headers={"X-Session-Resume-Key": KEY})
+        self.assertEqual((stale.status, (await stale.json())["code"]), (409, "SESSION_SUPERSEDED"))
+        self.assertEqual((await self.client.delete(url, headers={"X-Session-Resume-Key": KEY})).status, 409)
+        self.assertEqual(await self.opened(OTHER_KEY), first)
 
         self.assertEqual((await self.client.delete(url)).status, 200)
         # A confirmed ticket sent after the old session is gone starts from the main save.
@@ -142,14 +146,57 @@ class SessionResumeTest(unittest.IsolatedAsyncioTestCase):
         for invalid in ("", "a" * 31, "A" * 32):
             self.assertEqual((await self.open(invalid)).status, 400)
         sid = await self.opened()
-        await self.assert_busy(self.open())
-        await self.assert_busy(self.open(KEY))
+        # 无续接键的旧客户端同样可以接续；带续接键的新窗口接管同一会话。
+        self.assertEqual(await self.opened(), sid)
+        self.assertEqual(await self.opened(KEY), sid)
         self.assertEqual((await self.client.delete(f"/api/sessions/{sid}")).status, 200)
         one, two = await asyncio.gather(self.opened(KEY), self.opened(KEY, "other", fixtures=True))
         self.assertNotEqual(one, two)
         self.assertEqual(await self.opened(KEY, "other", fixtures=True), two)
         demo = await self.opened(run="demo", fixtures=True)
         self.assertNotEqual(await self.opened(run="demo", fixtures=True), demo)
+
+    async def test_snapshot_skips_transient_frames(self):
+        item = session.Session("s", "run", None, None, False)
+        item.push({"event": "route", "n": 1})
+        item.push({"event": "notice", "message": "x"})
+        item.push({"event": "settlement", "reward": 1})
+        item.push({"event": "wallet", "credits": 1})
+        item.push({"event": "route", "n": 2})
+        snapshot = item.snapshot()
+        self.assertEqual([f["event"] for f in snapshot], ["wallet", "route"])
+        self.assertEqual(snapshot[-1]["n"], 2)
+
+    async def test_new_window_takes_over_and_gets_state_snapshot(self):
+        """刷新页面或新开前端窗口时接续同一会话并获取状态快照；旧窗口的请求被拒绝。"""
+        first = await self.opened(KEY)
+        url = f"/api/sessions/{first}"
+        heard = {"X-Session-Resume-Key": KEY}
+        ready = await (await self.client.get(url + "/frames?after=0", headers=heard)).json()
+        self.assertEqual(ready["frames"], [{"event": "ready"}])
+        self.assertEqual((await self.client.post(url + "/actions", json={"action": "choose"}, headers=heard)).status, 200)
+        route = await (await self.client.get(url + f"/frames?after={ready['next']}", headers=heard)).json()
+        self.assertEqual(route["frames"], [{"event": "route"}])
+        # 旧窗口确认到最新（帧缓冲被释放为空）之后，刷新/新窗口仍应拿到当前状态快照。
+        await self.client.get(url + "/frames?after=2&timeout=0", headers=heard)
+        self.assertEqual(self.pool.get(first).frames, [])
+        self.assertEqual([f["event"] for f in (await (await self.client.get(url + "/frames?after=0", headers=heard)).json())["frames"]],
+                         ["ready", "route"])
+        self.assertEqual((await (await self.client.get("/api/sessions/active")).json())["run"], SAVE_ID)
+
+        other = {"X-Session-Resume-Key": OTHER_KEY}
+        self.assertEqual(await self.opened(OTHER_KEY), first)
+        self.launch.assert_called_once()
+        snapshot = await (await self.client.get(url + "/frames?after=0", headers=other)).json()
+        self.assertEqual([f["event"] for f in snapshot["frames"]], ["ready", "route"])
+        stale = await self.client.get(url + "/frames?after=0", headers=heard)
+        self.assertEqual((stale.status, (await stale.json())["code"]), (409, "SESSION_SUPERSEDED"))
+        self.assertEqual((await self.client.post(url + "/actions", json={"action": "choose"}, headers=heard)).status, 409)
+        self.assertEqual((await self.client.delete(url, headers=heard)).status, 409)
+        self.assertIsNone(self.pool.get(first).proc.poll())
+        self.assertEqual((await self.client.post(url + "/actions", json={"action": "choose"}, headers=other)).status, 200)
+        self.assertEqual((await self.client.delete(url, headers=other)).status, 200)
+        self.assertIsNone((await (await self.client.get("/api/sessions/active")).json())["run"])
 
     async def test_idle_reaper_waits_for_save_and_child_exit_before_releasing_run(self):
         sid = await self.opened(KEY)

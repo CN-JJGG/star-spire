@@ -61,12 +61,16 @@ export default function SetupScreen() {
   /** 开发预览：?cleared=raynor,kerrigan 顶掉后端进度（出图用，不出现在生产构建）。 */
   const devCleared = import.meta.env.DEV ? new URLSearchParams(location.search).get("cleared") : null;
   const [cleared, setCleared] = useState<string[]>(() => (devCleared ? devCleared.split(",").filter(Boolean) : []));
+  /** 是否已成功读取后端进度；读取失败时不由前端限制指挥官选择，交由后端 COMMANDER_LOCKED 兜底。 */
+  const [progressKnown, setProgressKnown] = useState(() => isFixturesEnabled() || devCleared !== null);
   useEffect(() => {
     if (isFixturesEnabled() || devCleared !== null) return;
     const request = new AbortController();
     const refresh = () => void api.progression(request.signal).then((state) => {
-      if (!request.signal.aborted && Array.isArray(state.cleared)) setCleared(prev => [...new Set([...prev, ...state.cleared, ...state.unlocked.map(id => "unlocked:" + id)])]);
-    }).catch(() => { /* 读不到进度时按默认（仅雷诺）处理。 */ });
+      if (request.signal.aborted) return;
+      setProgressKnown(true);
+      if (Array.isArray(state.cleared)) setCleared(prev => [...new Set([...prev, ...state.cleared, ...state.unlocked.map(id => "unlocked:" + id)])]);
+    }).catch(() => { /* 读取失败时按未知处理，由后端 403 COMMANDER_LOCKED 兜底。 */ });
     refresh();
     window.addEventListener("spire-main-unlocked", refresh);
     return () => {
@@ -74,6 +78,8 @@ export default function SetupScreen() {
       window.removeEventListener("spire-main-unlocked", refresh);
     };
   }, []);
+  /** 进度未知（接口失败）时将后续三位主线指挥官视为已解锁，避免前端单独拦截。 */
+  const gatingCleared = progressKnown ? cleared : ["kerrigan", "artanis", "mengsk"].map(id => "unlocked:" + id);
   const [stukovUnlocked, setStukovUnlocked] = useState(false);
   useEffect(() => {
     const request = new AbortController();
@@ -125,7 +131,7 @@ export default function SetupScreen() {
   /** BridgeWindow.xaml.cs:163-183 Generate() —— 提交生成请求，成功后进星图。 */
   const start = async () => {
     if (!officer || busy) return;
-    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked, dehakaUnlocked, cleared);
+    const invalid = validateLobby(officer.Id, state.seed, state.ready, stukovUnlocked, lab.unlocked, dehakaUnlocked, gatingCleared);
     if (invalid) {
       setStartError(invalid);
       return;
@@ -171,8 +177,8 @@ export default function SetupScreen() {
         modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
         hint={baseHint}
-        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked, dehakaUnlocked, cleared)}
-        cleared={cleared}
+        canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked, dehakaUnlocked, gatingCleared)}
+        cleared={gatingCleared}
         stukovUnlocked={stukovUnlocked}
         dehakaUnlocked={dehakaUnlocked}
         busy={!!busy}
