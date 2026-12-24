@@ -39,8 +39,10 @@ def pending_summary(s,ctx):
                   tuple(int(row.get("index", -1)) for row in data.get("pending_policy_drafts") or ()),
                   tuple(data.get("pending_events") or ()))
     drafts=tuple(cantina_drafts(s,ctx))
-    signatures = (queue, cards, mengsk, drafts)
-    return signatures, len(queue) + len(cards) + len(drafts) + sum(len(part) for part in mengsk)
+    relics = tuple((r["relic"], tuple(map(tuple, r["options"])))
+                   for r in initial.pending(s,ctx)) if gear.enabled(ctx) else ()
+    signatures = (queue, cards, mengsk, drafts, relics)
+    return signatures, len(queue) + len(relics) + len(cards) + len(drafts) + sum(len(part) for part in mengsk)
 
 
 def cantina_drafts(s,ctx):
@@ -128,13 +130,15 @@ class RewardQueue:
             title = gear.title(s,gear.RELIC+row["relic"])
             from slay_balance import unit
             groups=row["options"]
-            unit_picker=bool(groups) and all(group and all(unit(s,n) for n in group) for group in groups)
-            card_picker=unit_picker or (bool(groups) and all(group and all(is_technology(s,ctx,n) for n in group) for group in groups))
-            if card_picker:title="部队招募" if unit_picker else "科技抽取"
+            unit_picker=row["relic"] in ("vajra","smooth_stone",initial.PREFIX+"heavy_tablet",initial.PREFIX+"scroll_case") or all(group and all(unit(s,n) for n in group) for group in groups)
+            card_picker=bool(groups)
+            if unit_picker:title="部队招募"
+            elif all(is_technology(s,ctx,n) for group in groups for n in group):title="科技抽取"
             for i,names in enumerate(groups):
                 add(" ＋ ".join(tr(s.shop_entry_display_name(n)) for n in names),
                     "\n".join(tr(s.shop_entry_description(n)) for n in names),initial.choose_pending,s,ctx,i)
-                if card_picker:decorate(names[0])
+                decorate(names[0])
+                choices[-1]["unit"] = unit_picker
         else:
             drafts=cantina_drafts(s,ctx)
             if drafts:
@@ -174,10 +178,10 @@ class RewardQueue:
                 decorate(name)
             if not choices:
                 add("完成结算","领取本场战斗的结算奖励。",supplies.claim,s,ctx,mid,None)
-            if reward["items"] and not reward.get("dehaka") and not reward.get("rerolled"):
+            if reward["items"] and not reward.get("dehaka") and (remaining_refresh:=supplies.remaining_rerolls(s,ctx,reward)):
                 key=token_hex(12)
                 self.actions[key]=supplies.reroll,(s,ctx,mid)
-                refresh=dict(id=key,count=1)
+                refresh=dict(id=key,count=remaining_refresh)
         return dict(mission=0,title=title,options=choices,command="reward",layout="cards" if card_picker else "list",unit=unit_picker,refresh=refresh)
 
     def submit(self, token):

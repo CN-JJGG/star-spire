@@ -52,6 +52,13 @@ def units(s,c,unowned=False):
         return available(s,c)
     return sorted(n for n in counts if counts[n]>0 and unit(s,n))
 
+def gift_structures(s):
+    from slay_commanders import MENGSK_STRUCTURES, RAYNOR_STRUCTURES, PROTOSS_STRUCTURES, RACIAL_DEFENSES
+    from slay_stukov_culture import BUILDINGS
+    return set(s.DEFENSIVE_STRUCTURE_ITEMS).union(MENGSK_STRUCTURES,RAYNOR_STRUCTURES,
+        PROTOSS_STRUCTURES,BUILDINGS,*RACIAL_DEFENSES.values(),('Nydus Worm','Echidna Worm'))
+
+
 def unowned_gift_units(s,c):
     from slay_reward_roster import roster
     allowed = roster(s,c)
@@ -63,7 +70,7 @@ def unowned_gift_units(s,c):
                    and table[n].race.name.lower() in races}
     counts = s._logic_owned_item_counts(c)
     awarded = set(records(s,c).get('awarded',[]))
-    return sorted(n for n in allowed if not counts.get(n,0) and n not in awarded)
+    return sorted(n for n in set(allowed)-gift_structures(s) if not counts.get(n,0) and n not in awarded)
 
 def stage(s,name):
     """Production building, never rarity. Variants inherit their base family."""
@@ -457,29 +464,31 @@ def _bank_minerals_over_4000(s,c):
         except Exception:continue
     return False
 
+def full_tech_units(s,c,mid=None):
+    from slay_commanders import recruit_roster, recruitment_id
+    from slay_features import related_tech
+    from slay_local_item_ids import RESEARCH_NAMES
+    # Match the armory's owned icons, including commander-specific tech links.
+    roster = set(recruit_roster(s, recruitment_id(c.slay_config)))
+    owned = set(units(s,c))
+    owned.update(n for n,count in s._logic_owned_item_counts(c).items() if count > 0 and n in roster)
+    extra = set(temporary(s,c,mid)) if mid is not None else set()
+    for parent in sorted(owned - gift_structures(s)):
+        rows = [(name, level) for name,level in related_tech(c,parent) if name not in RESEARCH_NAMES]
+        if rows and all(level > 0 or name in extra for name,level in rows):
+            yield parent
+
+
 def full_tech_unit_count(s,c,mid=None):
-    from slay_balance import related
-    counts=s._logic_owned_item_counts(c).copy()
-    if mid is not None:
-        counts=Counter(counts)+Counter(temporary(s,c,mid))
-    catalog=technologies_catalog(s);table=s._item_table()
-    total=0
-    for parent in units(s,c):
-        techs=[n for n in catalog if related(s,n,{parent})]
-        if techs and all(counts.get(n,0)>=int(s._duplicate_owned_cap(n,table[n]) or 1) for n in techs):
-            total+=1
-    return total
+    return sum(1 for _ in full_tech_units(s,c,mid))
 
 def combat_unit_count(s,c):
     from slay_balance import unit
-    from slay_commanders import (recruit_roster, recruitment_id, MENGSK_STRUCTURES,
-                                 RAYNOR_STRUCTURES, PROTOSS_STRUCTURES, RACIAL_DEFENSES)
-    from slay_stukov_culture import BUILDINGS
+    from slay_commanders import recruit_roster, recruitment_id
     from slay_run_options import disabled_items
     counts=s._logic_owned_item_counts(c)
     disabled=set(disabled_items(s,c))
-    structures=set(s.DEFENSIVE_STRUCTURE_ITEMS).union(MENGSK_STRUCTURES,RAYNOR_STRUCTURES,
-        PROTOSS_STRUCTURES,BUILDINGS,*RACIAL_DEFENSES.values(),('Nydus Worm','Echidna Worm'))
+    structures=gift_structures(s)
     roster=set(recruit_roster(s,recruitment_id(getattr(c,'slay_config',{}))))
     return sum(1 for name,count in counts.items() if count>0 and name not in disabled and name not in structures
                and (name in roster or unit(s,name)))
@@ -599,15 +608,9 @@ def native_commands(s,c,mid):
     if mask4 or b_min or b_gas:
         commands.append(f'?SlayRelics4 {mask4} {b_min} {b_gas} {rg_cnt} {dh_org}')
     if 'mini_cannon' in keys:
-        from slay_balance import related
-        counts=s._logic_owned_item_counts(c).copy()
-        counts=Counter(counts)+Counter(temporary(s,c,mid))
-        catalog=technologies_catalog(s);table=s._item_table()
         full=[]
-        for parent in units(s,c):
-            techs=[n for n in catalog if related(s,n,{parent})]
-            if techs and all(counts.get(n,0)>=int(s._duplicate_owned_cap(n,table[n]) or 1) for n in techs):
-                full.extend(native_types(parent))
+        for parent in full_tech_units(s,c,mid):
+            full.extend(native_types(parent))
         chunk='?SlayRelicFull'
         for link in sorted(set(full)):
             if len((chunk+' '+link).encode('utf-8'))>210:

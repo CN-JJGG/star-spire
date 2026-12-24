@@ -838,7 +838,7 @@ void APRG_MS_ApplyUnitState(unit u, int p) {
     APRG_MS_SyncBuff(u, "APRogueMS_PolShotgun", APRG_MS_HasPolicy(p, 17) && (link == "AP_TrooperMengsk" || chassis == "Marine"));
     APRG_MS_SyncBuff(u, "APRogueMS_PolAircrew", APRG_MS_HasPolicy(p, 19) && isAir && APRG_MS_StarportChassis(chassis));
     APRG_MS_SyncBuff(u, "APRogueMS_PolConcussive", APRG_MS_HasPolicy(p, 24) && (chassis == "SiegeTank" || chassis == "Marauder" || chassis == "MarauderMengsk"));
-    APRG_MS_SyncBuff(u, "APRogueMS_PolGhostAmp", APRG_MS_HasPolicy(p, 25) && (chassis == "Ghost" || chassis == "GhostMengsk"));
+    APRG_MS_SyncBuff(u, "APRogueMS_PolGhostAmp", APRG_MS_HasPolicy(p, 25) && chassis == "GhostMengsk");
     APRG_MS_SyncBuff(u, "APRogueMS_PolCapShield", APRG_MS_HasPolicy(p, 28) && (chassis == "Battlecruiser" || chassis == "Thor"));
     APRG_MS_SyncBuff(u, "APRogueMS_PolStdOrdnance", APRG_MS_HasPolicy(p, 29) && APRG_MS_PolicyCombatUnit(u, p, link));
     APRG_MS_SyncBuff(u, "APRogueMS_PolWitnessSelf", APRG_MS_HasPolicy(p, 55) && (link == "APRogueIM_RavenMengsk" || link == "APRogueIM_RavenMengskSieged"));

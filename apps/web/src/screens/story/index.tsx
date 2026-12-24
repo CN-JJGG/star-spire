@@ -183,7 +183,7 @@ function Encounter({
       {gift ? (
         <div className={s.ancient}>
           <div className={s.ancientName}>{ancient === "tassadar" ? "塔萨达" : ancient === "overmind" ? "主宰" : "奥鲁斯"}</div>
-          <div className={s.ancientTitle}>{ancient === "tassadar" ? "圣堂武士执行官" : ancient === "overmind" ? "虫群意志" : "最后的萨尔那加"}</div>
+          <div className={s.ancientTitle}>{ancient === "tassadar" ? "圣堂武士执行官" : ancient === "overmind" ? "虫群意志" : "最后的萨尔纳加"}</div>
         </div>
       ) : null}
       {/* 事件遗物的悬停说明：挂在 Encounter 上（portal 到 body），正文与选项共用同一张 */}

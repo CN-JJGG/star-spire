@@ -686,7 +686,15 @@ def checkpoint(s, ctx, mid, location_ids, plan):
         for loc in valid:
             key = f'{int(mid)}:{loc}'
             if key in ledger:continue
-            from slay_checkpoint_cards import victory_location,reserve
+            from slay_checkpoint_cards import victory_location,reserve,limit_reached
+            planned=plan.get(key)
+            if (victory_location(mid,loc) or isinstance(planned,dict) and planned.get('kind')=='dehaka_organ') and limit_reached(s,ctx,mid):
+                amount=max(0,int(ctx.slay_config.get('item_credit_reward',50)))
+                rooms=s.state(ctx).setdefault('rooms',{})
+                rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+amount
+                ledger[key]=dict(kind='credits',amount=amount)
+                earned.append(ledger[key])
+                continue
             if victory_location(mid,loc):
                 reserve(s,ctx,mid,loc,within_transaction=True)
                 ledger[key]=dict(kind='dehaka_gene')
@@ -1333,7 +1341,8 @@ def install(s):
         if enabled(ctx) and reward is not None:
             # All commander victory choices are genetic. Ordinary army cards,
             # potions and relic drops do not slip through a saved legacy offer.
-            reward.update(items=gene_choices(module, ctx, mid), potion=None, relic=None, dehaka=True)
+            from slay_checkpoint_cards import limit_reached
+            reward.update(items=[] if limit_reached(module,ctx,mid) else gene_choices(module, ctx, mid), potion=None, relic=None, dehaka=True)
         return reward
     supplies.offers = offers
     old_commit = s.commit_mission

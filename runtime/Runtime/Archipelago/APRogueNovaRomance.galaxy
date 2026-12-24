@@ -865,6 +865,17 @@ void SpireSyncHatcheryDefense(unit hall) {
     string kind;
     if (hall == null || !UnitIsAlive(hall) || UnitTestState(hall, c_unitStateUnderConstruction)) { return; }
     kind = UnitGetType(hall);
+    // A tumor can lose its catalog auras when it burrows or changes owners.
+    if (kind == "AP_CreepTumorBurrowed" || kind == "AP_CreepTumorUsed" || kind == "AP_CreepTumorQueen" || kind == "AP_CreepTumor" || kind == "AP_PS_CreepTumorQueenNoCreep") {
+        owner = UnitGetOwner(hall);
+        if (TechTreeUpgradeCount(owner, "SpireCreepTumorToxic", c_techCountCompleteOnly) > 0 && UnitBehaviorCount(hall, "SpireCreepTumorToxicAura") == 0) {
+            UnitBehaviorAdd(hall, "SpireCreepTumorToxicAura", hall, 1);
+        }
+        if (TechTreeUpgradeCount(owner, "SpireNafCreep", c_techCountCompleteOnly) > 0 && UnitBehaviorCount(hall, "SpireNafCreepAura") == 0) {
+            UnitBehaviorAdd(hall, "SpireNafCreepAura", hall, 1);
+        }
+        return;
+    }
     if (!SpireIsDefenseHatchery(kind)) { return; }
     owner = UnitGetOwner(hall);
     defense = TechTreeUpgradeCount(owner, "SpireDefenderStrainHatchery", c_techCountCompleteOnly) > 0;
@@ -909,6 +920,8 @@ void SpireRefreshPlayerHatcheryDefense(int player) {
         TriggerAddEventUnitCreated(spireHatcheryDefenseRefresh, null, null, null);
         TriggerAddEventUnitConstructProgress(spireHatcheryDefenseRefresh, null, c_unitProgressStageComplete);
         TriggerAddEventUnitChangeOwner(spireHatcheryDefenseRefresh, null);
+        TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_BurrowCreepTumorDown", 0), c_abilMorphStageUnitEnd, false);
+        TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_CreepTumorUsed", 0), c_abilMorphStageUnitEnd, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeToLair", 0), c_unitAbilStageComplete, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeHatchToHive", 0), c_unitAbilStageComplete, false);
         TriggerAddEventUnitAbility(morphRefresh, null, AbilityCommand("AP_UpgradeToHive", 0), c_unitAbilStageComplete, false);
@@ -990,7 +1003,7 @@ bool SpireZergResearch_Func(bool testConds, bool runActions) {
     TechTreeAbilityAllow(player, AbilityCommand("SpireKRD26DaggothDeepTunnel", 0),
         TechTreeUpgradeCount(player, "SpireKRD26DaggothDeepTunnelUnlock", c_techCountCompleteOnly) > 0);
     SpireSetWeaponUnlocked(player, "SpireHatcheryAcidSpray", lvDefenderHatch > 0);
-    if (lvDefenderHatch > 0 || spireHatcheryDefenseRefresh != null) { SpireRefreshPlayerHatcheryDefense(player); }
+    if (lvDefenderHatch > 0 || SpireZergResearchLevel(message, payload, 35) > 0 || SpireZergResearchLevel(message, payload, 36) > 0 || spireHatcheryDefenseRefresh != null) { SpireRefreshPlayerHatcheryDefense(player); }
     SpireSyncAllSpineCrawlers(player);
     return true;
 }

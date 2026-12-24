@@ -1238,6 +1238,20 @@ def _opening_base_overlay(source):
     if source.name.lower() == 'archipelagoplayer.sc2mod':
         return Path(__file__).resolve().parents[2] / 'BattleUI/Imperial/StartingTownHall.galaxy'
 
+def _lab_rat_resources(data):
+    # Set the baseline before AP grants bonuses. Race swaps used to get an extra 100.
+    prefix = b'PlayerModifyPropertyInt(gv_pLAYER_01_USER, c_playerProp'
+    for old, new in (
+        (b'Minerals, c_playerPropOperSetTo, 300);', b'Minerals, c_playerPropOperSetTo, 600);'),
+        (b'Vespene, c_playerPropOperSetTo, 0);', b'Vespene, c_playerPropOperSetTo, 200);'),
+        (b'Minerals, c_playerPropOperAdd, 100);', b''),
+    ):
+        if data.count(prefix + old) != 1:
+            raise ValueError(f'Unexpected Lab Rat resource setup: {old!r}')
+        data = data.replace(prefix + old, prefix + new if new else b'')
+    return data
+
+
 def _lab_rat_objects(data):
     from xml.etree import ElementTree as ET
     document = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
@@ -1395,6 +1409,22 @@ def _campaign_commander_kerrigan(data, map_name):
     return data
 
 def _infested_victory(data):
+    # Units can already be inside the reveal radius when the cinematic ends.
+    # Reuse the native one-shot marker, never synthesize a capture.
+    anchor = b"    auto91E56966_ae = gv_virophageMaxIndex;"
+    if data.count(anchor) != 1:
+        raise ValueError("Infested beacon scan changed")
+    data = data.replace(anchor, b"""    if (gv_sneakAttackDone && !gv_inCinematic && !gv_gameOver) {
+        auto91E56966_var = 1;
+        while (auto91E56966_var <= gv_virophageMaxIndex) {
+            if (UnitGetCustomValue(gv_virophageRecord[auto91E56966_var].lv_beacon, 0) != 100.0 &&
+                UnitGroupCount(UnitGroup(null, gv_pLAYER_01_USER, RegionCircle(UnitGetPosition(gv_virophageRecord[auto91E56966_var].lv_beacon), 5.0), UnitFilterStr("-;Dead,Hidden,Missile"), 1), c_unitCountAlive) > 0) {
+                gf_BeaconSwap(gv_virophageRecord[auto91E56966_var].lv_beacon);
+            }
+            auto91E56966_var += 1;
+        }
+    }
+""" + anchor)
     eol = b'\r\r\n' if b'\r\r\n' in data else (b'\r\n' if b'\r\n' in data else b'\n')
     sequence = b'bool gt_VictorySequence_Func ('
     signal = b'    lib5BD4895D_gf_AP_Core_collectLocationUpdateObjective(lib5BD4895D_gv_aP_Core_locationVictory);'
@@ -2223,6 +2253,7 @@ def _source_signature(source):
                 signature[member].append('void-wave-production-14')
     if source.name.lower() == 'ap_lab_rat.sc2map':
         signature['Objects'].append('lab-rat-free-flight-1')
+        signature['MapScript.galaxy'].append('lab-rat-opening-600-200-v1')
     if source.name.lower() in {'ap_outbreak.sc2map', 'ap_the_spear_of_adun.sc2map', 'ap_the_dig.sc2map', 'ap_evacuation.sc2map'}:
         signature['MapScript.galaxy'].append('egg-sight-2' if source.stem.lower() == 'ap_evacuation' else 'side-objective-progress-1')
     if source.stem.lower() in _VOID_CAP_READS:
@@ -2236,7 +2267,7 @@ def _source_signature(source):
     if source.name.lower() in _KERRIGAN_PHASE_REMOVALS:
         signature['MapScript.galaxy'].append('campaign-kerrigan-phase-removals-1')
     if source.name.lower() == 'ap_infested.sc2map':
-        signature['MapScript.galaxy'].append('infested-postbattle-5')
+        signature['MapScript.galaxy'].append('infested-beacon-6')
     if source.name.lower() == 'ap_safe_haven.sc2map':
         signature['MapScript.galaxy'].append('purifier-objective-shield-2')
     if source.name.lower() in {'ap_salvation.sc2map', 'ap_into_the_void.sc2map'}:
@@ -2285,7 +2316,7 @@ def _source_signature(source):
         for name in _TACTICAL_STRINGS.keys() | {
             f'{locale}.SC2Data/LocalizedData/GameHotkeys.txt' for locale in ('enUS', 'zhCN')
         }:
-            signature[name].extend(('experiment-strings-2', _file_digest(_STUKOV_EXPERIMENTS / name).hex()))
+            signature[name].extend(('experiment-strings-3', _file_digest(_STUKOV_EXPERIMENTS / name).hex()))
         signature['Base.SC2Data/GameData.xml'].extend(_experiment_catalog_order(name for name, _ in _trigger_overlay_members(ui)))
         lab_production = _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()
         for name in _STUKOV_NEST_CATALOGS:
@@ -2324,9 +2355,9 @@ def _source_signature(source):
     opening = _opening_base_overlay(source)
     if opening:
         signature[_PLAYER_ACTORS].extend(('reserved-turret-1', _file_digest(_VOID_TURRETS).hex()))
-        signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','raynor-command-center-1','training-1',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
+        signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','raynor-command-center-2','training-1',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
         signature[_SI_MARINE_REQUIREMENTS].extend(('grafted-plague-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
-        signature[_EQUIPMENT_FILE].extend(('infested-barracks-stock-1-scv-ability-gate-2', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
+        signature[_EQUIPMENT_FILE].extend(('infested-barracks-stock-1-scv-ability-gate-3', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_PLAYER_LIB].append(_file_digest(opening).hex())
     if source.suffix.lower() == '.sc2map':
         import slay_campaign_dialogue
@@ -3138,7 +3169,7 @@ def _trigger_overlay_members(ui):
     yield 'Base.SC2Data/GameData/SpireVoidCurse.xml', bundled / 'SpireVoidCurse.xml'
     yield 'Base.SC2Data/GameData/SpireVoidLegion.xml', bundled / 'SpireVoidLegion.xml'
     for name in ('APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy',
-                 'APRogueStukov.galaxy', 'APRogueRelicExpansion.galaxy'):
+                 'APRogueStukov.galaxy', 'APRogueNovaRomance.galaxy', 'APRogueRelicExpansion.galaxy'):
         yield f'Base.SC2Data/Scripts/{name}', bundled / name
     for name in ('SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
         yield f'Base.SC2Data/GameData/{name}', bundled / name
@@ -3456,6 +3487,10 @@ def _compiled_document(source, target, *, clean=False):
                                                           source.name.lower() == 'ap_amon_s_fall.sc2map')
                     local_source = work / 'CrawlerUnitData.xml'
                     local_source.write_bytes(catalog)
+                if source.name.lower() == 'ap_lab_rat.sc2map' and name == 'MapScript.galaxy':
+                    script = _lab_rat_resources(local_source.read_bytes())
+                    local_source = work / 'LabRatOpening.galaxy'
+                    local_source.write_bytes(script)
                 if source.name.lower() == 'ap_lab_rat.sc2map' and name == 'Objects':
                     objects = _lab_rat_objects(local_source.read_bytes())
                     local_source = work / 'LabRatObjects'
@@ -3535,6 +3570,8 @@ def _compiled_document(source, target, *, clean=False):
                     locale = _TACTICAL_STRINGS[name]
                     data = announce_strings(local_source.read_bytes(), locale) + game_strings(locale)
                     data = _merge_experiment_strings(data, (_STUKOV_EXPERIMENTS / name).read_bytes())
+                    data = data.replace("幽灵与元首鬼影伤害提高 25%。".encode(), "元首鬼影伤害提高 25%。".encode())
+                    data = data.replace(b"Ghost and Emperor's Shadow damage +25%.", b"Emperor's Shadow damage +25%.")
                     local_source = work / f'{_TACTICAL_STRINGS[name]}-TacticalStrings.txt'
                     local_source.write_bytes(data)
                 if ui and (name in _GROUND_BOSSES or name in _TARRASQUE_STATS):
@@ -3629,6 +3666,14 @@ def _compiled_document(source, target, *, clean=False):
                 if name == _EQUIPMENT_FILE and _opening_base_overlay(source):
                     data = _stukov_marine_stock(local_source.read_bytes(), 'AP_SIBarracksTrain')
                     data = _stukov_worker_cost(data)
+                    # Smart assist resolves the finished unit type, not BuildOnAs.
+                    # Expose the rich variant to worker AI without a duplicate card.
+                    start = data.find(b'<CAbilBuild id="AP_TerranBuild">')
+                    if start >= 0:
+                        stop = data.index(b'</CAbilBuild>', start)
+                        block = data[start:stop]
+                        if b'Unit="AP_AutomatedRefineryRich"' not in block and b'index="Build30"' not in block:
+                            data = data[:stop] + b'<InfoArray index="Build30" Unit="AP_AutomatedRefineryRich" Time="30"><Button DefaultButtonFace="AP_AutomatedRefinery" Requirements="AP_UseAutomatedRefinery"/></InfoArray>' + data[stop:]
                     local_source = work / 'PlayerAbilData.xml'
                     local_source.write_bytes(data)
                 if name == _PLAYER_ACTORS and _opening_base_overlay(source):
@@ -3637,6 +3682,19 @@ def _compiled_document(source, target, *, clean=False):
                     local_source.write_bytes(data)
                 if name == _PLAYER_UNITS and _opening_base_overlay(source):
                     data = local_source.read_bytes()
+                    # Expose the same construction commands as the manual refinery.
+                    for refinery in (b'AP_AutomatedRefinery', b'AP_AutomatedRefineryRich'):
+                        begin = data.find(b'<CUnit id="' + refinery + b'">')
+                        if begin < 0:
+                            continue
+                        stop = data.index(b'</CUnit>', begin)
+                        block = data[begin:stop]
+                        if b'BuildInProgress,Halt' not in block:
+                            block = block.replace(b'<LayoutButtons Face="Cancel" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel"',
+                                b'<LayoutButtons Face="Halt" Type="AbilCmd" AbilCmd="BuildInProgress,Halt" Row="2" Column="3"/>'
+                                b'<LayoutButtons Face="SelectBuilder" Type="SelectBuilder" Row="1" Column="3"/>'
+                                b'<LayoutButtons Face="CancelBuilding" Type="AbilCmd" AbilCmd="BuildInProgress,Cancel"')
+                            data = data[:begin] + block + data[stop:]
                     start = data.index(b'<CUnit id="AP_SCV">')
                     end = data.index(b'</CUnit>', start)
                     unit = data[start:end]

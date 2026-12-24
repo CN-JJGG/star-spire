@@ -132,6 +132,32 @@ def node_seed(run, row, nonce=0):
     return f"{run.get('run_seed', 0)}:APBM:v1:{row.get('mission_id', row.get('id', 0))}:{row.get('layer', 0)}:{row.get('lane', 0)}:{nonce}"
 
 
+def nightmare_act(row,run):
+    if run.get('standard_commander_route'):
+        return 1+min(3,int(row.get('layer',0))*4//max(1,int(run.get('choice_layers',29))+1))
+    return int(row.get('act',1))
+
+
+def nightmare_risk(row,run):
+    return bool(run.get('nightmare') and row.get('high_risk') and
+                nightmare_act(row,run)>=2 and not row.get('room_type') and not is_boss(row,run))
+
+
+def nightmare_factors(row,run,nonce):
+    rng=random.Random(node_seed(run,row,nonce)+':nightmare')
+    if not is_boss(row,run):
+        return [rng.choice(boss_pool(row,run))] if nightmare_risk(row,run) and rng.random()<0.30 else []
+    pool=boss_pool(row,run)
+    # One native encounter channel, one independent pack and one map-specific environment.
+    env=environment_for(row)
+    primary=rng.choice([e for e in pool if e in NATIVE_MODES])
+    if not env:
+        return [primary,DEHAKAS_PACK]
+    if is_expedition_finale(row,run):
+        return [primary,DEHAKAS_PACK,env]
+    return [rng.choice([primary,DEHAKAS_PACK]),env]
+
+
 def apply_node(row, catalog, run=None, nonce=0, reroll=False):
     """Replace one ordinary slot, reserving a slot for each Expedition finale even at zero ordinary mutations."""
     run = run or {}
@@ -142,7 +168,10 @@ def apply_node(row, catalog, run=None, nonce=0, reroll=False):
     if any(e in current for e in ENVIRONMENT_FACTORS):
         current = [e for e in current if e not in ENVIRONMENT_FACTORS]
     old_factors = [i for i, effect in enumerate(current) if effect in FACTORS or effect == _RETIRED_OMEN]
-    if not is_boss(row, run):
+    if run.get('nightmare'):
+        current=[e for e in current if e not in FACTORS and e != _RETIRED_OMEN]
+        current.extend(nightmare_factors(row,run,nonce))
+    elif not is_boss(row, run):
         current = [e for e in current if e not in FACTORS and e != _RETIRED_OMEN]
     elif pair or current or is_expedition_finale(row, run):
         rng = random.Random(node_seed(run, row, nonce))
@@ -167,7 +196,7 @@ def apply_node(row, catalog, run=None, nonce=0, reroll=False):
             if not any(e in original for e in ENVIRONMENT_FACTORS) and len(current) > 1:
                 current.pop(next(i for i, effect in enumerate(current) if effect != factor))
             current.append(pair)
-    if current != original or old_factors:
+    if current != original or (old_factors and not run.get('nightmare')):
         result['mutators'] = current
         result['mutation_value'] = sum(SEVERITY.get(e, catalog.get(e, 0)) for e in current)
         # Existing credit_reward is exactly this formula. Keep the mission's
@@ -308,7 +337,7 @@ def install_generator(namespace):
         def generate(module, candidates, args, seed):
             install_generator(module)
             rows = old_generate(module, candidates, args, seed)
-            run = dict(game_mode='expedition', run_seed=seed, victory_credit_reward_multiplier=getattr(args, 'victory_credit_reward_multiplier', 1))
+            run = dict(game_mode='expedition', run_seed=seed, nightmare=getattr(args,'content_settings',{}).get('nightmare',False), victory_credit_reward_multiplier=getattr(args, 'victory_credit_reward_multiplier', 1))
             return {key: apply_node(row, module.MUTATORS, run) for key, row in rows.items()}
         generate._apbm_wrapped = True
         slay_expedition.generate = generate
@@ -360,16 +389,19 @@ def native_command(s, ctx, mid):
     mode = 0
     court = False
     forced = developer_override(s, ctx, mid)
-    if s.enabled(ctx) and (is_boss(row, ctx.slay_config) or forced):
+    if s.enabled(ctx) and (is_boss(row, ctx.slay_config) or nightmare_risk(row,ctx.slay_config) or forced):
         effects = s._effective_mutations(ctx, mid) if hasattr(s, '_effective_mutations') else row.get('mutators', ())
         court = environment_for(row) if is_boss(row, ctx.slay_config) else ''
         if court not in effects:
             court = ''
-        active = next((factor for factor in LEGACY_POOL if factor in effects), '')
+        active = next((factor for factor in NATIVE_MODES if factor in effects), '')
         if forced and forced not in ENVIRONMENT_FACTORS:
             active = forced
         if active != LAST_BASTION or last_bastion_allowed(row or {'mission_id': mid}):
             mode = NATIVE_MODES.get(active, 0)
+    if ctx.slay_config.get('nightmare'):
+        env={COURT:1,TRINITY:2,HOST:3}.get(court,0)
+        return f'?SlayBossFactors 1 {mode} {env} {min(2,max(1,nightmare_act(row,ctx.slay_config)))}'
     return f'?SlayBossFactors 1 {mode}' + (' 1' if court == COURT else ' 2' if court == TRINITY else ' 3' if court == HOST else '')
 
 
@@ -487,7 +519,7 @@ def install(s):
             row = s.node(ctx, mid) or {}
             if effect in ENVIRONMENT_FACTORS:
                 return is_boss(row, ctx.slay_config) and environment_for(row) == effect and effect in row.get('mutators', ())
-            return is_boss(row, ctx.slay_config) and effect in boss_pool(row, ctx.slay_config) and effect in row.get('mutators', ())
+            return (is_boss(row, ctx.slay_config) or nightmare_risk(row,ctx.slay_config)) and effect in boss_pool(row, ctx.slay_config) and effect in row.get('mutators', ())
         return old_allowed(ctx, mid, effect)
     s._mutation_allowed_for_mission = allowed
     old_effective = s._effective_mutations

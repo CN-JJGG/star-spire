@@ -276,7 +276,7 @@ def description(manifest):
             measure = '辆'
         troops.append(f'{count} {measure}{NAMES[unit]}')
     roster = '、'.join(troops[:-1]) + ('和 ' if len(troops)>1 else '') + troops[-1]
-    return f'空投 {roster}。援军不占人口，自主进攻，持续至阵亡。'
+    return f'在目标位置空投 {roster}。援军不占人口，自动进攻，持续至阵亡。'
 
 
 UNIT_ICONS = {

@@ -45,6 +45,11 @@ VOID_ADAPTIVE_WAVE_MAPS = frozenset({
 def _void_curse_config(s, ctx, mid):
     node = s.node(ctx, mid) or {}
     act = int(node.get("act", 0))
+    if getattr(ctx,'slay_config',{}).get('nightmare'):
+        from slay_boss_factors import nightmare_act
+        act = nightmare_act(node,ctx.slay_config)
+        if act == 2 and (node.get('boss') or node.get('high_risk')):
+            act = 3
     if act < 2:
         return None
     from worlds.sc2.mission_tables import lookup_id_to_mission

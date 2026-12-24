@@ -174,10 +174,54 @@ def startup_log_directories(process):
     return roots
 
 
+def _native_memory_report(text):
+    import re
+    result = {}
+    match = re.search(r'<ErrorType>\s*(\w+)', text)
+    if match:
+        result['error_type'] = match[1]
+    for name, key in (('Physical Mem Free', 'free_ram_mib'),
+                      ('Process Commit Free', 'free_commit_mib'),
+                      ('Pagefile Usage', 'game_commit_mib')):
+        match = re.search(r'(?m)^[ \t]*' + name + r'[ \t]+[\d,]+[ \t]+[\d,]+[ \t]+([\d,]+)', text)
+        if match:
+            result[key] = int(match[1].replace(',', '')) // 1048576
+    return result
+
+
+def _recent_native_error(process):
+    # Only a single recent SC2 error is usable. Never log raw dumps or settings.
+    now = time.time()
+    cutoff = max(getattr(process, '_slay_startup_started', now) - 1, now - 90)
+    matches = []
+    for root in startup_log_directories(process):
+        if not root.is_dir():
+            continue
+        for folder in root.glob('* Error'):
+            if folder.is_symlink() or getattr(folder, 'is_junction', lambda: False)():
+                continue
+            try:
+                stamp = time.mktime(time.strptime(folder.name[:19], '%Y-%m-%d %H.%M.%S'))
+            except (ValueError, OverflowError):
+                continue
+            if not cutoff <= stamp <= now + 1:
+                continue
+            path = folder / (folder.name + '.txt')
+            if path.is_file() and not path.is_symlink() and path.stat().st_mtime >= cutoff:
+                matches.append(path)
+    if len(matches) == 1:
+        with matches[0].open('rb') as stream:
+            return _native_memory_report(stream.read(4194304).decode('utf-8', 'ignore'))
+
+
 def capture_startup_failure(process, error):
     """Keep small native log tails before the API-owned temp folder is removed."""
     record = getattr(process, '_slay_startup_record', None)
     portable = os.environ.get('SLAY_DATA_DIR', '').strip() or os.environ.get('SLAY_PORTABLE_ROOT', '').strip()
+    if record and (record.get('process_state_before_cleanup') or {}).get('exit_code') not in (None, 0):
+        native = _recent_native_error(process)
+        if native:
+            LOG.error('SC2 native error near exit: %s', native)
     if not portable or not record or record.get('joined'):
         return None
     report = {'error': repr(error), 'ping': record.get('ping'), 'responses': record.get('responses', []),

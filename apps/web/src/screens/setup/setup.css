@@ -269,15 +269,20 @@
 }
 .ss-setup__actions {
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr 1.38fr;
   gap: 8px;
   margin-top: 12px;
-  /* 底栏三颗按钮收小一档（--_h 要落在按钮自己身上：monohud 在 .mh-button 上写了 --_h） */
+  /* 底栏四颗按钮收小一档（--_h 要落在按钮自己身上：monohud 在 .mh-button 上写了 --_h） */
   --_fs: var(--ss-type-detail);
 }
+.ss-setup__actions[data-nightmare-available="false"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ss-setup .ss-setup__actions .ss-hud-btn {
   --_h: 38px;
+  min-width: 0;
+  padding-inline: 0;
 }
+.ss-setup .ss-setup__actions .ss-hud-btn__row { gap: 4px; padding: 0 10px 0 12px; }
+.ss-setup__actions .ss-hud-btn__sub { letter-spacing: 0; }
 
 /* 未解锁 / 开发中指挥官的「抢先预览」入口：按钮 + 说明 + Bilibili 链接 */
 .ss-setup__preview {
@@ -746,6 +751,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 14px;
+}
+.ss-setup-custom__fields.ss-setup-custom__prices {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
 }
 .ss-setup-custom__economy {
   grid-template-columns: repeat(3, minmax(0, 1fr));

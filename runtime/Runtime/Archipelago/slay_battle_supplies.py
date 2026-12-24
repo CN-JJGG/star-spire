@@ -41,7 +41,8 @@ def _roll_drops(s,ctx):
     from slay_gear_rules import owned_relic
     from slay_battle_potions import is_combat, commander_allows_potion
     data=records(s,ctx)['battle_supplies'];rolls=data.setdefault('drops',{})
-    chance=int(data.get('potion_chance',30))
+    chance=int(data.get('potion_chance',20))
+    if chance in (30,60,90):chance=chance*2//3
     for mid in completed_battles(s,ctx):
         key=str(mid)
         if mid in data['claimed']:continue
@@ -67,7 +68,7 @@ def _roll_drops(s,ctx):
         eligible=[e for e in relics if 2<=int(__import__('slay_adventure_gear').catalog_entry('relic::'+e).get('quality',1))<=4]
         relic=rng.choice(eligible) if node.get('high_risk') and eligible else None
         rolls[key]={'potion':potion,'relic':relic,'potion_chance':chance,'balance_version':3}
-        chance=30 if hit else min(100,chance+30)
+        chance=20 if hit else min(100,chance+20)
     data['potion_chance']=chance
     return rolls
 
@@ -87,6 +88,7 @@ def victory_items(s,ctx,mid,nonce=0,previous=()):
             if mid not in won or (won.index(mid)+1)% RECRUIT_INTERVAL[cid]:return []
         kind,pool=recruitment(s,ctx)
         count=4 if (kind=='unit' and __import__('slay_relic_expansion').owned(s,ctx,'blank_blueprint')) else 3
+        if kind=='technology' and ctx.slay_config.get('nightmare'):count=2
         from slay_shop_stock import sample
         return sample(rng,pool,count,previous)
     pool=units(s,ctx);table=s._item_table()
@@ -108,19 +110,24 @@ def victory_items(s,ctx,mid,nonce=0,previous=()):
     chosen+=rng.sample([n for n in remaining if n not in chosen],min(3-len(chosen),len([n for n in remaining if n not in chosen])))
     return chosen
 
+def remaining_rerolls(s,ctx,reward):
+    max_rerolls=(1 if __import__('slay_relic_expansion').owned(s,ctx,'blank_blueprint') else 0)+(1 if __import__('slay_relic_expansion').owned(s,ctx,'wood_dice') else 0)
+    used_rerolls=int(reward.get('reroll_count', 1 if reward.get('rerolled') else 0)) if reward else 0
+    return max(0,max_rerolls-used_rerolls)
+
 def reroll(s,ctx,mid):
     if __import__('slay_dehaka_genetics').enabled(ctx):return False
     reward=offers(s,ctx,mid)
-    max_rerolls=1+(1 if __import__('slay_relic_expansion').owned(s,ctx,'blank_blueprint') else 0)+(1 if __import__('slay_relic_expansion').owned(s,ctx,'wood_dice') else 0)
-    used_rerolls=int(reward.get('reroll_count', 1 if reward.get('rerolled') else 0)) if reward else 0
-    if reward is None or not reward['items'] or used_rerolls>=max_rerolls:return False
+    remaining=remaining_rerolls(s,ctx,reward)
+    if not reward or not reward['items'] or not remaining:return False
+    used_rerolls=int(reward.get('reroll_count',0))
     from slay_expedition import transaction
     def action():
         next_nonce=used_rerolls+1
         items=victory_items(s,ctx,mid,next_nonce,reward['items'])
         from slay_expedition import records
         current=records(s,ctx)['battle_supplies']['offers'][str(mid)]
-        current.update(items=items,reroll_count=next_nonce,rerolled=next_nonce>=max_rerolls)
+        current.update(items=items,reroll_count=next_nonce,rerolled=remaining<=1)
         return True
     return transaction(s,ctx,action)
 
@@ -143,6 +150,9 @@ def _offers(s,ctx,mid):
     floor_offer = cid == "mengsk" and key.startswith("floor:")
     due=floor_offer or cid and cid != "mengsk" and (completed_battles(s,ctx).index(mid)+1)% RECRUIT_INTERVAL[cid]==0
     kind,pool=recruitment(s,ctx) if due else (None,[])
+    from slay_checkpoint_cards import limit_reached
+    capped=kind=='technology' and limit_reached(s,ctx,mid)
+    if capped:pool=[]
     stale=bool(cid and (current.get('recruit_kind')!=kind or not set(current.get('items',())).issubset(pool) or (pool and not current.get('items'))))
     from slay_adventure_gear import restricted_blessing_relic
     from slay_battle_potions import is_combat, commander_allows_potion
@@ -163,7 +173,7 @@ def _offers(s,ctx,mid):
             existing = dict(current or drop, relic=drop.get('relic'))
             node=(s.node(ctx,mid) or {}) if mid>=0 else s.state(ctx)['endless']['history'][-mid-1]
             if not node.get('high_risk'):existing['relic']=None
-        existing.update(items=victory_items(s,ctx,mid),offer_version=version,recruiter=cid,recruit_kind=kind)
+        existing.update(items=[] if capped else victory_items(s,ctx,mid),offer_version=version,recruiter=cid,recruit_kind=kind)
         records(s,ctx)['battle_supplies']['offers'][key]=existing
         s._persist_state(ctx)
     offer=records(s,ctx)['battle_supplies']['offers'][key]
@@ -236,7 +246,7 @@ def claim(s,ctx,mid,name):
 
 def records_chance(s,ctx):
     from slay_expedition import records
-    return records(s,ctx)['battle_supplies'].get('potion_chance',30)
+    return records(s,ctx)['battle_supplies'].get('potion_chance',20)
 
 def request_reward(manager):
     """Resume persisted victory choices after another modal really closes."""
@@ -304,7 +314,7 @@ def open_reward(manager):
         if reroll(s,manager.ctx,mid):pop.dismiss();open_reward(manager)
     if not primal and reward["items"]:
         refresh_button=control(lang('Reroll once','刷新一次'),refresh_offers,size_hint_y=None,height=dp(36))
-        refresh_button.disabled=bool(reward.get('rerolled'));root.add_widget(refresh_button)
+        refresh_button.disabled=not remaining_rerolls(s,manager.ctx,reward);root.add_widget(refresh_button)
     for name in reward['items']:
         reward_card(grid,s.shop_entry_display_name(name),s.shop_entry_description(name),local_icon(name,s.shop_entry_icon(name)),lang('Claim','领取'),lambda _,n=name:choose(n),height=260)
     if not reward['items']:root.add_widget(control(lang('No eligible item remains · Claim consumable','可用物品已全部获得 · 领取消耗品'),lambda _:choose(None),size_hint_y=None,height=dp(36)))
@@ -317,6 +327,10 @@ def stored(s,ctx):
     from slay_expedition import records
     data=records(s,ctx).get('battle_supplies',{})
     rewards=data.get('stored_potions',{})
+    if rewards and ctx.slay_config.get('nightmare'):
+        rewards.clear()
+        s._persist_state(ctx)
+        return {}
     from slay_battle_potions import is_combat, commander_allows_potion
     blocked=[key for key,effect in rewards.items() if not commander_allows_potion(ctx,effect)]
     if blocked:

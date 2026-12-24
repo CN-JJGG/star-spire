@@ -35,7 +35,7 @@ export function StukovProfile({ level, levelCap, remaining, used, capacity, runn
       <div className="sk-profile-body">
         <div className="sk-profile-name">
           <strong>斯托科夫</strong>
-          <span className="sk-profile-rank">感染泰伦 · 生化实验室</span>
+          <span className="sk-profile-rank">被感染的元帅 · 生化实验室</span>
         </div>
         <div className="sk-profile-metrics">
           <Stat label="可用属性点" value={remaining} tone={remaining > 0 ? "gold" : undefined} />

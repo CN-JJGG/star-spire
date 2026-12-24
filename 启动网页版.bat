@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "ROOT=%~dp0"
-if not defined SLAY_WEB_PORT set "SLAY_WEB_PORT=8771"
+if not defined SLAY_WEB_PORT set "SLAY_WEB_PORT=8772"
 set "PY=%SLAY_PYTHON%"
 if not defined PY if exist "%ROOT%runtime\Runtime\Python\python.exe" set "PY=%ROOT%runtime\Runtime\Python\python.exe"
 if not defined PY if exist "%ROOT%.venv\Scripts\python.exe" set "PY=%ROOT%.venv\Scripts\python.exe"

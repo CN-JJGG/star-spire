@@ -66,7 +66,7 @@ function ReplacePanel({
   const { send } = useSession();
   return (
     <Stack>
-      <p className="mk-note">当前兼容槽位已满，请选择要替换的目标政策槽：</p>
+      <p className="mk-note">可用槽位已满，请选择要替换的槽位：</p>
       {compatSlots.map((idx) => {
         const slot = slots[idx] ?? {};
         const cur = has(slot["equipped"]) ? str(obj(slot["equipped"]), "zh") : "空置";

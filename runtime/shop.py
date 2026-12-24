@@ -308,6 +308,9 @@ class Shop:
         def reroll():
             st = s.state(ctx)
             previous = list(s.shop_stock(ctx))
+            from slay_adventure_shop import economy
+            budget = economy(s,ctx)
+            budget["refreshes"] = int(budget.get("refreshes",0)) + 1
             st["spent"] = int(st.get("spent",0)) + refresh_price
             nonce = st["shop_reroll_nonce"] = int(st.get("shop_reroll_nonce",0)) + 1
             cycle = s.victory_count(ctx)

@@ -538,6 +538,111 @@ bool APBM_OmenModelProbe(bool testConds, bool runActions) {
     return true;
 }
 
+int apbmNightmare = 0;
+bool[16] apbmNightmareUpgraded;
+
+void APBM_NightmareResearch(int p, string family) {
+    int i;
+    string key;
+    int missing = 0;
+    for (i = 1; i <= 5; i += 1) {
+        key = family + "Level" + IntToString(i);
+        if (!CatalogEntryIsValid(c_gameCatalogUpgrade,key)) { missing += 1; }
+        else if (TechTreeUpgradeCount(p,key,c_techCountCompleteOnly) == 0) {
+            TechTreeUpgradeAddLevel(p,key,1);
+        }
+        key = "AP_" + key;
+        if (CatalogEntryIsValid(c_gameCatalogUpgrade,key) && TechTreeUpgradeCount(p,key,c_techCountCompleteOnly) == 0) {
+            TechTreeUpgradeAddLevel(p,key,1);
+        }
+    }
+    if (missing > 0) { TechTreeUpgradeAddLevel(p,"SpireNightmare"+family,missing); }
+}
+
+// Liberty Story and Swarm each add three levels to campaign units.
+void APBM_NormalizeCampaignResearch(int p) {
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeProtossAirArmors",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeProtossAirWeapons",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeProtossShields",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeTerranInfantryArmors",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeTerranInfantryWeapons",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeTerranShipArmors",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeTerranShipWeapons",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeTerranVehicleArmors",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeTerranVehicleWeapons",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeZergGroundArmors",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeZergMeleeWeapons",1);
+    TechTreeUpgradeAddLevel(p,"SpireNightmareNormalizeZergMissileWeapons",1);
+}
+
+void APBM_NightmareEquip(unit u) {
+    int p;
+    int player = APRG_GetPrimaryPlayer();
+    string buff = "";
+    if (u == null || !UnitIsAlive(u)) { return; }
+    p = UnitGetOwner(u);
+    if (!UnitFilterMatch(u,p,UnitFilterStr("-;Missile,Item,Destructible,Dead"))) { return; }
+    if (p == player && apbmNightmare == 2) { buff = "SpireNightmareExposed"; }
+    if (p > 0 && p < 16 && p != player && libNtve_gf_PlayerIsEnemy(p,player,libNtve_ge_PlayerRelation_Enemy)) {
+        buff = "SpireNightmareEmpire";
+        if (apbmNightmare == 2) {
+            buff = "SpireNightmareFrontier";
+            if (!apbmNightmareUpgraded[p]) {
+                apbmNightmareUpgraded[p] = true;
+                APBM_NightmareResearch(p,"TerranInfantryWeapons");
+                APBM_NightmareResearch(p,"TerranInfantryArmors");
+                APBM_NightmareResearch(p,"TerranVehicleWeapons");
+                APBM_NightmareResearch(p,"TerranVehicleArmors");
+                APBM_NightmareResearch(p,"TerranShipWeapons");
+                APBM_NightmareResearch(p,"TerranShipArmors");
+                APBM_NightmareResearch(p,"ProtossGroundWeapons");
+                APBM_NightmareResearch(p,"ProtossGroundArmors");
+                APBM_NightmareResearch(p,"ProtossAirWeapons");
+                APBM_NightmareResearch(p,"ProtossAirArmors");
+                APBM_NightmareResearch(p,"ProtossShields");
+                APBM_NightmareResearch(p,"ZergMeleeWeapons");
+                APBM_NightmareResearch(p,"ZergMissileWeapons");
+                APBM_NightmareResearch(p,"ZergGroundArmors");
+                APBM_NightmareResearch(p,"ZergFlyerWeapons");
+                APBM_NightmareResearch(p,"ZergFlyerArmors");
+                APBM_NormalizeCampaignResearch(p);
+            }
+        }
+    }
+    if (buff != "" && UnitBehaviorCount(u,buff) > 0) { return; }
+    UnitBehaviorRemove(u,"SpireNightmareEmpire",c_unitBehaviorCountAll);
+    UnitBehaviorRemove(u,"SpireNightmareFrontier",c_unitBehaviorCountAll);
+    UnitBehaviorRemove(u,"SpireNightmareExposed",c_unitBehaviorCountAll);
+    if (buff != "") { UnitBehaviorAdd(u,buff,u,1); }
+}
+
+bool APBM_NightmareBirth(bool testConds, bool runActions) {
+    if (runActions) { APBM_NightmareEquip(EventUnitCreatedUnit()); }
+    return true;
+}
+
+bool APBM_NightmareChanged(bool testConds, bool runActions) {
+    if (runActions) { APBM_NightmareEquip(EventUnit()); }
+    return true;
+}
+
+void APBM_StartNightmare(int level) {
+    unitgroup units;
+    int i;
+    trigger handler;
+    if (apbmNightmare != 0 || (level != 1 && level != 2)) { return; }
+    apbmNightmare = level;
+    handler = TriggerCreate("APBM_NightmareChanged");
+    TriggerAddEventUnitCreated(TriggerCreate("APBM_NightmareBirth"),null,"","");
+    TriggerAddEventUnitChangeOwner(handler,null);
+    units = UnitGroup(null,c_playerAny,RegionPlayableMap(),UnitFilterStr("-;Missile,Item,Destructible,Dead"),0);
+    i = UnitGroupCount(units,c_unitCountAlive);
+    while (i > 0) {
+        APBM_NightmareEquip(UnitGroupUnitFromEnd(units,i));
+        i -= 1;
+    }
+}
+
 bool APBM_Config(bool testConds, bool runActions) {
     int mode;
     string message;
@@ -545,6 +650,7 @@ bool APBM_Config(bool testConds, bool runActions) {
     message = EventChatMessage(false);
     if (StringWord(message, 1) != "?SlayBossFactors" || StringToInt(StringWord(message, 2)) != 1) { return true; }
     if (EventPlayer() != APRG_GetPrimaryPlayer()) { return true; }
+    APBM_StartNightmare(StringToInt(StringWord(message, 5)));
     mode = StringToInt(StringWord(message, 3));
     if (mode < 0 || (mode > 3 && mode != APO2_MODE) || APBM_Ended) { return true; }
     if (mode == 3 && (StringContains(GameMapPath(), "ap_salvation", c_stringAnywhere, c_stringNoCase) ||

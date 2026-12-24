@@ -116,7 +116,7 @@ function Gauge({ row, running, onPick }: { row: Obj; running: boolean; onPick: (
         <span className="mk-effect" data-warn={warn ? "true" : undefined}>
           {warn ? str(row, "effect") : highlightDescription(str(row, "effect"))}
         </span>
-        {ownedList ? <p className="mk-note">{"当前受影响/可能哗变池：" + ownedList}</p> : null}
+        {ownedList ? <p className="mk-note">{"可能哗变的部队：" + ownedList}</p> : null}
       </div>
     </Card>
   );
@@ -237,7 +237,7 @@ export function Fiscal({
                 <LedgerRow label="预计战后财政净收支" delta={netCredits} highlight />
               </div>
               <p className="mk-note" style={{ marginTop: 8 }}>
-                {"当前国库：" + credits + " 军费 ｜ 允许透支底线：" + creditFloor + " 军费\n（星图阶段可调整预算，进入战斗关卡时锁定当关预算快照）"}
+                {"当前国库：" + credits + " 军费 ｜ 允许透支底线：" + creditFloor + " 军费\n（星图阶段可调整预算，进入关卡后锁定本关预算）"}
               </p>
               {modifiers.length > 0 ? (
                 <>

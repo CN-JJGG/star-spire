@@ -213,7 +213,7 @@ def _validate_profile(data):
     sections = set(); keys = set(); section = None
     for line in text.splitlines():
         line = line.strip()
-        if not line or line.startswith((';', '#')):
+        if not line or line.startswith((';', '#', '//')):
             continue
         if line.startswith('['):
             if not re.fullmatch(r'\[[A-Za-z][A-Za-z0-9_]*\]', line):
@@ -230,9 +230,12 @@ def _validate_profile(data):
                 return False, 'duplicate binding entry'
             keys.add(key)
     # SC2 stores a custom layout as a delta: only the bindings the player
-    # changed. A profile that overrides just the command card has no [Hotkeys]
-    # section at all, so either native binding section is enough here.
-    if not sections & {'hotkeys', 'commands'}:
+    # changed. A profile may have [Hotkeys], [Commands], or only [Settings]
+    # with explicit settings entries (e.g. Grid=1 / Suffix=0_Default), while a
+    # truncated bare "[Settings]" header with no keys at all is still rejected.
+    has_binding_section = bool(sections & {'hotkeys', 'commands'})
+    has_settings_entries = 'settings' in sections and any(sec == 'settings' for sec, _ in keys)
+    if not has_binding_section and not has_settings_entries:
         return False, 'missing Hotkeys or Commands section'
     return True, ''
 
@@ -454,14 +457,23 @@ class ProfileSession:
                     raise ProfileError(_text(
                         f'The local AP hotkey file is unusable ({problem}); user settings were not switched.',
                         f'群岛本地快捷键文件不可用（{problem}）；未切换用户配置。'))
-                # A damaged or foreign hotkey file must not block the mission.
-                # Nothing is staged, no selector is switched and no file is
-                # replaced: the launch keeps SC2's own hotkeys, exactly like the
-                # "user settings are not initialized" branch above.
-                LOG.warning('Local AP hotkey profile is unusable (%s); hotkeys were not switched and no file was changed. '
-                            'This launch uses SC2 native hotkeys.', problem)
-                self._release()
-                return None
+                # Keep the normal staging/collection lifecycle even after repair.
+                damaged = _read(self.canonical)
+                if damaged is not None:
+                    if _validate_profile(damaged)[0]:
+                        raise ProfileError('Hotkey profile changed during recovery')
+                    backup = self.store / 'revisions' / (_hash(damaged) + '.invalid.SC2Hotkeys')
+                    _atomic(backup, damaged)
+                    if _read(backup) != damaged:
+                        raise ProfileError('Hotkey backup verification failed')
+                try:
+                    seed, migration = self._seed(variables)
+                except ProfileError:
+                    seed, migration = b'[Settings]\n\n[Hotkeys]\n\n[Commands]\n', 'native 0_Default inheritance'
+                if _read(self.canonical) != damaged:
+                    raise ProfileError('Hotkey profile changed during recovery')
+                _atomic(self.canonical, seed)
+                LOG.warning('Rebuilt editable AP hotkey profile from %s (%s)', migration, problem)
             if not self.canonical.exists():
                 _atomic(self.canonical, seed)
             config = json.loads((self.store / 'identity.json').read_text('utf-8')) if (self.store / 'identity.json').is_file() else {}

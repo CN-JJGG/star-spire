@@ -787,7 +787,7 @@ int g_aprgRelicBuilds = 0;
 trigger g_aprgInitialConchBuildTrigger;
 trigger g_aprgWorkerExpiryTrigger;
 trigger g_aprgInstantConstructionTickTrigger;
-bool g_aprgLabRatStartingBonusGiven = false;
+
 int g_aprgLabRatCompletedSupplyProvidersStart = -1;
 fixed g_aprgLabRatSupplyCompletedTime = -1.0;
 bool g_aprgPickyBaselineSet = false;
@@ -2270,12 +2270,6 @@ void APRG_UpdateMacroBaseReady(int player) {
     // and supply-provider counters can miss objectives completed before our
     // first tick, or disagree with campaign bonuses and race overrides.
     if ((g_aprgMissionFlags & APRG_MISSION_FLAG_LAB_RAT_OPENING) != 0) {
-        // Base mission starts with 300; add the requested 200 once, preserving
-        // all other initial-resource bonuses and reconnects.
-        if (!g_aprgLabRatStartingBonusGiven) {
-            PlayerModifyPropertyInt(player, c_playerPropMinerals, c_playerPropOperAdd, 200);
-            g_aprgLabRatStartingBonusGiven = true;
-        }
         if (!APRG_LabRatStageTwoReady()) {
             g_aprgMacroReadyTicks = 0;
             return;

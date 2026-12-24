@@ -33,9 +33,11 @@ export function difficultySummary(data: Record<string, unknown>, expedition: boo
   }
   rows.push(
     `胜利军费　×${data.victory_credit_reward_multiplier}`,
+    `每关科技抽取奖励上限　${data.tech_draw_limit}`,
     `初始军费　${data.starting_credits}`,
     `检查点军费　${data.item_credit_reward}`,
   );
+  rows.push("科技价格　" + [1, 2, 3, 4, 5].map((i) => data["tech_price_" + i]).join(" / "));
   return rows.join("\n");
 }
 

@@ -18,7 +18,7 @@
 
 from __future__ import annotations
 
-PACKAGE_VERSION = "2.0"
+PACKAGE_VERSION = "2.1"
 
 
 
@@ -12019,12 +12019,10 @@ _colossus_old_price=price_for_item
 def price_for_item(name,ctx=None,**kwargs):
     if name not in COLOSSUS_TECH:return _colossus_old_price(name,ctx,**kwargs)
     if ctx is not None and __import__('slay_developer_mode').enabled(ctx):return 0
-    value=COLOSSUS_TECH[name][1]
+    value=__import__('slay_balance').technology_price(__import__('sys').modules[__name__],name,ctx)
     if ctx is not None:
         from slay_run_options import shop_price_percent
         value=max(1,(value*shop_price_percent(ctx,name)+50)//100)
-        sales=kwargs.get('sale_items_override')
-        if name in (shop_sale_items(ctx) if sales is None else sales):value=max(1,(value+1)//2)
     return value
 _colossus_old_stock=shop_stock
 def shop_stock(ctx):

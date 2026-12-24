@@ -344,7 +344,7 @@ def install(s):
         return sections + [('Talent Bundles', bundles)]
     def price_for_item(name, ctx=None, **kwargs):
         if not name.startswith(PREFIX): return original_price(name, ctx, **kwargs)
-        return max(1,round(sum(original_price(n, None, **kwargs) for n in missing_parts(s, ctx, name[len(PREFIX):]))*.90))
+        return max(1,round(sum(original_price(n, None, **kwargs) for n in missing_parts(s, ctx, name[len(PREFIX):]))))
     def shop_render_states(ctx, names, **kwargs):
         result = original_render(ctx, [n for n in names if not n.startswith(PREFIX)], **kwargs)
         for name in names:
@@ -373,7 +373,7 @@ def install(s):
         return True, 'Purchased: ' + original_display(parts[0]) + ' + ' + str(len(parts)-1)
     s.shop_sections, s.price_for_item, s.shop_render_states, s.purchase = shop_sections, price_for_item, shop_render_states, purchase
     s.shop_entry_display_name = lambda n: BUNDLES[n[len(PREFIX):]][0] if n.startswith(PREFIX) else original_display(n)
-    s.shop_entry_description = lambda n: ('缺失单位和专属科技的原价总和打九折；不含渐进式科技，不参与商店通用折扣。' if __import__('slay_zhcn').LANGUAGE=='zhCN' else '10% off the base total of missing units and specific technologies. Excludes progressive technologies and general shop sales.') if n.startswith(PREFIX) else original_desc(n)
+    s.shop_entry_description = lambda n: ('缺失单位和专属科技的原价总和；不含渐进式科技，不参与商店通用折扣。' if __import__('slay_zhcn').LANGUAGE=='zhCN' else 'Base total of missing units and specific technologies. Excludes progressive technologies and general shop sales.') if n.startswith(PREFIX) else original_desc(n)
     s.shop_entry_icon = lambda n: original_icon(BUNDLES[n[len(PREFIX):]][2][0]) if n.startswith(PREFIX) else original_icon(n)
 
 def award(s, ctx, names):

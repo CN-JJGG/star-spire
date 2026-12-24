@@ -15,7 +15,7 @@ def ledger(s, ctx):
 
 
 def charges(s, ctx):
-    wins = sum(not (s.node(ctx, mid) or {}).get("room_type") for mid in s.completed_mission_ids(ctx))
+    wins = 0
     from slay_overmind import has,records
     if has(s,ctx,"chaos"):
         wins+=max(0,s.victory_count(ctx)-records(s,ctx).get("chaos_initial_wins",0))
@@ -99,7 +99,8 @@ def draw(s,ctx,row,names):
     for name in names:tiers[grade(s,name)].append(name)
     picks=[]
     from slay_meta_tech import EXTRA_OPTION,active_level
-    for _ in range(min(3+active_level(s,ctx,EXTRA_OPTION),len(names))):
+    count=2 if ctx.slay_config.get("nightmare") else 3+active_level(s,ctx,EXTRA_OPTION)
+    for _ in range(min(count,len(names))):
         q=row.get("base",1)
         while q<5 and rng.randrange((6 if primal(ctx) else 24) if q==4 else 4)==0:q+=1
         # The donor steps down when the rolled tier is exhausted.
@@ -197,10 +198,16 @@ def reconcile(s,ctx):
         transaction(s,ctx,claim)
 
 
+def limit_reached(s,ctx,mid):
+    cfg=ctx.slay_config
+    limit=int(cfg.get("tech_draw_limit",2 if cfg.get("difficulty_preset")==4 else 3))
+    return sum(row.get("mid")==mid for row in rows(s,ctx).values()) >= limit
+
 def reserve(s,ctx,mid,loc,within_transaction=False):
     if not primal(ctx) and recruitment_id(ctx.slay_config) is None:return False
     key=str(loc)
     if was_reserved(s,ctx,loc):return True
+    if limit_reached(s,ctx,mid):return False
     names=pool(s,ctx,victory_location(mid,loc))
     if not names:return False
     def action():
@@ -274,6 +281,7 @@ def resolve(s,ctx,offered,choice):
                         if row["mid"] not in claimed:claimed.append(row["mid"])
                         if __import__("slay_overmind").has(s,ctx,"sequence"):
                             for index,gene in enumerate((False,True)):
+                                if limit_reached(s,ctx,row["mid"]):break
                                 bonus_loc=-2*loc-index-1
                                 ledger(s,ctx)["missions"].setdefault(str(bonus_loc),dict(loc=bonus_loc,
                                     mid=row["mid"],victory=gene,postbattle=True,base=row.get("base",1),pending_deal=True))

@@ -6,6 +6,7 @@ import { DIFFICULTIES, difficultyLabel, type CustomPreset, type DifficultyEntry,
 
 const ECONOMY = [
   ["victory_credit_reward_multiplier", "胜利军费倍率"],
+  ["tech_draw_limit", "每关科技抽取奖励上限"],
   ["starting_credits", "初始军费"],
   ["item_credit_reward", "检查点军费"],
 ] as const;
@@ -87,7 +88,11 @@ export function CustomDifficultyPanel({
       }
       const number = Number(raw);
       const quality = key.endsWith("_quality");
-      const quantity = key.startsWith("act_") || key.startsWith("minimum_");
+      const quantity = key === "tech_draw_limit" || key.startsWith("act_") || key.startsWith("minimum_");
+      if (key.startsWith("tech_price_") && (!Number.isInteger(number) || number < 1 || number > 1_000_000)) {
+        setStatus({ text: "科技价格须为 1 至 1000000 的整数。", error: true });
+        return;
+      }
       const integer = quality || quantity || key.endsWith("_credits") || key === "item_credit_reward";
       const limit = quality ? 5 : quantity ? 20 : 1_000_000;
       if (!raw.trim() || !Number.isFinite(number) || number < 0 || number > limit || (integer && !Number.isInteger(number))) {
@@ -157,6 +162,12 @@ export function CustomDifficultyPanel({
             <fieldset className="ss-setup-custom__section">
               <legend>军费</legend>
               <div className="ss-setup-custom__fields ss-setup-custom__economy">{ECONOMY.map(([key, label]) => numberField(key, label))}</div>
+            </fieldset>
+            <fieldset className="ss-setup-custom__section">
+              <legend>科技价格（军费）</legend>
+              <div className="ss-setup-custom__fields ss-setup-custom__prices">
+                {["普通", "精良", "稀有", "史诗", "传说"].map((label, i) => numberField("tech_price_" + (i + 1), label))}
+              </div>
             </fieldset>
             <fieldset className="ss-setup-custom__section">
               <legend>{expedition ? "冒险模式 · 区域因子与祝福" : "标准模式 · 因子与祝福"}</legend>

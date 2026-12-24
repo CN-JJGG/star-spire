@@ -33,7 +33,7 @@ STARTING_ARMY = {
 }
 RACIAL_DEFENSES = {'terran':('Bunker','Missile Turret'), 'zerg':('Spore Crawler','Spine Crawler'), 'protoss':('Photon Cannon',)}
 HELLBAT = 'Hellbat (Hellion Morph)'
-RAYNOR_UNITS = ('Marine','Medic','Firebat','Marauder','Vulture','Siege Tank','Viking','Banshee','Battlecruiser','Spectre','Hercules','Medivac','Widow Mine','Raven','Hellion',HELLBAT,'Goliath','Thor','Reaper','Diamondback')
+RAYNOR_UNITS = ('Marine','Medic','Firebat','Marauder','Vulture','Siege Tank','Viking','Banshee','Battlecruiser','Spectre','Hercules','Medivac','Widow Mine','Raven','Hellion','Goliath','Thor','Reaper','Diamondback')
 MENGSK_UNITS = ('Dominion Trooper','Imperial Witness','Marine','Medic','Marauder','Firebat','Hellion','Siege Tank','Goliath','Thor','Predator','Warhound','Medivac','Banshee','Wraith','Viking','Ghost','Battlecruiser','Reaper','Liberator','Diamondback','HERC')
 MENGSK_STRUCTURES = ('Planetary Fortress','Bunker','Missile Turret','Earthsplitter Ordnance','Hive Mind Emulator','Psi Disrupter')
 
@@ -105,7 +105,7 @@ def recruitment(s,c):
  counts=s._logic_owned_item_counts(c)
  cid=recruitment_id(c.slay_config)
  roster=recruit_roster(s,cid)
- units=[n for n in roster if not counts.get(n,0) and (n!=HELLBAT or counts.get('Hellion',0))]
+ units=[n for n in roster if not counts.get(n,0)]
  if units:return 'unit',units
  owned=associated(s,{n for n,count in counts.items() if count>0 and (n in roster or n in starting_defenses(COMMANDERS[cid]))})
  table=s._item_table()
@@ -171,6 +171,14 @@ def initialize(s,c):
  commander=definition(c)
  if not commander or not s.state_ready(c):return
  d=data(s,c)
+ if commander is COMMANDERS['raynor']:
+  from slay_performance import invalidate
+  bought=s.state(c).get('purchases',{})
+  if bought.get(HELLBAT,0):
+   if not s._logic_owned_item_counts(c).get('Hellion',0):bought['Hellion']=1
+   bought.pop(HELLBAT)
+   invalidate(c)
+   s._persist_state(c)
  if commander is COMMANDERS['stukov']:
   from slay_performance import invalidate
   bought=s.state(c).get('purchases',{})
@@ -417,6 +425,7 @@ def nova_reserved(s,cfg,name):
  return name in (s.NOVA_UNLOCK,s.NOVA_BOYFRIEND) or s._is_nova_campaign_item(name,s._item_table().get(name))
 
 def allowed_for_config(s,cfg,name):
+ if cfg.get('nightmare') and name==__import__('slay_meta_tech').EXTRA_OPTION:return False
  if name in ("slay_stukov_hero::level_10","slay_stukov_hero::level_70"):return False
  if name in s.RETIRED_BASIC_RESEARCH or nova_reserved(s,cfg,name):return False
  if cfg.get('game_mode') not in ('adventure','expedition') or not cfg.get('commander_mode'):return True

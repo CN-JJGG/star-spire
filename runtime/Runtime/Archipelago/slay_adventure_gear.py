@@ -173,6 +173,9 @@ def gear(s,ctx):
         s._persist_state(ctx)
         data=records(s,ctx)['gear']
     sync_tool_rewards(s,ctx,data)
+    if ctx.slay_config.get('nightmare') and len(data.get('support',()))>6:
+        del data['support'][6:]
+        s._persist_state(ctx)
     return data
 
 @module_read
@@ -216,6 +219,8 @@ def add_gear(s,ctx,name,ignore_races=False,allow_event=False,raynor_reward=False
     if not catalog_entry(name) or (not effect_parts(effect) and not mechanics(effect)) or any(e not in s.EFFECT_BANK_BITS for e in effect_parts(effect)): return False
     if prefix==POTION:
         key,capacity=consumable_storage(data,effect)
+        if key=='support' and len(data[key])>=6 and ctx.slay_config.get('nightmare'):
+            return True  # The overflow is consumed, never sent to the reserve inventory.
         if len(data[key])>=capacity:
             if not explicit_purchase and key=='support' and __import__('slay_relic_expansion').owned(s,ctx,'supply_manifest'):
                 rooms=s.state(ctx).setdefault('rooms',{})

@@ -25,8 +25,8 @@ import "./mengsk.css";
  */
 
 const HEADER = {
-  fiscal: { owner: "泰伦帝国 · 克哈中央财政与治安署", name: "帝国财政" },
-  policy: { owner: "泰伦帝国 · 奥古斯特格勒政体与立法局", name: "帝国政策" },
+  fiscal: { owner: "克哈财政署", name: "帝国财政" },
+  policy: { owner: "帝国政务院", name: "帝国政策" },
 } as const;
 
 export default function MengskScreen() {

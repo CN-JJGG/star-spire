@@ -134,6 +134,7 @@ def validate_selection(mode: object, index: object, data: object) -> dict | None
             raise InvalidFile("Data.developer_nova_campaign 须为布尔值。")
 
     limits = {key: 1_000_000 for key in CREDITS}
+    limits["tech_draw_limit"] = 20
     if mode == "expedition":
         limits.update(dict.fromkeys(ACT_COUNTS, 20))
         limits.update(dict.fromkeys(QUALITY, 5))
@@ -148,6 +149,9 @@ def validate_selection(mode: object, index: object, data: object) -> dict | None
         elif key in MULTIPLIERS:
             if type(value) not in (int, float) or not 0 <= value <= 1_000_000:
                 raise InvalidFile(f"Data.{key} 须为 0 至 1000000 的有限数值。")
+        elif key in {f"tech_price_{i}" for i in range(1,6)}:
+            if type(value) is not int or not 1 <= value <= 1_000_000:
+                raise InvalidFile(f"Data.{key} 须为 1 至 1000000 的整数。")
         elif key in limits:
             if type(value) is not int or not 0 <= value <= limits[key]:
                 raise InvalidFile(f"Data.{key} 须为 0 至 {limits[key]} 的整数。")

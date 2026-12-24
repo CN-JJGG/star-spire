@@ -297,6 +297,7 @@
     <CActorAction id="SpireExperiment_SELightingBlast" parent="GenericAttack" effectAttack="SpireExperiment_SELightningBlastDamage">
         <LaunchAttachQuery Methods="AMRandomUniform AMFilterWeaponSetA1"/>
         <LaunchAssets Sound="Archon_AttackLaunch"/>
+        <Beam value="SpireExperiment_ArchonAttackBeam2"/>
         <BeamScope value="Caster"/>
         <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeNoVizEnhance VoidRaySOpForwardLaunch"/>
         <ImpactMap index="None" Model="" Sound="Archon_AttackImpact"/>
@@ -314,6 +315,7 @@
         <On index="5" Terms="Effect.SpireExperiment_SELightningBounceDamage.Start; At Source" Send="Create"/>
         <LaunchAttachQuery Methods="AMFilterCenter"/>
         <LaunchAssets Sound="Archon_AttackLaunch"/>
+        <Beam value="SpireExperiment_ArchonAttackBeam2"/>
         <BeamScope value="Caster"/>
         <ImpactSiteOps Ops="SOpAttachHarness SOpAttachVolumeNoVizEnhance VoidRaySOpForwardLaunch"/>
         <ImpactMap index="None" Model="" Sound="Archon_AttackImpact"/>

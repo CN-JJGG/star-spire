@@ -51,7 +51,7 @@ export function CorePlate({ state, unit }: { state: PrimalFrame; unit: Unit }) {
 
       {/* 行 448-458 —— 预算进度条 + 矿物/瓦斯增量 */}
       <div className="pm-bone-bar">
-        <Meter value={capUsed} max={capMax} label="单位器官预算" />
+        <Meter value={capUsed} max={capMax} label="单位器官容量" />
         <div className="pm-bone-costs">
           <CostPill icon={MINERAL_ICON} text={"+" + unit.cost.minerals} color="var(--ck-fg)" />
           <CostPill icon={GAS_ICON} text={"+" + unit.cost.gas} color="var(--ck-ok)" />
@@ -94,7 +94,7 @@ function EffectList({ effects, recessive = false }: {
       <ul>
         {Array.from(groups, ([key, { name, text, count }]) => (
           <li key={key}>
-            <strong>{name}{count > 1 && <span title="相同效果的条目数">×{count}</span>}</strong>
+            <strong>{name}{count > 1 && <span title="叠加层数">×{count}</span>}</strong>
             <span>{text}</span>
           </li>
         ))}

@@ -10,7 +10,7 @@ import "./stukov.css";
 const PLATES = [
   { key: "terran", label: "人类宿主", per: "每种兵种：感染部队伤害 +2%" },
   { key: "zerg", label: "异虫宿主", per: "每种兵种：感染部队生命 +2%" },
-  { key: "infested", label: "感染体矩阵", per: "每种兵种：训练资源 −3%（上限 33%）" },
+  { key: "infested", label: "感染部队", per: "每种兵种：训练资源 −3%（上限 33%）" },
 ] as const;
 
 /** 环上的刻度数。只是刻度：感染体矩阵的加成在 11 种时封顶（33%），其余两块超过 12 种就画满。 */

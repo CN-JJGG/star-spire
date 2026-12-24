@@ -102,9 +102,10 @@ def owned_technology_pool(s, ctx, pool, table, owned):
     races.add((definition(ctx) or {}).get('race'))
     parents = associated(s, units)
     result = set()
-    from slay_meta_tech import ZERG_TECH, TECH
+    from slay_meta_tech import ZERG_TECH, TECH, EXTRA_OPTION
     for name in pool:
         if name in TECH:
+            if name==EXTRA_OPTION and ctx.slay_config.get("nightmare"):continue
             from slay_zerg_research import ROWS as zerg_rows
             if name in zerg_rows and zerg_rows[name]["parents"] and not parents.intersection(zerg_rows[name]["parents"]): continue
             if name in ZERG_TECH and "zerg" not in races: continue

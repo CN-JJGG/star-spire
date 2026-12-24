@@ -169,7 +169,7 @@ export function Preview({
             background: "var(--ck-surface-2)",
           }}
         >
-          3D 预览无法打开（缺口已登记）。
+          3D 预览暂时不可用。
         </span>
       }
       onReady={() => setReady(true)}

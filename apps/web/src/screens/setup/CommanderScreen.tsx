@@ -100,7 +100,7 @@ export function CommanderScreen({
   onBack,
   onProfile,
   onMode,
-  onDifficulty,
+  nightmare, onNightmare, onDifficulty,
   onStart,
   children,
 }: {
@@ -126,6 +126,8 @@ export function CommanderScreen({
   onBack: () => void;
   onProfile: () => void;
   onMode: () => void;
+  nightmare?: boolean;
+  onNightmare?: () => void;
   onDifficulty: () => void;
   onStart: () => void;
   /** 页内浮窗（模式 / 难度 / 玩家资料）。 */
@@ -320,16 +322,32 @@ export function CommanderScreen({
             </div>
           )}
 
-          <div className="ss-setup__actions">
-            <HudButton tone="hero" sub="Start" arrow disabled={!canStart || busy} onClick={onStart}>
+          <div className="ss-setup__actions" data-nightmare-available={!!onNightmare}>
+            <HudButton tone="hero" arrow disabled={!canStart || busy} onClick={onStart}>
               {comingSoon ? "暂未开放" : preview ? "未解锁" : "开始游戏"}
             </HudButton>
-            <HudButton tone="action" sub="模式" arrow disabled={busy} onClick={onMode}>
+            <HudButton tone="action" arrow disabled={busy} onClick={onMode}>
               {modeLabel}
             </HudButton>
-            <HudButton tone="action" sub="难度" arrow disabled={busy} onClick={onDifficulty}>
+            <HudButton tone="action" sub={nightmare ? "锁定" : difficultyLabel.length > 2 ? undefined : "难度"} arrow={!nightmare} disabled={busy || nightmare} onClick={onDifficulty}>
               {difficultyLabel}
             </HudButton>
+            {onNightmare && <HudTooltip content={
+              <HudDossier name="七咒之梦魇" meta="锁定残酷" detail={[
+                "1. 支援品最多保留 6 件，满额后再获得的支援品将直接作废。",
+                "2. 关卡胜利军费锁定为 80%。",
+                "3. 帝国领域敌军攻击、护甲、生命与护盾提高 10%；进入后续星区后敌军固定 5 攻 5 防，护甲、生命与护盾提高 20%。",
+                "4. 自边缘星区起，己方受到的伤害提高 50%。",
+                "5. 科技奖励固定为二选一，且不会出现增加选项数的科技。",
+                "6. 自边缘星区起，高危关卡有 30% 概率附带首领因子；首领关固定 2 个，虚空终章固定 3 个。",
+                "7. 边缘星区的高危与首领关将提前承受星灵领域强度的虚空诅咒。",
+              ].join("\n")} />
+            }>
+              <HudButton tone={nightmare ? "danger" : "action"} sub={nightmare ? "已启用" : "未启用"}
+                aria-label="七咒之梦魇" aria-pressed={!!nightmare} disabled={busy} onClick={onNightmare}>
+                七咒之梦魇
+              </HudButton>
+            </HudTooltip>}
           </div>
         </div>
 

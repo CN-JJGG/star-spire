@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-__version__ = "0.1.0"
+from . import __version__
 SERVER_ROOT = Path(__file__).resolve().parent.parent          # star-spire/server
 REPO_ROOT = SERVER_ROOT.parent                                # star-spire
 

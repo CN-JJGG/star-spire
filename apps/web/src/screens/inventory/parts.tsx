@@ -9,8 +9,8 @@ import type { CSSProperties } from "react";
 const vars = (values: Record<string, string | number | undefined>): CSSProperties => values as CSSProperties;
 
 /**
- * Bag.cs:61-78 —— AppendUnitInlines：说明最后一行以「定位：」开头就按三段排版
- * （简介 / 台词 / 定位），卡片用 compact 形态省掉台词。
+ * Bag.cs:61-78 —— AppendUnitInlines：含「定位：」行时按结构排版
+ * （简介 / 可选语录 / 定位 / 可选附加说明），卡片用 compact 形态省掉语录与附加行。
  */
 export function UnitDetail({
   detail,
@@ -24,29 +24,39 @@ export function UnitDetail({
   lineHeight?: number | string;
 }) {
   if (!detail) return null;
-  const lines = detail.split("\n");
-  const structured = lines.length >= 3 && (lines.at(-1) ?? "").startsWith("定位：");
+  const lines = detail.split("\n").map((line) => line.trim()).filter(Boolean);
+  const roleIndex = lines.findIndex((line) => line.startsWith("定位："));
   const small = Math.max(13, size - 1); // Bag.cs:73-77
-  if (!structured) {
+  if (roleIndex <= 0) {
     return (
       <span style={{ display: "block", whiteSpace: "pre-wrap", fontSize: size, lineHeight, color: "var(--ck-fg)" }}>
         {detail}
       </span>
     );
   }
-  const role = (lines.at(-1) ?? "").slice("定位：".length);
+  const head = lines.slice(0, roleIndex);
+  const quote = head.length >= 2 && head.at(-1)?.startsWith("“") ? head.at(-1) : undefined;
+  const intro = (quote ? head.slice(0, -1) : head).join("\n");
+  const role = lines[roleIndex].slice("定位：".length).trim();
+  const extra = lines.slice(roleIndex + 1).join("\n");
   return (
     <span style={{ display: "block", whiteSpace: "pre-wrap", lineHeight }}>
-      <span style={{ fontSize: size, color: "var(--ck-fg)" }}>{lines[0]}</span>
-      {!compact && (
+      <span style={{ fontSize: size, color: "var(--ck-fg)" }}>{intro}</span>
+      {!compact && quote && (
         <>
           <br />
-          <span style={vars({ fontSize: small, fontStyle: "italic", color: "var(--ck-gold)" })}>{lines.slice(1, -1).join("\n")}</span>
+          <span style={vars({ fontSize: small, fontStyle: "italic", color: "var(--ck-gold)" })}>{quote}</span>
         </>
       )}
       <br />
       <span style={vars({ fontSize: small, fontWeight: 600, color: "var(--ck-accent)" })}>定位：</span>
       <span style={vars({ fontSize: small, fontWeight: 600, color: "var(--ck-fg)" })}>{role}</span>
+      {!compact && extra && (
+        <>
+          <br />
+          <span style={vars({ fontSize: small, color: "var(--ck-muted, var(--ck-fg))" })}>{extra}</span>
+        </>
+      )}
     </span>
   );
 }

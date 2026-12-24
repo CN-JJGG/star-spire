@@ -137,6 +137,7 @@ void APRG_SH_SyncBiomass(unit u) {
     int count;
     int capacity;
     string ability;
+    string harvest;
     if (u == null || !UnitIsAlive(u) || g_aprgSHBiomassUpdating) { return; }
     ability = APRG_SH_BiomassAbility(u);
     if (ability == "" || !UnitAbilityExists(u, ability)) { return; }
@@ -150,6 +151,10 @@ void APRG_SH_SyncBiomass(unit u) {
     if (count > capacity) {
         UnitBehaviorRemove(u, "AP_SH_Biomass", count - capacity);
         count = capacity;
+    }
+    harvest = APRG_SH_HarvestAbility(APRG_SH_BiomassHost(UnitGetType(u)));
+    if (capacity > 0 && harvest != "" && UnitAbilityExists(u, harvest)) {
+        UnitAbilityEnable(u, harvest, count < capacity);
     }
     UnitCreateEffectUnit(u, "AP_SH_RemoveAllBiomassMagazine", u);
     UnitMagazineArm(u, AbilityCommand(ability, 0), count);
@@ -1008,6 +1013,8 @@ void APRG_SH_Init() {
     g_aprgSHHeroReviveDue = TriggerCreate("APRG_SH_HeroReviveDue_Func");
     g_aprgSHBiomass = TriggerCreate("APRG_SH_Biomass_Func");
     TriggerAddEventUnitBehaviorChange(g_aprgSHBiomass, null, "AP_SH_Biomass", c_unitBehaviorChangeIncrease);
+    TriggerAddEventUnitBehaviorChange(g_aprgSHBiomass, null, "AP_SH_Biomass", c_unitBehaviorChangeDecrease);
+    TriggerAddEventUnitBehaviorChange(g_aprgSHBiomass, null, "AP_SH_Biomass", c_unitBehaviorChangeDestroy);
     g_aprgSHRally = TriggerCreate("APRG_SH_Rally_Func");
     TriggerAddEventPlayerEffectUsed(g_aprgSHRally, c_playerAny, "AP_SH_InfestedBeaconCP");
     g_aprgSHPromotion = TriggerCreate("APRG_SH_Promotion_Func");

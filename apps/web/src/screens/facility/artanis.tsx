@@ -12,7 +12,7 @@ import type { ArtanisProps } from "./types";
  */
 
 /** Facility.cs:544 —— 四议席的加成说明（顺序即 factions 顺序） */
-const EFFECTS = ["部队生命", "攻击速度", "护甲与护盾护甲", "部队伤害"];
+const EFFECTS = ["生命与护盾", "攻击速度", "护甲与护盾护甲", "部队伤害"];
 /** Facility.cs:542 —— 蓝 / 绿 / 金 / 红四席色，落在 --ck-* 令牌上（屏里不写颜色字面量） */
 const SEAT_VARS = ["var(--ck-accent)", "var(--ck-ok)", "var(--ck-gold)", "var(--ck-danger)"];
 
@@ -192,7 +192,7 @@ function ChartStage({ frame, hover, onHover }: StageProps): ReactElement {
   const total = factions.reduce((sum, faction) => sum + faction.count, 0);
   return (
     <>
-      <svg className="an-holo" viewBox="0 0 1000 470" role="img" aria-label="达拉姆议席：四席的水晶星座与点亮席位">
+      <svg className="an-holo" viewBox="0 0 1000 470" role="img" aria-label="达拉姆议席：四大派系兵种加成">
         <defs>
           <radialGradient id="an-core-glow">
             <stop offset="0" style={{ stopColor: "var(--ck-accent)", stopOpacity: 0.5 }} />
@@ -225,7 +225,7 @@ function Chamber({ frame, hover, onHover }: StageProps): ReactElement {
         <div className="an-chamber-head">
           <AssetImage path="assets/commanders/race_protoss.png" width={40} height={43} fit="contain" className="an-emblem" />
           <span className="an-chamber-title">达拉姆议席</span>
-          <span className="an-chamber-sub">亚顿之矛战略共识</span>
+          <span className="an-chamber-sub">团结之力</span>
           <span className="an-chamber-chip">
             <Chip tone="accent">{"议席合计 " + total}</Chip>
           </span>
@@ -250,7 +250,7 @@ export function ArtanisFacility({ frame, running, send }: ArtanisProps) {
         <Plate tone="raised" className="an-archive">
           <div className="an-archive-head">
             <div>
-              <div className="an-archive-title">亚顿之矛科技研发所</div>
+              <div className="an-archive-title">亚顿之矛研发</div>
               <div className="an-archive-sub">每场战斗胜利后更新</div>
             </div>
             <span className="an-archive-chip">

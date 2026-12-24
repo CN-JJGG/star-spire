@@ -443,7 +443,7 @@ function InventorySection({
           <span>{room != null ? (replacing ? "替换可用 " : "可用容量 ") + room : full ? "已满，可替换" : "可注入"}　{list.length} 项</span>
         </div>
         <div className="pm-search">
-          <input type="search" aria-label="检索模块" placeholder="搜索名称或效果" value={query}
+          <input type="search" aria-label="检索器官或基因" placeholder="搜索名称或效果" value={query}
             onChange={e => setQuery(e.currentTarget.value)} onKeyDown={e => {
               if (e.key === "Escape" && query) { e.stopPropagation(); setQuery(""); }
             }} />
@@ -455,9 +455,9 @@ function InventorySection({
       <div key={tab + cards} className={tab === "organ" && list.length ? cards ? "pm-items pm-organ-cards" : "pm-items" : "pm-card-list"}>
       {list.length === 0 ? (
         <span className="pm-hint">
-          {query.trim() ? "没有匹配的模块，请更换关键词。" : filters && context?.startsWith("分类 0/") ? "请选择器官类别。" : choices.length === 0
-            ? "背包中暂无与此位置兼容的模块。"
-            : "当前有库存的兼容模块为空，可点击右上角切换“全部”。"}
+          {query.trim() ? "没有匹配项，请更换关键词。" : filters && context?.startsWith("分类 0/") ? "请选择器官类别。" : choices.length === 0
+            ? "背包中暂无可装配于此位置的条目。"
+            : "当前有库存的可装配条目为空，可点击右上角切换“全部”。"}
         </span>
       ) : (
         list.map((mid) => {

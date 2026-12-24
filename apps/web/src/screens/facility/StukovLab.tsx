@@ -105,7 +105,7 @@ function Ascension({ hero, running, onAction }: Pick<Props, "running" | "onActio
       </Plate>
       {active && (
         <Stack className="sk-ascension-options">
-          <SectionHeader title="飞升抉择" right={active.available ? "选择后增加 5 点突变容量" :
+          <SectionHeader title="飞升方向" right={active.available ? "选择后增加 5 点突变容量" :
             active.options.some((option) => option.selected) ? "已选择" : `${active.level} 级解锁`} />
           <Tabs className="sk-lab-filter" ariaLabel="飞升等级" value={String(active.level)} onChange={setSelectedLevel} items={ascensions.map((stage) => ({
             key: String(stage.level),
@@ -218,7 +218,7 @@ export function StukovLab({ frame, running, pending, onAction }: Props) {
         </div>
         <div className="sk-lab-hud-body">
           <SectionHeader
-            title="实验室摘要"
+            title="实验室概览"
             sub="原始样本 · 突变容量"
             right={running ? "本关配置已锁定" : pending ? <span role="status">正在保存…</span> : undefined}
           />

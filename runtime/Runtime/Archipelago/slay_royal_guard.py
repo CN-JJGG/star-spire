@@ -105,7 +105,7 @@ def install(s):
     old_price = s._price_for_item_before_track_discount
     def price(name, ctx=None):
         if name not in rows: return old_price(name, ctx)
-        base = 300 if name in units else (50, 100, 150, 200, 250)[rows[name]['quality'] - 1]
+        base = 300 if name in units else __import__('slay_balance').tech_prices(ctx)[rows[name]['quality'] - 1]
         return s._same_shop_50_percent_price(base, s._shop_cycle_purchase_count(ctx, name)) if ctx is not None and rows[name]['max_level'] > 1 else base
     s._price_for_item_before_track_discount = price
 

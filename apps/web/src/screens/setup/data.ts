@@ -1,4 +1,5 @@
 import commandersJson from "../../data/commanders.json";
+import runNamesJson from "../../data/run-names.json";
 import presetsJson from "./presets.json";
 
 /**
@@ -29,20 +30,67 @@ export interface Preset {
   blessing_frequency: number;
   victory_credit_reward_multiplier: number;
   starting_credits: number;
+  tech_draw_limit: number;
+  tech_price_1: number;
+  tech_price_2: number;
+  tech_price_3: number;
+  tech_price_4: number;
+  tech_price_5: number;
   item_credit_reward: number;
 }
 
 /**
- * CommanderLobby.cs:390 「随机命名」→ JourneySetup.cs:46 SetupQuery("--name") → slay_run_names.random_name()。
- * shortcut: 生成器那条 --name 通道没有对应的 HTTP 端点，先在本机表里挑；端点上线后换成请求
- * （真源 _素材库/Runtime/Archipelago/slay_run_names.json 的 zhCN 池）。
+ * 存档随机命名（与 runtime/Runtime/Archipelago/slay_run_names.json 同源）。
+ * 结合精选整名与「战区×行动 / 流派×后缀 / 阵营×战役」多组组合池，支持数百种不重样存档名。
  */
-export const RANDOM_NAMES = [
-  "休伯利安的余烬", "刀锋上的黎明", "虚空回响", "帝国铁潮", "菌毯之下", "达尔姆的誓约",
-  "黑暗中的信标", "星海残响", "破碎的王座", "深空猎场", "最后的轨道", "群星的裂隙",
-];
+interface RunNameCombo {
+  prefix: readonly string[];
+  suffix: readonly string[];
+}
 
-export const randomJourneyName = () => RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+interface RunNamesCatalog {
+  zhCN: readonly string[];
+  zhCN_combos?: readonly RunNameCombo[];
+}
+
+const RUN_NAMES = runNamesJson as RunNamesCatalog;
+export const RANDOM_NAMES: readonly string[] = RUN_NAMES.zhCN;
+
+function pickRunNameOnce(): string {
+  const fixed = RUN_NAMES.zhCN.filter(Boolean);
+  const combos = (RUN_NAMES.zhCN_combos ?? []).filter((g) => g.prefix.length > 0 && g.suffix.length > 0);
+  const buckets: Array<{ weight: number; pick: () => string }> = [];
+  if (fixed.length > 0) {
+    buckets.push({
+      weight: Math.max(1, fixed.length * 2),
+      pick: () => fixed[Math.floor(Math.random() * fixed.length)],
+    });
+  }
+  for (const group of combos) {
+    buckets.push({
+      weight: Math.max(1, group.prefix.length + group.suffix.length),
+      pick: () =>
+        `${group.prefix[Math.floor(Math.random() * group.prefix.length)]}${group.suffix[Math.floor(Math.random() * group.suffix.length)]}`,
+    });
+  }
+  if (buckets.length === 0) return "星际尖塔之旅";
+  const total = buckets.reduce((sum, item) => sum + item.weight, 0);
+  let roll = Math.random() * total;
+  for (const bucket of buckets) {
+    if (roll < bucket.weight) return bucket.pick();
+    roll -= bucket.weight;
+  }
+  return fixed[0] ?? "星际尖塔之旅";
+}
+
+export const randomJourneyName = (previous?: string) => {
+  const prev = previous?.trim();
+  for (let i = 0; i < 6; i += 1) {
+    const candidate = pickRunNameOnce();
+    if (!prev || candidate !== prev) return candidate;
+  }
+  return pickRunNameOnce();
+};
 
 /** Landing.cs:35 —— 选角页的固定排位。 */
 const ORDER = ["raynor", "kerrigan", "artanis", "mengsk", "stukov", "dehaka", "abathur"];
@@ -112,21 +160,21 @@ export const MODES = [
   {
     id: "expedition",
     name: "冒险模式",
-    detail: "加入了事件系统！从帝国领地开始，闯过战争迷雾，进入黑暗的虚空，并在最后击败堕落的萨尔那加——埃蒙",
+    detail: "包含随机事件！从帝国边境启程，穿过战争迷雾踏入虚空，最终击败堕落的萨尔纳加——埃蒙。",
     art: "ui_screen_mainmenunovalow.jpg",
     available: true,
   },
   {
     id: "adventure",
     name: "标准模式",
-    detail: "在没有事件的情况下，单纯的一路战斗下去！直到最后的终点。",
+    detail: "不含随机事件，一路正面迎战各路敌军，直抵最终决战。",
     art: "ui_screens_mainmenuvoidlow.jpg",
     available: true,
   },
   {
     id: "endless",
     name: "无尽模式",
-    detail: "持续推进你的构筑",
+    detail: "不断挑战更高层数，检验你的部队成型极限。",
     art: "mainmenuswarmlow.jpg",
     available: false,
   },
@@ -139,38 +187,38 @@ export const LAYER_COUNT = 30;
 export const BIO: Record<string, [string, string, string]> = {
   raynor: [
     "游骑兵指挥官",
-    "雷诺率领游骑兵与佣兵并肩作战，以休伯利安号支援前线。",
-    "•  以步兵和重型机械协同推进。\n•  派出精锐佣兵补强火力。\n•  使用呼叫器让休伯利安号跃迁至战场。",
+    "吉姆·雷诺领着游骑兵和各路雇佣兵四处救急，打不过的时候，就把休伯利安号直接折跃到敌人头顶。",
+    "•  在乔伊雷酒吧接取悬赏并雇佣精锐佣兵，用战利品滚起军费。\n•  以生化步兵与机械化重炮稳扎稳打，应对各类正面战局。\n•  每 5 场战斗获赠休伯利安呼叫器，召唤可亲自操控的旗舰支援战场。",
   ],
   kerrigan: [
     "刀锋女王",
-    "凯瑞甘亲率虫群冲锋，将母巢的进化力量带到前线。",
-    "•  操控凯瑞甘，以灵能和利爪突破敌阵。\n•  在进化腔分配属性点，强化英雄技能。\n•  新加入的生物兵种可带来专属科技。",
+    "凯瑞甘从不躲在后方发号施令。她亲自冲进敌阵撕开缺口，身后则是随战局不断进化的虫群。",
+    "•  操控凯瑞甘亲自作战，随胜利升级并在进化腔自由分配英雄属性。\n•  每获得新的生物兵种，随机解锁该单位的一项专属科技。\n•  解锁异虫佣兵权限，与高机动虫群配合快速清扫战场。",
   ],
   artanis: [
     "达拉姆大主教",
-    "阿塔尼斯统率来自四大派系的星灵部队，在亚顿之矛的掩护下作战。",
-    "•  汇集四大派系，以团结之力强化全军。\n•  在光影议会研究亚顿之矛。\n•  通过顶部面板从轨道支援地面部队。",
+    "阿塔尼斯将艾尔、奈拉齐姆、塔达林与净化者收归同一面旗帜，在亚顿之矛的轨道掩护下步步推进。",
+    "•  收集四大派系兵种叠加「团结之力」，为全军提供生命、护盾、攻速、伤害与护甲。\n•  在光影议会解锁并强化亚顿之矛的各项轨道技能。\n•  通过顶部面板释放轨道轰炸、护盾与折跃增援，稳住每场正面交战。",
   ],
   mengsk: [
     "泰伦帝国元首",
-    "蒙斯克坐镇铁巢指挥所，以帝国冲锋队和皇家卫队征战。",
-    "•  为冲锋队配发重武器，以皇家卫队突破防线。\n•  消耗天命皇权呼叫战场支援。\n•  颁布政策、分配预算，平衡军费与稳定度。",
+    "阿克图尔斯·蒙斯克坐镇铁巢指挥所，一手抓帝国冲锋队与皇家卫队，一手靠法令与国库调度整场战役。",
+    "•  开局拥有可成长的铁巢指挥所，冲锋队可随时换装，皇家卫队随战斗晋升军衔。\n•  在帝国指挥所颁布政策、调节军费预算与稳定度，统筹后勤与前线。\n•  积攒天命皇权，通过顶部面板呼叫核弹灭绝与污染打击等帝国支援。",
   ],
   abathur: [
     "虫群进化大师",
-    "阿巴瑟能用同一种躯体培育出截然不同的虫群。为破坏者装上棘角与侧鳃，就能激活高压酸炮。",
-    "•  在星图打开生物编辑器，按躯体节点装配。\n•  在商店购买新组件，用催化剂强化旧组件。\n•  保存方案，在主基地选择「实验体孵化」。",
+    "躯体只是载体，组件决定用途。阿巴瑟将 14 种异虫躯体拆解重组，按战场需求量身拼出全新的实验体。",
+    "•  在星图打开生物编辑器，按节点与生物质上限为每种躯体自由装配组件。\n•  特定组件组合会激活隐藏能力，商店购入新组件并用催化剂同步强化全部方案。\n•  单次旅程最多保存 12 套配装方案，局内从主基地直接选择「实验体孵化」。",
   ],
   stukov: [
-    "被感染的将领",
-    "斯托科夫把人类军工与异虫母巢结合，让感染大军沿着菌毯推进。",
-    "•  从基地向外铺展无尽菌毯。\n•  搭配人类、异虫和感染兵种，强化彼此。\n•  在感染培养处培育感染部队。",
+    "被感染的元帅",
+    "阿列克谢·斯托科夫将人类军工焊进异虫菌毯，让源源不断的感染部队和改造机械一起碾平防线。",
+    "•  所有主基地自带无尽菌毯并可孵化感染 SCV，把前线一路铺进敌军阵地。\n•  同时收编人类、异虫与感染兵种，彼此叠加伤害、生命加成并降低训练费用。\n•  在感染培养处解锁感染部队与嫁接变异，将常规单位转化为高阶感染兵器。",
   ],
   dehaka: [
     "原始族群首领",
-    "德哈卡率领原始族群狩猎强敌，从猎物身上汲取精华。",
-    "•  操控德哈卡吞食猎物，收集精华成长。\n•  召唤巢穴首领支援战斗。\n•  装配器官、调整基因，改变原始部队的能力。",
+    "在泽鲁斯，唯有吞噬强者才能活下来。德哈卡带着原始族群狩猎精华，每一仗都在改写自己的血肉。",
+    "•  操控德哈卡吞噬敌军汲取精华升级，并在原始进化腔自由装配器官与显隐性基因。\n•  在商店直接购入各级原始单位，并通过原始决斗激活隐性基因。\n•  召唤格里维格、穆尔瓦、达克伦三大原始首领，强行撕开敌方防线。",
   ],
 };
 

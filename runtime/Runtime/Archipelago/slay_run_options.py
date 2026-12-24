@@ -15,11 +15,11 @@ def validate_new_commander(commander):
 
 
 PRESETS=(
-    ('Casual','休闲','easy',.65,1.50,1.00,800,75),
-    ('Easy','简单','medium',.85,1.25,1.00,800,60),
-    ('Standard','标准','hard',1.00,1.00,1.00,800,50),
-    ('Hard','困难','brutal',1.00,1.00,1.00,800,50),
-    ('Brutal','残酷','brutal',1.40,.80,1.00,800,40),
+    ('Casual','休闲','easy',.65,1.50,1.00,650,75),
+    ('Easy','简单','medium',.85,1.25,1.00,600,60),
+    ('Standard','标准','hard',1.00,1.00,1.00,500,50),
+    ('Hard','困难','brutal',1.00,1.00,1.00,450,50),
+    ('Brutal','残酷','brutal',1.40,.80,1.00,400,40),
 )
 
 def standard_max_layers(races):
@@ -493,13 +493,19 @@ def install_shop_rules(s):
     def scaled_base(name,ctx,**kwargs):
         if name.startswith('bundle:'):
             from slay_features import missing_parts
-            total=sum(native_price(part,None,**kwargs)*shop_price_percent(ctx,part)/100 for part in missing_parts(s,ctx,name[len('bundle:'):]))
-            return max(1,round(total*.90))
-        return max(1,(int(native_price(name,None,**kwargs))*shop_price_percent(ctx,name)+50)//100)
+            total=sum(price(part,ctx,**kwargs) for part in missing_parts(s,ctx,name[len('bundle:'):]))
+            return max(1,round(total))
+        return price(name,ctx,**kwargs)
     s.slay_scaled_base_price=scaled_base
     def price(name,ctx=None,**kwargs):
         kwargs["sale_items_override"] = ()
-        value=native_price(name,ctx,**kwargs)
+        from slay_balance import technology_price
+        from slay_meta_tech import TECH
+        if (name in TECH or name in s.MERCENARY_CUSTOM_UPGRADE_ITEMS or
+                s.shop_category_for_item(name).endswith("Upgrades")):
+            value=technology_price(s,name,ctx)
+        else:
+            value=native_price(name,ctx,**kwargs)
         if ctx is None or not s.enabled(ctx):return value
         if name.startswith('bundle:'):return scaled_base(name,ctx,**kwargs)
         return max(1,(int(value)*shop_price_percent(ctx,name)+50)//100)
@@ -562,6 +568,7 @@ def open_extra_supply(manager):
 def disabled_items(s,ctx):
     values=[item for item in s.state(ctx).get('rooms',{}).get('disabled_items',[]) if not item.startswith('relic::')]
     from slay_commanders import definition,forbidden_items
+    if ctx.slay_config.get('nightmare'):values.append(__import__('slay_meta_tech').EXTRA_OPTION)
     if definition(ctx):
         from slay_commanders import mercenary_contracts
         contracts = set(mercenary_contracts(s))

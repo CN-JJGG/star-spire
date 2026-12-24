@@ -83,7 +83,7 @@ WILD_DONOR_HOSTS = {"camp_mitoscarab": "mitoscarab", "camp_scantipede": "scantip
 WILD_DONORS = frozenset(WILD_DONOR_HOSTS.values())
 HOST_NAMES = {"marine": "被感染的陆战队员", "tank": "被感染的攻城坦克", "camp": "野生营地"}
 GRAFT_COPY = {
-    "marine_zealot": ("狂热者嫁接", "获得护盾和潜地。强化兴奋剂提高战斗能力。"),
+    "marine_zealot": ("狂热者嫁接", "获得护盾和潜地。强化剂提高战斗能力。"),
     "tank_immortal": ("不朽者嫁接", "移动时可触发应急护盾。架设后获得刚毅护盾。"),
     "tank_swarm_host": ("虫群宿主嫁接", "架设炮弹命中时孵化 3 只限时蝗虫。"),
     "karak_adept": ("使徒嫁接", "解锁野生营地和卡拉兽。卡拉兽能跃向敌人并产生限时幻影。"),
@@ -147,7 +147,7 @@ SAMPLE_ICONS = {
     **{sample: icon for sample, (_, _, icon) in LEGACY_EXTRA_SAMPLES.items()},
 }
 PLAGUES = {
-    "disease": ("1", "疾病瘟疫", "感染部队的普攻削弱敌方伤害，适合压制高输出部队。",
+    "disease": ("1", "疾病瘟疫", "感染部队的普通攻击可削弱目标伤害。",
                 "btn-ability-protoss-disintegration.png"),
     "frenzy": ("2", "狂乱瘟疫", "感染部队提高攻速和移速，远程射程减少1。",
                "btn-upgrade-zerg-swarmfrenzy.png"),
@@ -204,10 +204,10 @@ FOURTH_ASCENSION = {
                             "btn-upgrade-zerg-enduringcorruption.png"),
 }
 ASCENSION_TIERS = (
-    ("first_ascension", 30, "首阶飞升抉择", FIRST_ASCENSION),
-    ("second_ascension", 60, "二阶飞升抉择", SECOND_ASCENSION),
-    ("third_ascension", 90, "三阶飞升抉择", THIRD_ASCENSION),
-    ("fourth_ascension", 120, "四阶飞升抉择", FOURTH_ASCENSION),
+    ("first_ascension", 30, "一阶飞升", FIRST_ASCENSION),
+    ("second_ascension", 60, "二阶飞升", SECOND_ASCENSION),
+    ("third_ascension", 90, "三阶飞升", THIRD_ASCENSION),
+    ("fourth_ascension", 120, "四阶飞升", FOURTH_ASCENSION),
 )
 
 

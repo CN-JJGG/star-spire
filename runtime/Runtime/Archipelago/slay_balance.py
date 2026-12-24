@@ -25,9 +25,7 @@ def innate():
     return dict(_innate_items())
 
 def innate_for(ctx):
-    from slay_commanders import raynor, HELLBAT
     values = innate()
-    if raynor(getattr(ctx,'slay_config',{})):values.pop(HELLBAT,None)
     if getattr(ctx, 'slay_config', {}).get('commander_id') == 'mengsk':
         from slay_features import BUNDLES
         values.update(dict.fromkeys(BUNDLES['trooper'][2], 1))
@@ -72,18 +70,32 @@ def unit(s,name):
     data=s._item_table().get(name)
     return name in s.PROTOSS_MERCENARY_ITEMS or (data is not None and (s._is_unit_or_morph_unlock_type(data.type.display_name) or s._is_mercenary_unit(name,data)))
 
-def base_price(s,name):
+TECH_PRICES=(100,150,250,300,400)
+
+BRUTAL_TECH_PRICES=(150,250,350,450,600)
+TECH_PRICE_KEYS=tuple(f"tech_price_{i}" for i in range(1,6))
+
+def tech_prices(ctx):
+    cfg=getattr(ctx,"slay_config",None) or {}
+    defaults=BRUTAL_TECH_PRICES if cfg.get("difficulty_preset")==4 else TECH_PRICES
+    return tuple(cfg.get(key,default) for key,default in zip(TECH_PRICE_KEYS,defaults))
+
+def technology_price(s,name,ctx=None):
+    from slay_item_quality import grade
+    return tech_prices(ctx)[grade(s,name)-1]
+
+def base_price(s,name,ctx=None):
     q=max(1,min(5,quality(name)));data=s._item_table().get(name)
     if name in s.DEFENSIVE_STRUCTURE_ITEMS or name in s.DETECTOR_ITEMS:return 150
     if unit(s,name):return 300 if advanced(s,name) else 150
     if name in (s.KERRIGAN_UNLOCK,s.SPEAR_UNLOCK):return (175,225,325,500,850)[q-1]
     if name==s.NOVA_UNLOCK:return (75,125,225,400,750)[q-1]
-    if s.shop_category_for_item(name) in ('Kerrigan','Spear of Adun'):return (150,200,250,300,350)[q-1]
+    if s.shop_category_for_item(name) in ('Kerrigan','Spear of Adun'):return tech_prices(ctx)[q-1]
     if name in (*s.KERRIGAN_CUSTOM_ITEMS,*s.SPEAR_CUSTOM_ITEMS,s.NOVA_BOYFRIEND) or data and (s._is_kerrigan_item(name,data) or s._is_spear_item(name,data) or s._is_nova_campaign_item(name,data)):
-        return (50,100,150,200,250)[q-1]
+        return tech_prices(ctx)[q-1]
     if name in (s.TERRAN_CONTRACTS,s.ZERG_CONTRACTS,s.PROTOSS_CONTRACTS,*s.MERCENARY_CUSTOM_UPGRADE_ITEMS,*s.MERCENARY_GENERAL_UPGRADE_ITEMS) or s._is_unit_specific_upgrade(name):
-        return (50,100,150,200,250)[q-1]
-    if s.shop_category_for_item(name) in ('Terran Upgrades','Zerg Upgrades','Protoss Upgrades','General Upgrades'):return (50,100,150,200,250)[q-1]
+        return tech_prices(ctx)[q-1]
+    if s.shop_category_for_item(name) in ('Terran Upgrades','Zerg Upgrades','Protoss Upgrades','General Upgrades'):return tech_prices(ctx)[q-1]
     return None
 
 ASSOCIATIONS={
@@ -163,7 +175,7 @@ def install(s):
     s.shop_entry_description=description
     old_price=s._price_for_item_before_track_discount
     def price(n,c=None):
-        value=base_price(s,n)
+        value=base_price(s,n,c)
         return old_price(n,c) if value is None else value
     s._price_for_item_before_track_discount=price
     old_counts=s._logic_owned_item_counts

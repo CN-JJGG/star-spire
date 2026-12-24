@@ -292,12 +292,16 @@ def pending(s,ctx):
     from slay_reward_roster import roster
     rows=records(s,ctx).get('initial_relics',{}).get('pending',[])
     if not rows:return rows
-    allowed=roster(s,ctx)
-    if allowed is None:return rows
+    base_roster=roster(s,ctx)
+    if base_roster is None:return rows
     changed=False
     for row in list(rows):
         key=row['relic']
         if key not in (PREFIX+'heavy_tablet',PREFIX+'scroll_case','vajra','smooth_stone'):continue
+        allowed=base_roster
+        if key in ('vajra','smooth_stone'):
+            from slay_relic_expansion import gift_structures
+            allowed=allowed-gift_structures(s)
         if all(n in allowed for group in row['options'] for n in group):continue
         rng=rng_for(s,ctx,'pending-roster:'+key)
         groups=[]

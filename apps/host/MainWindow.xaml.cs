@@ -352,7 +352,7 @@ public partial class MainWindow : Window
 
     private static string ProfileFolder()
     {
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StarSpire", "WebView2");
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StarSpire", "2.1", "WebView2");
         Directory.CreateDirectory(folder);
         return folder;
     }

@@ -30,7 +30,7 @@ BOSS_TABLE = (
 
 PENALTIES = {1: 50, 2: 90, 3: 140, 4: 200, 5: 280}
 CANCEL_FEES = {1: 80, 2: 150, 3: 240, 4: 350, 5: 500}
-CREDIT_REWARDS = {1: 150, 2: 260, 3: 400, 4: 600, 5: 850}
+CREDIT_REWARDS = {1: 150, 2: 260, 3: 400, 4: 500, 5: 650}
 REFRESH_COST = 100
 
 KIND_CODES = {
@@ -65,10 +65,10 @@ def max_active(s, ctx):
 
 def _tier_weights(wins):
     if wins <= 3:
-        return [(1, 35), (2, 35), (3, 20), (4, 8), (5, 2)]
+        return [(1, 37), (2, 37), (3, 20), (4, 5), (5, 1)]
     if wins <= 8:
-        return [(1, 15), (2, 25), (3, 30), (4, 20), (5, 10)]
-    return [(1, 5), (2, 15), (3, 25), (4, 30), (5, 25)]
+        return [(1, 18), (2, 31), (3, 33), (4, 13), (5, 5)]
+    return [(1, 10), (2, 23), (3, 35), (4, 22), (5, 10)]
 
 
 def _pick_tier(rng, wins):
@@ -97,7 +97,7 @@ def _build_reward(s, ctx, rng, tier):
         rtype = rng.choice(["credits", "hyperion", "relic", "merc_perm"])
 
     if rtype == "hyperion":
-        return {"kind": "hyperion", "label": "休伯利安呼叫器 + 250 军费", "credits": 250}
+        return {"kind": "hyperion", "label": "休伯利安呼叫器 + 150 军费", "credits": 150}
     if rtype == "support":
         return {"kind": "support", "label": "随机支援消耗品 + 80 军费", "credits": 80}
     if rtype == "unit":

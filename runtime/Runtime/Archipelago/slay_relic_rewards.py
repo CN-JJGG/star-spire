@@ -65,7 +65,7 @@ def cache_credits(s,ctx,mid):
         __import__('slay_expedition').enter_cache(ctx,mid);return
     entered=rooms.setdefault('relic_cache_credits',[])
     if key not in entered:
-        entered.append(key);rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+500;s._persist_state(ctx)
+        entered.append(key);rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+__import__('slay_expedition').cache_amount(s.node(ctx,mid) or {});s._persist_state(ctx)
 
 def chest_offers(s,ctx,mid):
     if (s.node(ctx,mid) or {}).get('room_type')!='chest' or not s.can_launch(ctx,mid):return []

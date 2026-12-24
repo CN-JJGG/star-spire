@@ -40,7 +40,7 @@ export function Market({
             min={300}
             running={running}
             onBuy={onBuy}
-            empty="此轮没有可提供的项目。"
+            empty="本轮暂无可购项目。"
           />
         </div>
       ))}

@@ -72,12 +72,20 @@
       `;
     }
     const raw = u.description || u.detail || '';
-    const lines = raw.split('\n').filter(Boolean);
-    if (lines.length >= 3 && lines[lines.length - 1].startsWith('定位：')) {
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const roleIdx = lines.findIndex(l => l.startsWith('定位：'));
+    if (roleIdx > 0) {
+      const head = lines.slice(0, roleIdx);
+      const hasQuote = head.length >= 2 && head[head.length - 1].startsWith('“');
+      const intro = (hasQuote ? head.slice(0, -1) : head).join('\n');
+      const quip = hasQuote ? head[head.length - 1] : '';
+      const role = lines[roleIdx].slice(3).trim();
+      const extra = lines.slice(roleIdx + 1).join('\n');
       return `
-        <div class="unit-intro">${esc(lines[0])}</div>
-        ${!compact ? `<div class="unit-quip">${esc(lines.slice(1, -1).join('\n'))}</div>` : ''}
-        <div class="unit-role"><span>定位：</span>${esc(lines[lines.length - 1].slice(3))}</div>
+        <div class="unit-intro">${esc(intro)}</div>
+        ${!compact && quip ? `<div class="unit-quip">${esc(quip)}</div>` : ''}
+        <div class="unit-role"><span>定位：</span>${esc(role)}</div>
+        ${!compact && extra ? `<div class="plain-desc" style="margin-top:4px;">${esc(extra)}</div>` : ''}
       `;
     }
     return `<div class="plain-desc">${esc(raw)}</div>`;

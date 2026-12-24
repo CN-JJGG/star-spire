@@ -3,6 +3,7 @@ import json
 import sys
 
 from slay_expedition import effect_counts
+from slay_balance import TECH_PRICE_KEYS, TECH_PRICES, BRUTAL_TECH_PRICES
 from slay_run_options import PRESETS, shop_price_defaults, validate_new_commander
 
 DIFFICULTY_FIELDS = ("difficulty", "mutation_frequency", "blessing_frequency",
@@ -14,7 +15,9 @@ ACT_COUNTS = tuple(f"act_{kind}_{i}" for i in range(1, 5) for kind in ("mutation
 
 
 def presets():
-    return [dict(zip(("id", "name", *DIFFICULTY_FIELDS), row)) for row in PRESETS]
+    return [dict(zip(("id", "name", *DIFFICULTY_FIELDS), row), tech_draw_limit=2 if row[0]=="Brutal" else 3,
+                 **dict(zip(TECH_PRICE_KEYS, BRUTAL_TECH_PRICES if row[0]=="Brutal" else TECH_PRICES)))
+            for row in PRESETS]
 
 
 def difficulty_options(mode, index, custom):
@@ -24,11 +27,21 @@ def difficulty_options(mode, index, custom):
     options = {key: preset[key] for key in DIFFICULTY_FIELDS}
     options["difficulty_preset"] = index if custom is None else None
     options.update(dict.fromkeys(MINIMUMS, 2 if mode == "expedition" else 0))
-    content = options["content_options"] = {}
+    content = options["content_options"] = {"tech_draw_limit": preset["tech_draw_limit"]}
+    content.update({key: preset[key] for key in TECH_PRICE_KEYS})
     if custom is None:
         return options
     if not isinstance(custom, dict) or custom.get("difficulty") not in ("easy", "medium", "hard", "brutal"):
         raise ValueError("战斗难度无效。")
+    limit = custom.get("tech_draw_limit", preset["tech_draw_limit"])
+    if type(limit) is not int or not 0 <= limit <= 20:
+        raise ValueError("每关科技抽取奖励上限须为 0–20 的整数。")
+    content["tech_draw_limit"] = limit
+    for key in TECH_PRICE_KEYS:
+        price = custom.get(key, preset[key])
+        if type(price) is not int or not 1 <= price <= 1_000_000:
+            raise ValueError("科技价格须为 1 至 1000000 的整数。")
+        content[key] = price
     options["difficulty"] = custom["difficulty"]
     for key in DIFFICULTY_FIELDS[1:]:
         if key not in custom:
@@ -66,6 +79,8 @@ def resolve_difficulty(mode, index, custom):
     options = difficulty_options(mode, index, custom)
     content = options["content_options"]
     values = {key: options[key] for key in DIFFICULTY_FIELDS}
+    values["tech_draw_limit"] = content["tech_draw_limit"]
+    values.update({key: content[key] for key in TECH_PRICE_KEYS})
     values.update({key: content.get(key, False) for key in SWITCHES})
     data = custom.copy() if custom is not None else {"difficulty": values["difficulty"]}
     if mode == "expedition":
@@ -91,7 +106,13 @@ def generation_options(request):
     if request["version"] != 1:
         raise ValueError("不支持的旅程配置版本。")
     mode, index = request["mode"], request["preset"]
-    options = difficulty_options(mode, index, request.get("custom"))
+    nightmare = request.get("nightmare") is True
+    if nightmare:
+        index = 4
+    options = difficulty_options(mode, index, None if nightmare else request.get("custom"))
+    if nightmare:
+        options["victory_credit_reward_multiplier"] = 0.8
+        options["content_options"]["nightmare"] = True
     seed = request.get("seed")
     if seed and (not seed.isascii() or not seed.isdigit()):
         raise ValueError("随机种子须为非负整数。")

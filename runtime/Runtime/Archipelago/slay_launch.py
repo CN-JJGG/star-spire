@@ -310,6 +310,19 @@ async def launch(ctx,mission_id):
             return
 
 
+def _exit_snapshot(bot, ctx, physical):
+    from collections import Counter
+    state = getattr(bot, "state", None)
+    units = getattr(getattr(state, "observation_raw", None), "units", ())
+    return {
+        "map": getattr(physical, "map_file", None) or getattr(physical, "id", None),
+        "commander": (getattr(ctx, "slay_config", None) or {}).get("commander_id"),
+        "game_loop": getattr(state, "game_loop", None),
+        "observed_by_owner": dict(Counter(u.owner for u in units)),
+        "selected_types": dict(Counter(u.unit_type for u in units if u.is_selected)),
+    }
+
+
 async def _launch_once(ctx,mission_id):
     from aiohttp import ClientConnectionError
     from slay_native_transition import NativeProcessExited, should_reopen_restart
@@ -410,6 +423,11 @@ async def _launch_once(ctx,mission_id):
         portable=os.environ.get('SLAY_DATA_DIR','').strip() or os.environ.get('SLAY_PORTABLE_ROOT','')
         if portable:message+='\n'+lang('Log: ','日志：')+str(Path(portable)/'Runtime/Logs/SlayLauncher.log')
         ctx.slay_launch_error={'mission':mission_id,'stage':failed,'elapsed':round(time.monotonic()-started,2),'exception':repr(exc)}
+        if isinstance(exc, NativeProcessExited) and ai is not None:
+            try:
+                ctx.slay_launch_error["last_observation"] = _exit_snapshot(active_bot, ctx, physical)
+            except Exception:
+                LOG.warning("SC2 last observation unavailable", exc_info=True)
         LOG.exception('Mission launch failed: %s',ctx.slay_launch_error)
         from slay_hotkey_profiles import ProfileError
         title=lang('Hotkey preparation failed','快捷键准备失败') if isinstance(exc,ProfileError) else lang('Mission launch failed','关卡启动失败')

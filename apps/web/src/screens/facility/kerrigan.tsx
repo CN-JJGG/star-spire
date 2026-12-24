@@ -84,16 +84,16 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
             <AssetImage path="assets/commanders/race_zerg.png" width={44} height={47} fit="contain" className="kr-emblem" />
             <div>
               <div className="kr-evo-title">{"凯瑞甘 · 等级 " + frame.level + " / " + frame.levelCap}</div>
-              <div className="kr-evo-sub">进化链 · 每一节按自己的步长吃点数</div>
+              <div className="kr-evo-sub">消耗属性点强化凯瑞甘</div>
             </div>
             <div className="kr-evo-stats">
               <Stat
                 label="可分配点数"
                 value={frame.remaining}
                 tone={!full && frame.remaining > 0 ? "gold" : undefined}
-                hint={full ? "属性已满" : frame.remaining > 0 ? "还有点数没花" : "点数已花完"}
+                hint={full ? "属性已满" : frame.remaining > 0 ? "尚有可用点数" : "已全部分配"}
               />
-              <Stat label="已投入点数" value={spent} hint={"共 " + frame.traits.length + " 节"} />
+              <Stat label="已投入点数" value={spent} hint={"共 " + frame.traits.length + " 项"} />
             </div>
             <Button disabled={running} onClick={() => allocate("reset", 0)}>
               重置加点

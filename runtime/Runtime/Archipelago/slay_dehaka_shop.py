@@ -50,7 +50,7 @@ def install(s):
     old_price=s._price_for_item_before_track_discount
     def base_price(n,ctx=None):
         if n not in skill_rows:return old_price(n,ctx)
-        row=skill_rows[n];base=(50,100,150,200,250)[row['display_quality']-1]
+        row=skill_rows[n];base=__import__('slay_balance').tech_prices(ctx)[row['display_quality']-1]
         return s._same_shop_50_percent_price(base,s._shop_cycle_purchase_count(ctx,n) if ctx else 0)
     s._price_for_item_before_track_discount=base_price
     old_allowed,old_shop_allowed=genetics.allowed_for_config,genetics.shop_allowed

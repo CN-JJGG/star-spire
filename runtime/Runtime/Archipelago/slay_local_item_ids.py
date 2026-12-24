@@ -126,16 +126,6 @@ def install_research(s):
 
     s.basic_research_level = level
 
-    old_price = s.price_for_item
-    def price(name, ctx=None, **kwargs):
-        base = old_price(name, ctx, **kwargs)
-        category = s.shop_category_for_item(name)
-        if base <= 0 or not (name in RESEARCH_NAMES or category.endswith('Upgrades')
-                             or name in s.MERCENARY_CUSTOM_UPGRADE_ITEMS):
-            return base
-        return base + 50 + (50 * level(ctx, name) if name in RESEARCH_NAMES else 0)
-    s.price_for_item = price
-
     from slay_zerg_research import ROWS as zerg_rows
     old_parents = s._unit_specific_parent_names
     def unit_parents(name, *args, **kwargs):
@@ -146,6 +136,7 @@ def install_research(s):
     old_can = s.can_buy_shop_item
     def can_buy(ctx, name, *args, **kwargs):
         if name in TECH:
+            if ctx.slay_config.get("nightmare") and name==__import__("slay_meta_tech").EXTRA_OPTION:return False
             if name in ZERG_TECH and not shop_race_allowed(s,ctx,name): return False
             from slay_legendary_research import eligible_grants
             return (s.enabled(ctx) and s.state_ready(ctx) and name not in disabled_items(s,ctx)
@@ -181,7 +172,7 @@ def install_research(s):
                 count, allowed, cost = rows[name]
                 if name in RESEARCH_NAMES or name in TECH:
                     allowed = can_buy(ctx, name) and not rewards_pending(s, ctx)
-                    cost = price(name, ctx, **kwargs)
+                    cost = s.price_for_item(name, ctx, **kwargs)
                 elif allowed and s._is_stackable_progressive_item(name):
                     allowed = can_buy(ctx, name)
                 rows[name] = count, allowed, cost

@@ -486,7 +486,7 @@ def generate(g, candidates, args, seed):
                 data = copy.deepcopy(mission)
                 data.update(route_x=getattr(kind,'route_x',.5),service_band=getattr(kind,'band',0),service_role=getattr(kind,'role',''),next_positions=[], act=act + 1,
                             act_floor=local, boss=kind == 'boss', room_type=kind if kind in ROOM_NAMES else '',
-                            cache_credits=500)
+                            cache_credits=250+50*act)
                 if slot_id!=mission['id']:
                     data.update(id=slot_id,name=all_missions[slot_id]['name'],
                                 launch_mission_id=mission['id'],display_mission_name=mission['name'])
@@ -775,16 +775,20 @@ def checkpoint(ctx, mid, location_ids):
             key = f'{int(mid)}:{loc}'
             if key in ledger: continue
             pick = plan.get(key)
-            from slay_checkpoint_cards import is_technology, reserve,victory_location
+            from slay_checkpoint_cards import is_technology, reserve,victory_location,limit_reached
             from slay_legendary_research import ROWS
             original=pick
             draw = victory_location(mid,loc) or isinstance(pick,str) and is_technology(s,ctx,pick)
-            if draw and reserve(s,ctx,mid,loc,within_transaction=True):
+            if draw and limit_reached(s,ctx,mid):
+                pick={'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))}
+            elif draw and reserve(s,ctx,mid,loc,within_transaction=True):
                 completed.append(loc)
                 ledger[key]={"kind":"cards"}
                 continue
             if isinstance(pick,str) and pick not in ROWS:
                 pick = checkpoint_item_reward(s,ctx,pick,key)
+            if isinstance(pick,str) and not draw and is_technology(s,ctx,pick) and limit_reached(s,ctx,mid):
+                pick={'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))}
             if isinstance(pick,str) and pick in ROWS:
                 if pick!=original and not draw and reserve(s,ctx,mid,loc,within_transaction=True):
                     completed.append(loc)
@@ -903,6 +907,9 @@ def complete_room(s, ctx, mid):
     ctx.slay_completed_missions_signature = None
 
 
+def cache_amount(node):
+    return 250 + 50 * max(0,int(node.get('act',1))-1)
+
 def enter_cache(ctx, mid):
     from worlds.sc2 import slay_the_starcraft as s
     if not enabled(ctx) or not s.can_launch(ctx, mid): return
@@ -913,7 +920,7 @@ def enter_cache(ctx, mid):
         if mid not in entered:
             entered.append(mid)
             rooms = s.state(ctx).setdefault('rooms', {})
-            rooms['credit_bonus'] = rooms.get('credit_bonus', 0) + 500
+            rooms['credit_bonus'] = rooms.get('credit_bonus', 0) + cache_amount(node)
     transaction(s, ctx, action)
 
 
@@ -1033,10 +1040,16 @@ def install(s):
             cache[key]={k.rsplit(':',1)[-1]:k for k in ledger}
         return cache[key].get(str(location_id))
     def checkpoint_label(ctx,key,entry):
-        from slay_checkpoint_cards import victory_location,is_technology
+        from slay_checkpoint_cards import victory_location,is_technology,limit_reached
+        mid,loc=map(int,key.rsplit(':',1))
+        if (key not in records(s,ctx).get('checkpoints',{}) and limit_reached(s,ctx,mid)
+                and (victory_location(mid,loc) or isinstance(entry,str) and is_technology(s,ctx,entry)
+                     or isinstance(entry,dict) and entry.get('kind') in ('dehaka_organ','dehaka_gene','cards'))):
+            return checkpoint_reward_text(s,{'kind':'credits','amount':max(0,int(ctx.slay_config.get('item_credit_reward',50)))})
+        if isinstance(entry,dict) and entry.get('kind')=='credits' and key in records(s,ctx).get('checkpoints',{}):
+            return checkpoint_reward_text(s,entry)
         if __import__('slay_commanders').recruitment_id(ctx.slay_config):
-            mid,loc=key.rsplit(':',1)
-            if victory_location(int(mid),int(loc)) or isinstance(entry,str) and is_technology(s,ctx,entry):
+            if victory_location(mid,loc) or isinstance(entry,str) and is_technology(s,ctx,entry):
                 return lang('Technology draw','科技抽取')
         return checkpoint_reward_text(s,entry)
     def exact(ctx, location_id):

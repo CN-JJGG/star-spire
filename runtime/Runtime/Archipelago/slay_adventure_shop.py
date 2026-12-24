@@ -43,7 +43,7 @@ def economy(s,ctx):
         completed=set(s.completed_mission_ids(ctx))|set(d.get('confirmed_battles',[]))
         cycle=sum(not raw.get(str(mid),raw.get(mid,{})).get('room_type') for mid in completed)
     if d.get('battle_cycle')!=cycle:d.update(battle_cycle=cycle,bought=0,bought_consumables=0)
-    path=s.chosen_path(ctx);floor=path[-1] if path else 0
+    path=s.chosen_path(ctx);floor=cycle if s.endless_mode(ctx) else (path[-1] if path else 0)
     if d.get('floor')!=floor:d.update(floor=floor,refreshes=0,old_ticket_used=False,membership_used=False,voucher_used=False,coupon_items=[],coin_bought=0,coin_top='')
     return d
 
@@ -156,8 +156,9 @@ def price(s,ctx,name):
                 return 0
             if int(d.get('refreshes',0))==0 and exp_m.owned(s,ctx,'membership_card'):
                 return 0
-        if __import__('slay_mengsk_statecraft').has_policy(s,ctx,'econ_procurement_bid'):
-            return 125
+        count=max(0,int(economy(s,ctx).get('refreshes',0)))
+        fee=(250,400,600)[min(2,count)]
+        return fee//2 if __import__('slay_mengsk_statecraft').has_policy(s,ctx,'econ_procurement_bid') else fee
     return 250
 
 def reveal(s,ctx,mid):
@@ -247,7 +248,7 @@ def install(s):
     descriptions={
         EXPAND:('Add one offer to every stock type. Starts at 750 credits, +500 per purchase.',
                 '每类商品增加一个栏位。售价750军费起，每次购买后增加500军费。'),
-        REFRESH:('Refresh all offers for 250 credits.', '花费250军费刷新商品。')}
+        REFRESH:('Refresh costs 250, 400, then 600 credits per floor.', '每层刷新依次消耗250、400、600军费，之后每次600。')}
 
     s.shop_entry_display_name=lambda name,*a,**kw:lang(*titles[name]) if name in ITEMS else old_title(name,*a,**kw)
     s.shop_entry_description=lambda name,*a,**kw:lang(*descriptions[name]) if name in ITEMS else old_desc(name,*a,**kw)

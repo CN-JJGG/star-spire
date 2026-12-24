@@ -114,8 +114,11 @@ export default function SetupScreen() {
 
   const officer = OFFICERS.find((o) => o.Id === selected);
   const modeIndex = MODES.findIndex((entry) => entry.id === mode);
-  const current = entries[presetIndex] ?? entries[0];
-  const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: presetIndex, player: state.player, avatar: state.avatar, customs: state.customs };
+  const [nightmareEnabled, setNightmare] = useState(false);
+  const nightmare = mode === "expedition" && nightmareEnabled;
+  const effectivePreset = nightmare ? entries.findIndex((e) => !e.custom && e.index === 4) : presetIndex;
+  const current = entries[effectivePreset] ?? entries[0];
+  const form: JourneyForm = { name: state.name, seed: state.seed, mode, preset: effectivePreset, player: state.player, avatar: state.avatar, customs: state.customs };
   /** 右上角显示的名字：玩家名优先，留空则用当前指挥官的名字（后端拿的是同一个值）。 */
   const shown = playerName(state.player, officer?.Id);
   /** 右上角头像：没手动选过就跟随当前指挥官。 */
@@ -146,7 +149,7 @@ export default function SetupScreen() {
         navigate(`/session/${encodeURIComponent(FIXTURE_JOURNEYS.items[0].id)}/route`);
         return;
       }
-      const { id } = await api.createJourney(setupRequest(officer.Id, form, PRESETS));
+      const { id } = await api.createJourney({ ...setupRequest(officer.Id, form, PRESETS), nightmare });
       // 幕布先盖到全不透明再换屏：星图首帧到了、预加载时间够了，幕布自己淡出。
       await curtain.cover();
       navigate(`/session/${encodeURIComponent(id)}/route`);
@@ -187,6 +190,8 @@ export default function SetupScreen() {
         onBack={returnHome}
         onProfile={() => setDialog("profile")}
         onMode={() => setDialog("mode")}
+        nightmare={nightmare}
+        onNightmare={mode === "expedition" ? () => setNightmare((v) => !v) : undefined}
         onDifficulty={() => setDialog("difficulty")}
         onStart={() => {
           setStartError(null);
@@ -203,7 +208,10 @@ export default function SetupScreen() {
             entries={entries}
             onCancel={() => setDialog(null)}
             onConfirm={(i) => {
-              if (MODES[i]?.available) selectMode(MODES[i].id);
+              if (MODES[i]?.available) {
+                if (MODES[i].id !== "expedition") setNightmare(false);
+                selectMode(MODES[i].id);
+              }
               setDialog(null);
             }}
           />
@@ -273,7 +281,7 @@ export default function SetupScreen() {
           <StartStep
             name={state.name}
             seed={state.seed}
-            summary={`${officer?.Name ?? ""} · ${MODES[modeIndex].name} · ${current?.name ?? ""}`}
+            summary={`${officer?.Name ?? ""} · ${MODES[modeIndex].name} · ${current?.name ?? ""}${nightmare ? " · 七咒之梦魇" : ""}`}
             error={startError}
             busy={!!busy}
             onName={(v) => setState((s) => ({ ...s, name: v }))}

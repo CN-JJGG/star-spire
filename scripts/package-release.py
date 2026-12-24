@@ -92,6 +92,13 @@ LICENSES = {
     f"{FONT_SOURCE}/Outfit-OFL.txt": "licenses/Outfit-OFL.txt",
 }
 REQUIRED = (
+    f"{AP}/slay_launch.py", f"{AP}/slay_launch_api.py", f"{AP}/slay_mapcache.py",
+    f"{AP}/slay_hotkey_profiles.py", f"{AP}/APRogueNovaRomance.galaxy",
+    f"{AP}/APRogueMengskStatecraft.galaxy",
+    f"{AP}/slay_stukov_heart/runtime/Base.SC2Data/Scripts/SlayStukovHeart.galaxy",
+    f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/ZZCommandHotkeys.xml",
+    *(f"{STUKOV_EXPERIMENTS}/{lang}.SC2Data/LocalizedData/GameHotkeys.txt" for lang in ("zhCN", "enUS")),
+    "apps/web/src/data/run-names.json",
     EXE, "启动网页版.bat", "apps/host/Program.cs", "apps/web/src/App.tsx",
     f"{WEB}/index.html", f"{WEB}/VERSION.txt", "server/slay_web/__main__.py",
     "server/slay_web/fixtures/session.jsonl", PYTHON, "runtime/VERSION.txt",
@@ -209,6 +216,8 @@ def runtime_file(path: str) -> bool:
     return (
         not path.startswith(STATE_PREFIXES)
         and path != f"{AP}/slay_the_starcraft_run.json"
+        and not path.startswith(f"{AP}/slay_the_starcraft_state_")
+        and path not in {f"{AP}/_persistent_storage.yaml", f"{AP}/host.yaml"}
         and not {"__pycache__", ".pytest_cache", ".mypy_cache"}.intersection(path.split("/"))
         and not path.endswith((".pyc", ".pyo", ".log"))
     )
@@ -223,6 +232,8 @@ def tracked_files(root: Path, *paths: str, include_local: bool = False) -> list[
 def copy_sources(stage: Path) -> None:
     paths = tracked_files(ROOT, "apps", "server", "scripts", "docs", ".github", ".gitignore",
                           "AGENTS.md", "SOURCE-GUIDE.md", "README.md", "build-launcher.cmd")
+    paths.extend(p for p in tracked_files(ROOT, "apps/web/src", "server", include_local=True)
+                 if p.endswith((".ts", ".tsx", ".css", ".py", ".json")) and runtime_file(p))
     font_licenses = (path for path in LICENSES if path.startswith(f"{FONT_SOURCE}/"))
     for path in sorted({*paths, *LOCAL_WEB_SOURCES, *font_licenses}):
         if path.startswith(("apps/web/public/assets/", "apps/web/public/theme/")):
@@ -236,7 +247,11 @@ def copy_sources(stage: Path) -> None:
         copy(ROOT / "scripts" / name, stage / "scripts" / name)
     copy(ROOT / "启动网页版.bat", stage / "启动网页版.bat")
     monohud = ROOT / "vendor/monohud"
-    for path in tracked_files(monohud, "packages", "LICENSE"):
+    sources = tracked_files(monohud, "packages", "LICENSE")
+    if not sources:
+        sources = ["LICENSE", *(p.relative_to(monohud).as_posix() for p in (monohud / "packages").rglob("*")
+                                if p.is_file() and not {"node_modules", ".git", ".cache"}.intersection(p.parts))]
+    for path in sources:
         copy(monohud / path, stage / "vendor/monohud" / path)
 
 
@@ -253,8 +268,12 @@ def build(work: Path) -> Path:
     print("构建 Web 前端与 Windows x64 启动器", flush=True)
     subprocess.run(["cmd.exe", "/d", "/c", "npm.cmd", "run", "build"], cwd=ROOT / "apps/web", check=True)
     publish = work / "publish"
+    sdk = Path(os.environ.get("DOTNET_ROOT", "")) / "dotnet.exe"
+    dotnet = str(sdk.resolve()) if sdk.is_absolute() and sdk.is_file() else "dotnet"
+    if int(subprocess.check_output([dotnet, "--version"], cwd=ROOT).split(b".")[0]) < 8:
+        raise ValueError("请设置 DOTNET_ROOT 指向 .NET 8 或更高版本的 SDK")
     subprocess.run([
-        "dotnet", "publish", "apps/host/Launcher.csproj", "-c", "Release", "-r", "win-x64",
+        dotnet, "publish", "apps/host/Launcher.csproj", "-c", "Release", "-r", "win-x64",
         "--self-contained", "false", "-p:RepositoryLauncher=true", "-p:CopyLauncherToRepository=false",
         "--artifacts-path", str(work / "dotnet"), "-o", str(publish),
     ], cwd=ROOT, check=True)
@@ -369,7 +388,7 @@ def compress_models(stage: Path, work: Path) -> None:
     if not npm:
         raise ValueError("找不到 npm，请安装 Node.js 22+ 后重新打包")
     subprocess.run([
-        npm, "install", "--prefer-offline", "--no-audit", "--no-fund", "--no-save", "--no-package-lock",
+        npm, "install", "--prefer-offline", "--fetch-retries=1", "--no-audit", "--no-fund", "--no-save", "--no-package-lock",
         "@gltf-transform/core@4.5.1", "@gltf-transform/extensions@4.5.1",
         "@gltf-transform/functions@4.5.1", "sharp@0.35.6",
     ], cwd=tool, check=True)
@@ -421,6 +440,8 @@ def compress_release(stage: Path, work: Path) -> None:
 def stage_release(stage: Path, launcher: Path) -> None:
     print("复制运行时、HTTP 服务和前端产物", flush=True)
     experiment_files = tracked_files(ROOT, STUKOV_EXPERIMENTS, include_local=True)
+    experiment_files.extend(p for p in tracked_files(ROOT, "runtime", include_local=True)
+                            if p.endswith((".py", ".galaxy", ".xml", ".SC2Layout", ".SC2Style")))
     for path in sorted({*tracked_files(ROOT, "runtime"), *TACTICAL_FILES, *EXPERIMENT_RUNTIME_MODULES, *experiment_files}):
         if runtime_file(path):
             copy(ROOT / path, stage / path)
@@ -463,6 +484,13 @@ def built_fonts(dist: Path) -> list[Path]:
 
 
 def verify(stage: Path) -> None:
+    for name in tracked_files(ROOT, "runtime", "server", "apps/web/src", include_local=True):
+        if runtime_file(name) and name.endswith((".py", ".galaxy", ".xml", ".SC2Layout", ".SC2Style", ".tsx", ".ts")):
+            if (stage / name).read_bytes() != (ROOT / name).read_bytes():
+                raise ValueError(f"发行文件与源码不一致 {name}")
+    for path in (stage / "runtime").rglob("*"):
+        if path.is_file() and not runtime_file(path.relative_to(stage).as_posix()):
+            raise ValueError(f"发行物包含本地状态 {path}")
     # Incremental packages can inherit stale XML even if the launcher starts.
     for name in REQUIRED:
         if not (stage / name).is_file() and not name.startswith(ASSETS + "/"):
@@ -505,8 +533,15 @@ def main() -> int:
                 for path in sorted(stage.rglob("*")):
                     if path.is_file():
                         archive.write(path, PurePosixPath(NAME, *path.relative_to(stage).parts).as_posix())
+            with ZipFile(pending) as archive:
+                bad = archive.testzip()
+                if bad:
+                    raise ValueError(f"ZIP 校验失败 {bad}")
             target = OUTPUT / pending.name
             pending.replace(target)
+            with target.open("rb") as stream:
+                digest = file_digest(stream, "sha256").hexdigest()
+            target.with_suffix(".zip.sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
         print(f"{target} ({target.stat().st_size / 2**20:.1f} MiB)")
     except (OSError, ValueError, StopIteration, subprocess.SubprocessError) as error:
         print(f"打包失败：{error}", file=sys.stderr)

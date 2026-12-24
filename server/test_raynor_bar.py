@@ -263,7 +263,7 @@ class BarTest(unittest.TestCase):
             if key not in bar.DROPS or bar.DROPS[key][-1].startswith('@'):
                 continue
             text = row["description"]["zhCN"]
-            self.assertTrue(text.endswith("援军不占人口，自主进攻，持续至阵亡。"))
+            self.assertTrue(text.endswith("援军不占人口，自动进攻，持续至阵亡。"))
             self.assertNotIn("×", text)
         self.assertEqual(dict(supplies.entries())[2978]['description']['zhCN'], '立即获得 1000 晶体矿和 1000 高能瓦斯。')
 

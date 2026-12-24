@@ -46,7 +46,7 @@ export function StartStep({
             <span className="ss-setup__input">
               <HudInput value={name} placeholder="留空自动命名" ariaLabel="存档名称" onChange={onName} />
             </span>
-            <HudButton tone="action" block={false} style={{ ["--_h" as string]: "34px" }} onClick={() => onName(randomJourneyName())}>
+            <HudButton tone="action" block={false} style={{ ["--_h" as string]: "34px" }} onClick={() => onName(randomJourneyName(name))}>
               随机命名
             </HudButton>
           </HudField>
