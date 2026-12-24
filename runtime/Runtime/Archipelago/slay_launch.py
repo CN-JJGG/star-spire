@@ -13,7 +13,7 @@ LOG=logging.getLogger('Starcraft2')
 
 def configure_launch_logging(context_class=None):
     """Portable imports skip the upstream __main__ logging setup."""
-    portable=os.environ.get('SLAY_PORTABLE_ROOT','').strip()
+    portable=os.environ.get('SLAY_DATA_DIR','').strip() or os.environ.get('SLAY_PORTABLE_ROOT','').strip()
     if not portable:return None
     target=Path(portable)/'Runtime/Logs/SlayLauncher.log'
     loggers=[logging.getLogger(name) for name in ('Starcraft2','Client')]
@@ -407,7 +407,7 @@ async def _launch_once(ctx,mission_id):
             completed_notice();return
         failed=getattr(ctx,'slay_launch_stage','')
         message=lang('Stage: ','失败阶段：')+failed+'\n'+str(exc)
-        portable=os.environ.get('SLAY_PORTABLE_ROOT','')
+        portable=os.environ.get('SLAY_DATA_DIR','').strip() or os.environ.get('SLAY_PORTABLE_ROOT','')
         if portable:message+='\n'+lang('Log: ','日志：')+str(Path(portable)/'Runtime/Logs/SlayLauncher.log')
         ctx.slay_launch_error={'mission':mission_id,'stage':failed,'elapsed':round(time.monotonic()-started,2),'exception':repr(exc)}
         LOG.exception('Mission launch failed: %s',ctx.slay_launch_error)

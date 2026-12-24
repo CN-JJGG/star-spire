@@ -33,7 +33,8 @@ def select_initial_installation(portable_root):
             return Path(inherited)
     if portable is not None:
         try:
-            cfg = json.loads((portable / 'Config/slay_install.json').read_text(encoding='utf-8-sig'))
+            data = Path(os.environ.get('SLAY_DATA_DIR', '').strip() or portable)
+            cfg = json.loads((data / 'Config/slay_install.json').read_text(encoding='utf-8-sig'))
             if not isinstance(cfg, dict):
                 cfg = {}
             selected = cfg.get('sc2_root')
@@ -176,7 +177,7 @@ def startup_log_directories(process):
 def capture_startup_failure(process, error):
     """Keep small native log tails before the API-owned temp folder is removed."""
     record = getattr(process, '_slay_startup_record', None)
-    portable = os.environ.get('SLAY_PORTABLE_ROOT', '').strip()
+    portable = os.environ.get('SLAY_DATA_DIR', '').strip() or os.environ.get('SLAY_PORTABLE_ROOT', '').strip()
     if not portable or not record or record.get('joined'):
         return None
     report = {'error': repr(error), 'ping': record.get('ping'), 'responses': record.get('responses', []),
@@ -498,7 +499,8 @@ def startup_probe_main():
     except Exception as error:
         LOG.exception('Could not run independent startup check')
         result = {'kind': 'independent_probe', 'accepted': False, 'error': repr(error)}
-    target = Path(args.portable) / 'Runtime/Logs/SlaySC2StandaloneProbe.json'
+    data = os.environ.get('SLAY_DATA_DIR', '').strip() or args.portable
+    target = Path(data) / 'Runtime/Logs/SlaySC2StandaloneProbe.json'
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(result, ensure_ascii=False, indent=2), 'utf-8')

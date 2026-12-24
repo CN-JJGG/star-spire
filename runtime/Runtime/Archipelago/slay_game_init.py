@@ -44,7 +44,7 @@ def _barrier_trace(bot, event, deduplicate=False, **fields):
             prior[event] = key
         target = getattr(bot, 'slay_barrier_trace_path', None)
         if target is None:
-            portable = os.environ.get('SLAY_PORTABLE_ROOT', '').strip()
+            portable = os.environ.get('SLAY_DATA_DIR', '').strip() or os.environ.get('SLAY_PORTABLE_ROOT', '').strip()
             base = Path(portable).resolve() if portable else next(
                 (p for p in Path(__file__).resolve().parents
                  if (p / 'Payload').is_dir() and (p / 'Runtime').is_dir()), None)

@@ -53,12 +53,23 @@ def ap_dir() -> Path:
     return portable_root() / "Runtime" / "Archipelago"
 
 
+def data_root() -> Path:
+    """可写数据根：SLAY_DATA_DIR 显式覆盖 → 安装根。
+
+    外部启动器可将数据根指向独立目录，更新安装目录时保留存档与配置。
+    """
+    explicit = os.environ.get("SLAY_DATA_DIR", "").strip()
+    if explicit:
+        return Path(explicit).resolve()
+    return portable_root()
+
+
 def saves_dir() -> Path:
-    return portable_root() / "Saves"
+    return data_root() / "Saves"
 
 
 def config_dir() -> Path:
-    return portable_root() / "Config"
+    return data_root() / "Config"
 
 
 def dist_dir() -> Path:

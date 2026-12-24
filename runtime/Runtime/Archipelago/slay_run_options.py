@@ -6,7 +6,7 @@ from slay_expedition import DIFFICULTY_ACT_TITLES as ACT_TITLES
 
 
 def validate_new_commander(commander):
-    root = Path(os.environ.get("SLAY_PORTABLE_ROOT") or Path(__file__).resolve().parents[2])
+    root = Path(os.environ.get("SLAY_DATA_DIR") or os.environ.get("SLAY_PORTABLE_ROOT") or Path(__file__).resolve().parents[2])
     if commander == "abathur":
         from slay_abathur import check_unlock
         check_unlock(root)
@@ -690,8 +690,8 @@ def install_saved_presets(manager,add_field,registry,custom,slider,refresh):
     from slay_expedition import lang
     from slay_command_ui import control
     from slay_theme import panel
-    from worlds.sc2.slay_launcher import portable_root
-    path=(Path(os.environ['SLAY_RUN_DIR'])/'settings_presets.json') if os.environ.get('SLAY_UI_TEST') and os.environ.get('SLAY_RUN_DIR') else portable_root()/'Config'/'settings_presets.json'
+    from worlds.sc2.slay_launcher import data_root
+    path=(Path(os.environ['SLAY_RUN_DIR'])/'settings_presets.json') if os.environ.get('SLAY_UI_TEST') and os.environ.get('SLAY_RUN_DIR') else data_root()/'Config'/'settings_presets.json'
     mode_widget=registry['mode'];modes=('adventure','endless','expedition')
     scopes={'length':('adventure',),'supply':('adventure',),'signals':('adventure',),'checkpoint':('adventure','endless'),
       'minimum_mutators':('adventure','endless'),'minimum_blessings':('adventure','endless'),'endless':('endless',),

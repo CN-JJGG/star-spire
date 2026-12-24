@@ -2,73 +2,195 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace StarSpire.Host;
 
 /// <summary>只开窗：WebView2 载 http://127.0.0.1:&lt;port&gt;/，后端由 Program 起停。</summary>
 public partial class MainWindow : Window
 {
+    private const string BrowserArguments =
+        "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding";
+
     private readonly string url;
+    private CoreWebView2Environment? environment;
+    private int generation;
+    private int navigationFailures;
+    private int recoveryAttempts;
+    private DateTime recoveryWindowStart;
+    private bool closing;
 
     public MainWindow(string backendUrl)
     {
         url = backendUrl;
         InitializeComponent();
         Loaded += OnLoaded;
-        Activated += (_, _) => SendAudioFocus();
+        Activated += (_, _) =>
+        {
+            SendAudioFocus();
+            Repaint();
+        };
         Deactivated += (_, _) => SendAudioFocus();
+        StateChanged += (_, _) => Repaint();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         try
         {
-            var environment = await CoreWebView2Environment.CreateAsync(null, ProfileFolder());
-            await Browser.EnsureCoreWebView2Async(environment);
-            var core = Browser.CoreWebView2;
-            core.Settings.AreDefaultContextMenusEnabled = false;
-            core.Settings.IsStatusBarEnabled = false;
-            core.Settings.AreDevToolsEnabled = true;
-            core.Settings.IsZoomControlEnabled = false;
-            // 页面外链交由系统浏览器打开；外壳自身不导航离开本地页面（AGENTS §15.3-4）。
-            core.NewWindowRequested += (_, args) =>
-            {
-                args.Handled = true;
-                OpenExternal(args.Uri);
-            };
-            core.NavigationStarting += (_, args) =>
-            {
-                if (!args.Uri.StartsWith("http://127.0.0.1:", StringComparison.Ordinal))
-                {
-                    args.Cancel = true;
-                    OpenExternal(args.Uri);
-                }
-            };
-            core.WebMessageReceived += (_, args) =>
-            {
-                // The page asks for the initial state after installing its message listener.
-                if (!Uri.TryCreate(args.Source, UriKind.Absolute, out var source) ||
-                    source.GetLeftPart(UriPartial.Authority) != new Uri(url).GetLeftPart(UriPartial.Authority)) return;
-                if (args.WebMessageAsJson == "\"audio-focus-ready\"") SendAudioFocus();
-                else if (args.WebMessageAsJson == "\"close-window\"") Dispatcher.BeginInvoke((Action)Close);
-                else HandleSettingsMessage(args.WebMessageAsJson);
-            };
-            core.NavigationCompleted += (_, args) =>
-            {
-                LauncherServer.Log("webview", args.IsSuccess ? $"Loaded {core.Source}" : $"Navigation failed: {args.WebErrorStatus}");
-                Splash.Visibility = Visibility.Collapsed;
-            };
-            Browser.Source = new Uri(url);
+            await CreateBrowserAsync();
         }
         catch (Exception error)
         {
             LauncherServer.Log("webview", error.ToString());
-            Splash.Text = "WebView2 运行时不可用：" + error.Message;
-            Splash.TextWrapping = TextWrapping.Wrap;
+            ShowSplash("WebView2 运行时不可用：" + error.Message);
         }
+    }
+
+    private void ShowSplash(string text)
+    {
+        Splash.Text = text;
+        Splash.TextWrapping = TextWrapping.Wrap;
+        Splash.Visibility = Visibility.Visible;
+    }
+
+    private async Task<CoreWebView2Environment> EnsureEnvironmentAsync()
+    {
+        return environment ??= await CoreWebView2Environment.CreateAsync(
+            null, ProfileFolder(), new CoreWebView2EnvironmentOptions(BrowserArguments));
+    }
+
+    private async Task CreateBrowserAsync()
+    {
+        var previous = Browser;
+        var browser = new WebView2
+        {
+            DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 11, 13, 18),
+        };
+        Browser = browser;
+        if (previous.Parent is Panel oldParent) oldParent.Children.Remove(previous);
+        Root.Children.Insert(0, browser);
+        try { previous.Dispose(); } catch (Exception error) { LauncherServer.Log("webview", $"Dispose previous webview: {error.Message}"); }
+
+        var current = ++generation;
+        var env = await EnsureEnvironmentAsync();
+        if (closing || current != generation) return;
+        await browser.EnsureCoreWebView2Async(env);
+        if (closing || current != generation) return;
+
+        var core = browser.CoreWebView2;
+        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.AreDevToolsEnabled = true;
+        core.Settings.IsZoomControlEnabled = false;
+        // 页面外链交由系统浏览器打开；外壳自身不导航离开本地页面（AGENTS §15.3-4）。
+        core.NewWindowRequested += (_, args) =>
+        {
+            if (current != generation) return;
+            args.Handled = true;
+            OpenExternal(args.Uri);
+        };
+        core.NavigationStarting += (_, args) =>
+        {
+            if (current != generation) return;
+            if (!args.Uri.StartsWith("http://127.0.0.1:", StringComparison.Ordinal))
+            {
+                args.Cancel = true;
+                OpenExternal(args.Uri);
+            }
+        };
+        core.WebMessageReceived += (_, args) =>
+        {
+            if (current != generation) return;
+            // The page asks for the initial state after installing its message listener.
+            if (!Uri.TryCreate(args.Source, UriKind.Absolute, out var source) ||
+                source.GetLeftPart(UriPartial.Authority) != new Uri(url).GetLeftPart(UriPartial.Authority)) return;
+            if (args.WebMessageAsJson == "\"audio-focus-ready\"") SendAudioFocus();
+            else if (args.WebMessageAsJson == "\"close-window\"") Dispatcher.BeginInvoke((Action)Close);
+            else HandleSettingsMessage(args.WebMessageAsJson);
+        };
+        core.ProcessFailed += (_, args) =>
+        {
+            if (current != generation) return;
+            LauncherServer.Log("webview", $"Process failed: {args.ProcessFailedKind} ({args.Reason})");
+            Dispatcher.BeginInvoke((Action)(() => _ = RecoverAsync(current)));
+        };
+        core.NavigationCompleted += (_, args) =>
+        {
+            if (current != generation) return;
+            LauncherServer.Log("webview", args.IsSuccess ? $"Loaded {core.Source}" : $"Navigation failed: {args.WebErrorStatus}");
+            if (args.IsSuccess)
+            {
+                navigationFailures = 0;
+                Splash.Visibility = Visibility.Collapsed;
+                return;
+            }
+            if (navigationFailures++ < 3)
+            {
+                ShowSplash("界面载入失败，正在重试…");
+                _ = RetryNavigationAsync(core, current);
+            }
+            else
+            {
+                ShowSplash("界面载入失败：" + args.WebErrorStatus);
+            }
+        };
+        browser.Source = new Uri(url);
+    }
+
+    private async Task RetryNavigationAsync(CoreWebView2 core, int current)
+    {
+        await Task.Delay(800);
+        if (closing || current != generation) return;
+        try
+        {
+            core.Navigate(url);
+        }
+        catch (Exception error)
+        {
+            LauncherServer.Log("webview", $"Retry navigation: {error.Message}");
+            await RecoverAsync(current);
+        }
+    }
+
+    private async Task RecoverAsync(int failedGeneration)
+    {
+        if (closing || failedGeneration != generation) return;
+        var now = DateTime.UtcNow;
+        if (now - recoveryWindowStart > TimeSpan.FromSeconds(60))
+        {
+            recoveryWindowStart = now;
+            recoveryAttempts = 0;
+        }
+        if (++recoveryAttempts > 3)
+        {
+            ShowSplash("界面进程反复异常退出，请重新启动启动器。");
+            return;
+        }
+        ShowSplash("界面进程已退出，正在恢复…");
+        try
+        {
+            await Task.Delay(300);
+            if (closing || failedGeneration != generation) return;
+            environment = null;
+            await CreateBrowserAsync();
+        }
+        catch (Exception error)
+        {
+            LauncherServer.Log("webview", error.ToString());
+            ShowSplash("界面恢复失败：" + error.Message);
+        }
+    }
+
+    private void Repaint()
+    {
+        if (WindowState == WindowState.Minimized) return;
+        try { Browser.InvalidateVisual(); }
+        catch (InvalidOperationException) { }
     }
 
     private static readonly HashSet<string> Resolutions = new()
@@ -247,7 +369,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        Browser.Dispose();
+        closing = true;
+        try { Browser.Dispose(); } catch (Exception error) { LauncherServer.Log("webview", $"Dispose webview: {error.Message}"); }
         base.OnClosed(e);
     }
 }

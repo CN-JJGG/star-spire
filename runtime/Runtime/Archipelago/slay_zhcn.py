@@ -17,7 +17,7 @@ TRANSLATIONS = DATA["translations"]
 TRANSLATIONS.update({'Supplies':'物资','Support':'支援','Allows the next tier of armor and weapon upgrades to be purchased during a mission.':'允许在关卡中研究下一级武器和护甲升级。'})
 TRANSLATIONS.update({'Potions':'消耗品','Potion':'消耗品','Consumables':'消耗品','Consumable':'消耗品','Relics':'遗物'})
 
-LANGUAGE_FILE = Path(os.environ.get("SLAY_PORTABLE_ROOT", str(Path(__file__).parent))) / "Config/slay_language.json"
+LANGUAGE_FILE = Path(os.environ.get("SLAY_DATA_DIR") or os.environ.get("SLAY_PORTABLE_ROOT") or str(Path(__file__).parent)) / "Config/slay_language.json"
 try:
     locale = str(json.loads(LANGUAGE_FILE.read_text(encoding="utf-8-sig")).get("language", "zhCN"))
     LANGUAGE = "enUS" if locale.strip().replace("-", "").replace("_", "").casefold() == "enus" else "zhCN"

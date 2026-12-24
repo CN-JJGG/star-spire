@@ -55,6 +55,8 @@ RUN_DIR_ENV = "SLAY_RUN_DIR"
 
 PORTABLE_ROOT_ENV = "SLAY_PORTABLE_ROOT"
 
+DATA_ROOT_ENV = "SLAY_DATA_DIR"
+
 RUNS_DIR_NAME = "Saves"
 
 DEFAULT_STARTING_CREDITS = 800
@@ -133,9 +135,22 @@ def portable_root() -> Path:
 
 
 
+def data_root() -> Path:
+
+    raw = os.environ.get(DATA_ROOT_ENV, "").strip()
+
+    if raw:
+
+        return Path(raw).expanduser().resolve()
+
+    return portable_root()
+
+
+
+
 def runs_root() -> Path:
 
-    root = portable_root() / RUNS_DIR_NAME
+    root = data_root() / RUNS_DIR_NAME
 
     root.mkdir(parents=True, exist_ok=True)
 

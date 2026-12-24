@@ -15,6 +15,16 @@ internal static class Program
     [DllImport("kernel32.dll")]
     private static extern nint GetStdHandle(int selector);
 
+    private static void NormalizeDataRoot()
+    {
+        var value = Environment.GetEnvironmentVariable("SLAY_DATA_DIR");
+        if (string.IsNullOrWhiteSpace(value)) return;
+        var exeDir = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+        var full = Path.GetFullPath(Path.IsPathRooted(value) ? value : Path.Combine(exeDir, value));
+        Directory.CreateDirectory(full);
+        Environment.SetEnvironmentVariable("SLAY_DATA_DIR", full);
+    }
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -24,6 +34,7 @@ internal static class Program
         var hasOutput = output != 0 && output != -1;
         try
         {
+            NormalizeDataRoot();
             using var server = LauncherServer.Start(Options.Parse(args));
             Console.WriteLine(JsonSerializer.Serialize(new { port = new Uri(server.Url).Port, url = server.Url }));
             return new App(server.Url).Run();

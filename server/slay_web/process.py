@@ -43,6 +43,7 @@ def environment(run_dir: Path | None = None) -> dict[str, str]:
     env.setdefault("LOGURU_LEVEL", "INFO")
     env.update({
         "SLAY_PORTABLE_ROOT": str(root),
+        "SLAY_DATA_DIR": str(layout.data_root()),
         "SLAY_LAUNCHER_MODE": "1",
         "SKIP_REQUIREMENTS_UPDATE": "1",
         "SLAY_MANAGED_SC2_DATA": "1",
@@ -70,7 +71,7 @@ def game_directory(root: Path) -> Path:
             "指向星际争霸 II 的安装根目录（其下应有 Versions 与 SC2_x64.exe），"
             "或去掉 --sc2-path 改用设置页里保存的安装目录。",
         )
-    path = root / "Config" / "slay_install.json"
+    path = layout.data_root() / "Config" / "slay_install.json"
     try:
         data = json.loads(path.read_bytes())
         chosen = data.get("sc2_root")
