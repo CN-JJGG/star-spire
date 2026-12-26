@@ -5,7 +5,7 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom"
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
-import { Button, CommanderScreen, EmptyState, Wallet } from "../../ui/commander";
+import { Button, CommanderScreen, EmptyState, Stat, Wallet } from "../../ui/commander";
 import { AbathurFacility } from "./abathur";
 import { ArtanisFacility } from "./artanis";
 import { KerriganFacility } from "./kerrigan";
@@ -54,7 +54,9 @@ export default function FacilityScreen() {
   const frame = previewFacilityFrame(previewCommander()) ?? latestOf(state, "facility");
   const credits = state.wallet?.credits ?? frame?.credits;
   const [training,setTraining]=useState(false);
-  useEffect(()=>setTraining(false),[run,panel,frame?.commander]);
+  useEffect(() => {
+    setTraining(!panel && frame?.commander === "kerrigan" && !!navigation?.trainingId);
+  }, [run, panel, frame?.commander, navigation?.trainingId]);
   useEffect(()=>{
     if(!training)return;
     const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!e.defaultPrevented){
@@ -94,7 +96,12 @@ export default function FacilityScreen() {
   }
 
   if (leviathan && frame.commander === "kerrigan") {
+    const queens = frame.training?.extras?.filter(item => item.category === "queen" && !item.owned);
     return <LeviathanFacility key={run} data={frame.leviathan} running={!!(frame.running || route?.running)} send={send}
+      pointQueens={queens?.map(queen => ({
+        id: queen.id.replace(/^kh_queen::/, ""), price: queen.price,
+        open: () => navigate({ pathname: "../facility", search }, { state: { trainingId: queen.id } }),
+      }))}
       onOpenEvolution={queenId => navigate({ pathname: "../facility", search }, { state: { queenId } })} />;
   }
 
@@ -104,23 +111,27 @@ export default function FacilityScreen() {
   const art = BACKDROP[frame.commander];
   const hero=!section&&(frame.commander==="stukov"||frame.commander==="kerrigan")?frame:null;
   const open=training&&hero?.training;
+  const shopHint = hero?.training?.extras?.length ? "每层刷新 4 项技能。虫母与异虫消耗品另有 4 个共享栏位。" : "每层刷新四个英雄技能";
 
   return (
     <CommanderScreen
       id={frame.commander}
-      title={section ? STUKOV_PANELS[section].title : panel === "bounty" ? "悬赏栏" : panel === "cantina" ? "游骑兵酒吧" : undefined}
+      title={open ? "点数商店" : section ? STUKOV_PANELS[section].title : panel === "bounty" ? "悬赏栏" : panel === "cantina" ? "游骑兵酒吧" : undefined}
       dataScreen="facility"
       backdrop={art?.path}
       backdropOpacity={art?.opacity}
       backdropPosition={art?.position}
       right={<div className="ht-nav">
-        {hero && <Button variant="primary" disabled={!hero.training} title={hero.training?"每层刷新四个英雄技能":"解锁英雄后开放"} onClick={()=>setTraining(!training)}>
+        {hero && <Button variant="primary" disabled={!hero.training} title={open?"返回进化腔":hero.training?shopHint:"解锁英雄后开放"} onClick={()=>setTraining(!training)}>
           {open?"返回进化腔":"点数商店 · "+hero.remaining}
         </Button>}
-        {open&&hero?<Wallet label="可用属性点" value={hero.remaining}/>:<Wallet label="可用军费" value={credits ?? frame.credits}/>}
+        {open && hero
+          ? <Stat label="可用属性点" value={hero.remaining + " 点"} tone="gold" />
+          : <Wallet label="可用军费" value={credits ?? frame.credits} />}
       </div>}
     >
-      {open&&hero?<Training key={open.cycle} shop={open} balance={hero.remaining} busy={!!running}
+      {open&&hero?<Training key={open.cycle} shop={open} initialPick={navigation?.trainingId}
+        balance={hero.remaining} busy={!!(running || route?.running)}
         buy={token=>send({action:"facility_buy",token})}/>:frame.commander === "stukov" ? (
         <StukovFacility key={section ?? "chamber"} frame={frame} running={running} send={send} panel={section} />
       ) : frame.commander === "kerrigan" ? (

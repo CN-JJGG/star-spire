@@ -21,6 +21,7 @@ interface Controls {
   running: boolean;
   issue: LevyCommand;
   onOpenEvolution?: (queenId: string) => void;
+  pointQueens?: { id: string; price: number; open: () => void }[];
 }
 interface Display { animate: boolean; fps: number }
 
@@ -131,7 +132,7 @@ const queenRoles: Record<string, string> = {
   "5": "全军强化", "6": "坑道突袭", "7": "资源补给", "8": "战场孵化",
 };
 
-function Council({ data, running, issue, onOpenEvolution }: Controls) {
+function Council({ data, running, issue, onOpenEvolution, pointQueens }: Controls) {
   const count = data.queens.filter(appointed).length;
   const unlocked = data.queens.filter(q => q.unlocked).length;
   const full = count >= data.slots;
@@ -140,7 +141,7 @@ function Council({ data, running, issue, onOpenEvolution }: Controls) {
     <Stack>
       <SectionHeader title="虫母议会" sub={`已任命 ${count} / ${data.slots}　已解锁 ${unlocked} / ${data.queens.length}`} />
       <div className="lv-desc lv-council-guide">
-        <div>扎加拉初始解锁。其余虫母可在<strong>进化腔的「进化序列」</strong>中花费军费解锁。{full && count < unlocked ? "席位已满，先撤下一位虫母即可换人。" : "战斗外可自由任免。"}</div>
+        <div>扎加拉初始解锁。其他虫母可在<strong>进化序列</strong>用军费招募，或在<strong>点数商店</strong>用属性点招募。{full && count < unlocked ? "席位已满，先撤下一位虫母即可换人。" : "战斗外可自由任免。"}</div>
         <div>霸权达到 50 或掌握万虫之母时，在任虫母获得强化。达到 75 可花费 2 点异变点数进化。{data.hasSeal && "印记可为一位未进化的虫母开启强化与终极能力，撤回后可再进化。"}</div>
         <div>主基地就绪后开始循环支援，后续周期为基础值。作战援军由 AI 指挥，不占人口。利维坦由你指挥。临时战斗援军最多存活 75 秒，达到上限时等待空位。</div>
       </div>
@@ -150,15 +151,17 @@ function Council({ data, running, issue, onOpenEvolution }: Controls) {
           value={String(data.will)} onChange={id => issue("will", id)} />
       </div>}
       <div className="lv-council">
-        {data.queens.map(q => (
-          <Card key={q.id} selected={appointed(q)} className="lv-queen">
+        {data.queens.map(q => {
+          const points = pointQueens?.find(offer => offer.id === q.id);
+          const onSale = q.onSale || !!points;
+          return <Card key={q.id} selected={appointed(q)} className="lv-queen">
             <div className="lv-row lv-queen-head">
               <QueenIcon queen={q} />
               <div className="lv-queen-name">
                 <b>{q.name}</b>
                 <span style={{ color: rankColor(queenRank(q)) }}>{q.quality || "初始解锁"}</span>
               </div>
-              {!q.unlocked ? <Chip tone={q.onSale ? "gold" : undefined}>{q.onSale ? "在售 · 未解锁" : "未解锁"}</Chip> :
+              {!q.unlocked ? <Chip tone={onSale ? "gold" : undefined}>{onSale ? "在售 · 未解锁" : "未解锁"}</Chip> :
               <Button size="sm" variant={q.active ? "ghost" : "primary"} disabled={running || (!q.active && full)}
                 onClick={() => issue("queen", q.id)} ariaLabel={(q.active ? "撤下" : "任命") + q.name}>
                 {q.active ? "撤下" : full ? "席位已满" : "任命"}
@@ -172,11 +175,16 @@ function Council({ data, running, issue, onOpenEvolution }: Controls) {
             <div className="lv-perk" data-live={enhanced(data, q)}><strong>强化</strong>{highlight(q.enhanced)}</div>
             <div className="lv-perk" data-live={appointed(q) && (q.marked || (data.power >= 75 && q.upgraded))}><strong>终极</strong>{highlight(q.ultimate)}</div>
             {!q.unlocked ? <div className="lv-row lv-queen-purchase">
-              <span>军费 {priceTag(q.price)}</span>
-              {q.onSale && onOpenEvolution ?
-                <Button size="sm" variant="gold" disabled={running} onClick={() => onOpenEvolution(q.id)}
-                  ariaLabel={q.name + "本层在售，前往进化腔"}>前往进化腔</Button> :
-                <Chip tone={q.onSale ? "gold" : undefined}>{q.onSale ? "进化腔在售" : "本层未上架"}</Chip>}
+              {(q.onSale || !points) && <>
+                <span>军费 {priceTag(q.price)}</span>
+                {q.onSale && onOpenEvolution ?
+                  <Button size="sm" variant="gold" disabled={running} onClick={() => onOpenEvolution(q.id)}
+                    ariaLabel={q.name + "本层在售，前往进化腔"}>前往进化腔</Button> :
+                  <Chip tone={q.onSale ? "gold" : undefined}>{q.onSale ? "进化腔在售" : "本层未上架"}</Chip>}
+              </>}
+              {points &&
+                <Button size="sm" variant="gold" disabled={running} onClick={points.open}
+                  ariaLabel={q.name + "本层在售，前往点数商店"}>点数商店 · {points.price} 点</Button>}
             </div> : <div className="lv-row lv-queen-actions">
               {data.hasSeal && <Button size="sm" disabled={running || !q.active || q.upgraded}
                 ariaLabel={q.name + (q.marked ? "撤回印记" : "指定印记")}
@@ -190,8 +198,8 @@ function Council({ data, running, issue, onOpenEvolution }: Controls) {
                   进化 · 2 点
                 </Button>}
             </div>}
-          </Card>
-        ))}
+          </Card>;
+        })}
       </div>
     </Stack>
   );

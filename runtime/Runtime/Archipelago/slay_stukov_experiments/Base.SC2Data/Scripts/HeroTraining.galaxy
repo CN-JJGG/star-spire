@@ -4,7 +4,6 @@ int htPlayer;
 string[23] htCmd;
 int[23] htCost;
 bool[40] htHas;
-int htReserve;
 include "Scripts/HeroTrainingIds"
 
 
@@ -37,7 +36,7 @@ void HTAdd(unit u,int k,fixed x) {UnitSetPropertyFixed(u,k,MaxF(0.0,HTP(u,k)+x))
 bool HTBuff(unit u,string b) {return UnitBehaviorCount(u,b)>0;}
 void HTGive(unit u,string b) {UnitBehaviorAdd(u,b,htLeader,1);}
 unitgroup HTNear(point p,fixed radius,bool enemy) {
-    if (enemy) {return UnitGroupFilterAlliance(UnitGroup(null,c_playerAny,RegionCircle(p,radius),UnitFilterStr("Visible;Dead,Hidden,Missile,Structure,Invulnerable,Stasis"),0),htPlayer,c_unitAllianceEnemy,0);}
+    if (enemy) {return UnitGroupAlliance(htPlayer,c_unitAllianceEnemy,RegionCircle(p,radius),UnitFilterStr("Visible;Dead,Hidden,Missile,Structure,Invulnerable,Stasis"),0);}
     return UnitGroup(null,htPlayer,RegionCircle(p,radius),UnitFilterStr("-;Dead,Hidden,Missile,Structure,Stasis"),0);
 }
 int HTSize(unitgroup g) {return UnitGroupCount(g,c_unitCountAll);}
@@ -229,18 +228,12 @@ void HTSCast(int id,unit h,unit v,point p) {
     }
 }
 
-fixed HTEnergyCost(int id) {
-    if (htHero==1 && htCost[id]>0) {
-        return StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil,htCmd[id],"Cost[0].Vital[Energy]",htPlayer));
-    }
-    return IntToFixed(htCost[id]);
-}
 bool HTReady(unit h,int id) {
     abilcmd c=AbilityCommand(htCmd[id],0);
     if (!htHas[id] || !UnitAbilityExists(h,htCmd[id])) {return false;}
-    if (!UnitCheckAbilCmdState(h,c,c_cmdStateIsAutoCast) ||
-        UnitCheckAbilCmdState(h,c,c_cmdStateDisabled|c_cmdStateCooldown|c_cmdStateExecuting|c_cmdStateNoEnergy|c_cmdStateHidden)) {return false;}
-    return HTP(h,c_unitPropEnergy)>=IntToFixed(htReserve)+HTEnergyCost(id);
+    // SC2 checks the effective cost here and validates the target order in HTOrder.
+    return UnitCheckAbilCmdState(h,c,c_cmdStateIsAutoCast) &&
+        !UnitCheckAbilCmdState(h,c,c_cmdStateDisabled|c_cmdStateCooldown|c_cmdStateExecuting|c_cmdStateNoEnergy|c_cmdStateHidden);
 }
 bool HTOrder(unit h,int id,unit u,point p) {
     abilcmd c=AbilityCommand(htCmd[id],0);
@@ -295,6 +288,9 @@ void HTThink(unit h,point p,unitgroup own) {
     string life;
     bool k=htHero==1;
     unit blast;
+    fixed blastValue=0.0;
+    fixed durability;
+    bool seekBlast=k && HTReady(h,7);
     unit ground;
     unit mutate;
     int planesChecked=0;
@@ -315,7 +311,15 @@ void HTThink(unit h,point p,unitgroup own) {
             }
         }
         if (k) {
-            if (HTP(u,c_unitPropLife)>=90.0 && (blast==null || HTP(u,c_unitPropLife)>HTP(blast,c_unitPropLife))) {blast=u;}
+            // Rank by remaining durability, then let the native ability reject
+            // invalid targets. A wave of light infantry is still a valid target.
+            if (seekBlast) {
+                durability=HTP(u,c_unitPropLife)+HTP(u,c_unitPropShields);
+                if (durability>blastValue && UnitOrderIsValid(h,OrderTargetingUnit(AbilityCommand(htCmd[7],0),u))) {
+                    blastValue=durability;
+                    blast=u;
+                }
+            }
             if (banesRange>0.0 && HTMatch(u,"Ground;-") && HTClose(u,p,banesRange)) {ground=u;}
         }
         if (HTMatch(u,"Armored;-") && HTClose(u,p,9.0-IntToFixed(htHero%2)) && (k || HTBuff(u,"HTFocus")) && (heavy==null || HTP(u,c_unitPropLife)>HTP(heavy,c_unitPropLife))) {heavy=u;}
@@ -653,6 +657,13 @@ void HTStart() {
     t=TriggerCreate("HTTick");TriggerAddEventTimePeriodic(t,0.5,c_timeGame);
 }
 
+// Old purchases can grant a skill without the corresponding mutation rank.
+// Both the command card and the native ability must be unlocked.
+void HTNativeSkill(int id,string upgradeId) {
+    if (htHas[id] && TechTreeUpgradeCount(htPlayer,upgradeId,c_techCountCompleteOnly)==0) {
+        TechTreeUpgradeAddLevel(htPlayer,upgradeId,1);
+    }
+}
 bool HTReceive(bool testConds, bool runActions) {
     string msg = EventChatMessage(false);
     string encoded = StringWord(msg,4);
@@ -663,7 +674,6 @@ bool HTReceive(bool testConds, bool runActions) {
     if (hero==2) {prefix="HTS";}
     htHero=hero;
     htPlayer=EventPlayer();
-    htReserve=MaxI(0,MinI(50,StringToInt(StringWord(msg,3))));
     HTConfigure();
     libNtve_gf_SetUpgradeLevelForPlayer(htPlayer,prefix+"Mode",1);
     for (i=1;i<=39;i+=1) {
@@ -676,9 +686,13 @@ bool HTReceive(bool testConds, bool runActions) {
             }
         }
     }
-    // The native ability also has its own Show requirement.
-    if (hero==1 && htHas[12] && TechTreeUpgradeCount(htPlayer,"AP_KerriganAssimilationAura",c_techCountCompleteOnly)==0) {
-        TechTreeUpgradeAddLevel(htPlayer,"AP_KerriganAssimilationAura",1);
+    if (hero==1) {
+        HTNativeSkill(7,"AP_K5MindBolt");
+        HTNativeSkill(8,"AP_K5CrushingGrip");
+        HTNativeSkill(9,"AP_K5Mend");
+        HTNativeSkill(10,"AP_K5WildMutation");
+        HTNativeSkill(11,"AP_K5SpawnBanelings");
+        HTNativeSkill(12,"AP_KerriganAssimilationAura");
     }
     HTStart();
     return true;

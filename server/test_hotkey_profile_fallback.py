@@ -39,6 +39,29 @@ class HotkeySeedCase(unittest.TestCase):
     def session(self):
         return hotkeys.ProfileSession(self.userdata, self.store, process_probe=lambda: [])
 
+    def test_blank_shared_burrow_delta_in_migrated_and_existing_profiles(self):
+        original = b'\xef\xbb\xbf[Commands]\r\nBurrowDown=\r\nBurrowUp=G\r\nOther=\r\n'
+        self.native.write_bytes(original)
+        staged = self.userdata / 'Hotkeys/Archipelago_SlayTheStarCraft.SC2Hotkeys'
+        for attempt in range(2):
+            session = self.session().begin(allow_uninitialized=True)
+            try:
+                self.assertEqual(staged.read_bytes(), original.replace(b'BurrowDown=\r\n', b''))
+                self.assertEqual(self.canonical.read_bytes(), original)
+                if attempt:
+                    staged.write_bytes(staged.read_bytes()+b'BurrowDown=V\r\n')
+            finally:
+                session.finish()
+            self.assertEqual(self.native.read_bytes(), original)
+            self.assertEqual((self.userdata/'Variables.txt').read_bytes(), VARIABLES)
+            if not attempt:
+                self.assertEqual(self.canonical.read_bytes(), original)
+        self.assertIn(b'BurrowDown=V', self.canonical.read_bytes())
+
+    def test_only_empty_shared_burrow_commands_inherit(self):
+        keep = b'[Hotkeys]\nBurrowDown=\n[Commands]\nBurrowDown/AP_Queen=\nBurrowDown=Control+R\n'
+        self.assertEqual(hotkeys._inherit_burrow_keys(keep+b'BurrowUp =  \nburrowmove='),keep)
+
     def snapshot(self):
         """Every user/store file, minus the empty coordination lock files."""
         files = {}

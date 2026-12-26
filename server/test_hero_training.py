@@ -107,6 +107,26 @@ class HeroShopTests(unittest.TestCase):
             self.assertTrue(all(r['category'] in ('auto','manual','passive') for r in frame['rows']))
             self.assertEqual(len(ht.packet(s,self.ctx).split()[3]),39)
 
+    def test_kerrigan_catalog_cannot_resell_talents(self):
+        from slay_kerrigan_catalog import TALENTS
+        tree_ids={row[4] for row in TALENTS if row[4]}
+        tree_names={row[0] for row in TALENTS}
+        for level in (1, 150):
+            offers=list(ht.listing(s,self.ctx,ht.K,level))
+            self.assertTrue(tree_ids.isdisjoint(i for i,*_ in offers))
+            self.assertTrue(tree_names.isdisjoint(ht.skills()[ht.K][i-13]['name']
+                                                for i,key,*_ in offers if not key))
+        # An old same-floor selection must be repaired before a stale quote can spend points.
+        self.frame(ht.K)
+        book=ht.ledger(s,self.ctx,ht.K)
+        for skill in tree_ids:
+            book['offers']=[skill,13,14,15]
+            self.assertFalse(ht.execute(s,self.ctx,ht.K,0,self.cycle,'buy',skill))
+            rows=self.frame(ht.K)['rows']
+            self.assertEqual(len(rows),4)
+            self.assertTrue(tree_ids.isdisjoint(int(r['id']) for r in rows))
+            self.assertEqual([r['id'] for r in rows[:3]],['13','14','15'])
+
     def test_rotation(self):
         for h in (ht.K,ht.S):
             self.cycle=2
@@ -151,15 +171,29 @@ class HeroShopTests(unittest.TestCase):
             self.assertTrue(act(1,"buy",idx))
             self.assertEqual(self.store["purchases"][ht.NATIVE[h][idx]],1)
             self.assertFalse(act(2,"buy",idx))
-            self.assertTrue(act(2,"reserve",50))
-            self.assertIn(" 50 ",ht.packet(s,self.ctx))
-            self.assertTrue(act(3,"undo",13))
-            self.assertFalse(act(4,"undo",13))
-            self.assertTrue(act(4,"undo",idx))
+            self.assertTrue(act(2,"undo",13))
+            self.assertFalse(act(3,"undo",13))
+            self.assertTrue(act(3,"undo",idx))
             self.assertEqual(ht.ledger(s,self.ctx,h)["spent"],0)
-            self.assertFalse(act(5,"buy","potion::combat_1"))
-            self.assertFalse(act(6,"buy","potion::combat_2"))
-            self.assertFalse(act(6,"undo","potion::combat_1"))
+            self.assertFalse(act(4,"buy","potion::combat_1"))
+            self.assertFalse(act(4,"buy","potion::combat_2"))
+            self.assertFalse(act(4,"undo","potion::combat_1"))
+
+    def test_legacy_energy_reserves_are_ignored(self):
+        for h in (ht.K,ht.S):
+            self.frame(h)
+            book=ht.ledger(s,self.ctx,h)
+            book['learned']=[15]
+            original=ht.packet(s,self.ctx)
+            self.assertEqual(original.split()[2],'0')
+            self.assertEqual(original.split()[3][14],'1')
+            for old in (0,25,50):
+                book['reserve']=old
+                frame=self.frame(h)
+                self.assertNotIn('reserve',frame)
+                self.assertNotIn('reserves',frame)
+                self.assertEqual(ht.packet(s,self.ctx),original)
+                self.assertFalse(ht.execute(s,self.ctx,h,frame['revision'],self.cycle,'reserve',old))
 
     def test_every_learned_skill_is_enabled(self):
         for h in (ht.K,ht.S):
@@ -209,7 +243,11 @@ class HeroShopTests(unittest.TestCase):
         self.ctx.slay_config['stukov_experiments']=False
         self.assertIsNone(self.frame(ht.S))
         del self.items[s.KERRIGAN_UNLOCK]
+        self.assertIsNotNone(self.frame(ht.K))
+        self.assertEqual(ht.packet(s,self.ctx).split()[3][6],'1')
+        self.store.setdefault('rooms',{})['disabled_items']=[s.KERRIGAN_UNLOCK]
         self.assertIsNone(self.frame(ht.K))
+        self.assertIsNone(ht.packet(s,self.ctx))
 
     def test_quote_and_balance(self):
         import facility
@@ -223,7 +261,7 @@ class HeroShopTests(unittest.TestCase):
         token=next(r['token'] for r in frame['rows'] if r['id']=='13')
         self.assertTrue(panel.buy(token))
         self.assertFalse(panel.buy(token))
-        self.assertFalse(panel.buy(frame['reserves'][0]))
+        self.assertFalse(panel.buy(next(r['token'] for r in frame['rows'] if r['id']=='15')))
         self.assertFalse(ht.execute(s,self.ctx,h,1,1,'undo',13))
         self.assertEqual(ht.ledger(s,self.ctx,h)['spent'],7)
 

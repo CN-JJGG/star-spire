@@ -240,6 +240,26 @@ def _validate_profile(data):
     return True, ''
 
 
+def _inherit_burrow_keys(seed):
+    """Drop blank shared burrow overrides only in the staged AP profile.
+
+    SC2 saves bindings as deltas. A blank value disables the native key,
+    whereas an omitted command inherits the active layout's default.
+    """
+    commands = False
+    kept = []
+    for line in seed.splitlines(keepends=True):
+        entry = line.removeprefix(b'\xef\xbb\xbf').strip().lower()
+        if entry.startswith(b'['):
+            commands = entry == b'[commands]'
+        elif commands:
+            key, sep, value = entry.partition(b'=')
+            if sep and not value.strip() and key.strip() in (b'burrowdown', b'burrowup', b'burrowmove'):
+                continue
+        kept.append(line)
+    return b''.join(kept)
+
+
 def running_sc2_pids():
     """Read process names without starting a shell or polling the disk."""
     if sys.platform == 'win32':
@@ -499,6 +519,9 @@ class ProfileSession:
                 _atomic(self.store / backup, original)
                 journal['variables'].append({'path': str(p), 'backup_relative': backup,
                                               'before_sha256': _hash(original), 'applied': False})
+            # canonical_before tracks the untouched local file. SC2 edits are
+            # detected against the bytes actually staged in each account.
+            seed = _inherit_burrow_keys(seed)
             for folder in folders:
                 journal['profiles'].append({'path': str(folder / (name + '.SC2Hotkeys')),
                                             'staged_sha256': _hash(seed), 'created': False})

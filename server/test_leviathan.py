@@ -237,6 +237,33 @@ class LeviathanTests(JourneyCase):
             self.assertEqual(sum(kh.ranks(self.d)),0)
             self.assertFalse(kh.native_skills(self.s,self.c))
 
+    async def test_innate_hero_has_shop_and_sends_learned_skills(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock
+        s,c=self.s,self.c
+        self.assertTrue(s._progression_owned(c,s.KERRIGAN_UNLOCK))
+        self.assertFalse(s._logic_owned_item_counts(c).get(s.KERRIGAN_UNLOCK))
+        self.d['levels']=50
+        self.d['ranks']={'15':1}
+        frame=self.panel.snapshot()
+        self.assertEqual(len(frame['training']['rows']),4)
+        offer=next(row for row in frame['training']['rows'] if row['token'])
+        self.assertTrue(self.panel.buy(offer['token']))
+        bot=SimpleNamespace(ctx=c,setup_done=True,slay_engine_ready=True,
+                            slay_extensions_ready=False,chat_send=AsyncMock())
+        await training.sync(bot)
+        bot.chat_send.assert_not_awaited()
+        bot.slay_extensions_ready=True
+        await training.sync(bot)
+        bot.chat_send.assert_awaited_once()
+        command,hero,legacy,flags=bot.chat_send.await_args.args[0].split()
+        self.assertEqual((command,hero,legacy,len(flags)),('?SpireHeroes','1','0',39))
+        self.assertEqual(flags[6],'1')
+        self.assertEqual(flags[int(offer['id'])-1],'1')
+        bot.training_next=0
+        await training.sync(bot)
+        bot.chat_send.assert_awaited_once()
+
     async def test_skill_and_talent_packets_follow_the_same_switch(self):
         from slay_run_options import disabled_items
         self.d['ranks']={str(i):1 for i in range(1,49)}

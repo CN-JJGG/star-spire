@@ -60,10 +60,10 @@ EXPERIMENT_RUNTIME_MODULES = (*ABATHUR_FILES, f"{AP}/slay_stukov_lab.py", f"{AP}
 TACTICAL_FILES = (
     f"{AP}/slay_hero_training.py", f"{AP}/hero_skills.json",
     *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/GameData/{name}.xml" for name in (
-        "ZZZHeroTraining", "ZZCommandHotkeys", "HeroButtonData",
+        "ZZZHeroTraining", "ZZCommandHotkeys", "HeroButtonData", "LarvaAdvancedMorphs",
         "GraftMatrixButtonData", "AscensionThreeSupportButtonData")),
     *(f"{STUKOV_EXPERIMENTS}/Base.SC2Data/Scripts/{name}" for name in (
-        "HeroTraining.galaxy", "HeroTrainingIds.galaxy", "HeroTrainingCards.xml")),
+        "HeroTraining.galaxy", "HeroTrainingIds.galaxy", "HeroTrainingCards.xml", "LarvaAdvancedCards.xml")),
     f"{AP}/slay_nova_campaign.py", f"{AP}/slay_nova_clocks.py",
     f"{AP}/slay_campaign_dialogue.py", f"{AP}/slay_campaign_zh.json",
     f"{AP}/slay_native/CascLib.dll", f"{AP}/slay_native/CascLib-LICENSE.txt",

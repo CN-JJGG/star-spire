@@ -424,8 +424,14 @@ export interface TrainingRow {
   status:string;token:string;undo?:string;owned:boolean;source:"new"|"legacy";
   category:"manual"|"auto"|"passive";
 }
+export interface TrainingExtra extends Omit<TrainingRow, "source" | "category"> {
+  source: "extra";
+  category: "consumable" | "queen";
+  quality: number;
+}
 export interface TrainingFrame {
-  cycle:number;revision:number;rows:TrainingRow[];spent:number;reserve:number;reserves:string[];
+  cycle:number;revision:number;rows:TrainingRow[];spent:number;
+  extras?: TrainingExtra[];
 }
 
 export interface TraitRow {

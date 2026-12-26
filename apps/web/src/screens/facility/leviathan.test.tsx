@@ -179,6 +179,43 @@ it("切换到占领不会携带此前选中的基因", () => {
   expect(send).toHaveBeenCalledExactlyOnceWith({ action: "facility_buy", token: "kerrigan:11:planet:77.hold.0" });
 });
 
+it("虫母议会显示点数上架状态，双渠道共存，招募后不再显示购买入口", () => {
+  const points = { id: "5", price: 6, open: vi.fn() };
+  const render = (onSale: boolean, unlocked = false) => {
+    const queen = { ...fixture.queens[0], active: false, unlocked, onSale };
+    act(() => root.render(<LeviathanFacility data={{ ...fixture, queens: [queen] }} running={false}
+      send={send} onOpenEvolution={openEvolution} pointQueens={[points]} />));
+  };
+  render(false);
+  click("虫母议会");
+  expect(host.textContent).not.toContain("本层未上架");
+  click("点数商店 · 6 点");
+  expect(points.open).toHaveBeenCalledOnce();
+  expect(send).not.toHaveBeenCalled();
+  render(true);
+  expect(button("前往进化腔").disabled).toBe(false);
+  expect(button("点数商店 · 6 点").disabled).toBe(false);
+  render(false, true);
+  expect(host.querySelector(".lv-queen-purchase")).toBeNull();
+  expect(button("任命").disabled).toBe(false);
+});
+
+it("同时上架多位虫母时，议会的点数入口各自跳到对应商品", () => {
+  const first = { ...fixture.queens[0], active: false, unlocked: false };
+  const second = { ...first, id: "2", name: "尼雅德拉" };
+  const points = [second, first].map(q => ({ id: q.id, price: 4, open: vi.fn() }));
+  act(() => root.render(<LeviathanFacility data={{ ...fixture, queens: [first, second] }} running={false}
+    send={send} pointQueens={points} />));
+  click("虫母议会");
+  expect(host.querySelectorAll(".lv-queen-purchase button")).toHaveLength(2);
+  act(() => host.querySelector<HTMLButtonElement>('[aria-label="瑞罗斯本层在售，前往点数商店"]')!.click());
+  expect(points[1].open).toHaveBeenCalledOnce();
+  expect(points[0].open).not.toHaveBeenCalled();
+  act(() => host.querySelector<HTMLButtonElement>('[aria-label="尼雅德拉本层在售，前往点数商店"]')!.click());
+  expect(points[0].open).toHaveBeenCalledOnce();
+  expect(send).not.toHaveBeenCalled();
+});
+
 it("天赋左右键跟随后端权限和版本，战斗过程中禁止修改", () => {
   show();
   click("异变进化");

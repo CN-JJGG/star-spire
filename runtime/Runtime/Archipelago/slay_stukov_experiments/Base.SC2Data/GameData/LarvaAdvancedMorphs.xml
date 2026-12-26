@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Catalog>
+    <!-- The final unit supplies its full resource and food cost. Keep both stages of production time. -->
+    <CAbilTrain id="AP_LarvaTrain">
+        <InfoArray index="Train19" Time="48" Alert="MorphComplete_Zerg">
+            <Button DefaultButtonFace="SpireHatchLurker" Requirements="SpireHatchLurker"/>
+            <Unit value="AP_Lurker"/>
+        </InfoArray>
+        <InfoArray index="Train20" Time="48" Alert="MorphComplete_Zerg">
+            <Button DefaultButtonFace="SpireHatchImpaler" Requirements="SpireHatchImpaler"/>
+            <Unit value="AP_Impaler"/>
+        </InfoArray>
+        <InfoArray index="Train21" Time="48" Alert="MorphComplete_Zerg">
+            <Button DefaultButtonFace="SpireHatchBroodLord" Requirements="SpireHatchBroodLord"/>
+            <Unit value="AP_BroodLord"/>
+        </InfoArray>
+        <InfoArray index="Train22" Time="48" Alert="MorphComplete_Zerg">
+            <Button DefaultButtonFace="SpireHatchViper" Requirements="SpireHatchViper"/>
+            <Unit value="AP_Viper"/>
+        </InfoArray>
+        <InfoArray index="Train23" Time="48" Alert="MorphComplete_Zerg">
+            <Button DefaultButtonFace="SpireHatchGuardianSCBW" Requirements="SpireHatchGuardianSCBW"/>
+            <Unit value="AP_GuardianSCBW"/>
+        </InfoArray>
+        <InfoArray index="Train24" Time="48" Alert="MorphComplete_Zerg">
+            <Button DefaultButtonFace="SpireHatchDevourerSCBW" Requirements="SpireHatchDevourerSCBW"/>
+            <Unit value="AP_DevourerSCBW"/>
+        </InfoArray>
+    </CAbilTrain>
+
+    <!-- Show checks the unlocked strain and its source. Only the building belongs in the in-game requirement text. -->
+    <CRequirementAllowUnit id="SpireHatchHydraliskAllowed"><Link value="AP_Hydralisk"/></CRequirementAllowUnit>
+    <CRequirementAllowUnit id="SpireHatchMutaliskAllowed"><Link value="AP_Mutalisk"/></CRequirementAllowUnit>
+    <CRequirementAllowUnit id="SpireHatchCorruptorAllowed"><Link value="AP_Corruptor"/></CRequirementAllowUnit>
+    <CRequirementOr id="SpireHatchFlyerAllowed">
+        <OperandArray index="0" value="SpireHatchMutaliskAllowed"/>
+        <OperandArray index="1" value="SpireHatchCorruptorAllowed"/>
+    </CRequirementOr>
+    <CRequirementAnd id="SpireHatchLurkerShow">
+        <OperandArray index="0" value="SpireHatchHydraliskAllowed"/>
+        <OperandArray index="1" value="AP_CountUpgradeHotSLurkerCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHatchLurker">
+        <NodeArray index="Show" Link="SpireHatchLurkerShow"/>
+        <NodeArray index="Use" Link="AP_CountUnitLurkerDenCompleteOnlyTechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireHatchImpalerShow">
+        <OperandArray index="0" value="SpireHatchHydraliskAllowed"/>
+        <OperandArray index="1" value="AP_CountUpgradeHotSImpalerCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHatchImpaler">
+        <NodeArray index="Show" Link="SpireHatchImpalerShow"/>
+        <NodeArray index="Use" Link="AP_CountUnitLurkerDenCompleteOnlyTechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireHatchBroodLordShow">
+        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
+        <OperandArray index="1" value="AP_CountUpgradeHotSMutaliskBroodlordCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHatchBroodLord">
+        <NodeArray index="Show" Link="SpireHatchBroodLordShow"/>
+        <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireHatchViperShow">
+        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
+        <OperandArray index="1" value="AP_CountUpgradeHotSMutaliskViperCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHatchViper">
+        <NodeArray index="Show" Link="SpireHatchViperShow"/>
+        <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireHatchGuardianSCBWShow">
+        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
+        <OperandArray index="1" value="AP_CountUpgradeGuardianAspectCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHatchGuardianSCBW">
+        <NodeArray index="Show" Link="SpireHatchGuardianSCBWShow"/>
+        <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+    <CRequirementAnd id="SpireHatchDevourerSCBWShow">
+        <OperandArray index="0" value="SpireHatchFlyerAllowed"/>
+        <OperandArray index="1" value="AP_CountUpgradeDevourerAspectCompleteOnly"/>
+    </CRequirementAnd>
+    <CRequirement id="SpireHatchDevourerSCBW">
+        <NodeArray index="Show" Link="SpireHatchDevourerSCBWShow"/>
+        <NodeArray index="Use" Link="AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat"/>
+        <CanBeSuppressed index="Use" value="0"/>
+    </CRequirement>
+
+    <CButton id="SpireHatchLurker" parent="AP_Lurker">
+        <Name value="Button/Name/SpireHatchLurker"/>
+        <Tooltip value="Button/Tooltip/SpireHatchLurker"/>
+        <Hotkey value="Button/Hotkey/SpireHatchLurker"/>
+        <HotkeyAlias value="SpireHatchLurker"/>
+    </CButton>
+    <CButton id="SpireHatchImpaler" parent="AP_Impaler">
+        <Name value="Button/Name/SpireHatchImpaler"/>
+        <Tooltip value="Button/Tooltip/SpireHatchImpaler"/>
+        <Hotkey value="Button/Hotkey/SpireHatchImpaler"/>
+        <HotkeyAlias value="SpireHatchImpaler"/>
+    </CButton>
+    <CButton id="SpireHatchBroodLord" parent="BroodLord">
+        <Name value="Button/Name/SpireHatchBroodLord"/>
+        <Tooltip value="Button/Tooltip/SpireHatchBroodLord"/>
+        <Hotkey value="Button/Hotkey/SpireHatchBroodLord"/>
+        <HotkeyAlias value="SpireHatchBroodLord"/>
+    </CButton>
+    <CButton id="SpireHatchViper" parent="AP_Viper">
+        <Name value="Button/Name/SpireHatchViper"/>
+        <Tooltip value="Button/Tooltip/SpireHatchViper"/>
+        <Hotkey value="Button/Hotkey/SpireHatchViper"/>
+        <HotkeyAlias value="SpireHatchViper"/>
+    </CButton>
+    <CButton id="SpireHatchGuardianSCBW" parent="AP_GuardianSCBW">
+        <Name value="Button/Name/SpireHatchGuardianSCBW"/>
+        <Tooltip value="Button/Tooltip/SpireHatchGuardianSCBW"/>
+        <Hotkey value="Button/Hotkey/SpireHatchGuardianSCBW"/>
+        <HotkeyAlias value="SpireHatchGuardianSCBW"/>
+    </CButton>
+    <CButton id="SpireHatchDevourerSCBW" parent="AP_DevourerSCBW">
+        <Name value="Button/Name/SpireHatchDevourerSCBW"/>
+        <Tooltip value="Button/Tooltip/SpireHatchDevourerSCBW"/>
+        <Hotkey value="Button/Hotkey/SpireHatchDevourerSCBW"/>
+        <HotkeyAlias value="SpireHatchDevourerSCBW"/>
+    </CButton>
+</Catalog>

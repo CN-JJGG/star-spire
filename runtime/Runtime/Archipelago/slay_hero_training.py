@@ -62,8 +62,12 @@ def unlocked(s,c,h,counts):
     from slay_stukov_lab import enabled
     if h == S and not enabled(c): return False
     from slay_run_options import disabled_items
-    if (s.KERRIGAN_UNLOCK if h==K else STUKOV_HERO_UNLOCK) in disabled_items(s,c):return False
-    return bool(counts.get(s.KERRIGAN_UNLOCK if h==K else STUKOV_HERO_UNLOCK))
+    key=s.KERRIGAN_UNLOCK if h==K else STUKOV_HERO_UNLOCK
+    if key in disabled_items(s,c):return False
+    # Commander Kerrigan is granted by progression, without an inventory copy.
+    # Use the same entitlement as mission spawning for both the shop and skill sync.
+    if h==K:return s._progression_owned(c,key) or bool(counts.get(key))
+    return bool(counts.get(key))
 
 def owned(s,c,h,counts,level,book):
     from slay_run_options import disabled_items
@@ -114,6 +118,92 @@ def stock(s,c,h,cycle,level,have,catalog):
         s._persist_state(c)
     return book['offers']
 
+# One use of a support item costs less than a permanent skill. The council's
+# higher tiers cost as much as late-game talents. Index by display quality.
+EXTRA_COSTS = {'consumable': (1, 1, 2, 2, 3), 'queen': (2, 3, 4, 6, 8)}
+
+EXTRA_SLOTS = 4
+
+def extra_pools(s,c):
+    from slay_adventure_gear import POTION, available_catalog
+    from slay_commanders import track_allowed
+    from slay_kerrigan import QUEEN_TECH, council, ledger as swarm
+    from slay_run_options import disabled_items
+    disabled=set(disabled_items(s,c))
+    recruited=council(swarm(s,c))[0]
+    queens=[key for key,i in QUEEN_TECH.items() if i not in recruited and key not in disabled]
+    supplies=[POTION+effect for effect,item in available_catalog(c,'potion').items()
+              if item.get('relic_races')==['zerg'] and item.get('native_consumable')
+              and not {effect,POTION+effect,item['native_consumable']}.intersection(disabled)
+              and track_allowed(s,c,POTION+effect)]
+    return {'consumable':supplies,'queen':queens}
+
+def extra_stock(s,c,cycle):
+    from slay_kerrigan import QUEEN_TECH, council, ledger as swarm
+    book=ledger(s,c,K)
+    previous=book.get('extras',{})
+    same=previous.get('cycle')==cycle
+    shelf=data(s,c).get('facility',{})
+    chamber=set(shelf.get('offers',())) if shelf.get('cycle')==cycle else set()
+    pools=extra_pools(s,c)
+    # Keep the two legacy slots and their purchase history when upgrading a save.
+    old=previous.get('offers')
+    if old is None:
+        old=[previous[k] for k in EXTRA_COSTS if previous.get(k)]
+    old=list(dict.fromkeys(old))
+    pool=pools['consumable']+pools['queen']
+    sold=set(previous.get('sold',())) if same else set()
+    offers=[]
+    if same:
+        recruited=council(swarm(s,c))[0]
+        sold.update(k for k in old if QUEEN_TECH.get(k) in recruited)
+        offers=[k for k in old if k in sold or k in pool][:EXTRA_SLOTS]
+    if len(offers)<EXTRA_SLOTS:
+        candidates=[k for k in pool if k not in offers]
+        rng=random.Random(f"{c.slay_config.get('run_seed')}:kerrigan:supplies:{cycle}")
+        rng.shuffle(candidates)
+        # A shared draw without category quotas. Prefer fresh stock and avoid
+        # the chamber's recruit when several queens are still available.
+        candidates.sort(key=lambda k:(k in chamber and len(pools['queen'])>1, k in old))
+        offers.extend(candidates[:EXTRA_SLOTS-len(offers)])
+    result={'cycle':cycle,'offers':offers,'sold':[k for k in offers if k in sold]}
+    if result!=previous:
+        book['extras']=result
+        s._persist_state(c)
+    return result
+
+def extra_offer(s,kind,key):
+    if kind=='queen':
+        from slay_kerrigan import queen_offer
+        row=queen_offer(key)
+        row.pop('queenId')
+    else:
+        from inventory import item_visuals
+        from slay_adventure_gear import title, effect_description
+        row=dict(name=title(s,key),description=effect_description(s,key),**item_visuals(s,key))
+    return dict(row,id=key,category=kind,price=EXTRA_COSTS[kind][row['quality']-1],
+                level=0,source='extra',undo='')
+
+def extra_status(s,c,row,balance):
+    from slay_adventure_gear import consumable_room, split
+    if row['category']=='consumable' and not consumable_room(s,c,split(row['id'])[1]):return '支援栏已满'
+    return '点数不足' if balance<row['price'] else ''
+
+def buy_extra(s,c,b,cycle,key,balance):
+    from slay_adventure_gear import add_gear
+    from slay_kerrigan import recruit
+    shelf=b.get('extras',{})
+    if shelf.get('cycle')!=cycle or not isinstance(key,str) or key in shelf.get('sold',()):return False
+    if key not in shelf.get('offers',()):return False
+    kind=next((k for k,pool in extra_pools(s,c).items() if key in pool),None)
+    if not kind:return False
+    row=extra_offer(s,kind,key)
+    if extra_status(s,c,row,balance):return False
+    if not (recruit if kind=='queen' else add_gear)(s,c,key):return False
+    shelf.setdefault('sold',[]).append(key)
+    b['spent']=b.get('spent',0)+row['price']
+    return True
+
 def execute(s,c,h,rev,cycle,op,i=0):
     if recruitment_id(c.slay_config)!=h or cycle!=s.victory_count(c):return False
     counts=s._logic_owned_item_counts(c)
@@ -155,7 +245,8 @@ def execute(s,c,h,rev,cycle,op,i=0):
                 b['native'].remove(key)
             del b['undo'][str(i)]
             b['spent']-=price
-        elif op=='reserve' and i in (0,25,50):b['reserve']=i
+        elif op=='extra' and h==K:
+            if not buy_extra(s,c,b,cycle,i,balance):return False
         else:return False
         b['revision']=rev+1
         return True
@@ -195,9 +286,18 @@ def snapshot(panel,counts,level,balance):
                          category=kind,source='legacy' if key else 'new',
                          undo=quote('undo',i) if book.get('prepare')==s.victory_count(c) and str(i) in book.get('undo',{}) else '',
                          owned=active,status=status,token='' if status else quote('buy',i)))
-    return dict(cycle=cycle,revision=book.get('revision',0),rows=rows,
-                spent=spent_points(book,h),reserve=book.get('reserve',25),
-                reserves=[quote('reserve',i) for i in (0,25,50)])
+    result=dict(cycle=cycle,revision=book.get('revision',0),rows=rows,spent=spent_points(book,h))
+    if h==K:
+        from slay_kerrigan import QUEEN_TECH
+        result['extras']=[]
+        shelf=extra_stock(s,c,cycle)
+        for key in shelf['offers']:
+            kind='queen' if key in QUEEN_TECH else 'consumable'
+            row=extra_offer(s,kind,key)
+            sold=key in shelf['sold']
+            status=('已招募' if kind=='queen' else '本层已购') if sold else extra_status(s,c,row,balance)
+            result['extras'].append(dict(row,owned=sold,status=status,token='' if status else quote('extra',key)))
+    return result
 
 def packet(s,c):
     h=recruitment_id(c.slay_config)
@@ -207,7 +307,8 @@ def packet(s,c):
     book=ledger(s,c,h)
     level=kerrigan_build(s,c,h)[0]
     have=owned(s,c,h,counts,level,book)
-    return '?SpireHeroes %d %d %s'%(1 if h==K else 2,book.get('reserve',25),
+    # Keep the flags in word 4 for installed maps. Older scripts interpret word 3 as an energy floor.
+    return '?SpireHeroes %d 0 %s'%(1 if h==K else 2,
         ''.join('1' if i in have else '0' for i in range(1,40)))
 
 async def sync(bot):

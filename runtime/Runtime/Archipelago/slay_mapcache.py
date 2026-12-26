@@ -2480,6 +2480,7 @@ def _source_signature(source):
                 signature[key].append(_file_digest(_ROYAL_STATUS).hex())
         signature[_PLAYER_ACTORS].extend(('reserved-turret-1', _file_digest(_VOID_TURRETS).hex()))
         signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','raynor-command-center-2','training-1',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
+        signature[_PLAYER_UNITS].extend(('larva-advanced-1', _file_digest(_LARVA_ADVANCED_CARDS).hex()))
         signature[_SI_MARINE_REQUIREMENTS].extend(('grafted-plague-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_EQUIPMENT_FILE].extend(('infested-barracks-stock-1-scv-ability-gate-3', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
         signature[_PLAYER_LIB].append(_file_digest(opening).hex())
@@ -2622,6 +2623,7 @@ def _tactical_supplies_script(data):
 
 
 _STUKOV_EXPERIMENTS = Path(__file__).with_name('slay_stukov_experiments')
+_LARVA_ADVANCED_CARDS = _STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/LarvaAdvancedCards.xml'
 _EXPERIMENTS_CATALOG = 'Base.SC2Data/GameData/SpireStukovExperiments/'
 
 # SC2 keeps the first row of a catalog ID in a single mod. Fold corrections
@@ -3248,10 +3250,33 @@ def _stukov_lab_build(data):
     return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
 
 
+def _merge_larva_advanced_card(larva):
+    # SC2 keeps the Player mod's original advm layout when Triggers reopens
+    # AP_Larva. Extend the owning card here, leaving training rules in Triggers.
+    from xml.etree import ElementTree as ET
+
+    page = larva.find("CardLayouts[@CardId='advm']")
+    if page is None:
+        raise ValueError('Missing AP_Larva advanced morph card')
+    patch = ET.parse(_LARVA_ADVANCED_CARDS).find("CUnit[@id='AP_Larva']/CardLayouts[@CardId='advm']")
+    for button in patch.findall('LayoutButtons'):
+        index = button.get('index')
+        old = page.find(f"LayoutButtons[@index='{index}']")
+        if old is not None and old.attrib == button.attrib:
+            continue
+        cell = f"LayoutButtons[@Row='{button.get('Row')}'][@Column='{button.get('Column')}']"
+        if old is not None or page.find(cell) is not None:
+            raise ValueError(f"AP_Larva advanced morph slot occupied: {button.get('Face')}")
+        page.append(button)
+
+
 def _stukov_worker_cards(data):
     from xml.etree import ElementTree as ET
 
     root = ET.fromstring(data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+    larva = root.find("CUnit[@id='AP_Larva']")
+    if larva is not None:
+        _merge_larva_advanced_card(larva)
     unit = root.find("CUnit[@id='AP_SISCV']")
     # Keep Zerg bases on the independent TechTreeAbilityAllow path.
     for producer in ('AP_Hatchery', 'AP_Lair', 'AP_Hive'):

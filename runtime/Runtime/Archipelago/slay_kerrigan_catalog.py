@@ -18,8 +18,8 @@ QUEENS = (
  ('伊兹莎','每90秒提供125晶体矿、60高能瓦斯和3只幼虫。主巢周围已有18只幼虫时暂停补虫。','每次补给提高至175晶体矿和85高能瓦斯。','补给间隔缩短至75秒。','twindrones'),
  ('凯莉莎','击杀普通作战单位有25%几率孵化巢虫，每秒最多触发3次。议会巢虫同时最多16只。每120秒增援3名被感染的陆战队员。','巢虫孵化几率提高至35%。','每批增援提高至7名被感染的陆战队员。','broodlingnest'),
 )
-# Stable council IDs; this shelf is deliberately separate from AP items,
-# checkpoint draws and the hero point shop. Index 1 is the starting seat.
+# The Evolution Chamber and point shop share council IDs and unlocks.
+# These offers stay out of AP items and checkpoint draws. Seat 1 starts unlocked.
 QUEEN_QUALITY = (0, 4, 5, 3, 5, 3, 4, 2)
 QUEEN_TECH = {f'kh_queen::{i}': i for i in range(2, len(QUEENS)+1)}
 

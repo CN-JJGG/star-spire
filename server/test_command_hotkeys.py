@@ -10,6 +10,82 @@ import slay_mapcache as cache
 
 
 class CommandHotkeysTest(unittest.TestCase):
+    def test_larva_advanced_morphs(self):
+        base = cache._STUKOV_EXPERIMENTS
+        xml = ET.parse(base / 'Base.SC2Data/GameData/LarvaAdvancedMorphs.xml')
+        train = xml.find("CAbilTrain[@id='AP_LarvaTrain']")
+        self.assertIsNone(xml.find("CUnit[@id='AP_Larva']"))
+        page = ET.parse(cache._LARVA_ADVANCED_CARDS).find("CUnit[@id='AP_Larva']/CardLayouts[@CardId='advm']")
+        self.assertEqual(page.get('index'), '1')
+        forms = {
+            'AP_Lurker': 'HotSLurker', 'AP_Impaler': 'HotSImpaler',
+            'AP_BroodLord': 'HotSMutaliskBroodlord', 'AP_Viper': 'HotSMutaliskViper',
+            'AP_GuardianSCBW': 'GuardianAspect', 'AP_DevourerSCBW': 'DevourerAspect',
+        }
+        # Existing advanced page, including Cancel and Quake Beast.
+        cells = {(0,0), (1,0), (2,0), (2,1), (2,4), (0,1)}
+        keys = {loc:set('YESQW') for loc in ('zhCN','enUS')}
+        strings = {}
+        for loc in keys:
+            folder = base / (loc + '.SC2Data') / 'LocalizedData'
+            strings[loc] = dict(line.split('=',1) for filename in ('GameStrings.txt','GameHotkeys.txt')
+                                for line in (folder/filename).read_text('utf-8-sig').splitlines() if '=' in line)
+        for n, button in enumerate(page.findall('LayoutButtons'), 6):
+            cell = (int(button.get('Row')), int(button.get('Column')))
+            self.assertNotIn(cell, cells)
+            cells.add(cell)
+            self.assertEqual(int(button.get('index')), n)
+            command = f'Train{n+13}'
+            self.assertEqual(button.get('AbilCmd'), 'AP_LarvaTrain,' + command)
+            info = train.find(f"InfoArray[@index='{command}']")
+            self.assertEqual(info.get('Time'), '48')
+            unit, = info.findall('Unit')
+            tech = forms.pop(unit.get('value'))
+            face = button.get('Face')
+            self.assertEqual(info.find('Button').get('DefaultButtonFace'),face)
+            req = info.find('Button').get('Requirements')
+            show = xml.find(f"CRequirementAnd[@id='{req}Show']")
+            self.assertEqual(show.find("OperandArray[@index='1']").get('value'),
+                             f'AP_CountUpgrade{tech}CompleteOnly')
+            ground = tech in ('HotSLurker','HotSImpaler')
+            self.assertEqual(show.find("OperandArray[@index='0']").get('value'),
+                             'SpireHatchHydraliskAllowed' if ground else 'SpireHatchFlyerAllowed')
+            # Only the unbuilt structure should appear under Tech Requirements.
+            gate = xml.find(f"CRequirement[@id='{req}']")
+            self.assertEqual(gate.find("NodeArray[@index='Show']").get('Link'), req+'Show')
+            building = ('AP_CountUnitLurkerDenCompleteOnlyTechTreeCheat' if ground else
+                        'AP_CountUnitGreaterSpireCompleteOnly291495724TechTreeCheat')
+            self.assertEqual(gate.find("NodeArray[@index='Use']").get('Link'), building)
+            entry = xml.find(f"CButton[@id='{face}']")
+            self.assertEqual(entry.find('HotkeyAlias').get('value'),face)
+            for loc, used in keys.items():
+                upgrade = strings[loc]['Upgrade/Name/AP_' + tech]
+                self.assertTrue(upgrade.strip())
+                self.assertNotIn('Upgrade/Name/', upgrade)
+                self.assertNotIn('HotS', upgrade)
+                for field in ('Name','Tooltip','Hotkey'):
+                    self.assertTrue(strings[loc][entry.find(field).get('value')].strip())
+                key = strings[loc][entry.find('Hotkey').get('value')]
+                self.assertNotIn(key,used)
+                used.add(key)
+        self.assertFalse(forms)
+
+    def test_larva_buttons_reach_player_unit_card(self):
+        player = ROOT.parent / 'Mods/ArchipelagoPlayer.SC2Mod' / cache._PLAYER_UNITS
+        if not player.is_file():
+            self.skipTest('Editable SC2 player mod not installed')
+        source = player.read_bytes()
+        merged = cache._stukov_worker_cards(source)
+        self.assertEqual(cache._stukov_worker_cards(merged), merged)
+        path = "CUnit[@id='AP_Larva']/CardLayouts[@CardId='advm']"
+        original = ET.fromstring(source).find(path)
+        page, = ET.fromstring(merged).findall(path)
+        self.assertEqual([btn.attrib for btn in page[:6]], [btn.attrib for btn in original])
+        self.assertEqual([btn.get('AbilCmd') for btn in page[6:]],
+                         [f'AP_LarvaTrain,Train{i}' for i in range(19, 25)])
+        self.assertEqual(len({(btn.get('Row'), btn.get('Column')) for btn in page}), 12)
+        self.assertEqual([int(btn.get('index')) for btn in page], list(range(12)))
+
     def test_localizations(self):
         buttons = ET.parse(cache._HOTKEY_OVERRIDES).findall("CButton")
         for name in ("AscensionThreeSupportButtonData", "CombatGraftProduction",

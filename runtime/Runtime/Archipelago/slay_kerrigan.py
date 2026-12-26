@@ -47,8 +47,8 @@ def queen_offer(key):
                 icon=icon(pic),quality=QUEEN_QUALITY[i-1],queenId=str(i))
 
 def queen_stock(s,c,shelf,cycle):
-    # Only the Evolution Chamber samples these techs. The shared facility
-    # catalog also feeds checkpoint draws and developer item grants.
+    # Roll the Evolution Chamber first so the point shop can offer a different
+    # recruit. Keep both rolls out of the general facility and reward pools.
     unlocked,_,_=council(ledger(s,c))
     pool=[key for key,i in QUEEN_TECH.items() if i not in unlocked]
     if not pool:return None
