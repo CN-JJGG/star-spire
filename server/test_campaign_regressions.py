@@ -27,6 +27,23 @@ class CampaignRegressions(unittest.TestCase):
         self.assertNotIn("rendezvous", slay.MISSION_SPAWN_STAGE_OBJECTIVES)
         self.assertEqual(slay.MISSION_SPAWN_OPENING_REGIONS["lab rat"], 47)
 
+    def test_five_bounties_do_not_signal_campaign_objectives(self):
+        overlay = dict(cache._trigger_overlay_members(cache._hud_assets(Path("ArchipelagoTriggers.SC2Mod"))))
+        source = overlay["Base.SC2Data/Scripts/APRogueRelicExpansion.galaxy"].read_text("utf-8-sig")
+        ui = source.split("void APRG_ContractDecor(int item) {", 1)[1].split("void APRG_RelicExpansionInit() {", 1)[0]
+        # SC2 may end the match for all players if a hidden native objective
+        # is marked complete. Bounties use the ledger and the HUD only.
+        self.assertNotRegex(ui, r"\bObjective(?:Create\w*|SetState|Show)\(")
+        self.assertIn("APRG_BountySaveDone(slot, true)", ui)
+        self.assertIn("APRG_BountySaveDone(slot, false)", ui)
+        self.assertIn("int[5] g_aprgContractRow;", source)
+        self.assertIn("c_triggerControlPropertyAcceptMouseTarget, PlayerGroupSingle(1), false", ui)
+        self.assertIn("lv_categories[i].lv_listPanel", ui)
+        self.assertIn("columns = 2", ui)
+        self.assertIn("count % columns", ui)
+        self.assertIn("count / columns", ui)
+        self.assertIn("ObjectivePanelListBoxItem/Checkmark", ui)
+
     def test_bounty_spawn_uses_campaign_stage(self):
         import test_save_durability
         from worlds.sc2 import slay_the_starcraft as slay
@@ -48,6 +65,37 @@ class CampaignRegressions(unittest.TestCase):
                 with self.subTest(name=name):
                     script, = maps.glob("*/ap_" + name.replace(" ", "_") + ".SC2Map/MapScript.galaxy")
                     self.assertIn("673" if name == "lab rat" else key, script.read_text("utf-8-sig"))
+
+    def test_brothers_command_center_defeat(self):
+        source = ROOT.parent / "Maps/ArchipelagoCampaign/LotV/ap_brothers_in_arms.SC2Map"
+        if not source.is_dir():
+            self.skipTest("Requires editable Brothers in Arms mission")
+        raw = (source / "MapScript.galaxy").read_bytes()
+        patched = cache._brothers_ally_defeat(raw, "MapScript.galaxy")
+        script = cache._void_wave_production(cache._campaign_dialogue(patched).decode(), source.stem)
+        body = script.split("bool gt_DefeatAllyDead_Func (")[1].split("void gt_DefeatAllyDead_Init (")[0]
+        gates = body.index("!APRG_GameplayDeathAllowed(EventUnit())")
+        self.assertLess(gates, body.index("TriggerEnable(TriggerGetCurrent(), false)"))
+        self.assertLess(gates, body.index("libVCMI_gf_GameOver("))
+        self.assertIn("TriggerEnable(gt_DefeatAllyDead, false)", script)
+        self.assertEqual(script.count("TriggerAddEventUnitDied(gt_DefeatAllyDead,"), 2)
+        objects = ET.parse(source / "Objects")
+        for key, uid, player in (("gv_raynorCC", "95", "2"), ("gv_valerianCC", "614", "3")):
+            target = objects.find(f".//ObjectUnit[@Id='{uid}']")
+            self.assertEqual((target.get("UnitType"), target.get("Player")), ("CommandCenter", player))
+            self.assertIn(f"{key} = UnitFromId({uid});", script)
+            self.assertIn(f'TriggerAddEventUnitDied(gt_DefeatAllyDead, UnitRefFromVariable("{key}"));', script)
+            self.assertIn("EventUnit() != " + key, body[:gates])
+        _, signature = cache._source_signature(source)
+        for member in ("MapScript.galaxy", *cache._BROTHERS_FAILURES):
+            self.assertIn("brothers-ally-defeat-1", signature[member])
+        for member in cache._BROTHERS_FAILURES:
+            old = (source / member).read_bytes()
+            new = cache._brothers_ally_defeat(old, member)
+            changed = set(new.decode("utf-8-sig").splitlines()) - set(old.decode("utf-8-sig").splitlines())
+            self.assertEqual(len(changed), 2)
+            self.assertTrue(all(("指挥中心" if member.startswith("zhCN") else "Command Center") in line
+                                for line in changed))
 
     def test_campaign_scripts(self):
         maps = ROOT.parent / "Maps/ArchipelagoCampaign"

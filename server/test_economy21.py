@@ -7,6 +7,37 @@ from test_victory_reward_optional import JourneyCase
 
 
 class Economy(JourneyCase):
+    async def test_mandate_seal_starting_credits(self):
+        import slay_commanders as officers
+        s, c, _ = self.open_journey([], [])
+        c.slay_config.update(game_mode="expedition", commander_mode=True, commander_id="mengsk")
+        for mode, officer, expected in (("adventure", "mengsk", 900), ("expedition", "mengsk", 900),
+                                        ("endless", "mengsk", 400), ("adventure", "raynor", 400)):
+            run = dict(c.slay_config, game_mode=mode, commander_id=officer, starting_credits=400)
+            officers.apply_starting_credits(run)
+            officers.apply_starting_credits(run)
+            self.assertEqual(run["starting_credits"], expected)
+        c.slay_config.update(starting_credits=400, nightmare=True)
+        officers.apply_starting_credits(c.slay_config)
+        with patch.object(s, "_persist_state"):
+            officers.initialize(s, c)
+            officers.initialize(s, c)
+            self.assertTrue(officers.active(s, c, "commander_mandate_seal"))
+            self.assertEqual(s.credits(c), 900)
+            rooms = s.state(c)["rooms"]
+            self.assertNotIn("credit_bonus", rooms)
+            # A legacy game already received its relic but lost the entire credit entry.
+            c.slay_config.pop("mandate_seal_bonus")
+            c.slay_config["starting_credits"] = 400
+            for net in (500, 0, -80):
+                rooms["credit_bonus"] = net
+                officers.initialize(s, c)
+                self.assertEqual(s.credits(c), 400 + net)
+            del rooms["credit_bonus"]
+            officers.initialize(s, c)
+            officers.initialize(s, c)
+            self.assertEqual(s.credits(c), 900)
+
     async def test_defaults(self):
         import generate
         import slay_raynor_bounty as bounty

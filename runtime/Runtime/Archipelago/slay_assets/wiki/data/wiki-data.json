@@ -4,7 +4,7 @@
     "commanders": 6,
     "units": 222,
     "techs": 553,
-    "relics": 161,
+    "relics": 170,
     "supports": 41,
     "blessings": 54,
     "mutations": 105,
@@ -404,7 +404,7 @@
           "name": "狙击佣兵",
           "group": "科技",
           "icon": "assets/icons/rg-wraithveteranrange.png",
-          "detail": "你的所有佣兵射程增加25%。最高1级。"
+          "detail": "你的所有佣兵射程提高25%，每级最多增加1格。最高1级。"
         },
         {
           "name": "火力观察员",
@@ -416,7 +416,7 @@
           "name": "支援队伍",
           "group": "科技",
           "icon": "assets/icons/btn-ability-mengsk-medivac-doublehealbeam.png",
-          "detail": "佣兵附近的己方非佣兵单位生命值、伤害、护甲和射程提高15%。最高3级。"
+          "detail": "佣兵附近的己方非佣兵单位生命值、伤害和护甲提高15%，射程提高15%（每级最多增加0.25格）。最高3级。"
         },
         {
           "name": "渐进式快速交付（人类）",
@@ -449,14 +449,15 @@
       "name": "凯瑞甘",
       "race": "异虫",
       "title": "刀锋女王",
-      "facility": "利维坦孵化腔（英雄养成）",
-      "relic": "虫群之怒",
+      "facility": "利维坦 · 虫群议会与异变进化",
+      "relic": "虫群之心",
       "relicIcon": "assets/icons/btn-ability-kerrigan-fury.png",
-      "description": "解锁异虫佣兵权限。每次通过奖励或购买获得生物单位时，随机解锁该单位的一项尚未满级的专属科技；该单位科技全部满级时不生效。",
+      "description": "解锁利维坦、星球征服与虫母议会，初始获得1点异变。解锁异虫佣兵权限。每次通过奖励或购买获得生物单位时，随机解锁该单位的一项尚未满级的专属科技；该单位科技全部满级时不生效。",
       "mechanic": "每累计 2 场战斗胜利，可从最多三个未拥有的单位中招募一个。单位池耗尽后，改选已拥有单位的关联科技。",
       "highlights": [
-        "亲自率领英雄凯瑞甘出战，随胜利提升等级并在进化腔分配属性点（生命、伤害、护甲、攻速、移速等）。",
-        "专属设施提供凯瑞甘高阶技能、恶性菌毯强化与虫群协同升级。",
+        "战斗胜利后可占领、感染、吞噬、毁灭或放过星球。霸权越高，可任命的虫母越多，帝国围剿也会升级。",
+        "每5级获得1点异变，满级后继续累计。四系天赋共48项，每个大层可免费重置一次。",
+        "掌握终极天赋并达到75霸权后，抵达星灵领域即可选择最终形态。虚空女王另需进入虚空终章、100霸权及吞噬3颗虚空侵蚀星球。",
         "每次获得新生物兵种自动附赠一项专属科技，便于在战斗中快速补齐部队战力。"
       ],
       "startingUnits": [
@@ -3615,7 +3616,7 @@
         {
           "id": "Graduating Range (Siege Tank)",
           "name": "渐增射程（攻城坦克）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-upgrade-terran-nova-siegetankrange.png"
         },
         {
@@ -3722,7 +3723,7 @@
         {
           "id": "Ares-Class Targeting System (Goliath)",
           "name": "阿瑞斯级瞄准系统（歌利亚武装机器人）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-upgrade-swann-aresclasstargetingsystem.png"
         }
       ]
@@ -3987,7 +3988,7 @@
         {
           "id": "Advanced Ballistics (Liberator)",
           "name": "强化弹道（解放者）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-upgrade-terran-advanceballistics.png"
         },
         {
@@ -4029,7 +4030,7 @@
         {
           "id": "UED Missile Technology (Liberator)",
           "name": "地球联合理事会导弹技术（解放者）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-ued-rocketry-technology.png"
         },
         {
@@ -4778,7 +4779,7 @@
         {
           "id": "Progressive Tri-Lithium Power Cell (Diamondback)",
           "name": "渐进式三锂能源（响尾蛇、纸糊响尾蛇）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-upgrade-terran-trilithium-power-cell.png"
         },
         {
@@ -5196,7 +5197,7 @@
         {
           "id": "PROGRESSION::royal_firebat_mengsk_bearclaw_nozzles_upgrade",
           "name": "PYRE-08火焰喷射器（普罗米修斯连队）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/rg-firebatmengskbearclawnozzlesupgrade.png"
         },
         {
@@ -5545,7 +5546,7 @@
         {
           "id": "Enhanced Targeting (Earthsplitter Ordnance)",
           "name": "强化瞄准（大地碎裂炮）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-upgrade-terran-hisecautotracking.png"
         }
       ]
@@ -7045,7 +7046,7 @@
         {
           "id": "stukov_heart::upgrade::AresClassTargetingSystem",
           "name": "阿瑞斯级瞄准系统（被感染的歌利亚）",
-          "quality": 1,
+          "quality": 5,
           "icon": "assets/icons/btn-upgrade-terran-lazertargetingsystem.png"
         },
         {
@@ -8515,9 +8516,9 @@
       "en": "PROGRESSION::royal_firebat_mengsk_bearclaw_nozzles_upgrade",
       "race": "人类",
       "category": "帝国与皇家卫队",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 200,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/rg-firebatmengskbearclawnozzlesupgrade.png",
       "description": "普罗米修斯连队的火焰武器射程提高50%，伤害范围扩大。",
       "units": [
@@ -9459,11 +9460,11 @@
       "en": "UED Missile Technology (Liberator)",
       "race": "人类",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 150,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-ued-rocketry-technology.png",
-      "description": "解放者在战机模式下的攻击射程增加 4。",
+      "description": "解放者在战机模式下的攻击射程增加3。",
       "units": [
         "Liberator"
       ]
@@ -9933,9 +9934,9 @@
       "en": "Advanced Ballistics (Liberator)",
       "race": "人类",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 100,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-terran-advanceballistics.png",
       "description": "解放者在防卫模式下的射程增加 3。",
       "units": [
@@ -9948,9 +9949,9 @@
       "en": "Enhanced Targeting (Earthsplitter Ordnance)",
       "race": "人类",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 200,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-terran-hisecautotracking.png",
       "description": "大地碎裂炮射程提高25。",
       "units": [
@@ -10697,11 +10698,11 @@
       "en": "Graduating Range (Siege Tank)",
       "race": "人类",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 250,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-terran-nova-siegetankrange.png",
-      "description": "攻城坦克处于攻城模式时，每过 3 秒攻击射程增加 1。",
+      "description": "攻城坦克架起后每3秒增加0.8格射程，最多增加4格。",
       "units": [
         "Siege Tank"
       ]
@@ -10712,9 +10713,9 @@
       "en": "Progressive Tri-Lithium Power Cell (Diamondback)",
       "race": "人类",
       "category": "渐进式科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 100,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-terran-trilithium-power-cell.png",
       "description": "响尾蛇和纸糊响尾蛇的武器射程第一级提高1，第二级额外提高2，总计提高3。",
       "units": [
@@ -13039,9 +13040,9 @@
       "en": "Ares-Class Targeting System (Goliath)",
       "race": "人类",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 150,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-swann-aresclasstargetingsystem.png",
       "description": "歌利亚武装机器人的对地射程增加 1，对空射程增加 3。",
       "units": [
@@ -14424,11 +14425,11 @@
       "en": "Whimsical Spines",
       "race": "异虫",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 300,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-building-zerg-spinecrawler-rcz.png",
-      "description": "脊针爬虫最大射程增加4格，最小射程增加1格，攻击间隔延长至原来的125%。",
+      "description": "脊针爬虫最大射程增加3格，最小射程增加1格，攻击间隔延长至原来的125%。",
       "units": []
     },
     {
@@ -15230,9 +15231,9 @@
       "en": "stukov_heart::upgrade::AresClassTargetingSystem",
       "race": "异虫",
       "category": "斯托科夫之心",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 150,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-terran-lazertargetingsystem.png",
       "description": "被感染的歌利亚的对地武器射程增加1，爆蚊巢武器射程增加3。",
       "units": [
@@ -15680,11 +15681,11 @@
       "en": "Legendary Research: Stretchy Spines",
       "race": "通用",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 300,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-zerg-groovedspines.png",
-      "description": "脊针爬虫每次攻击射程增加10%，持续3秒，最多叠加100层。",
+      "description": "脊针爬虫每次攻击射程增加0.55格，持续3秒，最多叠加100层。",
       "units": []
     },
     {
@@ -15862,9 +15863,9 @@
       "en": "Legendary Research: Spine Rifling",
       "race": "通用",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 300,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-upgrade-zerg-groovedspines.png",
       "description": "你的刺蛇射程增加3。",
       "units": []
@@ -15992,11 +15993,11 @@
       "en": "Legendary Research: Interplanetary Fortress",
       "race": "通用",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 300,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-research-zerg-planetaryfortress.png",
-      "description": "你的行星要塞射程增加10，护甲增加10。",
+      "description": "你的行星要塞射程增加8，护甲增加10。",
       "units": []
     },
     {
@@ -16280,11 +16281,11 @@
       "en": "Legendary Research: Defender",
       "race": "通用",
       "category": "单位与通用科技",
-      "quality": 1,
-      "qualityName": "普通",
-      "price": 300,
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
       "icon": "assets/icons/btn-building-nova-bunker.png",
-      "description": "你的防御建筑的射程和伤害提高 50%。",
+      "description": "你的防御建筑射程提高40%，伤害提高50%。",
       "units": []
     },
     {
@@ -16473,13 +16474,13 @@
     },
     {
       "id": "relic::commander_swarm_fury",
-      "name": "虫群之怒",
+      "name": "虫群之心",
       "quality": 5,
       "qualityName": "传说",
       "price": 2000,
       "tag": "指挥官初始遗物",
       "icon": "assets/icons/btn-ability-kerrigan-fury.png",
-      "description": "每次获得生物单位时，无论来自奖励还是购买，随机获得该单位的一项尚未满级的单位科技；所有专属单位科技已满时不生效。"
+      "description": "解锁利维坦、星球征服与虫母议会，初始获得1点异变。解锁异虫佣兵权限。每次通过奖励或购买获得生物单位时，随机解锁该单位的一项尚未满级的专属科技；该单位科技全部满级时不生效。"
     },
     {
       "id": "relic::commander_infested_vodka",
@@ -17119,7 +17120,7 @@
       "price": 1000,
       "tag": "凯瑞甘 专属",
       "icon": "assets/icons/btn-ability-kerrigan-fury.png",
-      "description": "每当你获得1项单位科技时（含「虫群之怒」自动触发），额外获得25军费；每累计触发4次，下一场战斗开局额外获得400晶体矿。"
+      "description": "每当你获得1项单位科技时（含「虫群之心」自动触发），额外获得25军费；每累计触发4次，下一场战斗开局额外获得400晶体矿。"
     },
     {
       "id": "relic::thick_scale",
@@ -17649,7 +17650,7 @@
       "price": 750,
       "tag": "通用遗物",
       "icon": "assets/icons/btn-building-terran-supplybunkermengsk.png",
-      "description": "每层商店中，售价不超过100军费的任意商品，第一件免费领取。"
+      "description": "每层商店首件售价不超过100军费的商品免费。启用七咒之梦魇时，上限提高至150军费。"
     },
     {
       "id": "relic::lucky_clover",
@@ -17950,6 +17951,96 @@
       "tag": "雷诺 专属",
       "icon": "assets/icons/btn-unit-terran-marine.png",
       "description": "进入战斗时，若你的支援栏中至少携带1个休伯利安呼叫器，己方所有生物单位最大生命值提高10%、移动速度提高8%。"
+    },
+    {
+      "id": "relic::kh_swarm_1",
+      "name": "虫母王冠",
+      "quality": 4,
+      "qualityName": "史诗",
+      "price": 300,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-unit-zerg-queen.png",
+      "description": "增加1个虫母席位。"
+    },
+    {
+      "id": "relic::kh_swarm_2",
+      "name": "原始精华",
+      "quality": 3,
+      "qualityName": "稀有",
+      "price": 250,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-upgrade-zerg-abathur-biomass.png",
+      "description": "吞噬星球时，凯瑞甘额外提升2级。"
+    },
+    {
+      "id": "relic::kh_swarm_3",
+      "name": "阿巴瑟的样本",
+      "quality": 2,
+      "qualityName": "精良",
+      "price": 150,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-upgrade-zerg-abathur-incubationchamber.png",
+      "description": "选择星球基因时多提供一个候选项。"
+    },
+    {
+      "id": "relic::kh_swarm_4",
+      "name": "破碎的帝国徽章",
+      "quality": 3,
+      "qualityName": "稀有",
+      "price": 250,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-ability-kerrigan-fury.png",
+      "description": "每击杀一名围剿皇家卫队获得10军费，每战最多100。"
+    },
+    {
+      "id": "relic::kh_swarm_5",
+      "name": "利维坦心脏",
+      "quality": 4,
+      "qualityName": "史诗",
+      "price": 300,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-unit-zerg-leviathan.png",
+      "description": "利维坦阵亡后180秒重生。"
+    },
+    {
+      "id": "relic::kh_swarm_6",
+      "name": "无尽饥饿",
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-ability-kerrigan-broodlingnest.png",
+      "description": "每吞噬3颗星球，额外选择一种基因。"
+    },
+    {
+      "id": "relic::kh_swarm_7",
+      "name": "星球吞噬者",
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-ability-kerrigan-apocalypse.png",
+      "description": "毁灭星球时额外获得1点异变和2级凯瑞甘等级。"
+    },
+    {
+      "id": "relic::kh_swarm_8",
+      "name": "蒙斯克的恐惧",
+      "quality": 4,
+      "qualityName": "史诗",
+      "price": 300,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-commander-kerrigan.png",
+      "description": "加快帝国进攻，击杀围剿指挥官额外获得50军费。"
+    },
+    {
+      "id": "relic::kh_swarm_9",
+      "name": "万虫之母的印记",
+      "quality": 5,
+      "qualityName": "传说",
+      "price": 400,
+      "tag": "凯瑞甘 专属",
+      "icon": "assets/icons/btn-ability-kerrigan-wildmutation.png",
+      "description": "可指定一位在任虫母，直接激活其终极能力。"
     }
   ],
   "supports": [
@@ -18555,7 +18646,7 @@
       "severity": 2,
       "qualityName": "精良",
       "icon": "assets/icons/btn-unit-terran-marine.png",
-      "description": "你生产的单位和建筑所有属性提高 15%。"
+      "description": "你生产的单位和建筑所有属性提高15%（射程最多增加0.5格）。"
     },
     {
       "id": "fuel_pipeline",
@@ -20493,12 +20584,18 @@
         {
           "label": "递给他一罐消耗品",
           "outcome": "老头接过药剂仰头“吨吨吨”灌了个精光，抹了抹胡子，从怀里摸出一件古董塞给你：“痛快！后会有期！”",
-          "hints": []
+          "hints": [
+            "随机失去1件消耗品，获得1件遗物",
+            "过层另结算佣兵维护费，每种25军费"
+          ]
         },
         {
           "label": "老人家，我自己也不够用",
           "outcome": "老头失望地撇撇嘴，又缩回墙角打盹去了。",
-          "hints": []
+          "hints": [
+            "拒绝交换不收取军费",
+            "过层另结算佣兵维护费，每种25军费"
+          ]
         }
       ]
     },

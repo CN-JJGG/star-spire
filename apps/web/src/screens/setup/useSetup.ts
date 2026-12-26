@@ -34,7 +34,7 @@ function readDefaults(raw: Record<string, unknown>): JourneyDefaults {
   return { mode, selections };
 }
 
-export function useSetup() {
+export function useSetup(commander: string) {
   const [state, setState] = useState<SetupState>({
     ready: false, player: "", avatar: null, customs: [], defaults: DEFAULTS, name: "", seed: "",
   });
@@ -72,7 +72,7 @@ export function useSetup() {
   }, [state.defaults, state.ready]);
 
   const { mode, selections } = state.defaults;
-  const entries = difficultyList(PRESETS, state.customs, mode);
+  const entries = difficultyList(PRESETS, state.customs, mode, commander);
   const presetIndex = selectedDifficulty(entries, selections[mode]);
 
   const selectMode = (next: ModeId) => setState((s) => ({ ...s, defaults: { ...s.defaults, mode: next } }));

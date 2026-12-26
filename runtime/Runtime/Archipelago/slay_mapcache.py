@@ -550,8 +550,8 @@ void InitTriggers () {
 
 
 def _void_amon_chasms(text):
-    # The story tag already excludes the mission hero from the K5 morph.
-    # Keep her ability list stable through selection and revival.
+    # The map catalog replaces the legacy K5 morph before the hero spawns.
+    # Never rebuild a live command card on spawn or revival.
     if 'SpireEpilogueStoryHero_' in text:
         text = text.replace('UnitAbilityRemove(gv_kerrigan, "AP_PS_AmonNormalKerrigan");', '')
         text = text.replace('''if (UnitAbilityExists(hero, "AP_PS_AmonNormalKerrigan")) {
@@ -1225,6 +1225,13 @@ _BATTLE_HOTKEYS = {
 }
 
 
+def _kh_strings(locale='zhCN'):
+    from slay_kerrigan_swarm import strings as swarm
+    from slay_kerrigan_combat import strings as talents
+    return ''.join(f'{k}={v}\n' for k, v in (swarm(locale) | talents(locale)).items()).encode('utf8')
+
+_BATTLE_HOTKEYS.update({k.removeprefix('Button/Hotkey/'):v for k,v in __import__('slay_kerrigan_combat').hotkeys().items()})
+
 def _battle_hotkeys(data):
     prefix = 'Button/Hotkey/'
     lines = data.decode('utf-8-sig').splitlines()
@@ -1591,6 +1598,42 @@ def _media_base(data):
     return data[:first] + clear + center + data[first:hq] + data[end:]
 
 
+_BROTHERS_FAILURES = {
+    'zhCN.SC2Data/LocalizedData/GameStrings.txt': {
+        'A3BCD7B0': '雷诺的指挥中心已被摧毁。',
+        '1A289CC5': '瓦伦里安的指挥中心已被摧毁。',
+    },
+    'enUS.SC2Data/LocalizedData/GameStrings.txt': {
+        'A3BCD7B0': "Raynor's Command Center has been destroyed.",
+        '1A289CC5': "Valerian's Command Center has been destroyed.",
+    },
+}
+
+
+def _brothers_ally_defeat(data, member):
+    # PKorhal02Primary02/03 protect two specific Command Centers, not the
+    # armies or all structures. Keep the native text keys and event bindings.
+    if member in _BROTHERS_FAILURES:
+        for key, message in _BROTHERS_FAILURES[member].items():
+            prefix = f'Param/Value/{key}='.encode()
+            data, count = re.subn(rb'(?m)^' + prefix + rb'[^\r\n]*', prefix + message.encode(), data)
+            if count != 1:
+                raise ValueError(f'Unexpected Brothers in Arms message {member}: {key}')
+        return data
+    start = data.index(b'bool gt_DefeatAllyDead_Func (')
+    end = data.index(b'void gt_DefeatAllyDead_Init (', start)
+    body = data[start:end]
+    anchor = b'    if (testConds) {'
+    if body.count(anchor) != 1:
+        raise ValueError('Unexpected Brothers in Arms ally defeat conditions')
+    # A replacement can fire UnitDied for the old handle. Filter before the
+    # vanilla trigger disables itself or commits the campaign defeat.
+    guard = b'''    if ((EventUnit() != gv_raynorCC && EventUnit() != gv_valerianCC) ||
+        !APRG_GameplayDeathAllowed(EventUnit())) { return false; }
+'''
+    return data[:start] + body.replace(anchor, guard + anchor) + data[end:]
+
+
 def _phantoms_duel_hud(data):
     """Keep the native mission's duel and replace its Flash progress display."""
     text = data.decode('utf-8').replace('\r\n', '\n')
@@ -1829,7 +1872,61 @@ def _campaign_hotkeys(catalog, void_cards, wol_cards=False):
             ET.SubElement(card, 'LayoutButtons', index=str(index), Face=face)
 
 
-def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False, amon=False):
+# (unit, ability index, main-card button index) in the mission's loaded
+# campaign. Only the last mission replaces an existing ability: Void supplies
+# 0..9 and AmonKerriganOverride appends the abandoned K5 morph at 10.
+_STORY_ICE_SLOTS = {
+    'ap_amon_s_fall': (('KerriganEpilogue03', 10, 11),),
+    'ap_the_essence_of_eternity': (('KerriganEpilogue02', 4, 6),),
+    'ap_phantoms_of_the_void': (('InfestedStukov', 6, 8),),
+    'ap_death_from_above': (('Dehaka', 7, 10), ('DehakaBurrowed', 5, 3),
+                            ('DehakaMirrorImage', 5, 8), ('DehakaMirrorImageBurrowed', 2, 3)),
+}
+
+
+def _story_ice_cards(catalog, map_id):
+    """Give Ice a stable slot. Inserting a default button on selection can crash SC2."""
+    from xml.etree import ElementTree as ET
+
+    def indexed(parent, tag, index):
+        item = parent.find(f"{tag}[@index='{index}']")
+        if item is None:
+            item = ET.SubElement(parent, tag, index=str(index))
+        return item
+
+    for link, ability, button in _STORY_ICE_SLOTS.get(map_id, ()):
+        hero = catalog.find(f"CUnit[@id='{link}']")
+        if hero is None:
+            hero = ET.SubElement(catalog, 'CUnit', id=link)
+        slot = indexed(hero, 'AbilArray', ability)
+        if slot.get('Link') not in (None, 'APRogueRelicIceStim', 'AP_PS_AmonNormalKerrigan'):
+            raise ValueError(f'Unexpected story ability in {link} slot {ability}')
+        slot.attrib = dict(index=str(ability), Link='APRogueRelicIceStim')
+        card = indexed(hero, 'CardLayouts', 0)
+        # AP explicitly removes slot 11 on the last map. Drop removed="1".
+        stim = indexed(card, 'LayoutButtons', button)
+        if stim.get('Face') not in (None, 'APRogueRelicIceStim'):
+            raise ValueError(f'Unexpected story command in {link} slot {button}')
+        stim.attrib = dict(index=str(button), Face='APRogueRelicIceStim', Type='AbilCmd',
+                           AbilCmd='APRogueRelicIceStim,Execute', Requirements='APRogueRelicIceRequirement',
+                           Row='1', Column='1')
+        if link == 'KerriganEpilogue03':
+            # AP moves these commands onto slots that used to be K5 passives.
+            for index, face, column in ((5, 'KerriganEpilogue03QuantumRay', 0),
+                                        (6, 'KerriganEpilogue03Heal', 1),
+                                        (7, 'KerriganEpilogue03Extinction', 3),
+                                        (9, 'KerriganEpilogue03CreepTeleport', 2),
+                                        (10, 'Cancel', 4)):
+                command = 'KerriganEpilogue03QuantumRay,Cancel' if face == 'Cancel' else face + ',Execute'
+                indexed(card, 'LayoutButtons', index).attrib = dict(
+                    index=str(index), Face=face, Type='AbilCmd', AbilCmd=command,
+                    Requirements='', Row='2', Column=str(column))
+            indexed(card, 'LayoutButtons', 8).attrib = dict(
+                index='8', Face='KerriganEpilogueDamageAura', Type='Passive',
+                AbilCmd='', Requirements='', Row='1', Column='0')
+
+
+def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False, map_id=''):
     raw = path.read_bytes() if path.is_file() else b'<Catalog/>'
     # The engine resolves the stationary command in the map's catalog layer.
     # Keep its effect and the corresponding unit command bindings together.
@@ -1866,17 +1963,7 @@ def _rooted_tunnel_map_catalog(path, void_cards=False, wol_cards=False, amon=Fal
 
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
     catalog = ET.fromstring(raw, parser=parser)
-    if amon:
-        # Keep the map's explicit command links. AP dependencies do not
-        # always retain the original campaign button ordering.
-        hero = catalog.find("CUnit[@id='KerriganEpilogue03']")
-        if hero is not None:
-            for button in hero.findall("CardLayouts/LayoutButtons"):
-                if button.get("AbilCmd"):
-                    button.set("Type", "AbilCmd")
-                    button.set("Requirements", "")
-                    if button.get("Face") in ("Cancel", "KerriganEpilogue03CreepTeleport"):
-                        button.set("Row", "2")
+    _story_ice_cards(catalog, map_id)
     _campaign_hotkeys(catalog, void_cards, wol_cards)
     catalog.extend(ET.parse(Path(__file__).with_name("SpireCommandAndOdin.xml")).getroot())
     catalog.extend(ET.fromstring(b'<Catalog>' + b''.join(parts) + b'</Catalog>'))
@@ -2072,6 +2159,8 @@ _COURT_SCRIPT = Path(__file__).with_name("SpireCourt.galaxy")
 
 
 _PALACE = _COURT_SCRIPT.with_name("slay_palace")
+_ROYAL_STATUS = _COURT_SCRIPT.with_name("slay_mengsk_layout") / "APRogueIronNestStatus.SC2Layout"
+_ROYAL_STATUS_MEMBER = "base.sc2data/ui/layout/aprogueironneststatus.sc2layout"
 
 
 def _palace_members():
@@ -2213,6 +2302,34 @@ def _south_guardians(data):
         '        UnitSetTeamColorIndex(autoDC337D76_var, 11);',
         '        UnitSetState(autoDC337D76_var, c_unitStateHidden, false);\n        UnitSetTeamColorIndex(autoDC337D76_var, 11);').encode()
 
+# Adjust only the original technology delta, never the final weapon range.
+_RANGE_TECHS = {
+    b'AP_LiberatorImprovedAARange', b'AP_LurkerRange', b'AP_TempestGravitySling',
+    b'AP_TempestInterplanetaryRange', b'AP_BileLauncherArtilleryDucts',
+    b'AP_PE_ReaverScarabPeregrination', b'SpireMZSpineCrawlerWhimsy',
+}
+
+
+def _range_tech_catalog(data):
+    if not any(key in data for key in _RANGE_TECHS):
+        return data
+
+    def upgrade(match):
+        if match[1] not in _RANGE_TECHS:
+            return match[0]
+
+        def effect(row):
+            tag = row[0]
+            if not re.search(rb'Reference="(?:Weapon,[^",]+,(?:Range|MinScanRange)|Actor,[^",]+,Range)"', tag):
+                return tag
+            if b'Operation="' in tag and b'Operation="Add"' not in tag:
+                return tag
+            return re.sub(rb'Value="([468])(?:[.]0+)?"',
+                          lambda m: b'Value="' + {b'4': b'3', b'6': b'5', b'8': b'6'}[m[1]] + b'"', tag)
+        return re.sub(rb'<EffectArray\b[^>]*>', effect, match[0])
+    return re.sub(rb'<CUpgrade\b[^>]*\bid="([^"]+)"[^>]*(?<!/)>(?s:.*?)</CUpgrade>', upgrade, data)
+
+
 def _source_signature(source):
     signature = {}
     directories = [source]
@@ -2231,7 +2348,7 @@ def _source_signature(source):
         production = _STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml'
         signature.setdefault(_ROOTED_TUNNEL_UNIT_DATA, []).extend(
             ('rooted-crawler-tunnel-3', 'stukov-worker-cards-5', _file_digest(production).hex(),
-             'campaign-card-4' if source.name.lower() == 'ap_amon_s_fall.sc2map' else 'campaign-card-2', _file_digest(Path(__file__).with_name('SpireCommandAndOdin.xml')).hex(), _file_digest(source / 'DocumentInfo').hex())
+             'campaign-card-ice-1' if source.stem.lower() in _STORY_ICE_SLOTS else 'campaign-card-2', _file_digest(Path(__file__).with_name('SpireCommandAndOdin.xml')).hex(), _file_digest(source / 'DocumentInfo').hex())
         )
     if source.suffix.lower() == '.sc2map' and 'MapScript.galaxy' in signature:
         signature['MapScript.galaxy'].extend(['campaign-subtitle-duration-2', 'void-wave-production-14'])
@@ -2278,6 +2395,10 @@ def _source_signature(source):
         signature['MapScript.galaxy'].append('rite-credit-1')
     if source.stem.lower() == 'ap_media_blitz':
         signature['MapScript.galaxy'].append('media-base-anchor-1')
+    if source.name.lower() == 'ap_brothers_in_arms.sc2map':
+        for member in ('MapScript.galaxy', *_BROTHERS_FAILURES):
+            if member in signature:
+                signature[member].append('brothers-ally-defeat-1')
     if source.name.lower() == 'ap_phantoms_of_the_void.sc2map':
         signature['MapScript.galaxy'].append('phantoms-five-temples-4')
     ui = _hud_assets(source)
@@ -2293,7 +2414,7 @@ def _source_signature(source):
         announcement_code = _file_digest(Path(__file__).with_name('slay_trigger_messages.py')).hex()
         for name in _TACTICAL_STRINGS:
             signature[name].extend((tactical, tactical_text, announcement_code))
-        signature['Base.SC2Data/GameData.xml'].append('tactical-supplies-catalog-3')
+        signature['Base.SC2Data/GameData.xml'].append('tactical-supplies-catalog-4-kh')
         for name, extra in _IMPERIAL_STRINGS.items():
             signature[name].append(_file_digest(ui / 'Imperial' / extra).hex())
         signature[_SUPPLY_CATALOG].extend((
@@ -2354,6 +2475,9 @@ def _source_signature(source):
             signature[member].extend(('shared-chassis-2', signature[_SHARED_CHASSIS][1]))
     opening = _opening_base_overlay(source)
     if opening:
+        for key in signature:
+            if key.lower() == _ROYAL_STATUS_MEMBER:
+                signature[key].append(_file_digest(_ROYAL_STATUS).hex())
         signature[_PLAYER_ACTORS].extend(('reserved-turret-1', _file_digest(_VOID_TURRETS).hex()))
         signature[_PLAYER_UNITS].extend(('spire-worker-merge-6','raynor-command-center-2','training-1',_file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/Scripts/HeroTrainingCards.xml').hex()))
         signature[_SI_MARINE_REQUIREMENTS].extend(('grafted-plague-1', _file_digest(_STUKOV_EXPERIMENTS / 'Base.SC2Data/GameData/LabProduction.xml').hex()))
@@ -2415,6 +2539,10 @@ def _source_signature(source):
         if source.stem.lower() == 'ap_dark_skies':
             signature['MapScript.galaxy'].append('nova-lane-1')
     signature['__runtime_format'] = 3
+    if ui:
+        for member, stamp in signature.items():
+            if member.startswith("Base.SC2Data/GameData/") and member.endswith(".xml"):
+                signature[member] = [*stamp, "range-tech-5"]
     return files, signature
 
 def _hud_assets(source):
@@ -2433,6 +2561,7 @@ def _tactical_output_digest():
     for index, row in entries():
         digest.update(f"{index}:{row['target']};".encode('ascii'))
     for locale in ('zhCN', 'enUS'):
+        digest.update(_kh_strings(locale))
         digest.update(game_strings(locale))
     return digest.hexdigest()
 
@@ -3154,6 +3283,10 @@ def _trigger_overlay_members(ui):
     bundled = Path(__file__).resolve().parent
     yield 'Base.SC2Assets/AP_DH_/ExternalOrgans/TriSpine.m3', bundled / 'TriSpine.m3'
     yield 'Base.SC2Data/Scripts/APRogueDehakaModules.galaxy', bundled / 'APRogueDehakaModules.galaxy'
+    for name in ("SpireKerrigan","SpireKerriganTalents","SpireKerriganSwarm"):
+        yield f'Base.SC2Data/Scripts/{name}.galaxy', bundled / (name+'.galaxy')
+        if name!="SpireKerrigan":
+            yield f'Base.SC2Data/GameData/{name}.xml', bundled / (name+'.xml')
     yield 'Base.SC2Data/Scripts/SpireRaynor.galaxy', bundled / 'SpireRaynor.galaxy'
     yield 'Base.SC2Data/Scripts/SpireTacticalSupplies.galaxy', bundled / 'SpireTacticalSupplies.galaxy'
     yield 'Base.SC2Data/GameData/SpireTacticalSupplies.xml', bundled / 'SpireTacticalSupplies.xml'
@@ -3171,7 +3304,7 @@ def _trigger_overlay_members(ui):
     for name in ('APRogueCoop.galaxy', 'APRogueCoopExtra.galaxy', 'APRogueEraUnchanged.galaxy', 'APRogueMengskStatecraft.galaxy',
                  'APRogueStukov.galaxy', 'APRogueNovaRomance.galaxy', 'APRogueRelicExpansion.galaxy'):
         yield f'Base.SC2Data/Scripts/{name}', bundled / name
-    for name in ('SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
+    for name in ('SlayBugfixes.xml', 'SlayCoopMutators.xml', 'SlayImperial.xml', 'SlayCombatCorrections.xml', 'SlayMengskStatecraft.xml'):
         yield f'Base.SC2Data/GameData/{name}', bundled / name
     for folder, name in (('expansion', 'SlayRoyalExpansion.xml'), ('units_b', 'SlayRoyalUnitsB.xml')):
         member = f'Base.SC2Data/GameData/{name}'
@@ -3335,6 +3468,10 @@ def _mini_archon_visuals(data):
     for actor in root.findall(selector):
         root.remove(actor)
     root.append(source.find(selector))
+    for buff in ('APRogueStretchySpines',):
+        path = f"CBehaviorBuff[@id='{buff}']/Modification"
+        if root.find(path) is not None and source.find(path) is not None:
+            root.find(path).set('WeaponRange', source.find(path).get('WeaponRange'))
     return ET.tostring(root, encoding='utf-8', xml_declaration=True)
 
 
@@ -3483,8 +3620,7 @@ def _compiled_document(source, target, *, clean=False):
                     info = (source / 'DocumentInfo').read_bytes().lower()
                     void_cards = b'archipelagoplayerlotv.sc2mod' in info or b'archipelagoplayernco.sc2mod' in info
                     wol_cards = b'archipelagoplayerwol.sc2mod' in info
-                    catalog = _rooted_tunnel_map_catalog(local_source, void_cards, wol_cards,
-                                                          source.name.lower() == 'ap_amon_s_fall.sc2map')
+                    catalog = _rooted_tunnel_map_catalog(local_source, void_cards, wol_cards, source.stem.lower())
                     local_source = work / 'CrawlerUnitData.xml'
                     local_source.write_bytes(catalog)
                 if source.name.lower() == 'ap_lab_rat.sc2map' and name == 'MapScript.galaxy':
@@ -3531,6 +3667,10 @@ def _compiled_document(source, target, *, clean=False):
                     anchored = _media_base(local_source.read_bytes())
                     local_source = work / 'MediaBase.galaxy'
                     local_source.write_bytes(anchored)
+                if source.name.lower() == 'ap_brothers_in_arms.sc2map' and (name == 'MapScript.galaxy' or name in _BROTHERS_FAILURES):
+                    data = _brothers_ally_defeat(local_source.read_bytes(), name)
+                    local_source = work / ('Brothers-' + name.replace('/', '-'))
+                    local_source.write_bytes(data)
                 if source.name.lower() == 'ap_phantoms_of_the_void.sc2map' and name == 'MapScript.galaxy':
                     duel_script = _phantoms_duel_hud(local_source.read_bytes())
                     local_source = work / 'PhantomsDuelHud.galaxy'
@@ -3569,6 +3709,7 @@ def _compiled_document(source, target, *, clean=False):
                     from slay_trigger_messages import game_strings as announce_strings
                     locale = _TACTICAL_STRINGS[name]
                     data = announce_strings(local_source.read_bytes(), locale) + game_strings(locale)
+                    data = _merge_experiment_strings(data, _kh_strings(locale))
                     data = _merge_experiment_strings(data, (_STUKOV_EXPERIMENTS / name).read_bytes())
                     data = data.replace("幽灵与元首鬼影伤害提高 25%。".encode(), "元首鬼影伤害提高 25%。".encode())
                     data = data.replace(b"Ghost and Emperor's Shadow damage +25%.", b"Emperor's Shadow damage +25%.")
@@ -3588,7 +3729,7 @@ def _compiled_document(source, target, *, clean=False):
                         f'    <Catalog path="{member.removeprefix("Base.SC2Data/")}"/>\n'.encode('utf-8')
                         for member in _experiment_catalog_order(members)
                     )
-                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + experiments + closing))
+                    local_source.write_bytes(data.replace(closing, b'    <Catalog path="GameData/SpireTacticalSupplies.xml"/>\n    <Catalog path="GameData/SpireZergSupplies.xml"/>\n    <Catalog path="GameData/SpireProtossSupplies.xml"/>\n' + experiments + b'    <Catalog path="GameData/SpireKerriganTalents.xml"/>\n    <Catalog path="GameData/SpireKerriganSwarm.xml"/>\n' + closing))
                 if ui and name.endswith('/LocalizedData/GameHotkeys.txt'):
                     data = _battle_hotkeys(local_source.read_bytes())
                     extra = _STUKOV_EXPERIMENTS / name
@@ -3676,6 +3817,8 @@ def _compiled_document(source, target, *, clean=False):
                             data = data[:stop] + b'<InfoArray index="Build30" Unit="AP_AutomatedRefineryRich" Time="30"><Button DefaultButtonFace="AP_AutomatedRefinery" Requirements="AP_UseAutomatedRefinery"/></InfoArray>' + data[stop:]
                     local_source = work / 'PlayerAbilData.xml'
                     local_source.write_bytes(data)
+                if name.lower() == _ROYAL_STATUS_MEMBER and _opening_base_overlay(source):
+                    local_source = _ROYAL_STATUS
                 if name == _PLAYER_ACTORS and _opening_base_overlay(source):
                     data = _reserve_turret_actors(local_source.read_bytes())
                     local_source = work / 'SpirePlayerActors.xml'
@@ -3843,6 +3986,12 @@ def _compiled_document(source, target, *, clean=False):
                     data = _stance_costs(local_source.read_bytes())
                     local_source = work / ('Stance-' + name.replace('/', '-'))
                     local_source.write_bytes(data)
+                if ui and name.startswith("Base.SC2Data/GameData/") and name.endswith(".xml"):
+                    original = local_source.read_bytes()
+                    tuned = _range_tech_catalog(original)
+                    if tuned != original:
+                        local_source = work / ("range-" + str(len(prepared)) + ".xml")
+                        local_source.write_bytes(tuned)
                 prepared[name] = local_source
                 expected[name] = _file_digest(local_source)
         def open_archive(path, flags=0):

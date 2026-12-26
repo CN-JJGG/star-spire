@@ -34,7 +34,7 @@ gate('HTSMode')
 elem(obj('Upgrade','HTRewindFree'),'EffectArray',Operation='Set',Reference='Abil,HTK14,Cost[0].Vital[Energy]',Value=0)
 def old(id,extra=None):
     node=obj('RequirementNot',id+'Off')
-    val(node,'OperandArray','HTKMode' if id in ('HTLegacyStim','HTKLegacy') else 'HTSMode',index=0)
+    val(node,'OperandArray','HTKMode' if id=='HTKLegacy' else 'HTSMode',index=0)
     if extra:
         node=obj('RequirementAnd',id+'Both')
         val(node,'OperandArray',id+'Off',index=0)
@@ -42,7 +42,19 @@ def old(id,extra=None):
     elem(obj('Requirement',id),'NodeArray',index='Show',Link=node.get('id'))
 old('HTKLegacy')
 old('HTSLegacy')
-old('HTLegacyStim','APRogueRelicIceCount')
+def condition(kind,key,*operands,show=True):
+    node=obj('Requirement'+kind,key)
+    for pos,link in enumerate(operands):
+        val(node,'OperandArray',link,index=pos)
+    if show:elem(obj('Requirement',key),'NodeArray',index='Show',Link=key)
+    return key
+# The legacy card has only one relic slot. When both relics are present,
+# retain Blink there and expose Ice Stim through ULT1 even without an ultimate.
+condition('Not','HTNoBlink','APRogueCountBlinkUnlocked',show=False)
+condition('And','HTLegacyStim','HTKLegacyOff','APRogueRelicIceCount','HTNoBlink')
+condition('And','HTLegacyBoth','HTKLegacyOff','APRogueRelicIceCount','APRogueCountBlinkUnlocked')
+condition('Not','HTNotBoth','HTLegacyBoth',show=False)
+condition('And','HTLegacyUlt','HTKLegacyOff','HTNotBoth')
 button('HTAuto','自动施法','右键切换自动施法，左键手动释放。','btn-ability-kerrigan-abilityefficiency','C')
 button('HTPassive','被动技能','查看当前生效的英雄专精和部队强化。','btn-ability-zerg-genemutation-carapace','V')
 button('HTBack','返回','返回上一页。','btn-ability-zerg-burrow','Escape')
@@ -143,6 +155,15 @@ sf=['','APRogueSHHeroTacticalNydusWorm','SpireExperiment_SEViralAscension','APRo
     'APRogueSHHeroStukovInfestedTerrans','APRogueSHHeroDynamicAssault','APRogueSHHeroAcidWave']
 kf=K.copy()
 kf[2]='AP_PsiStrike'
+# Keep the same command slots during a morph without making an extra cast
+# possible. The native burrow disabler already covers the other ten skills.
+form_commands=('KtPower',K[6],K[12])
+for link in ('AP_K5KerriganBurrowedDisabler','HTKMoving'):
+    behavior=obj('BehaviorBuff',link)
+    val(behavior,'InfoFlags',1,index='Hidden')
+    mod=elem(behavior,'Modification')
+    for cmd in (*form_commands, *(f'HTK{i}' for i in range(13,23))):
+        val(mod,'AbilLinkDisableArray',cmd)
 for h in ('K','S'):
     for i in (*range(1,13),*range(23,31)):
         gate(f'HT{h}{i}Ready')
@@ -167,7 +188,7 @@ for h,ab,faces,units in [
     for i in range(first,13):
         instant=isK and i in (9,12)
         a=obj('AbilEffectInstant' if instant else 'AbilEffectTarget',ab[i])
-        auto(a,(i not in (11,12) if isK else i not in (10,11)))
+        auto(a,isK or i not in (10,11))
     for i,r in enumerate(rows,13):
         id='HT'+h+str(i)
         faces.append(id)
@@ -213,7 +234,7 @@ for h,ab,faces,units in [
         button('HT'+h+str(j+31),name,desc[j],rows[j+8]['icon'])
     manual=[1,2,13,14,*range(3,first)]
     automatic=[*range(first,13),*range(15,23)]
-    for seq,keys in ((manual,'QWERZQWE' if isK else 'QWERZXD'),(automatic,'QWERTZXCVBDFQWE')):
+    for seq,keys in ((manual,'QWETZQWE' if isK else 'QWERZXD'),(automatic,'QWERTZXCVBDFQWE')):
         for j,i in enumerate(seq):
             key='HT'+h+'Face'+str(j)+'N'+str(i)
             b=obj('Button',key,parent=faces[i])
@@ -232,31 +253,53 @@ for h,ab,faces,units in [
         for pos,i in enumerate(ids):
             val(any_known,'OperandArray',f'HT{h}{i}Ready' if i<31 else f'HT{h}Base{i}',index=pos)
         elem(obj('Requirement',req),'NodeArray',index='Show',Link=req)
+    if isK:
+        condition('Or','HTKAutoLearned',*(f'HTK{i}Ready' for i in automatic),'APRogueRelicIceCount',show=False)
+        condition('Or','HTKPassiveLearned',*(f'HTK{i}Ready' for i in range(23,31)),
+                  *(f'HTKBase{i}' for i in range(31,31+len(passive))),show=False)
+        condition('And','HTKAutoOpen','HTKMode','HTKAutoLearned')
+        condition('And','HTKPassOpen','HTKMode','HTKPassiveLearned')
+        condition('And','HTKManualOpen','HTKMode','HTManualNextK')
     for unit in units:
         u=obj('Unit',unit)
+        if isK:
+            for cmd in (form_commands[:1] if unit==units[0] else form_commands):
+                elem(u,'AbilArray',Link=cmd)
+            if unit==units[2]:elem(u,'BehaviorArray',Link='HTKMoving')
         for pos,k in enumerate(ab[13:]):elem(u,'AbilArray',Link=k,**({} if isK else {'index':23+pos if pos<9 else 16}))
         u=obj('Unit',unit)
         main=elem(u,'CardLayouts',index=0)
         # Keep existing selectors in other campaigns. Native lab gates on Stukov's legacy-only buttons stay intact.
         if isK:
             offset=5 if unit==units[0] else 6
-            indexes=list(range(offset,offset+7))+[14 if unit==units[1] else 13]
-            elem(main,'LayoutButtons',index=13 if offset==6 and unit==units[1] else (5 if unit==units[2] else 12),Column=2)
-            blink=15 if unit==units[1] else 14
-            elem(main,'LayoutButtons',index=blink,Column=3)
-            elem(main,'LayoutButtons',index=blink+1,Requirements='HTLegacyStim')
+            buried=unit==units[1]
+            indexes=list(range(offset,offset+7))+[13 if buried else (5 if unit==units[2] else 12)]
+            # Keep the old Burrow button in its native corner. Only the training
+            # card uses the vacated Mend cell. Index edits address the upstream
+            # player card only, never later trigger-mod Blink / Stim overlays.
+            elem(main,'LayoutButtons',index=14 if buried else 13,Requirements='HTLegacyUlt')
+            elem(main,'LayoutButtons',Face='BurrowUp' if buried else 'BurrowDown',Type='AbilCmd',
+                 AbilCmd='AP_K5KerriganUnburrow,Execute' if buried else 'AP_K5KerriganBurrow,Execute',
+                 Row=2,Column=2,Requirements='HTKMode')
+            elem(main,'LayoutButtons',Face='AP_KerriganUltimateAbilites',Type='Submenu',SubmenuCardId='ULT1',
+                 Row=1,Column=4,Requirements='HTLegacyBoth')
+            ult=elem(u,'CardLayouts',index=1)
+            elem(ult,'LayoutButtons',Face='APRogueRelicIceStim',Type='AbilCmd',AbilCmd='APRogueRelicIceStim,Execute',
+                 Row=1,Column=0,Requirements='HTLegacyBoth')
         else:indexes=[6,7,9,10,12,13,14,15]
         for idx in indexes:elem(main,'LayoutButtons',index=idx,Requirements='HT'+h+'Legacy')
         if not isK:
             for idx,req in [(16,'HTLegacyVirus'),(17,'HTLegacyPrimal')]:elem(main,'LayoutButtons',index=idx,Requirements=req)
         for k,face,col in [('HTAuto','HTAuto',2),('HTPass','HTPassive',1)]:
-            elem(main,'LayoutButtons',Face=face,Type='Submenu',SubmenuCardId=k,Row=col,Column=4,Requirements='HT'+h+'Mode')
+            gate_id=('HTKAutoOpen' if k=='HTAuto' else 'HTKPassOpen') if isK else 'HTSMode'
+            elem(main,'LayoutButtons',Face=face,Type='Submenu',SubmenuCardId=k,Row=col,Column=4,Requirements=gate_id)
         autoPage=elem(u,'CardLayouts',index=2 if isK else 3,CardId='HTAuto')
         if isK:elem(autoPage,'LayoutButtons',Face='APRogueRelicIceStim',Type='AbilCmd',AbilCmd='APRogueRelicIceStim,Execute',Requirements='APRogueRelicIceRequirement',Row=2,Column=0)
         passPage=elem(u,'CardLayouts',index=3 if isK else 4,CardId='HTPass')
         def extra(pg,idx,face,col):
             page=elem(u,'CardLayouts',index=4+idx,CardId=face)
-            elem(pg,'LayoutButtons',Face=face,Type='Submenu',SubmenuCardId=face,Row=2,Column=col,Requirements=face+h)
+            elem(pg,'LayoutButtons',Face=face,Type='Submenu',SubmenuCardId=face,Row=2,Column=col,
+                 Requirements='HTKManualOpen' if face=='HTManualNext' else face+h)
             return page
         more=extra(main,0,'HTManualNext',1) if isK else None
         other=extra(autoPage,1,'HTAutoNext',3)
@@ -285,6 +328,10 @@ for h,ab,faces,units in [
                         elem(obj('Requirement',req),'NodeArray',index='Show',Link=req)
                     layout.set('Requirements',key+'Regular')
                     elem(main,'LayoutButtons',**dict(layout.attrib,Requirements=key+'Final',Face=key))
+        if isK:
+            for number in range(1,5):
+                link=f'KtForm{number}'
+                elem(more,'LayoutButtons',Row=1,Column=0,Type='AbilCmd',Face=link,AbilCmd='KtPower,Execute',Requirements=link)
         for pg,ids in [(passPage,range(23,36)),(base,range(36,31+len(passive)))]:
             for j,i in enumerate(ids):
                 elem(pg,'LayoutButtons',Row=j//5,Column=j%5,Type='Passive',Face=f'HT{h}{i}',
@@ -305,6 +352,6 @@ for loc in ('zhCN','enUS'):
         p=exp/(loc+'.SC2Data')/'LocalizedData'/(name+'.txt')
         before=p.read_bytes()
         nl=b'\r\n' if b'\r\n' in before else b'\n'
-        retain=[l for l in before.splitlines() if not l.startswith((b'Button/Name/HT',b'Button/Tooltip/HT',b'Button/Hotkey/HT'))]
+        retain=[l for l in before.splitlines() if not l.startswith((b'Button/Name/HT',b'Button/Tooltip/HT',b'Button/Hotkey/HT',b'Unit/Name/HTDecoy='))]
         p.write_bytes(nl.join(retain+[f'{key}={v}'.encode() for key,v in values.items()])+nl)
 (exp/'Base.SC2Data/Scripts/HeroTrainingIds.galaxy').write_text('void HTConfigure() {\n'+'\n'.join(script)+'\n}\n','utf8')

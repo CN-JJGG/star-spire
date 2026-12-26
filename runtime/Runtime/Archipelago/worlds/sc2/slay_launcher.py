@@ -551,6 +551,8 @@ def generate_run(
                     standard_signals=False if run_data.get("standard_commander_route") else bool(standard_signals) and game_mode=="adventure",
                     endless_max_choices=max(1,min(6,int(endless_max_choices))),difficulty_preset=difficulty_preset)
     run_data.update(content_options or {})
+    from slay_commanders import apply_starting_credits
+    apply_starting_credits(run_data)
     run_data["always_multi_class"] = bool(always_multi_class)
     run_data['fog_of_war'] = (game_mode=='expedition' if fog_of_war is None else bool(fog_of_war)) and game_mode in ('expedition','adventure')
     run_data['show_future_acts'] = game_mode=='expedition' and not run_data['fog_of_war'] and bool(run_data.get('show_future_acts',False))

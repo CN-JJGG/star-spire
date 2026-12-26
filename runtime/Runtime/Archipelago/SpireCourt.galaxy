@@ -31,7 +31,7 @@ point[9] palacePoint;
 actor[9] palaceWarning;
 unitgroup palaceWing;
 fixed palaceChargeHP;
-string palaceAction;
+text palaceAction;
 
 bool PalaceAlive(int i) {
     return palaceGuard[i]!=null && UnitIsAlive(palaceGuard[i]);
@@ -63,26 +63,54 @@ point[2] palaceLZ;
 unitgroup palaceReserves;
 bool palaceRing;
 
-int PalaceStrip(int x,int y,int w,int h,color tint) {
-    libNtve_gf_CreateDialogItemImage(palacePanel,w,h,c_anchorTopLeft,x,y,StringToText(""),"Assets\\Textures\\white.dds",c_triggerImageTypeNormal,false,tint,c_triggerBlendModeNormal);
-    return DialogControlLastCreated();
+// Match campaign status frames. Only the game world should receive mouse clicks here.
+void PalaceIgnoreMouse(int id) {
+    DialogControlSetPropertyAsBool(id,c_triggerControlPropertyAcceptMouseTarget,PlayerGroupSingle(1),false);
+}
+
+// Match the royal guard banner on the unit. The ordinary campaign Odin
+// command face is blue and cannot identify this palace variant.
+void PalaceInsignia(int x,string role) {
+    string base="Assets\\Textures\\ui_ingame_alliedcommander_herohealthframe_mengsk_";
+    libNtve_gf_CreateDialogItemImage(palacePanel,36,61,c_anchorTopLeft,x,22,StringToText(""),base+"banner.dds",c_triggerImageTypeNormal,false,Color(86,17,12),c_triggerBlendModeNormal);
+    PalaceIgnoreMouse(DialogControlLastCreated());
+    libNtve_gf_CreateDialogItemImage(palacePanel,36,61,c_anchorTopLeft,x,22,StringToText(""),base+"icon_"+role+".dds",c_triggerImageTypeNormal,false,Color(100,81,25),c_triggerBlendModeNormal);
+    PalaceIgnoreMouse(DialogControlLastCreated());
+}
+
+int PalaceBar(int x,int y,int w,int h,color tint) {
+    playergroup pg=PlayerGroupSingle(1);
+    int bar=DialogControlCreate(palacePanel,c_triggerControlTypeProgressBar);
+    DialogControlSetPosition(bar,pg,c_anchorTopLeft,x,y);
+    DialogControlSetSize(bar,pg,w,h);
+    libNtve_gf_SetDialogItemMaximumValue(bar,100.0,pg);
+    libNtve_gf_SetDialogItemColor(bar,tint,pg);
+    PalaceIgnoreMouse(bar);
+    return bar;
 }
 
 int PalaceText(int x,int y,int w) {
     int label=DialogControlCreate(palacePanel,c_triggerControlTypeLabel);
-    DialogControlSetSize(label,PlayerGroupSingle(1),w,25);
+    DialogControlSetSize(label,PlayerGroupSingle(1),w,27);
     DialogControlSetPosition(label,PlayerGroupSingle(1),c_anchorTopLeft,x,y);
-    DialogControlSetVisible(label,PlayerGroupSingle(1),true);
+    PalaceIgnoreMouse(label);
     return label;
 }
 
-void PalaceSetText(int id,string s) {
-    DialogControlSetPropertyAsText(id,c_triggerControlPropertyText,PlayerGroupSingle(1),StringToText(s));
+void PalaceSetText(int id,text s) {
+    DialogControlSetPropertyAsText(id,c_triggerControlPropertyText,PlayerGroupSingle(1),s);
 }
 
-void PalaceFill(int id,int width,int height) {
-    DialogControlSetVisible(id,PlayerGroupSingle(1),width>0);
-    if (width>0) { DialogControlSetSize(id,PlayerGroupSingle(1),width,height); }
+text PalaceRemaining(int ticks) {
+    return StringToText("    "+FixedToString(IntToFixed(ticks)*0.25,1)+" ")+StringExternal("Slay/Court/Seconds");
+}
+
+void PalaceFill(int id,int value,int total) {
+    playergroup pg=PlayerGroupSingle(1);
+    DialogControlSetVisible(id,pg,total>0);
+    if (total>0) {
+        libNtve_gf_SetDialogItemCurrentValue(id,IntToFixed(MaxI(0,MinI(100,value*100/total))),pg);
+    }
 }
 
 void PalaceHUD() {
@@ -91,62 +119,66 @@ void PalaceHUD() {
     int maxHP;
     int remain;
     int progress;
-    string name;
-    string tip;
+    int top=4;
+    text name;
+    text tip;
+    if (lib15EF4C78_gf_AP_Player_isSoaEnabledForPlayer(1)) { top=218; }
+    if (KhLeviDialog>0 && KhQueen[3]) { top+=100; }
     if (palacePanel==0) {
-        palacePanel=DialogCreate(628,104,c_anchorTop,0,77,false);
-        DialogSetImageVisible(palacePanel,false);
-        PalaceStrip(0,0,628,104,ColorWithAlpha(2,4,8,90));
-        PalaceStrip(0,0,310,2,Color(100,49,16));
-        PalaceStrip(318,0,310,2,Color(28,78,100));
-        for (i=0;i<2;i+=1) {
-            palaceName[i]=PalaceText(13+314*i,6,292);
-            PalaceStrip(13+314*i,30,288,9,Color(16,21,26));
-        }
-        palaceHP[0]=PalaceStrip(13,30,288,9,Color(100,43,12));
-        palaceHP[1]=PalaceStrip(327,30,288,9,Color(21,73,100));
-        palaceLabel=PalaceText(13,44,604);
-        palaceTip=PalaceText(13,70,604);
-        PalaceStrip(13,67,602,2,Color(19,23,28));
-        palaceTimer=PalaceStrip(13,66,602,4,Color(100,72,18));
-        palaceBreak=PalaceStrip(13,96,602,4,Color(25,100,74));
+        palacePanel=DialogCreate(690,177,c_anchorTop,0,top,false);
+        DialogSetImageVisible(palacePanel,true);
+        PalaceInsignia(31,"thor");
+        PalaceInsignia(354,"battlecruiser");
+        palaceName[0]=PalaceText(76,26,259);
+        palaceName[1]=PalaceText(400,26,259);
+        palaceHP[0]=PalaceBar(75,54,258,20,Color(100,46,12));
+        palaceHP[1]=PalaceBar(399,54,258,20,Color(21,76,100));
+        palaceLabel=PalaceText(32,82,628);
+        palaceTip=PalaceText(32,118,628);
+        palaceTimer=PalaceBar(30,107,630,12,Color(100,72,18));
+        palaceBreak=PalaceBar(30,143,630,12,Color(25,100,74));
     }
+    DialogSetPosition(palacePanel,c_anchorTop,0,top);
     for (i=0;i<2;i+=1) {
         hp=FixedToInt(PalaceLife(i));
-        maxHP=8200;
-        name="<c val=\"FFB274\">皇家奥丁";
-        if (i==1) { maxHP=6400; name="<c val=\"85DCFF\">白星号"; }
-        if (PalaceAlive(i)) { name+="  ★★★★★</c>   "+IntToString(hp)+" / "+IntToString(maxHP); }
-        else { name+="</c>    <c val=\"83919D\">已击毁</c>"; }
+        maxHP=0;
+        name=StringToText("<c val=\"FFB274\">")+StringExternal("Slay/Court/Odin");
+        if (i==1) { name=StringToText("<c val=\"85DCFF\">")+StringExternal("Unit/Name/SpireWhiteStar"); }
+        if (PalaceAlive(i)) {
+            maxHP=FixedToInt(UnitGetPropertyFixed(palaceGuard[i],c_unitPropLifeMax,c_unitPropCurrent));
+            name=name+StringToText("</c>    "+IntToString(hp)+" / "+IntToString(maxHP));
+        }
+        else { name=name+StringToText("</c>    <c val=\"83919D\">")+StringExternal("Slay/Court/Destroyed")+StringToText("</c>"); }
         PalaceSetText(palaceName[i],name);
-        PalaceFill(palaceHP[i],MinI(288,hp*288/maxHP),9);
+        PalaceFill(palaceHP[i],hp,maxHP);
     }
     progress=0;
     if (palaceVolley!=0) {
         remain=palaceDeadline-palaceClock;
-        PalaceSetText(palaceLabel,"<c val=\"FFD574\">"+palaceAction+"    "+FixedToString(IntToFixed(remain)*0.25,1)+" 秒</c>");
-        PalaceFill(palaceTimer,602*remain/palaceWindow,4);
+        PalaceSetText(palaceLabel,StringToText("<c val=\"FFD574\">")+palaceAction+PalaceRemaining(remain)+StringToText("</c>"));
+        PalaceFill(palaceTimer,remain,palaceWindow);
     }
     else {
         remain=MaxI(0,palaceNext-palaceClock);
-        name="下一轮攻击";
-        if (palaceEnraged) { name="背水决战    攻速提高 35%"; }
-        if (palaceClock<palaceNoticeUntil) { name="施法已打断    趁机进攻"; }
-        PalaceSetText(palaceLabel,name+"    "+FixedToString(IntToFixed(remain)*0.25,1)+" 秒");
-        PalaceFill(palaceTimer,0,4);
+        name=StringExternal("Slay/Court/Next");
+        if (palaceEnraged) { name=StringExternal("Slay/Court/LastStand"); }
+        if (palaceClock<palaceNoticeUntil) { name=StringExternal("Slay/Court/Opening"); }
+        PalaceSetText(palaceLabel,name+PalaceRemaining(remain));
+        PalaceFill(palaceTimer,0,0);
     }
-    tip="白星屏障已解除，集火旗舰";
-    if (!PalaceAlive(1)) { tip="击毁皇家奥丁，解除皇宫封锁"; }
-    if (palaceRelay!=null) { tip="白星屏障    击毁中继器可解除限伤，并反噬旗舰 1250 点生命"; }
+    tip=StringExternal("Slay/Court/FocusStar");
+    if (!PalaceAlive(1)) { tip=StringExternal("Slay/Court/FocusOdin"); }
+    if (palaceRelay!=null) { tip=StringExternal("Slay/Court/Relay"); }
     if (palaceVolley==3) {
         progress=MinI(550,MaxI(0,FixedToInt(palaceChargeHP-PalaceLife(0))));
-        tip="打断合击    奥丁所受伤害  "+IntToString(progress)+" / 550";
-        if (palaceRelay!=null) { tip+="    或击毁中继器"; }
+        tip=StringExternal("Slay/Court/BreakCombo")+StringToText("  "+IntToString(progress)+" / 550");
+        if (palaceRelay!=null) { tip=tip+StringToText("    ")+StringExternal("Slay/Court/OrRelay"); }
     }
-    PalaceFill(palaceBreak,progress*602/550,4);
-    if (palaceVolley!=3 && palaceLZ[0]!=null && palaceClock<palaceDropLand[0]) { tip="皇家奥丁呼叫空投    皇家卫队即将登陆"; }
-    if (palaceVolley!=3 && palaceLZ[1]!=null && palaceClock<palaceDropLand[1]) { tip="白星号呼叫空投    皇家卫队即将登陆"; }
-    PalaceSetText(palaceTip,"<c val=\"B4D3DC\">"+tip+"</c>");
+    if (palaceVolley==3) { PalaceFill(palaceBreak,progress,550); }
+    else { PalaceFill(palaceBreak,0,0); }
+    if (palaceVolley!=3 && palaceLZ[0]!=null && palaceClock<palaceDropLand[0]) { tip=StringExternal("Slay/Court/OdinDrop"); }
+    if (palaceVolley!=3 && palaceLZ[1]!=null && palaceClock<palaceDropLand[1]) { tip=StringExternal("Slay/Court/StarDrop"); }
+    PalaceSetText(palaceTip,StringToText("<c val=\"B4D3DC\">")+tip+StringToText("</c>"));
     DialogSetVisible(palacePanel,PlayerGroupSingle(1),true);
 }
 
@@ -168,7 +200,7 @@ void PalaceClear() {
     }
     palaceSpots=0;
     palaceVolley=0;
-    palaceAction="";
+    palaceAction=StringToText("");
 }
 
 void PalaceCancelDrop(int i) {
@@ -276,7 +308,7 @@ void PalaceInit() {
         if (i==0) {
             main=ActorFromScope(ActorScopeFromUnit(u),"::Main");
             if (main!=null) { ActorSend(main,"ModelSwap SpirePalaceOdin"); }
-            UnitSetInfoText2(u,StringToText("皇家奥丁"));
+            UnitSetInfoText2(u,StringExternal("Slay/Court/Odin"));
             UnitSetPropertyFixed(u,c_unitPropLifeMax,8200.0);
         }
         UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
@@ -306,7 +338,7 @@ void PalaceRelayTick(bool engaged) {
             PalaceClear();
             palaceNoticeUntil=palaceClock+12;
         palaceNext=palaceClock+32;
-            UIDisplayMessage(PlayerGroupSingle(1),c_messageAreaChat,StringToText("中继器崩溃，施法已打断"));
+            UIDisplayMessage(PlayerGroupSingle(1),c_messageAreaChat,StringExternal("Slay/Court/RelayInterrupted"));
         }
         palaceRelayNext=palaceClock+88;
     }
@@ -376,25 +408,25 @@ void PalaceCast(point at) {
         palaceChargeHP=PalaceLife(0);
         palaceWindow=20;
         palaceDeadline=palaceClock+20;
-        palaceAction="皇城裁决    撤离标记区域或打断合击";
+        palaceAction=StringExternal("Slay/Court/Verdict");
         MinimapPing(PlayerGroupSingle(1),at,5.0,Color(100,16,40));
         PalaceMark(at);
         for (i=0;i<6;i+=1) { PalaceMark(PointWithOffsetPolar(at,4.5,IntToFixed(i)*60.0)); }
     }
     else if (palaceCaster==0) {
         if (palaceCycle%4==1 || palaceCycle%4==2) {
-            palaceAction="裂地齐射   横向撤离橙红色弹道";
+            palaceAction=StringExternal("Slay/Court/Barrage");
             for (i=-2;i<=2;i+=1) { PalaceMark(PointWithOffsetPolar(at,IntToFixed(i)*3.5,angle)); }
         }
         else {
             palaceRing=true;
-            palaceAction="震荡围城   进入中心或撤出圆环";
+            palaceAction=StringExternal("Slay/Court/Siege");
             for (i=0;i<8;i+=1) { PalaceMark(PointWithOffsetPolar(at,5.5,IntToFixed(i)*45.0)); }
         }
     }
     else {
         palaceVolley=2;
-        palaceAction="白星轨道切割   离开交叉火线";
+        palaceAction=StringExternal("Slay/Court/Crossfire");
         PalaceMark(at);
         for (i=0;i<4;i+=1) {
             PalaceMark(PointWithOffsetPolar(at,3.5,angle+90.0*IntToFixed(i)));
@@ -513,7 +545,7 @@ void PalaceTick() {
         PalaceClear();
         palaceNoticeUntil=palaceClock+12;
         palaceNext=palaceClock+32;
-        UIDisplayMessage(PlayerGroupSingle(1),c_messageAreaChat,StringToText("皇城裁决已打断"));
+        UIDisplayMessage(PlayerGroupSingle(1),c_messageAreaChat,StringExternal("Slay/Court/Interrupted"));
     }
     if (palaceVolley==0 && palaceClock>=palaceNext) { PalaceCast(UnitGetPosition(target)); }
     if (palaceVolley!=0) { PalacePulse(); }

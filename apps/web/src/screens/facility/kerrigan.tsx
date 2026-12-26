@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactElement } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactElement } from "react";
 import type { TraitRow } from "../../protocol/frames";
 import { AssetImage } from "../../ui/AssetImage";
 import { Button, Chip, CommanderArt, Meter, OfferGrid, Plate, Reveal, Stat, Stepper, signed } from "../../ui/commander";
@@ -70,12 +70,19 @@ function ChainNode({
 }
 
 /** Facility.cs:218-222 —— 凯瑞甘：左进化腔（等级环 + 立绘 + 进化链）/ 右进化序列 */
-export function KerriganFacility({ frame, running, send }: KerriganProps) {
+export function KerriganFacility({ frame, running, send, targetQueen }: KerriganProps & { targetQueen?: string }) {
   const allocate = (key: string, step: number) => send({ action: "allocate", key, step });
   const buy = (token: string) => send({ action: "facility_buy", token });
   const spent = frame.traits.reduce((sum, trait) => sum + trait.points, 0);
   const full = frame.traits.every(t => t.points >= t.cap);
   const buyable = frame.offers.filter((row) => row.eligible).length;
+  const shelf = useRef<HTMLDivElement>(null);
+  // 仅从议会直达时把对应报价移到首位。保留后端给出的购买令牌和原始列表。
+  const offers = targetQueen ? [...frame.offers].sort((a, b) =>
+    Number(b.queenId === targetQueen) - Number(a.queenId === targetQueen)) : frame.offers;
+  useLayoutEffect(() => {
+    if (targetQueen) shelf.current?.scrollIntoView({ block: "start" });
+  }, [targetQueen]);
   return (
     <div className="kr-stage">
       <Reveal index={0}>
@@ -130,7 +137,7 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
         </Plate>
       </Reveal>
       <Reveal index={1}>
-        <div className="kr-shelf">
+        <div className="kr-shelf" ref={shelf}>
           <div className="kr-shelf-head">
             <span className="kr-shelf-title">进化序列</span>
             <span className="kr-shelf-sub">每场战斗胜利后更新</span>
@@ -138,7 +145,7 @@ export function KerriganFacility({ frame, running, send }: KerriganProps) {
               <Chip tone="accent">{buyable + " / " + frame.offers.length + " 可购"}</Chip>
             </span>
           </div>
-          <OfferGrid rows={frame.offers} min={240} running={running} onBuy={buy} />
+          <OfferGrid rows={offers} min={240} running={running} onBuy={buy} />
         </div>
       </Reveal>
     </div>

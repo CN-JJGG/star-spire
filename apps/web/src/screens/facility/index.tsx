@@ -1,7 +1,7 @@
 import PrimalScreen from "../primal";
 import { Training } from "../../ui/commander/Training";
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { previewCommander, previewFacilityFrame } from "../../dev/commanderPreview";
 import { useSession } from "../../session/client";
 import { latestOf, useFrames } from "../../session/store";
@@ -9,6 +9,7 @@ import { Button, CommanderScreen, EmptyState, Wallet } from "../../ui/commander"
 import { AbathurFacility } from "./abathur";
 import { ArtanisFacility } from "./artanis";
 import { KerriganFacility } from "./kerrigan";
+import { LeviathanFacility } from "./leviathan";
 import { MengskFacility } from "./mengsk";
 import { RaynorFacility } from "./raynor";
 import { StukovFacility } from "./stukov";
@@ -42,16 +43,18 @@ export default function FacilityScreen() {
   const { send } = useSession();
   const state = useFrames();
   const navigate = useNavigate();
+  const { search, state: navigation } = useLocation();
   const { run, panel } = useParams();
   const section = stukovPanel(panel);
   const rayPanel = panel === "bounty" || panel === "cantina";
+  const leviathan = panel === "leviathan";
   const route = latestOf(state, "route");
   // 帧是判别联合：按 commander 分派到各自的成员类型（facility/types.ts）。
   // ?commander=xxx 时用样本帧顶掉会话帧（预览用，见 dev/commanderPreview.ts）。
   const frame = previewFacilityFrame(previewCommander()) ?? latestOf(state, "facility");
   const credits = state.wallet?.credits ?? frame?.credits;
   const [training,setTraining]=useState(false);
-  useEffect(()=>setTraining(false),[run,section,frame?.commander]);
+  useEffect(()=>setTraining(false),[run,panel,frame?.commander]);
   useEffect(()=>{
     if(!training)return;
     const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!e.defaultPrevented){
@@ -67,11 +70,11 @@ export default function FacilityScreen() {
     if (state.connected) send({ action: "facility" });
   }, [panel, state.connected, send]);
 
-  if (panel && !(rayPanel && (!route || route.commander === "raynor")) && (!section || (route && route.commander !== "stukov") || (section === "lab" && route?.stukovLab === false))) {
+  if (panel && !(leviathan && (!route || (previewCommander() ?? route.commander) === "kerrigan")) && !(rayPanel && (!route || route.commander === "raynor")) && (!section || (route && route.commander !== "stukov") || (section === "lab" && route?.stukovLab === false))) {
     return <Navigate to={`/session/${encodeURIComponent(run ?? "")}/facility`} replace />;
   }
 
-  if (!frame || (section && (frame.commander !== "stukov" || (section === "lab" && !frame.lab)))) {
+  if (!frame || (leviathan && frame.commander !== "kerrigan") || (section && (frame.commander !== "stukov" || (section === "lab" && !frame.lab)))) {
     return (
       <CommanderScreen id={section ? "stukov" : route?.commander ?? "raynor"} dataScreen="facility" banner={null}>
         <EmptyState text="指挥官设施正在载入…" />
@@ -88,6 +91,11 @@ export default function FacilityScreen() {
       return <EmptyState text="指挥官设施正在载入…" />;
     }
     return <PrimalScreen key={run} />;
+  }
+
+  if (leviathan && frame.commander === "kerrigan") {
+    return <LeviathanFacility key={run} data={frame.leviathan} running={!!(frame.running || route?.running)} send={send}
+      onOpenEvolution={queenId => navigate({ pathname: "../facility", search }, { state: { queenId } })} />;
   }
 
   const running = frame.running;
@@ -116,7 +124,7 @@ export default function FacilityScreen() {
         buy={token=>send({action:"facility_buy",token})}/>:frame.commander === "stukov" ? (
         <StukovFacility key={section ?? "chamber"} frame={frame} running={running} send={send} panel={section} />
       ) : frame.commander === "kerrigan" ? (
-        <KerriganFacility {...common} frame={frame} />
+        <KerriganFacility {...common} frame={frame} targetQueen={navigation?.queenId} />
       ) : frame.commander === "artanis" ? (
         <ArtanisFacility {...common} frame={frame} />
       ) : frame.commander === "mengsk" ? (

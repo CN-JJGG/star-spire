@@ -382,7 +382,6 @@ int g_aprgFastPhase = 0;
 bool g_aprgLokiReached = false;
 fixed g_aprgLokiReachedTime = -1.0;
 fixed g_aprgNextLokiProtectionCheck = 0.0;
-fixed g_aprgNextAmonKerriganCheck = 0.0;
 fixed g_aprgNextVoidEntityReconcileTime = 0.0;
 fixed g_aprgNextBoonCombatStatsTime = 0.0;
 fixed g_aprgNextNewBoonStatsTime = 0.0;
@@ -410,6 +409,7 @@ int g_aprgDevilsZergBaselineCount = 0;
 unitgroup g_aprgDevilsOriginalZergStructures;
 fixed g_aprgNextHellionRunByTime = -1.0;
 int g_aprgHellionRunByWave = 0;
+unitgroup g_aprgFragileWorkers;
 unitgroup g_aprgDiamondbackWanderers;
 bool g_aprgDiamondbackWanderersSpawned = false;
 int g_aprgDiamondbackWanderCursor = 0;
@@ -4776,6 +4776,12 @@ bool APRG_SupplyMorph_Func(bool testConds, bool runActions) {
     unit u = EventUnit();
     if (runActions && u != null && UnitGroupHasUnit(g_aprgSupplyExempt, u)) {
         UnitSetState(u, c_unitStateUsingSupply, false);
+        // Player-controlled gifts also have free supply. Keep their controls intact.
+        if (DataTableGetBool(true, "APRG_Uncommandable_" + IntToString(UnitGetTag(u)))) {
+            libNtve_gf_MakeUnitUncommandable(u, true);
+            UnitSetState(u, c_unitStateSelectable, false);
+            UnitSelect(u, UnitGetOwner(u), false);
+        }
     }
     return true;
 }
@@ -6254,30 +6260,55 @@ void APRG_RetargetDarkTemplarRaiders(int player) {
 }
 
 void APRG_ApplyFragileWorkers(int player) {
-    unitgroup workers = APRG_PlayerWorkers(player);
-    int i = UnitGroupCount(workers, c_unitCountAlive);
+    unitgroup workers;
+    unitgroup marked = null;
+    int i;
     unit u;
     fixed life;
     fixed shields;
-    for (; i > 0; i -= 1) {
+    // Repair checks effective max life, including fractional health bonuses.
+    // Exclude the cursed target, not the worker's ability to repair other units.
+    if (APRG_HasMutation(APRG_MUT_FRAGILE_WORKERS)) {
+        workers = APRG_PlayerWorkers(player);
+        marked = UnitGroupEmpty();
+    }
+    else { workers = UnitGroupEmpty(); }
+    for (i = UnitGroupCount(workers, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(workers, i);
-        if (u == null) {
-            break;
+        if (u == null) { continue; }
+        if (!UnitHasBehavior(u, "AP_SH_Unrepairable")) {
+            UnitBehaviorAdd(u, "AP_SH_Unrepairable", u, 1);
+            UnitGroupAdd(marked, u);
         }
-        UnitSetPropertyFixed(u, c_unitPropLifeMax, 1.0);
+        else if (g_aprgFragileWorkers != null && UnitGroupHasUnit(g_aprgFragileWorkers, u)) {
+            UnitGroupAdd(marked, u);
+        }
+        if (UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent) != 1.0) {
+            UnitSetPropertyFixed(u, c_unitPropLifeMax, 1.0);
+        }
         life = UnitGetPropertyFixed(u, c_unitPropLife, c_unitPropCurrent);
         if (life > 1.0) {
             UnitSetPropertyFixed(u, c_unitPropLife, 1.0);
         }
         shields = UnitGetPropertyFixed(u, c_unitPropShieldsMax, c_unitPropCurrent);
         if (shields > 0.0) {
-            UnitSetPropertyFixed(u, c_unitPropShieldsMax, 1.0);
+            if (shields != 1.0) { UnitSetPropertyFixed(u, c_unitPropShieldsMax, 1.0); }
             shields = UnitGetPropertyFixed(u, c_unitPropShields, c_unitPropCurrent);
             if (shields > 1.0) {
                 UnitSetPropertyFixed(u, c_unitPropShields, 1.0);
             }
         }
     }
+    // Do not carry our marker through a morph (e.g. Mengsk's trooper), a
+    // transfer of ownership or a change to the active mutation set.
+    if (g_aprgFragileWorkers != null) {
+        UnitGroupRemoveUnitGroup(g_aprgFragileWorkers, workers);
+        for (i = UnitGroupCount(g_aprgFragileWorkers, c_unitCountAlive); i > 0; i -= 1) {
+            u = UnitGroupUnitFromEnd(g_aprgFragileWorkers, i);
+            if (u != null) { UnitBehaviorRemove(u, "AP_SH_Unrepairable", 1); }
+        }
+    }
+    g_aprgFragileWorkers = marked;
 }
 
 bool APRG_IsWorkerTypeForDeath(string unitType);
@@ -9029,7 +9060,7 @@ void APRG_ApplyEliteToGroup(int player, unitgroup units, bool allowMovement) {
             if (weaponRange > maxRange) { maxRange = weaponRange; }
         }
         if (maxRange > 0.0 && CatalogEntryIsValid(c_gameCatalogBehavior, "APRogueEliteRange005")) {
-            stacks = MaxI(1, FixedToInt(RoundI(maxRange * 3.0)));
+            stacks = MaxI(1, FixedToInt(RoundI(MinF(maxRange * 3.0, 10.0))));
             UnitBehaviorAdd(u, "APRogueEliteRange005", u, stacks);
         }
 
@@ -12846,7 +12877,7 @@ void APRG_ApplyMercenaryUnitUpgrades(unit u, int player) {
     if (sniperStacks > 0) {
         if (unitType == "DukesRevenge" || unitType == "AP_DukesRevenge") {
             // Jackson's Revenge can use weapons that the shared catalog upgrade
-            // does not reliably affect. Give THIS UNIT the same +50% per stack
+            // does not reliably affect. Give THIS UNIT the same +25% (up to one tile) per stack
             // using our existing 0.05-range behavior. Never apply both paths.
             key = "APRG_JacksonSniper_" + IntToString(UnitGetTag(u));
             if (!DataTableGetBool(true, key + "_Initialized")) {
@@ -12862,7 +12893,7 @@ void APRG_ApplyMercenaryUnitUpgrades(unit u, int player) {
                 DataTableSetBool(true, key + "_Initialized", true);
             }
             value = DataTableGetFixed(true, key + "_OriginalRange");
-            wc = MaxI(1, FixedToInt(RoundI(value * 10.0 * IntToFixed(sniperStacks))));
+            wc = MaxI(1, FixedToInt(RoundI(MinF(value * 5.0, 20.0) * IntToFixed(sniperStacks))));
             wi = DataTableGetInt(true, key + "_AppliedStacks");
             if (wc > wi && CatalogEntryIsValid(c_gameCatalogBehavior, "APRogueSupportCrewRange005")) {
                 UnitBehaviorAdd(u, "APRogueSupportCrewRange005", u, wc - wi);
@@ -12878,7 +12909,7 @@ void APRG_ApplyMercenaryUnitUpgrades(unit u, int player) {
                 if (DataTableGetBool(true, key)) { continue; }
                 value = StringToFixed(CatalogFieldValueGet(c_gameCatalogWeapon, weaponType, "Range", player));
                 if (value > 0.0) {
-                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, "Range", player, FixedToString(value * 0.5 * IntToFixed(sniperStacks), c_fixedPrecisionAny), c_upgradeOperationAdd);
+                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, "Range", player, FixedToString(MinF(value * 0.25, 1.0) * IntToFixed(sniperStacks), c_fixedPrecisionAny), c_upgradeOperationAdd);
                 }
                 DataTableSetBool(true, key, true);
             }
@@ -12960,7 +12991,7 @@ void APRG_SetSupportCrewAura(unit u, int player, int supportStacks, bool shouldH
             if (weaponRange > maxRange) { maxRange = weaponRange; }
         }
         if (maxRange > 0.0 && CatalogEntryIsValid(c_gameCatalogBehavior, "APRogueSupportCrewRange005")) {
-            behaviorStacks = MaxI(1, FixedToInt(RoundI(maxRange * 3.0 * IntToFixed(supportStacks))));
+            behaviorStacks = MaxI(1, FixedToInt(RoundI(MinF(maxRange * 3.0, 5.0) * IntToFixed(supportStacks))));
             UnitBehaviorAdd(u, "APRogueSupportCrewRange005", u, behaviorStacks);
         }
         lifeArmor = StringToFixed(CatalogFieldValueGet(c_gameCatalogUnit, unitType, "LifeArmor", player));
@@ -16925,7 +16956,7 @@ void APRG_ApplyGargantuanToTrainedUnit(unit u, int player) {
         if (weaponRange > maxRange) { maxRange = weaponRange; }
     }
     if (maxRange > 0.0 && CatalogEntryIsValid(c_gameCatalogBehavior, "APRogueGargantuanRangeQuarter")) {
-        stacks = MaxI(1, FixedToInt(RoundI(maxRange * 2.0)));
+        stacks = MaxI(1, FixedToInt(RoundI(MinF(maxRange * 2.0, 4.0))));
         UnitBehaviorAdd(u, "APRogueGargantuanRangeQuarter", u, stacks);
     }
 
@@ -17303,7 +17334,7 @@ void APRG_ApplyBoonCombatStats(int player) {
             if (APRG_HasExtension2(APRG_EXT2_BOON_DEFENDER) && APRG_IsDefensiveStructureType(unitType)) {
                 key = "APRG_BoonDefenderWeapon_" + IntToString(player) + "_" + weaponType;
                 if (!DataTableGetBool(true, key)) {
-                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, "Range", player, "1.5", c_upgradeOperationMultiply);
+                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, "Range", player, "1.4", c_upgradeOperationMultiply);
                     effectType = CatalogFieldValueGet(c_gameCatalogWeapon, weaponType, "DisplayEffect", player);
                     if (effectType != "" && CatalogEntryIsValid(c_gameCatalogEffect, effectType)) {
                         value = StringToFixed(CatalogFieldValueGet(c_gameCatalogEffect, effectType, "Amount", player));
@@ -17324,7 +17355,7 @@ void APRG_ApplyBoonCombatStats(int player) {
             if (APRG_HasExtension2(APRG_EXT2_BOON_INTERPLANETARY_FORTRESS) && StringContains(unitType,"PlanetaryFortress",c_stringAnywhere,c_stringNoCase)) {
                 key = "APRG_BoonPF_" + IntToString(player) + "_" + weaponType;
                 if (!DataTableGetBool(true, key)) {
-                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, "Range", player, "10.0", c_upgradeOperationAdd);
+                    APRG_EraCatalogRangeModify(c_gameCatalogWeapon, weaponType, "Range", player, "8.0", c_upgradeOperationAdd);
                     DataTableSetBool(true, key, true);
                 }
             }
@@ -18759,6 +18790,7 @@ bool APRG_HasKerriganShopUpgrade(int flag) {
 }
 
 fixed APRG_KerriganRespawnDelay() {
+    if (DataTableGetBool(true, "KhRebuild")) { return 36.0 * IntToFixed(1 + APRG_KerriganRecklessPowerStacks() + APRG_KerriganRecklessSpeedStacks()); }
     return 60.0 * IntToFixed(1 + APRG_KerriganRecklessPowerStacks() + APRG_KerriganRecklessSpeedStacks());
 }
 
@@ -21341,85 +21373,109 @@ void APRG_SpawnDiamondbackWanderers(int player) {
     anchor = APRG_RandomPathableHostileBaseAnchor(player);
     if (anchor == null) { return; }
     p = APRG_FindGroundPointNear(UnitGetPosition(anchor), 4.0, 16.0);
-    if (p == null) { p = UnitGetPosition(anchor); }
+    // Allow room for the whole group to spread out. Retry on a later tick
+    // rather than stacking 50 vehicles in an occupied or unpathable spot.
+    if (p == null || APRG_PointNearPlayerOrAlliedBuilding(p, player, 30.0)) { return; }
     owner = UnitGetOwner(anchor);
-    created = UnitCreate(50, "Diamondback", c_unitCreateIgnorePlacement, owner, p, libNtve_gf_RandomAngle());
-    if (created == null) { return; }
+    created = UnitCreate(50, "Diamondback", 0, owner, p, libNtve_gf_RandomAngle());
+    if (created == null || UnitGroupCount(created, c_unitCountAlive) == 0) { return; }
     APRG_RegisterMutationEnemyGroup(created);
     for (i = UnitGroupCount(created, c_unitCountAlive); i > 0; i -= 1) {
         u = UnitGroupUnitFromEnd(created, i);
-        if (u != null) { UnitGroupAdd(g_aprgDiamondbackWanderers, u); }
-    }
-    g_aprgDiamondbackWanderersSpawned = true;
-    g_aprgNextDiamondbackWanderTime = GameGetMissionTime();
-}
-
-point APRG_DiamondbackWanderDestination(unit u, int player) {
-    point origin;
-    unit anchor;
-    point candidate;
-    int attempt;
-    if (u == null || !UnitIsAlive(u)) { return null; }
-    origin = UnitGetPosition(u);
-
-    // Starts 90% enemy-base / 10% unrestricted, then loses 5% each minute.
-    if (RandomInt(1, 100) <= MaxI(0, 90 - 5 * FixedToInt(APRG_TimeSinceMacroBase(GameGetMissionTime()) / 60.0))) {
-        anchor = APRG_RandomPathableHostileBaseAnchor(player);
-        if (anchor != null) {
-            for (attempt = 0; attempt < 24; attempt += 1) {
-                candidate = PointWithOffsetPolar(UnitGetPosition(anchor), RandomFixed(2.0, 22.0), libNtve_gf_RandomAngle());
-                if (
-                    candidate != null &&
-                    RegionContainsPoint(RegionPlayableMap(), candidate) &&
-                    PointPathingPassable(candidate) &&
-                    PointPathingIsConnected(origin, candidate)
-                ) {
-                    return candidate;
-                }
-            }
-            candidate = UnitGetPosition(anchor);
-            if (candidate != null && PointPathingPassable(candidate) && PointPathingIsConnected(origin, candidate)) {
-                return candidate;
-            }
+        if (u != null) {
+            UnitSetAIOption(u, c_unitAIOptionUsable, false);
+            UnitGroupAdd(g_aprgDiamondbackWanderers, u);
         }
     }
+    g_aprgDiamondbackWanderersSpawned = true;
+}
 
-    // Remaining chance increases 5% per minute and permits any pathable point.
-    // Enemy-base areas are intentionally allowed here too.
-    for (attempt = 0; attempt < APRG_MAX_POINT_ATTEMPTS; attempt += 1) {
-        candidate = RegionRandomPoint(RegionPlayableMap());
-        if (candidate == null || !PointPathingPassable(candidate) || APRG_PointNearRakShirDuel(candidate, 24.0)) { continue; }
-        if (PointPathingIsConnected(origin, candidate)) { return candidate; }
+bool APRG_DiamondbackRouteClear(point origin, point destination, fixed travel, unitgroup sites) {
+    int i;
+    unit site;
+    point center;
+    fixed clearance;
+    fixed start;
+    fixed finish;
+    for (i = UnitGroupCount(sites, c_unitCountAlive); i > 0; i -= 1) {
+        site = UnitGroupUnitFromEnd(sites, i);
+        if (site == null || !APRG_IsSlayStructureEffectEligibleType(UnitGetType(site))) { continue; }
+        center = UnitGetPosition(site);
+        clearance = 14.0;
+        if (APRG_IsTownHallType(UnitGetType(site))) { clearance = 21.0; }
+        start = DistanceBetweenPoints(origin, center);
+        if (start > clearance + travel) { continue; }
+        finish = DistanceBetweenPoints(destination, center);
+        // New construction or a player lure can put us inside the buffer.
+        // In that case only let the patrol move away, never further in.
+        if (start <= clearance + 1.0 && finish >= start + travel * 0.65) { continue; }
+        // Any path that enters this circle must cover at least the sum of
+        // both distances to its boundary. Reject even a possible detour.
+        if (start + finish <= 2.0 * clearance + travel) { return false; }
     }
-    return APRG_RandomFixedPatrolPointForUnit(u, player, true);
+    return true;
+}
+
+point APRG_DiamondbackWanderDestination(unit u, unit anchor, int bias, unitgroup sites) {
+    point origin = UnitGetPosition(u);
+    point goal;
+    point candidate;
+    unitgroup nearby;
+    fixed travel;
+    int attempt;
+    // A distant goal sets the heading only. A connected point on the far
+    // side of the base can force even a straight-looking path through it.
+    if (anchor != null && RandomInt(1, 100) <= bias) {
+        goal = PointWithOffsetPolar(UnitGetPosition(anchor), RandomFixed(2.0, 22.0), libNtve_gf_RandomAngle());
+    }
+    else { goal = RegionRandomPoint(RegionPlayableMap()); }
+    nearby = UnitGroupFilterRegion(sites, RegionCircle(origin, 42.0), 0);
+    for (attempt = 0; attempt < 8; attempt += 1) {
+        if (attempt == 0 && goal != null) {
+            candidate = PointWithOffsetPolar(origin, MinF(18.0, DistanceBetweenPoints(origin, goal)), AngleBetweenPoints(origin, goal));
+        }
+        else { candidate = PointWithOffsetPolar(origin, RandomFixed(5.0, 18.0), libNtve_gf_RandomAngle()); }
+        if (candidate == null || !RegionContainsPoint(RegionPlayableMap(), candidate) || !PointPathingPassable(candidate)) { continue; }
+        travel = DistanceBetweenPoints(origin, candidate) + 2.0;
+        if (travel < 5.0 || !APRG_DiamondbackRouteClear(origin, candidate, travel, nearby)) { continue; }
+        if (!UnitPathableToPoint(u, candidate, 0.5, travel) || APRG_PointNearRakShirDuel(candidate, 24.0)) { continue; }
+        return candidate;
+    }
+    return null;
 }
 
 void APRG_TickDiamondbackWanderers(int player, fixed now) {
     int alive;
     int attempts;
-    int commanded;
+    int bias;
     int index;
     unit u;
+    unit anchor = null;
+    unitgroup sites;
     point destination;
     if (!APRG_PlayerMacroBaseReady(player) || g_aprgMacroReadyTime < 0.0) { return; }
+    if (now < g_aprgNextDiamondbackWanderTime) { return; }
+    g_aprgNextDiamondbackWanderTime = now + 1.0;
     if (!g_aprgDiamondbackWanderersSpawned && now >= g_aprgMacroReadyTime + 30.0) { APRG_SpawnDiamondbackWanderers(player); }
-    if (!g_aprgDiamondbackWanderersSpawned || now < g_aprgNextDiamondbackWanderTime) { return; }
+    if (!g_aprgDiamondbackWanderersSpawned) { return; }
     alive = UnitGroupCount(g_aprgDiamondbackWanderers, c_unitCountAlive);
     if (alive <= 0) { return; }
-    attempts = 0;
-    commanded = 0;
-    while (attempts < alive + 6 && commanded < 3) {
+    // Share one snapshot per second. The enemy-base preference still falls
+    // by five points a minute, but base clearance never expires.
+    sites = APRG_PlayerStructures(player);
+    UnitGroupAddUnitGroup(sites, UnitGroupAlliance(player, c_unitAllianceAlly, RegionPlayableMap(), UnitFilterStr("Structure;Dead,Hidden,Missile"), 0));
+    bias = MaxI(0, 90 - 5 * FixedToInt(APRG_TimeSinceMacroBase(now) / 60.0));
+    if (bias > 0) { anchor = APRG_RandomPathableHostileBaseAnchor(player); }
+    for (attempts = 0; attempts < MinI(alive, 8); attempts += 1) {
         index = (g_aprgDiamondbackWanderCursor % alive) + 1;
         g_aprgDiamondbackWanderCursor += 1;
-        attempts += 1;
         u = UnitGroupUnitFromEnd(g_aprgDiamondbackWanderers, index);
         if (u == null || !UnitIsAlive(u)) { continue; }
-        destination = APRG_DiamondbackWanderDestination(u, player);
+        if (UnitOrderCount(u) > 0 && UnitOrderIsAcquired(u, 0)) { continue; }
+        destination = APRG_DiamondbackWanderDestination(u, anchor, bias, sites);
         if (destination == null) { continue; }
         UnitIssueOrder(u, OrderTargetingPoint(AbilityCommand("move", 0), destination), c_orderQueueReplace);
-        commanded += 1;
     }
-    g_aprgNextDiamondbackWanderTime = now + 1.0;
 }
 
 bool APRG_LeviathanMutationAbilityMatches(string abilityType, int owner, string keyword) {
@@ -24252,35 +24308,6 @@ void APRG_TickDominationAnyPicker(fixed now) {
     }
 }
 
-// Amon's Fall keeps its real hero in gv_kerrigan. A native morph preserves
-// that handle for mission objectives, combat tracking and cinematic cleanup.
-// Hidden, paused and invulnerable cinematic doubles must stay untouched.
-void APRG_TickAmonNormalKerrigan(int player, fixed now) {
-    unitgroup heroes;
-    unit hero;
-    int i;
-
-    if (now < g_aprgNextAmonKerriganCheck) { return; }
-    g_aprgNextAmonKerriganCheck = now + 1.0;
-    if (!CatalogEntryIsValid(c_gameCatalogUnit, "KerriganEpilogue03") ||
-        !CatalogEntryIsValid(c_gameCatalogUnit, "AP_K5Kerrigan")) { return; }
-    heroes = UnitGroup("KerriganEpilogue03", player, null,
-        UnitFilter(0, 0, 0,
-            (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) |
-            (1 << (c_targetFilterInvulnerable - 32))), 0);
-    i = UnitGroupCount(heroes, c_unitCountAlive);
-    while (i > 0) {
-        hero = UnitGroupUnitFromEnd(heroes, i);
-        if (hero != null && UnitIsAlive(hero) &&
-            !UnitTestState(hero, c_unitStatePaused) &&
-            !UnitTestState(hero, c_unitStateInvulnerable) &&
-            !APRG_IsEpilogueStoryUnit(hero) && UnitAbilityExists(hero, "AP_PS_AmonNormalKerrigan")) {
-            UnitIssueOrder(hero, Order(AbilityCommand("AP_PS_AmonNormalKerrigan", 0)), c_orderQueueReplace);
-        }
-        i = i - 1;
-    }
-}
-
 // Engine of Destruction: the original map makes the docked Loki (unit 835)
 // invulnerable, then undocks it and removes protection two seconds after a
 // player-owned unit enters region 23 ("Loki Aggro"). Under some gameplay
@@ -24631,7 +24658,6 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
     }
     APRG_ApplyLogistics(player);
     APRG_TickDominationAnyPicker(now);
-    APRG_TickAmonNormalKerrigan(player, now);
     APRG_TickDevilsPlaygroundZergVictory(player, now);
     APRG_TickEngineOfDestructionLoki(player, now);
 
@@ -24991,7 +25017,7 @@ bool APRG_Tick_Func(bool testConds, bool runActions) {
         APRG_SpawnDarkTemplarRaid(player);
         g_aprgNextDarkTemplarTime = now + RandomFixed(60.0, 160.0);
     }
-    if (APRG_PlayerMacroBaseReady(player) && APRG_HasMutation(APRG_MUT_FRAGILE_WORKERS)) {
+    if (g_aprgFragileWorkers != null || (APRG_PlayerMacroBaseReady(player) && APRG_HasMutation(APRG_MUT_FRAGILE_WORKERS))) {
         APRG_ApplyFragileWorkers(player);
     }
     if (APRG_HasMutation(APRG_MUT_DECAY) && now >= g_aprgNextDecayTime) {
@@ -27762,11 +27788,13 @@ void ST_Init(){
     TriggerAddEventDialogControl(click,1,c_invalidDialogControlId,c_triggerControlEventTypeClick);
 }
 
+void KhRegister();
 void APRogue_Init() {
     if (g_aprgExtensionInitRegistered) { return; }
     g_aprgExtensionInitRegistered = true;
     ST_Init();
     HTInit();
+    KhRegister();
     g_aprgAllocationTrigger = TriggerCreate("APRG_KerriganAllocation_Func");
     TriggerAddEventChatMessage(g_aprgAllocationTrigger, c_playerAny, "?SlayKerriganBuild", false);
     g_aprgExtensionInitInspectTrigger = TriggerCreate("APRG_ExtensionInitInspect_Func");
@@ -28321,3 +28349,4 @@ void APRG_EquipEnemyPack(unit host, int kind, bool elite) {
     if (elite && index != 13) { APRG_DHSetGeneStacks(host,"AP_DH_PrimalElite",1); }
     UnitSetPropertyFixed(host,c_unitPropLifePercent,100.0);
 }
+include "Scripts/SpireKerrigan"

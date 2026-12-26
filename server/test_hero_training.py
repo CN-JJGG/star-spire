@@ -35,6 +35,50 @@ class GraftCatalogTests(unittest.TestCase):
                         self.assertEqual(len(unit.findall(f"BehaviorArray[@Link='{timer}']")), 1)
 
 
+class HeroAutocastTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from pathlib import Path
+        from xml.etree import ElementTree as ET
+
+        root = Path(ht.__file__).parent / "slay_stukov_experiments/Base.SC2Data"
+        cls.catalog = ET.parse(root / "GameData/ZZZHeroTraining.xml")
+        cls.cards = ET.parse(root / "Scripts/HeroTrainingCards.xml")
+
+    def test_auto_pages_have_one_scheduler_and_correct_defaults(self):
+        gate = self.catalog.find("CValidatorUnitCompareBehaviorCount[@id='HTScheduled']")
+        self.assertEqual(gate.find("WhichUnit").get("Value"), "Caster")
+        self.assertEqual([gate.find(name).get("value") for name in ("Behavior", "Compare", "Value")],
+                         ["HTGate", "GT", "0"])
+        off = {"AP_SH_StukovInfestedTerrans", "AP_SH_DynamicAssault"}
+        for hero, prefix, first in (("AP_K5Kerrigan", "HTK", 7), ("AP_InfestedStukov", "HTS", 6)):
+            slots = [f"{prefix}{i}Ready" for i in (*range(first, 13), *range(15, 23))]
+            buttons = [b for page in ("HTAuto", "HTAutoNext")
+                       for b in self.cards.findall(f"CUnit[@id='{hero}']/CardLayouts[@CardId='{page}']/LayoutButtons")
+                       if b.get("Requirements", "").startswith(prefix)]
+            self.assertCountEqual([b.get("Requirements") for b in buttons], slots)
+            commands = [b.get("AbilCmd").split(",")[0] for b in buttons]
+            self.assertEqual(len(set(commands)), len(slots))
+            if prefix == "HTS":
+                self.assertTrue(off.issubset(commands))
+            for link in commands:
+                with self.subTest(ability=link):
+                    ability, = [a for a in self.catalog.findall(f"*[@id='{link}']") if a.tag.startswith("CAbil")]
+                    flags = {f.get("index"): f.get("value") for f in ability.findall("Flags")}
+                    self.assertEqual(flags["AutoCast"], "1")
+                    self.assertEqual(flags["AutoCastOn"], "0" if link in off else "1")
+                    self.assertEqual([v.get("value") for v in ability.findall("AutoCastValidatorArray")],
+                                     ["HTScheduled"])
+
+    def test_kerrigan_morphs_block_extra_casts(self):
+        self.assertIsNotNone(self.cards.find("CUnit[@id='AP_K5KerriganPsiStrike']/BehaviorArray[@Link='HTKMoving']"))
+        for link in ("AP_K5KerriganBurrowedDisabler", "HTKMoving"):
+            disabled = self.catalog.findall(f"CBehaviorBuff[@id='{link}']/Modification/AbilLinkDisableArray")
+            expected = {"KtPower", "AP_KerriganVoidCoopCrushingGripWave", "AP_KerriganVoidCoopEconDrop"}
+            expected.update(f"HTK{i}" for i in range(13, 23))
+            self.assertTrue(expected.issubset(v.get("value") for v in disabled), link)
+
+
 class HeroShopTests(unittest.TestCase):
     def setUp(self):
         self.ctx=SimpleNamespace(mission_id_to_location_ids={}, slay_config=dict(
@@ -47,7 +91,7 @@ class HeroShopTests(unittest.TestCase):
             (s,'_logic_owned_item_counts',lambda c:{**self.items,**self.store.get("purchases",{})}),
             (s,'victory_count',lambda c:self.cycle),
             (s,'_persist_state',lambda c:True),
-            (ht,'kerrigan_build',lambda s,c,h:(150,[],150-ht.ledger(s,c,h).get('spent',0))),
+            (ht,'kerrigan_build',lambda s,c,h:(150,[],150-ht.spent_points(ht.ledger(s,c,h),h))),
             (ht,'transaction',lambda s,c,f:f())]:
             mock=patch.object(obj,key,value);mock.start();self.addCleanup(mock.stop)
     def frame(self,h):
@@ -57,7 +101,7 @@ class HeroShopTests(unittest.TestCase):
     def test_catalog(self):
         for h in [ht.K,ht.S]:
             frame=self.frame(h)
-            self.assertEqual(len(list(ht.listing(s,self.ctx,h,150))),26)
+            self.assertEqual(len(list(ht.listing(s,self.ctx,h,150))),20 if h==ht.K else 26)
             ids=[r['id'] for r in frame['rows']]
             self.assertEqual(len(set(ids)),4)
             self.assertTrue(all(r['category'] in ('auto','manual','passive') for r in frame['rows']))
@@ -93,7 +137,8 @@ class HeroShopTests(unittest.TestCase):
     def test_buy(self):
         for h in [ht.K,ht.S]:
             self.frame(h)
-            ht.ledger(s,self.ctx,h)["offers"]=[13,7,15,21]
+            idx=32 if h==ht.K else 7
+            ht.ledger(s,self.ctx,h)["offers"]=[13,idx,15,21]
             def act(rev,*args):
                 return ht.execute(s,self.ctx,h,rev,2,*args)
             self.assertFalse(act(0,"buy","relic::x"))
@@ -103,14 +148,14 @@ class HeroShopTests(unittest.TestCase):
             self.assertFalse(act(1,"place",13))
             ht.ledger(s,self.ctx,h)['bench']=[13]
             self.assertEqual(ht.packet(s,self.ctx).split()[3][12],"1")
-            self.assertTrue(act(1,"buy",7))
-            self.assertEqual(self.store["purchases"][ht.NATIVE[h][7]],1)
-            self.assertFalse(act(2,"buy",7))
+            self.assertTrue(act(1,"buy",idx))
+            self.assertEqual(self.store["purchases"][ht.NATIVE[h][idx]],1)
+            self.assertFalse(act(2,"buy",idx))
             self.assertTrue(act(2,"reserve",50))
             self.assertIn(" 50 ",ht.packet(s,self.ctx))
             self.assertTrue(act(3,"undo",13))
             self.assertFalse(act(4,"undo",13))
-            self.assertTrue(act(4,"undo",7))
+            self.assertTrue(act(4,"undo",idx))
             self.assertEqual(ht.ledger(s,self.ctx,h)["spent"],0)
             self.assertFalse(act(5,"buy","potion::combat_1"))
             self.assertFalse(act(6,"buy","potion::combat_2"))
@@ -122,6 +167,33 @@ class HeroShopTests(unittest.TestCase):
             with patch.object(ht,'owned',return_value=set(range(1,40))):
                 self.assertEqual(ht.packet(s,self.ctx).split()[3],'1'*39)
             self.assertNotIn('slots',self.frame(h))
+
+    def test_mutations_replace_paid_skills_without_double_refund(self):
+        from facility import Facility
+        from slay_commanders import panel_skill_available
+        self.frame(ht.K)
+        old=[ht.NATIVE[ht.K][i] for i in (7,31,32)]
+        self.store['purchases']=dict.fromkeys(old,1)
+        book=ht.ledger(s,self.ctx,ht.K)
+        book.update(offers=[7,31,13,14],native=old,spent=18,prepare=2,undo={'7':4})
+        self.assertFalse(ht.execute(s,self.ctx,ht.K,0,2,'buy',31))
+        panel=Facility(s,self.ctx)
+        self.assertEqual(len(ht.tree_skills()),13)
+        for name in ht.tree_skills():
+            self.assertFalse(panel_skill_available(s,self.ctx,name))
+            self.assertFalse(panel.has_room(name,{}))
+        for _ in range(2):
+            frame=self.frame(ht.K)
+            ids=[int(row['id']) for row in frame['rows']]
+            self.assertEqual(len(set(ids)),4)
+            self.assertEqual(ids[:2],[13,14])
+            self.assertTrue({7,31,32}.isdisjoint(ids))
+            self.assertEqual(frame['spent'],7)
+            self.assertFalse(ht.execute(s,self.ctx,ht.K,0,2,'undo',7))
+            self.assertEqual([ht.packet(s,self.ctx).split()[3][i-1] for i in (7,31,32)],['1']*3)
+        self.assertEqual(ht.spent_points(book,ht.S),18)
+        self.ctx.slay_config['commander_mode']=False
+        self.assertTrue(panel_skill_available(s,self.ctx,old[0]))
 
     def test_old_save_and_hero_isolation(self):
         self.items[ht.NATIVE[ht.K][7]]=1
@@ -164,7 +236,8 @@ class HeroShopTests(unittest.TestCase):
         buttons={e.get('id') for e in root.findall('CButton')}
         for h,unit in [('K','AP_K5Kerrigan'),('S','AP_InfestedStukov')]:
             forms=cards.findall(f"CUnit[@id='{unit}']")
-            self.assertEqual(sum(len(u.findall('AbilArray')) for u in forms),10)
+            added=[a.get("Link") for u in forms for a in u.findall("AbilArray")]
+            self.assertCountEqual(added,[f"HT{h}{i}" for i in range(13,23)]+(["KtPower"] if h=="K" else []))
             for unit_row in forms:
                 for btn in unit_row.findall('CardLayouts/LayoutButtons'):
                     if btn.get('Face','').startswith('HT'):
@@ -203,3 +276,125 @@ class HeroShopTests(unittest.TestCase):
         quad=root.find("CActorQuad[@abil='HTS14']")
         self.assertEqual([quad.find(k).get('value') for k in ('Width','Height')],['2','8'])
         self.assertEqual(quad.find('On').get('Send'),'Create GuideRegionQuadPerpendicular')
+
+
+class KerriganCardTests(unittest.TestCase):
+    """Resolve the three unit layouts with mutually exclusive gates, including relic slots."""
+    @classmethod
+    def setUpClass(cls):
+        from xml.etree import ElementTree as ET
+        cls.ap = ht.Path(ht.__file__).parent
+        cls.exp = cls.ap / 'slay_stukov_experiments'
+        cls.data = ET.parse(cls.exp / 'Base.SC2Data/GameData/ZZZHeroTraining.xml')
+        cls.cards = ET.parse(cls.exp / 'Base.SC2Data/Scripts/HeroTrainingCards.xml')
+        cls.forms = ET.parse(cls.ap / 'SpireKerriganTalents.xml')
+        cls.units = ('AP_K5Kerrigan', 'AP_K5KerriganBurrowed', 'AP_K5KerriganPsiStrike')
+        cls.gates = {e.get('id'): e.find("NodeArray[@index='Show']").get('Link')
+                     for doc in (cls.data, cls.forms) for e in doc.findall('CRequirement')
+                     if e.find("NodeArray[@index='Show']") is not None}
+        cls.ops = {}
+        for doc in (cls.data, cls.forms):
+            for node in doc.getroot():
+                if node.tag in ('CRequirementAnd','CRequirementOr','CRequirementNot'):
+                    operation, args = cls.ops.setdefault(node.get('id'), (node.tag, {}))
+                    args.update({e.get('index'): e.get('value') for e in node.findall('OperandArray')})
+
+    def shown(self, button, flags):
+        def check(key):
+            if key not in self.ops:
+                return key in flags
+            op, args = self.ops[key]
+            if op == 'CRequirementNot':
+                return not check(args['0'])
+            return (any if op == 'CRequirementOr' else all)(check(arg) for arg in args.values())
+        req = button.get('Requirements')
+        if req == 'APRogueHaveBlink':
+            return 'APRogueCountBlinkUnlocked' in flags
+        if req == 'APRogueRelicIceRequirement':
+            return 'APRogueRelicIceCount' in flags
+        return not req or check(self.gates[req])
+
+    def test_form_only_and_early_game_tabs(self):
+        additions = {'KtPower', 'AP_KerriganVoidCoopEconDrop', 'AP_KerriganVoidCoopCrushingGripWave'}
+        for unit, disabler in zip(self.units, (None, 'AP_K5KerriganBurrowedDisabler', 'HTKMoving')):
+            path = f"CUnit[@id='{unit}']"
+            if disabler:
+                extra = {node.get('Link') for node in self.cards.findall(path+'/AbilArray')}
+                self.assertTrue(additions <= extra)
+                disabled = self.data.findall(f"CBehaviorBuff[@id='{disabler}']/Modification/AbilLinkDisableArray")
+                self.assertTrue(additions <= {node.get('value') for node in disabled})
+            main = self.cards.find(path+"/CardLayouts[@index='0']")
+            more = self.cards.find(path+"/CardLayouts[@CardId='HTManualNext']")
+            for rank in range(5):
+                flags = {'HTKMode', f'KtForm{rank}'}
+                tabs = [b.get('SubmenuCardId') for b in main if b.get('Type')=='Submenu' and self.shown(b, flags)]
+                self.assertEqual(tabs, ['HTManualNext'] if rank else [])
+                forms = [b.get('Face') for b in more if b.get('AbilCmd')=='KtPower,Execute' and self.shown(b, flags)]
+                self.assertEqual(forms, [f'KtForm{rank}'] if rank else [])
+            for flag, tab in [('HTK21Ready','HTAuto'), ('HTKBase36','HTPass'), ('APRogueRelicIceCount','HTAuto')]:
+                self.assertTrue(self.shown(main.find(f"LayoutButtons[@SubmenuCardId='{tab}']"), {'HTKMode',flag}))
+
+    def test_merged_native_layouts(self):
+        from xml.etree import ElementTree as ET
+        from itertools import product
+        import slay_mapcache as cache
+        mods = self.ap.parents[3] / 'Mods'
+        player = mods / 'ArchipelagoPlayer.SC2Mod'
+        triggers = mods / 'ArchipelagoTriggers.SC2Mod'
+        if not (player / cache._PLAYER_UNITS).is_file() or not (triggers / cache._ROYAL_RELICS).is_file():
+            self.skipTest('Editable SC2 player and trigger mods not installed')
+        merged = ET.fromstring(cache._training_kerrigan((player / cache._PLAYER_UNITS).read_bytes()))
+        blink = ET.fromstring(cache._stukov_nest_catalog((triggers / cache._ROGUE_CATALOG).read_bytes(), cache._ROGUE_CATALOG))
+        stim = ET.fromstring(cache._stukov_lab_units((triggers / cache._ROYAL_RELICS).read_bytes(), cache._ROYAL_RELICS))
+        for name in self.units:
+            layers = [doc.find(f"CUnit[@id='{name}']") for doc in (merged, blink, stim)]
+            abilities = [a.get('Link') for u in layers for a in u.findall('AbilArray')]
+            self.assertLessEqual(len(abilities), 32)
+            self.assertEqual(len(abilities), len(set(abilities)))
+            pages = {}
+            for unit in layers:
+                for i, card in enumerate(unit.findall('CardLayouts')):
+                    pages.setdefault(int(card.get('index',i)), []).extend(card)
+            for mode, has_blink, has_stim in product((False,True), repeat=3):
+                flags = set()
+                if mode:
+                    flags.update(('HTKMode','KtForm4'))
+                    flags.update(f'HTK{i}Ready' for i in range(1,31))
+                    flags.update(f'HTKBase{i}' for i in range(31,38))
+                if has_blink: flags.add('APRogueCountBlinkUnlocked')
+                if has_stim: flags.add('APRogueRelicIceCount')
+                for index in ((0,2,3,4,5,6) if mode else (0,1)):
+                    positions = set()
+                    for button in pages[index]:
+                        if not self.shown(button,flags):continue
+                        cmd = button.get('AbilCmd','').split(',')[0]
+                        if cmd == 'attack' and cmd not in abilities:continue
+                        if cmd:self.assertIn(cmd,abilities)
+                        pos = tuple(button.get(k) if k in button.attrib else button.find(k).get('value') for k in ('Row','Column'))
+                        self.assertNotIn(pos,positions,(name,index,flags,button.attrib))
+                        positions.add(pos)
+                if not mode and has_blink and has_stim:
+                    # Both relics must remain usable even before an ultimate is learned.
+                    self.assertTrue(any(b.get('SubmenuCardId')=='ULT1' and self.shown(b,flags) for b in pages[0]))
+                    self.assertTrue(any(b.get('Face')=='APRogueRelicIceStim' and self.shown(b,flags) for b in pages[1]))
+
+    def test_training_shortcuts_are_unique_per_page(self):
+        import slay_kerrigan_combat as combat
+        for locale in ('zhCN','enUS'):
+            path = self.exp / (locale+'.SC2Data') / 'LocalizedData/GameHotkeys.txt'
+            keys = {line.split('=',1)[0].split('/')[-1]:line.split('=',1)[1] for line in path.read_text('utf-8-sig').splitlines() if '=' in line}
+            keys.update({key.split('/')[-1]:value for key,value in combat.hotkeys().items()})
+            self.assertEqual(keys['HTKFace3N14'],'T')
+            for name in self.units:
+                for page in self.cards.findall(f"CUnit[@id='{name}']/CardLayouts"):
+                    used = {'A','S','M','H','P','R',keys['SpireRelicBlink']} if page.get('index')=='0' else set()
+                    form_keys = set()
+                    for b in page:
+                        face = b.get('Face','')
+                        if face.startswith('KtForm'):
+                            form_keys.add(keys[face])
+                            continue
+                        if face not in keys or face.startswith('Burrow'):continue
+                        self.assertNotIn(keys[face],used,(name,face))
+                        used.add(keys[face])
+                    self.assertTrue(form_keys.isdisjoint(used))

@@ -293,6 +293,7 @@ def gear_catalog():
     catalog=json.loads((Path(__file__).resolve().parent/'slay_assets/adventure_gear_catalog.json').read_text('utf-8'))
     from slay_tactical_supplies import gear_entries
     catalog['potion'].update(gear_entries())
+    catalog['relic'].update(__import__('slay_kerrigan_catalog').relic_entries())
     from slay_overmind import GIFTS
     icons = {'sequence':'btn-building-zerg-evolutionchamber', 'stone':'btn-ability-zeratul-chargedcrystal-psionicwinds',
              'chaos':'btn-ability-zerg-genemutation-carapace', 'will':'btn-ability-protoss-mindcontrol',

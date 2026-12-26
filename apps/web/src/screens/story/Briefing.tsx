@@ -240,7 +240,9 @@ export function Briefing({ frame, commander, send }: { frame: BriefingFrame; com
             </div>
             <footer className="bf-bar" data-skip={frame.canSkip ? "true" : undefined}>
               {frame.canSkip ? (
-                <Button onClick={skip} disabled={busy}>
+                <Button onClick={skip} disabled={busy} title={commander === "kerrigan"
+                  ? "按胜利结算星球、霸权、领地收入和首领异变点。跳关不计实战击杀、支线和挑战加成。"
+                  : "直接结算本关胜利和胜利奖励。"}>
                   跳过战斗
                 </Button>
               ) : null}

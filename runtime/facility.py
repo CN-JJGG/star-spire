@@ -10,6 +10,7 @@ from slay_hero_level_caps import level_items, maxed, research_cap, research_maxe
 from slay_performance import read_scope
 from slay_stukov_hero import LAB_CAPACITY_ITEM, LAB_CAPACITY_QUALITY, capacity_tech_price, permanent_capacity_tech
 from slay_zhcn import tr
+import slay_kerrigan as kh
 
 
 class Facility:
@@ -27,6 +28,9 @@ class Facility:
 
     def has_room(self, name, owned):
         s, c = self.rules, self.ctx
+        if name in kh.QUEEN_TECH:
+            return kh.enabled(c) and kh.QUEEN_TECH[name] not in kh.council(kh.ledger(s,c))[0]
+        if self.commander=="kerrigan" and not panel_skill_available(s,c,name):return False
         if self.commander=="stukov" and name.startswith("potion::"):
             from slay_adventure_gear import consumable_room
             return consumable_room(s,c,name[8:])
@@ -59,6 +63,10 @@ class Facility:
             cap = int(s._duplicate_owned_cap(name,item) or 1) if item else 1
         return owned.get(name, 0) < cap
 
+    def offer_price(self, name):
+        if name in kh.QUEEN_TECH:return kh.queen_price(self.ctx,kh.QUEEN_TECH[name])
+        return self.rules.price_for_item(name,self.ctx)
+
     def stock(self):
         s, c = self.rules, self.ctx
         ledger = data(s, c).setdefault("facility", {})
@@ -78,12 +86,22 @@ class Facility:
             base_slots = 4 if self.commander=="stukov" else 3
             if __import__("slay_relic_expansion").owned(s, c, "express_seal"):
                 base_slots += 1
-            ledger.update(cycle=cycle, commander=self.commander, offers=rng.sample(pool,min(base_slots,len(pool))), sold=[])
+            queen=kh.queen_stock(s,c,ledger,cycle) if self.commander=="kerrigan" else None
+            count=min(base_slots-int(bool(queen)),len(pool))
+            offers=rng.sample(pool,count)
+            if queen:offers.append(queen)
+            ledger.update(cycle=cycle, commander=self.commander, offers=offers, sold=[])
             s._persist_state(c)
-        elif self.commander == "mengsk":
+        elif self.commander in ("mengsk","kerrigan"):
             # Repair only stale prerequisite offers carried over from an older save.
             offers = ledger["offers"]
-            invalid = [name for name in offers if not panel_skill_available(s,c,name)]
+            if self.commander=="kerrigan" and "queen_seen" not in ledger:
+                # Preserve every existing quote on the first visit after updating.
+                queen=kh.queen_stock(s,c,ledger,cycle)
+                if queen:
+                    offers.append(queen)
+                    s._persist_state(c)
+            invalid = [name for name in offers if name not in ledger["sold"] and not panel_skill_available(s,c,name)]
             if invalid:
                 owned=s._logic_owned_item_counts(c)
                 pool=[n for n in catalog(s,self.commander) if n not in offers and (n.startswith("potion::") or self.has_room(n,owned))]
@@ -97,6 +115,8 @@ class Facility:
         s = self.rules
         token = token_hex(12)
         if allowed:self.quotes[token] = (name, cycle, price)
+        if name in kh.QUEEN_TECH:
+            return dict(price=price,eligible=allowed,status=status,token=token,**kh.queen_offer(name))
         from slay_stukov_hero import lab_passive_text
         display_name, description = lab_passive_text(self.ctx, name) or (
             s.shop_entry_display_name(name), s.shop_entry_description(name))
@@ -178,6 +198,8 @@ class Facility:
                     result["cultures"].append(self.quote_row(target,fee,status=="感染",status,cycle))
                 if lab.enabled(c):
                     result["lab"] = self.lab_snapshot(lab)
+            if self.commander == "kerrigan":
+                result["leviathan"] = kh.snapshot(s,c)
             if self.commander in ("kerrigan","stukov"):
                 caps=trait_caps(s,c,self.commander)
                 level, points, remaining = kerrigan_build(s,c,self.commander)
@@ -202,7 +224,7 @@ class Facility:
             else:
                 offers = ledger["offers"]
             for name in offers:
-                price = s.price_for_item(name,c)
+                price = self.offer_price(name)
                 bought = (self.records_sale(name) and name in ledger["sold"]) or not self.has_room(name,owned)
                 status = "支援栏已满" if name.startswith("potion::") and name not in ledger["sold"] and bought else "已获得" if bought else "军费不足" if not can_afford(price) else "购买"
                 if self.commander == "dehaka":
@@ -245,6 +267,8 @@ class Facility:
         return frame
 
     def buy(self, token):
+        if isinstance(token,str) and token.startswith('kerrigan:'):
+            return kh.execute(self.rules,self.ctx,token)
         lab_action = self.lab_actions.pop(token, None)
         if lab_action:
             action, args = lab_action
@@ -294,7 +318,7 @@ class Facility:
             name not in ledger["offers"] and not capacity_tech
             or self.records_sale(name) and name in ledger["sold"]
             or not self.has_room(name,owned)
-            or price!=(capacity_tech_price(s, c) if capacity_tech else s.price_for_item(name,c))
+            or price!=(capacity_tech_price(s, c) if capacity_tech else self.offer_price(name))
         ):return False
         def purchase():
             from slay_features import award
@@ -303,7 +327,9 @@ class Facility:
                 return False
             before = state.get("purchases",{}).get(name,0)
             from slay_mengsk import SUPPLY_BUNKER
-            if name==SUPPLY_BUNKER:
+            if name in kh.QUEEN_TECH:
+                if not kh.recruit(s,c,name):return False
+            elif name==SUPPLY_BUNKER:
                 # This paid permission is exclusive to the Imperial Command shop.
                 state.setdefault("purchases",{})[name]=1
             elif name.startswith("potion::"):

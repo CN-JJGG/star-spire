@@ -77,3 +77,4 @@ export { AssemblyRoster, AssemblyEditor } from "./assembly";
 
 export { Training } from "./commander/Training";
 export { ContactPortrait } from "./ContactPortrait";
+export { LeviathanConsole } from "./commander/leviathan";

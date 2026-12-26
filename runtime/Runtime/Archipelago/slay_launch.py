@@ -380,6 +380,8 @@ async def _launch_once(ctx,mission_id):
         except asyncio.CancelledError:
             await preparation
             raise
+        # Give each attempt a distinct receipt, including retries of the same seed and map.
+        ctx.slay_kh_attempt=time.time_ns()
         ai=c.ArchipelagoBot(ctx,mission_id)
         from slay_battle_potions import begin_attempt
         begin_attempt(s,ctx,mission_id,ai.slay_floor_token if s.endless_mode(ctx) else None)

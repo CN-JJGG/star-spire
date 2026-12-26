@@ -1,3 +1,7 @@
+import json
+from pathlib import Path
+import re
+from xml.etree import ElementTree as ET
 from unittest.mock import patch
 from test_victory_reward_optional import JourneyCase
 
@@ -32,7 +36,7 @@ class Nightmare(JourneyCase):
             with patch.object(s,"node",return_value=row):
                 self.assertEqual(set(s._effective_mutations(c,mid)),set(row["mutators"]))
                 cmd=b.native_command(s,c,mid).split()
-                self.assertEqual(cmd[3:],["3","2"])
+                self.assertEqual(cmd[3:],["3","3"])
                 if act==4:
                     self.assertIn(b.DEHAKAS_PACK,row["mutators"])
                     self.assertIn(cmd[2],["1","2","5"])
@@ -49,6 +53,77 @@ class Nightmare(JourneyCase):
         row=dict(mission_id=1,act=2,boss=False,high_risk=False)
         with patch.object(s,"node",return_value=row):
             self.assertEqual(void_curse_command(s,c,1).split()[3],"2")
+
+    async def test_research_uses_saved_route_sector_not_void_curse(self):
+        import slay_boss_factors as b
+        from slay_void_curse import void_curse_command
+
+        s, c, _ = self.open_journey([1], [])
+        cfg = c.slay_config
+        cfg.update(game_mode="expedition", nightmare=True, victory_credit_reward_multiplier=0.8)
+        for act, tier in ((1, "1"), (2, "2"), (3, "3"), (4, "3")):
+            for high_risk, boss in ((False, False), (True, False), (False, True)):
+                cfg["nodes"]["1"].update(act=act, high_risk=high_risk, boss=boss, mutators=[])
+                # Existing runs store the sector but not a derived research level.
+                c.slay_config = json.loads(json.dumps(cfg))
+                with self.subTest(act=act, high_risk=high_risk, boss=boss):
+                    self.assertEqual(b.native_command(s, c, 1).split()[4], tier)
+                    if act == 2:
+                        curse = void_curse_command(s, c, 1)
+                        self.assertEqual(curse.split()[3], "3" if high_risk or boss else "2")
+        cfg.update(standard_commander_route=True, choice_layers=31)
+        c.slay_config = cfg
+        for layer, tier in ((7, "1"), (8, "2"), (15, "2"), (16, "3"), (31, "3")):
+            cfg["nodes"]["1"].update(layer=layer, boss=False, high_risk=False)
+            self.assertEqual(b.native_command(s, c, 1).split()[4], tier)
+        cfg.pop("nightmare")
+        cfg["nodes"]["1"].update(layer=0, act=1, mutators=[])
+        self.assertEqual(b.native_command(s, c, 1), "?SlayBossFactors 1 0")
+
+    def test_native_research_and_campaign_duplicates(self):
+        ap = Path(__file__).resolve().parents[1] / "runtime/Runtime/Archipelago"
+        script = (ap / "slay_boss_mutations/integration/Base.SC2Data/Scripts/APBossMutations.galaxy").read_text("utf8")
+        section = script.split("int apbmNightmare = 0;", 1)[1].split("bool APBM_Config", 1)[0]
+        levels = dict(re.findall(r"if \(level == (\d)\) \{ apbmNightmareResearchLevel = (\d);", section))
+        self.assertEqual(levels, {"2": "3", "3": "5"})
+        self.assertIn("i <= apbmNightmareResearchLevel", section)
+        self.assertIn('key = "AP_" + key;', section)
+        self.assertIn('TechTreeUpgradeAddLevel(p,"SpireNightmare"+family,missing)', section)
+        self.assertIn("int excess = 6 - apbmNightmareResearchLevel;", section)
+        self.assertIn("if (!apbmNightmareUpgraded[p])", section)
+        self.assertIn('if (p == player && apbmNightmare >= 2)', section)
+        self.assertIn('if (apbmNightmare >= 2)', section)
+        catalog = ET.parse(ap / "SpireVoidCurse.xml")
+        families = set(re.findall(r'APBM_NightmareResearch\(p,"(\w+)"\);', section))
+        self.assertEqual(len(families), 16)
+        for family in families:
+            fallback = catalog.find(f'CUpgrade[@id="SpireNightmare{family}"]')
+            self.assertEqual(fallback.get("parent"), family)
+            self.assertEqual(fallback.find("MaxLevel").get("value"), "5")
+        fixes = [u for u in catalog.findall("CUpgrade") if u.get("id", "").startswith("SpireNightmareNormalize")]
+        self.assertEqual(len(fixes), 12)
+        deltas = {}
+        for fix in fixes:
+            self.assertIn(f'TechTreeUpgradeAddLevel(p,"{fix.get("id")}",excess)', section)
+            self.assertEqual(fix.find("MaxLevel").get("value"), "3")
+            for effect in fix.findall("EffectArray"):
+                ref = effect.get("Reference")
+                delta = int(effect.get("Value"))
+                if ref.endswith("Level"):
+                    # Unsigned level fields ignore negative additions in SC2.
+                    self.assertEqual((effect.get("Operation"), delta), ("Subtract", 1))
+                    delta = -delta
+                else:
+                    self.assertEqual(effect.get("Operation", "Add"), "Add")
+                    self.assertLess(delta, 0)
+                deltas[ref] = delta
+        # Both campaigns grant a Devil Dog one armor and campaign tanks
+        # ten blast damage per level. Check the displayed level independently.
+        for target in (3, 5):
+            copies = 6 - target
+            self.assertEqual(6 + copies * deltas["Unit,DevilDog,LifeArmor"], target)
+            self.assertEqual(6 + copies * deltas["Unit,DevilDog,LifeArmorLevel"], target)
+            self.assertEqual(60 + copies * deltas["Effect,ArcliteShockCannonBlast,Amount"], target * 10)
 
     async def test_limits(self):
         import slay_checkpoint_cards as cards

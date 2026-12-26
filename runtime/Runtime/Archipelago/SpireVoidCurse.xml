@@ -881,26 +881,28 @@
   <CUpgrade id="SpireNightmareZergFlyerArmors" parent="ZergFlyerArmors">
     <MaxLevel value="5"/>
   </CUpgrade>
-  <!-- Liberty Story and Swarm both append these campaign effects to levels 1-3. -->
+  <!-- Remove one duplicate campaign level per stack. Unsigned UI levels require Subtract. -->
   <CUpgrade id="SpireNightmareNormalizeProtossAirArmors">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Unit,Artanis,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Artanis,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Artanis,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Mohandar,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Mohandar,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Mohandar,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Purifier,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Purifier,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Purifier,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Scout,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Scout,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Scout,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Selendis,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Selendis,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Selendis,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,SelendisInterceptor,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,SelendisInterceptor,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,SelendisInterceptor,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,TalDarimMothership,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,TalDarimMothership,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,TalDarimMothership,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Urun,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Urun,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Urun,LifeArmorLevel" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeProtossAirWeapons">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Effect,ArtanisBeamDamage,Amount" Value="-1"/>
     <EffectArray Reference="Effect,MohandarMUx1,Amount" Value="-1"/>
     <EffectArray Reference="Effect,MohandarMUx2,Amount" Value="-2"/>
@@ -911,77 +913,80 @@
     <EffectArray Reference="Effect,SelendisInterceptorU,Amount" Value="-1"/>
     <EffectArray Reference="Effect,Tychus05HeroMothershipBeamDamage,Amount" Value="-2"/>
     <EffectArray Reference="Effect,UrunEnergyBeamDamage,Amount" Value="-2"/>
-    <EffectArray Operation="Set" Reference="Weapon,ArtanisBeam,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,MohandarPrismaticBeam,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,PurifierWeapon,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,ScoutAir,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,ScoutGround,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SelendisInterceptor,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SelendisInterceptorBeam,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Tychus05HeroMothershipBeam,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,UrunEnergyBeam,Level" Value="5"/>
+    <EffectArray Reference="Weapon,ArtanisBeam,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,MohandarPrismaticBeam,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,PurifierWeapon,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,ScoutAir,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,ScoutGround,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SelendisInterceptor,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SelendisInterceptorBeam,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Tychus05HeroMothershipBeam,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,UrunEnergyBeam,Level" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeProtossShields">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Unit,Artanis,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Artanis,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Artanis,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,HybridDestroyer,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HybridDestroyer,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HybridDestroyer,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,HybridReaver,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HybridReaver,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HybridReaver,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Karass,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Karass,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Karass,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Mohandar,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Mohandar,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Mohandar,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Obelisk,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Obelisk,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Obelisk,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Purifier,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Purifier,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Purifier,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Scout,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Scout,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Scout,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Selendis,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Selendis,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Selendis,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,SelendisInterceptor,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,SelendisInterceptor,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,SelendisInterceptor,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,TalDarimMothership,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,TalDarimMothership,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,TalDarimMothership,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Urun,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Urun,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Urun,ShieldArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Zeratul,ShieldArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Zeratul,ShieldArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Zeratul,ShieldArmorLevel" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeTerranInfantryArmors">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Unit,DevilDog,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,DevilDog,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,DevilDog,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,DominionKillTeam,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,DominionKillTeam,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,DominionKillTeam,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Firebat,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Firebat,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Firebat,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,HammerSecurity,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HammerSecurity,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HammerSecurity,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Medic,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Medic,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Medic,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Nova,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Nova,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Nova,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Raynor,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Raynor,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Raynor,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,RaynorCommando,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,RaynorCommando,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,RaynorCommando,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Spectre,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Spectre,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Spectre,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Stetmann,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Stetmann,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Stetmann,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Swann,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Swann,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Swann,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Tosh,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Tosh,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Tosh,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,TychusChaingun,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,TychusChaingun,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,TychusChaingun,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,TychusCommando,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,TychusCommando,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,TychusCommando,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,WarPig,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,WarPig,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,WarPig,LifeArmorLevel" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeTerranInfantryWeapons">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Effect,CommandoRifle,Amount" Value="-3"/>
     <EffectArray Reference="Effect,DevilDogDamage,Amount" Value="-1"/>
     <EffectArray Reference="Effect,DominionKillTeamDamage,Amount" Value="-1"/>
@@ -996,38 +1001,40 @@
     <EffectArray Reference="Effect,ToshU,Amount" Value="-4"/>
     <EffectArray Reference="Effect,TychusChaingun,Amount" Value="-2"/>
     <EffectArray Reference="Effect,TychusCommandoAttackDamage,Amount" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Weapon,CommandoRifle,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DevilDogFlameThrower,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DominionKillTeam,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DutchConcussiveGrenade,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Firebat,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,HammerSecurity,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,KelmorianMinerGaussRifle,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Nova,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,RaynorWeapon,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Specter,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SwannMelee,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Tosh,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,TychusChaingun,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,TychusCommandoChaingun,Level" Value="5"/>
+    <EffectArray Reference="Weapon,CommandoRifle,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DevilDogFlameThrower,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DominionKillTeam,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DutchConcussiveGrenade,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Firebat,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,HammerSecurity,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,KelmorianMinerGaussRifle,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Nova,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,RaynorWeapon,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Specter,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SwannMelee,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Tosh,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,TychusChaingun,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,TychusCommandoChaingun,Level" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeTerranShipArmors">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Unit,DukesRevenge,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,DukesRevenge,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,DukesRevenge,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,DuskWing,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,DuskWing,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,DuskWing,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,HelsAngelAssault,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HelsAngelAssault,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HelsAngelAssault,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,HelsAngelFighter,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HelsAngelFighter,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HelsAngelFighter,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Hercules,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Hercules,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Hercules,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,ScienceVessel,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,ScienceVessel,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,ScienceVessel,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Wraith,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Wraith,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Wraith,LifeArmorLevel" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeTerranShipWeapons">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Effect,DRBattlecruiserAU,Amount" Value="-1"/>
     <EffectArray Reference="Effect,DRBattlecruiserGU,Amount" Value="-1"/>
     <EffectArray Reference="Effect,DRCannonsA,Amount" Value="-1"/>
@@ -1038,37 +1045,39 @@
     <EffectArray Reference="Effect,WreckingCrewAssault,Amount" Value="-1"/>
     <EffectArray Reference="Effect,WreckingCrewFighterU,Amount" Value="-1"/>
     <EffectArray Reference="Effect,WreckingCrewFighterU,AttributeBonus[Armored]" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Weapon,DRBattlecruiserA,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DRBattlecruiserFakeA,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DRBattlecruiserFakeG,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DRBattlecruiserG,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DRCannonsA,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DRCannonsG,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,DuskWingBanshee,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,WraithA,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,WraithG,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,WreckingCrewAssault,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,WreckingCrewFighter,Level" Value="5"/>
+    <EffectArray Reference="Weapon,DRBattlecruiserA,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DRBattlecruiserFakeA,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DRBattlecruiserFakeG,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DRBattlecruiserG,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DRCannonsA,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DRCannonsG,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,DuskWingBanshee,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,WraithA,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,WraithG,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,WreckingCrewAssault,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,WreckingCrewFighter,Level" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeTerranVehicleArmors">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Unit,Diamondback,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Diamondback,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Diamondback,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Goliath,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Goliath,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Goliath,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Odin,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Odin,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Odin,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Predator,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Predator,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Predator,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,SiegeBreaker,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,SiegeBreaker,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,SiegeBreaker,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,SiegeBreakerSieged,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,SiegeBreakerSieged,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,SiegeBreakerSieged,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,SpartanCompany,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,SpartanCompany,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,SpartanCompany,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Vulture,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Vulture,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Vulture,LifeArmorLevel" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeTerranVehicleWeapons">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Effect,ArcliteShockCannonBlast,Amount" Value="-10"/>
     <EffectArray Reference="Effect,ArcliteShockCannonDirected,Amount" Value="-10"/>
     <EffectArray Reference="Effect,ArcliteShockCannonDummy,Amount" Value="-10"/>
@@ -1091,45 +1100,48 @@
     <EffectArray Reference="Effect,SpartanCompanyG,Amount" Value="-1"/>
     <EffectArray Reference="Effect,ThorsHammerDamage,Amount" Value="-2"/>
     <EffectArray Reference="Effect,VultureU,Amount" Value="-2"/>
-    <EffectArray Operation="Set" Reference="Weapon,ArcliteShockCannon,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Diamondback,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,GoliathA,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,GoliathAUpgraded,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,GoliathG,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,GoliathGUpgraded,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Odin,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,OdinAntiAir,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Predator,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SiegeBreaker,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SpartanCompanyA,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SpartanCompanyAUpgraded,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SpartanCompanyG,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,SpartanCompanyGUpgraded,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Vulture,Level" Value="5"/>
+    <EffectArray Reference="Weapon,ArcliteShockCannon,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Diamondback,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,GoliathA,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,GoliathAUpgraded,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,GoliathG,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,GoliathGUpgraded,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Odin,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,OdinAntiAir,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Predator,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SiegeBreaker,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SpartanCompanyA,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SpartanCompanyAUpgraded,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SpartanCompanyG,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,SpartanCompanyGUpgraded,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Vulture,Level" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeZergGroundArmors">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Unit,HunterKiller,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HunterKiller,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HunterKiller,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,HunterKillerBurrowed,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,HunterKillerBurrowed,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,HunterKillerBurrowed,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,InfestedAbomination,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,InfestedAbomination,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,InfestedAbomination,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,InfestedAbominationBurrowed,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,InfestedAbominationBurrowed,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,InfestedAbominationBurrowed,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,Lurker,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,Lurker,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,Lurker,LifeArmorLevel" Operation="Subtract" Value="1"/>
     <EffectArray Reference="Unit,LurkerBurrowed,LifeArmor" Value="-1"/>
-    <EffectArray Operation="Set" Reference="Unit,LurkerBurrowed,LifeArmorLevel" Value="5"/>
+    <EffectArray Reference="Unit,LurkerBurrowed,LifeArmorLevel" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeZergMeleeWeapons">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Effect,InfestedAbomination,Amount" Value="-2"/>
-    <EffectArray Operation="Set" Reference="Weapon,InfestedAbomination,Level" Value="5"/>
+    <EffectArray Reference="Weapon,InfestedAbomination,Level" Operation="Subtract" Value="1"/>
   </CUpgrade>
   <CUpgrade id="SpireNightmareNormalizeZergMissileWeapons">
+    <MaxLevel value="3"/>
     <EffectArray Reference="Effect,HunterKillerMelee,Amount" Value="-2"/>
     <EffectArray Reference="Effect,HunterKillerU,Amount" Value="-2"/>
     <EffectArray Reference="Effect,LurkerU,Amount" Value="-2"/>
-    <EffectArray Operation="Set" Reference="Weapon,HunterKiller,Level" Value="5"/>
-    <EffectArray Operation="Set" Reference="Weapon,Lurker,Level" Value="5"/>
+    <EffectArray Reference="Weapon,HunterKiller,Level" Operation="Subtract" Value="1"/>
+    <EffectArray Reference="Weapon,Lurker,Level" Operation="Subtract" Value="1"/>
   </CUpgrade>
 </Catalog>

@@ -132,6 +132,10 @@ class ReckoningCourt(unittest.TestCase):
         for name in ('Odin', 'SpireWhiteStar'):
             link = catalog.find(f"CActorUnit[@id='{name}']/CustomUnitStatusFrame").get('value')
             frame = layout.find("Frame[@name='%s']" % link.split('/')[1])
+            if name == "Odin":
+                self.assertTrue(frame.find("./Frame[@name='UnitIcon']/Texture").get("val").endswith("Icon_Thor"))
+                parent = frame.get("template").split("/")[1]
+                frame = layout.find(f"Frame[@name='{parent}']")
             self.assertIsNotNone(frame.find(".//When[@Rank='6']"))
             self.assertIsNotNone(frame.find(".//Frame[@name='Star5']"))
 

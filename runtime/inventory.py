@@ -88,6 +88,23 @@ def item_visuals(s,name):
     icon = catalog_entry(name).get("icon") if name.startswith(("potion::","relic::")) else None
     return dict(quality=grade(s,name), icon=local_item_icon(name, str(icon or s.shop_entry_icon(name) or "")))
 
+def _armory_related(ctx, unit, grants):
+    """Merge the current combat grants without changing purchases or shop eligibility."""
+    from slay_features import base_unit, related_tech
+    levels = dict(related_tech(ctx, unit))
+    parent = base_unit(unit) if grants else None
+    if parent:
+        # Mercenaries also receive the contact upgrades of their regular chassis.
+        for name, level in related_tech(ctx, parent):
+            if name in grants:
+                levels.setdefault(name, level)
+    for name, level in levels.items():
+        if name in grants:
+            yield name, max(1, level), "\n来源 · " + grants[name]["source"]
+        else:
+            yield name, level, ""
+
+
 class Inventory:
     def __init__(self, rules, ctx):
         self.rules = rules
@@ -147,6 +164,7 @@ class Inventory:
         from slay_raynor_bar import armory_technologies
         bar_tech = armory_technologies(self.rules,self.ctx)
         bar_items = {entry["item"]:entry for entry in bar_tech if entry["item"]}
+        listed = set()
         for row in inventory:
             canonical=row.get("canonical_name",row["name"])
             if canonical in inherent or canonical in self.rules.RETIRED_BASIC_RESEARCH or canonical.startswith((gear.RELIC,gear.POTION)):continue
@@ -160,14 +178,13 @@ class Inventory:
                                  icon=row.get("icon") or "",quality=1,count=row.get("total",1),token="",action="",discard=False,disabled=False,related=[]))
                 continue
             from slay_balance import unit
-            from slay_features import related_tech
             category="单位" if canonical not in BUILDING_TECH and (canonical in roster or section in UNIT_CATEGORIES or unit(self.rules,canonical)) else "科技"
             if module:category="器官" if module["kind"]=="organ" else "基因"
             related = []
             if category=="单位":
-                for tech, count in related_tech(self.ctx,canonical):
+                for tech, count, source in _armory_related(self.ctx,canonical,bar_items):
                     related.append(dict(name=tr(self.rules.shop_entry_display_name(tech)),
-                                        description=tr(self.rules.shop_entry_description(tech) or ""),owned=count>0,count=count,
+                                        description=tr(self.rules.shop_entry_description(tech) or "")+source,owned=count>0,count=count,
                                         **item_visuals(self.rules,tech)))
             name=disable_key(self.rules,canonical)
             capacity_tech = permanent_capacity_tech(self.ctx, canonical)
@@ -179,14 +196,21 @@ class Inventory:
             rows.append(dict(name=TECH[canonical][0] if canonical in TECH else RECRUIT_LABELS.get(canonical,tr(row.get("display_name",row["name"]))),group=tr(section),category=category,
                              description=TECH[canonical][1] if canonical in TECH else tr(row.get("description") or self.rules.shop_entry_description(canonical) or ""),related=related,count=row.get("total",1),**visuals,token=token,action=action,discard=False,disabled=name in disabled and not capacity_tech))
             if category=="科技" and canonical in bar_items:
-                entry = bar_items.pop(canonical)
-                rows[-1]["description"] += "\n来源 · " + entry["source"]
+                listed.add(canonical)
+                rows[-1]["description"] += "\n来源 · " + bar_items[canonical]["source"]
         for entry in bar_tech:
-            if entry["item"] and entry["item"] not in bar_items:
+            item = entry["item"]
+            if item in listed:
                 continue
+            detail = entry["desc"]
+            visuals = dict(icon=entry["icon"],quality=1)
+            if item:
+                listed.add(item)
+                visuals = item_visuals(self.rules,item)
+                detail = tr(self.rules.shop_entry_display_name(item))+"\n"+detail
             rows.append(dict(name=entry["name"], group="游骑兵酒馆", category="科技",
-                             description=entry["desc"]+"\n来源 · "+entry["source"],
-                             icon=entry["icon"], quality=1, count=1, token="", action="",
+                             description=detail+"\n来源 · "+entry["source"],
+                             **visuals, count=1, token="", action="",
                              discard=False, disabled=False, related=[]))
         return dict(rows=rows,primal=chamber,summary="　".join(f"{label} {len(data.get(key,[]))}" for key,label in groups))
 

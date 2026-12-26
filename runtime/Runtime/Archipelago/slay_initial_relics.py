@@ -332,7 +332,14 @@ def choose_pending(s,ctx,index):
     if not choices or not 0<=index<len(choices[0]['options']):return False
     def action():
         row=choices.pop(0);names=row['options'][index]
-        grant_items(s,ctx,names)
+        if row.get('kh') and names[0].startswith('relic::'):
+            from slay_adventure_gear import add_gear
+            if not add_gear(s,ctx,names[0]):
+                __import__('slay_kerrigan').credits(s,ctx,150)
+        elif row.get('kh') and not s._eligible_to_buy(ctx,names[0]):
+            __import__('slay_kerrigan').credits(s,ctx,100)
+        else:
+            grant_items(s,ctx,names)
         data(s,ctx).setdefault('selections',[]).append(dict(relic=row['relic'],items=names))
         return True
     return transaction(s,ctx,action)

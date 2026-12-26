@@ -27,6 +27,24 @@ NATIVE = {
 PRICES = {K: {7:4,8:5,9:6,10:6,31:7,32:7,33:8,34:9},
           S: {10:4,12:5,7:6,11:6,31:7,32:7,33:8,34:9}}
 
+# The mutation tree owns these skills in Kerrigan journeys. The stable native
+# ids are still used by the command card and by previously purchased unlocks.
+@lru_cache(maxsize=1)
+def tree_skills():
+    from slay_kerrigan_catalog import TALENTS
+    return frozenset(NATIVE[K][row[4]] for row in TALENTS if row[4])
+
+def retired_cost(book):
+    # Only paid training entries qualify. Exclude ordinary purchases, gifted items
+    # and rolled-back purchases. Derive the balance without mutating the save.
+    native=set(book.get('native',()))
+    if not native:return 0
+    return min(book.get('spent',0),sum(cost for i,cost in PRICES[K].items()
+               if NATIVE[K][i] in native and NATIVE[K][i] in tree_skills()))
+
+def spent_points(book,h):
+    return book.get('spent',0)-(retired_cost(book) if h==K else 0)
+
 @lru_cache(maxsize=1)
 def skills():
     return json.loads(Path(__file__).with_name('hero_skills.json').read_text('utf8'))
@@ -61,6 +79,8 @@ def owned(s,c,h,counts,level,book):
         elif key not in disabled and counts.get(key,0)>0 and (h==K or level>=specs()[key].get('required_level',0)):
             have.add(i)
     if h==K:
+        from slay_kerrigan import native_skills
+        have.update(i for i in native_skills(s,c) if NATIVE[K][i] not in disabled)
         for i,key in enumerate((s.KERRIGAN_RECKLESS_POWER,s.KERRIGAN_RECKLESS_SPEED),36):
             if counts.get(key) and key not in disabled: have.add(i)
     return have
@@ -73,19 +93,23 @@ def listing(s,c,h,level):
         yield i,'',row['price'],row['level'],('需解锁病毒飞升' if h==S and i==30 and level<120 else '')
     for i,price in PRICES[h].items():
         key=NATIVE[h][i]
-        if key in disabled:continue
+        if key in disabled or (h==K and key in tree_skills()):continue
         lv=specs()[key].get('required_level',0) if h==S else 1
         yield i,key,price,lv,''
 
 def stock(s,c,h,cycle,level,have,catalog):
     book=data(s,c).setdefault('training',{}).setdefault(h,{})
-    if book.get('offer_cycle')!=cycle:
-        previous=set(book.get('offers',[]))
+    previous=set(book.get('offers',[]))
+    stale=h==K and book.get('offer_cycle')==cycle and bool(previous-catalog.keys())
+    if book.get('offer_cycle')!=cycle or stale:
         pool=[i for i in catalog if i not in have]
         rng=random.Random(f"{c.slay_config.get('run_seed')}:{h}:training:{cycle}")
         rng.shuffle(pool)
         # Prefer level-eligible skills and avoid repeats when the pool permits.
         pool.sort(key=lambda i:(bool(catalog[i][3]) or catalog[i][2]>level,i in previous))
+        if stale:
+            # Do not reroll the rest of this floor, including sold cards.
+            pool=[i for i in book['offers'] if i in catalog]+[i for i in pool if i not in previous]
         book.update(offer_cycle=cycle,offers=pool[:4])
         s._persist_state(c)
     return book['offers']
@@ -119,6 +143,7 @@ def execute(s,c,h,rev,cycle,op,i=0):
             b.setdefault('undo',{})[str(i)]=price
         elif op=='undo':
             if not isinstance(i,int) or b.get('prepare')!=cycle:return False
+            if h==K and NATIVE[K].get(i) in tree_skills():return False
             price=b.get('undo',{}).get(str(i))
             if not price or b.get('spent',0)<price:return False
             if i in b.get('learned',[]):b['learned'].remove(i)
@@ -171,7 +196,7 @@ def snapshot(panel,counts,level,balance):
                          undo=quote('undo',i) if book.get('prepare')==s.victory_count(c) and str(i) in book.get('undo',{}) else '',
                          owned=active,status=status,token='' if status else quote('buy',i)))
     return dict(cycle=cycle,revision=book.get('revision',0),rows=rows,
-                spent=book.get('spent',0),reserve=book.get('reserve',25),
+                spent=spent_points(book,h),reserve=book.get('reserve',25),
                 reserves=[quote('reserve',i) for i in (0,25,50)])
 
 def packet(s,c):

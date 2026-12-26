@@ -12,7 +12,13 @@ def _item_link(s,name,default_color=GREEN):
     color=LIME if str(name).startswith('relic::') else GREEN if str(name).startswith('potion::') else default_color
     return link(title,'item:'+name,color)
 
-def option_markup(option,ctx=None):
+def option_markup(option,ctx=None,*,upkeep=0):
+    from slay_events import upkeep_text
+    text=_option_markup(option,ctx)
+    fee=upkeep_text(option,upkeep)
+    return text+('\n[color='+RED+']'+fee+'[/color]' if fee else '')
+
+def _option_markup(option,ctx):
     from slay_events import lang,effect
     from worlds.sc2 import slay_the_starcraft as s
     from slay_zhcn import tr

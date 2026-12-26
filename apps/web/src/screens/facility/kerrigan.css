@@ -45,7 +45,7 @@
 }
 .kr-evo-body {
   display: grid;
-  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+  grid-template-columns: min(30%, 250px) minmax(0, 1fr);
   gap: 12px;
   align-items: end;
 }
@@ -115,6 +115,7 @@
 
 /* 进化链：一根脊线串起六节属性；每节左侧粗边、右侧切角，装饰偏向左侧 */
 .kr-chain {
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -226,15 +227,30 @@
   display: flex;
   gap: 6px;
 }
+/* 进化序列占右栏时，属性进度条单独换行，保留完整的加减按钮。 */
+@container (max-width: 525px) {
+  .kr-node {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    gap: 6px 10px;
+    padding-right: 10px;
+  }
+  .kr-node-bar { grid-column: 1 / -1; grid-row: 2; }
+  .kr-node .kr-step { white-space: normal; }
+  .kr-node-bar .kr-step { flex-shrink: 0; }
+  .kr-pips { flex-wrap: wrap; gap: 3px; }
+  .kr-pip { flex-shrink: 0; }
+}
 
 .kr-shelf {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  scroll-margin-block-start: 24px;
 }
 .kr-shelf-head {
   display: flex;
   align-items: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .kr-shelf-title {

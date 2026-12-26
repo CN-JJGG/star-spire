@@ -155,11 +155,11 @@ def install(s):
                 s.MERC_ELITE:('你的所有佣兵生命值和伤害提高25%。','All of your mercenaries gain 25% damage and health.'),
                 s.MERC_ARMORED:('你的所有佣兵护甲增加1。','All of your mercenaries gain 1 armor.'),
                 s.MERC_REGENERATIVE:('你的所有佣兵每秒恢复1点生命值。','All of your mercenaries regenerate 1 life per second.'),
-                s.MERC_SNIPER:('你的所有佣兵射程增加25%。','All of your mercenaries gain 25% range.'),
+                s.MERC_SNIPER:('你的所有佣兵射程提高25%，每级最多增加1格。','All mercenaries gain 25% range, up to 1 per level.'),
                 s.MERC_AFFORDABLE:('你的所有佣兵招募时消耗的晶体矿和高能瓦斯减半。','All of your mercenaries cost half as many minerals and vespene gas.'),
                 s.MERC_REPEAT_CONTRACTOR:('你的所有佣兵招募冷却时间缩短30秒。','Reduce all mercenary recruitment cooldowns by 30 seconds.'),
                 s.MERC_SPOTTERS:('你的所有佣兵视野增加5。','All of your mercenaries gain 5 vision range.'),
-                s.MERC_SUPPORT_CREW:('佣兵附近的己方非佣兵单位生命值、伤害、护甲和射程提高15%。','Your non-mercenary units near mercenaries gain 15% health, damage, armor and range.'),
+                s.MERC_SUPPORT_CREW:('佣兵附近的己方非佣兵单位生命值、伤害和护甲提高15%，射程提高15%（每级最多增加0.25格）。','Non-mercenaries near mercenaries gain 15% health, damage and armor plus 15% range (up to 0.25 per level).'),
             }
             zh,en=descriptions[n];cap=mercenary_cap(s,n)
             extra = ('雷诺上限为%d级。' if LANGUAGE=='zhCN' else ' Raynor limit: %d.') % (2*cap) if cap>1 else ''

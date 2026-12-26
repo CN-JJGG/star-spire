@@ -132,7 +132,8 @@ class RewardQueue:
             groups=row["options"]
             unit_picker=row["relic"] in ("vajra","smooth_stone",initial.PREFIX+"heavy_tablet",initial.PREFIX+"scroll_case") or all(group and all(unit(s,n) for n in group) for group in groups)
             card_picker=bool(groups)
-            if unit_picker:title="部队招募"
+            if row.get('kh') and groups and groups[0][0].startswith('relic::'):title="遗物抽取"
+            elif unit_picker:title="部队招募"
             elif all(is_technology(s,ctx,n) for group in groups for n in group):title="科技抽取"
             for i,names in enumerate(groups):
                 add(" ＋ ".join(tr(s.shop_entry_display_name(n)) for n in names),

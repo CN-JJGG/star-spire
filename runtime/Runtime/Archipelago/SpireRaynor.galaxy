@@ -297,11 +297,9 @@ void RyPledge(int p, fixed now, int mask) {
 
 fixed RyEscortDelay(int id) {
     if (id==11) { return 240.0; }
-    if (id==6) {
-        if (RyHas(32) || RyHas(4096)) { return 180.0; }
-        return 120.0;
-    }
-    return 60.0;
+    // Single pledge uses bit 5. Two pledges carry separate affinity flags.
+    if (RyHas(32) || RyHas(1 << (6+id))) { return 180.0; }
+    return 120.0;
 }
 
 bool ryCallBlocked;
@@ -351,6 +349,7 @@ void RyTick(int p,fixed now) {
     int i;
     int d;
     int toggle;
+    int shortestCooldown;
     unit base;
     text label;
     RyLaunch(p);
@@ -364,11 +363,15 @@ void RyTick(int p,fixed now) {
             RyResearch(p,DataTableGetInt(true,"RyResearch"));
             if (DataTableGetInt(true,"RyPledges")>0) {
                 i=DataTableGetInt(true,"RyPledges");
-                if (i==64 || i==2112 || i==2048) {
-                    d=6;
-                    if (i==2048) { d=11; }
-                    CatalogFieldValueSet(c_gameCatalogAbil,"SpireRyEscort","Cost[0].Cooldown.TimeUse",p,FixedToString(RyEscortDelay(d),0));
+                // Display the shortest selected interval. RyRefreshCall tracks actual readiness.
+                d=0;
+                shortestCooldown=240;
+                while (i>0 && d<13) {
+                    if ((i & 1)!=0) { shortestCooldown=MinI(shortestCooldown,FixedToInt(RyEscortDelay(d))); }
+                    d+=1;
+                    i=i/2;
                 }
+                CatalogFieldValueSet(c_gameCatalogAbil,"SpireRyEscort","Cost[0].Cooldown.TimeUse",p,IntToString(shortestCooldown));
                 ryCall=TriggerCreate("RyCallEscort");
                 TriggerAddEventUnitAbility(ryCall,null,AbilityCommand("SpireRyEscort",0),c_unitAbilStageComplete,false);
                 RyLearn(p,"SpireRyEscortReady");

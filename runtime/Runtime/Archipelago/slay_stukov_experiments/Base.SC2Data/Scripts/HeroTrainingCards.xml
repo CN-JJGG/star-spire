@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Catalog>
   <CUnit id="AP_K5Kerrigan">
+    <AbilArray Link="KtPower" />
     <AbilArray Link="HTK13" />
     <AbilArray Link="HTK14" />
     <AbilArray Link="HTK15" />
@@ -14,9 +15,9 @@
   </CUnit>
   <CUnit id="AP_K5Kerrigan">
     <CardLayouts index="0">
-      <LayoutButtons index="12" Column="2" />
-      <LayoutButtons index="14" Column="3" />
-      <LayoutButtons index="15" Requirements="HTLegacyStim" />
+      <LayoutButtons index="13" Requirements="HTLegacyUlt" />
+      <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="AP_K5KerriganBurrow,Execute" Row="2" Column="2" Requirements="HTKMode" />
+      <LayoutButtons Face="AP_KerriganUltimateAbilites" Type="Submenu" SubmenuCardId="ULT1" Row="1" Column="4" Requirements="HTLegacyBoth" />
       <LayoutButtons index="5" Requirements="HTKLegacy" />
       <LayoutButtons index="6" Requirements="HTKLegacy" />
       <LayoutButtons index="7" Requirements="HTKLegacy" />
@@ -24,15 +25,18 @@
       <LayoutButtons index="9" Requirements="HTKLegacy" />
       <LayoutButtons index="10" Requirements="HTKLegacy" />
       <LayoutButtons index="11" Requirements="HTKLegacy" />
-      <LayoutButtons index="13" Requirements="HTKLegacy" />
-      <LayoutButtons Face="HTAuto" Type="Submenu" SubmenuCardId="HTAuto" Row="2" Column="4" Requirements="HTKMode" />
-      <LayoutButtons Face="HTPassive" Type="Submenu" SubmenuCardId="HTPass" Row="1" Column="4" Requirements="HTKMode" />
-      <LayoutButtons Face="HTManualNext" Type="Submenu" SubmenuCardId="HTManualNext" Row="2" Column="1" Requirements="HTManualNextK" />
+      <LayoutButtons index="12" Requirements="HTKLegacy" />
+      <LayoutButtons Face="HTAuto" Type="Submenu" SubmenuCardId="HTAuto" Row="2" Column="4" Requirements="HTKAutoOpen" />
+      <LayoutButtons Face="HTPassive" Type="Submenu" SubmenuCardId="HTPass" Row="1" Column="4" Requirements="HTKPassOpen" />
+      <LayoutButtons Face="HTManualNext" Type="Submenu" SubmenuCardId="HTManualNext" Row="2" Column="1" Requirements="HTKManualOpen" />
       <LayoutButtons Row="1" Column="0" Face="HTKFace0N1" Type="AbilCmd" AbilCmd="AP_PrimalSlash,Execute" Requirements="HTK1Ready" />
       <LayoutButtons Row="1" Column="1" Face="HTKFace1N2" Type="AbilCmd" AbilCmd="AP_PsiStrikeWalk,Execute" Requirements="HTK2Ready" />
       <LayoutButtons Row="1" Column="2" Face="HTKFace2N13" Type="AbilCmd" AbilCmd="HTK13,Execute" Requirements="HTK13Ready" />
       <LayoutButtons Row="1" Column="3" Face="HTKFace3N14" Type="AbilCmd" AbilCmd="HTK14,Execute" Requirements="HTK14Ready" />
       <LayoutButtons Row="2" Column="0" Face="HTKFace4N3" Type="AbilCmd" AbilCmd="AP_Apocalypse,Execute" Requirements="HTK3Ready" />
+    </CardLayouts>
+    <CardLayouts index="1">
+      <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Row="1" Column="0" Requirements="HTLegacyBoth" />
     </CardLayouts>
     <CardLayouts index="2" CardId="HTAuto">
       <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="2" Column="0" />
@@ -73,6 +77,10 @@
       <LayoutButtons Row="0" Column="0" Face="HTKFace5N4" Type="AbilCmd" AbilCmd="AP_K5Leviathan,Execute" Requirements="HTK4Ready" />
       <LayoutButtons Row="0" Column="1" Face="HTKFace6N5" Type="AbilCmd" AbilCmd="AP_K5DropPods,Execute" Requirements="HTK5Ready" />
       <LayoutButtons Row="0" Column="2" Face="HTKFace7N6" Type="AbilCmd" AbilCmd="AP_KerriganVoidCoopCrushingGripWave,Execute" Requirements="HTK6Ready" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm1" AbilCmd="KtPower,Execute" Requirements="KtForm1" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm2" AbilCmd="KtPower,Execute" Requirements="KtForm2" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm3" AbilCmd="KtPower,Execute" Requirements="KtForm3" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm4" AbilCmd="KtPower,Execute" Requirements="KtForm4" />
     </CardLayouts>
     <CardLayouts index="5" CardId="HTAutoNext">
       <LayoutButtons Face="HTBack" Type="CancelSubmenu" Row="2" Column="4" />
@@ -86,6 +94,9 @@
     </CardLayouts>
   </CUnit>
   <CUnit id="AP_K5KerriganBurrowed">
+    <AbilArray Link="KtPower" />
+    <AbilArray Link="AP_KerriganVoidCoopCrushingGripWave" />
+    <AbilArray Link="AP_KerriganVoidCoopEconDrop" />
     <AbilArray Link="HTK13" />
     <AbilArray Link="HTK14" />
     <AbilArray Link="HTK15" />
@@ -99,9 +110,9 @@
   </CUnit>
   <CUnit id="AP_K5KerriganBurrowed">
     <CardLayouts index="0">
-      <LayoutButtons index="13" Column="2" />
-      <LayoutButtons index="15" Column="3" />
-      <LayoutButtons index="16" Requirements="HTLegacyStim" />
+      <LayoutButtons index="14" Requirements="HTLegacyUlt" />
+      <LayoutButtons Face="BurrowUp" Type="AbilCmd" AbilCmd="AP_K5KerriganUnburrow,Execute" Row="2" Column="2" Requirements="HTKMode" />
+      <LayoutButtons Face="AP_KerriganUltimateAbilites" Type="Submenu" SubmenuCardId="ULT1" Row="1" Column="4" Requirements="HTLegacyBoth" />
       <LayoutButtons index="6" Requirements="HTKLegacy" />
       <LayoutButtons index="7" Requirements="HTKLegacy" />
       <LayoutButtons index="8" Requirements="HTKLegacy" />
@@ -109,15 +120,18 @@
       <LayoutButtons index="10" Requirements="HTKLegacy" />
       <LayoutButtons index="11" Requirements="HTKLegacy" />
       <LayoutButtons index="12" Requirements="HTKLegacy" />
-      <LayoutButtons index="14" Requirements="HTKLegacy" />
-      <LayoutButtons Face="HTAuto" Type="Submenu" SubmenuCardId="HTAuto" Row="2" Column="4" Requirements="HTKMode" />
-      <LayoutButtons Face="HTPassive" Type="Submenu" SubmenuCardId="HTPass" Row="1" Column="4" Requirements="HTKMode" />
-      <LayoutButtons Face="HTManualNext" Type="Submenu" SubmenuCardId="HTManualNext" Row="2" Column="1" Requirements="HTManualNextK" />
+      <LayoutButtons index="13" Requirements="HTKLegacy" />
+      <LayoutButtons Face="HTAuto" Type="Submenu" SubmenuCardId="HTAuto" Row="2" Column="4" Requirements="HTKAutoOpen" />
+      <LayoutButtons Face="HTPassive" Type="Submenu" SubmenuCardId="HTPass" Row="1" Column="4" Requirements="HTKPassOpen" />
+      <LayoutButtons Face="HTManualNext" Type="Submenu" SubmenuCardId="HTManualNext" Row="2" Column="1" Requirements="HTKManualOpen" />
       <LayoutButtons Row="1" Column="0" Face="HTKFace0N1" Type="AbilCmd" AbilCmd="AP_PrimalSlash,Execute" Requirements="HTK1Ready" />
       <LayoutButtons Row="1" Column="1" Face="HTKFace1N2" Type="AbilCmd" AbilCmd="AP_PsiStrikeWalk,Execute" Requirements="HTK2Ready" />
       <LayoutButtons Row="1" Column="2" Face="HTKFace2N13" Type="AbilCmd" AbilCmd="HTK13,Execute" Requirements="HTK13Ready" />
       <LayoutButtons Row="1" Column="3" Face="HTKFace3N14" Type="AbilCmd" AbilCmd="HTK14,Execute" Requirements="HTK14Ready" />
       <LayoutButtons Row="2" Column="0" Face="HTKFace4N3" Type="AbilCmd" AbilCmd="AP_Apocalypse,Execute" Requirements="HTK3Ready" />
+    </CardLayouts>
+    <CardLayouts index="1">
+      <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Row="1" Column="0" Requirements="HTLegacyBoth" />
     </CardLayouts>
     <CardLayouts index="2" CardId="HTAuto">
       <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="2" Column="0" />
@@ -158,6 +172,10 @@
       <LayoutButtons Row="0" Column="0" Face="HTKFace5N4" Type="AbilCmd" AbilCmd="AP_K5Leviathan,Execute" Requirements="HTK4Ready" />
       <LayoutButtons Row="0" Column="1" Face="HTKFace6N5" Type="AbilCmd" AbilCmd="AP_K5DropPods,Execute" Requirements="HTK5Ready" />
       <LayoutButtons Row="0" Column="2" Face="HTKFace7N6" Type="AbilCmd" AbilCmd="AP_KerriganVoidCoopCrushingGripWave,Execute" Requirements="HTK6Ready" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm1" AbilCmd="KtPower,Execute" Requirements="KtForm1" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm2" AbilCmd="KtPower,Execute" Requirements="KtForm2" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm3" AbilCmd="KtPower,Execute" Requirements="KtForm3" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm4" AbilCmd="KtPower,Execute" Requirements="KtForm4" />
     </CardLayouts>
     <CardLayouts index="5" CardId="HTAutoNext">
       <LayoutButtons Face="HTBack" Type="CancelSubmenu" Row="2" Column="4" />
@@ -171,6 +189,10 @@
     </CardLayouts>
   </CUnit>
   <CUnit id="AP_K5KerriganPsiStrike">
+    <AbilArray Link="KtPower" />
+    <AbilArray Link="AP_KerriganVoidCoopCrushingGripWave" />
+    <AbilArray Link="AP_KerriganVoidCoopEconDrop" />
+    <BehaviorArray Link="HTKMoving" />
     <AbilArray Link="HTK13" />
     <AbilArray Link="HTK14" />
     <AbilArray Link="HTK15" />
@@ -184,9 +206,9 @@
   </CUnit>
   <CUnit id="AP_K5KerriganPsiStrike">
     <CardLayouts index="0">
-      <LayoutButtons index="5" Column="2" />
-      <LayoutButtons index="14" Column="3" />
-      <LayoutButtons index="15" Requirements="HTLegacyStim" />
+      <LayoutButtons index="13" Requirements="HTLegacyUlt" />
+      <LayoutButtons Face="BurrowDown" Type="AbilCmd" AbilCmd="AP_K5KerriganBurrow,Execute" Row="2" Column="2" Requirements="HTKMode" />
+      <LayoutButtons Face="AP_KerriganUltimateAbilites" Type="Submenu" SubmenuCardId="ULT1" Row="1" Column="4" Requirements="HTLegacyBoth" />
       <LayoutButtons index="6" Requirements="HTKLegacy" />
       <LayoutButtons index="7" Requirements="HTKLegacy" />
       <LayoutButtons index="8" Requirements="HTKLegacy" />
@@ -194,15 +216,18 @@
       <LayoutButtons index="10" Requirements="HTKLegacy" />
       <LayoutButtons index="11" Requirements="HTKLegacy" />
       <LayoutButtons index="12" Requirements="HTKLegacy" />
-      <LayoutButtons index="13" Requirements="HTKLegacy" />
-      <LayoutButtons Face="HTAuto" Type="Submenu" SubmenuCardId="HTAuto" Row="2" Column="4" Requirements="HTKMode" />
-      <LayoutButtons Face="HTPassive" Type="Submenu" SubmenuCardId="HTPass" Row="1" Column="4" Requirements="HTKMode" />
-      <LayoutButtons Face="HTManualNext" Type="Submenu" SubmenuCardId="HTManualNext" Row="2" Column="1" Requirements="HTManualNextK" />
+      <LayoutButtons index="5" Requirements="HTKLegacy" />
+      <LayoutButtons Face="HTAuto" Type="Submenu" SubmenuCardId="HTAuto" Row="2" Column="4" Requirements="HTKAutoOpen" />
+      <LayoutButtons Face="HTPassive" Type="Submenu" SubmenuCardId="HTPass" Row="1" Column="4" Requirements="HTKPassOpen" />
+      <LayoutButtons Face="HTManualNext" Type="Submenu" SubmenuCardId="HTManualNext" Row="2" Column="1" Requirements="HTKManualOpen" />
       <LayoutButtons Row="1" Column="0" Face="HTKFace0N1" Type="AbilCmd" AbilCmd="AP_PrimalSlash,Execute" Requirements="HTK1Ready" />
       <LayoutButtons Row="1" Column="1" Face="HTKFace1N2" Type="AbilCmd" AbilCmd="AP_PsiStrikeWalk,Execute" Requirements="HTK2Ready" />
       <LayoutButtons Row="1" Column="2" Face="HTKFace2N13" Type="AbilCmd" AbilCmd="HTK13,Execute" Requirements="HTK13Ready" />
       <LayoutButtons Row="1" Column="3" Face="HTKFace3N14" Type="AbilCmd" AbilCmd="HTK14,Execute" Requirements="HTK14Ready" />
       <LayoutButtons Row="2" Column="0" Face="HTKFace4N3" Type="AbilCmd" AbilCmd="AP_Apocalypse,Execute" Requirements="HTK3Ready" />
+    </CardLayouts>
+    <CardLayouts index="1">
+      <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Row="1" Column="0" Requirements="HTLegacyBoth" />
     </CardLayouts>
     <CardLayouts index="2" CardId="HTAuto">
       <LayoutButtons Face="APRogueRelicIceStim" Type="AbilCmd" AbilCmd="APRogueRelicIceStim,Execute" Requirements="APRogueRelicIceRequirement" Row="2" Column="0" />
@@ -243,6 +268,10 @@
       <LayoutButtons Row="0" Column="0" Face="HTKFace5N4" Type="AbilCmd" AbilCmd="AP_K5Leviathan,Execute" Requirements="HTK4Ready" />
       <LayoutButtons Row="0" Column="1" Face="HTKFace6N5" Type="AbilCmd" AbilCmd="AP_K5DropPods,Execute" Requirements="HTK5Ready" />
       <LayoutButtons Row="0" Column="2" Face="HTKFace7N6" Type="AbilCmd" AbilCmd="AP_KerriganVoidCoopCrushingGripWave,Execute" Requirements="HTK6Ready" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm1" AbilCmd="KtPower,Execute" Requirements="KtForm1" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm2" AbilCmd="KtPower,Execute" Requirements="KtForm2" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm3" AbilCmd="KtPower,Execute" Requirements="KtForm3" />
+      <LayoutButtons Row="1" Column="0" Type="AbilCmd" Face="KtForm4" AbilCmd="KtPower,Execute" Requirements="KtForm4" />
     </CardLayouts>
     <CardLayouts index="5" CardId="HTAutoNext">
       <LayoutButtons Face="HTBack" Type="CancelSubmenu" Row="2" Column="4" />

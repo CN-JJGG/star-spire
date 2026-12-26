@@ -109,7 +109,7 @@ def pending(rules, ctx):
     return rules.state(ctx).get("rooms", {}).get(KEY)
 
 
-def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=True):
+def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=True, developer_victory=False):
     from slay_expedition import transaction
     row = dict(mid=mid, floor=floor, locations=sorted(set(locations) & set(ctx.server_locations)),
                goal=goal, played=played)
@@ -128,6 +128,12 @@ def prepare(rules, ctx, mid, floor, locations, goal, *, attempt=None, played=Tru
 
     attempt = attempt or Attempt()
     import slay_raynor_bounty as bounty
+    if played and __import__('slay_kerrigan').enabled(ctx):
+        row['kh_stats']=__import__('slay_kerrigan').freeze(ctx,mid)
+    elif (not played and developer_victory and ctx.slay_config.get("developer_skip_battles") is True
+          and __import__('slay_kerrigan').enabled(ctx)):
+        # Persist the explicit briefing action across retries. A legacy unplayed win is not one.
+        row["developer_victory"] = True
     if played and bounty.enabled(ctx):
         row["bounty_checks"] = bounty.freeze_bounties(rules, ctx, row, attempt)
     with attempt.scope(rules, ctx):
@@ -184,7 +190,8 @@ async def settle(rules, ctx, confirm):
         if row.get("bounty_checks"):
             import slay_raynor_bounty as bounty
             bounty.state(rules, ctx)["victory_checks"] = row["bounty_checks"]
-        record_victory(rules, ctx, row['mid'], row['floor'], played=row['played'])
+        record_victory(rules, ctx, row['mid'], row['floor'], played=row['played'],
+                       developer_victory=row.get("developer_victory") is True)
         if rules.endless_mode(ctx):
             if not rules.complete_endless_mission(ctx, row['mid'], row['floor']):
                 raise ValueError("Pending victory does not match the current floor")

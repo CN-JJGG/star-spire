@@ -167,6 +167,26 @@ def grant_hyperion(s,c,serial):
   ledger=records(s,c).setdefault('battle_supplies',{'claimed':[],'offers':{}})
   ledger.setdefault('stored_potions',{})['commander:hyperion:'+str(serial)]='combat_5'
 
+MANDATE_SEAL_CREDITS = 500
+
+def apply_starting_credits(cfg):
+ # Record the seal in the immutable run before the first wallet snapshot.
+ if (cfg.get('game_mode') in ('adventure','expedition') and cfg.get('commander_mode')
+     and cfg.get('commander_id')=='mengsk' and 'mandate_seal_bonus' not in cfg):
+  cfg['starting_credits']=int(cfg['starting_credits'])+MANDATE_SEAL_CREDITS
+  cfg['mandate_seal_bonus']=MANDATE_SEAL_CREDITS
+
+def _legacy_seal(s,c,d):
+ # Legacy saves booked the seal in the shared room ledger. A zero or
+ # negative ledger is valid after spending and must never trigger a refund.
+ if 'mandate_seal_bonus' in c.slay_config or d.get('seal_credited'):return
+ rooms=s.state(c).setdefault('rooms',{})
+ if d.get('initialized'):
+  if 'credit_bonus' in rooms or not active(s,c,'commander_mandate_seal'):return
+ rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+MANDATE_SEAL_CREDITS
+ d['seal_credited']=True
+ s._persist_state(c)
+
 def initialize(s,c):
  commander=definition(c)
  if not commander or not s.state_ready(c):return
@@ -187,6 +207,7 @@ def initialize(s,c):
    invalidate(c)
    s._persist_state(c)
  if commander is COMMANDERS['mengsk'] and d.get('initialized'):
+  _legacy_seal(s,c,d)
   from slay_mengsk import SUPPLY_BUNKER
   # Older free rewards and developer grants used the same count as paid stock.
   # Facility purchases went directly to purchases, never to the reward history.
@@ -230,8 +251,7 @@ def initialize(s,c):
   if commander['relic']=='commander_hyperion':
    grant_hyperion(s,c,0)
   if commander['relic']=='commander_mandate_seal':
-   rooms=s.state(c).setdefault('rooms',{})
-   rooms['credit_bonus']=int(rooms.get('credit_bonus',0))+500
+   _legacy_seal(s,c,d)
   d['initialized']=True
   s._persist_state(c)
 
@@ -438,6 +458,9 @@ def allowed_for_config(s,cfg,name):
  return not kind or d['specialty']==kind
 
 def panel_skill_available(s,c,name):
+ if recruitment_id(c.slay_config)=='kerrigan':
+  from slay_hero_training import tree_skills
+  if name in tree_skills():return False
  from slay_royal_guard import specs
  from slay_mengsk import BUNKER_ITEMS, BUNKER_UPGRADES, SUPPLY_BUNKER
  if name in BUNKER_ITEMS and recruitment_id(c.slay_config) != 'mengsk':return False
@@ -479,7 +502,7 @@ def trait_caps(s,c,hero):
   return {k:v*2 for k,v in TRAIT_CAPS.items()}
  return TRAIT_CAPS
 
-def kerrigan_build(s,c,hero='kerrigan'):
+def kerrigan_experience(s,c,hero='kerrigan'):
  from slay_hero_level_caps import owned_levels
  checked=set(getattr(c,'checked_locations',()))
  locations={loc for mid in c.mission_id_to_location_ids for loc in c.locations_for_mission_id(mid)}
@@ -487,11 +510,16 @@ def kerrigan_build(s,c,hero='kerrigan'):
  for key in records(s,c).get('checkpoints',{}):
   parts=key.split(':')
   if len(parts)==2 and parts[1].isdigit():completed.add(int(parts[1]))
- level=min(__import__("slay_overmind").level_cap(s,c,hero),1+len(completed)+owned_levels(s,c,hero))
+ bonus=data(s,c).get("leviathan",{}).get("levels",0) if hero=="kerrigan" else 0
+ return 1+len(completed)+owned_levels(s,c,hero)+bonus
+
+def kerrigan_build(s,c,hero='kerrigan'):
+ level=min(__import__("slay_overmind").level_cap(s,c,hero),kerrigan_experience(s,c,hero))
  points=data(s,c).get('stukov_traits' if hero=='stukov' else 'traits',{})
  allocations=[]
  caps=trait_caps(s,c,hero)
- spent=data(s,c).get('training',{}).get(hero,{}).get('spent',0)
+ from slay_hero_training import spent_points
+ spent=spent_points(data(s,c).get('training',{}).get(hero,{}),hero)
  remaining=max(0,level-spent)
  for key,_,_ in TRAITS:
   value=min(remaining,caps[key],max(0,int(points.get(key,0))))
@@ -621,6 +649,8 @@ def install(s):
    if any(counts.values()):result += [f'?SlayGuide {FACTIONS[key][2]} {counts[key]} *' for key in FACTIONS]
    result.append(__import__('slay_stukov').native_command(module,c,mid))
    result.append(__import__('slay_mengsk').native_command(module,c,mid))
+   if recruitment_id(c.slay_config)=='kerrigan':
+    result.append(__import__('slay_kerrigan').packet(module,c,mid))
   return result
  gear_rules.mission_native_commands=commands
  old_help=gear_rules.mission_help_entries

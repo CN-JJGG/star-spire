@@ -1,0 +1,1162 @@
+// Leviathan: state belongs to the local campaign commander. No clocks or
+// listeners are installed for the other commanders. Activities are measured in
+// playable seconds, never in wall time, and do not catch up after a side room.
+int KhGuardKills;
+int KhCaptainKills;
+bool KhDied;
+int KhOwner;
+int KhSeconds;
+int KhTrained;
+int KhAirWave;
+int KhArmyStep;
+bool KhWatchArmy;
+int KhWillA;
+int KhWillB;
+int KhWave;
+int KhMarch;
+int KhNextThreat;
+unit[112] KhHandles;
+int[112] KhExit;
+int[112] KhTag;
+int KhNuke;
+int KhHunt;
+int KhFleet;
+int KhRebirth;
+int KhRespawn;
+int KhNydusCount;
+int KhNydusExit;
+int KhNydusClose;
+int KhAcidBudget;
+int KhParasites;
+
+unitgroup KhLandingForce;
+unitgroup KhHuntingForce;
+int KhNiadraNext;
+int KhLeviDialog;
+int[16] KhDue;
+// One ticket per reinforcement timer. A stalled timer cannot build up multiple waves.
+int[16] KhTicket;
+int KhTicketNumber;
+int KhWaiting;
+int KhHeavyNext;
+bool KhGuardDeployed;
+unitgroup KhBroodlings;
+bool KhNetwork;
+bool KhWithdraw;
+bool KhRevengeDone;
+unit KhHome;
+unit KhNiadra;
+unit KhLevi;
+unit KhWorm;
+unit KhSniper;
+unit KhTransport;
+unitgroup KhTroops;
+unitgroup KhInvaders;
+unitgroup KhGuards;
+unitgroup KhOfficers;
+unitgroup KhRetinue;
+unitgroup KhPendingTroops;
+unitgroup KhSnapshot;
+point KhAim;
+point KhLanding;
+point KhDock;
+actor KhIndicator;
+int KhImpact;
+int KhLandTime;
+int KhUnload;
+
+void KhNotice(string label) {
+    UIDisplayMessage(PlayerGroupSingle(KhOwner),c_messageAreaChat,StringExternal("Slay/Kh/"+label));
+}
+
+bool KhAdvanced(int q) {
+    return KhQueen[q] && (KhPower>=50 || KhRank[36]>0 || KhUp[q]);
+}
+
+int KhPeriodForQueen(int seconds) {
+    return MaxI(1,(seconds*(100-8*KhRank[31])+99)/100);
+}
+
+bool KhInterval(int slot, int seconds) {
+    int delay=seconds;
+    // Infected worlds share the army budget, but not the broodmother talents.
+    if (slot!=11) { delay=KhPeriodForQueen(seconds); }
+    if (KhDue[slot]==0) { KhDue[slot]=delay; }
+    if (KhSeconds<KhDue[slot]) { return false; }
+    KhDue[slot]=KhSeconds+delay;
+    return true;
+}
+
+int KhFreePlaces() {
+    int budget=72;
+    if (KhSeconds<240) { budget=56; }
+    return MaxI(0,budget-UnitGroupCount(KhTroops,c_unitCountAlive));
+}
+
+// Reserve whole formations, oldest first. The bonus is the maximum extra count
+// across the formation's unit types after the empress's separate rounding.
+bool KhCanMuster(int slot,int size,int bonus) {
+    int i;
+    if (KhForm==3) { size+=bonus; }
+    if (KhWaiting==0 && KhFreePlaces()>=size) { return true; }
+    if (KhTicket[slot]==0) {
+        KhTicketNumber+=1;
+        KhTicket[slot]=KhTicketNumber;
+        KhWaiting+=1;
+    }
+    for (i=1;i<16;i+=1) {
+        if (KhTicket[i]!=0 && KhTicket[i]<KhTicket[slot]) { return false; }
+    }
+    if (KhFreePlaces()<size) { return false; }
+    KhTicket[slot]=0;
+    KhWaiting-=1;
+    return true;
+}
+
+bool KhWaveReady(int slot,int seconds,int size,int bonus) {
+    if (!KhInterval(slot,seconds)) { return false; }
+    if (KhCanMuster(slot,size,bonus)) { return true; }
+    KhDue[slot]=KhSeconds+1;
+    return false;
+}
+
+void KhCharge() {
+    if (KhRank[36]>0 && KhHero!=null && UnitIsAlive(KhHero)) {
+        UnitSetPropertyFixed(KhHero,c_unitPropEnergy,UnitGetPropertyFixed(KhHero,c_unitPropEnergy,c_unitPropCurrent)+50.0);
+    }
+}
+
+void KhBenefit(unit u, string buff, int stacks) {
+    int count=UnitBehaviorCount(u,buff);
+    if (stacks>count) { UnitBehaviorAdd(u,buff,u,stacks-count); }
+    else if (count>stacks) { UnitBehaviorRemove(u,buff,count-stacks); }
+}
+
+bool KhZerg(string link) {
+    return CatalogFieldValueGet(c_gameCatalogUnit,link,"Race",KhOwner)=="Zerg";
+}
+
+unit KhBuilding(string link) {
+    return UnitGroupUnit(UnitGroup(link,KhOwner,RegionPlayableMap(),UnitFilterStr("Structure;Dead,Hidden,UnderConstruction"),1),1);
+}
+
+// The mission profile cannot change once applied. Skip even the snapshot
+// when none of the equipped effects can target the player army.
+bool KhNeedsArmyRefresh() {
+    return KhQueen[5] || KhPower>=20 || KhRank[25]>0 || KhRank[26]>0 || KhForm==3 ||
+        KhWorld[4]>0 || KhWorld[5]>0 || KhWorld[6]>0 || KhWorld[7]>0 || KhWorld[9]>0 ||
+        KhGene[1] || KhGene[3] || KhGene[5] || KhGene[6] || KhGene[7] || KhGene[8] ||
+        KhGene[9] || KhGene[10] || KhGene[11] || KhGene[12];
+}
+
+void KhEmpower(unit u) {
+    string k=UnitGetType(u);
+    bool air=UnitTestPlane(u,c_planeAir);
+    bool structure=UnitTypeTestAttribute(k,c_unitAttributeStructure);
+    bool egg=StringContains(k,"Egg",c_stringAnywhere,c_stringNoCase) || StringContains(k,"Cocoon",c_stringAnywhere,c_stringNoCase);
+    bool energy=UnitGetPropertyFixed(u,c_unitPropEnergyMax,c_unitPropCurrent)>0.0;
+    bool tower=StringContains(k,"Crawler",c_stringAnywhere,c_stringNoCase) || StringContains(k,"Colony",c_stringAnywhere,c_stringNoCase);
+    bool on;
+    int i;
+    int protection=MinI(4,KhWorld[9]);
+    if (APRG_IsEpilogueStoryUnit(u)) { return; }
+    KhArmy(u);
+    if (KhQueen[5]) {
+        for (i=1;i<=6;i+=1) {
+            on=i==KhWillA || i==KhWillB;
+            if (i==1 || i==2) { on=on && !structure; }
+            if (i==3) { on=on && air; }
+            if (i==4) { on=on && structure && tower; }
+            if (i==5) { on=on && (structure || egg); }
+            if (i==6) { on=on && energy; }
+            if (on) { KhBenefit(u,"KhWill"+IntToString(i),1); }
+            else { KhBenefit(u,"KhWill"+IntToString(i),0); }
+        }
+    }
+    if (KhPower>=20 && (structure || egg)) { KhBenefit(u,"KhOverlord",1); }
+    if (structure || egg || k=="AP_Larva" || k=="Larva") { return; }
+    if (KhWorld[7]>0 && energy) { KhBenefit(u,"KhRuins",MinI(4,KhWorld[7])); }
+    if (KhGene[11]) { protection+=3; }
+    if (protection>0) { KhBenefit(u,"KhVoid"+IntToString(protection),1); }
+    if (!KhZerg(k)) { return; }
+    if (KhWorld[5]>0) {
+        if (!air) { KhBenefit(u,"KhLava",MinI(4,KhWorld[5])); }
+        else { KhBenefit(u,"KhLava",0); }
+    }
+    if (KhWorld[4]>0) { KhBenefit(u,"KhPrimal",MinI(4,KhWorld[4])); }
+    if (KhWorld[6]>0) { KhBenefit(u,"KhIce",MinI(4,KhWorld[6])); }
+    if (KhGene[1]) {
+        if (!air) { KhBenefit(u,"KhGround",1); }
+        else { KhBenefit(u,"KhGround",0); }
+    }
+    if (KhGene[3]) { KhBenefit(u,"KhComposite",1); }
+    if (KhGene[5]) {
+        if (UnitGroupCount(UnitGroup(null,KhOwner,RegionCircle(UnitGetPosition(u),8.0),UnitFilterStr("Structure;Dead,Hidden,UnderConstruction"),1),c_unitCountAlive)>0) {
+            KhBenefit(u,"KhSymbiosis",1);
+        } else { KhBenefit(u,"KhSymbiosis",0); }
+    }
+    if (KhGene[6]) { KhBenefit(u,"KhExecution",1); }
+    if (KhGene[7] && energy) { KhBenefit(u,"KhEnergy",1); }
+    if (KhGene[8]) {
+        if (air) { KhBenefit(u,"KhSky",1); }
+        else { KhBenefit(u,"KhSky",0); }
+    }
+    if (KhGene[9]) {
+        if (UnitTestState(u,c_unitStateBuried)) { KhBenefit(u,"KhBurrow",1); }
+        else { KhBenefit(u,"KhBurrow",0); }
+    }
+    if (KhGene[10]) {
+        if (CreepIsPresent(UnitGetPosition(u))) { KhBenefit(u,"KhCreep",1); }
+        else { KhBenefit(u,"KhCreep",0); }
+    }
+    if (KhGene[12] && UnitFilterMatch(u,KhOwner,UnitFilterStr("Massive;-"))) { KhBenefit(u,"KhGiant",1); }
+}
+
+// Keep one snapshot for four slices, without scanning the entire map every tick.
+void KhRefreshArmy() {
+    int i;
+    unit u;
+    if (KhArmyStep<=0 && KhSeconds%4==1) {
+        KhSnapshot=UnitGroup(null,KhOwner,RegionPlayableMap(),UnitFilterStr("-;Dead,Missile,Hidden"),0);
+        KhArmyStep=UnitGroupCount(KhSnapshot,c_unitCountAll);
+    }
+    if (KhArmyStep>0) { KhArmyStep=MinI(KhArmyStep,UnitGroupCount(KhSnapshot,c_unitCountAll)); }
+    for (i=0;i<100 && KhArmyStep>0;i+=1) {
+        u=UnitGroupUnit(KhSnapshot,KhArmyStep);
+        KhArmyStep-=1;
+        if (u!=null && UnitIsAlive(u) && UnitGetOwner(u)==KhOwner) { KhEmpower(u); }
+    }
+}
+
+bool KhTrainedEvent(bool test, bool run) {
+    unit u=EventUnitProgressUnit();
+    unit child;
+    string k;
+    if (!run || u==null || UnitGetOwner(u)!=KhOwner || !UnitIsAlive(u) || SpireNightPaused) { return false; }
+    if (KhWatchArmy) { KhEmpower(u); }
+    k=UnitGetType(u);
+    if (!KhGene[4] || !KhZerg(k) || !UnitFilterMatch(u,KhOwner,UnitFilterStr("-;Heroic,Structure,Worker,Missile,Hidden")) ||
+        StringContains(k,"Leviathan",c_stringAnywhere,c_stringNoCase) || UnitTypeGetProperty(k,c_unitPropSuppliesUsed)<=0.0) { return true; }
+    KhTrained+=1;
+    if (KhTrained>=8) {
+        KhTrained=0;
+        child=UnitGroupUnit(UnitCreate(1,k,0,KhOwner,UnitGetPosition(u),270.0),1);
+        if (child!=null) { APRG_ExemptReinforcement(child); APRG_BeginSummonArrival(child,true); }
+    }
+    return true;
+}
+
+bool KhNetworkEvent(bool test, bool run) {
+    unit u=EventUnitProgressUnit();
+    string k;
+    int minerals;
+    int gas;
+    if (!run || KhNetwork || SpireNightPaused) { return false; }
+    if (u==null) { u=EventUnit(); }
+    if (u==null || UnitGetOwner(u)!=KhOwner) { return false; }
+    k=UnitGetType(u);
+    if (k!="AP_NydusNetwork" && k!="NydusNetwork") { return false; }
+    KhNetwork=true;
+    minerals=StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,k,"CostResource[Minerals]",KhOwner));
+    gas=StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,k,"CostResource[Vespene]",KhOwner));
+    if (k=="AP_NydusNetwork") { minerals-=StringToInt(CatalogFieldValueGet(c_gameCatalogUnit,"AP_Drone","CostResource[Minerals]",KhOwner)); }
+    UnitSetProgressComplete(u,1,100);
+    PlayerModifyPropertyInt(KhOwner,c_playerPropMinerals,c_playerPropOperAdd,MaxI(0,minerals));
+    PlayerModifyPropertyInt(KhOwner,c_playerPropVespene,c_playerPropOperAdd,MaxI(0,gas));
+    KhNotice("Nydus");
+    return true;
+}
+
+// Bound both sets of free troops independently. A morph or a relic can remove
+// timed life. Never delete captured units or interfere with other support.
+// A kill and the next wave can happen between two sweeps. Clear the old
+// memberships before recycling its slot, even if only the tag survives.
+void KhReleaseSlot(int i) {
+    unit u=KhHandles[i];
+    KhHandles[i]=null;
+    KhExit[i]=0;
+    if (KhTag[i]!=0) {
+        DataTableValueRemove(true,"APRG_Uncommandable_"+IntToString(KhTag[i]));
+        KhTag[i]=0;
+    }
+    if (u==null) { return; }
+    if (i<40) {
+        UnitGroupRemove(KhGuards,u);
+        UnitGroupRemove(KhOfficers,u);
+        UnitGroupRemove(KhInvaders,u);
+        UnitGroupRemove(KhLandingForce,u);
+        UnitGroupRemove(KhHuntingForce,u);
+        UnitGroupRemove(g_aprgHostileRaiders,u);
+        UnitGroupRemove(g_aprgSlaySpawnedEnemies,u);
+    } else {
+        UnitGroupRemove(KhTroops,u);
+        UnitGroupRemove(KhBroodlings,u);
+        UnitGroupRemove(KhPendingTroops,u);
+        UnitGroupRemove(g_aprgAlliedSupport,u);
+        if (g_aprgSupplyExempt!=null) { UnitGroupRemove(g_aprgSupplyExempt,u); }
+    }
+}
+
+void KhSweep() {
+    int i;
+    unit u;
+    for (i=0;i<112;i+=1) {
+        u=KhHandles[i];
+        if (u==null && KhTag[i]==0) { continue; }
+        if (u!=null && UnitIsValid(u) && UnitIsAlive(u) && ((i<40 && UnitFilterMatch(u,KhOwner,UnitFilterStr("Enemy;-"))) || (i>=40 && UnitGetOwner(u)==KhOwner))) {
+            if (KhSeconds<KhExit[i]) { continue; }
+            KhReleaseSlot(i);
+            UnitRemove(u);
+        } else {
+            KhReleaseSlot(i);
+        }
+    }
+}
+
+void KhTrack(unit u,bool hostile) {
+    int i=40;
+    int limit=112;
+    int duration=75;
+    if (hostile) { i=0; limit=40; duration=210; }
+    for (;i<limit;i+=1) {
+        if (KhHandles[i]==null || !UnitIsValid(KhHandles[i]) || !UnitIsAlive(KhHandles[i])) {
+            if (KhHandles[i]!=null || KhTag[i]!=0) { KhReleaseSlot(i); }
+            if (i>=40) { KhTag[i]=UnitGetTag(u); }
+            KhHandles[i]=u;
+            KhExit[i]=KhSeconds+duration;
+            return;
+        }
+    }
+}
+
+// Count only these temporary summons. Other support sources keep their budgets.
+unit KhHatchGroup(string link, int amount, point at, bool reserve, bool drop, bool council) {
+    unitgroup g;
+    unit u;
+    int i;
+    int count;
+    string remainder;
+    bool broodling=link=="AP_Broodling";
+    if (at==null || !RegionContainsPoint(RegionPlayableMap(),at) || !CatalogEntryIsValid(c_gameCatalogUnit,link)) { return null; }
+    if (broodling && KhWaiting>0) { return null; }
+    if (council && KhForm==3 && !reserve) {
+        // Accumulate per unit type. Three spare zerglings must never become a free ultralisk.
+        remainder="KhRemainder_"+link;
+        count=DataTableGetInt(true,remainder)+amount;
+        DataTableSetInt(true,remainder,count%4);
+        amount+=count/4;
+    }
+    if (!reserve) { amount=MinI(amount,KhFreePlaces()); }
+    if (broodling) { amount=MinI(amount,16-UnitGroupCount(KhBroodlings,c_unitCountAlive)); }
+    if (amount<=0) { return null; }
+    g=UnitCreate(amount,link,0,KhOwner,at,270.0);
+    if (UnitGroupCount(g,c_unitCountAlive)==0) { return null; }
+    if (broodling) { UnitGroupAddUnitGroup(KhBroodlings,g); }
+    APRG_MakeGroupUncommandable(g);
+    if (reserve) { UnitGroupAddUnitGroup(KhRetinue,g); }
+    else {
+        UnitGroupAddUnitGroup(KhTroops,g);
+        UnitGroupAddUnitGroup(g_aprgAlliedSupport,g);
+        UnitGroupAddUnitGroup(KhPendingTroops,g);
+    }
+    for (i=UnitGroupCount(g,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnit(g,i);
+        if (!reserve) { KhTrack(u,false); UnitBehaviorAdd(u,"KhBrood",u,1); }
+        if (KhAdvanced(1) && (link=="AP_Baneling" || link=="AP_Scourge" || link=="AP_InfestedAbomination")) { KhBenefit(u,"KhRush",1); }
+        if (drop) { APRG_BeginSummonArrival(u,i==1); }
+    }
+    return UnitGroupUnit(g,1);
+}
+
+unit KhHatch(string link, int amount, point at, bool reserve) {
+    return KhHatchGroup(link,amount,at,reserve,true,true);
+}
+
+void KhDispatch() {
+    int i;
+    unit u;
+    unitgroup objectives;
+    unit ground;
+    unit air;
+    bool groundReady=false;
+    bool airReady=false;
+    if (UnitGroupCount(KhPendingTroops,c_unitCountAll)==0) { return; }
+    for (i=UnitGroupCount(KhPendingTroops,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnit(KhPendingTroops,i);
+        if (u!=null && UnitIsAlive(u) && UnitGetOwner(u)==KhOwner) {
+            if (UnitHasBehavior(u,"SpireZergArrival") || UnitHasBehavior(u,"SpireTerranArrival")) { continue; }
+            if (!airReady && !groundReady) { objectives=APRG_EnemyTargetableStructures(KhOwner); }
+            // One path search per movement plane, even for a 50-unit charge.
+            // The shared support AI retargets individual units after landing.
+            if (UnitTestPlane(u,c_planeAir)) {
+                if (!airReady) {
+                    air=APRG_NearestPathableEnemyStructureFromGroup(u,KhOwner,objectives);
+                    if (air==null) { air=APRG_NearestEligibleEnemyMobileUnit(UnitGetPosition(u),KhOwner); }
+                    airReady=true;
+                }
+                if (air!=null) { APRG_OrderAttackMove(u,UnitGetPosition(air)); }
+            }
+            else {
+                if (!groundReady) {
+                    ground=APRG_NearestPathableEnemyStructureFromGroup(u,KhOwner,objectives);
+                    if (ground==null) { ground=APRG_NearestEligibleEnemyMobileUnit(UnitGetPosition(u),KhOwner); }
+                    groundReady=true;
+                }
+                if (ground!=null) { APRG_OrderAttackMove(u,UnitGetPosition(ground)); }
+            }
+        }
+        UnitGroupRemove(KhPendingTroops,u);
+    }
+}
+
+bool KhServing(unit u) {
+    return u!=null && UnitIsValid(u) && UnitIsAlive(u) && UnitGetOwner(u)==KhOwner;
+}
+
+void KhReleaseGuard(unit u) {
+    UnitGroupRemove(KhRetinue,u);
+    if (g_aprgSupplyExempt!=null) { UnitGroupRemove(g_aprgSupplyExempt,u); }
+    if (u!=null && UnitIsValid(u)) { DataTableValueRemove(true,"APRG_Uncommandable_"+IntToString(UnitGetTag(u))); }
+}
+
+void KhEscort(string link,int amount,point at,int limit) {
+    int i;
+    unit u;
+    for (i=UnitGroupCount(KhRetinue,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnit(KhRetinue,i);
+        if (!KhServing(u)) { KhReleaseGuard(u); continue; }
+        if (UnitGetType(u)==link || UnitGetType(u)==link+"Burrowed") { amount-=1; }
+    }
+    if (amount>0) { KhHatch(link,MinI(amount,limit),at,true); }
+}
+
+void KhReinforceGuard(point home,int limit,bool heavy) {
+    int extra=0;
+    if (KhAdvanced(2)) { extra=1; }
+    KhEscort("AP_Hydralisk",3+extra,home,limit);
+    KhEscort("AP_Roach",2+extra,home,limit);
+    if (heavy && KhUp[2]) {
+        KhEscort("AP_Lurker",1,home,1);
+        KhEscort("AP_Ultralisk",1,home,1);
+    }
+}
+
+void KhDefense(point home) {
+    unit target;
+    unit guard;
+    point destination;
+    int i;
+    bool restore=KhInterval(12,90);
+    bool heavy=KhUp[2] && KhSeconds>=KhHeavyNext;
+    if (KhGuardDeployed && !KhServing(KhNiadra)) {
+        KhGuardDeployed=false;
+        KhNiadra=null;
+        KhWithdraw=false;
+        KhRespawn=KhSeconds+120;
+    }
+    // The brood keeps defending, recovering and replacing losses without its leader.
+    for (i=UnitGroupCount(KhRetinue,c_unitCountAll);i>0;i-=1) {
+        guard=UnitGroupUnit(KhRetinue,i);
+        if (!KhServing(guard)) { KhReleaseGuard(guard); continue; }
+        if (restore) {
+            UnitSetPropertyFixed(guard,c_unitPropLifePercent,MinF(100.0,UnitGetPropertyFixed(guard,c_unitPropLifePercent,c_unitPropCurrent)+25.0));
+        }
+        if (KhSeconds%2==0 && UnitGetType(guard)=="AP_LurkerBurrowed" && KhWithdraw) {
+            UnitIssueOrder(guard,Order(AbilityCommand("AP_BurrowLurkerUp",0)),c_orderQueueReplace);
+        }
+        else if (KhSeconds%2==0 && !KhWithdraw && KhUp[2] && StringContains(UnitGetType(guard),"Lurker",c_stringAnywhere,c_stringNoCase)) {
+            APRG_TryAttackDeploymentPosture(guard,KhOwner,true);
+        }
+    }
+    if (restore) { KhReinforceGuard(home,1,false); }
+    if (heavy) {
+        KhEscort("AP_Lurker",1,home,1);
+        KhEscort("AP_Ultralisk",1,home,1);
+        KhHeavyNext=KhSeconds+KhPeriodForQueen(180);
+    }
+    if (!KhGuardDeployed) {
+        if (KhSeconds%12==0) {
+            UnitGroupIssueOrder(KhRetinue,OrderTargetingPoint(AbilityCommand("attack",0),home),c_orderQueueReplace);
+        }
+        if (KhSeconds<KhRespawn) { return; }
+        KhNiadra=KhHatch("AP_Niadra",1,home,true);
+        if (KhNiadra==null) { KhRespawn=KhSeconds+20; return; }
+        KhGuardDeployed=true;
+        KhReinforceGuard(home,4,false);
+        KhNiadraNext=KhSeconds+12;
+        return;
+    }
+    if (KhSeconds<KhNiadraNext) { return; }
+    if (!KhWithdraw && UnitGetPropertyFixed(KhNiadra,c_unitPropLifePercent,c_unitPropCurrent)<30.0) {
+        KhWithdraw=true;
+        UnitGroupIssueOrder(KhRetinue,OrderTargetingPoint(AbilityCommand("move",0),home),c_orderQueueReplace);
+    }
+    if (KhWithdraw) {
+        if (DistanceBetweenPoints(home,UnitGetPosition(KhNiadra))>12.0) {
+            if (KhSeconds%8==0) { UnitGroupIssueOrder(KhRetinue,OrderTargetingPoint(AbilityCommand("move",0),home),c_orderQueueReplace); }
+            return;
+        }
+        UnitSetPropertyFixed(KhNiadra,c_unitPropLifePercent,100.0);
+        if (KhUp[2]) { KhReinforceGuard(home,1,true); }
+        KhWithdraw=false;
+        KhNiadraNext=KhSeconds+45;
+        return;
+    }
+    if (KhSeconds%12!=0) { return; }
+    destination=home;
+    if (KhAdvanced(2)) {
+        target=APRG_NearestPathableEnemyStructure(KhNiadra,KhOwner);
+        if (target!=null) { destination=UnitGetPosition(target); }
+    }
+    UnitGroupIssueOrder(KhRetinue,OrderTargetingPoint(AbilityCommand("attack",0),destination),c_orderQueueReplace);
+}
+
+unit KhLeviathan() {
+    return UnitGroupUnit(UnitGroup("AP_HotSLeviathan",KhOwner,RegionEntireMap(),UnitFilterStr("-;Dead"),1),1);
+}
+
+// Keep the action and its independent escort timer together above the playfield.
+int KhLeviButton;
+int KhLeviTitle;
+int KhLeviValue;
+int KhEscortValue;
+int KhEscortProgress;
+int KhEscortStart;
+
+void KhPanelArt(int x,int y,int w,int h,string file,color tint) {
+    libNtve_gf_CreateDialogItemImage(KhLeviDialog,w,h,c_anchorTopLeft,x,y,StringToText(""),file,c_triggerImageTypeNormal,false,tint,c_triggerBlendModeNormal);
+    DialogControlSetPropertyAsBool(DialogControlLastCreated(),c_triggerControlPropertyAcceptMouseTarget,PlayerGroupSingle(KhOwner),false);
+}
+
+int KhPanelLabel(int x,int y,int w,text value) {
+    playergroup pg=PlayerGroupSingle(KhOwner);
+    int label=DialogControlCreate(KhLeviDialog,c_triggerControlTypeLabel);
+    DialogControlSetPosition(label,pg,c_anchorTopLeft,x,y);
+    DialogControlSetSize(label,pg,w,28);
+    DialogControlSetPropertyAsBool(label,c_triggerControlPropertyAcceptMouseTarget,pg,false);
+    DialogControlSetPropertyAsText(label,c_triggerControlPropertyText,pg,value);
+    return label;
+}
+
+text KhPanelClock(int seconds) {
+    string clock=IntToString(seconds/60)+":";
+    if (seconds%60<10) { clock+="0"; }
+    return StringToText(clock+IntToString(seconds%60));
+}
+
+void KhFleetPanel() {
+    playergroup pg=PlayerGroupSingle(KhOwner);
+    string frame="Assets\\Textures\\ui_commandcard_zergframe_normal.dds";
+    int left=MaxI(0,KhDue[7]-KhSeconds);
+    int span=MaxI(1,KhDue[7]-KhEscortStart);
+    int prop=c_triggerControlPropertyText;
+    int top=2;
+    if (lib15EF4C78_gf_AP_Player_isSoaEnabledForPlayer(KhOwner)) { top=218; }
+    if (KhLeviDialog==0) {
+        KhLeviDialog=DialogCreate(416,100,c_anchorTop,0,top,false);
+        DialogSetImageVisible(KhLeviDialog,true);
+        // Command card art has an opaque center. Draw the socket first, then the face.
+        KhPanelArt(23,22,56,56,frame,Color(100,100,100));
+        KhLeviButton=DialogControlCreate(KhLeviDialog,c_triggerControlTypeButton);
+        DialogControlSetSize(KhLeviButton,pg,56,56);
+        DialogControlSetPosition(KhLeviButton,pg,c_anchorTopLeft,23,22);
+        DialogControlSetPropertyAsBool(KhLeviButton,c_triggerControlPropertyBorderVisible,pg,false);
+        DialogControlSetPropertyAsInt(KhLeviButton,c_triggerControlPropertyImageType,pg,c_triggerImageTypeNormal);
+        DialogControlSetPropertyAsString(KhLeviButton,c_triggerControlPropertyImage,pg,frame);
+        DialogControlSetPropertyAsString(KhLeviButton,c_triggerControlPropertyHoverImage,pg,"Assets\\Textures\\ui_commandcard_zergframe_highlighted.dds");
+        DialogControlSetPropertyAsText(KhLeviButton,c_triggerControlPropertyTooltip,pg,StringExternal("Slay/Kh/Help"));
+        TriggerAddEventDialogControl(TriggerCreate("KhHatchLeviathan"),KhOwner,KhLeviButton,c_triggerControlEventTypeClick);
+        KhPanelArt(29,28,44,44,"Assets\\Textures\\btn-unit-zerg-leviathan.dds",Color(100,100,100));
+        libNtve_gf_SetDialogItemRenderPriority(DialogControlLastCreated(),513,pg);
+        KhLeviTitle=KhPanelLabel(86,25,139,StringExternal("Slay/Kh/Leviathan"));
+        KhLeviValue=KhPanelLabel(86,50,139,StringExternal("Slay/Kh/LeviPrice"));
+        KhPanelArt(222,22,56,56,frame,Color(100,100,100));
+        KhPanelArt(228,28,44,44,"Assets\\Textures\\btn-unit-zerg-primalguardian.dds",Color(100,100,100));
+        KhPanelLabel(286,23,108,StringExternal("Slay/Kh/Escort"));
+        KhEscortValue=KhPanelLabel(286,43,108,StringToText(""));
+        KhEscortProgress=DialogControlCreate(KhLeviDialog,c_triggerControlTypeProgressBar);
+        DialogControlSetSize(KhEscortProgress,pg,102,12);
+        DialogControlSetPosition(KhEscortProgress,pg,c_anchorTopLeft,284,64);
+        DialogControlSetPropertyAsBool(KhEscortProgress,c_triggerControlPropertyAcceptMouseTarget,pg,false);
+        libNtve_gf_SetDialogItemMaximumValue(KhEscortProgress,100.0,pg);
+        libNtve_gf_SetDialogItemColor(KhEscortProgress,Color(71,92,40),pg);
+    }
+    DialogSetPosition(KhLeviDialog,c_anchorTop,0,top);
+    DialogSetVisible(KhLeviDialog,pg,true);
+    DialogControlSetVisible(KhLeviButton,pg,KhLevi==null && KhRebirth==0);
+    if (KhLevi!=null) {
+        DialogControlSetPropertyAsText(KhLeviTitle,prop,pg,StringExternal("Slay/Kh/LeviActive"));
+        DialogControlSetPropertyAsText(KhLeviValue,prop,pg,IntToText(FixedToInt(KtValue(KhLevi,c_unitPropLife)))+StringToText(" / ")+IntToText(FixedToInt(KtValue(KhLevi,c_unitPropLifeMax))));
+    }
+    else if (KhRebirth>0) {
+        DialogControlSetPropertyAsText(KhLeviTitle,prop,pg,StringExternal("Slay/Kh/LeviRebirth"));
+        DialogControlSetPropertyAsText(KhLeviValue,prop,pg,KhPanelClock(MaxI(0,KhRebirth-KhSeconds)));
+    }
+    else {
+        DialogControlSetPropertyAsText(KhLeviTitle,prop,pg,StringExternal("Slay/Kh/Leviathan"));
+        DialogControlSetPropertyAsText(KhLeviValue,prop,pg,StringExternal("Slay/Kh/LeviPrice"));
+    }
+    if (KhTicket[7]!=0) {
+        left=0;
+        DialogControlSetPropertyAsText(KhEscortValue,prop,pg,StringExternal("Slay/Kh/EscortWait"));
+    }
+    else { DialogControlSetPropertyAsText(KhEscortValue,prop,pg,KhPanelClock(left)); }
+    libNtve_gf_SetDialogItemCurrentValue(KhEscortProgress,IntToFixed(MaxI(0,100-100*left/span)),pg);
+}
+
+bool KhHatchLeviathan(bool test,bool run) {
+    if (!run || EventPlayer()!=KhOwner || !KhQueen[3] || KhHome==null || !UnitIsAlive(KhHome) ||
+        SpireNightPaused || GameIsMissionTimePaused() || KhLeviathan()!=null || KhRebirth>0) { return false; }
+    if (PlayerGetPropertyInt(KhOwner,c_playerPropMinerals)<400 || PlayerGetPropertyInt(KhOwner,c_playerPropVespene)<250) {
+        UIDisplayMessage(PlayerGroupSingle(KhOwner),c_messageAreaError,StringExternal("Slay/Kh/Cost"));
+        return false;
+    }
+    KhLevi=UnitGroupUnit(UnitCreate(1,"AP_HotSLeviathan",0,KhOwner,UnitGetPosition(KhHome),270.0),1);
+    if (KhLevi==null) { return false; }
+    PlayerModifyPropertyInt(KhOwner,c_playerPropMinerals,c_playerPropOperAdd,-400);
+    PlayerModifyPropertyInt(KhOwner,c_playerPropVespene,c_playerPropOperAdd,-250);
+    UnitBehaviorRemove(KhLevi,"AP_KerriganLeviathanTimedLife",c_unitBehaviorCountAll);
+    // Its own birth model, roar and tentacles must remain visible throughout emergence.
+    KhFleetPanel();
+    return true;
+}
+
+void KhLeviathanPulse(point home) {
+    int i;
+    unitgroup enemies;
+    unit victim;
+    point at;
+    if (!KhServing(KhLevi)) { KhLevi=KhLeviathan(); }
+    KtLeviathan(KhLevi);
+    if (KhLevi!=null) { KhRebirth=0; }
+    if (KhLevi==null && KhRebirth>0 && KhSeconds>=KhRebirth) {
+        KhLevi=UnitGroupUnit(UnitCreate(1,"AP_HotSLeviathan",0,KhOwner,home,270.0),1);
+        if (KhLevi!=null) { KhRebirth=0; }
+        else { KhRebirth+=10; }
+    }
+    if (!KhQueen[3]) { return; }
+    at=home;
+    if (KhLevi!=null) {
+        if (KhAdvanced(3)) { KhBenefit(KhLevi,"KhLeviathan",1); }
+        else { KhBenefit(KhLevi,"KhLeviathanBase",1); }
+        if (RegionContainsPoint(RegionPlayableMap(),UnitGetPosition(KhLevi))) { at=UnitGetPosition(KhLevi); }
+    }
+    // The escort belongs to the council, including while the flagship is rebuilding.
+    if (KhWaveReady(7,90,3,2)) {
+        KhEscortStart=KhSeconds;
+        if (KhAdvanced(3) && KhLevi!=null) { KhHatch("AP_GuardianSCBW",2,at,false); }
+        else { KhHatch("AP_GuardianSCBW",1,at,false); }
+        if (KhAdvanced(3) || KhLevi!=null) { KhHatch("AP_DevourerSCBW",1,at,false); }
+        KhCharge();
+    }
+    KhFleetPanel();
+    if (KhLevi==null) { return; }
+    if (KhUp[3] && KhInterval(8,30)) {
+        enemies=UnitGroupAlliance(KhOwner,c_unitAllianceEnemy,RegionCircle(at,12.0),UnitFilterStr("-;Dead,Hidden,Invulnerable,Structure,Heroic,Missile"),8);
+        for (i=UnitGroupCount(enemies,c_unitCountAlive);i>0;i-=1) {
+            victim=UnitGroupUnit(enemies,i);
+            if (!APRG_IsSlayDamageProtected(victim)) {
+                UnitBehaviorAdd(victim,"KhStasis",KhLevi,1);
+                APRG_DealDirectDamage(victim,60.0);
+                if (i<=3) { KhHatch("AP_Broodling",2,UnitGetPosition(victim),false); }
+            }
+        }
+    }
+}
+
+void KhRollWill() {
+    // Keep one army-wide will even when the fixed choice is a specialist will.
+    if (KhUp[5] && (KhWill==1 || KhWill==2)) { KhWillA=KhWill; }
+    else if (KhWillA==0) { KhWillA=RandomInt(1,2); }
+    else { KhWillA=3-KhWillA; }
+    KhNotice("Will"+IntToString(KhWillA));
+    if (KhAdvanced(5)) {
+        if (KhUp[5] && KhWill>=3 && KhWill<=6) { KhWillB=KhWill; }
+        else if (KhWillB==0) { KhWillB=RandomInt(3,6); }
+        else { KhWillB=3+(KhWillB-3+RandomInt(1,3))%4; }
+        KhNotice("Will"+IntToString(KhWillB));
+    }
+}
+
+point KhTunnelSite(point center,fixed inner,fixed outer) {
+    int i;
+    point at;
+    for (i=0;i<12;i+=1) {
+        at=PointWithOffsetPolar(center,RandomFixed(inner,outer),libNtve_gf_RandomAngle());
+        if (RegionContainsPoint(RegionPlayableMap(),at) && PointPathingPassable(at) && VisIsVisibleForPlayer(KhOwner,at) &&
+            !APRG_PointNearMineralField(at,5.0) && !APRG_PointNearRakShirDuel(at,24.0)) { return at; }
+    }
+    return null;
+}
+
+void KhTunnel(point home) {
+    int before;
+    point at;
+    bool drop=true;
+    unit objective;
+    if (KhNydusClose>0 && KhSeconds>=KhNydusClose) {
+        if (KhServing(KhWorm)) { libNtve_gf_SendActorMessageToUnit(KhWorm,"AnimBracketStop KhUnload"); }
+        KhNydusClose=0;
+    }
+    if (KhWorm!=null && KhSeconds>=KhNydusExit) {
+        if (KhServing(KhWorm)) { UnitRemove(KhWorm); }
+        KhWorm=null;
+    }
+    if (KhNydusCount==0 && KhInterval(9,120)) {
+        // Book the brood first. A failed emergence or a dead worm only changes its origin.
+        KhNydusCount=KhSeconds+4;
+        objective=APRG_NearestEligibleEnemyStructure(home,KhOwner);
+        at=null;
+        if (objective!=null) { at=KhTunnelSite(UnitGetPosition(objective),10.0,22.0); }
+        if (at==null && KhServing(KhHero)) { at=KhTunnelSite(UnitGetPosition(KhHero),4.0,8.0); }
+        if (at==null) { at=KhTunnelSite(home,5.0,9.0); }
+        if (at==null) { return; }
+        KhWorm=UnitGroupUnit(UnitCreate(1,"AP_NydusWorm",0,KhOwner,at,270.0),1);
+        if (KhWorm==null) { return; }
+        KhNydusExit=KhSeconds+75;
+        UnitAbilityEnable(KhWorm,"AP_SalvageNydus",false);
+        UnitBehaviorAdd(KhWorm,"KhBrood",KhWorm,1);
+        if (KhAdvanced(6)) { KhBenefit(KhWorm,"KhTunnel",1); }
+        if (KhUp[6]) { libNtve_gf_SendActorMessageToUnit(KhWorm,"SetScale 1.35,1.35,1.35"); }
+        libNtve_gf_PlayAnimation(libNtve_gf_MainActorofUnit(KhWorm), c_animNameDefault, "Birth 02", 0, c_animTimeDefault);
+    }
+    if (KhNydusCount>0 && KhNydusCount<=KhSeconds) {
+        if (!KhCanMuster(9,14,6)) { return; }
+        at=home;
+        if (KhServing(KhWorm) && RegionContainsPoint(RegionPlayableMap(),UnitGetPosition(KhWorm))) {
+            at=UnitGetPosition(KhWorm);
+            drop=false;
+        }
+        before=UnitGroupCount(KhTroops,c_unitCountAlive);
+        if (KhUp[6]) { KhHatchGroup("AP_Ultralisk",1,at,false,drop,true); }
+        if (KhAdvanced(6)) {
+            KhHatchGroup("AP_Queen",1,at,false,drop,true);
+            KhHatchGroup("AP_Hydralisk",2,at,false,drop,true);
+        }
+        if (KhUp[6]) { KhHatchGroup("AP_Roach",4,at,false,drop,true); }
+        else { KhHatchGroup("AP_Roach",2,at,false,drop,true); }
+        KhHatchGroup("AP_Zergling",6,at,false,drop,true);
+        if (UnitGroupCount(KhTroops,c_unitCountAlive)==before) { KhNydusCount=KhSeconds+1; return; }
+        if (!drop) {
+            // The worm delivers this formation. Only the home fallback needs drop pods.
+            libNtve_gf_SendActorMessageToUnit(KhWorm,"AnimBracketStart KhUnload Work,Start Work Work,End");
+            KhNydusClose=KhSeconds+1;
+            UnitCreateEffectPoint(KhWorm,"KtEmerge",at);
+            SoundPlayOnUnit(SoundLink("NydusWorm_Unload",-1),PlayerGroupAll(),KhWorm,0.0,100.0,0.0);
+        }
+        KhNydusCount=0;
+        KhDue[9]=KhSeconds+KhPeriodForQueen(120)-4;
+        KhCharge();
+    }
+}
+
+void KhSpawnLarva(int amount) {
+    amount=MinI(amount,18-APRG_CountNearbyLarva(KhHome,KhOwner,9.0));
+    if (amount<=0) { return; }
+    if (UnitHasBehavior(KhHome,"AP_SpawnLarva")) { UnitBehaviorSpawn(KhHome,"AP_SpawnLarva",amount); }
+    else if (UnitHasBehavior(KhHome,"SpawnLarva")) { UnitBehaviorSpawn(KhHome,"SpawnLarva",amount); }
+    else { UnitCreate(amount,"AP_Larva",0,KhOwner,UnitGetPosition(KhHome),270.0); }
+}
+
+void KhSwarmPulse(point home) {
+    unit building;
+    int infected=2*MinI(6,KhWorld[3]+KhInfected);
+    int bonus=0;
+    int delay=90;
+    if (KhQueen[1]) {
+        if (KhWaveReady(1,40,4,1)) {
+            building=KhBuilding("AP_BanelingNest");
+            if (building!=null) { KhHatch("AP_Baneling",4,UnitGetPosition(building),false); }
+            else { KhHatch("AP_Baneling",2,home,false); }
+        }
+        if (KhWaveReady(2,60,3,1)) {
+            building=KhBuilding("AP_Spire");
+            if (building==null) { building=KhBuilding("AP_GreaterSpire"); }
+            if (building!=null) { KhHatch("AP_Scourge",3,UnitGetPosition(building),false); }
+        }
+        if (KhAdvanced(1) && KhWaveReady(3,90,1,1)) {
+            building=KhBuilding("AP_EvolutionChamber");
+            if (building!=null) { KhHatch("AP_InfestedAbomination",1,UnitGetPosition(building),false); }
+        }
+        if (KhUp[1] && KhWaveReady(4,180,24,7)) {
+            KhHatch("AP_InfestedAbomination",2,home,false);
+            KhHatch("AP_Scourge",4,home,false);
+            KhHatch("AP_Baneling",6,home,false);
+            KhHatch("AP_Zergling",12,home,false);
+            KhCharge();
+        }
+    }
+    if (KhQueen[2]) { KhDefense(home); }
+    if (KhQueen[3] || KhRelic[5]>0 || KhRank[34]>0) { KhLeviathanPulse(home); }
+    if (KhQueen[4]) {
+        if (KhWaveReady(5,75,5,3)) {
+            KhAirWave+=1;
+            KhHatch("AP_Mutalisk",3,home,false);
+            if (KhAdvanced(4) && KhAirWave%2==0) { KhHatch("AP_Corruptor",1,home,false); }
+            if (KhAdvanced(4) && KhAirWave%3==0) { KhHatch("AP_BroodLord",1,home,false); }
+        }
+        if (KhUp[4] && KhWaveReady(6,240,8,4)) {
+            KhHatch("AP_BroodLord",1,home,false);
+            KhHatch("AP_DevourerSCBW",1,home,false);
+            KhHatch("AP_Corruptor",2,home,false);
+            KhHatch("AP_Mutalisk",4,home,false);
+            KhCharge();
+        }
+    }
+    if (KhQueen[5]) {
+        if (KhSeconds%150==1) { KhRollWill(); }
+        if ((KhWillA==5 || KhWillB==5) && KhSeconds%30==0) { KhSpawnLarva(1); }
+    }
+    if (KhQueen[6]) { KhTunnel(home); }
+    if (KhQueen[7]) {
+        if (KhAdvanced(7)) { bonus=50; }
+        if (KhUp[7]) { delay=75; }
+        if (KhInterval(10,delay)) {
+            PlayerModifyPropertyInt(KhOwner,c_playerPropMinerals,c_playerPropOperAdd,125+bonus);
+            PlayerModifyPropertyInt(KhOwner,c_playerPropVespene,c_playerPropOperAdd,60+bonus/2);
+            KhSpawnLarva(3);
+        }
+    }
+    if (KhQueen[8] && KhWaveReady(13,120,7,2)) {
+        if (KhUp[8]) { KhHatch("AP_SIInfestedMarine",7,home,false); }
+        else { KhHatch("AP_SIInfestedMarine",3,home,false); }
+    }
+    if (infected>0 && KhWaveReady(11,120,infected,0)) { KhHatchGroup("AP_SIInfestedMarine",infected,home,false,true,false); }
+}
+
+void KhWarning(point at, fixed seconds) {
+    PingCreate(PlayerGroupSingle(KhOwner),"PingWarning",at,ColorWithAlpha(100.0,0.0,0.0,0.0),seconds);
+    PingSetScale(PingLastCreated(),1.6);
+}
+
+int KhPeriod(int duration) {
+    if (KhRelic[8]>0) { return duration*4/5; }
+    return duration;
+}
+
+unit KhImperial(string link,int n,int owner,point at,point goal,bool royal) {
+    unitgroup squad;
+    unit u;
+    int i;
+    int level;
+    string vet;
+    if (owner<=0 || owner==KhOwner || at==null || !CatalogEntryIsValid(c_gameCatalogUnit,link)) { return null; }
+    n=MinI(n,40-UnitGroupCount(KhInvaders,c_unitCountAlive));
+    if (n<=0) { return null; }
+    squad=UnitCreate(n,link,0,owner,at,270.0);
+    UnitGroupAddUnitGroup(KhInvaders,squad);
+    APRG_RegisterMutationEnemyGroup(squad);
+    if (goal!=null) {
+        if (at==KhLanding) { UnitGroupAddUnitGroup(KhHuntingForce,squad); }
+        else { UnitGroupAddUnitGroup(KhLandingForce,squad); }
+    }
+    for (i=UnitGroupCount(squad,c_unitCountAlive);i>0;i-=1) {
+        u=UnitGroupUnit(squad,i);
+        KhTrack(u,true);
+        AISetUnitScriptControlled(u,true);
+        if (royal) {
+            vet="AP_MengskVeterancy"+StringSub(link,4,StringLength(link));
+            level=RandomInt(2,3);
+            if (KhPower>=75) { level+=1; }
+            if (KhPower>=100) { level=4; }
+            if (UnitHasBehavior(u,vet)) {
+                UnitXPSetCurrentLevel(u,vet,MinI(UnitXPGetNumLevels(u,vet),level));
+                UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+            }
+            UnitGroupAdd(KhGuards,u);
+        }
+        if (!UnitTestPlane(u,c_planeAir)) { APRG_BeginSummonArrival(u,i==1); }
+        if (goal!=null) { APRG_OrderAttackMove(u,goal); }
+    }
+    return UnitGroupUnit(squad,1);
+}
+
+void KhExpedition(point home,bool revenge) {
+    point at=APRG_FindRaidOriginGroundPoint(KhOwner);
+    int owner;
+    unit chief;
+    string type="AP_MarauderMengsk";
+    if (at==null || UnitGroupCount(KhInvaders,c_unitCountAlive)>26) { return; }
+    owner=APRG_FindHostileOwnerNearPoint(KhOwner,at);
+    if (owner<=0) { return; }
+    KhWave+=1;
+    if (revenge) { KhNotice("Retaliate"); }
+    else { KhNotice("March"); }
+    KhWarning(at,6.0);
+    KhImperial("AP_Marine",6,owner,at,home,false);
+    KhImperial("AP_Marauder",2,owner,at,home,false);
+    KhImperial("AP_Medic",1,owner,at,home,false);
+    if (KhPower>=20) {
+        KhImperial("AP_Hellion",2,owner,at,home,false);
+        if (KhWave%2==0) { KhImperial("AP_VikingFighter",2,owner,at,home,false); }
+        else { KhImperial("AP_SiegeTank",1,owner,at,home,false); }
+    }
+    if (KhPower>=50) {
+        if (KhWave%5==1) { type="AP_ThorMengsk"; }
+        if (KhWave%5==2) { type="AP_BattlecruiserMengsk"; }
+        if (KhWave%5==3) { type="AP_GhostMengsk"; }
+        if (KhWave%5==4) { type="AP_MarineMengsk"; }
+        chief=KhImperial(type,1,owner,at,home,true);
+        if (chief!=null && KhPower>=100) { UnitGroupAdd(KhOfficers,chief); KhBenefit(chief,"KhCaptain",1); }
+        if (KhWave%5==1) { KhImperial("AP_Thor",1,owner,at,home,false); }
+        if (KhWave%5==2) { KhImperial("AP_Battlecruiser",1,owner,at,home,false); }
+        if (KhWave%5==3) { KhImperial("AP_Banshee",2,owner,at,home,false); }
+        if (KhWave%5==4) { KhImperial("AP_Marauder",3,owner,at,home,false); }
+        if (KhWave%5==0) { KhImperial("AP_Firebat",4,owner,at,home,false); }
+    }
+    if (KhPower>=75) { KhImperial("AP_MarineMengsk",1,owner,at,home,true); }
+    KhDock=at;
+    KhTransport=KhImperial("AP_Medivac",1,owner,at,null,false);
+    KhUnload=KhSeconds+10;
+}
+
+bool KhFieldSafe(point at) {
+    return at!=null && RegionContainsPoint(RegionPlayableMap(),at) && PointPathingPassable(at) &&
+        APRG_MutatorHazardPointAllowed(at,2.0) && APRG_LabRatEnemySpawnAllowed(at,KhOwner) &&
+        APRG_RendezvousGroundAllowed(at,KhOwner) && !APRG_PointNearRakShirDuel(at,24.0) &&
+        !APRG_PointNearMineralField(at,5.0) &&
+        UnitGroupCount(UnitGroup(null,c_playerAny,RegionCircle(at,4.0),UnitFilterStr("Structure;Dead,Hidden"),1),c_unitCountAlive)==0;
+}
+
+void KhMark() {
+    int i;
+    point at;
+    if (KhHero==null || !UnitIsAlive(KhHero) || UnitTestState(KhHero,c_unitStateInvulnerable)) { return; }
+    for (i=0;i<14;i+=1) {
+        at=PointWithOffsetPolar(UnitGetPosition(KhHero),RandomFixed(5.0,7.0),libNtve_gf_RandomAngle());
+        if (KhFieldSafe(at) && PointPathingIsConnected(at,UnitGetPosition(KhHero))) {
+            KhLanding=at;
+            KhLandTime=KhSeconds+8;
+            KhWarning(at,8.0);
+            KhNotice("Mark");
+            return;
+        }
+    }
+}
+
+void KhTarget() {
+    int i;
+    int owner;
+    point at;
+    unit candidate;
+    unitgroup field=UnitGroup(null,KhOwner,RegionPlayableMap(),UnitFilterStr("-;Dead,Invulnerable,Hidden,Missile,Structure,Worker,Heroic"),0);
+    int count=UnitGroupCount(field,c_unitCountAlive);
+    if (count==0) { return; }
+    for (i=0;i<16;i+=1) {
+        candidate=UnitGroupUnit(field,RandomInt(1,count));
+        if (APRG_IsSlayDamageProtected(candidate)) { continue; }
+        KhAim=UnitGetPosition(candidate);
+        if (!APRG_MutatorHazardPointAllowed(KhAim,12.0) || APRG_PointNearRakShirDuel(KhAim,24.0)) { continue; }
+        at=PointWithOffsetPolar(KhAim,RandomFixed(7.0,10.0),libNtve_gf_RandomAngle());
+        if (!KhFieldSafe(at)) { continue; }
+        owner=APRG_FindHostileOwnerNearPoint(KhOwner,at);
+        if (owner<=0) { return; }
+        if (KhPower>=75) { KhSniper=KhImperial("AP_GhostMengsk",1,owner,at,null,true); }
+        else { KhSniper=KhImperial("AP_Ghost",1,owner,at,null,false); }
+        if (KhSniper==null) { return; }
+        KhImpact=KhSeconds+18;
+        KhIndicator=libNtve_gf_CreateModelAtPoint("GhostNukeIndicator",KhAim);
+        KhWarning(KhAim,18.0);
+        KhWarning(at,8.0);
+        KhNotice("Ghost");
+        return;
+    }
+}
+
+void KhDeployImperials(unitgroup landingGroup,point goal) {
+    int i;
+    unit u;
+    for (i=UnitGroupCount(landingGroup,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnit(landingGroup,i);
+        if (u!=null && UnitIsAlive(u) && UnitFilterMatch(u,KhOwner,UnitFilterStr("Enemy;-"))) {
+            if (UnitHasBehavior(u,"SpireTerranArrival")) { continue; }
+            APRG_OrderAttackMove(u,goal);
+            UnitGroupAdd(g_aprgHostileRaiders,u);
+        }
+        UnitGroupRemove(landingGroup,u);
+    }
+}
+
+void KhSiegePulse(point home) {
+    point at;
+    point aim;
+    int owner;
+    int duration=300;
+    KhDeployImperials(KhLandingForce,home);
+    if (KhHero!=null && UnitIsAlive(KhHero)) { KhDeployImperials(KhHuntingForce,UnitGetPosition(KhHero)); }
+    else { KhDeployImperials(KhHuntingForce,home); }
+    if (KhPower>=20) { duration=240; }
+    if (KhPower>=50) { duration=210; }
+    if (KhPower>=75) { duration=180; }
+    if (KhPower>=100) { duration=150; }
+    if (KhUnload>0 && KhSeconds>=KhUnload) {
+        if (KhTransport!=null && UnitIsAlive(KhTransport)) {
+            owner=UnitGetOwner(KhTransport);
+            if (UnitFilterMatch(KhTransport,KhOwner,UnitFilterStr("Enemy;-"))) {
+                KhImperial("AP_Marine",3,owner,KhDock,home,false);
+                APRG_OrderAttackMove(KhTransport,home);
+                UnitGroupAdd(g_aprgHostileRaiders,KhTransport);
+            }
+        }
+        KhUnload=0;
+    }
+    if (KhRevenge && !KhRevengeDone && KhSeconds>=120) {
+        KhRevengeDone=true;
+        KhExpedition(home,true);
+        KhNextThreat=KhSeconds+60;
+        KhMarch=MaxI(KhMarch,KhNextThreat);
+    }
+    if (KhSeconds>=KhMarch && KhSeconds>=KhNextThreat) {
+        KhNextThreat=KhSeconds+45;
+        KhMarch=KhSeconds+KhPeriod(duration);
+        KhExpedition(home,false);
+    }
+    if (KhPower>=75 && KhSeconds>=KhHunt && KhSeconds>=KhNextThreat) {
+        KhHunt=KhSeconds+300;
+        if (KhPower>=100) { KhHunt=KhSeconds+240; }
+        KhMark();
+        if (KhLanding!=null) { KhNextThreat=KhLandTime+45; }
+    }
+    if (KhLanding!=null && KhSeconds>=KhLandTime) {
+        if (KhFieldSafe(KhLanding) && KhHero!=null && UnitIsAlive(KhHero)) {
+            owner=APRG_FindHostileOwnerNearPoint(KhOwner,KhLanding);
+            aim=UnitGetPosition(KhHero);
+            KhImperial("AP_MarauderMengsk",1,owner,KhLanding,aim,true);
+            KhImperial("AP_MarineMengsk",2,owner,KhLanding,aim,true);
+        }
+        KhLanding=null;
+    }
+    if (KhPower>=20 && KhSeconds>=KhNuke && KhImpact==0 && KhSeconds>=KhNextThreat) {
+        KhNuke=KhSeconds+360;
+        if (KhPower>=50) { KhNuke=KhSeconds+270; }
+        KhTarget();
+        if (KhImpact>0) { KhNextThreat=KhImpact+45; }
+    }
+    if (KhImpact>0 && (KhSeconds>=KhImpact || KhSniper==null || !UnitIsAlive(KhSniper) || !UnitFilterMatch(KhSniper,KhOwner,UnitFilterStr("Enemy;-")))) {
+        if (KhSniper!=null && UnitIsAlive(KhSniper) && UnitFilterMatch(KhSniper,KhOwner,UnitFilterStr("Enemy;-")) && APRG_MutatorHazardPointAllowed(KhAim,12.0)) {
+            APRG_CreateObjectiveSafeSlayEffect(UnitGetOwner(KhSniper),"NukeDamage",KhAim,12.0);
+            UnitGroupAdd(g_aprgHostileRaiders,KhSniper);
+            APRG_OrderAttackMove(KhSniper,home);
+        } else { KhNotice("Abort"); }
+        if (KhIndicator!=null) { ActorSend(KhIndicator,"Destroy"); KhIndicator=null; }
+        KhImpact=0;
+    }
+    if (KhPower>=100 && KhSeconds>=KhFleet && KhSeconds>=KhNextThreat) {
+        KhFleet=KhSeconds+600;
+        at=APRG_FindInvasionFleetDropPoint(KhOwner);
+        if (at!=null) {
+            owner=APRG_FindHostileOwnerNearPoint(KhOwner,at);
+            if (KhImperial("AP_BattlecruiserMengsk",1,owner,at,home,true)!=null) {
+                KhImperial("AP_Battlecruiser",2,owner,at,home,false);
+                KhImperial("AP_VikingFighter",4,owner,at,home,false);
+                KhNextThreat=KhSeconds+45;
+                KhNotice("Fleet");
+                KhWarning(at,8.0);
+            }
+        }
+    }
+}
+
+bool KhDeath(bool test,bool run) {
+    unit u=EventUnit();
+    unit striker;
+    unit target;
+    unitgroup near;
+    string k;
+    int i;
+    int chance=25;
+    if (!run || u==null) { return false; }
+    if (UnitGetOwner(u)!=KhOwner && ((!KhQueen[8] || KhParasites<=0) && !UnitGroupHasUnit(KhGuards,u))) { return true; }
+    if (!APRG_GameplayDeathAllowed(u)) { return false; }
+    k=UnitGetType(u);
+    if (UnitGetOwner(u)==KhOwner) {
+        if ((u==KhHero || u==g_aprgShopKerrigan) && APRG_IsNativeKerriganType(k) &&
+            !APRG_IsEpilogueStoryUnit(u) && !UnitFilterMatch(u,KhOwner,UnitFilterStr("Hallucination;-")) &&
+            !DataTableGetBool(true,"APRG_KerriganSupport_"+IntToString(UnitGetTag(u)))) { KhDied=true; KhSaveReport(); }
+        if (KhRelic[5]>0 && k=="AP_HotSLeviathan") { KhRebirth=KhSeconds+180; }
+        if (SpireNightPaused || !KhGene[2] || KhAcidBudget<=0 || UnitTestPlane(u,c_planeAir) ||
+            UnitTypeTestAttribute(k,c_unitAttributeStructure) || !KhZerg(k)) { return true; }
+        KhAcidBudget-=1;
+        near=UnitGroupAlliance(KhOwner,c_unitAllianceEnemy,RegionCircle(UnitGetPosition(u),2.0),UnitFilterStr("-;Dead,Hidden,Invulnerable,Missile,Structure"),12);
+        for (i=UnitGroupCount(near,c_unitCountAlive);i>0;i-=1) {
+            target=UnitGroupUnit(near,i);
+            if (!APRG_IsRakShirObjectiveUnit(target)) { APRG_DealDirectDamage(target,20.0); }
+        }
+        return true;
+    }
+    if (SpireNightPaused) { return true; }
+    striker=EventUnitDamageSourceUnit();
+    if (striker==null || UnitGetOwner(striker)!=KhOwner) { return true; }
+    if (UnitGroupHasUnit(KhGuards,u)) {
+        KhGuardKills+=1;
+        if (UnitGroupHasUnit(KhOfficers,u)) { KhCaptainKills+=1; KhMarch+=30; KhNotice("Hero"); }
+        KhSaveReport();
+    }
+    if (KhQueen[8] && KhParasites>0 && UnitFilterMatch(u,KhOwner,UnitFilterStr("Enemy;-")) && !UnitTypeTestAttribute(k,c_unitAttributeHeroic) && !UnitTypeTestAttribute(k,c_unitAttributeStructure) &&
+        !APRG_IsWorkerTypeForDeath(k) && !StringContains(k,"Broodling",c_stringAnywhere,c_stringNoCase)) {
+        if (KhAdvanced(8)) { chance=35; }
+        if (RandomInt(1,100)<=chance) { KhParasites-=1; KhHatch("AP_Broodling",1,UnitGetPosition(u),false); }
+    }
+    return true;
+}
+
+bool KhCampaignPulse(bool test,bool run) {
+    point home;
+    if (!run || SpireNightPaused || GameIsMissionTimePaused() || !APRG_PlayerMacroBaseReady(KhOwner)) {
+        if (KhLeviDialog!=0) { DialogSetVisible(KhLeviDialog,PlayerGroupSingle(KhOwner),false); }
+        return true;
+    }
+    if (KhHome==null || !UnitIsAlive(KhHome) || UnitGetOwner(KhHome)!=KhOwner || KhSeconds%15==0) {
+        KhHome=APRG_FindPlayerHomeStructure(KhOwner);
+        if (KhHome==null) {
+            if (KhLeviDialog!=0) { DialogSetVisible(KhLeviDialog,PlayerGroupSingle(KhOwner),false); }
+            return true;
+        }
+    }
+    KhSeconds+=1;
+    KhAcidBudget=24;
+    KhParasites=3;
+    home=UnitGetPosition(KhHome);
+    if (KhSeconds==1 && KhWorld[2]>0) { UnitCreate(2*MinI(3,KhWorld[2]),"AP_Drone",0,KhOwner,home,270.0); }
+    KhSweep();
+    KhDispatch();
+    KhSwarmPulse(home);
+    if (KhWatchArmy) { KhRefreshArmy(); }
+    KhSiegePulse(home);
+    return true;
+}
+
+void KhSwarmInit(int p,unit hero) {
+    if (KhOwner!=0 || p<=0) { return; }
+    KhOwner=p;
+    KhWatchArmy=KhNeedsArmyRefresh();
+    KhTroops=UnitGroupEmpty();
+    KhBroodlings=UnitGroupEmpty();
+    KhRetinue=UnitGroupEmpty();
+    KhPendingTroops=UnitGroupEmpty();
+    KhInvaders=UnitGroupEmpty();
+    KhHuntingForce=UnitGroupEmpty();
+    KhLandingForce=UnitGroupEmpty();
+    KhOfficers=UnitGroupEmpty();
+    KhGuards=UnitGroupEmpty();
+    // Stagger opening arrivals. The infection from occupied worlds keeps its own clock.
+    KhDue[1]=30;
+    KhDue[5]=50;
+    KhDue[7]=55;
+    KhDue[9]=60;
+    KhDue[10]=45;
+    KhDue[13]=40;
+    KhMarch=240;
+    KhNuke=360;
+    KhHunt=300;
+    KhFleet=600;
+    if (KhPower>=50) { KhMarch=210; KhNuke=270; }
+    if (KhPower>=75) { KhMarch=180; }
+    if (KhPower>=100) { KhMarch=150; KhHunt=240; }
+    KhMarch=KhPeriod(KhMarch);
+    if (KhMercy) { KhMarch+=120; KhNuke+=120; KhHunt+=120; }
+    TriggerAddEventUnitDied(TriggerCreate("KhDeath"),null);
+    if (KhWatchArmy || KhGene[4]) { TriggerAddEventUnitTrainProgress(TriggerCreate("KhTrainedEvent"),null,c_unitProgressStageComplete); }
+    if (KhQueen[6]) { TriggerAddEventUnitConstructProgress(TriggerCreate("KhNetworkEvent"),null,c_unitProgressStageStart); }
+    TriggerAddEventTimePeriodic(TriggerCreate("KhCampaignPulse"),1.0,c_timeGame);
+}

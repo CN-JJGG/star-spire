@@ -329,6 +329,26 @@ def encounter(ctx,mid,preview=False):
  records[key]=record;s._persist_state(ctx)
  return record
 
+def event_upkeep(s,ctx,mid,record):
+ """Quote only the floor fee, separately from this encounter's own costs."""
+ if record.get('developer') or (s.node(ctx,mid) or {}).get('bonus_signal'):return 0
+ from slay_adventure_shop import mercenary_upkeep
+ if not s.endless_mode(ctx):
+  if not s.enabled(ctx) or not s.state_ready(ctx):return 0
+  economy=s.state(ctx).get('rooms',{}).get('expedition',{}).get('shop_economy',{})
+  if str(mid) in economy.get('service_receipts',()):return 0
+ return mercenary_upkeep(s,ctx)
+
+def upkeep_text(option,estimate=0):
+ if option.get('keep_open'):return ''
+ resolved=option.get('resolved')
+ amount=option.get('paid_upkeep',0) if resolved else estimate
+ if not amount:return ''
+ from slay_adventure_shop import MERCENARY_UPKEEP_PER_TYPE as rate
+ count=amount//rate
+ label=lang('Floor upkeep paid','过层已扣佣兵维护费') if resolved else lang('Estimated floor upkeep','过层预计扣除佣兵维护费')
+ return label+lang(f' {amount} credits ({count} mercenary types × {rate})',f' {amount} 军费（{count} 种 × {rate}）')
+
 def effect(option):
  from slay_zhcn import tr
  from worlds.sc2 import slay_the_starcraft as s
@@ -398,14 +418,16 @@ def effect(option):
    dur=entry.get('duration',1)
    parts.append(desc+(lang(f" ({dur} battles)",f"（持续{dur}场战斗）") if entry.get('lifetime')!='permanent' and entry.get('duration') else ''))
  if option.get('slots'):parts.append(lang(f"Consumable capacity +{option['slots']}",f"消耗品栏上限 +{option['slots']}"))
- return ' · '.join(parts) if parts else lang('No resource change','无资源变化')
+ if parts:return ' · '.join(parts)
+ if option.get('id')=='decline':return lang('Declining the trade is free.','拒绝交换不收取军费。')
+ return lang('No cost or reward for this option','此选项无额外消耗或奖励')
 
 def record_text(record):
  title=lang(record['title'],record['title_zh']);lines=[title]
  for option in record['options']:
   chosen=record.get('selected')==option['id']
   status=lang('Chosen','已选择') if chosen else lang('Forgone','已放弃') if record.get('selected') else lang('Option','选项')
-  lines.append(status+' · '+lang(option['title'],option['title_zh'])+'\n'+effect(option))
+  lines.append(status+' · '+lang(option['title'],option['title_zh'])+'\n'+'\n'.join(filter(None,(effect(option),upkeep_text(option)))))
  return '\n\n'.join(lines)
 
 from slay_performance import batched_action
@@ -532,6 +554,9 @@ def resolve(ctx,mid,option_id):
    option['outcome_zh']=outcome_zh+' '+option['outcome_zh'];option['outcome']=outcome_en+' '+option['outcome']
   from slay_battle_supplies import expire
   if not developer:expire(s,ctx,mid)
+  # The roster may have changed during the trade. Snapshot the same fee that
+  # record_room_completion / complete_endless_mission will charge, never a new cost.
+  option['paid_upkeep']=event_upkeep(s,ctx,mid,record) if not developer else 0
   record['selected']=option_id
   record['effect_start_battle_count']=event_battle_count(s,ctx)
   record['effect_records']=effect_records(s,ctx,record,option)
@@ -604,6 +629,7 @@ def open_event(manager,mid):
  def render():
   content.clear_widgets();popup.event_options=[]
   resolved=bool(record.get('selected'))
+  estimate=0 if resolved else event_upkeep(s,manager.ctx,mid,record)
   type_labels={'positive':('Opportunity','机遇'),'negative':('Trouble','险情'),'exchange':('Exchange','交换')}
   top_status.text=lang('Recorded','已记录') if resolved else lang(*type_labels.get(record.get('event_type','exchange'),type_labels['exchange']))+' · '+lang('Credits: ','军费：')+str(s.credits(manager.ctx))
   content.add_widget(auto_text(escape_markup(lang(*definition['description'])),font_size=dp(14),color=palette()['text']))
@@ -625,7 +651,8 @@ def open_event(manager,mid):
    row.add_widget(index)
    detail=BoxLayout(orientation='vertical',spacing=dp(3))
    title=auto_text(escape_markup(lang(option['title'],option['title_zh'])),font_size=dp(15),color=foreground)
-   effects=auto_text(escape_markup(effect(option)),font_size=dp(12),color=(.55,.76,.83,1) if not resolved or chosen else foreground)
+   detail_text='\n'.join(filter(None,(effect(option),upkeep_text(option,estimate))))
+   effects=auto_text(escape_markup(detail_text),font_size=dp(12),color=(.55,.76,.83,1) if not resolved or chosen else foreground)
    detail.add_widget(title);detail.add_widget(effects);row.add_widget(detail)
    if not resolved:row.add_widget(label('›',font_size=dp(24),size_hint_x=None,width=dp(20),color=palette()['accent']))
    choose_button.add_widget(row)
@@ -662,6 +689,7 @@ def effect_records(s,ctx,record,option):
  def add(text,lifetime='permanent',duration=None):
   rows.append(dict(description=text,lifetime=lifetime,duration=duration,
                    source='event',event_id=record['event_id'],option_id=option['id']))
+ if option.get('paid_upkeep'):add(upkeep_text(option),'instant')
  if option.get('discard') or option.get('slots') or option.get('debt'):
   add(effect({**option,'item':None,'cost':0,'gain':0,'actual_gain':0,'loss':0,'paid_loss':0}))
  if option.get('cost') or option.get('gain') or option.get('loss') or option.get('paid_loss'):

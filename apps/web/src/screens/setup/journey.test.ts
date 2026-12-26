@@ -16,6 +16,19 @@ it("restores a named preset in its own mode and falls back to its base if remove
   expect(selectedDifficulty(difficultyList(PRESETS, [expedition], "adventure"), { index: 3, name: "同名" })).toBe(3);
 });
 
+it("includes the seal once in Mengsk's total without changing the chosen base", () => {
+  const custom: CustomPreset = { Name: "自定义", Index: 4, Mode: "expedition", Data: { starting_credits: 750 } };
+  const entries = difficultyList(PRESETS, [custom], "expedition", "mengsk");
+  [1150, 1100, 1000, 950, 900, 1250].forEach((amount, i) => {
+    expect(entries[i].openingHint).toBe(`初始军费　${amount}（含天命玉玺 +500）`);
+    expect(entries[i].summary).toContain(entries[i].openingHint);
+  });
+  expect(custom.Data.starting_credits).toBe(750);
+  expect(difficultyList(PRESETS, [], "adventure", "mengsk")[4].openingHint).toContain("900");
+  expect(difficultyList(PRESETS, [], "endless", "mengsk")[4].openingHint).toBeUndefined();
+  expect(difficultyList(PRESETS, [], "expedition", "raynor")[4].summary).toContain("初始军费　400");
+});
+
 describe("playerName", () => {
   it("留空时用当前指挥官的名字", () => {
     expect(playerName("", "raynor")).toBe("雷诺");

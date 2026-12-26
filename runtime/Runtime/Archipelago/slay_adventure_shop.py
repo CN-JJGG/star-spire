@@ -5,6 +5,7 @@ PREFIX='shop::'
 EXPAND = PREFIX + 'slots'
 REFRESH = PREFIX + 'refresh'
 ITEMS = (EXPAND, REFRESH)
+MERCENARY_UPKEEP_PER_TYPE = 25
 
 def rewards_pending(s,ctx):
     if not s.enabled(ctx) or not s.state_ready(ctx):return False
@@ -56,7 +57,7 @@ def mercenary_upkeep(s,ctx):
     owned.update(name for name, count in state.get("purchases", {}).items() if int(count) > 0)
     special = mercenaries() | set(BROOD_WAR_MERCS)
     table = s._item_table()
-    return 25 * sum(name in special or s._is_mercenary_unit(name, table.get(name)) for name in owned)
+    return MERCENARY_UPKEEP_PER_TYPE * sum(name in special or s._is_mercenary_unit(name, table.get(name)) for name in owned)
 
 
 def charge_upkeep(s,ctx):
@@ -65,7 +66,7 @@ def charge_upkeep(s,ctx):
     rooms["credit_bonus"] = int(rooms.get("credit_bonus", 0)) - fee
 
 
-def record_victory(s,ctx,mid,floor_token=None,*,played=True):
+def record_victory(s,ctx,mid,floor_token=None,*,played=True,developer_victory=False):
     if not s.enabled(ctx) or not s.state_ready(ctx):return
     d=records(s,ctx).setdefault('shop_economy',{})
     token=str(mid)+':'+str(floor_token) if s.endless_mode(ctx) else str(mid)
@@ -76,6 +77,8 @@ def record_victory(s,ctx,mid,floor_token=None,*,played=True):
         settle_attempt(s,ctx,mid,floor_token if s.endless_mode(ctx) else None)
     from slay_stukov_lab import award_samples
     award_samples(s,ctx,mid,token)
+    if (played or developer_victory) and __import__('slay_kerrigan').enabled(ctx):
+        __import__('slay_kerrigan').victory(s,ctx,mid,developer=not played)
     if not s.endless_mode(ctx):
         charge_upkeep(s,ctx)
     receipts.append(token)
@@ -238,7 +241,8 @@ def install(s):
                 cur=int(cur*6//10)
             if exp_mod.owned(s,ctx,'membership_card') and not eco.get('membership_used'):
                 cur=int(cur*7//10)
-            if exp_mod.owned(s,ctx,'meal_voucher') and not eco.get('voucher_used') and cur<=100:
+            voucher_limit = 150 if ctx.slay_config.get('nightmare') else 100
+            if exp_mod.owned(s,ctx,'meal_voucher') and not eco.get('voucher_used') and cur<=voucher_limit:
                 return 0
             return cur
         return base

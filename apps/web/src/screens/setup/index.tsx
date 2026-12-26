@@ -25,10 +25,9 @@ import { useEffect, useState } from "react";
  * 等待窗在 BusyModal。提交体照 CommanderLobby.SetupRequest（JourneySetup.cs:51-57）。
  */
 export default function SetupScreen() {
-  const { state, setState, mode, entries, presetIndex, selectMode, selectDifficulty, updateCustoms } = useSetup();
-  const navigate = useNavigate();
-
   const [selected, setSelected] = useState(OFFICERS[0]?.Id ?? "raynor");
+  const { state, setState, mode, entries, presetIndex, selectMode, selectDifficulty, updateCustoms } = useSetup(selected);
+  const navigate = useNavigate();
   const [lab, setLab] = useState<LabState>({ unlocked: false, plan: null });
   useEffect(() => {
     const req = new AbortController();
@@ -179,7 +178,7 @@ export default function SetupScreen() {
         avatar={avatar}
         modeLabel={MODES[modeIndex].name}
         difficultyLabel={current?.name ?? ""}
-        hint={baseHint}
+        hint={current?.openingHint ?? baseHint}
         canStart={state.ready && !!officer && !isPreviewOnly(officer.Id, stukovUnlocked, lab.unlocked, dehakaUnlocked, gatingCleared)}
         cleared={gatingCleared}
         stukovUnlocked={stukovUnlocked}

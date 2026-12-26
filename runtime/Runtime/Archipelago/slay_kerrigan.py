@@ -1,0 +1,446 @@
+"""Leviathan journey state. Victories use shop_economy's immutable battle receipt."""
+import random
+import zlib
+from collections import Counter
+from xml.etree import ElementTree as ET
+
+from slay_commanders import data, recruitment_id
+from slay_expedition import records, transaction
+from slay_kerrigan_catalog import QUEENS, QUEEN_TECH, QUEEN_QUALITY, FIRST_SUPPORT, TALENTS, THREATS, GENES, FORMS, WORLDS, icon
+
+DISPOSITIONS = {'hold':('占领',5),'infect':('感染',8),'eat':('吞噬',12),'destroy':('毁灭',20),'spare':('放过',-8)}
+REQUIRED = (0,3,7,12,16)
+
+def enabled(c):
+    return recruitment_id(getattr(c,'slay_config',{})) == 'kerrigan'
+
+def ledger(s,c):
+    d=data(s,c).setdefault('leviathan',{})
+    if 'recruited' not in d:
+        # Old saves recorded appointments, not paid unlocks. Remove the
+        # ineligible evolutions from the points calculation, without crediting
+        # a second refund to the balance on each reload.
+        d['recruited']=[]
+        if d.get('queens'):d['queens']=[1]
+        if 'up' in d:d['up']=[1] if 1 in d['up'] else []
+        if d.get('seal')!=1 or 1 in d.get('up',[]):d.pop('seal',None)
+        d.pop('will',None)
+    return d
+
+def council(d):
+    unlocked={1,*(n for n in d.get('recruited',()) if type(n) is int and 2<=n<=len(QUEENS))}
+    appointed=list(dict.fromkeys(n for n in d.get('queens',[1]) if n in unlocked))
+    return unlocked,appointed,unlocked.intersection(d.get('up',()))
+
+def queen_price(c,i):
+    from slay_balance import tech_prices
+    from slay_run_options import normalize_shop_prices
+    if i==1:return 0
+    base=tech_prices(c)[QUEEN_QUALITY[i-1]-1]
+    percent=normalize_shop_prices(dict(c.slay_config))['shop_tech_price_percent']
+    return max(1,(int(base)*percent+50)//100)
+
+def queen_offer(key):
+    i=QUEEN_TECH[key]
+    name,base,_,_,pic=QUEENS[i-1]
+    return dict(name='虫母招募 · '+name,description='本次旅程解锁'+name+'，在虫母议会任命后生效。'+base,
+                icon=icon(pic),quality=QUEEN_QUALITY[i-1],queenId=str(i))
+
+def queen_stock(s,c,shelf,cycle):
+    # Only the Evolution Chamber samples these techs. The shared facility
+    # catalog also feeds checkpoint draws and developer item grants.
+    unlocked,_,_=council(ledger(s,c))
+    pool=[key for key,i in QUEEN_TECH.items() if i not in unlocked]
+    if not pool:return None
+    seen=shelf.setdefault('queen_seen',{})
+    rng=random.Random(f"{c.slay_config.get('run_seed')}:{cycle}:council")
+    rng.shuffle(pool)
+    key=min(pool,key=lambda k:seen.get(k,-1))
+    seen[key]=cycle
+    return key
+
+def recruit(s,c,key):
+    if not enabled(c) or key not in QUEEN_TECH:return False
+    d=ledger(s,c)
+    i=QUEEN_TECH[key]
+    if i in council(d)[0]:return False
+    # Buying a recruitment never restores stale seats, marks or ranks.
+    for field in ('queens','up'):
+        if i in d.get(field,()):d[field]=[n for n in d[field] if n!=i]
+    if d.get('seal')==i:d.pop('seal')
+    if i==5:d.pop('will',None)
+    d['recruited'].append(i)
+    d['revision']=d.get('revision',0)+1
+    return True
+
+def relics(s,c):
+    # Relic disabling was retired. Old disabled_items entries must not
+    # suppress either the chamber slots or the in-game benefits.
+    owned=records(s,c).get('gear',{}).get('relics',())
+    return {i for i in range(1,10) if 'kh_swarm_'+str(i) in owned}
+
+def stage(power):
+    return sum(power>=line[0] for line in THREATS)-1
+
+def power_change(d,delta):
+    total=max(0,d.get('power',0)+delta)
+    d['power']=min(total,100)
+    d['overflow']=d.get('overflow',0)+max(0,total-100)
+
+def ranks(d):
+    return [int(d.get('ranks',{}).get(str(i),0)) for i in range(1,49)]
+
+def native_skills(s,c):
+    if not enabled(c):return set()
+    return {row[4] for row,r in zip(TALENTS,ranks(ledger(s,c))) if r and row[4]}
+
+def requirements(i):
+    return REQUIRED[tier(i)]
+
+def tier(i):
+    return (0,0,1,1,1,2,2,2,3,3,3,4)[i%12]
+
+def valid_tree(levels,limit):
+    if sum(levels[11::12])>limit:return False
+    for group in range(0,48,12):
+        spent=0
+        for offset,r in enumerate(levels[group:group+12]):
+            if r and spent<requirements(offset):return False
+            spent+=r
+    return True
+
+def history(d,choice):
+    return [x['world'] for x in d.get('history',[]) if x['action']==choice]
+
+def act(s,c):
+    # Always use the playable sector, never the one being previewed.
+    nodes=s.nodes(c)
+    frontier=s.current_frontier(c)
+    return int(nodes.get(frontier[0],{}).get('act',1) if frontier else ledger(s,c).get('act',1))
+
+def slots(d,rel,evolved):
+    return min(8,1+stage(d.get('power',0))+(1 in rel)+(d.get('form')==3)
+               +int(bool(d.get('ranks',{}).get('36')))+int(evolved and d.get('power')==100))
+
+def income(d):
+    worlds=history(d,'hold')
+    return 25*(len(worlds)+worlds.count(1)+2*worlds.count(8))
+
+def mission_key(c,mid):
+    attempt=getattr(c,'slay_kh_attempt',0)
+    return zlib.crc32(f"Kh:{c.slay_config.get('run_seed')}:{mid}:{attempt}".encode())%2000000000+1
+
+def freeze(c,mid):
+    from slay_battle_potions import bank_paths
+    def modified(path):
+        try:
+            return path.stat().st_mtime_ns
+        except OSError:
+            return 0
+    for path in sorted(bank_paths(), key=modified, reverse=True):
+        try:
+            section=ET.parse(path).find(".//Section[@name='Leviathan']")
+            if section is None:continue
+            v={k.get('name'):int(k.find('Value').get('int','0')) for k in section.findall('Key') if k.find('Value') is not None}
+            if v.get('Battle')==mission_key(c,mid):return v
+        except (ValueError,OSError,ET.ParseError):
+            continue
+    return {}
+
+def _planet(c,mid,node):
+    from worlds.sc2.mission_tables import lookup_id_to_mission
+    from slay_zhcn import tr
+    m=lookup_id_to_mission.get(int(node.get('launch_mission_id') or mid))
+    name=getattr(m,'mission_name','')
+    sector=int(node.get('act',1))
+    world=random.Random(f"{c.slay_config.get('run_seed')}:planet:{mid}").randint(1,8)
+    for index,keys in ((5,('All-In','Gates of Hell','Shatter the Sky','Belly of the Beast','Fire in the Sky','Old Soldiers')),
+            (6,('Harvest of Screams','Shoot the Messenger','Enemy Within')),
+            (4,('Waking the Ancient','The Crucible','Supreme')),
+            (7,('The Dig','The Infinite Cycle','Temple of Unification','Phantoms of the Void')),
+            (8,('Media Blitz','Death From Above','The Reckoning','Brothers in Arms'))):
+        if name.startswith(keys):world=index
+    # One guaranteed before the epilogue, then two victories before its finale.
+    if sector>=4 or sector==3 and (node.get('boss') or node.get('high_risk')):world=9
+    return dict(id=str(mid),world=world,name=(tr(name) if name else f'战区 {mid}')+' · 卫星殖民地')
+
+def credits(s,c,amount):
+    room=s.state(c).setdefault('rooms',{})
+    room['credit_bonus']=int(room.get('credit_bonus',0))+amount
+
+def victory(s,c,mid,*,developer=False):
+    from slay_boss_factors import is_boss
+    from slay_checkpoint_attempt import pending
+    from worlds.sc2.locations import LocationType,lookup_location_id_to_type
+    d=ledger(s,c)
+    node=s.node(c,mid) or {}
+    row={} if developer else (pending(s,c) or {})
+    stats=row.get('kh_stats',{}) if row.get('mid')==mid else {}
+    boss=is_boss(node,c.slay_config)
+    gain=6 if boss else 4 if node.get('high_risk') else 2
+    checks=set(c.locations_for_mission_id(mid))
+    done=set() if developer else set(row.get('locations',()))|set(getattr(c,'checked_locations',()))
+    from slay_raynor_bounty import _sides
+    from worlds.sc2.client import get_location_id
+    sides={get_location_id(mid,n) for n in _sides(c,mid)} & checks
+    challenge={n for n in checks if lookup_location_id_to_type.get(n)==LocationType.CHALLENGE}
+    gain+=sum(2 for group in (sides,challenge) if group and group<=done)
+    rel=relics(s,c)
+    guards=max(0,min(10,stats.get('Guards',0)))
+    captains=max(0,min(5,stats.get('Captains',0)))
+    cash=income(d)+guards*(10 if 4 in rel else 0)+captains*(75 if 8 in rel else 25)
+    credits(s,c,cash)
+    gain-=3 if stats.get('Died') else 0
+    power_change(d,gain)
+    d.update(act=int(node.get('act',1)),undo={},revenge=max(0,d.get('revenge',0)-1),
+             mercy=max(0,d.get('mercy',0)-1),harvest=0,rift=max(0,d.get('rift',0)-1),
+             extra=d.get('extra',0)+2*boss,revision=d.get('revision',0)+1,
+             last=f'上场战斗 · 霸权 {gain:+d}　额外军费 +{cash}'+('　异变 +2' if boss else ''))
+    d.setdefault('pending',[]).append(_planet(c,mid,node))
+
+def _genes(c,d,planet,rel):
+    pool=sorted(set(range(1,13))-set(d.get('genes',())))
+    rng=random.Random(f"{c.slay_config.get('run_seed')}:dna:{planet['id']}")
+    rng.shuffle(pool)
+    pool.sort(key=lambda n:n!=WORLDS[planet['world']-1][3])
+    return [dict(id=str(i),name=GENES[i-1][0],desc=GENES[i-1][1]) for i in pool[:3+(3 in rel)]]
+
+def _options(d,planet,rel,evolved):
+    if planet.get('bonus'):
+        if set(range(1,13)).issubset(d.get('genes',())):
+            return [dict(id='eat',name='获得异变点数',desc='已集齐所有星球基因，改为获得1点异变点数。')]
+        return [dict(id='eat',name='吸收基因',desc='选择一种尚未获得的星球基因。')]
+    w=planet['world']
+    _,hold,destroy,_=WORLDS[w-1]
+    result=[]
+    texts=[
+        '此后每胜利一次获得25军费，'+hold+'。每占领3颗星球抽取一次科技。',
+        '异变点数 +1。每120秒增援感染部队，每颗增加2人，与军事星球合计至多12人。',
+        f"凯瑞甘等级 +{3+2*(2 in rel)}，异变点数 +{2+evolved+2*(w==4)}。选择一种基因，集齐后改为1点异变。",
+        '获得350军费、一次科技抽取和一次稀有以上遗物抽取。'+destroy+'。下一战触发帝国报复。'+('额外提升2级并获得1点异变。' if 7 in rel else ''),
+        '异变点数 +1。下一战首次帝国进攻推迟120秒。']
+    for (key,(name,gain)),desc in zip(DISPOSITIONS.items(),texts):
+        result.append(dict(id=key,name=name,desc=f'霸权 {gain:+d}　'+desc))
+    return result
+
+def snapshot(s,c):
+    from slay_overmind import has
+    from slay_commanders import kerrigan_experience
+    d=ledger(s,c)
+    xp=kerrigan_experience(s,c)
+    evolved=has(s,c,'sequence')
+    level=min(200 if evolved else 100,xp)
+    rel=relics(s,c)
+    power=d.get('power',0)
+    step=stage(power)
+    sector=act(s,c)
+    form=d.get('form',0)
+    limit=2+int(evolved and form>0)
+    levels=ranks(d)
+    seats=slots(d,rel,evolved)
+    from slay_item_quality import QUALITIES
+    unlocked,appointed,upgraded=council(d)
+    appointed=appointed[:seats]
+    shelf=data(s,c).get('facility',{})
+    offers=set(shelf.get('offers',()))-set(shelf.get('sold',())) if shelf.get('commander')=='kerrigan' and shelf.get('cycle')==s.victory_count(c) else set()
+    on_sale={QUEEN_TECH[k] for k in offers if k in QUEEN_TECH}
+    points=1+xp//5+2*sum(level>=n for n in (30,60,90,120))+d.get('extra',0)+d.get('overflow',0)//10
+    points-=sum(levels)+2*len(upgraded)
+    queens=[]
+    for i,(name,base,strong,ult,pic) in enumerate(QUEENS,1):
+        marked=9 in rel and d.get('seal')==i and i in appointed and i not in upgraded
+        queens.append(dict(id=str(i),name=name,first=FIRST_SUPPORT[i-1],desc=base,enhanced=strong,ultimate=ult,active=i in appointed,
+                           unlocked=i in unlocked,quality=QUALITIES[QUEEN_QUALITY[i-1]][1] if i!=1 else '',
+                           onSale=i not in unlocked and i in on_sale,price=queen_price(c,i),
+                           upgraded=i in upgraded,marked=marked,icon=icon(pic)))
+    talents=[]
+    from slay_hero_training import NATIVE, ledger as training_ledger, retired_cost
+    from slay_zhcn import tr
+    skills=native_skills(s,c)
+    owned=s._logic_owned_item_counts(c)
+    from slay_run_options import disabled_items
+    disabled=set(disabled_items(s,c))
+    for i,(name,cap,desc,pic,skill) in enumerate(TALENTS):
+        proposal=levels.copy()
+        proposal[i]+=1
+        can=points>0 and proposal[i]<=cap and valid_tree(proposal,limit)
+        if skill:
+            key=NATIVE['kerrigan'][skill]
+            base=tr(s.shop_entry_display_name(key)).split('（')[0]
+            action='强化' if skill in skills or owned.get(key) else '解锁并强化'
+            desc=f'{action}「{base}」。'+desc
+        if skill and NATIVE['kerrigan'][skill] in disabled:
+            can=False
+            desc='技能已停用，关联天赋暂不生效。'+desc
+        proposal[i]-=2
+        undo=d.get('undo',{}).get(str(i+1),0)>0 and valid_tree(proposal,limit)
+        talents.append(dict(id=str(i+1),name=name,desc=desc,icon=icon(pic),branch=i//12,tier=tier(i),
+                            rank=levels[i],max=cap,requires=requirements(i),canLearn=can,canUndo=undo))
+    from slay_kerrigan_combat import FORMS as POWERS
+    forms=[]
+    for i,(name,desc,pic) in enumerate(FORMS,1):
+        void=i==4
+        ok=not form and power>=(100 if void else 75) and any(levels[11::12]) and sector>=(4 if void else 3)
+        desc+=' '+POWERS[i-1][1]+' 施法距离10，冷却75秒。'
+        forms.append(dict(id=str(i),name=name,desc=desc,icon=icon(pic),active=i==form,
+            available=bool(ok and (not void or history(d,'eat').count(9)>=3)),
+            requirement='进入虚空终章，霸权100，掌握终极天赋，吞噬3颗虚空侵蚀星球' if void else '抵达星灵领域，霸权至少75，掌握一个终极天赋'))
+    pending=[dict(id=p['id'],name=p['name'],kind=WORLDS[p['world']-1][0],options=_options(d,p,rel,evolved),
+                  genes=_genes(c,d,p,rel)) for p in d.get('pending',())]
+    planets=[dict(name=p['name'],kind=WORLDS[p['world']-1][0],choice=DISPOSITIONS[p['action']][0],desc=p['desc'])
+             for p in reversed(d.get('history',[]))]
+    bonuses=[f'领地收入 +{income(d)} 军费 / 胜利',f"感染星球 {len(history(d,'infect'))} 颗",
+             '每5级获得1点异变，满级后继续累计。30、60、90、120级各额外获得2点。']
+    refund=retired_cost(training_ledger(s,c,'kerrigan'))
+    if refund:bonuses.append(f'旧版点数商店的重复技能已保留，返还 {refund} 点英雄点数。')
+    if d.get('last'):bonuses.insert(0,d['last'])
+    if power>=20:bonuses.append('虫群生产速度提高10%')
+    for w,count in Counter(history(d,'hold')).items():
+        bonuses.append(f'{WORLDS[w-1][0]} ×{count} · {WORLDS[w-1][1]}')
+    for flag,label in [('revenge','帝国报复'),('mercy','首次进攻推迟120秒'),('rift','虚空抗性'),('harvest','额外晶体矿')]:
+        if d.get(flag):
+            suffix=f" +{d[flag]}" if flag=='harvest' else f" · 剩余{d[flag]}战" if d[flag]>1 else ''
+            bonuses.append('下一战 · '+label+suffix)
+    return dict(level=level,power=power,title=THREATS[step][1],threat=THREATS[step][2],
+        next=f'{THREATS[step+1][0]} · {THREATS[step+1][1]}' if step<4 else '每溢出10霸权获得1点异变',
+        points=points,slots=seats,reset=sector not in d.get('resets',[]) and bool(sum(levels)),
+        ultimateLimit=limit,revision=d.get('revision',0),queens=queens,talents=talents,forms=forms,
+        genes=[dict(name=GENES[i-1][0],desc=GENES[i-1][1]) for i in d.get('genes',[])],planets=planets,
+        pending=pending,bonuses=bonuses,will=d.get('will',0),hasSeal=9 in rel)
+
+def draft(s,c,rng,quality=0):
+    from slay_initial_relics import sample_technologies
+    from slay_relic_rewards import pool
+    queue=records(s,c).setdefault('initial_relics',{}).setdefault('pending',[])
+    reserved={item for r in queue for group in r['options'] for item in group}
+    if quality:
+        candidates=['relic::'+rid for rid in pool(s,c,minimum=quality)]
+        rng.shuffle(candidates)
+    else:
+        candidates=sample_technologies(rng,s,c,3+len(reserved))
+    choices=[[key] for key in candidates if key not in reserved][:3]
+    if choices:
+        queue.append(dict(relic='commander_swarm_fury',options=choices,kh=True))
+    else:
+        credits(s,c,150 if quality else 100)
+
+def dispose(s,c,d,p,action,gene,rel):
+    from slay_adventure_gear import add_gear
+    from slay_overmind import has
+    world=p['world']
+    d['pending'].remove(p)
+    if action=='eat':
+        if gene:d.setdefault('genes',[]).append(gene)
+        else:d['extra']=d.get('extra',0)+1
+        if p.get('bonus'):return
+    power_change(d,DISPOSITIONS[action][1])
+    rng=random.Random(f"{c.slay_config.get('run_seed')}:conquer:{p['id']}")
+    evolved=has(s,c,'sequence')
+    desc=next(row['desc'] for row in _options(d,p,rel,evolved) if row['id']==action)
+    d.setdefault('history',[]).append(dict(p,action=action,desc=desc))
+    bonus=False
+    if action=='hold':
+        if len(history(d,'hold'))%3==0:draft(s,c,rng)
+    elif action=='eat':
+        d['levels']=d.get('levels',0)+3+2*(2 in rel)
+        d['extra']=d.get('extra',0)+2+evolved+2*(world==4)
+        bonus=6 in rel and len(history(d,'eat'))%3==0
+    elif action=='destroy':
+        credits(s,c,350+{1:150,8:250}.get(world,0))
+        d['revenge']=d.get('revenge',0)+1
+        if world==2:d['harvest']=d.get('harvest',0)+200
+        if world==9:d['rift']=d.get('rift',0)+1
+        if world in (5,6) and not add_gear(s,c,'potion::tactical_'+('2826' if world==5 else '2829')):
+            credits(s,c,100)
+        if 7 in rel:
+            d['levels']=d.get('levels',0)+2
+            d['extra']=d.get('extra',0)+1
+        for _ in range(1+(world==3)):draft(s,c,rng)
+        draft(s,c,rng,4 if world==7 else 3)
+        bonus=world==4
+    else:
+        d['extra']=d.get('extra',0)+1
+        if action=='spare':d['mercy']=d.get('mercy',0)+1
+    if bonus:
+        if len(d.get('genes',[]))<12:
+            d['pending'].insert(0,dict(p,id=p['id']+'b',name='额外基因 · '+p['name'],bonus=True))
+        else:d['extra']=d.get('extra',0)+1
+
+def execute(s,c,token):
+    if not enabled(c) or not isinstance(token,str):return False
+    parts=token.split(':')
+    if len(parts)!=4 or parts[0]!='kerrigan':return False
+    _,rev,op,key=parts
+    d=ledger(s,c)
+    if rev!=str(d.get('revision',0)):return False
+    ui=snapshot(s,c)
+    rel=relics(s,c)
+    appointed=council(d)[1][:ui['slots']]
+    i=int(key) if key.isascii() and key.isdigit() and len(key)<=2 else -1
+    if i>=0 and str(i)!=key:return False
+    def change():
+        if op=='planet':
+            args=key.split('.')
+            if len(args)!=3:return False
+            pid,action,gene=args
+            p=next((p for p in d.get('pending',[]) if p['id']==pid),None)
+            if not p or action not in DISPOSITIONS or (p.get('bonus') and action!='eat'):return False
+            allowed=[a['id'] for a in _genes(c,d,p,rel)] if action=='eat' else []
+            if gene not in (allowed or ['0']):return False
+            dispose(s,c,d,p,action,int(gene),rel)
+        elif op in ('talent','undo') and 1<=i<=48:
+            item=ui['talents'][i-1]
+            if not item['canLearn' if op=='talent' else 'canUndo']:return False
+            delta=1 if op=='talent' else -1
+            d.setdefault('ranks',{})[key]=item['rank']+delta
+            undo=d.setdefault('undo',{})
+            undo[key]=undo.get(key,0)+delta
+        elif op=='reset' and ui['reset'] and key=='all':
+            d.update(ranks={},undo={})
+            d.setdefault('resets',[]).append(act(s,c))
+        elif op=='form' and 1<=i<=4 and ui['forms'][i-1]['available']:
+            d['form']=i
+        elif op=='queen' and 1<=i<=len(QUEENS) and ui['queens'][i-1]['unlocked']:
+            if i in appointed:
+                appointed.remove(i)
+                if d.get('seal')==i:d.pop('seal')
+            elif len(appointed)<ui['slots']:appointed.append(i)
+            else:return False
+        elif op=='upgrade' and i in appointed and ui['power']>=75 and ui['points']>=2 and not ui['queens'][i-1]['upgraded'] and not ui['queens'][i-1]['marked']:
+            d.setdefault('up',[]).append(i)
+        elif op=='seal' and 9 in rel and i in appointed and not ui['queens'][i-1]['upgraded']:
+            if d.get('seal')==i:d.pop('seal')
+            else:d['seal']=i
+        elif op=='will' and 0<=i<=6 and 5 in appointed and ((ui['power']>=75 and 5 in d.get('up',[])) or ui['queens'][4]['marked']):
+            d['will']=i
+        else:return False
+        d['queens']=appointed[:slots(d,rel,__import__('slay_overmind').has(s,c,'sequence'))]
+        if d.get('seal') not in d['queens']:d.pop('seal',None)
+        d['revision']=ui['revision']+1
+        return True
+    return transaction(s,c,change)
+
+def packet(s,c,mid):
+    from slay_overmind import has
+    d=ledger(s,c)
+    rel=relics(s,c)
+    _,appointed,upgraded=council(d)
+    active=appointed[:slots(d,rel,has(s,c,'sequence'))]
+    worlds=Counter(history(d,'hold'))
+    up=upgraded.intersection(active) if d.get('power',0)>=75 else set()
+    if 9 in rel and d.get('seal') in active and d['seal'] not in upgraded:up.add(d['seal'])
+    def bits(size,values):
+        return ''.join('1' if i in values else '0' for i in range(1,size+1))
+    # A disabled legacy skill must not be re-enabled by a native upgrade in KhTalentsInit.
+    from slay_hero_training import K,NATIVE
+    from slay_run_options import disabled_items
+    disabled=set(disabled_items(s,c))
+    effective=ranks(d)
+    for i,(_,_,_,_,skill) in enumerate(TALENTS):
+        if skill and NATIVE[K][skill] in disabled:effective[i]=0
+    profile=(''.join(map(str,effective))+bits(8,active)+bits(8,up)+bits(9,rel)+bits(12,d.get('genes',[]))
+             +''.join(str(min(9,worlds[i])) for i in range(1,10)))
+    assert len(profile)==94 and profile.isdigit()
+    return '?SpireSwarm '+ ' '.join(map(str,(profile,d.get('power',0),d.get('form',0),min(6,len(history(d,'infect'))),
+        int(bool(d.get('revenge'))),int(bool(d.get('mercy'))),d.get('will',0) if 5 in up else 0,
+        mission_key(c,mid),d.get('harvest',0),int(bool(d.get('rift'))))))

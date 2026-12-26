@@ -26,7 +26,8 @@ export const presetMode = (p: CustomPreset): ModeId =>
   p.Mode ?? (Object.keys(p.Data).some((k) => k.startsWith("act_") || k === "mutation_quality" || k === "blessing_quality") ? "expedition" : "adventure");
 
 /** CustomDifficulty.cs:14-22 —— 难度浮窗右侧的摘要。 */
-export function difficultySummary(data: Record<string, unknown>, expedition: boolean): string {
+function difficultyDetails(data: Record<string, unknown>, expedition: boolean, sealBonus: number) {
+  const openingHint = sealBonus ? `初始军费　${Number(data.starting_credits) + sealBonus}（含天命玉玺 +${sealBonus}）` : undefined;
   const rows = [`战斗难度　${difficultyLabel(String(data.difficulty ?? ""))}`];
   if (!expedition) {
     rows.push(`因子倍率　×${data.mutation_frequency}`, `祝福倍率　×${data.blessing_frequency}`);
@@ -34,25 +35,18 @@ export function difficultySummary(data: Record<string, unknown>, expedition: boo
   rows.push(
     `胜利军费　×${data.victory_credit_reward_multiplier}`,
     `每关科技抽取奖励上限　${data.tech_draw_limit}`,
-    `初始军费　${data.starting_credits}`,
+    openingHint ?? `初始军费　${data.starting_credits}`,
     `检查点军费　${data.item_credit_reward}`,
   );
   rows.push("科技价格　" + [1, 2, 3, 4, 5].map((i) => data["tech_price_" + i]).join(" / "));
-  return rows.join("\n");
+  return { summary: rows.join("\n"), openingHint };
 }
 
-/** CustomDifficulty.cs:15-20 —— 内置档的摘要（因子/祝福倍率按当前模式决定是否出现）。 */
-export const builtinSummary = (p: Preset, mode: ModeId) => difficultySummary({ ...p }, mode === "expedition");
-
-/** CustomDifficulty.cs:28-32 —— 自定义档 = 内置档打底再覆盖 Data。 */
-export const customSummary = (p: CustomPreset, defaults: Preset[], mode: ModeId) =>
-  difficultySummary({ ...defaults[p.Index], ...p.Data }, mode === "expedition");
-
-/** CustomDifficulty.cs:63 —— 编辑浮窗读的是「内置档打底 + 这条的覆盖」。 */
 /** 难度列表里选中项的下标：前 defaults.length 个是内置档，之后是当前模式的自定义档。 */
 export interface DifficultyEntry {
   name: string;
   summary: string;
+  openingHint?: string;
   /** 内置档的 PRESETS 下标；自定义档指向它继承的那一档。 */
   index: number;
   preset?: Preset;
@@ -71,11 +65,12 @@ export function selectedDifficulty(entries: DifficultyEntry[], selection?: Diffi
   return Math.max(0, standard);
 }
 
-export function difficultyList(defaults: Preset[], customs: CustomPreset[], mode: ModeId): DifficultyEntry[] {
+export function difficultyList(defaults: Preset[], customs: CustomPreset[], mode: ModeId, commander?: string): DifficultyEntry[] {
+  const bonus = commander === "mengsk" && mode !== "endless" ? 500 : 0;
   const visible = customs.filter((p) => presetMode(p) === mode && p.Index >= 0 && p.Index < defaults.length);
   return [
-    ...defaults.map((p, i) => ({ name: p.name, summary: builtinSummary(p, mode), index: i, preset: p })),
-    ...visible.map((p) => ({ name: p.Name, summary: customSummary(p, defaults, mode), index: p.Index, custom: p })),
+    ...defaults.map((p, i) => ({ name: p.name, ...difficultyDetails({ ...p }, mode === "expedition", bonus), index: i, preset: p })),
+    ...visible.map((p) => ({ name: p.Name, ...difficultyDetails({ ...defaults[p.Index], ...p.Data }, mode === "expedition", bonus), index: p.Index, custom: p })),
   ];
 }
 

@@ -1,0 +1,701 @@
+// Archipelago's session overlay. KhRank, KhForm and KhQueen are populated
+// once by the launcher's mission loadout before KhTalentsInit is called.
+unit KhHero;
+int KtOwner;
+int KtSeconds;
+int KtHits;
+int KtKills;
+int KtEcho;
+int KtBladeAt;
+int KtRageAt;
+int KtLeapAt;
+int KtMoltAt;
+int KtShellAt;
+int KtPerfect;
+int KtRepeats;
+int[24] KtHarvest;
+int[24] KtPendingEnergy;
+unit KtRecoveryTarget;
+timer KtRecoveryTimer;
+int KtLost;
+int KtNextLoss;
+string[8] KtLosses;
+unit KtLastAttacker;
+unit KtCurrent;
+unit KtMother;
+unit KtActiveNest;
+unitgroup KtNestArmy;
+fixed KtSpent;
+bool KtProtected;
+bool KtCocoon;
+bool KtDealing;
+bool KtStarted;
+
+bool KtAlive(unit u) {
+    return u!=null && UnitIsValid(u) && UnitIsAlive(u);
+}
+// Revalidate even a cached handle. The epilogue can mark a map hero after
+// ownership transfer without replacing the unit.
+bool KtCommander(unit u) {
+    return KtAlive(u) && UnitGetOwner(u)==KtOwner && APRG_IsNativeKerriganType(UnitGetType(u)) &&
+        !APRG_IsEpilogueStoryUnit(u) && !DataTableGetBool(true,"APRG_KerriganSupport_"+IntToString(UnitGetTag(u)));
+}
+fixed KtValue(unit u,int key) {
+    return UnitGetPropertyFixed(u,key,c_unitPropCurrent);
+}
+void KtAdd(unit u,int key,fixed amount) {
+    if (KtAlive(u)) { UnitSetPropertyFixed(u,key,MaxF(0.0,KtValue(u,key)+amount)); }
+}
+void KtGive(unit u,string b) {
+    if (!UnitHasBehavior(u,b)) { UnitBehaviorAdd(u,b,u,1); }
+}
+void KtDrop(unit u,string b) {
+    if (UnitHasBehavior(u,b)) { UnitBehaviorRemove(u,b,c_unitBehaviorCountAll); }
+}
+void KtRenew(unit u,string b,fixed span) {
+    if (UnitHasBehavior(u,b)) { UnitBehaviorSetDurationRemaining(u,b,span); }
+    else { UnitBehaviorAdd(u,b,u,1); }
+}
+void KtTech(string tech) {
+    libNtve_gf_SetUpgradeLevelForPlayer(KtOwner,"Kt"+tech,1);
+}
+void KtNode(unit hero,int n,string prefix) {
+    if (KhRank[n]>0) { KtGive(hero,"Kt"+prefix+IntToString(KhRank[n])); }
+}
+void KtApply(unit h) {
+    int stacks=MinI(10,KtKills/20);
+    bool fresh=KtCurrent!=h;
+    KtCurrent=h;
+    KtNode(h,2,"Fast");
+    KtNode(h,13,"Energy");
+    KtNode(h,18,"Spell");
+    KtNode(h,37,"Armor");
+    KtNode(h,38,"Heal");
+    if (KhRank[39]>0) { KtGive(h,"KtTough"); }
+    if (KhRank[40]>0) { KtGive(h,"KtShell"); }
+    if (KhRank[45]>0 && stacks>0) { KtGive(h,"KtBiomass"+IntToString(KhRank[45])+"N"+IntToString(stacks)); }
+    if (KhRank[47]>0 && !KtProtected) { KtGive(h,"KtGuard"); }
+    if (KhForm==1) { KtGive(h,"KtPrimal"); }
+    if (KhForm==2) { KtGive(h,"KtMindForm"); }
+    if (KhForm==3) { KtGive(h,"AP_makeCreep2x2Overlord"); }
+    if (KhForm==4) { KtGive(h,"KtVoid"); }
+    if (fresh && KhForm>0) { UnitCreateEffectPoint(h,"KtLight",UnitGetPosition(h)); }
+    if (fresh && (KhRank[40]>0 || KhForm==4)) {
+        KtAdd(h,c_unitPropShields,200.0*IntToFixed(KhRank[40]));
+        if (KhForm==4) { KtAdd(h,c_unitPropShields,300.0); }
+        KtShellAt=KtSeconds+5;
+    }
+}
+
+// The swarm director already walks the army in bounded batches.
+void KhArmy(unit u) {
+    string k;
+    if (!KtAlive(u) || UnitGetOwner(u)!=KtOwner) { return; }
+    if (KhRank[25]==0 && KhRank[26]==0 && KhForm!=3) { return; }
+    k=UnitGetType(u);
+    if (UnitTypeTestAttribute(k,c_unitAttributeStructure) || StringContains(k,"Egg",c_stringAnywhere,c_stringNoCase) || StringContains(k,"Cocoon",c_stringAnywhere,c_stringNoCase)) {
+        KtNode(u,26,"Grow");
+        return;
+    }
+    if (CatalogFieldValueGet(c_gameCatalogUnit,k,"Race",KtOwner)!="Zerg") { return; }
+    KtNode(u,25,"Brood");
+    if (KhForm==3) { KtGive(u,"KtEmpress"); }
+}
+
+void KtLeviathan(unit preferred) {
+    unitgroup group;
+    unit candidate;
+    int i;
+    if (preferred==null || (KhRank[34]==0 && !KhQueen[3])) { return; }
+    group=UnitGroup("AP_HotSLeviathan",KtOwner,RegionPlayableMap(),UnitFilterStr("-;Dead,Hidden"),0);
+    if (!KtAlive(KtMother) || UnitGetOwner(KtMother)!=KtOwner) { KtMother=preferred; }
+    // A paid, permanent queen summon wins a simultaneous native summon.
+    if (UnitHasBehavior(KtMother,"AP_KerriganLeviathanTimedLife")) {
+        for (i=UnitGroupCount(group,c_unitCountAll);i>0;i-=1) {
+            candidate=UnitGroupUnit(group,i);
+            if (!UnitHasBehavior(candidate,"AP_KerriganLeviathanTimedLife")) { KtMother=candidate; break; }
+        }
+    }
+    for (i=UnitGroupCount(group,c_unitCountAll);i>0;i-=1) {
+        candidate=UnitGroupUnit(group,i);
+        if (!KtAlive(KtMother)) { KtMother=candidate; }
+        if (KtMother==candidate) {
+            if (KhRank[34]>0) { KtDrop(candidate,"AP_KerriganLeviathanTimedLife"); }
+        }
+        else if (UnitHasBehavior(candidate,"AP_KerriganLeviathanTimedLife")) {
+            UnitSetPropertyFixed(KtMother,c_unitPropLifePercent,100.0);
+            UnitCreateEffectPoint(KtMother,"KtHealFX",UnitGetPosition(KtMother));
+            UnitRemove(candidate);
+        }
+    }
+}
+
+unitgroup KtEnemies(point at,fixed radius) {
+    return UnitGroupAlliance(KtOwner,c_unitAllianceEnemy,RegionCircle(at,radius),UnitFilterStr("Visible;Dead,Hidden,Invulnerable,Stasis,Missile,Item"),0);
+}
+bool KtNormal(unit u) {
+    return UnitFilterMatch(u,KtOwner,UnitFilterStr("-;Structure,Heroic,Missile,Dead,Stasis,Hidden,Invulnerable"));
+}
+// Use the existing training ids. Slot 23 is the shared form cast, 0 is
+// non-spell damage. Do not infer a spell kill from a recent cast or damage kind.
+int KtSpellSlot(string link) {
+    if (link=="AP_PrimalSlash") { return 1; }
+    if (link=="AP_PsiStrikeWalk" || link=="AP_PsiStrikeDamage") { return 2; }
+    if (link=="AP_Apocalypse" || link=="AP_ApocalypseDamage") { return 3; }
+    if (link=="AP_KerriganVoidCoopCrushingGripWave" || link=="AP_PsionicLiftDamageCoop" || link=="AP_PsionicLiftPeriodicDamage") { return 6; }
+    if (link=="AP_MindBolt" || link=="AP_MindBoltDamage") { return 7; }
+    if (link=="AP_PsionicLift" || link=="AP_PsionicLiftDamage") { return 8; }
+    if (link=="HTK13" || link=="HTHit55") { return 13; }
+    if (link=="HTK15" || link=="HTHit32" || link=="HTHit43") { return 15; }
+    if (link=="HTK19" || link=="HTHit65" || link=="HTHit88") { return 19; }
+    if (link=="HTK22" || link=="HTHit75" || link=="HTHit101") { return 22; }
+    if (link=="KtPower") { return 23; }
+    return 0;
+}
+// An instant spell may kill before the Execute listener opens its budget.
+// Batch that frame's deaths once, never wait inside an area damage loop.
+bool KtSettleRecovery(bool testConds,bool runActions) {
+    int slot=1;
+    int gain;
+    int total=0;
+    if (!runActions) { return true; }
+    while (slot<=23) {
+        if (KtPendingEnergy[slot]>0) {
+            gain=MinI(20-KtHarvest[slot],KtPendingEnergy[slot]);
+            KtHarvest[slot]+=gain;
+            KtPendingEnergy[slot]=0;
+            total+=gain;
+        }
+        slot+=1;
+    }
+    if (total>0 && KtRecoveryTarget==KhHero && KtAlive(KhHero) && UnitGetOwner(KhHero)==KtOwner) {
+        KtAdd(KhHero,c_unitPropEnergy,IntToFixed(total));
+    }
+    KtRecoveryTarget=null;
+    return true;
+}
+void KtRecover(unit h,int slot) {
+    if (slot==0 || KhRank[19]==0) { return; }
+    KtPendingEnergy[slot]+=2*KhRank[19];
+    if (KtRecoveryTarget==null) {
+        KtRecoveryTarget=h;
+        TimerStart(KtRecoveryTimer,0.0625,false,c_timeGame);
+    }
+}
+void KtHit(unit h, unit u, fixed amount,int spell) {
+    if (KtDealing || !KtAlive(h) || !KtAlive(u) || APRG_IsSlayDamageProtected(u)) { return; }
+    KtDealing=true;
+    UnitDamage(h,"KtStrike",u,amount);
+    KtDealing=false;
+    if (spell!=0 && !KtAlive(u)) { KtRecover(h,spell); }
+}
+bool KtHybrid(unit u) {
+    return StringContains(UnitGetType(u),"Hybrid",c_stringAnywhere,c_stringNoCase);
+}
+int KtBlast(unit h,point at,fixed radius,unit skip,fixed amount,fixed hybridBonus,int spell) {
+    unitgroup enemies=KtEnemies(at,radius);
+    int i;
+    int hits=0;
+    unit u;
+    for (i=MinI(48,UnitGroupCount(enemies,c_unitCountAll));i>0;i-=1) {
+        u=UnitGroupUnit(enemies,i);
+        if (u!=skip && KtAlive(u) && !APRG_IsSlayDamageProtected(u)) {
+            if (hybridBonus>0.0 && KtHybrid(u)) { KtHit(h,u,amount+hybridBonus,spell); }
+            else { KtHit(h,u,amount,spell); }
+            hits+=1;
+        }
+    }
+    return hits;
+}
+int KtArea(unit h,point at,fixed radius,unit skip,fixed amount,int spell) {
+    return KtBlast(h,at,radius,skip,amount,0.0,spell);
+}
+void KtArmyAura(unit h,bool heal) {
+    unitgroup allies;
+    unit u;
+    int i;
+    if (heal) {
+        allies=UnitGroupAlliance(KtOwner,c_unitAllianceAlly,RegionCircle(UnitGetPosition(h),4.0),UnitFilterStr("Biological;Dead,Hidden,Invulnerable,Stasis,Missile,Structure"),0);
+        KtRenew(h,"KtRenew",4.0);
+    }
+    else {
+        allies=UnitGroupAlliance(KtOwner,c_unitAllianceAlly,RegionCircle(UnitGetPosition(h),10.0),UnitFilterStr("-;Dead,Hidden,Invulnerable,Stasis,Missile,Structure"),0);
+    }
+    for (i=UnitGroupCount(allies,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnit(allies,i);
+        if (u!=h && !APRG_IsEpilogueStoryUnit(u)) {
+            if (heal) { KtRenew(u,"KtRenew",4.0); }
+            else { KtRenew(u,"KtResonate"+IntToString(KhRank[30]),1.25); }
+        }
+    }
+}
+void KtTroops(unit h,point at,string id,int count) {
+    unitgroup group;
+    int i;
+    unit u;
+    bool fromNest=h==KtActiveNest;
+    if (fromNest) {
+        // Also bound simultaneous troops if an external effect resets the cooldown.
+        count=MinI(count,37-UnitGroupCount(KtNestArmy,c_unitCountAlive));
+        if (count<=0) { return; }
+    }
+    group=UnitCreate(count,id,0,KtOwner,at,270.0);
+    if (fromNest) { UnitGroupAddUnitGroup(KtNestArmy,group); }
+    for (i=UnitGroupCount(group,c_unitCountAll);i>0;i-=1) {
+        u=UnitGroupUnit(group,i);
+        UnitBehaviorAdd(u,"KtBroodLife",h,1);
+        KtGive(u,"KtRaised");
+        KhArmy(u);
+        if (fromNest) {
+            KtGive(u,"KtHiveborn");
+            UnitSetPropertyFixed(u,c_unitPropLifePercent,100.0);
+        }
+    }
+}
+void KtRebirth(unit h) {
+    int i;
+    int index;
+    point at=UnitGetPosition(h);
+    if (KtLost==0) { return; }
+    UnitCreateEffectPoint(h,"KtHealFX",at);
+    for (i=0;i<KtLost;i+=1) {
+        index=(KtNextLoss+7-i)%8;
+        KtTroops(h,at,KtLosses[index],1);
+    }
+    KtLost=0;
+    KtNextLoss=0;
+}
+
+bool KtTick(bool testConds,bool runActions) {
+    int level;
+    fixed floor=0.0;
+    fixed hp;
+    unit h;
+    if (!runActions || SpireNightPaused || GameIsMissionTimePaused()) { return true; }
+    KtSeconds+=1;
+    h=KhHero;
+    if (!KtCommander(h)) {
+        // The campaign can revive the existing handle, or create a new one.
+        h=g_aprgShopKerrigan;
+        if (!KtCommander(h)) {
+            h=null;
+            if (KtSeconds<=3 || KtSeconds%4==0) { h=APRG_FindShopKerrigan(KtOwner); }
+        }
+        KhHero=h;
+        KtCurrent=null;
+        KtPerfect=0;
+    }
+    if (!KtAlive(h)) { return true; }
+    if (KtCurrent!=h || KtSeconds%5==0) { KtApply(h); }
+    if (UnitHasBehavior(h,"KtStasis")) {
+        KtDrop(h,"KtGuard");
+        KtProtected=true;
+        KtCocoon=true;
+        return true;
+    }
+    if (KtCocoon) {
+        KtCocoon=false;
+        UnitSetPropertyFixed(h,c_unitPropLifePercent,50.0);
+        UnitCreateEffectPoint(h,"KtHealFX",UnitGetPosition(h));
+    }
+    if (KhRank[30]>0) { KtArmyAura(h,false); }
+    if (KhRank[35]>0 && KtSeconds%90==0) { KtRebirth(h); }
+    if (KhRank[40]>0 && KtSeconds>=KtShellAt) {
+        floor=MaxF(0.0,KtValue(h,c_unitPropShieldsMax)-200.0);
+        if (KtValue(h,c_unitPropShields)>floor) { UnitSetPropertyFixed(h,c_unitPropShields,MaxF(floor,KtValue(h,c_unitPropShields)-40.0)); }
+    }
+    hp=KtValue(h,c_unitPropLifePercent);
+    if (KhRank[44]>0 && hp<30.0 && KtSeconds>=KtMoltAt) {
+        KtMoltAt=KtSeconds+90;
+        KtDrop(h,"FungalGrowth");
+        KtDrop(h,"AP_FungalGrowth");
+        KtDrop(h,"MarauderSlow");
+        KtDrop(h,"AP_MarauderMengskShrapnelSlow");
+        KtDrop(h,"TimeWarpProduction");
+        KtGive(h,"KtMolt");
+        UnitCreateEffectPoint(h,"KtHealFX",UnitGetPosition(h));
+    }
+    if (KhRank[48]>0) {
+        level=MinI(9,MaxI(0,FixedToInt((100.0-hp)/10.0)));
+        if (level!=KtPerfect) {
+            if (KtPerfect>0) { KtDrop(h,"KtPerfect"+IntToString(KtPerfect)); }
+            KtPerfect=level;
+            if (level>0) { KtGive(h,"KtPerfect"+IntToString(level)); }
+        }
+        if (level>0) { KtAdd(h,c_unitPropLife,MaxF(0.0,KtValue(h,c_unitPropLifeRegen))*0.05*IntToFixed(level)); }
+        if (hp<30.0 && KtSeconds>=KtRageAt) {
+            KtRageAt=KtSeconds+60;
+            KtGive(h,"KtRage");
+            UnitCreateEffectPoint(h,"KtCut",UnitGetPosition(h));
+        }
+    }
+    return true;
+}
+
+// Count only the primary weapon hit, not subsequent bounces, splash or our own damage.
+bool KtDamage(bool testConds,bool runActions) {
+    unit h=KhHero;
+    unit u=EventUnit();
+    unit source=EventUnitDamageSourceUnit();
+    string effect;
+    fixed amount;
+    fixed bonus=0.0;
+    point at;
+    unitgroup enemies;
+    unit target;
+    int i;
+    if (!runActions || KtDealing || SpireNightPaused || h==null || (source!=h && u!=h) || !KtCommander(h) || u==null) { return true; }
+    if (u==h) {
+        if (KhRank[41]>0 && KtAlive(source) && source!=h) {
+            if (source==KtLastAttacker) {
+                KtRepeats=MinI(KhRank[41],KtRepeats+1);
+                if (KtRepeats==2) { KtDrop(h,"KtAdapt1"); }
+                KtRenew(h,"KtAdapt"+IntToString(KtRepeats),4.0);
+            }
+            else {
+                KtDrop(h,"KtAdapt1");
+                KtDrop(h,"KtAdapt2");
+                KtLastAttacker=source;
+                KtRepeats=0;
+            }
+        }
+        return true;
+    }
+    if (!UnitFilterMatch(u,KtOwner,UnitFilterStr("Enemy;Missile,Invulnerable,Stasis"))) { return true; }
+    effect=EventUnitDamageEffect();
+    amount=EventUnitDamageAmount();
+    if (effect=="KtStrike" || amount<=0.0) { return true; }
+    at=UnitGetPosition(u);
+    if (KhRank[40]>0) {
+        KtAdd(h,c_unitPropShields,amount*0.3);
+        KtShellAt=KtSeconds+3;
+    }
+    if (KhRank[6]>0 && KtValue(u,c_unitPropLifePercent)<35.0) { bonus=amount*0.15*IntToFixed(KhRank[6]); }
+    if (KhForm==4 && KtHybrid(u)) { bonus+=amount*0.35; }
+    if (effect=="AP_ChainReaction1Damage") {
+        KtHits+=1;
+        if (KhRank[42]>0) { KtAdd(h,c_unitPropLife,amount*0.05*IntToFixed(KhRank[42])); }
+        if (KhRank[7]>0 && KtAlive(u)) { KtRenew(u,"KtShred"+IntToString(KhRank[7]),5.0); }
+        if (KhRank[12]>0 && KtSeconds>=KtBladeAt) {
+            KtBladeAt=KtSeconds+90;
+            KtGive(h,"KtBlade");
+            UnitCreateEffectPoint(h,"KtCut",UnitGetPosition(h));
+        }
+        if (UnitHasBehavior(h,"KtBlade")) { KtArea(h,at,2.0,u,amount*0.5,0); }
+        if (KhRank[9]>0 && KtHits%5==0) {
+            UnitCreateEffectPoint(h,"KtCut",at);
+            KtArea(h,at,2.5,u,amount*0.75,0);
+        }
+        if (KhForm==4) { UnitCreateEffectPoint(h,"KtSparks",at);bonus+=10.0; }
+    }
+    if (effect=="AP_MindBoltDamage" && KhRank[15]>0) { KtArea(h,at,2.5,u,amount*0.5,7); }
+    if (effect=="AP_ChainReaction5Damage" && KhRank[17]>0) {
+        enemies=KtEnemies(at,4.0);
+        for (i=UnitGroupCount(enemies,c_unitCountAll);i>0;i-=1) {
+            target=UnitGroupUnit(enemies,i);
+            if (target!=u && !UnitHasBehavior(target,"AP_ChainReactionMarker")) {
+                UnitCreateEffectPoint(h,"KtSparks",UnitGetPosition(target));
+                KtHit(h,target,amount,0);
+                break;
+            }
+        }
+    }
+    if (bonus>0.0) { KtHit(h,u,bonus,KtSpellSlot(effect)); }
+    return true;
+}
+
+bool KtDied(bool testConds,bool runActions) {
+    unit u=EventUnit();
+    unit h=KhHero;
+    string k;
+    string damage;
+    int n;
+    string stem;
+    if (!runActions || SpireNightPaused || u==null) { return true; }
+    if ((KhRank[35]==0 || UnitGetOwner(u)!=KtOwner) && (h==null || EventUnitDamageSourceUnit()!=h)) { return true; }
+    if (!APRG_GameplayDeathAllowed(u)) { return true; }
+    k=UnitGetType(u);
+    if (KhRank[35]>0 && UnitGetOwner(u)==KtOwner && !UnitHasBehavior(u,"KtRaised") && !UnitHasBehavior(u,"KhBrood") && !DataTableGetBool(true,"APRG_Uncommandable_"+IntToString(UnitGetTag(u))) && !UnitFilterMatch(u,KtOwner,UnitFilterStr("Summoned;-"))) {
+        // Exclude workers, mission units, support proxies, morph eggs and timed units.
+        if (k=="AP_Zergling" || k=="AP_Hydralisk" || k=="AP_Roach" || k=="AP_Ultralisk" || k=="AP_Mutalisk" || k=="AP_Corruptor" || k=="AP_Queen" || k=="AP_BroodLord" || k=="AP_Viper" || k=="AP_Infestor" || k=="AP_InfestedAbomination" || k=="AP_SwarmHost" || k=="AP_Lurker") {
+            KtLosses[KtNextLoss]=k;
+            KtNextLoss=(KtNextLoss+1)%8;
+            KtLost=MinI(8,KtLost+1);
+        }
+    }
+    if (EventUnitDamageSourceUnit()!=h || !KtCommander(h) || !UnitFilterMatch(u,KtOwner,UnitFilterStr("Enemy;Missile"))) { return true; }
+    KtKills+=1;
+    if (KhRank[10]>0) { KtAdd(h,c_unitPropLife,15.0*IntToFixed(KhRank[10])); }
+    if (KhRank[43]>0 && (UnitTypeTestAttribute(k,c_unitAttributeArmored) || UnitFilterMatch(u,KtOwner,UnitFilterStr("Massive;-")))) { KtAdd(h,c_unitPropLife,50.0); }
+    if (KhRank[11]>0 && (UnitTypeTestAttribute(k,c_unitAttributeHeroic) || UnitFilterMatch(u,KtOwner,UnitFilterStr("Massive;-")))) { KtGive(h,"KtFree"); }
+    if (KhRank[45]>0 && KtKills%20==0 && KtKills<=200) {
+        n=KtKills/20;
+        stem="KtBiomass"+IntToString(KhRank[45])+"N";
+        if (n>1) { KtDrop(h,stem+IntToString(n-1)); }
+        KtGive(h,stem+IntToString(n));
+    }
+    damage=EventUnitDamageEffect();
+    if (KhRank[8]>0 && damage=="AP_PrimalSlash" && !UnitTypeTestAttribute(k,c_unitAttributeHeroic)) { KtAdd(h,c_unitPropEnergy,25.0); }
+    if (KhRank[19]>0) { KtRecover(h,KtSpellSlot(damage)); }
+    return true;
+}
+
+// All form powers share a 75-second cooldown. Never move structures, objectives,
+// flying hero units or units on the other side of an impassable divide.
+void KtPowerCast(unit h,point at) {
+    int i;
+    int j;
+    point a;
+    unit u;
+    unit nest;
+    unitgroup g;
+    if (KhForm==0 || !RegionContainsPoint(RegionPlayableMap(),at)) { return; }
+    if (KhForm==1) {
+        if (PointPathingPassable(at) && PointPathingIsConnected(UnitGetPosition(h),at) && DistanceBetweenPoints(UnitGetPosition(h),at)>0.5) {
+            UnitCreateEffectPoint(h,"KtPounce",at);
+            // Native mover flight time is 0.5 seconds. Resolve on the next scene tick.
+            Wait(0.5625,c_timeGame);
+            if (!KtAlive(h) || UnitGetOwner(h)!=KtOwner || h!=KhHero || SpireNightPaused) { return; }
+        }
+        at=UnitGetPosition(h);
+        KtRenew(h,"KtRoar",8.0);
+        UnitCreateEffectPoint(h,"KtCut",at);
+        KtArea(h,at,4.0,null,250.0,23);
+        g=KtEnemies(at,4.0);
+        for (i=MinI(48,UnitGroupCount(g,c_unitCountAll));i>0;i-=1) {
+            u=UnitGroupUnit(g,i);
+            if (KtNormal(u) && !APRG_IsSlayDamageProtected(u)) {
+                KtRenew(u,"KtFlee",3.0);
+                a=PointWithOffsetPolar(UnitGetPosition(u),5.0,AngleBetweenPoints(at,UnitGetPosition(u)));
+                if (RegionContainsPoint(RegionPlayableMap(),a) && PointPathingPassable(a) && PointPathingIsConnected(UnitGetPosition(u),a)) {
+                    UnitIssueOrder(u,OrderTargetingPoint(AbilityCommand("move",0),a),c_orderQueueReplace);
+                }
+            }
+        }
+    }
+    if (KhForm==2) {
+        UnitCreateEffectPoint(h,"KtStorm",at);
+        for (j=0;j<6;j+=1) {
+            Wait(0.5,c_timeGame);
+            if (!KtAlive(h) || UnitGetOwner(h)!=KtOwner || SpireNightPaused) { return; }
+            UnitCreateEffectPoint(h,"KtSparks",at);
+            g=KtEnemies(at,4.0);
+            for (i=MinI(32,UnitGroupCount(g,c_unitCountAll));i>0;i-=1) {
+                u=UnitGroupUnit(g,i);
+                if (KtNormal(u) && !APRG_IsSlayDamageProtected(u) && DistanceBetweenPoints(UnitGetPosition(u),at)>1.0 && PointPathingIsConnected(at,UnitGetPosition(u))) {
+                    a=PointWithOffsetPolar(UnitGetPosition(u),0.6,AngleBetweenPoints(UnitGetPosition(u),at));
+                    if (PointPathingPassable(a)) { UnitSetPosition(u,a,false); }
+                }
+            }
+            if (j%2==1) { KtArea(h,at,4.0,null,60.0,23); }
+        }
+        UnitCreateEffectPoint(h,"KtBurst",at);
+        KtArea(h,at,4.0,null,300.0,23);
+    }
+    if (KhForm==3) {
+        if (KtAlive(KtActiveNest)) { return; }
+        nest=UnitGroupUnit(UnitCreate(1,"KtNest",0,KtOwner,at,270.0),1);
+        if (!KtAlive(nest)) { return; }
+        KtActiveNest=nest;
+        if (KtNestArmy==null || UnitGroupCount(KtNestArmy,c_unitCountAlive)==0) { KtNestArmy=UnitGroupEmpty(); }
+        for (j=0;j<5;j+=1) {
+            if (j>0) { Wait(6.0,c_timeGame); }
+            if (!KtAlive(nest) || UnitGetOwner(nest)!=KtOwner || SpireNightPaused) { return; }
+            a=UnitGetPosition(nest);
+            // One hatch effect per wave. Drop-pod arrival hides and stuns troops for 2.6s.
+            UnitCreateEffectPoint(nest,"KtEmerge",a);
+            if (j==0 || j==4) { KtTroops(nest,a,"AP_Ultralisk",1); }
+            KtTroops(nest,a,"AP_Zergling",4);
+            KtTroops(nest,a,"AP_Hydralisk",2);
+            KtTroops(nest,a,"AP_Roach",1);
+        }
+    }
+    if (KhForm==4) {
+        if (PointPathingPassable(at)) { UnitSetPosition(h,at,false); }
+        at=UnitGetPosition(h);
+        KtDrop(h,"KtVeil");
+        KtGive(h,"KtVeil");
+        UnitCreateEffectPoint(h,"KtRift",at);
+        i=KtBlast(h,at,5.0,null,300.0,150.0,23);
+        KtAdd(h,c_unitPropLife,IntToFixed(MinI(i,10))*40.0);
+    }
+}
+
+
+void KtGrip(unit h,point at) {
+    int i;
+    unitgroup group;
+    unit u;
+    if (KhRank[16]>0) {
+        group=KtEnemies(at,1.75);
+        for (i=UnitGroupCount(group,c_unitCountAll);i>0;i-=1) {
+            u=UnitGroupUnit(group,i);
+            if (!UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeStructure) && !APRG_IsSlayDamageProtected(u)) {
+                if (UnitTypeTestAttribute(UnitGetType(u),c_unitAttributeHeroic)) { KtRenew(u,"KtPinned",3.0); }
+                else { KtRenew(u,"KtCrushed",3.0); }
+            }
+        }
+    }
+    if (KhRank[20]>0) {
+        Wait(3.0,c_timeGame);
+        if (!KtAlive(h) || SpireNightPaused) { return; }
+        UnitCreateEffectPoint(h,"KtBurst",at);
+        KtArea(h,at,1.75,null,80.0,8);
+    }
+}
+bool KtCast(bool testConds,bool runActions) {
+    unit h=EventUnit();
+    string a;
+    string link="";
+    unit v;
+    point at;
+    int i;
+    fixed cost;
+    bool free=false;
+    bool echo=false;
+    if (!runActions || h==null || h!=KhHero || !KtCommander(h) || SpireNightPaused) { return true; }
+    a=AbilityCommandGetAbility(EventUnitAbility());
+    v=EventUnitTargetUnit();
+    at=EventUnitTargetPoint();
+    if (at==null && v!=null) { at=UnitGetPosition(v); }
+    if (at==null) { at=UnitGetPosition(h); }
+    if (KhRank[19]>0) {
+        i=KtSpellSlot(a);
+        if (i>0) { KtHarvest[i]=0; }
+    }
+    if (a=="KtPower") { KtPowerCast(h,at);return true; }
+    cost=StringToFixed(CatalogFieldValueGet(c_gameCatalogAbil,a,"Cost[0].Vital[Energy]",KtOwner));
+    if (a=="AP_PrimalSlash") {
+        if (UnitHasBehavior(h,"KtFree") || (KhForm==1 && KtSeconds>=KtLeapAt)) {
+            KtDrop(h,"KtFree");
+            KtAdd(h,c_unitPropEnergy,cost);
+            KtLeapAt=KtSeconds+10;
+            cost=0.0;
+        }
+        else if (UnitHasBehavior(h,"KtBlade")) {
+            KtAdd(h,c_unitPropEnergy,MinF(cost,25.0));
+            cost=MaxF(0.0,cost-25.0);
+        }
+    }
+    if (a=="AP_PsiStrikeWalk" && KhRank[5]>0) { KtRenew(h,"KtSpeed",3.0); }
+    if (a=="AP_PrimalHeal" && KhRank[29]>0) { KtArmyAura(h,true); }
+    if (a=="AP_PrimalHeal") { link="PrimalHealAP_PrimalHeal"; }
+    if (a=="AP_MindBolt") { link="MindBoltAP_MindBolt"; }
+    if (a=="AP_PsionicLift") { link="PsionicLiftAP_PsionicLift"; }
+    if (a=="AP_WildMutation") { link="WildMutationAP_WildMutation"; }
+    if (link!="") {
+        KtEcho+=1;
+        echo=KhRank[21]>0 && KtEcho%4==0;
+        free=UnitHasBehavior(h,"KtEcho");
+    }
+    if (free) {
+        KtDrop(h,"KtEcho");
+        KtAdd(h,c_unitPropEnergy,cost);
+        Wait(0.0625,c_timeGame);
+        if (!KtAlive(h)) { return true; }
+        UnitAbilityAddCooldown(h,a,link,-60.0);
+        UnitCreateEffectPoint(h,"KtLight",UnitGetPosition(h));
+    }
+    else if (KhRank[24]>0) {
+        KtSpent+=cost;
+        if (KtSpent>=300.0 && !UnitHasBehavior(h,"KtEcho")) {
+            KtSpent-=300.0;
+            KtGive(h,"KtEcho");
+        }
+    }
+    if (echo) {
+        Wait(0.3,c_timeGame);
+        if (!KtAlive(h) || SpireNightPaused) { return true; }
+        if (a=="AP_PrimalHeal") { UnitCreateEffectUnit(h,"AP_PrimalHeal",h); }
+        if (a=="AP_MindBolt" && KtAlive(v)) { UnitCreateEffectUnit(h,"AP_MindBoltLaunchMissile",v); }
+        if (a=="AP_PsionicLift") { UnitCreateEffectPoint(h,"AP_PsionicLift",at); }
+        if (a=="AP_WildMutation") { UnitCreateEffectPoint(h,"AP_WildMutationSet",at); }
+    }
+    if (a=="AP_PsionicLift") { KtGrip(h,at); }
+    if (a=="AP_Apocalypse" && KhRank[23]>0) {
+        for (i=0;i<6;i+=1) {
+            Wait(1.0,c_timeGame);
+            if (!KtAlive(h) || SpireNightPaused) { return true; }
+            if (i==0) { UnitCreateEffectPoint(h,"KtStorm",at); }
+            else { UnitCreateEffectPoint(h,"KtSparks",PointWithOffsetPolar(at,2.0,IntToFixed(60*i))); }
+            KtArea(h,at,6.0,null,30.0,3);
+        }
+    }
+    return true;
+}
+
+void KhTalentsInit(int p, unit hero) {
+    trigger t;
+    int i;
+    if (KtStarted) { return; }
+    KtStarted=true;
+    KtOwner=p;
+    if (!KtCommander(hero)) { hero=null; }
+    KhHero=hero;
+    // The training UI grants the button; native effects also require their AP upgrade.
+    if (KhRank[3]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5Fury",1); }
+    if (KhRank[4]>0 || KhRank[8]>0 || KhRank[11]>0 || KhRank[12]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5PrimalSlash",1); }
+    if (KhRank[5]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5PsiStrike",1); }
+    if (KhRank[15]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5MindBolt",1); }
+    if (KhRank[16]>0 || KhRank[20]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5CrushingGrip",1); }
+    if (KhRank[17]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5ChainLightning",1); }
+    if (KhRank[22]>0 || KhRank[23]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5Apocalypse",1); }
+    if (KhRank[27]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5WildMutation",1); }
+    if (KhRank[28]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5SpawnBanelings",1); }
+    if (KhRank[29]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5Mend",1); }
+    if (KhRank[33]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5DropPods",1); }
+    if (KhRank[34]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5Leviathan",1); }
+    if (KhRank[39]>0) { libNtve_gf_SetUpgradeLevelForPlayer(p,"AP_K5HeroicFortitude",1); }
+    if (KhRank[1]>0) { KtTech("Bones"+IntToString(KhRank[1])); }
+    if (KhRank[3]>0) { KtTech("Fury"+IntToString(KhRank[3])); }
+    if (KhRank[4]>0) { KtTech("Leap"); }
+    if (KhRank[5]>0) { KtTech("Shift"); }
+    if (KhRank[14]>0) { KtTech("Regen"+IntToString(KhRank[14])); }
+    if (KhRank[15]>0) { KtTech("Bolt"); }
+    if (KhRank[17]>0) { KtTech("Chain"); }
+    if (KhRank[22]>0) { KtTech("Doom"); }
+    if (KhRank[27]>0) { KtTech("Wild"); }
+    if (KhRank[28]>0) { KtTech("Banes"); }
+    if (KhRank[29]>0) { KtTech("Mend"); }
+    if (KhRank[32]>0) { KtTech("Creep"+IntToString(KhRank[32])); }
+    if (KhRank[33]>0) { KtTech("Pod"); }
+    if (KhRank[34]>0) { KtTech("Leviathan"); }
+    if (KhRank[39]>0) { KtTech("Tough"); }
+    if (KhRank[46]>0) { DataTableSetBool(true,"KhRebuild",true); }
+    if (KhForm>0) { KtTech("Form"+IntToString(KhForm)); }
+    if (KhForm==2) { KtTech("Mind"); }
+    if (KtAlive(hero)) { KtApply(hero); }
+    if (KhRank[19]>0) {
+        KtRecoveryTimer=TimerCreate();
+        TriggerAddEventTimer(TriggerCreate("KtSettleRecovery"),KtRecoveryTimer);
+    }
+    t=TriggerCreate("KtTick");
+    TriggerAddEventTimePeriodic(t,1.0,c_timeGame);
+    // The profile is immutable in combat. Avoid global combat listeners for
+    // builds that cannot trigger any damage or kill talent.
+    if (KhForm==4 || KhRank[6]>0 || KhRank[7]>0 || KhRank[9]>0 || KhRank[12]>0 ||
+        KhRank[15]>0 || KhRank[17]>0 || KhRank[40]>0 || KhRank[41]>0 || KhRank[42]>0) {
+        t=TriggerCreate("KtDamage");
+        TriggerAddEventUnitDamaged(t,null,c_unitDamageTypeAny,c_unitDamageEither,null);
+    }
+    if (KhRank[8]>0 || KhRank[10]>0 || KhRank[11]>0 || KhRank[19]>0 || KhRank[35]>0 || KhRank[43]>0 || KhRank[45]>0) {
+        t=TriggerCreate("KtDied");
+        TriggerAddEventUnitDied(t,null);
+    }
+    t=TriggerCreate("KtCast");
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("KtPower",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_PrimalSlash",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_PsiStrikeWalk",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_Apocalypse",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_K5DropPods",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_K5Leviathan",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_KerriganVoidCoopCrushingGripWave",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_MindBolt",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_PsionicLift",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_PrimalHeal",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_WildMutation",0),c_unitAbilStageExecute,false);
+    TriggerAddEventUnitAbility(t,null,AbilityCommand("AP_SpawnBanelings",0),c_unitAbilStageExecute,false);
+    for (i=13;i<=22;i+=1) {
+        TriggerAddEventUnitAbility(t,null,AbilityCommand("HTK"+IntToString(i),0),c_unitAbilStageExecute,false);
+    }
+}

@@ -67,6 +67,7 @@ export interface RouteFrame extends FrameBase, SupportStatus {
   mengskPending: number;
   /** This journey uses the experimental Stukov rules. */
   stukovLab?: boolean;
+  leviathanPending?: number;
   stukovAscensionPending?: number;
   stukovResearchPending?: number;
   /** session.py:373-374 —— 三个键总是齐（:374 的初始馈赠硬写 name）。 */
@@ -404,6 +405,8 @@ export interface BriefingFrame extends FrameBase {
 
 /** facility.py:82-87 —— 一行报价；inventory.py:6-10 无条件补 quality / icon。 */
 export interface FacilityQuote {
+  /** 进化序列中虫母招募报价对应的议会编号。 */
+  queenId?: string;
   token: string;
   name: string;
   description: string;
@@ -574,9 +577,10 @@ export interface StukovLabFrame {
   }[];
 }
 
-/** facility.py:129-133 —— 凯瑞甘：只有等级与属性点。 */
+/** 旧设施帧没有利维坦字段，进化腔和点数商店仍可独立使用。 */
 export interface KerriganFacilityFrame extends FacilityBase {
   commander: "kerrigan";
+  leviathan?: import("./leviathan").LeviathanFrame;
   level: number;
   levelCap: number;
   remaining: number;

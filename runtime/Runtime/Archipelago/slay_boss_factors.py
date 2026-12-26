@@ -401,7 +401,9 @@ def native_command(s, ctx, mid):
             mode = NATIVE_MODES.get(active, 0)
     if ctx.slay_config.get('nightmare'):
         env={COURT:1,TRINITY:2,HOST:3}.get(court,0)
-        return f'?SlayBossFactors 1 {mode} {env} {min(2,max(1,nightmare_act(row,ctx.slay_config)))}'
+        # Use the route sector, not the higher Void Curse tier of Frontier bosses and high-risk nodes.
+        tier = min(3, max(1, nightmare_act(row, ctx.slay_config)))
+        return f'?SlayBossFactors 1 {mode} {env} {tier}'
     return f'?SlayBossFactors 1 {mode}' + (' 1' if court == COURT else ' 2' if court == TRINITY else ' 3' if court == HOST else '')
 
 

@@ -31,15 +31,34 @@
   <CRequirement id="HTSLegacy">
     <NodeArray index="Show" Link="HTSLegacyOff" />
   </CRequirement>
-  <CRequirementNot id="HTLegacyStimOff">
-    <OperandArray value="HTKMode" index="0" />
+  <CRequirementNot id="HTNoBlink">
+    <OperandArray value="APRogueCountBlinkUnlocked" index="0" />
   </CRequirementNot>
-  <CRequirementAnd id="HTLegacyStimBoth">
-    <OperandArray value="HTLegacyStimOff" index="0" />
+  <CRequirementAnd id="HTLegacyStim">
+    <OperandArray value="HTKLegacyOff" index="0" />
     <OperandArray value="APRogueRelicIceCount" index="1" />
+    <OperandArray value="HTNoBlink" index="2" />
   </CRequirementAnd>
   <CRequirement id="HTLegacyStim">
-    <NodeArray index="Show" Link="HTLegacyStimBoth" />
+    <NodeArray index="Show" Link="HTLegacyStim" />
+  </CRequirement>
+  <CRequirementAnd id="HTLegacyBoth">
+    <OperandArray value="HTKLegacyOff" index="0" />
+    <OperandArray value="APRogueRelicIceCount" index="1" />
+    <OperandArray value="APRogueCountBlinkUnlocked" index="2" />
+  </CRequirementAnd>
+  <CRequirement id="HTLegacyBoth">
+    <NodeArray index="Show" Link="HTLegacyBoth" />
+  </CRequirement>
+  <CRequirementNot id="HTNotBoth">
+    <OperandArray value="HTLegacyBoth" index="0" />
+  </CRequirementNot>
+  <CRequirementAnd id="HTLegacyUlt">
+    <OperandArray value="HTKLegacyOff" index="0" />
+    <OperandArray value="HTNotBoth" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTLegacyUlt">
+    <NodeArray index="Show" Link="HTLegacyUlt" />
   </CRequirement>
   <CButton id="HTAuto">
     <Icon value="Assets\Textures\btn-ability-kerrigan-abilityefficiency.dds" />
@@ -392,6 +411,42 @@
     <WhichUnit Value="Caster" />
     <Behavior value="HTTrace" />
   </CEffectApplyBehavior>
+  <CBehaviorBuff id="AP_K5KerriganBurrowedDisabler">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <AbilLinkDisableArray value="KtPower" />
+      <AbilLinkDisableArray value="AP_KerriganVoidCoopCrushingGripWave" />
+      <AbilLinkDisableArray value="AP_KerriganVoidCoopEconDrop" />
+      <AbilLinkDisableArray value="HTK13" />
+      <AbilLinkDisableArray value="HTK14" />
+      <AbilLinkDisableArray value="HTK15" />
+      <AbilLinkDisableArray value="HTK16" />
+      <AbilLinkDisableArray value="HTK17" />
+      <AbilLinkDisableArray value="HTK18" />
+      <AbilLinkDisableArray value="HTK19" />
+      <AbilLinkDisableArray value="HTK20" />
+      <AbilLinkDisableArray value="HTK21" />
+      <AbilLinkDisableArray value="HTK22" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="HTKMoving">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <AbilLinkDisableArray value="KtPower" />
+      <AbilLinkDisableArray value="AP_KerriganVoidCoopCrushingGripWave" />
+      <AbilLinkDisableArray value="AP_KerriganVoidCoopEconDrop" />
+      <AbilLinkDisableArray value="HTK13" />
+      <AbilLinkDisableArray value="HTK14" />
+      <AbilLinkDisableArray value="HTK15" />
+      <AbilLinkDisableArray value="HTK16" />
+      <AbilLinkDisableArray value="HTK17" />
+      <AbilLinkDisableArray value="HTK18" />
+      <AbilLinkDisableArray value="HTK19" />
+      <AbilLinkDisableArray value="HTK20" />
+      <AbilLinkDisableArray value="HTK21" />
+      <AbilLinkDisableArray value="HTK22" />
+    </Modification>
+  </CBehaviorBuff>
   <CUpgrade id="HTK1Ready" />
   <CRequirementCountUpgrade id="HTK1Ready">
     <Flags value="0" index="TechTreeCheat" />
@@ -896,12 +951,12 @@
   </CAbilEffectTarget>
   <CAbilEffectTarget id="AP_SpawnBanelings">
     <Flags value="1" index="AutoCast" />
-    <Flags value="0" index="AutoCastOn" />
+    <Flags value="1" index="AutoCastOn" />
     <AutoCastValidatorArray value="HTScheduled" />
   </CAbilEffectTarget>
   <CAbilEffectInstant id="AP_KerriganVoidCoopEconDrop">
     <Flags value="1" index="AutoCast" />
-    <Flags value="0" index="AutoCastOn" />
+    <Flags value="1" index="AutoCastOn" />
     <AutoCastValidatorArray value="HTScheduled" />
   </CAbilEffectInstant>
   <CButton id="HTK13">
@@ -1410,6 +1465,61 @@
   </CRequirementOr>
   <CRequirement id="HTManualNextK">
     <NodeArray index="Show" Link="HTManualNextK" />
+  </CRequirement>
+  <CRequirementOr id="HTKAutoLearned">
+    <OperandArray value="HTK7Ready" index="0" />
+    <OperandArray value="HTK8Ready" index="1" />
+    <OperandArray value="HTK9Ready" index="2" />
+    <OperandArray value="HTK10Ready" index="3" />
+    <OperandArray value="HTK11Ready" index="4" />
+    <OperandArray value="HTK12Ready" index="5" />
+    <OperandArray value="HTK15Ready" index="6" />
+    <OperandArray value="HTK16Ready" index="7" />
+    <OperandArray value="HTK17Ready" index="8" />
+    <OperandArray value="HTK18Ready" index="9" />
+    <OperandArray value="HTK19Ready" index="10" />
+    <OperandArray value="HTK20Ready" index="11" />
+    <OperandArray value="HTK21Ready" index="12" />
+    <OperandArray value="HTK22Ready" index="13" />
+    <OperandArray value="APRogueRelicIceCount" index="14" />
+  </CRequirementOr>
+  <CRequirementOr id="HTKPassiveLearned">
+    <OperandArray value="HTK23Ready" index="0" />
+    <OperandArray value="HTK24Ready" index="1" />
+    <OperandArray value="HTK25Ready" index="2" />
+    <OperandArray value="HTK26Ready" index="3" />
+    <OperandArray value="HTK27Ready" index="4" />
+    <OperandArray value="HTK28Ready" index="5" />
+    <OperandArray value="HTK29Ready" index="6" />
+    <OperandArray value="HTK30Ready" index="7" />
+    <OperandArray value="HTKBase31" index="8" />
+    <OperandArray value="HTKBase32" index="9" />
+    <OperandArray value="HTKBase33" index="10" />
+    <OperandArray value="HTKBase34" index="11" />
+    <OperandArray value="HTKBase35" index="12" />
+    <OperandArray value="HTKBase36" index="13" />
+    <OperandArray value="HTKBase37" index="14" />
+  </CRequirementOr>
+  <CRequirementAnd id="HTKAutoOpen">
+    <OperandArray value="HTKMode" index="0" />
+    <OperandArray value="HTKAutoLearned" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTKAutoOpen">
+    <NodeArray index="Show" Link="HTKAutoOpen" />
+  </CRequirement>
+  <CRequirementAnd id="HTKPassOpen">
+    <OperandArray value="HTKMode" index="0" />
+    <OperandArray value="HTKPassiveLearned" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTKPassOpen">
+    <NodeArray index="Show" Link="HTKPassOpen" />
+  </CRequirement>
+  <CRequirementAnd id="HTKManualOpen">
+    <OperandArray value="HTKMode" index="0" />
+    <OperandArray value="HTManualNextK" index="1" />
+  </CRequirementAnd>
+  <CRequirement id="HTKManualOpen">
+    <NodeArray index="Show" Link="HTKManualOpen" />
   </CRequirement>
   <CAbilEffectTarget id="SpireExperiment_SESpreadPlague">
     <Flags value="1" index="AutoCast" />

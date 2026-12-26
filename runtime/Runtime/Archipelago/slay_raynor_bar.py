@@ -186,7 +186,7 @@ def selected_pledges(s,c,d,available):
 # Fixed, non-legendary catalog upgrades, applied without stacking purchased levels.
 CONTACT_TECH=(
  (('战机射程','AresClassWeaponsSystemViking'),('智能伺服系统','MultiTaskMAFServosViking')),
- (('涡流炮弹','MaelstromRounds'),('渐进射程','SiegeTankSiegeModeProgressiveRangeIncease')),
+ (('涡流炮弹','MaelstromRounds'),('激光瞄准系统','LaserTargetingSystemSiegeTank')),
  (('强化纳米修复','ScienceVesselResearchAdditionalNano'),('防御矩阵','ScienceVesselDefensiveMatrix')),
  (('战斗护盾','CombatShield'),('磁轨弹药','MagrailMunitionsMarine')),
  (('穿刺弹','ImpalerRounds'),('永久隐形','PermanentCloakSpectre')),
@@ -453,7 +453,7 @@ def stock(s,c,d,cycle,nonce,locked):
 # The campaign upgrade ID is the identity, including contract/trust overlaps.
 CONTACT_ITEMS = (
     ("Phobos-Class Weapons System (Viking)", "Smart Servos (Viking)"),
-    ("Maelstrom Rounds (Siege Tank)", "Graduating Range (Siege Tank)"),
+    ("Maelstrom Rounds (Siege Tank)", "Laser Targeting System (Siege Tank)"),
     ("Improved Nano-Repair (Science Vessel)", "Defensive Matrix (Science Vessel)"),
     ("Combat Shield (Marine)", "Magrail Munitions (Marine)"),
     ("Impaler Rounds (Spectre)", "Nyx-Class Cloaking Module (Spectre)"),
@@ -470,6 +470,36 @@ SPECIAL_ITEMS = (CONTACT_ITEMS[9][1], "Phase Reactor (Stalker)", CONTACT_ITEMS[8
                  "Improved Barrier (Immortal)", "Hardened Carapace (Zergling)",
                  CONTACT_ITEMS[10][0], "Chitinous Plating (Ultralisk)")
 FIELD_TECH = frozenset(("armor", "bulk", "fast", "deal", "friends"))
+
+
+def _contact_grants(d, available):
+    # A settled receipt prevents another payout but is not a second tech level.
+    # Old runs can have trust without any receipts.
+    trust = d.get("trust", {})
+    for i in range(available):
+        for j, need in enumerate(TECH_THRESHOLDS):
+            if trust.get(str(i), 0) >= need:
+                yield i, j
+
+
+def _combat_grants(d, available):
+    # Old contracts can name the same upgrade as a contact. Keep both sources
+    # in the UI, but set only one of the two native research bits.
+    contacts = {CONTACT_ITEMS[i][j]:(i,j) for i,j in _contact_grants(d,available)}
+    contracts = {item:i for i,item in enumerate(SPECIAL_ITEMS)
+                 if available > 6 and "ally"+str(i) in d.get("tech", ()) and item not in contacts}
+    return contacts, contracts
+
+
+def armory_grants(s, c, mid=None):
+    """Combat-only unlocks applied by RyLearn, separate from paid item counts."""
+    from slay_raynor_bounty import enabled, state
+    if not enabled(c):
+        return set()
+    d = state(s, c)
+    available = unlocked_count(s,c) if mid is None else (6 if _mission_act(s,c,mid) < 2 else len(CONTACTS))
+    contacts, contracts = _combat_grants(d,available)
+    return contacts.keys() | contracts.keys()
 
 
 def technology_ledger(s, d, available):
@@ -492,16 +522,14 @@ def technology_ledger(s, d, available):
             desc = tr(s.shop_entry_description(canonical))
         rows[key] = dict(id=key, name=title, desc=desc, icon="assets/icons/"+icon, item=canonical,
             group="部队强化" if canonical or key in FIELD_TECH else "酒馆经营", source="游骑兵酒馆")
-    for i, pair in enumerate(CONTACT_TECH[:available]):
-        for j, (title, key) in enumerate(pair):
-            if d.get("trust", {}).get(str(i), 0) < TECH_THRESHOLDS[j]:
-                continue
-            item = CONTACT_ITEMS[i][j]
-            source = CONTACTS[i]
-            if key in rows:
-                source = rows.pop(key)["source"]+" · "+source
-            rows[key] = dict(id=key, name=title, desc=tr(s.shop_entry_description(item)),
-                             icon="assets/icons/"+icons[item], item=item, group="人脉科技", source=source)
+    for i, j in _contact_grants(d, available):
+        title, key = CONTACT_TECH[i][j]
+        item = CONTACT_ITEMS[i][j]
+        source = CONTACTS[i]
+        if key in rows:
+            source = rows.pop(key)["source"]+" · "+source
+        rows[key] = dict(id=key, name=title, desc=tr(s.shop_entry_description(item)),
+                         icon="assets/icons/"+icons[item], item=item, group="人脉科技", source=source)
     return list(rows.values())
 
 
@@ -579,7 +607,7 @@ def snapshot(s,c):
             research=[dict(need=need,name=item[0],icon="assets/icons/"+item_icons[CONTACT_ITEMS[i][j]])
                       for j,(need,item) in enumerate(zip(TECH_THRESHOLDS,CONTACT_TECH[i]))],
             locked=bool(locked_reason),focus=button('focus',k,0,focus_reason),focused=not locked_reason and d.get('focus')==i,
-            cooldown=240 if i==11 else (180 if v>=50 else 120) if i==6 else 60,odin=i==11,promise=PLEDGES[i][0],effect=PLEDGES[i][2],portrait=PORTRAITS[i],
+            cooldown=240 if i==11 else (180 if v>=50 else 120),odin=i==11,promise=PLEDGES[i][0],effect=PLEDGES[i][2],portrait=PORTRAITS[i],
             escort='、'.join(escort),name=name,faction=FACTIONS[i],value=v,level=level,
             unlock=sorted(unlock,key=lambda u:u['need']),giftGain=int(v<50),
             gift=button('gift',k,GIFT_PRICES[level] * (4 if 'sponsorship' in tech else 5) // 5,reason)))
@@ -654,8 +682,12 @@ def buy(s,c,token):
         return True
     return bool(transaction(s,c,apply))
 
+def _mission_act(s,c,mid):
+    return 1+int(s.state(c).get('endless',{}).get('floor',0))//4 if s.endless_mode(c) else node_act(s.node(c,mid) or {})
+
+
 def commands(s,c,d,mid):
-    act=1+int(s.state(c).get('endless',{}).get('floor',0))//4 if s.endless_mode(c) else node_act(s.node(c,mid) or {})
+    act=_mission_act(s,c,mid)
     flags=sum(1<<i for i,k in enumerate(('armor','bulk','fast','deal','friends')) if k in d.get('tech',[]))
     roster=sum(1<<(k-2951) for k in d.get('contracts',[]) if k in CONTRACTS)
     available=6 if act<2 else len(CONTACTS)
@@ -664,9 +696,9 @@ def commands(s,c,d,mid):
     pledges=sum(1<<i for i in chosen)
     for i in chosen:
         if d['trust'][str(i)]>=50:flags|=32 if len(chosen)==1 else 1<<(6+i)
-    grants=sum(1<<(2*i+j) for i in range(available) for j,v in enumerate(TECH_THRESHOLDS)
-               if d.get('trust',{}).get(str(i),0)>=v)
-    research=sum(1<<i for i in range(len(SPECIAL)) if act>=2 and 'ally'+str(i) in d.get('tech',[]))
+    contacts,contracts=_combat_grants(d,available)
+    grants=sum(1<<(2*i+j) for i,j in contacts.values())
+    research=sum(1<<i for i in contracts.values())
     return [f'?SlayBounty bar {max(1,min(3,act))} {flags} {roster} {pledges} {research} {grants}']
 
 

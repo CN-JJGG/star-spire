@@ -257,7 +257,7 @@ class BarTest(unittest.TestCase):
         import xml.etree.ElementTree as ET
         ability = ET.parse(AP/'SpireTacticalSupplies.xml').find("CAbilEffectTarget[@id='SpireRyEscort']")
         self.assertEqual(ability.find("Cost/Cooldown").get("Location"), "Player")
-        self.assertEqual(ability.find("Cost/Cooldown").get("TimeUse"), "60")
+        self.assertEqual(ability.find("Cost/Cooldown").get("TimeUse"), "120")
         self.assertEqual(ability.find("AutoCastFilters").get("value"), "Self;")
         for key, row in supplies.entries():
             if key not in bar.DROPS or bar.DROPS[key][-1].startswith('@'):
@@ -490,9 +490,10 @@ class BarTest(unittest.TestCase):
         import xml.etree.ElementTree as ET
         self.s.node.return_value={'act':2}
         for val,tychus,expected in [(35,35,120),(49,50,120),(50,35,180),(50,50,180)]:
-            self.d.update(trust={'6':val,'11':tychus})
+            self.d.update(trust={str(i):tychus if i==11 else val for i in range(len(bar.CONTACTS))})
             rows=self.view()['contacts']
-            self.assertEqual([rows[i]['cooldown'] for i in (0,6,11)],[60,expected,240])
+            self.assertEqual([r['cooldown'] for r in rows],
+                             [240 if i==11 else expected for i in range(len(bar.CONTACTS))])
         catalog=ET.parse(AP/'SpireCommandAndOdin.xml')
         for ability,form in [('Piercing','SpireOdinAP'),('Normal','AP_Odin'),('Break','SpireOdinWreck'),
                              ('Repair','AP_Odin'),('RepairFree','AP_Odin')]:

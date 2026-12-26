@@ -33,7 +33,7 @@ SPECS={
  'Indoctrination (Imperial Witness)':('IMPERIAL_INDOCTRINATION',180004,'Armory_7',24,WITNESS,4,'教化（帝国见证者）','Permanently control a nonhero enemy at 10% life or less. One controlled unit per Witness. Cooldown: 300 seconds.','btn-ability-protoss-mindcontrol'),
  'Sonic Cannon (Dominion Trooper)':('IMPERIAL_SONIC',180005,'Armory_7',25,'Dominion Trooper',3,'音波炮（帝国冲锋队）',EQUIPMENT_DESCRIPTIONS['Sonic Cannon (Dominion Trooper)'][0],'btn-upgrade-mengsk-trooper-sonicblaster'),
  'Flash Welder (Dominion Trooper)':('IMPERIAL_VANGUARD',180006,'Armory_7',26,'Dominion Trooper',4,'先锋焊枪（帝国冲锋队）',EQUIPMENT_DESCRIPTIONS['Flash Welder (Dominion Trooper)'][0],'btn-upgrade-nova-shotgun'),
- 'Enhanced Targeting (Earthsplitter Ordnance)':('IMPERIAL_EARTH_RANGE',180007,'Armory_7',27,EARTH,3,'强化瞄准（大地碎裂炮）','Increases Earthsplitter Ordnance range by 25.','btn-upgrade-terran-hisecautotracking'),
+ 'Enhanced Targeting (Earthsplitter Ordnance)':('IMPERIAL_EARTH_RANGE',180007,'Armory_7',27,EARTH,5,'强化瞄准（大地碎裂炮）','Increases Earthsplitter Ordnance range by 25.','btn-upgrade-terran-hisecautotracking'),
  'Rapid Reload (Earthsplitter Ordnance)':('IMPERIAL_EARTH_RELOAD',180008,'Armory_7',28,EARTH,4,'快速装填（大地碎裂炮）','Reduces Earthsplitter Ordnance attack period by 20%.','btn-upgrade-terran-hisecautotracking'),
  'High Explosive Shells (Earthsplitter Ordnance)':('IMPERIAL_EARTH_DAMAGE',180009,'Armory_7',29,EARTH,4,'高爆炮弹（大地碎裂炮）','Increases Earthsplitter Ordnance damage by 25%.','btn-upgrade-raynor-maelstromrounds'),
  'Sniper Rifle (Dominion Trooper)':('IMPERIAL_SNIPER',180010,'Armory_7',30,'Dominion Trooper',3,'帝国狙击步枪（帝国冲锋队）',EQUIPMENT_DESCRIPTIONS['Sniper Rifle (Dominion Trooper)'][0],'btn-upgrade-nova-equipment-canisterrifle'),

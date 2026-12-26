@@ -567,6 +567,23 @@
       <LayoutButtons index="12" Face="SlayLaserTargetingSiegeTank" />
     </CardLayouts>
   </CUnit>
+  <!-- AP_SH_Repair already checks AP_SH_Unrepairable. Restrict the other
+       repair effects to marked workers so scripted non-workers are unchanged. -->
+  <CValidatorUnitFilters id="SpireRepairNonWorker">
+    <WhichUnit Value="Target" />
+    <Filters value="-;Worker" />
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="SpireRepairAllowed">
+    <Type value="Or" />
+    <CombineArray value="SpireRepairNonWorker" />
+    <CombineArray value="AP_SH_Unrepairable" />
+  </CValidatorCombine>
+  <CEffectCreateHealer id="Repair">
+    <ValidatorArray value="SpireRepairAllowed" />
+  </CEffectCreateHealer>
+  <CEffectCreateHealer id="AP_Repair">
+    <ValidatorArray value="SpireRepairAllowed" />
+  </CEffectCreateHealer>
   <CValidatorUnitFilters id="SlayNotMapObjective">
     <WhichUnit Value="Target" />
     <Filters value="-;MapBoss" />
@@ -1132,6 +1149,39 @@
     <Behavior value="APRogueRelicIceStimBuff" />
     <WhichUnit Value="Caster" />
   </CEffectApplyBehavior>
+  <!-- Full ability cards (notably commander Stukov) cannot take a 33rd
+       ability. Reuse the normal stim effect and its 15 second duration. -->
+  <CValidatorUnitCompareVital id="SpireIceCanPay">
+    <WhichUnit Value="Caster" />
+    <Vital value="Life" />
+    <Compare value="GT" />
+    <Value value="10" />
+  </CValidatorUnitCompareVital>
+  <CValidatorUnitCompareBehaviorCount id="SpireIceReady">
+    <WhichUnit Value="Caster" />
+    <Behavior value="APRogueRelicIceStimBuff" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectModifyUnit id="SpireIcePayLife">
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Life">
+      <Change value="-10" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CEffectSet id="SpireIceAutoCast">
+    <ValidatorArray value="SpireIceReady" />
+    <ValidatorArray value="SpireIceCanPay" />
+    <ValidatorArray value="AP_CasterIsFiringOrAnimatingWeapon" />
+    <EffectArray value="SpireIcePayLife" />
+    <EffectArray value="APRogueRelicIceStimApply" />
+  </CEffectSet>
+  <CBehaviorBuff id="SpireIceFullCard">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="1" />
+    <Period value="0.25" />
+    <PeriodicEffect value="SpireIceAutoCast" />
+  </CBehaviorBuff>
   <CAbilEffectInstant id="APRogueRelicIceStim">
     <Flags index="Transient" value="1" />
     <Effect index="0" value="APRogueRelicIceStimApply" />
@@ -5102,4 +5152,32 @@
     <CEffectSet id="AP_ThorMengskWreckage">
         <EffectArray value="SlayThorWreckageFailsafeApply"/>
     </CEffectSet>
+  <!-- Large range upgrades; small bonuses retain their native values. -->
+  <CUpgrade id="AP_LiberatorImprovedAARange">
+    <EffectArray index="0" Reference="Weapon,AP_LiberatorMissileLaunchers,Range" Value="4" />
+    <EffectArray index="1" Reference="Weapon,AP_LiberatorMissileLaunchers,MinScanRange" Value="4" />
+    <EffectArray index="2" Reference="Weapon,AP_MercLiberatorMissileLaunchers,Range" Value="4" />
+    <EffectArray index="3" Reference="Weapon,AP_MercLiberatorMissileLaunchers,MinScanRange" Value="4" />
+    <EffectArray index="4" Reference="Weapon,AP_LiberatorMengskMissileLaunchers,Range" Value="4" />
+    <EffectArray index="5" Reference="Weapon,AP_LiberatorMengskMissileLaunchers,MinScanRange" Value="4" />
+    <EffectArray index="6" Reference="Weapon,AP_LiberatorMengskMissileLaunchersMoreAttacks,Range" Value="4" />
+    <EffectArray index="7" Reference="Weapon,AP_LiberatorMengskMissileLaunchersMoreAttacks,MinScanRange" Value="4" />
+  </CUpgrade>
+  <CUpgrade id="AP_LurkerRange">
+    <EffectArray index="0" Reference="Weapon,AP_Lurker,Range" Value="6" />
+  </CUpgrade>
+  <CUpgrade id="AP_TempestGravitySling">
+    <EffectArray index="0" Reference="Weapon,AP_TempestPurifier,Range" Value="8" />
+    <EffectArray index="1" Reference="Weapon,AP_TempestPurifier,MinScanRange" Value="8" />
+  </CUpgrade>
+  <CUpgrade id="AP_TempestInterplanetaryRange">
+    <EffectArray index="0" Reference="Weapon,AP_TempestPurifier,Range" Value="8" />
+    <EffectArray index="1" Reference="Weapon,AP_TempestPurifier,MinScanRange" Value="8" />
+    <EffectArray index="2" Reference="Weapon,AP_TempestPurifierGround,Range" Value="8" />
+    <EffectArray index="3" Reference="Weapon,AP_TempestPurifierGround,MinScanRange" Value="8" />
+  </CUpgrade>
+  <CUpgrade id="AP_BileLauncherArtilleryDucts">
+    <EffectArray index="0" Reference="Weapon,AP_BileLauncherBombardment,Range" Value="8" />
+  </CUpgrade>
+  <CBehaviorBuff id="AP_SiegeTankSiegeModeProgressiveRangeIncease"><Modification RangedWeaponRange="0.8" /></CBehaviorBuff>
 </Catalog>

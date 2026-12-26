@@ -1,0 +1,964 @@
+<Catalog>
+  <CUpgrade id="KtFury1">
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.2" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.4" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.6" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="1.8" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="1.8" Operation="Set" />
+  </CUpgrade>
+  <CUpgrade id="KtFury2">
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.225" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.45" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.675" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="1.9" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="1.9" Operation="Set" />
+  </CUpgrade>
+  <CUpgrade id="KtFury3">
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage1,Modification.AttackSpeedMultiplier" Value="1.25" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage2,Modification.AttackSpeedMultiplier" Value="1.5" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage3,Modification.AttackSpeedMultiplier" Value="1.75" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage4,Modification.AttackSpeedMultiplier" Value="2.0" Operation="Set" />
+    <EffectArray Reference="Behavior,AP_KerriganPrimalRage5,Modification.AttackSpeedMultiplier" Value="2.0" Operation="Set" />
+  </CUpgrade>
+  <CUpgrade id="KtLeap">
+    <EffectArray Reference="Abil,AP_PrimalSlash,Range[0]" Value="9" Operation="Set" />
+    <EffectArray Reference="Effect,AP_PrimalSlash,Amount" Value="50" />
+    <EffectArray Reference="Effect,AP_ChainReaction1Damage,Amount" Value="10" />
+  </CUpgrade>
+  <CUpgrade id="KtShift">
+    <EffectArray Reference="Abil,AP_PsiStrikeWalk,Cost[0].Vital[Energy]" Value="10" Operation="Subtract" />
+    <EffectArray Reference="Effect,AP_PsiStrikeDamage,Amount" Value="25" />
+  </CUpgrade>
+  <CUpgrade id="KtBolt">
+    <EffectArray Reference="Effect,AP_MindBoltDamage,Amount" Value="100" />
+  </CUpgrade>
+  <CUpgrade id="KtChain">
+    <EffectArray Reference="Effect,AP_ChainReaction2Damage,Amount" Value="5" />
+    <EffectArray Reference="Effect,AP_ChainReaction3Damage,Amount" Value="5" />
+    <EffectArray Reference="Effect,AP_ChainReaction4Damage,Amount" Value="5" />
+    <EffectArray Reference="Effect,AP_ChainReaction5Damage,Amount" Value="5" />
+  </CUpgrade>
+  <CUpgrade id="KtDoom">
+    <EffectArray Reference="Effect,AP_ApocalypseDamage,Amount" Value="200" />
+  </CUpgrade>
+  <CUpgrade id="KtWild">
+    <EffectArray Reference="Behavior,AP_WildMutation,Duration" Value="5" />
+  </CUpgrade>
+  <CUpgrade id="KtBanes">
+    <EffectArray Reference="Abil,AP_SpawnBanelings,Range[0]" Value="3" />
+    <EffectArray Reference="Abil,AP_SpawnBanelings,Cost[0].Vital[Energy]" Value="10" Operation="Subtract" />
+    <EffectArray Reference="Abil,AP_SpawnBanelings,Cost[0].Cooldown.TimeUse" Value="5" Operation="Subtract" />
+  </CUpgrade>
+  <CUpgrade id="KtMend">
+    <EffectArray Reference="Effect,AP_PrimalHealBig,VitalArray[Life].Change" Value="50" />
+  </CUpgrade>
+  <CAbilEffectTarget id="AP_K5DropPods">
+    <Effect value="KtPodRoute" index="0" />
+  </CAbilEffectTarget>
+  <CRequirementCountUpgrade id="KtPod">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="KtPod" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="KtPod">
+    <NodeArray index="Use" Link="KtPod" />
+  </CRequirement>
+  <CValidatorPlayerRequirement id="KtPod">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="KtPod" />
+  </CValidatorPlayerRequirement>
+  <CEffectSwitch id="KtPodRoute">
+    <CaseArray Validator="KtPod" Effect="KtPod" />
+    <CaseDefault value="AP_K5DropPods" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CUpgrade id="KtPod">
+    <EffectArray Reference="Button,AP_K5DropPods,Tooltip" Value="Button/Tooltip/KtPod" Operation="Set" />
+    <EffectArray Reference="Button,HTKFace6N5,Tooltip" Value="Button/Tooltip/KtPod" Operation="Set" />
+  </CUpgrade>
+  <CUpgrade id="KtLeviathan">
+    <EffectArray Reference="Button,AP_K5Leviathan,Tooltip" Value="Button/Tooltip/KtLeviathan" Operation="Set" />
+    <EffectArray Reference="Button,HTKFace5N4,Tooltip" Value="Button/Tooltip/KtLeviathan" Operation="Set" />
+  </CUpgrade>
+  <CUpgrade id="KtCreep1">
+    <EffectArray Reference="Behavior,AP_makeCreep4x4,Period" Value="0.66667" Operation="Multiply" />
+    <EffectArray Reference="Behavior,AP_makeCreep4x4Enhanced,Period" Value="0.66667" Operation="Multiply" />
+    <EffectArray Reference="Behavior,AP_makeCreep8x6,Period" Value="0.66667" Operation="Multiply" />
+    <EffectArray Reference="Behavior,AP_makeCreep8x6Enhanced,Period" Value="0.66667" Operation="Multiply" />
+  </CUpgrade>
+  <CUpgrade id="KtCreep2">
+    <EffectArray Reference="Behavior,AP_makeCreep4x4,Period" Value="0.5" Operation="Multiply" />
+    <EffectArray Reference="Behavior,AP_makeCreep4x4Enhanced,Period" Value="0.5" Operation="Multiply" />
+    <EffectArray Reference="Behavior,AP_makeCreep8x6,Period" Value="0.5" Operation="Multiply" />
+    <EffectArray Reference="Behavior,AP_makeCreep8x6Enhanced,Period" Value="0.5" Operation="Multiply" />
+  </CUpgrade>
+  <CUpgrade id="KtMind">
+    <EffectArray Reference="Abil,AP_PrimalSlash,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,AP_MindBolt,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,AP_PrimalHeal,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,AP_PsionicLift,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,AP_WildMutation,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,AP_SpawnBanelings,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK13,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK15,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK16,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK17,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK18,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK19,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK20,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK21,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+    <EffectArray Reference="Abil,HTK22,Cost[0].Cooldown.TimeUse" Value="0.8" Operation="Multiply" />
+  </CUpgrade>
+  <CUpgrade id="KtBones1">
+    <EffectArray Reference="Effect,AP_ChainReaction1Damage,Amount" Value="4" />
+  </CUpgrade>
+  <CUpgrade id="KtRegen1">
+    <EffectArray Reference="Unit,AP_K5Kerrigan,EnergyRegenRate" Value="1.15" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganBurrowed,EnergyRegenRate" Value="1.15" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganPsiStrike,EnergyRegenRate" Value="1.15" Operation="Multiply" />
+  </CUpgrade>
+  <CUpgrade id="KtBones2">
+    <EffectArray Reference="Effect,AP_ChainReaction1Damage,Amount" Value="8" />
+  </CUpgrade>
+  <CUpgrade id="KtRegen2">
+    <EffectArray Reference="Unit,AP_K5Kerrigan,EnergyRegenRate" Value="1.3" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganBurrowed,EnergyRegenRate" Value="1.3" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganPsiStrike,EnergyRegenRate" Value="1.3" Operation="Multiply" />
+  </CUpgrade>
+  <CUpgrade id="KtBones3">
+    <EffectArray Reference="Effect,AP_ChainReaction1Damage,Amount" Value="12" />
+  </CUpgrade>
+  <CUpgrade id="KtRegen3">
+    <EffectArray Reference="Unit,AP_K5Kerrigan,EnergyRegenRate" Value="1.45" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganBurrowed,EnergyRegenRate" Value="1.45" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganPsiStrike,EnergyRegenRate" Value="1.45" Operation="Multiply" />
+  </CUpgrade>
+  <CUpgrade id="KtTough">
+    <EffectArray Reference="Unit,AP_K5Kerrigan,LifeRegenRate" Value="3" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganBurrowed,LifeRegenRate" Value="3" Operation="Multiply" />
+    <EffectArray Reference="Unit,AP_K5KerriganPsiStrike,LifeRegenRate" Value="3" Operation="Multiply" />
+  </CUpgrade>
+  <CBehaviorBuff id="KtFast1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification MoveSpeedMultiplier="1.06" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtEnergy1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="25" index="Energy" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBrood1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxFractionArray value="0.04" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtGrow1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <RateMultiplierArray value="1.08" index="Progress" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtArmor1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification LifeArmorBonus="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtHeal1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalRegenArray value="2" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtFast2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification MoveSpeedMultiplier="1.12" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtEnergy2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="50" index="Energy" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBrood2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxFractionArray value="0.08" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtGrow2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <RateMultiplierArray value="1.16" index="Progress" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtArmor2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification LifeArmorBonus="2" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtHeal2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalRegenArray value="4" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtFast3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification MoveSpeedMultiplier="1.18" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtEnergy3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="75" index="Energy" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBrood3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxFractionArray value="0.12" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtGrow3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <RateMultiplierArray value="1.24" index="Progress" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtArmor3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification LifeArmorBonus="3" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtHeal3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalRegenArray value="6" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtShred1">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="5" />
+    <Modification LifeArmorBonus="-1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtResonate1">
+    <Name value="Behavior/Name/KtResonate1" />
+    <Tooltip value="Behavior/Tooltip/KtResonate1" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <Duration value="1.25" />
+    <Modification AttackSpeedMultiplier="1.08" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtAdapt1">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="4" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.90" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="20" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="40" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="60" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N4">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="80" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N5">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="100" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N6">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="120" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N7">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="140" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N8">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="160" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N9">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="180" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass1N10">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="200" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtShred2">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="5" />
+    <Modification LifeArmorBonus="-2" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtResonate2">
+    <Name value="Behavior/Name/KtResonate2" />
+    <Tooltip value="Behavior/Tooltip/KtResonate2" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <Duration value="1.25" />
+    <Modification AttackSpeedMultiplier="1.16" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtAdapt2">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="4" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.80" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="40" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="80" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N3">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="120" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N4">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="160" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N5">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="200" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N6">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="240" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N7">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="280" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N8">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="320" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N9">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="360" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBiomass2N10">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="400" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect1">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.97" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect2">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.94" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect3">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.91" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect4">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.88" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect5">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.85" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect6">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.82" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect7">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.79" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect8">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.76" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPerfect9">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.73" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtSpell1">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <DamageDealtFraction value=".1" index="Spell" />
+      <DamageDealtFraction value=".1" index="Splash" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtSpell2">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <DamageDealtFraction value=".2" index="Spell" />
+      <DamageDealtFraction value=".2" index="Splash" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtMindForm">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <DamageDealtFraction value=".3" index="Spell" />
+      <DamageDealtFraction value=".3" index="Splash" />
+      <VitalMaxArray value="200" index="Energy" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPrimal">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxFractionArray value="0.4" index="Life" />
+      <DamageDealtFraction value="0.3" index="Melee" />
+      <DamageDealtFraction value="0.3" index="Ranged" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtEmpress">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxFractionArray value="0.15" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtVoid">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="300" index="Shields" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtTough">
+    <InfoFlags value="1" index="Hidden" />
+    <Modification>
+      <VitalMaxArray value="200" index="Life" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtShell">
+    <Name value="Behavior/Name/KtShell" />
+    <Tooltip value="Behavior/Tooltip/KtShell" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <Modification>
+      <VitalMaxArray value="200" index="Shields" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtSpeed">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="3" />
+    <Modification MoveSpeedMultiplier="1.5" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtBlade">
+    <Name value="Behavior/Name/KtBlade" />
+    <Tooltip value="Behavior/Tooltip/KtBlade" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-fury.dds" />
+    <Duration value="20" />
+    <Modification AttackSpeedMultiplier="1.5" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtRage">
+    <Name value="Behavior/Name/KtRage" />
+    <Tooltip value="Behavior/Tooltip/KtRage" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-fury.dds" />
+    <Duration value="8" />
+    <Modification AttackSpeedMultiplier="2" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtFlee">
+    <Name value="Behavior/Name/KtFlee" />
+    <Tooltip value="Behavior/Tooltip/KtFlee" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <Duration value="3" />
+    <Modification MoveSpeedMultiplier="0.8">
+      <StateFlags value="1" index="SuppressAttack" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtRoar">
+    <Name value="Behavior/Name/KtRoar" />
+    <Tooltip value="Behavior/Tooltip/KtRoar" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <Duration value="8" />
+    <Modification AttackSpeedMultiplier="1.4" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.65" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtHiveborn">
+    <Name value="Behavior/Name/KtHiveborn" />
+    <Tooltip value="Behavior/Tooltip/KtHiveborn" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <Modification>
+      <VitalMaxFractionArray value="0.25" index="Life" />
+      <DamageDealtFraction value="0.2" index="Melee" />
+      <DamageDealtFraction value="0.2" index="Ranged" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtVeil">
+    <Name value="Behavior/Name/KtVeil" />
+    <Tooltip value="Behavior/Tooltip/KtVeil" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-apocalypse.dds" />
+    <Duration value="12" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyLimit="300" ModifyMinimumDamage="1" Exhausted="KtBreakVeil" />
+  </CBehaviorBuff>
+  <CEffectRemoveBehavior id="KtBreakVeil">
+    <WhichUnit Value="Source" />
+    <BehaviorLink value="KtVeil" />
+    <Count value="1" />
+  </CEffectRemoveBehavior>
+  <CBehaviorBuff id="KtFree">
+    <Name value="Behavior/Name/KtFree" />
+    <Tooltip value="Behavior/Tooltip/KtFree" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtEcho">
+    <Name value="Behavior/Name/KtEcho" />
+    <Tooltip value="Behavior/Tooltip/KtEcho" />
+    <InfoIcon value="Assets\Textures\btn-ability-kerrigan-kineticblast.dds" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtRaised">
+    <InfoFlags value="1" index="Hidden" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtMolt">
+    <Name value="Behavior/Name/KtMolt" />
+    <Tooltip value="Behavior/Tooltip/KtMolt" />
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <Duration value="6" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyLimit="300" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtRenew">
+    <Name value="Behavior/Name/KtRenew" />
+    <Tooltip value="Behavior/Tooltip/KtRenew" />
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <Duration value="4" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0.75" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtCrushed">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="3" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="1.5" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtPinned">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="3" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="1.25" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KtGuard">
+    <InfoFlags value="1" index="Hidden" />
+    <DamageResponse Chance="1" Location="Defender" ModifyFraction="0" Fatal="1" Handled="KtProtect" ModifyMinimumDamage="0" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KtProtect">
+    <Behavior value="KtStasis" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="KtStasis">
+    <Name value="Behavior/Name/KtStasis" />
+    <Tooltip value="Behavior/Tooltip/KtStasis" />
+    <InfoIcon value="Assets\Textures\btn-ability-zerg-transfusion-color.dds" />
+    <Duration value="8" />
+    <Modification>
+      <StateFlags value="1" index="Stun" />
+      <StateFlags value="1" index="Invulnerable" />
+    </Modification>
+  </CBehaviorBuff>
+  <CActorModel id="KtBladeGlow" parent="ModelAddition">
+    <Model value="AP_K5KerriganFuryBuff" />
+    <On Terms="Behavior.KtBlade.On" Send="Create" />
+    <On Terms="Behavior.KtBlade.Off" Send="Destroy" />
+    <On Terms="UnitDeath" Send="Destroy" />
+    <HostSiteOps Ops="SOpAttachOrigin" />
+  </CActorModel>
+  <CActorModel id="KtStasisGlow" parent="ModelAddition">
+    <Model value="Egg" />
+    <On Terms="Behavior.KtStasis.On" Send="Create" />
+    <On Terms="Behavior.KtStasis.Off" Send="Destroy" />
+    <On Terms="UnitDeath" Send="Destroy" />
+    <HostSiteOps Ops="SOpAttachOrigin" />
+    <On Terms="ActorCreation" Send="SetScale 1.6,1.6,1.6" />
+  </CActorModel>
+  <CActorModel id="KtRoarGlow" parent="ModelAddition">
+    <Model value="AP_K5KerriganFuryBuff" />
+    <On Terms="Behavior.KtRoar.On" Send="Create" />
+    <On Terms="Behavior.KtRoar.Off" Send="Destroy" />
+    <On Terms="UnitDeath" Send="Destroy" />
+    <HostSiteOps Ops="SOpAttachOrigin" />
+  </CActorModel>
+  <CActorModel id="KtVeilGlow" parent="ModelAddition">
+    <Model value="AP_Nova_Blink_Shield" />
+    <On Terms="Behavior.KtVeil.On" Send="Create" />
+    <On Terms="Behavior.KtVeil.Off" Send="Destroy" />
+    <On Terms="UnitDeath" Send="Destroy" />
+    <HostSiteOps Ops="SOpAttachCenter" />
+  </CActorModel>
+  <CEffectDamage id="KtStrike">
+    <Kind value="Spell" />
+  </CEffectDamage>
+  <CEffectCreatePersistent id="KtBurst">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtBurstModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_MindBoltImpact" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtBurst.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.6,1.6,1.6" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtBurstSound" parent="SoundOneShot">
+    <Sound value="AP_Kerrigan_KineticBlast_AttackImpact" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtBurst.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtSparks">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtSparksModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_MindBoltImpact" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtSparks.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 0.9,0.9,0.9" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CEffectCreatePersistent id="KtCut">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtCutModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_PrimalSlashModel" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtCut.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.6,1.6,1.6" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtCutSound" parent="SoundOneShot">
+    <Sound value="AP_Spell_LeapingStrike_Impact" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtCut.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtStorm">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtStormModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_PsionicLiftImpact" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtStorm.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 2,2,2" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtStormSound" parent="SoundOneShot">
+    <Sound value="AP_Kerrigan_CrushingGrip_Impact" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtStorm.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtLight">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtLightModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_K5KerriganLevelUp" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtLight.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1,1,1" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtLightSound" parent="SoundOneShot">
+    <Sound value="AP_KerriganLevelUpSound" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtLight.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtHealFX">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtHealFXModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_PrimalHealImpactModel" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtHealFX.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1,1,1" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtHealFXSound" parent="SoundOneShot">
+    <Sound value="AP_Spell_Mend_Launch" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtHealFX.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtArrival">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtArrivalModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_ZergDropPod" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtArrival.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.25,1.25,1.25" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtArrivalSound" parent="SoundOneShot">
+    <Sound value="AP_ZergDropPod_Drop" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtArrival.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtEmerge">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtEmergeModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_SwarmHostDeepBurrow" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtEmerge.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.35,1.35,1.35" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtEmergeSound" parent="SoundOneShot">
+    <Sound value="AP_Spell_DeepTunnel_Unburrow" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtEmerge.Start" Send="Create" />
+  </CActorSound>
+  <CEffectCreatePersistent id="KtRift">
+    <WhichLocation Value="TargetPoint" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CActorModel id="KtRiftModel" parent="ModelAnimationStyleOneShot">
+    <Model value="AP_KerriganApocalypseExplosion" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtRift.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 0.55,0.55,0.55" />
+    <On Terms="ActorCreation" Send="TimerSet 5 End" />
+    <On Terms="TimerExpired; TimerName End" Send="Destroy" />
+  </CActorModel>
+  <CActorSound id="KtRiftSound" parent="SoundOneShot">
+    <Sound value="AP_KerriganApocalypseExplodeSound" />
+    <HostSiteOps Ops="SOpTargetPointStationary" />
+    <On Terms="Effect.KtRift.Start" Send="Create" />
+  </CActorSound>
+  <CBehaviorBuff id="KtBroodLife">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="30" />
+    <Modification>
+      <StateFlags value="1" index="Summoned" />
+      <StateFlags value="1" index="SuppressFoodUsed" />
+    </Modification>
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KtBroodLife">
+    <Behavior value="KtBroodLife" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="KtPodLife">
+    <InfoFlags value="1" index="Hidden" />
+    <Duration value="60" />
+    <Modification>
+      <StateFlags value="1" index="Summoned" />
+      <StateFlags value="1" index="SuppressFoodUsed" />
+    </Modification>
+    <ExpireEffect value="TimedLifeFate" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KtPodLife">
+    <Behavior value="KtPodLife" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="KtPodOpen">
+    <EffectArray value="KtSendAP_MercZergling" />
+    <EffectArray value="KtSendAP_HunterKiller" />
+    <EffectArray value="KtSendAP_Ultralisk" />
+  </CEffectSet>
+  <CEffectCreateUnit id="KtSendAP_MercZergling">
+    <WhichLocation Value="TargetPoint" />
+    <SpawnOwner Value="Creator" />
+    <CreateFlags value="0" index="ProvideFood" />
+    <CreateFlags value="0" index="UseFood" />
+    <SpawnEffect value="KtPodLife" />
+    <SpawnUnit value="AP_MercZergling" />
+    <SpawnCount value="20" />
+    <SpawnRange value="6" />
+  </CEffectCreateUnit>
+  <CEffectCreateUnit id="KtSendAP_HunterKiller">
+    <WhichLocation Value="TargetPoint" />
+    <SpawnOwner Value="Creator" />
+    <CreateFlags value="0" index="ProvideFood" />
+    <CreateFlags value="0" index="UseFood" />
+    <SpawnEffect value="KtPodLife" />
+    <SpawnUnit value="AP_HunterKiller" />
+    <SpawnCount value="5" />
+    <SpawnRange value="6" />
+  </CEffectCreateUnit>
+  <CEffectCreateUnit id="KtSendAP_Ultralisk">
+    <WhichLocation Value="TargetPoint" />
+    <SpawnOwner Value="Creator" />
+    <CreateFlags value="0" index="ProvideFood" />
+    <CreateFlags value="0" index="UseFood" />
+    <SpawnEffect value="KtPodLife" />
+    <SpawnUnit value="AP_Ultralisk" />
+    <SpawnCount value="3" />
+    <SpawnRange value="6" />
+  </CEffectCreateUnit>
+  <CEffectCreatePersistent id="KtPod">
+    <WhichLocation Value="TargetPoint" />
+    <InitialEffect value="KtArrival" />
+    <ExpireDelay value="1.5" />
+    <FinalEffect value="KtPodOpen" />
+  </CEffectCreatePersistent>
+  <CUnit id="KtNest">
+    <Name value="Unit/Name/KtNest" />
+    <Description value="Unit/Description/KtNest" />
+    <Race value="Zerg" />
+    <LifeMax value="750" />
+    <LifeStart value="750" />
+    <Radius value="1" />
+    <Attributes value="1" index="Biological" />
+    <FlagArray value="1" index="Uncommandable" />
+    <PlaneArray value="1" index="Ground" />
+    <BehaviorArray Link="KtBroodLife" />
+    <BehaviorArray Link="AP_makeCreep2x2Overlord" />
+  </CUnit>
+  <CActorUnit id="KtNest" parent="GenericUnitStandard" unitName="KtNest">
+    <Model value="Hatchery" />
+    <On Terms="ActorCreation" Send="SetScale 0.52,0.52,0.52" />
+  </CActorUnit>
+  <CActorEventMacro id="AP_KerriganSpells">
+    <On Terms="Abil.KtPower.SourceCastStart; ValidatePlayer AP_HaveKerriganInfestedCosmetic" Send="AnimPlay Spell Stand,Work" />
+    <On Terms="Abil.KtPower.SourceCastStart; !ValidatePlayer AP_HaveKerriganInfestedCosmetic" Send="$Spell" />
+    <On Terms="Effect.KtPounce.Start; At Caster" Send="AnimBracketStart Jump Jump,Start Jump Jump,End ClosingFull,ContentPlayOnce 1.500000 AsTimeScale" />
+    <On Terms="Effect.KtPounce.Stop; At Caster" Send="AnimBracketStop Jump" />
+  </CActorEventMacro>
+  <CEffectLaunchMissile id="KtPounce">
+    <LaunchLocation Value="CasterUnit" />
+    <ImpactLocation Value="TargetUnitOrPoint" />
+    <Flags value="1" index="2D" />
+    <Flags value="1" index="Placement" />
+    <PlacementRange value="1" />
+    <Movers Link="AP_PrimalSlashUpgradedMover" />
+    <DeathType value="Unknown" />
+  </CEffectLaunchMissile>
+  <CActorSound id="AP_PrimalSlashJumpSound">
+    <On Terms="Effect.KtPounce.Start" Send="Create" />
+  </CActorSound>
+  <CActorAction id="AP_ChainReaction4Attack">
+    <LaunchRequest Subject="AP_ChainReaction3ImpactSite" Actor="Find" />
+  </CActorAction>
+  <CActorAction id="AP_ChainReaction5Attack">
+    <LaunchRequest Subject="AP_ChainReaction4ImpactSite" Actor="Find" />
+  </CActorAction>
+  <CEffectEnumArea id="AP_ChainReaction4SearchForNewTarget">
+    <ImpactLocation Effect="AP_ChainReaction4Delay" Value="TargetPoint" />
+  </CEffectEnumArea>
+  <CRequirementOr id="HTManualNextK">
+    <OperandArray value="KtForm1" index="3" />
+    <OperandArray value="KtForm2" index="4" />
+    <OperandArray value="KtForm3" index="5" />
+    <OperandArray value="KtForm4" index="6" />
+  </CRequirementOr>
+  <CAbilEffectTarget id="KtPower">
+    <Effect value="HTPoint" index="0" />
+    <Arc value="360" />
+    <Range value="10" />
+    <Flags value="1" index="RequireTargetVision" />
+    <CursorEffect value="KtRadius" index="0" />
+    <Cost>
+      <Cooldown TimeUse="75" Link="KtPower" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="KtForm1" />
+  </CAbilEffectTarget>
+  <CActorRange id="KtRange" parent="RangeAbil" abil="KtPower" />
+  <CActorSplat id="KtCursor" parent="ZergCursorSplat" abil="KtPower" />
+  <CEffectEnumArea id="KtRadius">
+    <AreaArray Radius="4" Effect="HTMarker" />
+  </CEffectEnumArea>
+  <CUpgrade id="KtForm1" />
+  <CRequirementCountUpgrade id="KtForm1">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="KtForm1" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="KtForm1">
+    <NodeArray index="Show" Link="KtForm1" />
+  </CRequirement>
+  <CButton id="KtForm1">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-leapingstrike.dds" />
+    <Name value="Button/Name/KtForm1" />
+    <Tooltip value="Button/Tooltip/KtForm1" />
+    <Hotkey value="Button/Hotkey/KtForm1" />
+  </CButton>
+  <CUpgrade id="KtForm2" />
+  <CRequirementCountUpgrade id="KtForm2">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="KtForm2" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="KtForm2">
+    <NodeArray index="Show" Link="KtForm2" />
+  </CRequirement>
+  <CButton id="KtForm2">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-kineticblast.dds" />
+    <Name value="Button/Name/KtForm2" />
+    <Tooltip value="Button/Tooltip/KtForm2" />
+    <Hotkey value="Button/Hotkey/KtForm2" />
+  </CButton>
+  <CUpgrade id="KtForm3" />
+  <CRequirementCountUpgrade id="KtForm3">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="KtForm3" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="KtForm3">
+    <NodeArray index="Show" Link="KtForm3" />
+  </CRequirement>
+  <CButton id="KtForm3">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-wildmutation.dds" />
+    <Name value="Button/Name/KtForm3" />
+    <Tooltip value="Button/Tooltip/KtForm3" />
+    <Hotkey value="Button/Hotkey/KtForm3" />
+  </CButton>
+  <CUpgrade id="KtForm4">
+    <EffectArray Reference="Effect,KtRadius,AreaArray[0].Radius" Value="5" Operation="Set" />
+  </CUpgrade>
+  <CRequirementCountUpgrade id="KtForm4">
+    <Flags value="0" index="TechTreeCheat" />
+    <Count Link="KtForm4" State="CompleteOnly" />
+  </CRequirementCountUpgrade>
+  <CRequirement id="KtForm4">
+    <NodeArray index="Show" Link="KtForm4" />
+  </CRequirement>
+  <CButton id="KtForm4">
+    <Icon value="Assets\Textures\btn-ability-kerrigan-apocalypse.dds" />
+    <Name value="Button/Name/KtForm4" />
+    <Tooltip value="Button/Tooltip/KtForm4" />
+    <Hotkey value="Button/Hotkey/KtForm4" />
+  </CButton>
+</Catalog>

@@ -25,7 +25,7 @@ export const STUKOV_PANELS = {
   lab: { title: "基因实验室", icon: "btn-upgrade-zerg-rapidgenesis.png" },
 } as const;
 type StukovPanel = keyof typeof STUKOV_PANELS;
-type FacilityPanel = StukovPanel | "bounty" | "cantina";
+type FacilityPanel = StukovPanel | "bounty" | "cantina" | "leviathan";
 
 export function stukovPanel(value?: string): StukovPanel | undefined {
   if (value === "culture" || value === "lab") return value;
@@ -58,7 +58,7 @@ export interface JourneyDockProps {
 
 /** 星图屏以外、由路由壳补挂的 RaceDock；没有 route 帧就没有旅程，不渲染。 */
 export function JourneyDock({ frame, screen, mengskTab, facilityPanel, onNavigate }: JourneyDockProps) {
-  const active = dockActive(screen, mengskTab, frame?.commander === "stukov" || frame?.commander === "raynor" ? facilityPanel : undefined);
+  const active = dockActive(screen, mengskTab, frame?.commander === "stukov" || frame?.commander === "raynor" || frame?.commander === "kerrigan" ? facilityPanel : undefined);
   if (!frame || active === null) return null;
   return <RaceDock frame={frame} active={active} onNavigate={onNavigate} />;
 }
@@ -101,6 +101,8 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
   const mengsk = frame.commander === "mengsk";
   const stukov = frame.commander === "stukov";
   const latestFacility = latestOf(useFrames(), "facility");
+  const planets = latestFacility?.commander === "kerrigan" && latestFacility.seq >= frame.seq
+    ? latestFacility.leviathan?.pending.length ?? 0 : frame.leviathanPending ?? 0;
   const lab = latestFacility?.commander === "stukov" && latestFacility.seq >= frame.seq ? latestFacility.lab : undefined;
   const pendingAscensions = lab?.hero?.ascensions?.filter((entry) => entry.available).length ?? frame.stukovAscensionPending ?? 0;
   const pendingResearch = lab ? lab.protossResearch?.pending ?? 0 : frame.stukovResearchPending ?? 0;
@@ -117,7 +119,7 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
 
   /** RouteHud.cs:20-22 —— 选中 lit，其余 idle；外观由 ui/dock.tsx 的 DockButton 表达 */
   return (
-    <DockBar maxWidth={mengsk || stukov ? 1080 : 832} accent={theme.accent} ink={theme.ink} skin={skinOf(frame.commander)}>
+    <DockBar maxWidth={mengsk || stukov || frame.commander === "kerrigan" ? 1080 : 832} accent={theme.accent} ink={theme.ink} skin={skinOf(frame.commander)}>
       <DockButton index="01" active={active === "map"} onClick={() => go("route", () => send({ action: "refresh" }))}>
         星图
       </DockButton>
@@ -130,6 +132,12 @@ export function RaceDock({ frame, active = "map", onNavigate }: RaceDockProps) {
       {facility && (
         <DockButton index="04" active={active === "facility"} onClick={() => { if (active !== "facility") onNavigate?.("facility"); }}>
           {stukov ? "进化腔" : facility}
+        </DockButton>
+      )}
+      {frame.commander === "kerrigan" && (
+        <DockButton index="05" active={active === "leviathan"} onClick={() => onNavigate?.("facility/leviathan")}
+          title={planets ? `有 ${planets} 颗星球待处置` : "虫母议会、异变进化与星球征服"}>
+          {planets ? `利维坦 (${planets})` : "利维坦"}
         </DockButton>
       )}
       {frame.commander === "raynor" && <>

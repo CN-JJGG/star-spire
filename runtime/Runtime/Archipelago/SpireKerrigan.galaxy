@@ -1,0 +1,88 @@
+// Journey profile. The hero can spawn well after the campaign has started.
+int[49] KhRank;
+int KhForm;
+int KhPower;
+bool[9] KhQueen;
+bool[9] KhUp;
+int[10] KhRelic;
+bool[13] KhGene;
+int[10] KhWorld;
+int KhInfected;
+bool KhRevenge;
+bool KhMercy;
+int KhWill;
+int KhBattle;
+int KhHarvest;
+int KhLastRecord=-1;
+include "Scripts/SpireKerriganTalents"
+void KhSaveReport();
+include "Scripts/SpireKerriganSwarm"
+
+// Reuse the launcher's preloaded bank and only write changes.
+void KhSaveReport() {
+    int state=MinI(10,KhGuardKills)+16*MinI(5,KhCaptainKills);
+    if (KhDied) { state+=128; }
+    if (KhLastRecord==state) {return;}
+    APRG_LoadTestPotionState(KhOwner);
+    if (g_aprgTestPotionBank==null) {return;}
+    BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Battle",KhBattle);
+    BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Guards",KhGuardKills);
+    BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Captains",KhCaptainKills);
+    BankValueSetFromInt(g_aprgTestPotionBank,"Leviathan","Died",state/128);
+    BankSave(g_aprgTestPotionBank);
+    KhLastRecord=state;
+}
+
+bool KhReport(bool test, bool run) {
+    if (!run || SpireNightPaused || GameIsMissionTimePaused()) {return true;}
+    if (KhHarvest>0 && APRG_PlayerMacroBaseReady(KhOwner)) {
+        PlayerModifyPropertyInt(KhOwner,c_playerPropMinerals,c_playerPropOperAdd,KhHarvest);
+        KhHarvest=0;
+    }
+    KhSaveReport();
+    return true;
+}
+
+bool KhReceive(bool test, bool run) {
+    int p=EventPlayer();
+    string msg=EventChatMessage(false);
+    string code=StringWord(msg,2);
+    int i;
+    unit hero;
+    if (!run || KhBattle!=0 || p!=APRG_GetPrimaryPlayer() || StringWord(msg,1)!="?SpireSwarm" ||
+        StringLength(code)!=94 ||
+        !APRG_ProfileNat(StringWord(msg,3),100) || !APRG_ProfileNat(StringWord(msg,4),4) ||
+        !APRG_ProfileNat(StringWord(msg,5),6) || !APRG_ProfileNat(StringWord(msg,6),1) ||
+        !APRG_ProfileNat(StringWord(msg,7),1) || !APRG_ProfileNat(StringWord(msg,8),6) ||
+        !APRG_ProfileNat(StringWord(msg,9),2000000000) || !APRG_ProfileNat(StringWord(msg,10),50000) ||
+        !APRG_ProfileNat(StringWord(msg,11),1) || StringWord(msg,12)!="") { return true; }
+    for (i=1;i<=94;i+=1) {
+        if (i<=48) {
+            if (!APRG_ProfileNat(StringSub(code,i,i),3)) { return true; }
+            KhRank[i]=StringToInt(StringSub(code,i,i));
+        }
+        else if (i<=56) { KhQueen[i-48]=StringSub(code,i,i)=="1"; }
+        else if (i<=64) { KhUp[i-56]=KhQueen[i-56] && StringSub(code,i,i)=="1"; }
+        else if (i<=73) { KhRelic[i-64]=StringToInt(StringSub(code,i,i)); }
+        else if (i<=85) { KhGene[i-73]=StringSub(code,i,i)=="1"; }
+        else { KhWorld[i-85]=StringToInt(StringSub(code,i,i)); }
+    }
+    KhPower=StringToInt(StringWord(msg,3));
+    KhForm=StringToInt(StringWord(msg,4));
+    KhInfected=StringToInt(StringWord(msg,5));
+    KhRevenge=StringWord(msg,6)=="1";
+    KhMercy=StringWord(msg,7)=="1";
+    if (KhUp[5]) { KhWill=StringToInt(StringWord(msg,8)); }
+    KhBattle=StringToInt(StringWord(msg,9));
+    KhHarvest=StringToInt(StringWord(msg,10));
+    if (StringWord(msg,11)=="1") { KhGene[11]=true; }
+    hero=APRG_FindShopKerrigan(p);
+    KhTalentsInit(p,hero);
+    KhSwarmInit(p,hero);
+    TriggerAddEventTimePeriodic(TriggerCreate("KhReport"),1.0,c_timeGame);
+    return true;
+}
+
+void KhRegister() {
+    TriggerAddEventChatMessage(TriggerCreate("KhReceive"),c_playerAny,"?SpireSwarm",false);
+}

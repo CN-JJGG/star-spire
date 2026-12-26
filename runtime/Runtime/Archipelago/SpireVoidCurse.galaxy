@@ -12,6 +12,11 @@ unitgroup spireVoidSpecialSpawned;
 unitgroup spireVoidNativeReserve;
 unitgroup spireVoidAssaultWatch;
 int spireVoidAssaultCursor;
+unitgroup spireVoidCasters;
+const int c_spireVoidTacticSlices = 8;
+const int c_spireVoidTacticBudget = 24;
+int spireVoidTacticCredit;
+int spireVoidTacticCursor;
 
 string SpireVoidAssaultKey(unit u) {
     return "SpireVoidAssault_" + IntToString(UnitGetTag(u));
@@ -139,6 +144,10 @@ bool SpireVoidForgetSpawnType(bool testConds, bool runActions) {
         if (spireVoidAssaultWatch != null && UnitGroupHasUnit(spireVoidAssaultWatch,EventUnit())) {
             SpireVoidClearAssaultWatch(EventUnit());
         }
+        // Release saved march orders while the tag is valid. Prune dead casters during the normal rotation.
+        if (spireVoidCasters != null && UnitGroupHasUnit(spireVoidCasters,EventUnit())) {
+            DataTableValueRemove(true,"SpireVoidAdvance"+IntToString(UnitGetTag(EventUnit())));
+        }
         DataTableValueRemove(true,"SpireVoidExpected_"+IntToString(UnitGetTag(EventUnit())));
         DataTableValueRemove(true, SpireVoidSpawnTypeKey(EventUnit()));
         DataTableValueRemove(true,"SpireVoidNydusStock_" + IntToString(UnitGetTag(EventUnit())));
@@ -155,7 +164,6 @@ int spireVoidCreating;
 unit spireVoidMorphing;
 unitgroup spireVoidQueue;
 unitgroup spireVoidPendingBirths;
-unitgroup spireVoidCasters;
 unitgroup spireVoidOpening;
 unitgroup spireVoidNativeDeployed;
 unitgroup[16] spireVoidNativeDeployedByOwner;
@@ -842,15 +850,22 @@ void SpireVoidLegionCast(unit caster, string kind) {
     int enemiesAlive;
     bool support = kind == "SpireLegionQueen" || kind == "SpireLegionSeraph";
     bool rally = support || kind == "SpireLegionAmon";
+    bool strikeReady;
+    bool blastReady;
+    bool guardReady;
     if (UnitOrderCount(caster) > 0) {
         current = AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(caster,0)));
         if (SpireVoidLegionKind(current)) { return; }
     }
+    strikeReady = UnitAbilityGetCooldown(caster,strike,strike) <= 0;
+    blastReady = UnitAbilityGetCooldown(caster,cataclysm,cataclysm) <= 0;
+    guardReady = UnitAbilityGetCooldown(caster,guard,guard) <= 0;
+    if (!strikeReady && !blastReady && !guardReady) { return; }
     enemies = SpireVoidSeen(caster,"-",9);
     enemiesAlive = UnitGroupCount(enemies,c_unitCountAlive);
     if (enemiesAlive == 0) { return; }
 
-    if (support && UnitAbilityGetCooldown(caster,strike,strike) <= 0) {
+    if (support && strikeReady) {
         if (kind=="SpireLegionSeraph") { target=SpireVoidLegionSupportTarget(caster,true,8); }
         else { target=SpireVoidLegionSupportTarget(caster,false,7); }
         if (target != null && SpireVoidIssue(caster,OrderTargetingUnit(AbilityCommand(strike,0),target))) { return; }
@@ -861,17 +876,16 @@ void SpireVoidLegionCast(unit caster, string kind) {
     else if (kind == "SpireLegionSeraph") { blastRadius=3.5; }
     else if (kind == "SpireLegionCorruptor") { blastRadius=3.4; range=7; }
     else if (kind == "SpireLegionAmon") { blastRadius=4.25; }
-    if (UnitAbilityGetCooldown(caster,cataclysm,cataclysm) <= 0 &&
+    if (blastReady &&
         SpireVoidArea(caster,cataclysm,enemies,2,blastRadius,blastRange,false)) { return; }
 
-    if ((rally && UnitGroupCount(SpireVoidNearby(caster,true,"-",6),c_unitCountAlive) >= 2) ||
+    if (guardReady && ((rally && UnitGroupCount(SpireVoidNearby(caster,true,"-",6),c_unitCountAlive) >= 2) ||
         (kind=="SpireLegionReorganizer" && SpireVoidVital(caster,c_unitPropShieldsMax)-SpireVoidVital(caster,c_unitPropShields)>45) ||
         (!rally && kind!="SpireLegionReorganizer" &&
-         (SpireVoidVital(caster,c_unitPropLifePercent)<75 || UnitGroupCount(SpireVoidSeen(caster,"-",5),c_unitCountAlive)>=2))) {
-        if (UnitAbilityGetCooldown(caster,guard,guard) <= 0 &&
-            SpireVoidIssue(caster,Order(AbilityCommand(guard,0)))) { return; }
+         (SpireVoidVital(caster,c_unitPropLifePercent)<75 || UnitGroupCount(SpireVoidSeen(caster,"-",5),c_unitCountAlive)>=2)))) {
+        if (SpireVoidIssue(caster,Order(AbilityCommand(guard,0)))) { return; }
     }
-    if (support || UnitAbilityGetCooldown(caster,strike,strike) > 0) { return; }
+    if (support || !strikeReady) { return; }
     if (kind=="SpireLegionCorruptor" && SpireVoidSingle(caster,strike,SpireVoidSeen(caster,"Air",range),"")) { return; }
     if (kind=="SpireLegionCultist") {
         target = UnitGroupClosestToPoint(SpireVoidSeen(caster,"Ground",range),UnitGetPosition(caster));
@@ -1400,7 +1414,7 @@ order SpireVoidBurrowOrder(unit u, string abil) {
 void SpireVoidTactics(unit u) {
     string k = UnitGetType(u);
     string abil;
-    unit target;
+    bool hasTarget;
     unit home;
     order o;
     point pos;
@@ -1415,6 +1429,7 @@ void SpireVoidTactics(unit u) {
         return;
     }
     if (SpireVoidSpellcaster(k)) { SpireVoidCast(u,k); return; }
+    if (k != "AP_Lurker" && k != "AP_Impaler" && k != "AP_LurkerBurrowed" && k != "AP_ImpalerBurrowed") { return; }
     if (SpireVoidOnMarch(u)) {
         UnitGroupAdd(spireVoidAttackers,u);
         UnitGroupRemove(spireVoidGarrison,u);
@@ -1426,9 +1441,10 @@ void SpireVoidTactics(unit u) {
         hold = true;
     }
     pos = UnitGetPosition(u);
-    target = UnitGroupClosestToPoint(UnitGroupAlliance(UnitGetOwner(u),c_unitAllianceEnemy,RegionCircle(pos,8.0),UnitFilterStr("Ground;Dead,Hidden,Missile,Invulnerable"),0),pos);
+    // Burrow decisions only need to know whether a target exists.
+    hasTarget = UnitGroupCount(UnitGroupAlliance(UnitGetOwner(u),c_unitAllianceEnemy,RegionCircle(pos,8.0),UnitFilterStr("Ground;Dead,Hidden,Missile,Invulnerable"),1),c_unitCountAlive) > 0;
     key = "SpireVoidAdvance"+IntToString(UnitGetTag(u));
-    if ((hold || target != null) && (k == "AP_Lurker" || k == "AP_Impaler")) {
+    if ((hold || hasTarget) && (k == "AP_Lurker" || k == "AP_Impaler")) {
         if (k == "AP_Lurker") { abil="AP_BurrowLurkerDown"; } else { abil="AP_BurrowImpaler"; }
         if (UnitOrderCount(u)>0 && AbilityCommandGetAbility(OrderGetAbilityCommand(UnitOrder(u,0))) == abil) { return; }
         o=SpireVoidBurrowOrder(u,abil);
@@ -1442,7 +1458,7 @@ void SpireVoidTactics(unit u) {
             UnitIssueOrder(u,o,c_orderQueueReplace);
         }
     }
-    if (!hold && target == null && (UnitOrderCount(u) == 0 || UnitOrderHasAbil(u,"stop")) &&
+    if (!hold && !hasTarget && (UnitOrderCount(u) == 0 || UnitOrderHasAbil(u,"stop")) &&
         (k == "AP_Lurker" || k == "AP_Impaler")) {
         o = DataTableGetOrder(true,key);
         if (o != null) {
@@ -1455,7 +1471,7 @@ void SpireVoidTactics(unit u) {
             if (home != null) { APRG_OrderAttackMove(u,UnitGetPosition(home)); }
         }
     }
-    if (!hold && target == null && (k == "AP_LurkerBurrowed" || k == "AP_ImpalerBurrowed")) {
+    if (!hold && !hasTarget && (k == "AP_LurkerBurrowed" || k == "AP_ImpalerBurrowed")) {
         if (k == "AP_LurkerBurrowed") { abil="AP_BurrowLurkerUp"; } else { abil="AP_UnburrowImpaler"; }
         if (UnitOrderHasAbil(u,abil)) { return; }
         o=SpireVoidBurrowOrder(u,abil);
@@ -2201,6 +2217,38 @@ void SpireVoidPulseAssaultWatch() {
     }
 }
 
+// Spread the two-second pass across eight field ticks. Keep only fractional
+// credit so a large wave cannot leave a burst of work after it dies.
+void SpireVoidPulseTactics() {
+    int count = UnitGroupCount(spireVoidCasters,c_unitCountAll);
+    int remaining;
+    unit u;
+    if (count == 0) {
+        spireVoidTacticCredit = 0;
+        spireVoidTacticCursor = 0;
+        return;
+    }
+    spireVoidTacticCredit += count;
+    remaining = MinI(c_spireVoidTacticBudget,spireVoidTacticCredit / c_spireVoidTacticSlices);
+    spireVoidTacticCredit = spireVoidTacticCredit % c_spireVoidTacticSlices;
+    while (remaining > 0 && count > 0) {
+        spireVoidTacticCursor = spireVoidTacticCursor % count;
+        u = UnitGroupUnit(spireVoidCasters,spireVoidTacticCursor + 1);
+        remaining -= 1;
+        if (u != null && !UnitIsAlive(u)) {
+            UnitGroupRemove(spireVoidGarrison,u);
+            UnitGroupRemove(spireVoidAttackers,u);
+            UnitGroupRemove(spireVoidCasters,u);
+            // The next unit moved into the vacated position.
+        }
+        else {
+            spireVoidTacticCursor += 1;
+            if (u != null) { SpireVoidTactics(u); }
+        }
+        count = UnitGroupCount(spireVoidCasters,c_unitCountAll);
+    }
+}
+
 bool SpireVoidPulse(bool tc, bool run) {
     int i;
     unit u;
@@ -2275,14 +2323,8 @@ bool SpireVoidPulse(bool tc, bool run) {
         SpireVoidLiveStock(spireVoidSpecialSpawned,c_playerAny);
         SpireVoidLiveStock(spireVoidNativeDeployed,c_playerAny);
         SpireVoidLiveStock(spireVoidActThreeAttackers,c_playerAny);
-        i=UnitGroupCount(spireVoidCasters,c_unitCountAll);
-        while (i>0) {
-            u=UnitGroupUnitFromEnd(spireVoidCasters,i);
-            if (!UnitIsAlive(u)) { DataTableValueRemove(true,"SpireVoidAdvance"+IntToString(UnitGetTag(u))); UnitGroupRemove(spireVoidGarrison,u); UnitGroupRemove(spireVoidAttackers,u); UnitGroupRemove(spireVoidCasters,u); }
-            else { SpireVoidTactics(u); }
-            i-=1;
-        }
     }
+    SpireVoidPulseTactics();
     return true;
 }
 void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
@@ -2306,6 +2348,8 @@ void SpireVoidStart(string factions, int act, bool adaptiveWaves) {
     spireVoidAppearance=UnitGroupEmpty();
     spireVoidMorphPending=UnitGroupEmpty();
     spireVoidCasters=UnitGroupEmpty();
+    spireVoidTacticCredit=0;
+    spireVoidTacticCursor=0;
     spireVoidGarrison=UnitGroupEmpty();
     spireVoidAttackers=UnitGroupEmpty();
     spireVoidNativeReserve=UnitGroupEmpty();

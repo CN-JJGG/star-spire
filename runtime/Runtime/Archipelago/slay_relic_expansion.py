@@ -472,7 +472,10 @@ def full_tech_units(s,c,mid=None):
     roster = set(recruit_roster(s, recruitment_id(c.slay_config)))
     owned = set(units(s,c))
     owned.update(n for n,count in s._logic_owned_item_counts(c).items() if count > 0 and n in roster)
-    extra = set(temporary(s,c,mid)) if mid is not None else set()
+    from slay_raynor_bar import armory_grants
+    extra = armory_grants(s,c,mid)
+    if mid is not None:
+        extra.update(temporary(s,c,mid))
     for parent in sorted(owned - gift_structures(s)):
         rows = [(name, level) for name,level in related_tech(c,parent) if name not in RESEARCH_NAMES]
         if rows and all(level > 0 or name in extra for name,level in rows):

@@ -117,7 +117,8 @@ async def skip_battle(rules, ctx, mid, floor_token):
                                    if obj % VICTORY_MODULO >= VICTORY_CACHE_OFFSET)
     if not rules.commit_mission(ctx, mid):
         return "路线已变化，请重新选择关卡。"
-    prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations), played=False)
+    prepare(rules, ctx, mid, floor, locations, is_goal(rules, ctx, mid, locations),
+            played=False, developer_victory=True)
     if not await ctx.slay_settle_victory():
         return "胜利结算尚未完成，连接恢复后会自动重试。"
     return ""
@@ -615,6 +616,7 @@ async def session(run, practice=False):
             last_wallet = read_wallet()
             last_support = read_support(gear_data, gear_enabled)
             emit("route", commander=facility.commander, running=running(), **last_wallet, **last_support,
+                 leviathanPending=len(__import__('slay_kerrigan').ledger(rules,ctx).get('pending',())) if facility.commander=='kerrigan' else 0,
                  mengskPending=ms_snap["pendingCount"] if ms_snap else 0,
                  stukovLab=slay_stukov_lab.enabled(ctx),
                  stukovAscensionPending=slay_stukov_lab.pending_ascensions(rules,ctx),
@@ -811,8 +813,14 @@ async def session(run, practice=False):
                         if action!="facility" and (running() or battle_committed(rules, ctx) or not (facility.buy(command.get("token")) if action=="facility_buy" else facility.allocate(command.get("key"),command.get("step")))):
                             emit("notice",message="当前无法进行该操作。")
                         emit("facility",**facility.snapshot(),running=running() or battle_committed(rules, ctx))
+                        if action=="facility_buy" and str(command.get('token','')).startswith('kerrigan:'):
+                            save_requested.set()
+                            if __import__('slay_initial_relics').pending(rules,ctx):
+                                report()
                         if action=="facility_buy" and chamber_visit is not None:
                             emit("primal",visit=chamber_visit,message="",**chamber.snapshot())
+                    except OSError:
+                        emit("notice", message="设施保存失败，请检查磁盘空间和写入权限后重新打开。")
                     except (ValueError, KeyError) as exc:
                         emit("notice", message=str(exc))
                 continue
@@ -1004,7 +1012,8 @@ async def session(run, practice=False):
                                     "暂无已拥有单位或英雄" if (option.get("unit_bonus") or option.get("unit_bonuses")) else
                                     "未拥有所需单位" if missing_requirements(rules,ctx,option) else "军费不足")
                             return "\n[color=EF8580]"+reason+"[/color]"
-                        choices = [dict(id=o["id"], title=o["title_zh"], description=__import__("event_copy").option_markup(o,ctx)+unavailable_reason(o),available=not preview and events.option_available(rules,ctx,o))
+                        upkeep=events.event_upkeep(rules,ctx,mid,rec)
+                        choices = [dict(id=o["id"], title=o["title_zh"], description=__import__("event_copy").option_markup(o,ctx,upkeep=upkeep)+unavailable_reason(o),available=not preview and events.option_available(rules,ctx,o))
                                    for o in rec["options"]]
                         definition=events.saved_event_definition(rec)[1]
                         title=rec["title_zh"]+(f" · 再撑一会 {rec['hold_on_count']}" if rec.get("hold_on_count") else "")
@@ -1049,7 +1058,8 @@ async def session(run, practice=False):
                                     "暂无已拥有单位或英雄" if (o.get("unit_bonus") or o.get("unit_bonuses")) else
                                     "未拥有所需单位" if missing_requirements(rules,ctx,o) else "军费不足")
                             return "\n[color=EF8580]"+reason+"[/color]"
-                        choices=[dict(id=o["id"],title=o["title_zh"],description=__import__("event_copy").option_markup(o,ctx)+unavailable_reason(o),available=not preview and events.option_available(rules,ctx,o)) for o in latest["options"]]
+                        upkeep=events.event_upkeep(rules,ctx,mid,latest)
+                        choices=[dict(id=o["id"],title=o["title_zh"],description=__import__("event_copy").option_markup(o,ctx,upkeep=upkeep)+unavailable_reason(o),available=not preview and events.option_available(rules,ctx,o)) for o in latest["options"]]
                         definition=events.saved_event_definition(latest)[1]
                         title=latest["title_zh"]+(f" · 再撑一会 {latest['hold_on_count']}" if latest.get("hold_on_count") else "")
                         ec=__import__("event_copy")
