@@ -1078,7 +1078,7 @@
     <CmdButtonArray index="Execute" DefaultButtonFace="SpireRyEscort" Requirements="SpireRyEscortUnlocked"/>
   </CAbilEffectTarget>
   <!-- Seven Curses support -->
-  <CBehaviorBuff id="NSIron"><Duration value="20"/><MaxStackCount value="1"/><Name value="Slay/PotionName/3001"/><Tooltip value="Slay/PotionHelp/3001"/><InfoIcon value="Assets\Textures\slay-tactical-info-3001.dds"/><Modification ><StateFlags index="Invulnerable" value="1"/></Modification></CBehaviorBuff>
+  <CBehaviorBuff id="NSIron"><Duration value="20"/><MaxStackCount value="1"/><Name value="Slay/PotionName/3001"/><Tooltip value="Slay/PotionHelp/3001"/><InfoIcon value="Assets\Textures\slay-tactical-info-3001.dds"/><Modification ><StateFlags index="Invulnerable" value="1"/></Modification><DamageResponse Chance="1" Location="Defender" ModifyFraction="0" ModifyMinimumDamage="1"/></CBehaviorBuff>
   <CBehaviorBuff id="NSFlurry"><Duration value="20"/><MaxStackCount value="1"/><InfoFlags index="Hidden" value="1"/><Modification AttackSpeedMultiplier="1.5"></Modification></CBehaviorBuff>
   <CBehaviorBuff id="NSArmor"><Duration value="8"/><MaxStackCount value="1"/><Name value="Slay/PotionName/3002"/><Tooltip value="Slay/PotionHelp/3002"/><InfoIcon value="Assets\Textures\slay-tactical-info-3002.dds"/><Modification LifeArmorBonus="3" ShieldArmorBonus="3"></Modification></CBehaviorBuff>
   <CBehaviorBuff id="NSDampen"><Duration value="12"/><MaxStackCount value="1"/><Name value="Slay/PotionName/3003"/><Tooltip value="Slay/PotionHelp/3003"/><InfoIcon value="Assets\Textures\slay-tactical-info-3003.dds"/><Modification ></Modification><DamageResponse Chance="1" Location="Defender" ModifyFraction="0.65"/></CBehaviorBuff>

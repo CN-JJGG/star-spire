@@ -497,7 +497,12 @@ bool NMDamage(bool test,bool run){
         return true;
     }
     if(h==null||UnitGetOwner(h)!=nmPlayer||!NMFoe(u)||APRG_IsSlayDamageProtected(u)){return true;}
-    if(nmOwn[49]){DataTableSetUnit(true,NMKey(u,"assist"+IntToString(UnitGetTag(h)%6)),h);}
+    if(nmOwn[49]&&NMLive(u)&&!NMStruct(h)){
+        k=NMKey(u,"assist");
+        g=DataTableGetUnitGroup(true,k);
+        if(g==null){g=UnitGroupEmpty();DataTableSetUnitGroup(true,k,g);}
+        if(!UnitGroupHasUnit(g,h)){UnitGroupAdd(g,h);}
+    }
     kind="";if(fx!=""&&CatalogEntryIsValid(c_gameCatalogEffect,fx)){kind=CatalogFieldValueGet(c_gameCatalogEffect,fx,"Kind",nmPlayer);}
     shot=kind=="Ranged"||kind=="Melee"||kind=="Splash"||kind==""&&UnitWeaponCount(h)>0;
     if(!shot){return true;}
@@ -561,13 +566,20 @@ bool NMDeath(bool test,bool run){
     unit h=EventUnitDamageSourceUnit();
     unit v;
     unitgroup g;
+    unitgroup helpers;
     point p;
     int i;
     bool fog=false;
     bool puppet=false;
     string k;
     string id;
-    if(!run||!nmOn||u==null||EventUnitDamageDeathCheck(c_deathTypeMorph)||EventUnitDamageDeathCheck(c_deathTypeUnlink)||EventUnitDamageDeathCheck(c_deathTypeCancel)||!APRG_RelicGameplayUnit(u)){return true;}
+    if(!run||!nmOn||u==null){return true;}
+    if(nmOwn[49]){
+        id=NMKey(u,"assist");
+        helpers=DataTableGetUnitGroup(true,id);
+        if(helpers!=null){DataTableValueRemove(true,id);}
+    }
+    if(EventUnitDamageDeathCheck(c_deathTypeMorph)||EventUnitDamageDeathCheck(c_deathTypeUnlink)||EventUnitDamageDeathCheck(c_deathTypeCancel)||!APRG_RelicGameplayUnit(u)){return true;}
     k=UnitGetType(u);p=UnitGetPosition(u);
     if(UnitFilterMatch(u,nmPlayer,UnitFilterStr("Missile;-"))){return true;}
     if(nmOwn[28]&&nmSoul<500&&!NMTemp(u)&&!NMStruct(u)&&(UnitGetOwner(u)==nmPlayer||NMFoe(u))){
@@ -611,11 +623,10 @@ bool NMDeath(bool test,bool run){
             if(h!=null&&nmOwn[30]&&NMDef(h)){id=NMKey(h,"cash");DataTableSetInt(true,id,DataTableGetInt(true,id)+7);}
             if(nmOwn[49]){NMHeal(h,0.12,0.12);}
         }
-        if(nmOwn[49]){
-            for(i=0;i<6;i+=1){
-                id=NMKey(u,"assist"+IntToString(i));v=DataTableGetUnit(true,id);
-                if(v!=null&&v!=h){NMHeal(v,0.12,0.12);}
-                DataTableValueRemove(true,id);
+        if(helpers!=null){
+            for(i=UnitGroupCount(helpers,c_unitCountAlive);i>0;i-=1){
+                v=UnitGroupUnit(helpers,i);
+                if(v!=h&&NMLive(v)&&UnitGetOwner(v)==nmPlayer){NMHeal(v,0.12,0.12);}
             }
         }
         if(puppet){NMPuppet(k,p);}

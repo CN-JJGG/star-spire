@@ -3,6 +3,7 @@ int nmPlayer;
 void NMAdd(int n);
 bool NMHas(int n);
 bool NMBoss(unit u);
+bool NMHome(unit u);
 bool APRG_RelicDefense(string link);
 bool APRG_PotionStartSpawnQueue(int kind, int quantity, point p, fixed now);
 void SFTrainingPulse();
@@ -229,7 +230,7 @@ void NSGlobal(int kind){
         if(enemy && !NSEnemy(u)){continue;}
         if(kind==3001 && NSStructure(u) && !libNtve_gf_UnitIsUnderConstruction(u)){
             tower=APRG_RelicDefense(UnitGetType(u));
-            if(tower || APRG_IsTownHallType(UnitGetType(u))){NSBuff(u,"NSIron",20.0);}
+            if(tower || NMHome(u)){NSBuff(u,"NSIron",20.0);}
             if(tower){NSBuff(u,"NSFlurry",20.0);}
         }
         if(kind==3002){NSBuff(u,"NSArmor",8.0);}

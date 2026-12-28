@@ -24,6 +24,25 @@ class NightFx(unittest.TestCase):
         self.assertEqual(len(nodes), 1, key)
         return nodes[0]
 
+    def test_iron_curtain_stops_scripted_damage_too(self):
+        iron = self.node("CBehaviorBuff", "NSIron")
+        state = iron.find("Modification/StateFlags[@index='Invulnerable']")
+        self.assertEqual(state.get("value"), "1")
+        response = iron.find("DamageResponse")
+        self.assertEqual(response.get("Location"), "Defender")
+        self.assertEqual(response.get("ModifyFraction"), "0")
+        self.assertEqual(response.get("ModifyMinimumDamage"), "1")
+        self.assertIn('if(tower || NMHome(u)){NSBuff(u,"NSIron",20.0);}', self.code)
+
+    def test_iron_stomach_tracks_distinct_attackers_per_victim(self):
+        hit = self.code.split("bool NMDamage(", 1)[1].split("void NMFog(", 1)[0]
+        death = self.code.split("bool NMDeath(", 1)[1].split("void NMDefense(", 1)[0]
+        self.assertNotIn("UnitGetTag(h)%6", hit)
+        self.assertIn('NMKey(u,"assist")', hit)
+        self.assertIn("if(!UnitGroupHasUnit(g,h)){UnitGroupAdd(g,h);}", hit)
+        self.assertIn("DataTableValueRemove(true,id)", death)
+        self.assertIn("v!=h&&NMLive(v)&&UnitGetOwner(v)==nmPlayer", death)
+
     def test_targeting(self):
         targeted = {k: radius for k, _, radius, *_ in SUPPLIES if radius}
         self.assertEqual(targeted, {6:7, 7:8, 8:10, 10:4, 11:12, 12:6, 13:5, 15:8})
